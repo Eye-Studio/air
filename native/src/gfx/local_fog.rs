@@ -1,4 +1,4 @@
-//! Shared local extinction/constant incident-radiance compose, before optics.
+//! Shared local extinction and solar single-scattering compose, before optics.
 //! No integral is implemented here. Caller packs the F64-relative ellipsoid
 //! frame and submits encoders in encoding order on this device's queue.
 use wgpu::util::DeviceExt;
@@ -57,12 +57,15 @@ fn pack_relative_frame(
         ((lighting.fov as f64).to_radians()*0.5).tan() as f32,
         fog.core_radius as f32,fog.extinction as f32,1e7,
     ]);
-    let altitude: f64=(0..3).map(|i| fog.axes[1][i]*lighting.sun_dir[i] as f64).sum();
-    let sky=if lighting.enable_sun>0.5 {
-        (lighting.sun_intensity as f64/36.).max(0.)*altitude.max(0.02)
-    } else {0.01};
-    for (i,(scale,base)) in [(0.10,0.002),(0.13,0.003),(0.15,0.004)].into_iter().enumerate() {
-        frame[24+i]=(scale*sky+base) as f32;
+    if lighting.enable_sun>0.5 {
+        let length=lighting.sun_dir.iter().map(|v| (*v as f64).powi(2)).sum::<f64>().sqrt();
+        if length<1e-8 || lighting.sun_intensity<0. {return Err("Invalid forest solar input".into());}
+        let direction=std::array::from_fn::<_,3,_>(|i|lighting.sun_dir[i] as f64/length);
+        for (i,axis) in directions.iter().enumerate() {
+            frame[11+i*4]=(0..3).map(|k|axis[k]*direction[k]).sum::<f64>() as f32;
+        }
+        frame[27]=(0..3).map(|k|fog.axes[1][k]*direction[k]).sum::<f64>() as f32;
+        frame[28..31].copy_from_slice(&project(direction));frame[31]=lighting.sun_intensity;
     }
     if !frame.iter().all(|v| v.is_finite()) || frame[22]<0. || frame[20]<=0. {
         return Err("Nonfinite or overflowing forest fog packet".into());
@@ -257,12 +260,15 @@ mod tests {
         assert_eq!(f[..4].iter().map(|v|v.to_bits()).collect::<Vec<_>>(),vec![0,0,512,320]);
         assert_eq!(&f[4..7],&[0.001,0.05,0.001]);
         assert_eq!(&f[8..11],&[0.,0.,0.004]);assert_eq!(&f[12..15],&[0.004,0.,0.]);
-        assert_eq!(&f[24..27],&[0.102,0.133,0.154]);
+        assert_eq!(&f[24..27],&[0.,0.,0.]);
+        assert_eq!(&f[28..32],&[0.,0.025,0.,36.]);
+        assert_eq!((f[11],f[15],f[19],f[27]),(0.,0.,1.,1.));
         lighting.enable_sun=0.;let off=pack_relative_frame(&forest,eye,directions,&lighting,512,320).unwrap();
-        assert_eq!(&off[24..27],&[0.003,0.0043,0.0055]);
+        assert_eq!(&off[24..32],&[0.;8]);
         lighting.enable_sun=1.;lighting.sun_dir=[0.,-1.,0.];
         let night=pack_relative_frame(&forest,eye,directions,&lighting,512,320).unwrap();
-        assert_eq!(&night[24..27],&[0.004,0.0056,0.007]);
+        assert_eq!(&night[24..27],&[0.,0.,0.]);
+        assert_eq!((night[19],night[27]),(-1.,-1.));
         forest.fog.core_radius=f32::from_bits(0x3f7fffff) as f64;
         assert!(pack_relative_frame(&forest,eye,directions,&lighting,16384,1).is_ok());
         forest.fog.radii[0]=1e-300;

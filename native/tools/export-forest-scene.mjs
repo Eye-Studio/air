@@ -14,14 +14,15 @@ const rgba=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).concat(255);
 /** Shared browser authoring, not a second native tree generator. Positions and
  * axes remain in world orientation; only centres subtract the F64 anchor.
  * Binary byte_length/sha256 cover the header and both complete payloads. */
-export function exportForestScene(options={}){
+export function exportForestScene(options={},createScene=createForestScene){
+ if(typeof createScene!=='function')throw TypeError('Shared forest authoring factory required');
  if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>!['seed','bodyRadius'].includes(k)))throw TypeError('Forest export options');
  const {seed=0x464f5253,bodyRadius=6371000}=options;
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw RangeError('Forest seed must be uint32');
  if(typeof bodyRadius!=='number'||!Number.isFinite(bodyRadius)||bodyRadius<1000||bodyRadius>1e12)throw RangeError('Forest bodyRadius outside shared authoring limits');
  const context=vm.createContext({window:{}});
  for(const name of ['world','scene','player'])vm.runInContext(read('engine/'+name+'.js'),context,{filename:name+'.js'});
- const apis=context.window,scene=createForestScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius,
+ const apis=context.window,scene=createScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius,
   normalize3:apis.EngineWorld.normalize3,playerCollisionRadius:apis.EnginePlayer.COLLISION_RADIUS,
   playerGroundOffset:apis.EnginePlayer.GROUND_OFFSET,sceneSeed:seed});
  const forest=scene.forest,anchor=xyz(forest.anchor),relative=p=>xyz(p).map((v,i)=>finite(v-anchor[i]));

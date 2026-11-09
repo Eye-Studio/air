@@ -21,7 +21,7 @@ test('native packet has strict schema, actual runtime player, all colliders and 
  assert.equal(packet.player_radius,apis.EnginePlayer.COLLISION_RADIUS);assert.equal(apis.EnginePlayer.GROUND_OFFSET,.36);
  const anchor=xyz(original.forest.anchor),relative=p=>xyz(p).map((v,i)=>v-anchor[i]);
  assert.deepEqual(packet.anchor_body_relative,anchor);assert.deepEqual(packet.axes,plain(original.forest.axes));assert.deepEqual(packet.player_center,relative(original.playerSphere.pos));
- assert.equal(packet.colliders.length,624);
+ assert.equal(packet.colliders.length,original.forest.trees.length*3);
  packet.colliders.forEach((c,i)=>{const source=original.sceneObjects[i];assert.deepEqual(Object.keys(c),['center','axes','half','friction','restitution']);
   assert.deepEqual(c.center,relative(source.center));assert.deepEqual(c.axes,plain([xyz(source.axisX),xyz(source.axisY),xyz(source.axisZ)]));
   assert.deepEqual(c.half,xyz(source.half));assert.equal(c.friction,source.friction);assert.equal(c.restitution,source.restitution);
@@ -35,7 +35,7 @@ test('native packet has strict schema, actual runtime player, all colliders and 
 test('mesh binary is exact little-endian packRigidVertices output including all indices and header hash',()=>{
  const packed=packRigidVertices(original.forest.mesh),meta=packet.mesh;
  assert.deepEqual([0,4,8,12].map(i=>meshBytes.readUInt32LE(i)),[0x31524641,1,packed.vertices.length/8,packed.indices.length]);
- assert.equal(meta.vertex_count,138528);assert.equal(meta.index_count,138528);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
+ assert.equal(meta.vertex_count,156672);assert.equal(meta.index_count,156672);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
  assert.equal(meta.byte_length,16+packed.vertices.byteLength+packed.indices.byteLength);assert.equal(meshBytes.length,meta.byte_length);
  assert.equal(meta.sha256,createHash('sha256').update(meshBytes).digest('hex'));
  const scalar=Buffer.alloc(4);

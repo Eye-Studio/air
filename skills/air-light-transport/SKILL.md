@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local solar fog: ../../docs/forest-dry-solar-2026-11-09.md. Shared128B ABI and
+bounded8-source-midpoint single scattering, exact view-opacity weights, HG and
+self extinction; camera-inside/outside no global switch. Atmospheric sky is an
+approximate boundary estimate. Geometry shadow visibility/multiple scattering
+are NOT implemented; do not advertise them from the isolated scalar receipt.
+
 Whole-Pro admission attempt: `../../docs/full-pro-compile-failure-2026-11-09.md`.
 Cold D3D12 core failed watchdog before first frame; large roots extend beyond GI
 to Direct/Specular/atmosphere. DirectPrepare includes primary-sky per-view Sun

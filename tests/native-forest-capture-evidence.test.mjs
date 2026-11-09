@@ -8,6 +8,7 @@ import {exportForestScene} from '../native/tools/export-forest-scene.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {RIGID_PRO_SURFACE_WGSL} from '../shaders/webgpu/rigid-pro-surface.mjs';
 import {createLocalFogVolume,localFogTransmittance} from '../engine/world/local-fog-volume.mjs';
+import {historicalForestFactory,restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 const root=new URL('../docs/evidence/native-forest-capture-20261108/',import.meta.url);
 const load=name=>readFile(new URL(name,root));
 
@@ -27,9 +28,9 @@ test('native forest capture retains actual shared mesh, actor, metric geometry a
     const bytes=await load(name);assert.equal(bytes.length,pin.bytes,name);
     assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256,name);
   }
-  const shared=exportForestScene(),packet=JSON.parse(await load('forest-scene.json'));
-  assert.deepEqual(packet,shared.packet);assert.deepEqual(await load('forest-mesh.bin'),shared.meshBytes);
-  assert.equal((await load('fog.wgsl')).toString().replaceAll('\r\n','\n'),createLocalFogComposeWGSL());
+  const shared=exportForestScene({},historicalForestFactory()),packet=JSON.parse(await load('forest-scene.json'));
+  assert.deepEqual(packet,JSON.parse(JSON.stringify(shared.packet)));assert.deepEqual(await load('forest-mesh.bin'),shared.meshBytes);
+  assert.equal((await load('fog.wgsl')).toString().replaceAll('\r\n','\n'),restoreConstantSourceFog(createLocalFogComposeWGSL()));
   assert.equal((await load('rigid.wgsl')).toString().replaceAll('\r\n','\n'),RIGID_PRO_SURFACE_WGSL);
   const width=report.width,height=report.height,count=width*height;
   assert.equal(width,640);assert.equal(height,400);

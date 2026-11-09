@@ -1,0 +1,170 @@
+[
+  {
+    "name": "exterior-forward",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "intensity": 36,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "exterior-back",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      -0.8,
+      0.6,
+      0
+    ],
+    "intensity": 36,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "inside",
+    "origin": [
+      0,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "intensity": 36,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "no-sun",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "intensity": 0,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "night",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      -0.6,
+      0
+    ],
+    "intensity": 36,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "miss",
+    "origin": [
+      -150,
+      100,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "intensity": 36,
+    "extinction": 0.11512925464970228,
+    "distance": 500
+  },
+  {
+    "name": "zero-density",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "extinction": 0,
+    "intensity": 36,
+    "distance": 500
+  },
+  {
+    "name": "short-clear",
+    "origin": [
+      -150,
+      0,
+      0
+    ],
+    "direction": [
+      1,
+      0,
+      0
+    ],
+    "sun": [
+      0.8,
+      0.6,
+      0
+    ],
+    "distance": 10,
+    "intensity": 36,
+    "extinction": 0.11512925464970228
+  }
+]

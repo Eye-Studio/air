@@ -49,19 +49,19 @@ function drive(args,direction,speed){
 test('actual forest Jolt: full membership, walking, trunk contact and huge-world rebase', {timeout:30000},async t=>{
  const Jolt=await(await import('jolt-physics')).default();
  const {apis,adapter:makeAdapter}=load(Jolt),metrics=[];
- await t.test('all 624 authored trunks remain real static bodies before interest pruning',()=>{
+ await t.test('all authored trunk segments remain real static bodies before interest pruning',()=>{
   const built=forest(apis,vector([0,0,0])),adapter=makeAdapter();
   try{
-   assert.equal(built.sceneObjects.length,624);assert.ok(built.sceneObjects.every(b=>b.type==='box'&&b.static&&b.renderable===false));
+   assert.equal(built.sceneObjects.length,3264);assert.ok(built.sceneObjects.every(b=>b.type==='box'&&b.static&&b.renderable===false));
    assert.equal(built.playerSphere.radius,apis.EnginePlayer.COLLISION_RADIUS);
    assert.equal(apis.EnginePlayer.GROUND_OFFSET,apis.EnginePlayer.COLLISION_RADIUS);
    assert.ok(Math.abs(length(built.playerSphere.pos)-R-apis.EnginePlayer.GROUND_OFFSET)<1e-8);
    const {args,interest}=argsFor(apis,built,vector([0,0,0]));args.dt=0;
    const result=adapter.stepBody(args),stats=adapter.getStats();
    assert.equal(adapter.ready,true);assert.equal(adapter.stub,false);assert.equal(result.backend,'jolt');
-   assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,625,'624 trunks plus planet tangent');
-   assert.deepEqual(Array.from(interest.sphereIndices),[0]);assert.ok(interest.objectIndices.length>0&&interest.objectIndices.length<64);
-   metrics.push({case:'full',trunks:624,staticBodies:stats.staticBodyIds.filter(id=>id!==null).length,interestTrunks:interest.objectIndices.length});
+   assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,3265,'all segments plus planet tangent');
+   assert.deepEqual(Array.from(interest.sphereIndices),[0]);assert.ok(interest.objectIndices.length>0&&interest.objectIndices.length<256);
+   metrics.push({case:'full',trees:built.forest.trees.length,segments:3264,staticBodies:stats.staticBodyIds.filter(id=>id!==null).length,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
  });
  await t.test('120 clear-space walking steps retain real ground contact and advance',()=>{
@@ -82,7 +82,7 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
    metrics.push({case:'walk',steps:120,advance,groundGap,groundContacts,minTrunkGap:minGap,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
  });
- for(const translated of [false,true])await t.test(`120 driven trunk-contact steps${translated?' after 1e9 world-offset rebases':''}`,()=>{
+ for(const rebased of [false,true])for(const translated of [false,true])await t.test(`120 driven trunk-contact steps${translated?' at1e9 offset':''}${rebased?' with matched out/back rebase':''}`,()=>{
   const center=vector(translated?[1e9,-1e9,1e9]:[0,0,0]),built=forest(apis,center),adapter=makeAdapter(),p=built.playerSphere;
   const sorted=built.sceneObjects.map((box,index)=>({box,index,d:length(sub(box.center,built.forest.anchor))})).sort((a,b)=>a.d-b.d),{box,index}=sorted[0];
   const base=add(box.center,box.axisY,-box.half.y),side=box.half.x+p.radius+.4;
@@ -94,7 +94,7 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
   if(translated)assert.ok(length(sub(box.center,center))>R-20&&length(adapter.getAnchor())===0);
   let wallContacts=0,minGap=Infinity,maxLocal=0,rebaseDistance=0;
   try{
-   if(translated){
+   if(rebased){
     const start={...p.pos};args.dt=0;adapter.stepBody(args);const before=adapter.getAnchor();
     p.pos=surfacePoint(add(start,box.axisX,220),center,p.radius+.02);args.playerUp=args.getBodyUp(p.pos);adapter.stepBody(args);
     rebaseDistance=length(sub(adapter.getAnchor(),before));assert.ok(rebaseDistance>180);
@@ -112,12 +112,14 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
    assert.ok(minGap>=-.001,`sphere/OBB penetration exceeds 1mm solver budget: ${minGap}`);assert.ok(finalGap<.02,`final contact gap ${finalGap}`);
    assert.ok(advance>.25&&advance<.5,`stopped approach ${advance}`);assert.ok(maxLocal<adapter.rebaseLimit);
    assert.equal(stats.contactPolicyError,null);assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,interest.objectIndices.length+1);
-   metrics.push({case:translated?'translated-trunk':'trunk',steps:120,wallContacts,minGap,finalGap,advance,maxLocal,rebaseDistance,interestTrunks:interest.objectIndices.length});
+   metrics.push({case:translated?'translated-trunk':'trunk',rebased,steps:120,wallContacts,minGap,finalGap,advance,maxLocal,rebaseDistance,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
  });
- const near=metrics.find(m=>m.case==='trunk'),far=metrics.find(m=>m.case==='translated-trunk');
- assert.ok(Math.abs(near.advance-far.advance)<.00001,'Huge translation must preserve the contact stopping position');
- assert.ok(Math.abs(near.finalGap-far.finalGap)<.00001);
+ for(const rebased of [false,true]){
+  const near=metrics.find(m=>m.case==='trunk'&&m.rebased===rebased),far=metrics.find(m=>m.case==='translated-trunk'&&m.rebased===rebased);
+  assert.ok(Math.abs(near.advance-far.advance)<.00001,'Huge translation with identical solver history must preserve the contact stopping position');
+  assert.ok(Math.abs(near.finalGap-far.finalGap)<.00001);
+ }
  t.diagnostic(JSON.stringify({solver:'installed jolt-physics WASM 1.1.0',playerProxy:'EnginePlayer sphere; not skeletal or capsule collision',
   collisionRadius:apis.EnginePlayer.COLLISION_RADIUS,groundOffset:apis.EnginePlayer.GROUND_OFFSET,metrics,
   scope:'Selected forest trunk and bounded tangent-ground contacts only; no renderer, FPS or native acceptance.'}));

@@ -28,6 +28,14 @@ export function packLocalFogFrame({viewport,view,frame,volume,sourceRadiance}){
   basis.forEach((axis,i)=>packet.set(project(axis),8+i*4));
   packet.set([Math.tan(frame.fov*Math.PI/360),volume.coreRadius,volume.extinction,1e7],20);
   packet.set(sourceRadiance,24);
+  if(frame.enableSun){
+    const sun=vec(frame.sunDir,'sun direction'),length=Math.hypot(...sun);
+    if(!(length>1e-8)||!Number.isFinite(frame.sunIntensity)||frame.sunIntensity<0)throw RangeError('Finite fog solar input required');
+    const direction=sun.map(v=>v/length);
+    basis.forEach((axis,i)=>{packet[11+i*4]=axis.reduce((sum,v,k)=>sum+v*direction[k],0);});
+    packet[27]=volume.axes[1].reduce((sum,v,k)=>sum+v*direction[k],0);
+    packet.set(project(direction),28);packet[31]=frame.sunIntensity;
+  }
   // rect contains integer bit patterns, not floats; validate only float fields.
   if(!packet.subarray(4).every(Number.isFinite))throw RangeError('Finite fog frame required');
   return packet;

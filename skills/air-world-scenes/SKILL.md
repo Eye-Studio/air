@@ -56,6 +56,11 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Dry forest candidate: ../../docs/forest-dry-solar-2026-11-09.md. Shared1088 tall
+bare trunks/52224tris/3264 physics bounds, fog2.5xdensity. Actual isolated
+mesh/fog GPU+Jolt checks pass; tree shadows/grass/ground bumps and ordinary
+image/FPS are OPEN. Historical624-tree captures are not new-scene acceptance.
+
 Fog/forest anchor precision: `../../docs/local-fog-frame-precision-2026-11-09.md`.
 Pack fog as (renderOrigin-center)+localCamera and static meshes as
 (anchor-renderOrigin)-localCamera before F32. Never add a small camera offset

@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Dry forest and solar fog candidate: docs/forest-dry-solar-2026-11-09.md.
+1088 bare tall curved trunks; dense boundary-aware single-scattering fog.
+Actual isolatedGPU/Jolt checks, not tree shadows/grass/ground/ordinaryFPS.
 Persistent FBX/animation bytes and SVG atlas fallback:
 `docs/static-model-cache-2026-11-09.md`. Bounded optional CacheStorage with
 conditional revalidation; not parsed-model/GPU/native cache. Mac forest retry open.

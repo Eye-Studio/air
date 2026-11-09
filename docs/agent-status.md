@@ -10,20 +10,36 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `38d29799d`, successful deploy `42536138987`;
-  see `docs/indirect-render-sample-tick-2026-11-09.md`. Render-owned indirect
-  serial is published; prior point-origin/energy correction and Forest retained.
+- Last verified public runtime `841648d82`, successful deploy `42617178140`;
+  see `docs/static-cache-release-2026-11-09.md`. FBX/SVG/relief transfer fixes
+  are now published; render-owned indirect sample serial and Forest retained.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Local HTTPS4173 serves app.12ab57fe08.js / character.2992f0436a.js,
-  built183.1s from dirty4187da646 before cache commitbc25aaba6. Trusted host
+- Local HTTPS4173 serves app.231469624d.js / character.b2ffaa6764.js,
+  built168.5s from dirty02e4629d2 before PNG/dryforest commits. Trusted host
   groundHTML/bundles/forestSVG return200. Root research remains different from
   public/selected main; this is NOT a new public or browser/FPS receipt.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Dry forest/solar fog and PNG work: docs/forest-dry-solar-2026-11-09.md,
+docs/static-model-cache-2026-11-09.md. FullNode84819exit0:5951PASS/38skip/0fail;
+separate immutable solarGPU receipt1PASS, sharedWGSL scalar8cases+actual merged
+forest GPUfixture PASS. Nativecheck78404exit0/16.14s, nativeforest9unitsPASS,
+allProassemblyPASS. Build76579exit0/168.5s, localHTMLnewrefs200. No browser/FPS
+or tree shadow claim. PNGcommit ec4f7d86d pushed; forest checkpoint next.
+WorkerGibbs01a1c048-cc61-7131-992d-4748be3c169a now owns NEWforest-ground.mjs+
+test only for user grass+small real terrain request. Not yet scene-integrated;
+coordinator must connect shared render/Jolt triangle field and native export,
+and then implement actual tree shadow visibility including fog. Do not fake
+shadows by proxy/decal/multiplying totalHDR. Keep original full goal active.
+
+Publication841648d82/Deploy42617178140 SUCCESS and exacttrustedpublicchecked.
+All4dataRUNstages CACHED; no repeat deployment or Telegram test. The previous
+main-based release paragraph below is historical, not still waiting.
 
 Current urgent cache/forest work: docs/static-model-cache-2026-11-09.md.
 User confirmed Mac Global relief deadline resolved. New report Rigid atlas

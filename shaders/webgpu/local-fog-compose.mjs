@@ -1,7 +1,8 @@
 import {createLocalFogVolumeWGSL} from './local-fog-volume.mjs';
-/** Constant incident-radiance single-scattering approximation; no multiple
- * scattering or shadowed volumetric lighting claim. Linear HDR, alpha exact. */
-export function createLocalFogComposeWGSL(){return createLocalFogVolumeWGSL()+`
+import {createLocalFogLightingWGSL} from './local-fog-lighting.mjs';
+/** Analytic extinction and bounded solar single scattering, before optics.
+ * No multiple scattering or geometry-shadowed volume claim. Alpha exact. */
+export function createLocalFogComposeWGSL(){return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL()+`
 struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f, optics:vec4f, source:vec4f, reserved:vec4f, };
 @group(0) @binding(0) var<uniform> frame:FogFrame;
 @group(0) @binding(1) var image:texture_2d<f32>;
@@ -16,6 +17,9 @@ struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f
  let metric=textureLoad(depth,p,0).w;let distance=select(frame.optics.w,metric,metric>0.0);
  let tau=localFogOpticalDepth(frame.origin.xyz,direction,distance,frame.optics.y,frame.optics.z);
  let transmission=exp(-tau);
- textureStore(output,p,vec4f(color.rgb*transmission+frame.source.rgb*(1.0-transmission),color.a));
+ let mu=(frame.forward.w+scale*(uv.x*frame.right.w+uv.y*frame.up.w))*cosine;
+ let scatter=localFogScatter(frame.origin.xyz,direction,distance,frame.optics.y,frame.optics.z,
+   frame.reserved.xyz,frame.reserved.w,frame.source.w,mu);
+ textureStore(output,p,vec4f(color.rgb*transmission+frame.source.rgb*(1.0-transmission)+scatter,color.a));
 }
 `;}

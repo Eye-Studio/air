@@ -50,6 +50,9 @@ test('all 74 historical files and eight source pins authenticate with exact revi
       }
     }
     if (pin.path === 'native/build.rs') {
+      const lighting=', "../shaders/webgpu/local-fog-lighting.mjs"';
+      assert.equal(source.split(lighting).length,2);
+      source=source.replace(lighting,'');
       const start='        let orbital_geometry = match',end='        let mut sources =';
       assert.equal(source.split(start).length,2);const a=source.indexOf(start),b=source.indexOf(end,a);assert.ok(b>a);
       assert.equal(sha(source.slice(a,b)),'1d5a9f20269678a94c40bf213b623e4f382e92fd171107604b8d1bf52edc8d6e');

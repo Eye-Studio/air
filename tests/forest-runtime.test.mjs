@@ -52,7 +52,7 @@ test('local fog composes linear HDR after metric depth and preserves metadata al
   pass.encode({...common,view:view('right',.032),viewport:{x:32,y:0,width:32,height:32}});
   assert.notEqual(writes[0].b,writes[1].b);assert.equal(copies.length,2);assert.deepEqual(copies[1][0].origin,[32,0,0]);assert.deepEqual(copies[1][2],[32,32]);
   assert.equal(groups[0].layout.entries[2].texture.sampleType,'unfilterable-float');
-  const code=createLocalFogComposeWGSL();assert.match(code,/color\.rgb\*transmission\+frame.source.rgb\*\(1.0-transmission\),color.a/);
+  const code=createLocalFogComposeWGSL();assert.match(code,/color\.rgb\*transmission\+frame.source.rgb\*\(1.0-transmission\)\+scatter,color.a/);
   assert.match(code,/frame.rect.xy\+gid.xy/);assert.doesNotMatch(code,/textureSample|displayTransfer|toneMap/);
   assert.throws(()=>pass.beginFrame(),/submitted or discarded/);
   await assert.rejects(pass.dispose(),/Discard local fog encoder/);

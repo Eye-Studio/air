@@ -37,3 +37,13 @@ test('fog frame rejects malformed projection and radiance instead of publishing 
   const a=input();a.viewport.x=0x7f800000;
   assert.equal(new Uint32Array(packLocalFogFrame(a).buffer)[0],a.viewport.x,'Integer rect bits must not be interpreted as nonfinite float data');
 });
+
+test('fog solar packet preserves physical angles through anisotropic volume coordinates',()=>{
+ const a=input();a.frame={fov:60,enableSun:true,sunDir:{x:3,y:4,z:0},sunIntensity:36};
+ const p=packLocalFogFrame(a);
+ assert.equal(p[11],0);assert.equal(p[15],Math.fround(.6));assert.equal(p[19],Math.fround(.8));
+ assert.deepEqual([...p.slice(28,31)],[.6/250,.8/40,0].map(Math.fround));
+ assert.equal(p[27],Math.fround(.8));assert.equal(p[31],36);
+ for(const sun of [{x:0,y:0,z:0},{x:NaN,y:1,z:0}])assert.throws(()=>packLocalFogFrame({...a,frame:{...a.frame,sunDir:sun}}));
+ assert.throws(()=>packLocalFogFrame({...a,frame:{...a.frame,sunIntensity:-1}}));
+});

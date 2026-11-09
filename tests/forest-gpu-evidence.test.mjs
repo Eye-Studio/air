@@ -7,13 +7,14 @@ import {decodeHalf} from '../tools/dof-prefilter-gpu.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {RIGID_PRO_SURFACE_WGSL} from '../shaders/webgpu/rigid-pro-surface.mjs';
 import {localFogTransmittance} from '../engine/world/local-fog-volume.mjs';
+import {restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 const root=new URL('../docs/evidence/forest-prototype-20261108/',import.meta.url);
 const load=name=>readFile(new URL(name,root));
 
 test('retained forest is actual geometry/raster/fog execution with independently authenticated sources and HDR',async()=>{
   const report=JSON.parse(await load('report.json'));assert.equal(report.executionPassed,true);assert.deepEqual(report.errors,[]);
   for(const [name,pin]of Object.entries(report.pins)){const raw=await load(name);assert.equal(raw.length,pin.bytes);assert.equal(createHash('sha256').update(raw).digest('hex'),pin.sha256);}
-  assert.equal((await load('fog.wgsl')).toString(),createLocalFogComposeWGSL());assert.equal((await load('rigid.wgsl')).toString(),RIGID_PRO_SURFACE_WGSL);
+  assert.equal((await load('fog.wgsl')).toString(),restoreConstantSourceFog(createLocalFogComposeWGSL()));assert.equal((await load('rigid.wgsl')).toString(),RIGID_PRO_SURFACE_WGSL);
   const fixture=JSON.parse(await load('fixture.json'));assert.equal(fixture.trees,624);assert.equal(fixture.triangles,46176);
   assert.equal(report.frontFace,'cw');assert.ok(report.treePixels>60000);assert.equal(report.resourcesAfterDispose,0);
   assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);assert.match(report.scope,/synthetic local ground/);

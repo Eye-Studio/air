@@ -5,6 +5,15 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  const solarFog=`        localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
+          sourceRadiance:[0,0,0]});`;
+  if(source.includes(solarFog)){
+    assert.equal(source.split(solarFog).length,2);
+    source=source.replace(solarFog,`        const up=volume.axes[1],sun=frame.sunDir,altitude=sun?up[0]*sun.x+up[1]*sun.y+up[2]*sun.z:0;
+        const sky=frame.enableSun?Math.max(0,(frame.sunIntensity??0)/36)*Math.max(.02,altitude):.01;
+        localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
+          sourceRadiance:[.10*sky+.002,.13*sky+.003,.15*sky+.004]});`);
+  }
   const requiredAtlas="const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal,required:true});";
   if(source.includes(requiredAtlas)){
     assert.equal(source.split(requiredAtlas).length,2);

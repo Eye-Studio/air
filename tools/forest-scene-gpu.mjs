@@ -14,6 +14,7 @@ import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs
 import {localFogTransmittance} from '../engine/world/local-fog-volume.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {fogScatterReference} from '../tests/helpers/local-fog-scatter-reference.mjs';
 
 const W=512,H=320,sha=b=>createHash('sha256').update(b).digest('hex');
 const backgroundSource=`
@@ -56,7 +57,7 @@ export async function run([dawn,output]){
  const pitch=5*Math.PI/180,localForward=[0,-Math.sin(pitch),Math.cos(pitch)],localUp=[0,Math.cos(pitch),Math.sin(pitch)];
  const view={renderOrigin:{...forest.anchor},camPos:xyz(world([0,2,0])),camRight:xyz(axes[0]),camUp:xyz(world(localUp)),camForward:xyz(world(localForward)),width:W,height:H,x:0,y:0,viewId:'mono'};
  const sunRaw=world([-.35,.8,-.45]),sunLength=Math.hypot(...sunRaw),frame={fov:80,renderWidth:W,renderHeight:H,resetMotionBlur:true,enableSun:true,sunIntensity:8,sunDir:xyz(sunRaw.map(v=>v/sunLength))};
- const sourceRadiance=[.10,.13,.15];
+ const sourceRadiance=[0,0,0];
  await save('fixture.json',JSON.stringify({width:W,height:H,sceneSeed:42,anchor:forest.anchor,axes,fog:forest.fog,trees:forest.trees.length,
   vertices:mesh.positions.length/3,triangles:mesh.indices.length/3,view,frame,sourceRadiance,frontFace:'cw',paletteHex:hex},null,2));
  await save('background.wgsl',backgroundSource);await save('rigid.wgsl',RIGID_PRO_SURFACE_WGSL);await save('fog.wgsl',createLocalFogComposeWGSL());
@@ -100,7 +101,7 @@ export async function run([dawn,output]){
    capture('before-fog.bin',color,8);capture('depth.bin',hit,16);capture('material.bin',material,8);
    fog.beginFrame();fog.encode({encoder,color,depth:hit,viewport:{x:0,y:0,width:W,height:H},view,frame,volume:forest.fog,sourceRadiance});
    capture('after-fog.bin',color,8);capture('after-depth.bin',hit,16);capture('after-material.bin',material,8);
-   device.queue.submit([encoder.finish()]);submitted=true;ticket.commit();await device.queue.onSubmittedWorkDone();
+   device.queue.submit([encoder.finish()]);submitted=true;ticket.commit();await fog.afterSubmit(encoder);await device.queue.onSubmittedWorkDone();
    const validation=await device.popErrorScope();scoped=false;assert.equal(validation,null,validation?.message);assert.deepEqual(errors,[]);assert.equal(fogPacket?.length,128);await save('fog-frame.bin',fogPacket);
    const raw={};for(const [name,buffer]of Object.entries(reads)){await buffer.mapAsync(GPUMapMode.READ);try{raw[name]=Buffer.from(new Uint8Array(buffer.getMappedRange()));}finally{buffer.unmap();}await save(name,raw[name]);}
    assert.deepEqual(raw['depth.bin'],raw['after-depth.bin']);assert.deepEqual(raw['material.bin'],raw['after-material.bin']);
@@ -115,7 +116,10 @@ export async function run([dawn,output]){
     assert.ok([...before,...after].every(Number.isFinite));if(before.some((v,c)=>v!==after[c]))changedPixels++;
     const x=i%W,y=Math.floor(i/W);if(x%32===16&&y%32===16){
      const uv=[(x+.5-W/2)/H,(H/2-y-.5)/H],d=world(localForward.map((v,c)=>v+tan*(uv[0]*(c===0?1:0)+uv[1]*localUp[c]))),length=Math.hypot(...d),direction=d.map(v=>v/length);
-     const transmission=localFogTransmittance(forest.fog,camera,direction,distance>0?distance:1e7),expected=before.map((v,c)=>v*transmission+sourceRadiance[c]*(1-transmission));
+     const transmission=localFogTransmittance(forest.fog,camera,direction,distance>0?distance:1e7);
+     const sun=['x','y','z'].map(k=>frame.sunDir[k]);
+     const scatter=fogScatterReference(forest.fog,camera,direction,distance>0?distance:1e7,sun,frame.sunIntensity);
+     const expected=before.map((v,c)=>v*transmission+sourceRadiance[c]*(1-transmission)+scatter[c]);
      after.forEach((v,c)=>{const e=Math.abs(v-expected[c]);maxFogError=Math.max(maxFogError,e);assert.ok(e<=.00003+.002*Math.abs(expected[c]),`fog pixel ${x},${y}: ${e}`);});probes.push({x,y,distance,transmission,before,after,expected});
     }
    }
@@ -124,7 +128,7 @@ export async function run([dawn,output]){
    for(const name of ['before','after']){const png=new PNG({width:W,height:H}),b=raw[name+'-fog.bin'];for(let i=0;i<W*H;i++){for(let c=0;c<3;c++){const v=Math.max(0,decodeHalf(b.readUInt16LE(i*8+c*2)));png.data[i*4+c]=Math.round(255*Math.min(1,Math.pow(v/(v+1),.4545)));}png.data[i*4+3]=255;}await save(name+'-fog.png',PNG.sync.write(png));}
    result={executionPassed:true,width:W,height:H,treePixels,skyPixels,groundPixels,changedPixels,maxFogError,probeCount:probes.length,
     frontFace:'cw',adapter:adapter.info.description,errors,qualityAccepted:false,performanceAccepted:false,ordinaryAccepted:false,
-    scope:'Actual isolated forest mesh and constant-source local fog; synthetic local ground/sky. No planet, browser frame, native parity, shadowed in-scattering or FPS acceptance.',displayTransfer:'pow(max(HDR,0)/(max(HDR,0)+1), .4545); no exposure'};
+    scope:'Actual isolated dry forest mesh and solar-scattering local fog; synthetic local ground/sky. No planet, browser frame, native parity, tree-shadowed in-scattering or FPS acceptance.',displayTransfer:'pow(max(HDR,0)/(max(HDR,0)+1), .4545); no exposure'};
   }catch(error){failure=error;}
   const cleanup=[];if(ticket&&!submitted)try{ticket.discard();}catch(e){cleanup.push(e);}
   try{await device.queue.onSubmittedWorkDone();}catch(e){cleanup.push(e);}

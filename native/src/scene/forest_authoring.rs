@@ -126,7 +126,7 @@ impl ForestAsset {
             "Forest frame/player",
         )?;
         require(
-            !p.colliders.is_empty() && p.colliders.len() <= 2048,
+            !p.colliders.is_empty() && p.colliders.len() <= 4096,
             "Forest collider budget",
         )?;
         for c in &p.colliders {
@@ -302,9 +302,9 @@ mod tests {
         let scene=super::super::ActiveScene::new(super::super::GameSceneKind::Forest);
         assert_eq!(scene.kind(), super::super::GameSceneKind::Forest);
         let super::super::ActiveScene::Planet(p)=&scene else {panic!("forest planet")};
-        assert_eq!(p.boxes.len(),624);
-        assert_eq!(p.box_physics.len(),624);
-        assert_eq!(p.collider_roles.len(),624);
+        assert_eq!(p.boxes.len(),3264);
+        assert_eq!(p.box_physics.len(),3264);
+        assert_eq!(p.collider_roles.len(),3264);
         assert!(p.terrain.is_none()&&p.lake.is_none()&&p.ring.is_none());
         assert_eq!(scene.to_gpu().box_count,0);
         let center=p.render_origin.add(p.surface_player_center().unwrap());
@@ -313,9 +313,9 @@ mod tests {
     #[test]
     fn shared_factory_asset_has_all_collision_and_render_data() {
         let f = ForestAsset::shared().unwrap();
-        assert_eq!(f.colliders.len(), 624);
-        assert_eq!(f.mesh.source_triangle_count, 46176);
-        assert_eq!(f.mesh.vertices.len(), 138528 * 8);
+        assert_eq!(f.colliders.len(), 3264);
+        assert_eq!(f.mesh.source_triangle_count, 52224);
+        assert_eq!(f.mesh.vertices.len(), 156672 * 8);
         assert_eq!(f.player_radius, 0.36);
         assert_eq!(f.palette_rgba.len(), 32);
         assert_eq!(f.fog.radii, [250., 40., 250.]);
