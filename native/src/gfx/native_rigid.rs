@@ -13,6 +13,64 @@ use crate::{
         ActiveScene,
     },
 };
+
+fn rocket_ambient(lighting: &FrameState, radial_dot_sun: f64) -> [f32; 4] {
+    let scale = if lighting.enable_sun > 0.5 && lighting.enable_atmosphere > 0.5 {
+        let t = ((radial_dot_sun + 0.1) / 0.3).clamp(0., 1.);
+        let daylight = (t * t * (3. - 2. * t)) as f32;
+        (lighting.sun_intensity / 36.).clamp(0., 1.)
+            * lighting.atmosphere_density.clamp(0., 1.)
+            * daylight
+    } else {
+        0.
+    };
+    [0.012 * scale, 0.015 * scale, 0.02 * scale, 0.]
+}
+
+#[cfg(test)]
+mod upload_tests {
+    #[test]
+    fn rocket_ambient_tracks_daylight_without_night_fill() {
+        let lighting = super::FrameState {
+            enable_sun: 1., enable_atmosphere: 1.,
+            sun_intensity: 36., atmosphere_density: 1.,
+            ..Default::default()
+        };
+        for height in [-1., -0.2, -0.1] {
+            assert_eq!(super::rocket_ambient(&lighting, height), [0.; 4]);
+        }
+        for height in [0.2, 0.5, 1.] {
+            assert_eq!(super::rocket_ambient(&lighting, height), [0.012, 0.015, 0.02, 0.]);
+        }
+        for (height, daylight) in [(-0.025, 0.15625), (0.05, 0.5), (0.125, 0.84375)] {
+            let actual = super::rocket_ambient(&lighting, height);
+            for (value, base) in actual.into_iter().zip([0.012, 0.015, 0.02, 0.]) {
+                assert!((value - base * daylight).abs() < 1e-8);
+            }
+        }
+    }
+    #[test]
+    fn rocket_ambient_gates_and_clamps_sun_and_atmosphere() {
+        for (sun, atmosphere, intensity, density, scale) in [
+            (0., 1., 36., 1., 0.),
+            (1., 0., 36., 1., 0.),
+            (1., 1., 0., 1., 0.),
+            (1., 1., -36., 1., 0.),
+            (1., 1., 36., 0., 0.),
+            (1., 1., 36., -1., 0.),
+            (1., 1., 18., 0.5, 0.25),
+            (1., 1., 72., 2., 1.),
+        ] {
+            let lighting = super::FrameState {
+                enable_sun: sun, enable_atmosphere: atmosphere,
+                sun_intensity: intensity, atmosphere_density: density,
+                ..Default::default()
+            };
+            assert_eq!(super::rocket_ambient(&lighting, 1.),
+                [0.012 * scale, 0.015 * scale, 0.02 * scale, 0.]);
+        }
+    }
+}
 pub struct NativeRigid {
     pub pass: RigidPass,
     pub plume: super::rocket_plume::PlumePass,
@@ -153,7 +211,7 @@ impl NativeRigid {
         frame[32..48].copy_from_slice(&model);
         frame[52..56].copy_from_slice(&[sun.x as f32, sun.y as f32, sun.z as f32, 0.65]);
         frame[56..60].copy_from_slice(&[light, light * 0.98, light * 0.94, 0.]);
-        frame[60..64].copy_from_slice(&[0.012, 0.015, 0.02, 0.]);
+        frame[60..64].copy_from_slice(&rocket_ambient(lighting, p.normalize().dot(sun)));
         let previous = self
             .previous
             .as_ref()
