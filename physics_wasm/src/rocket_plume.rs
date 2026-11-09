@@ -47,6 +47,15 @@ pub struct PlumeParticle {
     pub smoke: bool,
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct PlumeLight {
+    pub p0: [f64; 3],
+    pub p1: [f64; 3],
+    pub radius: f64,
+    pub emission: f64,
+    pub color: [f64; 3],
+}
+
 #[derive(Clone, Debug)]
 struct SmokeParticle {
     position: Vec3,
@@ -75,6 +84,7 @@ pub struct RocketPlume {
     time: f64,
     serial: u64,
     last: Option<LastFrame>,
+    persistent_smoke: bool,
 }
 
 impl RocketPlume {
@@ -91,7 +101,15 @@ impl RocketPlume {
             time: 0.0,
             serial: 0,
             last: None,
+            persistent_smoke: false,
         })
+    }
+
+    pub fn enable_persistent_smoke(&mut self) -> Result<(), String> {
+        if self.last.is_some() || !self.smoke.is_empty() { return Err("Smoke policy requires a fresh plume".into()); }
+        self.lifetime = 90.;self.smoke_per_second = 16.;self.max_smoke = 192;
+        self.persistent_smoke = true;
+        Ok(())
     }
 
     pub fn advance(
@@ -129,7 +147,7 @@ impl RocketPlume {
 
         for p in &mut candidate.smoke {
             p.position = p.position.add(p.velocity.scale(dt));
-            p.radius += dt * 0.8;
+            p.radius += dt * if self.persistent_smoke { 0.35 } else { 0.8 };
             if let Some(ground) = ground_radius {
                 let distance = p.position.norm();
                 if distance < ground + p.radius {
@@ -148,7 +166,20 @@ impl RocketPlume {
             candidate.carry -= count as f64;
             for _ in 0..count {
                 if candidate.smoke.len() >= self.max_smoke {
-                    break;
+                    if !self.persistent_smoke || candidate.smoke.len() < 2 { break; }
+                    // Coarsen the oldest cloud instead of stopping new smoke birth.
+                    let old = candidate.smoke.remove(0);
+                    let next = &mut candidate.smoke[0];
+                    let a = old.radius.powi(3);let b = next.radius.powi(3);let total = a+b;
+                    next.position = old.position.scale(a/total).add(next.position.scale(b/total));
+                    next.velocity = old.velocity.scale(a/total).add(next.velocity.scale(b/total));
+                    next.age = (old.age*a+next.age*b)/total;
+                    next.opacity = (old.opacity*a+next.opacity*b)/total;
+                    next.radius = total.cbrt();
+                    if let Some(ground)=ground_radius {
+                        let norm=next.position.norm();
+                        if norm<ground+next.radius {next.position=next.position.scale((ground+next.radius)/norm.max(1.));}
+                    }
                 }
                 let index = (candidate.serial as usize) % self.nozzles.len();
                 candidate.serial = candidate.serial.wrapping_add(1);
@@ -160,8 +191,8 @@ impl RocketPlume {
                         .add(wind_v)
                         .add(radial.scale(3.0)),
                     age: 0.0,
-                    radius: 0.7,
-                    opacity: 0.22 * snapshot[14].min(1.0),
+                    radius: if self.persistent_smoke { 1.8 } else { 0.7 },
+                    opacity: (if self.persistent_smoke { 0.88 } else { 0.22 }) * snapshot[14].min(1.0),
                 });
             }
         } else {
@@ -238,6 +269,48 @@ impl RocketPlume {
     }
 
     /// `(smoke_count, flame_count)`.
+    /// One finite emitter per nozzle, from the same accepted state as particles.
+    pub fn lights(&self, origin: [f64; 3], body_radius: f64) -> Result<Vec<PlumeLight>, String> {
+        if !origin.iter().all(|v| v.is_finite()) || !body_radius.is_finite() || body_radius <= 0. {
+            return Err("Invalid plume light origin or body radius".into());
+        }
+        let Some(last) = self.last.as_ref().filter(|last| last.active) else { return Ok(Vec::new()); };
+        let direction = Vec3::new(-last.snapshot[7], -last.snapshot[8], -last.snapshot[9]);
+        if (direction.norm() - 1.).abs() > 1e-5 {
+            return Err("Invalid exhaust direction".into());
+        }
+        let power = (last.snapshot[11] / self.nominal_thrust_n).clamp(0., 1.);
+        let extent = power.sqrt();
+        let surface = body_radius + 0.05;
+        let offset = Vec3::new(origin[0], origin[1], origin[2]);
+        let mut lights = Vec::with_capacity(self.nozzles.len());
+        for nozzle in &self.nozzles {
+            let start = nozzle_position(&last.snapshot, &last.attitude, *nozzle);
+            let r = start.norm();
+            let c = (r - surface) * (r + surface);
+            let b = start.dot(direction);
+            let discriminant = b * b - c;
+            if ![r,c,b,discriminant].iter().all(|v| v.is_finite()) {
+                return Err("Nonfinite plume light intersection".into());
+            }
+            if c <= 0. { continue; }
+            let mut distance = 14. * extent;
+            if b < 0. && discriminant >= 0. {
+                distance = distance.min(c / (-b + discriminant.sqrt()));
+            }
+            if distance < 0.001 { continue; }
+            let p0 = start.sub(offset);
+            let p1 = start.add(direction.scale(distance)).sub(offset);
+            if !p0.is_finite() || !p1.is_finite() { return Err("Nonfinite plume light rebase".into()); }
+            lights.push(PlumeLight {
+                p0: [p0.x,p0.y,p0.z], p1: [p1.x,p1.y,p1.z],
+                radius: 0.85 * (0.5 + 0.5 * extent), emission: 3.5 * power,
+                color: [1.,0.32,0.03],
+            });
+        }
+        Ok(lights)
+    }
+
     pub fn counts(&self) -> (usize, usize) {
         let flame = if self.last.as_ref().map(|l| l.active).unwrap_or(false) {
             self.nozzles.len() * FLAME_PER_NOZZLE
@@ -254,6 +327,56 @@ impl RocketPlume {
         self.time = 0.0;
         self.serial = 0;
     }
+}
+
+/// Bounded single-scatter approximation for billboard kernels, not a fluid solver.
+pub fn shade_smoke_particles(particles: &[PlumeParticle], lights: &[PlumeLight],
+    eye: [f64;3], body_radius: f64, sun: [f64;3], sun_intensity: f64) -> Result<Vec<PlumeParticle>,String> {
+    if particles.len()>512 || lights.len()>MAX_NOZZLES || !eye.iter().all(|v|v.is_finite())
+        || !body_radius.is_finite() || body_radius<=0. || !sun.iter().all(|v|v.is_finite())
+        || !sun_intensity.is_finite() || sun_intensity<0. {
+        return Err("Invalid smoke lighting frame".into());
+    }
+    let sun=Vec3::new(sun[0],sun[1],sun[2]);let sun_length=sun.norm();
+    if sun_length<1e-8 || !sun_length.is_finite() { return Err("Invalid smoke Sun direction".into()); }
+    let sun=sun.scale(1./sun_length);let eye=Vec3::new(eye[0],eye[1],eye[2]);
+    let phase=|cos:f64| { let g=0.25; (1.-g*g)/(4.*std::f64::consts::PI*(1.+g*g-2.*g*cos.clamp(-1.,1.)).powf(1.5)) };
+    for light in lights {
+        if !light.p0.iter().chain(light.p1.iter()).chain(light.color.iter()).all(|v|v.is_finite())
+            || !light.radius.is_finite() || light.radius<=0. || !light.emission.is_finite() || light.emission<0.
+            || light.color.iter().any(|v|*v<0.) { return Err("Invalid smoke emitter".into()); }
+    }
+    let mut output=Vec::with_capacity(particles.len());
+    for particle in particles {
+        if !particle_finite(particle)||particle.radius<=0.||!(0. ..=1.).contains(&particle.opacity)
+            ||particle.color.iter().any(|v|*v<0.||*v>65504.) { return Err("Invalid smoke particle".into()); }
+        let mut p=particle.clone();let position=Vec3::new(p.position[0],p.position[1],p.position[2]);
+        if p.smoke {
+            let ray=position.sub(eye);let ray_length=ray.norm();
+            let view=ray.scale(1./ray_length.max(1e-8));
+            let height=position.norm()-body_radius;let b=position.dot(sun);
+            let eclipsed=b<0.&&b*b>=height*(2.*body_radius+height);
+            let solar=if eclipsed {0.} else {sun_intensity*0.06*phase(view.dot(sun))};
+            let mut incident=[solar,solar*0.98,solar*0.94];
+            for light in lights {
+                let a=Vec3::new(light.p0[0],light.p0[1],light.p0[2]);
+                let b=Vec3::new(light.p1[0],light.p1[1],light.p1[2]);
+                let segment=b.sub(a);let length=segment.norm();if length<1e-4 {continue;}
+                let axis=segment.scale(1./length);let ap=a.sub(position);let x0=ap.dot(axis);
+                let d=ap.sub(axis.scale(x0)).norm().max(light.radius);
+                let integral=(((x0+length)/d).atan()-(x0/d).atan())/d;
+                let omega=(2.*light.radius*integral).clamp(0.,4.*std::f64::consts::PI);
+                let to_source=a.add(segment.scale(0.5)).sub(position);let distance=to_source.norm();
+                let weight=omega*phase(view.dot(to_source.scale(1./distance.max(1e-8))))*light.emission;
+                for i in 0..3 {incident[i]+=light.color[i]*weight;}
+            }
+            for i in 0..3 {p.color[i]*=incident[i];}
+        }
+        let relative=position.sub(eye);p.position=[relative.x,relative.y,relative.z];
+        if !particle_finite(&p)||p.color.iter().any(|v|*v<0.||*v>65504.) {return Err("Smoke radiance exceeds HDR range".into());}
+        output.push(p);
+    }
+    Ok(output)
 }
 
 struct Candidate {

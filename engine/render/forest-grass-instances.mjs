@@ -21,7 +21,7 @@ export function createForestGrassInstances({patch,seed=0x47524153,enabled=false,
   const origin=[x*Q.tileMeters,0,z*Q.tileMeters],data=[];
   // Candidate RNG consumption is fixed even if the patch rejects a point.
   for(let rank=0;rank<Q.instancesPerTile;rank++){
-   const px=Math.fround(random()*Q.tileMeters),pz=Math.fround(random()*Q.tileMeters),height=profile==='dense'?.18+random()*.32:.14+random()*.24,width=profile==='dense'?.03+random()*.03:.018+random()*.022,angle=random()*Math.PI;
+   const px=Math.fround(random()*Q.tileMeters),pz=Math.fround(random()*Q.tileMeters),height=profile==='dense'?.22+random()*.43:.14+random()*.24,width=profile==='dense'?.045+random()*.045:.018+random()*.022,angle=random()*Math.PI;
    const groundHeight=queryHeight(origin[0]+px,origin[2]+pz);
    if(groundHeight===null||groundHeight===undefined)continue;
    if(!Number.isFinite(groundHeight))throw RangeError('Grass patch returned nonfinite height');
@@ -39,7 +39,7 @@ export function createForestGrassInstances({patch,seed=0x47524153,enabled=false,
    if(!started)throw Error('Begin grass instance frame before selection');
    const far=Math.min(Q.farMeters,visibilityMeters),candidates=[];
    if(far===0)return {tiles:[],instances:0,triangles:0,builtTiles:0,residentBytes:cache.size*Q.instancesPerTile*Q.instanceBytes};
-   const minY=patch.mesh?.bounds?.min?.y??-Infinity,maxY=(patch.mesh?.bounds?.max?.y??Infinity)+(profile==='dense'?.5:.4);
+   const minY=patch.mesh?.bounds?.min?.y??-Infinity,maxY=(patch.mesh?.bounds?.max?.y??Infinity)+(profile==='dense'?.65:.4);
    const verticalDistance=Math.max(minY-cameraLocal[1],0,cameraLocal[1]-maxY);
    const [cx,,cz]=cameraLocal,forwardLength=forwardLocal?Math.hypot(forwardLocal[0],forwardLocal[2]):0;
    for(let z=Math.floor((cz-far)/Q.tileMeters);z<=Math.floor((cz+far)/Q.tileMeters);z++)for(let x=Math.floor((cx-far)/Q.tileMeters);x<=Math.floor((cx+far)/Q.tileMeters);x++){
@@ -51,7 +51,7 @@ export function createForestGrassInstances({patch,seed=0x47524153,enabled=false,
     const dx=tx+Q.tileMeters/2-cx,dz=tz+Q.tileMeters/2-cz;
     if(forwardLength>1e-9&&fovRadians<2*Math.PI&&(dx*(forwardLocal[0]/forwardLength)+dz*(forwardLocal[2]/forwardLength))
       <Math.cos(fovRadians/2)*Math.hypot(dx,dz)-Q.tileMeters*Math.SQRT2)continue;
-    const padding=profile==='dense'?.06:.05;
+    const padding=profile==='dense'?.09:.05;
     const bounds={min:[tx-padding,minY,tz-padding],max:[tx+Q.tileMeters+padding,maxY,tz+Q.tileMeters+padding]};
     if(!isVisible(bounds))continue;
     candidates.push({x,z,key:`${x}:${z}`,distance});

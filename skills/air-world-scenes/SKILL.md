@@ -55,6 +55,10 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Fuller dense grass: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
+22..65cm height/4.5..9cm half-width at unchanged36tufts/m2,32768instance and
+65536triangle caps; expand conservative tile bounds too. Standard profile RNG
+and bytes unchanged. Actual forest fixture covers more near pixels; not game FPS.
 Manual-focus demand: docs/disabled-feature-demand-2026-11-06.md. Only automatic
 focus scans scene intersections; shared forward/character visibility preparation
 must remain outside the guard. Preserve re-enable smoothing, cap/hidden player,

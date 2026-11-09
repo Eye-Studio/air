@@ -30,7 +30,9 @@ function vector(value, min, max, label) {
  * WebGPU clip depth [0,1], less-equal. Unit orthogonal cameraRight/cameraUp.
  * Bounds: |position|<=1e7, 0<radius<=1e5, |VP element|<=1e10, opacity [0,1].
  * Colors are unexposed linear RGB: flame [0,65504] emissive HDR, smoke [0,1]
- * authored lit color/coverage. No gamma, exposure, atmospheric simulation or lights.
+ * authored lit color/coverage. litSmoke accepts prelit HDR smoke up to65504 and
+ * uses analytic Beer coverage through each kernel; lighting stays in shared Rust.
+ * No gamma, exposure, atmospheric simulation or GPU light loops here.
  * Caller emits smoke only in atmosphere. Approximate center-depth back-to-front
  * sorting; intersecting billboards are not order-independent volumetric transport.
  * Borrow matching single-sample attachments: rgba16float(default)/rgba8unorm/
@@ -39,9 +41,10 @@ function vector(value, min, max, label) {
  */
 export async function createRocketPlumePass(device, {
   format = 'rgba16float', depthFormat = 'depth32float',
-  metricDepth=false,allowMultipleViewsPerEncoder=false,
+  metricDepth=false,allowMultipleViewsPerEncoder=false,litSmoke=false,
 } = {}) {
   if(typeof metricDepth!=='boolean'||typeof allowMultipleViewsPerEncoder!=='boolean')throw TypeError('Rocket plume options');
+  if(typeof litSmoke!=='boolean')throw TypeError('Rocket plume litSmoke');
   if (!['rgba16float', 'rgba8unorm', 'bgra8unorm'].includes(format)
     || !['depth32float', 'depth24plus'].includes(depthFormat))
     throw new RangeError('Rocket plume attachment formats');
@@ -50,7 +53,7 @@ export async function createRocketPlumePass(device, {
   if ((device.limits?.maxBufferSize ?? 268435456) < MAX_ROCKET_PLUME_PARTICLES * STRIDE
     || (device.limits?.maxUniformBufferBindingSize ?? 65536) < UNIFORM_BYTES)
     throw new RangeError('Rocket plume device buffer limits');
-  const module = device.createShaderModule({ label: 'rocket-plume', code: createRocketPlumeWGSL({metricDepth}) });
+  const module = device.createShaderModule({ label: 'rocket-plume', code: createRocketPlumeWGSL({metricDepth,litSmoke}) });
   if (module.getCompilationInfo) {
     const errors = (await module.getCompilationInfo()).messages.filter(m => m.type === 'error');
     if (errors.length) throw new Error(`Rocket plume WGSL: ${errors.map(m => m.message).join('; ')}`);
@@ -129,7 +132,7 @@ export async function createRocketPlumePass(device, {
       const position = vector(p.position, -1e7, 1e7, 'position');
       const radius = bounded(p.radius, 0, 1e5, 'radius');
       if (Math.fround(radius) <= 0) throw new RangeError('Rocket plume positive f32 radius');
-      const color = vector(p.color, 0, p.kind === 'flame' ? 65504 : 1, 'linear color');
+      const color = vector(p.color, 0, p.kind === 'flame' || litSmoke ? 65504 : 1, 'linear color');
       const opacity = bounded(p.opacity, 0, 1, 'opacity');
       const z = vp[2] * position[0] + vp[6] * position[1] + vp[10] * position[2] + vp[14];
       const w = vp[3] * position[0] + vp[7] * position[1] + vp[11] * position[2] + vp[15];

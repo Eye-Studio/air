@@ -51,13 +51,17 @@ test('dense geometry has 3x candidates, identical prefix positions, taller/wider
  for(let i=0;i<tile.count;i++){
   const offset=i*8,[x,y,z,height,width,c,s,rank]=tile.data.subarray(offset,offset+8);
   assert.ok(x>=0&&x<8&&z>=0&&z<8);assert.equal(y,.25);
-  assert.ok(height>=Math.fround(.18)&&height<=Math.fround(.5));
-  assert.ok(width>=Math.fround(.03)&&width<=Math.fround(.06));
+  assert.ok(height>=Math.fround(.22)&&height<=Math.fround(.65));
+  assert.ok(width>=Math.fround(.045)&&width<=Math.fround(.09));
   assert.equal(rank,Math.fround((i+.5)/2304));
   assert.ok(Math.abs(c*c+s*s-1)<2e-7);
   if(i<standard.count){
    const old=standard.data.subarray(offset,offset+8);
    for(const k of [0,1,2,5,6])assert.equal(tile.data[offset+k],old[k]);
+   // Recover the same random samples from the frozen standard dimensions.
+   const heightSample=(old[3]-.14)/.24,widthSample=(old[4]-.018)/.022;
+   assert.ok(Math.abs(height-(.22+heightSample*.43))<6e-8);
+   assert.ok(Math.abs(width-1.5*(.03+widthSample*.03))<1e-8);
    for(let vertex=0;vertex<mesh.vertices.length;vertex+=8){
     const px=mesh.vertices[vertex],py=mesh.vertices[vertex+1],pz=mesh.vertices[vertex+2];
     // Same transform as the production vertex shader, before distance fading.
@@ -66,8 +70,8 @@ test('dense geometry has 3x candidates, identical prefix positions, taller/wider
     if(py)assert.ok(py*height>py*old[3]);
    }
   }
-  const box=bounds.find(box=>box.min[0]===tile.origin[0]-.06&&box.min[2]===tile.origin[2]-.06);
-  assert.ok(box);assert.ok(y+height<=box.max[1]);
+  const box=bounds.find(box=>box.min[0]===tile.origin[0]-.09&&box.min[2]===tile.origin[2]-.09);
+  assert.ok(box);assert.equal(box.max[1],.25+.65);assert.ok(y+height<=box.max[1]);
   assert.ok(tile.origin[0]+x-width>=box.min[0]&&tile.origin[0]+x+width<=box.max[0]);
   assert.ok(tile.origin[2]+z-width>=box.min[2]&&tile.origin[2]+z+width<=box.max[2]);
  }

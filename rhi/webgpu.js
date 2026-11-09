@@ -1227,7 +1227,7 @@ async function createWebGPURHI(canvas, {
       async prepareRocketPlume(){
         mutableRigidResources();
         if(!rocketPlumePreparation)rocketPlumePreparation=onStage('Rocket plume',
-          ()=>window.EngineRocketPlume.create(device,{metricDepth:true,allowMultipleViewsPerEncoder:true}));
+          ()=>window.EngineRocketPlume.create(device,{metricDepth:true,allowMultipleViewsPerEncoder:true,litSmoke:true}));
         const created=await rocketPlumePreparation;
         if(disposed){created.dispose();throw Error('Rocket plume closed during creation');}
         rocketPlumePass=created;

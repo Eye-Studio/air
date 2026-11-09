@@ -11,7 +11,8 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
       const flight=getFlight(),snapshot=flight.vehicle.snapshot.slice();
       const particles=getPlume?.particles([0,0,0])??null;
       const attitude=structuredClone(flight.attitude),pending=new Map();let closed=false;
-      const lights=rocketExhaustLights({snapshot,attitude,nozzles,nominalThrustN,bodyRadius});
+      const lights=getPlume?.lights ? getPlume.lights([0,0,0],bodyRadius)
+        : rocketExhaustLights({snapshot,attitude,nozzles,nominalThrustN,bodyRadius});
       const captured={
         lightsForOrigin(origin){
           if(disposed||closed)throw Error('Rocket rigid frame expired');
@@ -52,7 +53,8 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
         const height=view.height??view.resolutionHeight??frame.renderHeight;
         return {viewProjection:makeViewProjection(view,frame.fov,width/height),
           cameraRight:vector(view.camRight),cameraUp:vector(view.camUp),
-          particles:particles.map(p=>({...p,position:p.position.map((v,i)=>v-origin[i])}))};
+          particles:getPlume?.shadeParticles ? getPlume.shadeParticles(particles,lights,origin,bodyRadius,frame)
+            : particles.map(p=>({...p,position:p.position.map((v,i)=>v-origin[i])}))};
       };
       return captured;
     },
