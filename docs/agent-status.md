@@ -1,11 +1,21 @@
 # Current Agent Handoff
 
-## Static Cache Release Candidate
+## Published PNG Cache
+
+Latest runtimefa911a417/Deploy42625670955 SUCCESS; exact trusted public revision,
+HTML/bundle/UI contents verified. See docs/png-cache-release-2026-11-09.md.
+SelectedNode3247pass/40skip/0fail60.446s, clean150.2s build dirty=false; all4data
+preparationRUNstages CACHED. No forest/shader/physics research inclusion, no new
+ordinary browser/FPS/cache-hit acceptance. No repeat deploy or Telegram tests.
+Full original goal ACTIVE. Current branchcodex/png-cache-release-20261109.
+Later dryforest/grass/solar fog remain in research branch/local HTTPS only.
+
+## Earlier Static Cache Delivery
 
 Selected main09b367617-based cache/SVG/relief/static HTTP changes; see
 docs/static-cache-release-2026-11-09.md. FirstNode3244pass/40skip/0fail,
 Cargo35.76sPASS; subsequent HEAD representation fix5focusedPASS. Final Node,
-clean build and publication still pending. No shader/optics/default promotion.
+clean build and publication succeeded as recorded below. No shader/default promotion.
 Mac forest retry remains open. Preserve full original goal.
 
 DELIVERY COMPLETE: runtime841648d82 / Deploy42617178140 SUCCESS. Exact trusted

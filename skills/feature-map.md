@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Persistent PNG/model delivery: docs/png-cache-release-2026-11-09.md. Public
+fa911a417/Deploy42625670955 SUCCESS/exacttrustedHTTPS, bounded shared owner.
+No new forest/shader/physics promotion or ordinary browser/FPS acceptance.
+
 Selected static cache/forest-atlas/relief transport:
 `docs/static-cache-release-2026-11-09.md`. Optional bounded FBX CacheStorage,
 conditional HTTP validation, SVG raster fallback and advancing relief deadlines.
