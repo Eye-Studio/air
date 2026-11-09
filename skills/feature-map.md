@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+PNG cache delivery: docs/png-cache-release-2026-11-09.md. Publicfa911a417 /
+Deploy42625670955 SUCCESS/exacttrustedHTTPS. No new forest/shader promotion,
+no browser cache-hit/FPS claim or repeated successful deploy/Telegram test.
 Forest grass/microterrain: docs/forest-ground-2026-11-09.md. Shared authored
 render/Jolt field and native schema2; actual coverage transition tests. New
 forest content is local research, not the last verified production runtime.

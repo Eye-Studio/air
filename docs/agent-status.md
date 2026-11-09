@@ -10,8 +10,8 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `841648d82`, successful deploy `42617178140`;
-  see `docs/static-cache-release-2026-11-09.md`. FBX/SVG/relief transfer fixes
+- Last verified public runtime `fa911a417`, successful deploy `42625670955`;
+  see `docs/png-cache-release-2026-11-09.md`. PNG plus FBX/SVG/relief fixes
   are now published; render-owned indirect sample serial and Forest retained.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
@@ -30,9 +30,9 @@ New pure projection +depth/lookupWGSL +CPU6PASS, coordinatoractualDawn pipeline
 creationPASS. NOT draw/dispatch/integration/shadow image/FPS. No product imports.
 Next actual tree-shadow owner/receivers/fogSun visibility; don't restart prior
 unrelated primary-sky experiments or claim tree shadows from this prep.
-PNGfa911a417 pushedmain/selected branch, Deploy42625670955 inprogress watched
-by livehandle36814; poll SAME handle/run. Clean selected build150.2s dirty=false,
-Node3247PASS/40skip/0fail. No repeat841648d82 deploy/Telegram tests.
+PNGfa911a417/Deploy42625670955 SUCCESS and exact public HTTPS checked. Watcher
+36814terminalexit0; build78183terminalexit0/150.2s, dirty=false; Node3247PASS/
+40skip/0fail. All4dataRUNstages CACHED. No repeat deployment/Telegram tests.
 
 Grass + actual shared ground now integrated: docs/forest-ground-2026-11-09.md.
 2500tufts/10000tris, trees+grass62224tris; ground28800tris via terrainPatch,
@@ -46,53 +46,15 @@ trusted localHTMLrefs200. No ordinarybrowser/nativeimage/FPS claim.
 Worker grass implementation/reviews consumed, no hidden test relaxation. Keep
 new shadow projection/depthshader staging files separate from this checkpoint.
 
-PNG selected release candidatefa911a417 on main-based branch
-codex/png-cache-release-20261109, same selectedworktreeindirect-release-20261109.
-Node65128exit0:3247PASS/40skip/0fail60.446s; build78183stillrunning, poll same
-handle before pushmain. No shader/forest/physics changes in that selection.
-Existing public841648d82/42617178140 remains latestverified, do not repeat it.
+Selected main-based worktree .air-agents/indirect-release-20261109 now branch
+codex/png-cache-release-20261109. No forest/shader/physics research inclusion.
+All owned build/test/Cargo/GPU/deploy watchers terminal, Gibbs closed. Keep
+HTTPSlistener31872/hiddenlauncher29384 RUNNING; don't restart it gratuitously.
+User confirmed Mac Global relief deadline resolved. SVG/cache implementation
+and bounds/limits: docs/static-model-cache-2026-11-09.md. No explicit Mac forest
+image/FPS confirmation. Earlier local bundle receipts are superseded, not live.
 
-Dry forest/solar fog and PNG work: docs/forest-dry-solar-2026-11-09.md,
-docs/static-model-cache-2026-11-09.md. FullNode84819exit0:5951PASS/38skip/0fail;
-separate immutable solarGPU receipt1PASS, sharedWGSL scalar8cases+actual merged
-forest GPUfixture PASS. Nativecheck78404exit0/16.14s, nativeforest9unitsPASS,
-allProassemblyPASS. Build76579exit0/168.5s, localHTMLnewrefs200. No browser/FPS
-or tree shadow claim. PNGcommit ec4f7d86d pushed; forest checkpoint next.
-WorkerGibbs01a1c048-cc61-7131-992d-4748be3c169a now owns NEWforest-ground.mjs+
-test only for user grass+small real terrain request. Not yet scene-integrated;
-coordinator must connect shared render/Jolt triangle field and native export,
-and then implement actual tree shadow visibility including fog. Do not fake
-shadows by proxy/decal/multiplying totalHDR. Keep original full goal active.
-
-Publication841648d82/Deploy42617178140 SUCCESS and exacttrustedpublicchecked.
-All4dataRUNstages CACHED; no repeat deployment or Telegram test. The previous
-main-based release paragraph below is historical, not still waiting.
-
-Current urgent cache/forest work: docs/static-model-cache-2026-11-09.md.
-User confirmed Mac Global relief deadline resolved. New report Rigid atlas
-missing in forest: SVG ImageBitmap fallback and required-error propagation added;
-not reproduced/accepted on Mac yet. Persistent FBX+animation CacheStorage owner
-added, bounded128MiB with validators; focused26PASS, independent review clear.
-Final Node84726exit0:5980/5942PASS/38skip/0fail137.150s; allPro assembly PASS.
-Build96350exit0/183.1s: app12ab57fe08/character2992f0436a/stylesbe87a848e6;
-trustedHTTPS4173 groundHTML references + bothbundles/forestSVG HEAD200.
-This supersedes the older local bundle bullets above. Host checks only. Keep
-HTTPS listener31872 running. Parked untracked sky shader experiments are NOT
-part of this urgent milestone; stage exact cache/atlas files only.
-
-Preceding LAN relief fix: docs/lan-relief-progress-2026-11-09.md. User confirmed
-Mac loads without Global relief deadline. Loader30sidle/180stotal respects
-progress/compression; SHA/size/abort retained. Host gzip and304 verified. Keep
-hiddenlauncher29384/HTTPSlistener31872 running. No claim of Mac speed or FPS.
-
-Main-based selected release now in .air-agents/indirect-release-20261109,
-branchcodex/static-cache-release-20261109 commit841648d82. Only cache/SVG/relief/
-staticHTTP changes, no shader/research optics/native/default changes. Selected
-Node4014exit0:3245pass/40skip/0fail60.017s, Cargo86551exit0/35.76s, assemblyPASS.
-Independent review found/fixed gzipHEAD representation; focused5PASS in root,
-reviewclear. Build55905 currently running; poll existing handle. No pushmain or
-new production claim yet. Final receipts: docs/static-cache-release-2026-11-09.md
-in selected tree. Root HEAD correction still pending a narrow checkpoint.
+## Parked Earlier Work
 
 Shader candidate work INTERRUPTED by that user report, not lost: new local
 primary-sky-view-split builder/tests/probe remain uncommitted. GPU53684 exit0
