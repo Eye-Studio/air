@@ -43,5 +43,31 @@ remain required goal gates, not silently completed by this release.
 
 ## Delivery
 
-Clean exact-commit production build and deployment verification are pending.
-Do not call the old public runtime a delivery of this new forest selection.
+Selection78ccf3c66 built clean in150.5s, then Deploy42640082757 succeeded. Its
+first publication exposed a receiver lexical-scope issue missed by the
+extracted-method harness; do NOT call78cc browser-accepted. See
+forest-shadow-scope-fix-2026-11-09.md for reproduction and the coverage repair.
+
+Corrected runtime9b49fbcd4bff915953b4050e5dbe6638466c3957 is now published.
+Deploy42643763954 SUCCESS: build129251387344 and deploy129253486819 succeeded;
+world-data-check skipped as an unchanged-data job. No manual repeat workflow or
+Telegram network-test was run. Separate exact trusted public verification
+checks revision, landing/game HTML references, content-hashed bundles and all
+declared UI asset bytes. Public app.96a787efb1.js / character.c3f7cd2e10.js,
+built2026-11-09T15:23:46.159Z. This is delivery evidence, NOT normal browser GPU,
+image or FPS acceptance. Full goal remains active.
+
+Hotfix full Node3337tests:3297pass/40skip/0fail; focused forest/scope58pass.
+Exact clean local build189.4s, dirty=false: app.2bd6b68b0b.js /
+character.c3f7cd2e10.js. HTTPS4173 serves this same revision; Node verification
+uses Windows CA trust (`node --use-system-ca`), never disabled TLS validation.
+Local and public app hashes differ because the obfuscator is nondeterministic;
+each independently matches its own declared content hash and exact revision.
+Only generated bundles/HTML/manifest were switched locally; old bundles and
+the existing trusted server/certificate were retained. The tracked assets/pkg/
+compute source diff against the previous local source checkpoint was empty.
+
+Rounded-bark trees and night-lighting changes remain separate root candidates;
+this runtime still uses the original six-sided dry-tree mesh. In particular,
+per-fragment tree shadow reception and medium-aware incident light on the
+astronaut remain OPEN; a shadowed ground/fog image is not proof of either.

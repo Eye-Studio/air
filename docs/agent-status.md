@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+PUBLISHED runtime9b49fbcd4/Deploy42643763954 SUCCESS, exacttrustedpublicHTTPS
+revision/HTML/bundle/UI contents verified. LocalHTTPS4173 same revision verified
+using Node--use-system-ca, server/cert retained. See
+docs/forest-shadow-selected-release-2026-11-09.md.3337Node/3297pass/40skip/0fail;
+cleanlocalbuild189.4s dirty=false. Earlier78cc rollout had a real receiver scope
+bug; explicit viewFrame fix and no-global-frame regression now published.
+Roundedbark/nightlight changes are root candidates, NOT this public runtime.
+Character still lacks per-fragment tree shadows/fog incident-light integration.
+All owned deployment/build/test/GPU handles terminal; no repeatdeploy/cards.
+
 Latest selection2026-11-09: codex/forest-shadow-release-20261109 at main-based
 checkout .air-agents/indirect-release-20261109. See
 docs/forest-shadow-selected-release-2026-11-09.md. Grass/shared ground/drytrees/

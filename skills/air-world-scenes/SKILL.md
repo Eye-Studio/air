@@ -5,8 +5,9 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 
 Forest selection: ../../docs/forest-shadow-selected-release-2026-11-09.md.
 1088dry trees/2500grass tufts/shared authored render/Jolt microterrain, forest
-local-interest and exterior-ground support. Actual selected GPU and3296NodePASS;
-clean build/deployment pending. Preserve root goal and native/browser/FPS gates.
+local-interest and exterior-ground support. Actual selected GPU and3297NodePASS;
+runtime9b49fbcd4 delivered/verified after explicit-frame scope repair and clean
+189.4s build. Preserve root goal and native/browser/FPS gates.
 
 Earlier Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
 LANbuild now exist:624trees/one46000tri mergedmesh, sharedtrunkcolliders,
