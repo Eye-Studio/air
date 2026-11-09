@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Warmed cost evidence: `../../docs/indirect-cost-profile-2026-11-09.md`.
+Actual selected-house D3D12 A/B/A: flat-atmosphere/canonical ratio.542 (16/16
+stable); fake-secondary/flat ratio.0128 (15/16).128-dispatch batch throughput,
+not ordinary frame/FPS or additive function cost. These destructive variants
+are QA-only, NEVER ship. Next qualify useful room/height/Sun field domain,
+not another unchanged bounded terrain or four-point net. Preserve real local
+visibility/exact fallback; previous.001m gate is NOT16m certification.
+
 Render-owned indirect identity: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
 Published38d29799d/Deploy42536138987 SUCCESS, trusted public bytes verified.
 Staged indirect accepts exact serial in prevCamUp.w/word123; serial0 preserves

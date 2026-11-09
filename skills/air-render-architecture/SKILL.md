@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sky integration next gate: `../../docs/indirect-cost-profile-2026-11-09.md`.
+The asynchronous field owner exact-keys anchor/Sun, clears current on set and
+publishes after completion. Do not assume set-every-moving-frame supplies a
+usable field. Need frame-coherent bake-before-consumer ordering and bounded
+resource/submission lifetime, or proved approximation bounds. Never loosen
+exact keys or bind stale radiance to make a benchmark fast. Not integrated yet.
+
 Stochastic ABI: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
 FrameUniforms.prevCamUp.w (word123) is an exact f32 integer serial1..16777215,
 zero historical time fallback. RHI/native own it per real frame, not per eye,

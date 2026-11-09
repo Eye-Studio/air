@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Indirect cost interventions: docs/indirect-cost-profile-2026-11-09.md.
+Authenticate selected trace/direct source, consumed contracts, fresh4Gbuffers
+and archived directRGBA/alpha before reuse. New actual A/B/A guards include
+pair drift AND whole-window trend. Tiny spans initially quantized tozero;
+128-dispatch batches measure amortized throughput, not frame latency. Flat
+sky/fake misses change radiance/branches/compiler liveness, never qualify as
+shipping optimizations. Canonical/flat/canonical then flat/fake/flat controls
+passed, with cohort0 HDR return bytes exact. Full-scene/FPS remains OPEN.
+
 Selected indirect release: docs/indirect-selected-release-2026-11-09.md.
 Index authenticates raw selected-source GPU inputs and reused earlier evidence;
 artifact hashes are exact bytes (disable text normalization), not LF-normalized.

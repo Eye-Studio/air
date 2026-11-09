@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Indirect cost attribution: `docs/indirect-cost-profile-2026-11-09.md`.
+Actual warmed selected-house A/B/A isolates destructive atmosphere/transport
+interventions with31/32stable pairs, raw timestamp/source/packet receipts.
+Motivates spatially qualified sky radiance reuse; no runtime/FPS improvement.
 Indirect render identity: `docs/indirect-render-sample-tick-2026-11-09.md`.
 RHI/native serial at word123, shared staged consumer, actual GPU numeric controls
 and native packing. Frozen-time repeat repaired; whole-scene noise/FPS OPEN.

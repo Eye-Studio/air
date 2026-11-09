@@ -13,7 +13,7 @@ This short handoff does not replace or narrow that objective.
 - Last verified public runtime `38d29799d`, successful deploy `42536138987`;
   see `docs/indirect-render-sample-tick-2026-11-09.md`. Render-owned indirect
   serial is published; prior point-origin/energy correction and Forest retained.
-  Research sky cache, bounded-secondary, optics and native changes NOT promoted.
+  Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
 - Existing localhost HTTPS4173 serves app.16a36e92d1.js and
@@ -26,6 +26,22 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Warmed indirect interventions: docs/indirect-cost-profile-2026-11-09.md.
+Previous goal turn PROGRESS: shared render serial shipped38d29799d. This turn
+actual selected09b367617 D3D12 child19436 exit0/10.878s/noerrors, fresh4Gbuffers,
+selected trace/direct source/contracts/packets exact. At128x96,128-dispatch
+batched A/B/A: flat-atmo/canonical ratio.54190 with16/16stable; fake-miss/flat
+ratio.01277 with15/16stable. Reference medians.443264/.241408ms are amortized
+throughput, NOT frame latency/FPS/additive function cost. No diagnostic may ship.
+First preflight rejected unrelated finishReactive contract drift; second run
+rejected quantized zero tiny spans. Final batches resolve them; no failedrun
+accepted. Five new tests PASS, fullNode5480pass/38skip/0fail115.300s. All handles
+terminal. No production change/deploy; public remains38d29799d. Next qualify
+useful field spatial/height/Sun domain AND frame-coherent bake/consumer contract:
+existing async exact-key owner can clear/abort on each changing anchor/Sun,
+so do not simply set every frame, relax keys or assume old.001m proves16m.
+Full goal ACTIVE, all previous acceptance gates preserved.
+
 Render-owned sample identity: docs/indirect-render-sample-tick-2026-11-09.md.
 Previous goal turn was PROGRESS (published indirect correction + provenance).
 This continuation fixes world-time-dependent repeated rays: RHI/native serial
@@ -37,8 +53,8 @@ Selected clean main-based38d29799d: Node3219pass/40skip, native check22.96s and
 packing unit pass, build196.0s/dirtyfalse. Deploy42536138987 SUCCESS, independent
 trusted public revision/HTML/bundles/UI verified; all4data preparation stages
 CACHED (39lines total). Exec40607 and all GPU/Node/build/Cargo handles terminal.
-Do NOT repeat delivery or Telegram tests. Root historical receipts stay immutable;
-Main docs-only follow-up09b367617 pushed; final5delivery/receipt tests PASS.
+Do NOT repeat delivery or Telegram tests. Main docs-only follow-up09b367617
+pushed; final5delivery/receipt tests PASS. Root historical receipts stay immutable;
 only whole-file-SHA-guarded exact source reversal is admitted, not fresh GPU
 requalification. Four-point-net CPU candidate REJECTED: deep-room variance1.118x;
 no engine activation. Next practical visible-sky irradiance/full-frame cost.

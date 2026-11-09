@@ -1,0 +1,841 @@
+{
+  "executionPassed": true,
+  "selectedRevision": "09b367617ef7d837e66ba823e34705290c6c4092",
+  "width": 128,
+  "height": 96,
+  "dispatchesPerTimedSpan": 128,
+  "compileMs": {
+    "trace": 642.5980999999999,
+    "canonical": 3701.7914999999994,
+    "flat-atmosphere": 1473.6012999999994,
+    "flat-atmosphere-no-secondary": 386.85939999999937
+  },
+  "pairs": [
+    {
+      "role": "flat-atmosphere",
+      "cohort": 0,
+      "referenceRole": "canonical",
+      "beforeMs": 0.508416,
+      "variantMs": 0.275456,
+      "afterMs": 0.507904
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 0,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.278016,
+      "variantMs": 0.003584,
+      "afterMs": 0.247808
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 1,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.246272,
+      "variantMs": 0.003072,
+      "afterMs": 0.246784
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 1,
+      "referenceRole": "canonical",
+      "beforeMs": 0.435712,
+      "variantMs": 0.248832,
+      "afterMs": 0.433664
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 2,
+      "referenceRole": "canonical",
+      "beforeMs": 0.449536,
+      "variantMs": 0.244224,
+      "afterMs": 0.452096
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 2,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.244736,
+      "variantMs": 0.003072,
+      "afterMs": 0.244224
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 3,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.241664,
+      "variantMs": 0.003072,
+      "afterMs": 0.241664
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 3,
+      "referenceRole": "canonical",
+      "beforeMs": 0.450048,
+      "variantMs": 0.244224,
+      "afterMs": 0.453632
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 4,
+      "referenceRole": "canonical",
+      "beforeMs": 0.458752,
+      "variantMs": 0.237568,
+      "afterMs": 0.459264
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 4,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.237568,
+      "variantMs": 0.003072,
+      "afterMs": 0.23808
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 5,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.23552,
+      "variantMs": 0.003072,
+      "afterMs": 0.236032
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 5,
+      "referenceRole": "canonical",
+      "beforeMs": 0.440832,
+      "variantMs": 0.236032,
+      "afterMs": 0.438272
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 6,
+      "referenceRole": "canonical",
+      "beforeMs": 0.438272,
+      "variantMs": 0.23296,
+      "afterMs": 0.439296
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 6,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.234496,
+      "variantMs": 0.003072,
+      "afterMs": 0.233984
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 7,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.23808,
+      "variantMs": 0.003072,
+      "afterMs": 0.23808
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 7,
+      "referenceRole": "canonical",
+      "beforeMs": 0.446464,
+      "variantMs": 0.23808,
+      "afterMs": 0.444416
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 8,
+      "referenceRole": "canonical",
+      "beforeMs": 0.433152,
+      "variantMs": 0.2432,
+      "afterMs": 0.435712
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 8,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.2432,
+      "variantMs": 0.003072,
+      "afterMs": 0.2432
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 9,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.237568,
+      "variantMs": 0.00512,
+      "afterMs": 0.245248
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 9,
+      "referenceRole": "canonical",
+      "beforeMs": 0.445952,
+      "variantMs": 0.242176,
+      "afterMs": 0.443392
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 10,
+      "referenceRole": "canonical",
+      "beforeMs": 0.441856,
+      "variantMs": 0.236544,
+      "afterMs": 0.441856
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 10,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.233984,
+      "variantMs": 0.003072,
+      "afterMs": 0.233984
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 11,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.246272,
+      "variantMs": 0.003072,
+      "afterMs": 0.24832
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 11,
+      "referenceRole": "canonical",
+      "beforeMs": 0.44288,
+      "variantMs": 0.246272,
+      "afterMs": 0.439808
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 12,
+      "referenceRole": "canonical",
+      "beforeMs": 0.44032,
+      "variantMs": 0.241152,
+      "afterMs": 0.44032
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 12,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.238592,
+      "variantMs": 0.003072,
+      "afterMs": 0.238592
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 13,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.244736,
+      "variantMs": 0.003072,
+      "afterMs": 0.245248
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 13,
+      "referenceRole": "canonical",
+      "beforeMs": 0.426496,
+      "variantMs": 0.245248,
+      "afterMs": 0.423936
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 14,
+      "referenceRole": "canonical",
+      "beforeMs": 0.445952,
+      "variantMs": 0.249344,
+      "afterMs": 0.445952
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 14,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.238592,
+      "variantMs": 0.003072,
+      "afterMs": 0.242688
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "cohort": 15,
+      "referenceRole": "flat-atmosphere",
+      "beforeMs": 0.240128,
+      "variantMs": 0.003072,
+      "afterMs": 0.2432
+    },
+    {
+      "role": "flat-atmosphere",
+      "cohort": 15,
+      "referenceRole": "canonical",
+      "beforeMs": 0.45312,
+      "variantMs": 0.24064,
+      "afterMs": 0.455168
+    }
+  ],
+  "summaries": [
+    {
+      "role": "flat-atmosphere",
+      "pairs": [
+        {
+          "role": "flat-atmosphere",
+          "cohort": 0,
+          "referenceRole": "canonical",
+          "beforeMs": 0.508416,
+          "variantMs": 0.275456,
+          "afterMs": 0.507904,
+          "referenceMs": 0.50816,
+          "drift": 0.0010075566750628877,
+          "ratio": 0.5420654911838791,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 1,
+          "referenceRole": "canonical",
+          "beforeMs": 0.435712,
+          "variantMs": 0.248832,
+          "afterMs": 0.433664,
+          "referenceMs": 0.43468799999999996,
+          "drift": 0.00471142520612484,
+          "ratio": 0.5724381625441697,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 2,
+          "referenceRole": "canonical",
+          "beforeMs": 0.449536,
+          "variantMs": 0.244224,
+          "afterMs": 0.452096,
+          "referenceMs": 0.450816,
+          "drift": 0.005678591709256119,
+          "ratio": 0.5417376490630323,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 3,
+          "referenceRole": "canonical",
+          "beforeMs": 0.450048,
+          "variantMs": 0.244224,
+          "afterMs": 0.453632,
+          "referenceMs": 0.45184,
+          "drift": 0.007932011331444706,
+          "ratio": 0.5405099150141642,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 4,
+          "referenceRole": "canonical",
+          "beforeMs": 0.458752,
+          "variantMs": 0.237568,
+          "afterMs": 0.459264,
+          "referenceMs": 0.45900799999999997,
+          "drift": 0.0011154489682097316,
+          "ratio": 0.5175683212493029,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 5,
+          "referenceRole": "canonical",
+          "beforeMs": 0.440832,
+          "variantMs": 0.236032,
+          "afterMs": 0.438272,
+          "referenceMs": 0.439552,
+          "drift": 0.005824111822947016,
+          "ratio": 0.5369831100757134,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 6,
+          "referenceRole": "canonical",
+          "beforeMs": 0.438272,
+          "variantMs": 0.23296,
+          "afterMs": 0.439296,
+          "referenceMs": 0.438784,
+          "drift": 0.002333722287047898,
+          "ratio": 0.5309218203033839,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 7,
+          "referenceRole": "canonical",
+          "beforeMs": 0.446464,
+          "variantMs": 0.23808,
+          "afterMs": 0.444416,
+          "referenceMs": 0.44544,
+          "drift": 0.004597701149425399,
+          "ratio": 0.5344827586206897,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 8,
+          "referenceRole": "canonical",
+          "beforeMs": 0.433152,
+          "variantMs": 0.2432,
+          "afterMs": 0.435712,
+          "referenceMs": 0.434432,
+          "drift": 0.005892751915144388,
+          "ratio": 0.5598114319387154,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 9,
+          "referenceRole": "canonical",
+          "beforeMs": 0.445952,
+          "variantMs": 0.242176,
+          "afterMs": 0.443392,
+          "referenceMs": 0.444672,
+          "drift": 0.005757052389176756,
+          "ratio": 0.5446171560161197,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 10,
+          "referenceRole": "canonical",
+          "beforeMs": 0.441856,
+          "variantMs": 0.236544,
+          "afterMs": 0.441856,
+          "referenceMs": 0.441856,
+          "drift": 0,
+          "ratio": 0.5353418308227115,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 11,
+          "referenceRole": "canonical",
+          "beforeMs": 0.44288,
+          "variantMs": 0.246272,
+          "afterMs": 0.439808,
+          "referenceMs": 0.44134399999999996,
+          "drift": 0.006960556844547608,
+          "ratio": 0.5580046403712298,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 12,
+          "referenceRole": "canonical",
+          "beforeMs": 0.44032,
+          "variantMs": 0.241152,
+          "afterMs": 0.44032,
+          "referenceMs": 0.44032,
+          "drift": 0,
+          "ratio": 0.5476744186046512,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 13,
+          "referenceRole": "canonical",
+          "beforeMs": 0.426496,
+          "variantMs": 0.245248,
+          "afterMs": 0.423936,
+          "referenceMs": 0.425216,
+          "drift": 0.006020469596628553,
+          "ratio": 0.5767609873570139,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 14,
+          "referenceRole": "canonical",
+          "beforeMs": 0.445952,
+          "variantMs": 0.249344,
+          "afterMs": 0.445952,
+          "referenceMs": 0.445952,
+          "drift": 0,
+          "ratio": 0.5591274397244547,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere",
+          "cohort": 15,
+          "referenceRole": "canonical",
+          "beforeMs": 0.45312,
+          "variantMs": 0.24064,
+          "afterMs": 0.455168,
+          "referenceMs": 0.454144,
+          "drift": 0.004509582863585106,
+          "ratio": 0.5298759864712514,
+          "stationary": true
+        }
+      ],
+      "stablePairs": 16,
+      "totalPairs": 16,
+      "timingAccepted": true,
+      "referenceTrend": 0.01472711521801901,
+      "medianRatio": 0.5419015701234557,
+      "medianReferenceMs": 0.443264
+    },
+    {
+      "role": "flat-atmosphere-no-secondary",
+      "pairs": [
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 0,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.278016,
+          "variantMs": 0.003584,
+          "afterMs": 0.247808,
+          "referenceMs": 0.262912,
+          "drift": 0.11489776046738068,
+          "ratio": 0.013631937682570594,
+          "stationary": false
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 1,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.246272,
+          "variantMs": 0.003072,
+          "afterMs": 0.246784,
+          "referenceMs": 0.246528,
+          "drift": 0.002076843198338576,
+          "ratio": 0.012461059190031152,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 2,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.244736,
+          "variantMs": 0.003072,
+          "afterMs": 0.244224,
+          "referenceMs": 0.24448,
+          "drift": 0.002094240837696386,
+          "ratio": 0.012565445026178011,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 3,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.241664,
+          "variantMs": 0.003072,
+          "afterMs": 0.241664,
+          "referenceMs": 0.241664,
+          "drift": 0,
+          "ratio": 0.012711864406779662,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 4,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.237568,
+          "variantMs": 0.003072,
+          "afterMs": 0.23808,
+          "referenceMs": 0.237824,
+          "drift": 0.0021528525296017746,
+          "ratio": 0.012917115177610334,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 5,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.23552,
+          "variantMs": 0.003072,
+          "afterMs": 0.236032,
+          "referenceMs": 0.23577599999999999,
+          "drift": 0.0021715526601519437,
+          "ratio": 0.013029315960912053,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 6,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.234496,
+          "variantMs": 0.003072,
+          "afterMs": 0.233984,
+          "referenceMs": 0.23424,
+          "drift": 0.002185792349726829,
+          "ratio": 0.013114754098360656,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 7,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.23808,
+          "variantMs": 0.003072,
+          "afterMs": 0.23808,
+          "referenceMs": 0.23808,
+          "drift": 0,
+          "ratio": 0.012903225806451613,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 8,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.2432,
+          "variantMs": 0.003072,
+          "afterMs": 0.2432,
+          "referenceMs": 0.2432,
+          "drift": 0,
+          "ratio": 0.01263157894736842,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 9,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.237568,
+          "variantMs": 0.00512,
+          "afterMs": 0.245248,
+          "referenceMs": 0.241408,
+          "drift": 0.03181336161187696,
+          "ratio": 0.021208907741251327,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 10,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.233984,
+          "variantMs": 0.003072,
+          "afterMs": 0.233984,
+          "referenceMs": 0.233984,
+          "drift": 0,
+          "ratio": 0.013129102844638951,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 11,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.246272,
+          "variantMs": 0.003072,
+          "afterMs": 0.24832,
+          "referenceMs": 0.24729600000000002,
+          "drift": 0.008281573498964892,
+          "ratio": 0.012422360248447204,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 12,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.238592,
+          "variantMs": 0.003072,
+          "afterMs": 0.238592,
+          "referenceMs": 0.238592,
+          "drift": 0,
+          "ratio": 0.012875536480686695,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 13,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.244736,
+          "variantMs": 0.003072,
+          "afterMs": 0.245248,
+          "referenceMs": 0.244992,
+          "drift": 0.002089864158829614,
+          "ratio": 0.012539184952978058,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 14,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.238592,
+          "variantMs": 0.003072,
+          "afterMs": 0.242688,
+          "referenceMs": 0.24064,
+          "drift": 0.017021276595744633,
+          "ratio": 0.012765957446808512,
+          "stationary": true
+        },
+        {
+          "role": "flat-atmosphere-no-secondary",
+          "cohort": 15,
+          "referenceRole": "flat-atmosphere",
+          "beforeMs": 0.240128,
+          "variantMs": 0.003072,
+          "afterMs": 0.2432,
+          "referenceMs": 0.241664,
+          "drift": 0.012711864406779625,
+          "ratio": 0.012711864406779662,
+          "stationary": true
+        }
+      ],
+      "stablePairs": 15,
+      "totalPairs": 16,
+      "timingAccepted": true,
+      "referenceTrend": 0.01431601272534459,
+      "medianRatio": 0.012765957446808512,
+      "medianReferenceMs": 0.241408
+    }
+  ],
+  "errors": [],
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Controlled warmed actual-house indirect ablations, not production full-frame or optimization acceptance. Flat radiance changes quality; fake misses also remove hit shading, visibility, direction work and compiler dead code.",
+  "pins": {
+    "fixture.json": {
+      "bytes": 201984,
+      "sha256": "3cc0ed99bc4fb8ccc092356ed8e0564b9f7b6863b7e74092e7ba84e383ac3c66"
+    },
+    "trace.wgsl": {
+      "bytes": 57344,
+      "sha256": "46cb35b8785be40a2406ea3d150d7150053f7fe5e61dbd2015a99c341065ce1f"
+    },
+    "tool-source.mjs": {
+      "bytes": 13955,
+      "sha256": "6a1e7b8ebcdb875a297200fb1ed38caef564801bb0c2d5f2ce600f33019ce1c6"
+    },
+    "ablation-source.mjs": {
+      "bytes": 3184,
+      "sha256": "b5833f910ef7bc5395eb941be7627ec9d396fe2c0afb5ff92f4bb41b6e7d03cf"
+    },
+    "canonical.wgsl": {
+      "bytes": 73634,
+      "sha256": "8bf6b8c5c1adea81033b9f5cd307f2872fd05d171a38396b4501c5df55507655"
+    },
+    "flat-atmosphere.wgsl": {
+      "bytes": 68975,
+      "sha256": "c8f4e6e6c17bd591f5dbf289d41dd8bf43980746a26465096e59f3a256333657"
+    },
+    "flat-atmosphere-no-secondary.wgsl": {
+      "bytes": 45508,
+      "sha256": "00d748c7e3da94566927b6557f407863204213eb98aae25d649b912406ffe789"
+    },
+    "binding1.bin": {
+      "bytes": 1984,
+      "sha256": "a47d4de850e72859c0bc1dad9c85a2e86ca3008b5adc629696e21ba47cb96163"
+    },
+    "binding6.bin": {
+      "bytes": 1248,
+      "sha256": "9abf4df2db2798a52ec33b5e6090351a7ddd2989b5ceae532b94b5dfa5d94aac"
+    },
+    "binding7.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "binding16.bin": {
+      "bytes": 17028,
+      "sha256": "efcd3ac0d050bf0cde1a2fe68b90623dda2ff2b6cf438fc4f0db46fe8b1f7896"
+    },
+    "binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "binding18.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "base.bin": {
+      "bytes": 98304,
+      "sha256": "8ca851fa94d98e4db8d3cdd6ddd5a01501831024601bcbbcc615d6bd6af2445f"
+    },
+    "frame-0.bin": {
+      "bytes": 512,
+      "sha256": "b479075931e41b7797bc56c94854d4fb398c361e39ab4d7736c4ff422ef664fb"
+    },
+    "frame-1.bin": {
+      "bytes": 512,
+      "sha256": "6c26f3aec9eb941e25d78257f3ecaa864e5e168d7c23abe8b0c304bf9fd41d58"
+    },
+    "frame-2.bin": {
+      "bytes": 512,
+      "sha256": "c22ad67c68989ff19094707056ebe4132d699cf18f8be68aeb0f82fabf515554"
+    },
+    "frame-3.bin": {
+      "bytes": 512,
+      "sha256": "b4ac66f2365a5e0a5e9cd47db3c66223b4b263e565657015f86df8f684cb3d97"
+    },
+    "frame-4.bin": {
+      "bytes": 512,
+      "sha256": "f7b5b30a2b37645e40c28dcc5456704334069b3af14998281ae0096d666cb623"
+    },
+    "frame-5.bin": {
+      "bytes": 512,
+      "sha256": "46167f4f6eb25372ea946545d187173bd59fe256bc6f244a38511c1d4633a7aa"
+    },
+    "frame-6.bin": {
+      "bytes": 512,
+      "sha256": "1956bb973d456446d1317c58f3096c97f11e2adf595ca53d9804874f39cabaed"
+    },
+    "frame-7.bin": {
+      "bytes": 512,
+      "sha256": "c38aef0400da7ee171510d517db63bd952f0c114f50ab989080eec77cc6d4247"
+    },
+    "frame-8.bin": {
+      "bytes": 512,
+      "sha256": "1c600437691a0dd1ef02dd076b8bc48229f41a9f2debf9994e53968d453cb9d5"
+    },
+    "frame-9.bin": {
+      "bytes": 512,
+      "sha256": "0aae8a4ce94ee8336873b99dc20fd2eafc3a82789e31eaa229926ff242b83020"
+    },
+    "frame-10.bin": {
+      "bytes": 512,
+      "sha256": "60b4bfc5aace80e6698de3b641d526020f883740cb590fa8e5fc396efe1f9a90"
+    },
+    "frame-11.bin": {
+      "bytes": 512,
+      "sha256": "921e0994b1d117844364fcaadb7952586ea745e65fd555e5f23be49d56fe2bad"
+    },
+    "frame-12.bin": {
+      "bytes": 512,
+      "sha256": "fb989a86956058ef192901c97eca5e9b8c0bbe0dd629161f3906b81c6299b061"
+    },
+    "frame-13.bin": {
+      "bytes": 512,
+      "sha256": "ee796729334874a579c8938d39a65e551a6ce41a2f0e467a042a3e0942c35c01"
+    },
+    "frame-14.bin": {
+      "bytes": 512,
+      "sha256": "66abcc96eaac8d0f3182ff00261d08fbfd888f7132ceb1520ab7909202d03294"
+    },
+    "frame-15.bin": {
+      "bytes": 512,
+      "sha256": "ce2ecdb2375069620411ec8a1c88daf23760c6cf2fa4a1911b1d4709cb53351a"
+    },
+    "hit.bin": {
+      "bytes": 196608,
+      "sha256": "b4cc46081cf98eedccdf1f431b75b90619dfee42dbe41ae2b50ab2f6585eac88"
+    },
+    "flat-atmosphere-before.bin": {
+      "bytes": 98304,
+      "sha256": "b6b4274c6bc9774fcd0a103862f1cd124d25e64bef220178174da1821bb9ee54"
+    },
+    "flat-atmosphere-variant.bin": {
+      "bytes": 98304,
+      "sha256": "8fab3d27860865a86624d6d9186013100e6987bbab00b9934265e6934136db54"
+    },
+    "flat-atmosphere-after.bin": {
+      "bytes": 98304,
+      "sha256": "b6b4274c6bc9774fcd0a103862f1cd124d25e64bef220178174da1821bb9ee54"
+    },
+    "flat-atmosphere-no-secondary-before.bin": {
+      "bytes": 98304,
+      "sha256": "8fab3d27860865a86624d6d9186013100e6987bbab00b9934265e6934136db54"
+    },
+    "flat-atmosphere-no-secondary-variant.bin": {
+      "bytes": 98304,
+      "sha256": "dcbf56d52c4e3b3d3a5d7ff74faaea9bbe128c873eb393e492e857df38fdcdac"
+    },
+    "flat-atmosphere-no-secondary-after.bin": {
+      "bytes": 98304,
+      "sha256": "8fab3d27860865a86624d6d9186013100e6987bbab00b9934265e6934136db54"
+    },
+    "timestamps.bin": {
+      "bytes": 1536,
+      "sha256": "e54ab26e3659e28f06165642e6a7697cce904f2885cf67a78ea3e0d577e2c3c4"
+    }
+  }
+}
