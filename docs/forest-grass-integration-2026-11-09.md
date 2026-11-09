@@ -42,7 +42,7 @@ before/after packed upload and the height-only query. The fixture has 7979 tufts
 `docs/evidence/forest-grass-{before-upload,packed,height-fast}-20261109/`;
 `tests/forest-grass-gpu-evidence.test.mjs` recomputes their checks, not only flags.
 
-`node tools/forest-scene-gpu.mjs <absolute-webgpu-index.js> <fresh-output> d3d12 dense-grass`
+`node tools/forest-scene-gpu.mjs <absolute-webgpu-index.js> <fresh-output> dense-grass`
 also draws actual forest ground/trees and fog. Root and selected-release runs
 agree: tree64136, grass15262, ground68803, sky15639 pixels; errors0, live resources0
 after disposal. Fog preserves depth/material, 160 CPU probes max error0.00006091.
