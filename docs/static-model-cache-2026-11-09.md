@@ -28,6 +28,16 @@ is a suspected cause of the Mac report, not a reproduced Mac diagnosis.
 
 ## Verification And Limits
 
+PNG follow-up: `engine/assets/browser-static-assets.mjs` now owns ONE shared
+budget for model/animation bytes, explicit suit color/normal/metal/roughness
+textures, and common WebGPU bitmap loads via EngineStaticAssets.loadBlob.
+Blob MIME is inferred for PNG/JPEG/WebP/SVG/GIF; URL is revoked after Three image
+load resolves, including failures. Texture color spaces/flipY are unchanged.
+RHI deadlines/cancellation forward through cache fetch/body work; canceled body
+results are not published. Focused28tests pass, independent review clear.
+Eager global character/suit loads still lack scene cancellation, and per-tab
+mutation serialization does not provide a cross-tab atomic storage budget.
+
 Focused tests: static-byte-loader, character-static-byte-integration and
 bitmap-load-lifecycle: 26 pass, zero failures. Covers 304/update, decoded gzip,
 limits, storage failure, variants, loader compatibility, SVG fallback/abort and

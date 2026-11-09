@@ -215,13 +215,18 @@
     try {
       const work=(async()=>{
         progress('fetch');
-        const response=await fetch(url,{signal:controller.signal});checked();
-        if(response.ok===false){
-          const error=Error(`${label} texture HTTP ${response.status}`);
-          // Stop an unread/streaming error body before retiring its deadline.
-          controller.abort(error);if(required)throw error;console.warn(`${label} texture failed to load:`,error);return null;
+        let blob;
+        if(window.EngineStaticAssets?.loadBlob){
+          blob=await window.EngineStaticAssets.loadBlob(url,{signal:controller.signal});checked();progress('body');
+        }else{
+          const response=await fetch(url,{signal:controller.signal});checked();
+          if(response.ok===false){
+            const error=Error(`${label} texture HTTP ${response.status}`);
+            // Stop an unread/streaming error body before retiring its deadline.
+            controller.abort(error);if(required)throw error;console.warn(`${label} texture failed to load:`,error);return null;
+          }
+          progress('body');blob=await response.blob();checked();
         }
-        progress('body');const blob=await response.blob();checked();
         progress('decode');let bitmap;
         try { bitmap=checked(await createImageBitmap(blob)); }
         catch(error){
