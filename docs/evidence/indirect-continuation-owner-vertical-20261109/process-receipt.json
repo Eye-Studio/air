@@ -1,0 +1,20 @@
+{
+  "scope": "Actual horizontal/vertical tile boundaries and same-encoder two-view executor correctness, controlled finite G-buffers. Not ordinary camera imagery, startup or FPS acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-continuation-owner-2' -InputDirectory continuationOwner",
+  "childPid": 11580,
+  "wrapperSession": 83180,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 38.9316098,
+  "wallLimitSeconds": 120,
+  "jobMemoryLimitGiB": 6,
+  "freePhysicalMemoryFloorGiB": 4,
+  "artifactLimitMiB": 256,
+  "allFourCasesPassed": true,
+  "usedViewPixelsBitExact": true,
+  "uncoveredPixelsRemainPoisoned": true,
+  "inputUniformBytes": 496,
+  "ownedUniformBytes": 512,
+  "gameDefaultEnabled": false,
+  "limits": "Views65x3 and3x65 within133x65 target, two tiles each. Stereo offsets0/68; actual source/props but controlled G-buffers. Source preparation had already occurred; no controlled cold timing or speedup ratio."
+}

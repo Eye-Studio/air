@@ -28,7 +28,7 @@ test('target dispatcher gives staged point sky owned encoder and groups, or exac
 test('actual RHI input seam snapshots uploaded uniforms and geometry epochs only after exact frame match', () => {
   const source = read('rhi/webgpu.js'), marker = '          proDispatch.pointSkyIndirect = ', start = source.indexOf(marker);
   assert.ok(start >= 0);
-  const expression = source.slice(start + marker.length, source.indexOf('          targets.dispatchProRender(', start)).trim().replace(/;$/, '');
+  const expression = source.slice(start + marker.length, source.indexOf(';', start)).trim();
   const dispatchStart = source.lastIndexOf('          const proDispatch = {', start);
   assert.ok(source.lastIndexOf('device.queue.writeBuffer(uniformBuffers[viewSlot], 0, uniformData);', start) > dispatchStart,
     'Snapshot must follow the final aerial-selection uniform upload');

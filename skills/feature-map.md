@@ -1,12 +1,18 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Tiled indirect executor: `docs/indirect-continuation-owner-2026-11-09.md`.
+Shared plan+bounded WebGPU owner, dynamic aligned per-tile uniforms, actual496B
+snapshot padded512 perview, immediate fence/abort/dispose semantics. Explicit
+clear/dry surface-bank RHI route and central compiler, no scene defaultenable.
+Actual65x3/3x65/twoview output bitexact vs static graph; gaps remainpoisoned.
+5697NodePASS, buildPASS; not primary-traced camera/fullframeFPS/native acceptance.
 Indirect numeric qualification: `docs/indirect-hit-reference-2026-11-09.md` and
 `docs/indirect-composed-reference-2026-11-09.md`. Canonical direct-hit oracle and
 unchanged alternate point-sky graph reconstruct9actual controlled GPU cases;
 F32hitdelta0, composedmax8.10e-5 withinF16budget,27nullscopes/errors0. Missing
-hit/sky root controls staypoisoned. Not arbitraryfullscene/monolithicsky/host/
-native/FPS activation; next bounded frontend ownership/tiling+fullframe cost.
+hit/sky root controls staypoisoned. Not arbitraryfullscene/monolithicsky/default/
+native/FPS activation; explicit owner seam above, next fullframe cost/image.
 Indirect driver decomposition: `docs/indirect-sky-compile-split-2026-11-09.md`.
 Fullconsumer120s cap retained; exact six-stage classifier89.8s pipeline versus
 29ms module/info. Seven-stage trace85.3s; ten-stage deferred-hit root split

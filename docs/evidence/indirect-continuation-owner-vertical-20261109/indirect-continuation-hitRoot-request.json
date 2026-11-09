@@ -1,0 +1,74 @@
+{
+  "entryPoint": "bodyQueryMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "hasDynamicOffset": false
+          }
+        },
+        {
+          "binding": 16,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage"
+          }
+        },
+        {
+          "binding": 18,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage"
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 32
+          }
+        },
+        {
+          "binding": 1,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16,
+            "hasDynamicOffset": true
+          }
+        }
+      ]
+    }
+  ]
+}

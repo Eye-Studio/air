@@ -1,5 +1,9 @@
 # Composed Indirect Output Reference
 
+Owner follow-up: `indirect-continuation-owner-2026-11-09.md` adds bounded tiling,
+496B browser snapshots and explicit RHI integration. It is not default scene or
+full-frame performance acceptance.
+
 ## Method
 
 The canonical secondary-hit reference now qualifies sampled lit-hit radiance:

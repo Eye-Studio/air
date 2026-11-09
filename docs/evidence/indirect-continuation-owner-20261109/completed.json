@@ -1,0 +1,82 @@
+[
+  {
+    "label": "baseline-classify",
+    "ms": 38.66579999999999,
+    "entryPoint": "indirectSkyClassifyMain"
+  },
+  {
+    "label": "baseline-traceLane",
+    "ms": 12597.6975,
+    "entryPoint": "indirectSkyTraceLaneMain"
+  },
+  {
+    "label": "baseline-hitGather",
+    "ms": 16.900100000000748,
+    "entryPoint": "indirectSkyHitGatherMain"
+  },
+  {
+    "label": "baseline-hitRoot",
+    "ms": 5907.356799999998,
+    "entryPoint": "bodyQueryMain"
+  },
+  {
+    "label": "baseline-hitResolve",
+    "ms": 92.27729999999792,
+    "entryPoint": "indirectSkyHitResolveMain"
+  },
+  {
+    "label": "baseline-viewGather",
+    "ms": 10.061900000000605,
+    "entryPoint": "indirectSkyViewGatherMain"
+  },
+  {
+    "label": "baseline-volumeGather",
+    "ms": 19.367699999998877,
+    "entryPoint": "indirectSkyVolumeGatherMain"
+  },
+  {
+    "label": "baseline-resolve",
+    "ms": 44.663400000001275,
+    "entryPoint": "indirectSkyResolveMain"
+  },
+  {
+    "label": "indirect-continuation-classify",
+    "ms": 78.74250000000029,
+    "entryPoint": "indirectSkyClassifyMain"
+  },
+  {
+    "label": "indirect-continuation-traceLane",
+    "ms": 19551.3672,
+    "entryPoint": "indirectSkyTraceLaneMain"
+  },
+  {
+    "label": "indirect-continuation-hitGather",
+    "ms": 26.62000000000262,
+    "entryPoint": "indirectSkyHitGatherMain"
+  },
+  {
+    "label": "indirect-continuation-hitRoot",
+    "ms": 11162.337499999994,
+    "entryPoint": "bodyQueryMain"
+  },
+  {
+    "label": "indirect-continuation-hitResolve",
+    "ms": 171.67120000000432,
+    "entryPoint": "indirectSkyHitResolveMain"
+  },
+  {
+    "label": "indirect-continuation-viewGather",
+    "ms": 17.657099999996717,
+    "entryPoint": "indirectSkyViewGatherMain"
+  },
+  {
+    "label": "indirect-continuation-volumeGather",
+    "ms": 38.581300000005285,
+    "entryPoint": "indirectSkyVolumeGatherMain"
+  },
+  {
+    "label": "indirect-continuation-resolve",
+    "ms": 91.34229999999661,
+    "entryPoint": "indirectSkyResolveMain"
+  }
+]

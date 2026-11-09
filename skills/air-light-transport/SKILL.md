@@ -5,14 +5,21 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Full-view executor seam: `../../docs/indirect-continuation-owner-2026-11-09.md`.
+Ten-stage exact fallback now has bounded64x64 dynamic tiling and explicit Pro/
+RHI API. Real browser frame is124F32, owned copy pads128; older opt-in sky-cache
+interfaces'128F32 assumption is NOT repaired/admitted here. No sky interpolation
+or physics change. Actual odd horizontal/vertical and same-encoder two-view
+outputs bitmatch static graph; full camera/FPS/native/default gates remain open.
+
 Independent numeric follow-up: `../../docs/indirect-hit-reference-2026-11-09.md`
 and `../../docs/indirect-composed-reference-2026-11-09.md`. Actual canonical
 per-hit oracle preserves original root calls; nine GPU modes include15/45/75Sun,
 noSun/noAtmos and missinghit/sky roots. Completed hit F32delta0. Alternate
 phase-factored per-ray graph also agrees with composed output within1F16ULP+1e-6
 (max8.10e-5);27nullscopes/errors0. This is sampled four-ray numeric coverage,
-not fresh monolithic sky, image/wholeframe/FPS or default activation. Next actual
-frontend ownership/tiling and fullframe costs; don't rerun unchanged QA.
+not fresh monolithic sky, image/wholeframe/FPS or default activation. The newer
+owner seam above adds tiling; fullframe cost/image gates remain. Don't rerun unchanged QA.
 
 Actual indirect driver bottleneck: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
 Full staged consumer hit120s cap with no dispatch; six-stage exact continuation

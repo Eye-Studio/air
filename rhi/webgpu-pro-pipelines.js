@@ -327,8 +327,9 @@
     let compilationStopped = false;
     let skyIndirect = null, skyIndirectPreparation = null;
     let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
+    let indirectContinuation = null, indirectContinuationPreparation = null, indirectContinuationBank = null, indirectContinuationPolicy = null;
     const settleSkyOwners = async work => {
-      const jobs = [skyIndirect, pointSkyIndirect].filter(Boolean).map(owner => {
+      const jobs = [skyIndirect, pointSkyIndirect, indirectContinuation].filter(Boolean).map(owner => {
         try { return Promise.resolve(work(owner)); } catch (error) { return Promise.reject(error); }
       });
       const results = await Promise.allSettled(jobs);
@@ -797,10 +798,8 @@
       });
     }
 
-    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
-      return device.createBindGroup({
-        layout: sceneBindGroupLayout,
-        entries: [
+    function sceneBindingEntries(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
+      return [
           { binding: 0, resource: { buffer } },
           { binding: 1, resource: { buffer: sceneBuffers.sphereBuffer } },
           { binding: 2, resource: sceneTextures.sampler },
@@ -820,8 +819,11 @@
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
           { binding: 18, resource: { buffer: reliefBuffer } },
-        ],
-      });
+        ];
+    }
+
+    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
+      return device.createBindGroup({layout: sceneBindGroupLayout, entries: sceneBindingEntries(buffer, reliefBuffer)});
     }
 
     function createProBufferBindGroups(proViews) {
@@ -885,7 +887,11 @@
       return reflectionPassOrder.every((passId) => (lazyPrimaryTransmission && passId === 'glass')
         || (skipGlossy && passId === 'glossy')
         || (skipSpecular && passId === 'specular')
-        || (skipIndirect && passId === 'indirect') || Boolean(pipelines[passId]));
+        || (skipIndirect && passId === 'indirect') || (passId === 'indirect' && hasIndirectContinuation()) || Boolean(pipelines[passId]));
+    }
+
+    function hasIndirectContinuation() {
+      return !compilationStopped && activeBank === indirectContinuationBank && Boolean(indirectContinuation?.status().ready);
     }
 
     function getDispatchPlan(options = {}) {
@@ -1014,7 +1020,7 @@
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
-        return Promise.allSettled([skyIndirectPreparation, pointSkyPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
+        return Promise.allSettled([skyIndirectPreparation, pointSkyPreparation, indirectContinuationPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
           cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
@@ -1050,7 +1056,55 @@
       compileReflectionPasses,
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
-      hasIndirectPass: () => Boolean(pipelines.indirect),
+      hasIndirectPass: () => Boolean(pipelines.indirect || hasIndirectContinuation()),
+      prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096 } = {}) {
+        if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
+        if (!worldGeometry || orbitalGeometry || primaryWater || activeBank.cloudTransport)
+          return Promise.reject(Error('Indirect continuation currently requires a clear dry surface-world bank'));
+        if (!Number.isFinite(bodyRadius) || bodyRadius <= 0 || !Number.isInteger(maxFrames) || maxFrames < 1 || maxFrames > 8
+          || !Number.isInteger(maxTiles) || maxTiles < 1 || maxTiles > 4096)
+          return Promise.reject(TypeError('Indirect continuation body radius required'));
+        if (indirectContinuationPreparation) {
+          if (activeBank !== indirectContinuationBank) return Promise.reject(Error('Indirect continuation belongs to another source bank'));
+          const p = indirectContinuationPolicy;
+          if (p.bodyRadius !== bodyRadius || p.maxFrames !== maxFrames || p.maxTiles !== maxTiles)
+            return Promise.reject(Error('Indirect continuation already configured'));
+          return indirectContinuationPreparation;
+        }
+        const bank = activeBank;
+        const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
+          primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          reliefSourceCapability: bank.reliefSourceCapability,
+          pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+            && primaryWater === false && bank.cloudTransport === false,
+          cooperativeAtmosphere, primarySkyDeferred: cooperativeAtmosphere, pruneStageFunctions: false });
+        indirectContinuation = window.EngineIndirectContinuation.create({device, canonical,
+          selector: window.EngineWgslModuleSelector, sceneLayoutDescriptor,
+          indirectLayoutDescriptor: {entries: PRO_BUFFER_LAYOUT_ENTRIES.indirect}, bodyRadius, maxFrames, maxTiles,
+          compile: request => compilerAdmission.enqueue(async () => {
+            const check = () => {requireBankOpen(bank); request.assertOpen?.();}; check();
+            return reportStage(request.label, async () => {
+              if (pipelineCache) return pipelineCache.getCompute(device, {code: request.code, entryPoint: request.entryPoint,
+                bindGroups: request.bindGroups, assertOpen: check});
+              const module = device.createShaderModule({code: request.code, label: request.label});
+              await assertShaderClean(module); check();
+              return device.createComputePipelineAsync({layout: request.layout, compute: {module, entryPoint: request.entryPoint}, label: request.label});
+            });
+          }),
+        });
+        indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles};
+        indirectContinuationPreparation = indirectContinuation.prepare(); return indirectContinuationPreparation;
+      },
+      getIndirectContinuationStatus() {
+        const status = indirectContinuation?.status();
+        return status ? Object.freeze({...status, ready: hasIndirectContinuation()}) : null;
+      },
+      encodeIndirectContinuation(request) {
+        if (compilationStopped || activeBank !== indirectContinuationBank) return false;
+        const geometry = sceneBuffers.getGeometrySnapshot();
+        return indirectContinuation?.encode({...request, geometry,
+          sceneEntries: sceneBindingEntries(null, geometry.relief.buffer)}) ?? false;
+      },
       prepareSkyIndirect(qualification) {
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || globalRelief || cloudTransport)
@@ -1129,7 +1183,7 @@
       afterSkyIndirectSubmit(encoder){return settleSkyOwners(owner => owner.afterSubmit(encoder));},
       discardSkyIndirect(encoder){
         const errors = [];
-        for (const owner of [skyIndirect, pointSkyIndirect]) try { owner?.discard(encoder); } catch (error) { errors.push(error); }
+        for (const owner of [skyIndirect, pointSkyIndirect, indirectContinuation]) try { owner?.discard(encoder); } catch (error) { errors.push(error); }
         if (errors.length) throw new AggregateError(errors, 'Sky indirect discard failed');
       },
       disposeSkyIndirect(){return settleSkyOwners(owner => owner.dispose());},

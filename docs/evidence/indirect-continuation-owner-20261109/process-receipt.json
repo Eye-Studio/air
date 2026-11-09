@@ -1,0 +1,21 @@
+{
+  "scope": "Actual dynamic tile executor against static single-tile graph on controlled finite G-buffers. Not a primary-traced camera image, ordinary app frame, startup or FPS acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-continuation-owner-1' -InputDirectory continuationOwner",
+  "childPid": 18928,
+  "wrapperSession": 12488,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 53.9814996,
+  "wallLimitSeconds": 120,
+  "jobMemoryLimitGiB": 6,
+  "freePhysicalMemoryFloorGiB": 4,
+  "artifactLimitMiB": 256,
+  "allThreeCasesPassed": true,
+  "usedViewPixelsBitExact": true,
+  "uncoveredPixelsRemainPoisoned": true,
+  "sameEncoderStereoPassed": true,
+  "inputUniformBytes": 496,
+  "ownedUniformBytes": 512,
+  "gameDefaultEnabled": false,
+  "limits": "65x3 view, two tiles, target133x3; finite controlled G-buffers on actual surface/props. Static reference uploads serialized; owner views in same encoder. No full-image performance or primary trace equivalence. Later null-discard lifecycle repair does not alter executed shader code or input packing."
+}

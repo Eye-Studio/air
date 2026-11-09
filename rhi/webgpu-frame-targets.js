@@ -498,6 +498,10 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if (passId === 'indirect' && proPassOptions.indirectContinuation && proPipelines.encodeIndirectContinuation?.({
+            ...proPassOptions.indirectContinuation, encoder, views: this.getProBufferViews(),
+            width: viewWidth, height: viewHeight, targetWidth, targetHeight,
+          })) continue;
           if (passId === 'indirect' && proPassOptions.pointSkyIndirect && proPipelines.encodePointSkyIndirect?.({
             ...proPassOptions.pointSkyIndirect, encoder, sceneGroup:sceneBindGroup,
             indirectGroup:proBufferBindGroups.indirect, groupsX:wgX, groupsY:wgY,
@@ -506,6 +510,8 @@
             ...proPassOptions.skyIndirect, encoder, sceneGroup:sceneBindGroup,
             indirectGroup:proBufferBindGroups.indirect, groupsX:wgX, groupsY:wgY,
           })) continue;
+          if (passId === 'indirect' && !proPipelines.pipelines.indirect)
+            throw Error('Indirect resources unavailable and canonical fallback not ready; discard frame');
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);

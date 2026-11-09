@@ -1,0 +1,70 @@
+{
+  "entryPoint": "indirectSkyViewGatherMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "hasDynamicOffset": false
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": [
+        {
+          "binding": 8,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 32,
+            "hasDynamicOffset": true
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 32
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16,
+            "hasDynamicOffset": true
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 1769472
+          }
+        }
+      ]
+    }
+  ]
+}

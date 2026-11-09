@@ -1,0 +1,82 @@
+[
+  {
+    "label": "baseline-classify",
+    "ms": 40.39249999999993,
+    "entryPoint": "indirectSkyClassifyMain"
+  },
+  {
+    "label": "baseline-traceLane",
+    "ms": 12176.0526,
+    "entryPoint": "indirectSkyTraceLaneMain"
+  },
+  {
+    "label": "baseline-hitGather",
+    "ms": 15.447100000001228,
+    "entryPoint": "indirectSkyHitGatherMain"
+  },
+  {
+    "label": "baseline-hitRoot",
+    "ms": 5979.133400000001,
+    "entryPoint": "bodyQueryMain"
+  },
+  {
+    "label": "baseline-hitResolve",
+    "ms": 105.22999999999956,
+    "entryPoint": "indirectSkyHitResolveMain"
+  },
+  {
+    "label": "baseline-viewGather",
+    "ms": 9.955299999997806,
+    "entryPoint": "indirectSkyViewGatherMain"
+  },
+  {
+    "label": "baseline-volumeGather",
+    "ms": 20.109199999998964,
+    "entryPoint": "indirectSkyVolumeGatherMain"
+  },
+  {
+    "label": "baseline-resolve",
+    "ms": 62.012299999998504,
+    "entryPoint": "indirectSkyResolveMain"
+  },
+  {
+    "label": "indirect-continuation-classify",
+    "ms": 33.744699999999284,
+    "entryPoint": "indirectSkyClassifyMain"
+  },
+  {
+    "label": "indirect-continuation-traceLane",
+    "ms": 12800.471700000002,
+    "entryPoint": "indirectSkyTraceLaneMain"
+  },
+  {
+    "label": "indirect-continuation-hitGather",
+    "ms": 17.081600000001345,
+    "entryPoint": "indirectSkyHitGatherMain"
+  },
+  {
+    "label": "indirect-continuation-hitRoot",
+    "ms": 5872.692800000001,
+    "entryPoint": "bodyQueryMain"
+  },
+  {
+    "label": "indirect-continuation-hitResolve",
+    "ms": 157.45739999999932,
+    "entryPoint": "indirectSkyHitResolveMain"
+  },
+  {
+    "label": "indirect-continuation-viewGather",
+    "ms": 10.175300000002608,
+    "entryPoint": "indirectSkyViewGatherMain"
+  },
+  {
+    "label": "indirect-continuation-volumeGather",
+    "ms": 21.05870000000141,
+    "entryPoint": "indirectSkyVolumeGatherMain"
+  },
+  {
+    "label": "indirect-continuation-resolve",
+    "ms": 61.239199999996345,
+    "entryPoint": "indirectSkyResolveMain"
+  }
+]

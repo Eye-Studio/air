@@ -3,6 +3,16 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Tiled owner gate: `../../docs/indirect-continuation-owner-2026-11-09.md`.
+Actual65x3/3x65 GPU views and same-encoder two views compare every used F16word
+against static graph; all gaps/out-of-view rows remainNaN. Mutate caller496B
+packets BEFORE submit to test owned512B snapshots. Archive tests reconstruct
+coverage/bytes, not only report booleans. Failure/loss paths mocked, not induced
+GPU faults. RHI must tolerate null discard and reject unready capacity when no
+canonical fallback exists, never submit undefined pipeline. Initial suite's
+fusion guard count failed; fourth construction site has identical policy.
+Controlled conformance/build are not ordinary image/FPS or default activation.
+
 Hit/composed numeric gates: `../../docs/indirect-hit-reference-2026-11-09.md`
 and `../../docs/indirect-composed-reference-2026-11-09.md`. Reconstruct raw80B hit
 and32B sky inputs, source-derived phase, actual lane order/diffuse*.25 and staged

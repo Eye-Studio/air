@@ -37,6 +37,49 @@ async function fixture(extra = {}) {
   return { pro, events, layouts, device, window };
 }
 
+test('tiled exact indirect is explicit, central-cache admitted, bank-pinned and owns actual scene bindings',async()=>{
+  const calls=[],terrain={},relief={},geometry={terrain:{buffer:terrain,epoch:{}},relief:{buffer:relief,epoch:{}}};
+  const f=await fixture({orbitalGeometry:false,globalRelief:true,sceneBuffers:{terrainBuffer:terrain,globalReliefBuffer:relief,getGeometrySnapshot:()=>geometry},
+    pipelineCache:{async getCompute(device,request){calls.push(request);return {};}}});
+  let creates=0,encodes=0,discards=0,submits=0,disposes=0;
+  assert.equal(f.pro.getIndirectContinuationStatus(),null);assert.equal(f.pro.encodeIndirectContinuation({}),false);
+  f.window.EngineIndirectContinuation={create(options){
+    creates++;assert.equal(options.bodyRadius,6371000);assert.equal(options.maxFrames,2);
+    return {async prepare(){await options.compile({code:'tiled-exact',entryPoint:'smallMain',label:'tile-test',
+      bindGroups:[{entries:[{binding:8,visibility:4,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:32}}]}]});},
+      status:()=>({ready:true}),encode(request){encodes++;assert.equal(request.geometry,geometry);
+        assert.equal(request.sceneEntries.find(e=>e.binding===16).resource.buffer,terrain);
+        assert.equal(request.sceneEntries.find(e=>e.binding===18).resource.buffer,relief);return true;},
+      discard(){discards++;},afterSubmit(){submits++;},dispose(){disposes++;}};
+  }};
+  const config={bodyRadius:6371000,maxFrames:2};
+  await Promise.all([f.pro.prepareIndirectContinuation(config),f.pro.prepareIndirectContinuation(config)]);assert.equal(creates,1);
+  assert.equal(calls.filter(r=>r.code==='tiled-exact').length,1);
+  assert.equal(calls.find(r=>r.code==='tiled-exact').bindGroups[0].entries[0].buffer.hasDynamicOffset,true);
+  await assert.rejects(f.pro.prepareIndirectContinuation({...config,maxFrames:3}),/configured/);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,true);
+  assert.equal(f.pro.encodeIndirectContinuation({geometry:'forged',sceneEntries:'forged'}),true);assert.equal(encodes,1);
+  f.pro.discardSkyIndirect({});const submitted=f.pro.afterSkyIndirectSubmit({});assert.equal(submits,1);await submitted;
+  assert.equal(discards,1);
+  f.pro.setCloudTransportDemand(true);
+  for(let i=0;i<20&&f.pro.getCloudTransportStatus().state!=='prepared';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.pro.publishCloudTransport(),true);assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(f.pro.encodeIndirectContinuation({}),false);assert.equal(encodes,1);
+  await assert.rejects(f.pro.prepareIndirectContinuation(config),/clear dry/);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();assert.equal(disposes,1);
+});
+
+test('tiled indirect rejects unsupported capabilities and malformed limits without creating an owner',async()=>{
+  for(const options of [{worldGeometry:false},{primaryWater:true},{orbitalGeometry:true},{cloudTransport:true}]) {
+    const f=await fixture({orbitalGeometry:false,...options});await assert.rejects(f.pro.prepareIndirectContinuation({bodyRadius:6371000}),/clear dry/);
+    assert.equal(f.pro.getIndirectContinuationStatus(),null);await f.pro.stopCompilation();
+  }
+  const f=await fixture({orbitalGeometry:false});
+  for(const args of [{},{bodyRadius:NaN},{bodyRadius:6371000,maxFrames:0},{bodyRadius:6371000,maxTiles:9999}])
+    await assert.rejects(f.pro.prepareIndirectContinuation(args),/radius required/);
+  assert.equal(f.pro.getIndirectContinuationStatus(),null);await f.pro.stopCompilation();
+});
+
 test('sky indirect stays demand-only and uses the central cache for both optional stages',async()=>{
   const calls=[],f=await fixture({pipelineCache:{getCompute:async(device,request)=>{calls.push(request);return {};}}});
   let creates=0,encodes=0,discards=0,retirements=0;

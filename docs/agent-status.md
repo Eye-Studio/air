@@ -29,6 +29,28 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Tiled indirect owner: docs/indirect-continuation-owner-2026-11-09.md. Previous
+goalPROGRESSd269af5a9 pushed numeric hit/composed references. Now Lagrange Codex
+pureplan (7tests) +coordinator boundedowner (8tests), explicitbrowsermodules/
+Pro/targets/RHI route. Actual browser124F32 is padded to own128F32 perview; no
+cache/field admission. Dynamic offsets, clipped64x64,8unique pipelines, bounded
+slot scratch, immediatefence/discard/loss. Classify resets used state; poison/
+ready reset per tile. Reviewfixed null-discard+absentcanonical wholeframe reject.
+Initial full5694PASS/1oldfusioncountFAIL; fourcanonical sites sameguard, fixed.
+FinalNode40426 PASS5697/38skip/0fail119.500s; assemblyPASS. Build57134 PASS140.6s
+app.3b798710d0.js/character.a66bdb78b4.js dirtyd269 snapshot, NOTverifiedLAN/public.
+Actual18928 exit0/53.9815s/errors0:65x3/noGI/active/sameencoder twoview bitexact.
+Expanded11580 exit0/38.9316s/errors0 adds3x65 vertical in133x65 target, fourcases
+bitexact allusedF16, gaps/rowsNaN,124F32mutatedafterencode snapshotsheld. Bothraw
+archives retained. Final20focusedPASS including verticalarchive guard; all runtime
+source unchanged after fullsuite/build. Independentfinalsource/evidenceaudit
+nofindings; workercomplete, closebeforemoreassignments. GPU/Node/build handles terminal.
+No defaultscene request, native integration, ordinarycameraimage/FPS or prod
+deployment. Public38d29799d unchanged. NEXT measuredfullframe GI cost, actual
+primary-traced inputs+ordinary browser acceptance before default/promotion.
+Older optional sky-cache128F32 seam remains unadmitted foractual124browserframe;
+do not claim runtimecache. All original goalgates ACTIVE. Cursorbreaker held.
+
 Independent hit+composed references: docs/indirect-hit-reference-2026-11-09.md
 and docs/indirect-composed-reference-2026-11-09.md. Previous goalPROGRESS
 1f104f525 pushed ten-stage source+controlledsky smoke. Now Goodall Codex worker

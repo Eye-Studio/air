@@ -1468,6 +1468,8 @@ async function createWebGPURHI(canvas, {
           }
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
             ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
+          proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready
+            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;
           targets.dispatchProRender(
             encoder,
             proPipelines,
@@ -1491,6 +1493,8 @@ async function createWebGPURHI(canvas, {
       getSkyIndirectStatus() { return proPipelines.getSkyIndirectStatus(); },
       preparePointSkyIndirect(options) { return proPipelines.preparePointSkyIndirect(options); },
       getPointSkyIndirectStatus() { return proPipelines.getPointSkyIndirectStatus(); },
+      prepareIndirectContinuation(options) { return proPipelines.prepareIndirectContinuation(options); },
+      getIndirectContinuationStatus() { return proPipelines.getIndirectContinuationStatus(); },
       async prepareRocketPlume(){
         mutableRigidResources();
         if(!rocketPlumePreparation)rocketPlumePreparation=onStage('Rocket plume',

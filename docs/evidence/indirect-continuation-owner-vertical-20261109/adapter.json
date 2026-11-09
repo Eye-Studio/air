@@ -1,0 +1,6 @@
+{
+  "vendor": "nvidia",
+  "architecture": "ampere",
+  "device": "nvidia-geforce-rtx-3060-ti",
+  "description": "D3D12 driver version 32.0.16.2114"
+}

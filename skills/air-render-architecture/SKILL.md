@@ -5,6 +5,17 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Tiled exact owner: `../../docs/indirect-continuation-owner-2026-11-09.md`.
+Pure view-local64x64 plan/dynamic uniform planes, bounded scratch/frames, current
+496B browser packet padded into owned512B snapshot per encoded view. No cache/
+interpolation; unsupported domain forces exact fallback. Classify owns state
+reset; roots/readiness reset per tile, one compute pass with10ordered dispatches.
+Fences register synchronously; failed fences quarantine until loss, partial
+encoders require whole discard, null discard safe. Explicit clear/dry surface
+Pro/RHI route, bank+resource ownership, missing canonical rejects entire frame.
+Actual horizontal/vertical/stereo controlled pixels match static graph bitexact;
+no default scene, primary-camera image, fullframeFPS or native acceptance.
+
 Reference isolation: `../../docs/indirect-composed-reference-2026-11-09.md`.
 Canonical hit oracle uses independent80B inputs/16B output,7SSBO; arbitrary
 four-ray sky oracle wraps unchanged point graph into2x2 output +phase inspection.

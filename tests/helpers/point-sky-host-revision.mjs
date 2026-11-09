@@ -5,6 +5,15 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  if (sha(source) === '267152807f42d2ad189367b6d489339b54f685a582d41e444701d9ea27581009') {
+    for (const addition of [
+      "          proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready\n            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;\n",
+      '      prepareIndirectContinuation(options) { return proPipelines.prepareIndirectContinuation(options); },\n      getIndirectContinuationStatus() { return proPipelines.getIndirectContinuationStatus(); },\n',
+    ]) {
+      assert.equal(source.split(addition).length, 2); source = source.replace(addition, '');
+    }
+    assert.equal(sha(source), '969289e6141287cfe23ba9b53a1e3db3f52bb562436dc0f3c3af980a9e3be070');
+  }
   const before = 'b9c644128e722ddcc558f5ab0579724b9bcaf973f28c6020a8afe5099727ae44';
   if (sha(source) === before || sha(source) === '4c810ba22a0b1aed61c429e2955a40ae9165cf32191764a4af2690617c8f099c') return source;
   assert.equal(sha(source), '969289e6141287cfe23ba9b53a1e3db3f52bb562436dc0f3c3af980a9e3be070', 'Unreviewed point-sky host');
