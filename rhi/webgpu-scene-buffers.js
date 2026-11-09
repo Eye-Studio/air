@@ -24,6 +24,17 @@
   }
 
   function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+    const newGeometryEpoch = () => Object.freeze(Object.create(null));
+    let terrainEpoch = null, reliefEpoch = null, geometrySnapshot = null;
+    function writeTerrain(data, offset = 0) {
+      // Invalidate before the attempt: a throwing upload must not retain a lease.
+      terrainEpoch = newGeometryEpoch();
+      device.queue.writeBuffer(terrainBuffer, offset, data);
+    }
+    function writeRelief(data, offset = 0) {
+      reliefEpoch = newGeometryEpoch();
+      device.queue.writeBuffer(globalReliefBuffer, offset, data);
+    }
     const rayLod = getRayLodConfig();
     const terrainApi = getTerrainPacketApi();
     let terrainUploads = terrainApi.createUploadState();
@@ -64,7 +75,7 @@
       label: 'terrain-patch',
     });
     const disabledTerrain = terrainApi.packDisabled();
-    device.queue.writeBuffer(terrainBuffer, 0, disabledTerrain);
+    writeTerrain(disabledTerrain);
     // Separate water-surface packet (128 bytes / binding 17). Not terrain slots.
     let waterBuffer = device.createBuffer({
       size: waterApi.CAPACITY_BYTES,
@@ -79,7 +90,7 @@
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
       label: 'global-relief',
     });
-    device.queue.writeBuffer(globalReliefBuffer, 0, new Float32Array(16));
+    writeRelief(new Float32Array(16));
     let reliefTransaction = null;
     let reliefDisposed = false;
     let pointFrames = [];
@@ -157,13 +168,14 @@
     function uploadGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
-      device.queue.writeBuffer(globalReliefBuffer, 0, packet);
+      writeRelief(packet);
       pointFrames = packetPointFrames(packet);
     }
     function prepareGlobalRelief(packet) {
       if (reliefDisposed || reliefTransaction) throw Error('Global relief owner unavailable');
       validateGlobalRelief(packet);
       const previous = globalReliefBuffer;
+      const previousEpoch = reliefEpoch, candidateEpoch = newGeometryEpoch();
       const previousFrames = pointFrames, candidateFrames = packetPointFrames(packet);
       const candidate = device.createBuffer({ size: previous.size,
         usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -176,8 +188,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; pointFrames = previousFrames; committed = false; },
+        commit() { check(); globalReliefBuffer = candidate; reliefEpoch = candidateEpoch; pointFrames = candidateFrames; committed = true; },
+        rollback() { check(); globalReliefBuffer = previous; reliefEpoch = previousEpoch; pointFrames = previousFrames; committed = false; },
         dispose() {
           if (closed) return;
           closed = true;
@@ -202,7 +214,7 @@
       for (let i = 0; i < pointFrames.length; i++) {
         const entry = pointFrames[i], part = frame.subarray(i * 32, i * 32 + 32);
         if (part[0] === entry.template[0] && part[1] === entry.template[1] && part[2] === entry.template[2]) continue;
-        device.queue.writeBuffer(globalReliefBuffer, entry.offset * 4, part);
+        writeRelief(part, entry.offset * 4);
         entry.template = part.slice(); changed = true;
       }
       return changed;
@@ -342,13 +354,13 @@
         if (!atlasUploads) throw new Error('terrain atlas producer unavailable');
         if (terrainUploadMode !== 'atlas') atlasUploads = terrainApi.createCollectionUploadState();
         atlasUploads.update(scene.terrainPatches, scene.renderOrigin, scene.terrainRevision ?? 0,
-          (data, offset) => device.queue.writeBuffer(terrainBuffer, offset, data));
+          (data, offset) => writeTerrain(data, offset));
         terrainUploadMode = 'atlas';
       } else {
         if (terrainUploadMode !== 'single') terrainUploads = terrainApi.createUploadState();
         terrainUploads.update(scene.terrainPatch ?? null, scene.renderOrigin,
           scene.terrainRevision ?? 0,
-          (data) => device.queue.writeBuffer(terrainBuffer, 0, data));
+          (data) => writeTerrain(data));
         terrainUploadMode = 'single';
       }
       const waterBodies = scene.waterBodies;
@@ -378,6 +390,17 @@
       getTerrainUploadStats: () => terrainUploadMode === 'atlas' ? atlasUploads.stats() : terrainUploads.stats(),
       get waterBuffer() { return waterBuffer; },
       get globalReliefBuffer() { return globalReliefBuffer; },
+      getGeometrySnapshot() {
+        if (reliefDisposed) throw Error('Scene geometry owner disposed');
+        if (!geometrySnapshot || geometrySnapshot.terrain.epoch !== terrainEpoch || geometrySnapshot.relief.epoch !== reliefEpoch
+          || geometrySnapshot.terrain.buffer !== terrainBuffer || geometrySnapshot.relief.buffer !== globalReliefBuffer) {
+          geometrySnapshot = Object.freeze({
+            terrain: Object.freeze({ buffer: terrainBuffer, epoch: terrainEpoch }),
+            relief: Object.freeze({ buffer: globalReliefBuffer, epoch: reliefEpoch }),
+          });
+        }
+        return geometrySnapshot;
+      },
       uploadGlobalRelief,
       validateGlobalReliefPacket,
       prepareGlobalRelief,

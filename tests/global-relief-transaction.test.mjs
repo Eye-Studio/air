@@ -28,12 +28,16 @@ test('dual-point RHI validates both descriptors, rebases256B and atomically rest
     assert.equal(allocations.length, count);
   }
   owner.uploadGlobalRelief(candidate);
+  const originalEpoch = owner.getGeometrySnapshot().relief.epoch;
   const frames = dual.pointFrames({ bodyCenter: [0, 0, 0], renderOrigin: [1000, 2000, 3000] });
   const before = writes.length;
   assert.equal(owner.updateGlobalReliefPointFrame(frames), true);
+  const movedEpoch = owner.getGeometrySnapshot().relief.epoch;
+  assert.notEqual(movedEpoch, originalEpoch);
   assert.equal(writes.length, before + 2);
   assert.deepEqual(writes.slice(-2).map(w => [w.offset, w.data.byteLength]), [[(d + 4) * 4, 128], [(c + 4) * 4, 128]]);
   assert.equal(owner.updateGlobalReliefPointFrame(frames), false);
+  assert.equal(owner.getGeometrySnapshot().relief.epoch, movedEpoch);
   const bad = frames.slice(); bad[0] += 1; bad[39] += 1;
   assert.throws(() => owner.updateGlobalReliefPointFrame(bad), /point frame/);
   assert.equal(writes.length, before + 2, 'malformed second frame must not partially rebase actor');
@@ -95,22 +99,28 @@ test('prepared relief does not change live storage; commit and rollback preserve
   const { owner, packet, writes } = setup();
   const previous = owner.globalReliefBuffer;
   owner.uploadGlobalRelief(packet);
+  const liveSnapshot = owner.getGeometrySnapshot();
   const transaction = owner.prepareGlobalRelief(packet);
+  assert.equal(owner.getGeometrySnapshot(), liveSnapshot, 'inactive upload cannot invalidate live geometry');
   assert.equal(owner.globalReliefBuffer, previous);
   assert.notEqual(transaction.buffer, previous);
   assert.equal(writes.at(-1).buffer, transaction.buffer);
   assert.throws(() => owner.uploadGlobalRelief(packet), /unavailable/);
   assert.throws(() => owner.prepareGlobalRelief(packet), /unavailable/);
   transaction.commit();
+  assert.notEqual(owner.getGeometrySnapshot().relief.epoch, liveSnapshot.relief.epoch);
+  assert.equal(owner.getGeometrySnapshot().terrain.epoch, liveSnapshot.terrain.epoch);
   assert.equal(owner.globalReliefBuffer, transaction.buffer);
   assert.equal(previous.destroyed, 0);
   transaction.rollback();
+  assert.equal(owner.getGeometrySnapshot().relief.epoch, liveSnapshot.relief.epoch);
   assert.equal(owner.globalReliefBuffer, previous);
   transaction.dispose(); transaction.dispose();
   assert.equal(transaction.buffer.destroyed, 1);
   assert.equal(previous.destroyed, 0);
   assert.throws(() => transaction.commit(), /closed/);
   owner.uploadGlobalRelief(packet);
+  assert.notEqual(owner.getGeometrySnapshot().relief.epoch, liveSnapshot.relief.epoch, 'in-place upload always invalidates');
   owner.dispose();
 });
 
@@ -132,15 +142,20 @@ test('accepted generation retires only old storage; owner teardown settles pendi
 
 test('validation precedes allocation and staging write failure leaves live generation untouched', () => {
   const { owner, packet, allocations, failWrites } = setup();
+  const snapshot = owner.getGeometrySnapshot();
   const previous = owner.globalReliefBuffer, before = allocations.length;
   const invalid = packet.slice(); invalid[6] = NaN;
   assert.throws(() => owner.prepareGlobalRelief(invalid), /GPU packet/);
   assert.equal(allocations.length, before);
+  assert.equal(owner.getGeometrySnapshot(), snapshot);
   failWrites();
   assert.throws(() => owner.prepareGlobalRelief(packet), /write failure/);
   assert.equal(owner.globalReliefBuffer, previous);
   assert.equal(previous.destroyed, 0);
   assert.equal(allocations.at(-1).destroyed, 1);
+  assert.equal(owner.getGeometrySnapshot(), snapshot);
+  assert.throws(() => owner.uploadGlobalRelief(packet), /write failure/);
+  assert.notEqual(owner.getGeometrySnapshot().relief.epoch, snapshot.relief.epoch, 'attempted active write invalidates conservatively');
   owner.dispose();
 });
 

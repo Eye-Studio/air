@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual receiver clearance: `../../docs/scene-geometry-epochs-2026-11-09.md`.
+Retained canonical NVIDIA field42points exits0/errors0, but3CPU-DEM+5mm house
+receivers are captured-GPU underground3.5-5.2cm. This mixes actual authored DEM
+points with a historical relief capture and explicitly absent resident terrain;
+NOT a proved live-scene bug or accepted lookup. Preserve height370/F64 rebasing,
+raw signs/negative controls; never raise samples to pass. Corrected anchor is
+near house; old~45m anchor does not qualify32m domain. Align actual scene data
+before spatial/interpolation admission. Archive tests authenticate raw bytes.
+
 Admitted producer/consumer: docs/admitted-frame-sky-2026-11-09.md.
 Tracked raw19x64ray admission controls and16A/B/A128dispatch spans. Every
 candidate has a preceding timed bake; reconstruct indirect-only L1 from HDR

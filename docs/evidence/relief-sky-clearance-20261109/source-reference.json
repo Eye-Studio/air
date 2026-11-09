@@ -1,0 +1,93 @@
+{
+  "frame": {
+    "path": "docs/evidence/relief-query-counters-20261106/scene-uniform.bin.gz",
+    "sha256": "7285741b890d249a56d545edfeea3e989a88b35b415c719361d660582ca0fc53",
+    "originalBytes": 496,
+    "padding": "16 trailing zero bytes; captured height 370 retained unchanged"
+  },
+  "relief": {
+    "path": "docs/evidence/relief-texture-20261106/textureProbe.bin.gz",
+    "sha256": "1a76f94b9a178bb843e4c7945ddbd12caf17963be0081d92b962599d6e82d54b",
+    "bytes": 20635844,
+    "pinVerifiedBy": "loadSceneSkyBakeFixture"
+  },
+  "house": {
+    "factory": "engine/scene.js:createDefaultScene",
+    "houseAuthoringSha256": "c04fd5ca7d500351787a9b50cdf6cb3a4b5600c5c13f4952b7cbadda61d6f1b0",
+    "sceneSourceSha256": "3496db6b846b6fade5a3167be4e11e3ed165d1a2cd42f7f373aaf873d0521da8",
+    "sceneSeed": 4278610,
+    "terrainManifest": "assets/world/terrain/patches/earth-spawn-z14.json",
+    "metadataMethod": "isolated VM lexical layout observation; reviewed function hash",
+    "playerCollisionSphereExcluded": true,
+    "playerIndex": 0,
+    "limits": [
+      "Astronaut mesh omitted; player collision proxy is not a visual caster.",
+      "CPU reference tests authored box/sphere visibility only, not DEM/body/atmosphere or GPU radiance.",
+      "Floor normal uses authored terrain frame up, not a per-point terrain slope normal.",
+      "Samples are 5 mm above terrain; no authored floor slab exists.",
+      "DEM excludes underground origins; masks contain authored boxes/spheres only, not terrain/body/actors.",
+      "32 m is a proposed test radius, NOT an accepted lookup domain.",
+      "No GPU radiance, pipeline, image or cost validation is performed."
+    ],
+    "gridHeights": [
+      0.005,
+      2,
+      8,
+      16
+    ],
+    "gridOffsets": [
+      -16,
+      0,
+      16
+    ]
+  },
+  "residentTerrain": "Explicitly empty 512B; no mixed-frame resident terrain substitution",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 512
+          }
+        },
+        {
+          "binding": 18,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 512
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 10,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 11,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 16
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": []
+    }
+  ]
+}

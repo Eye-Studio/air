@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Actual storage epochs: `../../docs/scene-geometry-epochs-2026-11-09.md`.
+Scene-buffer owner advances opaque immutable tokens BEFORE every active terrain/
+relief write, including point rebases and failed attempts. Inactive preparation
+does not invalidate; transaction commit/rollback publishes/restores buffer+epoch.
+`getGeometrySnapshot()` is allocation-stable until a real write/swap; disposed
+owners reject. Never mutate exposed GPU buffers outside this owner. No frontend
+sky activation/native equivalent is claimed by this dependency API alone.
+
 Exact geometry lifetime: `../../docs/point-sky-geometry-reuse-2026-11-09.md`.
 Private program/key tokens validate root read contract and snapshot F32 config/
 reference plus F64 origin and immutable storage epochs; GPU buffers also match.

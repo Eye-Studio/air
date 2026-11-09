@@ -1,0 +1,9 @@
+{
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName -relief-clearance-1 -InputDirectory clearance",
+  "childPid": 16084,
+  "exitCode": 0,
+  "wallSeconds": 1.0932841,
+  "memoryLimitGiB": 6,
+  "wallLimitSeconds": 120,
+  "scope": "Owned diagnostic process only; not scene FPS or production activation."
+}

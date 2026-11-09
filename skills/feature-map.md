@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Actual geometry upload epochs/receiver diagnostic:
+`docs/scene-geometry-epochs-2026-11-09.md`. Active write tokens and transactional
+snapshots feed exact cache keys; fullNode5577PASS. Canonical captured-relief42
+GPU fields expose3house DEM/field disagreements; no moved samples or admission.
+Need actual scene packet/frame alignment, not arbitrary bias or default enable.
 Point-sky geometry lifetime: `docs/point-sky-geometry-reuse-2026-11-09.md`.
 Pure exact dependency keys and bounded shared GPU producer, changedSun23A/B/A
 image/lifetime controls. Stable component ratio.0772; early trendFAIL retained.

@@ -1,0 +1,1583 @@
+{
+  "executionPassed": true,
+  "pointCount": 42,
+  "points": [
+    {
+      "name": "doorway-near",
+      "kind": "actual-receiver",
+      "worldPosition": [
+        5.5,
+        -3881522.5226200377,
+        5864851.923492706
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -4.423631124198437,
+        0.09732032287865877
+      ],
+      "authoredPosition": [
+        5.5,
+        0.005,
+        -4.109999999999999
+      ],
+      "authoredGeometricAltitude": 341.00444391928613,
+      "expectedDEM": {
+        "terrainClearance": 0.0050000000706309985,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.0050000000706309985,
+        "heightAboveNearTerrain": null
+      },
+      "positionF64": [
+        5.5,
+        12.477379962336272,
+        -36.576507293619215
+      ],
+      "positionF32": [
+        5.5,
+        12.47737979888916,
+        -36.576507568359375
+      ],
+      "field": -0.047454833984375,
+      "radialAltitude": 341.20635986328125,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "interior-deep",
+      "kind": "actual-receiver",
+      "worldPosition": [
+        5.5,
+        -3881525.5416943245,
+        5864853.205518708
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -7.442705410998315,
+        1.3793463241308928
+      ],
+      "authoredPosition": [
+        5.5,
+        0.005,
+        -7.390000000000001
+      ],
+      "authoredGeometricAltitude": 341.0049117319286,
+      "expectedDEM": {
+        "terrainClearance": 0.0050000000706309985,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.0050000000706309985,
+        "heightAboveNearTerrain": null
+      },
+      "positionF64": [
+        5.5,
+        9.458305675536394,
+        -35.29448129236698
+      ],
+      "positionF32": [
+        5.5,
+        9.458305358886719,
+        -35.29448318481445
+      ],
+      "field": -0.03521728515625,
+      "radialAltitude": 341.20684814453125,
+      "sampledHeight": 341.2420654296875,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "doorway-outside",
+      "kind": "actual-receiver",
+      "worldPosition": [
+        5.5,
+        -3881521.399671675,
+        5864851.446641573
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -3.300682761706412,
+        -0.3795308107510209
+      ],
+      "authoredPosition": [
+        5.5,
+        0.005,
+        -2.89
+      ],
+      "authoredGeometricAltitude": 341.00427034683526,
+      "expectedDEM": {
+        "terrainClearance": 0.005000000252579359,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.005000000252579359,
+        "heightAboveNearTerrain": null
+      },
+      "positionF64": [
+        5.5,
+        13.600328324828297,
+        -37.053358427248895
+      ],
+      "positionF32": [
+        5.5,
+        13.60032844543457,
+        -37.05335998535156
+      ],
+      "field": -0.05194091796875,
+      "radialAltitude": 341.2062072753906,
+      "sampledHeight": 341.2581481933594,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "field-anchor",
+      "kind": "field-anchor",
+      "worldPosition": [
+        5.5,
+        -3881519.3967710095,
+        5864859.287531534
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -1.297782096080482,
+        7.461359150707722
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 349.00444391928613,
+      "expectedDEM": {
+        "terrainClearance": 8.00500000034313,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 8.00500000034313,
+        "heightAboveNearTerrain": null
+      },
+      "positionF64": [
+        5.5,
+        15.603228990454227,
+        -29.212468465790153
+      ],
+      "positionF32": [
+        5.5,
+        15.603228569030762,
+        -29.21246910095215
+      ],
+      "field": 7.952545166015625,
+      "radialAltitude": 349.20635986328125,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n-16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881537.250697693,
+        5864858.175190763
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -19.1517087793909,
+        6.349018379114568
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.00448060873896,
+      "expectedDEM": {
+        "terrainClearance": 1.484347019160553,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 1.484347019160553,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        -10.5,
+        -2.2506976928561926,
+        -30.324809237383306
+      ],
+      "positionF32": [
+        -10.5,
+        -2.250697612762451,
+        -30.324810028076172
+      ],
+      "field": -0.046234130859375,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.25262451171875,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e-16:n-16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881536.4711890914,
+        5864860.011597945
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -18.37220017798245,
+        8.185425561852753
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.9994806079194,
+      "expectedDEM": {
+        "terrainClearance": 3.4793470192813944,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 3.4793470192813944,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        -10.5,
+        -1.4711890914477408,
+        -28.48840205464512
+      ],
+      "positionF32": [
+        -10.5,
+        -1.4711891412734985,
+        -28.488401412963867
+      ],
+      "field": 1.948822021484375,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.25262451171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n-16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881534.1268023206,
+        5864865.534627066
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -16.027813407126814,
+        13.70845468249172
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.9994806088507,
+      "expectedDEM": {
+        "terrainClearance": 9.479347019180473,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 9.479347019180473,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        -10.5,
+        0.8731976794078946,
+        -22.965372934006155
+      ],
+      "positionF32": [
+        -10.5,
+        0.8731976747512817,
+        -22.96537208557129
+      ],
+      "field": 7.948760986328125,
+      "radialAltitude": 349.2013854980469,
+      "sampledHeight": 341.25262451171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n-16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881531.0009532925,
+        5864872.898665894
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -12.90196437900886,
+        21.072493510320783
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.99948060978204,
+      "expectedDEM": {
+        "terrainClearance": 17.479347019452973,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 17.479347019452973,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        -10.5,
+        3.9990467075258493,
+        -15.601334106177092
+      ],
+      "positionF32": [
+        -10.5,
+        3.999046802520752,
+        -15.601334571838379
+      ],
+      "field": 15.94879150390625,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.25262451171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n0:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881522.5226200377,
+        5864851.923492706
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -4.423631124198437,
+        0.09732032287865877
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.0044501973316,
+      "expectedDEM": {
+        "terrainClearance": 0.2561657628912068,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.2561657628912068,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        -10.5,
+        12.477379962336272,
+        -36.576507293619215
+      ],
+      "positionF32": [
+        -10.5,
+        12.47737979888916,
+        -36.576507568359375
+      ],
+      "field": -0.060211181640625,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.2666015625,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e-16:n0:h2",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881521.7431114363,
+        5864853.759899889
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -3.644122522789985,
+        1.9337275056168437
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.99945019651204,
+      "expectedDEM": {
+        "terrainClearance": 2.2511657630120485,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 2.2511657630120485,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        -10.5,
+        13.256888563744724,
+        -34.74010011088103
+      ],
+      "positionF32": [
+        -10.5,
+        13.256888389587402,
+        -34.7401008605957
+      ],
+      "field": 1.934844970703125,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.2666015625,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n0:h8",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881519.3987246654,
+        5864859.28292901
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        -1.2997357519343495,
+        7.45675662625581
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.99945019744337,
+      "expectedDEM": {
+        "terrainClearance": 8.251165762911128,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 8.251165762911128,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        -10.5,
+        15.60127533460036,
+        -29.217070990242064
+      ],
+      "positionF32": [
+        -10.5,
+        15.601275444030762,
+        -29.217071533203125
+      ],
+      "field": 7.934783935546875,
+      "radialAltitude": 349.2013854980469,
+      "sampledHeight": 341.2666015625,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n0:h16",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881516.2728756373,
+        5864866.646967838
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        1.8261132761836052,
+        14.820795454084873
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.99945019744337,
+      "expectedDEM": {
+        "terrainClearance": 16.25116576318363,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 16.25116576318363,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        -10.5,
+        18.727124362718314,
+        -21.853032162413
+      ],
+      "positionF32": [
+        -10.5,
+        18.72712516784668,
+        -21.8530330657959
+      ],
+      "field": 15.934814453125,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.2666015625,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881507.7945423825,
+        5864845.67179465
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        10.304446530994028,
+        -6.154377733357251
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.00445996504277,
+      "expectedDEM": {
+        "terrainClearance": 0.5648191144142456,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.5648191144142456,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        -10.5,
+        27.205457617528737,
+        -42.828205349855125
+      ],
+      "positionF32": [
+        -10.5,
+        27.20545768737793,
+        -42.82820510864258
+      ],
+      "field": -0.105621337890625,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.31201171875,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e-16:n16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881507.015033781,
+        5864847.508201833
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        11.08395513240248,
+        -4.317970550619066
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.99945996608585,
+      "expectedDEM": {
+        "terrainClearance": 2.5598191145350873,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 2.5598191145350873,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        -10.5,
+        27.98496621893719,
+        -40.99179816711694
+      ],
+      "positionF32": [
+        -10.5,
+        27.984966278076172,
+        -40.991798400878906
+      ],
+      "field": 1.889434814453125,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.31201171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881504.67064701,
+        5864853.0312309535
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        13.428341903258115,
+        1.2050585700199008
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.99945996515453,
+      "expectedDEM": {
+        "terrainClearance": 8.559819114434166,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 8.559819114434166,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        -10.5,
+        30.329352989792824,
+        -35.46876904647797
+      ],
+      "positionF32": [
+        -10.5,
+        30.32935333251953,
+        -35.46876907348633
+      ],
+      "field": 7.889434814453125,
+      "radialAltitude": 349.2014465332031,
+      "sampledHeight": 341.31201171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e-16:n16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        -10.5,
+        -3881501.544797982,
+        5864860.395269781
+      ],
+      "authoredRenderPosition": [
+        -10.5,
+        16.55419093137607,
+        8.569097397848964
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.99945996608585,
+      "expectedDEM": {
+        "terrainClearance": 16.559819114706666,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 16.559819114706666,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        -10.5,
+        33.45520201791078,
+        -28.10473021864891
+      ],
+      "positionF32": [
+        -10.5,
+        33.4552001953125,
+        -28.1047306060791
+      ],
+      "field": 15.889404296875,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.31201171875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n-16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881537.250697693,
+        5864858.175190763
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -19.1517087793909,
+        6.349018379114568
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.0044743306935,
+      "expectedDEM": {
+        "terrainClearance": 1.236682072932639,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 1.236682072932639,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        5.5,
+        -2.2506976928561926,
+        -30.324809237383306
+      ],
+      "positionF32": [
+        5.5,
+        -2.250697612762451,
+        -30.324810028076172
+      ],
+      "field": 0.009796142578125,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.19659423828125,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n-16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881536.4711890914,
+        5864860.011597945
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -18.37220017798245,
+        8.185425561852753
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.9994743298739,
+      "expectedDEM": {
+        "terrainClearance": 3.2316820730534808,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 3.2316820730534808,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        5.5,
+        -1.4711890914477408,
+        -28.48840205464512
+      ],
+      "positionF32": [
+        5.5,
+        -1.4711891412734985,
+        -28.488401412963867
+      ],
+      "field": 2.004852294921875,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.19659423828125,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n-16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881534.1268023206,
+        5864865.534627066
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -16.027813407126814,
+        13.70845468249172
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.9994743298739,
+      "expectedDEM": {
+        "terrainClearance": 9.23168207295256,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 9.23168207295256,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        5.5,
+        0.8731976794078946,
+        -22.965372934006155
+      ],
+      "positionF32": [
+        5.5,
+        0.8731976747512817,
+        -22.96537208557129
+      ],
+      "field": 8.004791259765625,
+      "radialAltitude": 349.2013854980469,
+      "sampledHeight": 341.19659423828125,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n-16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881531.0009532925,
+        5864872.898665894
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -12.90196437900886,
+        21.072493510320783
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.99947433080524,
+      "expectedDEM": {
+        "terrainClearance": 17.23168207322506,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 17.23168207322506,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        5.5,
+        3.9990467075258493,
+        -15.601334106177092
+      ],
+      "positionF32": [
+        5.5,
+        3.999046802520752,
+        -15.601334571838379
+      ],
+      "field": 16.00482177734375,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.19659423828125,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n0:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881522.5226200377,
+        5864851.923492706
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -4.423631124198437,
+        0.09732032287865877
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.00444391928613,
+      "expectedDEM": {
+        "terrainClearance": 0.0050000000706309985,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.0050000000706309985,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        5.5,
+        12.477379962336272,
+        -36.576507293619215
+      ],
+      "positionF32": [
+        5.5,
+        12.47737979888916,
+        -36.576507568359375
+      ],
+      "field": -0.047454833984375,
+      "radialAltitude": 341.20635986328125,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e0:n0:h2",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881521.7431114363,
+        5864853.759899889
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -3.644122522789985,
+        1.9337275056168437
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.9994439193979,
+      "expectedDEM": {
+        "terrainClearance": 2.0000000001914726,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 2.0000000001914726,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        5.5,
+        13.256888563744724,
+        -34.74010011088103
+      ],
+      "positionF32": [
+        5.5,
+        13.256888389587402,
+        -34.7401008605957
+      ],
+      "field": 1.947601318359375,
+      "radialAltitude": 343.2013854980469,
+      "sampledHeight": 341.2537841796875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n0:h8",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881519.3987246654,
+        5864859.28292901
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        -1.2997357519343495,
+        7.45675662625581
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.9994439193979,
+      "expectedDEM": {
+        "terrainClearance": 8.000000000090552,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 8.000000000090552,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        5.5,
+        15.60127533460036,
+        -29.217070990242064
+      ],
+      "positionF32": [
+        5.5,
+        15.601275444030762,
+        -29.217071533203125
+      ],
+      "field": 7.947540283203125,
+      "radialAltitude": 349.20135498046875,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n0:h16",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881516.2728756373,
+        5864866.646967838
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        1.8261132761836052,
+        14.820795454084873
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.9994439193979,
+      "expectedDEM": {
+        "terrainClearance": 16.000000000363052,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 16.000000000363052,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        5.5,
+        18.727124362718314,
+        -21.853032162413
+      ],
+      "positionF32": [
+        5.5,
+        18.72712516784668,
+        -21.8530330657959
+      ],
+      "field": 15.94757080078125,
+      "radialAltitude": 357.2013854980469,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881507.7945423825,
+        5864845.67179465
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        10.304446530994028,
+        -6.154377733357251
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.0044536879286,
+      "expectedDEM": {
+        "terrainClearance": 0.10240375683964249,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.10240375683964249,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        5.5,
+        27.205457617528737,
+        -42.828205349855125
+      ],
+      "positionF32": [
+        5.5,
+        27.20545768737793,
+        -42.82820510864258
+      ],
+      "field": -0.12322998046875,
+      "radialAltitude": 341.20635986328125,
+      "sampledHeight": 341.32958984375,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e0:n16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881507.015033781,
+        5864847.508201833
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        11.08395513240248,
+        -4.317970550619066
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.99945368710905,
+      "expectedDEM": {
+        "terrainClearance": 2.097403756960484,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 2.097403756960484,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        5.5,
+        27.98496621893719,
+        -40.99179816711694
+      ],
+      "positionF32": [
+        5.5,
+        27.984966278076172,
+        -40.991798400878906
+      ],
+      "field": 1.871795654296875,
+      "radialAltitude": 343.2013854980469,
+      "sampledHeight": 341.32958984375,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881504.67064701,
+        5864853.0312309535
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        13.428341903258115,
+        1.2050585700199008
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.99945368710905,
+      "expectedDEM": {
+        "terrainClearance": 8.097403756859563,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 8.097403756859563,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        5.5,
+        30.329352989792824,
+        -35.46876904647797
+      ],
+      "positionF32": [
+        5.5,
+        30.32935333251953,
+        -35.46876907348633
+      ],
+      "field": 7.871795654296875,
+      "radialAltitude": 349.2013854980469,
+      "sampledHeight": 341.32958984375,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e0:n16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        5.5,
+        -3881501.544797982,
+        5864860.395269781
+      ],
+      "authoredRenderPosition": [
+        5.5,
+        16.55419093137607,
+        8.569097397848964
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.9994536880404,
+      "expectedDEM": {
+        "terrainClearance": 16.097403757132064,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 16.097403757132064,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        5.5,
+        33.45520201791078,
+        -28.10473021864891
+      ],
+      "positionF32": [
+        5.5,
+        33.4552001953125,
+        -28.1047306060791
+      ],
+      "field": 15.871795654296875,
+      "radialAltitude": 357.2013854980469,
+      "sampledHeight": 341.32958984375,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n-16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881537.250697693,
+        5864858.175190763
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -19.1517087793909,
+        6.349018379114568
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.00450823269784,
+      "expectedDEM": {
+        "terrainClearance": 1.1918382279567035,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 1.1918382279567035,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        21.5,
+        -2.2506976928561926,
+        -30.324809237383306
+      ],
+      "positionF32": [
+        21.5,
+        -2.250697612762451,
+        -30.324810028076172
+      ],
+      "field": 0.0633544921875,
+      "radialAltitude": 341.2064514160156,
+      "sampledHeight": 341.1430969238281,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n-16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881536.4711890914,
+        5864860.011597945
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -18.37220017798245,
+        8.185425561852753
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.9995082328096,
+      "expectedDEM": {
+        "terrainClearance": 3.186838228077545,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 3.186838228077545,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        21.5,
+        -1.4711890914477408,
+        -28.48840205464512
+      ],
+      "positionF32": [
+        21.5,
+        -1.4711891412734985,
+        -28.488401412963867
+      ],
+      "field": 2.058380126953125,
+      "radialAltitude": 343.20147705078125,
+      "sampledHeight": 341.1430969238281,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n-16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881534.1268023206,
+        5864865.534627066
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -16.027813407126814,
+        13.70845468249172
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.9995082337409,
+      "expectedDEM": {
+        "terrainClearance": 9.186838227976624,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 9.186838227976624,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        21.5,
+        0.8731976794078946,
+        -22.965372934006155
+      ],
+      "positionF32": [
+        21.5,
+        0.8731976747512817,
+        -22.96537208557129
+      ],
+      "field": 8.058349609375,
+      "radialAltitude": 349.2014465332031,
+      "sampledHeight": 341.1430969238281,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n-16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881531.0009532925,
+        5864872.898665894
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -12.90196437900886,
+        21.072493510320783
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.9995082328096,
+      "expectedDEM": {
+        "terrainClearance": 17.186838228249123,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 17.186838228249123,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        21.5,
+        3.9990467075258493,
+        -15.601334106177092
+      ],
+      "positionF32": [
+        21.5,
+        3.999046802520752,
+        -15.601334571838379
+      ],
+      "field": 16.058380126953125,
+      "radialAltitude": 357.20147705078125,
+      "sampledHeight": 341.1430969238281,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n0:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881522.5226200377,
+        5864851.923492706
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -4.423631124198437,
+        0.09732032287865877
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.00447782035917,
+      "expectedDEM": {
+        "terrainClearance": 0.0044801548877175575,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.0044801548877175575,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        21.5,
+        12.477379962336272,
+        -36.576507293619215
+      ],
+      "positionF32": [
+        21.5,
+        12.47737979888916,
+        -36.576507568359375
+      ],
+      "field": 0.021240234375,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.1851501464844,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n0:h2",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881521.7431114363,
+        5864853.759899889
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -3.644122522789985,
+        1.9337275056168437
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.99947782140225,
+      "expectedDEM": {
+        "terrainClearance": 1.9994801550085592,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 1.9994801550085592,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        21.5,
+        13.256888563744724,
+        -34.74010011088103
+      ],
+      "positionF32": [
+        21.5,
+        13.256888389587402,
+        -34.7401008605957
+      ],
+      "field": 2.01629638671875,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.1851501464844,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n0:h8",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881519.3987246654,
+        5864859.28292901
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        -1.2997357519343495,
+        7.45675662625581
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.99947782047093,
+      "expectedDEM": {
+        "terrainClearance": 7.999480154907639,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 7.999480154907639,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        21.5,
+        15.60127533460036,
+        -29.217070990242064
+      ],
+      "positionF32": [
+        21.5,
+        15.601275444030762,
+        -29.217071533203125
+      ],
+      "field": 8.0162353515625,
+      "radialAltitude": 349.2013854980469,
+      "sampledHeight": 341.1851501464844,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n0:h16",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881516.2728756373,
+        5864866.646967838
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        1.8261132761836052,
+        14.820795454084873
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.99947782047093,
+      "expectedDEM": {
+        "terrainClearance": 15.999480155180139,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 15.999480155180139,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        21.5,
+        18.727124362718314,
+        -21.853032162413
+      ],
+      "positionF32": [
+        21.5,
+        18.72712516784668,
+        -21.8530330657959
+      ],
+      "field": 16.016265869140625,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.1851501464844,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n16:h0.005",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881507.7945423825,
+        5864845.67179465
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        10.304446530994028,
+        -6.154377733357251
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 341.004487589933,
+      "expectedDEM": {
+        "terrainClearance": 0.004489922566642713,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 0.004489922566642713,
+        "heightAboveNearTerrain": 0.005
+      },
+      "positionF64": [
+        21.5,
+        27.205457617528737,
+        -42.828205349855125
+      ],
+      "positionF32": [
+        21.5,
+        27.20545768737793,
+        -42.82820510864258
+      ],
+      "field": -0.044464111328125,
+      "radialAltitude": 341.2063903808594,
+      "sampledHeight": 341.2508544921875,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "grid:e16:n16:h2",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881507.015033781,
+        5864847.508201833
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        11.08395513240248,
+        -4.317970550619066
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 342.9994875891134,
+      "expectedDEM": {
+        "terrainClearance": 1.9994899226874843,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 1.9994899226874843,
+        "heightAboveNearTerrain": 2
+      },
+      "positionF64": [
+        21.5,
+        27.98496621893719,
+        -40.99179816711694
+      ],
+      "positionF32": [
+        21.5,
+        27.984966278076172,
+        -40.991798400878906
+      ],
+      "field": 1.950592041015625,
+      "radialAltitude": 343.2014465332031,
+      "sampledHeight": 341.2508544921875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n16:h8",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881504.67064701,
+        5864853.0312309535
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        13.428341903258115,
+        1.2050585700199008
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 348.9994875891134,
+      "expectedDEM": {
+        "terrainClearance": 7.999489922586563,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 7.999489922586563,
+        "heightAboveNearTerrain": 8
+      },
+      "positionF64": [
+        21.5,
+        30.329352989792824,
+        -35.46876904647797
+      ],
+      "positionF32": [
+        21.5,
+        30.32935333251953,
+        -35.46876907348633
+      ],
+      "field": 7.950592041015625,
+      "radialAltitude": 349.2014465332031,
+      "sampledHeight": 341.2508544921875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "grid:e16:n16:h16",
+      "kind": "grid",
+      "worldPosition": [
+        21.5,
+        -3881501.544797982,
+        5864860.395269781
+      ],
+      "authoredRenderPosition": [
+        21.5,
+        16.55419093137607,
+        8.569097397848964
+      ],
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 356.9994875891134,
+      "expectedDEM": {
+        "terrainClearance": 15.999489922859063,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": 15.999489922859063,
+        "heightAboveNearTerrain": 16
+      },
+      "positionF64": [
+        21.5,
+        33.45520201791078,
+        -28.10473021864891
+      ],
+      "positionF32": [
+        21.5,
+        33.4552001953125,
+        -28.1047306060791
+      ],
+      "field": 15.9505615234375,
+      "radialAltitude": 357.201416015625,
+      "sampledHeight": 341.2508544921875,
+      "capturedReliefAboveOrOn": true
+    },
+    {
+      "name": "control:near-floor",
+      "kind": "control",
+      "worldPosition": [
+        5.5,
+        -3881522.5245736935,
+        5864851.918890182
+      ],
+      "authoredRenderPosition": null,
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 340.99944391846657,
+      "expectedDEM": {
+        "terrainClearance": -1.8194836028352087e-10,
+        "aboveOrOnTerrain": true,
+        "originalTerrainClearance": null,
+        "heightAboveNearTerrain": 0
+      },
+      "positionF64": [
+        5.5,
+        12.475426306482404,
+        -36.58110981807113
+      ],
+      "positionF32": [
+        5.5,
+        12.47542667388916,
+        -36.58110809326172
+      ],
+      "field": -0.05242919921875,
+      "radialAltitude": 341.2013854980469,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": false
+    },
+    {
+      "name": "control:below-near-floor",
+      "kind": "control",
+      "worldPosition": [
+        5.5,
+        -3881522.915304822,
+        5864850.998385329
+      ],
+      "authoredRenderPosition": null,
+      "authoredPosition": null,
+      "authoredGeometricAltitude": 339.9994439193979,
+      "expectedDEM": {
+        "terrainClearance": -0.9999999998490412,
+        "aboveOrOnTerrain": false,
+        "originalTerrainClearance": null,
+        "heightAboveNearTerrain": -1
+      },
+      "positionF64": [
+        5.5,
+        12.084695178084075,
+        -37.501614671200514
+      ],
+      "positionF32": [
+        5.5,
+        12.084694862365723,
+        -37.50161361694336
+      ],
+      "field": -1.05242919921875,
+      "radialAltitude": 340.2013854980469,
+      "sampledHeight": 341.2538146972656,
+      "capturedReliefAboveOrOn": false
+    }
+  ],
+  "adapter": {
+    "description": "D3D12 driver version 32.0.16.2114",
+    "vendor": "nvidia",
+    "architecture": "ampere"
+  },
+  "errors": [],
+  "scope": "D3D12 canonical captured-relief point field only. Negative fields are diagnostic results, not failures. No roots, atmosphere integral, sky reuse admission, scene image, native parity or performance qualification.",
+  "pins": {
+    "clearance.wgsl": {
+      "bytes": 21012,
+      "sha256": "cfc4a9fe81cb8a6a2064674515bd7bf936d821d5edccf3d65421bed36f60d3dd"
+    },
+    "fixture.json": {
+      "bytes": 35581,
+      "sha256": "b93ee3f52ede86ef50f91d6153ad7516f241416818d8dc2be41119362455e6c5"
+    },
+    "frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "positions.bin": {
+      "bytes": 672,
+      "sha256": "2140d50bcd96290e0999b8a72d4c1bde74225d3072b295dc73854af482f28c45"
+    },
+    "resident-terrain.bin": {
+      "bytes": 512,
+      "sha256": "076a27c79e5ace2a3d47f9dd2e83e4ff6ea8872b3c2218f66c92b89b55f36560"
+    },
+    "source-reference.json": {
+      "bytes": 2766,
+      "sha256": "403cb05aa48ed031d1c73b32e4eebb4b710d64ef996e6af5a047abc5b815b3c9"
+    },
+    "source-tools__relief-sky-clearance-gpu.mjs": {
+      "bytes": 8955,
+      "sha256": "76c519686c3d4076c078557d7eb32010d11985b4700e0b0315bb2c6c63a96b58"
+    },
+    "source-tools__helpers__relief-sky-clearance-fixture.mjs": {
+      "bytes": 4605,
+      "sha256": "ae9dea790d59349a29c6171bf668fbacdc8ba5a374cdda409fff54c880476cb5"
+    },
+    "source-tools__helpers__sky-field-domain-fixture.mjs": {
+      "bytes": 10637,
+      "sha256": "236acad32aca723a6d5e41723e81c9a45ec46a0b10bbd54995c08ce9835fdd0f"
+    },
+    "source-tools__scene-sky-bake-gpu.mjs": {
+      "bytes": 11322,
+      "sha256": "89a636852438ee47b7570e2ab7e68d068dfc7fec669499ba1079af6e61a6d087"
+    },
+    "source-shaders__webgpu__global-relief.js": {
+      "bytes": 29690,
+      "sha256": "b9dc58679ca16e79daf012f7d9d025ebc6379d2fe67d43d63928a4aa2f6d1fb7"
+    },
+    "source-shaders__webgpu__body-query-stage.mjs": {
+      "bytes": 6861,
+      "sha256": "657059b19af0beae894770d0c812dbef1e257313944835e5a804e38ee1cff126"
+    },
+    "readback.bin": {
+      "bytes": 672,
+      "sha256": "915f6102104c25d1c670b476a8afc0fa28b3d60c8851ca20eeca6b646f3dfa2f"
+    }
+  }
+}

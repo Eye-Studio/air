@@ -29,6 +29,25 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Actual storage epochs/clearance: docs/scene-geometry-epochs-2026-11-09.md.
+Previous goal turn repeated existing fog CPU verification (no new feature).
+Now actual terrain/relief writes own immutable epochs, cached snapshots and
+transaction commit/rollback identity; failed active writes invalidate first.
+FullNode5577PASS/38skip/0fail121.643s,15focusedPASS+3archivePASS, independent
+review nofindings. Actual NVIDIA child16084 exit0/1.093s/errors0, NagaPASS:
+42unchanged house/grid/floor controls with captured canonical relief;3house
+DEM+5mm receivers yield fields -4.745/-3.522/-5.194cm.11negative points.
+This is NOT proof of a live-scene bug: resident terrain absent and historical
+capture differs from authored DEM context. Do not raise samples/admit lookup.
+Corrected house anchor differs from old~45m anchor;40points span24m, not32m ball.
+NEXT align actual scene receiver+resident terrain+relief frame/precision, then
+qualify spatial/angular interpolation and frontend compiler/lifetime. No default
+sky/native/ordinarybrowser/FPS/prod activation. Public stays38d29799d.
+Full goal remains ACTIVE. Web buildPASS126.6s app.0046573a37.js and
+character.4d4f883938.js (dirty6e52864d8 snapshot), not verified LAN/public.
+Build26209/GPU16084 terminal; Planck implementation+independent epoch review
+completed, no findings. Cursorbreaker respected; no new paid retry/deploy.
+
 Exact geometry lifetime: docs/point-sky-geometry-reuse-2026-11-09.md. Previous
 goal PROGRESS ed14305aa pushed split query graph. New pure closed-contract
 geometry keys +actual shared bounded producer2geometry/3frames, sameencoder/
