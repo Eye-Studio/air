@@ -45,10 +45,11 @@ impl GameRocket {
         let authored = RocketAuthoring::shared();
         let flight = authored.flight()?;
         let nominal_thrust = authored.components.chunks_exact(6).map(|c| c[3]).sum();
-        let plume = RocketPlume::new(PlumeConfig::new(
+        let mut plume = RocketPlume::new(PlumeConfig::new(
             authored.render.nozzles.clone(),
             nominal_thrust,
         ))?;
+        plume.enable_persistent_smoke()?;
         let assets = crate::platform::assets::discover()?;
         let packet: serde_json::Value = serde_json::from_slice(
             &assets.read(&authored.render.mesh)?,
@@ -98,6 +99,7 @@ impl GameRocket {
                 seconds: 0.,
                 fuel_kg: authored.components.chunks_exact(6).map(|c| c[2]).sum(),
                 plume_particles: Vec::new(),
+                plume_lights: Vec::new(),
             },
             fault: false,
             plume,
@@ -262,6 +264,7 @@ impl GameRocket {
             seconds: self.ticks as f64 * self.step,
             fuel_kg: self.flight.components().chunks_exact(6).map(|c| c[2]).sum(),
             plume_particles: self.plume.particles([0.; 3])?,
+            plume_lights: self.plume.lights([0.; 3], RocketAuthoring::shared().body[0])?,
         };
         Ok(())
     }

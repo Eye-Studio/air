@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Lit persistent smoke/shared emitters: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
+Rust/WASM owns snapshot illumination; no authored white smoke radiance at night.
+HG/finite-line source estimate +planet eclipse, Beer sphere-chord coverage.
+90s profile coarsens at192kernels, never erases smoke on cutoff. Native dry-lit
+profile and lamp packet adapter are source/CPU-qualified; actual native window
+and general smoke occlusion/multiple scattering remain OPEN. Cold DirectLighting
+compile failure is separate and is not fixed by the small plume pass.
+
 Rocket night/ground lighting: ../../docs/rocket-exhaust-lighting-2026-11-10.md.
 Browser finite nozzle emitters must be admitted at startup and packed before
 scene capture, clipped above the surface and rebased in F64. Billboard emission

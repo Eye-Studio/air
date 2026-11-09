@@ -44,6 +44,18 @@ const EXPECTED_PROFILES = Object.freeze([
     specularBytes: 384,
   }),
   Object.freeze({
+    id: 'world-dry-lit',
+    params: Object.freeze({
+      maxSpheres: 32,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: true,
+      orbitalGeometry: false,
+    }),
+    directBytes: 16,
+    specularBytes: 384,
+  }),
+  Object.freeze({
     id: 'world-dry-relief',
     params: Object.freeze({
       maxSpheres: 32,
@@ -170,12 +182,12 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(
       catalog.profiles.map((p) => p.graphs.find((g) => g.id === 'direct').bytesPerPixel),
       EXPECTED_PROFILES.map((p) => p.directBytes),
-      'direct strides 16/16/816',
+      'direct strides remain capability-derived for all profiles',
     );
     assert.deepEqual(
       catalog.profiles.map((p) => p.graphs.find((g) => g.id === 'specular').bytesPerPixel),
       EXPECTED_PROFILES.map((p) => p.specularBytes),
-      'specular strides 384/384/1024',
+      'specular strides remain capability-derived for all profiles',
     );
 
     const sourcesRs = readFileSync(join(outDir, 'ray-native-profiles.rs'), 'utf8');
@@ -183,7 +195,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(caps,[{id:'full',params:DEFAULT_STAGED_PARAMS},...EXPECTED_PROFILES].map(p=>[p.id,p.params.worldGeometry,p.params.primaryWater,p.params.lineLighting]));
     const orbitalTable=sourcesRs.split('pub const ORBITAL_GEOMETRY_CAPABILITIES:')[1]?.split('];')[0];assert.ok(orbitalTable);
     assert.deepEqual(Array.from(orbitalTable.matchAll(/\("([^"]+)", (true|false)\)/g),m=>[m[1],m[2]==='true']),
-      [{id:'full'},...EXPECTED_PROFILES].map(p=>[p.id,p.id!=='forest']));
+      [{id:'full',params:DEFAULT_STAGED_PARAMS},...EXPECTED_PROFILES].map(p=>[p.id,p.params.orbitalGeometry!==false]));
     const sourceIndex = Array.from(
       sourcesRs.matchAll(/\("([^"]+)", include_str!\("([^"]+)"\)\)/g),
     );

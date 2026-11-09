@@ -1,6 +1,7 @@
 // Linear, premultiplied billboard radiance/coverage; no textures or pixel loops.
-export function createRocketPlumeWGSL({metricDepth=false}={}) {
+export function createRocketPlumeWGSL({metricDepth=false,litSmoke=false}={}) {
   if(typeof metricDepth!=='boolean')throw TypeError('Rocket plume metricDepth');
+  if(typeof litSmoke!=='boolean')throw TypeError('Rocket plume litSmoke');
   return /* wgsl */ `
 struct Camera {
   viewProjection: mat4x4f,
@@ -42,7 +43,11 @@ struct Billboard {
   let smoke = edge * lobes;
   let flameR2 = dot(in.uv * vec2f(1.6, 1.0), in.uv * vec2f(1.6, 1.0));
   let flame = (1.0 - smoothstep(0.0, 1.0, flameR2)) * edge;
-  let coverage = select(flame, smoke, in.kind > 0.5) * in.colorOpacity.a;
+  ${litSmoke?`let tau = -log(max(1.0 - in.colorOpacity.a, 0.0001));
+  let chord = sqrt(max(1.0 - r2, 0.0));
+  let smokeCoverage = 1.0 - exp(-tau * chord * lobes);
+  let coverage = select(flame * in.colorOpacity.a, smokeCoverage, in.kind > 0.5);`
+  :'let coverage = select(flame, smoke, in.kind > 0.5) * in.colorOpacity.a;'}
   return vec4f(in.colorOpacity.rgb * coverage, coverage);
 }
 `;

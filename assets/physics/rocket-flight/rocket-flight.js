@@ -257,6 +257,29 @@ export class RocketPlumeState {
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v1;
     }
+    enable_persistent_smoke() {
+        const ret = wasm.rocketplumestate_enable_persistent_smoke(this.__wbg_ptr);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * Packed p0/radius/p1/emission/color/pad, matching finite lamp storage.
+     * @param {Float64Array} origin
+     * @param {number} body_radius
+     * @returns {Float64Array}
+     */
+    lights(origin, body_radius) {
+        const ptr0 = passArrayF64ToWasm0(origin, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.rocketplumestate_lights(this.__wbg_ptr, ptr0, len0, body_radius);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v2 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v2;
+    }
     /**
      * @param {Float64Array} nozzles
      * @param {number} nominal_thrust
@@ -287,6 +310,32 @@ export class RocketPlumeState {
         var v2 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
         wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
         return v2;
+    }
+    /**
+     * @param {Float64Array} particles
+     * @param {Float64Array} lights
+     * @param {Float64Array} origin
+     * @param {number} body_radius
+     * @param {Float64Array} sun
+     * @param {number} sun_intensity
+     * @returns {Float64Array}
+     */
+    shade_particles(particles, lights, origin, body_radius, sun, sun_intensity) {
+        const ptr0 = passArrayF64ToWasm0(particles, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ptr1 = passArrayF64ToWasm0(lights, wasm.__wbindgen_malloc);
+        const len1 = WASM_VECTOR_LEN;
+        const ptr2 = passArrayF64ToWasm0(origin, wasm.__wbindgen_malloc);
+        const len2 = WASM_VECTOR_LEN;
+        const ptr3 = passArrayF64ToWasm0(sun, wasm.__wbindgen_malloc);
+        const len3 = WASM_VECTOR_LEN;
+        const ret = wasm.rocketplumestate_shade_particles(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2, body_radius, ptr3, len3, sun_intensity);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        var v5 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v5;
     }
 }
 if (Symbol.dispose) RocketPlumeState.prototype[Symbol.dispose] = RocketPlumeState.prototype.free;

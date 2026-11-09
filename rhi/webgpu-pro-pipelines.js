@@ -513,6 +513,7 @@
         requireBankOpen(bank);
         const started = performance.now();
         console.info(`[WebGPU] compiling ${passId}`);
+        onStage?.setDetail?.(`Pro Render · ${passId} · shader/pipeline`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         const effectivePass = passId === 'atmosphereClouds' ? 'atmosphere' : passId;

@@ -24,7 +24,7 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
     if(failures.length)throw new AggregateError(failures,'Rocket world disposal failed');};
   try{
     await init({module_or_path:new URL('assets/physics/rocket-flight/rocket-flight_bg.wasm',document.baseURI)});signal.throwIfAborted();
-    plume=createRocketPlumeKernel(RocketPlumeState,{nominalThrustN,nozzles:mission.render.nozzles});
+    plume=createRocketPlumeKernel(RocketPlumeState,{nominalThrustN,nozzles:mission.render.nozzles,persistentSmoke:true});
     const response=await fetch(mission.render.mesh,{signal});
     if(!response.ok)throw Error(`Rocket mesh HTTP${response.status}`);
     const packet=await response.json();signal.throwIfAborted();

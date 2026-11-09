@@ -7,6 +7,7 @@ mod native_character;
 mod native_rigid;
 mod local_fog;
 mod rocket_plume;
+mod rocket_lights;
 mod pipelines;
 mod ray_init;
 mod renderer;

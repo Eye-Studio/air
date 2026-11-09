@@ -181,6 +181,12 @@
     runStep.runPhase = runPhase;
     runStep.getStep = () => phaseIndex;
     runStep.getTotal = () => totalPhases;
+    runStep.setDetail = label => {
+      if (!activePhaseLabel || typeof label !== 'string' || !label) return;
+      activePhaseLabel = label;
+      phaseStart = performance.now();
+      renderActive('');
+    };
     return runStep;
   }
 

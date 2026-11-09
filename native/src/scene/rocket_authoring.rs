@@ -8,6 +8,7 @@ pub struct RocketFrame {
     pub seconds: f64,
     pub fuel_kg: f64,
     pub plume_particles: Vec<air_physics::rocket_plume::PlumeParticle>,
+    pub plume_lights: Vec<air_physics::rocket_plume::PlumeLight>,
 }
 
 #[derive(Clone, Deserialize)]

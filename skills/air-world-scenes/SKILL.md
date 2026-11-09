@@ -72,6 +72,11 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Fuller dense grass: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
+22..65cm height/4.5..9cm half-width at unchanged36tufts/m2,32768instance and
+65536triangle caps; expand conservative tile bounds too. Standard profile RNG
+and bytes unchanged. Actual forest fixture covers more near pixels; not game FPS.
+
 Grass/ground integration: ../../docs/forest-ground-2026-11-09.md. Seeded authored
 triangle field feeds rendering/Jolt/spawn/trunks/grass. Browser forest opts into
 coverage-aware exterior planet support,24/30m interest and immutable revision;

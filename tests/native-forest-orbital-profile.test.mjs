@@ -11,13 +11,17 @@ import {restoreHistoricalIndirectTick} from './helpers/render-tick-source-revisi
 import {restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {restoreCharacterEmissionFloorV0} from './helpers/character-source-revision.mjs';
+import {createRocketPlumeWGSL} from '../shaders/webgpu/rocket-plume.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
 function wgslFiles(directory,{historicalTick=false}={}){
  const files=[];
  function walk(p){for(const e of readdirSync(p,{withFileTypes:true})){
   const path=join(p,e.name);if(e.isDirectory())walk(path);else if(e.name.endsWith('.wgsl')){
-   const raw=readFileSync(path),historic=historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(raw.toString())
+   const raw=readFileSync(path);
+   if(historicalTick&&e.name==='rocket-plume.wgsl')assert.equal(raw.toString(),createRocketPlumeWGSL({metricDepth:true,litSmoke:true}));
+   const historic=historicalTick&&e.name==='rocket-plume.wgsl'?createRocketPlumeWGSL({metricDepth:true})
+    :historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(raw.toString())
     :historicalTick&&e.name==='character.wgsl'?restoreCharacterEmissionFloorV0(raw.toString()):raw.toString();
    const data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(historic)):raw;
    files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
@@ -35,11 +39,14 @@ test('temporary forest assembly reconstructs pinned pre-tick legacy WGSL and exp
   assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
   const read=file=>readFileSync(join(directory,file),'utf8'),catalog=JSON.parse(read('ray-native-profiles.json'));
   assert.equal(read('local-fog-compose.wgsl'),createLocalFogComposeWGSL({preparedView:true}),'Current prepared solar-scattering output remains independently qualified from historical reconstruction');
-  assert.deepEqual(catalog.profiles.map(p=>p.id),['lab','world-dry','world-dry-relief','world-water','forest']);
+  assert.deepEqual(catalog.profiles.map(p=>p.id),['lab','world-dry','world-dry-lit','world-dry-relief','world-water','forest']);
+  assert.deepEqual(catalog.profiles.find(p=>p.id==='world-dry-lit').params,
+   {maxSpheres:32,worldGeometry:true,primaryWater:false,lineLighting:true,orbitalGeometry:false});
   const forest=catalog.profiles.find(p=>p.id==='forest'),params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false};
   assert.deepEqual(forest.params,params);
   await t.test('historical pre-tick reconstruction: all 188 legacy WGSL paths, lengths and hashes remain pinned; not GPU requalification',()=>{
-   const legacy=wgslFiles(directory,{historicalTick:true}).filter(p=>!p.file.startsWith('ray-profiles/forest/'));
+   const legacy=wgslFiles(directory,{historicalTick:true}).filter(p=>
+    !p.file.startsWith('ray-profiles/forest/')&&!p.file.startsWith('ray-profiles/world-dry-lit/'));
    // Captured by the pre-change assembler in a fresh temporary output directory.
    assert.equal(legacy.length,188);assert.equal(legacy.reduce((s,p)=>s+p.bytes,0),8532650);
    assert.equal(sha(JSON.stringify(legacy)),'f848b474804d05816a1d01d5f4ecaf2937522bc5cf4cfb5e3329685c3a340fd6');
@@ -66,12 +73,13 @@ test('temporary forest assembly reconstructs pinned pre-tick legacy WGSL and exp
    for(const pass of forest.passes)assert.equal(read(pass.file),h.manifest.buildRayPassWGSL(h.ray,pass.id,params),pass.file);
    assert.equal(fn(read(forest.traceFile),'traceOpaqueSceneResult'),expectedScene);
   });
-  await t.test('generated orbital table is separate and build validates the five profiles explicitly',()=>{
+  await t.test('generated orbital table is separate and build validates the six profiles explicitly',()=>{
    const rust=read('ray-native-profiles.rs'),table=rust.split('pub const ORBITAL_GEOMETRY_CAPABILITIES:')[1]?.split('];')[0];assert.ok(table);
-   for(const id of ['full',...catalog.profiles.map(p=>p.id)])assert.ok(table.includes(`("${id}", ${id!=='forest'}),`));
+   for(const id of ['full',...catalog.profiles.map(p=>p.id)])assert.ok(table.includes(`("${id}", ${id!=='forest'&&id!=='world-dry-lit'}),`));
    assert.match(rust,/CAPABILITIES: &\[\(&str, bool, bool, bool\)\]/);
    const build=readFileSync(join(root,'native/build.rs'),'utf8');
-   assert.match(build,/assert_eq!\(profiles\.len\(\), 5\)/);assert.match(build,/"world-water" \| "forest"/);
+   assert.match(build,/assert_eq!\(profiles\.len\(\), 6\)/);assert.match(build,/"world-water" \| "forest"/);
+   assert.match(build,/assert!\(matches!\(id,[^;]*"world-dry-lit"/);
    assert.match(build,/as_bool\(\)\.expect\("strict orbitalGeometry capability"\)/);
   });
  }finally{

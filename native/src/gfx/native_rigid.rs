@@ -350,6 +350,7 @@ impl NativeRigid {
         camera: &Camera,
         scene: &ActiveScene,
         rigid_frame: &[f32; 104],
+        lighting: &FrameState,
     ) -> Result<super::rocket_plume::PlumeFrame, String> {
         let basis = camera.basis_for_scene(scene);
         let eye = camera.pos.sub(scene.body_center_world());
@@ -370,8 +371,11 @@ impl NativeRigid {
             basis.up.z as f32,
         ]);
         let mut rows = Vec::new();
-        for p in &pose.plume_particles {
-            let relative = std::array::from_fn::<_, 3, _>(|i| p.position[i] - origin[i]);
+        let lit_particles=air_physics::rocket_plume::shade_smoke_particles(&pose.plume_particles,&pose.plume_lights,
+            origin,scene.gravity_body_radius_f64(),lighting.sun_dir.map(f64::from),
+            if lighting.enable_sun>0.5 {lighting.sun_intensity as f64} else {0.})?;
+        for p in &lit_particles {
+            let relative = p.position;
             // Out-of-view distant emitters must not overflow the local render packet.
             if relative.iter().any(|v| v.abs() > 1e7) {
                 continue;

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Lit persistent smoke +fuller grass: docs/rocket-smoke-fuller-grass-2026-11-10.md.
+Shared Rust/WASM snapshot light policy, bounded90s cloud coarsening, Beer kernel
+coverage and native finite-light packet/profile. Dense grass actual dimensions
+increase under fixed caps. Raw smoke HDR +forest depth evidence; not fullscene
+FPS, volumetric shadow or resolved cold DirectLighting compilation acceptance.
+
 Rocket ground emitters/night fill: docs/rocket-exhaust-lighting-2026-11-10.md.
 Accepted-state finite nozzle lights rebase before F32; browser startup admits
 line capability, cutoff clears sources, night ambient is zero in web/native.

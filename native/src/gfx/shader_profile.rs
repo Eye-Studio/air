@@ -26,6 +26,7 @@ pub enum ShaderProfile {
     Full,
     Lab,
     WorldDry,
+    WorldDryLit,
     WorldDryRelief,
     WorldWater,
     Forest,
@@ -81,6 +82,8 @@ impl ShaderProfile {
             Self::Lab
         } else if scene.kind() == GameSceneKind::Orbit {
             Self::WorldDryRelief
+        } else if scene.kind() == GameSceneKind::Rocket {
+            Self::WorldDryLit
         } else if line_light_count == 0 {
             Self::WorldDry
         } else {
@@ -93,6 +96,7 @@ impl ShaderProfile {
             Self::Full => "full",
             Self::Lab => "lab",
             Self::WorldDry => "world-dry",
+            Self::WorldDryLit => "world-dry-lit",
             Self::WorldDryRelief => "world-dry-relief",
             Self::WorldWater => "world-water",
             Self::Forest => "forest",
@@ -266,7 +270,7 @@ mod tests {
             (GameSceneKind::LabRoom, ShaderProfile::Lab),
             (GameSceneKind::Orbit, ShaderProfile::WorldDryRelief),
             (GameSceneKind::Lake, ShaderProfile::WorldWater),
-            (GameSceneKind::Rocket, ShaderProfile::WorldDry),
+            (GameSceneKind::Rocket, ShaderProfile::WorldDryLit),
             (GameSceneKind::Forest, ShaderProfile::Forest),
         ] {
             let scene = ActiveScene::new(kind);
@@ -289,6 +293,66 @@ mod tests {
         for count in [1, u32::MAX] {
             assert_eq!(ShaderProfile::for_scene(&scene, count), ShaderProfile::Full);
         }
+    }
+
+    #[test]
+    fn rocket_reserves_dry_lighting_before_lamps_are_uploaded() {
+        let scene = ActiveScene::new(GameSceneKind::Rocket);
+        for count in [0, 1, u32::MAX] {
+            assert_eq!(
+                ShaderProfile::for_scene(&scene, count),
+                ShaderProfile::WorldDryLit
+            );
+        }
+        let profile = ShaderProfile::WorldDryLit;
+        assert_eq!(profile.id(), "world-dry-lit");
+        let caps = SceneRequirements {
+            world_geometry: true,
+            primary_water: false,
+            line_lighting: true,
+            global_relief: false,
+            orbital_geometry: false,
+        };
+        assert_eq!(profile.capabilities(), caps);
+        assert!(!profile.primary_transmission());
+        let mut frame = FrameState::default();
+        frame.apply_scene_settings(&scene, &scene.default_settings());
+        for count in [0.0, 1.0, 32.0] {
+            frame.line_light_count = count;
+            let required = SceneRequirements::from_surface_state(&frame, false, false, false);
+            assert!(required.world_geometry);
+            assert!(!required.orbital_geometry);
+            assert!(profile.validate(required).is_ok());
+        }
+        assert!(ShaderProfile::WorldDry.validate(caps).is_err());
+        for required in [
+            SceneRequirements {
+                primary_water: true,
+                ..caps
+            },
+            SceneRequirements {
+                global_relief: true,
+                ..caps
+            },
+            SceneRequirements {
+                orbital_geometry: true,
+                ..caps
+            },
+        ] {
+            assert!(profile.validate(required).is_err());
+        }
+        let metadata = profile.metadata().unwrap();
+        assert_eq!(
+            metadata["params"],
+            serde_json::json!({
+                "maxSpheres": crate::constants::MAX_SPHERES,
+                "worldGeometry": true,
+                "primaryWater": false,
+                "lineLighting": true,
+                "orbitalGeometry": false,
+            })
+        );
+        assert_eq!(profile.direct_graph().unwrap()["bytesPerPixel"], 16);
     }
 
     #[test]
@@ -338,6 +402,7 @@ mod tests {
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
         ] {
@@ -379,6 +444,7 @@ mod tests {
             ShaderProfile::Full,
             ShaderProfile::Lab,
             ShaderProfile::WorldDry,
+            ShaderProfile::WorldDryLit,
             ShaderProfile::WorldDryRelief,
             ShaderProfile::WorldWater,
         ] {

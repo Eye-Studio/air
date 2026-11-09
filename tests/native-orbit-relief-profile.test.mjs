@@ -14,6 +14,8 @@ test('Orbit relief uses the accepted shared overview specialization without chan
     { id: 'full', params: { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: true } },
     { id: 'lab', params: { maxSpheres: 32, worldGeometry: false, primaryWater: false, lineLighting: true } },
     { id: 'world-dry', params: { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false } },
+    { id: 'world-dry-lit', params: { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: true,
+      orbitalGeometry: false } },
     { id: 'world-dry-relief', params: { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false,
       globalRelief: true, reliefSourceCapability: 'overview-v1' } },
     { id: 'world-water', params: { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: false } },
@@ -35,13 +37,16 @@ test('generated relief capability table is separate and records strict false for
   }
 });
 
-test('orbital geometry has a separate strict table; only forest explicitly removes it',()=>{
+test('orbital geometry has a separate strict table; forest and dry-lit explicitly remove it',()=>{
   const start=assembler.indexOf("  '// Generated from native scene capability profiles.");
   const expression=assembler.slice(start,assembler.indexOf('\n\nconsole.log',start)).trim().replace(/\);$/,'');
   const generated=vm.runInNewContext(`${declarations}\nconst profileSourceFiles=[];\n${expression}`);
   const table=generated.split('pub const ORBITAL_GEOMETRY_CAPABILITIES:')[1]?.split('];')[0];assert.ok(table);
-  for(const {id,params}of catalog){assert.ok(table.includes(`("${id}", ${id!=='forest'}),`));
-    if(id!=='forest')assert.equal(Object.hasOwn(params,'orbitalGeometry'),false,'Legacy params remain unchanged');}
+  for(const {id,params}of catalog){
+    const absent=id==='forest'||id==='world-dry-lit';
+    assert.ok(table.includes(`("${id}", ${!absent}),`));
+    if(absent)assert.equal(params.orbitalGeometry,false);
+    else assert.equal(Object.hasOwn(params,'orbitalGeometry'),false,'Legacy params remain unchanged');}
   for(const value of ['null','0','1',"'false'",'[]','{}'])
     assert.throws(()=>vm.runInNewContext(`${declarations}\norbitalGeometryCapability({orbitalGeometry:${value}})`),/must be boolean/);
   assert.equal(vm.runInNewContext(`${declarations}\norbitalGeometryCapability({})`),true);

@@ -591,6 +591,12 @@ impl GpuRenderer {
             }
         }
 
+        if let Some(rocket) = rocket {
+            super::rocket_lights::append(&mut scene_gpu, &rocket.plume_lights,
+                camera_pos.sub(scene.body_center_world())).map_err(|error| {
+                    log::error!("Rocket light packet: {error}");wgpu::SurfaceError::Other
+                })?;
+        }
         self.frame_state.time = time;
         self.frame_state.sphere_count = scene_gpu.sphere_count as f32;
         self.frame_state.box_count = scene_gpu.box_count as f32;
@@ -730,7 +736,7 @@ impl GpuRenderer {
             None
         };
         let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())
-            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame))
+            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame,&self.frame_state))
             .transpose().map_err(|error| {
                 log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
             })?;
