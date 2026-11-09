@@ -8,7 +8,7 @@ import {createForestScene} from '../engine/game/forest-scene.mjs';
 import {packRigidVertices} from '../rhi/rigid-surface-pass.mjs';
 
 const context=vm.createContext({window:{}});
-for(const name of ['world','scene','player'])vm.runInContext(readFileSync(new URL('../engine/'+name+'.js',import.meta.url),'utf8'),context);
+for(const name of ['world','scene','player','terrain/runtime-patch','terrain/gpu-packet'])vm.runInContext(readFileSync(new URL('../engine/'+name+'.js',import.meta.url),'utf8'),context);
 const apis=context.window,xyz=p=>[p.x,p.y,p.z],plain=v=>JSON.parse(JSON.stringify(v));
 const authored=(seed=0x464f5253,bodyRadius=6371000)=>createForestScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius,
  normalize3:apis.EngineWorld.normalize3,playerCollisionRadius:apis.EnginePlayer.COLLISION_RADIUS,
@@ -16,8 +16,9 @@ const authored=(seed=0x464f5253,bodyRadius=6371000)=>createForestScene({apis,bod
 const original=authored(),exported=exportForestScene(),{packet,meshBytes}=exported;
 
 test('native packet has strict schema, actual runtime player, all colliders and anchor-relative world frames',()=>{
- assert.deepEqual(Object.keys(packet),['schema_version','body_radius','anchor_body_relative','axes','player_center','player_radius','colliders','mesh','fog','palette','ground_rgba']);
- assert.equal(packet.schema_version,1);assert.equal(packet.body_radius,6371000);assert.equal(packet.player_radius,.36);
+ assert.deepEqual(Object.keys(packet),['schema_version','body_radius','anchor_body_relative','axes','player_center','player_radius','colliders','mesh','fog','palette','ground_rgba','terrain']);
+ assert.equal(packet.schema_version,2);assert.equal(packet.body_radius,6371000);assert.equal(packet.player_radius,.36);
+ assert.deepEqual(packet.terrain,Array.from(apis.EngineTerrainGpuPacket.pack(original.terrainPatch,original.forest.anchor),v=>Object.is(v,-0)?0:v));
  assert.equal(packet.player_radius,apis.EnginePlayer.COLLISION_RADIUS);assert.equal(apis.EnginePlayer.GROUND_OFFSET,.36);
  const anchor=xyz(original.forest.anchor),relative=p=>xyz(p).map((v,i)=>v-anchor[i]);
  assert.deepEqual(packet.anchor_body_relative,anchor);assert.deepEqual(packet.axes,plain(original.forest.axes));assert.deepEqual(packet.player_center,relative(original.playerSphere.pos));
@@ -35,7 +36,7 @@ test('native packet has strict schema, actual runtime player, all colliders and 
 test('mesh binary is exact little-endian packRigidVertices output including all indices and header hash',()=>{
  const packed=packRigidVertices(original.forest.mesh),meta=packet.mesh;
  assert.deepEqual([0,4,8,12].map(i=>meshBytes.readUInt32LE(i)),[0x31524641,1,packed.vertices.length/8,packed.indices.length]);
- assert.equal(meta.vertex_count,156672);assert.equal(meta.index_count,156672);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
+ assert.equal(meta.vertex_count,186672);assert.equal(meta.index_count,186672);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
  assert.equal(meta.byte_length,16+packed.vertices.byteLength+packed.indices.byteLength);assert.equal(meshBytes.length,meta.byte_length);
  assert.equal(meta.sha256,createHash('sha256').update(meshBytes).digest('hex'));
  const scalar=Buffer.alloc(4);

@@ -168,7 +168,7 @@ fn main() {
             .success(),
         "Lake authoring export failed"
     );
-    for path in ["tools/export-forest-scene.mjs", "../engine/game/forest-scene.mjs", "../engine/world/local-fog-volume.mjs",
+    for path in ["tools/export-forest-scene.mjs", "../engine/game/forest-scene.mjs", "../engine/game/forest-ground.mjs", "../engine/world/local-fog-volume.mjs",
         "../engine/scene.js", "../engine/world.js", "../engine/player.js", "../rhi/rigid-surface-pass.mjs",
         "../assets/forest/palette.svg", "../assets/forest/ground.svg"] {
         println!("cargo:rerun-if-changed={path}");

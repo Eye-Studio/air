@@ -74,6 +74,7 @@ impl PlanetScene {
             .as_ref()
             .map(|t| t.terrain.as_slice())
             .or_else(|| self.lake.as_ref().map(|t| t.terrain.as_slice()))
+            .or_else(|| self.forest.as_ref().and_then(|f| f.terrain.as_deref()))
     }
     pub fn surface_player_center(&self) -> Option<Vec3> {
         self.forest.as_ref().map(|f| Vec3::new(f.player_center[0],f.player_center[1],f.player_center[2])).or_else(|| self.terrain

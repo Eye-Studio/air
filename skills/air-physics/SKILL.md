@@ -5,6 +5,12 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Authored forest ground: ../../docs/forest-ground-2026-11-09.md. Same triangle
+field for draw/Jolt/placement; forest-only coverage-aware exterior support must
+affect descriptor, geometry keys and step reporting together.24/30m interest,
+immutable revision requires bump on geometry/profile mutation. Actual continuous
+exit/return and matched-history translation tests pass; no scene FPS guarantee.
+
 Forest contact qualification: docs/forest-contacts-settings-2026-11-08.md.
 Real installed Jolt1.1.0,624statictrunks+ground, selected120step walk/trunk,
 1e9worldtranslation and220mout/returnrebases pass. Actual EnginePlayer proxy is

@@ -1,5 +1,14 @@
 # Active goal: one engine, browser-quality native game
 
+User additions2026-11-09: denser dry forest with tall bare slightly curved
+trunks,2-3x denser boundary-aware fog, dry grass and small ACTUAL shared-render/
+physics surface undulations. Real geometry tree shadows must reach ground,
+other objects and incident sunlight in fog; proxy/blob/decal substitutes are
+not acceptance. Fog must in-scatter light for outside as well as inside views.
+Persistent browser acquisition cache includes large FBX/animations AND PNG
+textures, bounded optional storage with update validation and scene cancellation.
+These requirements expand the original goal; candidate code is not completion.
+
 User additions2026-11-07 remain REQUIRED, not substitutes for earlier scope:
 dense walkable forest with tree contacts, astronaut/free camera and strong
 participating fog that hides scenery around100m; atmospheric scattered light

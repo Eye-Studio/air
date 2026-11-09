@@ -56,6 +56,12 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Grass/ground integration: ../../docs/forest-ground-2026-11-09.md. Seeded authored
+triangle field feeds rendering/Jolt/spawn/trunks/grass. Browser forest opts into
+coverage-aware exterior planet support,24/30m interest and immutable revision;
+native schema2 uses same terrain packet. Actual boundary walking tests pass,
+not ordinary image/FPS or geometry tree shadows. No satellite data in this field.
+
 Dry forest candidate: ../../docs/forest-dry-solar-2026-11-09.md. Shared1088 tall
 bare trunks/52224tris/3264 physics bounds, fog2.5xdensity. Actual isolated
 mesh/fog GPU+Jolt checks pass; tree shadows/grass/ground bumps and ordinary

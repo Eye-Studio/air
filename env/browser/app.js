@@ -2252,7 +2252,16 @@ function render(timeMs) {
     orbitalRing,
     flatGravity: !!gravityBody.flatGravity,
     terrainPatch,
+    terrainExteriorPlanetGround: ACTIVE_SCENE === 'forest',
   };
+  if(ACTIVE_SCENE === 'forest'){
+    // Authored trees/ground are immutable for this scene lifetime. Avoid hashing
+    // thousands of unchanged box matrices and instantiate only nearby statics.
+    physicsArgs.sceneRevision=1;
+    terrainPhysicsInterest=window.EnginePhysicsInterest.select({focus:player.pos,bodyCenter:gravityBody.center,
+      spheres,sceneObjects,playerIndex:PLAYER_INDEX,enterRadius:24,exitRadius:30,previous:terrainPhysicsInterest});
+    physicsArgs.physicsInterest=terrainPhysicsInterest;
+  }
   if (ACTIVE_SCENE === 'earth' && terrainPatch) {
     terrainPhysicsInterest = window.EnginePhysicsInterest.select({
       focus: player.pos, bodyCenter: gravityBody.center,

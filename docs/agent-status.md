@@ -16,14 +16,32 @@ This short handoff does not replace or narrow that objective.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Local HTTPS4173 serves app.231469624d.js / character.b2ffaa6764.js,
-  built168.5s from dirty02e4629d2 before PNG/dryforest commits. Trusted host
+- Local HTTPS4173 serves app.9f2a5462f0.js / character.2262a4f834.js,
+  built141.9s from dirty8f73c61d8 with grass/ground/exterior contacts. Trusted host
   groundHTML/bundles/forestSVG return200. Root research remains different from
   public/selected main; this is NOT a new public or browser/FPS receipt.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Grass + actual shared ground now integrated: docs/forest-ground-2026-11-09.md.
+2500tufts/10000tris, trees+grass62224tris; ground28800tris via terrainPatch,
+spawn/tree placement query same field. Native schema2 packs same terrain and
+PlanetScene getter routes it to generic renderer/Jolt. Compact JSON~1.5MB stays
+under2MiB guard; mesh6.72MB under16MiB. Native9forestunitsPASS. Browser actual
+Jolt mesh, exteriorfallback and continuous480-step exit/return with grounded
+frames PASS (9focused). FullNode85923exit0:5960PASS/38skip/0fail126.968s before
+newcontinuousassertion, lattercoveredfocused. Rootbuild16290exit0/141.9s and
+trusted localHTMLrefs200. No ordinarybrowser/nativeimage/FPS claim.
+Worker grass implementation/reviews consumed, no hidden test relaxation. Keep
+new shadow projection/depthshader staging files separate from this checkpoint.
+
+PNG selected release candidatefa911a417 on main-based branch
+codex/png-cache-release-20261109, same selectedworktreeindirect-release-20261109.
+Node65128exit0:3247PASS/40skip/0fail60.446s; build78183stillrunning, poll same
+handle before pushmain. No shader/forest/physics changes in that selection.
+Existing public841648d82/42617178140 remains latestverified, do not repeat it.
 
 Dry forest/solar fog and PNG work: docs/forest-dry-solar-2026-11-09.md,
 docs/static-model-cache-2026-11-09.md. FullNode84819exit0:5951PASS/38skip/0fail;

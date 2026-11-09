@@ -21,7 +21,7 @@ export function exportForestScene(options={},createScene=createForestScene){
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw RangeError('Forest seed must be uint32');
  if(typeof bodyRadius!=='number'||!Number.isFinite(bodyRadius)||bodyRadius<1000||bodyRadius>1e12)throw RangeError('Forest bodyRadius outside shared authoring limits');
  const context=vm.createContext({window:{}});
- for(const name of ['world','scene','player'])vm.runInContext(read('engine/'+name+'.js'),context,{filename:name+'.js'});
+ for(const name of ['world','scene','player','terrain/runtime-patch','terrain/gpu-packet'])vm.runInContext(read('engine/'+name+'.js'),context,{filename:name+'.js'});
  const apis=context.window,scene=createScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius,
   normalize3:apis.EngineWorld.normalize3,playerCollisionRadius:apis.EnginePlayer.COLLISION_RADIUS,
   playerGroundOffset:apis.EnginePlayer.GROUND_OFFSET,sceneSeed:seed});
@@ -47,6 +47,10 @@ export function exportForestScene(options={},createScene=createForestScene){
   fog:{center:forest.fog.center.map((v,i)=>finite(v-anchor[i])),axes:forest.fog.axes.map(a=>a.map(finite)),radii:forest.fog.radii.map(finite),
    core_radius:finite(forest.fog.coreRadius),extinction:finite(forest.fog.extinction)},
   palette:{width:8,height:1,rgba:colors.flat()},ground_rgba:rgba(ground[1])};
+ if(scene.terrainPatch){
+  packet.schema_version=2;
+  packet.terrain=Array.from(apis.EngineTerrainGpuPacket.pack(scene.terrainPatch,forest.anchor),finite);
+ }
  return {packet,meshBytes};
 }
 
@@ -54,5 +58,5 @@ export function exportForestScene(options={},createScene=createForestScene){
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
  const [jsonPath,meshPath,...extra]=process.argv.slice(2);
  if(!jsonPath||!meshPath||extra.length||resolve(jsonPath)===resolve(meshPath))throw Error('Expected distinct OUT_JSON OUT_MESH paths');
- const {packet,meshBytes}=exportForestScene();writeFileSync(meshPath,meshBytes);writeFileSync(jsonPath,JSON.stringify(packet,null,2)+'\n');
+ const {packet,meshBytes}=exportForestScene();writeFileSync(meshPath,meshBytes);writeFileSync(jsonPath,JSON.stringify(packet)+'\n');
 }

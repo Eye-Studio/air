@@ -55,6 +55,8 @@ struct Packet {
     fog: ForestFog,
     palette: Palette,
     ground_rgba: [u8; 4],
+    #[serde(default)]
+    terrain: Option<Vec<f32>>,
 }
 #[derive(Debug)]
 pub(crate) struct ForestAsset {
@@ -68,6 +70,7 @@ pub(crate) struct ForestAsset {
     pub fog: ForestFog,
     pub palette_rgba: Vec<u8>,
     pub ground_rgba: [u8; 4],
+    pub terrain: Option<Vec<f32>>,
 }
 
 fn require(value: bool, reason: &str) -> Result<(), String> {
@@ -113,11 +116,18 @@ impl ForestAsset {
         )?;
         let p: Packet = serde_json::from_str(source).map_err(|e| e.to_string())?;
         require(
-            p.schema_version == 1
+            (p.schema_version == 1 || p.schema_version == 2)
                 && p.body_radius.is_finite()
                 && (1000. ..=1e12).contains(&p.body_radius),
             "Forest schema/body",
         )?;
+        require((p.schema_version==2)==p.terrain.is_some(), "Forest terrain schema").and_then(|_|{
+            if let Some(terrain)=&p.terrain {
+                let origins=super::surface_packets::terrain_origins(terrain)?;
+                require(origins.len()==1,"Forest requires one authored heightfield")?;
+            }
+            Ok(())
+        })?;
         require(
             finite(p.anchor_body_relative, 1e12)
                 && basis(p.axes)
@@ -255,6 +265,7 @@ impl ForestAsset {
             fog: p.fog,
             palette_rgba: p.palette.rgba,
             ground_rgba: p.ground_rgba,
+            terrain: p.terrain,
         })
     }
 
@@ -306,6 +317,7 @@ mod tests {
         assert_eq!(p.box_physics.len(),3264);
         assert_eq!(p.collider_roles.len(),3264);
         assert!(p.terrain.is_none()&&p.lake.is_none()&&p.ring.is_none());
+        assert!(p.terrain_packet().is_some(),"Shared authored ground must reach rendering and Jolt");
         assert_eq!(scene.to_gpu().box_count,0);
         let center=p.render_origin.add(p.surface_player_center().unwrap());
         assert!((center.sub(p.body_center).length()-p.body_radius-p.forest.as_ref().unwrap().player_radius).abs()<1e-6);
@@ -314,8 +326,9 @@ mod tests {
     fn shared_factory_asset_has_all_collision_and_render_data() {
         let f = ForestAsset::shared().unwrap();
         assert_eq!(f.colliders.len(), 3264);
-        assert_eq!(f.mesh.source_triangle_count, 52224);
-        assert_eq!(f.mesh.vertices.len(), 156672 * 8);
+        assert_eq!(f.mesh.source_triangle_count, 62224);
+        assert_eq!(f.mesh.vertices.len(), 186672 * 8);
+        assert!(f.terrain.is_some());
         assert_eq!(f.player_radius, 0.36);
         assert_eq!(f.palette_rgba.len(), 32);
         assert_eq!(f.fog.radii, [250., 40., 250.]);
@@ -324,7 +337,9 @@ mod tests {
     fn strict_frame_material_bounds_and_unknown_fields_reject() {
         for s in [
             changed(|p| p["extra"] = true.into()),
-            changed(|p| p["schema_version"] = 2.into()),
+            changed(|p| p["schema_version"] = 3.into()),
+            changed(|p| p["terrain"] = serde_json::Value::Null),
+            changed(|p| p["terrain"][1] = 0.into()),
             changed(|p| p["axes"][0][0] = 2.into()),
             changed(|p| p["mesh"]["bounds_min"][0] = 999.into()),
             changed(|p| p["colliders"][0]["half"][0] = (-1).into()),

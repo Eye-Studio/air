@@ -40,7 +40,7 @@ export async function run([dawn,output]){
  const pins={},save=async(name,value)=>{const b=typeof value==='string'?Buffer.from(value):Buffer.from(value.buffer??value,value.byteOffset??0,value.byteLength??value.length);
   await writeFile(join(output,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:sha(b)};};
  const scope={window:{}};
- for(const name of ['engine/world.js','engine/scene.js','engine/character/math.js']){
+ for(const name of ['engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js','engine/character/math.js']){
   const source=await readFile(new URL('../'+name,import.meta.url),'utf8');await save('source-'+name.replaceAll('/','__')+'.txt',source);vm.runInNewContext(source,scope,{filename:name});
  }
  for(const name of ['tools/forest-scene-gpu.mjs','engine/game/forest-scene.mjs','engine/render/static-world-layer.mjs',
@@ -77,6 +77,7 @@ export async function run([dawn,output]){
    const usage=GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST;
    const color=texture('forest-hdr','rgba16float',usage),hit=texture('forest-hit','rgba32float',usage),material=texture('forest-material','rgba16float',usage);
    const immutable=texture('background-metric','rgba32float',GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC);
+   const emptySceneHit=texture('empty-raster-occlusion','rgba32float',GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST);
    const depth=texture('forest-depth','depth32float',GPUTextureUsage.RENDER_ATTACHMENT);
    const paletteTexture=own(device.createTexture({label:'forest-palette',size:[8,1],format:'rgba8unorm-srgb',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
    device.queue.writeTexture({texture:paletteTexture},palette,{bytesPerRow:32},[8,1]);
@@ -91,13 +92,16 @@ export async function run([dawn,output]){
    rigid=await createRigidProPass(device);fog=await createWebGPULocalFog(fogDevice);
    layer=createStaticWorldLayer({mesh,anchor:['x','y','z'].map(k=>forest.anchor[k]),axes,makeViewProjection:(v,fov,aspect)=>apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16),v.camRight,v.camUp,v.camForward,fov,aspect,1)});
    ticket=layer.captureFrame();const [draw]=ticket.createForView(view,frame);await save('rigid-frame.bin',draw.frame);
-   const handle=rigid.upload(mesh,paletteTexture.createView(),sampler),encoder=device.createCommandEncoder({label:'forest-fixture'}),p=encoder.beginComputePass();
+   const handle=rigid.upload(mesh,paletteTexture.createView(),sampler),groundHandle=rigid.upload(forest.ground.groundMesh,paletteTexture.createView(),sampler);
+   const encoder=device.createCommandEncoder({label:'forest-fixture'}),p=encoder.beginComputePass();
    p.setPipeline(pipeline);p.setBindGroup(0,group);p.dispatchWorkgroups(W/8,H/8);p.end();
    encoder.copyTextureToTexture({texture:hit},{texture:immutable},[W,H]);
    const reads={},capture=(name,t,bpp)=>{const buffer=own(device.createBuffer({label:name,size:W*H*bpp,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));
     encoder.copyTextureToBuffer({texture:t},{buffer,bytesPerRow:W*bpp},[W,H]);reads[name]=buffer;};
    capture('background-depth.bin',immutable,16);rigid.beginFrame();
-   rigid.encode(encoder,handle,{frame:draw.frame,viewport:{x:0,y:0,width:W,height:H},colorView:color.createView(),hitView:hit.createView(),materialView:material.createView(),sceneHitView:immutable.createView(),depthView:depth.createView(),clearDepth:true});
+   const raster={frame:draw.frame,viewport:{x:0,y:0,width:W,height:H},colorView:color.createView(),hitView:hit.createView(),materialView:material.createView(),sceneHitView:emptySceneHit.createView(),depthView:depth.createView()};
+   rigid.encode(encoder,groundHandle,{...raster,clearDepth:true});capture('ground-depth.bin',hit,16);
+   rigid.encode(encoder,handle,{...raster,clearDepth:false});
    capture('before-fog.bin',color,8);capture('depth.bin',hit,16);capture('material.bin',material,8);
    fog.beginFrame();fog.encode({encoder,color,depth:hit,viewport:{x:0,y:0,width:W,height:H},view,frame,volume:forest.fog,sourceRadiance});
    capture('after-fog.bin',color,8);capture('after-depth.bin',hit,16);capture('after-material.bin',material,8);
@@ -108,9 +112,10 @@ export async function run([dawn,output]){
    let treePixels=0,skyPixels=0,groundPixels=0,changedPixels=0,maxFogError=0;const probes=[];
    const camera=['x','y','z'].map(k=>view.renderOrigin[k]+view.camPos[k]),tan=Math.tan(frame.fov*Math.PI/360);
    for(let i=0;i<W*H;i++){
-    const flags=decodeHalf(raw['material.bin'].readUInt16LE(i*8+4)),distance=raw['depth.bin'].readFloatLE(i*16+12),isTree=flags===80;
+    const flags=decodeHalf(raw['material.bin'].readUInt16LE(i*8+4)),distance=raw['depth.bin'].readFloatLE(i*16+12);
+    const groundDistance=raw['ground-depth.bin'].readFloatLE(i*16+12),isTree=flags===80&&distance!==groundDistance;
     assert.ok(Number.isFinite(distance));if(isTree){treePixels++;assert.ok(distance>0);const normal=[0,1,2].map(c=>raw['depth.bin'].readFloatLE(i*16+c*4));assert.ok(Math.abs(Math.hypot(...normal)-1)<.002);}
-    else{assert.deepEqual(raw['depth.bin'].subarray(i*16,i*16+16),raw['background-depth.bin'].subarray(i*16,i*16+16));if(distance>0)groundPixels++;else skyPixels++;}
+    else{assert.deepEqual(raw['depth.bin'].subarray(i*16,i*16+16),raw['ground-depth.bin'].subarray(i*16,i*16+16));if(distance>0)groundPixels++;else skyPixels++;}
     assert.equal(raw['before-fog.bin'].readUInt16LE(i*8+6),raw['after-fog.bin'].readUInt16LE(i*8+6));
     const before=[0,1,2].map(c=>decodeHalf(raw['before-fog.bin'].readUInt16LE(i*8+c*2))),after=[0,1,2].map(c=>decodeHalf(raw['after-fog.bin'].readUInt16LE(i*8+c*2)));
     assert.ok([...before,...after].every(Number.isFinite));if(before.some((v,c)=>v!==after[c]))changedPixels++;

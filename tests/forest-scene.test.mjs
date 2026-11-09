@@ -5,7 +5,7 @@ import vm from 'node:vm';
 import { createForestScene } from '../engine/game/forest-scene.mjs';
 
 const scope = { window: {}, Math: Object.assign(Object.create(Math), { random() { throw Error('Unseeded forest randomness'); } }) };
-for (const name of ['world', 'scene']) vm.runInNewContext(readFileSync(new URL(`../engine/${name}.js`, import.meta.url), 'utf8'), scope);
+for (const name of ['world', 'scene', 'terrain/runtime-patch']) vm.runInNewContext(readFileSync(new URL(`../engine/${name}.js`, import.meta.url), 'utf8'), scope);
 const apis = scope.window;
 const defaults = { apis, maxSpheres: 32, playerIndex: 0, bodyCenter: { x: 0, y: 0, z: 0 }, bodyRadius: 6371000,
   normalize3: apis.EngineWorld.normalize3, playerCollisionRadius: .36, playerGroundOffset: .89, sceneSeed: 42 };
@@ -18,17 +18,63 @@ test('forest owns one player, no house/ring, dense bare trees and bounded single
   assert.equal(scene.sceneMode, 'forest'); assert.equal(scene.orbitalRing, null);
   assert.equal(scene.spheres.length, 1); assert.equal(scene.spheres[0], scene.playerSphere);
   assert.equal(forest.trees.length, 1088); assert.equal(scene.sceneObjects.length, 3264);
-  assert.equal(mesh.indices.length / 3, 52224); assert.ok(mesh.positions.length / 3 < 180000);
-  assert.ok(forest.trees.length <= 1200); assert.ok(mesh.indices.length / 3 <= 60000);
+  assert.equal(mesh.indices.length / 3, 62224); assert.equal(mesh.positions.length / 3, 186672);
+  assert.ok(forest.trees.length <= 1200); assert.ok(mesh.indices.length / 3 <= 72000);
   assert.equal(mesh.positions.length, mesh.normals.length); assert.equal(mesh.uvs.length, mesh.positions.length / 3 * 2);
   assert.ok([mesh.positions, mesh.normals, mesh.uvs].every(a => a.every(Number.isFinite)));
   assert.ok(mesh.indices.every(i => i < mesh.positions.length / 3));
-  assert.ok([mesh.positions, mesh.normals, mesh.uvs, mesh.indices].reduce((n, a) => n + a.byteLength, 0) < 6 * 1024 ** 2);
+  assert.ok([mesh.positions, mesh.normals, mesh.uvs, mesh.indices].reduce((n, a) => n + a.byteLength, 0) < 7 * 1024 ** 2);
   assert.equal(mesh.materials.length, 1); assert.deepEqual(mesh.groups, [{ start: 0, count: mesh.indices.length, materialIndex: 0 }]);
   assert.equal(mesh.frontFace, 'ccw'); assert.equal(forest.textureURL, 'assets/forest/palette.svg');
   assert.equal((readFileSync(new URL('../assets/forest/palette.svg', import.meta.url), 'utf8').match(/<rect /g) ?? []).length, 8);
   for (let i = 0; i < mesh.uvs.length; i += 2) { assert.equal(mesh.uvs[i + 1], .5); assert.ok([0, 1].includes(mesh.uvs[i] * 8 - .5)); }
   assert.ok(mesh.bounds.min.every((x, i) => x < mesh.bounds.max[i]));
+});
+
+test('forest publishes one real terrain patch and merges grass only, never duplicate terrain triangles', () => {
+  const { ground, grassRange } = forest;
+  assert.equal(scene.terrainPatch, ground.patch); assert.equal(ground.transform, scene.terrainPatch.transform);
+  assert.equal(ground.groundMesh.positions, scene.terrainPatch.mesh.positions);
+  assert.equal(ground.groundMesh.indices, scene.terrainPatch.mesh.indices);
+  assert.equal(scene.terrainPatch.mesh.triangleCount, 28800);
+  assert.equal(ground.tufts.length, 2500); assert.equal(grassRange.start / 3, 52224);
+  assert.equal(grassRange.count / 3, 10000); assert.equal(grassRange.start + grassRange.count, mesh.indices.length);
+  assert.equal(forest.trees.reduce((n, t) => n + t.indexCount, 0) + grassRange.count, mesh.indices.length);
+  assert.deepEqual(mesh.positions.subarray(grassRange.vertexStart * 3), ground.grassMesh.positions);
+  assert.deepEqual(mesh.normals.subarray(grassRange.vertexStart * 3), ground.grassMesh.normals);
+  assert.deepEqual(mesh.uvs.subarray(grassRange.vertexStart * 2), ground.grassMesh.uvs);
+  for (let i = 0; i < grassRange.count; i++)
+    assert.equal(mesh.indices[grassRange.start + i], ground.grassMesh.indices[i] + grassRange.vertexStart);
+  const spawn = scene.terrainPatch.localToWorld({ x: 0, y: scene.terrainPatch.queryLocal(0, 0).height + defaults.playerGroundOffset, z: 0 });
+  assert.deepEqual(scene.playerSphere.pos, spawn);
+  assert.throws(() => scene.localSurfacePoint(121, 0, 0), /outside authored terrain/);
+  assert.throws(() => createForestScene({ ...defaults, apis: { ...apis, EngineTerrainRuntimePatch: null } }), /authored terrain/);
+});
+
+test('tree root caps and first collider offsets use the same sampled triangle base and radial tree frame', () => {
+  const { patch } = forest.ground;
+  let highest = -Infinity, lowest = Infinity;
+  for (const tree of forest.trees) {
+    const height = patch.queryLocal(tree.east, -tree.north).height;
+    assert.equal(tree.groundHeight, height); highest = Math.max(highest, height); lowest = Math.min(lowest, height);
+    const expected = patch.localToWorld({ x: tree.east, y: height, z: -tree.north });
+    assert.deepEqual(scene.localSurfacePoint(tree.east, 0, tree.north), expected);
+    const baseDelta = sub(Object.values(expected), Object.values(forest.anchor));
+    const localBase = forest.axes.map(axis => dot(baseDelta, axis));
+    // First side contributes six indices; its following bottom-cap centre is the root.
+    const cap = point(mesh.indices[tree.indexStart + 6]);
+    for (let k = 0; k < 3; k++) assert.ok(Math.abs(cap[k] - localBase[k]) < 4e-6);
+    const frame = apis.EngineScene.createLocalBox(scene, 'test-tree-frame', tree.east, 0, tree.north, 1, 1, 1);
+    const radial = apis.EngineWorld.getUpAt(expected, defaults.bodyCenter);
+    for (const key of ['x', 'y', 'z']) assert.ok(Math.abs(frame.axisY[key] - radial[key]) < 1e-12);
+    const ring = tree.rings[1].center, basis = [frame.axisX, frame.axisY, frame.axisZ].map(Object.values);
+    const first = scene.sceneObjects[tree.colliderStart];
+    for (let k = 0; k < 3; k++) {
+      const midpoint = Object.values(expected)[k] + basis.reduce((sum, axis, j) => sum + axis[k] * ring[j] / 2, 0);
+      assert.ok(Math.abs(Object.values(first.center)[k] - midpoint) < 1e-9);
+    }
+  }
+  assert.ok(highest > .1 && lowest < -.1, 'actual irregular terrain, not a flat support plane');
 });
 
 test('every bare trunk face has outward CCW winding, including both end caps', () => {

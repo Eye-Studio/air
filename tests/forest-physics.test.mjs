@@ -14,7 +14,7 @@ const unit=a=>{const n=length(a);return vector(keys.map(k=>a[k]/n));};
 
 function load(Jolt){
  const context=vm.createContext({window:{},console,Math});
- for(const name of ['world.js','scene.js','player.js','world/physics-interest.js','physics/jolt-body.js'])
+ for(const name of ['world.js','scene.js','player.js','terrain/runtime-patch.js','world/physics-interest.js','physics/water-terrain.js','physics/jolt-body.js'])
   vm.runInContext(readFileSync(new URL('../engine/'+name,import.meta.url),'utf8'),context,{filename:name});
  return {apis:context.window,adapter:()=>context.window.EngineJoltBody.createJoltBodyAdapter(Jolt)};
 }
@@ -25,7 +25,7 @@ function forest(apis,bodyCenter){
 function argsFor(apis,built,bodyCenter){
  const player=built.playerSphere,getBodyUp=p=>unit(sub(p,bodyCenter));
  const args={spheres:built.spheres,player,playerIndex:0,sceneObjects:built.sceneObjects,
-  bodyCenter,bodyRadius:R,flatGravity:false,getBodyUp,playerUp:getBodyUp(player.pos),
+  bodyCenter,bodyRadius:R,flatGravity:false,getBodyUp,playerUp:getBodyUp(player.pos),terrainPatch:built.terrainPatch,terrainExteriorPlanetGround:true,
   dt:1/120,g:9.81,floorBounceGlobal:0,objBounceGlobal:0,
   locoDelta:{deltaVx:0,deltaVy:0,deltaVz:0}};
  const interest=apis.EnginePhysicsInterest.select({focus:player.pos,bodyCenter,spheres:built.spheres,
@@ -59,7 +59,8 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
    const {args,interest}=argsFor(apis,built,vector([0,0,0]));args.dt=0;
    const result=adapter.stepBody(args),stats=adapter.getStats();
    assert.equal(adapter.ready,true);assert.equal(adapter.stub,false);assert.equal(result.backend,'jolt');
-   assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,3265,'all segments plus planet tangent');
+   assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,3264,'all segments, with terrain owned separately');
+   assert.ok(stats.terrainBodyId!==null,'actual ground mesh, not a tangent floor');
    assert.deepEqual(Array.from(interest.sphereIndices),[0]);assert.ok(interest.objectIndices.length>0&&interest.objectIndices.length<256);
    metrics.push({case:'full',trees:built.forest.trees.length,segments:3264,staticBodies:stats.staticBodyIds.filter(id=>id!==null).length,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
@@ -78,9 +79,44 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
    const advance=dot(sub(p.pos,start),east),groundGap=length(sub(p.pos,center))-R-p.radius;
    assert.ok(advance>.5&&advance<1,`walking advance ${advance}`);assert.ok(groundContacts>0);
    assert.ok(Math.abs(groundGap)<.01,`ground gap ${groundGap}`);assert.ok(minGap>0,'clear route must not touch trunks');
-   const stats=adapter.getStats();assert.equal(stats.contactPolicyError,null);assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,interest.objectIndices.length+1);
+   const stats=adapter.getStats();assert.equal(stats.contactPolicyError,null);assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,interest.objectIndices.length);assert.ok(stats.terrainBodyId!==null);
    metrics.push({case:'walk',steps:120,advance,groundGap,groundContacts,minTrunkGap:minGap,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
+ });
+ await t.test('leaving the authored grid restores planet support and returning removes it',()=>{
+  const center=vector([0,0,0]),built=forest(apis,center),adapter=makeAdapter(),p=built.playerSphere;
+  const {args}=argsFor(apis,built,center);args.sceneRevision=1;args.dt=0;
+  const anchor=built.forest.anchor,east=built.startFrame.east;
+  try{
+   adapter.stepBody(args);assert.equal(adapter.describeColliders(args).includePlanetGround,false);
+   p.pos=surfacePoint(add(anchor,east,130),center,p.radius+.02);args.playerUp=args.getBodyUp(p.pos);
+   assert.equal(adapter.describeColliders(args).includePlanetGround,true);adapter.stepBody(args);
+   assert.equal(adapter.getStats().staticBodyIds.filter(id=>id!==null).length,built.sceneObjects.length+1);
+   args.dt=1/120;let contacts=0;
+   for(let i=0;i<90;i++)contacts+=adapter.stepBody(args).contacts.filter(c=>dot(c.normal,args.playerUp)>.9).length;
+   assert.ok(contacts>0);assert.ok(Math.abs(length(sub(p.pos,center))-R-p.radius)<.01);
+   p.pos=surfacePoint(anchor,center,p.radius+.02);args.playerUp=args.getBodyUp(p.pos);args.dt=0;adapter.stepBody(args);
+   assert.equal(adapter.describeColliders(args).includePlanetGround,false);
+   assert.equal(adapter.getStats().staticBodyIds.filter(id=>id!==null).length,built.sceneObjects.length);
+  }finally{adapter.destroy();}
+ });
+ await t.test('continuous walking across the terrain edge remains grounded in both directions',()=>{
+  const center=vector([0,0,0]),built=forest(apis,center),adapter=makeAdapter(),p=built.playerSphere,patch=built.terrainPatch;
+  const q=patch.queryLocal(118,0);p.pos=patch.localToWorld({x:118,y:q.height+p.radius+.02,z:0});p.vel=vector([0,0,0]);
+  const {args}=argsFor(apis,built,center);args.sceneRevision=1;args.physicsInterest={sphereIndices:[0],objectIndices:[]};
+  let outsideGrounded=0,insideGrounded=0,maxEast=0;
+  try{
+   for(const sign of [1,-1])for(let i=0;i<240;i++){
+    drive(args,add(vector([0,0,0]),built.startFrame.east,sign),2);
+    const result=adapter.stepBody(args),local=patch.worldToLocal(p.pos);maxEast=Math.max(maxEast,local.x);
+    if(result.grounded){if(local.x>120.5)outsideGrounded++;if(local.x<119.5)insideGrounded++;}
+    const sample=patch.queryWorld(p.pos);
+    const gap=sample?dot(sub(p.pos,sample.point),patch.frame.up)-p.radius:length(sub(p.pos,center))-R-p.radius;
+    assert.ok(Math.abs(gap)<.03,`continuous edge gap ${gap}`);
+   }
+   assert.ok(maxEast>121&&patch.worldToLocal(p.pos).x<119);
+   assert.ok(outsideGrounded>10&&insideGrounded>10,'Both actual contact domains must support grounded locomotion');
+  }finally{adapter.destroy();}
  });
  for(const rebased of [false,true])for(const translated of [false,true])await t.test(`120 driven trunk-contact steps${translated?' at1e9 offset':''}${rebased?' with matched out/back rebase':''}`,()=>{
   const center=vector(translated?[1e9,-1e9,1e9]:[0,0,0]),built=forest(apis,center),adapter=makeAdapter(),p=built.playerSphere;
@@ -111,7 +147,7 @@ test('actual forest Jolt: full membership, walking, trunk contact and huge-world
    assert.ok(wallContacts>0,'Must observe actual Jolt side-normal contact, not just ground');
    assert.ok(minGap>=-.001,`sphere/OBB penetration exceeds 1mm solver budget: ${minGap}`);assert.ok(finalGap<.02,`final contact gap ${finalGap}`);
    assert.ok(advance>.25&&advance<.5,`stopped approach ${advance}`);assert.ok(maxLocal<adapter.rebaseLimit);
-   assert.equal(stats.contactPolicyError,null);assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,interest.objectIndices.length+1);
+   assert.equal(stats.contactPolicyError,null);assert.equal(stats.staticBodyIds.filter(id=>id!==null).length,interest.objectIndices.length);assert.ok(stats.terrainBodyId!==null);
    metrics.push({case:translated?'translated-trunk':'trunk',rebased,steps:120,wallContacts,minGap,finalGap,advance,maxLocal,rebaseDistance,interestTrunks:interest.objectIndices.length});
   }finally{adapter.destroy();assert.equal(adapter.getStats().liveTemps,0);}
  });
