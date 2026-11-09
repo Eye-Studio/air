@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Per-view actor demand: ../../docs/forest-view-demand-2026-11-09.md. Resolve
+once before drawView and reuse exact state after; culling requires no active
+projected shadows. Unknown visibility stays admitted, history notifications
+stay post-dispatch. Real Output A/B inputs pass, not full actor/browser FPS.
+
 Forest receiver: ../../docs/forest-character-receiver-2026-11-09.md.
 Optional240B group1/depth map on actual per-fragment world positions, lazy
 map BEFORE actor, analytic incident direct-fog extinction even shadows OFF.

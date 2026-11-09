@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
+once before world dispatch; proven culled actor/no projected shadow permits
+existing Output deferral. Actual HDR/focus/SSR input equality, not full FPS.
+
 Published grass+cascades2ec0d4d02: docs/forest-cascade-release-2026-11-09.md.
 Deploy42679838077 SUCCESS; independent exact public/local HTTPS verified.
 Four dataset RUN stages CACHED. No duplicate successful deploy/Telegram checks;

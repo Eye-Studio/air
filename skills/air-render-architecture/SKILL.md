@@ -11,6 +11,10 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Actor view demand: ../../docs/forest-view-demand-2026-11-09.md. Cache one
+resolution before drawView; preserve history ordering and projected-shadow
+demand. Actor SSR observes screen pixels later hidden by raster: no naive mask.
+
 Forest cascades: ../../docs/forest-cascade-integration-2026-11-09.md. Far2048
 and near1024 owners share complete caster list and encoder lifecycle. Keep
 optional224B/320B bindings explicit, not silent default144B/240B resizing.

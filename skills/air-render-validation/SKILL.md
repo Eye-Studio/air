@@ -3,6 +3,11 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Enqueue
+measured passes before CPU readback validation; log clocks. Quantized zeros
+are not free work and all-zero totals reject. Compact720p receipts retain
+timings/source, not full images or ordinary browser/FPS qualification.
+
 Workgroup geometry evidence: docs/specular-horizontal-groups-2026-11-06.md.
 SameEXE retained21732x1 passes Vulkan~6% but regressesDXC~6%; no global/default
 activation or crossbackend inference. Replay loader derives static common2D
