@@ -10,29 +10,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Rounded bark/night selected runtime `4e9fcb9af` committed and pushed to main;
-  Deploy42650558775 SUCCESS/public exact HTTPS and bark PNG verified. Isolated Node
-  3309pass/40skip/0fail, clean151.1s build. Local HTTPS4173 now serves this
-  revision, exact trusted manifest/HTML/bundles/UI verification PASS in
-  `.air-agents/rounded-bark-local-verification-20261109.json`.
-  Root worker Faraday completed/closed optional per-fragment forest map/fog
-  reception plus GPU runner. Coordinator actual root AND selected D3D12 six
-  controls PASS/errors0, flat receiver NOT full astronaut/browser/FPS.
-  Root final6062tests/6024pass/38skip/0fail; selected3355/3315pass/40skip/0fail,
-  plus later archive/receiver7checks. Selected7516b9515 committed, building;
-  not yet pushed/published. See docs/forest-character-receiver-2026-11-09.md.
-
-- Last verified public runtime `9b49fbcd4`, successful deploy `42643763954`;
-  see `docs/forest-shadow-selected-release-2026-11-09.md`. Grass/shared ground,
-  dryforest/solar fog/tree map/late atmosphere plus earlier PNG/FBX/relief fixes
-  are published. Corrected receiver frame scope, no ordinarybrowser acceptance.
+- Current verified public runtime `7516b9515`, Deploy42653845713 SUCCESS.
+  Public app.9546452975.js / character.943627dbb2.js, exact trusted revision,
+  HTML/bundle/UI bytes verified in `.air-agents/forest-character-public-verification-20261109.json`.
+  Includes rounded bark/night floors (4e9f, earlier deploy42650558775) AND
+  per-fragment character forest map/direct solar fog reception. Prior9b49
+  grass/ground/tree/fog/late-atmosphere and scope fix remain included.
+  Faraday completed/closed. Actual root+selected D3D12 six controls PASS,
+  errors0, flat receiver NOT astronaut/browser/FPS acceptance. Root6024pass/
+  38skip/0fail, selected3315pass/40skip/0fail plus later7archive/receiver checks.
+  See docs/forest-character-receiver-2026-11-09.md; do not redeploy unchanged.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Local HTTPS4173 serves selected9b49fbcd4 app.2bd6b68b0b.js / character.c3f7cd2e10.js,
-  clean189.4s build; exact trusted manifest/HTML/bundle/UI verification PASS. Trusted host
-  groundHTML/bundles/forestSVG return200. Root research remains different from
-  public/selected main; this is NOT a new public or browser/FPS receipt.
+- Local HTTPS4173 serves selected7516b9515 app.6cccb35de3.js / character.943627dbb2.js,
+  clean147.8s build; exact trusted manifest/HTML/bundle/UI verification PASS in
+  `.air-agents/forest-character-local-verification-20261109.json`. Root research
+  remains different from selected; no ordinary browser/FPS acceptance.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
@@ -49,9 +43,11 @@ Night candidate removes browser world ambient floors and shared suit*.015
 emission using clear-air boundary estimate; NOT perfragment shadow/fog GI.
 FullRoot6052tests/6014PASS/38skip/0fail after exact historical compatibility
 and source reversal repairs. Newarchive/host/boundary checks pass separately.
-Banach and Einstein consumed/closed; allownedGPU/Cargo/Node/build/deploy handles
-terminal. KeepHTTPS31872/launcher29384. Onlynewworld/candidate changes pending
-rootcommit/selectedpromotion; do NOT rootbuild over stable local indiscriminately.
+Banach, Einstein and Faraday consumed/closed; all ownedGPU/Cargo/Node/build/deploy
+handles terminal. KeepHTTPS31872/launcher29384. Root receiver6ca73ad12 committed
+and pushed; selected7516b9515 actually delivered as above. Do NOT rootbuild over
+stable local or repeat successful deploy/Telegram tests. Remaining sky/fog
+surface irradiance and Sun lens extinction are OPEN, not fixed by direct fog.
 
 NEXT PRIORITY character incident lighting: CPU sampleCharacterSunShadow isone
 anchor ray scanning physics boxes and toggles WHOLE actor. Forestmap currently

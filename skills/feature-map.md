@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character forest reception: docs/forest-character-receiver-2026-11-09.md.
+7516b9515/Deploy42653845713 SUCCESS/public+local exact HTTPS verified. Actual
+per-fragment map and analytic incident solar fog, shared-owner GPU controls;
+NOT scattered sky/fog irradiance, ordinary astronaut image/FPS or native parity.
+
 Rounded bark/night candidate: docs/rounded-bark-and-night-light-2026-11-09.md.
 Shared indexed geometry/PNG and native bounded asset decode; night floor
 removal. Root6014NodePASS, actual two-view component GPU, NOT new publication

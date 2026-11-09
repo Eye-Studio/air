@@ -34,5 +34,8 @@ bytes/hashes; focused10checks and subsequent full suite pass. Selected full
 suite3355tests/3315pass/40skip/0fail, later archive+receiver7checks pass.
 Reproduce GPU: `node tools/forest-character-lighting-gpu.mjs <absolute-Dawn-index.js> <absolute-new-output> d3d12`.
 
-Selected release candidate7516b9515 is committed but still building locally;
-publication/ordinary-browser acceptance must be recorded independently.
+Selected runtime7516b9515 is published: Deploy42653845713 SUCCESS, build129286959503
+and deploy129289361191. Public trusted HTTPS manifest/HTML/bundle/UI bytes verify
+in `.air-agents/forest-character-public-verification-20261109.json`. Local clean
+147.8s build also verifies against this revision on HTTPS4173. No browser image/
+console/FPS claim follows from deployment. Do not repeat successful deployment.
