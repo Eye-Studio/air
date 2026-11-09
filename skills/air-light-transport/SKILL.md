@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest selection: ../../docs/forest-shadow-selected-release-2026-11-09.md.
+Actual indexed geometry depth/PCF for ground/trees and fog Sun source, notambient.
+Late-only canonical atmosphere runs BEFORE local fog. Actual selected GPU and
+3296NodePASS, no native/browser-image/FPS or analytic surface sky-GI acceptance.
+Delivery pending; source selection alone is not publication.
+
 Render-owned indirect serial: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
 Published38d29799d/Deploy42536138987 SUCCESS/trusted HTTPS verified. prevCamUp.w
 word123 carries1..16777215,0time fallback. Same real-frame serial across views,

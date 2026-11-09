@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Forest grass/shadow browser selection:
+docs/forest-shadow-selected-release-2026-11-09.md. Main-based closure, actual
+selected D3D12 shadow/late-atmosphere controls and3296NodePASS. Delivery pending;
+no native/browser-image/FPS or surface sky-irradiance acceptance from these gates.
+
 Persistent PNG/model delivery: docs/png-cache-release-2026-11-09.md. Public
 fa911a417/Deploy42625670955 SUCCESS/exacttrustedHTTPS, bounded shared owner.
 No new forest/shader/physics promotion or ordinary browser/FPS acceptance.

@@ -1,0 +1,183 @@
+{
+  "passed": true,
+  "compileMs": 43.781000000000006,
+  "results": [
+    {
+      "name": "exterior-forward",
+      "rgb": [
+        0.22423268854618073,
+        0.313279926776886,
+        0.4986943006515503
+      ],
+      "expected": [
+        0.224232685358496,
+        0.31327987107635086,
+        0.49869426219002805
+      ],
+      "converged": [
+        0.22184628217433414,
+        0.31114178596249475,
+        0.49707322591311337
+      ],
+      "maxMidpointError": 0.002386406371846589
+    },
+    {
+      "name": "exterior-back",
+      "rgb": [
+        0.19418182969093323,
+        0.28635600209236145,
+        0.4782813787460327
+      ],
+      "expected": [
+        0.19418186631772122,
+        0.286356001180148,
+        0.47828133777750687
+      ],
+      "converged": [
+        0.18879787831263123,
+        0.2815322460480469,
+        0.4746241016789933
+      ],
+      "maxMidpointError": 0.005383951378301999
+    },
+    {
+      "name": "inside",
+      "rgb": [
+        0.16854076087474823,
+        0.2633773982524872,
+        0.4608466625213623
+      ],
+      "expected": [
+        0.16854076430248258,
+        0.26337739800970883,
+        0.46084659989792087
+      ],
+      "converged": [
+        0.16806768818204731,
+        0.2629535480008182,
+        0.46052524868700334
+      ],
+      "maxMidpointError": 0.00047307269270091545
+    },
+    {
+      "name": "no-sun",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "converged": [
+        0,
+        0,
+        0
+      ],
+      "maxMidpointError": 0
+    },
+    {
+      "name": "night",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "converged": [
+        0,
+        0,
+        0
+      ],
+      "maxMidpointError": 0
+    },
+    {
+      "name": "miss",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "converged": [
+        0,
+        0,
+        0
+      ],
+      "maxMidpointError": 0
+    },
+    {
+      "name": "zero-density",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "converged": [
+        0,
+        0,
+        0
+      ],
+      "maxMidpointError": 0
+    },
+    {
+      "name": "short-clear",
+      "rgb": [
+        0,
+        0,
+        0
+      ],
+      "expected": [
+        0,
+        0,
+        0
+      ],
+      "converged": [
+        0,
+        0,
+        0
+      ],
+      "maxMidpointError": 0
+    }
+  ],
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "errors": [],
+  "scope": "Isolated shared single-scattering WGSL, exterior/inside/dark/clear controls. No tree shadows, ordinary image or FPS acceptance.",
+  "pins": {
+    "executed.wgsl": {
+      "bytes": 3953,
+      "sha256": "0abedfdc54529dc483a613e5dda538c4c8bb0802163086ab63596b2ec84ad93f"
+    },
+    "inputs.bin": {
+      "bytes": 640,
+      "sha256": "c86569ebe43f2635e535be07e25245d5f6156f321f21fd9af9c7c6cfb8e5f793"
+    },
+    "cases.json": {
+      "bytes": 2128,
+      "sha256": "0f3fe11d907fa9578aec377147a9a32498a7f71d7803935ca5dd9b1c76f13f7c"
+    },
+    "diagnostics.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "outputs.bin": {
+      "bytes": 128,
+      "sha256": "0dd73df177a6b53a944118763144b106bf79a800ca4035ff2daff624547609f1"
+    }
+  }
+}

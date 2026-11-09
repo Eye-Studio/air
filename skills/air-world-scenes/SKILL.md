@@ -3,7 +3,12 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
-Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
+Forest selection: ../../docs/forest-shadow-selected-release-2026-11-09.md.
+1088dry trees/2500grass tufts/shared authored render/Jolt microterrain, forest
+local-interest and exterior-ground support. Actual selected GPU and3296NodePASS;
+clean build/deployment pending. Preserve root goal and native/browser/FPS gates.
+
+Earlier Forest prototype: docs/forest-prototype-2026-11-08.md. Browserregistration and
 LANbuild now exist:624trees/one46000tri mergedmesh, sharedtrunkcolliders,
 astronaut/free, localfog afterraster beforeoptics. No Earth imagery/detailIO.
 ActualisolatedGPUimage is NOT ordinarybrowser/planet/native/FPS acceptance.

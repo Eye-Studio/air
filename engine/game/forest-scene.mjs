@@ -1,4 +1,5 @@
 import { createLocalFogVolume } from '../world/local-fog-volume.mjs';
+import { createForestGround } from './forest-ground.mjs';
 
 const TEXTURE_URL = 'assets/forest/palette.svg';
 const xyz = p => [p.x, p.y, p.z];
@@ -12,7 +13,9 @@ const finitePoint = p => p && ['x', 'y', 'z'].every(k => Number.isFinite(p[k]));
 export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, bodyCenter, bodyRadius,
   normalize3, playerCollisionRadius = .36, playerGroundOffset = .89, sceneSeed = 0x464f5253 } = {}) {
   if (typeof apis?.EngineScene?.createDefaultScene !== 'function' || typeof apis.EngineScene.createLocalBox !== 'function'
-    || typeof normalize3 !== 'function') throw TypeError('Shared scene factories and normalize3 required');
+    || typeof apis?.EngineTerrainRuntimePatch?.createAuthored !== 'function'
+    || typeof apis?.EngineWorld?.worldToLatLon !== 'function'
+    || typeof normalize3 !== 'function') throw TypeError('Shared scene, authored terrain, world and normalize3 APIs required');
   // Ordinary shared player ownership is slot0. Do not populate preceding slots
   // with hidden prop spheres in a supposedly player-only scene.
   if (playerIndex !== 0 || !Number.isInteger(maxSpheres) || maxSpheres < 1 || maxSpheres > 32)
@@ -29,6 +32,17 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
   const axes = Object.freeze([xyz(built.startFrame.east), xyz(built.startFrame.up), xyz(built.startFrame.north).map(x => -x)]
     .map(a => Object.freeze(a)));
   if (!finitePoint(anchor) || axes.some(a => !a.every(Number.isFinite))) throw Error('Finite forest surface frame required');
+  const ground = createForestGround({ apis, body: { center: bodyCenter, radius: bodyRadius, geodeticModel: 'sphere' },
+    anchor: { ...apis.EngineWorld.worldToLatLon(anchor, bodyCenter), height: 0 }, frame: built.startFrame, sceneSeed });
+  built.terrainPatch = ground.patch;
+  // Use the published triangle field for spawn, trunks and downstream placement.
+  // createLocalBox still derives its radial basis at this grounded world point.
+  built.localSurfacePoint = (east, height, north) => {
+    if (![east, height, north].every(Number.isFinite)) throw RangeError('Finite forest surface coordinates required');
+    const y = ground.sampleHeight(east, north);
+    if (y === null) throw RangeError('Forest surface point outside authored terrain patch');
+    return ground.patch.localToWorld({ x: east, y: y + height, z: -north });
+  };
   const anchorArray = xyz(anchor), positions = [], normals = [], uvs = [], indices = [], sceneObjects = [], trees = [];
   let state = (sceneSeed ^ 0xa341316c) >>> 0;
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
@@ -46,52 +60,68 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
   }
   const spawn = built.localSurfacePoint(0, playerGroundOffset, 0);
   built.playerSphere.pos = spawn;
-  for (let z = -12; z <= 12; z++) for (let x = -12; x <= 12; x++) {
-    const east = x * 8 + (random() - .5) * 4, north = -(z * 8 + (random() - .5) * 4);
-    const height = 10 + random() * 8, radius = .22 + random() * .18, trunkHeight = height * .78;
+  for (let z = -16; z <= 16; z++) for (let x = -16; x <= 16; x++) {
+    const east = x * 6 + (random() - .5) * 3, north = -(z * 6 + (random() - .5) * 3);
+    const height = 30 + random() * 16, radius = .24 + random() * .20, trunkHeight = height;
     if (Math.hypot(east, north) < 3 + playerCollisionRadius + radius * Math.SQRT2) continue;
     const base = built.localSurfacePoint(east, 0, north), baseDelta = subtract(xyz(base), anchorArray);
-    const collider = apis.EngineScene.createLocalBox(built, `forest-trunk-${x + 12}-${z + 12}`,
-      east, trunkHeight / 2, north, radius, trunkHeight / 2, radius, { r: .23, g: .16, b: .10 });
-    collider.renderable = false; collider.static = true; collider.friction = .8; collider.restitution = 0;
-    sceneObjects.push(collider);
-    const treeAxes = [xyz(collider.axisX), xyz(collider.axisY), xyz(collider.axisZ)];
+    const frame = apis.EngineScene.createLocalBox(built, 'forest-frame', east, 0, north, radius, 1, radius);
+    const treeAxes = [xyz(frame.axisX), xyz(frame.axisY), xyz(frame.axisZ)];
     // Subtract the F64 anchor before adding centimetre-scale tree offsets,
     // then convert to F32 only after projection into the mesh frame.
-    const vertex = p => toMesh(baseDelta.map((value, c) => value + treeAxes.reduce((sum, a, j) => sum + a[c] * p[j], 0)));
+    const offset = p => treeAxes[0].map((_, c) => treeAxes.reduce((sum, a, j) => sum + a[c] * p[j], 0));
+    const vertex = p => { const d = offset(p); return toMesh(baseDelta.map((value, c) => value + d[c])); };
     const start = indices.length, parts = [];
     const part = (kind, build) => { const at = indices.length; build(); parts.push(Object.freeze({ kind, start: at, count: indices.length - at })); };
-    const phase = random() * Math.PI * 2, topRadius = radius * (.30 + random() * .10);
-    part('trunk', () => {
-      const ring = (r, y) => Array.from({ length: 8 }, (_, i) => vertex([r * Math.cos(phase + i * Math.PI / 4), y, r * Math.sin(phase + i * Math.PI / 4)]));
-      const bottom = ring(radius, 0), top = ring(topRadius, trunkHeight), lo = vertex([0, 0, 0]), hi = vertex([0, trunkHeight, 0]);
-      for (let i = 0; i < 8; i++) {
-        const next = (i + 1) % 8;
-        triangle(bottom[i], top[i], bottom[next], i % 2); triangle(bottom[next], top[i], top[next], i % 2);
-        triangle(lo, bottom[i], bottom[next], 1); triangle(hi, top[next], top[i], 0);
-      }
-    });
-    const crownRadius = 2.3 + random() * 1.05;
-    for (let layer = 0; layer < 3; layer++) part('canopy', () => {
-      const bottomY = height * [.25, .43, .62][layer], topY = height * [.72, .88, 1][layer];
-      const crown = crownRadius * [1, .76, .49][layer], turn = phase + layer * .53;
-      const shift = [(random() - .5) * .35, (random() - .5) * .35];
-      const ring = Array.from({ length: 7 }, (_, i) => {
-        const r = crown * (.88 + random() * .22), a = turn + i * Math.PI * 2 / 7;
-        return vertex([shift[0] + r * Math.cos(a), bottomY, shift[1] + r * Math.sin(a)]);
+    const phase = random() * Math.PI * 2, leanAngle = random() * Math.PI * 2;
+    const lean = height * (.025 + random() * .035), bow = (random() - .5) * .8;
+    const rings = [0, 3 / height, .48, 1].map(t => Object.freeze({
+      center: Object.freeze([Math.cos(leanAngle) * lean * t * t - Math.sin(leanAngle) * bow * Math.sin(Math.PI * t),
+        height * t, Math.sin(leanAngle) * lean * t * t + Math.cos(leanAngle) * bow * Math.sin(Math.PI * t)]),
+      radius: radius * (1 - .82 * t) }));
+    const ringVertices = rings.map(r => Array.from({ length: 6 }, (_, i) => vertex([
+      r.center[0] + r.radius * Math.cos(phase + i * Math.PI / 3), r.center[1],
+      r.center[2] + r.radius * Math.sin(phase + i * Math.PI / 3)])));
+    const colliderStart = sceneObjects.length;
+    for (let segment = 0; segment < 3; segment++) {
+      const lo = rings[segment], hi = rings[segment + 1], delta = offset(subtract(hi.center, lo.center));
+      const length = Math.hypot(...delta), up = delta.map(v => v / length);
+      const rightRaw = treeAxes[0].map((v, i) => v - up[i] * dot(treeAxes[0], up));
+      const rightLength = Math.hypot(...rightRaw), right = rightRaw.map(v => v / rightLength);
+      const south = [right[1] * up[2] - right[2] * up[1], right[2] * up[0] - right[0] * up[2], right[0] * up[1] - right[1] * up[0]];
+      const object = a => ({ x: a[0], y: a[1], z: a[2] });
+      const midpoint = offset(lo.center.map((v, i) => (v + hi.center[i]) / 2));
+      // Physics-only segment bounds include the horizontal end rings. The first
+      // bend is at 3m, so walking/jumping contacts follow the visible low trunk.
+      sceneObjects.push({ ...frame, name: `forest-trunk-${x + 16}-${z + 16}-${segment}`,
+        center: object(xyz(base).map((v, i) => v + midpoint[i])),
+        axisX: object(right), axisY: object(up), axisZ: object(south),
+        half: { x: lo.radius, y: length / 2 + lo.radius * Math.sqrt(Math.max(0, 1 - dot(treeAxes[1], up) ** 2)), z: lo.radius },
+        renderable: false, static: true, friction: .8, restitution: 0 });
+      part('trunk', () => {
+        const bottom = ringVertices[segment], top = ringVertices[segment + 1];
+        for (let i = 0; i < 6; i++) {
+          const next = (i + 1) % 6;
+          triangle(bottom[i], top[i], bottom[next], i % 2); triangle(bottom[next], top[i], top[next], i % 2);
+          if (segment === 0) triangle(vertex(lo.center), bottom[i], bottom[next], 1);
+          if (segment === 2) triangle(vertex(hi.center), top[next], top[i], 0);
+        }
       });
-      const center = vertex([shift[0], bottomY, shift[1]]);
-      const tip = vertex([shift[0] + (random() - .5) * .5, topY, shift[1] + (random() - .5) * .5]);
-      for (let i = 0; i < 7; i++) {
-        const next = (i + 1) % 7;
-        triangle(ring[i], tip, ring[next], 2 + Math.floor(random() * 5));
-        triangle(center, ring[i], ring[next], 7);
-      }
-    });
-    trees.push(Object.freeze({ east, north, height, trunkHeight, radius, indexStart: start,
-      indexCount: indices.length - start, parts: Object.freeze(parts) }));
+    }
+    trees.push(Object.freeze({ east, north, height, trunkHeight, radius, groundHeight: ground.sampleHeight(east, north), indexStart: start,
+      indexCount: indices.length - start, parts: Object.freeze(parts), rings: Object.freeze(rings), colliderStart, colliderCount: 3 }));
   }
-  if (trees.length < 400 || trees.length > 700 || indices.length / 3 > 50000) throw Error('Forest geometry budget exceeded');
+  const grassRange = Object.freeze({ start: indices.length, count: ground.grassMesh.indices.length, vertexStart: positions.length / 3 });
+  const grass = ground.grassMesh;
+  for (let i = 0; i < grass.positions.length; i += 3) {
+    const p = Array.from(grass.positions.subarray(i, i + 3));
+    positions.push(...p); normals.push(...grass.normals.subarray(i, i + 3));
+    uvs.push(...grass.uvs.subarray(i / 3 * 2, i / 3 * 2 + 2));
+    p.forEach((value, k) => { minimum[k] = Math.min(minimum[k], value); maximum[k] = Math.max(maximum[k], value); });
+  }
+  for (const index of grass.indices) indices.push(index + grassRange.vertexStart);
+  // Ground is rendered through terrainPatch, never duplicated in this mesh.
+  if (trees.length < 1000 || trees.length > 1200 || indices.length / 3 > 72000) throw Error('Forest geometry budget exceeded');
   const mesh = { name: 'forest', positions: new Float32Array(positions), normals: new Float32Array(normals),
     uvs: new Float32Array(uvs), indices: new Uint32Array(indices),
     groups: [{ start: 0, count: indices.length, materialIndex: 0 }],
@@ -99,7 +129,7 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
     bounds: { min: minimum, max: maximum }, frontFace: 'ccw' };
   const fogCenter = anchorArray.map((v, i) => v + axes[1][i] * 20);
   return { ...built, spheres: [built.playerSphere], sceneMode: 'forest', orbitalRing: null, sceneObjects,
-    forest: { mesh, textureURL: TEXTURE_URL, anchor, axes, trees: Object.freeze(trees),
+    forest: { mesh, textureURL: TEXTURE_URL, anchor, axes, trees: Object.freeze(trees), ground, grassRange,
       fog: createLocalFogVolume({ center: fogCenter, axes: axes.map(a => [...a]), radii: [250, 40, 250],
-        coreRadius: .7, visibilityMeters: 100, visibilityTransmission: .01 }) } };
+        coreRadius: .7, visibilityMeters: 40, visibilityTransmission: .01 }) } };
 }

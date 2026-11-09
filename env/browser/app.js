@@ -1736,6 +1736,7 @@ async function initRHI() {
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     orbitalGeometry: Boolean(orbitalRing),
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
+    staticSunShadows: ACTIVE_SCENE === 'forest',
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
     characterUploadAdmission: new URLSearchParams(location.search).get('framePerf') === '1'
@@ -2227,7 +2228,15 @@ function render(timeMs) {
     orbitalRing,
     flatGravity: !!gravityBody.flatGravity,
     terrainPatch,
+    terrainExteriorPlanetGround: ACTIVE_SCENE === 'forest',
   };
+  if(ACTIVE_SCENE === 'forest'){
+    // Static authoring: only nearby tree colliders need Jolt bodies.
+    physicsArgs.sceneRevision=1;
+    terrainPhysicsInterest=window.EnginePhysicsInterest.select({focus:player.pos,bodyCenter:gravityBody.center,
+      spheres,sceneObjects,playerIndex:PLAYER_INDEX,enterRadius:24,exitRadius:30,previous:terrainPhysicsInterest});
+    physicsArgs.physicsInterest=terrainPhysicsInterest;
+  }
   if (ACTIVE_SCENE === 'earth' && terrainPatch) {
     terrainPhysicsInterest = window.EnginePhysicsInterest.select({
       focus: player.pos, bodyCenter: gravityBody.center,

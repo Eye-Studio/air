@@ -1,5 +1,14 @@
 # Current Agent Handoff
 
+Latest selection2026-11-09: codex/forest-shadow-release-20261109 at main-based
+checkout .air-agents/indirect-release-20261109. See
+docs/forest-shadow-selected-release-2026-11-09.md. Grass/shared ground/drytrees/
+solar fog/realmesh shadows/late-only atmosphere now integrated.3296NodePASS/
+40skip/0fail101.4s and actual selectedD3D12 controls pass; independent host review
+finds no further defects. Clean build/push/deployment still pending here.
+Do not confuse source selection with published runtime or native/browserFPS
+acceptance. Full original goal remains active; optics/skyGI/water/parity open.
+
 ## Published PNG Cache
 
 Latest runtimefa911a417/Deploy42625670955 SUCCESS; exact trusted public revision,

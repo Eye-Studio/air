@@ -1,43 +1,68 @@
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {createGpuBufferRetirement} from './gpu-buffer-retirement.mjs';
+import {packLocalFogFrame} from '../engine/render/local-fog-frame.mjs';
+import {staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
+import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-receiver.mjs';
 
-export async function createWebGPULocalFog(device){
-  const retirement=createGpuBufferRetirement(device),slots=[];let scratch=null,next=0,closed=false,failure=null;
-  const source=createLocalFogComposeWGSL(),module=device.createShaderModule({label:'local-fog-compose',code:source});
+export async function createWebGPULocalFog(device,{staticSunShadows=false}={}){
+  const retirement=createGpuBufferRetirement(device),slots=[];let scratch=null,next=0,closed=false,failure=null,pending=null;
+  const replaced=[];
+  const releaseReplaced=()=>{
+    if(!replaced.length)return Promise.resolve();
+    for(const texture of replaced.splice(0))retirement.submitted(texture);
+    return retirement.completion(Promise.resolve()).catch(error=>{failure=error;throw error;});
+  };
+  const source=createLocalFogComposeWGSL({staticSunShadows}),module=device.createShaderModule({label:'local-fog-compose',code:source});
   const errors=(await module.getCompilationInfo()).messages.filter(x=>x.type==='error');if(errors.length)throw Error(errors.map(x=>x.message).join('\n'));
   const visibility=GPUShaderStage.COMPUTE;
   const layout=device.createBindGroupLayout({entries:[{binding:0,visibility,buffer:{type:'uniform',minBindingSize:128}},
     {binding:1,visibility,texture:{sampleType:'float'}},{binding:2,visibility,texture:{sampleType:'unfilterable-float'}},
     {binding:3,visibility,storageTexture:{access:'write-only',format:'rgba16float'}}]});
-  const pipeline=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[layout]}),compute:{module,entryPoint:'localFogComposeMain'}});
+  const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:staticSunShadowReceiverEntries(4)}):null;
+  const pipeline=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),compute:{module,entryPoint:'localFogComposeMain'}});
+  const shadowSlots=[];
+  const emptyShadow=shadowLayout?retirement.own(device.createTexture({label:'fog-sun-shadow-disabled',size:[1,1],format:'depth32float',usage:GPUTextureUsage.TEXTURE_BINDING})):null;
   return {
-    beginFrame(){retirement.assertLive();next=0;},
-    encode({encoder,color,depth,viewport,view,frame,volume,sourceRadiance}){
+    beginFrame(){retirement.assertLive();if(pending)throw Error('Local fog encoder must be submitted or discarded');next=0;},
+    afterSubmit(encoder){
+      if(!pending)return Promise.resolve();
+      if(pending!==encoder)throw Error('Local fog submit encoder mismatch');
+      pending=null;return releaseReplaced();
+    },
+    discard(encoder){
+      if(!pending)return;
+      if(pending!==encoder)throw Error('Local fog discard encoder mismatch');
+      pending=null;releaseReplaced().catch(()=>{});
+    },
+    encode({encoder,color,depth,viewport,view,frame,volume,sourceRadiance,sunShadow}){
       retirement.assertLive();if(closed||failure)throw Error('Local fog closed or retirement failed',{cause:failure});
+      if(pending&&pending!==encoder)throw Error('Local fog encoder must be submitted or discarded');
       if(!volume||volume.kind!=='local-fog-ellipsoid-v1')throw TypeError('Local fog volume required');
       const {x,y,width,height}=viewport;
       if(![x,y,width,height].every(Number.isSafeInteger)||x<0||y<0||width<1||height<1||x+width>color.width||y+height>color.height||next>=16)
         throw RangeError('Local fog viewport/draw budget');
       if(color.format!=='rgba16float'||depth.format!=='rgba32float'||depth.width!==color.width||depth.height!==color.height)throw TypeError('Local fog HDR/metric targets required');
+      const packet=packLocalFogFrame({viewport,view,frame,volume,sourceRadiance});
+      const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledSunShadowReceiver()):null;
+      if(shadowLayout&&(!(shadowPacket instanceof Float32Array)||shadowPacket.length!==36||!shadowPacket.every(Number.isFinite)))throw RangeError('Fog shadow receiver ABI');
+      pending=encoder;
       if(!scratch||scratch.width!==color.width||scratch.height!==color.height){
-        if(scratch){retirement.submitted(scratch);scratch=null;retirement.completion(Promise.resolve()).catch(error=>{failure=error;});}
+        if(scratch){replaced.push(scratch);scratch=null;}
         scratch=device.createTexture({label:'local-fog-scratch',size:[color.width,color.height],format:'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC});
       }
-      const packet=new Float32Array(32),rect=new Uint32Array(packet.buffer);rect.set([x,y,width,height]);
-      const keys=['x','y','z'],world=keys.map(k=>view.renderOrigin[k]+(view.camPos?.[k]??0));
-      const delta=world.map((v,i)=>v-volume.center[i]);
-      const project=v=>volume.axes.map((axis,i)=>axis.reduce((s,a,k)=>s+a*v[k],0)/volume.radii[i]);
-      packet.set(project(delta),4);packet.set(project(keys.map(k=>view.camForward[k])),8);
-      packet.set(project(keys.map(k=>view.camRight[k])),12);packet.set(project(keys.map(k=>view.camUp[k])),16);
-      packet.set([Math.tan(frame.fov*Math.PI/360),volume.coreRadius,volume.extinction,1e7],20);
-      packet.set(sourceRadiance,24);
-      if(!packet.every(Number.isFinite))throw RangeError('Finite fog frame required');
-      let buffer=slots[next++];if(!buffer){buffer=retirement.own(device.createBuffer({label:'local-fog-frame',size:128,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));slots.push(buffer);}
+      const slot=next++;let buffer=slots[slot];if(!buffer){buffer=retirement.own(device.createBuffer({label:'local-fog-frame',size:128,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));slots.push(buffer);}
       device.queue.writeBuffer(buffer,0,packet);
       const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}},{binding:1,resource:color.createView()},{binding:2,resource:depth.createView()},{binding:3,resource:scratch.createView()}]});
-      const pass=encoder.beginComputePass({label:'local-fog-compose'});pass.setPipeline(pipeline);pass.setBindGroup(0,group);pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));pass.end();
+      let shadowGroup;
+      if(shadowLayout){
+        const shadowBuffer=shadowSlots[slot]??=retirement.own(device.createBuffer({label:'fog-sun-shadow-receiver',size:144,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+        device.queue.writeBuffer(shadowBuffer,0,shadowPacket);
+        shadowGroup=device.createBindGroup({layout:shadowLayout,entries:[{binding:0,resource:{buffer:shadowBuffer}},
+          {binding:1,resource:sunShadow?.view??emptyShadow.createView()}]});
+      }
+      const pass=encoder.beginComputePass({label:'local-fog-compose'});pass.setPipeline(pipeline);pass.setBindGroup(0,group);if(shadowGroup)pass.setBindGroup(1,shadowGroup);pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));pass.end();
       encoder.copyTextureToTexture({texture:scratch,origin:[x,y,0]},{texture:color,origin:[x,y,0]},[width,height]);
     },
-    dispose(){closed=true;if(scratch){retirement.own(scratch);scratch=null;}return retirement.dispose();},
+    dispose(){if(pending)return Promise.reject(Error('Discard local fog encoder before disposal'));closed=true;if(scratch){retirement.own(scratch);scratch=null;}return retirement.dispose();},
   };
 }

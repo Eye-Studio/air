@@ -123,6 +123,15 @@
     return playerAltitude(args, player) < PLANET_GROUND_ALT_MAX;
   }
 
+  function includeGroundForCoverage(args,player){
+    if(!shouldIncludePlanetGround(args,player))return false;
+    if(!args.terrainPatch)return true;
+    if(args.terrainExteriorPlanetGround!==true)return false;
+    const local=args.terrainPatch.worldToLocal(player.pos),grid=args.terrainPatch.grid;
+    if(!grid||![local.x,local.z].every(Number.isFinite))throw Error('Terrain exterior requires a finite local grid');
+    return local.x<grid.minX||local.x>grid.maxX||local.z<grid.minZ||local.z>grid.maxZ;
+  }
+
   function ringShellApi() {
     return typeof window !== 'undefined' ? window.EngineRingShell : null;
   }
@@ -193,14 +202,15 @@
     orbitalRing = null,
     ringShell = null,
     terrainPatch = null,
+    terrainExteriorPlanetGround = false,
     physicsInterest = null,
   }) {
     const colliders = [];
     const interest = activeIndices({ spheres, sceneObjects, playerIndex, physicsInterest });
     const player = spheres[playerIndex];
-    const needsPlanetGround = !terrainPatch && (includePlanetGround != null
-      ? !!includePlanetGround
-      : shouldIncludePlanetGround({ flatGravity, bodyRadius, bodyCenter }, player));
+    const coverageGround=includeGroundForCoverage({flatGravity,bodyRadius,bodyCenter,terrainPatch,terrainExteriorPlanetGround},player);
+    const needsPlanetGround=terrainPatch?coverageGround&&includePlanetGround!==false
+      :includePlanetGround!=null?!!includePlanetGround:coverageGround;
     if (terrainPatch) {
       terrainGeometryKey({ terrainPatch });
       colliders.push({ type: 'mesh', role: 'geographic-terrain', physicsRole: 'ground',
@@ -298,12 +308,12 @@
       : '|ring:none';
     if (args.sceneRevision != null || args.colliderRevision != null) {
       const player = args.player || args.spheres?.[args.playerIndex];
-      const planet = !args.terrainPatch && shouldIncludePlanetGround(args, player) ? 1 : 0;
+      const planet = includeGroundForCoverage(args, player) ? 1 : 0;
       return `rev:${args.sceneRevision ?? 0}|col:${args.colliderRevision ?? 0}|n:${args.spheres?.length || 0}|pg:${planet}|fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}${ringKey}${interestKey}${terrainKey}`;
     }
     const objs = args.sceneObjects || [];
     const player = args.player || args.spheres?.[args.playerIndex];
-    const planet = !args.terrainPatch && shouldIncludePlanetGround(args, player) ? 1 : 0;
+    const planet = includeGroundForCoverage(args, player) ? 1 : 0;
     let key = `fg:${!!args.flatGravity}|R:${args.bodyRadius || 0}|pg:${planet}|boxes:${objs.length}|sph:${args.spheres?.length || 0}${ringKey}`;
     for (let i = 0; i < objs.length; i++) {
       const o = objs[i];
@@ -1028,7 +1038,7 @@
       const player = args.player || args.spheres[args.playerIndex];
       const desc = describeColliders({
         ...args,
-        includePlanetGround: shouldIncludePlanetGround(args, player),
+        includePlanetGround: includeGroundForCoverage(args, player),
       });
       for (const c of desc.colliders) {
         if (c.type === 'box' && c.motion === 'static') addStaticBox(c);
@@ -1498,7 +1508,7 @@
       }
 
       const player = args.player || args.spheres[args.playerIndex];
-      const includePlanet = !state.terrainBody && shouldIncludePlanetGround(args, player);
+      const includePlanet = includeGroundForCoverage(args, player);
       const shellActive = !!(state.shellOwned && state.ringDesc && state.ringPatches.length);
       // Never report jolt ownership without live ROLE_RING patches.
       if (args.orbitalRing && !shellActive) {

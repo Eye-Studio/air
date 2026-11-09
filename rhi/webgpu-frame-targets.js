@@ -395,6 +395,12 @@
         };
       },
       getLocalFogTextures() { return { color: fxColorTexture, depth: gbufHit0 }; },
+      copyLateRasterAtmosphereInput(encoder,{x,y,width,height}) {
+        if(![x,y,width,height].every(Number.isSafeInteger)||x<0||y<0||width<1||height<1||x+width>targetWidth||y+height>targetHeight)
+          throw RangeError('Late raster atmosphere viewport');
+        encoder.copyTextureToTexture({texture:fxColorTexture,origin:[x,y,0]},
+          {texture:fxTempTexture,origin:[x,y,0]},[width,height]);
+      },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
         if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');
