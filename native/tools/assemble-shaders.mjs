@@ -285,7 +285,7 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 // Exact shared surface factory bytes; no native Y rewrite or shader fork.
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
-writeFileSync(join(outDir, 'local-fog-compose.wgsl'), createLocalFogComposeWGSL());
+writeFileSync(join(outDir, 'local-fog-compose.wgsl'), createLocalFogComposeWGSL({preparedView:true}));
 writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
 writeFileSync(join(outDir, 'post.wgsl'), postWgsl);
 writeFileSync(join(outDir, 'post-tiles.wgsl'), ctx.window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL());

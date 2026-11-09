@@ -6,16 +6,18 @@ import {restorePreCascadedSunShadowHost,CASCADED_SUN_SHADOW_HOST_REVERSALS} from
 import {createStaticSunShadowFrame} from '../engine/render/static-sun-shadow-frame.mjs';
 import {packCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
 import {cameraLocalForSunShadow,createForestSunShadowFocusFrame} from '../engine/render/forest-sun-shadow-focus.mjs';
+import {restoreUnpreparedFogHost} from './helpers/prepared-fog-revision.mjs';
 const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8').replaceAll('\r\n','\n');
 
 test('exact reviewed cascade reversal preserves historical host identity and rejects mutations',()=>{
  const previous=restorePreCascadedSunShadowHost(source);
  assert.equal(createHash('sha256').update(previous).digest('hex'),'8b1f1b4c64fe8ec325b8cb96fe631c0fe4d9880574989e71d817368913575df2');
  assert.equal(restorePreCascadedSunShadowHost(previous),previous);
+ const reviewed=restoreUnpreparedFogHost(source);
  for(const [after]of CASCADED_SUN_SHADOW_HOST_REVERSALS){
-  assert.equal(source.split(after).length,2);
-  assert.throws(()=>restorePreCascadedSunShadowHost(source.replace(after,after.replace(/\S/,'X'))),/Unreviewed cascaded/);
-  assert.throws(()=>restorePreCascadedSunShadowHost(source+'\n'+after),/Unreviewed cascaded/);
+  assert.equal(reviewed.split(after).length,2);
+  assert.throws(()=>restorePreCascadedSunShadowHost(reviewed.replace(after,after.replace(/\S/,'X'))),/Unreviewed cascaded/);
+  assert.throws(()=>restorePreCascadedSunShadowHost(reviewed+'\n'+after),/Unreviewed cascaded/);
  }
 });
 

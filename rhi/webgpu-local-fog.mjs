@@ -6,8 +6,9 @@ import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-rece
 import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-shadow-receiver.mjs';
 import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
 
-export async function createWebGPULocalFog(device,{staticSunShadows=false,cascadedSunShadows=false}={}){
+export async function createWebGPULocalFog(device,{staticSunShadows=false,cascadedSunShadows=false,preparedView=false}={}){
   if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded fog shadows require static Sun shadows');
+  if(typeof preparedView!=='boolean')throw TypeError('Explicit prepared fog ray capability required');
   const shadowBytes=cascadedSunShadows?224:144;
   const disabledReceiver=cascadedSunShadows?disabledCascadedSunShadowReceiver:disabledSunShadowReceiver;
   const retirement=createGpuBufferRetirement(device),slots=[];let scratch=null,next=0,closed=false,failure=null,pending=null;
@@ -17,7 +18,7 @@ export async function createWebGPULocalFog(device,{staticSunShadows=false,cascad
     for(const texture of replaced.splice(0))retirement.submitted(texture);
     return retirement.completion(Promise.resolve()).catch(error=>{failure=error;throw error;});
   };
-  const source=createLocalFogComposeWGSL({staticSunShadows,cascadedSunShadows}),module=device.createShaderModule({label:'local-fog-compose',code:source});
+  const source=createLocalFogComposeWGSL({staticSunShadows,cascadedSunShadows,preparedView}),module=device.createShaderModule({label:'local-fog-compose',code:source});
   const errors=(await module.getCompilationInfo()).messages.filter(x=>x.type==='error');if(errors.length)throw Error(errors.map(x=>x.message).join('\n'));
   const visibility=GPUShaderStage.COMPUTE;
   const layout=device.createBindGroupLayout({entries:[{binding:0,visibility,buffer:{type:'uniform',minBindingSize:128}},

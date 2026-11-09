@@ -1586,7 +1586,7 @@ async function createWebGPURHI(canvas, {
       async prepareLocalFog(){
         mutableRigidResources();
         if(!localFogPreparation)localFogPreparation=onStage('Local fog',async()=>{
-          const fog=await window.EngineLocalFog.create(device,{staticSunShadows,cascadedSunShadows});let atmosphere=null;
+          const fog=await window.EngineLocalFog.create(device,{staticSunShadows,cascadedSunShadows,preparedView:true});let atmosphere=null;
           try{
             if(staticSunShadows)atmosphere=await onStage('Raster atmosphere',()=>window.EngineLateRasterAtmosphere.create(device,{root:window,maxSpheres}));
             return {...fog,atmosphere,async dispose(){await fog.dispose();atmosphere?.dispose();}};

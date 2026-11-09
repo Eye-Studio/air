@@ -26,6 +26,9 @@ test('all 74 historical files and eight source pins authenticate with exact revi
   for (const pin of index.sources) {
     let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
     if (pin.path === 'native/tools/assemble-shaders.mjs') {
+      const prepared="createLocalFogComposeWGSL({preparedView:true})";
+      assert.equal(source.split(prepared).length,2,'exact prepared fog opt-in');
+      source=source.replace(prepared,'createLocalFogComposeWGSL()');
       // The new forest catalog is not part of these historical 15-pipeline
       // receipts. Reverse only exact pinned additions; final old hash stays exact.
       for(const [start,end,digest]of [
@@ -50,6 +53,9 @@ test('all 74 historical files and eight source pins authenticate with exact revi
       }
     }
     if (pin.path === 'native/build.rs') {
+      const prepared=', "../shaders/webgpu/local-fog-ray.mjs"';
+      assert.equal(source.split(prepared).length,2,'exact prepared fog dependency');
+      source=source.replace(prepared,'');
       const lighting=', "../shaders/webgpu/local-fog-lighting.mjs"';
       assert.equal(source.split(lighting).length,2);
       source=source.replace(lighting,'');

@@ -11,6 +11,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Shared prepared fog: ../../docs/local-fog-prepared-2026-11-09.md. Explicit
+browser/root-native generator opt-in, unchanged128B/224B resources and lifetime.
+Selected release has no native fog consumer; one shared shader does not imply
+host feature parity. Baseline output bytes and historical pins stay unchanged.
+
 Per-view demand: ../../docs/forest-view-demand-2026-11-09.md. Resolve/cache
 actor once before drawView, retain conservative frame admission and projected
 shadow demand, notify history after dispatch. Actor SSR reads arbitrary scene

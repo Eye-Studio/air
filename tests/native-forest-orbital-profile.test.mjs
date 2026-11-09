@@ -34,7 +34,7 @@ test('temporary forest assembly reconstructs pinned pre-tick legacy WGSL and exp
    {cwd:root,encoding:'utf8',windowsHide:true,timeout:45000,maxBuffer:4*1024**2,env:{...process.env,AIR_GLASS_SKY_STAGE:'0'}});
   assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
   const read=file=>readFileSync(join(directory,file),'utf8'),catalog=JSON.parse(read('ray-native-profiles.json'));
-  assert.equal(read('local-fog-compose.wgsl'),createLocalFogComposeWGSL(),'Current solar-scattering output remains independently qualified from historical reconstruction');
+  assert.equal(read('local-fog-compose.wgsl'),createLocalFogComposeWGSL({preparedView:true}),'Current prepared solar-scattering output remains independently qualified from historical reconstruction');
   assert.deepEqual(catalog.profiles.map(p=>p.id),['lab','world-dry','world-dry-relief','world-water','forest']);
   const forest=catalog.profiles.find(p=>p.id==='forest'),params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false};
   assert.deepEqual(forest.params,params);

@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {createLocalFogVolume} from '../../engine/world/local-fog-volume.mjs';
 import {createLocalFogLightingWGSL} from '../../shaders/webgpu/local-fog-lighting.mjs';
+import {restoreUnpreparedFogSource} from './prepared-fog-revision.mjs';
 
 // Authenticate historical execution against its executed source, never pretend
 // that an old image qualifies newly authored geometry or lighting.
@@ -15,6 +16,7 @@ export function historicalForestFactory(){
  return vm.runInNewContext(source+'\ncreateForestScene',{createLocalFogVolume,Float32Array,Uint32Array});
 }
 export function restoreConstantSourceFog(source){
+ source=restoreUnpreparedFogSource(source);
  const lighting=createLocalFogLightingWGSL();assert.equal(source.split(lighting).length,2);
  source=source.replace(lighting,'');
  const added=` let mu=(frame.forward.w+scale*(uv.x*frame.right.w+uv.y*frame.up.w))*cosine;

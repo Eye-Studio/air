@@ -626,3 +626,10 @@ oracle (`tools/dof-occlusion-reference.mjs`), actual shared-owner execution
 receipt checks. Spherical camera focus and nearest-hit visibility are explicit;
 finite quadrature convergence is measured, not assumed. Current near depth
 ordering/hidden-background errors remain unaccepted; no default/public change.
+# Prepared Fog Rays (2026-11-09)
+
+`docs/local-fog-prepared-2026-11-09.md`: shared WGSL cached view crossings/total
+and exact homogeneous-core integration; eight scattering samples unchanged.
+Actual owner controls and forest near HDR parity; compact timestamps retained.
+Browser/root-native opt-in, not selected-native fog parity or whole-game FPS.
+

@@ -1,7 +1,8 @@
 /** Bounded deterministic single scattering; no scene traversal or multiple
  * scattering. Sun attenuation uses the same analytic local extinction field. */
-export function createLocalFogLightingWGSL({staticSunShadows=false}={}){
+export function createLocalFogLightingWGSL({staticSunShadows=false,preparedView=false}={}){
  if(typeof staticSunShadows!=='boolean')throw TypeError('Explicit fog sunlight shadow capability required');
+ if(typeof preparedView!=='boolean')throw TypeError('Explicit prepared fog ray capability required');
  const source=`
 fn localFogPhase(mu:f32)->f32{
  let g=0.65;
@@ -41,8 +42,21 @@ fn localFogScatter(o:vec3f,d:vec3f,distance:f32,core:f32,extinction:f32,
  return result;
 }
 `;
- if(!staticSunShadows)return source;
+ let result=source;
+ if(preparedView){
+  const replacements=[
+   ['sun:vec3f,intensity:f32,altitude:f32,mu:f32)->vec3f{','sun:vec3f,intensity:f32,altitude:f32,mu:f32,viewRay:LocalFogRay)->vec3f{'],
+   ['let tau=localFogOpticalDepth(o,d,distance,core,extinction);','let tau=localFogPreparedTotal(viewRay);'],
+   ['let interval=localFogCrossing(o,d,1.0);','let interval=viewRay.outer;'],
+   ['let next=exp(-localFogOpticalDepth(o,d,b,core,extinction));','let next=exp(-localFogPreparedDepth(viewRay,b));'],
+  ];
+  for(const [site,replacement]of replacements){
+   if(result.split(site).length!==2)throw Error('Fog prepared ray boundary changed');
+   result=result.replace(site,replacement);
+  }
+ }
+ if(!staticSunShadows)return result;
  const site='let sunlight=exp(-localFogOpticalDepth(sample,sun,1.0e7,core,extinction));';
- if(source.split(site).length!==2)throw Error('Fog solar source boundary changed');
- return source.replace(site,'let sunlight=exp(-localFogOpticalDepth(sample,sun,1.0e7,core,extinction))*staticSunVisibility(sample);');
+ if(result.split(site).length!==2)throw Error('Fog solar source boundary changed');
+ return result.replace(site,'let sunlight=exp(-localFogOpticalDepth(sample,sun,1.0e7,core,extinction))*staticSunVisibility(sample);');
 }

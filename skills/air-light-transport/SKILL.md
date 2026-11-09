@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Cache view
+crossings/total tau, integrate homogeneous core by length, retain boundary
+quadrature/eight scattering samples and shadow queries. Explicit preparedView
+selects shared source; baseline factory bytes remain historical controls.
+Actual owner controls and near forest HDR bitexact; isolated~31% fog-pass saving
+is not whole-game FPS, genuine diffuse irradiance or native feature parity.
+
 Published2ec0d4d02: ../../docs/forest-cascade-release-2026-11-09.md. Real
 grass/cascade integration and independent HTTPS delivery, NOT normal game FPS
 or native parity. Older focused-map unwired notes below are historical only.

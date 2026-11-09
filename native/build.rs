@@ -331,7 +331,7 @@ fn validate_global_relief_wgsl(manifest: &Path) {
 }
 
 fn validate_local_fog_wgsl(manifest: &Path) {
-    for path in ["../shaders/webgpu/local-fog-compose.mjs", "../shaders/webgpu/local-fog-volume.mjs", "../shaders/webgpu/local-fog-lighting.mjs"] {
+    for path in ["../shaders/webgpu/local-fog-compose.mjs", "../shaders/webgpu/local-fog-volume.mjs", "../shaders/webgpu/local-fog-lighting.mjs", "../shaders/webgpu/local-fog-ray.mjs"] {
         println!("cargo:rerun-if-changed={path}");
     }
     let source=std::fs::read_to_string(manifest.join("shaders/generated/local-fog-compose.wgsl")).expect("shared local fog source");

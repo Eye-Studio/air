@@ -1,7 +1,9 @@
 /** Additional optical depth for an already F64-rebased/volume-normalized ray.
  * Direction units are inverse metres; t remains metres. No resources/globals.
  * This does NOT implement illumination, multiple scattering or scene routing. */
-export function createLocalFogVolumeWGSL(){return `
+export function createLocalFogVolumeWGSL({analyticCore=false}={}){
+ if(typeof analyticCore!=='boolean')throw TypeError('Explicit analytic fog core capability required');
+ const source=`
 fn localFogProfile(r2:f32,core:f32)->f32{
  let u=clamp((r2-core*core)/(1.0-core*core),0.0,1.0);
  return 1.0-u*u*(3.0-2.0*u);
@@ -34,4 +36,8 @@ fn localFogOpticalDepth(o:vec3f,d:vec3f,distance:f32,core:f32,extinction:f32)->f
  let integral=localFogSegment(o,d,begin,a,core)+localFogSegment(o,d,a,b,core)+localFogSegment(o,d,b,end,core);
  return max(0.0,integral*extinction);
 }
-`;}
+`;
+ // The clipped inner-ellipsoid span has exactly unit density. Quadrature is
+ // needed only across its smooth boundary, not inside the homogeneous core.
+ return analyticCore?source.replace('localFogSegment(o,d,a,b,core)','(b-a)'):source;
+}
