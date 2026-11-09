@@ -131,6 +131,7 @@ function frameHost(partial, { lazyTransmission = false } = {}) {
     proPipelines: { publishCore: () => false, isCoreReady: () => true, publishTransmission: () => false },
     targets: { beginFrame: () => events.push('targets:begin') },
     characterPass: null, rigidPass: null, rocketPlumePass: null, localFogPass: null, overlayViews: [],
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
   };
   if (lazyTransmission) {
     context.transmissionObserver = {

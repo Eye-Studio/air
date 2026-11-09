@@ -1,0 +1,228 @@
+{
+  "executionPassed": true,
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "compileMs": 93.76059999999995,
+  "blocked": 2936,
+  "lit": 10477,
+  "omittedLit": 16384,
+  "cpuWitnesses": 66,
+  "clear": 39,
+  "dark": 15,
+  "mismatches": 0,
+  "surfaceChanges": 11011,
+  "fogChanges": 3004,
+  "maxFogChange": 0.0001220703125,
+  "mapGpuMs": [
+    0.524288,
+    0.589824,
+    0.589824,
+    1.376256,
+    0.589824,
+    0.65536,
+    1.376256,
+    0.720896
+  ],
+  "mapGpuMedianMs": 0.720896,
+  "errors": [],
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "nativeAccepted": false,
+  "pins": {
+    "fixture.json": {
+      "bytes": 798,
+      "sha256": "a854d942e9f6655b92fdd056d4700acdec0e730bbe7b2042af5bf5857b0fdff9"
+    },
+    "positions.bin": {
+      "bytes": 262144,
+      "sha256": "8154c9884975c066735aeb2e290a3d0b7eb8c1b3c00ce7441cc57115d429b74f"
+    },
+    "probe.wgsl": {
+      "bytes": 1901,
+      "sha256": "f4c040b372a37226b1f5df822bbdd6d79a9f2efa6ac93fd1cb5dc7a03da23612"
+    },
+    "mesh-positions.bin.gz": {
+      "bytes": 612276,
+      "sha256": "749ca6cdf705e06d1547485d88ea5ba2d3319f632b1dad906b187af360d7dcbc"
+    },
+    "mesh-indices.bin.gz": {
+      "bytes": 477837,
+      "sha256": "4989ccb5ddebca1c7c5066f6f10521b827675d4cc2f8e494c55bbae9d7e5fb94"
+    },
+    "source-tools__static-sun-shadow-gpu.mjs": {
+      "bytes": 18698,
+      "sha256": "74874149407b29b9a3b79002d3ad028bff45a4fa1d05afc07860211d36f45619"
+    },
+    "source-rhi__static-sun-shadow-pass.mjs": {
+      "bytes": 6542,
+      "sha256": "284ec1385df50935c182ae0a544bfdac02ba9fecdfb23eb7b0efdfd0219da5f6"
+    },
+    "source-rhi__rigid-pro-pass.mjs": {
+      "bytes": 6663,
+      "sha256": "65d3c56d4a67750bc4fd3024df26a7f9206cb8598deb4f1c433984940082c7fb"
+    },
+    "source-rhi__webgpu-local-fog.mjs": {
+      "bytes": 5719,
+      "sha256": "fd44be50bc388ab21e2045b02d55edddbbd7eda91d606c7fde2e9c541683b57b"
+    },
+    "source-shaders__webgpu__static-sun-shadow.mjs": {
+      "bytes": 3425,
+      "sha256": "bfe36a5743d22745bb34ee1c863d5eb2a83e7ddd490b2e103963c2d34be05b95"
+    },
+    "source-shaders__webgpu__rigid-pro-surface.mjs": {
+      "bytes": 3379,
+      "sha256": "159d049a92aac809e87f96648eca9b30cc0c6fccba48ca2b8bc59ffe95c8c0ef"
+    },
+    "source-shaders__webgpu__local-fog-compose.mjs": {
+      "bytes": 1962,
+      "sha256": "434ca95bf461af89c089e8828ac05cff05ea25ae7c64a02c8ec45ecb0401f005"
+    },
+    "source-shaders__webgpu__local-fog-lighting.mjs": {
+      "bytes": 2452,
+      "sha256": "f4ce348c7d9e53f788c4b7883ab27f3cfc315da77c2696737bbc6dbcf410ebca"
+    },
+    "source-engine__render__static-sun-shadow-receiver.mjs": {
+      "bytes": 2155,
+      "sha256": "b99b64f098bd8352e205b3de7455ba8718d816bf74332b2bef896bfc3d2cb41f"
+    },
+    "source-engine__render__static-sun-shadow-frame.mjs": {
+      "bytes": 4679,
+      "sha256": "a455dd13b0f634ab7529370299cf1589969ff7d0f60c0d34a7c7467f7dd8dd6f"
+    },
+    "source-engine__game__forest-scene.mjs": {
+      "bytes": 10399,
+      "sha256": "373f5a4c0ec14760d46c999fc4c686a86727d104c806288455f194677d4a90df"
+    },
+    "source-engine__game__forest-ground.mjs": {
+      "bytes": 7590,
+      "sha256": "1a4fa7af8207d3886e1525cfb7ec5944ff4f16ae645f76b031555ecac7ca91ea"
+    },
+    "full.bin": {
+      "bytes": 65536,
+      "sha256": "693d910e0251f45b45e2e25d85683b9172f9209e90d8d1d69b2bcb669e0f8881"
+    },
+    "full-receiver.bin": {
+      "bytes": 144,
+      "sha256": "f7ced328614c24cb275fb30795cfa920007c64132dae911d81625a9a74e41abd"
+    },
+    "omitted.bin": {
+      "bytes": 65536,
+      "sha256": "a6661b64cfa1937f51dd61178ce356f086730ddeb48bf7c94d99813942bdc438"
+    },
+    "omitted-receiver.bin": {
+      "bytes": 144,
+      "sha256": "f7ced328614c24cb275fb30795cfa920007c64132dae911d81625a9a74e41abd"
+    },
+    "disabled.bin": {
+      "bytes": 65536,
+      "sha256": "3513f7981d1ead42bde088485afbba413d675b83c061c6362634bcb044bf8613"
+    },
+    "disabled-receiver.bin": {
+      "bytes": 144,
+      "sha256": "fb79a2d8a6a54cb1ed51da03ebd4b7a7d302d8ea0173131aae45b61cb24d1898"
+    },
+    "cpu-witnesses.json": {
+      "bytes": 12342,
+      "sha256": "2faa5e4712f9dbe3ebb66b40ec4e35efd0c695b6e6cc17c03cf31fc2345888a6"
+    },
+    "visibility.png": {
+      "bytes": 36031,
+      "sha256": "7a943968494e048a01b39e94add2a115a9a4f03d5225ca87522fe44d69a27584"
+    },
+    "shadowed-before.bin": {
+      "bytes": 131072,
+      "sha256": "607eae786c9399066e4319b9c8a162f402a8f10b6178b5ccbec8a06a391aeb2a"
+    },
+    "shadowed-after.bin": {
+      "bytes": 131072,
+      "sha256": "81b494af07a7bcfed9566eb624b23317e83a35c02837b9dd3068a9afd1323746"
+    },
+    "shadowed.png": {
+      "bytes": 5420,
+      "sha256": "09e68b349dd3b41478930b7d2cbb4d896396218d61530bd4f7f9cea279cb6969"
+    },
+    "unshadowed-before.bin": {
+      "bytes": 131072,
+      "sha256": "f7ef64afa3fa73259c959349dd83654c655513d0df88167ad63f13bd139f5600"
+    },
+    "unshadowed-after.bin": {
+      "bytes": 131072,
+      "sha256": "5b9e991d72f75b6f3efb428f0b8e6fca8c18d8490a04e6f09854ea20dc21b152"
+    },
+    "unshadowed.png": {
+      "bytes": 2547,
+      "sha256": "2c8ef4d50cd66d97c5141959fb60a557b6e6bc6d69784ab02e3c81bf749142d5"
+    },
+    "fog-only-before.bin": {
+      "bytes": 131072,
+      "sha256": "f7ef64afa3fa73259c959349dd83654c655513d0df88167ad63f13bd139f5600"
+    },
+    "fog-only-after.bin": {
+      "bytes": 131072,
+      "sha256": "a7644cac259ce51e1f40eaf51be9da16dcab738ac3de6d93047dfeb719d3bad9"
+    },
+    "fog-only.png": {
+      "bytes": 2546,
+      "sha256": "78371db34b0cd2c499f98bde520020a653bc8eb98eedbbeaa2c1f4f1cbde3b0a"
+    },
+    "night-shadowed-before.bin": {
+      "bytes": 131072,
+      "sha256": "eadfc968b358444304c31562732b9a1aabbe2397a88bb1622107d69ab3c2e3c0"
+    },
+    "night-shadowed-after.bin": {
+      "bytes": 131072,
+      "sha256": "02215a6430710b0a929baf36f1fc931093734a0fee03946d7bec5994b2453478"
+    },
+    "night-shadowed.png": {
+      "bytes": 2485,
+      "sha256": "e1d29a7ca2ba79bc234c6b53cb82b34eed784b4120fd3bbb239e549bc2985156"
+    },
+    "night-unshadowed-before.bin": {
+      "bytes": 131072,
+      "sha256": "eadfc968b358444304c31562732b9a1aabbe2397a88bb1622107d69ab3c2e3c0"
+    },
+    "night-unshadowed-after.bin": {
+      "bytes": 131072,
+      "sha256": "02215a6430710b0a929baf36f1fc931093734a0fee03946d7bec5994b2453478"
+    },
+    "night-unshadowed.png": {
+      "bytes": 2485,
+      "sha256": "e1d29a7ca2ba79bc234c6b53cb82b34eed784b4120fd3bbb239e549bc2985156"
+    },
+    "map-timestamps-0.bin": {
+      "bytes": 16,
+      "sha256": "7fad4ffbf5a2a18fb37f3ec3f516f9edfb6c653e9633f81c97422c02499db614"
+    },
+    "map-timestamps-1.bin": {
+      "bytes": 16,
+      "sha256": "aadf4939730415f5eb4e4f8ae892801afe7b64f45dd354948446517bc5f7d4df"
+    },
+    "map-timestamps-2.bin": {
+      "bytes": 16,
+      "sha256": "14496fbb905e1ad915463903e6d6064a3dc77ac769e46bcc131526f768f51351"
+    },
+    "map-timestamps-3.bin": {
+      "bytes": 16,
+      "sha256": "4a8a7852343c3cd4975ba35e1d8f9849a60d8d7113fd337eb878ce1bd7c04d1c"
+    },
+    "map-timestamps-4.bin": {
+      "bytes": 16,
+      "sha256": "fbf3d2a1032e020b3fe28681ed9bb496e8cd38cb4eef1e0c8f157663e0c7169d"
+    },
+    "map-timestamps-5.bin": {
+      "bytes": 16,
+      "sha256": "091d87d623ce9311c7b8626dd36ff37d8031379d72f561c794ce9b44bc790b7f"
+    },
+    "map-timestamps-6.bin": {
+      "bytes": 16,
+      "sha256": "32ee6b21b24650865e449115dc6939b2a0769f8498d6f8522e5e530c540c7bd8"
+    },
+    "map-timestamps-7.bin": {
+      "bytes": 16,
+      "sha256": "e33dea68551ecccc545095fe50af0999ee4843d7ea48ef4c3c290d7292c27796"
+    },
+    "errors.json": {
+      "bytes": 54,
+      "sha256": "2f39cf45e0ba96229e71506c6f147cef936d345fe9224e883798620f5f63515d"
+    }
+  }
+}

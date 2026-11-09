@@ -25,6 +25,7 @@ function fixture() {
       submit() { events.push('submit'); if (fail) throw Error('submission rejected'); } } };
   const context = { device, targets: {}, exposureMeter: null, characterPass: null, dofOwner: null, dofHistory: null,
     localFogPass: null,
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     opticalViewTicket: null, frameSubmitted: false, abortOpticalView() {},proPipelines:{},
     abortTransmissionSample() {}, console: { error: (...args) => events.push(args[0]) },
     window: { EngineOpticalCharacterInputs: { create(options) { creates++; return createWebGPUOpticalCharacterInputs(options); } } } };

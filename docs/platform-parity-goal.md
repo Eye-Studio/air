@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+Additional2026-11-09 optical requirement: direct Sun lens glare/ghosts/halo must
+follow incident spectral energy after planetary atmosphere, local graded fog
+and partial source-disc visibility. Keep real medium in-scattering separate;
+do not scale global Sun illumination or double-apply composed fog to the disk.
+Surface sky irradiance must also reach late raster ground/vegetation/character,
+not only eligible ray/path receivers or an authored ambient constant.
+
 User additions2026-11-09: denser dry forest with tall bare slightly curved
 trunks,2-3x denser boundary-aware fog, dry grass and small ACTUAL shared-render/
 physics surface undulations. Real geometry tree shadows must reach ground,

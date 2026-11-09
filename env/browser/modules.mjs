@@ -24,6 +24,9 @@ import '../../engine/character/index.js';
 import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createWebGPULocalFog} from '../../rhi/webgpu-local-fog.mjs';
+import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
+import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
+import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';
 import {createWebGPUSkyIndirect,skyIndirectBakeBindGroups,skyRadianceInputLayoutDescriptor,matchesSkyIndirectFrame} from '../../rhi/webgpu-sky-indirect.mjs';
 import {createWebGPUPointSkyIndirect} from '../../rhi/webgpu-point-sky-indirect.mjs';
 import {createWebGPUIndirectContinuation} from '../../rhi/webgpu-indirect-continuation.mjs';
@@ -65,6 +68,7 @@ import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
+window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver});
 window.EngineSkyIndirect=Object.freeze({create:createWebGPUSkyIndirect,
   bakeBindGroups:skyIndirectBakeBindGroups,inputLayout:skyRadianceInputLayoutDescriptor,matchesFrame:matchesSkyIndirectFrame});
 window.EnginePointSkyIndirect=Object.freeze({create:createWebGPUPointSkyIndirect,matchesFrame:matchesSkyIndirectFrame});

@@ -1,4 +1,5 @@
 import {RIGID_BRDF_WGSL} from './rigid-surface.mjs';
+import {createStaticSunShadowReceiverWGSL} from './static-sun-shadow.mjs';
 export const RIGID_PRO_SURFACE_WGSL=`
 struct Frame {
   viewProjection: mat4x4f, model: mat4x4f, normalModel: mat4x4f,
@@ -47,3 +48,13 @@ fn framebufferUv(clip:vec4f)->vec2f{return vec2f(clip.x,-clip.y)/clip.w*.5+.5;}
   out.material=vec4f(motion,80.0,-2.0-clamp(frame.lightDirection.w,.04,1.0));return out;
 }
 `;
+
+export function createRigidProSurfaceWGSL({staticSunShadows=false}={}){
+ if(typeof staticSunShadows!=='boolean')throw TypeError('Explicit static sunlight shadow capability required');
+ if(!staticSunShadows)return RIGID_PRO_SURFACE_WGSL;
+ const site='clamp(frame.lightDirection.w,.04,1.0),frame.lightRadiance.rgb,frame.ambient.rgb)';
+ if(RIGID_PRO_SURFACE_WGSL.split(site).length!==2)throw Error('Rigid direct solar boundary changed');
+ return RIGID_PRO_SURFACE_WGSL.replace(site,
+  'clamp(frame.lightDirection.w,.04,1.0),frame.lightRadiance.rgb*staticSunVisibility(input.position),frame.ambient.rgb)')
+  +createStaticSunShadowReceiverWGSL(1);
+}

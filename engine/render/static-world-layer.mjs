@@ -1,6 +1,9 @@
 /** Static local mesh anchored in F64 world coordinates. RHI owns the uploaded
  * mesh; this layer owns only presented per-view transform history. */
-export function createStaticWorldLayer({mesh,anchor,axes,makeViewProjection}){
+export function createStaticWorldLayer({mesh,meshes=[mesh],anchor,axes,makeViewProjection}){
+  if(!Array.isArray(meshes)||meshes.length<1||meshes.length>16||meshes.some(m=>!m||typeof m!=='object')||new Set(meshes).size!==meshes.length)
+    throw TypeError('Static layer requires1..16 distinct mesh handles');
+  meshes=meshes.slice();
   let previous=new Map(),disposed=false;
   return {
     captureFrame(){
@@ -20,7 +23,7 @@ export function createStaticWorldLayer({mesh,anchor,axes,makeViewProjection}){
           words.set([0,0,0,0],48);words.set([...sun,.9],52);words.set([light,light*.98,light*.94,0],56);
           words.set([.012+sky*.04,.016+sky*.05,.02+sky*.06,0],60);
           words.set(motion?old.vp:vp,64);words.set(motion?old.model:model,80);words.set([width,height,motion?1:0,view.x??0],96);words.set([view.y??0,0,0,0],100);
-          pending.set(id,{vp:vp.slice(),model:model.slice(),width,height});return [{mesh,frame:words}];
+          pending.set(id,{vp:vp.slice(),model:model.slice(),width,height});return meshes.map(mesh=>({mesh,frame:words}));
         },
         commit(){if(disposed||closed)throw Error('Static world frame expired');previous=pending;closed=true;},
         discard(){closed=true;pending.clear();},

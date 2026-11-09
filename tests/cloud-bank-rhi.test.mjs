@@ -26,6 +26,7 @@ function host({ lazy = true } = {}) {
     ensureCloudAtmosphere() { events.push('cloudAtmosphere'); },
     refitPublication: null, overlayViews: [], gpuTimer: null,
     characterPass: null, rigidPass: null, rocketPlumePass: null, localFogPass: null,
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     device: { createCommandEncoder() { events.push('encoder'); return {}; } },
     targets: { beginFrame(frame) { events.push(['frame', frame.cloudLayer?.enabled]); } },
   };

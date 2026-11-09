@@ -295,6 +295,7 @@ async function createWebGPURHI(canvas, {
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
+    staticSunShadows = false,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
@@ -304,6 +305,7 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
     if (!['binned', 'disc', 'area', 'coherent', 'split'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -398,6 +400,17 @@ async function createWebGPURHI(canvas, {
     }
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     let localFogPass=null,localFogPreparation=null;
+    let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
+    function sunReceiver(view,volume){
+      if(!staticSunSnapshot||!staticSunCaster)return undefined;
+      const receiver=window.EngineStaticSunShadow.receiver({shadow:staticSunSnapshot,
+        anchor:staticSunCaster.anchor,axes:staticSunCaster.axes,
+        inputOrigin:volume?volume.center:view.renderOrigin,
+        inputOffset:volume?[0,0,0]:view.camPos??{x:0,y:0,z:0},
+        ...(volume?{inputBasis:volume.axes.map((axis,i)=>axis.map(v=>v*volume.radii[i]))}:{}),
+        enabled:frame.enableShadows>0.5&&frame.enableSun>0.5});
+      return{view:staticSunSnapshot.view,receiver};
+    }
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
     if(signal?.aborted)rigidLifetime.abort();
@@ -1066,6 +1079,7 @@ async function createWebGPURHI(canvas, {
         attempt(abortOpticalView); attempt(abortOpticalCharacterInputs); attempt(abortTransmissionSample);
         attempt(() => proPipelines.discardSkyIndirect?.(encoder));
         attempt(() => localFogPass?.discard(encoder));
+        attempt(() => { staticSunPass?.discard(encoder);staticSunSnapshot=null; });
         attempt(() => gpuTimer?.cancelActive()); attempt(() => exposureMeter?.abort(encoder));
         attempt(() => characterPass?.abort?.(encoder));
         if (refitPending) {
@@ -1083,6 +1097,7 @@ async function createWebGPURHI(canvas, {
         disposed = true;
         proPipelines.discardSkyIndirect?.(encoder);
         if (!frameSubmitted) localFogPass?.discard(encoder);
+        if (!frameSubmitted) { staticSunPass?.discard(encoder);staticSunSnapshot=null; }
         abortOpticalView();
         abortOpticalCharacterInputs();
         lease?.onDeviceLost(null);
@@ -1107,12 +1122,13 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads]);
+          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
           await exposureMeter?.dispose();
           await opticalCharacterInputs?.dispose();
+          await staticSunPass?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
           await localFogPass?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
@@ -1359,6 +1375,7 @@ async function createWebGPURHI(canvas, {
         }
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();localFogPass?.beginFrame();
+        staticSunPass?.beginFrame();staticSunSnapshot=null;
       },
       drawView(view) {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
@@ -1545,7 +1562,7 @@ async function createWebGPURHI(canvas, {
       },
       async prepareLocalFog(){
         mutableRigidResources();
-        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device));
+        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device,{staticSunShadows}));
         const created=await localFogPreparation;
         if(disposed){await created.dispose();throw Error('Local fog closed during preparation');}
         localFogPass=created;
@@ -1553,13 +1570,25 @@ async function createWebGPURHI(canvas, {
       drawLocalFog(volume,view,viewport){
         if(!localFogPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Local fog requires unfinished real view');
         localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
-          sourceRadiance:[0,0,0]});
+          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume)});
+      },
+      async prepareStaticSunShadows(meshes,{anchor,axes,bounds}){
+        mutableRigidResources();
+        if(!staticSunShadows||!rigidPass||staticSunPreparation)throw Error('Static Sun shadow preparation unavailable or already started');
+        if(!Array.isArray(meshes)||meshes.length<1||meshes.length>16)throw TypeError('Static Sun shadow requires1..16 meshes');
+        const caster={anchor:{...anchor},axes:axes.map(a=>Array.from(a)),
+          bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},geometry:meshes.map(m=>rigidPass.shadowGeometry(m))};
+        window.EngineStaticSunShadow.frame({...caster,worldSun:caster.axes[1]});
+        staticSunPreparation=onStage('Static Sun shadow',()=>window.EngineStaticSunShadow.create(device));
+        const created=await staticSunPreparation;
+        if(disposed){await created.dispose();throw Error('Static Sun shadow closed during preparation');}
+        staticSunCaster=caster;staticSunPass=created;
       },
       uploadRigidMesh(mesh,{colorURL,flipY=false}={}){
         mutableRigidResources();
         if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean')throw TypeError('Rigid atlas URL and flipY required');
         const job=(async()=>{
-        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device));
+        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows}));
         const created=await rigidPreparation;
         if(disposed){created.dispose();throw Error('Rigid renderer closed during creation');}
         rigidPass=created;
@@ -1579,14 +1608,20 @@ async function createWebGPURHI(canvas, {
         rigidUploads.add(job);job.then(()=>rigidUploads.delete(job),()=>rigidUploads.delete(job));
         return job;
       },
-      drawRigidSurfaces(draws,viewport){
+      drawRigidSurfaces(draws,viewport,view){
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
         if(!draws.length)return;
         if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
+        if(staticSunPass&&!staticSunSnapshot){
+          const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
+          projection.enabled=projection.enabled&&frame.enableSun>0.5&&frame.enableShadows>0.5;
+          staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
+        }
+        const sunShadow=sunReceiver(view);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
         for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
           colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
-          depthView:targets.state.characterDepthView,clearDepth:i===0});
+          depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow});
         frame.rigidComposed=true;
       },
       drawRocketPlume(draw,viewport){
@@ -1808,7 +1843,11 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); frameSubmitted = true; }
-        catch (error) { localFogPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null; localFogPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        if(staticSunSnapshot){
+          staticSunPass.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Static Sun shadow retirement failed:',error);});
+          staticSunSnapshot=null;
+        }
         localFogPass?.afterSubmit(encoder).catch(error => {
           if (!disposed) console.error('Local fog retirement failed:', error);
         });

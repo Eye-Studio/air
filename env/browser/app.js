@@ -1758,6 +1758,7 @@ async function initRHI() {
     labTextureURLs,
     primaryTransmission: Boolean(orbitalRing) || waterBodies.length > 0 || forcePrimaryTransmission,
     orbitalGeometry: Boolean(orbitalRing),
+    staticSunShadows: ACTIVE_SCENE === 'forest',
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',

@@ -1,6 +1,8 @@
 /** Bounded deterministic single scattering; no scene traversal or multiple
  * scattering. Sun attenuation uses the same analytic local extinction field. */
-export function createLocalFogLightingWGSL(){return `
+export function createLocalFogLightingWGSL({staticSunShadows=false}={}){
+ if(typeof staticSunShadows!=='boolean')throw TypeError('Explicit fog sunlight shadow capability required');
+ const source=`
 fn localFogPhase(mu:f32)->f32{
  let g=0.65;
  return 0.07957747154594767*(1.0-g*g)/pow(max(1.0+g*g-2.0*g*clamp(mu,-1.0,1.0),0.001),1.5);
@@ -38,4 +40,9 @@ fn localFogScatter(o:vec3f,d:vec3f,distance:f32,core:f32,extinction:f32,
  }
  return result;
 }
-`;}
+`;
+ if(!staticSunShadows)return source;
+ const site='let sunlight=exp(-localFogOpticalDepth(sample,sun,1.0e7,core,extinction));';
+ if(source.split(site).length!==2)throw Error('Fog solar source boundary changed');
+ return source.replace(site,'let sunlight=exp(-localFogOpticalDepth(sample,sun,1.0e7,core,extinction))*staticSunVisibility(sample);');
+}

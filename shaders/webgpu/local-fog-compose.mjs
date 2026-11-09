@@ -1,8 +1,10 @@
 import {createLocalFogVolumeWGSL} from './local-fog-volume.mjs';
 import {createLocalFogLightingWGSL} from './local-fog-lighting.mjs';
+import {createStaticSunShadowReceiverWGSL} from './static-sun-shadow.mjs';
 /** Analytic extinction and bounded solar single scattering, before optics.
- * No multiple scattering or geometry-shadowed volume claim. Alpha exact. */
-export function createLocalFogComposeWGSL(){return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL()+`
+ * Optional real-mesh Sun visibility; no multiple scattering. Alpha exact. */
+export function createLocalFogComposeWGSL({staticSunShadows=false}={}){return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL({staticSunShadows})
+ +(staticSunShadows?createStaticSunShadowReceiverWGSL(1):'')+`
 struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f, optics:vec4f, source:vec4f, reserved:vec4f, };
 @group(0) @binding(0) var<uniform> frame:FogFrame;
 @group(0) @binding(1) var image:texture_2d<f32>;

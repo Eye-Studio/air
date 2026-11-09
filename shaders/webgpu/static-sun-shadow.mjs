@@ -44,3 +44,23 @@ fn staticSunShadowVisibility(shadowMap:texture_depth_2d,localToShadow:mat4x4f,
  return visibility;
 }
 `; }
+
+export function staticSunShadowReceiverEntries(visibility){
+ if(![2,4,6].includes(visibility))throw RangeError('Shadow receiver visibility');
+ return[{binding:0,visibility,buffer:{type:'uniform',minBindingSize:144}},
+  {binding:1,visibility,texture:{sampleType:'depth',viewDimension:'2d',multisampled:false}}];
+}
+
+export function createStaticSunShadowReceiverWGSL(group=1){
+ if(!Number.isInteger(group)||group<0||group>3)throw RangeError('Shadow receiver bind group');
+ return createStaticSunShadowLookupWGSL()+`
+struct StaticSunShadowReceiver { localToShadow:mat4x4f, inputToLocal:mat4x4f, params:vec4f, }
+@group(${group}) @binding(0) var<uniform> staticSunReceiver:StaticSunShadowReceiver;
+@group(${group}) @binding(1) var staticSunMap:texture_depth_2d;
+fn staticSunVisibility(inputPosition:vec3f)->f32{
+ if(staticSunReceiver.params.x<0.5){return 1.0;}
+ let local=staticSunReceiver.inputToLocal*vec4f(inputPosition,1.0);
+ return staticSunShadowVisibility(staticSunMap,staticSunReceiver.localToShadow,local.xyz,staticSunReceiver.params.y);
+}
+`;
+}

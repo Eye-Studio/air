@@ -16,14 +16,39 @@ This short handoff does not replace or narrow that objective.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Local HTTPS4173 serves app.9f2a5462f0.js / character.2262a4f834.js,
-  built141.9s from dirty8f73c61d8 with grass/ground/exterior contacts. Trusted host
+- Local HTTPS4173 serves app.c08a05a9b3.js / character.1cccbf29c6.js,
+  built177.9s from dirty1ffe2b98b with grass/ground/exterior contacts and tree shadows. Trusted host
   groundHTML/bundles/forestSVG return200. Root research remains different from
   public/selected main; this is NOT a new public or browser/FPS receipt.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Actual shadow integration: docs/static-sun-shadow-integration-2026-11-09.md.
+Real ground/tree depth draw, rigid/fog receivers, omission/disabled/Sun-off and
+independent triangle-ray controls PASS on D3D12. Ground acne discovered/fixed
+with raster slope bias. Saved immutable50-artifact receipt authenticates indexed
+bytes (including CRLF originals under -text).66CPU witnesses/0hardmismatches;
+ground-only16384lit; fog-only input identical/output3004changed scalars.
+Warm map-only median.720896ms, NOT whole-game FPS; shaders~94ms in this probe.
+Full bounded4-workerNode6034tests/5996PASS/38skip/0fail281.4s; nativeofflinecheck
+PASS16.1s with59warnings. Assembly PASS; localbuild177.9s and trustedHTTPSnewrefs
+and groundSVG200. No normalbrowser/native-shadow/publicrelease acceptance.
+Galileo helper/review outputs consumed and agent closed. All GPU/test/build/Cargo
+handles terminal; keep HTTPSlistener31872. No new browser/native windows.
+The initial unbounded Node launches were stopped; final suite used4workers.
+Future full tests must cap concurrency, not spawn a worker per CPU.
+Sun-beam CPU helper+7tests staged as new untracked candidate files, NOT integrated
+or an optics fix. Next optical-source ABI, no globalSun scaling/double fog.
+
+Latest user audit: docs/forest-lighting-audit-2026-11-09.md. Grass is local only,
+not in publicfa911a417;5m spawn clearing also intentional. Path scene receivers
+sample sky; late rigid/character ambient is still authored, not sky irradiance.
+Galileo read-only audit consumed. Earlier24focusedNode-only shadow checkpoint is
+superseded by the actual GPU and integration checks above. Browser/native/FPS/
+release acceptance still OPEN. Forest calls prepareStaticSunShadows in RHI.
+Sun lens artifacts still lack fog/atmospheric beam extinction; no fix claim.
 
 WorkerGibbs shadow staging complete: docs/static-sun-shadow-staging-2026-11-09.md.
 New pure projection +depth/lookupWGSL +CPU6PASS, coordinatoractualDawn pipeline

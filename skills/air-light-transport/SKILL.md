@@ -5,6 +5,21 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual-mesh forest shadow integration: ../../docs/static-sun-shadow-integration-2026-11-09.md.
+Shared2048depth map,144Breceiver, F64 local transforms; optional rigid directSun
+and fog midpoint visibility. Actual indexedGPU draw/consumer/CPU-ray controls
+PASS; slope bias fixes ground-only acne. Map-only warm median.721ms, NOT FPS.
+No normal browser/native/path-secondary/character-receiver acceptance. Never
+mask ambient or treat PCF as physical finite-Sun softness. Pending-owner abort
+must not depend on a successfully returned snapshot. Sun lens fog remains open.
+
+Surface lighting audit: ../../docs/forest-lighting-audit-2026-11-09.md.
+Path receivers sample occluded atmospheric sky, but late raster forest and
+character use authored ambient. Fog along a camera ray is NOT surface irradiance.
+The earlier24Node-only receiver checkpoint is superseded by the GPU integration
+receipt above; browser/native/release remain open. Never claim analytic sky lighting
+or fog-attenuated lens glare from these checks. Published grass is not yet present.
+
 Tree shadow staging: ../../docs/static-sun-shadow-staging-2026-11-09.md. Pure
 local-metre projection and actual-mesh depth/PCF WGSL only, CPU6PASS and actual
 pipeline creation PASS. NO depth draw/receiver/fog owner/integration/shadow image

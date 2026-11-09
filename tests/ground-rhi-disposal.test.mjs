@@ -51,6 +51,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
     targets: {...resource('targets'),closeAerialComparison:()=>aerialPending}, device: {...resource('device'),queue:{onSubmittedWorkDone:()=>{events.push('gpu:wait');return gpuPending;}}},
     rigidPass:resource('rigid'),rocketPlumePass:resource('plume'),localFogPass:null,
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     rigidTextures:new Set([resource('rigid-atlas')]),rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,
     rigidUploads:new Set([uploadPending]),rigidLifetime:{abort(){aborts++;}},
     proPipelines: {
@@ -122,6 +123,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
     proPipelines:{stopCompilation(){events.push('compiler:stop');return Promise.resolve();},disposeSkyFrame(){}},
     postPipelines:{stopUpscaleCompilation(){}},rigidLifetime:{abort(){}},rigidUploads:[],
     rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidPass:null,rocketPlumePass:null,localFogPass:null,rigidTextures:new Set(),
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     exposureMeter:null,refitPass:null,refitStatusMonitor:null,frameAdmission:null,gpuTimer:null,
     uniformBuffers:[],postUniformBuffers:[],blitUniformBuffer:resource('blit'),sceneBuffers:resource('scene'),
     sceneTextures:resource('textures'),targets:resource('targets'),emptyStatus:null,
@@ -165,6 +167,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
     postPipelines: { stopUpscaleCompilation() {} },
     rigidLifetime: { abort() {} }, rigidUploads: [], rigidPreparation: null, rocketPlumePreparation: null, localFogPreparation: null,
     rigidPass: null, rocketPlumePass: null, localFogPass: null, rigidTextures: new Set(),
+    staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     device: { queue: { async onSubmittedWorkDone() {} }, destroy() { assert.fail('shared device directly destroyed'); } },
     exposureMeter: null, refitPass: null, refitStatusMonitor: null, frameAdmission: null, gpuTimer: null,
     uniformBuffers: [], postUniformBuffers: [], blitUniformBuffer: resource, sceneBuffers: resource,

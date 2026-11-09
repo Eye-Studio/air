@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Real forest shadow integration: docs/static-sun-shadow-integration-2026-11-09.md.
+Actual shared mesh depth, rigid/fog consumers and CPU triangle controls pass;
+map-only timing is not whole-game FPS. Native/browser/path-secondary gates open.
 PNG cache delivery: docs/png-cache-release-2026-11-09.md. Publicfa911a417 /
 Deploy42625670955 SUCCESS/exacttrustedHTTPS. No new forest/shader promotion,
 no browser cache-hit/FPS claim or repeated successful deploy/Telegram test.
