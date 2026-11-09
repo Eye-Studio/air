@@ -5,6 +5,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Required SVG atlas portability: `../../docs/static-model-cache-2026-11-09.md`.
+ImageBitmap SVG failure falls back to bounded Image/canvas external-image source;
+abort/revoke/close ownership is retained. Required rigid atlases propagate actual
+HTTP/decode failures. Mac forest recovery remains unverified, not a GPU fix.
+
 Optional game GI demand: `../../docs/indirect-game-demand-2026-11-09.md`.
 Default exact, explicit reconstructed setting. Game scene +presenter full mono
 phase0 qualification; RHI checks core/source/body and UPCOMING target limits.

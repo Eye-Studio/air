@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Persistent FBX bytes: `../../docs/static-model-cache-2026-11-09.md`.
+Optional CacheStorage owner, 64MiB/entry,128MiB total,24entries; conditional
+revalidation, no stale-on-error. Character model/animations use it before parse;
+preserve manager/path/headers/credentials and document.baseURI. Not a parsed
+model/GPU cache; other static consumers and native are not implicitly migrated.
+
 Exact native BVH refit: `../../docs/native-window-bvh-2026-11-08.md`.
 Transform each unique posed vertex once into reusable scratch, then gather
 triangles; preserve translation-first F32 order, UV/metadata/bounds, validation

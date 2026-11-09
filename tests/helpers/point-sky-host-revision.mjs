@@ -5,6 +5,11 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  const requiredAtlas="const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal,required:true});";
+  if(source.includes(requiredAtlas)){
+    assert.equal(source.split(requiredAtlas).length,2);
+    source=source.replace(requiredAtlas,requiredAtlas.replace(',required:true',''));
+  }
   if (source.includes('    let indirectTechniqueOwner = null, indirectTechniqueRadius = null, indirectExtentGate = null;')) {
     for (const added of [
       '    let indirectTechniqueOwner = null, indirectTechniqueRadius = null, indirectExtentGate = null;\n',

@@ -6,6 +6,7 @@ import { createCharacterShadowBvh } from './shadow-bvh.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
 import { createCharacterOpticalPoseHistory } from './optical-pose-history.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
+import {createStaticByteLoader} from '../assets/static-byte-loader.mjs';
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
@@ -113,10 +114,16 @@ function pickClip(object, preferredNames = []) {
   return clips[0];
 }
 
-function loadFbx(loader, url) {
-  return new Promise((resolve, reject) => {
-    loader.load(url, resolve, undefined, reject);
-  });
+const modelBytes=createStaticByteLoader({baseURL:globalThis.document?.baseURI??globalThis.location?.href});
+async function loadFbx(loader, url) {
+  const requestURL=loader.manager.resolveURL((loader.path||'')+url);
+  loader.manager.itemStart(requestURL);
+  try {
+    const bytes=await modelBytes.load(requestURL,{headers:loader.requestHeader,credentials:loader.withCredentials?'include':undefined});
+    return loader.parse(bytes,loader.resourcePath||loader.path||THREE.LoaderUtils.extractUrlBase(url));
+  } catch(error) {
+    loader.manager.itemError(requestURL);throw error;
+  } finally { loader.manager.itemEnd(requestURL); }
 }
 
 let locomotionMode = 'idle';

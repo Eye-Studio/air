@@ -29,6 +29,18 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Current urgent cache/forest work: docs/static-model-cache-2026-11-09.md.
+User confirmed Mac Global relief deadline resolved. New report Rigid atlas
+missing in forest: SVG ImageBitmap fallback and required-error propagation added;
+not reproduced/accepted on Mac yet. Persistent FBX+animation CacheStorage owner
+added, bounded128MiB with validators; focused26PASS, independent review clear.
+Final Node84726exit0:5980/5942PASS/38skip/0fail137.150s; allPro assembly PASS.
+Build96350exit0/183.1s: app12ab57fe08/character2992f0436a/stylesbe87a848e6;
+trustedHTTPS4173 groundHTML references + bothbundles/forestSVG HEAD200.
+This supersedes the older local bundle bullets above. Host checks only. Keep
+HTTPS listener31872 running. Parked untracked sky shader experiments are NOT
+part of this urgent milestone; stage exact cache/atlas files only.
+
 URGENT LAN report handled: docs/lan-relief-progress-2026-11-09.md. UserMac still
 saw Globalreliefdeadline in4dbf407 bundle. Loader30sidle/180stotal now respects
 progress and compressed decoded length; SHA/size/abort unchanged. Staticserver

@@ -1,9 +1,12 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Persistent FBX/animation bytes and SVG atlas fallback:
+`docs/static-model-cache-2026-11-09.md`. Bounded optional CacheStorage with
+conditional revalidation; not parsed-model/GPU/native cache. Mac forest retry open.
 LAN transfer/revalidation: `docs/lan-relief-progress-2026-11-09.md`.
 Global overview30s idle/180s total; gzip decoded size/SHA; local streamed gzip,
-HEAD and304 validators. New HTTPS4173 bundle verified on host; Mac retry pending.
+HEAD and304 validators. User confirmed Mac loading no longer hits relief deadline.
 Full-Pro compile gate failed: `docs/full-pro-compile-failure-2026-11-09.md`.
 Actual complete dry Pro plan attempted; watchdog before first frame. Immutable
 original sources/compiler artifacts and strict corruption-tested archive;
