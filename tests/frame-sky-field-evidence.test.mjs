@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {createOpticalEvidenceReader} from '../tools/helpers/optical-evidence-reader.mjs';
 import {summarizeSkyFieldDomainErrors} from '../tools/helpers/sky-field-domain-fixture.mjs';
+import {restoreDefaultFrameSkyInput} from './helpers/frame-sky-input-revision.mjs';
 
 const base = new URL('../docs/evidence/frame-sky-field-20261109/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', base)));
@@ -52,7 +53,11 @@ for (const entry of index.cases) {
       assert.ok(summary.maxComponentRelativeError<0.013);
       for(const path of ['rhi/webgpu-frame-sky-field.mjs','tools/helpers/sky-field-domain-fixture.mjs','shaders/webgpu/phase-factored-sky-field.mjs']) {
         const saved = await reader.readArtifact('source-'+path.replaceAll('/','__'));
-        assert.equal(normalize(saved),normalize(await readFile(new URL('../'+path,import.meta.url))),path);
+        const current=await readFile(new URL('../'+path,import.meta.url));
+        // Historical owner source only: the strict optional packer extension
+        // does not retroactively requalify these old GPU executions.
+        assert.equal(normalize(saved),path==='rhi/webgpu-frame-sky-field.mjs'
+          ? restoreDefaultFrameSkyInput(current) : normalize(current),path);
       }
     }
   });

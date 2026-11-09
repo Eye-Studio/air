@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Admitted frame sky: `../../docs/admitted-frame-sky-2026-11-09.md`.
+Explicit immutable model/profile/Sun/altitude policy and inward F32 packet bounds;
+17 actual fallback controls byte-exact, including cloud threshold0.5. Same-frame
+Sun/body/anchor identity remains host responsibility. Producer-inclusive D3D12
+cost ratio.80265/16stable pairs,2048bakes; component throughput only, not FPS.
+No production/native activation; next integrate selected runtime with demand
+ownership/exact fallback and measure full frames. Never redeploy tools as a fix.
+
 Frame-coherent phase field: `../../docs/frame-sky-field-2026-11-09.md`.
 Canonical coefficient factors outside the unchanged integral;32KiB field plus
 analytic per-query phase removes coarse circumsolar error. Actual daylight

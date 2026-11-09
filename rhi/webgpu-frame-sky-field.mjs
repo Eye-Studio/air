@@ -11,11 +11,13 @@ const MAX_TEXELS = 65536;
  * caller-owned encoder. Caller still owns domain accuracy and error scopes.
  */
 export function createWebGPUFrameSkyField({device, canonical, selectStageModuleSource,
-  compile, revision, capabilities, maxResources = 3, representation = 'radiance', functionRange} = {}) {
+  compile, revision, capabilities, maxResources = 3, representation = 'radiance', functionRange,
+  packInput = packSkyRadianceFieldInput} = {}) {
   if (!device || typeof compile !== 'function' || typeof revision !== 'string' || !revision
     || !Number.isInteger(maxResources) || maxResources < 1 || maxResources > 8)
     throw TypeError('Frame sky field adapters, revision and bounded capacity required');
   if (!['radiance','phase-factored'].includes(representation)) throw TypeError('Unknown frame sky representation');
+  if (typeof packInput !== 'function') throw TypeError('Frame sky input packer required');
   if (!capabilities || capabilities.worldGeometry !== true || capabilities.globalRelief !== false
     || capabilities.cloudTransport !== false)
     throw Error('Frame sky field requires explicit spherical atmosphere without relief/cloud transport');
@@ -95,7 +97,10 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
       const [width, height] = described.snapshot.resolution;
       if (width * height > MAX_TEXELS) throw RangeError('Frame sky texture budget exceeded');
       const packed = packSkyRadianceFieldBake(described.snapshot);
-      const configuration = packSkyRadianceFieldInput(described.snapshot, renderOrigin, maxDistance, true);
+      const configuration = packInput(described.snapshot, renderOrigin, maxDistance, true);
+      if (configuration === null) return null;
+      if (!(configuration instanceof Float32Array) || configuration.length !== 20 || !configuration.every(Number.isFinite))
+        throw Error('Frame sky input packer must return a finite 80-byte packet or null');
       let slot = [...slots].find(s => !s.busy && s.width === width && s.height === height);
       if (!slot) {
         const unused = [...slots].find(s => !s.busy);

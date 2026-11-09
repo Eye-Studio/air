@@ -1,0 +1,537 @@
+{
+  "executionPassed": true,
+  "mode": "field",
+  "selectedRevision": "09b367617ef7d837e66ba823e34705290c6c4092",
+  "width": 128,
+  "height": 96,
+  "dispatchesPerTimedSpan": 128,
+  "timedBakes": 2048,
+  "indirectRelativeL1": 0.00021223080102816065,
+  "compileMs": {
+    "trace": 603.1421,
+    "canonical": 3336.4182999999994,
+    "admitted-field": 8169.8580999999995,
+    "bake": 874.7500999999993
+  },
+  "pairs": [
+    {
+      "role": "admitted-field",
+      "cohort": 0,
+      "referenceRole": "canonical",
+      "beforeMs": 0.454144,
+      "variantMs": 0.339968,
+      "afterMs": 0.454144
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 1,
+      "referenceRole": "canonical",
+      "beforeMs": 0.436224,
+      "variantMs": 0.368128,
+      "afterMs": 0.433664
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 2,
+      "referenceRole": "canonical",
+      "beforeMs": 0.449536,
+      "variantMs": 0.371712,
+      "afterMs": 0.449536
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 3,
+      "referenceRole": "canonical",
+      "beforeMs": 0.459264,
+      "variantMs": 0.349696,
+      "afterMs": 0.457216
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 4,
+      "referenceRole": "canonical",
+      "beforeMs": 0.45312,
+      "variantMs": 0.36864,
+      "afterMs": 0.458752
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 5,
+      "referenceRole": "canonical",
+      "beforeMs": 0.440832,
+      "variantMs": 0.349184,
+      "afterMs": 0.440832
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 6,
+      "referenceRole": "canonical",
+      "beforeMs": 0.441344,
+      "variantMs": 0.352768,
+      "afterMs": 0.438784
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 7,
+      "referenceRole": "canonical",
+      "beforeMs": 0.444416,
+      "variantMs": 0.345088,
+      "afterMs": 0.443904
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 8,
+      "referenceRole": "canonical",
+      "beforeMs": 0.433664,
+      "variantMs": 0.347648,
+      "afterMs": 0.436224
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 9,
+      "referenceRole": "canonical",
+      "beforeMs": 0.443392,
+      "variantMs": 0.366592,
+      "afterMs": 0.454656
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 10,
+      "referenceRole": "canonical",
+      "beforeMs": 0.444416,
+      "variantMs": 0.339968,
+      "afterMs": 0.441344
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 11,
+      "referenceRole": "canonical",
+      "beforeMs": 0.44288,
+      "variantMs": 0.367104,
+      "afterMs": 0.44032
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 12,
+      "referenceRole": "canonical",
+      "beforeMs": 0.44032,
+      "variantMs": 0.413696,
+      "afterMs": 0.440832
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 13,
+      "referenceRole": "canonical",
+      "beforeMs": 0.423936,
+      "variantMs": 0.346624,
+      "afterMs": 0.427008
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 14,
+      "referenceRole": "canonical",
+      "beforeMs": 0.445952,
+      "variantMs": 0.3584,
+      "afterMs": 0.445952
+    },
+    {
+      "role": "admitted-field",
+      "cohort": 15,
+      "referenceRole": "canonical",
+      "beforeMs": 0.45568,
+      "variantMs": 0.349696,
+      "afterMs": 0.45312
+    }
+  ],
+  "summaries": [
+    {
+      "role": "admitted-field",
+      "pairs": [
+        {
+          "role": "admitted-field",
+          "cohort": 0,
+          "referenceRole": "canonical",
+          "beforeMs": 0.454144,
+          "variantMs": 0.339968,
+          "afterMs": 0.454144,
+          "referenceMs": 0.454144,
+          "drift": 0,
+          "ratio": 0.7485907553551296,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 1,
+          "referenceRole": "canonical",
+          "beforeMs": 0.436224,
+          "variantMs": 0.368128,
+          "afterMs": 0.433664,
+          "referenceMs": 0.434944,
+          "drift": 0.005885815185403194,
+          "ratio": 0.8463802236609771,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 2,
+          "referenceRole": "canonical",
+          "beforeMs": 0.449536,
+          "variantMs": 0.371712,
+          "afterMs": 0.449536,
+          "referenceMs": 0.449536,
+          "drift": 0,
+          "ratio": 0.826879271070615,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 3,
+          "referenceRole": "canonical",
+          "beforeMs": 0.459264,
+          "variantMs": 0.349696,
+          "afterMs": 0.457216,
+          "referenceMs": 0.45824,
+          "drift": 0.004469273743016747,
+          "ratio": 0.7631284916201118,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 4,
+          "referenceRole": "canonical",
+          "beforeMs": 0.45312,
+          "variantMs": 0.36864,
+          "afterMs": 0.458752,
+          "referenceMs": 0.455936,
+          "drift": 0.012352610892756813,
+          "ratio": 0.8085345311622685,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 5,
+          "referenceRole": "canonical",
+          "beforeMs": 0.440832,
+          "variantMs": 0.349184,
+          "afterMs": 0.440832,
+          "referenceMs": 0.440832,
+          "drift": 0,
+          "ratio": 0.792102206736353,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 6,
+          "referenceRole": "canonical",
+          "beforeMs": 0.441344,
+          "variantMs": 0.352768,
+          "afterMs": 0.438784,
+          "referenceMs": 0.440064,
+          "drift": 0.005817335660267612,
+          "ratio": 0.8016288539848749,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 7,
+          "referenceRole": "canonical",
+          "beforeMs": 0.444416,
+          "variantMs": 0.345088,
+          "afterMs": 0.443904,
+          "referenceMs": 0.44416,
+          "drift": 0.0011527377521612864,
+          "ratio": 0.7769452449567723,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 8,
+          "referenceRole": "canonical",
+          "beforeMs": 0.433664,
+          "variantMs": 0.347648,
+          "afterMs": 0.436224,
+          "referenceMs": 0.434944,
+          "drift": 0.005885815185403194,
+          "ratio": 0.7992937021777516,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 9,
+          "referenceRole": "canonical",
+          "beforeMs": 0.443392,
+          "variantMs": 0.366592,
+          "afterMs": 0.454656,
+          "referenceMs": 0.449024,
+          "drift": 0.025085518814139104,
+          "ratio": 0.8164196123147092,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 10,
+          "referenceRole": "canonical",
+          "beforeMs": 0.444416,
+          "variantMs": 0.339968,
+          "afterMs": 0.441344,
+          "referenceMs": 0.44288,
+          "drift": 0.006936416184971016,
+          "ratio": 0.7676300578034682,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 11,
+          "referenceRole": "canonical",
+          "beforeMs": 0.44288,
+          "variantMs": 0.367104,
+          "afterMs": 0.44032,
+          "referenceMs": 0.4416,
+          "drift": 0.005797101449275378,
+          "ratio": 0.831304347826087,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 12,
+          "referenceRole": "canonical",
+          "beforeMs": 0.44032,
+          "variantMs": 0.413696,
+          "afterMs": 0.440832,
+          "referenceMs": 0.44057599999999997,
+          "drift": 0.001162115049389918,
+          "ratio": 0.9389889599070309,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 13,
+          "referenceRole": "canonical",
+          "beforeMs": 0.423936,
+          "variantMs": 0.346624,
+          "afterMs": 0.427008,
+          "referenceMs": 0.42547199999999996,
+          "drift": 0.00722021660649824,
+          "ratio": 0.8146811070998797,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 14,
+          "referenceRole": "canonical",
+          "beforeMs": 0.445952,
+          "variantMs": 0.3584,
+          "afterMs": 0.445952,
+          "referenceMs": 0.445952,
+          "drift": 0,
+          "ratio": 0.8036739380022961,
+          "stationary": true
+        },
+        {
+          "role": "admitted-field",
+          "cohort": 15,
+          "referenceRole": "canonical",
+          "beforeMs": 0.45568,
+          "variantMs": 0.349696,
+          "afterMs": 0.45312,
+          "referenceMs": 0.4544,
+          "drift": 0.0056338028169013,
+          "ratio": 0.7695774647887323,
+          "stationary": true
+        }
+      ],
+      "stablePairs": 16,
+      "totalPairs": 16,
+      "timingAccepted": true,
+      "referenceTrend": 0.010389610389610516,
+      "medianRatio": 0.8026513959935855,
+      "medianReferenceMs": 0.44352
+    }
+  ],
+  "errors": [],
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Actual-house admitted phase-field kernels: a bake precedes EVERY candidate consumer and lies inside each timed span; batched producer+indirect throughput, not full frontend/native/FPS acceptance.",
+  "pins": {
+    "fixture.json": {
+      "bytes": 201984,
+      "sha256": "3cc0ed99bc4fb8ccc092356ed8e0564b9f7b6863b7e74092e7ba84e383ac3c66"
+    },
+    "trace.wgsl": {
+      "bytes": 57344,
+      "sha256": "46cb35b8785be40a2406ea3d150d7150053f7fe5e61dbd2015a99c341065ce1f"
+    },
+    "tool-source.mjs": {
+      "bytes": 20803,
+      "sha256": "777147ceb299b87f8c95d04abc5d10f22767964b4506138624283b7afaf9a720"
+    },
+    "ablation-source.mjs": {
+      "bytes": 3289,
+      "sha256": "90bc5e6ac50597f2b52ab44e8be4df82ffdc629325445a72ec60228be9df965f"
+    },
+    "canonical.wgsl": {
+      "bytes": 73634,
+      "sha256": "8bf6b8c5c1adea81033b9f5cd307f2872fd05d171a38396b4501c5df55507655"
+    },
+    "admitted-field.wgsl": {
+      "bytes": 77363,
+      "sha256": "0039e4f32f2fcad421cf86dd6d6839679db97f92e10f8fefecd84d7010a436d2"
+    },
+    "bake.wgsl": {
+      "bytes": 32432,
+      "sha256": "787c2132c1135e9d8e8d86961aa182110a24ca9399405d5d2db692e2ff30c7e4"
+    },
+    "descriptor.json": {
+      "bytes": 488,
+      "sha256": "9b548f9536d3a037eaf3765a2bd4c10e000cb6d7a0de8d1bdb691f4672dc78d7"
+    },
+    "qualification.json": {
+      "bytes": 272,
+      "sha256": "b790958363b36fb393f4de15ffe9af8f26fc08a04d3284a17febf8efabcbf90b"
+    },
+    "source-shaders__webgpu__phase-factored-sky-field.mjs": {
+      "bytes": 2749,
+      "sha256": "2a8d89387f0db09f7dd7fbb9408eac5bd91437af3d005a66fe0c10281f4f2553"
+    },
+    "source-shaders__webgpu__admitted-sky-field.mjs": {
+      "bytes": 2121,
+      "sha256": "8bce27e273fd5250f7c51dd276dd6d45880f2b0ff390bea4089705e88d6a43cd"
+    },
+    "source-rhi__webgpu-admitted-sky-input.mjs": {
+      "bytes": 2987,
+      "sha256": "f391b56da36d6ff6133bff60880397c5e94ab068e9706dd258edee7c9d9ac466"
+    },
+    "source-engine__render__sky-field-admission.mjs": {
+      "bytes": 6641,
+      "sha256": "321f689058764660f28e605a396ec395172536373c25b566ea7fcccb8025ff3d"
+    },
+    "binding1.bin": {
+      "bytes": 1984,
+      "sha256": "a47d4de850e72859c0bc1dad9c85a2e86ca3008b5adc629696e21ba47cb96163"
+    },
+    "binding6.bin": {
+      "bytes": 1248,
+      "sha256": "9abf4df2db2798a52ec33b5e6090351a7ddd2989b5ceae532b94b5dfa5d94aac"
+    },
+    "binding7.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "binding12.bin": {
+      "bytes": 48,
+      "sha256": "17b0761f87b081d5cf10757ccc89f12be355c70e2e29df288b65b30710dcbcd1"
+    },
+    "binding16.bin": {
+      "bytes": 17028,
+      "sha256": "efcd3ac0d050bf0cde1a2fe68b90623dda2ff2b6cf438fc4f0db46fe8b1f7896"
+    },
+    "binding17.bin": {
+      "bytes": 128,
+      "sha256": "38723a2e5e8a17aa7950dc008209944e898f69a7bd10a23c839d341e935fd5ca"
+    },
+    "binding18.bin": {
+      "bytes": 64,
+      "sha256": "f5a5fd42d16a20302798ef6ed309979b43003d2320d9f0e8ea9831a92759fb4b"
+    },
+    "base.bin": {
+      "bytes": 98304,
+      "sha256": "8ca851fa94d98e4db8d3cdd6ddd5a01501831024601bcbbcc615d6bd6af2445f"
+    },
+    "field-frame.bin": {
+      "bytes": 512,
+      "sha256": "bdb44973078406986d9d3a08aab370f3a939ac83530778eb4a6146c1fe784de3"
+    },
+    "field-config.bin": {
+      "bytes": 64,
+      "sha256": "0965ab5846b6be927ac5bd81e78c8dc502f515b4835b98c0e3cb7651a605c51f"
+    },
+    "field-domain.bin": {
+      "bytes": 80,
+      "sha256": "5924939d539debfe3beafbefaeeff6e631934ea6894a03df1c77ff32dae93df8"
+    },
+    "frame-0.bin": {
+      "bytes": 512,
+      "sha256": "b479075931e41b7797bc56c94854d4fb398c361e39ab4d7736c4ff422ef664fb"
+    },
+    "frame-1.bin": {
+      "bytes": 512,
+      "sha256": "6c26f3aec9eb941e25d78257f3ecaa864e5e168d7c23abe8b0c304bf9fd41d58"
+    },
+    "frame-2.bin": {
+      "bytes": 512,
+      "sha256": "c22ad67c68989ff19094707056ebe4132d699cf18f8be68aeb0f82fabf515554"
+    },
+    "frame-3.bin": {
+      "bytes": 512,
+      "sha256": "b4ac66f2365a5e0a5e9cd47db3c66223b4b263e565657015f86df8f684cb3d97"
+    },
+    "frame-4.bin": {
+      "bytes": 512,
+      "sha256": "f7b5b30a2b37645e40c28dcc5456704334069b3af14998281ae0096d666cb623"
+    },
+    "frame-5.bin": {
+      "bytes": 512,
+      "sha256": "46167f4f6eb25372ea946545d187173bd59fe256bc6f244a38511c1d4633a7aa"
+    },
+    "frame-6.bin": {
+      "bytes": 512,
+      "sha256": "1956bb973d456446d1317c58f3096c97f11e2adf595ca53d9804874f39cabaed"
+    },
+    "frame-7.bin": {
+      "bytes": 512,
+      "sha256": "c38aef0400da7ee171510d517db63bd952f0c114f50ab989080eec77cc6d4247"
+    },
+    "frame-8.bin": {
+      "bytes": 512,
+      "sha256": "1c600437691a0dd1ef02dd076b8bc48229f41a9f2debf9994e53968d453cb9d5"
+    },
+    "frame-9.bin": {
+      "bytes": 512,
+      "sha256": "0aae8a4ce94ee8336873b99dc20fd2eafc3a82789e31eaa229926ff242b83020"
+    },
+    "frame-10.bin": {
+      "bytes": 512,
+      "sha256": "60b4bfc5aace80e6698de3b641d526020f883740cb590fa8e5fc396efe1f9a90"
+    },
+    "frame-11.bin": {
+      "bytes": 512,
+      "sha256": "921e0994b1d117844364fcaadb7952586ea745e65fd555e5f23be49d56fe2bad"
+    },
+    "frame-12.bin": {
+      "bytes": 512,
+      "sha256": "fb989a86956058ef192901c97eca5e9b8c0bbe0dd629161f3906b81c6299b061"
+    },
+    "frame-13.bin": {
+      "bytes": 512,
+      "sha256": "ee796729334874a579c8938d39a65e551a6ce41a2f0e467a042a3e0942c35c01"
+    },
+    "frame-14.bin": {
+      "bytes": 512,
+      "sha256": "66abcc96eaac8d0f3182ff00261d08fbfd888f7132ceb1520ab7909202d03294"
+    },
+    "frame-15.bin": {
+      "bytes": 512,
+      "sha256": "ce2ecdb2375069620411ec8a1c88daf23760c6cf2fa4a1911b1d4709cb53351a"
+    },
+    "hit.bin": {
+      "bytes": 196608,
+      "sha256": "b4cc46081cf98eedccdf1f431b75b90619dfee42dbe41ae2b50ab2f6585eac88"
+    },
+    "admitted-field-before.bin": {
+      "bytes": 98304,
+      "sha256": "b6b4274c6bc9774fcd0a103862f1cd124d25e64bef220178174da1821bb9ee54"
+    },
+    "admitted-field-variant.bin": {
+      "bytes": 98304,
+      "sha256": "5a6b56fed122a786479337093b467f68b33aca1ec1ce95faf28d089d93d18460"
+    },
+    "admitted-field-after.bin": {
+      "bytes": 98304,
+      "sha256": "b6b4274c6bc9774fcd0a103862f1cd124d25e64bef220178174da1821bb9ee54"
+    },
+    "timestamps.bin": {
+      "bytes": 768,
+      "sha256": "14a0b4ae2dc7947d736c8ad2297484112039e06efc0dad843175711fb728cc97"
+    }
+  }
+}

@@ -13,7 +13,7 @@ const descriptor = (step = 0) => ({enabled:true, indirectEnabled:true, atmospher
   atmosphereDensity:1, atmosphereThickness:1, resolution:[64,32]});
 const deferred = () => {let resolve, reject; const promise = new Promise((a,b) => {resolve=a; reject=b;}); return {promise,resolve,reject};};
 const turn = () => new Promise(resolve => setImmediate(resolve));
-function mock({maxResources = 3, compiler = async () => ({})} = {}) {
+function mock({maxResources = 3, compiler = async () => ({}), packInput} = {}) {
   const resources = [], events = [], fence = deferred(), lost = deferred(); let waits = 0, compiles = 0;
   const resource = specification => {
     const r = {specification, destroyed:0, destroy() {this.destroyed++;}, createView() {return {texture:this};}};
@@ -27,6 +27,7 @@ function mock({maxResources = 3, compiler = async () => ({})} = {}) {
     createBindGroup:specification => ({specification}),
   };
   const owner = createWebGPUFrameSkyField({device, canonical, maxResources, revision:'frame-v1',
+    packInput,
     capabilities:{worldGeometry:true, globalRelief:false, cloudTransport:false},
     selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource,
     compile:request => {compiles++; return compiler(request);}});
@@ -109,4 +110,13 @@ test('resize and resource budgets are bounded, and disposal waits for discarded 
   let disposed = false; const completion = m.owner.dispose().then(() => {disposed = true;}); await turn(); assert.equal(disposed, false);
   ticket.abort(); await completion; assert.ok(m.resources.every(resource => resource.destroyed === 1));
   assert.throws(() => m.stage(), /disposed/); await assert.rejects(m.owner.prepare(), /disposed/);
+});
+
+test('input admission rejects before resource allocation and malformed ABI cannot upload', async () => {
+  const absent=mock({packInput:()=>null});await absent.owner.prepare();
+  assert.equal(absent.stage(),null);assert.equal(absent.resources.length,0);await absent.owner.dispose();
+  for(const value of [new Float32Array(19),new Float32Array(20).fill(NaN),Array(20).fill(0)]) {
+    const malformed=mock({packInput:()=>value});await malformed.owner.prepare();
+    assert.throws(()=>malformed.stage(),/80-byte/);assert.equal(malformed.resources.length,0);await malformed.owner.dispose();
+  }
 });

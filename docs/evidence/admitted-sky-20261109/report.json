@@ -1,0 +1,596 @@
+{
+  "executionPassed": true,
+  "records": [
+    {
+      "name": "admitted",
+      "cached": true,
+      "equal": false,
+      "maxRelative": 0.0017028753528709874,
+      "nonzero": 192
+    },
+    {
+      "name": "inside",
+      "cached": true,
+      "equal": false,
+      "maxRelative": 0.001985611172210468,
+      "nonzero": 192
+    },
+    {
+      "name": "outside-radius",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "above-slab",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "below-slab",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "lower-hemisphere",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "unready",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "invalid-height-range",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "invalid-solar-range",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "atmosphere-off",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 0
+    },
+    {
+      "name": "sun-disabled",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "cloud-profile",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "cloud-threshold",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "density-mismatch",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "thickness-mismatch",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "body-mismatch",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "sun--6",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "sun-1",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    },
+    {
+      "name": "sun-89.5",
+      "cached": false,
+      "equal": true,
+      "maxRelative": 0,
+      "nonzero": 192
+    }
+  ],
+  "rejected": [
+    "sunEnabled",
+    "atmosphereDensity",
+    "atmosphereThickness",
+    "anchor",
+    "sunDirection"
+  ],
+  "before": {
+    "closed": false,
+    "prepared": true,
+    "preparing": false,
+    "preparationFailure": null,
+    "resources": 3,
+    "liveTickets": 0,
+    "allocations": 3,
+    "retirements": 0,
+    "errors": []
+  },
+  "after": {
+    "closed": true,
+    "prepared": false,
+    "preparing": false,
+    "preparationFailure": null,
+    "resources": 0,
+    "liveTickets": 0,
+    "allocations": 3,
+    "retirements": 3,
+    "errors": []
+  },
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "scope": "Actual admitted same-encoder phase field and canonical fallback controls; no frontend/native/FPS/producer-inclusive cost acceptance.",
+  "pins": {
+    "fixture.json": {
+      "bytes": 164466,
+      "sha256": "a6bbb5972efec68630a1920f4926a7af578bdf2cb06c8a44f4802630406c6abc"
+    },
+    "qualification.json": {
+      "bytes": 266,
+      "sha256": "d820ca29d527b09a48d0c488d4e2ea090b58e3ddf0a56189526eb92bc0655f42"
+    },
+    "source-tools__admitted-sky-gpu.mjs": {
+      "bytes": 13453,
+      "sha256": "4f6c9bf8d61f198dbab86388dd06973e842abdc1d165cfe8bb8a7050945a405a"
+    },
+    "source-engine__render__sky-field-admission.mjs": {
+      "bytes": 6641,
+      "sha256": "321f689058764660f28e605a396ec395172536373c25b566ea7fcccb8025ff3d"
+    },
+    "source-rhi__webgpu-admitted-sky-input.mjs": {
+      "bytes": 2987,
+      "sha256": "f391b56da36d6ff6133bff60880397c5e94ab068e9706dd258edee7c9d9ac466"
+    },
+    "source-rhi__webgpu-frame-sky-field.mjs": {
+      "bytes": 10276,
+      "sha256": "b290975fa97dadd560e4493145395eec8da8a07b5be0f7199d563d0dc2468844"
+    },
+    "source-shaders__webgpu__admitted-sky-field.mjs": {
+      "bytes": 2121,
+      "sha256": "8bce27e273fd5250f7c51dd276dd6d45880f2b0ff390bea4089705e88d6a43cd"
+    },
+    "exact.wgsl": {
+      "bytes": 31518,
+      "sha256": "7c1c2fc789980e14ded94baa1c7feb5ee444d79bae7a8be30aee5f4e8c28d3eb"
+    },
+    "guarded.wgsl": {
+      "bytes": 35247,
+      "sha256": "cb9a94ad77dc63f0116bb021e930edaea67e7f7e06d6010fbe7fd41eb5b857dd"
+    },
+    "bake.wgsl": {
+      "bytes": 32431,
+      "sha256": "4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8"
+    },
+    "admitted-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "admitted-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "admitted-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "inside-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "inside-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "inside-rays.bin": {
+      "bytes": 2048,
+      "sha256": "0016e4520ff6420556181b590e7681f7ccb7466874a8a96b24644117dbd7a4f6"
+    },
+    "outside-radius-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "outside-radius-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "outside-radius-rays.bin": {
+      "bytes": 2048,
+      "sha256": "bae0b6e232a5684fed10b163895028c87b24d3d91dfcf05bc98842903c0570bd"
+    },
+    "admitted-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "admitted-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "beaab720d6a1c11551792d14dd15a8e6e421ed48d43b3c74ef93da759c5aed30"
+    },
+    "inside-exact.bin": {
+      "bytes": 1024,
+      "sha256": "5346c63f185841b096c289efb0db522b8f36eb8f6caf5d5573b315dc9735f6e9"
+    },
+    "inside-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "beaab720d6a1c11551792d14dd15a8e6e421ed48d43b3c74ef93da759c5aed30"
+    },
+    "outside-radius-exact.bin": {
+      "bytes": 1024,
+      "sha256": "c30c50b6f5905211adef8a0cbfe22bfe311b75bc06d4ad93e895c3ac4fbdb4cc"
+    },
+    "outside-radius-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "c30c50b6f5905211adef8a0cbfe22bfe311b75bc06d4ad93e895c3ac4fbdb4cc"
+    },
+    "above-slab-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "above-slab-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "above-slab-rays.bin": {
+      "bytes": 2048,
+      "sha256": "a904b6b418b76339223b923833a7a76642bcd6154260e932811735616a72a23c"
+    },
+    "below-slab-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "below-slab-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "below-slab-rays.bin": {
+      "bytes": 2048,
+      "sha256": "2c3cd4156c968a5447cd2d075964d20b16df859a5e34b175c522edfc5eb7c40b"
+    },
+    "lower-hemisphere-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "lower-hemisphere-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "lower-hemisphere-rays.bin": {
+      "bytes": 2048,
+      "sha256": "aca51e3a80c52f3d895d14ef39e2ec721e374311be51e93b50714b8b0bdd7192"
+    },
+    "above-slab-exact.bin": {
+      "bytes": 1024,
+      "sha256": "1338f4662e093056a0cc1bfe1e4d73e4275519932a6c7023309807c480588496"
+    },
+    "above-slab-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "1338f4662e093056a0cc1bfe1e4d73e4275519932a6c7023309807c480588496"
+    },
+    "below-slab-exact.bin": {
+      "bytes": 1024,
+      "sha256": "29e08adbb400b5c1f4823bda43c7a320a85d9f116cd0e4669e1b59f0750b5556"
+    },
+    "below-slab-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "29e08adbb400b5c1f4823bda43c7a320a85d9f116cd0e4669e1b59f0750b5556"
+    },
+    "lower-hemisphere-exact.bin": {
+      "bytes": 1024,
+      "sha256": "cf9a48ad38bbbabefbc7400635c14ed9fd0a9573dc141c7b3c4ea6be7cfdd538"
+    },
+    "lower-hemisphere-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "cf9a48ad38bbbabefbc7400635c14ed9fd0a9573dc141c7b3c4ea6be7cfdd538"
+    },
+    "unready-domain.bin": {
+      "bytes": 80,
+      "sha256": "7654e1683c8acba5158ba33d83722610df4f955c07d068750a9b471be7314f14"
+    },
+    "unready-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "unready-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "invalid-height-range-domain.bin": {
+      "bytes": 80,
+      "sha256": "481b57de6642bb298d7ebf69423e52d8723fe6dfa9b047bf39b3b8e88f5d1d13"
+    },
+    "invalid-height-range-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "invalid-height-range-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "invalid-solar-range-domain.bin": {
+      "bytes": 80,
+      "sha256": "68c5b589f6f0878ce8f6e19ae6f46613d9c513ff73af12c90ff4db6dcea3c7c4"
+    },
+    "invalid-solar-range-frame.bin": {
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2"
+    },
+    "invalid-solar-range-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "unready-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "unready-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "invalid-height-range-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "invalid-height-range-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "invalid-solar-range-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "invalid-solar-range-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "atmosphere-off-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "atmosphere-off-frame.bin": {
+      "bytes": 512,
+      "sha256": "e52daeffbcf52aa1f2e447d785d966a54d580fa4421eec6c1ac45de11fc89c4f"
+    },
+    "atmosphere-off-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "sun-disabled-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "sun-disabled-frame.bin": {
+      "bytes": 512,
+      "sha256": "33af8bac9fd4193d6b49330d73c290ee7caf42d10c16f74a41f6a0d6ef80019d"
+    },
+    "sun-disabled-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "cloud-profile-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "cloud-profile-frame.bin": {
+      "bytes": 512,
+      "sha256": "e96a4c95dc459001fbdea230b62ad4a9973d1ddbac0998f75b2793d60f9b6574"
+    },
+    "cloud-profile-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "atmosphere-off-exact.bin": {
+      "bytes": 1024,
+      "sha256": "718ac3b3452de19698e211c7b4fcbe82b9bc8ddf1425396536fb096b95bb3d00"
+    },
+    "atmosphere-off-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "718ac3b3452de19698e211c7b4fcbe82b9bc8ddf1425396536fb096b95bb3d00"
+    },
+    "sun-disabled-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "sun-disabled-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "cloud-profile-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "cloud-profile-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "cloud-threshold-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "cloud-threshold-frame.bin": {
+      "bytes": 512,
+      "sha256": "a8b22f5eed1fa64ed2f6d6e0ab0f5715effeeb5f6d966bdc041b837f57e31270"
+    },
+    "cloud-threshold-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "density-mismatch-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "density-mismatch-frame.bin": {
+      "bytes": 512,
+      "sha256": "cb1bfe9deed5e9c91095f764620b4c5e5782b73d48a8268b9805e8ae26a15391"
+    },
+    "density-mismatch-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "thickness-mismatch-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "thickness-mismatch-frame.bin": {
+      "bytes": 512,
+      "sha256": "cb1f4eb9e453d8c994e0213ad42da21f407bbfdc620002ef6e471d00b228eddf"
+    },
+    "thickness-mismatch-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "cloud-threshold-exact.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "cloud-threshold-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "e6c59206870f7a1dae03f0a1119090b7c63adaa3cbe6082a2e1554e7790d178c"
+    },
+    "density-mismatch-exact.bin": {
+      "bytes": 1024,
+      "sha256": "c356a3f5f5db258b781aa6b8014cf87f04e4e658306bb8376dd8cec7b4c15395"
+    },
+    "density-mismatch-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "c356a3f5f5db258b781aa6b8014cf87f04e4e658306bb8376dd8cec7b4c15395"
+    },
+    "thickness-mismatch-exact.bin": {
+      "bytes": 1024,
+      "sha256": "794f77bf6387f35a4decffe52d29fa48b6d781cc01451d5229ed6a5984eb4dd9"
+    },
+    "thickness-mismatch-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "794f77bf6387f35a4decffe52d29fa48b6d781cc01451d5229ed6a5984eb4dd9"
+    },
+    "body-mismatch-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "body-mismatch-frame.bin": {
+      "bytes": 512,
+      "sha256": "818b496721893684e66c91f363629b5de8d5dd50fd946f1f688b7172b71c1220"
+    },
+    "body-mismatch-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "sun--6-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "sun--6-frame.bin": {
+      "bytes": 512,
+      "sha256": "94d6cc9b003aded14145712c87d1c7016090f43f63ac6a01c1253afaeb597526"
+    },
+    "sun--6-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "sun-1-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "sun-1-frame.bin": {
+      "bytes": 512,
+      "sha256": "e71d99e5f591de232e28d82f209cd5a13ed3a6b178235289a95c2c8eb9437eef"
+    },
+    "sun-1-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "body-mismatch-exact.bin": {
+      "bytes": 1024,
+      "sha256": "56fa1ffa872e08db15f8ab20c7bbf894f0ae7db0970db929ac1b3755df3a2201"
+    },
+    "body-mismatch-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "56fa1ffa872e08db15f8ab20c7bbf894f0ae7db0970db929ac1b3755df3a2201"
+    },
+    "sun--6-exact.bin": {
+      "bytes": 1024,
+      "sha256": "98bec6d69ccf3fb7e764d3d02bd0f68311f162858b476d13d40eb9a7c5f859f3"
+    },
+    "sun--6-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "98bec6d69ccf3fb7e764d3d02bd0f68311f162858b476d13d40eb9a7c5f859f3"
+    },
+    "sun-1-exact.bin": {
+      "bytes": 1024,
+      "sha256": "4e716c7c44c89cbc9eb12eea79e95025ff68c34fb43b2886da5432805b885b66"
+    },
+    "sun-1-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "4e716c7c44c89cbc9eb12eea79e95025ff68c34fb43b2886da5432805b885b66"
+    },
+    "sun-89.5-domain.bin": {
+      "bytes": 80,
+      "sha256": "2f1ce60392e6a07b4bd7742d3694b8bb23064216a3a035b4734c262cbe26446f"
+    },
+    "sun-89.5-frame.bin": {
+      "bytes": 512,
+      "sha256": "6b119becd1dda111e32b36787928b03c4e2564d76c36cb529e691810dc175e5a"
+    },
+    "sun-89.5-rays.bin": {
+      "bytes": 2048,
+      "sha256": "d79c43e1238e02aef530a884a1f5f0ca7c7ebb19255c140e5cc1ebf41734d446"
+    },
+    "sun-89.5-exact.bin": {
+      "bytes": 1024,
+      "sha256": "b52be088e8928973bc78772d21938adccc79f28339cf9b24c9a58ab290623499"
+    },
+    "sun-89.5-guarded.bin": {
+      "bytes": 1024,
+      "sha256": "b52be088e8928973bc78772d21938adccc79f28339cf9b24c9a58ab290623499"
+    }
+  }
+}

@@ -28,14 +28,15 @@ export function createIndirectCostAblation({canonical, role, functionRange, sele
   return selectStageModuleSource(source, 'indirectMain');
 }
 
-export function summarizeIndirectCostPairs(pairs, maxDrift = 0.05) {
+export function summarizeIndirectCostPairs(pairs, maxDrift = 0.05, roles = ['flat-atmosphere', 'flat-atmosphere-no-secondary']) {
   assert.ok(Array.isArray(pairs) && Number.isFinite(maxDrift) && maxDrift > 0 && maxDrift < 1);
-  assert.ok(pairs.every(pair => ['flat-atmosphere', 'flat-atmosphere-no-secondary'].includes(pair.role)));
+  assert.ok(Array.isArray(roles)&&roles.length>0&&new Set(roles).size===roles.length&&roles.every(role=>typeof role==='string'&&role));
+  assert.ok(pairs.every(pair => roles.includes(pair.role)));
   const median = values => {
     const sorted = values.toSorted((a, b) => a - b), i = sorted.length >> 1;
     return sorted.length % 2 ? sorted[i] : (sorted[i - 1] + sorted[i]) * 0.5;
   };
-  return ['flat-atmosphere', 'flat-atmosphere-no-secondary'].map(role => {
+  return roles.map(role => {
     const selected = pairs.filter(pair => pair.role === role);
     const evaluated = selected.map(pair => {
       assert.ok([pair.beforeMs, pair.variantMs, pair.afterMs].every(x => Number.isFinite(x) && x > 0));

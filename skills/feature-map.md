@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Admitted frame sky: `docs/admitted-frame-sky-2026-11-09.md`.
+Pure qualification policy,80B spare-lane guards, inward F32 bounds and same-frame
+RHI admission. Actual17exactfallbacks/2cached controls; producer-inclusive
+component ratio.80265 with16stable pairs. No game/native/FPS activation yet.
 Frame sky/analytic phase: `docs/frame-sky-field-2026-11-09.md`.
 Bounded same-encoder producer/consumer lifecycle and canonical phase factorization;
 actual NVIDIA40origin daylight error<.16%mean/<1.27%point, broad twilight FAIL.

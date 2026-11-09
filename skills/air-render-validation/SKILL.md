@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Admitted producer/consumer: docs/admitted-frame-sky-2026-11-09.md.
+Tracked raw19x64ray admission controls and16A/B/A128dispatch spans. Every
+candidate has a preceding timed bake; reconstruct indirect-only L1 from HDR
+minus direct energy, not total brightness.17fallbacks byte-exact,3/3retired.
+Read-only review found F32 expansion/cloud0.5 mismatch, fixed before retained
+runs. Manual kernel timings do not include ticket-pool/full-frontend costs.
+
 Frame sky qualification: docs/frame-sky-field-2026-11-09.md. Retain failed
 radiance/all-Sun and phase/all-Sun cases alongside two sampled daylight passes.
 Recompute40origins/256directions from raw exact/lookup RGB, including occluded

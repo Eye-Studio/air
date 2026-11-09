@@ -26,6 +26,21 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Admitted frame sky: docs/admitted-frame-sky-2026-11-09.md. Previous goal turn
+PROGRESS: implemented policy/GPU guards and gathered producer-inclusive cost;
+latest conversational fog turn only rechecked existing6tests, no new feature.
+Now reviewed/corrected inward F32 bounds/cloud0.5 threshold. Actual D3D12
+19x64queries:2cached controls <.2% maxrelative,17fallbacks byte-exact;5host
+rejects allocate0,3/3retired/errors0. Actual selected09b cost16A/B/A stable,
+2048timed per-consumer bakes,ratio.80265; indirect-only L1 retained. Component
+throughput NOT full-frameFPS. Raw evidence/source/readback tests retained.
+Codex reviewer closed, Cursor breaker respected, no duplicate paid assignment.
+No productionactivation/deploy; public38d29799d unchanged. NEXT integrate
+selected browser/native with explicit policy/demand/frame ownership and measure
+complete frames; preserve all broad goal gates. Do not rerun unchanged probes.
+FullNode5525PASS/38skip/0fail117.089s;7retainedWGSL NagaPASS. NoCargo generation
+overlap. AllGPU/Node/worker handles terminal; personal skills refreshed.
+
 Frame-coherent phase field: docs/frame-sky-field-2026-11-09.md. Previous goal
 turn PROGRESS: stationary indirect interventions identified atmospheric work.
 New RHI owner stages immutable frame slots and encodes bake before consumer,
