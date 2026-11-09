@@ -46,11 +46,23 @@ test('raw GET and HEAD have raw length, validators and revalidation-friendly cac
   assert.equal(raw.headers['cache-control'], 'no-cache');
   assert.equal(raw.headers.vary, 'Accept-Encoding');
   assert.ok(raw.headers.etag); assert.ok(Number.isFinite(Date.parse(raw.headers['last-modified'])));
-  const head = await get('asset.airdem', { 'Accept-Encoding': 'gzip' }, 'HEAD');
+  const head = await get('asset.airdem', {}, 'HEAD');
   assert.equal(head.status, 200); assert.equal(head.body.length, 0);
   assert.equal(Number(head.headers['content-length']), data.length);
   assert.equal(head.headers['content-encoding'], undefined); assert.equal(head.headers.etag, raw.headers.etag);
   assert.equal((await get('asset.html')).headers['cache-control'], 'no-cache');
+});
+
+test('HEAD negotiates the same gzip representation as GET without a raw length', async t => {
+  const {get}=await fixture(t);
+  for(const encoding of ['gzip','gzip;q=0','*;q=1, gzip;q=0']){
+    const headers={'Accept-Encoding':encoding};
+    const head=await get('asset.fbx',headers,'HEAD'),body=await get('asset.fbx',headers);
+    assert.equal(head.status,200);assert.equal(head.body.length,0);
+    assert.equal(head.headers['content-encoding'],body.headers['content-encoding']);
+    assert.equal(head.headers['content-length'],body.headers['content-length']);
+    assert.equal(head.headers.etag,body.headers.etag);
+  }
 });
 
 test('gzip streams compressible assets but not media, and honors explicit q=0 over wildcard', async t => {

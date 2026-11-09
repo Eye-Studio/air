@@ -16,14 +16,10 @@ This short handoff does not replace or narrow that objective.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Existing localhost HTTPS4173 serves app.16a36e92d1.js and
-  character.2f8d638c84.js after152.7s build (2425c6d0b+orbital absence).
-  TrustedHTTPS bothbundles200 exactdisk; forestcard/atlases previouslyverified.
-  See docs/orbital-geometry-absence-2026-11-08.md for hashes. New optics unactivated;
-  LAN is older than the public version above. Ordinary browser/FPS unverified.
-- New root candidate build completed129.0s: app.c7af71981b.js,
-  character.8e87fd5242.js, dirty a2425bc3f snapshot. This is local dist output,
-  not a new verified LAN/public receipt; final stop guard has focused17PASS.
+- Local HTTPS4173 serves app.12ab57fe08.js / character.2992f0436a.js,
+  built183.1s from dirty4187da646 before cache commitbc25aaba6. Trusted host
+  groundHTML/bundles/forestSVG return200. Root research remains different from
+  public/selected main; this is NOT a new public or browser/FPS receipt.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
@@ -41,16 +37,19 @@ This supersedes the older local bundle bullets above. Host checks only. Keep
 HTTPS listener31872 running. Parked untracked sky shader experiments are NOT
 part of this urgent milestone; stage exact cache/atlas files only.
 
-URGENT LAN report handled: docs/lan-relief-progress-2026-11-09.md. UserMac still
-saw Globalreliefdeadline in4dbf407 bundle. Loader30sidle/180stotal now respects
-progress and compressed decoded length; SHA/size/abort unchanged. Staticserver
-gzip+HEAD+ETag/LastModified304/no-cache; raw9.33MB/gzip8.35MB; mesh17.45/15.94MB.
-Only oldPID5772 stopped; hiddenlauncher29384 owns HTTPSlistener31872/0.0.0.0:4173.
-KeepitRUNNING. Build77101exit0/143.8s app1edf147b25/character06600f17a5/stylesbe87,
-actualtrustedgroundHTMLnewrefs; reliefSHAexact, 304body0. These are HOST checks,
-NOT Macspeed/recovery proof. AsyncMacretry questionpending. Focused15PASS;
-fullNode77502exit0:5952/5913PASS/39skip/0fail129.887s; later3corruptiontests in
-focusedrun. No nativecheck or productiondeploy. Priority next: user's Mac result.
+Preceding LAN relief fix: docs/lan-relief-progress-2026-11-09.md. User confirmed
+Mac loads without Global relief deadline. Loader30sidle/180stotal respects
+progress/compression; SHA/size/abort retained. Host gzip and304 verified. Keep
+hiddenlauncher29384/HTTPSlistener31872 running. No claim of Mac speed or FPS.
+
+Main-based selected release now in .air-agents/indirect-release-20261109,
+branchcodex/static-cache-release-20261109 commit841648d82. Only cache/SVG/relief/
+staticHTTP changes, no shader/research optics/native/default changes. Selected
+Node4014exit0:3245pass/40skip/0fail60.017s, Cargo86551exit0/35.76s, assemblyPASS.
+Independent review found/fixed gzipHEAD representation; focused5PASS in root,
+reviewclear. Build55905 currently running; poll existing handle. No pushmain or
+new production claim yet. Final receipts: docs/static-cache-release-2026-11-09.md
+in selected tree. Root HEAD correction still pending a narrow checkpoint.
 
 Shader candidate work INTERRUPTED by that user report, not lost: new local
 primary-sky-view-split builder/tests/probe remain uncommitted. GPU53684 exit0
@@ -58,7 +57,8 @@ had ZERO MISS (vacuous equality), archived as FAILED COVERAGE under
 docs/evidence/primary-sky-view-split-empty-20261109 via newpacker/tests; never
 claim its timing as useful work. GPU87497 exit0 corrected freshsky163840MISS,
 maxError0 bothSunviews, omitted491520failed scalars/stale642failed. Source/raw
-in .air-agents/primary-sky-view-split-covered-20261109, NOT yetdurablyarchived.
+in .air-agents/primary-sky-view-split-covered-20261109 and durable
+docs/evidence/primary-sky-covered-20261109 (uncommitted parked candidate).
 Day13.697->5.702ms/night24.904->27.525ms diagnostic singles; mixed, NOTdefault
 promotion/FPS/stability. Compilationcanonical49.119s vsproducer6.237+consumer
 28.468s stillslow. No renderer/defaultshaderintegration. AllGPUs terminal.

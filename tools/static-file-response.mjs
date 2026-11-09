@@ -63,8 +63,9 @@ export async function respondStaticFile(req, res, path, { contentType = 'applica
       res.end();
       return;
     }
-    // HEAD describes the raw representation without opening a file stream.
-    const gzip = req.method !== 'HEAD' && compressible.has(extname(path).toLowerCase()) && acceptsGzip(req.headers['accept-encoding']);
+    // HEAD describes the same selected representation as GET, without reading
+    // the file to calculate a compressed length.
+    const gzip = compressible.has(extname(path).toLowerCase()) && acceptsGzip(req.headers['accept-encoding']);
     if (gzip) res.setHeader('Content-Encoding', 'gzip');
     else res.setHeader('Content-Length', stat.size);
     res.statusCode = 200;
