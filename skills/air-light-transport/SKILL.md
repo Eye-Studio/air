@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sparse GI +exact fills: `../../docs/reconstructed-indirect-2026-11-09.md`.
+Full-camera even/even samples, incoming-radiance reconstruction with per-channel
+albedo support, normal/identity/symmetric-plane rejection. Match canonical>=80m/
+emission/ring/water eligibility. Coverage0 MUST exact-fill, not darken holes.
+Actual512x320 fullpath34.963->16.318ms; all40960samples/84fills bitexact, mean
+energy .1831% difference but noisy pixelL1~21.6%. No frontend/default/native/
+temporal acceptance. Next real integration, not unchanged fixed-scene repeats.
+
 Sampling/lane experiments: `../../docs/indirect-sample-budget-2026-11-09.md`.
 Optional1/2/4 cosine-stratum estimator must use1/count, never fixed.25. Compact
 one-sample GPU26.74ms vs34.41ms four: not enough; sample-major bitexact saves

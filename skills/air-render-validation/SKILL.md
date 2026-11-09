@@ -639,6 +639,15 @@ still not GPU execution.
 
 # Air Render Validation
 
+Reconstructed GI gate: `../../docs/reconstructed-indirect-2026-11-09.md`.
+Every sparse even/even pixel must match full-camera exact bytes. Coverage0 must
+exact-fill; all other previously qualified pixels remain unchanged unless a
+documented physical eligibility correction changes that domain. Derive the80m
+boundary from F32 depth, never demand obsolete whole-image mask equality after
+fixing it. Actual plane/albedo, thin-depth, poison and distance-limit kernels
+supplement CPU checks. Stagger child fences independently; one shared deferred
+promise cannot prove both-owner lifetime. Keep failed WGSL diagnostics/sources.
+
 Sample-budget gates: `../../docs/indirect-sample-budget-2026-11-09.md`.
 Four forced-stratum average alone does NOT test live1/2 selector or two-sample
 weight. Compare actual one output bitexact to CPU-selected partition and two

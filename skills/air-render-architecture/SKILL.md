@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Sparse reconstruction owner: `../../docs/reconstructed-indirect-2026-11-09.md`.
+pixelStride2 changes execution plan, NOT full camera or metric G-buffers. Six
+storage textures +coverageSSBO; mask only adds one classify SSBO. Reset pixel
+validity before maskskip. Sparse+fallback owners share pipelines and both-fence
+lifetime. Preflight BOTH tile plans before allocation; propagate cancellation
+inside child compile callbacks. Actual16.318ms component, no game/default/native
+admission; preserve explicit missing/fill provenance and exact sample pixels.
+
 Optional estimator policies: `../../docs/indirect-sample-budget-2026-11-09.md`.
 Budgeted owner wraps exact compile requests; default4/pixel preserves identity.
 Compact1/2 lanes keep allocation/dispatch upper bounds and root/ready protocol.

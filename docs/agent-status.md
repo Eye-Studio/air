@@ -29,6 +29,33 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Reconstructed indirect milestone: docs/reconstructed-indirect-2026-11-09.md.
+Previous goalPROGRESS5748be405 pushed. New pureCPU/sharedWGSL radiance filter
++coreoptionalpixelStride2/coverageFallback+bounded2owner compositor. Fullcamera
+uniforms/metricGbuffers unchanged; exacteven samples, conservative plane/normal/
+material support, mask0 exactholefill, canonical80m bypass. Preflight BOTH plans
+beforeouterallocation; cancellationinsidechildcompile, both-fence lifetime,
+staggered-fence/failed-loss/abort/dispose tests. Optional only, no frontendentry.
+FinalGPU13493/child6548 exit0/21.9917s: exact34.963456ms vscomplete16.318464ms
+(~2.14x),40960sparse samplesbitexact,84holesexactfilled. Coverage84/40928/122700/
+128;163408stable prior pixels/432rangeboundary/128far bypass. Meanenergy .1831%,
+pixelL1~21.6% vsnoisy4rayref, NOTconverged/temporal/imagequality gate. Fouractual
+kernelcontrols plane/albedo-depth-poison-distance-limit maxerror0/errors[].
+HistoricalGPU2prefallback11.370ms leaves84holes; fallback1pre80guard16.187ms
+preserved separately. Failedparse reservedtarget and obsoletepriorfullmask
+assertion retained as NONpassingappendices; no unchangedreruns. Archive104
+uniqueblobs/69local3748804B/35reuse; worker7PASS rawmedians/coverage/fills/energy/
+controls +reauthenticatedcorruption. Workercomplete/closed; Cursorbreakerheld.
+Node3755 exit0:5872tests/5834PASS/38skip/0fail126.175s. AssemblyPASS. Build18680
+exit0/137.4s:app.9ea0699e2d.js/character.8257807903.js/styles.be87a848e6.css,
+dirty5748be405localdist; bundled optionalcoreguardstringsverified, notLAN/public.
+Cargo34119offlinegl-native exit0/13.28s, existingwarnings, beforefullNode(no
+generatorrace). AllGPU/build/Cargo/Nodehandles terminal. Finalcommentonly
+maskprovenanceclarification notGPUrerun/current-source-repin. No deployment.
+NEXTexplicitfrontend compiler/frame-target integration +movingcamera/character/
+lighting-boundary+temporal/fullframecost gates. Do NOT repeat fixedworkload as
+broadacceptance or silently enablefromscalar16ms. Fullgoal ACTIVE/incomplete.
+
 Sample budget/lane experiments: docs/indirect-sample-budget-2026-11-09.md.
 Previous goalPROGRESS9f6004069 pushed. Leibniz pureCPU/WGSL1/2/4 strata policy
 and separate four-sample sample-major transform; coordinator bounded-owner

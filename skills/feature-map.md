@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Sparse indirect reconstruction: `docs/reconstructed-indirect-2026-11-09.md`.
+Exact full-camera quarter-grid +depth/normal/material-safe radiance filter and
+mask-gated exact holefill. Bounded both-owner lifetimes; actual34.963->16.318ms,
+40960samples/84fills bitexact, final80m eligibility controls. Not temporal/
+moving-camera/frontend/native/default acceptance. Next explicit host integration.
 Indirect budget/lane policy: `docs/indirect-sample-budget-2026-11-09.md`.
 Explicit1/2/4 equal-area strata,1/count energy, compact lanes and separate exact
 sample-major4 permutation. Actual compactone26.74ms vsfour34.41ms; coherent

@@ -26,7 +26,7 @@ function fixture(options={}) {
     createBindGroup(spec){if(options.failGroup?.(spec))throw Error('group failed');return {spec};}};
   const owner=createWebGPUIndirectContinuation({device,...program,selector:program.selector,
     sceneLayoutDescriptor:{entries:program.contracts.sceneLayout},indirectLayoutDescriptor:{entries:program.contracts.layouts.indirect},
-    bodyRadius:6371000,maxFrames:options.maxFrames??3,maxTiles:options.maxTiles??4096,
+    bodyRadius:6371000,maxFrames:options.maxFrames??3,maxTiles:options.maxTiles??4096,pixelStride:options.pixelStride??1,
     async compile(request){compiles.push(request);await options.compile?.(request);return {getBindGroupLayout:i=>request.layout.spec.bindGroupLayouts[i]};}});
   const sceneEntries=program.contracts.sceneLayout.map(e=>({binding:e.binding,resource:e.buffer?{buffer:{binding:e.binding}}:{binding:e.binding}}));
   const geometry={terrain:{buffer:sceneEntries.find(e=>e.binding===16).resource.buffer,epoch:Object.freeze({})},
@@ -52,6 +52,21 @@ test('lazy preparation compiles eight unique kernels and exposes actual dynamic 
   assert.equal(m.compiles.filter(r=>r.entryPoint==='bodyQueryMain').length,1);
   for(const r of m.compiles){assert.ok(r.code.includes('fn '+r.entryPoint));assert.ok(r.layout);}
   await m.owner.dispose();assert.ok(m.owned.every(r=>r.destroyed===1));
+});
+
+test('sparse grid reduces execution tiles without changing the full camera or eye snapshot',async()=>{
+  const m=fixture({pixelStride:2});await m.owner.prepare();
+  const e=m.encoder();assert.equal(m.encode(e),true);
+  const frame=m.writes.find(w=>w.data instanceof Float32Array&&w.data.length===128&&w.data[0]===65);
+  assert.ok(frame);assert.deepEqual([...frame.data.slice(0,3)],[65,3,5]);
+  const packet=m.writes.find(w=>w.buffer.spec.label==='indirect-tile'&&w.data instanceof Uint8Array);
+  assert.ok(packet);const d=new DataView(packet.data.buffer,packet.data.byteOffset,packet.data.byteLength);
+  assert.equal(d.getUint32(8,true),33);assert.equal(d.getUint32(12,true),2);
+  for(const request of m.compiles){
+    if(['indirectSkyClassifyMain','indirectSkyResolveMain'].includes(request.entryPoint))assert.match(request.code,/\) \* 2u,0u\)/);
+  }
+  assert.ok(m.events.some(e=>e.type==='dispatch'&&e.x===2));
+  m.owner.discard(e);await m.owner.dispose();
 });
 test('odd view tiles use distinct aligned snapshots, bounded dispatches and classify-owned reset',async()=>{
   const m=fixture();await m.owner.prepare();const e=m.encoder();assert.equal(m.encode(e),true);

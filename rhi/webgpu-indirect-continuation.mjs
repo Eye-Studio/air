@@ -1,14 +1,17 @@
 import {buildIndirectSkyContinuation} from '../shaders/webgpu/indirect-sky-continuation.mjs';
+import {specializeIndirectPixelStride} from '../shaders/webgpu/indirect-pixel-stride.mjs';
+import {specializeIndirectCoverageFallback} from '../shaders/webgpu/indirect-coverage-fallback.mjs';
 import {planIndirectContinuation,packIndirectContinuationUniforms,withIndirectTileUniforms}
   from '../engine/render/indirect-continuation-plan.mjs';
 
 /** Bounded exact indirect executor. No scene admission, implicit compilation or
  * geometry/radiance caching. Caller retains borrowed scene/targets until fence. */
 export function createWebGPUIndirectContinuation({device,canonical,selector,sceneLayoutDescriptor,
-  indirectLayoutDescriptor,compile,bodyRadius,maxFrames=3,maxTiles=4096}={}) {
+  indirectLayoutDescriptor,compile,bodyRadius,maxFrames=3,maxTiles=4096,pixelStride=1,coverageFallback=false}={}) {
   if(!device?.queue || typeof device.lost?.then!=='function' || typeof compile!=='function'
     || !Array.isArray(sceneLayoutDescriptor?.entries) || !Array.isArray(indirectLayoutDescriptor?.entries)
-    || !Number.isInteger(maxFrames)||maxFrames<1||maxFrames>8||!Number.isInteger(maxTiles)||maxTiles<1||maxTiles>4096)
+    || !Number.isInteger(maxFrames)||maxFrames<1||maxFrames>8||!Number.isInteger(maxTiles)||maxTiles<1||maxTiles>4096
+    || ![1,2].includes(pixelStride)||typeof coverageFallback!=='boolean'||(coverageFallback&&pixelStride!==1))
     throw TypeError('Bounded indirect device, compiler and layout contracts required');
   const graph=buildIndirectSkyContinuation({canonical,selector,bodyRadius,sceneLayout:sceneLayoutDescriptor,
     indirectLayout:indirectLayoutDescriptor,fieldLayout:{entries:[
@@ -16,7 +19,9 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
       {binding:1,visibility:4,buffer:{type:'uniform',minBindingSize:80}}]}});
   const alignment=device.limits?.minUniformBufferOffsetAlignment??256;
   const maxBufferSize=device.limits?.maxBufferSize??256*1024*1024;
-  const snapshots=graph.stages.map(stage=>({stage,...withIndirectTileUniforms(stage)}));
+  const snapshots=graph.stages.map(source=>{const sparse=specializeIndirectPixelStride(source,pixelStride);
+    const stage=coverageFallback?specializeIndirectCoverageFallback(sparse):sparse;
+    return {stage,...withIndirectTileUniforms(stage)};});
   const slots=new Set(),pending=new Map(),live=new Set(),waiters=new Set(),errors=[];
   const poisoned=new WeakSet(),submitted=new WeakSet();
   let runtime=null,preparing=null,failure=null,closed=false,lost=false,nextTag=0,retirement=null;
@@ -94,7 +99,7 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
     if(!Number.isSafeInteger(targetWidth)||!Number.isSafeInteger(targetHeight)||targetWidth>maxTextureSize||targetHeight>maxTextureSize
       ||uniforms[2]+width>targetWidth||height>targetHeight)
       throw RangeError('Indirect view exceeds target');
-    const plan=planIndirectContinuation({width,height,alignment,maxTiles,maxBufferSize});
+    const plan=planIndirectContinuation({width:Math.ceil(width/pixelStride),height:Math.ceil(height/pixelStride),alignment,maxTiles,maxBufferSize});
     const scene=new Map();
     if(!Array.isArray(sceneEntries))throw TypeError('Actual scene binding entries required');
     for(const entry of sceneEntries) {
@@ -108,6 +113,13 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
     const targets={0:views?.gbufHit0View,1:views?.gbufHit1View,2:views?.gbufHit2View,3:views?.gbufHit3View,
       8:views?.fxScratchView,9:views?.fxTempView};
     if(Object.values(targets).some(v=>!v)||targets[8]===targets[9])throw TypeError('Distinct actual indirect input/output views required');
+    let coverage=null;
+    if(coverageFallback){
+      const mask=input.coverage;
+      if(mask?.width!==width||mask?.height!==height||!mask.buffer||!Number.isSafeInteger(mask.buffer.size)
+        ||mask.buffer.size<width*height*4)throw TypeError('Full view-local coverage buffer required');
+      coverage=mask.buffer;
+    }
     for(const {stage} of runtime)for(const group of [0,1])for(const e of stage.bindGroups[group].entries)
       if(group===0?e.binding!==0&&!scene.has(e.binding):!targets[e.binding])throw Error('Missing borrowed indirect resource');
     if(nextTag+plan.tileCount>0xffffffff)throw RangeError('Indirect generation exhausted; drain and recreate owner');
@@ -120,10 +132,11 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
         ||![0,1].includes(value.domain[16]))throw TypeError('Borrowed 64x32 sky field and finite domain snapshot required');
       sky={view:value.view,texture:value.texture,domain:value.domain.slice()};
     }
-    return {encoder,plan,scene,targets,frame,origin:Object.freeze([...renderOrigin]),geometry,sky};
+    return {encoder,plan,scene,targets,frame,origin:Object.freeze([...renderOrigin]),geometry,sky,coverage};
   }
   return Object.freeze({
     prepare,
+    validateInput(input){assertOpen();if(!runtime)throw Error('Prepare indirect owner before input validation');validate(input);return true;},
     encode(input) {
       assertOpen();if(!runtime||failure||errors.length)return false;
       const snapshot=validate(input);
@@ -136,6 +149,7 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
       const list=pending.get(snapshot.encoder)??[];list.push(ticket);pending.set(snapshot.encoder,list);live.add(ticket);
       try {
         const resources={...slot.resources,field:field.createView(),domain};
+        if(snapshot.coverage)resources.coverageMask=snapshot.coverage;
         if(snapshot.sky){
           slot.skyDomain??=make(slot.owned,80,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,'indirect-field-domain-snapshot');
           device.queue.writeBuffer(slot.skyDomain,0,snapshot.sky.domain);
