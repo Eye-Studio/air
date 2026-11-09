@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest Smoke And Fuller Grass Delivery
+
+Public/local runtime e11d2d3a4b9cf5e3106529188c41938cde593d14 verified independently
+over HTTPS; deploy42720204103 SUCCESS. Selected3443PASS/41skip/0fail, build240.2s.
+See docs/rocket-smoke-fuller-grass-2026-11-10.md for actual GPU/CPU evidence.
+Persistent90s smoke darkens after night cutoff; fuller grass keeps32768instance
+cap. Native host enhancements are ROOT456302d29 only, not selected/main parity.
+NVIDIA cold DirectLighting remains UNFIXED: four distinct compile-only probes
+exceeded60s and their exact owned processes were stopped. Rejected split/loop
+experiments are tools-only, not canonical shaders or production defaults.
+No ordinary-game FPS acceptance. Browser Use absent; Computer Use stopped by
+URL policy and must not be bypassed. Keep HTTPS4173 server31872 alive.
+Root historical-source test follow-up is separate from passing selected suite;
+never repin frozen receipts. No duplicate deployment or Telegram test needed.
+The sections below are historical context, superseded where stated above.
+
 ## Goal And Latest Turn
 
 ACTIVE/incomplete. Preserve ALL gates in docs/platform-parity-goal.md: full
