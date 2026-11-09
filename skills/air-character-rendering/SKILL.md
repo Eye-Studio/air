@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Forest receiver: ../../docs/forest-character-receiver-2026-11-09.md.
+Optional240B group1/depth map on actual per-fragment world positions, lazy
+map BEFORE actor, analytic incident direct-fog extinction even shadows OFF.
+Default/native ABI unchanged. Real-owner D3D12 six-case numeric controls pass;
+NOT astronaut/browser image/FPS or scattered sky/fog irradiance acceptance.
+
 Persistent FBX acquisition: ../../docs/static-cache-release-2026-11-09.md and
 ../../docs/static-model-cache-2026-11-09.md. Optional128MiB CacheStorage owner
 revalidates model/animations before parse; preserve manager/path/headers and

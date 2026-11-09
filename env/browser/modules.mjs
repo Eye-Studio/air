@@ -28,6 +28,7 @@ window.EngineAtmosphereSkyBoundary=Object.freeze({estimate:estimateAtmosphereSky
 import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
 import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';
+import {packForestCharacterLighting,createForestCharacterShader} from '../../engine/render/forest-character-lighting.mjs';
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import {createExposureMeter} from '../../rhi/exposure-meter.mjs';
 import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi/primary-glass-demand.mjs';
@@ -48,6 +49,7 @@ window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});
 window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver});
+window.EngineForestCharacterLighting=Object.freeze({pack:packForestCharacterLighting,shader:createForestCharacterShader});
 window.EngineSceneSettingOverrides=Object.freeze({create:createSceneSettingOverrides});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);

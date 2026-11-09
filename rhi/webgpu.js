@@ -354,6 +354,12 @@ async function createWebGPURHI(canvas, {
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     let localFogPass=null,localFogPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
+    function ensureForestSunMap(viewFrame,commandEncoder){
+      if(staticSunPass&&!staticSunSnapshot&&viewFrame.enableSun>0.5&&viewFrame.enableShadows>0.5){
+        const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:viewFrame.sunDir});
+        staticSunSnapshot=staticSunPass.encode(commandEncoder,{geometry:staticSunCaster.geometry,frame:projection});
+      }
+    }
     function sunReceiver(view,volume,viewFrame){
       if(!staticSunSnapshot||!staticSunCaster)return undefined;
       const receiver=window.EngineStaticSunShadow.receiver({shadow:staticSunSnapshot,
@@ -1235,7 +1241,7 @@ async function createWebGPURHI(canvas, {
         localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
           sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume,frame)});
       },
-      async prepareStaticSunShadows(meshes,{anchor,axes,bounds}){
+      async prepareStaticSunShadows(meshes,{anchor,axes,bounds,volume}){
         mutableRigidResources();
         if(!staticSunShadows||!rigidPass||staticSunPreparation)throw Error('Static Sun shadow preparation unavailable or already started');
         if(!Array.isArray(meshes)||meshes.length<1||meshes.length>16)throw TypeError('Static Sun shadow requires1..16 meshes');
@@ -1245,6 +1251,12 @@ async function createWebGPURHI(canvas, {
         staticSunPreparation=onStage('Static Sun shadow',()=>window.EngineStaticSunShadow.create(device));
         const created=await staticSunPreparation;
         if(disposed){await created.dispose();throw Error('Static Sun shadow closed during preparation');}
+        try{
+          await characterPass?.prepareForestLighting();
+          if(disposed)throw Error('Forest character closed during preparation');
+          caster.volume=volume?Object.freeze({...volume,center:Object.freeze([...volume.center]),
+            axes:Object.freeze(volume.axes.map(a=>Object.freeze([...a]))),radii:Object.freeze([...volume.radii])}):null;
+        }catch(error){await created.dispose();throw error;}
         staticSunCaster=caster;staticSunPass=created;
       },
       uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false}={}){
@@ -1276,10 +1288,7 @@ async function createWebGPURHI(canvas, {
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
         if(!draws.length)return;
         if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
-        if(staticSunPass&&!staticSunSnapshot&&frame.enableSun>0.5&&frame.enableShadows>0.5){
-          const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
-          staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
-        }
+        ensureForestSunMap(frame,encoder);
         const sunShadow=sunReceiver(view,undefined,frame);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
         for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
@@ -1303,10 +1312,18 @@ async function createWebGPURHI(canvas, {
        * Compose character for the current view immediately (before that view's
        * Pro finish). Call once per view after drawView — not deferred to endFrame.
        */
-      drawCharacter(drawState, viewport, lighting, shadow = null, timings = null) {
+      drawCharacter(drawState, viewport, lighting, shadow = null, timings = null, view = null) {
         if (!frame || !characterPass || frame.characterInRayScene) return;
         if (!drawState || !lighting || frame.skipSceneRender) return;
         if (!encoder) return;
+        let forestLighting=null;
+        if(view&&staticSunCaster&&characterPass.forestLightingReady()){
+          ensureForestSunMap(frame,encoder);
+          forestLighting={view:staticSunSnapshot?.view,packet:window.EngineForestCharacterLighting.pack({
+            shadow:staticSunSnapshot,...staticSunCaster,view,sunDir:frame.sunDir,
+            shadows:frame.enableSun>0.5&&frame.enableShadows>0.5,fog:frame.enableSun>0.5&&frame.enableAtmosphere>0.5})};
+          if(!(frame.enableSun>0.5))lighting={...lighting,rawDirectSun:0};
+        }
         let start = timings ? performance.now() : 0;
 
         // Mono scene-copy: sample scene/focus copies, never the live attachment.
@@ -1342,6 +1359,7 @@ async function createWebGPURHI(canvas, {
           proMode ? targets.state : null,
           targets.state.characterDepthView,
           timings,
+          forestLighting,
         );
         if (timings) {
           const now = performance.now(); timings.surface = (timings.surface || 0) + now - start; start = now;

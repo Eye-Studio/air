@@ -6,7 +6,7 @@ export async function createForestWorld({rhi,forest,math,signal}){
   const ground=await rhi.uploadRigidMesh(forest.ground.groundMesh,{colorURL:'assets/forest/ground.svg'});signal.throwIfAborted();
   const bounds={min:forest.mesh.bounds.min.map((v,i)=>Math.min(v,forest.ground.groundMesh.bounds.min[i])),
     max:forest.mesh.bounds.max.map((v,i)=>Math.max(v,forest.ground.groundMesh.bounds.max[i]))};
-  await rhi.prepareStaticSunShadows([ground,mesh],{anchor:forest.anchor,axes:forest.axes,bounds});signal.throwIfAborted();
+  await rhi.prepareStaticSunShadows([ground,mesh],{anchor:forest.anchor,axes:forest.axes,bounds,volume:forest.fog});signal.throwIfAborted();
   await rhi.prepareLocalFog();signal.throwIfAborted();
   return createStaticWorldLayer({meshes:[ground,mesh],anchor:['x','y','z'].map(k=>forest.anchor[k]),axes:forest.axes,makeViewProjection(view,fov,aspect){
     const out=new Float32Array(16);math.mat4ViewProjRayMatch(out,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return out;

@@ -14,6 +14,7 @@ function between(start, end) {
 }
 const draw = between('      drawRigidSurfaces(draws,viewport,view){', '      drawRocketPlume(');
 const receiver = between('    function sunReceiver(view,volume,viewFrame){', '    const rigidTextures');
+const demand = between('    function ensureForestSunMap(viewFrame,commandEncoder){', '    function sunReceiver(');
 const reset = '        staticSunPass?.beginFrame();staticSunSnapshot=null;';
 assert.equal(source.split(reset).length, 2);
 
@@ -37,7 +38,7 @@ function fixture() {
     targets: { state: {}, copyMetricDepthForCharacter: () => ({}) },
   };
   // Execute production admission, receiver packing and frame reset, not copied policy.
-  const host = new Function(...Object.keys(env), `let staticSunSnapshot=null;\n${receiver}
+  const host = new Function(...Object.keys(env), `let staticSunSnapshot=null;\n${demand}\n${receiver}
     return {${draw}beginFrame(){${reset}}};`)(...Object.values(env));
   const view = { renderOrigin: { x: 0, y: 0, z: 0 }, camPos: { x: 0, y: 0, z: 0 } };
   return { maps, draws, caster, mapView, beginFrame: () => host.beginFrame(),
