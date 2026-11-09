@@ -25,6 +25,15 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+WorkerGibbs shadow staging complete: docs/static-sun-shadow-staging-2026-11-09.md.
+New pure projection +depth/lookupWGSL +CPU6PASS, coordinatoractualDawn pipeline
+creationPASS. NOT draw/dispatch/integration/shadow image/FPS. No product imports.
+Next actual tree-shadow owner/receivers/fogSun visibility; don't restart prior
+unrelated primary-sky experiments or claim tree shadows from this prep.
+PNGfa911a417 pushedmain/selected branch, Deploy42625670955 inprogress watched
+by livehandle36814; poll SAME handle/run. Clean selected build150.2s dirty=false,
+Node3247PASS/40skip/0fail. No repeat841648d82 deploy/Telegram tests.
+
 Grass + actual shared ground now integrated: docs/forest-ground-2026-11-09.md.
 2500tufts/10000tris, trees+grass62224tris; ground28800tris via terrainPatch,
 spawn/tree placement query same field. Native schema2 packs same terrain and

@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Tree shadow staging: ../../docs/static-sun-shadow-staging-2026-11-09.md. Pure
+local-metre projection and actual-mesh depth/PCF WGSL only, CPU6PASS and actual
+pipeline creation PASS. NO depth draw/receiver/fog owner/integration/shadow image
+or performance acceptance. Bounds must cover receivers too; no wholeHDR darken.
+
 Local solar fog: ../../docs/forest-dry-solar-2026-11-09.md. Shared128B ABI and
 bounded8-source-midpoint single scattering, exact view-opacity weights, HG and
 self extinction; camera-inside/outside no global switch. Atmospheric sky is an
