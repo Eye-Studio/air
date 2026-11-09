@@ -8,6 +8,11 @@ Cargo35.76sPASS; subsequent HEAD representation fix5focusedPASS. Final Node,
 clean build and publication still pending. No shader/optics/default promotion.
 Mac forest retry remains open. Preserve full original goal.
 
+DELIVERY COMPLETE: runtime841648d82 / Deploy42617178140 SUCCESS. Exact trusted
+public revision/bundles/UI verified; all4dataRUNstages CACHED. FinalNode3245pass/
+40skip/0fail60.017s, clean exact build151.6s dirty=false. Do not repeat deployment
+or Telegram/network tests. This docs-only follow-up does not change the runtime.
+
 ## Published Render Sample Identity
 
 Latest public runtime38d29799d, Deploy42536138987 SUCCESS; independent trusted
