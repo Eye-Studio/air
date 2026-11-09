@@ -1516,3 +1516,9 @@ Native ordinary/coverage/FPS/public delivery remain separate requirements.
 homogeneous core, actual HDR control parity and component timing. Explicit
 browser opt-in, not selected native fog parity or complete game FPS.
 
+# Dense Forest Grass Profile (2026-11-10)
+
+`docs/forest-grass-density-2026-11-10.md`: browser36tufts/m2, larger blades,
+same active triangle cap, bounded streaming and actual near-depth coverage gain.
+Standard shader/data retained; whole-game/native FPS gates remain open.
+
