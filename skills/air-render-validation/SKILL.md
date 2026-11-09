@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Actual primary-frame cost: `../../docs/indirect-primary-frame-cost-2026-11-09.md`.
+Poison/read back EVERY timed sample, not just final unchanged output. Require
+separate house/floor witnesses (CPU OBB distances from uploaded F32 camera),
+not terrain-only hit counts. Authenticate timestamps/buffers/source snapshots;
+diagnostic extra pass boundaries change workload. Poison diagnostic output too
+and reject an allzero total while allowing quantized-zero small stages.
+Preliminary runs stay labelled; append keeps old run maps/index verbatim.
+
 Local fog host follow-up: `../../docs/local-fog-frame-precision-2026-11-09.md`.
 Use a 1e15m anchor/1cm local offset to expose add-before-subtract cancellation.
 For delayed-submit resize tests assert ZERO retirement fence calls before

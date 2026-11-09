@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Measured primary-frame bottleneck: `../../docs/indirect-primary-frame-cost-2026-11-09.md`.
+Actual currentEarth512x320 on3060Ti: primary.721ms /exactGI35.226ms; expensive
+traceLane/viewRoot, not primary geometry. Diagnostic split-pass timestamps are
+not normal owner timings. Scene miss origin differs from atmosphere's radial-
+biased view origin: do not fabricate/reuse a miss without a geometric proof.
+No default promotion; optimize actual queries or complete producer+consumer.
+
 Full-view executor seam: `../../docs/indirect-continuation-owner-2026-11-09.md`.
 Ten-stage exact fallback now has bounded64x64 dynamic tiling and explicit Pro/
 RHI API. Real browser frame is124F32, owned copy pads128; older opt-in sky-cache

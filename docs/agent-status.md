@@ -29,6 +29,28 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Actual primary/GI cost: docs/indirect-primary-frame-cost-2026-11-09.md. Previous
+goalPROGRESSadcbbb091 fog precision/lifetime pushed. Hilbert Codex created
+currentEarth primary camera + independent OBB/floor witness helper; coordinator
+actual512x320 trace+owner timing and compressed raw archive. GPU1976 exit0/
+40.114s initial GI37.29ms preliminary. Reviewcaught no per-sample poison/readback,
+terrain-only gate and adapter-save-beforecleanup. Repaired, qualified21184 exit0/
+32.917s/errors0: six samples eachfinite/alpha/bitexact, floor53567/house92055/
+16CPUdistance matches max~1.6e-6m. trace median.721ms, exactGI35.226ms; NOT fast.
+Diagnostic split-pass output bitexact; traceLane13.107ms/viewRoot10.486ms dominate.
+No production shader/owner change or default activation. Origins differ by
+radial SURFACE_RAY_BIAS: never reuse scene miss as body miss without proof.
+Reviewcaught diagnostic-output unpoisoned/allzero stage-span gaps. Repaired;
+changed28184 exit0/38.578s/errors0 profilepoisoned/byteexact; actualGI35.684ms,
+trace.721ms, diagnostictraceLane13.173/viewRoot10.420ms. Archiveappend preserves
+old runmaps+previousindex;56gzip blobs/11.69MB. FullNode57896 PASS5720/38skip/
+0fail126.901s before finalprofile append/strict guard; final16focusedPASS
+including allrawprimary fields, per-frame outputs and immutable priorindex.
+No ordinarybrowser/native/FPS/public claim. Workercomplete/closed; Cursorbreaker
+held. No new game build required (runtime sources unchanged), no Cargo/deploy.
+NEXT target actual expensive secondary/body queries or qualified producer+
+consumer; do not repeat small conformance or promote this35ms path as a fix.
+
 Fog follow-up: docs/local-fog-frame-precision-2026-11-09.md. Previous staged
 indirect milestone committed/pushed efeb32bd0; not enabled/default/deployed.
 Existing fog boundary already integrates spatial density, no camera switch.

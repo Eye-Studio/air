@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Actual primary/indirect cost: `docs/indirect-primary-frame-cost-2026-11-09.md`.
+512x320 realcamera/ETOPO house/floor;3060Ti primary.721ms/exactGI35.226ms.
+Per-sample poison/readback, CPU house witnesses and raw timestamps archived.
+Do not claim fast FPS or reuse outward-biased body queries from an unshifted miss.
+
 Tiled indirect executor: `docs/indirect-continuation-owner-2026-11-09.md`.
 Shared plan+bounded WebGPU owner, dynamic aligned per-tile uniforms, actual496B
 snapshot padded512 perview, immediate fence/abort/dispose semantics. Explicit

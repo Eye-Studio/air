@@ -208,3 +208,4 @@ docs/evidence/indirect-hit-reference-20261109/** -text whitespace=cr-at-eol,-bla
 docs/evidence/indirect-composed-reference-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-continuation-owner-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-continuation-owner-vertical-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/indirect-primary-frame-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
