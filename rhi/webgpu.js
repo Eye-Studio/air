@@ -1562,13 +1562,25 @@ async function createWebGPURHI(canvas, {
       },
       async prepareLocalFog(){
         mutableRigidResources();
-        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device,{staticSunShadows}));
+        if(!localFogPreparation)localFogPreparation=onStage('Local fog',async()=>{
+          const fog=await window.EngineLocalFog.create(device,{staticSunShadows});let atmosphere=null;
+          try{
+            if(staticSunShadows)atmosphere=await onStage('Raster atmosphere',()=>window.EngineLateRasterAtmosphere.create(device,{root:window,maxSpheres}));
+            return {...fog,atmosphere,async dispose(){await fog.dispose();atmosphere?.dispose();}};
+          }catch(error){await fog.dispose();atmosphere?.dispose();throw error;}
+        });
         const created=await localFogPreparation;
         if(disposed){await created.dispose();throw Error('Local fog closed during preparation');}
         localFogPass=created;
       },
       drawLocalFog(volume,view,viewport){
         if(!localFogPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Local fog requires unfinished real view');
+        if(localFogPass.atmosphere&&frame.rigidComposed&&frame.enableAtmosphere>0.5){
+          targets.copyLateRasterAtmosphereInput(encoder,viewport);
+          const record=frame.proCharacterOutput;
+          localFogPass.atmosphere.encode(encoder,{sceneGroup:proSceneBindGroups[record.viewSlot],
+            targetGroup:proBufferBindGroups.atmosphere,width:record.viewWidth,height:record.viewHeight});
+        }
         localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
           sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume)});
       },
@@ -1612,9 +1624,8 @@ async function createWebGPURHI(canvas, {
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
         if(!draws.length)return;
         if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
-        if(staticSunPass&&!staticSunSnapshot){
+        if(staticSunPass&&!staticSunSnapshot&&frame.enableSun>0.5&&frame.enableShadows>0.5){
           const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
-          projection.enabled=projection.enabled&&frame.enableSun>0.5&&frame.enableShadows>0.5;
           staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
         }
         const sunShadow=sunReceiver(view);

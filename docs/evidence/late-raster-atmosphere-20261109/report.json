@@ -1,0 +1,58 @@
+{
+  "executionPassed": true,
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "width": 128,
+  "height": 8,
+  "viewWidth": 61,
+  "viewHeight": 7,
+  "eyeOffset": 64,
+  "late": 217,
+  "untouched": 807,
+  "changed": 217,
+  "compileMs": 780.069,
+  "errors": [],
+  "ordinaryAccepted": false,
+  "performanceAccepted": false,
+  "pins": {
+    "canonical.wgsl": {
+      "bytes": 80479,
+      "sha256": "06d86492d6741fdfb9ebcb84e1d6942719b40a7eb00ed11542844f7580b1e3f1"
+    },
+    "executed.wgsl": {
+      "bytes": 35533,
+      "sha256": "6ba37c193737322c7b140177460b513af72138c1a2fd1106df4729bcf2692e9d"
+    },
+    "source-rhi__late-raster-atmosphere.mjs": {
+      "bytes": 1987,
+      "sha256": "c41ed5ec804c8204ff0b2c8d555f8edd220e85cf9bf814a41090b20a94f6ecfc"
+    },
+    "source-shaders__webgpu__late-raster-atmosphere.mjs": {
+      "bytes": 1334,
+      "sha256": "7b03b48cacccb522609ee32632d5995a034a6cf08acc8b0c0838445ff2050acf"
+    },
+    "source-tools__late-raster-atmosphere-gpu.mjs": {
+      "bytes": 7478,
+      "sha256": "84646c760271192b3db781e1819e693905e7c3935d75942c5e7f5e0896bbb8eb"
+    },
+    "disabled.bin": {
+      "bytes": 8192,
+      "sha256": "9b2b6af442de3b6d574353437731f4b64be2f97c6762241fe5c3a65d89c9d440"
+    },
+    "disabled-frame.bin": {
+      "bytes": 496,
+      "sha256": "fee2c4ef48bcf3ff68529c957272495302e41224dfe04599475b8902097df6be"
+    },
+    "enabled.bin": {
+      "bytes": 8192,
+      "sha256": "6db1953e0d4f3f930c55118cedbf034ac11ec08c07c71ba65beefb63753b8349"
+    },
+    "enabled-frame.bin": {
+      "bytes": 496,
+      "sha256": "45cb091e5b6ee495a6aaf7f9720787d13581bee2a0abc95c29e87a3691685ddb"
+    },
+    "errors.json": {
+      "bytes": 54,
+      "sha256": "2f39cf45e0ba96229e71506c6f147cef936d345fe9224e883798620f5f63515d"
+    }
+  }
+}

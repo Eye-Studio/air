@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest review follow-up: ../../docs/late-raster-atmosphere-2026-11-09.md.
+Lazy first-requesting-view shadow map fixes Sun-off/on Compare order. Canonical
+planetary integration runs only on late raster pixels BEFORE local fog, with
+borrowed Pro groups/unchanged496B ABI; no ordinary-ray double attenuation.
+Actual odd right-eye217late/807untouched GPU controls PASS. This is camera-leg
+transport, NOT atmospheric surface irradiance or fog-attenuated lens artifacts.
+
 Actual-mesh forest shadow integration: ../../docs/static-sun-shadow-integration-2026-11-09.md.
 Shared2048depth map,144Breceiver, F64 local transforms; optional rigid directSun
 and fog midpoint visibility. Actual indexedGPU draw/consumer/CPU-ray controls

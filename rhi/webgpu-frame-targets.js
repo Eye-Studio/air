@@ -396,6 +396,12 @@
       },
       getDofTextures() { return { depth: gbufHit0, color: fxScratchTexture, target: fxTempTexture, material: gbufHit2, motion: focusTexture }; },
       getLocalFogTextures() { return { color: fxColorTexture, depth: gbufHit0 }; },
+      copyLateRasterAtmosphereInput(encoder,{x,y,width,height}) {
+        if(![x,y,width,height].every(Number.isSafeInteger)||x<0||y<0||width<1||height<1||x+width>targetWidth||y+height>targetHeight)
+          throw RangeError('Late raster atmosphere viewport');
+        encoder.copyTextureToTexture({texture:fxColorTexture,origin:[x,y,0]},
+          {texture:fxTempTexture,origin:[x,y,0]},[width,height]);
+      },
       getOpticalOutputTargets() { return { scene: sceneTexture, focus: focusTexture }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
         if (proPassOptions.outputBindGroup && !proPassOptions.outputOnly) throw Error('Resolved DOF binding requires output-only dispatch');

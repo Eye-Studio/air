@@ -1,6 +1,9 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Late raster atmospheric transport: docs/late-raster-atmosphere-2026-11-09.md.
+Shared canonical formula, late-only pre-fog pass and Compare Sun-order fix.
+Actual odd stereo GPU receipt, not native/browser/FPS or sky-GI acceptance.
 Real forest shadow integration: docs/static-sun-shadow-integration-2026-11-09.md.
 Actual shared mesh depth, rigid/fog consumers and CPU triangle controls pass;
 map-only timing is not whole-game FPS. Native/browser/path-secondary gates open.

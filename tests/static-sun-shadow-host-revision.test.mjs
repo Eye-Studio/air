@@ -34,6 +34,22 @@ test('each reviewed shape is mandatory, unique and spelling-exact', () => {
   }
 });
 
+test('late-raster preparation and pre-fog draw reverse exactly without hiding new drift', () => {
+  const preparation = STATIC_SUN_SHADOW_HOST_REVERSALS.filter(([after]) => after.includes('EngineLateRasterAtmosphere.create'));
+  const draw = STATIC_SUN_SHADOW_HOST_REVERSALS.filter(([after]) => after.includes('copyLateRasterAtmosphereInput'));
+  assert.equal(preparation.length, 1);
+  assert.equal(draw.length, 1);
+  assert.match(preparation[0][1], /EngineLocalFog.create\(device\)/);
+  assert.equal(draw[0][1], '');
+  assert.doesNotMatch(head, /EngineLateRasterAtmosphere|copyLateRasterAtmosphereInput|localFogPass\.atmosphere/);
+  assert.equal(sha(head), reviewedHeadHash);
+  for (const marker of ['EngineLateRasterAtmosphere', 'copyLateRasterAtmosphereInput']) {
+    assert.throws(() => restorePreStaticSunShadowHost(current + `\n${marker};\n`), /remainder/);
+  }
+  assert.throws(() => restorePreStaticSunShadowHost(current.replace(
+    'frame.enableAtmosphere>0.5', 'frame.enableAtmosphere>=0.5')), /Unreviewed static Sun shadow/);
+});
+
 test('only reviewed edits reverse; unrelated drift remains visible to historical authentication', () => {
   const drift = '\n// unrelated host drift\n';
   assert.equal(restorePreStaticSunShadowHost(current + drift), head + drift);

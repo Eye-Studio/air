@@ -23,8 +23,21 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
     'rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads'],
   ['          await staticSunPass?.dispose();\n', ''],
   ['        staticSunPass?.beginFrame();staticSunSnapshot=null;\n', ''],
-  ["        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device,{staticSunShadows}));",
+  [`        if(!localFogPreparation)localFogPreparation=onStage('Local fog',async()=>{
+          const fog=await window.EngineLocalFog.create(device,{staticSunShadows});let atmosphere=null;
+          try{
+            if(staticSunShadows)atmosphere=await onStage('Raster atmosphere',()=>window.EngineLateRasterAtmosphere.create(device,{root:window,maxSpheres}));
+            return {...fog,atmosphere,async dispose(){await fog.dispose();atmosphere?.dispose();}};
+          }catch(error){await fog.dispose();atmosphere?.dispose();throw error;}
+        });`,
     "        if(!localFogPreparation)localFogPreparation=onStage('Local fog',()=>window.EngineLocalFog.create(device));"],
+  [`        if(localFogPass.atmosphere&&frame.rigidComposed&&frame.enableAtmosphere>0.5){
+          targets.copyLateRasterAtmosphereInput(encoder,viewport);
+          const record=frame.proCharacterOutput;
+          localFogPass.atmosphere.encode(encoder,{sceneGroup:proSceneBindGroups[record.viewSlot],
+            targetGroup:proBufferBindGroups.atmosphere,width:record.viewWidth,height:record.viewHeight});
+        }
+`, ''],
   [`          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume)});
       },
       async prepareStaticSunShadows(meshes,{anchor,axes,bounds}){
@@ -42,9 +55,8 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
   ["        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows}));",
     "        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device));"],
   ['      drawRigidSurfaces(draws,viewport,view){', '      drawRigidSurfaces(draws,viewport){'],
-  [`        if(staticSunPass&&!staticSunSnapshot){
+  [`        if(staticSunPass&&!staticSunSnapshot&&frame.enableSun>0.5&&frame.enableShadows>0.5){
           const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
-          projection.enabled=projection.enabled&&frame.enableSun>0.5&&frame.enableShadows>0.5;
           staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
         }
         const sunShadow=sunReceiver(view);
@@ -59,7 +71,7 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
 `, '        catch (error) { localFogPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }\n'],
 ].map(Object.freeze));
 
-const markers = /\b(?:staticSunShadows|staticSunPass|staticSunPreparation|staticSunCaster|staticSunSnapshot|sunReceiver|prepareStaticSunShadows|EngineStaticSunShadow)\b/;
+const markers = /\b(?:staticSunShadows|staticSunPass|staticSunPreparation|staticSunCaster|staticSunSnapshot|sunReceiver|prepareStaticSunShadows|EngineStaticSunShadow|EngineLateRasterAtmosphere|copyLateRasterAtmosphereInput)\b/;
 
 export function restorePreStaticSunShadowHost(source) {
   if (typeof source !== 'string' && !Buffer.isBuffer(source)) throw new TypeError('Host source string or Buffer required');

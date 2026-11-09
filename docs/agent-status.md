@@ -25,6 +25,20 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Release selection IN PROGRESS in .air-agents/indirect-release-20261109 on new
+codex/forest-shadow-release-20261109 branch, based main209d8393f. Initial broad
+cherry-pick -n exposed unpublished native/fog dependencies; no CHERRY_PICK_HEAD.
+Its unmerged native/research paths were explicitly resolved back to cleanHEAD
+and removed; selected runtime leaf closure restored from19136507e. Never merge
+all root research. Selected host patches cover forest shadow capability and
+Jolt exterior/interest only; next include late atmosphere and validate selection.
+Independent Einstein review found/fixed first-view Sun-off cache poisoning and
+missing atmospheric camera leg on raster ground. New shared late-only owner
+reuses canonical integration/Pro groups BEFORE local fog; actual D3D12 odd-eye
+217late/807untouched controls PASS/errors0; pipeline780ms notFPS.
+docs/late-raster-atmosphere-2026-11-09.md.11focused newtestsPASS; prior forest/
+fog/shadow focused suite also passed. Root full5996PASS was BEFORE this followup.
+
 Actual shadow integration: docs/static-sun-shadow-integration-2026-11-09.md.
 Real ground/tree depth draw, rigid/fog receivers, omission/disabled/Sun-off and
 independent triangle-ray controls PASS on D3D12. Ground acne discovered/fixed
