@@ -498,6 +498,10 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if (passId === 'indirect' && proPassOptions.pointSkyIndirect && proPipelines.encodePointSkyIndirect?.({
+            ...proPassOptions.pointSkyIndirect, encoder, sceneGroup:sceneBindGroup,
+            indirectGroup:proBufferBindGroups.indirect, groupsX:wgX, groupsY:wgY,
+          })) continue;
           if (passId === 'indirect' && proPassOptions.skyIndirect && proPipelines.encodeSkyIndirect?.({
             ...proPassOptions.skyIndirect, encoder, sceneGroup:sceneBindGroup,
             indirectGroup:proBufferBindGroups.indirect, groupsX:wgX, groupsY:wgY,

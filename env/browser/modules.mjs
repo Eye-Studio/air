@@ -21,6 +21,7 @@ import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createWebGPULocalFog} from '../../rhi/webgpu-local-fog.mjs';
 import {createWebGPUSkyIndirect,skyIndirectBakeBindGroups,skyRadianceInputLayoutDescriptor,matchesSkyIndirectFrame} from '../../rhi/webgpu-sky-indirect.mjs';
+import {createWebGPUPointSkyIndirect} from '../../rhi/webgpu-point-sky-indirect.mjs';
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import {createExposureMeter} from '../../rhi/exposure-meter.mjs';
 import {createWebGPUDofOwner} from '../../rhi/webgpu-dof-owner.mjs';
@@ -59,6 +60,7 @@ window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineSkyIndirect=Object.freeze({create:createWebGPUSkyIndirect,
   bakeBindGroups:skyIndirectBakeBindGroups,inputLayout:skyRadianceInputLayoutDescriptor,matchesFrame:matchesSkyIndirectFrame});
+window.EnginePointSkyIndirect=Object.freeze({create:createWebGPUPointSkyIndirect,matchesFrame:matchesSkyIndirectFrame});
 window.EngineSceneSettingOverrides=Object.freeze({create:createSceneSettingOverrides});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);

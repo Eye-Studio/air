@@ -29,6 +29,24 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Staged sky frontend: docs/point-sky-frontend-2026-11-09.md. Previous goalPROGRESS
+a8f7a2356 pushed coherent3floor/18Sun interpolation evidence. Now new shared
+point-sky indirect controller connected browserModules/Pro/targets/RHI, actual
+scene epoch snapshot+final uploaded512B, explicittrustedpackInput required;
+no scene author/defaultenable. Central admission/cache full stage descriptors,
+sourcebank pin, bounded domains, both-fence/loss/discard. Review found deferred
+submit registration +pre-finalupload copy; fixed with regression assertions.
+Initial full5631PASS/1guardcountFAIL, fixed identical3fusion guards; final5632PASS/
+38skip/0fail124.574s,43focusedPASS.5actualprepare modules NagaPASS only, NO new
+controller GPU/native/browserimage/FPS acceptance. Generic exactfallback
+consumer107921B remains compile-risk; do not repeat old monolithiccap unchanged.
+Node10124terminal; finalbuild82438 PASS129.3s app.7439a3d912.js/
+character.5391e2994d.js dirtya8f7a2356 snapshot; not verified LAN/public. Earlier
+build64637 PASS128.9s PRE-reviewfixes superseded. Allhandles terminal.
+Kant implementation+independentreview done/finalno findings/closed. Cursorbreaker held.
+NEXT wider coherent spatial support+actualconsumer GPU/cost+sceneadmission.
+Public38d29799d unchanged, fullgoalACTIVE, no new proddeployment.
+
 Coherent sky interpolation: docs/current-sky-interpolation-2026-11-09.md.
 Previous goal PROGRESS5e301bc98 sharedboot/residency surface and actual778root
 check. Now diagnostic per-node graph wraps original builder without changing

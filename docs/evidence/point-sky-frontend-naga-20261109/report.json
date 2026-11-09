@@ -1,0 +1,393 @@
+{
+  "scope": "Actual controller preparation source + Naga only. Dummy layout adapters; no GPU device, pipeline validation, dispatch, image or FPS.",
+  "records": [
+    {
+      "name": "0-point-sky-firstGather.wgsl",
+      "entryPoint": "pointSkyFirstGatherMain",
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd",
+      "bytes": 13013,
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 512
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 13,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 64
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "naga": "PASS Naga; no GPU pipeline or dispatch executed"
+    },
+    {
+      "name": "1-point-sky-firstRoot.wgsl",
+      "entryPoint": "bodyQueryMain",
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683",
+      "bytes": 53668,
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 512
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 512
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 512
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "naga": "PASS Naga; no GPU pipeline or dispatch executed"
+    },
+    {
+      "name": "2-point-sky-volumeGather.wgsl",
+      "entryPoint": "pointSkyVolumeGatherMain",
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba",
+      "bytes": 16253,
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 512
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 13,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 64
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ],
+      "naga": "PASS Naga; no GPU pipeline or dispatch executed"
+    },
+    {
+      "name": "3-point-sky-resolve.wgsl",
+      "entryPoint": "pointSkyResolveMain",
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359",
+      "bytes": 19820,
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 512
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 12,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 64
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        }
+      ],
+      "naga": "PASS Naga; no GPU pipeline or dispatch executed"
+    },
+    {
+      "name": "4-point-sky-indirect.wgsl",
+      "entryPoint": "indirectMain",
+      "sha256": "74253cf9c991c53f61fb5cf6ac6ce3871cb7a493af9807ecfad5ceaafc9667b7",
+      "bytes": 107921,
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 512
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 512
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 512
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "unfilterable-float"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 80
+              }
+            }
+          ]
+        }
+      ],
+      "naga": "PASS Naga; no GPU pipeline or dispatch executed"
+    }
+  ]
+}

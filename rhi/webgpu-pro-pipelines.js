@@ -326,6 +326,15 @@
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let skyIndirect = null, skyIndirectPreparation = null;
+    let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
+    const settleSkyOwners = async work => {
+      const jobs = [skyIndirect, pointSkyIndirect].filter(Boolean).map(owner => {
+        try { return Promise.resolve(work(owner)); } catch (error) { return Promise.reject(error); }
+      });
+      const results = await Promise.allSettled(jobs);
+      const errors = results.filter(result => result.status === 'rejected').map(result => result.reason);
+      if (errors.length) throw new AggregateError(errors, 'Sky indirect lifecycle failed');
+    };
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
@@ -1005,7 +1014,7 @@
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
-        return Promise.allSettled([skyIndirectPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
+        return Promise.allSettled([skyIndirectPreparation, pointSkyPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
           cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
@@ -1074,9 +1083,56 @@
         if(compilationStopped||activeBank.cloudTransport||activeBank.reliefSourceCapability!=='full')return false;
         return skyIndirect?.encode(request)??false;
       },
-      afterSkyIndirectSubmit(encoder){return skyIndirect?.afterSubmit(encoder)??Promise.resolve();},
-      discardSkyIndirect(encoder){skyIndirect?.discard(encoder);},
-      disposeSkyIndirect(){return skyIndirect?.dispose()??Promise.resolve();},
+      preparePointSkyIndirect({ packInput, bodyRadius, maxResources = 3 } = {}) {
+        if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
+        if (!worldGeometry || activeBank.cloudTransport)
+          return Promise.reject(Error('Point sky indirect requires a clear world bank'));
+        if (typeof packInput !== 'function' || !Number.isFinite(bodyRadius) || bodyRadius <= 0)
+          return Promise.reject(TypeError('Explicit point sky admission policy and body radius required'));
+        if (pointSkyPreparation) {
+          if (pointSkyPolicy.packInput !== packInput || pointSkyPolicy.bodyRadius !== bodyRadius || pointSkyPolicy.maxResources !== maxResources)
+            return Promise.reject(Error('Point sky admission policy already prepared'));
+          return pointSkyPreparation;
+        }
+        const bank = activeBank;
+        const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
+          primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          reliefSourceCapability: bank.reliefSourceCapability,
+          pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+            && primaryWater === false && bank.cloudTransport === false,
+          cooperativeAtmosphere, primarySkyDeferred: cooperativeAtmosphere, pruneStageFunctions: false });
+        pointSkyIndirect = window.EnginePointSkyIndirect.create({ device, canonical,
+          selector: window.EngineWgslModuleSelector, packInput, bodyRadius, maxResources,
+          sceneLayout: sceneBindGroupLayout, sceneLayoutDescriptor,
+          indirectLayout: layoutForPass('indirect'), indirectLayoutDescriptor: { entries: PRO_BUFFER_LAYOUT_ENTRIES.indirect },
+          compile: request => compilerAdmission.enqueue(async () => {
+            const requirePointOpen = () => { requireBankOpen(bank); request.assertOpen?.(); };
+            requirePointOpen();
+            return reportStage(request.label, async () => {
+              if (pipelineCache) return pipelineCache.getCompute(device, { code: request.code, entryPoint: request.entryPoint,
+                bindGroups: request.bindGroups, assertOpen: requirePointOpen });
+              const module = device.createShaderModule({ code: request.code, label: request.label });
+              await assertShaderClean(module); requirePointOpen();
+              return device.createComputePipelineAsync({ layout: request.layout,
+                compute: { module, entryPoint: request.entryPoint }, label: request.label });
+            });
+          }),
+        });
+        pointSkyBank = bank; pointSkyPolicy = { packInput, bodyRadius, maxResources };
+        pointSkyPreparation = pointSkyIndirect.prepare(); return pointSkyPreparation;
+      },
+      encodePointSkyIndirect(request) {
+        if (compilationStopped || activeBank !== pointSkyBank || activeBank.cloudTransport) return false;
+        return pointSkyIndirect?.encode(request) ?? false;
+      },
+      getPointSkyIndirectStatus(){return pointSkyIndirect?.status()??null;},
+      afterSkyIndirectSubmit(encoder){return settleSkyOwners(owner => owner.afterSubmit(encoder));},
+      discardSkyIndirect(encoder){
+        const errors = [];
+        for (const owner of [skyIndirect, pointSkyIndirect]) try { owner?.discard(encoder); } catch (error) { errors.push(error); }
+        if (errors.length) throw new AggregateError(errors, 'Sky indirect discard failed');
+      },
+      disposeSkyIndirect(){return settleSkyOwners(owner => owner.dispose());},
       getSkyIndirectStatus(){return skyIndirect?.status()??null;},
       async ensureOutputDof() {
         return foregroundScope(async () => {

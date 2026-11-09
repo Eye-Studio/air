@@ -49,6 +49,7 @@ test('unsupported source/water/cloud domains reject before generation',()=>{
 test('production bank selection applies the same guarded opt-out to primary and transport sources',()=>{
   const code=readFileSync(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8');
   const guard="pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'";
-  assert.equal(code.split(guard).length,3);
-  assert.equal((code.match(/&& primaryWater === false && bank.cloudTransport === false/g)||[]).length,2);
+  // Transport, canonical primary and optional staged-sky sources share policy.
+  assert.equal(code.split(guard).length,4);
+  assert.equal((code.match(/&& primaryWater === false && bank.cloudTransport === false/g)||[]).length,3);
 });

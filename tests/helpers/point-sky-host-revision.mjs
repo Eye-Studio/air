@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+const sha = text => createHash('sha256').update(text).digest('hex');
+
+// Historical byte authentication only, not retroactive GPU qualification.
+export function restorePrePointSkyHost(source) {
+  source = source.toString().replaceAll('\r\n', '\n');
+  const before = 'b9c644128e722ddcc558f5ab0579724b9bcaf973f28c6020a8afe5099727ae44';
+  if (sha(source) === before || sha(source) === '4c810ba22a0b1aed61c429e2955a40ae9165cf32191764a4af2690617c8f099c') return source;
+  assert.equal(sha(source), '969289e6141287cfe23ba9b53a1e3db3f52bb562436dc0f3c3af980a9e3be070', 'Unreviewed point-sky host');
+  for (const addition of [
+    '          proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)\n            ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;\n',
+    '      preparePointSkyIndirect(options) { return proPipelines.preparePointSkyIndirect(options); },\n      getPointSkyIndirectStatus() { return proPipelines.getPointSkyIndirectStatus(); },\n',
+  ]) {
+    assert.equal(source.split(addition).length, 2); source = source.replace(addition, '');
+  }
+  assert.equal(sha(source), before); return source;
+}

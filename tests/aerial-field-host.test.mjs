@@ -61,6 +61,58 @@ test('sky indirect stays demand-only and uses the central cache for both optiona
   }
 });
 
+test('staged point sky is explicit, pins the source bank and forwards every small stage through central cache', async () => {
+  const calls = [], f = await fixture({ globalRelief: true, pipelineCache: {
+    async getCompute(device, request) { calls.push(request); return {}; },
+  } });
+  const packInput = () => null, groups = [{ entries: ['root-scene'] }, { entries: ['root-output'] }];
+  let creates = 0, encodes = 0, discards = 0, submits = 0, disposes = 0;
+  assert.equal(f.pro.getPointSkyIndirectStatus(), null);
+  assert.equal(f.pro.encodePointSkyIndirect({}), false);
+  f.window.EnginePointSkyIndirect = { create(options) {
+    creates++; assert.equal(options.packInput, packInput); assert.equal(options.bodyRadius, 6371000);
+    assert.ok(options.sceneLayoutDescriptor.entries.length > 0);
+    assert.ok(options.indirectLayoutDescriptor.entries.length > 0);
+    return { async prepare() {
+      for (const entryPoint of ['pointSkyFirstGatherMain', 'bodyQueryMain', 'pointSkyVolumeGatherMain', 'pointSkyResolveMain', 'indirectMain']) {
+        await options.compile({ code: 'point-' + entryPoint, entryPoint, label: entryPoint, bindGroups: groups });
+      }
+    }, encode() { encodes++; return true; }, status: () => ({ ready: true }),
+    discard() { discards++; }, afterSubmit() { submits++; }, dispose() { disposes++; } };
+  } };
+  const request = { packInput, bodyRadius: 6371000 };
+  await Promise.all([f.pro.preparePointSkyIndirect(request), f.pro.preparePointSkyIndirect(request)]);
+  assert.equal(creates, 1);
+  assert.equal(calls.filter(c => c.code.startsWith('point-')).length, 5);
+  for (const c of calls.filter(c => c.code.startsWith('point-'))) assert.equal(c.bindGroups, groups);
+  await assert.rejects(f.pro.preparePointSkyIndirect({ ...request, packInput: () => null }), /already prepared/);
+  assert.equal(f.pro.encodePointSkyIndirect({}), true); assert.equal(encodes, 1);
+  f.pro.discardSkyIndirect({}); const submitted = f.pro.afterSkyIndirectSubmit({});
+  assert.equal(submits, 1, 'Register submitted ownership synchronously before a same-turn discard');
+  await submitted;
+  assert.equal(discards, 1); assert.equal(submits, 1);
+  f.pro.setCloudTransportDemand(true);
+  for (let i = 0; i < 20 && f.pro.getCloudTransportStatus().state !== 'prepared'; i++) await new Promise(resolve => setImmediate(resolve));
+  assert.equal(f.pro.publishCloudTransport(), true);
+  assert.equal(f.pro.encodePointSkyIndirect({}), false, 'Changed bank cannot borrow the clear-source variant');
+  assert.equal(encodes, 1);
+  // Stop also keeps a previously prepared variant out of dispatch.
+  await f.pro.stopCompilation(); assert.equal(f.pro.encodePointSkyIndirect({}), false);
+  await f.pro.disposeSkyIndirect(); assert.equal(disposes, 1);
+  await assert.rejects(f.pro.preparePointSkyIndirect(request), /disposed/);
+});
+
+test('point-sky preparation rejects missing policy/unsupported world without compiling or allocating an owner', async () => {
+  for (const extra of [{ worldGeometry: false }, { cloudTransport: true }]) {
+    const f = await fixture(extra);
+    await assert.rejects(f.pro.preparePointSkyIndirect({ packInput: () => null, bodyRadius: 6371000 }), /clear world/);
+    assert.equal(f.pro.getPointSkyIndirectStatus(), null); await f.pro.stopCompilation();
+  }
+  const f = await fixture({ globalRelief: true });
+  await assert.rejects(f.pro.preparePointSkyIndirect({ bodyRadius: 6371000 }), /admission policy/);
+  assert.equal(f.pro.getPointSkyIndirectStatus(), null); await f.pro.stopCompilation();
+});
+
 test('field is explicit and fully ready before selection; ordinary graph has no field resources', async () => {
   const f = await fixture(), { pro } = f;
   assert.equal(pro.getAerialFieldRuntime(), null);

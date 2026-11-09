@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePrePointSkyHost} from './point-sky-host-revision.mjs';
 const sha=text=>createHash('sha256').update(text).digest('hex');
 // Historical source authentication only, not retroactive runtime qualification.
 export function restorePreSkyIndirectHost(source){
-  source=source.toString().replaceAll('\r\n','\n');
+  source=restorePrePointSkyHost(source);
   const before='4c810ba22a0b1aed61c429e2955a40ae9165cf32191764a4af2690617c8f099c';
   if(sha(source)===before)return source;
   assert.equal(sha(source),'b9c644128e722ddcc558f5ab0579724b9bcaf973f28c6020a8afe5099727ae44','Unreviewed sky indirect host');

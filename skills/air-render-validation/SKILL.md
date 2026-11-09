@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Staged sky host lifecycle: `../../docs/point-sky-frontend-2026-11-09.md`.
+Controller/pro/targets/RHI actual-source tests must cover final-upload snapshot
+ordering, same-turn submit/discard, source-bank isolation, cap/canonical fallback
+and both-fence quarantine. Prior full5631PASS/1guardcountFAIL then final5632PASS;
+five actualprepare WGSL modules pass Naga only, not newfrontend GPU/FPS. Exact
+RHI source reversal authenticates old evidence; never repin it as new execution.
+
 Current sky off-node gate: `../../docs/current-sky-interpolation-2026-11-09.md`.
 Retain source-derived per-point reference AND interpolated HDR, actual room
 weights, exactfallback markers and known-lit energies. All-black exact/lookup

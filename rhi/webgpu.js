@@ -1466,6 +1466,8 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
+          proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
+            ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
           targets.dispatchProRender(
             encoder,
             proPipelines,
@@ -1487,6 +1489,8 @@ async function createWebGPURHI(canvas, {
       },
       prepareSkyIndirect(qualification) { return proPipelines.prepareSkyIndirect(qualification); },
       getSkyIndirectStatus() { return proPipelines.getSkyIndirectStatus(); },
+      preparePointSkyIndirect(options) { return proPipelines.preparePointSkyIndirect(options); },
+      getPointSkyIndirectStatus() { return proPipelines.getPointSkyIndirectStatus(); },
       async prepareRocketPlume(){
         mutableRigidResources();
         if(!rocketPlumePreparation)rocketPlumePreparation=onStage('Rocket plume',

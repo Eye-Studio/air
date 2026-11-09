@@ -5,6 +5,16 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Staged sky frontend: `../../docs/point-sky-frontend-2026-11-09.md`.
+New point-sky indirect controller reuses bounded producer, requires explicit
+trusted admission callback, snapshots final uploaded512B frame and actual scene
+epoch buffers. Central compiler/cache gets exact per-stage layouts; bank identity
+gates dispatch. Register submit synchronously; both producer/domain fences must
+retire before reuse, quarantine failed fence until loss. Partial encode requires
+whole-encoder discard, no fallback/retry. Explicit API only, no scene/default/
+native/GPUfrontend/FPS admission. Exact fallback consumer is still large; small
+producer stages do NOT prove fast startup. Five actual prepare modules NagaPASS.
+
 Actual storage epochs: `../../docs/scene-geometry-epochs-2026-11-09.md`.
 Scene-buffer owner advances opaque immutable tokens BEFORE every active terrain/
 relief write, including point rebases and failed attempts. Inactive preparation

@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Staged sky frontend: `docs/point-sky-frontend-2026-11-09.md`.
+Bounded point producer->G2consumer, explicit trusted policy, central compile/cache,
+actual final uniforms/geometry epochs, synchronous submit and both-fence lifetime.
+No defaultscene or newfrontend GPU/native/FPS activation; exact fallback remains
+a large consumer and requires actual driver/cost qualification.
 Coherent sky off-node sampling: `docs/current-sky-interpolation-2026-11-09.md`.
 Source-derived diagnostic per-ray graph, actual ETOPO3floor/1024rays/18daylight
 cases; cosine/room errors<.102%, actual black GPU output rejects. Fractional
