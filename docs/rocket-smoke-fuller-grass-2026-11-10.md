@@ -70,7 +70,19 @@ SHA256032ff924bfefa320d75d8c2f8c206cca7e6f21fa8acbd38aeed7dc715a5e100f.
 Tests authenticate it and reconstruct actual smoke HDR centers and grass depth
 coverage. Build/full-suite/delivery follow-up belongs in this document.
 
-## Limits
+## Delivery And Provenance
+
+Web runtime e11d2d3a4b9cf5e3106529188c41938cde593d14 is published by successful
+deployment42720204103. Independent public HTTPS and trusted localhost4173
+verification passed against that exact revision. Selected build passed240.2s;
+selected Node suite3443PASS/41skip/0fail. Public/local receipts are retained in
+docs/evidence/rocket-smoke-fuller-grass-20261110/.
+
+Native host/emitter/profile changes described above belong to coordinator
+commit456302d29, NOT the selected public release. Shared Rust/WASM and browser
+smoke/grass are in that release; this does not establish native feature parity.
+
+## Remaining Limits
 
 No inter-kernel light extinction, smoke casting geometry shadows, multiple
 scattering, volumetric refraction or full fluid solver. Planet eclipse is not

@@ -6,12 +6,14 @@ import { RENDER_TICK_SOURCE_PINS, restorePreRenderTickSource, hasRenderTickSourc
   HISTORICAL_INDIRECT_TICK, restoreHistoricalIndirectTick } from './helpers/render-tick-source-revision.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restorePreSkyIndirectHost} from './helpers/sky-indirect-host-revision.mjs';
+import {restoreLegacyRocketRenderer} from './helpers/rocket-render-host-revision.mjs';
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 for (const [path, pins] of Object.entries(RENDER_TICK_SOURCE_PINS)) {
   test(`historical source only: exact whole-file tick reversal and drift rejection: ${path}`, async () => {
     const raw = (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
-    const current=path==='rhi/webgpu.js'?restorePreSkyIndirectHost(raw):raw;
+    const current=path==='rhi/webgpu.js'?restorePreSkyIndirectHost(raw):
+      path==='native/src/gfx/renderer.rs'?restoreLegacyRocketRenderer(raw):raw;
     if(path==='rhi/webgpu.js')assert.throws(()=>restorePreSkyIndirectHost(raw+'\n// drift\n'),/Unreviewed/);
     assert.equal(sha(current), pins.after);
     const previous = restorePreRenderTickSource(path, current);

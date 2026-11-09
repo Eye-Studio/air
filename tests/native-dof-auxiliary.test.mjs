@@ -15,6 +15,7 @@ const expected = [
   ['full', { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: true }],
   ['lab', { maxSpheres: 32, worldGeometry: false, primaryWater: false, lineLighting: true }],
   ['world-dry', { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false }],
+  ['world-dry-lit', { maxSpheres:32,worldGeometry:true,primaryWater:false,lineLighting:true,orbitalGeometry:false }],
   ['world-dry-relief', { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false, globalRelief: true, reliefSourceCapability: 'overview-v1' }],
   ['world-water', { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: false }],
   ['forest', { maxSpheres:32, worldGeometry:true, orbitalGeometry:false, primaryWater:false, lineLighting:false }],

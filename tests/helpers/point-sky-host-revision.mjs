@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { restorePreStaticSunShadowHost } from './static-sun-shadow-host-revision.mjs';
+import { restoreCompilerDetailHost } from './rocket-render-host-revision.mjs';
 const sha = text => createHash('sha256').update(text).digest('hex');
 
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
+  source = restoreCompilerDetailHost(source);
   source = restorePreStaticSunShadowHost(source);
   const solarFog=`        localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
           sourceRadiance:[0,0,0]});`;

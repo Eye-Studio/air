@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { assertBoxSourceRevision } from './box-source-revision.mjs';
 import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './render-tick-source-revision.mjs';
+import {restoreCompilerDetailHost} from './rocket-render-host-revision.mjs';
 
 const root = new URL('../../docs/evidence/optical-receiver-domain-live-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root)));
@@ -37,6 +38,7 @@ assert.equal(normalize(await readFile(new URL('../../' + domainPath, import.meta
  * for source authentication only. Other listed optical revisions advance to
  * their separately GPU-requalified snapshot; future edits still fail closed. */
 export async function assertRequalifiedOpticalSource(path, current, archived) {
+  if(path==='rhi/webgpu-pro-pipelines.js')current=restoreCompilerDetailHost(normalize(current));
   if (normalize(current) === normalize(archived)) return;
   // Tick reversal authenticates historical source only; it adds no GPU claim.
   if (hasRenderTickSourceRevision(path)) {

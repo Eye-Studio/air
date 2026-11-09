@@ -26,6 +26,22 @@ test('all 74 historical files and eight source pins authenticate with exact revi
   for (const pin of index.sources) {
     let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
     if (pin.path === 'native/tools/assemble-shaders.mjs') {
+      const litProfile = `  Object.freeze({
+    id: 'world-dry-lit',
+    params: Object.freeze({
+      maxSpheres: MAX_SPHERES,
+      worldGeometry: true,
+      primaryWater: false,
+      lineLighting: true,
+      orbitalGeometry: false,
+    }),
+  }),
+`;
+      assert.equal(source.split(litProfile).length, 2);
+      source = source.replace(litProfile, '');
+      const litPlume = 'createRocketPlumeWGSL({metricDepth:true,litSmoke:true})';
+      assert.equal(source.split(litPlume).length, 2);
+      source = source.replace(litPlume, 'createRocketPlumeWGSL({metricDepth:true})');
       const prepared="createLocalFogComposeWGSL({preparedView:true})";
       assert.equal(source.split(prepared).length,2,'exact prepared fog opt-in');
       source=source.replace(prepared,'createLocalFogComposeWGSL()');
@@ -53,6 +69,14 @@ test('all 74 historical files and eight source pins authenticate with exact revi
       }
     }
     if (pin.path === 'native/build.rs') {
+      for (const [after, before] of [
+        ['assert_eq!(profiles.len(), 6);', 'assert_eq!(profiles.len(), 5);'],
+        ['"world-dry" | "world-dry-lit"', '"world-dry"'],
+        ['id != "forest" && id != "world-dry-lit"', 'id != "forest"'],
+      ]) {
+        assert.equal(source.split(after).length, 2);
+        source = source.replace(after, before);
+      }
       const prepared=', "../shaders/webgpu/local-fog-ray.mjs"';
       assert.equal(source.split(prepared).length,2,'exact prepared fog dependency');
       source=source.replace(prepared,'');
@@ -83,6 +107,22 @@ test('all 74 historical files and eight source pins authenticate with exact revi
       source = source.replace(call, '');
     }
     if(pin.path==='native/src/gfx/shader_profile.rs'){
+      const testStart='    #[test]\n    fn rocket_reserves_dry_lighting_before_lamps_are_uploaded()';
+      const a=source.indexOf(testStart), b=source.indexOf('    #[test]\n',a+testStart.length);
+      assert.ok(a>0&&b>a);
+      source=source.slice(0,a)+source.slice(b);
+      for(const [after,before] of [
+        ['    WorldDryLit,\n',''],
+        ['        } else if scene.kind() == GameSceneKind::Rocket {\n            Self::WorldDryLit\n',''],
+        ['            Self::WorldDryLit => "world-dry-lit",\n',''],
+        ['(GameSceneKind::Rocket, ShaderProfile::WorldDryLit)', '(GameSceneKind::Rocket, ShaderProfile::WorldDry)'],
+      ]){
+        assert.equal(source.split(after).length,2);
+        source=source.replace(after,before);
+      }
+      const variant='            ShaderProfile::WorldDryLit,\n';
+      assert.equal(source.split(variant).length,3);
+      source=source.replaceAll(variant,'');
       // Exact reviewed Forest enum/CPU topology admission evolution. Old profile
       // WGSL remains compared literally below; this grants no new native GPU claim.
       assert.equal(sha(source),'e92c64b3e8d16e9c33d1522fada529dda263d01d43720133f45fdc7c18afd25b');

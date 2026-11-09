@@ -65,6 +65,7 @@ test('actual native assembler admits only world Direct, retaining guarded small-
     const admitted = new Set([
       'ray-staged/direct-prepare.wgsl',
       'ray-profiles/world-dry/direct-prepare.wgsl',
+      'ray-profiles/world-dry-lit/direct-prepare.wgsl',
       'ray-profiles/world-dry-relief/direct-prepare.wgsl',
       'ray-profiles/world-water/direct-prepare.wgsl',
       'ray-profiles/forest/direct-prepare.wgsl',
@@ -77,7 +78,7 @@ test('actual native assembler admits only world Direct, retaining guarded small-
         assert.deepEqual(strip(actual), strip(previous), `${file}: only declared primary-sky admission differs`);
         continue;
       }
-      const worldDirect = /^(ray-staged|ray-profiles\/(?:world-(dry(?:-relief)?|water)|forest))\/direct-/.test(file);
+      const worldDirect = /^(ray-staged|ray-profiles\/(?:world-(dry(?:-relief|-lit)?|water)|forest))\/direct-/.test(file);
       if (!worldDirect) {
         assert.equal(actual, previous, `${file}: lab/non-Direct/manifest remains byte-identical`);
         if (file.endsWith('.wgsl')) assert.ok(!actual.includes(helper), `${file}: no helper`);

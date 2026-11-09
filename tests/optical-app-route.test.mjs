@@ -93,7 +93,7 @@ test('packed membership cuts optical transport history on culling, not camera-re
     return vm.runInNewContext(`(() => { ${lights} ${objects} ${key}
       return { key: physicalTransportKey, membership: opticalMembership,
         counts: [lineLightOutIndex, outIndex, boxOutIndex], localX: centers[0] }; })()`, {
-      opticalActive, sceneMode: 'lab-room', renderOrigin: point(x), sceneObjects, spheres,
+      opticalActive, sceneMode: 'lab-room', rocketWorld: null, renderOrigin: point(x), sceneObjects, spheres,
       MAX_LINE_LIGHTS: 8, MAX_SPHERES: 32, MAX_BOXES: 32, PLAYER_INDEX: 0, hidePlayerSphere: true,
       sphereMotionValid: false, presentedSphereWorld: null, enableReflections: true,
       showCharacterLayer: debug, playerCtrl: { getHitboxDebugState: () => debug ? { center: point(x), radius: debugRadius } : null },

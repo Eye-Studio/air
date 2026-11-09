@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {restoreUnpreparedFogHost} from './prepared-fog-revision.mjs';
 import {restoreStandardGrassHost} from './dense-grass-host-revision.mjs';
+import {restoreLegacyPlumeHost} from './rocket-render-host-revision.mjs';
 // Exact reviewed optional cascade diff, not a requalification of old GPU work.
 export const CASCADED_SUN_SHADOW_HOST_REVERSALS=[
   [
@@ -41,7 +42,7 @@ export const CASCADED_SUN_SHADOW_HOST_REVERSALS=[
   ]
 ];
 export function restorePreCascadedSunShadowHost(source){
- source=restoreUnpreparedFogHost(restoreStandardGrassHost(source));
+ source=restoreUnpreparedFogHost(restoreStandardGrassHost(restoreLegacyPlumeHost(source)));
  if(!/cascadedSunShadows/.test(source))return source;
  for(const [after,before]of CASCADED_SUN_SHADOW_HOST_REVERSALS){
   assert.equal(source.split(after).length,2,'Unreviewed cascaded Sun shadow host boundary');source=source.replace(after,before);
