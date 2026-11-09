@@ -1,0 +1,221 @@
+{
+  "order": [
+    "classify",
+    "traceLane",
+    "viewGather",
+    "viewRoot",
+    "volumeGather",
+    "sunRoot",
+    "resolve"
+  ],
+  "maxPixels": 4096,
+  "maxLanes": 16384,
+  "state": {
+    "binding": "3:4",
+    "bytes": 1245184,
+    "pixelStride": 48,
+    "laneStride": 64,
+    "laneOffset": 196608,
+    "pixelFields": {
+      "diffuse": 0,
+      "staged": 16,
+      "meta": 32
+    },
+    "laneFields": {
+      "origin": 0,
+      "direction": 16,
+      "radiance": 32,
+      "meta": 48
+    },
+    "pixelMeta": [
+      "tag",
+      "activeGI",
+      "validOutput",
+      "reserved"
+    ],
+    "laneMeta": [
+      "tag",
+      "needsSky",
+      "completed",
+      "reserved"
+    ],
+    "laneStates": {
+      "pendingTrace": [
+        0,
+        0
+      ],
+      "exactFallback": [
+        1,
+        0
+      ],
+      "completed": [
+        0,
+        1
+      ]
+    },
+    "laneStateSemantics": "needsSky/completed: classify writes pendingTrace; only traceLane may publish exactFallback or completed."
+  },
+  "tile": {
+    "binding": "2:8",
+    "bytes": 32,
+    "origin": "view-local pixels",
+    "fields": {
+      "origin": 0,
+      "size": 8,
+      "tag": 16
+    }
+  },
+  "queries": {
+    "stride": 32,
+    "originOffset": 0,
+    "directionOffset": 16,
+    "resultStride": 4,
+    "readyStride": 4,
+    "admissionBytes": 16,
+    "maxView": 16384,
+    "maxSun": 196608,
+    "units": "render-relative metres; F32 metric root, finite negative miss",
+    "distinctBuffers": [
+      "viewQueries",
+      "viewResults",
+      "viewReady",
+      "viewAdmission",
+      "sunQueries",
+      "sunResults",
+      "sunReady",
+      "sunAdmission"
+    ],
+    "readiness": "Nonzero matching request tag; NOT completion. Separate ordered root dispatch establishes completion."
+  },
+  "dependencies": {
+    "classify": [],
+    "traceLane": [
+      "classify"
+    ],
+    "viewGather": [
+      "traceLane"
+    ],
+    "viewRoot": [
+      "viewGather"
+    ],
+    "volumeGather": [
+      "viewRoot"
+    ],
+    "sunRoot": [
+      "volumeGather"
+    ],
+    "resolve": [
+      "classify",
+      "traceLane",
+      "viewRoot",
+      "sunRoot"
+    ]
+  },
+  "dispatch": {
+    "classify": "ceil(pixels/64)",
+    "traceLane": "ceil(4*pixels/64)",
+    "viewGather": "ceil(4*pixels/64)",
+    "viewRoot": "ceil(4*pixels/64)",
+    "volumeGather": "ceil(4*pixels/64)",
+    "sunRoot": "ceil(48*pixels/64)",
+    "resolve": "ceil(pixels/64)"
+  },
+  "bindings": {
+    "classify": {
+      "0:0": "scene:0",
+      "1:0": "indirect:0",
+      "1:1": "indirect:1",
+      "1:2": "indirect:2",
+      "1:3": "indirect:3",
+      "1:8": "indirect:8",
+      "2:8": "tile",
+      "3:4": "state"
+    },
+    "traceLane": {
+      "0:0": "scene:0",
+      "0:1": "scene:1",
+      "0:2": "scene:2",
+      "0:3": "scene:3",
+      "0:5": "scene:5",
+      "0:6": "scene:6",
+      "0:7": "scene:7",
+      "0:8": "scene:8",
+      "0:9": "scene:9",
+      "0:11": "scene:11",
+      "0:12": "scene:12",
+      "0:13": "scene:13",
+      "0:14": "scene:14",
+      "0:15": "scene:15",
+      "0:16": "scene:16",
+      "0:17": "scene:17",
+      "0:18": "scene:18",
+      "2:0": "field",
+      "2:1": "domain",
+      "2:8": "tile",
+      "3:4": "state"
+    },
+    "viewGather": {
+      "0:0": "scene:0",
+      "2:8": "tile",
+      "3:0": "viewQueries",
+      "3:2": "viewReady",
+      "3:3": "viewAdmission",
+      "3:4": "state"
+    },
+    "viewRoot": {
+      "0:0": "scene:0",
+      "0:16": "scene:16",
+      "0:18": "scene:18",
+      "3:0": "viewQueries",
+      "3:1": "viewResults",
+      "3:2": "viewReady",
+      "3:3": "viewAdmission"
+    },
+    "volumeGather": {
+      "0:0": "scene:0",
+      "2:2": "viewResults",
+      "2:3": "viewReady",
+      "2:4": "viewAdmission",
+      "2:8": "tile",
+      "3:0": "sunQueries",
+      "3:2": "sunReady",
+      "3:3": "sunAdmission",
+      "3:4": "state"
+    },
+    "sunRoot": {
+      "0:0": "scene:0",
+      "0:16": "scene:16",
+      "0:18": "scene:18",
+      "3:0": "sunQueries",
+      "3:1": "sunResults",
+      "3:2": "sunReady",
+      "3:3": "sunAdmission"
+    },
+    "resolve": {
+      "0:0": "scene:0",
+      "1:9": "indirect:9",
+      "2:2": "viewResults",
+      "2:3": "viewReady",
+      "2:4": "viewAdmission",
+      "2:5": "sunResults",
+      "2:6": "sunReady",
+      "2:7": "sunAdmission",
+      "2:8": "tile",
+      "3:4": "state"
+    }
+  },
+  "rootPipelineReuse": [
+    "viewRoot",
+    "sunRoot"
+  ],
+  "hostRequirements": [
+    "Immutable scene, camera/F64 render origin, field/domain and tile snapshots until queue completion.",
+    "Fresh nonzero tag per execution; zero state metadata/readiness and NaN-poison roots/output before execution.",
+    "Allocate full fixed state; count=view lanes or Sun slots, viewport=tile.size; dispatch bounded by max counts.",
+    "Separate ordered dispatches; no publication of missing/stale/nonfinite dependencies. Discard entire failed encoder.",
+    "Queue-fence all resources before reuse/disposal; never alias view/Sun buffers or input/output images.",
+    "G0 retains actual terrain/relief and canonical camera precision reference; G1 formats/layout unchanged.",
+    "G2 field is phase-free RGBA32F unfilterable texture plus exact admitted 80B domain. No new domain qualification."
+  ],
+  "activation": "Source-only prototype; no host activation, GPU compilation/execution, numeric, visual or performance acceptance."
+}

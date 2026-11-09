@@ -1,0 +1,18 @@
+{
+  "scope": "Failed bounded full staged-controller pipeline preparation. No consumer dispatch occurred.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-full-controller-1' -InputDirectory controller",
+  "childPid": 32112,
+  "wrapperSession": 67485,
+  "wrapperExitCode": 1,
+  "terminalReason": "Owned GPU wall cap 120s",
+  "wallLimitSeconds": 120,
+  "jobMemoryLimitGiB": 6,
+  "freePhysicalMemoryFloorGiB": 4,
+  "artifactLimitMiB": 256,
+  "completedUniquePipelines": 4,
+  "consumerPreparationCompleted": false,
+  "consumerDispatchOccurred": false,
+  "outputReportExists": false,
+  "childAbsentOnCoordinatorRecheck": true,
+  "limits": "Exact child exit code and elapsed duration were not retained. The compiling marker spans shader module creation, compilation info and async pipeline creation; it does not identify the stalled subphase. Source snapshots are the actual initial run, before later diagnostic acceptance/cleanup repairs."
+}

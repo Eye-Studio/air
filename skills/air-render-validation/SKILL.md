@@ -3,6 +3,19 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Indirect driver split: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
+Retain failed120s full-consumer archive and slow six-stage result; never promote
+either as fast startup. Distinguish module/info from async pipeline creation
+with per-subphase progress. Compile actual layouts, reuse only identical code,
+entrypoint AND descriptors. Diagnostic field coverage requires poisoned RGB with
+preserved completion alpha, exact fallback unaffected, known-lit energy and
+accuracy gates. Repaired diagnostic controls are not retrospectively GPU-tested.
+Ten-stage initial smoke rejected (static Sphere[32] fixture underallocated).
+Shared packing reserves full capacity, counts stay live; persist scope errors
+on failed assertions. Corrected1pixel sky/omission/noGI smoke passes/errors0 but
+has two nonlit hits, not a lit-hit root witness. Require that and missing-hitRoot control
+before hit-path acceptance; no cold/FPS claim.
+
 Staged sky host lifecycle: `../../docs/point-sky-frontend-2026-11-09.md`.
 Controller/pro/targets/RHI actual-source tests must cover final-upload snapshot
 ordering, same-turn submit/discard, source-bank isolation, cap/canonical fallback

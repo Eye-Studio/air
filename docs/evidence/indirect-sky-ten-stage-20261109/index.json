@@ -1,0 +1,165 @@
+{
+  "scope": "Retained actual ten-stage run; scope and acceptance per process receipt",
+  "files": {
+    "adapter.json": {
+      "bytes": 178,
+      "sha256": "e1b984a805440978c05be395e4be20f41f7b4abdb04a5dce97dde7c6b104d94c"
+    },
+    "classify-request.json": {
+      "bytes": 1884,
+      "sha256": "b875dca472d035f5aea032781aa3c987255a4203519e72e6bbbf55f42bd27327"
+    },
+    "classify.wgsl": {
+      "bytes": 19624,
+      "sha256": "d9c776ad86cb7af427d12cf2e2808c6c8e9229d808cc94a15f255e2b9401b374"
+    },
+    "completed.json": {
+      "bytes": 17875,
+      "sha256": "8a888440218e1e3a3fa754086c79b3dd15b35a9f0dc486acf938f52ae4b3323e"
+    },
+    "hitGather-request.json": {
+      "bytes": 1298,
+      "sha256": "5c074f3e4647db588eff2cc2a016e8730203aa798253a228cd40570c1c2148ff"
+    },
+    "hitGather.wgsl": {
+      "bytes": 13930,
+      "sha256": "32ff267a1f3acc4e4eb3c44498f7458e0d237f53be049102059c8644d938a1b5"
+    },
+    "hitResolve-request.json": {
+      "bytes": 1748,
+      "sha256": "b11bc54c0f092fc9a9f801500c5efb96d80ed1f83430de0b5f336c3a7013fca3"
+    },
+    "hitResolve.wgsl": {
+      "bytes": 28112,
+      "sha256": "79701121bd95cb97e1aedb884e30bbaa81931a8ed2b84f99f2a79ce2a508c97c"
+    },
+    "hitRoot-request.json": {
+      "bytes": 1409,
+      "sha256": "4d38f887ac7d76d66142e12d40dd176ea67897001bba12976efd8cd50bb2e2a7"
+    },
+    "hitRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "manifest.json": {
+      "bytes": 6818,
+      "sha256": "565b23503053ad97f023ecfc06230a345cc7940b7fb3ce10a68c98eec3185b97"
+    },
+    "process-receipt.json": {
+      "bytes": 1018,
+      "sha256": "5cf5d0bd618923fd63633b9940b6c254626d9a97666d274edee8701dd6cddef9"
+    },
+    "progress.json": {
+      "bytes": 34,
+      "sha256": "8adbeff59396e06489763b09e1715a21be16376a00884a0e6bd0d934c3953da8"
+    },
+    "report.json": {
+      "bytes": 26544,
+      "sha256": "09fe8e07157475fe42b34a238a55738cca1312249f2171f274f36c944703d3f8"
+    },
+    "resolve-request.json": {
+      "bytes": 2070,
+      "sha256": "fc87bbe6033df24d6b38160f65274ec75c04f95b17ba3a2cc1722a44d388a6fa"
+    },
+    "resolve.wgsl": {
+      "bytes": 21212,
+      "sha256": "e0d768c544656387a4df6cbdbb58536196ae7d0d6f3feed5136767af27263c58"
+    },
+    "smoke-active-validation.json": {
+      "bytes": 21,
+      "sha256": "3d4d1882d511178cb26d1a2758d06638482d2ecc6186c9e22562e88d2d974b77"
+    },
+    "smoke-active.json": {
+      "bytes": 1593,
+      "sha256": "b6e85bfa52cfcf819fd8204d74341949a6efdccbe6b3243c60b6c74040a715ea"
+    },
+    "smoke-fixture.json": {
+      "bytes": 290289,
+      "sha256": "02b645026a2cda162ea76114404c348a81eb5d33e7bf47c81d2d965cbc2d4bd4"
+    },
+    "smoke-frame.json": {
+      "bytes": 934,
+      "sha256": "162d4da340483d9118e5564ce5ecb9237264cf9272760e7d2d9bbd2b2da291cf"
+    },
+    "smoke-missing-sun-root-validation.json": {
+      "bytes": 21,
+      "sha256": "3d4d1882d511178cb26d1a2758d06638482d2ecc6186c9e22562e88d2d974b77"
+    },
+    "smoke-missing-sun-root.json": {
+      "bytes": 1568,
+      "sha256": "1adc505437e3295a8be12a41ff2c3a9a47b44037c3d8c9d492fbf8b06c7a02bf"
+    },
+    "smoke-no-gi-validation.json": {
+      "bytes": 21,
+      "sha256": "3d4d1882d511178cb26d1a2758d06638482d2ecc6186c9e22562e88d2d974b77"
+    },
+    "smoke-no-gi.json": {
+      "bytes": 1317,
+      "sha256": "b28987616a6b93a5616e4186e2adeb32e57c2bf2e6fb037b92405f223fa19028"
+    },
+    "smoke-results.json": {
+      "bytes": 5176,
+      "sha256": "2dbb9d99fa810c5a32ca33fa37dbece062fcc9e5d762a0f508c260acf1d32dba"
+    },
+    "source-shaders__webgpu__indirect-sky-continuation.mjs": {
+      "bytes": 28833,
+      "sha256": "a7f4de53bbaecbcce4517f91684ab25edc0df91080fe8ad091999d6531cf7fe9"
+    },
+    "source-tools__compile-indirect-sky-continuation.mjs": {
+      "bytes": 6102,
+      "sha256": "3cb8510c1924247f6ec51406460718c913be2e964e3d4771d8eaf3b7e0d2be64"
+    },
+    "source-tools__helpers__controlled-scene-buffers.mjs": {
+      "bytes": 766,
+      "sha256": "8e58071f33e35ca9703b49bcf0f31e72c8f35cc3f410fa6be27d3ecb6e93fe5b"
+    },
+    "source-tools__helpers__indirect-sky-continuation-smoke.mjs": {
+      "bytes": 8248,
+      "sha256": "ea835e47a9fb2868128d8695f95d6d46fc5cedaf96465f22ef1e8e352eae5714"
+    },
+    "source-tools__point-sky-controller-gpu.mjs": {
+      "bytes": 17436,
+      "sha256": "c6b76ff7830bd6eb546a6ae03988cb9e4fa18bf2bdcc694896294a616adfc7e7"
+    },
+    "sunRoot-request.json": {
+      "bytes": 1409,
+      "sha256": "4d38f887ac7d76d66142e12d40dd176ea67897001bba12976efd8cd50bb2e2a7"
+    },
+    "sunRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "traceLane-request.json": {
+      "bytes": 3357,
+      "sha256": "8fde13c34dd421791b14bf39f68df939d5876160cb70aeca0f4d3da8d3e4d07a"
+    },
+    "traceLane.wgsl": {
+      "bytes": 90341,
+      "sha256": "e58ace51dfed21548e73a3966f5e3c23422afc50d9b387fa6e5cddb8891c629b"
+    },
+    "viewGather-request.json": {
+      "bytes": 1299,
+      "sha256": "c01581e7b67b649d94932a09cfbe38963da4db2f8b54c4dea7679cdb6387a44d"
+    },
+    "viewGather.wgsl": {
+      "bytes": 12736,
+      "sha256": "6017f9d711d7d28fdd9b41336e9c51935fa5a8212a789af72ec2a3afcab1bc08"
+    },
+    "viewRoot-request.json": {
+      "bytes": 1409,
+      "sha256": "4d38f887ac7d76d66142e12d40dd176ea67897001bba12976efd8cd50bb2e2a7"
+    },
+    "viewRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "volumeGather-request.json": {
+      "bytes": 1829,
+      "sha256": "94013ab7970445a980e182a60695963fa86300e157a3f6352e9b0bbc9daf18f4"
+    },
+    "volumeGather.wgsl": {
+      "bytes": 15911,
+      "sha256": "e21c10742ee81c3938c725d720ad7592940fd233bf18c4359cf18de2f3aea93d"
+    }
+  }
+}

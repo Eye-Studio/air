@@ -1,0 +1,92 @@
+{
+  "entryPoint": "indirectSkyVolumeGatherMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": [
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 8,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 32
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 1769472
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": "e21c10742ee81c3938c725d720ad7592940fd233bf18c4359cf18de2f3aea93d"
+}

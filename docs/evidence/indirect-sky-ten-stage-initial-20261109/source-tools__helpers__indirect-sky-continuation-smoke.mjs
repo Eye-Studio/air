@@ -1,0 +1,115 @@
+import assert from 'node:assert/strict';
+import {buildCurrentSkyInterpolationFixture} from './current-sky-interpolation-fixture.mjs';
+import {decodeHalf} from '../dof-prefilter-gpu.mjs';
+
+/** Controlled actual-surface dispatch checks, not a canonical transport oracle. */
+export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,contracts,save}) {
+  const fixture=await buildCurrentSkyInterpolationFixture(), {scene,metadata:m}=fixture;
+  const owned=[], resources=new Map(), results=[];
+  const own=x=>(owned.push(x),x);
+  const buffer=(data,usage)=>{
+    const b=own(device.createBuffer({size:typeof data==='number'?data:data.byteLength,usage}));
+    if(typeof data!=='number')device.queue.writeBuffer(b,0,data);
+    return b;
+  };
+  try {
+  const rw=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC;
+  const uniform=data=>buffer(data,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+  const {geometry}=scene, spheres=new Float32Array(geometry.spheres.length*16), boxes=new Float32Array(geometry.boxes.length*24);
+  geometry.spheres.forEach((s,i)=>spheres.set([...s.center,s.radius,...s.color,s.reflectivity,s.roughness,s.emission,0,0,...s.center,0],i*16));
+  geometry.boxes.forEach((b,i)=>boxes.set([...b.center,b.half[0],...b.axis_x,b.half[1],...b.axis_y,b.half[2],
+    ...b.axis_z,b.reflectivity,...b.color,b.roughness,b.material_type,0,0,0],i*24));
+  const frame=fixture.frames[3].slice(), receiver=m.surface.receivers[2];
+  const distance=Math.hypot(...receiver.position);
+  frame[0]=1;frame[1]=1;frame[27]=geometry.spheres.length;frame[31]=geometry.boxes.length;frame[63]=1;frame[123]=1;
+  frame.set(receiver.position.map(v=>v/distance),72);
+  await save('smoke-fixture.json',{receiver,surface:m.surface,scope:'Fresh actual ETOPO surface/house/props; controlled floor G-buffer. No full camera image or canonical numerical oracle.'});
+  await save('smoke-frame.json',Array.from(frame));
+  const frameBuffer=uniform(frame);
+  resources.set('scene:0',frameBuffer);
+  for(const [binding,data] of [[1,spheres],[6,boxes],[16,scene.terrain],[18,scene.relief],
+    ...[7,12,17].map(b=>[b,new Float32Array(128)])])resources.set('scene:'+binding,buffer(data,rw));
+  const dummy=own(device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
+  device.queue.writeTexture({texture:dummy},new Uint8Array([90,105,65,255]),{bytesPerRow:4},[1,1]);
+  const sampler=device.createSampler({minFilter:'linear',magFilter:'linear'});
+  for(const e of contracts.sceneLayout)if(!resources.has('scene:'+e.binding))resources.set('scene:'+e.binding,e.binding===2?sampler:dummy.createView());
+  const targets=new Map();
+  for(const b of contracts.bindings.indirect) {
+    const t=own(device.createTexture({size:[1,1],format:b===0?'rgba32float':'rgba16float',
+      usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC}));
+    targets.set(b,t);resources.set('indirect:'+b,t.createView());
+  }
+  const words=new Map([[0,0],[.5,0x3800],[1,0x3c00],[-1,0xbc00],[7.25,0x4740]]);
+  const write=(b,v)=>device.queue.writeTexture({texture:targets.get(b)},b===0?new Float32Array(v):new Uint16Array(v.map(x=>{
+    assert.ok(words.has(x));return words.get(x);
+  })),{bytesPerRow:b===0?16:8},[1,1]);
+  write(0,[...m.surface.up,distance]);write(1,[.5,.5,.5,0]);write(2,[1,0,1,-1]);write(3,[0,0,0,0]);
+  resources.set('state',buffer(graph.manifest.state.bytes,rw));
+  resources.set('tile',uniform(new Uint32Array([0,0,1,1,1,0,0,0])));
+  // Unsupported domain forces the exact continuation; this does not admit a new field.
+  resources.set('domain',uniform(new Float32Array(20)));
+  const field=own(device.createTexture({size:[1,1],format:'rgba32float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
+  device.queue.writeTexture({texture:field},new Float32Array(4),{bytesPerRow:16},[1,1]);resources.set('field',field.createView());
+  const kinds=[['view',4],['sun',48],['hit',8]];
+  for(const [name,count] of kinds) {
+    resources.set(name+'Queries',buffer(count*32,rw));
+    resources.set(name+'Results',buffer(count*4,rw));
+    resources.set(name+'Ready',buffer(count*4,rw));
+    resources.set(name+'Admission',uniform(new Uint32Array([count,1,1,1])));
+  }
+  const groups=new Map();
+  for(const s of graph.stages)groups.set(s.id,s.bindGroups.map((layout,i)=>device.createBindGroup({
+    layout:pipelines.get(s.id).getBindGroupLayout(i),entries:layout.entries.map(e=>{
+      const role=s.resources[`${i}:${e.binding}`],value=resources.get(role);assert.ok(value,role);
+      return {binding:e.binding,resource:e.buffer?{buffer:value}:value};
+    })})));
+  const read=buffer(256,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const stateRead=buffer(graph.manifest.state.bytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+  const poison=buffer(new Uint16Array(128).fill(0x7e00),GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+    for(const mode of ['active','missing-sun-root','no-gi']) {
+      const current=frame.slice();if(mode==='no-gi')current[63]=0;
+      device.queue.writeBuffer(frameBuffer,0,current);
+      write(8,mode==='no-gi'?[.5,.5,.5,7.25]:[0,0,0,7.25]);
+      const encoder=device.createCommandEncoder();encoder.clearBuffer(resources.get('state'));
+      for(const [name,count] of kinds) {
+        encoder.clearBuffer(resources.get(name+'Ready'));
+        encoder.clearBuffer(resources.get(name+'Queries'));
+        device.queue.writeBuffer(resources.get(name+'Results'),0,new Uint32Array(count).fill(0x7fc0a111));
+      }
+      encoder.copyBufferToTexture({buffer:poison,bytesPerRow:256},{texture:targets.get(9)},[1,1]);
+      for(const s of graph.stages) {
+        if(mode==='missing-sun-root' && s.id==='sunRoot')continue;
+        const pass=encoder.beginComputePass();pass.setPipeline(pipelines.get(s.id));
+        groups.get(s.id).forEach((g,i)=>pass.setBindGroup(i,g));
+        pass.dispatchWorkgroups(1);pass.end();
+      }
+      encoder.copyTextureToBuffer({texture:targets.get(9)},{buffer:read,bytesPerRow:256},[1,1]);
+      encoder.copyBufferToBuffer(resources.get('state'),0,stateRead,0,graph.manifest.state.bytes);
+      device.queue.submit([encoder.finish()]);await device.queue.onSubmittedWorkDone();
+      await read.mapAsync(GPUMapMode.READ);let output;
+      try {const b=new DataView(read.getMappedRange());output=Array.from({length:4},(_,i)=>decodeHalf(b.getUint16(i*2,true)));}finally{read.unmap();}
+      await stateRead.mapAsync(GPUMapMode.READ);let lanes;
+      try {const b=new DataView(stateRead.getMappedRange());lanes=Array.from({length:4},(_,i)=>{
+        const o=graph.manifest.state.laneOffset+i*graph.manifest.state.laneStride;
+        return {radiance:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.radiance+j*4,true)),
+          meta:Array.from({length:4},(_,j)=>b.getUint32(o+graph.manifest.state.laneFields.meta+j*4,true)),
+          hitNormalT:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.hitNormalT+j*4,true)),
+          hitColorEmission:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.hitColorEmission+j*4,true))};
+      });}finally{stateRead.unmap();}
+      const record={mode,output:output.map(v=>Number.isNaN(v)?'NaN':v),lanes};
+      await save('smoke-'+mode+'.json',record);
+      if(mode==='active') {
+        assert.ok(output.every(Number.isFinite));assert.equal(output[3],7.25);
+        assert.ok(output.slice(0,3).reduce((s,x)=>s+x,0)>1e-5,'Known outdoor floor must receive energy');
+        assert.ok(lanes.some(l=>l.meta[1]===1 && l.meta[2]===0),'At least one lane must use the exact sky continuation');
+      } else if(mode==='missing-sun-root')assert.ok(output.every(Number.isNaN),'Missing required roots must not publish black');
+      else assert.deepEqual(output,[.5,.5,.5,7.25]);
+      results.push(record);
+    }
+    await save('smoke-results.json',results);
+    return {passed:true,results,scope:'Actual controlled 1px full graph dispatch/liveness/sky-root omission/noGI only. Does not require a live deferred hit. Not hit-path acceptance, canonical numeric equivalence, image, host lifecycle or FPS acceptance.'};
+  } finally {
+    try {await device.queue.onSubmittedWorkDone();}
+    finally {for(const x of owned.reverse())x.destroy();}
+  }
+}

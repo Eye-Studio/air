@@ -1,0 +1,15 @@
+{
+  "scope": "Actual seven-stage D3D12 pipeline creation; no dispatch, startup or FPS acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-continuation-compile-2' -InputDirectory continuation",
+  "childPid": 33196,
+  "wrapperSession": 69678,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 112.726393,
+  "wallLimitSeconds": 120,
+  "childAbsentOnCoordinatorRecheck": true,
+  "dispatchOccurred": false,
+  "startupAccepted": false,
+  "provenance": "Coordinator copied builder and compile-tool source snapshots before editing either after the run. Shader/layout records are original compiler output. This run predates precompile source/request archival and late-error gate repairs.",
+  "nextAction": "Move deferred-hit solar body queries out of traceLane; it still took 85.27 seconds. No unchanged rerun."
+}

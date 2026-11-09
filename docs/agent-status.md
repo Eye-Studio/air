@@ -29,6 +29,26 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Indirect driver decomposition: docs/indirect-sky-compile-split-2026-11-09.md.
+Previous fog reply repeated existingCPU tests (no newfeature). Actual staged
+consumer32112 hit120s cap/exit1/no dispatch. Six-stage8360 exit0/118.47s but
+classify89.8s pipeline; seven-stage33196 exit0/112.73s but trace85.3s. Original
+failed/slow artifacts retained. Descartes Codex built exact ten-stage deferred-
+hit query source/tests, independent reviews no remaining source blocker. Peak
+8SSBO,48B pixel/96B lane, unchanged roots/integral/physical.25weight.11focused/
+NagaPASS. Initial ten-stage8776 compilelargest18.57s but smokeREJECTED0alpha/
+fixtureSphere[32] underallocation. Shared capacity pack/regression+scope retention
+repaired. Corrected15816 exit0/18.543s/errors0/3nullscopes: controlled1px activeSky/
+missingSunRoot/noGI passes;2sky+2nonlit completed hits, NO lit-hit or canonical numeric/
+fullimage/FPS/coldstartup acceptance. Compiler times are NOT frame times. No
+host/default/native enable or deploy; public38d29799d. NEXT livehit+missingHitRoot
+and exact output oracle, then host/scene admission+fullframe costs. FullgoalACTIVE.
+GPU handles allterminal. FullNode71573 PASS5650/38skip/0fail121.240s; final new
+archive guard initially caught incorrect all-sky summary, corrected against raw
+two nonlit hits; final18focusedPASS. ShaderassemblyPASS, no newbuild/Cargo.
+Worker completed/reviewed; close before new assignment. Cursorbreaker held; no paid retry/
+unnecessary agents/Telegram/deploy.
+
 Staged sky frontend: docs/point-sky-frontend-2026-11-09.md. Previous goalPROGRESS
 a8f7a2356 pushed coherent3floor/18Sun interpolation evidence. Now new shared
 point-sky indirect controller connected browserModules/Pro/targets/RHI, actual

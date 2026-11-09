@@ -1,0 +1,57 @@
+{
+  "scope": "Actual six-stage D3D12 compilation; not startup acceptance",
+  "files": {
+    "adapter.json": {
+      "bytes": 33,
+      "sha256": "de84d7d5b869f10f3a3a30f7a8380d0d86c7da10326fcf26cbda082052741f2b"
+    },
+    "classify.wgsl": {
+      "bytes": 106697,
+      "sha256": "af57aefd942dbdb34630d39be1ae1c805f2ff3a343abe54da13df88e199b4ef5"
+    },
+    "completed.json": {
+      "bytes": 13064,
+      "sha256": "58767e7ff16f7c2ed4a49c04b9b9518780cdd9dd72b533bc1238fae12c4f2834"
+    },
+    "manifest.json": {
+      "bytes": 4827,
+      "sha256": "8ce74caa2b84b51becf65f611f70f413bab952c138994939a7503fa3744427c6"
+    },
+    "process-receipt.json": {
+      "bytes": 709,
+      "sha256": "c1ac5733a0e75baa52453cf1637fc533ae98e2c999ddd8aca4030721bd33add9"
+    },
+    "progress.json": {
+      "bytes": 34,
+      "sha256": "8adbeff59396e06489763b09e1715a21be16376a00884a0e6bd0d934c3953da8"
+    },
+    "report.json": {
+      "bytes": 14407,
+      "sha256": "38637e95f26dd975c050a43be27b4bb2840e936f5ba28357b8ca4e65d2c8341d"
+    },
+    "resolve.wgsl": {
+      "bytes": 21170,
+      "sha256": "29f90f767c074e070a914b9e1078916b7a5a2bd0329c4880fb1f95221f9b3f04"
+    },
+    "source-compile-tool.mjs": {
+      "bytes": 4367,
+      "sha256": "da7853dfeff1ff8fb59152dcf3270e7c05e8ed8fea20683a4e72d6eb374e3f7d"
+    },
+    "sunRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "viewGather.wgsl": {
+      "bytes": 12694,
+      "sha256": "fd62311466ee69995d5d81bcafe236b35bca78143b855475f536fe3643131d0b"
+    },
+    "viewRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "volumeGather.wgsl": {
+      "bytes": 15869,
+      "sha256": "8c28fb09a287b70fa39e456dca4d2989f953952e07f78202efe11bee3d901f40"
+    }
+  }
+}

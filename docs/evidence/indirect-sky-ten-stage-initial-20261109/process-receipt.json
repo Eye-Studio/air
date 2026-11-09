@@ -1,0 +1,13 @@
+{
+  "scope": "Rejected initial ten-stage dispatch smoke, not runtime acceptance.",
+  "childPid": 8776,
+  "wrapperSession": 14813,
+  "childExitCode": 1,
+  "wrapperElapsedSeconds": 26.7487162,
+  "wallLimitSeconds": 120,
+  "allUniquePipelinesPrepared": true,
+  "smokePassed": false,
+  "failure": "active output alpha was 0 instead of 7.25; all captured lane state was zero",
+  "diagnosticBug": "Fixture allocated live sphere count31 while WGSL statically declares Sphere[32]. Error scope was discarded after the assertion, so this receipt does not invent a retained driver error message.",
+  "nextAction": "Use shared full-capacity fixture packing and retain validation errors. No change to WGSL formulas."
+}

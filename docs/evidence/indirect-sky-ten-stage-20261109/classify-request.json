@@ -1,0 +1,90 @@
+{
+  "entryPoint": "indirectSkyClassifyMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "read-only",
+            "format": "rgba32float",
+            "viewDimension": "2d"
+          }
+        },
+        {
+          "binding": 1,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "read-only",
+            "format": "rgba16float",
+            "viewDimension": "2d"
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "read-only",
+            "format": "rgba16float",
+            "viewDimension": "2d"
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "read-only",
+            "format": "rgba16float",
+            "viewDimension": "2d"
+          }
+        },
+        {
+          "binding": 8,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "read-only",
+            "format": "rgba16float",
+            "viewDimension": "2d"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 8,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 1769472
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": "d9c776ad86cb7af427d12cf2e2808c6c8e9229d808cc94a15f255e2b9401b374"
+}

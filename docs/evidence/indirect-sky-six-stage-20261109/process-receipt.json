@@ -1,0 +1,15 @@
+{
+  "scope": "Actual D3D12 compilation only; six-stage candidate not accepted for fast startup or activated in game.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-continuation-compile-1' -InputDirectory continuation",
+  "childPid": 8360,
+  "wrapperSession": 32920,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 118.4731542,
+  "wallLimitSeconds": 120,
+  "uniquePipelines": 5,
+  "rootPipelineReused": true,
+  "dispatchOccurred": false,
+  "startupAccepted": false,
+  "nextAction": "Separate four-ray classification from per-lane trace/hit shading. Do not rerun this unchanged source as a performance experiment."
+}

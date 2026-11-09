@@ -1,6 +1,12 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Indirect driver decomposition: `docs/indirect-sky-compile-split-2026-11-09.md`.
+Fullconsumer120s cap retained; exact six-stage classifier89.8s pipeline versus
+29ms module/info. Seven-stage trace85.3s; ten-stage deferred-hit root split
+initial trace18.6s, corrected actual1pixel sky/omission/noGI smoke passes/errors0.
+Merged state fits8SSBO; live hit-path witness/canonical numeric/fullscene/cold
+startup remain open. No host/default activation or image/FPS acceptance.
 Staged sky frontend: `docs/point-sky-frontend-2026-11-09.md`.
 Bounded point producer->G2consumer, explicit trusted policy, central compile/cache,
 actual final uniforms/geometry epochs, synchronous submit and both-fence lifetime.

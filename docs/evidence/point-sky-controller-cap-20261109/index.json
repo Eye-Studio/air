@@ -1,0 +1,81 @@
+{
+  "scope": "Immutable raw failed-run artifacts and coordinator process receipt; not GPU acceptance",
+  "files": {
+    "0-point-sky-firstGather.wgsl": {
+      "bytes": 13013,
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd"
+    },
+    "1-point-sky-firstRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "2-point-sky-volumeGather.wgsl": {
+      "bytes": 16253,
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba"
+    },
+    "3-point-sky-resolve.wgsl": {
+      "bytes": 19820,
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359"
+    },
+    "4-point-sky-indirect.wgsl": {
+      "bytes": 107922,
+      "sha256": "a5530c99b24cd6f45861f1070e18f69832689e2c58da142ac8a98c61aced0715"
+    },
+    "boxes.bin": {
+      "bytes": 1248,
+      "sha256": "eb2320cbad4ec855af75d7b491e8cfbc60d8c01bdcc87b6e5ec7c623ef4326ab"
+    },
+    "compile-completed.json": {
+      "bytes": 2928,
+      "sha256": "e9463cd398c76e5fb1e46a89a0a4677665b7a4272d25c6e1b954788ab0e2345a"
+    },
+    "contracts.json": {
+      "bytes": 9117,
+      "sha256": "19457b542dc78b95efd758e371c4740afb5c62254e200ae1b9f6b8499a4ee446"
+    },
+    "descriptor.json": {
+      "bytes": 515,
+      "sha256": "e5675189033b724a25e8f364e44857eb81b1ec0ff1fe1ce27134212047b85f66"
+    },
+    "fixture.json": {
+      "bytes": 422741,
+      "sha256": "c924139590bffb9a146d5334f76c8f62b55cd92d11beceb475df5da6476dfe37"
+    },
+    "process-receipt.json": {
+      "bytes": 1003,
+      "sha256": "571f4c6b8161ed697981191d7afbb79e47165b4f2acd9e8681a074c763065050"
+    },
+    "progress.json": {
+      "bytes": 50,
+      "sha256": "6c6223e75335fb74d673a26cc669b3ba39aa29c5889140a303a5c02737305c18"
+    },
+    "relief.bin": {
+      "bytes": 10780880,
+      "sha256": "9c902ab21ef55e096186932c12f53552687345be8f7566263a8b6d3a6b9f6cf7"
+    },
+    "source-rhi__webgpu-point-sky-indirect.mjs": {
+      "bytes": 11974,
+      "sha256": "a8cc5238054376520cbb0c0580ba10111bdb897be05b4e5d51222b2613c09204"
+    },
+    "source-rhi__webgpu-point-sky-producer.mjs": {
+      "bytes": 10438,
+      "sha256": "9a9cd84adeeb93fc915338e6643a5eae5a697bed09ae593de1dc6d6d5cc40bdd"
+    },
+    "source-shaders__webgpu__admitted-sky-field.mjs": {
+      "bytes": 2121,
+      "sha256": "8bce27e273fd5250f7c51dd276dd6d45880f2b0ff390bea4089705e88d6a43cd"
+    },
+    "source-tools__point-sky-controller-gpu.mjs": {
+      "bytes": 13793,
+      "sha256": "5388bdfd5d08cf11fb4978ca64087ea131575224e81c7038aa013728d86acec5"
+    },
+    "spheres.bin": {
+      "bytes": 1984,
+      "sha256": "492605a9cbd36c74fbc4588d73f5bc68c999652c8787cc789c6a1395e64c1345"
+    },
+    "terrain.bin": {
+      "bytes": 17028,
+      "sha256": "0564205287ea20acaa70790385b3e988a2d5b95c78a71e90a645256c51f2f71c"
+    }
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "entryPoint": "indirectSkyHitGatherMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": [
+        {
+          "binding": 8,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 32
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 1769472
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": "32ff267a1f3acc4e4eb3c44498f7458e0d237f53be049102059c8644d938a1b5"
+}

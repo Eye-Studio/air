@@ -1,0 +1,115 @@
+{
+  "mode": "active",
+  "output": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "lanes": [
+    {
+      "radiance": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "meta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitNormalT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitColorEmission": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radiance": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "meta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitNormalT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitColorEmission": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radiance": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "meta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitNormalT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitColorEmission": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "radiance": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "meta": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitNormalT": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "hitColorEmission": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

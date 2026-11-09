@@ -1,0 +1,65 @@
+{
+  "scope": "Actual seven-stage D3D12 compilation; not startup acceptance",
+  "files": {
+    "adapter.json": {
+      "bytes": 178,
+      "sha256": "e1b984a805440978c05be395e4be20f41f7b4abdb04a5dce97dde7c6b104d94c"
+    },
+    "classify.wgsl": {
+      "bytes": 19560,
+      "sha256": "37b258f313eef782ee9a0312ac66854e6db49f8a78000525b76a3196a014f765"
+    },
+    "completed.json": {
+      "bytes": 14079,
+      "sha256": "a8bbbf9193ebf10da9accba6975e6470b61418169404b9b6c8a99cf9750ea1c0"
+    },
+    "coordinator-source-builder.mjs": {
+      "bytes": 21589,
+      "sha256": "fd347765e7f5f4e7a909fe0f9464c8ccecc5df68b6b2fc74d2822bbc9be7a5a0"
+    },
+    "coordinator-source-compile-tool.mjs": {
+      "bytes": 4644,
+      "sha256": "40f2d35a4b0ac3ddd70aa9cd2f14f93ccad87469407df906ad3a920b50644842"
+    },
+    "manifest.json": {
+      "bytes": 5357,
+      "sha256": "54a5325189b3ac3f235435c299ab359e2b9adb978ab18969d47223771596d15b"
+    },
+    "process-receipt.json": {
+      "bytes": 904,
+      "sha256": "cdb01c6c38c03807954cee4e67f9890d2d62badc1b2496b09c9efb0c4f8204e8"
+    },
+    "progress.json": {
+      "bytes": 34,
+      "sha256": "8adbeff59396e06489763b09e1715a21be16376a00884a0e6bd0d934c3953da8"
+    },
+    "report.json": {
+      "bytes": 15520,
+      "sha256": "555a2707e9d1de5b04f0b748f27d9c18ca1671b89b01102aa15636ac80587452"
+    },
+    "resolve.wgsl": {
+      "bytes": 21170,
+      "sha256": "29f90f767c074e070a914b9e1078916b7a5a2bd0329c4880fb1f95221f9b3f04"
+    },
+    "sunRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "traceLane.wgsl": {
+      "bytes": 99756,
+      "sha256": "ef0dafcf7bc82a7dd2e3e3426ba75fb152fd706429a3487f7d205d96b17d2a6f"
+    },
+    "viewGather.wgsl": {
+      "bytes": 12694,
+      "sha256": "fd62311466ee69995d5d81bcafe236b35bca78143b855475f536fe3643131d0b"
+    },
+    "viewRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "volumeGather.wgsl": {
+      "bytes": 15869,
+      "sha256": "8c28fb09a287b70fa39e456dca4d2989f953952e07f78202efe11bee3d901f40"
+    }
+  }
+}

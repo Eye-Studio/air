@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual indirect driver bottleneck: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
+Full staged consumer hit120s cap with no dispatch; six-stage exact continuation
+compiled but classify pipeline alone89.8s (module/info29ms). Small producer
+kernels do not remove nested scene/solar fallback compilation. Preserve physical
+weight.25, exact body queries/integral and poison/tag guards; no fake misses.
+Seven-stage trace still85.3s; ten-stage deferred-hit Sun query split reduces
+largest initial stage18.6s. Corrected controlled1pixel sky/noGI/omission GPU smoke
+passes, not cold-start/FPS or canonical numeric equivalence. Two sky/two nonlit
+hits; lit-hit root witness remains required. No host/default activation.
+
 Coherent sky interpolation: `../../docs/current-sky-interpolation-2026-11-09.md`.
 Diagnostic per-node origin/direction wrapper reuses five-stage source and exact
 body roots; original graph/phase source bytes unchanged. Actual3ETOPOfloor

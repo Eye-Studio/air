@@ -1,0 +1,15 @@
+{
+  "scope": "Accepted controlled actual D3D12 1pixel dispatch smoke only. Not hit-path/canonical numeric/image/startup/FPS or game activation acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-continuation-smoke-4' -InputDirectory continuationSmoke",
+  "childPid": 15816,
+  "wrapperSession": 57403,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 18.5425893,
+  "wallLimitSeconds": 120,
+  "dispatchOccurred": true,
+  "smokePassed": true,
+  "coldCompilationQualified": false,
+  "gameActivated": false,
+  "limits": "Two lanes were sky continuations and two completed nonemissive hits below the lit gate (sunDiff <= .0001), with zero hit radiance. No lit-hit root witness. Coordinator initially misread the partial lane output as all sky; the full raw state and regression guard correct that statement. Previous source had already compiled in the rejected smoke; later timings are not controlled cold-cache results."
+}
