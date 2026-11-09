@@ -29,6 +29,25 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+FullPro compile gate: docs/full-pro-compile-failure-2026-11-09.md. Previousturn
+PROGRESS02e438113 pushed game settings; new full-Pro dryEarth actual plan attempt
+GPU5792 TERMINALexit1/watchdog240s during compile, NO frame/image/timestamps.
+DirectPrepare76556ms/atmos25032/directLighting54123/directSolarVisibility36643
+are D3D12 compiler-log elapsed, NOT GPU frame/Chrome startup/FPS measurements.
+Capturednull assertion was secondary to deadline closure, not factory proof.
+Archive54uniquegzip10720504B keeps executedOLDprobe sources/16module descriptors,
+WGSL/diagnostics/inputs/stdout/deadline; strict mandatory tests reject fake success.
+Currentprobe fixes nonzero-base oracle, F16rounding, candidate hit poisoning/
+readback, finalscene metrics, postdeadline admission/failure report. CPUONLY,
+notexecuted by5792. Do NOT repin failedsource or rerun unchanged fullcoldgraph.
+Focused13PASS; fullNode66718exit0:5939/5900PASS/39skip/0fail131.066s. No runtime
+renderer/shader/default change, no new build/Cargo/deploy. WorkerEuclid reviewed/
+closed, Cursorbreaker held, skills refreshed. Allassociated handles terminal.
+NEXT address measured large compile roots (Direct primary-sky per-view Sun
+factoring candidate), preserve exact light/precision. Previously rejected merge
+of both sky integrals into atmosphere is not the solution. Normal browser/
+wholegameimage/FPS/native/temporal gates and entire originalgoal remain OPEN.
+
 Game GI demand/settings: docs/indirect-game-demand-2026-11-09.md. Previousturn
 PROGRESS57d87956f pushed. Now persistent RU/EN exact(default)/reconstructed
 experimental control passes game scene/presenter mono phase0 qualification to

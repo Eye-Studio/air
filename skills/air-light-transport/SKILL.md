@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Whole-Pro admission attempt: `../../docs/full-pro-compile-failure-2026-11-09.md`.
+Cold D3D12 core failed watchdog before first frame; large roots extend beyond GI
+to Direct/Specular/atmosphere. DirectPrepare includes primary-sky per-view Sun
+queries; exact factoring is a candidate, not a measured fix. Avoid the already
+rejected merge of both sky integrations into atmosphere. No renderer/default
+change or fullgame/FPS acceptance from this failed probe.
+
 Experimental game selection: `../../docs/indirect-game-demand-2026-11-09.md`.
 No fake ambient fill or silently disabled AA/optics: unsupported view/source/
 extent uses canonical indirect. Both routes prepare before publication; only

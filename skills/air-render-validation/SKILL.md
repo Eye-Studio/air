@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Full-Pro cold gate: `../../docs/full-pro-compile-failure-2026-11-09.md`.
+GPU5792 TERMINAL exit1/watchdog240s during compile, NO frame/timestamp result.
+DirectPrepare76.556s/atmos25.032s/DirectLighting54.123s are compiler-log elapsed,
+not Chrome startup or GPU dispatch. Preserve original failed source; newer
+probe oracle/poison/F16/deadline fixes are CPU-only. Mandatory archive tests
+reject reauthenticated fake success. Do not repeat unchanged fullgraph startup
+or promote isolated indirect savings as whole-game performance.
+
 Resident-prefix A/B: `../../docs/resident-prefix-candidate-2026-11-09.md`.
 Alternate role order, poison/read every sample, distinguish1ULP admission from
 observed0ULP. Recheck uncaptured errors AFTER cleanup before success. Preserve

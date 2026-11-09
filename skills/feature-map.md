@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Full-Pro compile gate failed: `docs/full-pro-compile-failure-2026-11-09.md`.
+Actual complete dry Pro plan attempted; watchdog before first frame. Immutable
+original sources/compiler artifacts and strict corruption-tested archive;
+new probe oracle fixes CPU-only. Next measured compiler roots, not another
+unchanged isolated GI run or an unsupported whole-game speedup claim.
 Game reconstructed-indirect selection: `docs/indirect-game-demand-2026-11-09.md`.
 Explicit persistent RU/EN control, shared one-job lifecycle and cached extent
 admission; real mono/scene/core/source qualification and canonical fallback.
