@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dense grass candidate: docs/forest-grass-instancing-2026-11-09.md. Stable8m
+tiles/ranked distance LOD/32B instances,2newtiles/frame,65ktri budget,9CPU tests
+and actual D3D12 pipeline76ms/errors0. NOT integrated, actual draw, browser/FPS
+or native parity. Existing sparse merged grass still published until admission.
+
 Character forest reception: docs/forest-character-receiver-2026-11-09.md.
 7516b9515/Deploy42653845713 SUCCESS/public+local exact HTTPS verified. Actual
 per-fragment map and analytic incident solar fog, shared-owner GPU controls;
