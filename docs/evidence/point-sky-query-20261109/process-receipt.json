@@ -1,0 +1,9 @@
+{
+  "ownedPid": 25856,
+  "exitCode": 0,
+  "elapsedSeconds": 7.3597142,
+  "processAccepted": true,
+  "performanceAccepted": false,
+  "fullSceneAccepted": false,
+  "interpretation": "Staged full-relief point-sky correctness and diagnostic timings only. No matched warmed monolithic control or ordinary scene/FPS acceptance. Native driver-cache state was not cleared."
+}

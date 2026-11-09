@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Point-sky decomposition: `../../docs/point-sky-query-2026-11-09.md`.
+Shared point prefix/optical-depth/phase-free source split into gather/root/gather/
+sameRoot/resolve. Actual16outputs vs canonical maxrelative5.16e-7; omission/tag
+controls leave table poisoned. Preserve current camera frame and real geometry.
+Producer+inspection~16-19ms remains too costly, not a shipped optimization.
+Geometry roots do not depend on Sun but exact dependency identity/lifetime and
+changedSun GPU reuse are still open. All-miss fixture is not a visibility proof.
+
 Borrowed current-frame sky: `../../docs/borrowed-scene-sky-2026-11-09.md`.
 Point atmosphere still uses camera reference for stable altitude/intersections;
 replacing camera with anchor or zeroing terrain is not exact world transport.

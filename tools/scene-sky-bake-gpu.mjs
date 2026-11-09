@@ -11,11 +11,7 @@ import {createPhaseFactoredSkyConsumerWGSL} from '../shaders/webgpu/phase-factor
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export async function run([dawn,output,mode='relief']){
-  assert.ok(['relief','spherical'].includes(mode));const globalRelief=mode==='relief';
-  assert.ok([dawn,output].every(isAbsolute));await mkdir(output);
-  const pins={},save=async(name,input)=>{const bytes=typeof input==='string'?Buffer.from(input):Buffer.from(input);
-    await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
+export async function loadSceneSkyBakeFixture(){
   const load=async(path,max)=>gunzipSync(await readFile(new URL('../docs/evidence/'+path,import.meta.url)),{maxOutputLength:max});
   const relief=await load('relief-texture-20261106/textureProbe.bin.gz',21*1024*1024);
   assert.equal(sha(relief),'1a76f94b9a178bb843e4c7945ddbd12caf17963be0081d92b962599d6e82d54b');
@@ -30,6 +26,14 @@ export async function run([dawn,output,mode='relief']){
     anchor,east,up,north,sunDirection:Array.from(frame.slice(40,43)),sunIntensity:frame[43],
     atmosphereDensity:frame[47],atmosphereThickness:frame[48],resolution:[64,32]};
   const config=new Float32Array(16);config.set(anchor.map((x,i)=>x-origin[i]));config.set(east,4);config.set(up,8);config.set(north,12);
+  return {relief,frameBytes,frame,origin,descriptor,config};
+}
+export async function run([dawn,output,mode='relief']){
+  assert.ok(['relief','spherical'].includes(mode));const globalRelief=mode==='relief';
+  assert.ok([dawn,output].every(isAbsolute));await mkdir(output);
+  const pins={},save=async(name,input)=>{const bytes=typeof input==='string'?Buffer.from(input):Buffer.from(input);
+    await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
+  const {relief,frameBytes,frame,origin,descriptor,config}=await loadSceneSkyBakeFixture();
   const h=await loadRayTransport('glass'),selector=h.window.EngineWgslModuleSelector;
   const canonical=h.manifest.buildRayPassWGSL(h.ray,'indirect',{maxSpheres:1,worldGeometry:true,globalRelief,
     orbitalGeometry:false,primaryWater:false,cloudTransport:false,lineLighting:false,pruneStageFunctions:false});

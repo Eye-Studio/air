@@ -1,0 +1,335 @@
+{
+  "executionPassed": true,
+  "errors": [],
+  "compiles": [
+    {
+      "id": "firstGather",
+      "ms": 15.783699999999953,
+      "cacheHit": false,
+      "sourceBytes": 13013
+    },
+    {
+      "id": "firstRoot",
+      "ms": 6068.5817,
+      "cacheHit": false,
+      "sourceBytes": 53668
+    },
+    {
+      "id": "volumeGather",
+      "ms": 25.239700000000084,
+      "cacheHit": false,
+      "sourceBytes": 16253
+    },
+    {
+      "id": "volumeRoot",
+      "ms": 0.7812000000003536,
+      "cacheHit": true,
+      "sourceBytes": 53668
+    },
+    {
+      "id": "resolve",
+      "ms": 44.66520000000037,
+      "cacheHit": false,
+      "sourceBytes": 19820
+    }
+  ],
+  "maxRelative": 5.156843327055049e-7,
+  "relativeL1": 1.0361922308109909e-7,
+  "frames": [
+    {
+      "cohort": 0,
+      "totalMs": 20.578304,
+      "stageMs": [
+        0,
+        18.0224,
+        0.131072,
+        2.228224,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 1,
+      "totalMs": 19.202048,
+      "stageMs": [
+        0.065536,
+        16.646144,
+        0.065536,
+        2.228224,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 2,
+      "totalMs": 19.202048,
+      "stageMs": [
+        0,
+        16.71168,
+        0.065536,
+        2.228224,
+        0.065536,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 3,
+      "totalMs": 19.136512,
+      "stageMs": [
+        0,
+        16.646144,
+        0.131072,
+        2.162688,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 4,
+      "totalMs": 19.202048,
+      "stageMs": [
+        0.065536,
+        16.646144,
+        0.065536,
+        2.228224,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 5,
+      "totalMs": 19.136512,
+      "stageMs": [
+        0,
+        16.646144,
+        0.131072,
+        2.162688,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 6,
+      "totalMs": 21.430272,
+      "stageMs": [
+        0,
+        18.219008,
+        0.196608,
+        2.752512,
+        0.131072,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 7,
+      "totalMs": 20.31616,
+      "stageMs": [
+        0.065536,
+        17.69472,
+        0.131072,
+        2.162688,
+        0.131072,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 8,
+      "totalMs": 19.202048,
+      "stageMs": [
+        0,
+        16.71168,
+        0.131072,
+        2.162688,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 9,
+      "totalMs": 19.398656,
+      "stageMs": [
+        0.065536,
+        16.842752,
+        0.065536,
+        2.228224,
+        0.065536,
+        0
+      ]
+    },
+    {
+      "cohort": 10,
+      "totalMs": 19.202048,
+      "stageMs": [
+        0,
+        16.71168,
+        0.131072,
+        2.162688,
+        0.131072,
+        0
+      ]
+    },
+    {
+      "cohort": 11,
+      "totalMs": 19.267584,
+      "stageMs": [
+        0.065536,
+        16.646144,
+        0.065536,
+        2.228224,
+        0.131072,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 12,
+      "totalMs": 10.878976,
+      "stageMs": [
+        0.065536,
+        10.289152,
+        0,
+        0.32768,
+        0,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 13,
+      "totalMs": 3.014656,
+      "stageMs": [
+        0,
+        2.62144,
+        0,
+        0.32768,
+        0,
+        0
+      ]
+    },
+    {
+      "cohort": 14,
+      "totalMs": 2.752512,
+      "stageMs": [
+        0,
+        2.359296,
+        0.065536,
+        0.262144,
+        0,
+        0.065536
+      ]
+    },
+    {
+      "cohort": 15,
+      "totalMs": 2.686976,
+      "stageMs": [
+        0,
+        2.359296,
+        0,
+        0.32768,
+        0,
+        0
+      ]
+    }
+  ],
+  "cohorts": 16,
+  "queriesPerCohort": 14,
+  "firstRootHits": 0,
+  "controls": [
+    {
+      "name": "omit-first-root",
+      "unwrittenNodes": 2048
+    },
+    {
+      "name": "omit-volume-root",
+      "unwrittenNodes": 2048
+    },
+    {
+      "name": "mismatched-tag",
+      "unwrittenNodes": 2048
+    }
+  ],
+  "warmedMedianMs": 19.202048,
+  "includesResets": true,
+  "fullSceneAccepted": false,
+  "scope": "One retained Earth point/Sun, real global relief, absent resident terrain. Staged query producer, not spatial/full-scene/native/FPS acceptance.",
+  "pins": {
+    "firstGather.wgsl": {
+      "bytes": 13013,
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd"
+    },
+    "firstRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "volumeGather.wgsl": {
+      "bytes": 16253,
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba"
+    },
+    "volumeRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "resolve.wgsl": {
+      "bytes": 19820,
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359"
+    },
+    "inspect.wgsl": {
+      "bytes": 11758,
+      "sha256": "7c9372e76bda70f3ab9f6577d23495612461db8a598f0e9ccf39351725473af3"
+    },
+    "frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "config.bin": {
+      "bytes": 64,
+      "sha256": "0bcb9506034601a76bf42aa620c63d9dc25ddbc1f31aec065de24f93aea171d9"
+    },
+    "manifest.json": {
+      "bytes": 7795,
+      "sha256": "96ef65f3dd23f18a47d55b2319fd1a28bca996181b2c9f4e51f0ddc1724ace0e"
+    },
+    "source-shaders__webgpu__point-sky-query-graph.mjs": {
+      "bytes": 15049,
+      "sha256": "de188d0b693f16d58fcda9c83e9c1b3ed30bbd81ac3f6c51c5bbdb3978317ed0"
+    },
+    "source-tools__point-sky-query-gpu.mjs": {
+      "bytes": 16127,
+      "sha256": "d606ee6c812cfa20dfdae4ac28283dff6759bbc17e893e5ec0cabb732c7d65cb"
+    },
+    "source-tools__scene-sky-bake-gpu.mjs": {
+      "bytes": 11322,
+      "sha256": "89a636852438ee47b7570e2ab7e68d068dfc7fec669499ba1079af6e61a6d087"
+    },
+    "output.bin": {
+      "bytes": 32768,
+      "sha256": "ef779df70678eaedb60b7f3ab2567acd53ba5e8bba295941c5428efd2b9f9d6b"
+    },
+    "all-outputs.bin": {
+      "bytes": 524288,
+      "sha256": "dd338ac3fc3e8309a59ee6a5e4bbeec71017668cf31aecbfcbd049a614f08495"
+    },
+    "timestamps.bin": {
+      "bytes": 1792,
+      "sha256": "af1bb3b7e27a16fbea1f9d7420e3122db6b117e20c3ff5719389adcb92bbe1b9"
+    },
+    "reference.bin": {
+      "bytes": 32768,
+      "sha256": "3ddaa15a2685816cf2403a6fed2b0130afdf0f957d8a65b5d3fabe94d442e6f8"
+    },
+    "first-query-state.bin": {
+      "bytes": 16384,
+      "sha256": "6d97a847b830d9376451ef26bd5bb9214dbf7c14d9b5109f75063a6af2d367aa"
+    },
+    "omit-first-root.bin": {
+      "bytes": 32768,
+      "sha256": "0ad492d4d63b936232a0f19c48b37094b7223359b536644064bbc36b15bbebcc"
+    },
+    "omit-volume-root.bin": {
+      "bytes": 32768,
+      "sha256": "0ad492d4d63b936232a0f19c48b37094b7223359b536644064bbc36b15bbebcc"
+    },
+    "mismatched-tag.bin": {
+      "bytes": 32768,
+      "sha256": "0ad492d4d63b936232a0f19c48b37094b7223359b536644064bbc36b15bbebcc"
+    }
+  }
+}

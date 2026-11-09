@@ -29,6 +29,22 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Staged point sky: docs/point-sky-query-2026-11-09.md. Previous goal PROGRESS
+7603bd703 pushed borrowed scene API+deadline evidence. New shared five-stage
+builder reuses exact body root kernel, no terrain calls in integrator/gathers.
+Actual fullrelief child25856 exit0/7.360s/errors0;16outputs identical and match
+canonical maxrelative5.16e-7/L1 1.04e-7;3GPU omitted-root/tag controls rejectall.
+Root prepare6.069s, other stages16/25/45ms; cache state not cleared. Actual
+resets+five stages+inspection median19.202ms, prior~15.925ms; NOT a matched
+stable A/B or fullsceneFPS acceptance. Viewroot~14-17ms dominates;2048viewroots
+allmiss only for this fixture, do NOT substitute -1 generally. FullNode5549PASS/
+38skip/0fail117.935s,8builder+4archivePASS,6NagaPASS. Worker/reviewer closed;
+GPU/Node terminal. No new currentfrontendbuild/native/ordinarybrowser/activation
+or proddeploy; public38d29799d. NEXT exact geometry/camera/config/source/residency
+identity and Sun-only root reuse, with changedSun GPU proof, or explicit proven-
+miss physical decomposition; do not rerun unchanged monolithic/probe/perf loops.
+All broad goal requirements remain ACTIVE, not narrowed to this component.
+
 Borrowed scene sky: docs/borrowed-scene-sky-2026-11-09.md. Previous goal turn
 PROGRESS e2e7a5e7c pushed optional browser seam. Now owner borrows actual G0
 camera/terrain16/relief18, owns only config/domain/texture; no scene rebasing or

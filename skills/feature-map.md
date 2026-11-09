@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Staged point sky: `docs/point-sky-query-2026-11-09.md`.
+Five shared WGSL stages/body-query ABI; actual fullrelief16image agreement and
+three omission/tag rejects. Process exits correctly;~19ms diagnostic producer
+cost rejects per-frame activation. Next exact geometry/Sun lifetime separation.
 Borrowed-frame sky: `docs/borrowed-scene-sky-2026-11-09.md`.
 Actual G0 borrowing, no copied terrain/changed camera; node readbacks retained.
 Full-relief process cap FAILED despite numeric output; spherical control exited0.

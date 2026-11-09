@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Staged point sky: `../../docs/point-sky-query-2026-11-09.md`.
+Five shared stages, one exact body-query kernel reused for view/Sun roots;
+real borrowed G0, typed manifest binds, no traversal in gathers/resolve. Actual
+fullrelief child25856 exit0/7.360s;16identical images,3missing/tag controls reject.
+Per-execution resets+graph+inspection diagnostic median19.202ms: NOT suitable
+for unconditional100FPS producer. View roots dominate. Next exact geometry/
+camera/config/residency lifetime split from Sun updates, prove changedSun reuse;
+never skip view roots solely because retained2048rays all missed. No activation.
+
 Borrowed sky producer: `../../docs/borrowed-scene-sky-2026-11-09.md`.
 Optional sceneLayout/stage.sceneGroup retain actual G0 camera/terrain16/relief18;
 F64 anchor-origin config only, no copied/rebased scene. Own config/domain/texture
