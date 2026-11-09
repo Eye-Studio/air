@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Resident-prefix A/B: `../../docs/resident-prefix-candidate-2026-11-09.md`.
+Alternate role order, poison/read every sample, distinguish1ULP admission from
+observed0ULP. Recheck uncaptured errors AFTER cleanup before success. Preserve
+executed pre-assert source +exact CPU-only reversal; do not repin GPU work.
+Reject default promotion when tiny runtime savings regress compilation.
+
 Actual primary-frame cost: `../../docs/indirect-primary-frame-cost-2026-11-09.md`.
 Poison/read back EVERY timed sample, not just final unchanged output. Require
 separate house/floor witnesses (CPU OBB distances from uploaded F32 camera),

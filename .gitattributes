@@ -3,6 +3,9 @@ assets/world/imagery/nasa-bmng-august/source-manifest.json text eol=lf
 # This packer's exact source digest is retained in the reconstruction receipt.
 tools/pack-optical-lab-reconstruction.mjs text eol=lf
 tools/pack-dof-motion-evidence.mjs text eol=lf
+# Candidate/diagnostic source identities must survive Windows/Mac clones.
+shaders/webgpu/resident-prefix-certificate.mjs text eol=lf
+tools/resident-prefix-cost-gpu.mjs text eol=lf
 # Numeric receipts bind exact artifact bytes, including line endings.
 docs/evidence/point-pair-relief-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/point-pair-frame-cost-2026-10-31/** -text whitespace=cr-at-eol
@@ -209,3 +212,4 @@ docs/evidence/indirect-composed-reference-20261109/** -text whitespace=cr-at-eol
 docs/evidence/indirect-continuation-owner-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-continuation-owner-vertical-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-primary-frame-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/resident-prefix-cost-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

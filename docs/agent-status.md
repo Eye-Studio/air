@@ -29,6 +29,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Resident-prefix candidate: docs/resident-prefix-candidate-2026-11-09.md. Previous
+goalPROGRESSb4aa8c9f2 actual primary/GI timing pushed. Halley Codex pureWGSL/CPU
+integer certificate +coordinator exactbody reorder/A/B. All53567 actual floor
+prefixes admit;64mesh endpoint witnesses max2.97um,1000 rotated fixtures. Actual
+34196/session20221 exit0/56.492s/errors0:12outputs bitexact, original34.898ms vs
+resident33.718ms (~3.5%); compiletrace13.39->20.54s/root5.92->11.62s. REJECT
+default promotion; no production shader/owner/UI changes or deploy. Small steady
+win does not offset compilation. Do not repeat unchanged or sweep margins.
+Reviewfixed final post-cleanup errorsassert after run; archived exactreversal,
+rawerrors[] pass stricteroffline gate, not re-executed. Archive76artifacts,
+20localgzip105532B/33sibling reuse; independentrawoutputs/timestamps/medians/
+compile/lifetime negative tests17focusedPASS. FullNode63573 exit0 PASS5738/
+38skip/0fail124.153s. Workercomplete/closed; allGPU/Node handles terminal.
+Cursorbreaker held. No game build/Cargo (runtime unchanged). NEXT address
+dominant sky-going exact queries with qualified producer+consumer or unbiased
+budgeted temporal estimator; don't fake sky/body misses. Full goal ACTIVE.
+
 Actual primary/GI cost: docs/indirect-primary-frame-cost-2026-11-09.md. Previous
 goalPROGRESSadcbbb091 fog precision/lifetime pushed. Hilbert Codex created
 currentEarth primary camera + independent OBB/floor witness helper; coordinator

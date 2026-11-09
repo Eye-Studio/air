@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Resident-prefix decision: `../../docs/resident-prefix-candidate-2026-11-09.md`.
+Conservative integer whole-prefix mask +exact resident early return: observed
+512x320 bitexact all12outputs, but34.898->33.718ms only (~3.5%), compile much
+worse. Tools-only, REJECT default. No repeated unchanged run or margin sweeps.
+Next dominant sky-going work; preserve exact fallback/unbiased estimator energy.
+
 Measured primary-frame bottleneck: `../../docs/indirect-primary-frame-cost-2026-11-09.md`.
 Actual currentEarth512x320 on3060Ti: primary.721ms /exactGI35.226ms; expensive
 traceLane/viewRoot, not primary geometry. Diagnostic split-pass timestamps are

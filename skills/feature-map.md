@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Resident-prefix candidate/decision: `docs/resident-prefix-candidate-2026-11-09.md`.
+Whole-prefix resident mask certificate, actual zeroULP A/B, only~3.5% steady
+saving with compilation regression. REJECT default, no unchanged repeat/sweep.
+
 Actual primary/indirect cost: `docs/indirect-primary-frame-cost-2026-11-09.md`.
 512x320 realcamera/ETOPO house/floor;3060Ti primary.721ms/exactGI35.226ms.
 Per-sample poison/readback, CPU house witnesses and raw timestamps archived.

@@ -1,5 +1,14 @@
 # Renderer Candidate Decisions
 
+## Resident Prefix: Exact Output, Insufficient Cost Benefit
+
+`docs/resident-prefix-candidate-2026-11-09.md`: matched512x320 original34.898ms /
+resident-first33.718ms, all12outputs bitexact. Conservative whole-prefix mask
+certificate, no guessed misses. Compiletrace13.39->20.54s/root5.92->11.62s.
+REJECT default promotion; no repeated unchanged run/margin sweeps. Next dominant
+sky-going queries/qualified atmosphere producer or unbiased temporal estimator,
+not another resident-hit microoptimization. Original full goal remains active.
+
 ## GPU Projection + CPU Field: Useful Overlap Preserved
 
 Same capturedsource/world:21positivewholeintervals/1066actualeventsoverlap,
