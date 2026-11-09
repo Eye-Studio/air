@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional sky-indirect graph seam: `../../docs/sky-indirect-integration-2026-11-09.md`.
+Shared controller/explicit Pro preparation use central compiler+pipeline cache;
+target dispatcher takes one variant OR canonical pass. Protect owned encoder
+after input spreads. Match actual uploaded Sun/body/profile and F64 view origin
+before forwarding input; elevation alone cannot reject stale Sun intensity.
+ActualD3D12 controller image equals qualified house output,1/1retired/errors0.
+Not scene-authored/automatic, no relief/cloud/native/fullframeFPS acceptance.
+
 Frame-local sky producer: `../../docs/frame-sky-field-2026-11-09.md`.
 prepare outside frame; stage immutable bounded slots; encode bake BEFORE obtaining
 consumer group, share across eyes; submit before ticket.submitted fence. Encoded

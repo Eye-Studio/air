@@ -1061,6 +1061,7 @@ async function createWebGPURHI(canvas, {
         if (frameSubmitted) { opticalViewSpec = null; encoder = null; frame = null; return false; }
         const errors = [], attempt = work => { try { work(); } catch (error) { errors.push(error); } };
         attempt(abortOpticalView); attempt(abortOpticalCharacterInputs); attempt(abortTransmissionSample);
+        attempt(() => proPipelines.discardSkyIndirect?.(encoder));
         attempt(() => gpuTimer?.cancelActive()); attempt(() => exposureMeter?.abort(encoder));
         attempt(() => characterPass?.abort?.(encoder));
         if (refitPending) {
@@ -1076,6 +1077,7 @@ async function createWebGPURHI(canvas, {
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        proPipelines.discardSkyIndirect?.(encoder);
         abortOpticalView();
         abortOpticalCharacterInputs();
         lease?.onDeviceLost(null);
@@ -1101,6 +1103,7 @@ async function createWebGPURHI(canvas, {
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
+          await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
           await exposureMeter?.dispose();
           await opticalCharacterInputs?.dispose();
@@ -1431,6 +1434,8 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            skyIndirect: frame.skyIndirectInput && window.EngineSkyIndirect.matchesFrame(frame.skyIndirectInput,uniformData,view)
+              ? frame.skyIndirectInput : null,
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1480,6 +1485,8 @@ async function createWebGPURHI(canvas, {
         }
 
       },
+      prepareSkyIndirect(qualification) { return proPipelines.prepareSkyIndirect(qualification); },
+      getSkyIndirectStatus() { return proPipelines.getSkyIndirectStatus(); },
       async prepareRocketPlume(){
         mutableRigidResources();
         if(!rocketPlumePreparation)rocketPlumePreparation=onStage('Rocket plume',
@@ -1755,7 +1762,10 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); frameSubmitted = true; }
-        catch (error) { targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        proPipelines.afterSkyIndirectSubmit?.(encoder).catch(error => {
+          if (!disposed) console.error('Sky indirect retirement failed:', error);
+        });
         if (opticalViewTicket) {
           const ticket = opticalViewTicket; opticalViewTicket = null;
           opticalValidationOpen = false;

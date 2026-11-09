@@ -21,10 +21,30 @@ This short handoff does not replace or narrow that objective.
   TrustedHTTPS bothbundles200 exactdisk; forestcard/atlases previouslyverified.
   See docs/orbital-geometry-absence-2026-11-08.md for hashes. New optics unactivated;
   LAN is older than the public version above. Ordinary browser/FPS unverified.
+- New root candidate build completed129.0s: app.c7af71981b.js,
+  character.8e87fd5242.js, dirty a2425bc3f snapshot. This is local dist output,
+  not a new verified LAN/public receipt; final stop guard has focused17PASS.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
   repeatedly request reconnection or claim ordinary image/console/FPS acceptance.
 
 ## Latest Actual Progress
+
+Sky indirect graph seam: docs/sky-indirect-integration-2026-11-09.md. Previous
+goal turn PROGRESS: a2425bc3f committed/pushed admission+producer-inclusive
+cost. Now shared optional controller wired into browser Pro/targets/RHI, central
+compiler/cache, sameencoder bake, fence/abort/dispose. Independent review found
+encoder override and staleSun; fixed with ownedfields-last and actual uploaded
+Sun/body/profile/F64origin match. Actual D3D12 child8544 exit0/12.107s, controller
+image byte-exact to qualified house,1/1retired/errors0. FullNode5530PASS/38skip/
+0fail118.031s then28focusedPASS after archive/cache coverage additions;2NagaPASS.
+First suite failed12extractedfixture/historicalpin checks, corrected explicitly;
+do not present it as a successful run. NoCargo generation. TwoCodex reviewers
+closed; Cursorbreaker respected. No scene authors input yet, no production
+activation/deploy, public38d29799d unchanged. Need relief/cloud-aware world
+qualification or general atmosphere model, scene demand, wholeframe performance
+and native G2 owner/export path. Browser ordinary image/FPS unavailable.
+Root production bundle buildPASS129.0s; personal skills refreshed. All build,
+GPU,Node and reviewer handles terminal. Final stop guard focused17PASS.
 
 Admitted frame sky: docs/admitted-frame-sky-2026-11-09.md. Previous goal turn
 PROGRESS: implemented policy/GPU guards and gathered producer-inclusive cost;

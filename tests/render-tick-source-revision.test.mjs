@@ -5,11 +5,14 @@ import { createHash } from 'node:crypto';
 import { RENDER_TICK_SOURCE_PINS, restorePreRenderTickSource, hasRenderTickSourceRevision,
   HISTORICAL_INDIRECT_TICK, restoreHistoricalIndirectTick } from './helpers/render-tick-source-revision.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restorePreSkyIndirectHost} from './helpers/sky-indirect-host-revision.mjs';
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 for (const [path, pins] of Object.entries(RENDER_TICK_SOURCE_PINS)) {
   test(`historical source only: exact whole-file tick reversal and drift rejection: ${path}`, async () => {
-    const current = (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    const raw = (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    const current=path==='rhi/webgpu.js'?restorePreSkyIndirectHost(raw):raw;
+    if(path==='rhi/webgpu.js')assert.throws(()=>restorePreSkyIndirectHost(raw+'\n// drift\n'),/Unreviewed/);
     assert.equal(sha(current), pins.after);
     const previous = restorePreRenderTickSource(path, current);
     assert.equal(sha(previous), pins.before);

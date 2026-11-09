@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky graph seam: `../../docs/sky-indirect-integration-2026-11-09.md`.
+Optional controller is now wired through browser Pro targets and RHI submit/
+abort/dispose, with current-uploaded-frame matching. RealD3D12 output byte-equal
+to qualified image; no default scene authors inputs, no relief/cloud domain or
+native activation yet. Do not describe optional host wiring as a shipped FPS fix.
+
 Admitted frame sky: `../../docs/admitted-frame-sky-2026-11-09.md`.
 Explicit immutable model/profile/Sun/altitude policy and inward F32 packet bounds;
 17 actual fallback controls byte-exact, including cloud threshold0.5. Same-frame

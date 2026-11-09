@@ -34,8 +34,32 @@ async function fixture(extra = {}) {
     maxSpheres: 1, worldGeometry: true, primaryWater: false, primaryTransmission: false, cloudTransport: false,
     sceneBuffers: {}, sceneTextures: {}, ...extra,
   });
-  return { pro, events, layouts, device };
+  return { pro, events, layouts, device, window };
 }
+
+test('sky indirect stays demand-only and uses the central cache for both optional stages',async()=>{
+  const calls=[],f=await fixture({pipelineCache:{getCompute:async(device,request)=>{calls.push(request);return {};}}});
+  let creates=0,encodes=0,discards=0,retirements=0;
+  assert.equal(f.pro.getSkyIndirectStatus(),null);
+  f.window.EngineSkyIndirect={bakeBindGroups:()=>[{entries:['bake-scene']},{entries:['bake-output']}],
+    inputLayout:()=>({entries:['sky-input']}),create(options){creates++;return {
+      async prepare(){for(const entryPoint of ['bakeHouseSkyField','indirectMain'])
+        await options.compile({code:'optional-'+entryPoint,entryPoint,label:entryPoint});},
+      encode(){encodes++;return true;},status:()=>({ready:true}),discard(){discards++;},afterSubmit:()=>Promise.resolve(),dispose(){retirements++;},
+    };}};
+  await Promise.all([f.pro.prepareSkyIndirect({}),f.pro.prepareSkyIndirect({})]);assert.equal(creates,1);
+  const optional=calls.filter(c=>c.code.startsWith('optional-'));assert.equal(optional.length,2);
+  assert.equal(optional[0].bindGroups.length,2);assert.equal(optional[1].bindGroups.length,3);
+  assert.equal(f.pro.encodeSkyIndirect({}),true);assert.equal(encodes,1);
+  f.pro.discardSkyIndirect({});assert.equal(discards,1);await f.pro.afterSkyIndirectSubmit({});
+  await f.pro.stopCompilation();assert.equal(f.pro.encodeSkyIndirect({}),false);assert.equal(encodes,1);
+  await f.pro.disposeSkyIndirect();assert.equal(retirements,1);
+  await assert.rejects(f.pro.prepareSkyIndirect({}),/disposed/);
+  for(const options of [{worldGeometry:false},{globalRelief:true},{cloudTransport:true}]){
+    const other=await fixture(options);await assert.rejects(other.pro.prepareSkyIndirect({}),/excludes/);
+    assert.equal(other.pro.getSkyIndirectStatus(),null);await other.pro.stopCompilation();
+  }
+});
 
 test('field is explicit and fully ready before selection; ordinary graph has no field resources', async () => {
   const f = await fixture(), { pro } = f;

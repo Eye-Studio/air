@@ -24,7 +24,7 @@ function fixture() {
     queue: { writeBuffer() { events.push('write'); }, onSubmittedWorkDone() { events.push('fence'); return new Promise(resolve => fences.push(resolve)); },
       submit() { events.push('submit'); if (fail) throw Error('submission rejected'); } } };
   const context = { device, targets: {}, exposureMeter: null, characterPass: null, dofOwner: null, dofHistory: null,
-    opticalViewTicket: null, frameSubmitted: false, abortOpticalView() {},
+    opticalViewTicket: null, frameSubmitted: false, abortOpticalView() {},proPipelines:{},
     abortTransmissionSample() {}, console: { error: (...args) => events.push(args[0]) },
     window: { EngineOpticalCharacterInputs: { create(options) { creates++; return createWebGPUOpticalCharacterInputs(options); } } } };
   const api = vm.runInNewContext(`(() => {

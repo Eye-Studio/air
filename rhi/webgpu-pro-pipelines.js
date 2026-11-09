@@ -325,6 +325,7 @@
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
+    let skyIndirect = null, skyIndirectPreparation = null;
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
@@ -1004,7 +1005,7 @@
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
-        return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
+        return Promise.allSettled([skyIndirectPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
           cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
@@ -1041,6 +1042,42 @@
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect),
+      prepareSkyIndirect(qualification) {
+        if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
+        if (!worldGeometry || globalRelief || cloudTransport)
+          return Promise.reject(Error('Sky indirect qualification excludes relief/cloud capabilities'));
+        if (skyIndirectPreparation) return skyIndirectPreparation;
+        const canonical=buildRayPassWGSL(ray,'indirect',{maxSpheres,worldGeometry,orbitalGeometry,
+          primaryWater,lineLighting,globalRelief:false,cloudTransport:false,pruneStageFunctions:false});
+        const selector=window.EngineWgslModuleSelector;
+        skyIndirect=window.EngineSkyIndirect.create({device,canonical,qualification,
+          capabilities:{worldGeometry:true,globalRelief:false,cloudTransport:false},
+          sceneLayout:sceneBindGroupLayout,indirectLayout:layoutForPass('indirect'),
+          selectStageModuleSource:selector.selectStageModuleSource,functionRange:selector.functionRange,
+          compile:request=>compilerAdmission.enqueue(async()=>{
+            requireBankOpen(activeBank);
+            return reportStage(request.label,async()=>{
+              if (pipelineCache) return pipelineCache.getCompute(device,{code:request.code,entryPoint:request.entryPoint,
+                bindGroups:request.entryPoint==='bakeHouseSkyField' ? window.EngineSkyIndirect.bakeBindGroups()
+                  : [sceneLayoutDescriptor,{entries:PRO_BUFFER_LAYOUT_ENTRIES.indirect},window.EngineSkyIndirect.inputLayout()],
+                assertOpen:()=>requireBankOpen(activeBank)});
+              const module=device.createShaderModule({code:request.code,label:request.label});
+              await assertShaderClean(module);requireBankOpen(activeBank);
+              return device.createComputePipelineAsync({layout:request.layout,
+                compute:{module,entryPoint:request.entryPoint},label:request.label});
+            });
+          }),
+        });
+        skyIndirectPreparation=skyIndirect.prepare();return skyIndirectPreparation;
+      },
+      encodeSkyIndirect(request) {
+        if(compilationStopped||activeBank.cloudTransport||activeBank.reliefSourceCapability!=='full')return false;
+        return skyIndirect?.encode(request)??false;
+      },
+      afterSkyIndirectSubmit(encoder){return skyIndirect?.afterSubmit(encoder)??Promise.resolve();},
+      discardSkyIndirect(encoder){skyIndirect?.discard(encoder);},
+      disposeSkyIndirect(){return skyIndirect?.dispose()??Promise.resolve();},
+      getSkyIndirectStatus(){return skyIndirect?.status()??null;},
       async ensureOutputDof() {
         return foregroundScope(async () => {
           if (corePreparation) await corePreparation.whenPrepared();

@@ -7,10 +7,11 @@ import {decodeHalf} from '../tools/dof-prefilter-gpu.mjs';
 
 const directory=name=>new URL('../docs/evidence/'+name+'/',import.meta.url);
 const admission=directory('admitted-sky-20261109'),cost=directory('frame-sky-cost-20261109');
+const integration=directory('sky-indirect-integration-20261109');
 const read=(root,name)=>readFile(new URL(name,root));
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
-for(const [name,root]of [['admission',admission],['producer-inclusive cost',cost]]){
+for(const [name,root]of [['admission',admission],['producer-inclusive cost',cost],['integrated indirect controller',integration]]){
   test(name+' retains authenticated GPU sources, packets and readbacks',async()=>{
     const report=JSON.parse(await read(root,'report.json'));
     assert.equal(report.executionPassed,true);assert.deepEqual(report.errors,[]);
@@ -25,6 +26,15 @@ for(const [name,root]of [['admission',admission],['producer-inclusive cost',cost
     }
   });
 }
+
+test('actual integrated controller matches the qualified image and retires its resources',async()=>{
+  const report=JSON.parse(await read(integration,'report.json'));
+  assert.equal(report.mode,'integrated');assert.equal(report.outputEqual,true);
+  assert.deepEqual(await read(integration,'integrated-output.bin'),await read(cost,'admitted-field-variant.bin'));
+  assert.equal(report.before.field.allocations,1);assert.equal(report.after.field.retirements,1);
+  assert.equal(report.after.field.liveTickets,0);assert.equal(report.after.field.resources,0);
+  assert.deepEqual(report.after.field.errors,[]);assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
+});
 
 test('all actual rejected GPU queries return canonical bytes; admitted queries use the field',async()=>{
   const report=JSON.parse(await read(admission,'report.json'));

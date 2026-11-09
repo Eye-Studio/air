@@ -498,6 +498,10 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if (passId === 'indirect' && proPassOptions.skyIndirect && proPipelines.encodeSkyIndirect?.({
+            ...proPassOptions.skyIndirect, encoder, sceneGroup:sceneBindGroup,
+            indirectGroup:proBufferBindGroups.indirect, groupsX:wgX, groupsY:wgY,
+          })) continue;
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);

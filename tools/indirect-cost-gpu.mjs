@@ -14,11 +14,12 @@ import {createAdmittedSkyFieldConsumerWGSL} from '../shaders/webgpu/admitted-sky
 import {createAdmittedSkyInputPacker} from '../rhi/webgpu-admitted-sky-input.mjs';
 import {packSkyRadianceFieldBake} from '../rhi/webgpu-sky-radiance-field.mjs';
 import {skyRadianceInputLayoutDescriptor} from '../rhi/webgpu-sky-radiance-input.mjs';
+import {createWebGPUSkyIndirect} from '../rhi/webgpu-sky-indirect.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 export async function run([dawn, output, selected, mode = 'ablation']) {
   assert.ok([dawn, output, selected].every(isAbsolute));
-  assert.ok(['ablation','field'].includes(mode));const fieldMode=mode==='field';
+  assert.ok(['ablation','field','integrated'].includes(mode));const fieldMode=mode!=='ablation';
   const git = args => execFileSync('git', ['-C', selected, ...args], {encoding:'utf8', windowsHide:true}).trim();
   assert.equal(git(['status', '--porcelain', '--untracked-files=no']), '');
   const revision = git(['rev-parse', 'HEAD']);
@@ -91,7 +92,7 @@ export async function run([dawn, output, selected, mode = 'ablation']) {
     const adapter = await gpu.requestAdapter({forceFallbackAdapter:false, powerPreference:'high-performance'});
     assert.ok(adapter && !adapter.info.isFallbackAdapter);
     const device = await adapter.requestDevice({requiredFeatures:['timestamp-query'], requiredLimits:{maxStorageTexturesPerShaderStage:6}});
-    const owned = [], errors = []; let closing = false, scoped = false;
+    const owned = [], errors = []; let closing = false, scoped = false, integratedOwner=null;
     const listener = event => errors.push(String(event.error.message)); device.addEventListener('uncapturederror', listener);
     const lost = device.lost.then(info => {if (!closing || info.reason !== 'destroyed') errors.push(String(info.message));});
     const own = resource => (owned.push(resource), resource);
@@ -176,6 +177,38 @@ export async function run([dawn, output, selected, mode = 'ablation']) {
       };
       const initial = group0(fixture.frame), setup = device.createCommandEncoder();
       encode(setup, 'trace', initial); device.queue.submit([setup.finish()]); await device.queue.onSubmittedWorkDone();
+      if(mode==='integrated'){
+        integratedOwner=createWebGPUSkyIndirect({device,canonical,sceneLayout:g0,indirectLayout:layouts.indirect,
+          capabilities:{worldGeometry:true,globalRelief:false,cloudTransport:false},qualification,
+          functionRange:selector.functionRange,selectStageModuleSource:selector.selectStageModuleSource,
+          compile:async request=>{
+            await save('integrated-'+request.entryPoint+'.wgsl',request.code);
+            const module=device.createShaderModule({code:request.code});
+            assert.deepEqual((await module.getCompilationInfo()).messages.filter(m=>m.type==='error'),[]);
+            return device.createComputePipelineAsync({layout:request.layout,compute:{module,entryPoint:request.entryPoint}});
+          }});
+        await save('source-rhi__webgpu-sky-indirect.mjs',await readFile(new URL('../rhi/webgpu-sky-indirect.mjs',import.meta.url)));
+        await integratedOwner.prepare();
+        const frame=new Float32Array(fixture.frame);frame[123]=1;const sceneGroup=group0(frame);
+        const candidate=device.createCommandEncoder();candidate.copyTextureToTexture({texture:target(4)},{texture:target(8)},[W,H]);
+        const request={encoder:candidate,descriptor,renderOrigin:fixture.renderOrigin,maxDistance:32,
+          sceneGroup,indirectGroup:groups.indirect,groupsX:W/8,groupsY:H/8};
+        assert.equal(integratedOwner.encode({...request,descriptor:{...descriptor,sunEnabled:false}}),false);
+        assert.equal(integratedOwner.status().field.allocations,0);
+        assert.equal(integratedOwner.encode(request),true);
+        const read=buffer(W*H*8,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+        candidate.copyTextureToBuffer({texture:target(9)},{buffer:read,bytesPerRow:W*8},[W,H]);
+        device.queue.submit([candidate.finish()]);await integratedOwner.afterSubmit(candidate);
+        await read.mapAsync(GPUMapMode.READ);const actual=Buffer.from(read.getMappedRange().slice(0));read.unmap();
+        const expected=await readFile(new URL('frame-sky-cost-20261109/admitted-field-variant.bin',evidence));
+        assert.deepEqual(actual,expected);await save('integrated-output.bin',actual);await save('integrated-frame.bin',Buffer.from(frame.buffer));
+        const before=integratedOwner.status();await integratedOwner.dispose();const after=integratedOwner.status();integratedOwner=null;
+        assert.equal(after.field.liveTickets,0);assert.equal(after.field.retirements,1);
+        assert.equal(await device.popErrorScope(),null);scoped=false;assert.deepEqual(errors,[]);
+        return {executionPassed:true,mode,selectedRevision:revision,width:W,height:H,errors,before,after,
+          outputEqual:true,ordinaryAccepted:false,performanceAccepted:false,
+          scope:'Actual frame-sky indirect controller shared-kernel dispatch equals retained house image; not ordinary game/native/frame-FPS acceptance.'};
+      }
       // Warm both reference workloads; compilation and CPU fences stay untimed.
       for (let batch = 0; batch < 4; batch++) {
         const warm = device.createCommandEncoder();
@@ -242,6 +275,7 @@ export async function run([dawn, output, selected, mode = 'ablation']) {
           'Controlled warmed actual-house indirect ablations, not production full-frame or optimization acceptance. Flat radiance changes quality; fake misses also remove hit shading, visibility, direction work and compiler dead code.'};
     } finally {
       const cleanup = []; try {await device.queue.onSubmittedWorkDone();} catch (e) {cleanup.push(e);}
+      if(integratedOwner)try{await integratedOwner.dispose();}catch(e){cleanup.push(e);}
       if (scoped) try {const error = await device.popErrorScope(); if (error) cleanup.push(Error(error.message));} catch (e) {cleanup.push(e);}
       for (const resource of owned.reverse()) try {resource.destroy();} catch (e) {cleanup.push(e);}
       closing = true; device.destroy(); await lost; device.removeEventListener('uncapturederror', listener);
@@ -249,6 +283,6 @@ export async function run([dawn, output, selected, mode = 'ablation']) {
     }
   });
   await save('report.json', JSON.stringify({...result, pins}, null, 2));
-  console.log(JSON.stringify({revision, summaries:result.summaries.map(({role, stablePairs, timingAccepted, medianRatio}) => ({role, stablePairs, timingAccepted, medianRatio}))}));
+  console.log(JSON.stringify({revision, summaries:result.summaries?.map(({role, stablePairs, timingAccepted, medianRatio}) => ({role, stablePairs, timingAccepted, medianRatio})),outputEqual:result.outputEqual}));
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await run(process.argv.slice(2));

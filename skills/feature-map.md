@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Sky indirect graph seam: `docs/sky-indirect-integration-2026-11-09.md`.
+Shared optional controller, browser Pro/target/RHI lifecycle, central cache,
+current-uploaded-frame coherence. Actual D3D12 output exact/1slot retired;
+scene data/relief/cloud/native/fullframeFPS activation remain OPEN.
 Admitted frame sky: `docs/admitted-frame-sky-2026-11-09.md`.
 Pure qualification policy,80B spare-lane guards, inward F32 bounds and same-frame
 RHI admission. Actual17exactfallbacks/2cached controls; producer-inclusive
