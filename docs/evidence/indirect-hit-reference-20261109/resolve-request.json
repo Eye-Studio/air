@@ -1,0 +1,102 @@
+{
+  "entryPoint": "indirectSkyResolveMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 9,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "write-only",
+            "format": "rgba16float",
+            "viewDimension": "2d"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 5,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 6,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 7,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 8,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 1769472
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": "e0d768c544656387a4df6cbdbb58536196ae7d0d6f3feed5136767af27263c58"
+}

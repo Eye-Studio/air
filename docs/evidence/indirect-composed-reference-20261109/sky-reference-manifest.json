@@ -1,0 +1,485 @@
+{
+  "resources": {
+    "skyRef-config": {
+      "bytes": 64,
+      "fields": {
+        "origin": 0,
+        "east": 16,
+        "up": 32,
+        "north": 48
+      },
+      "units": "render-relative metres; orthonormal east/up/north",
+      "group": 1,
+      "binding": 13,
+      "immutable": true
+    },
+    "skyRef-output": {
+      "format": "rgba32float",
+      "representation": "phase-free RGB radiance integral; alpha 1 on completed nodes",
+      "size": [
+        2,
+        2
+      ]
+    },
+    "skyRef-firstQueries": {
+      "stride": 32,
+      "originOffset": 0,
+      "directionOffset": 16
+    },
+    "skyRef-firstResults": {
+      "stride": 4,
+      "units": "canonical metric root; finite negative miss",
+      "initialize": "NaN poison before every graph execution"
+    },
+    "skyRef-firstReady": {
+      "stride": 4,
+      "initialize": "zero before every graph execution",
+      "semantics": "request tag, NOT completion"
+    },
+    "skyRef-firstAdmission": {
+      "bytes": 16,
+      "fields": {
+        "count": 0,
+        "tag": 4,
+        "viewport": 8
+      },
+      "count": "1 * width * height",
+      "tag": "same nonzero u32 for both admissions; never reuse stale data",
+      "viewport": "table width,height"
+    },
+    "skyRef-volumeQueries": {
+      "stride": 32,
+      "originOffset": 0,
+      "directionOffset": 16
+    },
+    "skyRef-volumeResults": {
+      "stride": 4,
+      "units": "canonical metric root; finite negative miss",
+      "initialize": "NaN poison before every graph execution"
+    },
+    "skyRef-volumeReady": {
+      "stride": 4,
+      "initialize": "zero before every graph execution",
+      "semantics": "request tag, NOT completion"
+    },
+    "skyRef-volumeAdmission": {
+      "bytes": 16,
+      "fields": {
+        "count": 0,
+        "tag": 4,
+        "viewport": 8
+      },
+      "count": "12 * width * height",
+      "tag": "same nonzero u32 for both admissions; never reuse stale data",
+      "viewport": "table width,height"
+    },
+    "skyRef-diagnosticRays": {
+      "group": 1,
+      "binding": 14,
+      "immutable": true,
+      "stride": 32,
+      "originOffset": 0,
+      "directionOffset": 16,
+      "fields": {
+        "origin": "vec4f",
+        "direction": "vec4f"
+      },
+      "units": "render-relative metres; direction normalized in shader; w padding ignored",
+      "indexing": "node = x + width * y; missing nodes leave output unchanged",
+      "semantics": "same immutable inputRays binding across firstGather, volumeGather and resolve",
+      "count": 4,
+      "bytes": 128
+    },
+    "scene:0": {
+      "group": 0,
+      "binding": 0,
+      "immutable": true,
+      "layoutEntry": {
+        "binding": 0,
+        "visibility": 4,
+        "buffer": {
+          "type": "uniform"
+        }
+      },
+      "semantics": "Same current immutable canonical G0 scene/camera/Sun snapshot as the indirect graph"
+    },
+    "scene:16": {
+      "group": 0,
+      "binding": 16,
+      "immutable": true,
+      "layoutEntry": {
+        "binding": 16,
+        "visibility": 4,
+        "buffer": {
+          "type": "read-only-storage"
+        }
+      },
+      "semantics": "Same current immutable canonical G0 scene/camera/Sun snapshot as the indirect graph"
+    },
+    "scene:18": {
+      "group": 0,
+      "binding": 18,
+      "immutable": true,
+      "layoutEntry": {
+        "binding": 18,
+        "visibility": 4,
+        "buffer": {
+          "type": "read-only-storage"
+        }
+      },
+      "semantics": "Same current immutable canonical G0 scene/camera/Sun snapshot as the indirect graph"
+    },
+    "skyRef-radiance": {
+      "group": 1,
+      "binding": 11,
+      "count": 4,
+      "bytes": 64,
+      "stride": 16,
+      "representation": "linear HDR RGB radiance; completion alpha 1; rejected lanes leave poison unchanged"
+    }
+  },
+  "stageBindings": {
+    "skyRef-firstGather": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 1,
+        "binding": 13,
+        "resource": "skyRef-config"
+      },
+      {
+        "group": 1,
+        "binding": 14,
+        "resource": "skyRef-diagnosticRays"
+      },
+      {
+        "group": 3,
+        "binding": 0,
+        "resource": "skyRef-firstQueries"
+      },
+      {
+        "group": 3,
+        "binding": 2,
+        "resource": "skyRef-firstReady"
+      },
+      {
+        "group": 3,
+        "binding": 3,
+        "resource": "skyRef-firstAdmission"
+      }
+    ],
+    "skyRef-firstRoot": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 0,
+        "binding": 16,
+        "resource": "scene:16"
+      },
+      {
+        "group": 0,
+        "binding": 18,
+        "resource": "scene:18"
+      },
+      {
+        "group": 3,
+        "binding": 0,
+        "resource": "skyRef-firstQueries"
+      },
+      {
+        "group": 3,
+        "binding": 1,
+        "resource": "skyRef-firstResults"
+      },
+      {
+        "group": 3,
+        "binding": 2,
+        "resource": "skyRef-firstReady"
+      },
+      {
+        "group": 3,
+        "binding": 3,
+        "resource": "skyRef-firstAdmission"
+      }
+    ],
+    "skyRef-volumeGather": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 1,
+        "binding": 13,
+        "resource": "skyRef-config"
+      },
+      {
+        "group": 1,
+        "binding": 14,
+        "resource": "skyRef-diagnosticRays"
+      },
+      {
+        "group": 2,
+        "binding": 0,
+        "resource": "skyRef-firstResults"
+      },
+      {
+        "group": 2,
+        "binding": 1,
+        "resource": "skyRef-firstReady"
+      },
+      {
+        "group": 2,
+        "binding": 2,
+        "resource": "skyRef-firstAdmission"
+      },
+      {
+        "group": 3,
+        "binding": 0,
+        "resource": "skyRef-volumeQueries"
+      },
+      {
+        "group": 3,
+        "binding": 2,
+        "resource": "skyRef-volumeReady"
+      },
+      {
+        "group": 3,
+        "binding": 3,
+        "resource": "skyRef-volumeAdmission"
+      }
+    ],
+    "skyRef-volumeRoot": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 0,
+        "binding": 16,
+        "resource": "scene:16"
+      },
+      {
+        "group": 0,
+        "binding": 18,
+        "resource": "scene:18"
+      },
+      {
+        "group": 3,
+        "binding": 0,
+        "resource": "skyRef-volumeQueries"
+      },
+      {
+        "group": 3,
+        "binding": 1,
+        "resource": "skyRef-volumeResults"
+      },
+      {
+        "group": 3,
+        "binding": 2,
+        "resource": "skyRef-volumeReady"
+      },
+      {
+        "group": 3,
+        "binding": 3,
+        "resource": "skyRef-volumeAdmission"
+      }
+    ],
+    "skyRef-resolve": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 1,
+        "binding": 12,
+        "resource": "skyRef-output"
+      },
+      {
+        "group": 1,
+        "binding": 13,
+        "resource": "skyRef-config"
+      },
+      {
+        "group": 1,
+        "binding": 14,
+        "resource": "skyRef-diagnosticRays"
+      },
+      {
+        "group": 2,
+        "binding": 0,
+        "resource": "skyRef-firstResults"
+      },
+      {
+        "group": 2,
+        "binding": 1,
+        "resource": "skyRef-firstReady"
+      },
+      {
+        "group": 2,
+        "binding": 2,
+        "resource": "skyRef-firstAdmission"
+      },
+      {
+        "group": 2,
+        "binding": 3,
+        "resource": "skyRef-volumeResults"
+      },
+      {
+        "group": 2,
+        "binding": 4,
+        "resource": "skyRef-volumeReady"
+      },
+      {
+        "group": 2,
+        "binding": 5,
+        "resource": "skyRef-volumeAdmission"
+      }
+    ],
+    "skyRef-inspect": [
+      {
+        "group": 0,
+        "binding": 0,
+        "resource": "scene:0"
+      },
+      {
+        "group": 1,
+        "binding": 10,
+        "resource": "skyRef-diagnosticRays"
+      },
+      {
+        "group": 1,
+        "binding": 11,
+        "resource": "skyRef-radiance"
+      },
+      {
+        "group": 1,
+        "binding": 12,
+        "resource": "skyRef-output"
+      }
+    ]
+  },
+  "order": [
+    "skyRef-firstGather",
+    "skyRef-firstRoot",
+    "skyRef-volumeGather",
+    "skyRef-volumeRoot",
+    "skyRef-resolve",
+    "skyRef-inspect"
+  ],
+  "dependencies": {
+    "skyRef-firstGather": [],
+    "skyRef-firstRoot": [
+      "skyRef-firstGather"
+    ],
+    "skyRef-volumeGather": [
+      "skyRef-firstRoot"
+    ],
+    "skyRef-volumeRoot": [
+      "skyRef-volumeGather"
+    ],
+    "skyRef-resolve": [
+      "skyRef-volumeRoot",
+      "skyRef-firstRoot"
+    ],
+    "skyRef-inspect": [
+      "skyRef-resolve"
+    ]
+  },
+  "slotsPerNode": {
+    "first": 1,
+    "volume": 12
+  },
+  "workgroupSize": [
+    64,
+    1,
+    1
+  ],
+  "maxNodes": 4,
+  "dispatch": {
+    "skyRef-firstGather": "ceil(nodes/64)",
+    "skyRef-firstRoot": "ceil(nodes/64)",
+    "skyRef-volumeGather": "ceil(nodes/64)",
+    "skyRef-volumeRoot": "ceil(12*nodes/64)",
+    "skyRef-resolve": "ceil(nodes/64)",
+    "skyRef-inspect": "ceil(nodes/64)"
+  },
+  "rootPipelineReuse": [
+    "skyRef-firstRoot",
+    "skyRef-volumeRoot"
+  ],
+  "hostRequirements": [
+    "Separate ordered dispatches; no scene/camera mutation until completion.",
+    "Clear ready buffers and poison results/output each execution; rejected nodes leave output unchanged.",
+    "Config frame must be orthonormal; table width >= 1, height >= 2, nodes <= 65536.",
+    "Preserve real canonical camera reference, terrain and relief bindings; no synthetic scene replacement.",
+    "Bind the same immutable per-node inputRays storage through graph completion; finite xyz and nonzero directions required.",
+    "Diagnostic only: do not use the production point-sky reuse owner; its identity omits inputRays dependencies.",
+    "Fixed 2x2/four-lane graph: first admission count 4, volume admission count 48; viewport 2x2, same nonzero tag.",
+    "Bind one immutable 128B ray packet and real 64B config through all six stages, with the same current G0/Sun snapshot.",
+    "NaN-poison phase-free output INCLUDING alpha and F32 radiance before every execution; alpha 1 is completion, not RGB energy.",
+    "Queue-fence all borrowed scene, config, rays and scratch until inspection/readback complete; never use production geometry reuse."
+  ],
+  "activation": "diagnostic-only source graph; no GPU numeric, visual, frontend or performance acceptance",
+  "diagnosticOnly": true,
+  "productionReuseCompatible": false,
+  "size": [
+    2,
+    2
+  ],
+  "lanes": 4,
+  "dispatchWorkgroups": {
+    "skyRef-firstGather": [
+      1,
+      1,
+      1
+    ],
+    "skyRef-firstRoot": [
+      1,
+      1,
+      1
+    ],
+    "skyRef-volumeGather": [
+      1,
+      1,
+      1
+    ],
+    "skyRef-volumeRoot": [
+      1,
+      1,
+      1
+    ],
+    "skyRef-resolve": [
+      1,
+      1,
+      1
+    ],
+    "skyRef-inspect": [
+      1,
+      1,
+      1
+    ]
+  },
+  "queries": {
+    "stride": 32,
+    "originOffset": 0,
+    "directionOffset": 16,
+    "resultStride": 4,
+    "readyStride": 4,
+    "admissionBytes": 16,
+    "firstCount": 4,
+    "volumeCount": 48,
+    "viewport": [
+      2,
+      2
+    ]
+  }
+}

@@ -3,6 +3,16 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Hit/composed numeric gates: `../../docs/indirect-hit-reference-2026-11-09.md`
+and `../../docs/indirect-composed-reference-2026-11-09.md`. Reconstruct raw80B hit
+and32B sky inputs, source-derived phase, actual lane order/diffuse*.25 and staged
+alpha; authenticate original shader/request/input/output bytes. Canonical hit
+F32delta0, composedmax8.10e-5 within1F16ULP+1e-6,27nullscopes. Validate finite
+fields BEFORE filtering, allow t0, inactive tags ONLY explicit noGI, exactly9
+unique cases/nonemptySunoff hits. Reject overflowed sums/expectations/errors/
+budgets (Infinity<=Infinity is not acceptance). Later strictgate repairs pass
+saved raw evidence offline; never repin as newGPU. No fullimage/FPS acceptance.
+
 Indirect driver split: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
 Retain failed120s full-consumer archive and slow six-stage result; never promote
 either as fast startup. Distinguish module/info from async pipeline creation
@@ -13,8 +23,8 @@ accuracy gates. Repaired diagnostic controls are not retrospectively GPU-tested.
 Ten-stage initial smoke rejected (static Sphere[32] fixture underallocated).
 Shared packing reserves full capacity, counts stay live; persist scope errors
 on failed assertions. Corrected1pixel sky/omission/noGI smoke passes/errors0 but
-has two nonlit hits, not a lit-hit root witness. Require that and missing-hitRoot control
-before hit-path acceptance; no cold/FPS claim.
+has two nonlit hits, not a lit-hit root witness. The later numeric gates above
+add sampled lit-hit/missing-hitRoot coverage; no cold/fullimage/FPS claim.
 
 Staged sky host lifecycle: `../../docs/point-sky-frontend-2026-11-09.md`.
 Controller/pro/targets/RHI actual-source tests must cover final-upload snapshot

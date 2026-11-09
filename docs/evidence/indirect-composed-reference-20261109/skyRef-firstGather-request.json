@@ -1,0 +1,68 @@
+{
+  "entryPoint": "pointSkyFirstGatherMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 13,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 64
+          }
+        },
+        {
+          "binding": 14,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 32
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        }
+      ]
+    }
+  ],
+  "sha256": "b05cbc6e2f277d93f3cb9e362d02d2e97d0cd9b7828209d4de2f87cf7ccb0bcb"
+}

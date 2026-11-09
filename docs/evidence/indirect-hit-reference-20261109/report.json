@@ -1,0 +1,3863 @@
+{
+  "scope": "Actual D3D12 graph and canonical per-hit radiance reference. Controlled samples only; no full-frame sky numeric, frontend activation, image, startup or FPS acceptance.",
+  "passed": true,
+  "records": [
+    {
+      "id": "classify",
+      "sha256": "d9c776ad86cb7af427d12cf2e2808c6c8e9229d808cc94a15f255e2b9401b374",
+      "bytes": 19624,
+      "moduleMs": 4.32529999999997,
+      "pipelineMs": 35.286899999999946,
+      "totalMs": 40.1386,
+      "entryPoint": "indirectSkyClassifyMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba32float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "read-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "traceLane",
+      "sha256": "e58ace51dfed21548e73a3966f5e3c23422afc50d9b387fa6e5cddb8891c629b",
+      "bytes": 90341,
+      "moduleMs": 23.193499999999972,
+      "pipelineMs": 12169.022700000001,
+      "totalMs": 12192.7267,
+      "entryPoint": "indirectSkyTraceLaneMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "sampler": {}
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 12,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 13,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 14,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 15,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "float"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 17,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "texture": {
+                "sampleType": "unfilterable-float"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 80
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hitGather",
+      "sha256": "32ff267a1f3acc4e4eb3c44498f7458e0d237f53be049102059c8644d938a1b5",
+      "bytes": 13930,
+      "moduleMs": 2.1724000000012893,
+      "pipelineMs": 15.299699999999575,
+      "totalMs": 17.916000000001077,
+      "entryPoint": "indirectSkyHitGatherMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hitRoot",
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683",
+      "bytes": 53668,
+      "moduleMs": 13.232599999999366,
+      "pipelineMs": 5744.344499999999,
+      "totalMs": 5758.0432,
+      "entryPoint": "bodyQueryMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hitResolve",
+      "sha256": "79701121bd95cb97e1aedb884e30bbaa81931a8ed2b84f99f2a79ce2a508c97c",
+      "bytes": 28112,
+      "moduleMs": 5.969199999999546,
+      "pipelineMs": 87.80299999999988,
+      "totalMs": 94.27139999999781,
+      "entryPoint": "indirectSkyHitResolveMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 9,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 10,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 11,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "viewGather",
+      "sha256": "6017f9d711d7d28fdd9b41336e9c51935fa5a8212a789af72ec2a3afcab1bc08",
+      "bytes": 12736,
+      "moduleMs": 1.5799999999981083,
+      "pipelineMs": 8.683099999998376,
+      "totalMs": 10.661400000000867,
+      "entryPoint": "indirectSkyViewGatherMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "viewRoot",
+      "reuses": "hitRoot",
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    {
+      "id": "volumeGather",
+      "sha256": "e21c10742ee81c3938c725d720ad7592940fd233bf18c4359cf18de2f3aea93d",
+      "bytes": 15911,
+      "moduleMs": 1.9038000000000466,
+      "pipelineMs": 47.56199999999808,
+      "totalMs": 49.85480000000098,
+      "entryPoint": "indirectSkyVolumeGatherMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 32
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunRoot",
+      "reuses": "hitRoot",
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    {
+      "id": "resolve",
+      "sha256": "e0d768c544656387a4df6cbdbb58536196ae7d0d6f3feed5136767af27263c58",
+      "bytes": 21212,
+      "moduleMs": 3.451100000002043,
+      "pipelineMs": 47.560999999997875,
+      "totalMs": 51.420900000000984,
+      "entryPoint": "indirectSkyResolveMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 9,
+              "visibility": 4,
+              "storageTexture": {
+                "access": "write-only",
+                "format": "rgba16float",
+                "viewDimension": "2d"
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 3,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 5,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 4
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 8,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 32
+              }
+            }
+          ]
+        },
+        {
+          "entries": [
+            {
+              "binding": 4,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 1769472
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hitReference",
+      "sha256": "bc1b63f6138b290283384baff658c8ae141759da979d05e5fbedfd1b5c52d388",
+      "bytes": 68171,
+      "moduleMs": 14.8279999999977,
+      "pipelineMs": 31387.986999999997,
+      "totalMs": 31403.4398,
+      "entryPoint": "indirectHitReferenceMain",
+      "bindGroups": [
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform"
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 6,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 7,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 16,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            },
+            {
+              "binding": 18,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage"
+              }
+            }
+          ]
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": []
+        },
+        {
+          "entries": [
+            {
+              "binding": 0,
+              "visibility": 4,
+              "buffer": {
+                "type": "read-only-storage",
+                "minBindingSize": 80
+              }
+            },
+            {
+              "binding": 1,
+              "visibility": 4,
+              "buffer": {
+                "type": "storage",
+                "minBindingSize": 16
+              }
+            },
+            {
+              "binding": 2,
+              "visibility": 4,
+              "buffer": {
+                "type": "uniform",
+                "minBindingSize": 16
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "smoke": {
+    "passed": true,
+    "scope": "Controlled real secondary-hit canonical radiance equivalence and required-root rejection. Not sky/full-frame numeric, image, scene admission, startup or FPS acceptance.",
+    "results": [
+      {
+        "mode": "active",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9659258127212524,
+          0.10112866014242172,
+          0.2382441908121109,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.005741119384765625,
+          0.0109100341796875,
+          0.01904296875,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 1.41789975316442e-7,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "lit-15",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9902680516242981,
+          -0.13917310535907745,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.1253662109375,
+          0.10302734375,
+          0.07135009765625,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.9659259329140433,
+            "lit": true,
+            "energy": 2.0574097335338593,
+            "reference": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "actual": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "lit-45",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9271838665008545,
+          0.37460657954216003,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.11724853515625,
+          0.111328125,
+          0.10540771484375,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0.8100847601890564,
+              0.6942136883735657,
+              0.5125258564949036,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.7071071675995526,
+            "lit": true,
+            "energy": 2.0168243050575256,
+            "reference": [
+              0.8100847601890564,
+              0.6942136883735657,
+              0.5125258564949036,
+              1
+            ],
+            "actual": [
+              0.8100847601890564,
+              0.6942136883735657,
+              0.5125258564949036,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "lit-75",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.6156615018844604,
+          0.7880107760429382,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.07586669921875,
+          0.080078125,
+          0.0906982421875,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0.30375197529792786,
+              0.2648526430130005,
+              0.20425869524478912,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.2588195809913003,
+            "lit": true,
+            "energy": 0.7728633135557175,
+            "reference": [
+              0.30375197529792786,
+              0.2648526430130005,
+              0.20425869524478912,
+              1
+            ],
+            "actual": [
+              0.30375197529792786,
+              0.2648526430130005,
+              0.20425869524478912,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "sun-off",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9902680516242981,
+          -0.13917310535907745,
+          0,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0,
+          0,
+          0,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.9659259329140433,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "atmosphere-off",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9902680516242981,
+          -0.13917310535907745,
+          36,
+          1,
+          0.004650000017136335,
+          0,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.1512451171875,
+          0.13818359375,
+          0.11993408203125,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              1.2101119756698608,
+              1.1057919263839722,
+              0.9597439169883728,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.9659259329140433,
+            "lit": true,
+            "energy": 3.275647819042206,
+            "reference": [
+              1.2101119756698608,
+              1.1057919263839722,
+              0.9597439169883728,
+              1
+            ],
+            "actual": [
+              1.2101119756698608,
+              1.1057919263839722,
+              0.9597439169883728,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "missing-hit-root",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9902680516242981,
+          -0.13917310535907745,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          "NaN",
+          "NaN",
+          "NaN",
+          "NaN"
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              2,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.9659259329140433,
+            "lit": true,
+            "energy": 2.0574097335338593,
+            "reference": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "pending": true
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "missing-sun-root",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9902680516242981,
+          -0.13917310535907745,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          1,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          "NaN",
+          "NaN",
+          "NaN",
+          "NaN"
+        ],
+        "lanes": [
+          {
+            "origin": [
+              5.495334625244141,
+              -3.2761154174804688,
+              -0.3291880488395691,
+              0
+            ],
+            "direction": [
+              -0.3110286295413971,
+              0.5440019369125366,
+              0.7793093323707581,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.491331577301025,
+              -3.276979684829712,
+              -0.33104756474494934,
+              0
+            ],
+            "direction": [
+              -0.5778873562812805,
+              0.486388236284256,
+              0.6553416848182678,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              1,
+              1,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.512485504150391,
+              -3.2844979763031006,
+              -0.3325670659542084,
+              0
+            ],
+            "direction": [
+              0.8323577642440796,
+              -0.014834735542535782,
+              0.5540401935577393,
+              0
+            ],
+            "radiance": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -5.293955920339377e-23,
+              0.9205050468444824,
+              -0.390730619430542,
+              2.157625913619995
+            ],
+            "hitColorEmission": [
+              0.5799999833106995,
+              0.5299999713897705,
+              0.46000000834465027,
+              0
+            ]
+          },
+          {
+            "origin": [
+              5.492798805236816,
+              -3.291353225708008,
+              -0.32978489995002747,
+              0
+            ],
+            "direction": [
+              -0.4800713062286377,
+              -0.4718506336212158,
+              0.7395188808441162,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "meta": [
+              1,
+              0,
+              1,
+              0
+            ],
+            "hitNormalT": [
+              -8.632400749775115e-7,
+              -0.39073026180267334,
+              -0.9205052256584167,
+              5.931060791015625
+            ],
+            "hitColorEmission": [
+              0.3799999952316284,
+              0.3100000023841858,
+              0.25,
+              0
+            ]
+          }
+        ],
+        "comparison": [
+          {
+            "lane": 2,
+            "sunDiff": 0.9659259329140433,
+            "lit": true,
+            "energy": 2.0574097335338593,
+            "reference": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "actual": [
+              0.9418862462043762,
+              0.7189635634422302,
+              0.3965599238872528,
+              1
+            ],
+            "pending": false
+          },
+          {
+            "lane": 3,
+            "sunDiff": 0,
+            "lit": false,
+            "energy": 0,
+            "reference": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "actual": [
+              0,
+              0,
+              0,
+              1
+            ],
+            "pending": false
+          }
+        ]
+      },
+      {
+        "mode": "no-gi",
+        "frame": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          60,
+          0,
+          0,
+          0,
+          7,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          100,
+          0,
+          0,
+          31,
+          0,
+          0,
+          0,
+          13,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.9659258127212524,
+          0.10112866014242172,
+          0.2382441908121109,
+          36,
+          1,
+          0.004650000017136335,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -2489482,
+          -5864852,
+          343.0048522949219,
+          0,
+          -3881518,
+          5864852,
+          0,
+          0,
+          1800,
+          12000,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.855846643447876,
+          -0.5137971639633179,
+          -0.059489186853170395,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0.3907311260700226,
+          0.9205048680305481,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          6371000,
+          0,
+          0.05000000074505806,
+          0,
+          0,
+          1,
+          0.9509999752044678,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          -706147.8125,
+          2489482,
+          2.6633691787719727,
+          24,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          -1,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "output": [
+          0.5,
+          0.5,
+          0.5,
+          7.25
+        ],
+        "lanes": [
+          {
+            "origin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "origin": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "direction": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "radiance": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "meta": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitNormalT": [
+              0,
+              0,
+              0,
+              0
+            ],
+            "hitColorEmission": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "comparison": []
+      }
+    ]
+  }
+}

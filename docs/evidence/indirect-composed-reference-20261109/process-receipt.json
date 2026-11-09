@@ -1,0 +1,20 @@
+{
+  "scope": "Controlled composed HDR output against canonical hit and alternate source-derived point-sky references. Not unmodified monolithic sky, full camera image, frontend activation, native parity, cold startup or FPS acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-composed-reference-1' -InputDirectory continuationComposed",
+  "childPid": 21360,
+  "wrapperSession": 89894,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 40.979841,
+  "wallLimitSeconds": 120,
+  "jobMemoryLimitGiB": 6,
+  "freePhysicalMemoryFloorGiB": 4,
+  "artifactLimitMiB": 256,
+  "dispatchOccurred": true,
+  "allNineCasesPassed": true,
+  "completedHitMaxAbsoluteDifferenceF32": 0,
+  "composedMaxAbsoluteDifference": 0.00008100271224975586,
+  "composedErrorBudget": "One rgba16float ULP per channel plus 1e-6 absolute for alternate point-sky phase factoring; finite sums/expectations/errors/budgets required.",
+  "gameActivated": false,
+  "limits": "Same one-pixel actual surface input, two sky continuations and two secondary hits across Sun/profile/omission modes. Sky oracle is the existing phase-factored diagnostic graph, not a fresh monolithic canonical integrator execution. No interpolation admission or whole-frame performance claim. Driver cache not cleared."
+}

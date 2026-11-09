@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Reference isolation: `../../docs/indirect-composed-reference-2026-11-09.md`.
+Canonical hit oracle uses independent80B inputs/16B output,7SSBO; arbitrary
+four-ray sky oracle wraps unchanged point graph into2x2 output +phase inspection.
+Namespaced resources, same immutableG0/Sun, own poison/readback/fences. Root
+pipeline may reuse only exact code/entry/layout. Diagnostic arbitrary rays MUST
+NOT enter production geometry-reuse owner. Numeric9case agreement does not
+implement bounded frontend tiling/lifetime, native parity or frame budget.
+
 Indirect compile decomposition: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
 Continuation merges48B pixels/96B lanes into one bounded SSBO to
 stay within8storage buffers;32B view-local tile and nonzero tags. Root stages
@@ -12,7 +20,7 @@ reuse unchanged exact query source; readiness is not completion. Ordered
 dispatches, NaN-poisoned results, immutable inputs and queue fences are mandatory.
 Six-stage classify89.8s, seven-stage trace85.3s; ten-stage scene/hit split has
 one root pipeline reused3times. Initial largest stage18.6s; corrected GPU sky-
-only smoke passes. Live hit witness/canonical numeric/fullframe budget and
+only smoke passes. Sampled hit/composed follow-up above is separate; fullframe budget and
 host/default activation remain open; never equate added passes with acceptance.
 
 Staged sky frontend: `../../docs/point-sky-frontend-2026-11-09.md`.

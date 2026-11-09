@@ -1,0 +1,19 @@
+{
+  "scope": "Actual controlled secondary-hit canonical radiance comparison and omission controls. No full-frame sky equivalence, image, frontend activation, cold startup or FPS acceptance.",
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName '-hit-reference-1' -InputDirectory continuationHit",
+  "childPid": 26628,
+  "wrapperSession": 90756,
+  "wrapperExitCode": 0,
+  "childExitCode": 0,
+  "wrapperElapsedSeconds": 60.6912304,
+  "wallLimitSeconds": 120,
+  "jobMemoryLimitGiB": 6,
+  "freePhysicalMemoryFloorGiB": 4,
+  "artifactLimitMiB": 256,
+  "childAbsentOnCoordinatorRecheck": true,
+  "dispatchOccurred": true,
+  "allNineCasesPassed": true,
+  "completedHitMaxAbsoluteDifferenceF32": 0,
+  "gameActivated": false,
+  "limits": "One controlled actual floor G-buffer, two secondary hits and two sky continuations. Only hit radiance has an independent canonical reference. No arbitrary receiver, actor, cloud, point-data, sky numeric or full-frame performance qualification. Driver cache was not cleared."
+}

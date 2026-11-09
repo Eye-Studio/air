@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import {buildCurrentSkyInterpolationFixture} from './current-sky-interpolation-fixture.mjs';
 import {decodeHalf} from '../dof-prefilter-gpu.mjs';
 import {packControlledSceneGeometry} from './controlled-scene-buffers.mjs';
+import {makeIndirectHitCases,packIndirectHitInputs,compareIndirectHitReference,summarizeIndirectHitQualification,compareIndirectComposedReference}
+  from './indirect-hit-validation.mjs';
+import {createIndirectSkyReferenceRunner} from './indirect-sky-reference-runner.mjs';
 
 /** Controlled actual-surface dispatch checks, not a canonical transport oracle. */
-export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,contracts,save}) {
+export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,contracts,save,reference=null,skyReference=null}) {
   const fixture=await buildCurrentSkyInterpolationFixture(), {scene,metadata:m}=fixture;
   const owned=[], resources=new Map(), results=[];
   const own=x=>(owned.push(x),x);
@@ -17,6 +20,8 @@ export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,co
   const rw=GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC;
   const uniform=data=>buffer(data,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
   const {geometry}=scene, {spheres,boxes}=packControlledSceneGeometry(geometry);
+  if(reference)for(const [name,data] of Object.entries({spheres,boxes,terrain:scene.terrain,relief:scene.relief}))
+    await save('smoke-'+name+'.bin',new Uint8Array(data.buffer,data.byteOffset,data.byteLength));
   const frame=fixture.frames[3].slice(), receiver=m.surface.receivers[2];
   const distance=Math.hypot(...receiver.position);
   frame[0]=1;frame[1]=1;frame[27]=geometry.spheres.length;frame[31]=geometry.boxes.length;frame[63]=1;frame[123]=1;
@@ -64,9 +69,27 @@ export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,co
   const read=buffer(256,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
   const stateRead=buffer(graph.manifest.state.bytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
   const poison=buffer(new Uint16Array(128).fill(0x7e00),GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
-    for(const mode of ['active','missing-sun-root','no-gi']) {
+  let referenceInput,referenceOutput,referenceRead,referenceGroups;
+  if(reference) {
+    referenceInput=buffer(4*80,rw);referenceOutput=buffer(4*16,rw);
+    referenceRead=buffer(4*16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+    resources.set('referenceInput',referenceInput);resources.set('referenceOutput',referenceOutput);
+    resources.set('referenceAdmission',uniform(new Uint32Array([4,1,0,0])));
+    referenceGroups=reference.stage.bindGroups.map((layout,i)=>device.createBindGroup({layout:reference.pipeline.getBindGroupLayout(i),
+      entries:layout.entries.map(e=>{
+        const role=reference.stage.resources[`${i}:${e.binding}`],value=resources.get(role);assert.ok(value,role);
+        return {binding:e.binding,resource:e.buffer?{buffer:value}:value};
+      })}));
+  }
+  const skyRunner=skyReference?createIndirectSkyReferenceRunner({device,definition:skyReference,pipelines,resources,
+    buffer,uniform,own,config:fixture.config,save}):null;
+  const cases=reference?makeIndirectHitCases(frame,m.surface):['active','missing-sun-root','no-gi'].map(mode=>{
+    const current=frame.slice();if(mode==='no-gi')current[63]=0;
+    return {mode,frame:current,omit:mode==='missing-sun-root'?'sunRoot':null};
+  });
+    for(const testCase of cases) {
+      const {mode,frame:current}=testCase;
       device.pushErrorScope('validation');
-      const current=frame.slice();if(mode==='no-gi')current[63]=0;
       device.queue.writeBuffer(frameBuffer,0,current);
       write(8,mode==='no-gi'?[.5,.5,.5,7.25]:[0,0,0,7.25]);
       const encoder=device.createCommandEncoder();encoder.clearBuffer(resources.get('state'));
@@ -77,7 +100,7 @@ export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,co
       }
       encoder.copyBufferToTexture({buffer:poison,bytesPerRow:256},{texture:targets.get(9)},[1,1]);
       for(const s of graph.stages) {
-        if(mode==='missing-sun-root' && s.id==='sunRoot')continue;
+        if(testCase.omit===s.id)continue;
         const pass=encoder.beginComputePass();pass.setPipeline(pipelines.get(s.id));
         groups.get(s.id).forEach((g,i)=>pass.setBindGroup(i,g));
         pass.dispatchWorkgroups(1);pass.end();
@@ -90,25 +113,52 @@ export async function runIndirectSkyContinuationSmoke({device,graph,pipelines,co
       assert.equal(validation,null);
       await read.mapAsync(GPUMapMode.READ);let output;
       try {const b=new DataView(read.getMappedRange());output=Array.from({length:4},(_,i)=>decodeHalf(b.getUint16(i*2,true)));}finally{read.unmap();}
-      await stateRead.mapAsync(GPUMapMode.READ);let lanes;
-      try {const b=new DataView(stateRead.getMappedRange());lanes=Array.from({length:4},(_,i)=>{
+      await stateRead.mapAsync(GPUMapMode.READ);let lanes,pixel;
+      try {const b=new DataView(stateRead.getMappedRange());
+        pixel={diffuse:Array.from({length:4},(_,j)=>b.getFloat32(j*4,true)),staged:Array.from({length:4},(_,j)=>b.getFloat32(16+j*4,true))};
+        lanes=Array.from({length:4},(_,i)=>{
         const o=graph.manifest.state.laneOffset+i*graph.manifest.state.laneStride;
-        return {radiance:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.radiance+j*4,true)),
+        return {origin:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.origin+j*4,true)),
+          direction:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.direction+j*4,true)),
+          radiance:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.radiance+j*4,true)),
           meta:Array.from({length:4},(_,j)=>b.getUint32(o+graph.manifest.state.laneFields.meta+j*4,true)),
           hitNormalT:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.hitNormalT+j*4,true)),
           hitColorEmission:Array.from({length:4},(_,j)=>b.getFloat32(o+graph.manifest.state.laneFields.hitColorEmission+j*4,true))};
       });}finally{stateRead.unmap();}
-      const record={mode,output:output.map(v=>Number.isNaN(v)?'NaN':v),lanes};
+      const record={mode,frame:Array.from(current),output:output.map(v=>Number.isNaN(v)?'NaN':v),lanes,pixel};
       await save('smoke-'+mode+'.json',record);
+      if(reference) {
+        const input=packIndirectHitInputs(lanes,1,{allowInactive:mode==='no-gi'});
+        device.pushErrorScope('validation');
+        device.queue.writeBuffer(referenceInput,0,input);
+        device.queue.writeBuffer(referenceOutput,0,new Uint32Array(16).fill(0x7fc0a111));
+        const e=device.createCommandEncoder(),pass=e.beginComputePass();pass.setPipeline(reference.pipeline);
+        referenceGroups.forEach((g,i)=>pass.setBindGroup(i,g));pass.dispatchWorkgroups(1);pass.end();
+        e.copyBufferToBuffer(referenceOutput,0,referenceRead,0,64);
+        device.queue.submit([e.finish()]);await device.queue.onSubmittedWorkDone();
+        const error=await device.popErrorScope();
+        await save('smoke-'+mode+'-reference-validation.json',{message:error?.message??null});assert.equal(error,null);
+        await referenceRead.mapAsync(GPUMapMode.READ);let values;
+        try{values=Array.from(new Float32Array(referenceRead.getMappedRange().slice(0)));}finally{referenceRead.unmap();}
+        await save('smoke-'+mode+'-reference.json',{inputWords:Array.from(new Uint32Array(input.buffer)),
+          output:values.map(v=>Number.isNaN(v)?'NaN':v)});
+        record.comparison=compareIndirectHitReference(lanes,values,current,
+          {omittedHit:mode==='missing-hit-root',allowInactive:mode==='no-gi'});
+        if(testCase.litRequired)assert.ok(record.comparison.some(h=>h.lit),'Lit secondary geometry required');
+        if(skyRunner)record.composed=compareIndirectComposedReference(record,values,await skyRunner.run(lanes,mode));
+      }
       if(mode==='active') {
         assert.ok(output.every(Number.isFinite));assert.equal(output[3],7.25);
         assert.ok(output.slice(0,3).reduce((s,x)=>s+x,0)>1e-5,'Known outdoor floor must receive energy');
         assert.ok(lanes.some(l=>l.meta[1]===1 && l.meta[2]===0),'At least one lane must use the exact sky continuation');
-      } else if(mode==='missing-sun-root')assert.ok(output.every(Number.isNaN),'Missing required roots must not publish black');
-      else assert.deepEqual(output,[.5,.5,.5,7.25]);
+      } else if(mode.startsWith('missing-'))assert.ok(output.every(Number.isNaN),'Missing required roots must not publish black');
+      else if(mode==='no-gi')assert.deepEqual(output,[.5,.5,.5,7.25]);
+      else {assert.ok(output.every(Number.isFinite));assert.equal(output[3],7.25);}
       results.push(record);
     }
     await save('smoke-results.json',results);
+    if(reference)return {...summarizeIndirectHitQualification(results),results,
+      ...(skyRunner?{composedReferencePassed:true,scope:'Controlled full composed output vs canonical hit oracle plus alternate source-derived phase-factored point-sky graph. Not unmodified monolithic sky execution, whole camera image, startup, host activation or FPS acceptance.'}:{})};
     return {passed:true,results,scope:'Actual controlled 1px full graph dispatch/liveness/sky-root omission/noGI only. Does not require a live deferred hit. Not hit-path acceptance, canonical numeric equivalence, image, host lifecycle or FPS acceptance.'};
   } finally {
     try {await device.queue.onSubmittedWorkDone();}

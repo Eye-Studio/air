@@ -29,6 +29,28 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Independent hit+composed references: docs/indirect-hit-reference-2026-11-09.md
+and docs/indirect-composed-reference-2026-11-09.md. Previous goalPROGRESS
+1f104f525 pushed ten-stage source+controlledsky smoke. Now Goodall Codex worker
+made independent canonical hit oracle +unchanged alternate point-sky wrapper;
+coordinator actual host/gates/review. Actual26628 exit0/60.691s/errors0:9cases,
+lit15/45/75Sun energies2.0574/2.0168/.77286, noAtmos3.27565, completedhitF32delta0,
+missingHitRoot positivecanonical/pendinglane/outputpoison. Actual21360 exit0/
+40.979841s/errors0: same9cases composed vs canonicalhit+alternatephase-sky,
+max8.10027e-5 within1F16ULP+1e-6;27nullscopes, rootsreuseexistingpipeline. NOT
+fresh monolithicsky, fullcameraimage/arbitraryreceiver/native/cold/FPS acceptance.
+Review fixed zero-t/NaNfilter, disappearingactive/vacuousSunoff/missingcase gates
+and overflowInfinity<=Infinity beforecomposedGPU. Rawold helper snapshots kept;
+all originalcases pass finalstrictgatesoffline. Independentfinalreview nofindings.
+17focusedPASS; initialfull5664PASS/38skip/126.723s before finalsky work. Final
+fullNode65326 PASS5676/38skip/0fail119.011s. StandardshaderassemblyPASS (notGPU).
+AllGPU/Node handles terminal, no Cargo/build. Goodall source+runtimeaudit done/
+nofindings afterrepairs; close worker before another assignment.
+No defaultscene/host integration, build or deploy; public38d29799d. NEXT bounded
+frontend ownership/tiling and exact uploadedframe/geometry lifetimes, then actual
+producerinclusive fullframe costs/image beforepromotion. FullgoalACTIVE; all
+water/geography/optics/native/mobile/XR requirements remain. Cursorbreaker held.
+
 Indirect driver decomposition: docs/indirect-sky-compile-split-2026-11-09.md.
 Previous fog reply repeated existingCPU tests (no newfeature). Actual staged
 consumer32112 hit120s cap/exit1/no dispatch. Six-stage8360 exit0/118.47s but

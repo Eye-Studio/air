@@ -1,0 +1,101 @@
+{
+  "entryPoint": "pointSkyResolveMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 12,
+          "visibility": 4,
+          "storageTexture": {
+            "access": "write-only",
+            "format": "rgba32float",
+            "viewDimension": "2d"
+          }
+        },
+        {
+          "binding": 13,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 64
+          }
+        },
+        {
+          "binding": 14,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 32
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 1,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 2,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        },
+        {
+          "binding": 3,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 4,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 4
+          }
+        },
+        {
+          "binding": 5,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform",
+            "minBindingSize": 16
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    }
+  ],
+  "sha256": "a4334842fe112deed8a7a641580ab0693a08d0bf2728943a1918457207a7bb98"
+}

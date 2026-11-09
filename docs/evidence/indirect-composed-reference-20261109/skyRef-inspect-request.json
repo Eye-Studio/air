@@ -1,0 +1,51 @@
+{
+  "entryPoint": "indirectSkyReferenceInspectMain",
+  "bindGroups": [
+    {
+      "entries": [
+        {
+          "binding": 0,
+          "visibility": 4,
+          "buffer": {
+            "type": "uniform"
+          }
+        }
+      ]
+    },
+    {
+      "entries": [
+        {
+          "binding": 10,
+          "visibility": 4,
+          "buffer": {
+            "type": "read-only-storage",
+            "minBindingSize": 128
+          }
+        },
+        {
+          "binding": 11,
+          "visibility": 4,
+          "buffer": {
+            "type": "storage",
+            "minBindingSize": 64
+          }
+        },
+        {
+          "binding": 12,
+          "visibility": 4,
+          "texture": {
+            "sampleType": "unfilterable-float",
+            "viewDimension": "2d"
+          }
+        }
+      ]
+    },
+    {
+      "entries": []
+    },
+    {
+      "entries": []
+    }
+  ],
+  "sha256": "dd975b560cac38bd39f153b379480f72e6d44560df2b8e314f6c005536a90a26"
+}

@@ -1,0 +1,1237 @@
+[
+  {
+    "id": "classify",
+    "sha256": "d9c776ad86cb7af427d12cf2e2808c6c8e9229d808cc94a15f255e2b9401b374",
+    "bytes": 19624,
+    "moduleMs": 4.491999999999962,
+    "pipelineMs": 35.18339999999989,
+    "totalMs": 40.18950000000018,
+    "entryPoint": "indirectSkyClassifyMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba32float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "read-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "traceLane",
+    "sha256": "e58ace51dfed21548e73a3966f5e3c23422afc50d9b387fa6e5cddb8891c629b",
+    "bytes": 90341,
+    "moduleMs": 22.915899999999965,
+    "pipelineMs": 12039.3334,
+    "totalMs": 12062.8605,
+    "entryPoint": "indirectSkyTraceLaneMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "sampler": {}
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 5,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 6,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 7,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 9,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 11,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 12,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 13,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 14,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 15,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "float"
+            }
+          },
+          {
+            "binding": 16,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 17,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 18,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "unfilterable-float"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 80
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hitGather",
+    "sha256": "32ff267a1f3acc4e4eb3c44498f7458e0d237f53be049102059c8644d938a1b5",
+    "bytes": 13930,
+    "moduleMs": 2.0517999999992753,
+    "pipelineMs": 19.969900000000052,
+    "totalMs": 22.428899999998976,
+    "entryPoint": "indirectSkyHitGatherMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hitRoot",
+    "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683",
+    "bytes": 53668,
+    "moduleMs": 12.653000000000247,
+    "pipelineMs": 6012.540000000001,
+    "totalMs": 6025.779399999999,
+    "entryPoint": "bodyQueryMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          },
+          {
+            "binding": 16,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 18,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hitResolve",
+    "sha256": "79701121bd95cb97e1aedb884e30bbaa81931a8ed2b84f99f2a79ce2a508c97c",
+    "bytes": 28112,
+    "moduleMs": 5.732900000002701,
+    "pipelineMs": 110.02349999999933,
+    "totalMs": 116.31420000000071,
+    "entryPoint": "indirectSkyHitResolveMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 6,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 7,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 9,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 10,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 11,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "viewGather",
+    "sha256": "6017f9d711d7d28fdd9b41336e9c51935fa5a8212a789af72ec2a3afcab1bc08",
+    "bytes": 12736,
+    "moduleMs": 1.6063999999969383,
+    "pipelineMs": 9.516899999998714,
+    "totalMs": 11.458499999997002,
+    "entryPoint": "indirectSkyViewGatherMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "viewRoot",
+    "reuses": "hitRoot",
+    "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+  },
+  {
+    "id": "volumeGather",
+    "sha256": "e21c10742ee81c3938c725d720ad7592940fd233bf18c4359cf18de2f3aea93d",
+    "bytes": 15911,
+    "moduleMs": 2.038700000000972,
+    "pipelineMs": 17.016500000001543,
+    "totalMs": 19.482700000000477,
+    "entryPoint": "indirectSkyVolumeGatherMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sunRoot",
+    "reuses": "hitRoot",
+    "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+  },
+  {
+    "id": "resolve",
+    "sha256": "e0d768c544656387a4df6cbdbb58536196ae7d0d6f3feed5136767af27263c58",
+    "bytes": 21212,
+    "moduleMs": 3.0451000000030035,
+    "pipelineMs": 56.13330000000133,
+    "totalMs": 59.664600000000064,
+    "entryPoint": "indirectSkyResolveMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 9,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "write-only",
+              "format": "rgba16float",
+              "viewDimension": "2d"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 5,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 6,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 7,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 8,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 1769472
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hitReference",
+    "sha256": "bc1b63f6138b290283384baff658c8ae141759da979d05e5fbedfd1b5c52d388",
+    "bytes": 68171,
+    "moduleMs": 14.837999999999738,
+    "pipelineMs": 20784.0004,
+    "totalMs": 20799.228199999998,
+    "entryPoint": "indirectHitReferenceMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 6,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 7,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 16,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          },
+          {
+            "binding": 18,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 80
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skyRef-firstGather",
+    "sha256": "b05cbc6e2f277d93f3cb9e362d02d2e97d0cd9b7828209d4de2f87cf7ccb0bcb",
+    "bytes": 13492,
+    "moduleMs": 1.9530999999988126,
+    "pipelineMs": 10.149499999999534,
+    "totalMs": 12.578600000000733,
+    "entryPoint": "pointSkyFirstGatherMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 13,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 64
+            }
+          },
+          {
+            "binding": 14,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skyRef-firstRoot",
+    "reuses": "hitRoot",
+    "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+  },
+  {
+    "id": "skyRef-volumeGather",
+    "sha256": "eaf4185e84bba43922df21552f85c64dc3529064c7bd8d1dd51eef617d3a9645",
+    "bytes": 16732,
+    "moduleMs": 2.517699999996694,
+    "pipelineMs": 18.681700000001,
+    "totalMs": 21.71799999999348,
+    "entryPoint": "pointSkyVolumeGatherMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 13,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 64
+            }
+          },
+          {
+            "binding": 14,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 32
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "skyRef-volumeRoot",
+    "reuses": "hitRoot",
+    "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+  },
+  {
+    "id": "skyRef-resolve",
+    "sha256": "a4334842fe112deed8a7a641580ab0693a08d0bf2728943a1918457207a7bb98",
+    "bytes": 20299,
+    "moduleMs": 2.7937000000019907,
+    "pipelineMs": 31.300300000002608,
+    "totalMs": 34.546699999998964,
+    "entryPoint": "pointSkyResolveMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 12,
+            "visibility": 4,
+            "storageTexture": {
+              "access": "write-only",
+              "format": "rgba32float",
+              "viewDimension": "2d"
+            }
+          },
+          {
+            "binding": 13,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 64
+            }
+          },
+          {
+            "binding": 14,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 32
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 1,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 2,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          },
+          {
+            "binding": 3,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 4,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 4
+            }
+          },
+          {
+            "binding": 5,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform",
+              "minBindingSize": 16
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      }
+    ]
+  },
+  {
+    "id": "skyRef-inspect",
+    "sha256": "dd975b560cac38bd39f153b379480f72e6d44560df2b8e314f6c005536a90a26",
+    "bytes": 12324,
+    "moduleMs": 1.3582000000023982,
+    "pipelineMs": 50.365499999999884,
+    "totalMs": 52.1108000000022,
+    "entryPoint": "indirectSkyReferenceInspectMain",
+    "bindGroups": [
+      {
+        "entries": [
+          {
+            "binding": 0,
+            "visibility": 4,
+            "buffer": {
+              "type": "uniform"
+            }
+          }
+        ]
+      },
+      {
+        "entries": [
+          {
+            "binding": 10,
+            "visibility": 4,
+            "buffer": {
+              "type": "read-only-storage",
+              "minBindingSize": 128
+            }
+          },
+          {
+            "binding": 11,
+            "visibility": 4,
+            "buffer": {
+              "type": "storage",
+              "minBindingSize": 64
+            }
+          },
+          {
+            "binding": 12,
+            "visibility": 4,
+            "texture": {
+              "sampleType": "unfilterable-float",
+              "viewDimension": "2d"
+            }
+          }
+        ]
+      },
+      {
+        "entries": []
+      },
+      {
+        "entries": []
+      }
+    ]
+  }
+]

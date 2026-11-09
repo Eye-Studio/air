@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Independent numeric follow-up: `../../docs/indirect-hit-reference-2026-11-09.md`
+and `../../docs/indirect-composed-reference-2026-11-09.md`. Actual canonical
+per-hit oracle preserves original root calls; nine GPU modes include15/45/75Sun,
+noSun/noAtmos and missinghit/sky roots. Completed hit F32delta0. Alternate
+phase-factored per-ray graph also agrees with composed output within1F16ULP+1e-6
+(max8.10e-5);27nullscopes/errors0. This is sampled four-ray numeric coverage,
+not fresh monolithic sky, image/wholeframe/FPS or default activation. Next actual
+frontend ownership/tiling and fullframe costs; don't rerun unchanged QA.
+
 Actual indirect driver bottleneck: `../../docs/indirect-sky-compile-split-2026-11-09.md`.
 Full staged consumer hit120s cap with no dispatch; six-stage exact continuation
 compiled but classify pipeline alone89.8s (module/info29ms). Small producer
@@ -12,8 +21,9 @@ kernels do not remove nested scene/solar fallback compilation. Preserve physical
 weight.25, exact body queries/integral and poison/tag guards; no fake misses.
 Seven-stage trace still85.3s; ten-stage deferred-hit Sun query split reduces
 largest initial stage18.6s. Corrected controlled1pixel sky/noGI/omission GPU smoke
-passes, not cold-start/FPS or canonical numeric equivalence. Two sky/two nonlit
-hits; lit-hit root witness remains required. No host/default activation.
+passes, not cold-start/FPS or canonical numeric equivalence. Initial smoke had
+two sky/two nonlit hits; the follow-up above adds sampled lit-hit coverage.
+No host/default activation.
 
 Coherent sky interpolation: `../../docs/current-sky-interpolation-2026-11-09.md`.
 Diagnostic per-node origin/direction wrapper reuses five-stage source and exact

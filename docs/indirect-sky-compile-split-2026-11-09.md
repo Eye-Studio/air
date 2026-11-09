@@ -1,5 +1,10 @@
 # Indirect Sky Driver Compilation Split
 
+Later numeric gates: `indirect-hit-reference-2026-11-09.md` and
+`indirect-composed-reference-2026-11-09.md` add sampled lit-hit and composed
+output comparisons. They do not change this checkpoint's retained failures,
+enable the renderer or prove full-frame performance.
+
 ## Reproduction And Cause
 
 The full goal remains active. The preceding fog-boundary reply repeated an

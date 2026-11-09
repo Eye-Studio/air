@@ -204,3 +204,5 @@ docs/evidence/indirect-sky-six-stage-20261109/** -text whitespace=cr-at-eol,-bla
 docs/evidence/indirect-sky-seven-stage-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-sky-ten-stage-initial-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/indirect-sky-ten-stage-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/indirect-hit-reference-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/indirect-composed-reference-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

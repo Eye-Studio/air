@@ -8,7 +8,7 @@ import {buildIndirectSkyContinuation} from '../shaders/webgpu/indirect-sky-conti
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
 export async function run([dawn, output, mode='compile']) {
-  assert.ok(['compile','smoke'].includes(mode));
+  assert.ok(['compile','smoke','hit-reference','composed-reference'].includes(mode));
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
   await mkdir(output);
   const p = await buildPointSkyControllerProgram();
@@ -16,14 +16,31 @@ export async function run([dawn, output, mode='compile']) {
     sceneLayout:{entries:p.contracts.sceneLayout}, indirectLayout:{entries:p.contracts.layouts.indirect},
     fieldLayout:{entries:[{binding:0,visibility:4,texture:{sampleType:'unfilterable-float'}},
       {binding:1,visibility:4,buffer:{type:'uniform',minBindingSize:80}}]}});
-  const save = (name, value) => writeFile(join(output,name),typeof value==='string'?value:JSON.stringify(value,null,2),{flag:'wx'});
+  let referenceStage=null;
+  if(['hit-reference','composed-reference'].includes(mode)) {
+    const {buildIndirectHitReference}=await import('../shaders/webgpu/indirect-hit-reference.mjs');
+    referenceStage=buildIndirectHitReference({...p,sceneLayout:{entries:p.contracts.sceneLayout}});
+  }
+  let skyReference=null;
+  if(mode==='composed-reference') {
+    const {buildIndirectSkyReference}=await import('../shaders/webgpu/indirect-sky-reference.mjs');
+    skyReference=buildIndirectSkyReference({...p,sceneLayout:{entries:p.contracts.sceneLayout}});
+  }
+  const stages=[...graph.stages,...(referenceStage?[referenceStage]:[]),...(skyReference?.stages??[])];
+  const save = (name, value) => writeFile(join(output,name),typeof value==='string'?value
+    :ArrayBuffer.isView(value)?Buffer.from(value.buffer,value.byteOffset,value.byteLength):JSON.stringify(value,null,2),{flag:'wx'});
   await save('manifest.json',graph.manifest);
   for (const path of ['tools/compile-indirect-sky-continuation.mjs','shaders/webgpu/indirect-sky-continuation.mjs',
     'tools/point-sky-controller-gpu.mjs','tools/helpers/indirect-sky-continuation-smoke.mjs',
-    'tools/helpers/controlled-scene-buffers.mjs']) {
+    'tools/helpers/controlled-scene-buffers.mjs','tools/helpers/indirect-hit-validation.mjs',
+    'tools/helpers/indirect-sky-reference-runner.mjs',
+    ...(referenceStage?['shaders/webgpu/indirect-hit-reference.mjs']:[]),
+    ...(skyReference?['shaders/webgpu/indirect-sky-reference.mjs','shaders/webgpu/point-sky-ray-query-graph.mjs',
+      'shaders/webgpu/point-sky-query-graph.mjs','shaders/webgpu/phase-factored-sky-field.mjs']:[])]) {
     await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url),'utf8'));
   }
-  for (const s of graph.stages) {
+  if(skyReference)await save('sky-reference-manifest.json',skyReference.manifest);
+  for (const s of stages) {
     await save(s.id+'.wgsl',s.code);
     await save(s.id+'-request.json',{entryPoint:s.entryPoint,bindGroups:s.bindGroups,
       sha256:createHash('sha256').update(s.code).digest('hex')});
@@ -45,7 +62,7 @@ export async function run([dawn, output, mode='compile']) {
     try {
       device.pushErrorScope('validation'); scoped=true;
       const compiled=new Map(), pipelines=new Map();
-      for (const stage of graph.stages) {
+      for (const stage of stages) {
         const sha256=createHash('sha256').update(stage.code).digest('hex');
         if (compiled.has(sha256)) {
           const prior=compiled.get(sha256);
@@ -74,10 +91,11 @@ export async function run([dawn, output, mode='compile']) {
         await writeFile(join(output,'completed.json'),JSON.stringify(records,null,2));
         console.log(JSON.stringify({id:record.id,bytes:record.bytes,totalMs:record.totalMs}));
       }
-      if(mode==='smoke') {
-        await progress('dispatch','smoke');
+      if(mode!=='compile') {
+        await progress('dispatch',mode);
         const {runIndirectSkyContinuationSmoke}=await import('./helpers/indirect-sky-continuation-smoke.mjs');
-        smoke=await runIndirectSkyContinuationSmoke({device,graph,pipelines,contracts:p.contracts,save});
+        smoke=await runIndirectSkyContinuationSmoke({device,graph,pipelines,contracts:p.contracts,save,
+          reference:referenceStage?{stage:referenceStage,pipeline:pipelines.get(referenceStage.id)}:null,skyReference});
       }
       assert.equal(await device.popErrorScope(),null);scoped=false;
       assert.deepEqual(errors,[]);
@@ -91,7 +109,7 @@ export async function run([dawn, output, mode='compile']) {
     }
   });
   assert.deepEqual(errors,[], 'Late device errors reject compilation acceptance');
-  const report={scope:mode==='smoke'
+  const report={scope:mode==='composed-reference'?'Actual controlled composed output against canonical hit and alternate phase-factored point-sky references. Not monolithic sky/full camera image, host activation, startup or FPS acceptance.':mode==='hit-reference'?'Actual D3D12 graph and canonical per-hit radiance reference. Controlled samples only; no full-frame sky numeric, frontend activation, image, startup or FPS acceptance.':mode==='smoke'
     ?'Actual D3D12 pipelines and controlled full-graph dispatch smoke. Not canonical numeric equivalence, ordinary image, frontend activation or FPS acceptance.'
     :'Actual D3D12 pipeline creation only. No dispatch, numeric/image correctness, frontend activation or FPS acceptance.',
     passed:true,records,errors,smoke};
