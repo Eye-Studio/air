@@ -5,6 +5,14 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  if(sha(source)==='eb01bed5eb0da4d507b0b6f41d5021a4233722ed02fbb61994739a55f062e1fe'){
+    const added=`        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
+`;
+    assert.equal(source.split(added).length,2);source=source.replace(added,'');
+    assert.equal(sha(source),'ab18e1cccfdc78ac091935f9eb43d2230d774f384b3b9c655b016783a1e5d77e');
+  }
   if (sha(source) === 'ab18e1cccfdc78ac091935f9eb43d2230d774f384b3b9c655b016783a1e5d77e') {
     const added = "            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0),\n              descriptor: frame.pointSkyIndirectInput?.descriptor, maxDistance: frame.pointSkyIndirectInput?.maxDistance } : null;";
     const prior = "            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;";

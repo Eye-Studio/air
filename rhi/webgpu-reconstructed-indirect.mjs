@@ -36,6 +36,7 @@ export function createWebGPUReconstructedIndirect({device,compile,maxFrames=3,ex
   let ready=false,closed=false,lost=false,failure=null,preparing=null,disposal=null,zeroPipeline,reconstructPipeline;
   const notify=()=>{for(const wake of waiters)wake();waiters.clear();};
   const release=t=>{t.slot.busy=false;live.delete(t);notify();};
+  const childrenReady=()=>inner.status().ready&&(!fallback||fallback.status().ready);
   device.lost.then(()=>{lost=true;for(const t of [...live])if(t.state==='quarantined')release(t);});
   const assertOpen=()=>{if(closed||lost)throw Error('Reconstructed indirect closed or lost');};
   const prepare=()=>{
@@ -79,7 +80,7 @@ export function createWebGPUReconstructedIndirect({device,compile,maxFrames=3,ex
   };
   return Object.freeze({prepare,
     encode(input){
-      assertOpen();if(!ready||failure)return null;
+      assertOpen();if(!ready||failure||!childrenReady())return null;
       const {encoder,width,height,targetWidth,targetHeight,uniforms,views,renderOrigin}=input;
       if(!encoder||poisoned.has(encoder)||submitted.has(encoder))throw Error('Fresh reconstructed indirect encoder required');
       const maxTexture=device.limits?.maxTextureDimension2D??16384;
@@ -127,7 +128,7 @@ export function createWebGPUReconstructedIndirect({device,compile,maxFrames=3,ex
       poisoned.add(encoder);const errors=[];for(const owner of [inner,fallback].filter(Boolean))try{owner.discard(encoder);}catch(e){errors.push(e);}
       for(const t of pending.get(encoder)??[])release(t);pending.delete(encoder);if(errors.length)throw new AggregateError(errors,'Reconstruction discard failed');
     },
-    status(){return {ready:ready&&!closed&&!lost&&!failure,closed,lost,failure,slots:slots.size,
+    status(){return {ready:ready&&!closed&&!lost&&!failure&&childrenReady(),closed,lost,failure,slots:slots.size,
       busySlots:[...slots].filter(s=>s.busy).length,pendingEncoders:pending.size,liveTickets:live.size,exactFallback,inner:inner.status(),fallback:fallback?.status()??null};},
     dispose(){
       if(pending.size)return Promise.reject(Error('Submit or discard reconstruction encoders before disposal'));

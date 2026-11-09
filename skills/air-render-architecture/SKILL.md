@@ -5,6 +5,14 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Reconstruction host seam: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
+Explicit prepareIndirectContinuation reconstruction:true uses shared compiler/
+cache/source-bank contracts; publish once at real-frame boundary, not completion
+callback. Reset temporal/motion/exposure histories on switch. Prepared!=ready.
+Outer readiness must include BOTH child readiness, including fence quarantine;
+free outer capacity does not admit work after child failure. Optional API only,
+no automatic game/default/native activation or unqualified field combination.
+
 Sparse reconstruction owner: `../../docs/reconstructed-indirect-2026-11-09.md`.
 pixelStride2 changes execution plan, NOT full camera or metric G-buffers. Six
 storage textures +coverageSSBO; mask only adds one classify SSBO. Reset pixel

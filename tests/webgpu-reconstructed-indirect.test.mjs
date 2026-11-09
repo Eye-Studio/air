@@ -134,6 +134,19 @@ test('a slower fallback fence retains reconstruction textures after the sparse f
   second.resolve();await done;assert.equal(m.owner.status().busySlots,0);await m.owner.dispose();
 });
 
+test('failed child admission blocks new views even when an outer slot is still free',async()=>{
+  const failed=deferred();let calls=0;
+  const m=fixture({exactFallback:true,maxFrames:2,fence:()=>calls++===0?failed.promise:Promise.resolve()});
+  await m.owner.prepare();const e=m.encoder();m.encode(e);
+  const done=m.owner.afterSubmit(e),rejected=assert.rejects(done,/queue failed/);
+  failed.reject(Error('queue failed'));await turn();
+  assert.equal(m.owner.status().ready,false);assert.equal(m.owner.status().inner.ready,false);
+  const before=[m.owned.length,m.writes.length,m.events.length];assert.equal(m.encode(m.encoder()),null);
+  assert.deepEqual([m.owned.length,m.writes.length,m.events.length],before);
+  const disposed=m.owner.dispose(),disposalRejected=assert.rejects(disposed,AggregateError);
+  m.lost.resolve();await rejected;await disposalRejected;assert.ok(m.owned.every(r=>r.destroyed===1));
+});
+
 test('full-resolution fallback plan rejects before outer allocation when only the sparse plan fits',async()=>{
   const m=fixture({exactFallback:true,maxTiles:1});await m.owner.prepare();
   const before=[m.owned.length,m.writes.length,m.events.length];

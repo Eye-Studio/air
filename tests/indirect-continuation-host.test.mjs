@@ -40,5 +40,16 @@ test('actual RHI seam captures final uploaded496B parameters and full F64 origin
   assert.deepEqual(Array.from(result.renderOrigin),[6371000.123456789,.00001,12]);
   assert.equal(result.descriptor,descriptor);assert.equal(result.maxDistance,32);
   ready=false;assert.equal(run(),null);
-  assert.match(read('env/browser/modules.mjs'),/EngineIndirectContinuation=Object.freeze\(\{create:createWebGPUIndirectContinuation,createWithSky:createWebGPUStagedPointSkyIndirect\}\)/);
+  assert.match(read('env/browser/modules.mjs'),/EngineIndirectContinuation=Object.freeze\(\{create:createWebGPUIndirectContinuation,createWithSky:createWebGPUStagedPointSkyIndirect,createReconstructed:createWebGPUReconstructedIndirect\}\)/);
+});
+
+test('actual RHI frame boundary publication resets optical/temporal history only on real scene frames',()=>{
+  const source=read('rhi/webgpu.js'),marker='        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {';
+  const start=source.indexOf(marker);assert.ok(start>0);
+  const block=source.slice(start,source.indexOf('\n        }',start)+10);
+  const frame={skipSceneRender:true,frameAlpha:.1,resetMotionBlur:false};let requested=0,invalidated=0,publish=true;
+  const context={frame,proPipelines:{publishIndirectContinuation(){requested++;const result=publish;publish=false;return result;}},exposureMeter:{invalidate(){invalidated++;}}};
+  vm.runInNewContext(block,context);assert.equal(requested,0);assert.equal(frame.frameAlpha,.1);
+  frame.skipSceneRender=false;vm.runInNewContext(block,context);assert.equal(requested,1);assert.equal(frame.frameAlpha,1);assert.equal(frame.resetMotionBlur,true);assert.equal(invalidated,1);
+  frame.frameAlpha=.2;vm.runInNewContext(block,context);assert.equal(frame.frameAlpha,.2);assert.equal(invalidated,1);
 });

@@ -1273,6 +1273,9 @@ async function createWebGPURHI(canvas, {
           frame.resetMotionBlur = true;
           frame.skipSceneRender = false;
         }
+        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
         if (!proPipelines.isCoreReady()) {
           if (frame.skipSceneRender) throw Error('Progressive core requires a real scene packet');
           // Preview is never an interpolation/history source for canonical output.

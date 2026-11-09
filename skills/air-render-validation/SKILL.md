@@ -639,6 +639,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Host motion gate: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
+Actual Pro compiler+isolated target indirect branch,3fresh primary cameras and
+serials, samples/fills/alpha exact; not fullcore/browser/FPS/actor acceptance.
+Retain first-use268.96/74.65ms GI outlier; later40.63/18.81 and38.86/18.09ms
+are single moving views, not warmed medians. FullProoutput needs8-admission on
+this adapter (uses7storage textures); reconstruction itself6. Don't claim6-cap
+whole-app portability. Postrun child-readiness failure guard is CPU-only tested.
+
 Reconstructed GI gate: `../../docs/reconstructed-indirect-2026-11-09.md`.
 Every sparse even/even pixel must match full-camera exact bytes. Coverage0 must
 exact-fill; all other previously qualified pixels remain unchanged unless a

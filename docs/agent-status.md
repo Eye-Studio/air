@@ -29,6 +29,32 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Reconstructed Pro/browser seam +motion: docs/reconstructed-indirect-host-motion-2026-11-09.md.
+PreviousgoalPROGRESSf4b131b82 pushed. Explicit reconstruction:true Pro/RHI API,
+shared factory/compiler/cache/bank+configpin; prepared!=ready, once-per-realframe
+publication resets history/exposure beforeviewuploads. No automaticgameactivation.
+Arendt pure3camera fixture+tests fixes local-F64 precision; coordinatoractualPro
+factory/centralcompiler+actualtargetindirectbranch inisolation. GPU66440/33132
+exit0/33.846s:3freshprimary imagesdifferent;40960samples/view and84/147/83fills
+bitexact. Firstcold primary6.619/GI268.960/recon74.646ms RETAINED; laterprimary
+.852/.786,GI40.632/38.863,recon18.809/18.088ms singleviews, NOTstableFPS/medians.
+Errors[],allslotsdrained. FirstGPU5519failed6-texturedeviceadmission vsProoutput7;
+adapter8/request8 successorvalid. Notnewshaderfailureor6-capwholeappproof.
+Postrun child-readinessguard blocks freshoutercapacity afterchildfencefailure;
+maxFrames2 mock proves noallocation/commands andcleanupafterloss. CPU-onlydelta,
+executedsourcepinsunchanged. Archive85blobs/48local4865045B/37reuse,7PASSincluding
+rawinputs/times/canonical/scope andreauthenticatedcorruption; workerclosed.
+Node96084exit0:5889tests/5850PASS/39skip/0fail127.022s. AssemblyPASS. Cargo26854
+offlinegl-nativeexit0/13.16s(existingwarnings), beforefullNode. Finalbuild20035
+exit0/137.0s app.584653fbc0.js/character.15000e1ba1.js/styles.be87a848e6.css,
+dirtyf4b131b82 localdist; independentcurrentmoduleesbuildhashmatches. Firstbuild
+11038oldermodule5a81fd4a22 notfinalreceipt. AllGPU/build/Cargo/Nodehandleterminal.
+Cursorbreakerheld; BrowserUse unavailable; noactualbrowserconsole/image/FPS,
+fullprogressivecore/actor/native/temporalquality/default/publicacceptance.
+NEXTexplicitgame-demand/settingsintegration plusfullscene/movinglight/resize/
+optics/history validation; first-usehitch remainsopen. DoNOTrepeatthisthreeview
+testortrimcoldoutlier asbroadacceptance. FullgoalACTIVE/incomplete, nodeploy.
+
 Reconstructed indirect milestone: docs/reconstructed-indirect-2026-11-09.md.
 Previous goalPROGRESS5748be405 pushed. New pureCPU/sharedWGSL radiance filter
 +coreoptionalpixelStride2/coverageFallback+bounded2owner compositor. Fullcamera

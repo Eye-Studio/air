@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Reconstruction browser seam/motion: `docs/reconstructed-indirect-host-motion-2026-11-09.md`.
+Shared factory+explicit Pro prepare flag, bank/policy pin, frame-boundary publish/
+history reset. ActualPro/compiler+isolatedtarget3freshprimarycameras pass exact
+samples/fills/alpha; first-use timing outlier retained. Optional only, no normal
+browser/fullcore/game/native/temporal acceptance; new child-failure admission guard.
 Sparse indirect reconstruction: `docs/reconstructed-indirect-2026-11-09.md`.
 Exact full-camera quarter-grid +depth/normal/material-safe radiance filter and
 mask-gated exact holefill. Bounded both-owner lifetimes; actual34.963->16.318ms,

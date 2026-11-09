@@ -83,6 +83,32 @@ test('optional tiled sky policy selects the composed factory and remains bank/po
   await missing.pro.stopCompilation();
 });
 
+test('reconstructed indirect uses central admission and publishes once at the frame boundary',async()=>{
+  const geometry={terrain:{buffer:{},epoch:{}},relief:{buffer:{},epoch:{}}};
+  const calls=[],f=await fixture({orbitalGeometry:false,globalRelief:true,sceneBuffers:{getGeometrySnapshot:()=>geometry},pipelineCache:{async getCompute(device,request){calls.push(request);return {};}}});
+  let prepared=false,creates=0,encodes=0,submits=0,discards=0,disposes=0;
+  f.window.EngineIndirectContinuation={create(){throw Error('Wrong exact factory');},createReconstructed(options){
+    creates++;return {async prepare(){await options.compile({code:'reconstruct-test',entryPoint:'indirectReconstructMain',label:'reconstruct-test',bindGroups:[{entries:[]}]});prepared=true;},
+      status:()=>({ready:prepared}),encode(){encodes++;return {coverageBuffer:{}};},afterSubmit(){submits++;return Promise.resolve();},discard(){discards++;},dispose(){disposes++;return Promise.resolve();}};
+  }};
+  const config={bodyRadius:6371000,reconstruction:true};
+  assert.equal(f.pro.publishIndirectContinuation(),false);await f.pro.prepareIndirectContinuation(config);
+  assert.equal(creates,1);assert.equal(calls.filter(c=>c.code==='reconstruct-test').length,1);
+  assert.equal(f.pro.getIndirectContinuationStatus().prepared,true);assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(f.pro.getIndirectContinuationStatus().technique,'reconstructed');
+  assert.equal(f.pro.encodeIndirectContinuation({}),false);assert.equal(encodes,0);
+  assert.equal(f.pro.publishIndirectContinuation(),true);assert.equal(f.pro.publishIndirectContinuation(),false);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,true);assert.ok(f.pro.encodeIndirectContinuation({}));assert.equal(encodes,1);
+  await assert.rejects(f.pro.prepareIndirectContinuation({...config,reconstruction:false}),/configured/);
+  f.pro.discardSkyIndirect({});await f.pro.afterSkyIndirectSubmit({});assert.equal(discards,1);assert.equal(submits,1);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();assert.equal(disposes,1);
+  const missing=await fixture({orbitalGeometry:false});
+  await assert.rejects(missing.pro.prepareIndirectContinuation(config),/factory unavailable/);
+  await assert.rejects(missing.pro.prepareIndirectContinuation({...config,packInput:()=>null}),/separate explicit/);
+  await assert.rejects(missing.pro.prepareIndirectContinuation({...config,reconstruction:1}),/separate explicit/);
+  await missing.pro.stopCompilation();
+});
+
 test('tiled indirect rejects unsupported capabilities and malformed limits without creating an owner',async()=>{
   for(const options of [{worldGeometry:false},{primaryWater:true},{orbitalGeometry:true},{cloudTransport:true}]) {
     const f=await fixture({orbitalGeometry:false,...options});await assert.rejects(f.pro.prepareIndirectContinuation({bodyRadius:6371000}),/clear dry/);

@@ -328,6 +328,7 @@
     let skyIndirect = null, skyIndirectPreparation = null;
     let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
     let indirectContinuation = null, indirectContinuationPreparation = null, indirectContinuationBank = null, indirectContinuationPolicy = null;
+    let indirectContinuationPublished = false;
     const settleSkyOwners = async work => {
       const jobs = [skyIndirect, pointSkyIndirect, indirectContinuation].filter(Boolean).map(owner => {
         try { return Promise.resolve(work(owner)); } catch (error) { return Promise.reject(error); }
@@ -891,7 +892,8 @@
     }
 
     function hasIndirectContinuation() {
-      return !compilationStopped && activeBank === indirectContinuationBank && Boolean(indirectContinuation?.status().ready);
+      return !compilationStopped && activeBank === indirectContinuationBank && Boolean(indirectContinuation?.status().ready)
+        && (!indirectContinuationPolicy?.reconstruction || indirectContinuationPublished);
     }
 
     function getDispatchPlan(options = {}) {
@@ -1057,7 +1059,7 @@
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect || hasIndirectContinuation()),
-      prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096, packInput = null } = {}) {
+      prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096, packInput = null, reconstruction = false } = {}) {
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || orbitalGeometry || primaryWater || activeBank.cloudTransport)
           return Promise.reject(Error('Indirect continuation currently requires a clear dry surface-world bank'));
@@ -1065,14 +1067,17 @@
           || !Number.isInteger(maxTiles) || maxTiles < 1 || maxTiles > 4096)
           return Promise.reject(TypeError('Indirect continuation body radius required'));
         if (packInput !== null && typeof packInput !== 'function') return Promise.reject(TypeError('Trusted sky policy must be a function'));
+        if (typeof reconstruction !== 'boolean' || reconstruction && packInput !== null)
+          return Promise.reject(TypeError('Reconstruction is a separate explicit indirect technique'));
         if (indirectContinuationPreparation) {
           if (activeBank !== indirectContinuationBank) return Promise.reject(Error('Indirect continuation belongs to another source bank'));
           const p = indirectContinuationPolicy;
-          if (p.bodyRadius !== bodyRadius || p.maxFrames !== maxFrames || p.maxTiles !== maxTiles || p.packInput !== packInput)
+          if (p.bodyRadius !== bodyRadius || p.maxFrames !== maxFrames || p.maxTiles !== maxTiles || p.packInput !== packInput || p.reconstruction !== reconstruction)
             return Promise.reject(Error('Indirect continuation already configured'));
           return indirectContinuationPreparation;
         }
-        const create = packInput ? window.EngineIndirectContinuation?.createWithSky : window.EngineIndirectContinuation?.create;
+        const create = reconstruction ? window.EngineIndirectContinuation?.createReconstructed
+          : packInput ? window.EngineIndirectContinuation?.createWithSky : window.EngineIndirectContinuation?.create;
         if (typeof create !== 'function') return Promise.reject(Error('Requested indirect continuation factory unavailable'));
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
@@ -1095,15 +1100,22 @@
             });
           }),
         });
-        indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles, packInput};
+        indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles, packInput, reconstruction};
         indirectContinuationPreparation = indirectContinuation.prepare(); return indirectContinuationPreparation;
+      },
+      publishIndirectContinuation() {
+        if (compilationStopped || activeBank !== indirectContinuationBank || !indirectContinuationPolicy?.reconstruction
+            || indirectContinuationPublished || !indirectContinuation?.status().ready) return false;
+        indirectContinuationPublished = true; return true;
       },
       getIndirectContinuationStatus() {
         const status = indirectContinuation?.status();
-        return status ? Object.freeze({...status, ready: hasIndirectContinuation()}) : null;
+        return status ? Object.freeze({...status, ready: hasIndirectContinuation(),
+          prepared: Boolean(status.ready), technique: indirectContinuationPolicy?.reconstruction ? 'reconstructed'
+            : indirectContinuationPolicy?.packInput ? 'field' : 'exact'}) : null;
       },
       encodeIndirectContinuation(request) {
-        if (compilationStopped || activeBank !== indirectContinuationBank) return false;
+        if (!hasIndirectContinuation()) return false;
         const geometry = sceneBuffers.getGeometrySnapshot();
         return indirectContinuation?.encode({...request, geometry,
           sceneEntries: sceneBindingEntries(null, geometry.relief.buffer)}) ?? false;

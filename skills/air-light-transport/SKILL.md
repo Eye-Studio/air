@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optional browser host integration: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
+Explicit reconstructed factory/prepare flag; frame-boundary publication and
+history reset. Actual3fresh camera primary outputs differ;40960samples/view and
+84/147/83holefills match exact bytes. This validates selected Pro/target ABI,
+not temporal convergence/fullgame image/native/FPS. First-use hitch retained.
+
 Sparse GI +exact fills: `../../docs/reconstructed-indirect-2026-11-09.md`.
 Full-camera even/even samples, incoming-radiance reconstruction with per-channel
 albedo support, normal/identity/symmetric-plane rejection. Match canonical>=80m/
