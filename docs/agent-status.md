@@ -67,8 +67,8 @@ quality needs near-field coverage/cascades and actual costs, not blind4K/blur.
 
 Browser Use unavailable; no CDP/UI bypass of prior URL policy or invented
 ordinary image/console/FPS acceptance. Cursor breaker remains CLOSED after
-paid timeouts; do not retry unchanged. One bounded Codex worker is active.
-No workers currently active. Keep full Node suites --test-concurrency=4. Never overlap native build.rs
+paid timeouts; do not retry unchanged. No workers currently active.
+Keep full Node suites --test-concurrency=4. Never overlap native build.rs
 generation with same-worktree Node evidence snapshots. Exact-path staging;
 many preexisting untracked experiments must stay untouched.
 
