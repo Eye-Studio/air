@@ -43,8 +43,9 @@ export function decodeForestPassTimings(bytes,labels){
 
 /** Actual forest casters + ground/grass/fog consumers. Not a whole-game frame. */
 export async function run([dawn,output,mode='controls']){
- assert.ok(['controls','profile','profile-prepared'].includes(mode));
- const preparedView=mode==='profile-prepared',profile=mode!=='controls',W=profile?1280:256,H=profile?720:160,N=W*H,REPEATS=profile?1:16;
+ assert.ok(['controls','profile','profile-prepared','profile-dense'].includes(mode));
+ const dense=mode==='profile-dense',grassProfile=dense?'dense':'standard';
+ const preparedView=mode==='profile-prepared'||dense,profile=mode!=='controls',W=profile?1280:256,H=profile?720:160,N=W*H,REPEATS=profile?1:16;
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{
   const bytes=typeof data==='string'?Buffer.from(data):Buffer.from(data.buffer??data,data.byteOffset??0,data.byteLength??data.length);
@@ -65,7 +66,7 @@ export async function run([dawn,output,mode='controls']){
  const baseFrame={fov:80,renderWidth:W,renderHeight:H,resetMotionBlur:true,enableSun:1,sunIntensity:8,sunDir:xyz(worldSun),enableAtmosphere:1,atmosphereDensity:1};
  const atlas=PNG.sync.read(await readFile(new URL('../'+forest.textureURL,import.meta.url)));
  await save('fixture.json',JSON.stringify({W,H,bounds,axes,anchor,worldSun,baseView,baseFrame,fog:forest.fog,
-  trees:forest.trees.length,treeTriangles:forest.mesh.indices.length/3,groundTriangles:forest.ground.groundMesh.indices.length/3,cases,preparedView},null,2));
+  trees:forest.trees.length,treeTriangles:forest.mesh.indices.length/3,groundTriangles:forest.ground.groundMesh.indices.length/3,cases,preparedView,grassProfile},null,2));
  const sources=['tools/forest-cascade-gpu.mjs','tools/focused-sun-shadow-gpu.mjs','rhi/cascaded-sun-shadow-pass.mjs','rhi/static-sun-shadow-pass.mjs',
   'rhi/rigid-pro-pass.mjs','rhi/webgpu-local-fog.mjs','rhi/forest-grass-pass.mjs','engine/render/cascaded-sun-shadow-receiver.mjs',
   'engine/render/forest-sun-shadow-focus.mjs','engine/render/focused-sun-shadow-frame.mjs','engine/render/static-sun-shadow-frame.mjs',
@@ -100,7 +101,7 @@ export async function run([dawn,output,mode='controls']){
    const start=performance.now();
    rigid=await createRigidProPass(device,{staticSunShadows:true,cascadedSunShadows:true});
    fog=await createWebGPULocalFog(device,{staticSunShadows:true,cascadedSunShadows:true,preparedView});
-   grass=createForestGrassPass(device,{enabled:true,staticSunShadows:true,cascadedSunShadows:true});await grass.prepare();
+   grass=createForestGrassPass(device,{enabled:true,staticSunShadows:true,cascadedSunShadows:true,profile:grassProfile});await grass.prepare();
    shadow=await createCascadedSunShadowPass(shadowDevice);const compileMs=performance.now()-start;
    const usage=GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST;
    const texture=(label,format,use=usage)=>own(device.createTexture({label,size:[W,H],format,usage:use}));
@@ -111,7 +112,7 @@ export async function run([dawn,output,mode='controls']){
    const colorMap=atlasTexture.createView(),sampler=device.createSampler({minFilter:'linear',magFilter:'linear',addressModeU:'repeat',addressModeV:'repeat'});
    const ground=rigid.upload(forest.ground.groundMesh,colorMap,sampler),trees=rigid.upload(forest.mesh,colorMap,sampler);
    const geometry=[ground,trees].map(m=>rigid.shadowGeometry(m));
-   cover=createForestGrassInstances({patch:forest.ground.patch,enabled:true});
+   cover=createForestGrassInstances({patch:forest.ground.patch,enabled:true,profile:grassProfile});
    for(let i=0;i<48;i++){cover.beginFrame();cover.select({cameraLocal:[0,2,0],forwardLocal:forward,fovRadians:2*Math.atan(Math.tan(baseFrame.fov*Math.PI/360)*W/H)});}
    layer=createStaticWorldLayer({mesh:ground,anchor:['x','y','z'].map(k=>anchor[k]),axes,
     makeViewProjection:(v,fov,aspect)=>apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16),v.camRight,v.camUp,v.camForward,fov,aspect,1)});

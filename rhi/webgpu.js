@@ -1632,8 +1632,8 @@ async function createWebGPURHI(canvas, {
         const context={anchor:['x','y','z'].map(k=>anchor[k]),axes:axes.map(a=>Array.from(a)),
           bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},...material};
         grassPreparation=onStage('Forest grass',async()=>{
-          const cover=window.EngineForestGrass.instances({patch,enabled:true});
-          const pass=window.EngineForestGrass.create(device,{enabled:true,staticSunShadows,cascadedSunShadows});
+          const cover=window.EngineForestGrass.instances({patch,enabled:true,profile:'dense'});
+          const pass=window.EngineForestGrass.create(device,{enabled:true,staticSunShadows,cascadedSunShadows,profile:'dense'});
           try{
             await pass.prepare();if(disposed)throw Error('Forest grass closed during preparation');
             grassCover=cover;grassPass=pass;grassContext=context;

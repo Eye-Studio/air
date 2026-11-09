@@ -645,3 +645,9 @@ Candidate prerequisite, NOT game dispatch or FPS/secondary/native acceptance.
 nearest/any-hit and explicit unresolved statuses. Actual108432tri static forest
 and independent brute-force controls. Not production transport or FPS acceptance.
 
+# Dense Forest Grass Profile (2026-11-10)
+
+`docs/forest-grass-density-2026-11-10.md`: browser36tufts/m2, larger blades,
+same active triangle cap, bounded streaming and actual near-depth coverage gain.
+Standard shader/data retained; whole-game/native FPS gates remain open.
+

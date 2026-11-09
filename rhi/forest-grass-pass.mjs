@@ -1,4 +1,4 @@
-import {FOREST_GRASS_POLICY as P} from '../engine/render/forest-grass-instances.mjs';
+import {FOREST_GRASS_POLICY as P,FOREST_GRASS_DENSE_POLICY} from '../engine/render/forest-grass-instances.mjs';
 import {createForestGrassWGSL,createForestGrassBladeMesh,FOREST_GRASS_VERTEX_LAYOUTS} from '../shaders/webgpu/forest-grass.mjs';
 import {staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
 import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-receiver.mjs';
@@ -7,9 +7,11 @@ import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-s
 
 /** Explicit forest opt-in; creation/OFF allocates nothing. Color/sampler, MRTs,
  * immutable pre-raster sceneHit and static-Sun map are borrowed, never destroyed. */
-export function createForestGrassPass(device,{enabled=false,staticSunShadows=true,cascadedSunShadows=false,maxViews=4,maxResidentTiles=P.maxTiles}={}){
+export function createForestGrassPass(device,{enabled=false,staticSunShadows=true,cascadedSunShadows=false,maxViews=4,maxResidentTiles=P.maxTiles,profile='standard'}={}){
  if(typeof enabled!=='boolean'||typeof staticSunShadows!=='boolean'||!Number.isInteger(maxViews)||maxViews<1||maxViews>4
   ||!Number.isInteger(maxResidentTiles)||maxResidentTiles<1||maxResidentTiles>P.maxTiles)throw RangeError('Forest grass pass options');
+ if(!['standard','dense'].includes(profile))throw TypeError('Unknown forest grass profile');
+ const instancePolicy=profile==='dense'?FOREST_GRASS_DENSE_POLICY:P;
  if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded grass shadows require static Sun shadows');
  const shadowBytes=cascadedSunShadows?224:144;
  const disabledReceiver=cascadedSunShadows?disabledCascadedSunShadowReceiver:disabledSunShadowReceiver;
@@ -83,7 +85,8 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
    let instances=0;const keys=new Set();
    for(const {tile,count}of selection.tiles){
     if(!tile||!tile.domain||typeof tile.key!=='string'||keys.has(tile.key)||!Array.isArray(tile.origin)||tile.origin.length!==3||!tile.origin.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e7)
-     ||!(tile.data instanceof Float32Array)||tile.data.length%8||tile.data.length>P.instancesPerTile*8
+     ||(tile.domain.profile??'standard')!==profile
+     ||!(tile.data instanceof Float32Array)||tile.data.length%8||tile.data.length>instancePolicy.instancesPerTile*8
      ||tiles.get(tile.key)?.source.domain!==tile.domain&&!tile.data.every(Number.isFinite)
      ||!Number.isInteger(count)||count<1||count>tile.data.length/8)throw RangeError('Grass tile instance ABI/budget');
     keys.add(tile.key);instances+=count;

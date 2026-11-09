@@ -3,6 +3,11 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Denser cover: ../../docs/forest-grass-density-2026-11-10.md. Matched browser
+CPU/GPU profile36tufts/m2, taller/wider blades; same32768instance/65536triangle
+cap, one world-fixed tile/frame across all views. Shader/standard bytes unchanged;
+actual near-depth gain and root/selected GPU parity, not whole-game/native FPS.
+
 Dense forest cover: ../../docs/forest-grass-integration-2026-11-09.md. Fixed
 8m terrain tiles, bounded2tile/frame streaming, F64 view-local selection,
 distance-ranked real geometry. Shared height-only queries preserve triangle
