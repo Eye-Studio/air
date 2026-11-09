@@ -13,7 +13,7 @@ function between(start, end) {
   return source.slice(offset, limit);
 }
 const draw = between('      drawRigidSurfaces(draws,viewport,view){', '      drawRocketPlume(');
-const receiver = between('    function sunReceiver(view,volume){', '    const rigidTextures');
+const receiver = between('    function sunReceiver(view,volume,viewFrame){', '    const rigidTextures');
 const reset = '        staticSunPass?.beginFrame();staticSunSnapshot=null;';
 assert.equal(source.split(reset).length, 2);
 
