@@ -1,4 +1,6 @@
 import './game-audio.mjs';
+import {browserStaticAssets} from '../../engine/assets/browser-static-assets.mjs';
+window.EngineStaticAssets=browserStaticAssets;
 import './character-shadow-gpu.mjs';
 import './lake-qa.mjs';
 import './water-secondary.mjs';

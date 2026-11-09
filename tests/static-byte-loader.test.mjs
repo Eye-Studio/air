@@ -16,6 +16,20 @@ function storage() {
 }
 const ok = (body, headers = {}) => new Response(body, {headers});
 
+test('PNG bytes persist and revalidate like models, with cancellation forwarded and no aborted write',async()=>{
+ const caches=storage(),png=new Uint8Array([137,80,78,71,13,10,26,10]);let call=0;
+ const loader=createStaticByteLoader({baseURL:origin,cacheStorage:caches,fetch:async(url,options)=>{
+  assert.ok(options.signal);if(++call===1)return ok(png,{etag:'png-v1'});
+  assert.equal(options.headers.get('if-none-match'),'png-v1');return new Response(null,{status:304});
+ }});
+ const life=new AbortController();assert.deepEqual(new Uint8Array(await loader.load('/assets/albedo.png',{signal:life.signal})),png);
+ assert.deepEqual(new Uint8Array(await loader.load('/assets/albedo.png',{signal:life.signal})),png);
+ life.abort(Error('scene closed'));await assert.rejects(loader.load('/assets/albedo.png',{signal:life.signal}),/scene closed/);assert.equal(call,2);
+ const abort=new AbortController(),other=storage();
+ const stopped=createStaticByteLoader({baseURL:origin,cacheStorage:other,fetch:async()=>({ok:true,status:200,headers:new Headers(),async arrayBuffer(){abort.abort(Error('body stopped'));return png.buffer;}})});
+ await assert.rejects(stopped.load('/assets/normal.png',{signal:abort.signal}),/body stopped/);assert.equal(other.data.size,0);
+});
+
 test('custom headers and credential variants bypass the public-byte cache without changing requests',async()=>{
   let opened=0;const calls=[];
   const loader=createStaticByteLoader({baseURL:origin,cacheStorage:{open(){opened++;throw Error('must not cache authenticated bytes');}},

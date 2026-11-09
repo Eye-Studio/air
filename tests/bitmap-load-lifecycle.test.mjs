@@ -27,6 +27,14 @@ test('successful bitmap load reports phases and removes its deadline',async()=>{
   assert.deepEqual(f.events.map(value=>value.split(': ').at(-1)),['fetch','body','decode','resize','ready']);
 });
 
+test('texture loading uses persistent byte owner and retains the decode/lifetime pipeline',async()=>{
+ const blob={type:'image/png'},f=fixture({fetch:()=>assert.fail('must use asset owner'),decode:value=>{assert.equal(value,blob);return Promise.resolve(f.bitmap);}});
+ let signal;f.context.window.EngineStaticAssets={async loadBlob(url,options){assert.equal(url,'asset.png');signal=options.signal;return blob;}};
+ assert.equal(await f.load(),f.bitmap);assert.equal(signal.aborted,false);assert.equal(f.timers.size,0);
+ const pending=deferred(),g=fixture();g.context.window.EngineStaticAssets={loadBlob(url,options){signal=options.signal;return pending.promise;}};
+ const loading=g.load();await tick();const rejected=assert.rejects(loading,/timed out during fetch/);g.expire();await rejected;assert.equal(signal.aborted,true);pending.resolve(blob);
+});
+
 for(const phase of ['fetch','body','decode','resize'])test(`deadline bounds ${phase} without returning a placeholder`,async()=>{
   const gate=deferred();let bitmap={closed:0,close(){this.closed++;}};
   const f=fixture({

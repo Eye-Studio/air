@@ -6,7 +6,7 @@ import { createCharacterShadowBvh } from './shadow-bvh.mjs';
 import { createCharacterShadowGpuPlan } from './shadow-gpu-plan.mjs';
 import { createCharacterOpticalPoseHistory } from './optical-pose-history.mjs';
 import materialTextures from './material-textures.json' with { type: 'json' };
-import {createStaticByteLoader} from '../assets/static-byte-loader.mjs';
+import {browserStaticAssets} from '../assets/browser-static-assets.mjs';
 
 const ASSET_BASE = 'assets/character/';
 const TEXTURE_DIR = `${ASSET_BASE}textures/`;
@@ -114,7 +114,7 @@ function pickClip(object, preferredNames = []) {
   return clips[0];
 }
 
-const modelBytes=createStaticByteLoader({baseURL:globalThis.document?.baseURI??globalThis.location?.href});
+const modelBytes=browserStaticAssets;
 async function loadFbx(loader, url) {
   const requestURL=loader.manager.resolveURL((loader.path||'')+url);
   loader.manager.itemStart(requestURL);
@@ -300,11 +300,16 @@ async function createCharacterSystem() {
   const skinnedMesh = prepareCharacterModel(modelRoot, TARGET_HEIGHT);
 
   const texLoader = new THREE.TextureLoader();
+  const suitTexture=async url=>{
+    const blob=await browserStaticAssets.loadBlob(url);
+    const local=URL.createObjectURL(blob);
+    try{return await texLoader.loadAsync(local);}finally{URL.revokeObjectURL(local);}
+  };
   const [colorMap, normalMap, metallicMap, roughnessMap] = await Promise.all([
-    texLoader.loadAsync(SUIT_COLOR_MAP),
-    texLoader.loadAsync(SUIT_NORMAL_MAP),
-    texLoader.loadAsync(SUIT_MATERIAL_MASK),
-    texLoader.loadAsync(SUIT_ROUGHNESS_MAP),
+    suitTexture(SUIT_COLOR_MAP),
+    suitTexture(SUIT_NORMAL_MAP),
+    suitTexture(SUIT_MATERIAL_MASK),
+    suitTexture(SUIT_ROUGHNESS_MAP),
   ]);
   colorMap.colorSpace = THREE.SRGBColorSpace;
   colorMap.flipY = materialTextures.flipY;

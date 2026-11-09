@@ -13,6 +13,9 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 # Air Character Rendering
 
 Persistent FBX bytes: `../../docs/static-model-cache-2026-11-09.md`.
+PNG follow-up uses one shared browser-static-assets owner for explicit suit maps
+and common WebGPU bitmap loads. Blob decode URLs revoke on success/failure;
+preserve colorSpace/flipY. Eager character loads still lack scene abort signals.
 Optional CacheStorage owner, 64MiB/entry,128MiB total,24entries; conditional
 revalidation, no stale-on-error. Character model/animations use it before parse;
 preserve manager/path/headers/credentials and document.baseURI. Not a parsed

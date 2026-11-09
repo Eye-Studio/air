@@ -48,16 +48,18 @@ export function createStaticByteLoader({
       await cache.delete(entry.key);count--;total -= entry.bytes;
     }
   }
-  async function load(url,{headers:requestHeaders,credentials}={}) {
+  async function load(url,{headers:requestHeaders,credentials,signal}={}) {
+    signal?.throwIfAborted();
     let resolved;
     try { resolved = new URL(url, base);resolved.hash = ''; } catch { /* Let fetch report invalid URLs. */ }
     const target = resolved?.href ?? url;
     const customHeaders=new Headers(requestHeaders);
     const variant=[...customHeaders].length>0 || credentials!==undefined&&credentials!=='same-origin';
     if (variant || !resolved || !eligible(resolved) || !maxEntries || !maxEntryBytes || !maxTotalBytes || !cacheStorage) {
-      const response = variant?await fetch(target,{headers:customHeaders,credentials}):await fetch(target);
+      const response = variant?await fetch(target,{headers:customHeaders,credentials,...(signal?{signal}:{})})
+        :signal?await fetch(target,{signal}):await fetch(target);
       if (!response.ok) throw new Error(`Static byte request failed: ${response.status}`);
-      return response.arrayBuffer();
+      const result=await response.arrayBuffer();signal?.throwIfAborted();return result;
     }
     let cache, cached, bytes;
     try {
@@ -73,18 +75,22 @@ export function createStaticByteLoader({
         }
       }
     } catch { cache = undefined;cached = undefined;bytes = undefined; }
+    signal?.throwIfAborted();
     const headers = new Headers();
     if (cached?.headers.get('etag')) headers.set('If-None-Match', cached.headers.get('etag'));
     if (cached?.headers.get('last-modified')) headers.set('If-Modified-Since', cached.headers.get('last-modified'));
     // A manual validator must return its304 directly, not merge an unrelated
     // browser HTTP-cache body. Cold loads can still reuse the normal HTTP cache.
-    const response = await fetch(target, {headers, cache: cached ? 'no-store' : 'default'});
+    const response = await fetch(target, {headers, cache: cached ? 'no-store' : 'default',...(signal?{signal}:{})});
+    signal?.throwIfAborted();
     if (response.status === 304 && cached && (headers.has('If-None-Match') || headers.has('If-Modified-Since'))) return bytes;
     if (!response.ok) throw new Error(`Static byte request failed: ${response.status}`);
     const result = await response.arrayBuffer();
+    signal?.throwIfAborted();
     let finalURL;
     try { finalURL = new URL(response.url || target); } catch { /* Uncacheable response URL. */ }
     if (cache) await mutate(async () => {
+      if(signal?.aborted)return;
       // Remove superseded bytes even when the replacement is too large to cache.
       await cache.delete(target);
       const policy = response.headers.get('cache-control') || '';
@@ -101,6 +107,7 @@ export function createStaticByteLoader({
       }
       await trim(cache);
     });
+    signal?.throwIfAborted();
     return result;
   }
   return {load};
