@@ -1,8 +1,9 @@
 import { createServer } from 'node:http';
 import { createServer as createSecureServer } from 'node:https';
-import { createReadStream, existsSync, statSync, readFileSync } from 'node:fs';
+import { existsSync, statSync, readFileSync } from 'node:fs';
 import { extname, join, normalize, resolve, relative, isAbsolute } from 'node:path';
 import { createSharedPermanentDataJobs } from './permanent-data-jobs.mjs';
+import { respondStaticFile } from './static-file-response.mjs';
 
 const root = resolve(process.argv[2] || process.cwd());
 const port = Number(process.argv[3] || 4173);
@@ -48,13 +49,15 @@ const mimeTypes = new Map([
   ['.mp3', 'audio/mpeg'],
   ['.bin', 'application/octet-stream'],
   ['.fbx', 'application/octet-stream'],
+  ['.airdem', 'application/octet-stream'],
   ['.ttf', 'font/ttf'],
 ]);
 
 function send(res, status, body, type = 'text/plain; charset=utf-8') {
   res.writeHead(status, {
     'Content-Type': type,
-    'Cache-Control': 'no-store',
+    'Cache-Control': 'no-cache',
+    'Content-Length': Buffer.byteLength(body),
   });
   res.end(body);
 }
@@ -105,11 +108,7 @@ const handler = async (req, res) => {
     return;
   }
   const type = mimeTypes.get(extname(target).toLowerCase()) || 'application/octet-stream';
-  res.writeHead(200, {
-    'Content-Type': type,
-    'Cache-Control': 'no-store',
-  });
-  createReadStream(target).pipe(res);
+  await respondStaticFile(req, res, target, { contentType: type });
 };
 const server = pfx
   ? createSecureServer({ pfx: readFileSync(pfx), passphrase: process.env.AIR_TLS_PASSWORD || '' }, handler)

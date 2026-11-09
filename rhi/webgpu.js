@@ -1218,7 +1218,7 @@ async function createWebGPURHI(canvas, {
         if(disposed){created.dispose();throw Error('Rigid renderer closed during creation');}
         rigidPass=created;
         const api=window.EngineWebGPUTextures;
-        const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal});
+        const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal,required:true});
         let entry;
         try{
           mutableRigidResources();if(!bitmap)throw Error('Rigid atlas missing');

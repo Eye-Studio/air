@@ -1,5 +1,13 @@
 # Current Agent Handoff
 
+## Static Cache Release Candidate
+
+Selected main09b367617-based cache/SVG/relief/static HTTP changes; see
+docs/static-cache-release-2026-11-09.md. FirstNode3244pass/40skip/0fail,
+Cargo35.76sPASS; subsequent HEAD representation fix5focusedPASS. Final Node,
+clean build and publication still pending. No shader/optics/default promotion.
+Mac forest retry remains open. Preserve full original goal.
+
 ## Published Render Sample Identity
 
 Latest public runtime38d29799d, Deploy42536138987 SUCCESS; independent trusted

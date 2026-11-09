@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Selected static cache/forest-atlas/relief transport:
+`docs/static-cache-release-2026-11-09.md`. Optional bounded FBX CacheStorage,
+conditional HTTP validation, SVG raster fallback and advancing relief deadlines.
+No shader/render-default changes or ordinary browser/FPS acceptance implied.
+
 Published main-based Forest/fog: `docs/forest-web-release-2026-11-08.md`.
 Runtime96478624b/Deploy42520369034 SUCCESS; actual selectedDawn controls,
 Node3205/Naga26 and trusted public revision/menu/SVG delivery checks pass.

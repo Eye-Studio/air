@@ -15,7 +15,7 @@ function fixture(options={}){
     createImageBitmap:blob=>options.decode?options.decode(blob):Promise.resolve(bitmap)};
   vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/mipmap.js',import.meta.url),'utf8'),context);
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-textures.js',import.meta.url),'utf8'),context);
-  return {api:window.EngineWebGPUTextures,bitmap,timers,events,
+  return {api:window.EngineWebGPUTextures,bitmap,timers,events,context,
     requestSignal:()=>requestSignal,expire(){for(const fn of [...timers])fn();},
     load:(extra={})=>window.EngineWebGPUTextures.loadBitmap({limits:{maxTextureDimension2D:4096}},
       options.resize??(async value=>value),'asset.png','Test',{timeoutMs:100,...extra})};
@@ -91,4 +91,34 @@ test('failed scene texture batch closes successful siblings before rejecting and
   assert.equal(completed.closed,1,'already completed sibling must be closed');
   decode.resolve(late);await tick();assert.equal(late.closed,1);assert.equal(allocations,0);
   assert.equal(f.timers.size,0);
+});
+
+test('required SVG atlas rasterizes through an image and canvas if bitmap SVG decode is unsupported',async()=>{
+  const f=fixture({fetch:async()=>({ok:true,blob:async()=>({type:'image/svg+xml'})}),decode:async()=>{throw Error('SVG bitmap unsupported');}});
+  let draws=0,revokes=0;const canvas={getContext:()=>({drawImage(){draws++;}})};
+  f.context.document={createElement:tag=>{assert.equal(tag,'canvas');return canvas;}};
+  f.context.URL={createObjectURL:()=> 'blob:test',revokeObjectURL:()=>revokes++};
+  f.context.Image=class{naturalWidth=128;naturalHeight=16;set src(value){if(value)queueMicrotask(()=>this.onload?.());}};
+  const loaded=await f.load({required:true});
+  assert.equal(loaded,canvas);assert.equal(draws,1);assert.equal(revokes,1);
+  assert.equal(canvas.width,128);assert.equal(canvas.height,16);assert.equal(f.timers.size,0);
+  assert.ok(f.events.some(v=>v.includes('svg-raster')));loaded.close();assert.equal(canvas.width,1);
+});
+
+test('SVG image decoding obeys cancellation and revokes its object URL',async()=>{
+  const f=fixture({fetch:async()=>({ok:true,blob:async()=>({type:'image/svg+xml'})}),decode:async()=>{throw Error('SVG bitmap unsupported');}});
+  let revokes=0,image;f.context.document={};
+  f.context.URL={createObjectURL:()=> 'blob:test',revokeObjectURL:()=>revokes++};
+  f.context.Image=class{constructor(){image=this;}set src(value){}};
+  const controller=new AbortController(),pending=f.load({required:true,signal:controller.signal});await tick();
+  const reason=Error('Left forest'),rejected=assert.rejects(pending,error=>error===reason);controller.abort(reason);await rejected;await tick();
+  assert.equal(revokes,1);assert.equal(image.onload,null);assert.equal(image.onerror,null);assert.equal(f.timers.size,0);
+});
+
+test('required atlas reports HTTP/decode failures rather than disguising them as absent optional textures',async()=>{
+  const missing=fixture({fetch:async()=>({ok:false,status:404})});
+  await assert.rejects(missing.load({required:true}),/HTTP 404/);
+  const bad=fixture({decode:async()=>{throw Error('bad raster');}});
+  await assert.rejects(bad.load({required:true}),error=>/Test texture failed during decode: asset.png/.test(error.message)&&error.cause.message==='bad raster');
+  assert.equal(bad.timers.size,0);assert.equal(missing.timers.size,0);
 });

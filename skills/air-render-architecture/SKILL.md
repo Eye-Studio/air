@@ -5,6 +5,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+SVG rigid-atlas fallback: ../../docs/static-model-cache-2026-11-09.md.
+Unsupported SVG ImageBitmap uses bounded Image/canvas, with abort/revoke/close
+ownership. Required atlas failures retain HTTP/decode cause; Mac recovery open.
+
 Render-owned sample ABI: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
 word123/prevCamUp.w is exact serial1..16777215,0time fallback,512B unchanged.
 RHI/native increment once per real scene frame and share across stereo/compare;

@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Advancing overview transfers: ../../docs/lan-relief-progress-2026-11-09.md.
+30s inactivity plus180s absolute bound; only nonempty chunks renew, compressed
+Content-Length is not decoded length. Preserve exact size/SHA/abort protections.
+Selected publication is tracked in ../../docs/static-cache-release-2026-11-09.md.
+
 Use for real geographic data, planetary fields, GPS and celestial frames, not
 generic shading. Start with [feature routing](../feature-map.md) and the
 [central candidate decisions](../../docs/renderer-candidate-decisions-2026-10-31.md).

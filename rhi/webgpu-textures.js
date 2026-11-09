@@ -168,9 +168,37 @@
     }
   }
 
-  async function loadBitmap(device, limitBitmapForTexture, url, label, {signal,timeoutMs=120000}={}) {
+  async function rasterizeSvg(blob,maxSize,signal) {
+    if(typeof Image!=='function'||typeof document==='undefined'||typeof URL==='undefined'||typeof URL.createObjectURL!=='function')
+      throw Error('SVG raster decode is unavailable');
+    const objectURL=URL.createObjectURL(blob),image=new Image();
+    try {
+      await new Promise((resolve,reject)=>{
+        const cleanup=()=>{image.onload=null;image.onerror=null;signal.removeEventListener('abort',stop);};
+        const stop=()=>{cleanup();image.src='';reject(signal.reason);};
+        image.onload=()=>{cleanup();resolve();};
+        image.onerror=()=>{cleanup();reject(Error('SVG image decode failed'));};
+        if(signal.aborted){stop();return;}
+        signal.addEventListener('abort',stop,{once:true});image.src=objectURL;
+      });
+      signal.throwIfAborted();
+      const width=image.naturalWidth,height=image.naturalHeight;
+      if(!Number.isFinite(width)||!Number.isFinite(height)||width<1||height<1)throw Error('SVG has no finite intrinsic dimensions');
+      const scale=Math.min(1,maxSize/Math.max(width,height));
+      const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(width*scale));canvas.height=Math.max(1,Math.round(height*scale));
+      const context=canvas.getContext('2d');if(!context)throw Error('SVG raster context unavailable');
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      // Canvas is an external-image GPU source too; preserve the bitmap owner's
+      // close contract without requiring SVG support in createImageBitmap.
+      canvas.close=()=>{canvas.width=1;canvas.height=1;};
+      return canvas;
+    } finally { URL.revokeObjectURL(objectURL); }
+  }
+
+  async function loadBitmap(device, limitBitmapForTexture, url, label, {signal,timeoutMs=120000,required=false}={}) {
     if (!url) return null;
     if(!Number.isInteger(timeoutMs)||timeoutMs<1||timeoutMs>300000)throw RangeError('Texture load deadline');
+    if(typeof required!=='boolean')throw TypeError('Required texture flag must be boolean');
     if(signal?.aborted)throw signal.reason;
     const controller=new AbortController();let timer,onAbort,stage='fetch';
     const progress=value=>{stage=value;console.info(`[WebGPU texture] ${label}: ${value}`);};
@@ -191,10 +219,16 @@
         if(response.ok===false){
           const error=Error(`${label} texture HTTP ${response.status}`);
           // Stop an unread/streaming error body before retiring its deadline.
-          controller.abort(error);console.warn(`${label} texture failed to load:`,error);return null;
+          controller.abort(error);if(required)throw error;console.warn(`${label} texture failed to load:`,error);return null;
         }
         progress('body');const blob=await response.blob();checked();
-        progress('decode');const bitmap=checked(await createImageBitmap(blob));
+        progress('decode');let bitmap;
+        try { bitmap=checked(await createImageBitmap(blob)); }
+        catch(error){
+          if(controller.signal.aborted)throw error;
+          if(blob.type?.split(';')[0].toLowerCase()!=='image/svg+xml'&&!/\.svg(?:[?#]|$)/i.test(url))throw error;
+          progress('svg-raster');bitmap=checked(await rasterizeSvg(blob,device.limits.maxTextureDimension2D,controller.signal));
+        }
         progress('resize');let resized;
         try{resized=await limitBitmapForTexture(bitmap,device.limits.maxTextureDimension2D,label);}
         catch(error){bitmap.close?.();throw error;}
@@ -203,6 +237,7 @@
       return await Promise.race([work,cancelled]);
     } catch (error) {
       if(controller.signal.aborted)throw error;
+      if(required)throw Error(`${label} texture failed during ${stage}: ${url}`,{cause:error});
       console.warn(`${label} texture failed to load:`, error);
       return null;
     } finally {

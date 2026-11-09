@@ -5,6 +5,11 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Persistent FBX acquisition: ../../docs/static-cache-release-2026-11-09.md and
+../../docs/static-model-cache-2026-11-09.md. Optional128MiB CacheStorage owner
+revalidates model/animations before parse; preserve manager/path/headers and
+credentials. Not parsed-model, GPU or native caching; browser eviction possible.
+
 Exact native CPU fusion: docs/native-cpu-skin-fusion-2026-11-06.md. Pose's
 positions_and_normals shares influence reads, preserves per-stream f64 order/
 f32 outputs and normal-zero branch; original standalone APIs remain. Full-mesh
