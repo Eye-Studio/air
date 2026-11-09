@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Coherent sky interpolation: `../../docs/current-sky-interpolation-2026-11-09.md`.
+Diagnostic per-node origin/direction wrapper reuses five-stage source and exact
+body roots; original graph/phase source bytes unchanged. Actual3ETOPOfloor
+receivers/1024rays/18daylightSun cases pass fractional seam/horizon +room-weighted
+comparisons; cosine0.0849%/room0.1016% maxL1, channel2.14% with.01HDRfloor.
+Actual disabled-atmosphere black GPU control rejects; exactfallback15anchor,
+nonefloor. Not full32m volume, arbitraryworld/point/cloud/twilight/native/FPS or
+game activation. Arbitrary-ray graph MUST NOT use production reuse identity.
+
 Composed surface gate: `../../docs/current-earth-surface-2026-11-09.md`.
 Resident16 triangles REPLACE masked global18 roots, not union/blend. Use actual
 `intersectGravityBody` selection for sky visibility; signed `globalReliefField`

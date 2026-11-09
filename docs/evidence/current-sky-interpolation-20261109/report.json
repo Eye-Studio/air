@@ -1,0 +1,1557 @@
+{
+  "executionPassed": true,
+  "errors": [],
+  "compiles": [
+    {
+      "id": "firstGather",
+      "ms": 17.25380000000007,
+      "cacheHit": false
+    },
+    {
+      "id": "firstRoot",
+      "ms": 5898.519700000001,
+      "cacheHit": false
+    },
+    {
+      "id": "volumeGather",
+      "ms": 24.668899999999667,
+      "cacheHit": false
+    },
+    {
+      "id": "volumeRoot",
+      "ms": 0.4985000000006039,
+      "cacheHit": true
+    },
+    {
+      "id": "resolve",
+      "ms": 34.26560000000063,
+      "cacheHit": false
+    },
+    {
+      "id": "firstGather",
+      "ms": 12.015300000000025,
+      "cacheHit": false
+    },
+    {
+      "id": "firstRoot",
+      "ms": 0.5068999999994048,
+      "cacheHit": true
+    },
+    {
+      "id": "volumeGather",
+      "ms": 20.20560000000023,
+      "cacheHit": false
+    },
+    {
+      "id": "volumeRoot",
+      "ms": 0.5517999999992753,
+      "cacheHit": true
+    },
+    {
+      "id": "resolve",
+      "ms": 35.39390000000003,
+      "cacheHit": false
+    },
+    {
+      "id": "inspect",
+      "ms": 45.90340000000015,
+      "cacheHit": false
+    }
+  ],
+  "blackControlRejected": true,
+  "blackSummary": {
+    "qualificationPassed": false,
+    "cases": [
+      {
+        "elevation": 2,
+        "azimuth": 0,
+        "direction": [
+          0.9993908270190958,
+          0.013636319730275891,
+          0.03212515609769958
+        ],
+        "receivers": [
+          {
+            "name": "doorway-near",
+            "cosineCount": 256,
+            "exactFallbackCount": 0,
+            "energy": 0,
+            "difference": 0,
+            "roomEnergy": 0,
+            "roomDifference": 0,
+            "cosineRelativeL1": 0,
+            "roomRelativeL1": 0,
+            "maxRelative": 0,
+            "lit": false,
+            "fallbackAllowed": true,
+            "passed": false
+          },
+          {
+            "name": "interior-deep",
+            "cosineCount": 256,
+            "exactFallbackCount": 0,
+            "energy": 0,
+            "difference": 0,
+            "roomEnergy": 0,
+            "roomDifference": 0,
+            "cosineRelativeL1": 0,
+            "roomRelativeL1": 0,
+            "maxRelative": 0,
+            "lit": false,
+            "fallbackAllowed": true,
+            "passed": false
+          },
+          {
+            "name": "doorway-outside",
+            "cosineCount": 256,
+            "exactFallbackCount": 0,
+            "energy": 0,
+            "difference": 0,
+            "roomEnergy": 0,
+            "roomDifference": 0,
+            "cosineRelativeL1": 0,
+            "roomRelativeL1": 0,
+            "maxRelative": 0,
+            "lit": false,
+            "fallbackAllowed": true,
+            "passed": false
+          },
+          {
+            "name": "anchor",
+            "cosineCount": 0,
+            "exactFallbackCount": 15,
+            "energy": 0,
+            "difference": 0,
+            "roomEnergy": 0,
+            "roomDifference": 0,
+            "cosineRelativeL1": 0,
+            "roomRelativeL1": 0,
+            "maxRelative": 0,
+            "lit": true,
+            "fallbackAllowed": true,
+            "passed": true
+          }
+        ],
+        "passed": false
+      }
+    ]
+  },
+  "qualificationPassed": true,
+  "cases": [
+    {
+      "elevation": 2,
+      "azimuth": 0,
+      "direction": [
+        0.9993908270190958,
+        0.013636319730275891,
+        0.03212515609769958
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.11649221997868153,
+          "difference": 0.00009887314081424847,
+          "roomEnergy": 0.021333810145733878,
+          "roomDifference": 0.000011028922017430887,
+          "cosineRelativeL1": 0.0008487531685149668,
+          "roomRelativeL1": 0.0005169691650057334,
+          "maxRelative": 0.021367426961660385,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.11649222921550972,
+          "difference": 0.00009887267151498236,
+          "roomEnergy": 0.003751701704459265,
+          "roomDifference": 0.0000022193416953086853,
+          "cosineRelativeL1": 0.0008487490726275714,
+          "roomRelativeL1": 0.0005915560111484291,
+          "maxRelative": 0.021376460790634155,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.11649222129926784,
+          "difference": 0.00009887406122288667,
+          "roomEnergy": 0.06625625392553047,
+          "roomDifference": 0.00006729210508638062,
+          "cosineRelativeL1": 0.0008487610599241625,
+          "roomRelativeL1": 0.0010156340133870895,
+          "maxRelative": 0.021364726126194,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00015034517927195088,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 5,
+      "azimuth": 0,
+      "direction": [
+        0.9961946980917455,
+        0.034054461718113306,
+        0.08022728420547168
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.19824589126073988,
+          "difference": 0.00012267590500414371,
+          "roomEnergy": 0.03617552105424693,
+          "roomDifference": 0.000013898781617172062,
+          "cosineRelativeL1": 0.0006188067970740241,
+          "roomRelativeL1": 0.0003842040477130978,
+          "maxRelative": 0.007686244169543324,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.1982458865895751,
+          "difference": 0.00012266957492101938,
+          "roomEnergy": 0.006456443756178487,
+          "roomDifference": 0.0000028968570404686034,
+          "cosineRelativeL1": 0.0006187748811907508,
+          "roomRelativeL1": 0.00044867688000789274,
+          "maxRelative": 0.0076895005529094545,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.1982458935235627,
+          "difference": 0.00012267770216567442,
+          "roomEnergy": 0.11170990145183168,
+          "roomDifference": 0.00008354822784895077,
+          "cosineRelativeL1": 0.0006188158553261203,
+          "roomRelativeL1": 0.0007479035140405708,
+          "maxRelative": 0.00768592647473197,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00009946054086920428,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 10,
+      "azimuth": 0,
+      "direction": [
+        0.984807753012208,
+        0.06784974841990558,
+        0.15984399033558103
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.28552410029806197,
+          "difference": 0.0001232349095516838,
+          "roomEnergy": 0.05220227637619246,
+          "roomDifference": 0.000014151948562357575,
+          "cosineRelativeL1": 0.00043160948383354485,
+          "roomRelativeL1": 0.0002710983034604169,
+          "maxRelative": 0.0034255786507179846,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.28552408789255423,
+          "difference": 0.00012324632552918047,
+          "roomEnergy": 0.0094636006251676,
+          "roomDifference": 0.000002942579158116132,
+          "cosineRelativeL1": 0.0004316494851235087,
+          "roomRelativeL1": 0.0003109365319464777,
+          "maxRelative": 0.003425496377776979,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.2855241106226458,
+          "difference": 0.000123235717182979,
+          "roomEnergy": 0.1586181704988121,
+          "roomDifference": 0.00008162084850482643,
+          "cosineRelativeL1": 0.0004316122968187779,
+          "roomRelativeL1": 0.0005145743911189398,
+          "maxRelative": 0.003426086388247063,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000047048716857534705,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 15,
+      "azimuth": 0,
+      "direction": [
+        0.9659258262890683,
+        0.10112865756742416,
+        0.2382441871827964
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.3357640519825509,
+          "difference": 0.0001218617835547775,
+          "roomEnergy": 0.06119256362580927,
+          "roomDifference": 0.000015356767107732594,
+          "cosineRelativeL1": 0.00036293874473825586,
+          "roomRelativeL1": 0.0002509580608787495,
+          "maxRelative": 0.0021650442666394897,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.33576402487960877,
+          "difference": 0.00012187053653178737,
+          "roomEnergy": 0.011235746671445668,
+          "roomDifference": 0.000002971013600472361,
+          "cosineRelativeL1": 0.000362964842869885,
+          "roomRelativeL1": 0.00026442511453402944,
+          "maxRelative": 0.0021650442666394897,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.33576406422798755,
+          "difference": 0.00012186149979243055,
+          "roomEnergy": 0.18578758377407212,
+          "roomDifference": 0.00007690807979088277,
+          "cosineRelativeL1": 0.00036293788637751666,
+          "roomRelativeL1": 0.0004139570483052689,
+          "maxRelative": 0.0021650442666394897,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00003043641029498534,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 30,
+      "azimuth": 0,
+      "direction": [
+        0.8660254037844387,
+        0.19536556424463683,
+        0.46025242672622013
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.42263310765702045,
+          "difference": 0.0001308912760578096,
+          "roomEnergy": 0.07584418702026596,
+          "roomDifference": 0.000020230108930263668,
+          "cosineRelativeL1": 0.0003097042652040214,
+          "roomRelativeL1": 0.00026673249097993595,
+          "maxRelative": 0.0020203759274872494,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.42263306566746905,
+          "difference": 0.0001308814316871576,
+          "roomEnergy": 0.014455559517955408,
+          "roomDifference": 0.000003649161953944713,
+          "cosineRelativeL1": 0.00030968100302434956,
+          "roomRelativeL1": 0.00025244003522741884,
+          "maxRelative": 0.002021647099983006,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4226331307218061,
+          "difference": 0.00013090198626741767,
+          "roomEnergy": 0.23804017732618377,
+          "roomDifference": 0.00007973612810019404,
+          "cosineRelativeL1": 0.0003097295899255531,
+          "roomRelativeL1": 0.0003349692014005372,
+          "maxRelative": 0.002019846271324934,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000015009710127859639,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 45,
+      "azimuth": 0,
+      "direction": [
+        0.7071067811865476,
+        0.2762886305754376,
+        0.6508952239913497
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46558586309402017,
+          "difference": 0.0001404515205649659,
+          "roomEnergy": 0.08642548891657498,
+          "roomDifference": 0.00002421579119982198,
+          "cosineRelativeL1": 0.00030166620530873634,
+          "roomRelativeL1": 0.00028019270128974407,
+          "maxRelative": 0.0020274272914004546,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46558580845885444,
+          "difference": 0.00014042364637134597,
+          "roomEnergy": 0.016309324084431864,
+          "roomDifference": 0.000004247267497703433,
+          "cosineRelativeL1": 0.0003016063716292498,
+          "roomRelativeL1": 0.00026041959039600424,
+          "maxRelative": 0.0020286480155384335,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46558588337211404,
+          "difference": 0.00014045673742657527,
+          "roomEnergy": 0.259811235118832,
+          "roomDifference": 0.00008444239938398823,
+          "cosineRelativeL1": 0.0003016773971093898,
+          "roomRelativeL1": 0.0003250144257440065,
+          "maxRelative": 0.0020269246394167984,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000017014065315120195,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 60,
+      "azimuth": 0,
+      "direction": [
+        0.5000000000000001,
+        0.33838308332107264,
+        0.7971805873966852
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4883999944431707,
+          "difference": 0.00015080264711286873,
+          "roomEnergy": 0.09564201897592284,
+          "roomDifference": 0.000027474568923935294,
+          "cosineRelativeL1": 0.00030876873224538055,
+          "roomRelativeL1": 0.0002872646271807772,
+          "maxRelative": 0.0020304915289723873,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.48839993769070134,
+          "difference": 0.00015076615090947598,
+          "roomEnergy": 0.016099066706374288,
+          "roomDifference": 0.000004449524567462504,
+          "cosineRelativeL1": 0.00030869404206385184,
+          "roomRelativeL1": 0.00027638400713631136,
+          "maxRelative": 0.002031715634916561,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4884000150632346,
+          "difference": 0.00015081357560120523,
+          "roomEnergy": 0.2733338963589631,
+          "roomDifference": 0.0000898377038538456,
+          "cosineRelativeL1": 0.0003087910953108364,
+          "roomRelativeL1": 0.000328673849275773,
+          "maxRelative": 0.002029926555985316,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000017657801573648247,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 75,
+      "azimuth": 0,
+      "direction": [
+        0.25881904510252074,
+        0.37741728814286185,
+        0.8891394111741462
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5002561180735938,
+          "difference": 0.00016008499369490892,
+          "roomEnergy": 0.10138734012434725,
+          "roomDifference": 0.000029415474273264408,
+          "cosineRelativeL1": 0.00032000606871410305,
+          "roomRelativeL1": 0.00029012965758039994,
+          "maxRelative": 0.0020318914557424265,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.500256055383943,
+          "difference": 0.00016003982455004007,
+          "roomEnergy": 0.015162033785600215,
+          "roomDifference": 0.000004442859790287912,
+          "cosineRelativeL1": 0.00031991581676549746,
+          "roomRelativeL1": 0.000293025319235696,
+          "maxRelative": 0.002033055764715271,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5002561396831879,
+          "difference": 0.00016009589307941496,
+          "roomEnergy": 0.28192556742578745,
+          "roomDifference": 0.0000953405542531982,
+          "cosineRelativeL1": 0.0003200278424984522,
+          "roomRelativeL1": 0.0003381763318727562,
+          "maxRelative": 0.002031309300237221,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000018020179608190164,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 89,
+      "azimuth": 0,
+      "direction": [
+        0.017452406437283376,
+        0.3906716182458561,
+        0.9203646561046942
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5054254829592537,
+          "difference": 0.00016544540994800627,
+          "roomEnergy": 0.10364154654962476,
+          "roomDifference": 0.000030103270546533167,
+          "cosineRelativeL1": 0.0003273388768989792,
+          "roomRelativeL1": 0.0002904556285458301,
+          "maxRelative": 0.0020321136898748824,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.505425417170045,
+          "difference": 0.0001653988001635298,
+          "roomEnergy": 0.014607221077312715,
+          "roomDifference": 0.00000438113056588918,
+          "cosineRelativeL1": 0.0003272467005906099,
+          "roomRelativeL1": 0.0002999290927891655,
+          "maxRelative": 0.0020332962631680225,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5054255037830444,
+          "difference": 0.00016545767721254379,
+          "roomEnergy": 0.2836800021468662,
+          "roomDifference": 0.00009835560922510922,
+          "cosineRelativeL1": 0.00032736313457495616,
+          "roomRelativeL1": 0.0003467132278650674,
+          "maxRelative": 0.002031522402177315,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00001819582345199032,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 2,
+      "azimuth": 37,
+      "direction": [
+        0.7981490028729813,
+        0.5672725036428038,
+        -0.2028794613155576
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.10775253434621845,
+          "difference": 0.00006455830589402467,
+          "roomEnergy": 0.03626243547842023,
+          "roomDifference": 0.00001958278880920261,
+          "cosineRelativeL1": 0.0005991349185959108,
+          "roomRelativeL1": 0.0005400296077977533,
+          "maxRelative": 0.018366398091484132,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.10775209607527358,
+          "difference": 0.00006486784332082607,
+          "roomEnergy": 0.004769260594912339,
+          "roomDifference": 0.000002975575625896454,
+          "cosineRelativeL1": 0.0006020100367746964,
+          "roomRelativeL1": 0.0006239071165603075,
+          "maxRelative": 0.01838986284807072,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.10775270218073274,
+          "difference": 0.00006444103200919926,
+          "roomEnergy": 0.06648274005419808,
+          "roomDifference": 0.00003947017466998659,
+          "cosineRelativeL1": 0.0005980456239613633,
+          "roomRelativeL1": 0.0005936905524322509,
+          "maxRelative": 0.018359008440737692,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00015146911972348327,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 5,
+      "azimuth": 37,
+      "direction": [
+        0.79559646081691,
+        0.5859200744238707,
+        -0.15402577032020556
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.18630736792692915,
+          "difference": 0.00007924990495666862,
+          "roomEnergy": 0.0630502573112608,
+          "roomDifference": 0.000025445515348110348,
+          "cosineRelativeL1": 0.0004253718241983371,
+          "roomRelativeL1": 0.0004035751229767903,
+          "maxRelative": 0.0074326988124471345,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.18630702510563424,
+          "difference": 0.00007944659591885284,
+          "roomEnergy": 0.008061106098466553,
+          "roomDifference": 0.0000039396618376486,
+          "cosineRelativeL1": 0.0004264283425373112,
+          "roomRelativeL1": 0.0004887247220822505,
+          "maxRelative": 0.0074354764578527825,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.18630750147713115,
+          "difference": 0.00007917804032331333,
+          "roomEnergy": 0.11565933619567659,
+          "roomDifference": 0.00004924923268845305,
+          "cosineRelativeL1": 0.0004249857879878887,
+          "roomRelativeL1": 0.00042581285963055713,
+          "maxRelative": 0.007431873280938285,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00010518861502917416,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 10,
+      "azimuth": 37,
+      "direction": [
+        0.7865024421254332,
+        0.6134072936011086,
+        -0.0717314483869732
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.27810914561268874,
+          "difference": 0.00008595525287091732,
+          "roomEnergy": 0.09623325546272099,
+          "roomDifference": 0.00002954166120616719,
+          "cosineRelativeL1": 0.00030907021299696376,
+          "roomRelativeL1": 0.000306979755222051,
+          "maxRelative": 0.003420453023297296,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.2781089918426005,
+          "difference": 0.00008599551802035421,
+          "roomEnergy": 0.011607872169406619,
+          "roomDifference": 0.000004335539415478706,
+          "cosineRelativeL1": 0.00030921516579019684,
+          "roomRelativeL1": 0.00037349992765300537,
+          "maxRelative": 0.0034204451964879395,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.27810921044874704,
+          "difference": 0.00008594396786065772,
+          "roomEnergy": 0.1776199852465652,
+          "roomDifference": 0.00005640209565171972,
+          "cosineRelativeL1": 0.0003090295633214794,
+          "roomRelativeL1": 0.0003175436343687593,
+          "maxRelative": 0.0034210519135653835,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000048583237680132336,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 15,
+      "azimuth": 37,
+      "direction": [
+        0.7714226649462228,
+        0.6362261128885915,
+        0.011108793181116738
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.3350288596848259,
+          "difference": 0.00009689744183560833,
+          "roomEnergy": 0.11779671266413061,
+          "roomDifference": 0.00003443468449404463,
+          "cosineRelativeL1": 0.00028922117911502716,
+          "roomRelativeL1": 0.0002923229665349573,
+          "maxRelative": 0.0021628166855059724,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.3350287944631418,
+          "difference": 0.0000968823951552622,
+          "roomEnergy": 0.01351352273923112,
+          "roomDifference": 0.000004626795998774469,
+          "cosineRelativeL1": 0.0002891763238157152,
+          "roomRelativeL1": 0.0003423826701635994,
+          "maxRelative": 0.002162418757252375,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.33502888976363465,
+          "difference": 0.00009690471779322252,
+          "roomEnergy": 0.22012651256954996,
+          "roomDifference": 0.00006580806075362489,
+          "cosineRelativeL1": 0.0002892428705524157,
+          "roomRelativeL1": 0.00029895563231090817,
+          "maxRelative": 0.002163462157768497,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00003111872350636423,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 30,
+      "azimuth": 37,
+      "direction": [
+        0.691638640065298,
+        0.6751208179051364,
+        0.25660840360308734
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.42271560546942055,
+          "difference": 0.00012198338663438335,
+          "roomEnergy": 0.1533191819980857,
+          "roomDifference": 0.00004490197898121551,
+          "cosineRelativeL1": 0.00028857081464717224,
+          "roomRelativeL1": 0.00029286602234661113,
+          "maxRelative": 0.0020205241967222263,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4227156031411141,
+          "difference": 0.00012195694580441341,
+          "roomEnergy": 0.01571890887862537,
+          "roomDifference": 0.0000053828334785066545,
+          "cosineRelativeL1": 0.00028850826630996354,
+          "roomRelativeL1": 0.00034244320137425386,
+          "maxRelative": 0.002021704963713491,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.42271561345114606,
+          "difference": 0.00012199384218547493,
+          "roomEnergy": 0.29097900532360654,
+          "roomDifference": 0.00008512856584275141,
+          "cosineRelativeL1": 0.00028859554344229106,
+          "roomRelativeL1": 0.0002925591341137391,
+          "maxRelative": 0.0020200891766000693,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000015054931681974605,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 45,
+      "azimuth": 37,
+      "direction": [
+        0.5647205848508179,
+        0.6680071548713494,
+        0.48462057538494496
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46472186130995397,
+          "difference": 0.00013463403593050316,
+          "roomEnergy": 0.16374561966222245,
+          "roomDifference": 0.00004658005491364747,
+          "cosineRelativeL1": 0.00028970884982900937,
+          "roomRelativeL1": 0.00028446596012603995,
+          "maxRelative": 0.0020274213004638137,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46472185812308453,
+          "difference": 0.000134620517201256,
+          "roomEnergy": 0.015958710420818534,
+          "roomDifference": 0.00000546476076124236,
+          "cosineRelativeL1": 0.00028967976187941843,
+          "roomRelativeL1": 0.00034243122515171674,
+          "maxRelative": 0.002028680787273166,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.46472186579194386,
+          "difference": 0.00013464429503073916,
+          "roomEnergy": 0.3220156105962815,
+          "roomDifference": 0.00009337421215604991,
+          "cosineRelativeL1": 0.0002897309228204456,
+          "roomRelativeL1": 0.00028996796764960364,
+          "maxRelative": 0.002026963304472215,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.0000167090432370513,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 60,
+      "azimuth": 37,
+      "direction": [
+        0.3993177550236465,
+        0.6153699081670994,
+        0.6796066558276861
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.48848719128000084,
+          "difference": 0.00014871869643684477,
+          "roomEnergy": 0.1542926007969072,
+          "roomDifference": 0.00004448406980372965,
+          "cosineRelativeL1": 0.00030444748417487,
+          "roomRelativeL1": 0.0002883098060047824,
+          "maxRelative": 0.002030428786538282,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4884871682297671,
+          "difference": 0.0001486970722908154,
+          "roomEnergy": 0.015547648494248278,
+          "roomDifference": 0.000005165435140952468,
+          "cosineRelativeL1": 0.0003044032309583075,
+          "roomRelativeL1": 0.000332232565127992,
+          "maxRelative": 0.00203162459870557,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.4884872012917185,
+          "difference": 0.00014872766041662544,
+          "roomEnergy": 0.3300293445063289,
+          "roomDifference": 0.00010222992568742484,
+          "cosineRelativeL1": 0.00030446582842568094,
+          "roomRelativeL1": 0.00030976010887863453,
+          "maxRelative": 0.0020299162947321715,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.00001754570048958276,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 75,
+      "azimuth": 37,
+      "direction": [
+        0.20670208009540494,
+        0.5207962191681174,
+        0.8282786657788712
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5013555421173805,
+          "difference": 0.00015922564489301294,
+          "roomEnergy": 0.12612195806286763,
+          "roomDifference": 0.000036706027458421886,
+          "cosineRelativeL1": 0.0003175902757962014,
+          "roomRelativeL1": 0.0002910359783672653,
+          "maxRelative": 0.0020319504030745965,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5013554999459302,
+          "difference": 0.00015919138968456537,
+          "roomEnergy": 0.014988379378337413,
+          "roomDifference": 0.000004751738742925227,
+          "cosineRelativeL1": 0.00031752197732294493,
+          "roomRelativeL1": 0.0003170281871696467,
+          "maxRelative": 0.002033079667030728,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5013555606856244,
+          "difference": 0.00015923719911370426,
+          "roomEnergy": 0.3181047007528832,
+          "roomDifference": 0.00010469599510543048,
+          "cosineRelativeL1": 0.00031761330999488833,
+          "roomRelativeL1": 0.00032912432559983646,
+          "maxRelative": 0.002031385770138154,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000018011157262036714,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    {
+      "elevation": 89,
+      "azimuth": 37,
+      "direction": [
+        0.013938111516592466,
+        0.40033979153582705,
+        0.9162607600243512
+      ],
+      "receivers": [
+        {
+          "name": "doorway-near",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5055126332736108,
+          "difference": 0.00016548433632124215,
+          "roomEnergy": 0.10498274829296861,
+          "roomDifference": 0.000030498893465846777,
+          "cosineRelativeL1": 0.0003273594474772959,
+          "roomRelativeL1": 0.0002905133839774843,
+          "maxRelative": 0.002032241451095511,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "interior-deep",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.505512571107829,
+          "difference": 0.00016544068057555705,
+          "roomEnergy": 0.014596701366826892,
+          "roomDifference": 0.0000043968320824205875,
+          "cosineRelativeL1": 0.00032727312836749913,
+          "roomRelativeL1": 0.0003012209383424821,
+          "maxRelative": 0.0020336199111897833,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "doorway-outside",
+          "cosineCount": 256,
+          "exactFallbackCount": 0,
+          "energy": 0.5055126569786808,
+          "difference": 0.00016549864085391164,
+          "roomEnergy": 0.28667110817332286,
+          "roomDifference": 0.00009930937085300684,
+          "cosineRelativeL1": 0.0003273877292075227,
+          "roomRelativeL1": 0.0003464226705153833,
+          "maxRelative": 0.0020317819635511866,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        },
+        {
+          "name": "anchor",
+          "cosineCount": 0,
+          "exactFallbackCount": 15,
+          "energy": 0,
+          "difference": 0,
+          "roomEnergy": 0,
+          "roomDifference": 0,
+          "cosineRelativeL1": 0,
+          "roomRelativeL1": 0,
+          "maxRelative": 0.000018051382708285788,
+          "lit": true,
+          "fallbackAllowed": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    }
+  ],
+  "scope": "Current coherent ETOPO world, source-derived split exact reference vs interpolated phase-free table. No fresh monolithic reference, point/cloud/twilight/continuous volume, ordinary scene FPS or default activation.",
+  "pins": {
+    "fixture.json": {
+      "bytes": 422741,
+      "sha256": "c924139590bffb9a146d5334f76c8f62b55cd92d11beceb475df5da6476dfe37"
+    },
+    "terrain.bin": {
+      "bytes": 17028,
+      "sha256": "0564205287ea20acaa70790385b3e988a2d5b95c78a71e90a645256c51f2f71c"
+    },
+    "relief.bin": {
+      "bytes": 10780880,
+      "sha256": "9c902ab21ef55e096186932c12f53552687345be8f7566263a8b6d3a6b9f6cf7"
+    },
+    "frames.bin": {
+      "bytes": 9216,
+      "sha256": "a99f360b6acc59ffca83f0871e375f8ac4b9df8074c87acc71481744ea7f7347"
+    },
+    "config.bin": {
+      "bytes": 64,
+      "sha256": "18bc8c51c4275b2a9ff2b3141fa9925975212cf5993567e7aa07b33abb3515dd"
+    },
+    "rays.bin": {
+      "bytes": 32768,
+      "sha256": "c15b811ea4b8101c3150970c455165bc7cfe9db71d045c30fcd69118f6394ae2"
+    },
+    "table-manifest.json": {
+      "bytes": 4828,
+      "sha256": "74308e73b2cb468efbf6c57ed6944296f3702eba8387e9ad21bcb75868e8ca00"
+    },
+    "table-firstGather.wgsl": {
+      "bytes": 13013,
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd"
+    },
+    "table-firstRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "table-volumeGather.wgsl": {
+      "bytes": 16253,
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba"
+    },
+    "table-volumeRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "table-resolve.wgsl": {
+      "bytes": 19820,
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359"
+    },
+    "samples-manifest.json": {
+      "bytes": 5684,
+      "sha256": "7359f7791f44fa2d6a3b2b8747636b8eb2aa931daca6f12227665caf811647ef"
+    },
+    "samples-firstGather.wgsl": {
+      "bytes": 13492,
+      "sha256": "b05cbc6e2f277d93f3cb9e362d02d2e97d0cd9b7828209d4de2f87cf7ccb0bcb"
+    },
+    "samples-firstRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "samples-volumeGather.wgsl": {
+      "bytes": 16732,
+      "sha256": "eaf4185e84bba43922df21552f85c64dc3529064c7bd8d1dd51eef617d3a9645"
+    },
+    "samples-volumeRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "samples-resolve.wgsl": {
+      "bytes": 20299,
+      "sha256": "a4334842fe112deed8a7a641580ab0693a08d0bf2728943a1918457207a7bb98"
+    },
+    "inspect.wgsl": {
+      "bytes": 13532,
+      "sha256": "5c49516f33fd064ff7ea885b4def78f584910be1b794dee783bc23cda9ce9d4e"
+    },
+    "source-tools__current-sky-interpolation-gpu.mjs": {
+      "bytes": 14982,
+      "sha256": "48b5d1fd2cc6700a9d8b95fdd8feb367d207e4ab9d045a0727678288a174a614"
+    },
+    "source-tools__helpers__current-sky-interpolation-fixture.mjs": {
+      "bytes": 6397,
+      "sha256": "e022b42fb8aea07bbc6e0d0080eab0a2c884119f670a971b4ce4d493118e8ade"
+    },
+    "source-tools__helpers__current-earth-surface-fixture.mjs": {
+      "bytes": 7998,
+      "sha256": "547785c0b07f9cc419c28f0d39070a93aa1eb719a874a95bc53a0d843a962c7f"
+    },
+    "source-shaders__webgpu__point-sky-ray-query-graph.mjs": {
+      "bytes": 4517,
+      "sha256": "3438db93cc2c3c8e02b18415a60787ec20696f9566f23135149568660e603f5c"
+    },
+    "source-shaders__webgpu__point-sky-query-graph.mjs": {
+      "bytes": 15049,
+      "sha256": "de188d0b693f16d58fcda9c83e9c1b3ed30bbd81ac3f6c51c5bbdb3978317ed0"
+    },
+    "source-shaders__webgpu__phase-factored-sky-field.mjs": {
+      "bytes": 2749,
+      "sha256": "2a8d89387f0db09f7dd7fbb9408eac5bd91437af3d005a66fe0c10281f4f2553"
+    },
+    "black-control-frame.bin": {
+      "bytes": 512,
+      "sha256": "6d556326da04762c40121086a1bab40cdb0bcaf72240136e07928bc8a0229cfa"
+    },
+    "paired-radiance.bin": {
+      "bytes": 589824,
+      "sha256": "494ccda0e7d7dd66b9694922251c0c178397b9e016faef2e8d7960d37c377f5d"
+    },
+    "tables.bin": {
+      "bytes": 589824,
+      "sha256": "d644bf0589b4afd0b6a5c3b876fd2a7fb7fbcfe23ebb8632fd200527e08cebb9"
+    },
+    "black-control.bin": {
+      "bytes": 32768,
+      "sha256": "0a0cc8d999de6de06302d73828136643fed6da5297e3d63047c845c93d4b913d"
+    }
+  }
+}

@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Current sky off-node gate: `../../docs/current-sky-interpolation-2026-11-09.md`.
+Retain source-derived per-point reference AND interpolated HDR, actual room
+weights, exactfallback markers and known-lit energies. All-black exact/lookup
+must FAIL, tested with actual atmosphere-disabled GPU control. Poison every
+graph/inspection/table, require completion alpha, reconstruct all18case gates.
+Initial missing-energy-gate run retainedrejected. Accepted current ETOPO3point
+sample is NOT continuous32m or fullscene/native/FPS qualification.11Naga modules
+and actual7.307s process are separate gates; rootprepare~5.9s is notcoldtiming.
+
 Composed Earth surface: `../../docs/current-earth-surface-2026-11-09.md`.
 Fresh shared boot/terrain/uniform inputs,778actual GPU queries agree with CPU
 triangles for ETOPO fallback. Poison EACH dispatch output, require absent terrain

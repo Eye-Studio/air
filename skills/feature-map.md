@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Coherent sky off-node sampling: `docs/current-sky-interpolation-2026-11-09.md`.
+Source-derived diagnostic per-ray graph, actual ETOPO3floor/1024rays/18daylight
+cases; cosine/room errors<.102%, actual black GPU output rejects. Fractional
+seam/horizon and fallback accounting, not game/wholevolume/native/FPS enable.
 Current Earth composed surface: `docs/current-earth-surface-2026-11-09.md`.
 Shared `createReliefTerrainPatch` replaces boot/residency recipes. Actual fresh
 ETOPO778GPU/CPU resident rays pass with poisoned absent/replacement controls;

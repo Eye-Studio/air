@@ -1,0 +1,9 @@
+{
+  "childPid": 8452,
+  "exitCode": 0,
+  "wallSeconds": 7.3065918,
+  "memoryLimitGiB": 6,
+  "wallLimitSeconds": 120,
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName -current-interpolation-2 -InputDirectory interpolation",
+  "scope": "Sampled radiance qualification process with GPU black-output rejection control, not ordinary game FPS or continuous-domain admission."
+}

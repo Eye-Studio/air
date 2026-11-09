@@ -1,0 +1,7 @@
+{
+  "childPid": 11960,
+  "exitCode": 0,
+  "wallSeconds": 7.4947796,
+  "acceptanceRejected": true,
+  "reason": "Numeric observation matched but independent review found no known-lit energy gate. An all-black regression could qualify. Superseded by current-sky-interpolation-20261109 with mandatory energy and actual atmosphere-disabled rejection control."
+}

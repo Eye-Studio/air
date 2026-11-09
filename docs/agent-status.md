@@ -29,6 +29,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Coherent sky interpolation: docs/current-sky-interpolation-2026-11-09.md.
+Previous goal PROGRESS5e301bc98 sharedboot/residency surface and actual778root
+check. Now diagnostic per-node graph wraps original builder without changing
+originalgraph/phase/root bytes;1024rays at3actualETOPOfloors+anchor,18daylightSuns
+and fractional seam/horizon. Actual8452 exit0/7.307s/errors0: all18pass,
+cosineL1max.0849%/room.1016%, maxchannel2.1376%(.01HDRfloor),11NagaPASS.
+Mandatory knownlitenergy and actual atmosphere-disabled blackGPU reject;
+15exactfallback anchor directions, nonefloor. Initial11960 retainedREJECTED for
+missingenergy gate, notrepinned. Turing wrapperimplementation+independentreview
+found energy defect, fixed/finalreview nofindings.15focusedPASS. FullNode5610PASS/
+38skip/0fail115.639s;39959 terminal, shaderassemblyPASS (not GPU compilation).
+BothGPU8452/11960 terminal; workerclosed, Cursorbreaker respected/no paidretry.
+No frontendbuild/native/ordinarybrowser/FPS/defaultsky/
+publicdeploy; public38d29799d. NEXT coherent wider spatial support+frontend
+compiler/epoch/lifetime and producer-inclusive fullframe gate.3points are NOT
+all32m volume or arbitraryplanet/point/cloud/twilight admission. FullgoalACTIVE.
+
 Current composed surface: docs/current-earth-surface-2026-11-09.md. Previous
 goal PROGRESS702663f72 pushed actual storage epochs and captured-field evidence.
 Now shared engine createReliefTerrainPatch serves ordinaryboot+movingresidency,

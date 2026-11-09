@@ -7,7 +7,7 @@ import { createEngineVmHost, loadEngineScripts, createAssetRootFetch,
 import { loadGlobalRelief } from '../../engine/terrain/planet-relief-stream.mjs';
 import { createReliefTerrainPatch } from '../../engine/terrain/relief-terrain-patch.mjs';
 import { observeHouseLayoutSource, cosineHemisphereDirections } from '../earth-house-sky-fixture.mjs';
-import { sceneRenderOrigin, DEFAULT_SCENE_SEED } from '../../native/tools/export-planet-scene.mjs';
+import { sceneRenderOrigin, serializeEngineSceneGeometry, DEFAULT_SCENE_SEED } from '../../native/tools/export-planet-scene.mjs';
 
 const vec = p => [p.x, p.y, p.z];
 const xyz = p => ({ x: p[0], y: p[1], z: p[2] });
@@ -104,7 +104,9 @@ export async function buildCurrentEarthSurfaceFixture() {
   assert.ok(uniform.every(Number.isFinite));
   const terrain = apis.EngineTerrainGpuPacket.pack(patch, origin);
   const relief = payload.relief.gpuPacket(body.radius, { bodyCenter: vec(body.center), renderOrigin: vec(origin) });
-  return { frame: uniform, terrain, relief, packedRays,
+  const geometry = serializeEngineSceneGeometry(scene, { bodyRadius: body.radius,
+    latitude: lat, longitude: lon, maxSpheres, maxBoxes: apis.EngineWorld.constants.MAX_BOXES });
+  return { frame: uniform, terrain, relief, packedRays, geometry,
     metadata: { version: 1, bodyCenter: vec(body.center), radius: body.radius,
       origin: vec(origin), cameraHeight, up, east, north, receivers, rays,
       source: payload.source, pointStatus: payload.pointStatus ?? null,
