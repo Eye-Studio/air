@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Rocket compile isolation: docs/rocket-compile-isolation-2026-11-10.md.
+Tools-only owned75s subprocess deadline, exact stage transform assertions and
+retained failed/duplicate/successful modules. Independent canonical query
+compiles11.8s; ordinary DirectLighting/startup remains OPEN. Next boundary is
+sample-query production/execution/reduction, not weaker relief or shadow math.
+27focused tests PASS; no shader/default/main-runtime change in this milestone.
+
 Lit persistent smoke +fuller grass: docs/rocket-smoke-fuller-grass-2026-11-10.md.
 Shared Rust/WASM snapshot light policy, bounded90s cloud coarsening, Beer kernel
 coverage and native finite-light packet/profile. Dense grass actual dimensions

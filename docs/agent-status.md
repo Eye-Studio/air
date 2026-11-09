@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Compiler Isolation Follow-up
+
+docs/rocket-compile-isolation-2026-11-10.md retains actual four-probe evidence.
+Independent Codex reviewer Franklin CLOSED. Unlit Direct hit75s owned deadline;
+an accidentally unchanged repeat completed42.49s (NOT query-only acceptance).
+Corrected single query11.616s, standalone body query11.802s, both errors0.
+No controlled cold-cache ratio or ordinary-game fix. All probe handles terminal;
+new bounded subprocess prevents leftover compiler processes. Public remains e11.
+Focused source/owner/evidence/body-query suite27PASS/0fail. Tools/evidence only;
+no web/Cargo rebuild or public redeploy required. Skills refreshed explicitly.
+Next: stage shadow queries outside emitter/sample loops, preserve canonical math
+and early-outs, verify full GPU equivalence and producer-inclusive cost before
+integration. Existing body-query prototype is root-only, not selected release.
+
 ## Latest Smoke And Fuller Grass Delivery
 
 Public/local runtime e11d2d3a4b9cf5e3106529188c41938cde593d14 verified independently

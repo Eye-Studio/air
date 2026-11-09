@@ -13,13 +13,17 @@ const report={id,compileOnly:true,image:false,sha256:createHash('sha256').update
 await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
  report.adapter=Object.fromEntries(['vendor','architecture','device','description'].map(k=>[k,adapter.info[k]]));
+ await writeFile(join(out,'adapter.json'),JSON.stringify(report.adapter,null,2));
  const device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}});
  device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
  let closing=false,expired=false;
  const lost=device.lost.then(info=>{if(!closing)report.errors.push('Device lost: '+info.message);});
- const timer=setTimeout(()=>{expired=true;closing=true;console.error('60s compilation deadline; no further pipeline admission');device.destroy();},60000);
+ const timer=setTimeout(()=>{expired=true;closing=true;console.error('60s compilation deadline; no further pipeline admission');
+  report.passed=false;report.deadlineExpired=true;
+  void writeFile(join(out,'deadline.json'),JSON.stringify(report,null,2));device.destroy();},60000);
  async function phase(name,work){console.log('start '+name);await writeFile(join(out,'progress.json'),JSON.stringify({id,phase:name}));
-  const start=performance.now(),value=await work();report.phases.push({name,ms:performance.now()-start});console.log(JSON.stringify(report.phases.at(-1)));return value;}
+  const start=performance.now(),value=await work();report.phases.push({name,ms:performance.now()-start});
+  await writeFile(join(out,'phases.json'),JSON.stringify(report.phases,null,2));console.log(JSON.stringify(report.phases.at(-1)));return value;}
  try{
   device.pushErrorScope('validation');
   const module=await phase('module',async()=>{const m=device.createShaderModule({code:source,label:id});

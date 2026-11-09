@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Rocket compile boundary: ../../docs/rocket-compile-isolation-2026-11-10.md.
+Headlamp and line sample loops retain repeated body/character query closures;
+color-only stage splitting does not remove them. Current canonical body query
+compiles independently, but is root-only and not ordinary-host activation.
+Plan tiled producer/query/reducer with original early-out/order/interval math,
+generation readiness and fenced immutable inputs; cost/equivalence gate before
+changing browser/native schedulers. No cold-cache speedup or game fix yet.
+
 Static query stage: ../../docs/static-mesh-query-2026-11-10.md. Reuse existing
 BVH packets and canonical triangle predicate; four SSBOs, independent32B batch
 slots, borrowed rays/results, submit/discard +queue-fenced ownership. INVALID/

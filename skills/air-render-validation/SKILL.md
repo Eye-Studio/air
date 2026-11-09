@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Rocket compiler isolation: ../../docs/rocket-compile-isolation-2026-11-10.md.
+Owned child deadline75s prevents native async compile leaks; receipts saved
+before termination. One mislabeled unchanged repeat is retained as such.
+Actual query-only modules compile~11.6/11.8s, NOT cold-cache ratio/game fix.
+Stage capture asserts exactly one transformed lower-case directLighting id.
+Do not repeat baseline or promote diagnostic removed-light sources to runtime.
+
 Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Keep GPU
 submissions before slow CPU validation/readback work when measuring warm cost;
 record clocks and preserve quantized-zero stages, reject all-zero totals.
