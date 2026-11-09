@@ -401,14 +401,14 @@ async function createWebGPURHI(canvas, {
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
     let localFogPass=null,localFogPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
-    function sunReceiver(view,volume){
+    function sunReceiver(view,volume,viewFrame){
       if(!staticSunSnapshot||!staticSunCaster)return undefined;
       const receiver=window.EngineStaticSunShadow.receiver({shadow:staticSunSnapshot,
         anchor:staticSunCaster.anchor,axes:staticSunCaster.axes,
         inputOrigin:volume?volume.center:view.renderOrigin,
         inputOffset:volume?[0,0,0]:view.camPos??{x:0,y:0,z:0},
         ...(volume?{inputBasis:volume.axes.map((axis,i)=>axis.map(v=>v*volume.radii[i]))}:{}),
-        enabled:frame.enableShadows>0.5&&frame.enableSun>0.5});
+        enabled:viewFrame.enableShadows>0.5&&viewFrame.enableSun>0.5});
       return{view:staticSunSnapshot.view,receiver};
     }
     const rigidTextures=new Set();
@@ -1582,7 +1582,7 @@ async function createWebGPURHI(canvas, {
             targetGroup:proBufferBindGroups.atmosphere,width:record.viewWidth,height:record.viewHeight});
         }
         localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
-          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume)});
+          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume,frame)});
       },
       async prepareStaticSunShadows(meshes,{anchor,axes,bounds}){
         mutableRigidResources();
@@ -1628,7 +1628,7 @@ async function createWebGPURHI(canvas, {
           const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
           staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
         }
-        const sunShadow=sunReceiver(view);
+        const sunShadow=sunReceiver(view,undefined,frame);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
         for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
           colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,

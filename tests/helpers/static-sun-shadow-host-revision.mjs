@@ -6,14 +6,14 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
   ['    staticSunShadows = false,\n', ''],
   ["    if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');\n", ''],
   [`    let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
-    function sunReceiver(view,volume){
+    function sunReceiver(view,volume,viewFrame){
       if(!staticSunSnapshot||!staticSunCaster)return undefined;
       const receiver=window.EngineStaticSunShadow.receiver({shadow:staticSunSnapshot,
         anchor:staticSunCaster.anchor,axes:staticSunCaster.axes,
         inputOrigin:volume?volume.center:view.renderOrigin,
         inputOffset:volume?[0,0,0]:view.camPos??{x:0,y:0,z:0},
         ...(volume?{inputBasis:volume.axes.map((axis,i)=>axis.map(v=>v*volume.radii[i]))}:{}),
-        enabled:frame.enableShadows>0.5&&frame.enableSun>0.5});
+        enabled:viewFrame.enableShadows>0.5&&viewFrame.enableSun>0.5});
       return{view:staticSunSnapshot.view,receiver};
     }
 `, ''],
@@ -38,7 +38,7 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
             targetGroup:proBufferBindGroups.atmosphere,width:record.viewWidth,height:record.viewHeight});
         }
 `, ''],
-  [`          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume)});
+  [`          sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume,frame)});
       },
       async prepareStaticSunShadows(meshes,{anchor,axes,bounds}){
         mutableRigidResources();
@@ -59,7 +59,7 @@ export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
           const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:frame.sunDir});
           staticSunSnapshot=staticSunPass.encode(encoder,{geometry:staticSunCaster.geometry,frame:projection});
         }
-        const sunShadow=sunReceiver(view);
+        const sunShadow=sunReceiver(view,undefined,frame);
 `, ''],
   ['          depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow});',
     '          depthView:targets.state.characterDepthView,clearDepth:i===0});'],

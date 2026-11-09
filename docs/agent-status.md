@@ -25,6 +25,14 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+URGENT:78ccf3c66Deploy42640082757 succeeded and public exactHTTPS verified, BUT
+postpublication audit reproduced a real receiver lexical-scope bug: helper
+outside try read its inner let-frame. Explicit viewFrame argument now fixes both
+rigid/fog call sites; no shader/ABI change. See forest-shadow-scope-fix-2026-11-09.md.
+Root10focused scope/Compare/historical tests PASS; selected hotfix publication
+pending. Do not call78cc browser-accepted. New rounded bark/tree worker and
+night ambient/emission fixes remain separate unstaged candidates.
+
 Release selection IN PROGRESS in .air-agents/indirect-release-20261109 on new
 codex/forest-shadow-release-20261109 branch, based main209d8393f. Initial broad
 cherry-pick -n exposed unpublished native/fog dependencies; no CHERRY_PICK_HEAD.
