@@ -352,7 +352,7 @@ async function createWebGPURHI(canvas, {
     let exposureMeter = null;
     let refitPass = null, frameAdmission = null, emptyStatus = null, refitStatusMonitor = null;
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
-    let localFogPass=null,localFogPreparation=null;
+    let localFogPass=null,localFogPreparation=null,sunLensOwner=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
     function ensureForestSunMap(viewFrame,commandEncoder){
       if(staticSunPass&&!staticSunSnapshot&&viewFrame.enableSun>0.5&&viewFrame.enableShadows>0.5){
@@ -493,7 +493,9 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
+      sunLensTransmission: staticSunShadows,
     });
+    sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
     let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
@@ -731,9 +733,9 @@ async function createWebGPURHI(canvas, {
     }
     function finishPendingView(){
       if(!encoder||!frame?.proCharacterOutput)return false;
-      const {viewSlot,outputPassId,viewWidth,viewHeight}=frame.proCharacterOutput;
+      const {viewSlot,outputPassId,viewWidth,viewHeight,sunLensBindGroup}=frame.proCharacterOutput;
       targets.dispatchProRender(encoder,proPipelines,proSceneBindGroups[viewSlot],proBufferBindGroups,
-        {outputPassId,outputOnly:true,viewWidth,viewHeight});
+        {outputPassId,outputOnly:true,viewWidth,viewHeight,sunLensBindGroup});
       frame.proCharacterOutput=null;return true;
     }
     return {
@@ -884,6 +886,7 @@ async function createWebGPURHI(canvas, {
         const transmissionStopped = transmissionObserver?.close();
         characterPass?.abort?.(encoder);
         characterPass?.dispose?.();
+        sunLensOwner?.dispose();
         if (refitPending) { refitPass.abort(encoder); refitStatusMonitor?.abort(encoder); refitPending = false; refitPublication = null; }
         encoder = null;
         const compilationStopped = proPipelines.stopCompilation();
@@ -1165,6 +1168,7 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },
             // A rigid-only late layer does not need the actor's SSR snapshot.
@@ -1203,7 +1207,7 @@ async function createWebGPURHI(canvas, {
           );
           if (primaryHitDiagnostics) primaryViews.push({ x: proDispatch.viewOffsetX, y: 0, width: viewWidth, height: viewHeight });
           frame.proCharacterOutput = frame.rasterCharacterPending || frame.rasterRigidPending
-            ? { viewSlot, outputPassId, viewWidth, viewHeight } : null;
+            ? { viewSlot, outputPassId, viewWidth, viewHeight, sunLensBindGroup:proDispatch.sunLensBindGroup } : null;
           targets.markViewDrawn();
           return;
         }
@@ -1312,6 +1316,7 @@ async function createWebGPURHI(canvas, {
        * Compose character for the current view immediately (before that view's
        * Pro finish). Call once per view after drawView — not deferred to endFrame.
        */
+      hasForestCharacterLighting(){return !disposed&&!!staticSunCaster&&characterPass?.forestLightingReady()===true;},
       drawCharacter(drawState, viewport, lighting, shadow = null, timings = null, view = null) {
         if (!frame || !characterPass || frame.characterInRayScene) return;
         if (!drawState || !lighting || frame.skipSceneRender) return;
@@ -1366,13 +1371,13 @@ async function createWebGPURHI(canvas, {
         }
 
         if (proMode && frame.proCharacterOutput && !frame.rasterRigidPending) {
-          const { viewSlot, outputPassId, viewWidth, viewHeight } = frame.proCharacterOutput;
+          const { viewSlot, outputPassId, viewWidth, viewHeight, sunLensBindGroup } = frame.proCharacterOutput;
           targets.dispatchProRender(
             encoder,
             proPipelines,
             proSceneBindGroups[viewSlot],
             proBufferBindGroups,
-            { outputPassId, outputOnly: true, viewWidth, viewHeight },
+            { outputPassId, outputOnly: true, viewWidth, viewHeight, sunLensBindGroup },
           );
           frame.proCharacterOutput = null;
         }
@@ -1580,6 +1585,7 @@ async function createWebGPURHI(canvas, {
         await sceneBuffers?.dispose();
         sceneTextures?.dispose();
         targets?.dispose();
+        sunLensOwner?.dispose();
       } finally {
         try { context?.unconfigure(); }
         finally { if (lease) await lease.release({ discard: true }); else device.destroy(); }

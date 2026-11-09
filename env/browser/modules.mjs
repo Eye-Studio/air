@@ -29,6 +29,10 @@ import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
 import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';
 import {packForestCharacterLighting,createForestCharacterShader} from '../../engine/render/forest-character-lighting.mjs';
+import {createSunLensTransmissionWGSL,sunLensLayoutDescriptor,SUN_LENS_PASSES} from '../../shaders/webgpu/sun-lens-transmission.mjs';
+import {createSunLensTransmissionOwner} from '../../rhi/sun-lens-transmission.mjs';
+window.EngineSunLensTransmission=Object.freeze({shader:createSunLensTransmissionWGSL,layout:sunLensLayoutDescriptor,
+ passes:SUN_LENS_PASSES,create:createSunLensTransmissionOwner});
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import {createExposureMeter} from '../../rhi/exposure-meter.mjs';
 import {preparePrimaryGlassDemand,createPrimaryGlassDemandOwner} from '../../rhi/primary-glass-demand.mjs';

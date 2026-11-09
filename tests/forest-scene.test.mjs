@@ -142,7 +142,7 @@ test('spawn clearing and oriented physics-only segments follow curved trunks on 
     }
   }
   assert.equal(curved, true);
-  assert.deepEqual(small.forest.fog.radii, [250, 40, 250]);
+  assert.deepEqual(small.forest.fog.radii, [250, 160, 250]);
   const expected = Object.values(small.forest.anchor).map((x, i) => x + small.forest.axes[1][i] * 20);
   assert.deepEqual(small.forest.fog.center, expected);
 });

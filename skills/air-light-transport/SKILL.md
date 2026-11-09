@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest optics/night: ../../docs/forest-optics-selected-2026-11-09.md.
+Per-view medium transmission affects ONLY solar lens tints via16B group2;
+default/native ABI unchanged. Actual output compilation and six lens controls
+plus real night fog-owner controls pass. Vertical radius40->160m, no star hack.
+NOT ordinary FPS/image/native parity, finite-disc visibility or surface fog GI.
+
 Night floor removal: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
 Raster character no longer emits albedo*.015 or receives fixed Earth/orbit
 ambient floors. Shared clear-air single-scatter boundary estimate vanishes in

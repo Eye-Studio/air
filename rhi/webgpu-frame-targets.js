@@ -501,6 +501,8 @@
               input: plan.atmosphereInput, targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX });
             continue;
           }
+          if(proPipelines.hasSunLens?.(passId)&&!proPassOptions.sunLensBindGroup)
+            throw Error('Sun lens transmission binding required');
           const pass = encoder.beginComputePass({ label: `pro-${passId}` });
           pass.setPipeline(proPipelines.pipelines[passId]);
           pass.setBindGroup(0, sceneBindGroup);
@@ -508,6 +510,7 @@
           pass.setBindGroup(1, atmospherePass && plan.atmosphereInput === 'litColor'
             ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'
               ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]);
+          if(proPipelines.hasSunLens?.(passId))pass.setBindGroup(2,proPassOptions.sunLensBindGroup);
           if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
             const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
               viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);
