@@ -56,6 +56,13 @@ Commands: `node tools/local-fog-prepared-gpu.mjs <dawn-index> <new-output>`;
 
 ## Remaining Work
 
+Checks: root final6185tests/6147PASS/38skip/0fail; selected full3415PASS/
+41skip/0fail plus final focused14PASS/1explicit native-fog-host skip. Assembly
+PASS. Root offline Cargo check18.08s/59existing warnings validates the active
+generated prepared shader through Naga; this is NOT native GPU execution.
+Historical source helpers reverse only exact reviewed opt-ins and retain all
+old hashes, with drift/mutation rejection. Old GPU receipts are never repinned.
+
 Ordinary browser image/console/FPS unavailable in this session; no workaround
 for missing Browser Use. Whole forest/planet performance and compilation still
 need work. This does not solve primary-transport/late-raster overlap, real

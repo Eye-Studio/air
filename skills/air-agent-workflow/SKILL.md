@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest prepared-fog release: ../../docs/local-fog-prepared-release-2026-11-09.md.
+Runtime85d6e0cae/Deploy42694037016 SUCCESS, exact public/local HTTPS verified.
+Supersedes d823 delivery below; no repeated deploy/Telegram/network tests.
+Root9b0bf1318 has native generator integration, not selected native fog parity.
+Full goal remains ACTIVE; isolated pass improvement is not whole-game FPS.
+
 Latest forest demand release: ../../docs/forest-view-demand-release-2026-11-09.md.
 Runtime d82368622/Deploy42688542340 SUCCESS, independent public/local HTTPS
 bytes verified. Supersedes2ec delivery below; no repeat deploy/Telegram test.
