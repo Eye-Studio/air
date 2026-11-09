@@ -537,6 +537,11 @@
         : [{ view: baseView, side: 'base' }]
       : [];
     baseFrame.primaryViewCount = skipSceneRender || !scene ? 0 : enableStereo ? views.length : compareItems.length;
+    baseFrame.indirectViewEligible = !enableStereo && !compareEnabled && baseFrame.primaryViewCount === 1
+      && (compareItems[0]?.view.coverageSampleIndex ?? 0) === 0 && packet.render.opticalFrame == null
+      && compareItems[0]?.view.resolutionWidth === renderWidth && compareItems[0]?.view.resolutionHeight === renderHeight
+      && (compareItems[0]?.view.width ?? renderWidth) === renderWidth && (compareItems[0]?.view.height ?? renderHeight) === renderHeight
+      && (compareItems[0]?.view.eyeOffsetX ?? 0) === 0 && (compareItems[0]?.view.x ?? 0) === 0 && (compareItems[0]?.view.y ?? 0) === 0;
     const opticalFrame = packet.render.opticalFrame;
     if (opticalFrame != null) {
       if (skipSceneRender || !scene || enableStereo || compareEnabled || baseFrame.primaryViewCount !== 1

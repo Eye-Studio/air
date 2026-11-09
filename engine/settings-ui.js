@@ -69,6 +69,8 @@
       terrainProviderStatus: byId('terrainProviderStatus'),
       terrainProviderPreview: byId('terrainProviderPreview'),
       renderSolverSelect: byId('renderSolver'),
+      indirectTechniqueSelect: byId('indirectTechnique'),
+      indirectTechniqueStatus: byId('indirectTechniqueStatus'),
       lightIntensitySlider: byId('lightIntensity'),
       lightRSlider: byId('lightR'),
       lightGSlider: byId('lightG'),

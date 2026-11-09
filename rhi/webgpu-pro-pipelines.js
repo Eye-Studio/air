@@ -1060,6 +1060,10 @@
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect || hasIndirectContinuation()),
+      canUseIndirectContinuationSource() {
+        return !compilationStopped && worldGeometry && !orbitalGeometry && !primaryWater && !activeBank.cloudTransport
+          && (!indirectContinuationBank || activeBank === indirectContinuationBank);
+      },
       prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096, packInput = null, reconstruction = false } = {}) {
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || orbitalGeometry || primaryWater || activeBank.cloudTransport)

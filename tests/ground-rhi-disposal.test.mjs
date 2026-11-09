@@ -24,6 +24,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const uploadPending=new Promise(resolve=>{finishUpload=resolve;});
   let finishAerial;
   const aerialPending=new Promise(resolve=>{finishAerial=resolve;});
+  let finishTechnique,techniqueCloses=0;
+  const techniquePending=new Promise(resolve=>{finishTechnique=resolve;});
   const finishes = {};
   const optionalJobs = Object.fromEntries(['glossy', 'indirect'].map(name => [name, {
     promise: new Promise((resolve, reject) => { finishes[name] = name === firstJob ? resolve : reject; }),
@@ -34,7 +36,8 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   const context = {
     frameSubmitted: false,
     opticalCharacterInputs: null, abortOpticalCharacterInputs() {}, opticalView: null, opticalViewJob: null, abortOpticalView() {},
-    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
+    primaryReadback: null, adaptiveAerialOwner: null,
+    indirectTechniqueOwner: {close(){techniqueCloses++;return techniquePending;}}, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: null,
@@ -88,6 +91,10 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   assert.deepEqual(events, ['stop'], 'sky resources remain live while the compiler still owns the device');
   finishCompiler();
   await tick();
+  assert.deepEqual(events,['stop'],'indirect technique preparation must drain before GPU/resource retirement');
+  assert.equal(techniqueCloses,1);
+  finishTechnique();
+  await tick();
   assert.deepEqual(events, ['stop', 'gpu:wait'], 'sky resources remain live until submitted GPU work completes');
   finishGpu();
   await first;
@@ -111,7 +118,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
     lazyPrimaryTransmission:true,transmissionSampleEncoder:sampled,transmissionObserverJob:preparation,
     transmissionObserver: { abort(encoder) { assert.equal(encoder, sampled); events.push('observer:abort'); return maps; },
       close() { events.push('observer:close'); return maps; } },
-    primaryReadback:null,adaptiveAerialOwner:null,dofOwner:null,dofHistory:null,lease:null,characterPass:null,reflectionCompilePromise:null,optionalJobs:{},outputDofPromise:null,
+    primaryReadback:null,adaptiveAerialOwner:null,indirectTechniqueOwner:null,dofOwner:null,dofHistory:null,lease:null,characterPass:null,reflectionCompilePromise:null,optionalJobs:{},outputDofPromise:null,
     proPipelines:{stopCompilation(){events.push('compiler:stop');return Promise.resolve();},disposeSkyFrame(){}},
     postPipelines:{stopUpscaleCompilation(){}},rigidLifetime:{abort(){}},rigidUploads:[],
     rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidPass:null,rocketPlumePass:null,localFogPass:null,rigidTextures:new Set(),
@@ -148,7 +155,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
   const context = {
     frameSubmitted: false,
     opticalCharacterInputs: null, abortOpticalCharacterInputs() {}, opticalView: null, opticalViewJob: null, abortOpticalView() {},
-    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
+    primaryReadback: null, adaptiveAerialOwner: null, indirectTechniqueOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: { onDeviceLost(value) { assert.equal(value, null); }, async release({ discard }) {

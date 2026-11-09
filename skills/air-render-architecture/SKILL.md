@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional game GI demand: `../../docs/indirect-game-demand-2026-11-09.md`.
+Default exact, explicit reconstructed setting. Game scene +presenter full mono
+phase0 qualification; RHI checks core/source/body and UPCOMING target limits.
+Canonical prepares before reconstruction. Cached exact-fill extent plan rejects
+8K4096tile overflow; generated frames retain real-view eligibility. One job,
+latched failure, real-boundary publication/history reset and teardown drain.
+UI distinguishes runtime-active from intent and unrelated owners. CPU/build
+qualification is not fullscene/browserFPS/native/default acceptance.
+
 Reversible indirect demand: `../../docs/indirect-demand-boundary-2026-11-09.md`.
 Intent-only setter; real-frame ON/OFF publication resets histories via RHI.
 Same-bank OFF waits for exact indirect; host owns its preparation. Late prepare

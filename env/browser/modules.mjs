@@ -13,6 +13,8 @@ import {chooseReliefSourcePolicy} from './relief-source-policy.mjs';
 import {chooseAerialField} from '../../engine/render/aerial-field-policy.mjs';
 import {estimateAerialBodyCoverage} from '../../engine/render/aerial-body-coverage.mjs';
 import {createAdaptiveAerial} from '../../rhi/adaptive-aerial.mjs';
+import {createIndirectTechniqueDemand} from '../../rhi/indirect-technique-demand.mjs';
+import {createIndirectReconstructionExtentGate} from '../../engine/render/indirect-reconstruction-extent.mjs';
 import {analyzeHdrPair} from '../../engine/render/hdr-pair-error.mjs';
 import '../../rhi/webgpu-aerial-comparison.js';
 import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
@@ -76,6 +78,7 @@ window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefP
 window.EngineReliefSourcePolicy=Object.freeze({choose:chooseReliefSourcePolicy});
 window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCoverage:estimateAerialBodyCoverage});
 window.EngineAdaptiveAerial=Object.freeze({create:createAdaptiveAerial});
+window.EngineIndirectTechniqueDemand=Object.freeze({create:createIndirectTechniqueDemand,createExtentGate:createIndirectReconstructionExtentGate});
 window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});
 window.EngineAerialComparisonQA=Object.freeze({attach:attachAerialComparisonQA});
 window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});

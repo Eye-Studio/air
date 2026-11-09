@@ -89,6 +89,7 @@
     { id: 'computePost', field: 'computePostMode', parse: (el) => (el.value === 'sharpen' ? 1 : 0) },
     { id: 'computeSharpness', field: 'computeSharpness', parse: (el) => parseFloat(el.value) / 100 },
     { id: 'renderSolver', field: 'renderSolverMode', parse: (el) => (el.value === 'path' ? 1 : 0) },
+    { id: 'indirectTechnique', field: 'indirectTechnique', parse: (el) => (el.value === 'reconstructed' ? 'reconstructed' : 'exact') },
     { id: 'webgpuUpscaler', field: 'webgpuUpscaler', parse: (el) => el.checked },
     { id: 'proceduralMipFiltering', field: 'proceduralMipFiltering', parse: (el) => el.checked },
     { id: 'webgpuFrameGen', field: 'webgpuFrameGen', parse: (el) => el.checked },

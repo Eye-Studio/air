@@ -489,6 +489,15 @@
           </select>
         </label>
         <p class="hint">Ray tracing: первичные лучи, прямой свет, тени и отражения. Path tracing: прогрессивная трассировка путей для рассеянного света от атмосферы, дверей, окон и будущего color bleeding.</p>
+        <label class="inline">
+          Indirect lighting
+          <select id="indirectTechnique" aria-describedby="indirectTechniqueHint indirectTechniqueStatus">
+            <option value="exact" selected>Standard (default)</option>
+            <option value="reconstructed">Spatial GI (experimental)</option>
+          </select>
+        </label>
+        <p id="indirectTechniqueHint" class="hint">Experimental spatial GI applies only in Path tracing to eligible clear, dry Earth views. Other views use the standard method. The current scene continues during preparation.</p>
+        <p id="indirectTechniqueStatus" role="status" aria-live="polite">Indirect lighting: standard.</p>
       </fieldset>
 
       <fieldset data-tab="render">

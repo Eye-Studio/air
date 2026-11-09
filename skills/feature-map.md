@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Game reconstructed-indirect selection: `docs/indirect-game-demand-2026-11-09.md`.
+Explicit persistent RU/EN control, shared one-job lifecycle and cached extent
+admission; real mono/scene/core/source qualification and canonical fallback.
+Generated cadence/resize/teardown/status tests; no new browserGPU/native/FPS
+or production/default acceptance. Do not mistake prepared for active.
 Reversible reconstructed demand: `docs/indirect-demand-boundary-2026-11-09.md`.
 Requested/published state separate; same-bank OFF waits for exact fallback,
 late prepare respects OFF and toggles cannot bypass bank pinning. Host tests

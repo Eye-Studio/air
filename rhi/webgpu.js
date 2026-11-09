@@ -363,6 +363,7 @@ async function createWebGPURHI(canvas, {
     let gpuTimer = null;
     let primaryReadback = null;
     let adaptiveAerialOwner = null;
+    let indirectTechniqueOwner = null, indirectTechniqueRadius = null, indirectExtentGate = null;
     let transmissionObserver = null, transmissionObserverJob = null, transmissionSampleEncoder = null;
     let exposureMeter = null;
     let dofOwner = null, dofHistory = null, dofMotionCut = false, dofOpticalFrameCut = false;
@@ -936,6 +937,8 @@ async function createWebGPURHI(canvas, {
       setAdaptiveAerialFieldEnabled(enabled) { mutableRigidResources(); adaptiveAerialOwner.setRequested(enabled); },
       retryAdaptiveAerialField() { mutableRigidResources(); return adaptiveAerialOwner.retry(); },
       needsAerialRealFrame() { return adaptiveAerialOwner.needsRealFrame(); },
+      getIndirectTechniqueStatus() { return indirectTechniqueOwner?.getStatus() ?? null; },
+      needsIndirectRealFrame() { return indirectTechniqueOwner?.needsRealFrame() ?? false; },
       requestAerialFieldComparison() {
         if (disposed || encoder) return Promise.reject(Error('Aerial comparison requires an open idle renderer'));
         if (!proPipelines.isCoreReady() || !proPipelines.getAerialFieldComparisonRuntime()
@@ -1099,11 +1102,12 @@ async function createWebGPURHI(canvas, {
         const primaryStopped = primaryReadback?.close();
         const aerialComparisonStopped = targets.closeAerialComparison?.();
         const adaptiveAerialStopped = adaptiveAerialOwner?.close();
+        const indirectTechniqueStopped = indirectTechniqueOwner?.close();
         disposePromise = (async () => {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads]);
+          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
@@ -1273,9 +1277,6 @@ async function createWebGPURHI(canvas, {
           frame.resetMotionBlur = true;
           frame.skipSceneRender = false;
         }
-        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {
-          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
-        }
         if (!proPipelines.isCoreReady()) {
           if (frame.skipSceneRender) throw Error('Progressive core requires a real scene packet');
           // Preview is never an interpolation/history source for canonical output.
@@ -1296,6 +1297,39 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
+        const indirectRequestedByGame = frame.indirectTechnique === 'reconstructed';
+        if (!indirectExtentGate && indirectRequestedByGame && !frame.skipSceneRender)
+          indirectExtentGate = window.EngineIndirectTechniqueDemand.createExtentGate(device.limits);
+        const indirectEligible = frame.indirectSceneEligible === true && frame.indirectViewEligible === true && frame.opticalFrameRequested !== true
+          && proPipelines.isCoreReady() && proPipelines.canUseIndirectContinuationSource()
+          && window.EngineReflectionDemand.needsIndirect(frame)
+          && Number.isFinite(frame.gravityBodyRadius) && frame.gravityBodyRadius > 0
+          && indirectExtentGate?.(frame.renderWidth || canvas.width, frame.renderHeight || canvas.height)
+          && (!indirectTechniqueRadius || indirectTechniqueRadius === frame.gravityBodyRadius);
+        if (!indirectTechniqueOwner && indirectRequestedByGame && indirectEligible && !frame.skipSceneRender) {
+          indirectTechniqueRadius = frame.gravityBodyRadius;
+          indirectTechniqueOwner = window.EngineIndirectTechniqueDemand.create({
+            async prepare() {
+              await proPipelines.compilePass('indirect', { quiet: true });
+              if (disposed || signal?.aborted) throw Error('Indirect technique renderer closed');
+              await proPipelines.prepareIndirectContinuation({bodyRadius: indirectTechniqueRadius, reconstruction: true});
+            },
+            setDemand: value => proPipelines.setIndirectContinuationDemand(value),
+            publish: () => proPipelines.publishIndirectContinuation(),
+            getRuntimeStatus: () => {
+              const status = proPipelines.getIndirectContinuationStatus();
+              return status?.technique === 'reconstructed' ? status : null;
+            },
+            isClosed: () => disposed || !!signal?.aborted,
+          });
+        }
+        const indirectChanged = indirectTechniqueOwner
+          ? indirectTechniqueOwner.beginFrame({real: !frame.skipSceneRender, requested: indirectRequestedByGame,
+            eligible: frame.skipSceneRender ? indirectTechniqueOwner.getStatus().eligible : indirectEligible})
+          : frame.indirectTechnique === undefined && !frame.skipSceneRender && proPipelines.publishIndirectContinuation?.();
+        if (indirectChanged) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
         // Snapshot against the final published bank, never the previous one.
         if (dofOwner && frame.opticalFrameRequested !== true) updateDofDemand();
         refitPublication = null;

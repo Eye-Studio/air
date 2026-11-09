@@ -5,6 +5,59 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  if (source.includes('    let indirectTechniqueOwner = null, indirectTechniqueRadius = null, indirectExtentGate = null;')) {
+    for (const added of [
+      '    let indirectTechniqueOwner = null, indirectTechniqueRadius = null, indirectExtentGate = null;\n',
+      '      getIndirectTechniqueStatus() { return indirectTechniqueOwner?.getStatus() ?? null; },\n      needsIndirectRealFrame() { return indirectTechniqueOwner?.needsRealFrame() ?? false; },\n',
+      '        const indirectTechniqueStopped = indirectTechniqueOwner?.close();\n',
+    ]) {
+      assert.equal(source.split(added).length, 2); source = source.replace(added, '');
+    }
+    assert.equal(source.split('adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped').length, 2);
+    source = source.replace('adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped', 'adaptiveAerialStopped, transmissionStopped');
+    const added = `        const indirectRequestedByGame = frame.indirectTechnique === 'reconstructed';
+        if (!indirectExtentGate && indirectRequestedByGame && !frame.skipSceneRender)
+          indirectExtentGate = window.EngineIndirectTechniqueDemand.createExtentGate(device.limits);
+        const indirectEligible = frame.indirectSceneEligible === true && frame.indirectViewEligible === true && frame.opticalFrameRequested !== true
+          && proPipelines.isCoreReady() && proPipelines.canUseIndirectContinuationSource()
+          && window.EngineReflectionDemand.needsIndirect(frame)
+          && Number.isFinite(frame.gravityBodyRadius) && frame.gravityBodyRadius > 0
+          && indirectExtentGate?.(frame.renderWidth || canvas.width, frame.renderHeight || canvas.height)
+          && (!indirectTechniqueRadius || indirectTechniqueRadius === frame.gravityBodyRadius);
+        if (!indirectTechniqueOwner && indirectRequestedByGame && indirectEligible && !frame.skipSceneRender) {
+          indirectTechniqueRadius = frame.gravityBodyRadius;
+          indirectTechniqueOwner = window.EngineIndirectTechniqueDemand.create({
+            async prepare() {
+              await proPipelines.compilePass('indirect', { quiet: true });
+              if (disposed || signal?.aborted) throw Error('Indirect technique renderer closed');
+              await proPipelines.prepareIndirectContinuation({bodyRadius: indirectTechniqueRadius, reconstruction: true});
+            },
+            setDemand: value => proPipelines.setIndirectContinuationDemand(value),
+            publish: () => proPipelines.publishIndirectContinuation(),
+            getRuntimeStatus: () => {
+              const status = proPipelines.getIndirectContinuationStatus();
+              return status?.technique === 'reconstructed' ? status : null;
+            },
+            isClosed: () => disposed || !!signal?.aborted,
+          });
+        }
+        const indirectChanged = indirectTechniqueOwner
+          ? indirectTechniqueOwner.beginFrame({real: !frame.skipSceneRender, requested: indirectRequestedByGame,
+            eligible: frame.skipSceneRender ? indirectTechniqueOwner.getStatus().eligible : indirectEligible})
+          : frame.indirectTechnique === undefined && !frame.skipSceneRender && proPipelines.publishIndirectContinuation?.();
+        if (indirectChanged) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
+`;
+    assert.equal(source.split(added).length, 2); source = source.replace(added, '');
+    const before = '        if (!proPipelines.isCoreReady()) {';
+    assert.equal(source.split(before).length, 2);
+    source = source.replace(before, `        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {
+          frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+        }
+` + before);
+    assert.equal(sha(source), 'eb01bed5eb0da4d507b0b6f41d5021a4233722ed02fbb61994739a55f062e1fe', 'Unreviewed indirect settings host');
+  }
   if(sha(source)==='eb01bed5eb0da4d507b0b6f41d5021a4233722ed02fbb61994739a55f062e1fe'){
     const added=`        if (!frame.skipSceneRender && proPipelines.publishIndirectContinuation?.()) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();

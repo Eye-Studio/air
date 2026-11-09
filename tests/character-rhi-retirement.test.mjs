@@ -23,7 +23,7 @@ function fixture(failingOwner) {
     frameSubmitted: false,
     opticalView: failingOwner === 'view' ? owner('view') : null, opticalViewJob: null, abortOpticalView() {},
     opticalCharacterInputs: failingOwner === 'optical' ? owner('optical') : null, abortOpticalCharacterInputs() {},
-    primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,
+    primaryReadback: null, adaptiveAerialOwner: null, indirectTechniqueOwner: null, dofOwner: null, dofHistory: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: null,

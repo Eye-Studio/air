@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Experimental game selection: `../../docs/indirect-game-demand-2026-11-09.md`.
+No fake ambient fill or silently disabled AA/optics: unsupported view/source/
+extent uses canonical indirect. Both routes prepare before publication; only
+real frames change technique and invalidate histories. Source-bank pinning and
+GPU extent admission remain required on resize. New browser setting is not
+native support, public deployment or whole-scene quality/FPS acceptance.
+
 Optional browser host integration: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
 Explicit reconstructed factory/prepare flag; frame-boundary publication and
 history reset. Actual3fresh camera primary outputs differ;40960samples/view and

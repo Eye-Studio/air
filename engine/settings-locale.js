@@ -1,5 +1,17 @@
 (function () {
   const entries = [
+    ['Indirect lighting', 'Непрямое освещение', 'Indirect lighting'],
+    ['Standard (default)', 'Стандартное (по умолчанию)', 'Standard (default)'],
+    ['Spatial GI (experimental)', 'Пространственное GI (экспериментально)', 'Spatial GI (experimental)'],
+    ['Experimental spatial GI applies only in Path tracing to eligible clear, dry Earth views. Other views use the standard method. The current scene continues during preparation.', 'Экспериментальное пространственное GI доступно только при трассировке путей для подходящих ясных, сухих видов Земли. В остальных случаях используется стандартный метод. Во время подготовки текущая сцена продолжает работать.', 'Experimental spatial GI applies only in Path tracing to eligible clear, dry Earth views. Other views use the standard method. The current scene continues during preparation.'],
+    ['Indirect lighting: standard.', 'Непрямое освещение: стандартное.', 'Indirect lighting: standard.'],
+    ['Indirect lighting: preparing shaders.', 'Непрямое освещение: подготовка шейдеров.', 'Indirect lighting: preparing shaders.'],
+    ['Indirect lighting: experimental active.', 'Непрямое освещение: экспериментальный метод активен.', 'Indirect lighting: experimental active.'],
+    ['Indirect lighting: experimental active; error.', 'Непрямое освещение: экспериментальный метод активен, обнаружена ошибка.', 'Indirect lighting: experimental active; error.'],
+    ['Indirect lighting: waiting for path tracing.', 'Непрямое освещение: ожидание трассировки путей.', 'Indirect lighting: waiting for path tracing.'],
+    ['Indirect lighting: unsupported view; using standard.', 'Непрямое освещение: неподдерживаемый вид; используется стандартное.', 'Indirect lighting: unsupported view; using standard.'],
+    ['Indirect lighting: preparation failed; using standard.', 'Непрямое освещение: ошибка подготовки; используется стандартное.', 'Indirect lighting: preparation failed; using standard.'],
+    ['Indirect lighting: prepared; waiting for a real frame.', 'Непрямое освещение: подготовлено; ожидание реального кадра.', 'Indirect lighting: prepared; waiting for a real frame.'],
     ['Atmosphere optimization: waiting for a suitable view.', 'Оптимизация атмосферы: ожидание подходящего ракурса.', 'Atmosphere optimization: waiting for a suitable view.'],
     ['Atmosphere optimization: available in the Earth scene.', 'Оптимизация атмосферы доступна на сцене Земли.', 'Atmosphere optimization: available in the Earth scene.'],
     ['Atmosphere optimization failed. Turn it off and on to retry.', 'Ошибка оптимизации атмосферы. Выключите и включите её для повтора.', 'Atmosphere optimization failed. Turn it off and on to retry.'],

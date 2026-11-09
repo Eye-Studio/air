@@ -29,6 +29,25 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Game GI demand/settings: docs/indirect-game-demand-2026-11-09.md. Previousturn
+PROGRESS57d87956f pushed. Now persistent RU/EN exact(default)/reconstructed
+experimental control passes game scene/presenter mono phase0 qualification to
+RHI; core/source/body and cached full-exact-fill extent admission. One shared
+controller job, canonical before reconstruction, publication after final bank,
+history/exposure reset, teardown drain; generated frames retain real-view
+eligibility. Status filters manual exact/field owners and shows active+error.
+Bohr implemented disjoint controller/extentgate; reviewfound/fixed generated
+cadence, status confusion, missing size guard and stale-size order. Closed.
+FinalNode77348exit0:5933/5894PASS/39skip/0fail124.327s; focused53PASS, assemblyPASS.
+Cargo71324exit0/14.94s afterNode(existing59warnings). Skills refreshed -Update.
+Finalbuild16438exit0/142.2s app.b15967e068.js/character.4dbf407fdb.js/
+styles.be87a848e6.css dirty57d87956f localdist, notLAN/public. Allassociated
+Node/build/Cargo handles terminal; no worker active.
+No BrowserUse tools available (rechecked), no bypass; NO new ordinary GPUimage/
+console/FPS/native/default or public acceptance. NEXT actual game/fullscene
+runtime and temporal/movinglight/resize/firstuse validation before promotion;
+do not repeat older isolated three-view receipt as game evidence. FullgoalACTIVE.
+
 Reversible Pro demand: docs/indirect-demand-boundary-2026-11-09.md. Previous
 goal turn yielded fog-boundary evidence (6 tests), not a new render fix. New
 intent-only setter, real-frame ON/OFF, exact fallback guard, requested/published

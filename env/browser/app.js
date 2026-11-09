@@ -306,6 +306,8 @@ const {
   terrainProviderStatus,
   terrainProviderPreview,
   renderSolverSelect,
+  indirectTechniqueSelect,
+  indirectTechniqueStatus,
   lightIntensitySlider,
   lightRSlider,
   lightGSlider,
@@ -588,6 +590,24 @@ function updateAdaptiveAtmosphereStatus() {
   const title = automatic?.error ?? '';
   if (element.title !== title) element.title = title;
 }
+function updateIndirectTechniqueStatus() {
+  if (!indirectTechniqueStatus) return;
+  const status = rhi?.getIndirectTechniqueStatus?.();
+  const requested = indirectTechniqueSelect.value === 'reconstructed';
+  const key = status?.state === 'error' && status?.active ? 'Indirect lighting: experimental active; error.'
+    : status?.active ? 'Indirect lighting: experimental active.'
+    : !requested ? 'Indirect lighting: standard.'
+    : status?.state === 'error' ? 'Indirect lighting: preparation failed; using standard.'
+    : renderSolverMode < 1 ? 'Indirect lighting: waiting for path tracing.'
+    : status?.state === 'preparing' ? 'Indirect lighting: preparing shaders.'
+    : status?.prepared && status?.eligible ? 'Indirect lighting: prepared; waiting for a real frame.'
+    : 'Indirect lighting: unsupported view; using standard.';
+  const locale = window.EngineSettingsLocale;
+  const text = locale.translate(key, locale.getLanguage());
+  if (indirectTechniqueStatus.textContent !== text) indirectTechniqueStatus.textContent = text;
+  const title = status?.error ?? '';
+  if (indirectTechniqueStatus.title !== title) indirectTechniqueStatus.title = title;
+}
 listenRenderSetting(atmosphereDensitySlider, 'input', () => {
   atmosphereDensity = parseFloat(atmosphereDensitySlider.value) / 100;
 });
@@ -806,6 +826,11 @@ listenScene(physicsBackendSelect, 'change', () => {
 });
 listenScene(renderSolverSelect, 'change', () => {
   renderSolverMode = renderSolverSelect.value === 'path' ? 1 : 0;
+  forceResetAccumulation = true;
+  lastRayFrameTimeMs = 0;
+  lastRayCamState = null;
+});
+listenScene(indirectTechniqueSelect, 'change', () => {
   forceResetAccumulation = true;
   lastRayFrameTimeMs = 0;
   lastRayCamState = null;
@@ -1856,6 +1881,7 @@ listenScene(characterShadowBackendSelect, 'change', () => {
 listenScene(document.getElementById('controls'), 'air:settings-language', updateCharacterShadowBackendStatus);
 listenScene(document.getElementById('controls'), 'air:settings-language', updateCloudTransportStatus);
 listenScene(document.getElementById('controls'), 'air:settings-language', updateAdaptiveAtmosphereStatus);
+listenScene(document.getElementById('controls'), 'air:settings-language', updateIndirectTechniqueStatus);
 
 async function syncCharacterMeshToRHI() {
   const layer = playerCtrl.characterLayer;
@@ -2001,6 +2027,7 @@ function render(timeMs) {
   if (sceneClosed) return;
   updateCloudTransportStatus();
   updateAdaptiveAtmosphereStatus();
+  updateIndirectTechniqueStatus();
   initialReliefPublication?.publish();
   updateCorePreparation?.();
   updateTransmissionPreparation?.();
@@ -3144,6 +3171,7 @@ function render(timeMs) {
   if (rhi.needsTransmissionRealFrame?.()) forceResetAccumulation = true;
   if (rhi.needsReliefRealFrame?.()) forceResetAccumulation = true;
   if (rhi.needsAerialRealFrame?.()) forceResetAccumulation = true;
+  if (rhi.needsIndirectRealFrame?.()) forceResetAccumulation = true;
   const resetAccumulation = forceResetAccumulation;
   if (!pathTracingActive || resetAccumulation) {
     pathSampleCount = 0;
@@ -3291,6 +3319,8 @@ function render(timeMs) {
     dofNoiseResample: dofNoiseResample ? 1.0 : 0.0,
     ambientMethod,
     renderSolverMode: pathTracingActive ? 1.0 : 0.0,
+    indirectTechnique: indirectTechniqueSelect.value === 'reconstructed' ? 'reconstructed' : 'exact',
+    indirectSceneEligible: ACTIVE_SCENE === 'earth' && !rocketMission,
     exposure: sceneMode === 'lab-room' ? Math.min(currentExposure, 0.92) : currentExposure,
     autoExposure: autoISO && gpuExposureEnabled,
     enableAA: enableAA ? 1.0 : 0.0,
