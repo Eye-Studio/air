@@ -1062,6 +1062,7 @@ async function createWebGPURHI(canvas, {
         const errors = [], attempt = work => { try { work(); } catch (error) { errors.push(error); } };
         attempt(abortOpticalView); attempt(abortOpticalCharacterInputs); attempt(abortTransmissionSample);
         attempt(() => proPipelines.discardSkyIndirect?.(encoder));
+        attempt(() => localFogPass?.discard(encoder));
         attempt(() => gpuTimer?.cancelActive()); attempt(() => exposureMeter?.abort(encoder));
         attempt(() => characterPass?.abort?.(encoder));
         if (refitPending) {
@@ -1078,6 +1079,7 @@ async function createWebGPURHI(canvas, {
         if (disposePromise) return disposePromise;
         disposed = true;
         proPipelines.discardSkyIndirect?.(encoder);
+        if (!frameSubmitted) localFogPass?.discard(encoder);
         abortOpticalView();
         abortOpticalCharacterInputs();
         lease?.onDeviceLost(null);
@@ -1770,7 +1772,10 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); frameSubmitted = true; }
-        catch (error) { proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { localFogPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        localFogPass?.afterSubmit(encoder).catch(error => {
+          if (!disposed) console.error('Local fog retirement failed:', error);
+        });
         proPipelines.afterSkyIndirectSubmit?.(encoder).catch(error => {
           if (!disposed) console.error('Sky indirect retirement failed:', error);
         });

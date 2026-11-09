@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Local fog host follow-up: `../../docs/local-fog-frame-precision-2026-11-09.md`.
+Use a 1e15m anchor/1cm local offset to expose add-before-subtract cancellation.
+For delayed-submit resize tests assert ZERO retirement fence calls before
+submit/discard; an unresolved mock fence alone can hide an early-fence bug.
+Keep historical source hashes via exact reversal, never repin GPU evidence.
+
 Tiled owner gate: `../../docs/indirect-continuation-owner-2026-11-09.md`.
 Actual65x3/3x65 GPU views and same-encoder two views compare every used F16word
 against static graph; all gaps/out-of-view rows remainNaN. Mutate caller496B

@@ -26,6 +26,14 @@ test('forest is registered and uses ordinary actor/free lifecycle without global
   assert.match(readFileSync(new URL('../index.html',import.meta.url),'utf8'),/data-scene-id="forest"/);
 });
 
+test('forest mesh and fog preserve the same local camera offset without first adding a global anchor',()=>{
+  const layer=createStaticWorldLayer({mesh:{},anchor:[1e15,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],makeViewProjection:()=>new Float32Array(16)});
+  const v=view('mono',.01);v.renderOrigin.x=1e15;
+  const capture=layer.captureFrame(),words=capture.createForView(v,frame)[0].frame;
+  assert.equal(words[28],Math.fround(-.01));
+  capture.discard();layer.dispose();
+});
+
 test('local fog composes linear HDR after metric depth and preserves metadata alpha without sibling-eye sampling',async()=>{
   Object.assign(globalThis,{GPUShaderStage:{COMPUTE:4},GPUBufferUsage:{UNIFORM:64,COPY_DST:8},GPUTextureUsage:{STORAGE_BINDING:8,COPY_SRC:1}});
   const buffers=[],textures=[],writes=[],copies=[],groups=[];let fence=Promise.resolve();
@@ -38,12 +46,45 @@ test('local fog composes linear HDR after metric depth and preserves metadata al
   const texture=format=>({width:64,height:32,format,createView(){return {owner:this};}}),color=texture('rgba16float'),depth=texture('rgba32float');
   const encoder={beginComputePass(){return{setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};},copyTextureToTexture:(...a)=>copies.push(a)};
   pass.beginFrame();const common={encoder,color,depth,frame,volume:createLocalFogVolume({center:[1e9,0,0]}),sourceRadiance:[.1,.13,.15]};
+  assert.throws(()=>pass.encode({...common,view:view(),frame:{...frame,fov:NaN},viewport:{x:0,y:0,width:32,height:32}}),/field of view/);
+  assert.equal(textures.length,0);assert.equal(buffers.length,0);assert.equal(writes.length,0);
   pass.encode({...common,view:view('left'),viewport:{x:0,y:0,width:32,height:32}});
   pass.encode({...common,view:view('right',.032),viewport:{x:32,y:0,width:32,height:32}});
   assert.notEqual(writes[0].b,writes[1].b);assert.equal(copies.length,2);assert.deepEqual(copies[1][0].origin,[32,0,0]);assert.deepEqual(copies[1][2],[32,32]);
   assert.equal(groups[0].layout.entries[2].texture.sampleType,'unfilterable-float');
   const code=createLocalFogComposeWGSL();assert.match(code,/color\.rgb\*transmission\+frame.source.rgb\*\(1.0-transmission\),color.a/);
   assert.match(code,/frame.rect.xy\+gid.xy/);assert.doesNotMatch(code,/textureSample|displayTransfer|toneMap/);
+  assert.throws(()=>pass.beginFrame(),/submitted or discarded/);
+  await assert.rejects(pass.dispose(),/Discard local fog encoder/);
+  await pass.afterSubmit(encoder);
   fence=Promise.reject(Error('fence failure'));await assert.rejects(pass.dispose(),/fence failure/);assert.ok(buffers.every(b=>b.dead===0)&&textures.every(t=>t.dead===0));
   fence=Promise.resolve();await pass.dispose();assert.ok(buffers.every(b=>b.dead===1)&&textures.every(t=>t.dead===1));
+});
+
+test('fog resizing retains unsubmitted scratch and releases it only after submit or discard',async()=>{
+  Object.assign(globalThis,{GPUShaderStage:{COMPUTE:4},GPUBufferUsage:{UNIFORM:64,COPY_DST:8},GPUTextureUsage:{STORAGE_BINDING:8,COPY_SRC:1}});
+  let finish,fenceCalls=0;const fence=new Promise(resolve=>{finish=resolve;}),textures=[];
+  const device={queue:{writeBuffer(){},onSubmittedWorkDone:()=>{fenceCalls++;return fence;}},
+    createShaderModule:()=>({getCompilationInfo:async()=>({messages:[]})}),createBindGroupLayout:d=>d,createPipelineLayout:d=>d,
+    createComputePipelineAsync:async d=>({getBindGroupLayout:()=>d.layout.bindGroupLayouts[0]}),createBindGroup:d=>d,
+    createBuffer:d=>({...d,destroy(){}}),
+    createTexture:d=>{const texture={...d,width:d.size[0],height:d.size[1],dead:0,createView(){return{};},destroy(){this.dead++;}};textures.push(texture);return texture;}};
+  const fog=await createWebGPULocalFog(device);
+  const encoder=()=>({beginComputePass:()=>({setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}}),copyTextureToTexture(){}});
+  const first=encoder(),common={view:view(),frame,volume:createLocalFogVolume(),sourceRadiance:[.1,.1,.1]};
+  const encode=(e,size)=>fog.encode({...common,encoder:e,viewport:{x:0,y:0,width:size,height:size},
+    color:{width:size,height:size,format:'rgba16float',createView:()=>({})},depth:{width:size,height:size,format:'rgba32float',createView:()=>({})}});
+  fog.beginFrame();encode(first,8);encode(first,16);
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(fenceCalls,0,'No retirement fence may be requested before submit/discard');
+  assert.equal(textures[0].dead,0,'No queue fence can release an unsubmitted texture');
+  assert.throws(()=>fog.afterSubmit(encoder()),/mismatch/);
+  const submitted=fog.afterSubmit(first);
+  await new Promise(resolve=>setImmediate(resolve));assert.equal(fenceCalls,1);assert.equal(textures[0].dead,0);
+  finish();await submitted;assert.equal(textures[0].dead,1);assert.equal(textures[1].dead,0);
+  fog.beginFrame();const second=encoder();encode(second,32);
+  assert.throws(()=>fog.discard(first),/mismatch/);
+  fog.discard(second);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(textures[1].dead,1);assert.equal(textures[2].dead,0);
+  await fog.dispose();assert.ok(textures.every(t=>t.dead===1));
 });

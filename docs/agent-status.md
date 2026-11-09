@@ -29,6 +29,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Fog follow-up: docs/local-fog-frame-precision-2026-11-09.md. Previous staged
+indirect milestone committed/pushed efeb32bd0; not enabled/default/deployed.
+Existing fog boundary already integrates spatial density, no camera switch.
+Browser pure128B pack now subtracts anchors before adding local camera; static
+forest mesh uses matching subtract-first arithmetic. New1e15m/1cm regression
+and invalid-packet/no-allocation checks. Independent review found early resize
+retirement; explicit submit/discard hooks now fix it with pending encoder guards.
+Review no implementation blockers; test counter now asserts zero early fences.
+Initial full lifecycle run had14missingVMglobals failures, fixtures repaired
+without removing assertions. FinalNode33835 PASS5704/38skip/0fail123.014s;
+assemblyPASS, shader source unchanged. Build81063 exit0/140.8s:
+app.7e1ecdb00d.js/character.057b62a7d8.js, dirtyefeb32bd0; localdist only,
+not verifiedLAN/public. No new GPU/image/FPS/native/public claim; worker
+complete/closed, Cursorbreaker held. NEXT remains actual primary-traced fullframe
+indirect cost/ordinary frontend acceptance; do not repeat controlled conformance
+as evidence of a fast default path. All full-goal requirements remain ACTIVE.
+
 Tiled indirect owner: docs/indirect-continuation-owner-2026-11-09.md. Previous
 goalPROGRESSd269af5a9 pushed numeric hit/composed references. Now Lagrange Codex
 pureplan (7tests) +coordinator boundedowner (8tests), explicitbrowsermodules/

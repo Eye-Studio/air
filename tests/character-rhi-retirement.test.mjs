@@ -20,6 +20,7 @@ function fixture(failingOwner) {
   });
   const resource = name => ({ destroy() { events.push(name); }, dispose() { events.push(name); } });
   const context = {
+    frameSubmitted: false,
     opticalView: failingOwner === 'view' ? owner('view') : null, opticalViewJob: null, abortOpticalView() {},
     opticalCharacterInputs: failingOwner === 'optical' ? owner('optical') : null, abortOpticalCharacterInputs() {},
     primaryReadback: null, adaptiveAerialOwner: null, dofOwner: null, dofHistory: null,

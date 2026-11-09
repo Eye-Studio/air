@@ -22,6 +22,7 @@ function fixture() {
   const device = { pushErrorScope() { events.push('scope:push'); }, popErrorScope() { events.push('scope:pop'); return Promise.resolve(validation); },
     queue: { submit() { events.push('submit'); if (failSubmit) throw Error('submit failed'); } } };
   const context = { device, disposed: false, encoder: null, frame: null,
+    localFogPass: null,
     opticalView: null, opticalViewSpec: null, opticalViewJob: null, opticalFrameInput: null,
     opticalViewTicket: null, opticalValidationOpen: false, opticalCharacterTicket: null,
     frameSubmitted: false,
@@ -58,6 +59,20 @@ function fixture() {
     lose() { ready = false; if (views[0]) views[0].closed = true; } };
 }
 const spec = () => ({ enabled: true, width: 17, height: 9, features: { reflections: true, glossy: false } });
+
+test('RHI fog hooks follow actual submission, failed submission and explicit abort',()=>{
+  for(const outcome of ['submit','failure','abort']){
+    const f=fixture();f.begin();const encoder=f.context.encoder;
+    f.context.localFogPass={afterSubmit(actual){assert.equal(actual,encoder);f.events.push('fog:submitted');return Promise.resolve();},
+      discard(actual){assert.equal(actual,encoder);f.events.push('fog:discarded');}};
+    if(outcome==='abort')f.api.abortFrame();
+    else if(outcome==='failure'){f.failSubmit();assert.throws(()=>f.api.submit(),/submit failed/);}
+    else f.api.submit();
+    assert.equal(f.events.includes('fog:submitted'),outcome==='submit');
+    assert.equal(f.events.includes('fog:discarded'),outcome!=='submit');
+    if(outcome==='submit')assert.ok(f.events.indexOf('submit')<f.events.indexOf('fog:submitted'));
+  }
+});
 
 test('ordinary Off is lazy; optical resources prepare only outside a frame and retain immutable capabilities', async () => {
   const f = fixture(); assert.equal(await f.api.prepareOpticalView(), false); assert.deepEqual(f.events, []);

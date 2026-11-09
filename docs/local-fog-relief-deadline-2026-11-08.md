@@ -1,5 +1,11 @@
 # Local Fog And Relief Deadline
 
+Historical checkpoint: the missing-forest statements below describe the first
+implementation step, not current runtime state. Forest registration and native
+routing subsequently landed; see `forest-prototype-2026-11-08.md` and
+`native-forest-integration-2026-11-08.md`. Browser frame packing precision is
+tracked separately in `local-fog-frame-precision-2026-11-09.md`.
+
 ## User-Visible State
 
 The requested walkable forest scene is NOT implemented or registered in the

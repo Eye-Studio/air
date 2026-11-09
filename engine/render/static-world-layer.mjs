@@ -10,9 +10,8 @@ export function createStaticWorldLayer({mesh,anchor,axes,makeViewProjection}){
         createForView(view,frame){
           if(disposed||closed)throw Error('Static world frame expired');
           const keys=['x','y','z'],width=view.width??view.resolutionWidth??frame.renderWidth,height=view.height??view.resolutionHeight??frame.renderHeight,id=view.viewId??'mono';
-          const origin=keys.map(k=>view.renderOrigin[k]+(view.camPos?.[k]??0));
           const model=new Float32Array(16);for(let i=0;i<3;i++)model.set(axes[i],i*4);
-          model.set(anchor.map((v,i)=>v-origin[i]),12);model[15]=1;
+          model.set(anchor.map((v,i)=>(v-view.renderOrigin[keys[i]])-(view.camPos?.[keys[i]]??0)),12);model[15]=1;
           const vp=makeViewProjection(view,frame.fov,width/height),old=previous.get(id),motion=!!old&&!frame.resetMotionBlur&&old.width===width&&old.height===height;
           const words=new Float32Array(104);words.set(vp);words.set(model,16);words.set(model,32);
           const sun=keys.map(k=>frame.sunDir[k]),length=Math.hypot(...sun);for(let i=0;i<3;i++)sun[i]/=Math.max(length,1e-10);

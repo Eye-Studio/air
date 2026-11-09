@@ -56,6 +56,14 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Fog/forest anchor precision: `../../docs/local-fog-frame-precision-2026-11-09.md`.
+Pack fog as (renderOrigin-center)+localCamera and static meshes as
+(anchor-renderOrigin)-localCamera before F32. Never add a small camera offset
+to a huge global anchor first. Pure fog packet validation precedes allocation;
+host arithmetic tests are not new GPU/ordinary-image or FPS acceptance.
+Fog owner resize retirement must follow actual submit/discard, never schedule
+a queue fence while the encoder still holds unsubmitted texture references.
+
 Forest boundary contract: local fog density fades smoothly from its core to
 the ellipsoid edge; visibility is exp(-integrated extinction) along each ray,
 not a global camera-inside switch. Leaving the forest clears open directions

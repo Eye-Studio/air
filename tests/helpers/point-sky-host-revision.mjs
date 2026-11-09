@@ -5,6 +5,19 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  if (sha(source) === 'f91f2d4d6409ee0d9124f8c4fcc55e062fa17438cb3e57458eca2f0983de6e41') {
+    for (const addition of [
+      '        attempt(() => localFogPass?.discard(encoder));\n',
+      '        if (!frameSubmitted) localFogPass?.discard(encoder);\n',
+      "        localFogPass?.afterSubmit(encoder).catch(error => {\n          if (!disposed) console.error('Local fog retirement failed:', error);\n        });\n",
+    ]) {
+      assert.equal(source.split(addition).length, 2); source = source.replace(addition, '');
+    }
+    const fogAbort = 'catch (error) { localFogPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder);';
+    assert.equal(source.split(fogAbort).length, 2);
+    source = source.replace(fogAbort, 'catch (error) { proPipelines.discardSkyIndirect?.(encoder);');
+    assert.equal(sha(source), '267152807f42d2ad189367b6d489339b54f685a582d41e444701d9ea27581009');
+  }
   if (sha(source) === '267152807f42d2ad189367b6d489339b54f685a582d41e444701d9ea27581009') {
     for (const addition of [
       "          proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready\n            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;\n",

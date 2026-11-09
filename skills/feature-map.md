@@ -97,6 +97,12 @@ independent CPU agreement, nonzero diffuse RGB. Not full-image/FPS acceptance.
 Production point-atmosphere ABI gate: `docs/point-world-atmosphere-2026-11-09.md`.
 Actual D3D12 canonical world/height queries and F64-rebased packets,11cases,
 six old-camera witnesses; no stub geometry, no doorway/FPS/runtime activation.
+Fog/forest host precision and scratch lifetime:
+`docs/local-fog-frame-precision-2026-11-09.md`. Pure128B packet subtracts anchors
+before local offsets/F32; resize scratch retires only after submit/discard,
+never against a queue fence taken while its encoder is still unsubmitted.
+CPU/mock tests are not new GPU/image/FPS acceptance.
+
 Selected main-based Forest release: `docs/forest-selected-release-2026-11-08.md`.
 Commit96478624b excludes research optics/native, preserves main default WGSL;
 selectedNode3205/Naga26/Dawncontrols pass. Deploy42520369034 SUCCESS and trusted
