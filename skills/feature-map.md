@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Forest near/far integration: docs/forest-cascade-integration-2026-11-09.md.
+Shared optional224B receivers/320B character, real far2048+near1024 maps, F64
+fixed-frame focus, global caster Z, smooth far fallback. Actual full forest and
+character-owner GPU controls pass; component costs are NOT whole-game FPS.
+Native/browser ordinary frame/publication gates remain separate and open.
+
 Dense grass integration: docs/forest-grass-integration-2026-11-09.md. Stable
 terrain instances, packed per-view dynamic UBO, shared height-only query, RU/EN
 toggle. Actual21x3attachment GPU controls and forest/fog draw; not whole-game

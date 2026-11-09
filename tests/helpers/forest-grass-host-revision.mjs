@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {restorePreCascadedSunShadowHost} from './cascaded-sun-shadow-host-revision.mjs';
 // Exact reviewed host diff only; archived GPU receipts and hashes stay intact.
 const reversals=[
   [
@@ -47,6 +48,7 @@ const reversals=[
   ]
 ];
 export function restorePreForestGrassHost(source){
+ source=restorePreCascadedSunShadowHost(source);
  source=source.toString().replaceAll('\r\n','\n');
  const marker=/grassPass|grassCover|grassContext|grassPreparation|EngineForestGrass|prepareForestGrass/;
  if(!marker.test(source))return source;

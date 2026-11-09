@@ -296,6 +296,7 @@ async function createWebGPURHI(canvas, {
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
+    cascadedSunShadows = false,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
@@ -306,6 +307,7 @@ async function createWebGPURHI(canvas, {
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
+    if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
     if (!['binned', 'disc', 'area', 'coherent', 'split'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -402,21 +404,24 @@ async function createWebGPURHI(canvas, {
     let localFogPass=null,localFogPreparation=null,sunLensOwner=null;
     let grassPass=null,grassCover=null,grassContext=null,grassPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
-    function ensureForestSunMap(viewFrame,commandEncoder){
+    function ensureForestSunMap(viewFrame,commandEncoder,view){
       if(staticSunPass&&!staticSunSnapshot&&viewFrame.enableSun>0.5&&viewFrame.enableShadows>0.5){
         const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:viewFrame.sunDir});
-        staticSunSnapshot=staticSunPass.encode(commandEncoder,{geometry:staticSunCaster.geometry,frame:projection});
+        const nearFrame=cascadedSunShadows&&view?window.EngineStaticSunShadow.focusFrame({...staticSunCaster,
+          worldSun:viewFrame.sunDir,cameraLocal:window.EngineStaticSunShadow.cameraLocal({...staticSunCaster,view})}):null;
+        staticSunSnapshot=staticSunPass.encode(commandEncoder,{geometry:staticSunCaster.geometry,frame:projection,nearFrame});
       }
     }
     function sunReceiver(view,volume,viewFrame){
       if(!staticSunSnapshot||!staticSunCaster)return undefined;
-      const receiver=window.EngineStaticSunShadow.receiver({shadow:staticSunSnapshot,
+      const receiver=(cascadedSunShadows?window.EngineStaticSunShadow.cascadeReceiver:window.EngineStaticSunShadow.receiver)({shadow:staticSunSnapshot,
+        ...(cascadedSunShadows?{nearShadow:staticSunSnapshot.near}:{}),
         anchor:staticSunCaster.anchor,axes:staticSunCaster.axes,
         inputOrigin:volume?volume.center:view.renderOrigin,
         inputOffset:volume?[0,0,0]:view.camPos??{x:0,y:0,z:0},
         ...(volume?{inputBasis:volume.axes.map((axis,i)=>axis.map(v=>v*volume.radii[i]))}:{}),
         enabled:viewFrame.enableShadows>0.5&&viewFrame.enableSun>0.5});
-      return{view:staticSunSnapshot.view,receiver};
+      return{view:staticSunSnapshot.view,nearView:staticSunSnapshot.near?.view,receiver};
     }
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
@@ -1581,7 +1586,7 @@ async function createWebGPURHI(canvas, {
       async prepareLocalFog(){
         mutableRigidResources();
         if(!localFogPreparation)localFogPreparation=onStage('Local fog',async()=>{
-          const fog=await window.EngineLocalFog.create(device,{staticSunShadows});let atmosphere=null;
+          const fog=await window.EngineLocalFog.create(device,{staticSunShadows,cascadedSunShadows});let atmosphere=null;
           try{
             if(staticSunShadows)atmosphere=await onStage('Raster atmosphere',()=>window.EngineLateRasterAtmosphere.create(device,{root:window,maxSpheres}));
             return {...fog,atmosphere,async dispose(){await fog.dispose();atmosphere?.dispose();}};
@@ -1609,11 +1614,11 @@ async function createWebGPURHI(canvas, {
         const caster={anchor:{...anchor},axes:axes.map(a=>Array.from(a)),
           bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},geometry:meshes.map(m=>rigidPass.shadowGeometry(m))};
         window.EngineStaticSunShadow.frame({...caster,worldSun:caster.axes[1]});
-        staticSunPreparation=onStage('Static Sun shadow',()=>window.EngineStaticSunShadow.create(device));
+        staticSunPreparation=onStage('Static Sun shadow',()=>(cascadedSunShadows?window.EngineStaticSunShadow.createCascaded:window.EngineStaticSunShadow.create)(device));
         const created=await staticSunPreparation;
         if(disposed){await created.dispose();throw Error('Static Sun shadow closed during preparation');}
         try{
-          await characterPass?.prepareForestLighting();
+          await characterPass?.prepareForestLighting({cascadedSunShadows});
           if(disposed)throw Error('Forest character closed during preparation');
           caster.volume=volume?Object.freeze({...volume,center:Object.freeze([...volume.center]),
             axes:Object.freeze(volume.axes.map(a=>Object.freeze([...a]))),radii:Object.freeze([...volume.radii])}):null;
@@ -1628,7 +1633,7 @@ async function createWebGPURHI(canvas, {
           bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},...material};
         grassPreparation=onStage('Forest grass',async()=>{
           const cover=window.EngineForestGrass.instances({patch,enabled:true});
-          const pass=window.EngineForestGrass.create(device,{enabled:true,staticSunShadows});
+          const pass=window.EngineForestGrass.create(device,{enabled:true,staticSunShadows,cascadedSunShadows});
           try{
             await pass.prepare();if(disposed)throw Error('Forest grass closed during preparation');
             grassCover=cover;grassPass=pass;grassContext=context;
@@ -1640,7 +1645,7 @@ async function createWebGPURHI(canvas, {
         mutableRigidResources();
         if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');
         const job=(async()=>{
-        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows}));
+        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows,cascadedSunShadows}));
         const created=await rigidPreparation;
         if(disposed){created.dispose();throw Error('Rigid renderer closed during creation');}
         rigidPass=created;
@@ -1665,7 +1670,7 @@ async function createWebGPURHI(canvas, {
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
         if(!draws.length)return;
         if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
-        ensureForestSunMap(frame,encoder);
+        ensureForestSunMap(frame,encoder,view);
         const sunShadow=sunReceiver(view,undefined,frame);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
         for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
@@ -1702,8 +1707,9 @@ async function createWebGPURHI(canvas, {
         if (!encoder) return;
         let forestLighting=null;
         if(view&&staticSunCaster&&characterPass.forestLightingReady()){
-          ensureForestSunMap(frame,encoder);
-          forestLighting={view:staticSunSnapshot?.view,packet:window.EngineForestCharacterLighting.pack({
+          ensureForestSunMap(frame,encoder,view);
+          forestLighting={view:staticSunSnapshot?.view,nearView:staticSunSnapshot?.near?.view,packet:window.EngineForestCharacterLighting.pack({
+            cascadedSunShadows,nearShadow:staticSunSnapshot?.near??null,
             shadow:staticSunSnapshot,...staticSunCaster,view,sunDir:frame.sunDir,
             shadows:frame.enableSun>0.5&&frame.enableShadows>0.5,fog:frame.enableSun>0.5&&frame.enableAtmosphere>0.5})};
           if(!(frame.enableSun>0.5))lighting={...lighting,rawDirectSun:0};

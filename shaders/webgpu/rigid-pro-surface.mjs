@@ -1,5 +1,6 @@
 import {RIGID_BRDF_WGSL} from './rigid-surface.mjs';
 import {createStaticSunShadowReceiverWGSL} from './static-sun-shadow.mjs';
+import {createCascadedSunShadowReceiverWGSL} from './cascaded-sun-shadow-receiver.mjs';
 export const RIGID_PRO_SURFACE_WGSL=`
 struct Frame {
   viewProjection: mat4x4f, model: mat4x4f, normalModel: mat4x4f,
@@ -49,12 +50,13 @@ fn framebufferUv(clip:vec4f)->vec2f{return vec2f(clip.x,-clip.y)/clip.w*.5+.5;}
 }
 `;
 
-export function createRigidProSurfaceWGSL({staticSunShadows=false}={}){
+export function createRigidProSurfaceWGSL({staticSunShadows=false,cascadedSunShadows=false}={}){
  if(typeof staticSunShadows!=='boolean')throw TypeError('Explicit static sunlight shadow capability required');
+ if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded shadows require static Sun shadows');
  if(!staticSunShadows)return RIGID_PRO_SURFACE_WGSL;
  const site='clamp(frame.lightDirection.w,.04,1.0),frame.lightRadiance.rgb,frame.ambient.rgb)';
  if(RIGID_PRO_SURFACE_WGSL.split(site).length!==2)throw Error('Rigid direct solar boundary changed');
  return RIGID_PRO_SURFACE_WGSL.replace(site,
   'clamp(frame.lightDirection.w,.04,1.0),frame.lightRadiance.rgb*staticSunVisibility(input.position),frame.ambient.rgb)')
-  +createStaticSunShadowReceiverWGSL(1);
+  +(cascadedSunShadows?createCascadedSunShadowReceiverWGSL(1):createStaticSunShadowReceiverWGSL(1));
 }

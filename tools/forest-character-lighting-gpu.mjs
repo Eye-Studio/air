@@ -7,7 +7,9 @@ import vm from 'node:vm';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {createStaticSunShadowPass} from '../rhi/static-sun-shadow-pass.mjs';
+import {createCascadedSunShadowPass} from '../rhi/cascaded-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../engine/render/static-sun-shadow-frame.mjs';
+import {createFocusedSunShadowFrame} from '../engine/render/focused-sun-shadow-frame.mjs';
 import {packForestCharacterLighting,createForestCharacterShader} from '../engine/render/forest-character-lighting.mjs';
 import {createLocalFogVolume,localFogTransmittance} from '../engine/world/local-fog-volume.mjs';
 
@@ -39,10 +41,14 @@ const sourcePaths=[
  'shaders/webgpu/static-sun-shadow.mjs','shaders/webgpu/local-fog-volume.mjs',
 ];
 
-export async function run([dawnPath,output,backend='d3d12']){
+// Optional fourth arg 'cascaded': same six controls, far2048 + near1024 and
+// 320B character packet. Default remains the original static128/240B fixture.
+export async function run([dawnPath,output,backend='d3d12',mode='static']){
  assert.ok(typeof dawnPath==='string'&&isAbsolute(dawnPath),'Absolute Dawn index.js path required');
  assert.ok(typeof output==='string'&&isAbsolute(output),'Absolute NEW output directory required');
  assert.ok(['d3d12','vulkan'].includes(backend),'Backend must be d3d12 or vulkan');
+ assert.ok(['static','cascaded'].includes(mode),'Mode must be static or cascaded');
+ const cascadedSunShadows=mode==='cascaded',mapResolution=cascadedSunShadows?2048:MAP;
  await mkdir(output); // Refuse to overwrite an existing receipt directory.
  const pins={},save=async(name,value)=>{
   const bytes=typeof value==='string'?Buffer.from(value):Buffer.from(value.buffer??value,value.byteOffset??0,value.byteLength??value.length);
@@ -50,9 +56,12 @@ export async function run([dawnPath,output,backend='d3d12']){
   pins[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
  };
  const sources={};
- for(const path of sourcePaths){sources[path]=await readFile(new URL('../'+path,import.meta.url),'utf8');await save('source-'+path.replaceAll('/','__'),sources[path]);}
+ const optionalSources=cascadedSunShadows?['rhi/cascaded-sun-shadow-pass.mjs','engine/render/focused-sun-shadow-frame.mjs',
+  'engine/render/cascaded-sun-shadow-receiver.mjs','shaders/webgpu/cascaded-sun-shadow.mjs']:[];
+ for(const path of [...sourcePaths,...optionalSources]){sources[path]=await readFile(new URL('../'+path,import.meta.url),'utf8');await save('source-'+path.replaceAll('/','__'),sources[path]);}
  for(const [name,data] of Object.entries({positions,normals,uvs,indices,casterPositions,projection,identity}))await save(name+'.bin',data);
- await save('fixture.json',JSON.stringify({width:W,height:H,mapResolution:MAP,axes,sunDir,view,volume,cases,
+ await save('fixture.json',JSON.stringify({width:W,height:H,mapResolution,axes,sunDir,view,volume,cases,
+  ...(cascadedSunShadows?{mode,nearResolution:1024,characterPacketBytes:320}:{}),
   bounds:{min:[-2,-2,1],max:[2,4,5]},frontFace:'cw',projection:'orthographic; input positions are world-axis camera-relative metres',
   scope:'Simple flat receiver and rectangular blocker, real character owner/solar variant. No astronaut, real tree, browser frame, sky irradiance or performance acceptance.'},null,2));
  const api=await import(pathToFileURL(dawnPath).href);Object.assign(globalThis,api.globals);
@@ -125,7 +134,7 @@ export async function run([dawnPath,output,backend='d3d12']){
     const ctx={window:{EngineForestCharacterLighting:{shader:createForestCharacterShader}},
      Float32Array,Uint32Array,Uint16Array,console,GPUShaderStage,GPUBufferUsage,GPUTextureUsage};
     for(const path of ['shaders/webgpu/ray-header.js','shaders/webgpu/character.js','rhi/character-pass.js'])vm.runInNewContext(sources[path],ctx,{filename:path});
-    await save('executed-character.wgsl',createForestCharacterShader(ctx.window.EngineCharacterShaders.surface));
+    await save('executed-character.wgsl',createForestCharacterShader(ctx.window.EngineCharacterShaders.surface,{cascadedSunShadows}));
     const color=texture('receiver-radiance','rgba16float'),hit=texture('receiver-hit','rgba32float'),material=texture('receiver-material','rgba16float');
     const depth=texture('receiver-depth','depth32float'),focus=texture('zero-focus','rgba16float',1,1),scene=texture('zero-scene','rgba16float',1,1);
     const colorMap=uploadTexture('opaque-white',[220,220,220,255]),normalMap=uploadTexture('flat-normal',[128,128,255,255]);
@@ -135,11 +144,18 @@ export async function run([dawnPath,output,backend='d3d12']){
     // Prevent uploadMesh's implicit dummy allocations; all fixture inputs explicit.
     character.setSceneReflectionView(scene.createView());character.setSceneDepthView(focus.createView());
     await character.uploadMesh({vertexCount:4,indexCount:6,indices,staticUvs:true,uvs});
-    const preparation=character.prepareForestLighting();assert.equal(character.prepareForestLighting(),preparation);await preparation;
-    mapOwner=await createStaticSunShadowPass(ownerDevice,{resolution:MAP});
+    const prepare=()=>cascadedSunShadows?character.prepareForestLighting({cascadedSunShadows:true}):character.prepareForestLighting();
+    const preparation=prepare();assert.equal(prepare(),preparation);await preparation;
+    mapOwner=cascadedSunShadows?await createCascadedSunShadowPass(ownerDevice):await createStaticSunShadowPass(ownerDevice,{resolution:MAP});
     const receiverGeometry=shadowGeometry(positions),casterGeometry=shadowGeometry(casterPositions);
     const shadowFrame=createStaticSunShadowFrame({axes,worldSun:sunDir,bounds:{min:[-2,-2,1],max:[2,4,5]}});
     assert.equal(shadowFrame.enabled,true);await save('shadow-matrix.bin',shadowFrame.matrix);
+    const nearFrame=cascadedSunShadows?createFocusedSunShadowFrame({axes,worldSun:sunDir,
+     bounds:{min:[-2,-2,1],max:[2,4,5]},receiverBounds:{min:[-1.6,-1.6,3.9],max:[1.6,1.6,4.1]},resolution:1024}):null;
+    if(nearFrame){
+     for(const i of [2,6,10,14])assert.equal(nearFrame.matrix[i],shadowFrame.matrix[i],'Full caster Z retained');
+     await save('near-shadow-matrix.bin',nearFrame.matrix);
+    }
     const targets={fxColorView:color.createView(),gbufHit0View:hit.createView(),gbufHit2View:material.createView(),characterDepthView:depth.createView()};
     const state={positions,normals,uvs,modelMatrix:identity,viewProjMatrix:projection,motionValid:false};
     for(const c of cases){
@@ -152,17 +168,22 @@ export async function run([dawnPath,output,backend='d3d12']){
       {view:targets.gbufHit2View,loadOp:'clear',storeOp:'store',clearValue:[4,3,2,1]},
      ]});clear.end();
      let shadow;
-     if(c.shadows)shadow=mapOwner.encode(encoder,{geometry:c.omitCaster?[receiverGeometry]:[receiverGeometry,casterGeometry],frame:shadowFrame});
-     const packet=packForestCharacterLighting({shadow,anchor:zero,axes,view,volume,sunDir,shadows:c.shadows,fog:c.fog});
+     if(c.shadows)shadow=mapOwner.encode(encoder,{geometry:c.omitCaster?[receiverGeometry]:[receiverGeometry,casterGeometry],frame:shadowFrame,
+      ...(cascadedSunShadows?{nearFrame}:{})});
+     const packet=packForestCharacterLighting({shadow,anchor:zero,axes,view,volume,sunDir,shadows:c.shadows,fog:c.fog,
+      ...(cascadedSunShadows?{nearShadow:shadow?.near,cascadedSunShadows:true}:{})});
+     assert.equal(packet.byteLength,cascadedSunShadows?320:240);
      await save(c.name+'-packet.bin',packet);
      if(!c.omitReceiver)character.draw(encoder,scene.createView(),focus.createView(),state,{x:0,y:0,width:W,height:H},
-      {sunDir,sunIntensity:0,rawDirectSun:12,sunShadow:1,ambient:0,exposure:1,sceneExposure:1},null,targets,targets.characterDepthView,null,{packet,view:shadow?.view});
+      {sunDir,sunIntensity:0,rawDirectSun:12,sunShadow:1,ambient:0,exposure:1,sceneExposure:1},null,targets,targets.characterDepthView,null,
+      {packet,view:shadow?.view,...(cascadedSunShadows?{nearView:shadow?.near.view}:{})});
      const reads={color:capture(encoder,color,8),hit:capture(encoder,hit,16),material:capture(encoder,material,8)};
      // The pass returns only a view; keep the real depth texture receipt via
      // tracked owner resources rather than substituting a synthetic lookup map.
      if(shadow){
-      const mapTexture=resources.find(r=>r.label==='static-sun-shadow-depth');assert.ok(mapTexture);
-      reads.shadow=capture(encoder,mapTexture,4,MAP,MAP,'depth-only');
+      const mapTextures=resources.filter(r=>r.label==='static-sun-shadow-depth');assert.ok(mapTextures[0]);
+      reads.shadow=capture(encoder,mapTextures[0],4,mapResolution,mapResolution,'depth-only');
+      if(cascadedSunShadows){assert.equal(mapTextures.length,2);reads.nearShadow=capture(encoder,mapTextures[1],4,1024,1024,'depth-only');}
      }
      device.queue.submit([encoder.finish()]);pendingEncoder=null;
      if(shadow)await mapOwner.afterSubmit(encoder);character.afterSubmit(encoder);
@@ -178,9 +199,10 @@ export async function run([dawnPath,output,backend='d3d12']){
     assert.ok(!compilation.some(d=>d.messages.some(m=>m.type==='error')),JSON.stringify(compilation));
     const validation=await device.popErrorScope();scopeOpen=false;
     assert.equal(validation,null,validation?.message);assert.deepEqual(errors,[]);
-    result=checkReadbacks(raw);
+    result=checkReadbacks(raw,{cascadedSunShadows});
     await save('probes.json',JSON.stringify(result.probes,null,2));
     result={...result,backend,adapter:adapter.info.description,errors,caseCount:cases.length,
+     ...(cascadedSunShadows?{mode,nearResolution:1024,farResolution:2048,characterPacketBytes:320}:{}),
      executionPassed:true,astronautAccepted:false,ordinaryBrowserAccepted:false,performanceAccepted:false,
      instrumentation:'COPY_SRC added only to static shadow texture for raw depth readback; raw WebGPU resource brands preserved.',
      scope:'Actual simple geometry receiver through real character owner, shadow-map raster and analytic direct-beam medium only. Scattered sky/fog irradiance and GI remain open.'};
@@ -223,7 +245,7 @@ export async function run([dawnPath,output,backend='d3d12']){
  }
 }
 
-export function checkReadbacks(raw){
+export function checkReadbacks(raw,{cascadedSunShadows=false}={}){
  const rgb=(name,i)=>[0,1,2].map(c=>decodeHalf(raw[name].color.readUInt16LE(i*8+c*2)));
  const probes=[];let receiverPixels=0,shadowWitnesses=0,litWitnesses=0,fogWitnesses=0,maxFogError=0;
  for(let i=0;i<W*H;i++){
@@ -264,11 +286,15 @@ export function checkReadbacks(raw){
  assert.ok(receiverPixels>1024&&receiverPixels<W*H,'bounded receiver coverage and untouched border required');
  assert.ok(shadowWitnesses>=4&&litWitnesses>=4&&fogWitnesses>=16,'nonuniform lit/shadow and medium witnesses required');
  for(const name of ['shadow','caster-omitted','shadow-fog']){
-  const map=raw[name].shadow;assert.equal(map.length,MAP*MAP*4);
-  let written=0;for(let i=0;i<MAP*MAP;i++){const d=map.readFloatLE(i*4);assert.ok(Number.isFinite(d)&&d>=0&&d<=1);if(d<1)written++;}
-  assert.ok(written>0&&written<MAP*MAP,'actual map draw and clear border required');
+  const maps=cascadedSunShadows?[['shadow',2048],['nearShadow',1024]]:[['shadow',MAP]];
+  for(const [key,size]of maps){
+   const map=raw[name][key];assert.equal(map.length,size*size*4);
+   let written=0;for(let i=0;i<size*size;i++){const d=map.readFloatLE(i*4);assert.ok(Number.isFinite(d)&&d>=0&&d<=1);if(d<1)written++;}
+   assert.ok(written>0&&written<size*size,'actual map draw and clear border required');
+  }
  }
  assert.notDeepEqual(raw.shadow.shadow,raw['caster-omitted'].shadow,'caster omission must change actual map bytes');
+ if(cascadedSunShadows)assert.notDeepEqual(raw.shadow.nearShadow,raw['caster-omitted'].nearShadow,'caster omission must change actual near map bytes');
  return {receiverPixels,shadowWitnesses,litWitnesses,fogWitnesses,maxFogError,probes};
 }
 

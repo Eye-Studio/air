@@ -2,12 +2,17 @@ import {FOREST_GRASS_POLICY as P} from '../engine/render/forest-grass-instances.
 import {createForestGrassWGSL,createForestGrassBladeMesh,FOREST_GRASS_VERTEX_LAYOUTS} from '../shaders/webgpu/forest-grass.mjs';
 import {staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
 import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-receiver.mjs';
+import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-shadow-receiver.mjs';
+import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
 
 /** Explicit forest opt-in; creation/OFF allocates nothing. Color/sampler, MRTs,
  * immutable pre-raster sceneHit and static-Sun map are borrowed, never destroyed. */
-export function createForestGrassPass(device,{enabled=false,staticSunShadows=true,maxViews=4,maxResidentTiles=P.maxTiles}={}){
+export function createForestGrassPass(device,{enabled=false,staticSunShadows=true,cascadedSunShadows=false,maxViews=4,maxResidentTiles=P.maxTiles}={}){
  if(typeof enabled!=='boolean'||typeof staticSunShadows!=='boolean'||!Number.isInteger(maxViews)||maxViews<1||maxViews>4
   ||!Number.isInteger(maxResidentTiles)||maxResidentTiles<1||maxResidentTiles>P.maxTiles)throw RangeError('Forest grass pass options');
+ if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded grass shadows require static Sun shadows');
+ const shadowBytes=cascadedSunShadows?224:144;
+ const disabledReceiver=cascadedSunShadows?disabledCascadedSunShadowReceiver:disabledSunShadowReceiver;
  const tiles=new Map(),slots=[],owned=[],fences=new Set(),usedViews=new Set(),submissions=new WeakMap();
  const alignment=device.limits?.minUniformBufferOffsetAlignment??256;
  if(!Number.isSafeInteger(alignment)||alignment<1||(alignment&(alignment-1))!==0)throw RangeError('Grass uniform alignment');
@@ -48,8 +53,8 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
      layout=device.createBindGroupLayout({entries:[{binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:416,hasDynamicOffset:true}},
       {binding:1,visibility:2,sampler:{type:'filtering'}},{binding:2,visibility:2,texture:{sampleType:'float'}},
       {binding:3,visibility:2,texture:{sampleType:'unfilterable-float'}}]});
-     shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:staticSunShadowReceiverEntries(2)}):null;
-     const module=device.createShaderModule({label:'forest-grass',code:createForestGrassWGSL({staticSunShadows})});
+     shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:(cascadedSunShadows?cascadedSunShadowReceiverEntries:staticSunShadowReceiverEntries)(2)}):null;
+     const module=device.createShaderModule({label:'forest-grass',code:createForestGrassWGSL({staticSunShadows,cascadedSunShadows})});
      const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
      if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));alive();
      pipeline=await device.createRenderPipelineAsync({label:'forest-grass',layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),
@@ -84,8 +89,8 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
     keys.add(tile.key);instances+=count;
    }
    if(instances>P.maxInstances||keys.size>maxResidentTiles)throw RangeError('Grass instance/resident budget');
-   const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledSunShadowReceiver()):null;
-   if(shadowPacket&&(!(shadowPacket instanceof Float32Array)||shadowPacket.length!==36||!shadowPacket.every(Number.isFinite)))throw RangeError('Grass shadow receiver ABI');
+   const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledReceiver()):null;
+   if(shadowPacket&&(!(shadowPacket instanceof Float32Array)||shadowPacket.byteLength!==shadowBytes||!shadowPacket.every(Number.isFinite)))throw RangeError('Grass shadow receiver ABI');
    usedViews.add(viewSlot);if(!selection.tiles.length)return {draws:0,instances:0};
    current??={encoder,keys:new Set()};
    // One aligned upload per view; dynamic offsets select immutable draw packets.
@@ -99,12 +104,13 @@ export function createForestGrassPass(device,{enabled=false,staticSunShadows=tru
    }
    let shadowGroup;
    if(shadowLayout){
-    slot.shadow??=own(buffer('forest-grass-view-shadow',144,64|8));
+    slot.shadow??=own(buffer('forest-grass-view-shadow',shadowBytes,64|8));
     device.queue.writeBuffer(slot.shadow,0,shadowPacket);
     const shadowView=sunShadow?.view??(slot.disabledView??=emptyShadow.createView());
-    if(!slot.shadowGroup||slot.shadowView!==shadowView){
+    const nearView=cascadedSunShadows?(sunShadow?.nearView??(slot.disabledView??=emptyShadow.createView())):null;
+    if(!slot.shadowGroup||slot.shadowView!==shadowView||slot.nearView!==nearView){
      slot.shadowGroup=device.createBindGroup({layout:shadowLayout,entries:[{binding:0,resource:{buffer:slot.shadow}},
-      {binding:1,resource:shadowView}]});slot.shadowView=shadowView;
+      {binding:1,resource:shadowView},...(cascadedSunShadows?[{binding:2,resource:nearView}]:[])]});slot.shadowView=shadowView;slot.nearView=nearView;
     }
     shadowGroup=slot.shadowGroup;
    }

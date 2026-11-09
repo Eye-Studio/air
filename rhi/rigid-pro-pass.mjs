@@ -2,8 +2,13 @@ import {packRigidVertices} from './rigid-surface-pass.mjs';
 import {createRigidProSurfaceWGSL} from '../shaders/webgpu/rigid-pro-surface.mjs';
 import {staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
 import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-receiver.mjs';
-export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false}={}){
+import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-shadow-receiver.mjs';
+import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
+export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false}={}){
   if(typeof staticSunShadows!=='boolean')throw TypeError('Static sunlight shadow capability must be boolean');
+  if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded shadows require static Sun shadows');
+  const shadowBytes=cascadedSunShadows?224:144;
+  const disabledReceiver=cascadedSunShadows?disabledCascadedSunShadowReceiver:disabledSunShadowReceiver;
   if(!['cw','ccw'].includes(frontFace)||!Number.isSafeInteger(maxDraws)||maxDraws<1||maxDraws>256)throw RangeError('Rigid Pro options');
   const layout=device.createBindGroupLayout({entries:[
     {binding:0,visibility:3,buffer:{type:'uniform',minBindingSize:416}},
@@ -11,8 +16,8 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
     {binding:2,visibility:2,texture:{sampleType:'float'}},
     {binding:3,visibility:2,texture:{sampleType:'unfilterable-float'}},
   ]});
-  const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:staticSunShadowReceiverEntries(2)}):null;
-  const module=device.createShaderModule({label:'rigid-pro-surface',code:createRigidProSurfaceWGSL({staticSunShadows})});
+  const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:(cascadedSunShadows?cascadedSunShadowReceiverEntries:staticSunShadowReceiverEntries)(2)}):null;
+  const module=device.createShaderModule({label:'rigid-pro-surface',code:createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
   if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
   const pipeline=await device.createRenderPipelineAsync({label:'rigid-pro-surface',layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),
@@ -57,17 +62,18 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
       if(!viewport||![viewport.x,viewport.y,viewport.width,viewport.height].every(Number.isSafeInteger)
         ||viewport.x<0||viewport.y<0||viewport.width<1||viewport.height<1)throw RangeError('Rigid Pro viewport');
       if(!colorView||!hitView||!materialView||!sceneHitView||!depthView||sceneHitView===hitView)throw Error('Rigid Pro requires immutable scene depth');
-      const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledSunShadowReceiver()):null;
-      if(shadowLayout&&(!(shadowPacket instanceof Float32Array)||shadowPacket.length!==36||!shadowPacket.every(Number.isFinite)))throw RangeError('Rigid shadow receiver ABI');
+      const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledReceiver()):null;
+      if(shadowLayout&&(!(shadowPacket instanceof Float32Array)||shadowPacket.byteLength!==shadowBytes||!shadowPacket.every(Number.isFinite)))throw RangeError('Rigid shadow receiver ABI');
       let slot=slots[next];
       if(!slot){slot={buffer:device.createBuffer({label:'rigid-pro-frame',size:416,usage:64|8})};slots.push(slot);}
       next++;device.queue.writeBuffer(slot.buffer,0,frame);
       let shadowGroup;
       if(shadowLayout){
-        slot.shadowBuffer??=device.createBuffer({label:'rigid-sun-shadow-receiver',size:144,usage:64|8});
+        slot.shadowBuffer??=device.createBuffer({label:'rigid-sun-shadow-receiver',size:shadowBytes,usage:64|8});
         device.queue.writeBuffer(slot.shadowBuffer,0,shadowPacket);
         shadowGroup=device.createBindGroup({layout:shadowLayout,entries:[{binding:0,resource:{buffer:slot.shadowBuffer}},
-          {binding:1,resource:sunShadow?.view??emptyShadow.createView()}]});
+          {binding:1,resource:sunShadow?.view??emptyShadow.createView()},
+          ...(cascadedSunShadows?[{binding:2,resource:sunShadow?.nearView??emptyShadow.createView()}]:[])]});
       }
       const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:slot.buffer}},
         {binding:1,resource:mesh.sampler},{binding:2,resource:mesh.colorView},{binding:3,resource:sceneHitView}]});

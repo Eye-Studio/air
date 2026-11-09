@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest cascade integration: ../../docs/forest-cascade-integration-2026-11-09.md.
+Optional224B rigid/grass/fog and320B character layout, far2048+near1024, ALL
+original casters, world-fixed XY focus/full Z. Actual full forest+character
+owner controls, raw archives and timestamps pass. Default/native WGSL unchanged;
+no native cascade, physical finite-Sun softness or full browser/FPS acceptance.
+
 Focused near-shadow candidate: ../../docs/focused-sun-shadow-2026-11-09.md.
 World-fixed cropped XY preserves full caster Z, global far fallback and smooth
 blend. Actual indexed fixture12cases/16727receivers passes raw archive checks;

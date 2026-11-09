@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Forest near/far owner: ../../docs/forest-cascade-integration-2026-11-09.md.
+Two existing depth owners share one encoder/frame snapshot and whole-encoder
+submit/discard. Optional224B/320B layouts are explicit; do not silently resize
+default144B/240B packets. All casters enter both maps; preserve world frame/Z.
+Component GPU execution is not native parity or whole-frame performance.
+
 Required SVG atlas portability: `../../docs/static-model-cache-2026-11-09.md`.
 ImageBitmap SVG failure falls back to bounded Image/canvas external-image source;
 abort/revoke/close ownership is retained. Required rigid atlases propagate actual

@@ -7,7 +7,7 @@ const begin=source.indexOf('    function sunReceiver('),end=source.indexOf('    
 assert.ok(begin>0&&end>begin);
 test('shadow receiver takes view-frame explicitly, with no dependency on try-block frame binding',()=>{
  const snapshot={view:{},matrix:new Float32Array(16)},caster={anchor:{x:0,y:0,z:0},axes:[[1,0,0],[0,1,0],[0,0,1]]};
- const calls=[],context={staticSunSnapshot:snapshot,staticSunCaster:caster,window:{EngineStaticSunShadow:{receiver:x=>{calls.push(x);return x;}}}};
+ const calls=[],context={cascadedSunShadows:false,staticSunSnapshot:snapshot,staticSunCaster:caster,window:{EngineStaticSunShadow:{receiver:x=>{calls.push(x);return x;}}}};
  // Deliberately NO global frame: the production frame lives in the inner try.
  const receiver=vm.runInNewContext('('+source.slice(begin,end)+')',context);
  const view={renderOrigin:{x:1,y:2,z:3},camPos:{x:.01,y:0,z:0}};

@@ -26,7 +26,7 @@ test('production preparation publishes only after compilation and cleans cancell
  const start=source.indexOf('      async prepareForestGrass('),end=source.indexOf('      uploadRigidMesh(',start);
  const events=[],material={colorMap:{},sampler:{}},cover={dispose(){events.push('cover-dispose');}};
  let finish;const pass={prepare:()=>new Promise(r=>{finish=r;}),async dispose(){events.push('pass-dispose');}};
- const env={device:{},staticSunShadows:true,rigidPass:{material:()=>material},mutableRigidResources(){},onStage:(_label,f)=>f(),
+ const env={device:{},staticSunShadows:true,cascadedSunShadows:false,rigidPass:{material:()=>material},mutableRigidResources(){},onStage:(_label,f)=>f(),
   window:{EngineForestGrass:{instances:()=>cover,create:()=>pass}}};
  const api=new Function(...Object.keys(env),`let grassPreparation=null,grassPass=null,grassCover=null,grassContext=null,disposed=false;
   return {${source.slice(start,end)}close(){disposed=true;},state(){return {grassPass,grassCover,grassContext};}};`)(...Object.values(env));

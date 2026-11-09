@@ -8,7 +8,7 @@ const drawEnd=source.indexOf('      async prepareStaticSunShadows(',end);
 assert.ok(start>0&&end>start&&drawEnd>end);
 function preparation({enabled=true,fail=false}={}){
  const events=[],fog={dispose:async()=>events.push('fog:dispose')},atmosphere={dispose:()=>events.push('atmosphere:dispose')};
- const context={staticSunShadows:enabled,localFogPreparation:null,localFogPass:null,disposed:false,maxSpheres:32,device:{},
+ const context={staticSunShadows:enabled,cascadedSunShadows:false,localFogPreparation:null,localFogPass:null,disposed:false,maxSpheres:32,device:{},
   mutableRigidResources:()=>events.push('mutable'),onStage:async(label,work)=>{events.push(label);return work();},
   window:{EngineLocalFog:{create:async()=>{events.push('fog:create');return fog;}},EngineLateRasterAtmosphere:{create:async()=>{events.push('atmosphere:create');if(fail)throw Error('compile failed');return atmosphere;}}}};
  const rhi=vm.runInNewContext('({'+source.slice(start,end)+'})',context);return{context,rhi,events};

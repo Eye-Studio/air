@@ -14,7 +14,7 @@ function between(start, end) {
 }
 const draw = between('      drawRigidSurfaces(draws,viewport,view){', '      drawRocketPlume(');
 const receiver = between('    function sunReceiver(view,volume,viewFrame){', '    const rigidTextures');
-const demand = between('    function ensureForestSunMap(viewFrame,commandEncoder){', '    function sunReceiver(');
+const demand = between('    function ensureForestSunMap(viewFrame,commandEncoder,view){', '    function sunReceiver(');
 const reset = '        staticSunPass?.beginFrame();staticSunSnapshot=null;';
 assert.equal(source.split(reset).length, 2);
 
@@ -32,7 +32,7 @@ function fixture() {
   const caster = { anchor: [0, 0, 0], axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
     bounds: { min: [-1, 0, -1], max: [1, 4, 1] }, geometry: [{}] };
   const env = {
-    grassPass:null,
+    grassPass:null,cascadedSunShadows:false,
     frame, staticSunPass, staticSunCaster: caster, encoder: {},
     window: { EngineStaticSunShadow: { frame: createStaticSunShadowFrame, receiver: packStaticSunShadowReceiver } },
     rigidPass: { encode(encoder, mesh, options) { draws.push(options.sunShadow); } },
