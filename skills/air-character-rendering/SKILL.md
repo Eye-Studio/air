@@ -12,18 +12,24 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Per-view culling/output: ../../docs/forest-view-demand-2026-11-09.md. Cache
+the resolved draw before renderer dispatch; same state for composition, no
+double resolution. Pending is false only with no visible actor/projected shadow;
+unknown visibility fails open. History notifications retain post-dispatch order.
+
 Forest reception: ../../docs/forest-character-receiver-2026-11-09.md.
-Optional240B group1/map; per-fragment world positions, lazy map BEFORE actor,
+Optional240B group1/map (320B with cascades); per-fragment world positions, lazy map BEFORE actor,
 analytic Sun-to-fragment fog extinction even shadows OFF. Default/native ABI
 unchanged. Root+selected real-owner D3D12 six controls pass; NOT astronaut/
 ordinary browser/FPS or scattered incident sky/fog irradiance acceptance.
 
 Night/forest follow-up: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
 Remove authored world ambient floors and unconditional material emission;
-clear-air boundary estimate is NOT occluded sky/fog irradiance. Current one-CPU-
-anchor shadow lights/darkens the whole actor; per-fragment tree-map reception
-and source-to-surface fog extinction remain OPEN. Build map before actor draw
-and remove anchor factor only after receiver readiness, never fake ambient fill.
+clear-air boundary estimate is NOT occluded sky/fog irradiance. The former
+one-CPU-anchor shadow is superseded by real per-fragment tree-map reception
+and source-to-surface fog extinction. Genuine scattered incident irradiance
+remains OPEN. Build maps before the actor and remove anchor factors only after
+receiver readiness; never substitute an authored night light floor.
 
 Persistent FBX bytes: `../../docs/static-model-cache-2026-11-09.md`.
 PNG follow-up uses one shared browser-static-assets owner for explicit suit maps

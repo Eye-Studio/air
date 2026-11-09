@@ -11,6 +11,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Per-view demand: ../../docs/forest-view-demand-2026-11-09.md. Resolve/cache
+actor once before drawView, retain conservative frame admission and projected
+shadow demand, notify history after dispatch. Actor SSR reads arbitrary scene
+pixels: never drop covered ray work without coherent reflection inputs.
+
 Forest near/far owner: ../../docs/forest-cascade-integration-2026-11-09.md.
 Two existing depth owners share one encoder/frame snapshot and whole-encoder
 submit/discard. Optional224B/320B layouts are explicit; do not silently resize

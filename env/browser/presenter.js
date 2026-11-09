@@ -464,18 +464,24 @@
     };
   }
 
-  function composeViewCharacter(rhi, packet, characterDraw, view, frame, timings = null) {
-    if (!characterDraw || !rhi.drawCharacter || packet.render.characterInRayScene) return;
-    let start = timings ? performance.now() : 0;
+  function prepareViewCharacter(rhi, packet, characterDraw, view, frame, timings = null) {
+    if (!characterDraw || !rhi.drawCharacter || packet.render.characterInRayScene) return null;
+    const start = timings ? performance.now() : 0;
     const draw = resolveCharacterDraw(characterDraw, view, frame);
-    if (timings) {
-      const now = performance.now(); timings.prepare += now - start; start = now;
-    }
-    if (!draw?.state || !draw.lighting) return;
+    if (timings) timings.prepare += performance.now() - start;
+    if (!draw?.state || !draw.lighting) return null;
     const hasProjectedShadow = Array.isArray(draw.shadow)
       ? draw.shadow.some(entry => (entry?.opacity ?? 0) > 0.001)
       : (draw.shadow?.opacity ?? 0) > 0.001;
-    if (draw.state.rasterVisible === false && !hasProjectedShadow) {
+    const culled = draw.state.rasterVisible === false && !hasProjectedShadow;
+    return { draw, culled, pending: !culled };
+  }
+
+  function composeViewCharacter(rhi, characterDraw, prepared, view, timings = null) {
+    if (!prepared) return;
+    let start = timings ? performance.now() : 0;
+    const { draw, culled } = prepared;
+    if (culled) {
       if (timings) timings.culledViews += 1;
       characterDraw.noteCulledView?.(draw.state);
       return;
@@ -577,9 +583,13 @@
             Object.assign(baseFrame, graphicsCompare.apply(compareBaseFrame, item.frameSide));
           }
           item.view.viewId = resolveViewId(item, compareEnabled);
+          // Resolve once before dispatch so a proven absent actor does not
+          // request a preliminary Output used only by the actor's scene reads.
+          const characterView = prepareViewCharacter(rhi, packet, characterDraw, item.view, baseFrame, character);
+          baseFrame.rasterCharacterPending = characterView?.pending === true;
           rhi.drawView(item.view);
           // Compose character before this view's finish output.
-          composeViewCharacter(rhi, packet, characterDraw, item.view, baseFrame, character);
+          composeViewCharacter(rhi, characterDraw, characterView, item.view, character);
           composeViewRigid(rhi,packet,item.view,baseFrame);
           rhi.finishView?.();
         }
@@ -587,8 +597,10 @@
         for (let vi = 0; vi < views.length; vi++) {
           const view = views[vi];
           if (view.viewId == null) view.viewId = `stereo:${vi}`;
+          const characterView = prepareViewCharacter(rhi, packet, characterDraw, view, baseFrame, character);
+          baseFrame.rasterCharacterPending = characterView?.pending === true;
           rhi.drawView(view);
-          composeViewCharacter(rhi, packet, characterDraw, view, baseFrame, character);
+          composeViewCharacter(rhi, characterDraw, characterView, view, character);
           composeViewRigid(rhi,packet,view,baseFrame);
           rhi.finishView?.();
         }

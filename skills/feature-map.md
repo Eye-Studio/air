@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Per-view actor/output demand: docs/forest-view-demand-2026-11-09.md. Resolve
+once before dispatch, skip preliminary Output only for proven absent actors
+without projected shadows. Actual Output HDR/focus/SSR-input A/B; not full FPS.
+1280x720 forest cost isolation has raw timings/clock telemetry, not all core passes.
+
 Published forest grass+cascades: docs/forest-cascade-release-2026-11-09.md.
 2ec0d4d02/Deploy42679838077 SUCCESS, independent public/local exact HTTPS bytes.
 Four geographic dataset RUN stages CACHED. No repeated deployment/Telegram tests;

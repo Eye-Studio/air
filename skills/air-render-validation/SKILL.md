@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Forest cost isolation: ../../docs/forest-view-demand-2026-11-09.md. Keep GPU
+submissions before slow CPU validation/readback work when measuring warm cost;
+record clocks and preserve quantized-zero stages, reject all-zero totals.
+The compact720p archive proves timing arithmetic only, not missing image data
+or whole-frame FPS. Output omission fixture preserves HDR/focus/SSR inputs.
+
 Full-Pro cold gate: `../../docs/full-pro-compile-failure-2026-11-09.md`.
 GPU5792 TERMINAL exit1/watchdog240s during compile, NO frame/timestamp result.
 DirectPrepare76.556s/atmos25.032s/DirectLighting54.123s are compiler-log elapsed,
