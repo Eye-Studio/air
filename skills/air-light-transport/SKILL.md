@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rocket night/ground lighting: ../../docs/rocket-exhaust-lighting-2026-11-10.md.
+Browser finite nozzle emitters must be admitted at startup and packed before
+scene capture, clipped above the surface and rebased in F64. Billboard emission
+alone never lights ground. Deep-night rigid ambient is zero, with approximate
+day/twilight fill only. Native ground source/profile and rigid local-light
+reception remain OPEN; isolated line-integral GPU proof is not game/FPS proof.
+
 Static mesh query prerequisite: ../../docs/static-mesh-query-2026-11-10.md.
 Actual closest/any-hit BVH queries return UV/normal/material IDs off-screen too;
 explicit unresolved/invalid statuses and per-dispatch budgets. Region geometry

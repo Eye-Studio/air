@@ -1,7 +1,8 @@
 import {rocketModelFromFlight} from './rocket-render-frame.mjs';
 import {ROCKET_MESH_PIVOT} from './rocket-mission-spec.mjs';
+import {rocketExhaustLights,rocketSkyFill} from '../effects/rocket-exhaust-lighting.mjs';
 const axes=['x','y','z'];
-export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,makeViewProjection,getPlume=null}){
+export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,makeViewProjection,getPlume=null,nozzles=[],nominalThrustN=1}){
   let previous=new Map(),disposed=false;
   const vector=v=>axes.map(k=>v[k]);
   return {
@@ -10,7 +11,14 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
       const flight=getFlight(),snapshot=flight.vehicle.snapshot.slice();
       const particles=getPlume?.particles([0,0,0])??null;
       const attitude=structuredClone(flight.attitude),pending=new Map();let closed=false;
+      const lights=rocketExhaustLights({snapshot,attitude,nozzles,nominalThrustN,bodyRadius});
       const captured={
+        lightsForOrigin(origin){
+          if(disposed||closed)throw Error('Rocket rigid frame expired');
+          const offset=axes.map(k=>origin[k]-bodyCenter[k]);
+          return lights.map(light=>({...light,color:light.color.slice(),
+            p0:light.p0.map((v,i)=>v-offset[i]),p1:light.p1.map((v,i)=>v-offset[i])}));
+        },
         createForView(view,frame){
           if(disposed||closed)throw Error('Rocket rigid frame expired');
           const width=view.width??view.resolutionWidth??frame.renderWidth;
@@ -27,7 +35,8 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
           const eclipsed=b<0&&b*b>=altitude*(2*bodyRadius+altitude);
           const light=frame.enableSun&&!eclipsed?frame.sunIntensity*.06:0;
           words.set([0,0,0,0],48);words.set([...sun,.65],52);
-          words.set([light,light*.98,light*.94,0],56);words.set([.012,.015,.02,0],60);
+          const sky=rocketSkyFill(position,sun,frame);
+          words.set([light,light*.98,light*.94,0],56);words.set([.012*sky,.015*sky,.02*sky,0],60);
           words.set(motion?old.vp:vp,64);words.set(motion?old.model:model,80);
           words.set([width,height,motion?1:0,view.x??0],96);words.set([view.y??0,0,0,0],100);
           pending.set(id,{vp:vp.slice(),model:model.slice(),width,height});
