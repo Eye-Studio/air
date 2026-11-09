@@ -5,6 +5,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Reversible indirect demand: `../../docs/indirect-demand-boundary-2026-11-09.md`.
+Intent-only setter; real-frame ON/OFF publication resets histories via RHI.
+Same-bank OFF waits for exact indirect; host owns its preparation. Late prepare
+respects OFF, settings cannot revive a mismatched bank, re-enable reuses owner.
+Host tests only; player eligibility/demand integration and native remain OPEN.
+
 Reconstruction host seam: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
 Explicit prepareIndirectContinuation reconstruction:true uses shared compiler/
 cache/source-bank contracts; publish once at real-frame boundary, not completion

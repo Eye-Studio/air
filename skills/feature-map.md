@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Reversible reconstructed demand: `docs/indirect-demand-boundary-2026-11-09.md`.
+Requested/published state separate; same-bank OFF waits for exact fallback,
+late prepare respects OFF and toggles cannot bypass bank pinning. Host tests
+only; settings/frame eligibility and runtime remain OPEN.
 Reconstruction browser seam/motion: `docs/reconstructed-indirect-host-motion-2026-11-09.md`.
 Shared factory+explicit Pro prepare flag, bank/policy pin, frame-boundary publish/
 history reset. ActualPro/compiler+isolatedtarget3freshprimarycameras pass exact

@@ -328,7 +328,7 @@
     let skyIndirect = null, skyIndirectPreparation = null;
     let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
     let indirectContinuation = null, indirectContinuationPreparation = null, indirectContinuationBank = null, indirectContinuationPolicy = null;
-    let indirectContinuationPublished = false;
+    let indirectContinuationPublished = false, indirectContinuationRequested = true;
     const settleSkyOwners = async work => {
       const jobs = [skyIndirect, pointSkyIndirect, indirectContinuation].filter(Boolean).map(owner => {
         try { return Promise.resolve(work(owner)); } catch (error) { return Promise.reject(error); }
@@ -627,6 +627,7 @@
     const requiredCloudPasses = () => [...new Set([...corePassOrder,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
       ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
+      ...(indirectContinuationPolicy?.reconstruction && indirectContinuationPublished ? ['indirect'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
       .filter(id => !AERIAL_FIELD_ENTRIES[id]);
 
@@ -1103,15 +1104,29 @@
         indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles, packInput, reconstruction};
         indirectContinuationPreparation = indirectContinuation.prepare(); return indirectContinuationPreparation;
       },
+      setIndirectContinuationDemand(requested) {
+        if (typeof requested !== 'boolean') throw TypeError('Indirect continuation demand must be boolean');
+        if (compilationStopped) throw Error('Pro renderer disposed');
+        const changed = indirectContinuationRequested !== requested;
+        indirectContinuationRequested = requested;
+        return changed; // No compile or route mutation outside the real-frame boundary.
+      },
       publishIndirectContinuation() {
-        if (compilationStopped || activeBank !== indirectContinuationBank || !indirectContinuationPolicy?.reconstruction
-            || indirectContinuationPublished || !indirectContinuation?.status().ready) return false;
-        indirectContinuationPublished = true; return true;
+        if (compilationStopped || !indirectContinuationPolicy?.reconstruction) return false;
+        const target = indirectContinuationRequested && activeBank === indirectContinuationBank
+          && Boolean(indirectContinuation?.status().ready);
+        if (target === indirectContinuationPublished) return false;
+        // Keep the last valid route until its exact replacement exists. The host
+        // owns canonical preparation; a settings callback must not start it here.
+        if (!target && activeBank === indirectContinuationBank && !pipelines.indirect) return false;
+        indirectContinuationPublished = target; return true;
       },
       getIndirectContinuationStatus() {
         const status = indirectContinuation?.status();
         return status ? Object.freeze({...status, ready: hasIndirectContinuation(),
-          prepared: Boolean(status.ready), technique: indirectContinuationPolicy?.reconstruction ? 'reconstructed'
+          prepared: Boolean(status.ready), requested: indirectContinuationRequested,
+          published: indirectContinuationPublished,
+          technique: indirectContinuationPolicy?.reconstruction ? 'reconstructed'
             : indirectContinuationPolicy?.packInput ? 'field' : 'exact'}) : null;
       },
       encodeIndirectContinuation(request) {

@@ -29,6 +29,22 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Reversible Pro demand: docs/indirect-demand-boundary-2026-11-09.md. Previous
+goal turn yielded fog-boundary evidence (6 tests), not a new render fix. New
+intent-only setter, real-frame ON/OFF, exact fallback guard, requested/published
+status. Destination cloud/relief readiness now inherits canonical indirect when
+reconstruction is published; independent review found/fixed the missing guard.
+Focused53/52PASS/1skip incl late/pending/prepared-bank growth; assemblyPASS.
+FinalNode63470exit0:5895/5856PASS/39skip/0fail130.523s; two later added tests
+covered by focused run. Cargo20093exit0/13.65s afterNode (no generator race).
+Finalbuild1227exit0/142.8s app.d69316b116.js/character.15000e1ba1.js/
+styles.be87a848e6.css dirty53ed69364 localdist incl unintegrated UI, not release.
+Allassociatedprocessesterminal; workerreviewcomplete/closed; no new GPU run.
+UI specialist Aristotle finished
+five owned files/targeted tests; those remain unintegrated/uncommitted changes,
+not player/native availability. Next frame eligibility/demand, fallback prepare
+and UI status wiring. Full goal ACTIVE; no production deployment claimed.
+
 Reconstructed Pro/browser seam +motion: docs/reconstructed-indirect-host-motion-2026-11-09.md.
 PreviousgoalPROGRESSf4b131b82 pushed. Explicit reconstruction:true Pro/RHI API,
 shared factory/compiler/cache/bank+configpin; prepared!=ready, once-per-realframe

@@ -10,7 +10,7 @@ const groundView = Object.freeze({ cameraHeight: 2, atmosphereThickness: 1,
 
 async function fixture(extra = {}) {
   const events = [], layouts = [], stages = [{ id: 'directLeaf', file: 'direct.wgsl' }];
-  const passes = ['trace', 'resolve', 'output', 'atmosphere'];
+  const passes = ['trace', 'resolve', 'output', 'atmosphere', 'indirect'];
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineAerialFieldPolicy: {chooseAerialField}, EngineAerialField: {
     build(source) { events.push(['field', source]); return { producer: 'produce', resolve: 'resolve' }; },
   }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry },
@@ -99,14 +99,114 @@ test('reconstructed indirect uses central admission and publishes once at the fr
   assert.equal(f.pro.encodeIndirectContinuation({}),false);assert.equal(encodes,0);
   assert.equal(f.pro.publishIndirectContinuation(),true);assert.equal(f.pro.publishIndirectContinuation(),false);
   assert.equal(f.pro.getIndirectContinuationStatus().ready,true);assert.ok(f.pro.encodeIndirectContinuation({}));assert.equal(encodes,1);
+  assert.throws(()=>f.pro.setIndirectContinuationDemand(0),/boolean/);
+  assert.equal(f.pro.setIndirectContinuationDemand(false),true);
+  assert.equal(f.pro.getIndirectContinuationStatus().requested,false);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,true,'request alone must not mutate the current frame');
+  assert.equal(f.pro.publishIndirectContinuation(),false,'OFF waits for the exact fallback');
+  f.pro.pipelines.indirect={};
+  assert.equal(f.pro.publishIndirectContinuation(),true);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(f.pro.encodeIndirectContinuation({}),false);
+  assert.equal(f.pro.publishIndirectContinuation(),false);
+  assert.equal(f.pro.setIndirectContinuationDemand(true),true);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(f.pro.publishIndirectContinuation(),true);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,true);
+  assert.equal(creates,1,'re-enable reuses the prepared owner');
+  assert.equal(calls.filter(c=>c.code==='reconstruct-test').length,1,'no implicit recompilation on toggles');
   await assert.rejects(f.pro.prepareIndirectContinuation({...config,reconstruction:false}),/configured/);
   f.pro.discardSkyIndirect({});await f.pro.afterSkyIndirectSubmit({});assert.equal(discards,1);assert.equal(submits,1);
   await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();assert.equal(disposes,1);
+  assert.throws(()=>f.pro.setIndirectContinuationDemand(false),/disposed/);
   const missing=await fixture({orbitalGeometry:false});
   await assert.rejects(missing.pro.prepareIndirectContinuation(config),/factory unavailable/);
   await assert.rejects(missing.pro.prepareIndirectContinuation({...config,packInput:()=>null}),/separate explicit/);
   await assert.rejects(missing.pro.prepareIndirectContinuation({...config,reconstruction:1}),/separate explicit/);
   await missing.pro.stopCompilation();
+});
+
+test('reconstruction requested OFF during preparation cannot publish a late result',async()=>{
+  let releaseExact,exactStarted=false;
+  const exact=new Promise(resolve=>{releaseExact=resolve;});
+  const f=await fixture({orbitalGeometry:false,pipelineCache:{async getCompute(device,request){
+    if(request.code==='indirect'){exactStarted=true;await exact;}
+    return {};
+  }}});
+  let finish,creates=0;
+  const ready=new Promise(resolve=>{finish=resolve;});
+  let prepared=false;
+  f.window.EngineIndirectContinuation={createReconstructed(){
+    creates++;
+    return {async prepare(){await ready;prepared=true;},status:()=>({ready:prepared}),dispose:async()=>{}};
+  }};
+  const preparation=f.pro.prepareIndirectContinuation({bodyRadius:6371000,reconstruction:true});
+  f.pro.setIndirectContinuationDemand(false);
+  finish();await preparation;
+  assert.equal(f.pro.getIndirectContinuationStatus().prepared,true);
+  assert.equal(f.pro.publishIndirectContinuation(),false);
+  assert.equal(f.pro.getIndirectContinuationStatus().published,false);
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  f.pro.setIndirectContinuationDemand(true);
+  assert.equal(f.pro.publishIndirectContinuation(),true);
+  f.pro.setCloudTransportDemand(true);
+  for(let i=0;i<20&&!exactStarted;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(exactStarted,true,'destination bank must prepare exact indirect even when the old bank has none');
+  assert.equal(f.pro.publishCloudTransport(),false,'bank publication waits for exact indirect');
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,true);
+  releaseExact();
+  for(let i=0;i<20&&f.pro.getCloudTransportStatus().state!=='prepared';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.pro.publishCloudTransport(),true);
+  assert.ok(f.pro.pipelines.indirect,'the destination bank has a valid replacement');
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(f.pro.publishIndirectContinuation(),true,'bank retirement clears publication at the next boundary');
+  assert.equal(f.pro.getIndirectContinuationStatus().published,false);
+  f.pro.setIndirectContinuationDemand(false);
+  f.pro.setIndirectContinuationDemand(true);
+  assert.equal(f.pro.publishIndirectContinuation(),false,'settings cannot revive an owner from a different source bank');
+  assert.equal(f.pro.getIndirectContinuationStatus().ready,false);
+  assert.equal(creates,1);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();
+});
+
+test('already prepared destination bank catches newly published reconstruction demand',async()=>{
+  const f=await fixture({orbitalGeometry:false});
+  f.pro.setCloudTransportDemand(true);
+  for(let i=0;i<20&&f.pro.getCloudTransportStatus().state!=='prepared';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.pro.getCloudTransportStatus().state,'prepared');
+  f.window.EngineIndirectContinuation={createReconstructed(){
+    return {prepare:async()=>{},status:()=>({ready:true}),dispose:async()=>{}};
+  }};
+  await f.pro.prepareIndirectContinuation({bodyRadius:6371000,reconstruction:true});
+  assert.equal(f.pro.publishIndirectContinuation(),true);
+  assert.equal(f.pro.publishCloudTransport(),false,'prepared destination must catch new indirect demand');
+  for(let i=0;i<20&&f.pro.getCloudTransportStatus().state!=='prepared';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.pro.publishCloudTransport(),true);
+  assert.ok(f.pro.pipelines.indirect);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();
+});
+
+test('pending destination compilation catches reconstruction published between its leaves',async()=>{
+  let armed=false,started=false,release;
+  const held=new Promise(resolve=>{release=resolve;});
+  const f=await fixture({orbitalGeometry:false,pipelineCache:{async getCompute(device,request){
+    if(armed&&request.code==='trace'){started=true;await held;}
+    return {};
+  }}});
+  armed=true;f.pro.setCloudTransportDemand(true);
+  for(let i=0;i<20&&!started;i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(started,true);
+  f.window.EngineIndirectContinuation={createReconstructed(){
+    return {prepare:async()=>{},status:()=>({ready:true}),dispose:async()=>{}};
+  }};
+  await f.pro.prepareIndirectContinuation({bodyRadius:6371000,reconstruction:true});
+  assert.equal(f.pro.publishIndirectContinuation(),true);
+  assert.equal(f.pro.publishCloudTransport(),false);
+  release();
+  for(let i=0;i<20&&f.pro.getCloudTransportStatus().state!=='prepared';i++)await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(f.pro.publishCloudTransport(),true);
+  assert.ok(f.pro.pipelines.indirect);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();
 });
 
 test('tiled indirect rejects unsupported capabilities and malformed limits without creating an owner',async()=>{
