@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest forest demand release: ../../docs/forest-view-demand-release-2026-11-09.md.
+Runtime d82368622/Deploy42688542340 SUCCESS, independent public/local HTTPS
+bytes verified. Supersedes2ec delivery below; no repeat deploy/Telegram test.
+Narrow per-view Output omission is not whole-game FPS acceptance. Goal ACTIVE.
+
 Forest cascade release: ../../docs/forest-cascade-release-2026-11-09.md.
 Runtime2ec0d4d02/Deploy42679838077 SUCCESS and independent public/local HTTPS
 verified. Four dataset RUN stages CACHED; do not repeat this successful deploy
