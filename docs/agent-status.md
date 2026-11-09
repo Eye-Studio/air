@@ -29,6 +29,29 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+URGENT LAN report handled: docs/lan-relief-progress-2026-11-09.md. UserMac still
+saw Globalreliefdeadline in4dbf407 bundle. Loader30sidle/180stotal now respects
+progress and compressed decoded length; SHA/size/abort unchanged. Staticserver
+gzip+HEAD+ETag/LastModified304/no-cache; raw9.33MB/gzip8.35MB; mesh17.45/15.94MB.
+Only oldPID5772 stopped; hiddenlauncher29384 owns HTTPSlistener31872/0.0.0.0:4173.
+KeepitRUNNING. Build77101exit0/143.8s app1edf147b25/character06600f17a5/stylesbe87,
+actualtrustedgroundHTMLnewrefs; reliefSHAexact, 304body0. These are HOST checks,
+NOT Macspeed/recovery proof. AsyncMacretry questionpending. Focused15PASS;
+fullNode77502exit0:5952/5913PASS/39skip/0fail129.887s; later3corruptiontests in
+focusedrun. No nativecheck or productiondeploy. Priority next: user's Mac result.
+
+Shader candidate work INTERRUPTED by that user report, not lost: new local
+primary-sky-view-split builder/tests/probe remain uncommitted. GPU53684 exit0
+had ZERO MISS (vacuous equality), archived as FAILED COVERAGE under
+docs/evidence/primary-sky-view-split-empty-20261109 via newpacker/tests; never
+claim its timing as useful work. GPU87497 exit0 corrected freshsky163840MISS,
+maxError0 bothSunviews, omitted491520failed scalars/stale642failed. Source/raw
+in .air-agents/primary-sky-view-split-covered-20261109, NOT yetdurablyarchived.
+Day13.697->5.702ms/night24.904->27.525ms diagnostic singles; mixed, NOTdefault
+promotion/FPS/stability. Compilationcanonical49.119s vsproducer6.237+consumer
+28.468s stillslow. No renderer/defaultshaderintegration. AllGPUs terminal.
+WorkerBoyle serverfix/review complete; park shader promotion until LAN resolved.
+
 FullPro compile gate: docs/full-pro-compile-failure-2026-11-09.md. Previousturn
 PROGRESS02e438113 pushed game settings; new full-Pro dryEarth actual plan attempt
 GPU5792 TERMINALexit1/watchdog240s during compile, NO frame/image/timestamps.

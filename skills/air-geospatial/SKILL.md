@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+LAN loading fix: `../../docs/lan-relief-progress-2026-11-09.md`.
+Overview deadline is30s inactivity/180s absolute, not30s whole download. Only
+nonempty chunks renew idle; check abort after reads. Decode gzip/br before
+size/SHA admission; compressed Content-Length is not decoded size. Local server
+now streams gzip and revalidates ETag/Last-Modified instead of no-store. Trusted
+loopback/hash/304 verified; Mac retry remains pending, not remote acceptance.
+
 Current shared surface: docs/current-earth-surface-2026-11-09.md.
 `createReliefTerrainPatch` owns boot/residency mesh+runtime construction with
 engine ports and cancellation, no host IO. Binding16 resident triangles replace
@@ -13,8 +20,9 @@ mandatory absent/replacement controls. Filehost point404 means ETOPO fallback,
 not production service failure or GLO30 admission. No sky radiance/FPS/native
 or general spatial-proof claim. Do not lift receivers to repair old mixed data.
 
-Loader deadlines: docs/local-fog-relief-deadline-2026-11-08.md. Overview30s scope
-must end before fine detail's independent30s lifetime. Preserve abort reasons,
+Older deadline isolation: docs/local-fog-relief-deadline-2026-11-08.md. Overview
+scope must end before fine detail's independent30s lifetime. Its total30s limit
+was superseded by the progress policy above. Preserve abort reasons,
 integrity and publication guards. Local trusted9.3MBGET200/.262s/TLS0 does not
 prove another client's trust or ordinary browser recovery. New LAN bundle served.
 

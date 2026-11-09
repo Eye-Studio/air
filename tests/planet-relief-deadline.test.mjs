@@ -83,3 +83,47 @@ test('pre-aborted input performs no fetch; cancellation during hash or fine fetc
       fine.abort(fineReason); throw new DOMException('generic detail abort', 'AbortError');
     } }), error => error === fineReason);
 });
+
+test('verified overview can advance beyond30s without stalling, including decoded gzip length',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let offset=0,cancelled=false,released=false,captured;
+  const reader={async read(){
+    if(offset===overview.length)return{done:true};
+    t.mock.timers.tick(15000);
+    const value=overview.subarray(offset,offset+1024*1024);offset+=value.length;return{done:false,value};
+  },async cancel(){cancelled=true;},releaseLock(){released=true;}};
+  const result=await loadGlobalRelief({radius:6371000,crypto:webcrypto,fetch:async(url,options)=>{
+    captured=options;return{ok:true,headers:new Headers({'content-length':'1234','content-encoding':'gzip'}),body:{getReader:()=>reader}};
+  }});
+  assert.ok(result.overview);assert.equal(offset,overview.length);assert.equal(captured.priority,'high');
+  assert.equal(captured.signal.aborted,false);assert.equal(cancelled,false);assert.equal(released,true);
+  t.mock.timers.tick(180000);assert.equal(captured.signal.aborted,false,'completed load removes both timers');
+});
+
+test('progress cannot extend overview beyond its absolute180s cap',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});let captured,offset=0,cancelled;
+  const reader={async read(){t.mock.timers.tick(20000);const value=overview.subarray(offset,++offset);return{done:false,value};},
+    async cancel(reason){cancelled=reason;},releaseLock(){}};
+  await assert.rejects(loadGlobalRelief({radius:6371000,crypto:webcrypto,fetch:async(url,{signal})=>{
+    captured=signal;return{ok:true,headers:new Headers(),body:{getReader:()=>reader}};
+  }}),error=>error===captured.reason&&error.message==='Global relief total deadline');
+  assert.equal(offset,9,'abort is checked after every read, even when a custom transport ignores cancellation');
+  assert.equal(cancelled,captured.reason);
+});
+
+test('empty response chunks cannot renew the inactivity deadline',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});let captured;
+  const reader={async read(){t.mock.timers.tick(15000);if(captured.aborted)throw captured.reason;return{done:false,value:new Uint8Array()};},async cancel(){},releaseLock(){}};
+  await assert.rejects(loadGlobalRelief({radius:6371000,fetch:async(url,{signal})=>{
+    captured=signal;return{ok:true,headers:new Headers(),body:{getReader:()=>reader}};
+  }}),/Global relief deadline/);
+});
+
+for(const fault of ['truncated','oversized','corrupt'])test(`compressed response keeps decoded ${fault} protection`,async()=>{
+  const bytes=fault==='truncated'?overview.subarray(0,overview.length-1)
+    :fault==='oversized'?new Uint8Array(overview.length+1):Buffer.from(overview);
+  if(fault==='corrupt')bytes[bytes.length-1]^=1;
+  await assert.rejects(loadGlobalRelief({radius:6371000,crypto:webcrypto,
+    fetch:async()=>new Response(bytes,{headers:{'content-encoding':'gzip','content-length':'42'}})}),
+  new RegExp(fault==='truncated'?'incomplete transfer':fault==='oversized'?'transfer budget':'integrity'));
+});

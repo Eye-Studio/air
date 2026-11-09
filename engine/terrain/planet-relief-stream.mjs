@@ -19,21 +19,33 @@ async function loadOverviewRelief({ fetch: fetchPort, crypto, signal }) {
   const stop = () => abort.abort(signal?.reason);
   signal?.addEventListener('abort', stop, { once: true });
   if (signal?.aborted) stop();
-  const timer = setTimeout(() => abort.abort(Error('Global relief deadline')), 30000);
+  let timer;
+  const progress = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => abort.abort(Error('Global relief deadline')), 30000);
+  };
+  // A slow but advancing LAN transfer is not a stalled request. Bound inactivity
+  // separately from the whole verified 9.3 MB transfer, including verification.
+  progress();
+  const totalTimer = setTimeout(() => abort.abort(Error('Global relief total deadline')), 180000);
   let reader;
   try {
     abort.signal.throwIfAborted();
-    const response = await fetchPort(`${ROOT}/relief-10min.airdem`, { signal: abort.signal, cache: 'force-cache' });
+    const response = await fetchPort(`${ROOT}/relief-10min.airdem`, { signal: abort.signal, cache: 'force-cache', priority: 'high' });
     abort.signal.throwIfAborted();
     if (!response.ok) throw Error(`Global relief HTTP ${response.status}`);
+    progress();
     const length = response.headers.get('content-length');
-    if (length !== null && Number(length) !== SIZE) throw Error('Global relief transfer size');
+    const encoding = response.headers.get('content-encoding');
+    // Fetch exposes decoded bytes, but Content-Length can describe gzip/br bytes.
+    if ((!encoding || encoding.toLowerCase() === 'identity') && length !== null && Number(length) !== SIZE) throw Error('Global relief transfer size');
     reader = response.body.getReader();
     const bytes = new Uint8Array(SIZE); let used = 0, chunks = 0;
     for (;;) {
-      const { done, value } = await reader.read(); if (done) break;
+      const { done, value } = await reader.read(); abort.signal.throwIfAborted(); if (done) break;
       if (used + value.byteLength > SIZE || ++chunks > 16384) throw Error('Global relief transfer budget');
       bytes.set(value, used); used += value.byteLength;
+      if (value.byteLength) progress();
     }
     abort.signal.throwIfAborted();
     if (used !== SIZE) throw Error('Global relief incomplete transfer');
@@ -48,7 +60,7 @@ async function loadOverviewRelief({ fetch: fetchPort, crypto, signal }) {
     abort.signal.throwIfAborted();
     throw error;
   } finally {
-    reader?.releaseLock(); clearTimeout(timer); signal?.removeEventListener('abort', stop);
+    reader?.releaseLock(); clearTimeout(timer); clearTimeout(totalTimer); signal?.removeEventListener('abort', stop);
   }
 }
 
