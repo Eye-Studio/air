@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Indirect budget/lane policy: `docs/indirect-sample-budget-2026-11-09.md`.
+Explicit1/2/4 equal-area strata,1/count energy, compact lanes and separate exact
+sample-major4 permutation. Actual compactone26.74ms vsfour34.41ms; coherent
+bitexact33.98vs34.60ms but compile worse. REJECT default; inactivegraph4.26ms
+is not useful lighting. Live CPU-selected partition oracle prevents false QA.
 Staged sky + tiled indirect: `docs/staged-sky-indirect-2026-11-09.md`.
 Owned124->128 browser frame, slot-local borrowed domains, both-owner retirement,
 explicit policy and exact fallback. Actual512x320 producer-inclusive34.898->

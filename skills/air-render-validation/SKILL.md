@@ -639,6 +639,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Sample-budget gates: `../../docs/indirect-sample-budget-2026-11-09.md`.
+Four forced-stratum average alone does NOT test live1/2 selector or two-sample
+weight. Compare actual one output bitexact to CPU-selected partition and two
+to its selected opposite-strata mean within F16 budget. Authenticate zeroRGB
+base separately. Inactive fullgraph must match base; its cost is not useful
+lighting or exact additive attribution. Sample-major must bitmatch every pixel.
+
 Staged field evidence: `../../docs/staged-sky-indirect-2026-11-09.md`.
 Authenticate retained camera/source/geometry/contracts/F64 origin before GPU
 allocation. Compare indirect-only zero-base images per floor/house/other group;

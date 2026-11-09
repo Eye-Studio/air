@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sampling/lane experiments: `../../docs/indirect-sample-budget-2026-11-09.md`.
+Optional1/2/4 cosine-stratum estimator must use1/count, never fixed.25. Compact
+one-sample GPU26.74ms vs34.41ms four: not enough; sample-major bitexact saves
+only~1.8% and compiles slower. REJECT default. Inactive fullgraph4.26ms is not
+useful lighting or additive attribution. Next actual traversal/quality-gated
+low-res indirect, not unchanged repeats or fake ambient/missing roots.
+
 Staged field consumer: `../../docs/staged-sky-indirect-2026-11-09.md`.
 Actual producer-inclusive512x320 indirect34.898->28.443ms (~18.5%), L1 .0101%.
 Two distinct-Sun views retain independent domains/tables after caller mutation.

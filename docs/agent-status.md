@@ -29,6 +29,30 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Sample budget/lane experiments: docs/indirect-sample-budget-2026-11-09.md.
+Previous goalPROGRESS9f6004069 pushed. Leibniz pureCPU/WGSL1/2/4 strata policy
+and separate four-sample sample-major transform; coordinator bounded-owner
+compile wrapper, compact addressing and actualGPUQA/oracle. Default4/pixel
+compile requests unchanged by identity, no ordinary runtime entry imports it.
+Original17808 exit0/23.324s: four34.603/two30.671/one27.984ms. Compact85273
+exit0/66.343s: four34.406/two28.934/one26.739ms. CPU-selected partitionone
+bitexact/twoF16 error<=.000366, fourpartition<=.000412; original QA omission
+preserved, later offline oracle checked its raw bytes. Coherent15873 exit0/
+45.334s: alloutputs bitexact,34.603->33.980ms (~1.8%), tracecompile12.10->19.13s.
+Overhead53042 exit0/20.713s: samegraph solveroff matcheszeroRGBbase,4.260ms
+vsactive35.684ms; not useful lighting or exact additive attribution. AllGPU
+errors[]. REJECT default for all; no unchanged reruns. Actual traversal/cost
+and divergence, or depth/normal-safe lowresindirect with temporal gates, next.
+Archive4executed generations94unique blobs/60local2.70MB/34reuse; worker7PASS
+independent raw timestamp/CPUselect/crossrun/base/bitexact +corruption controls.
+Coordinator14focusedPASS +7archivePASS; assemblyPASS. FullNode5910 exit0:
+5828tests/5790PASS/38skip/0fail129.111s, log
+.indirect-sample-budget-node-20261109.log; no Cargo/native generation overlap.
+All four GPU and Node handles terminal, no lingering workload to restart.
+Workercomplete/closed, Cursorbreakerheld. No browserbuild/Cargo/deploy: ordinary
+entries/shared defaultWGSL unchanged, actualcandidateD3D12 dispatches accepted
+only within fixedfixture. Fullgoal ACTIVE, ordinaryimage/FPS/native open.
+
 Staged field + tiled consumer: docs/staged-sky-indirect-2026-11-09.md. Previous
 goal turn produced owned124->128 adapter/pure frame matcher, explicit Pro/RHI
 createWithSky route and slot-local borrowed domains. Cost GPU report passed:

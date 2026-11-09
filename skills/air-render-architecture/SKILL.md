@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Optional estimator policies: `../../docs/indirect-sample-budget-2026-11-09.md`.
+Budgeted owner wraps exact compile requests; default4/pixel preserves identity.
+Compact1/2 lanes keep allocation/dispatch upper bounds and root/ready protocol.
+Sample-major4 permutation must update classify, pixel associations and resolve
+together; never mix with compact budget silently. Both remain tools-only;
+small measured savings do not qualify a new production architecture.
+
 Staged field owner: `../../docs/staged-sky-indirect-2026-11-09.md`.
 Pure engine frame matcher; owned124->128 snapshots before admission callbacks.
 Producer plus tiled consumer share encoder; each slot owns80B domain, borrowed
