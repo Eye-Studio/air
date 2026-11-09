@@ -1,6 +1,8 @@
 import {disabledSunShadowReceiver,packStaticSunShadowReceiver} from './static-sun-shadow-receiver.mjs';
 import {createStaticSunShadowLookupWGSL} from '../../shaders/webgpu/static-sun-shadow.mjs';
 import {createLocalFogVolumeWGSL} from '../../shaders/webgpu/local-fog-volume.mjs';
+import {packCascadedSunShadowReceiver} from './cascaded-sun-shadow-receiver.mjs';
+import {createCascadedSunShadowLookupWGSL} from '../../shaders/webgpu/cascaded-sun-shadow.mjs';
 
 const vector=(value,name)=>{
   const result=Array.isArray(value)||ArrayBuffer.isView(value)?Array.from(value):['x','y','z'].map(k=>value?.[k]);
@@ -29,12 +31,13 @@ function validateVolume(volume){
 // CPU/mock evidence: tests/forest-character-lighting.test.mjs. Actual backend
 // pipeline execution, per-fragment images and ordinary-view timing are separate
 // coordinator gates. Native continues consuming unchanged default surface WGSL.
-export function packForestCharacterLighting({shadow,anchor,axes,view,volume,sunDir,shadows=false,fog=false}){
+export function packForestCharacterLighting({shadow,nearShadow=null,cascadedSunShadows=false,anchor,axes,view,volume,sunDir,shadows=false,fog=false}){
   if(typeof shadows!=='boolean'||typeof fog!=='boolean')throw TypeError('Boolean forest receiver gates required');
+  if(typeof cascadedSunShadows!=='boolean')throw TypeError('Boolean character cascade capability required');
   const origin=vector(view?.renderOrigin,'render origin'),offset=vector(view?.camPos??[0,0,0],'camera offset');
   if(volume!=null)validateVolume(volume);
   if(fog&&!volume)throw TypeError('Enabled forest fog volume required');
-  const packet=new Float32Array(60);
+  const packet=new Float32Array(cascadedSunShadows?80:60);
   packet.set(shadow?packStaticSunShadowReceiver({shadow,anchor,axes,
     inputOrigin:view.renderOrigin,inputOffset:view.camPos,enabled:shadows}):disabledSunShadowReceiver());
   if(fog&&volume){
@@ -49,14 +52,20 @@ export function packForestCharacterLighting({shadow,anchor,axes,view,volume,sunD
     packet.set(sun.map(v=>v/length),52);
     packet[55]=volume.coreRadius;packet[56]=volume.extinction;packet[57]=1;
   }
+  if(cascadedSunShadows&&shadow){
+    const cascade=packCascadedSunShadowReceiver({shadow,nearShadow,anchor,axes,
+      inputOrigin:view.renderOrigin,inputOffset:view.camPos,enabled:shadows});
+    packet.set(cascade.subarray(36),60);
+  }
   if(!packet.every(Number.isFinite))throw RangeError('Finite forest character packet required');
   return packet;
 }
 
-export function createForestCharacterShader(surface){
+export function createForestCharacterShader(surface,{cascadedSunShadows=false}={}){
+  if(typeof cascadedSunShadows!=='boolean')throw TypeError('Boolean character cascade capability required');
   const old='let sunScale = u.sunDir.w * u.lighting.x * 0.06;';
   if(surface.split(old).length!==2)throw Error('Unreviewed character solar expression');
-  return createStaticSunShadowLookupWGSL()+createLocalFogVolumeWGSL()+`
+  const source=createStaticSunShadowLookupWGSL()+createLocalFogVolumeWGSL()+`
 struct ForestCharacterLighting {
  localToShadow:mat4x4f, inputToLocal:mat4x4f, shadowParams:vec4f,
  inputToFog:mat4x4f, sunCore:vec4f, medium:vec4f,
@@ -77,4 +86,11 @@ fn forestCharacterDirect(position:vec3f)->f32{
  return transmission;
 }
 `+surface.replace(old,'let sunScale = u.sunDir.w * u.lighting.x * 0.06 * forestCharacterDirect(input.worldPos);');
+  if(!cascadedSunShadows)return source;
+  return source.replace(createStaticSunShadowLookupWGSL(),createCascadedSunShadowLookupWGSL())
+    .replace('inputToFog:mat4x4f, sunCore:vec4f, medium:vec4f,','inputToFog:mat4x4f, sunCore:vec4f, medium:vec4f, nearMatrix:mat4x4f, nearParams:vec4f,')
+    .replace('@group(1) @binding(1) var forestCharacterMap:texture_depth_2d;',
+      '@group(1) @binding(1) var forestCharacterMap:texture_depth_2d;\n@group(1) @binding(2) var forestCharacterNearMap:texture_depth_2d;')
+    .replace('staticSunShadowVisibility(forestCharacterMap,forestCharacter.localToShadow,local,forestCharacter.shadowParams.y)',
+      'cascadedSunShadowVisibility(forestCharacterMap,forestCharacterNearMap,forestCharacter.localToShadow,forestCharacter.nearMatrix,local,vec2f(forestCharacter.shadowParams.y,forestCharacter.nearParams.y),true,forestCharacter.nearParams.x>0.5,forestCharacter.nearParams.z,forestCharacter.nearParams.w)');
 }

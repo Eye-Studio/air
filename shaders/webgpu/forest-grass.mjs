@@ -14,8 +14,8 @@ export function createForestGrassBladeMesh(){
   0,0,-1, 1,0,0, .0625,.5, 0,0,1, 1,0,0, .0625,.5, 0,1,0, 1,0,0, .0625,.5,
  ]),indices:new Uint16Array([0,1,2,3,4,5])};
 }
-export function createForestGrassWGSL({staticSunShadows=true}={}){
- let code=createRigidProSurfaceWGSL({staticSunShadows});
+export function createForestGrassWGSL({staticSunShadows=true,cascadedSunShadows=false}={}){
+ let code=createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows});
  const replace=(from,to)=>{if(code.split(from).length!==2)throw Error('Grass rigid-Pro source contract changed');code=code.replace(from,to);};
  replace('@location(2) uv: vec2f, };','@location(2) uv: vec2f, @location(3) offsetHeight:vec4f, @location(4) shape:vec4f, };');
  replace('  let position=frame.model*vec4f(input.position,1.0);',`

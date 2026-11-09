@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Forest cascades: docs/forest-cascade-integration-2026-11-09.md. Shared optional
+224B rigid/grass/fog and320B character receivers; real far2048+near1024 caster
+maps, world-fixed F64 focus and smooth fallback. Actual full forest+character
+owner controls pass, not normal browser/native/fullgame FPS acceptance.
+
 Dense forest grass: docs/forest-grass-integration-2026-11-09.md. Shared stable
 8m tiles, bounded per-frame streaming, per-view packed dynamic UBO uploads and
 height-only terrain queries. Browser RU/EN switch, actual21x3MRT controls and

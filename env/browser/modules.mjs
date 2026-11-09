@@ -28,6 +28,9 @@ window.EngineAtmosphereSkyBoundary=Object.freeze({estimate:estimateAtmosphereSky
 import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
 import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';
+import {createCascadedSunShadowPass} from '../../rhi/cascaded-sun-shadow-pass.mjs';
+import {packCascadedSunShadowReceiver} from '../../engine/render/cascaded-sun-shadow-receiver.mjs';
+import {cameraLocalForSunShadow,createForestSunShadowFocusFrame} from '../../engine/render/forest-sun-shadow-focus.mjs';
 import {packForestCharacterLighting,createForestCharacterShader} from '../../engine/render/forest-character-lighting.mjs';
 import {createSunLensTransmissionWGSL,sunLensLayoutDescriptor,SUN_LENS_PASSES} from '../../shaders/webgpu/sun-lens-transmission.mjs';
 import {createSunLensTransmissionOwner} from '../../rhi/sun-lens-transmission.mjs';
@@ -56,7 +59,8 @@ import './geographic-camera-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});
-window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver});
+window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver,
+ createCascaded:createCascadedSunShadowPass,cascadeReceiver:packCascadedSunShadowReceiver,cameraLocal:cameraLocalForSunShadow,focusFrame:createForestSunShadowFocusFrame});
 window.EngineForestCharacterLighting=Object.freeze({pack:packForestCharacterLighting,shader:createForestCharacterShader});
 window.EngineSceneSettingOverrides=Object.freeze({create:createSceneSettingOverrides});
 registerOverviewReliefSource(window);

@@ -1,10 +1,13 @@
 import {createLocalFogVolumeWGSL} from './local-fog-volume.mjs';
 import {createLocalFogLightingWGSL} from './local-fog-lighting.mjs';
 import {createStaticSunShadowReceiverWGSL} from './static-sun-shadow.mjs';
+import {createCascadedSunShadowReceiverWGSL} from './cascaded-sun-shadow-receiver.mjs';
 /** Analytic extinction and bounded solar single scattering, before optics.
  * Optional real-mesh Sun visibility; no multiple scattering. Alpha exact. */
-export function createLocalFogComposeWGSL({staticSunShadows=false}={}){return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL({staticSunShadows})
- +(staticSunShadows?createStaticSunShadowReceiverWGSL(1):'')+`
+export function createLocalFogComposeWGSL({staticSunShadows=false,cascadedSunShadows=false}={}){
+ if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded fog shadows require static Sun shadows');
+ return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL({staticSunShadows})
+ +(staticSunShadows?(cascadedSunShadows?createCascadedSunShadowReceiverWGSL(1):createStaticSunShadowReceiverWGSL(1)):'')+`
 struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f, optics:vec4f, source:vec4f, reserved:vec4f, };
 @group(0) @binding(0) var<uniform> frame:FogFrame;
 @group(0) @binding(1) var image:texture_2d<f32>;

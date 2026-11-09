@@ -1,0 +1,46 @@
+import {createStaticSunShadowPass} from './static-sun-shadow-pass.mjs';
+
+/** One encoder owns both maps. All original indexed casters enter both draws;
+ * cropping changes the light projection, never the caster geometry list. */
+export async function createCascadedSunShadowPass(device) {
+ const far=await createStaticSunShadowPass(device,{resolution:2048});
+ let near;
+ try{near=await createStaticSunShadowPass(device,{resolution:1024});}
+ catch(error){await far.dispose();throw error;}
+ let pending=null,complete=false,closed=false;
+ return {
+  beginFrame(){
+   if(closed||pending)throw Error('Cascaded Sun shadow closed or pending');
+   far.beginFrame();near.beginFrame();complete=false;
+  },
+  encode(encoder,{geometry,frame,nearFrame=null}={}){
+   if(closed||pending)throw Error('Cascaded Sun shadow closed or already encoded');
+   pending=encoder;
+   const distant=far.encode(encoder,{geometry,frame});
+   const focused=near.encode(encoder,{geometry,frame:nearFrame??{...frame,enabled:false}});
+   complete=true;
+   return Object.freeze({...distant,near:focused});
+  },
+  afterSubmit(encoder){
+   if(!pending||pending!==encoder||!complete)throw Error('Cascaded Sun shadow submission mismatch or incomplete encode');
+   const completions=[];
+   for(const owner of [far,near]){
+    try{completions.push(owner.afterSubmit(encoder));}catch(error){completions.push(Promise.reject(error));}
+   }
+   pending=null;complete=false;
+   return Promise.all(completions);
+  },
+  discard(encoder){
+   if(!pending)return;
+   if(pending!==encoder)throw Error('Cascaded Sun shadow discard mismatch');
+   far.discard(encoder);near.discard(encoder);pending=null;complete=false;
+  },
+  async dispose(){
+   if(pending)throw Error('Submit/discard cascaded Sun shadow encoder before disposal');
+   closed=true;
+   const results=await Promise.allSettled([far.dispose(),near.dispose()]);
+   const errors=results.filter(r=>r.status==='rejected').map(r=>r.reason);
+   if(errors.length)throw new AggregateError(errors,'Cascaded Sun shadow disposal failed');
+  },
+ };
+}

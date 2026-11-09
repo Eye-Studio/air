@@ -142,7 +142,7 @@ test('production host lazily builds map BEFORE actor, Compare off/on once, no in
  const events=[],packets=[],frame={enableSun:0,enableShadows:1,enableAtmosphere:1,proCharacterOutput:{},rasterRigidPending:true};
  const caster={anchor:[0,0,0],axes,bounds:{min:[-5,0,-5],max:[5,10,5]},geometry:[{}],volume:createLocalFogVolume()};
  const pass={forestLightingReady:()=>true,draw(...args){events.push('actor');packets.push(args.at(-1));}};
- const env={frame,characterPass:pass,staticSunCaster:caster,staticSunPass:{encode(encoder,{frame}){events.push('map');return {...frame,view:{}};}},
+ const env={frame,cascadedSunShadows:false,characterPass:pass,staticSunCaster:caster,staticSunPass:{encode(encoder,{frame}){events.push('map');return {...frame,view:{}};}},
   encoder:{},dofMotionCut:false,targets:{state:{},copySceneForCharacter(){}},
   window:{EngineStaticSunShadow:{frame:createStaticSunShadowFrame},EngineForestCharacterLighting:{pack}}};
  const host=new Function(...Object.keys(env),`let staticSunSnapshot=null;${demand}return {${draw}};`)(...Object.values(env));

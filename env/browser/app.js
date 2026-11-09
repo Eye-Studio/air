@@ -1743,6 +1743,7 @@ async function initRHI() {
     orbitalGeometry: Boolean(orbitalRing),
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
     staticSunShadows: ACTIVE_SCENE === 'forest',
+    cascadedSunShadows: ACTIVE_SCENE === 'forest',
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
     characterUploadAdmission: new URLSearchParams(location.search).get('framePerf') === '1'

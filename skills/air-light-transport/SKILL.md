@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest near/far integration: ../../docs/forest-cascade-integration-2026-11-09.md.
+All original indexed casters enter both maps; crop XY only, preserve full Z and
+world frame. Optional224B/320B layouts keep default/native source unchanged.
+Actual forest and character-owner GPU controls pass; fullgame FPS/native
+integration/physical finite-Sun softness and incident diffuse fog light OPEN.
+
 Forest optics/night: ../../docs/forest-optics-selected-2026-11-09.md.
 Per-view medium transmission affects ONLY solar lens tints via16B group2;
 default/native ABI unchanged. Actual output compilation and six lens controls

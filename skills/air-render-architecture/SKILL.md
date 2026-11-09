@@ -11,6 +11,11 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Forest cascades: ../../docs/forest-cascade-integration-2026-11-09.md. Far2048
+and near1024 owners share complete caster list and encoder lifecycle. Keep
+optional224B/320B bindings explicit, not silent default144B/240B resizing.
+Near focus uses F64 origin differences; all consumers borrow both depth maps.
+
 SVG rigid-atlas fallback: ../../docs/static-model-cache-2026-11-09.md.
 Unsupported SVG ImageBitmap uses bounded Image/canvas, with abort/revoke/close
 ownership. Required atlas failures retain HTTP/decode cause; Mac recovery open.
