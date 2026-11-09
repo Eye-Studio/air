@@ -23,9 +23,10 @@ app.26fc93b016.js /character.52b54c4d0b.js. Pushed main+own branch. Local genera
 frontend promoted; trusted HTTPS verification passes this exact new revision.
 Public deployment42673126427 attempt1 failed before build job creation; no logs,
 only skipped dependents. Failed-jobs retry403 (none existed); FULL rerun201.
-Attempt2 currently queued, monitor session10881/external
-.air-agents/forest-grass-deploy-attempt2-watch-20261109.log. No successful new
-publication claimed yet. Keep old a16 production stable until exact verification.
+Attempt2 ALSO failed before any job was created; watcher terminal. No unchanged
+retry. User notified: API cause absent, org runner access403. Public trusted
+HTTPS independently still a16; local new ad1184. See
+docs/forest-grass-delivery-2026-11-09.md. Production publication gate OPEN.
 
 Implementation/evidence/invariants/limits:
 docs/forest-grass-integration-2026-11-09.md.
@@ -66,21 +67,22 @@ at producer-inclusive timing >0 (tiny work quantized zero), NOT declared passing
 Corrected aggregate64 run PASS12cases x16727receivers/errors0, raw output in
 .air-agents/focused-sun-shadow-aggregate64-20261109. Producer-inclusive warm
 median1.245184ms aggregate /0.019456ms normalized is TINY fixture only, not full
-forest. Preserve original failed output. No production shadow fix/FPS acceptance.
+forest. Retained tracked ZIP+recomputed evidence test now PASS; see
+docs/focused-sun-shadow-2026-11-09.md. No production shadow fix/FPS acceptance.
 Do not let this side task block delivering separately accepted dense grass.
 
 ## Rules And Remaining Gates
 
 Browser Use unavailable; no CDP/UI bypass of prior URL policy or invented
 ordinary image/console/FPS acceptance. Cursor breaker CLOSED after paid empty
-timeouts; do not retry unchanged or spawn workers for a ratio. One bounded
-Codex specialists active now. No terminal/tab proliferation.
+timeouts; do not retry unchanged or spawn workers for a ratio. No workers active
+now. All build/test/GPU/deploy handles terminal. No terminal/tab proliferation.
 
 Bound full Node suites --test-concurrency=4; never overlap same-worktree Cargo
 build.rs generation with evidence snapshots. Exact-path staging only; preserve
 many unrelated untracked experiments. Do not copy root .gitattributes wholesale
 into selected (already corrected with scoped3archive rules).
-Fix selected integration doc CLI after build: forest-scene-gpu takes
+Selected integration doc CLI corrected after build: forest-scene-gpu takes
 `<dawn-index.js> <output> dense-grass`, WITHOUT an extra d3d12 argument.
 
 Remaining: actual near-shadow integration/cost, ordinary browser/full-game

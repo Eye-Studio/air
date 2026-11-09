@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Focused near-shadow candidate: ../../docs/focused-sun-shadow-2026-11-09.md.
+World-fixed cropped XY preserves full caster Z, global far fallback and smooth
+blend. Actual indexed fixture12cases/16727receivers passes raw archive checks;
+aggregate64 timestamps avoid quantized-zero false acceptance. Tiny fixture is
+NOT full forest cost. No production bindings/native integration or FPS claim.
+
 Forest optics/night follow-up: ../../docs/forest-optics-and-night-fog-2026-11-09.md.
 Per-view medium transmission affects ONLY solar lens ghosts/streaks through
 optional16B group2, not globalSun/headlamp/scene RGB. Real Pro output compiled
