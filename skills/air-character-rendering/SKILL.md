@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Forest reception: ../../docs/forest-character-receiver-2026-11-09.md.
+Optional240B group1/map; per-fragment world positions, lazy map BEFORE actor,
+analytic Sun-to-fragment fog extinction even shadows OFF. Default/native ABI
+unchanged. Root+selected real-owner D3D12 six controls pass; NOT astronaut/
+ordinary browser/FPS or scattered incident sky/fog irradiance acceptance.
+
 Night/forest follow-up: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
 Remove authored world ambient floors and unconditional material emission;
 clear-air boundary estimate is NOT occluded sky/fog irradiance. Current one-CPU-

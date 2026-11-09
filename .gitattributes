@@ -217,3 +217,4 @@ docs/evidence/resident-prefix-cost-20261109/** -text whitespace=cr-at-eol,-blank
 docs/evidence/static-sun-shadow-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/late-raster-atmosphere-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/rounded-bark-20261109/*.zip -text
+docs/evidence/forest-character-receiver-20261109/*.zip -text

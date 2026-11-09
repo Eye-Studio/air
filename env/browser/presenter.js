@@ -415,6 +415,7 @@
     if (frame.focusDist != null) lighting.focusDist = frame.focusDist;
     if (!sunEnabled(frame)) {
       lighting.sunIntensity = 0;
+      if(lighting.rawDirectSun!=null)lighting.rawDirectSun=0;
     }
     return lighting;
   }
@@ -480,7 +481,7 @@
       return;
     }
     if (timings) timings.rasterViews += 1;
-    rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null, timings);
+    rhi.drawCharacter(draw.state, draw.viewport, draw.lighting, draw.shadow || null, timings, view);
     if (timings) {
       const now = performance.now(); timings.encode += now - start; start = now;
     }

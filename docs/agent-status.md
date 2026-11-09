@@ -10,6 +10,18 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
+- Rounded bark/night selected runtime `4e9fcb9af` committed and pushed to main;
+  Deploy42650558775 SUCCESS/public exact HTTPS and bark PNG verified. Isolated Node
+  3309pass/40skip/0fail, clean151.1s build. Local HTTPS4173 now serves this
+  revision, exact trusted manifest/HTML/bundles/UI verification PASS in
+  `.air-agents/rounded-bark-local-verification-20261109.json`.
+  Root worker Faraday completed/closed optional per-fragment forest map/fog
+  reception plus GPU runner. Coordinator actual root AND selected D3D12 six
+  controls PASS/errors0, flat receiver NOT full astronaut/browser/FPS.
+  Root final6062tests/6024pass/38skip/0fail; selected3355/3315pass/40skip/0fail,
+  plus later archive/receiver7checks. Selected7516b9515 committed, building;
+  not yet pushed/published. See docs/forest-character-receiver-2026-11-09.md.
+
 - Last verified public runtime `9b49fbcd4`, successful deploy `42643763954`;
   see `docs/forest-shadow-selected-release-2026-11-09.md`. Grass/shared ground,
   dryforest/solar fog/tree map/late atmosphere plus earlier PNG/FBX/relief fixes

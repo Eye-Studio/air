@@ -80,6 +80,11 @@
 
     let pipeline = null;
     let proPipeline = null;
+    let forestPipeline = null, forestProPipeline = null, forestLayout = null, forestDummy = null;
+    const forestUniformPool = [];
+    let forestUniformIndex = 0;
+    let forestClosed = false;
+    let forestPreparation = null;
     let shadowPipeline = null;
     let vertexBuffers = [];
     let indexBuffer = null;
@@ -243,6 +248,7 @@
 
     return {
       beginFrame({mappedUploadAllowed = false} = {}) {
+        forestUniformIndex = 0;
         frameUniformIndex = 0;
         frameMappedUploadAllowed = mappedUploadAllowed === true;
         frameMappedDraws = 0;
@@ -269,6 +275,31 @@
         externalMetallicView = views.metallic || null;
         externalRoughnessView = views.roughness || null;
       },
+      prepareForestLighting() {
+        if(forestClosed)return Promise.reject(Error('Forest character closed'));
+        if(forestProPipeline)return Promise.resolve();
+        if(forestPreparation)return forestPreparation;
+        forestPreparation=(async()=>{
+        const layout=device.createBindGroupLayout({entries:[
+          {binding:0,visibility:GPUShaderStage.FRAGMENT,buffer:{type:'uniform',minBindingSize:240}},
+          {binding:1,visibility:GPUShaderStage.FRAGMENT,texture:{sampleType:'depth'}},
+        ]});
+        const module=device.createShaderModule({code:window.EngineForestCharacterLighting.shader(VS_WGSL),label:'forest-character'});
+        const descriptor={layout:device.createPipelineLayout({bindGroupLayouts:[bindGroupLayout,layout]}),
+          vertex:{module,entryPoint:'vsMain',buffers:vertexLayouts},
+          primitive:{topology:'triangle-list',cullMode:'back',frontFace:'cw'},
+          depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'less'}};
+        const pro=await device.createRenderPipelineAsync({...descriptor,
+          fragment:{module,entryPoint:'fsPro',targets:[{format:'rgba16float'},{format:'rgba32float'},{format:'rgba16float'}]}});
+        const mono=proOnly?null:await device.createRenderPipelineAsync({...descriptor,
+          fragment:{module,entryPoint:'fsMain',targets:[{format},{format:'rgba16float'}]}});
+        if(forestClosed)throw Error('Forest character closed during preparation');
+        forestDummy=device.createTexture({size:[1,1],format:'depth32float',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT});
+        forestLayout=layout;forestProPipeline=pro;forestPipeline=mono;
+        })().finally(()=>{forestPreparation=null;});
+        return forestPreparation;
+      },
+      forestLightingReady() { return !forestClosed&&!!forestProPipeline&&(proOnly||!!forestPipeline); },
       async uploadMesh(mesh) {
         await ensurePipeline();
         gpuRemap = mesh.gpuRemap || null;
@@ -339,10 +370,20 @@
       setSceneDepthView(view) {
         focusTextureView = view;
       },
-      draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null) {
+      draw(encoder, textureView, focusView, drawState, viewport, lighting, shadow, proTargets = null, characterDepthView = proTargets?.characterDepthView, timings = null, forestLighting = null) {
         if (!ready || !indexCount || !(proOnly || proTargets ? proPipeline : pipeline) || !lighting) return;
         if (proOnly && !proTargets) throw new Error('Pro-only character surface requires proTargets');
         if (!characterDepthView) throw new Error('Character surface requires its own depth attachment');
+        let forestGroup=null;
+        if(forestLighting&&(proTargets?forestProPipeline:forestPipeline)){
+          if(forestUniformIndex===forestUniformPool.length)forestUniformPool.push(device.createBuffer({size:240,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+          const buffer=forestUniformPool[forestUniformIndex++];
+          device.queue.writeBuffer(buffer,0,forestLighting.packet);
+          forestGroup=device.createBindGroup({layout:forestLayout,entries:[
+            {binding:0,resource:{buffer}},{binding:1,resource:forestLighting.view??forestDummy.createView()},
+          ]});
+          lighting={...lighting,sunIntensity:lighting.rawDirectSun??lighting.sunIntensity};
+        }
         if (uploadPool && frameMappedUploadAllowed && frameMappedDraws++ !== 0) {
           throw new Error('Mapped character upload experiment requires a single view');
         }
@@ -495,8 +536,9 @@
             depthLoadOp: 'clear', depthStoreOp: 'discard',
           },
         });
-        pass.setPipeline(proTargets ? proPipeline : pipeline);
+        pass.setPipeline(forestGroup?(proTargets?forestProPipeline:forestPipeline):(proTargets ? proPipeline : pipeline));
         pass.setBindGroup(0, bindGroup);
+        if(forestGroup)pass.setBindGroup(1,forestGroup);
         pass.setViewport(viewport.x, viewport.y, viewport.width, viewport.height, 0, 1);
         pass.setScissorRect(viewport.x, viewport.y, viewport.width, viewport.height);
         bindVertexStreams(pass);
@@ -505,6 +547,10 @@
         pass.end();
       },
       dispose() {
+        forestClosed=true;
+        forestDummy?.destroy();
+        for(const buffer of forestUniformPool)buffer.destroy();
+        forestUniformPool.length=0;
         uploadPool?.dispose();
         for (const buffer of uniformPool) buffer.destroy();
         uniformPool.length = 0;

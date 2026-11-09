@@ -3073,6 +3073,8 @@ function render(timeMs) {
       lighting = {
         sunDir: charSunDirNorm,
         sunIntensity: sunLit,
+        // Receiver-ready route excludes BOTH CPU box/anchor shadow factors.
+        rawDirectSun: enableSun ? sunIntensity * sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) : 0,
         // sunLit already contains local shadow visibility.
         sunShadow: 1,
         ambient: worldAmbient,

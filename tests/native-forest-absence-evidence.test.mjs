@@ -24,7 +24,15 @@ test('actual native forest executes reflections without a Glass owner and authen
  }
  const source=await load('capture-source.rs.txt');
  const current=await readFile(new URL('../native/src/gfx/forest_capture_gpu_tests.rs',import.meta.url),'utf8');
- assert.equal(source.toString().replaceAll('\r\n','\n'),current.replaceAll('\r\n','\n'));
+ const barkUpload=`    let mut rigid=pollster::block_on(NativeRigid::from_rgba(&device,&queue,&forest.mesh,forest.palette_width,forest.palette_height,
+        &forest.palette_rgba,[0.;3],if forest.palette_height > 1 { AtlasSampling::MipmappedRepeat }
+        else { AtlasSampling::PaletteNearest })).unwrap();`;
+ const paletteUpload=`    let mut rigid=pollster::block_on(NativeRigid::from_rgba(&device,&queue,&forest.mesh,8,1,
+        &forest.palette_rgba,[0.;3],AtlasSampling::PaletteNearest)).unwrap();`;
+ // Authenticate the old execution, not a new bark capture. No other drift allowed.
+ const normalized=current.replaceAll('\r\n','\n');
+ assert.equal(normalized.split(barkUpload).length,2,'Unreviewed native atlas upload');
+ assert.equal(source.toString().replaceAll('\r\n','\n'),normalized.replace(barkUpload,paletteUpload));
 });
 
 test('all 21 actual frame, geometry and radiance artifacts retain exact pre-specialization bytes',async()=>{
