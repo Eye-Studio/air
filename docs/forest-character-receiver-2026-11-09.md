@@ -34,3 +34,12 @@ Selected full Node suite:3355tests/3315pass/40skip/0fail. The subsequently
 added archive test plus six receiver checks pass7/7 separately. Research full
 suite:6062tests/6024pass/38skip/0fail after exact old native-palette source
 restoration in historical evidence, without changing archived bytes or hashes.
+
+## Delivery
+
+Runtime7516b9515 is published. Deploy42653845713 SUCCESS, build129286959503 and
+deploy129289361191. Public trusted HTTPS manifest/HTML/bundle/UI verification
+PASS: `.air-agents/forest-character-public-verification-20261109.json` in the
+coordinator workspace. Local clean147.8s build also verifies on HTTPS4173.
+No ordinary browser image/console/FPS claim follows from deployment. Do not
+repeat this successful release or Telegram/network-test messages.
