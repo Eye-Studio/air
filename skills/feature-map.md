@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Point-sky geometry lifetime: `docs/point-sky-geometry-reuse-2026-11-09.md`.
+Pure exact dependency keys and bounded shared GPU producer, changedSun23A/B/A
+image/lifetime controls. Stable component ratio.0772; early trendFAIL retained.
+Not scene/default/native activation or moving-world/spatial/FPS acceptance.
 Staged point sky: `docs/point-sky-query-2026-11-09.md`.
 Five shared WGSL stages/body-query ABI; actual fullrelief16image agreement and
 three omission/tag rejects. Process exits correctly;~19ms diagnostic producer

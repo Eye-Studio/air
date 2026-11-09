@@ -191,3 +191,5 @@ docs/evidence/sky-indirect-integration-20261109/** -text whitespace=cr-at-eol,-b
 docs/evidence/borrowed-sky-relief-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/borrowed-sky-control-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/point-sky-query-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/point-sky-reuse-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/point-sky-reuse-unstable-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

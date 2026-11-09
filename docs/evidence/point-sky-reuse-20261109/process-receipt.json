@@ -1,0 +1,9 @@
+{
+  "ownedPid": 18580,
+  "exitCode": 0,
+  "elapsedSeconds": 7.8812065,
+  "processAccepted": true,
+  "componentTimingAccepted": true,
+  "fullSceneAccepted": false,
+  "scope": "Fixed immutable geometry and changing Sun. Matched staged-owner A/B/A including resets and phase inspection, excluding CPU encoding/compile/readback. Driver cache not cleared."
+}

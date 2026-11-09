@@ -1,0 +1,946 @@
+{
+  "executionPassed": true,
+  "errors": [],
+  "compileRecords": [
+    {
+      "label": "point-sky-firstGather",
+      "ms": 16.87519999999995,
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd"
+    },
+    {
+      "label": "point-sky-firstRoot",
+      "ms": 5887.9368,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    {
+      "label": "point-sky-volumeGather",
+      "ms": 43.04410000000007,
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba"
+    },
+    {
+      "label": "point-sky-resolve",
+      "ms": 34.71149999999943,
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359"
+    }
+  ],
+  "records": [
+    {
+      "name": "sun-0",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 21.561344,
+      "variantMs": 1.048576,
+      "afterMs": 18.939904
+    },
+    {
+      "name": "sun-1",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 18.939904,
+      "variantMs": 1.114112,
+      "afterMs": 18.874368
+    },
+    {
+      "name": "sun-2",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 20.054016,
+      "variantMs": 1.835008,
+      "afterMs": 19.33312
+    },
+    {
+      "name": "sun-3",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 19.070976,
+      "variantMs": 1.245184,
+      "afterMs": 18.939904
+    },
+    {
+      "name": "sun-4",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 4.653056,
+      "variantMs": 0.196608,
+      "afterMs": 2.62144
+    },
+    {
+      "name": "sun-5",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.424832,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "name": "sun-6",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "sun-7",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.424832,
+      "variantMs": 0.196608,
+      "afterMs": 2.490368
+    },
+    {
+      "name": "sun-8",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.29376,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "name": "sun-9",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "name": "sun-10",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.555904,
+      "variantMs": 0.393216,
+      "afterMs": 2.555904
+    },
+    {
+      "name": "sun-11",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "sun-12",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.424832,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "sun-13",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.29376,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "sun-14",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.359296,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "sun-15",
+      "reused": [
+        false,
+        true,
+        false
+      ],
+      "beforeMs": 2.555904,
+      "variantMs": 0.393216,
+      "afterMs": 2.555904
+    },
+    {
+      "name": "camera-height",
+      "reused": [
+        false,
+        false,
+        false
+      ],
+      "beforeMs": 2.424832,
+      "variantMs": 2.424832,
+      "afterMs": 2.424832
+    },
+    {
+      "name": "config-origin",
+      "reused": [
+        false,
+        false,
+        false
+      ],
+      "beforeMs": 2.62144,
+      "variantMs": 2.555904,
+      "afterMs": 2.490368
+    },
+    {
+      "name": "terrain-epoch",
+      "reused": [
+        false,
+        false,
+        false
+      ],
+      "beforeMs": 2.555904,
+      "variantMs": 2.555904,
+      "afterMs": 3.014656
+    },
+    {
+      "name": "relief-buffer",
+      "reused": [
+        false,
+        false,
+        false
+      ],
+      "beforeMs": 2.555904,
+      "variantMs": 2.555904,
+      "afterMs": 2.490368
+    },
+    {
+      "name": "origin-f64",
+      "reused": [
+        false,
+        false,
+        false
+      ],
+      "beforeMs": 2.555904,
+      "variantMs": 2.490368,
+      "afterMs": 2.490368
+    }
+  ],
+  "pairs": [
+    {
+      "role": "geometry-reuse",
+      "cohort": 0,
+      "referenceRole": "full",
+      "beforeMs": 21.561344,
+      "variantMs": 1.048576,
+      "afterMs": 18.939904
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 1,
+      "referenceRole": "full",
+      "beforeMs": 18.939904,
+      "variantMs": 1.114112,
+      "afterMs": 18.874368
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 2,
+      "referenceRole": "full",
+      "beforeMs": 20.054016,
+      "variantMs": 1.835008,
+      "afterMs": 19.33312
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 3,
+      "referenceRole": "full",
+      "beforeMs": 19.070976,
+      "variantMs": 1.245184,
+      "afterMs": 18.939904
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 4,
+      "referenceRole": "full",
+      "beforeMs": 4.653056,
+      "variantMs": 0.196608,
+      "afterMs": 2.62144
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 5,
+      "referenceRole": "full",
+      "beforeMs": 2.424832,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 6,
+      "referenceRole": "full",
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.424832
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 7,
+      "referenceRole": "full",
+      "beforeMs": 2.424832,
+      "variantMs": 0.196608,
+      "afterMs": 2.490368
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 8,
+      "referenceRole": "full",
+      "beforeMs": 2.29376,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 9,
+      "referenceRole": "full",
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.359296
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 10,
+      "referenceRole": "full",
+      "beforeMs": 2.555904,
+      "variantMs": 0.393216,
+      "afterMs": 2.555904
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 11,
+      "referenceRole": "full",
+      "beforeMs": 2.359296,
+      "variantMs": 0.131072,
+      "afterMs": 2.424832
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 12,
+      "referenceRole": "full",
+      "beforeMs": 2.424832,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 13,
+      "referenceRole": "full",
+      "beforeMs": 2.29376,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 14,
+      "referenceRole": "full",
+      "beforeMs": 2.359296,
+      "variantMs": 0.196608,
+      "afterMs": 2.424832
+    },
+    {
+      "role": "geometry-reuse",
+      "cohort": 15,
+      "referenceRole": "full",
+      "beforeMs": 2.555904,
+      "variantMs": 0.393216,
+      "afterMs": 2.555904
+    }
+  ],
+  "summaries": [
+    {
+      "role": "geometry-reuse",
+      "pairs": [
+        {
+          "role": "geometry-reuse",
+          "cohort": 0,
+          "referenceRole": "full",
+          "beforeMs": 21.561344,
+          "variantMs": 1.048576,
+          "afterMs": 18.939904,
+          "referenceMs": 20.250624,
+          "drift": 0.12944983818770225,
+          "ratio": 0.05177993527508091,
+          "stationary": false
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 1,
+          "referenceRole": "full",
+          "beforeMs": 18.939904,
+          "variantMs": 1.114112,
+          "afterMs": 18.874368,
+          "referenceMs": 18.907136,
+          "drift": 0.003466204506065754,
+          "ratio": 0.05892547660311958,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 2,
+          "referenceRole": "full",
+          "beforeMs": 20.054016,
+          "variantMs": 1.835008,
+          "afterMs": 19.33312,
+          "referenceMs": 19.693568,
+          "drift": 0.03660565723793676,
+          "ratio": 0.09317803660565724,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 3,
+          "referenceRole": "full",
+          "beforeMs": 19.070976,
+          "variantMs": 1.245184,
+          "afterMs": 18.939904,
+          "referenceMs": 19.00544,
+          "drift": 0.006896551724138098,
+          "ratio": 0.06551724137931035,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 4,
+          "referenceRole": "full",
+          "beforeMs": 4.653056,
+          "variantMs": 0.196608,
+          "afterMs": 2.62144,
+          "referenceMs": 3.6372480000000005,
+          "drift": 0.5585585585585585,
+          "ratio": 0.05405405405405405,
+          "stationary": false
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 5,
+          "referenceRole": "full",
+          "beforeMs": 2.424832,
+          "variantMs": 0.131072,
+          "afterMs": 2.359296,
+          "referenceMs": 2.392064,
+          "drift": 0.027397260273972525,
+          "ratio": 0.0547945205479452,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 6,
+          "referenceRole": "full",
+          "beforeMs": 2.359296,
+          "variantMs": 0.131072,
+          "afterMs": 2.424832,
+          "referenceMs": 2.392064,
+          "drift": 0.027397260273972525,
+          "ratio": 0.0547945205479452,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 7,
+          "referenceRole": "full",
+          "beforeMs": 2.424832,
+          "variantMs": 0.196608,
+          "afterMs": 2.490368,
+          "referenceMs": 2.4576000000000002,
+          "drift": 0.02666666666666677,
+          "ratio": 0.07999999999999999,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 8,
+          "referenceRole": "full",
+          "beforeMs": 2.29376,
+          "variantMs": 0.131072,
+          "afterMs": 2.359296,
+          "referenceMs": 2.3265279999999997,
+          "drift": 0.028169014084507157,
+          "ratio": 0.056338028169014086,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 9,
+          "referenceRole": "full",
+          "beforeMs": 2.359296,
+          "variantMs": 0.131072,
+          "afterMs": 2.359296,
+          "referenceMs": 2.359296,
+          "drift": 0,
+          "ratio": 0.05555555555555555,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 10,
+          "referenceRole": "full",
+          "beforeMs": 2.555904,
+          "variantMs": 0.393216,
+          "afterMs": 2.555904,
+          "referenceMs": 2.555904,
+          "drift": 0,
+          "ratio": 0.15384615384615385,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 11,
+          "referenceRole": "full",
+          "beforeMs": 2.359296,
+          "variantMs": 0.131072,
+          "afterMs": 2.424832,
+          "referenceMs": 2.392064,
+          "drift": 0.027397260273972525,
+          "ratio": 0.0547945205479452,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 12,
+          "referenceRole": "full",
+          "beforeMs": 2.424832,
+          "variantMs": 0.196608,
+          "afterMs": 2.424832,
+          "referenceMs": 2.424832,
+          "drift": 0,
+          "ratio": 0.08108108108108109,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 13,
+          "referenceRole": "full",
+          "beforeMs": 2.29376,
+          "variantMs": 0.196608,
+          "afterMs": 2.424832,
+          "referenceMs": 2.3592959999999996,
+          "drift": 0.055555555555555594,
+          "ratio": 0.08333333333333334,
+          "stationary": false
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 14,
+          "referenceRole": "full",
+          "beforeMs": 2.359296,
+          "variantMs": 0.196608,
+          "afterMs": 2.424832,
+          "referenceMs": 2.392064,
+          "drift": 0.027397260273972525,
+          "ratio": 0.08219178082191782,
+          "stationary": true
+        },
+        {
+          "role": "geometry-reuse",
+          "cohort": 15,
+          "referenceRole": "full",
+          "beforeMs": 2.555904,
+          "variantMs": 0.393216,
+          "afterMs": 2.555904,
+          "referenceMs": 2.555904,
+          "drift": 0,
+          "ratio": 0.15384615384615385,
+          "stationary": true
+        }
+      ],
+      "stablePairs": 13,
+      "totalPairs": 16,
+      "timingAccepted": false,
+      "referenceTrend": 3.4189189189189193,
+      "medianRatio": 0.06551724137931035,
+      "medianReferenceMs": 2.424832
+    }
+  ],
+  "beforeDispose": {
+    "full": {
+      "ready": true,
+      "closed": false,
+      "deviceLost": false,
+      "failure": null,
+      "geometryEntries": 2,
+      "frameSlots": 2,
+      "geometryBuilds": 43,
+      "reuses": 0,
+      "pendingEncoders": 0,
+      "liveTickets": 0,
+      "errors": []
+    },
+    "cached": {
+      "ready": true,
+      "closed": false,
+      "deviceLost": false,
+      "failure": null,
+      "geometryEntries": 2,
+      "frameSlots": 1,
+      "geometryBuilds": 6,
+      "reuses": 16,
+      "pendingEncoders": 0,
+      "liveTickets": 0,
+      "errors": []
+    }
+  },
+  "afterDispose": {
+    "full": {
+      "ready": false,
+      "closed": true,
+      "deviceLost": false,
+      "failure": null,
+      "geometryEntries": 0,
+      "frameSlots": 0,
+      "geometryBuilds": 43,
+      "reuses": 0,
+      "pendingEncoders": 0,
+      "liveTickets": 0,
+      "errors": []
+    },
+    "cached": {
+      "ready": false,
+      "closed": true,
+      "deviceLost": false,
+      "failure": null,
+      "geometryEntries": 0,
+      "frameSlots": 0,
+      "geometryBuilds": 6,
+      "reuses": 16,
+      "pendingEncoders": 0,
+      "liveTickets": 0,
+      "errors": []
+    }
+  },
+  "fullSceneAccepted": false,
+  "scope": "Actual staged owner A/B/A: changed Sun versus exact geometry reuse and explicit invalidation controls. Fixed scene residency, no spatial/camera-motion/full-scene/native/FPS acceptance.",
+  "pins": {
+    "inspect.wgsl": {
+      "bytes": 11758,
+      "sha256": "7c9372e76bda70f3ab9f6577d23495612461db8a598f0e9ccf39351725473af3"
+    },
+    "config.bin": {
+      "bytes": 64,
+      "sha256": "0bcb9506034601a76bf42aa620c63d9dc25ddbc1f31aec065de24f93aea171d9"
+    },
+    "firstGather.wgsl": {
+      "bytes": 13013,
+      "sha256": "9eab61401d2e0ce15efd19f34e5fc9c89cddc81f9a20ee19175e498fabf83ecd"
+    },
+    "firstRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "volumeGather.wgsl": {
+      "bytes": 16253,
+      "sha256": "8a8f2c28a0cdefb35baac79e9c92d0647c36ac4eddcdaebcb03f75941e0d67ba"
+    },
+    "volumeRoot.wgsl": {
+      "bytes": 53668,
+      "sha256": "407d33adf7ab6ed7d3c711d20f3ca150d8af44e37db3912647ecd560c1ee7683"
+    },
+    "resolve.wgsl": {
+      "bytes": 19820,
+      "sha256": "1a8577fd9de107aa1e0bd9dd65779113ed614f4b583cc7efb18c029d58e0a359"
+    },
+    "source-engine__render__point-sky-geometry-key.mjs": {
+      "bytes": 11069,
+      "sha256": "d8d3fccfee2f3070acb9d087bb02c3bf6fab1eaf9c22e24611447df9c8eaaae9"
+    },
+    "source-rhi__webgpu-point-sky-producer.mjs": {
+      "bytes": 10438,
+      "sha256": "9a9cd84adeeb93fc915338e6643a5eae5a697bed09ae593de1dc6d6d5cc40bdd"
+    },
+    "source-tools__point-sky-reuse-gpu.mjs": {
+      "bytes": 12675,
+      "sha256": "35adaa7e5fe8d5db4fb959305d4097a8bf4989b5154883dde573cec8d090907d"
+    },
+    "sun-0-frame.bin": {
+      "bytes": 512,
+      "sha256": "51d3e23d669cef0b4ede97f335cc700299f41fc99a9dcc6f47dc9c4ce673461f"
+    },
+    "sun-0-images.bin": {
+      "bytes": 98304,
+      "sha256": "f206e988abb677b2f919ee7805d0fe4cb8de2c0383a958307f0e31cade935e34"
+    },
+    "sun-0-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "e18202de159397ca9b194339b019b6cf3e72153b15114667798720970b429dfc"
+    },
+    "sun-1-frame.bin": {
+      "bytes": 512,
+      "sha256": "2a6a965bb0e8401bec4f48ec5a5a142a785f4977712dbc5ef74895ed32919384"
+    },
+    "sun-1-images.bin": {
+      "bytes": 98304,
+      "sha256": "3d31b7a9a1bd3bb3e3d3b7458e89d78fa7250c591291057a157250e199568301"
+    },
+    "sun-1-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "3a0f066259c214340c0aa973aa715eb36f988723e889e93108bbc27789bcb55c"
+    },
+    "sun-2-frame.bin": {
+      "bytes": 512,
+      "sha256": "683003bf9644dcc417328f519d5b5d051319ec67bb13e5c93806752b1d3d4156"
+    },
+    "sun-2-images.bin": {
+      "bytes": 98304,
+      "sha256": "966797e551fe5c11de0a6163ff7966bfa089b35825a8f3a23a1ba50e19683eb8"
+    },
+    "sun-2-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "4fbcc58b7d60780d7bba88d562ba4033b54061ba00d937eae2452738ddd425dc"
+    },
+    "sun-3-frame.bin": {
+      "bytes": 512,
+      "sha256": "3761d306a666930caab2501b5bb00aeebe7331b3c4af6f7e5125d4e390bc0400"
+    },
+    "sun-3-images.bin": {
+      "bytes": 98304,
+      "sha256": "71676d657c177ac07356791a747d134ef52c1f207b1f8814d8993cc7fbe5d66a"
+    },
+    "sun-3-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "c22a0ce3cea17807c08f6e624b1bbcd3b849a94f626909a883f9b5355ddbbdf8"
+    },
+    "sun-4-frame.bin": {
+      "bytes": 512,
+      "sha256": "9b59ddecdc6f463db85a277f49d7375e4b1f6def151c150be2d0e062ab71433c"
+    },
+    "sun-4-images.bin": {
+      "bytes": 98304,
+      "sha256": "a3bd5af37bc0b1d479f0765f1f9fdeda399f070b7f7e836c337b044bdf3704c3"
+    },
+    "sun-4-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "62e81bee8a69e7af68abe4e5cf451620352e6c07cc1023d42b074e9ebd55eefc"
+    },
+    "sun-5-frame.bin": {
+      "bytes": 512,
+      "sha256": "71136bbd8e340de080966ac3a0fdfba53348aca2b43439227c1ad9360689501c"
+    },
+    "sun-5-images.bin": {
+      "bytes": 98304,
+      "sha256": "3a5fde04c56df768e6dc9f5fe693cb8d24fed6bd26a15224cb48d5a17eed45d6"
+    },
+    "sun-5-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "98d947975f87999bb5954d2deec86eef714d87b9bd35a814387d806f94548845"
+    },
+    "sun-6-frame.bin": {
+      "bytes": 512,
+      "sha256": "5bef87602bd79a2d48f89f39a9f5f2dd2a2a8f5aa56e1c37890a6f0338caa8be"
+    },
+    "sun-6-images.bin": {
+      "bytes": 98304,
+      "sha256": "00655fdf237591042e7f2d297777b13fa192b015ece7677e750eb1bdbfdebd75"
+    },
+    "sun-6-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "4c85e67d20b65f1754a44acb37e580be8235c74431d2a949ed9725d84faa11f9"
+    },
+    "sun-7-frame.bin": {
+      "bytes": 512,
+      "sha256": "4d7f7b61e3310dbf55c5e401099bdbcaade8d3cc8074605893df07996db53441"
+    },
+    "sun-7-images.bin": {
+      "bytes": 98304,
+      "sha256": "2136f4ef3ac13479bd35ce7624a702784e074abd0333493c1f7f0276a558137b"
+    },
+    "sun-7-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "c6a72bad4b6750ab494567f07317d433d8a99197946fb8a480360ff0ec54a821"
+    },
+    "sun-8-frame.bin": {
+      "bytes": 512,
+      "sha256": "5e0a21a68f7e21137cef58c959041769192ec4b6a32dc890f5f6717006436f64"
+    },
+    "sun-8-images.bin": {
+      "bytes": 98304,
+      "sha256": "a732700f7876df583f95bc26ec6aeb33c537e1f9dce783576e0517950a61d7b3"
+    },
+    "sun-8-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "b43f4ecd89c3f8eacdecaa06d61bb085fdeb463b63c2261176130003aae6f4bf"
+    },
+    "sun-9-frame.bin": {
+      "bytes": 512,
+      "sha256": "bd087f6577a8a5096227cb47613b53c7ab41961f50d26c8b77e7a62c93cd05a4"
+    },
+    "sun-9-images.bin": {
+      "bytes": 98304,
+      "sha256": "2273ebab350f92e211847af4e313813a550e61f221525f39732c9a77ef01be6c"
+    },
+    "sun-9-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "8f508e8f2a1f7c7732ec33c74a540564e79e2988a5a3a3d2575b3b044235af68"
+    },
+    "sun-10-frame.bin": {
+      "bytes": 512,
+      "sha256": "15e8a89d90a62763509c25ad38f6cf822a7014f15ce31845010baa33c32cab6c"
+    },
+    "sun-10-images.bin": {
+      "bytes": 98304,
+      "sha256": "f3dbf77a220cd609b523a8009dc88a3d9943ff646cd9eb1409d59a2e48b7947d"
+    },
+    "sun-10-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "cfd29ed0872d1bf55093cd85255e8165999604a94d7d58d9540a259a5ff834de"
+    },
+    "sun-11-frame.bin": {
+      "bytes": 512,
+      "sha256": "d50f2a0dd6bc36fecc840a5f2b847a332996e8ffbbeb9105eaaef51d41aca2a3"
+    },
+    "sun-11-images.bin": {
+      "bytes": 98304,
+      "sha256": "edfd676baf81d47763385b37c811b5c182c7599b110340bf1c8f37c61ee51941"
+    },
+    "sun-11-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "896177d213d2e784bff9863dedac787c1354091c48ecef1b8bf8dce9322b14b8"
+    },
+    "sun-12-frame.bin": {
+      "bytes": 512,
+      "sha256": "5cb90b4709d2111305a052b9418acf43f573cb7528d029564f3b1ac639486e72"
+    },
+    "sun-12-images.bin": {
+      "bytes": 98304,
+      "sha256": "670a074208918dca83348a1a58a595cdba3031ae0d764e79bc017df3c230c148"
+    },
+    "sun-12-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "19f93e6e9df140e72cbab7439fca6decece5735d34ee644cadc963daae159f84"
+    },
+    "sun-13-frame.bin": {
+      "bytes": 512,
+      "sha256": "ca76d3b2344fb917ea9e8cd3675fa1f52815950259a0003dfbf08e37e03958d9"
+    },
+    "sun-13-images.bin": {
+      "bytes": 98304,
+      "sha256": "9684e6d898b6cfac11348b0d377edc2c2ac1c3cf4d7d9c008bbbdbbcbb4a7219"
+    },
+    "sun-13-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "9b80c2a2188481d6d9db6d3a1cbdd637a2c9a06231d5017ed646c6f6412bec45"
+    },
+    "sun-14-frame.bin": {
+      "bytes": 512,
+      "sha256": "b8470901af1908f44c18cb9cd59a442582ced4da831b0f4cedce334aa773d5ca"
+    },
+    "sun-14-images.bin": {
+      "bytes": 98304,
+      "sha256": "28bc7796cab50f4e1619de48ff79b8b0117a61b111e1308b8e11ae5725ce495b"
+    },
+    "sun-14-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "5fd3b12bf83ca51c03923b60c7abca1e0980c9d072cd64426d13f92e719c0be2"
+    },
+    "sun-15-frame.bin": {
+      "bytes": 512,
+      "sha256": "75a9f0a10b3cc8036df0a8a7072b2045d2ba1936cd5ce0ea09833acc598cce31"
+    },
+    "sun-15-images.bin": {
+      "bytes": 98304,
+      "sha256": "541a3bc8ee8e1cfeeefe8ceee2bfff693e62e692d9d405d36fb8437963d18387"
+    },
+    "sun-15-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "14b0da0c22f2ab06bdf1b498649d7d9770b020b5babd2a873203ad8186b7a7db"
+    },
+    "camera-height-frame.bin": {
+      "bytes": 512,
+      "sha256": "dbf538cdf3ec9d52d57036d66b7f7aa9f390f0931b695e28afb0040a5bd2add4"
+    },
+    "camera-height-images.bin": {
+      "bytes": 98304,
+      "sha256": "5c2e0dec3b82fdd86d8a494ea0bd8e7433118c543c9f5ab36972b50ff7052535"
+    },
+    "camera-height-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "ef1995933187e8ca02ae76109c62c3db0aecffaa12117dc9bda59dbaa867e8bb"
+    },
+    "config-origin-frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "config-origin-images.bin": {
+      "bytes": 98304,
+      "sha256": "e3023f94651baa2cee666ff2bcebc19daa262a4eb54553743b93e6bdd7270e37"
+    },
+    "config-origin-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "3302c0b2ee90cffecb8ec4e7cff751d9d67da6a3e234a9d4561d1a38ccf986e3"
+    },
+    "terrain-epoch-frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "terrain-epoch-images.bin": {
+      "bytes": 98304,
+      "sha256": "cb578a8fb4674120ab7a63407192746d2c462fcaa295a17bd77a0d08e9017ff2"
+    },
+    "terrain-epoch-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "a34aedc6f52ebac89f0bc11e1c24a8c09c359d32a9c80e33bc2d916d0fa864d3"
+    },
+    "relief-buffer-frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "relief-buffer-images.bin": {
+      "bytes": 98304,
+      "sha256": "cb578a8fb4674120ab7a63407192746d2c462fcaa295a17bd77a0d08e9017ff2"
+    },
+    "relief-buffer-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "899d31e2d4c0581fc067717d814dd3399d988179c970a9cc11ce43d1b529a9af"
+    },
+    "origin-f64-frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "origin-f64-images.bin": {
+      "bytes": 98304,
+      "sha256": "cb578a8fb4674120ab7a63407192746d2c462fcaa295a17bd77a0d08e9017ff2"
+    },
+    "origin-f64-timestamps.bin": {
+      "bytes": 48,
+      "sha256": "038b1339c2e29bcaeb1ea2e4569026c2872b5aba1174556a90381f107f562b08"
+    }
+  }
+}

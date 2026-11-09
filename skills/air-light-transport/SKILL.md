@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact Sun-only reuse: `../../docs/point-sky-geometry-reuse-2026-11-09.md`.
+Geometry key excludes Sun only after validating actual root uniform reads;
+camera/config/origin/source/residency/buffer changes rebuild. Real GPU full/reuse/
+full images exact across16Sun changes,2xintensity response and5invalidations.
+Warmed diagnostic component2.097->.164ms, not fullframeFPS. Dynamic camera/
+terrain frames still rebuild. Field spatial/globalrelief qualification and
+actual scene upload epochs remain required; never reuse stale radiance.
+
 Point-sky decomposition: `../../docs/point-sky-query-2026-11-09.md`.
 Shared point prefix/optical-depth/phase-free source split into gather/root/gather/
 sameRoot/resolve. Actual16outputs vs canonical maxrelative5.16e-7; omission/tag

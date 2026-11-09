@@ -1,0 +1,9 @@
+{
+  "ownedPid": 11956,
+  "exitCode": 0,
+  "elapsedSeconds": 7.2460382,
+  "processAccepted": true,
+  "componentTimingAccepted": false,
+  "fullSceneAccepted": false,
+  "scope": "Numerics and lifetime controls passed, but reference trend failed. Retain failed timing; do not promote its speed ratio. The later accepted probe declares 64 warm executions."
+}

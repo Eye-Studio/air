@@ -29,6 +29,22 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Exact geometry lifetime: docs/point-sky-geometry-reuse-2026-11-09.md. Previous
+goal PROGRESS ed14305aa pushed split query graph. New pure closed-contract
+geometry keys +actual shared bounded producer2geometry/3frames, sameencoder/
+postsubmit reuse, exact invalidation including GPU buffers, discard/fence/loss.
+Actual child18580 exit0/7.881s/errors0;23full/reuse/full images exact across
+16changedSun,2intensity and5invalidation controls.64declaredwarm executions,
+14/16stablepairs, reference trend.015625, ratio.07720;2.097ms reference/.16384ms
+cached stable median. Component spans include resets+inspection, NOT gameFPS.
+Initial shortwarm11956 exited0 but trend3.4189FAILED; retained separately, no
+unchanged retry or weaker gate. Cached6builds/81reuses,2entries/1slot, allretired.
+FullNode5566PASS/38skip/0fail118.910s then15focusedPASS. Worker/reviewer done;
+no currentfrontendbuild/native/ordinarybrowser/FPS/defaultactivation/proddeploy.
+NEXT connect actual upload epochs and frontend compiler/lifetime, qualify real
+globalrelief spatial receivers before scene activation. Camera/reference and
+residency changes rebuild exactly. Full goal remains ACTIVE/all gates intact.
+
 Staged point sky: docs/point-sky-query-2026-11-09.md. Previous goal PROGRESS
 7603bd703 pushed borrowed scene API+deadline evidence. New shared five-stage
 builder reuses exact body root kernel, no terrain calls in integrator/gathers.

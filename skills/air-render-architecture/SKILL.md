@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Exact geometry lifetime: `../../docs/point-sky-geometry-reuse-2026-11-09.md`.
+Private program/key tokens validate root read contract and snapshot F32 config/
+reference plus F64 origin and immutable storage epochs; GPU buffers also match.
+Shared bounded producer2geometry/3frames, sameencoder prefix reuse, postsubmit
+queue reuse, fence pins, discard rebuild and loss quarantine. Host MUST advance
+epochs on byte writes and retain borrowed storage; view is current-submission.
+Actual changedSun23A/B/A records exact; stable component ratio.0772 after64warm,
+14/16stable, rejected early trend retained. No game/native/spatial/FPS activation.
+
 Staged point sky: `../../docs/point-sky-query-2026-11-09.md`.
 Five shared stages, one exact body-query kernel reused for view/Sun roots;
 real borrowed G0, typed manifest binds, no traversal in gathers/resolve. Actual
