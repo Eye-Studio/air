@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Frame-local sky producer: `../../docs/frame-sky-field-2026-11-09.md`.
+prepare outside frame; stage immutable bounded slots; encode bake BEFORE obtaining
+consumer group, share across eyes; submit before ticket.submitted fence. Encoded
+abort requires matching discarded encoder; failed fences quarantine until loss.
+Default3slots,32KiB each, no cancellation on changing frame Sun/anchor. Actual
+D3D12 changing-Sun sequence retires3/3, not native/frontend/FPS acceptance.
+
 Sky integration next gate: `../../docs/indirect-cost-profile-2026-11-09.md`.
 The asynchronous field owner exact-keys anchor/Sun, clears current on set and
 publishes after completion. Do not assume set-every-moving-frame supplies a

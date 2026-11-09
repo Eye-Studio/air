@@ -1,0 +1,303 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual same-encoder frame sky bake and exact/guarded lookup across seven Sun regimes and sampled 32m house grid. No scene graph/native/frontend/FPS or universal spatial-domain acceptance.",
+  "storage": "Exact raw identities, gzip storage deduplicated across four explicit runs.",
+  "artifacts": {
+    "fixture.json": {
+      "file": "../blobs/14087e5432d3ece756dbe52c8ce9e6449ccf0abd28506def63ce607dd64e51cc.gz",
+      "bytes": 170961,
+      "sha256": "14087e5432d3ece756dbe52c8ce9e6449ccf0abd28506def63ce607dd64e51cc",
+      "compressed": true,
+      "storedBytes": 57250,
+      "storedSha256": "80fd79fe0398c5e391ff509b90d0ce3edd0aa214cf3efe61568f6bfa805c5b60"
+    },
+    "source-tools__frame-sky-domain-gpu.mjs": {
+      "file": "../blobs/c243b5d4c6d7f2e6dd831d4025462ae035e6529cfce9417cc8f9ce34c42f9472.gz",
+      "bytes": 11493,
+      "sha256": "c243b5d4c6d7f2e6dd831d4025462ae035e6529cfce9417cc8f9ce34c42f9472",
+      "compressed": true,
+      "storedBytes": 4221,
+      "storedSha256": "325ed4a2bb581e4ae39bfbefa142901929c31a4232fb475724e00ded3e5450f7"
+    },
+    "source-rhi__webgpu-frame-sky-field.mjs": {
+      "file": "../blobs/5a2541fd4f8e37dd4b13468caaee685a81495bc838ba1e8508927a1c6b32ac83.gz",
+      "bytes": 9491,
+      "sha256": "5a2541fd4f8e37dd4b13468caaee685a81495bc838ba1e8508927a1c6b32ac83",
+      "compressed": true,
+      "storedBytes": 2999,
+      "storedSha256": "17dd907ef34c0348a164543404493800cbc5452d84b0d9261fae484cb05ccdda"
+    },
+    "source-tools__helpers__sky-field-domain-fixture.mjs": {
+      "file": "../blobs/ef1887d3ecd53af496b879eeb982aa0021bb451ac88ef9fb5af0c5118caeb7f1.gz",
+      "bytes": 9635,
+      "sha256": "ef1887d3ecd53af496b879eeb982aa0021bb451ac88ef9fb5af0c5118caeb7f1",
+      "compressed": true,
+      "storedBytes": 3403,
+      "storedSha256": "8c3c508c399c393b8d1bd35d593640d26de784d2258dd5e9508054aceb43daa3"
+    },
+    "exact.wgsl": {
+      "file": "../blobs/7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5.gz",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "compressed": true,
+      "storedBytes": 9620,
+      "storedSha256": "5e927dbbd657b3d2fd82467567d4ecd6338a528f3929c5c0679bb7d3284a0cb2"
+    },
+    "lookup.wgsl": {
+      "file": "../blobs/5f44bc5704b1df70bc2a768c6b0aca85f0cbdcd87a77129b4b55708c22f5e826.gz",
+      "bytes": 33722,
+      "sha256": "5f44bc5704b1df70bc2a768c6b0aca85f0cbdcd87a77129b4b55708c22f5e826",
+      "compressed": true,
+      "storedBytes": 10301,
+      "storedSha256": "50bd1da220fa4d1345aa9f0e3bdc5d01d61351be8fc6272fd6d4149a64734f65"
+    },
+    "rays.bin": {
+      "file": "../blobs/1e68b6ab42a7c881cc7bb9b58690401662463dfcdc30750da43bceec39feeebd.gz",
+      "bytes": 327680,
+      "sha256": "1e68b6ab42a7c881cc7bb9b58690401662463dfcdc30750da43bceec39feeebd",
+      "compressed": true,
+      "storedBytes": 38778,
+      "storedSha256": "ddb7e2598389896e70ff26caaca4c81f8aaaafa38dec4713a16dffd74bca6bda"
+    },
+    "bake.wgsl": {
+      "file": "../blobs/049715a2dfa86fce84d12f48fd1d80aa9e2abbd1213429bca4c3a84420ab14be.gz",
+      "bytes": 32433,
+      "sha256": "049715a2dfa86fce84d12f48fd1d80aa9e2abbd1213429bca4c3a84420ab14be",
+      "compressed": true,
+      "storedBytes": 9996,
+      "storedSha256": "3caa92a8838777c687ff9c05f48f82398df2f5145e5aa1eb94dbdf50758451cb"
+    },
+    "domain-0.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-0.bin": {
+      "file": "../blobs/22002f46df3ccf941109e607e2399fa234cab76a7642069aacab541f6deda4d9.gz",
+      "bytes": 512,
+      "sha256": "22002f46df3ccf941109e607e2399fa234cab76a7642069aacab541f6deda4d9",
+      "compressed": true,
+      "storedBytes": 96,
+      "storedSha256": "55a4005c40d1b428ae0a56de249bc3a9771de2b997b2038caaa43c8fc2ffe8d7"
+    },
+    "domain-1.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-1.bin": {
+      "file": "../blobs/81a6639296d462ae9d4cdc6161fe1ef9820923442da1895ede38e97f05bfbad0.gz",
+      "bytes": 512,
+      "sha256": "81a6639296d462ae9d4cdc6161fe1ef9820923442da1895ede38e97f05bfbad0",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "ac9d4a19ec65f6fe84c6101871dd7fa488b1b501eaa456a97c05ce75ae477aa3"
+    },
+    "domain-2.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-2.bin": {
+      "file": "../blobs/e71d99e5f591de232e28d82f209cd5a13ed3a6b178235289a95c2c8eb9437eef.gz",
+      "bytes": 512,
+      "sha256": "e71d99e5f591de232e28d82f209cd5a13ed3a6b178235289a95c2c8eb9437eef",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "33a3cd43d9a79660bbea128d5d83a042571f07101b5d94721b5d52caab965a4c"
+    },
+    "exact-0.bin": {
+      "file": "../blobs/58b469eb342529e5f9a916650d9c821543bce2171cfd338ea9fd8a6bd8f03c1f.gz",
+      "bytes": 163840,
+      "sha256": "58b469eb342529e5f9a916650d9c821543bce2171cfd338ea9fd8a6bd8f03c1f",
+      "compressed": true,
+      "storedBytes": 98701,
+      "storedSha256": "1909248a73cee675b1bc1c14d30f12f622aa36b4e6320bb4d9d3c54583c8bcba"
+    },
+    "lookup-0.bin": {
+      "file": "../blobs/bd27c4232344e8ff6e554b528cd7b69c36b70ecf78ad037d233227d7681ac546.gz",
+      "bytes": 163840,
+      "sha256": "bd27c4232344e8ff6e554b528cd7b69c36b70ecf78ad037d233227d7681ac546",
+      "compressed": true,
+      "storedBytes": 4198,
+      "storedSha256": "5bedb7084b7e4f31acbe9f03a83fa3fddd3a699b22061ac97b3ada1df790a1d8"
+    },
+    "exact-1.bin": {
+      "file": "../blobs/d91f6596a9b28a0502ccacbb9e4e8acf7309d384dc97635edf7cc6f2e21f4ea4.gz",
+      "bytes": 163840,
+      "sha256": "d91f6596a9b28a0502ccacbb9e4e8acf7309d384dc97635edf7cc6f2e21f4ea4",
+      "compressed": true,
+      "storedBytes": 101094,
+      "storedSha256": "6a4b8e1c017501a05ca0c8a2d09ede0f37a5984f4a900ab7bb7d245eba676e1e"
+    },
+    "lookup-1.bin": {
+      "file": "../blobs/2caf9039a8e3ac8e10ec17960185ec46d4ddca62bba43f1c046a89e0bf3220f8.gz",
+      "bytes": 163840,
+      "sha256": "2caf9039a8e3ac8e10ec17960185ec46d4ddca62bba43f1c046a89e0bf3220f8",
+      "compressed": true,
+      "storedBytes": 4197,
+      "storedSha256": "1de3a310665a856dcba41414305f10f61580d4e82838f6c3996d5d7ddd55e72d"
+    },
+    "exact-2.bin": {
+      "file": "../blobs/385cc8ae5dc47582011fac4ff3ab789441711d2f4aa9404f02e6c798ab8a6481.gz",
+      "bytes": 163840,
+      "sha256": "385cc8ae5dc47582011fac4ff3ab789441711d2f4aa9404f02e6c798ab8a6481",
+      "compressed": true,
+      "storedBytes": 104477,
+      "storedSha256": "6e8b264be215c3201a7a795cd878998c7ac157a9ab1a565c21dc1c7e2db4de46"
+    },
+    "lookup-2.bin": {
+      "file": "../blobs/9decf4cf0b58a445e8982d777cb6ec9c4e115223aa765040cf0e769b130e6d72.gz",
+      "bytes": 163840,
+      "sha256": "9decf4cf0b58a445e8982d777cb6ec9c4e115223aa765040cf0e769b130e6d72",
+      "compressed": true,
+      "storedBytes": 4175,
+      "storedSha256": "63482f588324d4562507851d6a67b0c5b6f55e410849cf81dc525a7fcfed593a"
+    },
+    "domain-3.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-3.bin": {
+      "file": "../blobs/981bbe3980a283a1980d27a88f488cbc3c5d7c27505de7533a81838cbbb47e60.gz",
+      "bytes": 512,
+      "sha256": "981bbe3980a283a1980d27a88f488cbc3c5d7c27505de7533a81838cbbb47e60",
+      "compressed": true,
+      "storedBytes": 87,
+      "storedSha256": "fa0ef4f4a9499c06e5528dc52f0dc10847d023d189c1582c0be1aef1bdd2670b"
+    },
+    "domain-4.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-4.bin": {
+      "file": "../blobs/846bc4aae426589d259105f9fa938f683003b4ef066f662a152f83bb16be2dea.gz",
+      "bytes": 512,
+      "sha256": "846bc4aae426589d259105f9fa938f683003b4ef066f662a152f83bb16be2dea",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "aaebfd6bce98117e16ad81e4e4cc8cc7480bd9045b613c508003245eb8323973"
+    },
+    "domain-5.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-5.bin": {
+      "file": "../blobs/94d6cc9b003aded14145712c87d1c7016090f43f63ac6a01c1253afaeb597526.gz",
+      "bytes": 512,
+      "sha256": "94d6cc9b003aded14145712c87d1c7016090f43f63ac6a01c1253afaeb597526",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "5503c6c3ab7960f6ef4659d494f0f32f843c8cdda89d8219b903d7880379db8b"
+    },
+    "exact-3.bin": {
+      "file": "../blobs/d6253ff7e8e77ba33b1c1844c77e27953f4dc0a7d13f5db8a2d122266a313ec7.gz",
+      "bytes": 163840,
+      "sha256": "d6253ff7e8e77ba33b1c1844c77e27953f4dc0a7d13f5db8a2d122266a313ec7",
+      "compressed": true,
+      "storedBytes": 104015,
+      "storedSha256": "133e7cda9ba380dc4786da34f1e8ba6a7ad605c08c520e0172667e70d3cc632c"
+    },
+    "lookup-3.bin": {
+      "file": "../blobs/fd95164a6bc8c5280efea3ca5087e9e1be2ebcbb31086574c765591e4c1e296b.gz",
+      "bytes": 163840,
+      "sha256": "fd95164a6bc8c5280efea3ca5087e9e1be2ebcbb31086574c765591e4c1e296b",
+      "compressed": true,
+      "storedBytes": 4162,
+      "storedSha256": "90315b8fb631cd3a1f2351e9516d59dca6abb9dcc3d138caedff2ce33e422955"
+    },
+    "exact-4.bin": {
+      "file": "../blobs/b491ce6f30089a562ff2e0fb91c1cd1f77e668846821296c5ab8d9a120a38ed9.gz",
+      "bytes": 163840,
+      "sha256": "b491ce6f30089a562ff2e0fb91c1cd1f77e668846821296c5ab8d9a120a38ed9",
+      "compressed": true,
+      "storedBytes": 105460,
+      "storedSha256": "632200ef5fd45ea637ea907726d41217258b4eb12be7e0852f7698c7d808f190"
+    },
+    "lookup-4.bin": {
+      "file": "../blobs/517a3b19c953b1ec6720137f75120d907a562f7f03d4053480fddef6e69cff08.gz",
+      "bytes": 163840,
+      "sha256": "517a3b19c953b1ec6720137f75120d907a562f7f03d4053480fddef6e69cff08",
+      "compressed": true,
+      "storedBytes": 4194,
+      "storedSha256": "39f45f6a3e9ca3da8ae316e863c7795ede52488f7d0e403d368b0f6aacfeefae"
+    },
+    "exact-5.bin": {
+      "file": "../blobs/54e027ce4f3625b629fdcd0ac95d648d55dfae8d14a8f998552fad0f3d8f93cf.gz",
+      "bytes": 163840,
+      "sha256": "54e027ce4f3625b629fdcd0ac95d648d55dfae8d14a8f998552fad0f3d8f93cf",
+      "compressed": true,
+      "storedBytes": 109081,
+      "storedSha256": "21b5933fdae5cb6229290d71bb6f111e3fdd7d4ed0777cd9c277924bd87987e4"
+    },
+    "lookup-5.bin": {
+      "file": "../blobs/a0cd97bf541607b55634af0207b3527ed4e5f3819e978aa019d815dc7e22759d.gz",
+      "bytes": 163840,
+      "sha256": "a0cd97bf541607b55634af0207b3527ed4e5f3819e978aa019d815dc7e22759d",
+      "compressed": true,
+      "storedBytes": 4230,
+      "storedSha256": "e8dacca848ceecb89547b244d097286bb34bbe95a5fc85a3e04b9e793c503b4f"
+    },
+    "domain-6.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-6.bin": {
+      "file": "../blobs/d46b9743d3f025991acdbb63301d788e7cfc4e8c9fc53a96a63e946dde748e83.gz",
+      "bytes": 512,
+      "sha256": "d46b9743d3f025991acdbb63301d788e7cfc4e8c9fc53a96a63e946dde748e83",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "8c19a12c9ad92d3d1f32f4313d1c41c7f7ca67e238c5e75fa9a5b11c3006b813"
+    },
+    "exact-6.bin": {
+      "file": "../blobs/f4e53d4b40661cbd862ad1996064ed65eef270083c65e1b00e02c29ada2c288c.gz",
+      "bytes": 163840,
+      "sha256": "f4e53d4b40661cbd862ad1996064ed65eef270083c65e1b00e02c29ada2c288c",
+      "compressed": true,
+      "storedBytes": 358,
+      "storedSha256": "a71b45ba2c0d2439cc23e5fcd55b6cc9fb0ad53808f42b622aa42ca25f44a63f"
+    },
+    "lookup-6.bin": {
+      "file": "../blobs/f4e53d4b40661cbd862ad1996064ed65eef270083c65e1b00e02c29ada2c288c.gz",
+      "bytes": 163840,
+      "sha256": "f4e53d4b40661cbd862ad1996064ed65eef270083c65e1b00e02c29ada2c288c",
+      "compressed": true,
+      "storedBytes": 358,
+      "storedSha256": "a71b45ba2c0d2439cc23e5fcd55b6cc9fb0ad53808f42b622aa42ca25f44a63f"
+    },
+    "report.json": {
+      "file": "../blobs/977507fd04575c9b6506aef7315f13b9c74fcdd7d511773f15071c3bc63a1a98.gz",
+      "bytes": 476005,
+      "sha256": "977507fd04575c9b6506aef7315f13b9c74fcdd7d511773f15071c3bc63a1a98",
+      "compressed": true,
+      "storedBytes": 49406,
+      "storedSha256": "aaf5002a4a1ec8b13bf032e9c62bb78131493475e387ead60566c5cb883c711d"
+    }
+  }
+}

@@ -3,6 +3,12 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Frame sky qualification: docs/frame-sky-field-2026-11-09.md. Retain failed
+radiance/all-Sun and phase/all-Sun cases alongside two sampled daylight passes.
+Recompute40origins/256directions from raw exact/lookup RGB, including occluded
+zeros and dark floor.12Naga passes != native GPU. Include bake on EVERY frame
+in future cost comparisons; one-time-baked lookup throughput is insufficient.
+
 Indirect cost interventions: docs/indirect-cost-profile-2026-11-09.md.
 Authenticate selected trace/direct source, consumed contracts, fresh4Gbuffers
 and archived directRGBA/alpha before reuse. New actual A/B/A guards include

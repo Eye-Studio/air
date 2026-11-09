@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "cases": [
+    {
+      "label": "radiance-all",
+      "reportSha256": "977507fd04575c9b6506aef7315f13b9c74fcdd7d511773f15071c3bc63a1a98",
+      "artifacts": 37,
+      "domainAccepted": false
+    },
+    {
+      "label": "phase-all",
+      "reportSha256": "8b41e7eec870c6bdfebc81be2be15cbed0aca42b0ae1eaaecebe64eaef5541d8",
+      "artifacts": 38,
+      "domainAccepted": false
+    },
+    {
+      "label": "phase-day",
+      "reportSha256": "e02de327b11bf5bf5fea86251a2943b4428fd43a491d2e099f72e2bb31429f09",
+      "artifacts": 46,
+      "domainAccepted": true
+    },
+    {
+      "label": "phase-day-rotated",
+      "reportSha256": "c0f6dd434915efa206f866f26a6329360bab3455f2caa94e763a4ce4bae0415a",
+      "artifacts": 46,
+      "domainAccepted": true
+    }
+  ],
+  "blobs": 96,
+  "storedBytes": 2942409
+}

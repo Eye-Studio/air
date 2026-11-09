@@ -1,0 +1,90 @@
+{
+  "modules": [
+    {
+      "label": "radiance-all",
+      "file": "bake.wgsl",
+      "bytes": 32433,
+      "sha256": "049715a2dfa86fce84d12f48fd1d80aa9e2abbd1213429bca4c3a84420ab14be",
+      "passed": true
+    },
+    {
+      "label": "radiance-all",
+      "file": "exact.wgsl",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "passed": true
+    },
+    {
+      "label": "radiance-all",
+      "file": "lookup.wgsl",
+      "bytes": 33722,
+      "sha256": "5f44bc5704b1df70bc2a768c6b0aca85f0cbdcd87a77129b4b55708c22f5e826",
+      "passed": true
+    },
+    {
+      "label": "phase-all",
+      "file": "bake.wgsl",
+      "bytes": 32431,
+      "sha256": "4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8",
+      "passed": true
+    },
+    {
+      "label": "phase-all",
+      "file": "exact.wgsl",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "passed": true
+    },
+    {
+      "label": "phase-all",
+      "file": "lookup.wgsl",
+      "bytes": 34263,
+      "sha256": "901bb9c9d83dc64259bcea4e618dde67b2b81788f68342e64ae05bb592474ee1",
+      "passed": true
+    },
+    {
+      "label": "phase-day",
+      "file": "bake.wgsl",
+      "bytes": 32431,
+      "sha256": "4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8",
+      "passed": true
+    },
+    {
+      "label": "phase-day",
+      "file": "exact.wgsl",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "passed": true
+    },
+    {
+      "label": "phase-day",
+      "file": "lookup.wgsl",
+      "bytes": 34263,
+      "sha256": "901bb9c9d83dc64259bcea4e618dde67b2b81788f68342e64ae05bb592474ee1",
+      "passed": true
+    },
+    {
+      "label": "phase-day-rotated",
+      "file": "bake.wgsl",
+      "bytes": 32431,
+      "sha256": "4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8",
+      "passed": true
+    },
+    {
+      "label": "phase-day-rotated",
+      "file": "exact.wgsl",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "passed": true
+    },
+    {
+      "label": "phase-day-rotated",
+      "file": "lookup.wgsl",
+      "bytes": 34263,
+      "sha256": "901bb9c9d83dc64259bcea4e618dde67b2b81788f68342e64ae05bb592474ee1",
+      "passed": true
+    }
+  ],
+  "gpuExecution": false,
+  "scope": "Actual retained bake/exact/lookup modules pass standalone Naga; not native frontend or Vulkan/Metal GPU execution."
+}

@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Frame sky/analytic phase: `docs/frame-sky-field-2026-11-09.md`.
+Bounded same-encoder producer/consumer lifecycle and canonical phase factorization;
+actual NVIDIA40origin daylight error<.16%mean/<1.27%point, broad twilight FAIL.
+No game/native integration or frame-cost acceptance; explicit admission needed.
 Indirect cost attribution: `docs/indirect-cost-profile-2026-11-09.md`.
 Actual warmed selected-house A/B/A isolates destructive atmosphere/transport
 interventions with31/32stable pairs, raw timestamp/source/packet receipts.

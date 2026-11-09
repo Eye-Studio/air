@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Frame-coherent phase field: `../../docs/frame-sky-field-2026-11-09.md`.
+Canonical coefficient factors outside the unchanged integral;32KiB field plus
+analytic per-query phase removes coarse circumsolar error. Actual daylight
+sample grid passed<.16%mean/<1.27%point; twilight broad gate FAILED. No game
+activation: require explicit Sun/height/radius/model admission and exact fallback,
+real occlusion, then coupled image+producer-inclusive cost. Never treat sampled
+32m/cloud-free spherical evidence as arbitrary global-relief/weather accuracy.
+
 Warmed cost evidence: `../../docs/indirect-cost-profile-2026-11-09.md`.
 Actual selected-house D3D12 A/B/A: flat-atmosphere/canonical ratio.542 (16/16
 stable); fake-secondary/flat ratio.0128 (15/16).128-dispatch batch throughput,

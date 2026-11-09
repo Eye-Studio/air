@@ -26,6 +26,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Frame-coherent phase field: docs/frame-sky-field-2026-11-09.md. Previous goal
+turn PROGRESS: stationary indirect interventions identified atmospheric work.
+New RHI owner stages immutable frame slots and encodes bake before consumer,
+no per-pass CPU fence, sameframe stereo group, default3slots and quarantined
+failed fences. Actual D3D12 Sun-changing batches allocated/retired3/3,0errors.
+Analytic canonical phase factoring preserves the12-step integral.40origins/
+256directions: old64x32radiance broad gateFAIL1.95%mean/34.4%point; factored
+broad twilight stillFAIL. Day2..89deg +37deg azimuth passed<.16%mean/<1.27%point.
+Keep failedcases.327680 paired queries retained/dedup,12Naga modules pass.
+FullNode5504pass/38skip/0fail120.351s, focused9archive/lifetime+3phase after
+assertion tightening PASS. AllGPU/Node/worker handles terminal. No production
+change/deploy; public remains38d29799d. NEXT implement actual daylight/vertical/
+radius/profile admission +exactfallback, then coupled image and warmed cost
+INCLUDING each frame bake, then frontend/native integration. Spherical cloud-
+free sampled evidence does not admit arbitrary global relief/weather/heights.
+All earlier full-goal requirements remain ACTIVE and incomplete.
+
 Warmed indirect interventions: docs/indirect-cost-profile-2026-11-09.md.
 Previous goal turn PROGRESS: shared render serial shipped38d29799d. This turn
 actual selected09b367617 D3D12 child19436 exit0/10.878s/noerrors, fresh4Gbuffers,

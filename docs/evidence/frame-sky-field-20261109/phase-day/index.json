@@ -1,0 +1,375 @@
+{
+  "schemaVersion": 1,
+  "scope": "Actual same-encoder frame sky bake and exact/guarded lookup across seven Sun regimes and sampled 32m house grid. No scene graph/native/frontend/FPS or universal spatial-domain acceptance.",
+  "storage": "Exact raw identities, gzip storage deduplicated across four explicit runs.",
+  "artifacts": {
+    "fixture.json": {
+      "file": "../blobs/5502c0df1032bd513bf3ea44c2e5ea9d68aeb480de897373166bbe9ae0917c2a.gz",
+      "bytes": 173238,
+      "sha256": "5502c0df1032bd513bf3ea44c2e5ea9d68aeb480de897373166bbe9ae0917c2a",
+      "compressed": true,
+      "storedBytes": 57393,
+      "storedSha256": "e4c6098c25a8711694a97f509355547f0c0edba7b6640d90f721b8f447cc91b0"
+    },
+    "source-tools__frame-sky-domain-gpu.mjs": {
+      "file": "../blobs/422ed06754ab90eed21826eff35ccac092f704920a40fc39cc2232bb99327051.gz",
+      "bytes": 12189,
+      "sha256": "422ed06754ab90eed21826eff35ccac092f704920a40fc39cc2232bb99327051",
+      "compressed": true,
+      "storedBytes": 4438,
+      "storedSha256": "249fca77324b61709e8b2d90c54b4affd65b48eabee2d833b659679396fcd23b"
+    },
+    "source-rhi__webgpu-frame-sky-field.mjs": {
+      "file": "../blobs/86e401e1b8cdb1369a1b2f5e9103906f03143b366aa100a88df60dafee5cfdb1.gz",
+      "bytes": 9898,
+      "sha256": "86e401e1b8cdb1369a1b2f5e9103906f03143b366aa100a88df60dafee5cfdb1",
+      "compressed": true,
+      "storedBytes": 3098,
+      "storedSha256": "aed7cc3608e492b564087fd291d26701b171655f9b3935f25807712df28f9112"
+    },
+    "source-tools__helpers__sky-field-domain-fixture.mjs": {
+      "file": "../blobs/236acad32aca723a6d5e41723e81c9a45ec46a0b10bbd54995c08ce9835fdd0f.gz",
+      "bytes": 10637,
+      "sha256": "236acad32aca723a6d5e41723e81c9a45ec46a0b10bbd54995c08ce9835fdd0f",
+      "compressed": true,
+      "storedBytes": 3695,
+      "storedSha256": "0964444d8e8991efcf3bf94935355455be2646d060b9e3c5b67cc892723f4ce4"
+    },
+    "source-shaders__webgpu__phase-factored-sky-field.mjs": {
+      "file": "../blobs/2a8d89387f0db09f7dd7fbb9408eac5bd91437af3d005a66fe0c10281f4f2553.gz",
+      "bytes": 2749,
+      "sha256": "2a8d89387f0db09f7dd7fbb9408eac5bd91437af3d005a66fe0c10281f4f2553",
+      "compressed": true,
+      "storedBytes": 993,
+      "storedSha256": "eeb2e884f18913132447b7dda2d97f2eadde4d2c9acd7ce9054286331cee9904"
+    },
+    "exact.wgsl": {
+      "file": "../blobs/7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5.gz",
+      "bytes": 31491,
+      "sha256": "7e05e0efbf6087a469e57171a11837961cec527adb7ce4495e892ebd4ff2eda5",
+      "compressed": true,
+      "storedBytes": 9620,
+      "storedSha256": "5e927dbbd657b3d2fd82467567d4ecd6338a528f3929c5c0679bb7d3284a0cb2"
+    },
+    "lookup.wgsl": {
+      "file": "../blobs/901bb9c9d83dc64259bcea4e618dde67b2b81788f68342e64ae05bb592474ee1.gz",
+      "bytes": 34263,
+      "sha256": "901bb9c9d83dc64259bcea4e618dde67b2b81788f68342e64ae05bb592474ee1",
+      "compressed": true,
+      "storedBytes": 10345,
+      "storedSha256": "917d17f84d0a1af393caccc1ebea4ab2919b58b95b3d2b0441d6a03cf18d896b"
+    },
+    "rays.bin": {
+      "file": "../blobs/1e68b6ab42a7c881cc7bb9b58690401662463dfcdc30750da43bceec39feeebd.gz",
+      "bytes": 327680,
+      "sha256": "1e68b6ab42a7c881cc7bb9b58690401662463dfcdc30750da43bceec39feeebd",
+      "compressed": true,
+      "storedBytes": 38778,
+      "storedSha256": "ddb7e2598389896e70ff26caaca4c81f8aaaafa38dec4713a16dffd74bca6bda"
+    },
+    "bake.wgsl": {
+      "file": "../blobs/4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8.gz",
+      "bytes": 32431,
+      "sha256": "4e3ea3e9640243b3207b97928a59e0b853f97ef48ccc3402ce19a4e89f94b4e8",
+      "compressed": true,
+      "storedBytes": 9988,
+      "storedSha256": "8871e4b7eeb1874e43ce4c8103aed5744c48a93626cc55df5236b89bdc3518ad"
+    },
+    "domain-0.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-0.bin": {
+      "file": "../blobs/cf7405a4f8fefab67c7b617e88b0fefbd6b0f7846970efed15d36077bf131b55.gz",
+      "bytes": 512,
+      "sha256": "cf7405a4f8fefab67c7b617e88b0fefbd6b0f7846970efed15d36077bf131b55",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "259ccc2c21c5eddaff6ae0f8881653df57fe864fdb8bb39729b51550348c5c91"
+    },
+    "domain-1.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-1.bin": {
+      "file": "../blobs/bfa3f80fbc64e16879e6de3fbbc3b294d7fe6611c22e8959e60b6bdbbb14a90e.gz",
+      "bytes": 512,
+      "sha256": "bfa3f80fbc64e16879e6de3fbbc3b294d7fe6611c22e8959e60b6bdbbb14a90e",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "90af88f96218090c29bd6781b3ee73dd9151c760921cac441a73058eb435f4e5"
+    },
+    "domain-2.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-2.bin": {
+      "file": "../blobs/10214ce2c4eb0599f009888b492f5641a20feccfe6a4407487efc61355a6a112.gz",
+      "bytes": 512,
+      "sha256": "10214ce2c4eb0599f009888b492f5641a20feccfe6a4407487efc61355a6a112",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "1f41566400f67afd68e32864ac5c44e291df26bbd707f6960f46d271d58654ff"
+    },
+    "exact-0.bin": {
+      "file": "../blobs/5064414274bb78d37c8e9209f2bfccf1220d106cbb6a77ed911ea5f205641041.gz",
+      "bytes": 163840,
+      "sha256": "5064414274bb78d37c8e9209f2bfccf1220d106cbb6a77ed911ea5f205641041",
+      "compressed": true,
+      "storedBytes": 104453,
+      "storedSha256": "9aeece318f904cca82be352596b55f6cc739e48b86e7461cc69c89ab90f4fdf9"
+    },
+    "lookup-0.bin": {
+      "file": "../blobs/e93dc452ac1a8ce45a9614ca83664265ad2b2e4a5f33d1dcd702699bf32ce441.gz",
+      "bytes": 163840,
+      "sha256": "e93dc452ac1a8ce45a9614ca83664265ad2b2e4a5f33d1dcd702699bf32ce441",
+      "compressed": true,
+      "storedBytes": 4195,
+      "storedSha256": "517fa01a41fa9936cb0b06c80934cc280ba0dcc0dae4c6fdb5c01c134f682872"
+    },
+    "exact-1.bin": {
+      "file": "../blobs/02b503dd8545643dadc946095c0dcdfe80cfa08551d7ea97c195bb501f47d137.gz",
+      "bytes": 163840,
+      "sha256": "02b503dd8545643dadc946095c0dcdfe80cfa08551d7ea97c195bb501f47d137",
+      "compressed": true,
+      "storedBytes": 104177,
+      "storedSha256": "9413864e429b0ee56ce30ad6f56597046a23937a3397a431e2ea96d3df6fa73d"
+    },
+    "lookup-1.bin": {
+      "file": "../blobs/adef4a71fcee40be879464432c6f248f08fe8cf614a5f2c2ccc3ca72edf90af4.gz",
+      "bytes": 163840,
+      "sha256": "adef4a71fcee40be879464432c6f248f08fe8cf614a5f2c2ccc3ca72edf90af4",
+      "compressed": true,
+      "storedBytes": 4206,
+      "storedSha256": "6079333fea2f334cf1b8b86bfb20484591d6706085969424b27dd3be3b787622"
+    },
+    "exact-2.bin": {
+      "file": "../blobs/562b54e50083116b47fdd7cd5fee5bd8af3268188cd64ed79cf39240bb432a60.gz",
+      "bytes": 163840,
+      "sha256": "562b54e50083116b47fdd7cd5fee5bd8af3268188cd64ed79cf39240bb432a60",
+      "compressed": true,
+      "storedBytes": 102016,
+      "storedSha256": "ee80a0fe299ecd4f47f2cd20da971b65e8df68d6531bc489df9eef7e4fec2844"
+    },
+    "lookup-2.bin": {
+      "file": "../blobs/914a2af78207d4f31a508af68a8c4a3467b81adc8c236650e8af776e1462ff4d.gz",
+      "bytes": 163840,
+      "sha256": "914a2af78207d4f31a508af68a8c4a3467b81adc8c236650e8af776e1462ff4d",
+      "compressed": true,
+      "storedBytes": 4204,
+      "storedSha256": "7fd50ff1ba4a7d7e5faed02cac99913b68f17f256e91a1fb2b5c6ccb9f0aea04"
+    },
+    "domain-3.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-3.bin": {
+      "file": "../blobs/81a6639296d462ae9d4cdc6161fe1ef9820923442da1895ede38e97f05bfbad0.gz",
+      "bytes": 512,
+      "sha256": "81a6639296d462ae9d4cdc6161fe1ef9820923442da1895ede38e97f05bfbad0",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "ac9d4a19ec65f6fe84c6101871dd7fa488b1b501eaa456a97c05ce75ae477aa3"
+    },
+    "domain-4.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-4.bin": {
+      "file": "../blobs/c0220c0735caf1875c43b95849a984e1cee0c8e02485a990498fce2240e581d3.gz",
+      "bytes": 512,
+      "sha256": "c0220c0735caf1875c43b95849a984e1cee0c8e02485a990498fce2240e581d3",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "fa15c08e1b575eb890b9c635afb166bca6bab772c1c609d5ea7a5dcb7a9c3622"
+    },
+    "domain-5.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-5.bin": {
+      "file": "../blobs/5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2.gz",
+      "bytes": 512,
+      "sha256": "5105dadc6de8b04dd5b00224a982f3c2a7697b31a070b27c7a016420208b12c2",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "db3c47e0fe9865246201294f61b7a6da85c61bf3875a1958a01fbc89e1d2dad9"
+    },
+    "exact-3.bin": {
+      "file": "../blobs/d91f6596a9b28a0502ccacbb9e4e8acf7309d384dc97635edf7cc6f2e21f4ea4.gz",
+      "bytes": 163840,
+      "sha256": "d91f6596a9b28a0502ccacbb9e4e8acf7309d384dc97635edf7cc6f2e21f4ea4",
+      "compressed": true,
+      "storedBytes": 101094,
+      "storedSha256": "6a4b8e1c017501a05ca0c8a2d09ede0f37a5984f4a900ab7bb7d245eba676e1e"
+    },
+    "lookup-3.bin": {
+      "file": "../blobs/e70227db25bd22d4bef6939a9d41ba662ba58a776a5cdcbe707948bc77eed7c5.gz",
+      "bytes": 163840,
+      "sha256": "e70227db25bd22d4bef6939a9d41ba662ba58a776a5cdcbe707948bc77eed7c5",
+      "compressed": true,
+      "storedBytes": 4207,
+      "storedSha256": "7ac3a5dd0bcc5ae93c3e9984d7d8cdd44d76b97ac2f56145b3cc6f86719ca933"
+    },
+    "exact-4.bin": {
+      "file": "../blobs/708e3dc71f85c137b21ae08b46d615cfdf088d0a2603f8f4a4ba969c67be426b.gz",
+      "bytes": 163840,
+      "sha256": "708e3dc71f85c137b21ae08b46d615cfdf088d0a2603f8f4a4ba969c67be426b",
+      "compressed": true,
+      "storedBytes": 100405,
+      "storedSha256": "fec82f92f5fb124d6723e26b08f6f4b916c42ad29d21508f81ad4908b3ca3477"
+    },
+    "lookup-4.bin": {
+      "file": "../blobs/e08876bfa3f574f2a6daf2bfac727b46550ae08c029b3c1f0a83f05931434589.gz",
+      "bytes": 163840,
+      "sha256": "e08876bfa3f574f2a6daf2bfac727b46550ae08c029b3c1f0a83f05931434589",
+      "compressed": true,
+      "storedBytes": 4234,
+      "storedSha256": "a605785c5a8b1799c12b0fac28d08d7047def5ebd6a0a9774d97b2d64c697a1e"
+    },
+    "exact-5.bin": {
+      "file": "../blobs/b12c6e4152abebf42e239050f7cf06b2dd9b42c24a6b0cc8cc0d558509eb49fd.gz",
+      "bytes": 163840,
+      "sha256": "b12c6e4152abebf42e239050f7cf06b2dd9b42c24a6b0cc8cc0d558509eb49fd",
+      "compressed": true,
+      "storedBytes": 99802,
+      "storedSha256": "ac20f7e4051e6d200fd24751c280622d91fa8d4039e2193017394d3a4e29d7b2"
+    },
+    "lookup-5.bin": {
+      "file": "../blobs/ac670044ad163775af6b0f7ee454e0360658f08b0b5ad1a219f75c8c9b879b3f.gz",
+      "bytes": 163840,
+      "sha256": "ac670044ad163775af6b0f7ee454e0360658f08b0b5ad1a219f75c8c9b879b3f",
+      "compressed": true,
+      "storedBytes": 4230,
+      "storedSha256": "670cf54143d3ffbdf024375dc54c8b0a4d543dba41a5cd5550be761d7221ccfe"
+    },
+    "domain-6.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-6.bin": {
+      "file": "../blobs/22002f46df3ccf941109e607e2399fa234cab76a7642069aacab541f6deda4d9.gz",
+      "bytes": 512,
+      "sha256": "22002f46df3ccf941109e607e2399fa234cab76a7642069aacab541f6deda4d9",
+      "compressed": true,
+      "storedBytes": 96,
+      "storedSha256": "55a4005c40d1b428ae0a56de249bc3a9771de2b997b2038caaa43c8fc2ffe8d7"
+    },
+    "domain-7.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-7.bin": {
+      "file": "../blobs/325e7dff4acd3e225aaba884faea37a2d84bd44553b41a1bbb34ce9a45f9a42d.gz",
+      "bytes": 512,
+      "sha256": "325e7dff4acd3e225aaba884faea37a2d84bd44553b41a1bbb34ce9a45f9a42d",
+      "compressed": true,
+      "storedBytes": 100,
+      "storedSha256": "e81cc7c5ec2826647807084d7773db2ae52e4318015fdb4dd21e827e059ccd8d"
+    },
+    "domain-8.bin": {
+      "file": "../blobs/e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e.gz",
+      "bytes": 80,
+      "sha256": "e33018ebf0dee67cc683683f2fc335d4adcc2c620fb0e140e3dc023172b8da5e",
+      "compressed": true,
+      "storedBytes": 59,
+      "storedSha256": "fe4b1aad75d88eec471127e9779c813a1517264f358ec8580ac27007723f311c"
+    },
+    "frame-8.bin": {
+      "file": "../blobs/fb91b69c62aff93173f13529b4ded85089130bd22b20f7d8652a87bf6dfda285.gz",
+      "bytes": 512,
+      "sha256": "fb91b69c62aff93173f13529b4ded85089130bd22b20f7d8652a87bf6dfda285",
+      "compressed": true,
+      "storedBytes": 99,
+      "storedSha256": "594b4cba4c3a03ae88da50d9a9a4262c84f29f3d3cd5ba15e89e655a50de59fc"
+    },
+    "exact-6.bin": {
+      "file": "../blobs/58b469eb342529e5f9a916650d9c821543bce2171cfd338ea9fd8a6bd8f03c1f.gz",
+      "bytes": 163840,
+      "sha256": "58b469eb342529e5f9a916650d9c821543bce2171cfd338ea9fd8a6bd8f03c1f",
+      "compressed": true,
+      "storedBytes": 98701,
+      "storedSha256": "1909248a73cee675b1bc1c14d30f12f622aa36b4e6320bb4d9d3c54583c8bcba"
+    },
+    "lookup-6.bin": {
+      "file": "../blobs/487f97dd1d2692984160684a62dbc523c31056550c967b11651a4f5bc3c1d0be.gz",
+      "bytes": 163840,
+      "sha256": "487f97dd1d2692984160684a62dbc523c31056550c967b11651a4f5bc3c1d0be",
+      "compressed": true,
+      "storedBytes": 4193,
+      "storedSha256": "9d6ea1a7d09bece9f9b947d03a44dcf81585260d22a3f82c4b3c11706172478c"
+    },
+    "exact-7.bin": {
+      "file": "../blobs/46ee99fb4c15017668ee724d58fe68477137ed385aa764ff9dee5a7eba3a389e.gz",
+      "bytes": 163840,
+      "sha256": "46ee99fb4c15017668ee724d58fe68477137ed385aa764ff9dee5a7eba3a389e",
+      "compressed": true,
+      "storedBytes": 98281,
+      "storedSha256": "ff593c96fb3ebcf3c954d1eb92ea5b630b495b2680250ed9d36c32c2e50c0513"
+    },
+    "lookup-7.bin": {
+      "file": "../blobs/44c434bce10e692fcfbd0c325990ef0a7f00b5f6d9f81b0089a0240a56c246b9.gz",
+      "bytes": 163840,
+      "sha256": "44c434bce10e692fcfbd0c325990ef0a7f00b5f6d9f81b0089a0240a56c246b9",
+      "compressed": true,
+      "storedBytes": 4179,
+      "storedSha256": "262c719ba275914df3298d674983420d4b3d0a2569b1c237fd6a7f9c1d81a7c0"
+    },
+    "exact-8.bin": {
+      "file": "../blobs/730deb70fa4428de363f33fed41ccc044051845c5436fcec5859b630d13b022c.gz",
+      "bytes": 163840,
+      "sha256": "730deb70fa4428de363f33fed41ccc044051845c5436fcec5859b630d13b022c",
+      "compressed": true,
+      "storedBytes": 96904,
+      "storedSha256": "cebaa3e000159d9a9d2b7125d226edf48c1db45411a658bcddea3dc1ab44fb77"
+    },
+    "lookup-8.bin": {
+      "file": "../blobs/ef97931a01e0fb8da6c57750ebd07a2a7b67c2a05c72938c5e804f01f64946e6.gz",
+      "bytes": 163840,
+      "sha256": "ef97931a01e0fb8da6c57750ebd07a2a7b67c2a05c72938c5e804f01f64946e6",
+      "compressed": true,
+      "storedBytes": 4119,
+      "storedSha256": "504cfe5245b3f7733442c9c0667364fbfdf230bc95e1d453e60651e2a0947985"
+    },
+    "report.json": {
+      "file": "../blobs/e02de327b11bf5bf5fea86251a2943b4428fd43a491d2e099f72e2bb31429f09.gz",
+      "bytes": 645246,
+      "sha256": "e02de327b11bf5bf5fea86251a2943b4428fd43a491d2e099f72e2bb31429f09",
+      "compressed": true,
+      "storedBytes": 74194,
+      "storedSha256": "229f2e03788067b17b5d3f8c81d5750909b70218f4c84abf62112fe0e58b551a"
+    }
+  }
+}
