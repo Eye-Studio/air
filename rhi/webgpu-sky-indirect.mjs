@@ -2,6 +2,8 @@ import {createWebGPUFrameSkyField} from './webgpu-frame-sky-field.mjs';
 import {createAdmittedSkyInputPacker} from './webgpu-admitted-sky-input.mjs';
 import {createAdmittedSkyFieldConsumerWGSL} from '../shaders/webgpu/admitted-sky-field.mjs';
 import {describeSkyRadianceField} from '../engine/render/sky-radiance-field-state.mjs';
+import {matchesSkyIndirectFrame} from '../engine/render/sky-indirect-frame.mjs';
+export {matchesSkyIndirectFrame};
 export {skyRadianceInputLayoutDescriptor} from './webgpu-sky-radiance-input.mjs';
 
 export function skyIndirectBakeBindGroups() {
@@ -12,18 +14,6 @@ export function skyIndirectBakeBindGroups() {
     {binding:12,visibility:4,storageTexture:{access:'write-only',format:'rgba32float'}},
     {binding:13,visibility:4,buffer:{type:'uniform',minBindingSize:64}},
   ]}];
-}
-
-export function matchesSkyIndirectFrame(input,uniforms,view) {
-  if(!input||!(uniforms instanceof Float32Array)||uniforms.length!==128)return false;
-  const s=describeSkyRadianceField(input.descriptor)?.snapshot,o=input.renderOrigin;
-  if(!s||!Array.isArray(o)||o.length!==3||!o.every(Number.isFinite))return false;
-  const current=view.renderOrigin??{x:0,y:0,z:0};
-  if(o.some((v,i)=>v!==current[['x','y','z'][i]]))return false;
-  const values=[[43,s.sunIntensity],[44,s.sunEnabled?1:0],[46,s.atmosphereEnabled?1:0],
-    [47,s.atmosphereDensity],[48,s.atmosphereThickness],[64,0],[89,s.radius]];
-  for(let i=0;i<3;i++)values.push([40+i,s.sunDirection[i]],[56+i,s.bodyCenter[i]-o[i]],[60+i,o[i]]);
-  return values.every(([index,value])=>uniforms[index]===Math.fround(value));
 }
 
 /** Optional indirect variant. Canonical dispatch remains the caller's fallback.

@@ -1,6 +1,11 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Staged sky + tiled indirect: `docs/staged-sky-indirect-2026-11-09.md`.
+Owned124->128 browser frame, slot-local borrowed domains, both-owner retirement,
+explicit policy and exact fallback. Actual512x320 producer-inclusive34.898->
+28.443ms, indirect-only L1 .0101%; two same-encoder Sun views pass ownership.
+Experimental32m domain only; not whole-volume/browserFPS/native/default admission.
 Resident-prefix candidate/decision: `docs/resident-prefix-candidate-2026-11-09.md`.
 Whole-prefix resident mask certificate, actual zeroULP A/B, only~3.5% steady
 saving with compilation regression. REJECT default, no unchanged repeat/sweep.

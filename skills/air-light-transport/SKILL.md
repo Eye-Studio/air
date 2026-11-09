@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Staged field consumer: `../../docs/staged-sky-indirect-2026-11-09.md`.
+Actual producer-inclusive512x320 indirect34.898->28.443ms (~18.5%), L1 .0101%.
+Two distinct-Sun views retain independent domains/tables after caller mutation.
+Owned124->128 packet; trusted policy rejects to exact. Experimental32m sampled
+domain is NOT a volume certificate. No default/browserFPS/native activation.
+
 Resident-prefix decision: `../../docs/resident-prefix-candidate-2026-11-09.md`.
 Conservative integer whole-prefix mask +exact resident early return: observed
 512x320 bitexact all12outputs, but34.898->33.718ms only (~3.5%), compile much

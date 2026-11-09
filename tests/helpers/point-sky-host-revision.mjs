@@ -5,6 +5,12 @@ const sha = text => createHash('sha256').update(text).digest('hex');
 // Historical byte authentication only, not retroactive GPU qualification.
 export function restorePrePointSkyHost(source) {
   source = source.toString().replaceAll('\r\n', '\n');
+  if (sha(source) === 'ab18e1cccfdc78ac091935f9eb43d2230d774f384b3b9c655b016783a1e5d77e') {
+    const added = "            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0),\n              descriptor: frame.pointSkyIndirectInput?.descriptor, maxDistance: frame.pointSkyIndirectInput?.maxDistance } : null;";
+    const prior = "            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;";
+    assert.equal(source.split(added).length, 2); source = source.replace(added, prior);
+    assert.equal(sha(source), 'f91f2d4d6409ee0d9124f8c4fcc55e062fa17438cb3e57458eca2f0983de6e41');
+  }
   if (sha(source) === 'f91f2d4d6409ee0d9124f8c4fcc55e062fa17438cb3e57458eca2f0983de6e41') {
     for (const addition of [
       '        attempt(() => localFogPass?.discard(encoder));\n',

@@ -1057,20 +1057,23 @@
       hasReflectionPasses,
       hasGlossyPass: () => Boolean(pipelines.glossy),
       hasIndirectPass: () => Boolean(pipelines.indirect || hasIndirectContinuation()),
-      prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096 } = {}) {
+      prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096, packInput = null } = {}) {
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || orbitalGeometry || primaryWater || activeBank.cloudTransport)
           return Promise.reject(Error('Indirect continuation currently requires a clear dry surface-world bank'));
         if (!Number.isFinite(bodyRadius) || bodyRadius <= 0 || !Number.isInteger(maxFrames) || maxFrames < 1 || maxFrames > 8
           || !Number.isInteger(maxTiles) || maxTiles < 1 || maxTiles > 4096)
           return Promise.reject(TypeError('Indirect continuation body radius required'));
+        if (packInput !== null && typeof packInput !== 'function') return Promise.reject(TypeError('Trusted sky policy must be a function'));
         if (indirectContinuationPreparation) {
           if (activeBank !== indirectContinuationBank) return Promise.reject(Error('Indirect continuation belongs to another source bank'));
           const p = indirectContinuationPolicy;
-          if (p.bodyRadius !== bodyRadius || p.maxFrames !== maxFrames || p.maxTiles !== maxTiles)
+          if (p.bodyRadius !== bodyRadius || p.maxFrames !== maxFrames || p.maxTiles !== maxTiles || p.packInput !== packInput)
             return Promise.reject(Error('Indirect continuation already configured'));
           return indirectContinuationPreparation;
         }
+        const create = packInput ? window.EngineIndirectContinuation?.createWithSky : window.EngineIndirectContinuation?.create;
+        if (typeof create !== 'function') return Promise.reject(Error('Requested indirect continuation factory unavailable'));
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
           primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
@@ -1078,7 +1081,7 @@
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
           cooperativeAtmosphere, primarySkyDeferred: cooperativeAtmosphere, pruneStageFunctions: false });
-        indirectContinuation = window.EngineIndirectContinuation.create({device, canonical,
+        indirectContinuation = create({device, canonical, packInput,
           selector: window.EngineWgslModuleSelector, sceneLayoutDescriptor,
           indirectLayoutDescriptor: {entries: PRO_BUFFER_LAYOUT_ENTRIES.indirect}, bodyRadius, maxFrames, maxTiles,
           compile: request => compilerAdmission.enqueue(async () => {
@@ -1092,7 +1095,7 @@
             });
           }),
         });
-        indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles};
+        indirectContinuationBank = bank; indirectContinuationPolicy = {bodyRadius, maxFrames, maxTiles, packInput};
         indirectContinuationPreparation = indirectContinuation.prepare(); return indirectContinuationPreparation;
       },
       getIndirectContinuationStatus() {

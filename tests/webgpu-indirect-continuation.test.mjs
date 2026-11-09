@@ -78,6 +78,33 @@ test('same encoder stereo views own independent frame/uniform scratch and respec
   assert.equal(m.owner.status().busySlots,2);assert.equal(m.owner.status().nextTag,4);
   m.owner.discard(e);await m.owner.dispose();
 });
+
+test('optional atmospheric fields snapshot domains per view while borrowing distinct textures until retirement',async()=>{
+  const m=fixture({maxFrames:2});await m.owner.prepare();const e=m.encoder();
+  const domain=new Float32Array(20);domain[16]=1;domain[17]=32;
+  const texture=()=>({width:64,height:32,format:'rgba32float'}),left={texture:texture(),view:{eye:'left'},domain};
+  const right={texture:texture(),view:{eye:'right'},domain:domain.slice()};right.domain[0]=.032;
+  assert.equal(m.encode(e,{sky:left}),true);assert.equal(m.encode(e,{sky:right}),true);domain.fill(0);right.domain.fill(0);
+  const writes=m.writes.filter(w=>w.buffer.spec.label==='indirect-field-domain-snapshot');
+  assert.equal(writes.length,2);assert.notEqual(writes[0].buffer,writes[1].buffer);
+  assert.equal(writes[0].data[17],32);assert.equal(writes[1].data[0],Math.fround(.032));
+  const groups=m.events.filter(x=>x.type==='group').map(x=>x.group.spec.entries);
+  assert.ok(groups.some(entries=>entries.some(x=>x.resource===left.view)));
+  assert.ok(groups.some(entries=>entries.some(x=>x.resource===right.view)));
+  const pending=m.owner.afterSubmit(e);assert.equal(m.owner.status().busySlots,2);
+  m.fence.resolve();await pending;await m.owner.dispose();assert.ok(m.owned.every(x=>x.destroyed===1));
+});
+
+test('malformed field packets reject before allocations, writes or encoding',async()=>{
+  const m=fixture();await m.owner.prepare();
+  for(const sky of [{},{texture:{width:64,height:32,format:'rgba32float'},view:{},domain:new Float32Array(19)},
+    {texture:{width:32,height:32,format:'rgba32float'},view:{},domain:new Float32Array(20)},
+    {texture:{width:64,height:32,format:'rgba32float'},view:{},domain:new Float32Array(20).fill(NaN)}]){
+    const counts=[m.owned.length,m.writes.length,m.events.length];assert.throws(()=>m.encode(m.encoder(),{sky}));
+    assert.deepEqual([m.owned.length,m.writes.length,m.events.length],counts);
+  }
+  await m.owner.dispose();
+});
 test('submit registers fence immediately; resources and idle reuse wait for completion',async()=>{
   let calls=0;const fence=deferred(),m=fixture({maxFrames:1,fence:()=>{calls++;return fence.promise;}});
   await m.owner.prepare();const e=m.encoder();m.encode(e);const before=m.owned.length;

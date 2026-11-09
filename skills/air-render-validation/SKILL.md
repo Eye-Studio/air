@@ -639,6 +639,13 @@ still not GPU execution.
 
 # Air Render Validation
 
+Staged field evidence: `../../docs/staged-sky-indirect-2026-11-09.md`.
+Authenticate retained camera/source/geometry/contracts/F64 origin before GPU
+allocation. Compare indirect-only zero-base images per floor/house/other group;
+poison/read every timed sample. Warm geometry reuse is not moving-camera cost.
+Distinct-Sun same-encoder views + mutate/clear caller data before submit test
+ownership, not VR. Preserve first-run pre-fix snapshots, never repin them.
+
 Negative performance gate: `../../docs/bounded-secondary-rejected-2026-11-09.md`.
 49152F32Hit comparisons and16A/B/Aframes exact did NOT justify activation:
 candidate no faster/compileworse. Retain/reject in tools/research, don't promote

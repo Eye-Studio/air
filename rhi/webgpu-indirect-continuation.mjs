@@ -112,7 +112,15 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
       if(group===0?e.binding!==0&&!scene.has(e.binding):!targets[e.binding])throw Error('Missing borrowed indirect resource');
     if(nextTag+plan.tileCount>0xffffffff)throw RangeError('Indirect generation exhausted; drain and recreate owner');
     const frame=new Float32Array(128);frame.set(uniforms);
-    return {encoder,plan,scene,targets,frame,origin:Object.freeze([...renderOrigin]),geometry};
+    let sky=null;
+    if(input.sky!==undefined&&input.sky!==null){
+      const value=input.sky;
+      if(!value.view||value.texture?.width!==64||value.texture?.height!==32||value.texture?.format!=='rgba32float'
+        ||!(value.domain instanceof Float32Array)||value.domain.length!==20||!value.domain.every(Number.isFinite)
+        ||![0,1].includes(value.domain[16]))throw TypeError('Borrowed 64x32 sky field and finite domain snapshot required');
+      sky={view:value.view,texture:value.texture,domain:value.domain.slice()};
+    }
+    return {encoder,plan,scene,targets,frame,origin:Object.freeze([...renderOrigin]),geometry,sky};
   }
   return Object.freeze({
     prepare,
@@ -128,6 +136,11 @@ export function createWebGPUIndirectContinuation({device,canonical,selector,scen
       const list=pending.get(snapshot.encoder)??[];list.push(ticket);pending.set(snapshot.encoder,list);live.add(ticket);
       try {
         const resources={...slot.resources,field:field.createView(),domain};
+        if(snapshot.sky){
+          slot.skyDomain??=make(slot.owned,80,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,'indirect-field-domain-snapshot');
+          device.queue.writeBuffer(slot.skyDomain,0,snapshot.sky.domain);
+          resources.domain=slot.skyDomain;resources.field=snapshot.sky.view;
+        }
         for(const [b,value] of snapshot.scene)if(b!==0)resources['scene:'+b]=value;
         for(const [b,value] of Object.entries(snapshot.targets))resources['indirect:'+b]=value;
         device.queue.writeBuffer(slot.resources['scene:0'],0,snapshot.frame);

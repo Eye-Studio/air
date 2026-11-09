@@ -1471,7 +1471,8 @@ async function createWebGPURHI(canvas, {
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
             ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
           proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready
-            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0) } : null;
+            ? { uniforms: uniformData.slice(), renderOrigin: ['x', 'y', 'z'].map(axis => view.renderOrigin?.[axis] ?? 0),
+              descriptor: frame.pointSkyIndirectInput?.descriptor, maxDistance: frame.pointSkyIndirectInput?.maxDistance } : null;
           targets.dispatchProRender(
             encoder,
             proPipelines,

@@ -29,6 +29,33 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Staged field + tiled consumer: docs/staged-sky-indirect-2026-11-09.md. Previous
+goal turn produced owned124->128 adapter/pure frame matcher, explicit Pro/RHI
+createWithSky route and slot-local borrowed domains. Cost GPU report passed:
+512x320 exact34.897920ms vs producer-inclusive28.442624ms (~18.5%); zero-base
+indirect L1 .0101%, maximum .259%, six alternating pairs after geometry warmup.
+NOT fast enough/default admitted. First run predates callback mutation/submit
+promise fixes; preserve executed snapshots. Changed same-encoder2view75/15Sun
+GPU report passes current ownership fixes, distinct tables, original caller
+mutation+clear-before-submit and both-owner retirement. Both processes absent
+on authoritative process inspection; reports complete/errors[]. No rerun.
+FullNode5799 tests:5760pass/38skip/1historical source relocation failure;
+fixed by strict two-file hashes/exact inline restoration, original GPU pins
+unchanged; focused7PASS (6archive+1negative). Final fullNode91076 exit0:
+5806tests/5768PASS/38skip/0fail148.525s, including6new archive tests. Build8392
+exit0/242.7s app.a7da221480.js/character.b3824b5d4d.js/styles.be87a848e6.css,
+dirtya6c3b42fe localdist only. Cargo39721 offline gl-native exit0/35.62s,
+existing warnings; assemblyPASS. Ampere read-only review found no blockers;
+bounded worker archived both runs (41localgzip/29siblingreuse) with independent
+raw image/timing/affinity and negative controls, focused6PASS.
+Final archive-only zero-base guard added after fullsuite:7focusedPASS, both
+authenticated input bases have zeroRGB and alpha7.25. Workercomplete/closed;
+all build/Node/Cargo handles terminal. No additional GPU run.
+Cursor breaker held. No ordinary browser/image/FPS/native/default/deploy claim.
+Experimental32m policy remains sampled, NOT whole-volume qualification. NEXT
+reduce actual expensive sky/body work and establish conservative spatial
+admission, then frontend acceptance. Full goal ACTIVE; not a completion claim.
+
 Resident-prefix candidate: docs/resident-prefix-candidate-2026-11-09.md. Previous
 goalPROGRESSb4aa8c9f2 actual primary/GI timing pushed. Halley Codex pureWGSL/CPU
 integer certificate +coordinator exactbody reorder/A/B. All53567 actual floor

@@ -5,6 +5,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Staged field owner: `../../docs/staged-sky-indirect-2026-11-09.md`.
+Pure engine frame matcher; owned124->128 snapshots before admission callbacks.
+Producer plus tiled consumer share encoder; each slot owns80B domain, borrowed
+textures pinned through both fences. Repeated submit returns identical promise;
+partial encode requires whole discard. Explicit createWithSky Pro API only.
+Actual two-Sun same-encoder validation is not VR/native/default acceptance.
+
 Tiled exact owner: `../../docs/indirect-continuation-owner-2026-11-09.md`.
 Pure view-local64x64 plan/dynamic uniform planes, bounded scratch/frames, current
 496B browser packet padded into owned512B snapshot per encoded view. No cache/

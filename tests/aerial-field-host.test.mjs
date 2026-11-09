@@ -69,6 +69,20 @@ test('tiled exact indirect is explicit, central-cache admitted, bank-pinned and 
   await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();assert.equal(disposes,1);
 });
 
+test('optional tiled sky policy selects the composed factory and remains bank/policy pinned',async()=>{
+  const f=await fixture({orbitalGeometry:false,globalRelief:true}),packInput=()=>null;let creates=0;
+  f.window.EngineIndirectContinuation={create(){throw Error('Wrong exact factory');},createWithSky(options){
+    creates++;assert.equal(options.packInput,packInput);return{prepare:async()=>{},status:()=>({ready:true}),dispose:async()=>{}};}};
+  await f.pro.prepareIndirectContinuation({bodyRadius:6371000,packInput});assert.equal(creates,1);
+  await f.pro.prepareIndirectContinuation({bodyRadius:6371000,packInput});assert.equal(creates,1);
+  await assert.rejects(f.pro.prepareIndirectContinuation({bodyRadius:6371000,packInput:()=>null}),/configured/);
+  await f.pro.stopCompilation();await f.pro.disposeSkyIndirect();
+  const missing=await fixture({orbitalGeometry:false});
+  await assert.rejects(missing.pro.prepareIndirectContinuation({bodyRadius:6371000,packInput}),/factory unavailable/);
+  await assert.rejects(missing.pro.prepareIndirectContinuation({bodyRadius:6371000,packInput:true}),/policy must be a function/);
+  await missing.pro.stopCompilation();
+});
+
 test('tiled indirect rejects unsupported capabilities and malformed limits without creating an owner',async()=>{
   for(const options of [{worldGeometry:false},{primaryWater:true},{orbitalGeometry:true},{cloudTransport:true}]) {
     const f=await fixture({orbitalGeometry:false,...options});await assert.rejects(f.pro.prepareIndirectContinuation({bodyRadius:6371000}),/clear dry/);

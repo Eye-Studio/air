@@ -32,12 +32,13 @@ test('actual RHI seam captures final uploaded496B parameters and full F64 origin
     >source.lastIndexOf('          const proDispatch = {',start));
   const uniforms=new Float32Array(124);uniforms[123]=17;
   let ready=true;
-  const scope={uniformData:uniforms,view:{renderOrigin:{x:6371000.123456789,y:.00001,z:12}},
+  const descriptor={id:'current-field'},scope={frame:{pointSkyIndirectInput:{descriptor,maxDistance:32}},uniformData:uniforms,view:{renderOrigin:{x:6371000.123456789,y:.00001,z:12}},
     proPipelines:{getIndirectContinuationStatus:()=>({ready})}};
   const run=()=>vm.runInNewContext(`(${expression})`,scope);
   const result=run();assert.equal(result.uniforms.length,124);assert.notEqual(result.uniforms,uniforms);
   uniforms[123]=99;assert.equal(result.uniforms[123],17);
   assert.deepEqual(Array.from(result.renderOrigin),[6371000.123456789,.00001,12]);
+  assert.equal(result.descriptor,descriptor);assert.equal(result.maxDistance,32);
   ready=false;assert.equal(run(),null);
-  assert.match(read('env/browser/modules.mjs'),/EngineIndirectContinuation=Object.freeze\(\{create:createWebGPUIndirectContinuation\}\)/);
+  assert.match(read('env/browser/modules.mjs'),/EngineIndirectContinuation=Object.freeze\(\{create:createWebGPUIndirectContinuation,createWithSky:createWebGPUStagedPointSkyIndirect\}\)/);
 });

@@ -23,6 +23,7 @@ import {createWebGPULocalFog} from '../../rhi/webgpu-local-fog.mjs';
 import {createWebGPUSkyIndirect,skyIndirectBakeBindGroups,skyRadianceInputLayoutDescriptor,matchesSkyIndirectFrame} from '../../rhi/webgpu-sky-indirect.mjs';
 import {createWebGPUPointSkyIndirect} from '../../rhi/webgpu-point-sky-indirect.mjs';
 import {createWebGPUIndirectContinuation} from '../../rhi/webgpu-indirect-continuation.mjs';
+import {createWebGPUStagedPointSkyIndirect} from '../../rhi/webgpu-staged-point-sky-indirect.mjs';
 import {createRocketPlumePass} from '../../rhi/rocket-plume-pass.mjs';
 import {createExposureMeter} from '../../rhi/exposure-meter.mjs';
 import {createWebGPUDofOwner} from '../../rhi/webgpu-dof-owner.mjs';
@@ -62,7 +63,7 @@ window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineSkyIndirect=Object.freeze({create:createWebGPUSkyIndirect,
   bakeBindGroups:skyIndirectBakeBindGroups,inputLayout:skyRadianceInputLayoutDescriptor,matchesFrame:matchesSkyIndirectFrame});
 window.EnginePointSkyIndirect=Object.freeze({create:createWebGPUPointSkyIndirect,matchesFrame:matchesSkyIndirectFrame});
-window.EngineIndirectContinuation=Object.freeze({create:createWebGPUIndirectContinuation});
+window.EngineIndirectContinuation=Object.freeze({create:createWebGPUIndirectContinuation,createWithSky:createWebGPUStagedPointSkyIndirect});
 window.EngineSceneSettingOverrides=Object.freeze({create:createSceneSettingOverrides});
 registerOverviewReliefSource(window);
 registerSinglePointReliefSource(window);
