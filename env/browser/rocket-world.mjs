@@ -46,6 +46,7 @@ export async function createRocketWorld({rhi,body,anchor,right,up,math,signal,do
       {snapshot:frame.vehicle.snapshot,attitude:frame.attitude,groundRadius})});
     runtime=null; // Session now owns runtime and contacts.
     layer=createRocketRigidLayer({mesh,bodyCenter:body.center,bodyRadius:body.radius,getFlight:()=>session.snapshot().frame,getPlume:plume,
+      nozzles:mission.render.nozzles,nominalThrustN,
       makeViewProjection(view,fov,aspect){const out=new Float32Array(16);math.mat4ViewProjRayMatch(out,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return out;}});
     panel=document.createElement('section');panel.id='rocketWorldStatus';
     panel.style.cssText='position:fixed;left:12px;top:130px;z-index:20;background:#111d;color:#eee;padding:10px;font:12px monospace;max-width:300px';

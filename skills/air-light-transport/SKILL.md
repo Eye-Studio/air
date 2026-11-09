@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rocket night/ground lighting: ../../docs/rocket-exhaust-lighting-2026-11-10.md.
+Browser finite nozzle emitters must be admitted at startup and packed before
+scene capture, clipped above the surface and rebased in F64. Billboard emission
+alone never lights ground. Deep-night rigid ambient is zero, with approximate
+day/twilight fill only. Native ground source/profile and rigid local-light
+reception remain OPEN; isolated line-integral GPU proof is not game/FPS proof.
+
 Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
 cached crossings/total and exact homogeneous core; eight scattering samples
 and shadow quality retained. Actual HDR parity and isolated fog-pass timing,

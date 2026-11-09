@@ -1760,7 +1760,7 @@ async function initRHI() {
       && new URLSearchParams(location.search).get('cooperativeAtmosphere') === '1'
       && (sceneMode !== 'lab-room' || forceWorldGeometry)
       && waterBodies.length === 0 && !forcePrimaryTransmission,
-    lineLighting: sceneObjects.some(object => object.type === 'lineLight'),
+    lineLighting: rocketMission || sceneObjects.some(object => object.type === 'lineLight'),
     characterGpuRefit: window.EngineCharacterShadowBackend.resolve({
       requested: characterShadowBackendSelect.value,
       hasCharacter: !rocketMission,
@@ -2684,6 +2684,15 @@ function render(timeMs) {
   const lineLightMeta = new Float32Array(MAX_LINE_LIGHTS * 2);
   const lineLightColors = new Float32Array(MAX_LINE_LIGHTS * 3);
   let lineLightOutIndex = 0;
+  const rocketRenderFrame = rocketWorld?.captureFrame() ?? null;
+  for (const light of rocketRenderFrame?.lightsForOrigin(renderOrigin) ?? []) {
+    if (lineLightOutIndex >= MAX_LINE_LIGHTS) throw Error('Rocket exhaust exceeds scene light capacity');
+    lineLightP0.set(light.p0, lineLightOutIndex * 3);
+    lineLightP1.set(light.p1, lineLightOutIndex * 3);
+    lineLightMeta.set([light.radius, light.emission], lineLightOutIndex * 2);
+    lineLightColors.set(light.color, lineLightOutIndex * 3);
+    lineLightOutIndex++;
+  }
   for (const obj of sceneObjects) {
     if (obj.type !== 'lineLight' || lineLightOutIndex >= MAX_LINE_LIGHTS) continue;
     const objDist = Math.hypot(
@@ -3385,7 +3394,8 @@ function render(timeMs) {
     renderOrigin,
   };
   framePacket.render.characterDraw = characterDraw;
-  framePacket.render.rigidDraw = !skipSceneRender ? (rocketWorld??forestWorld)?.captureFrame() ?? null : null;
+  if (skipSceneRender) rocketRenderFrame?.discard();
+  framePacket.render.rigidDraw = !skipSceneRender ? rocketRenderFrame ?? forestWorld?.captureFrame() ?? null : null;
   framePacket.render.localFog = enableAtmosphere ? forestSpec?.fog ?? null : null;
   framePacket.render.skipSceneRender = skipSceneRender;
 

@@ -103,12 +103,13 @@ test('host options default to true, strictly validate booleans, and forward scen
   assert.match(pipelines, /transports\[id\]\.build\(ray, \{ maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,\s*solarParentDirectionalBounds: solarParentDirectionalBounds && bank\.cloudTransport === false,\s*reliefSourceCapability: bank.reliefSourceCapability,\s*pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'\s*&& primaryWater === false && bank.cloudTransport === false \}\)/);
   assert.match(pipelines, /buildRayPassWGSL\(ray, effectivePass, \{\s*maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief,/);
   const app = read('env/browser/app.js');
-  const expression = app.match(/lineLighting: (sceneObjects\.some\([^\n]+\)),/);
+  const expression = app.match(/lineLighting: (rocketMission \|\| sceneObjects\.some\([^\n]+\)),/);
   assert.ok(expression, 'app derives capability from scene object types');
-  const capability = new Function('sceneObjects', `return ${expression[1]};`);
+  const capability = new Function('sceneObjects', 'rocketMission=false', `return ${expression[1]};`);
   assert.equal(capability([]), false);
   assert.equal(capability([{ type: 'sphere' }]), false);
   assert.equal(capability([{ type: 'sphere' }, { type: 'lineLight' }]), true);
+  assert.equal(capability([], true), true, 'dynamic rocket exhaust is admitted even before ignition');
 });
 
 function sceneHost(lineLighting) {
