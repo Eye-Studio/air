@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Latest Continuation: Per-View Demand
+
+Root7f05dd16f pushed. Selected runtime d82368622a44d21d9770aa8b113e974648a2c681
+published main+own branch. Clean local build157.6s, app.9fba2a7287.js;
+Deploy42688542340 SUCCESS. Independent public and local trusted HTTPS byte
+verification both PASS. See docs/forest-view-demand-release-2026-11-09.md.
+Build99760/deploy59617 TERMINAL success; no duplicate deploy/Telegram tests.
+This section supersedes the PREVIOUS2ec0d4d02 delivery details below.
+
+Presenter resolves actor once per view BEFORE world draw, omitting preliminary
+Output only for proven culled actor with no projected shadow. Visible actor,
+shadow-only, stereo and Compare preserve demand. Selected optional error guard
+ported from root; older RHI has no abortFrame implementation, not fault recovery.
+Actual Output shader controls pass root+selected,55binary controls identical;
+HDR highlight6.84765625 retained, final HDR/focus and visible SSR inputs bitexact.
+No executed astronaut geometry in that fixture; no ordinary-browser acceptance.
+
+Root6130PASS/38skip +2archive checks; selected3405PASS/40skip/0fail. Assembly
+and cached offline Cargo PASS(.55s/59existing warnings), all checks terminal.
+New docs/forest-view-demand-2026-11-09.md and authenticated GPU ZIP retain scope.
+1280x720 warm forest map/rigid/grass/local-fog block1.114112ms at1665MHz/P0,
+EXCLUDING primary transport/world atmosphere/actor/post/presentation. Not FPS.
+Compact profile archive retains raw timings/sources, not720p image payloads.
+
+Primary transport still runs before forest raster overwrites covered pixels;
+actor SSR/gathers prevent naive coverage masks. Whole-game stutter, true
+occluded diffuse fog/sky irradiance and animated actor casting onto late forest
+ground remain OPEN. No active worker; Cursor paid-empty-timeout breaker remains.
+
 ## Full Goal
 
 ACTIVE/incomplete. Preserve ALL gates in docs/platform-parity-goal.md, not just
@@ -7,12 +36,13 @@ forest work. Last two turns are concrete PROGRESS: dense grass and actual
 near/far shadow integration, real GPU controls, tests and local clean builds.
 No complete-browser FPS or native cascade/grass parity accepted.
 
-## Runtime And Delivery
+## Previous Runtime And Delivery
 
-Root branch codex/packed-light-shadow-release HEAD3b66d65b8 pushed, tracked
+Root branch codex/packed-light-shadow-release runtime checkpoint3b66d65b8 pushed, tracked
 changes clean (many unrelated untracked experiments preserved).
 Selected .air-agents/indirect-release-20261109 branch
-codex/forest-shadow-release-20261109 HEAD2ec0d4d02 pushed main+own branch.
+codex/forest-shadow-release-20261109 runtime2ec0d4d02 pushed main+own branch;
+current HEAD may include later docs-only close-outs, inspect git rather than rebuild.
 
 Local HTTPS4173 NOW serves clean2ec0d4d0298d35cb29f33e40fe4d0903d5739e2f:
 app.d80e8e19a4.js, character.14ee48c9a1.js; build173.0s/dirtyfalse. Exact trusted
