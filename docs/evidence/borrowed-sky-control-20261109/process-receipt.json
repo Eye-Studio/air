@@ -1,0 +1,10 @@
+{
+  "ownedPid": 32936,
+  "exitCode": 0,
+  "elapsedSeconds": 10.4682017,
+  "processAccepted": true,
+  "sourceCapability": "spherical",
+  "interpretation": "Borrowed-frame control only; does not accept relief-enabled startup, interpolation over a spatial region or full-scene performance.",
+  "performanceAccepted": false,
+  "spatialQualificationAccepted": false
+}

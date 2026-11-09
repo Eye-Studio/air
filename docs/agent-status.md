@@ -29,6 +29,23 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Borrowed scene sky: docs/borrowed-scene-sky-2026-11-09.md. Previous goal turn
+PROGRESS e2e7a5e7c pushed optional browser seam. Now owner borrows actual G0
+camera/terrain16/relief18, owns only config/domain/texture; no scene rebasing or
+private zero-terrain substitute. Worker focused14PASS; coordinator full5539PASS/
+38skip/0fail121.816s then20focusedPASS;6Naga modulesPASS. Independent closure
+audit proves current cloud capability absent from diffuse sky, NOT fullcloud
+lighting. Actual fullrelief2048node maxrelative.00001505/L1.00000017166,1/1retired,
+errors0 BUT ownedchild32780 exceeded120s cap: process acceptance FAILED. Report
+written~111s after source, no separate compile/dispatch/exit timing. Do NOT infer
+phase cause or rerun unchanged. Distinct sphericalcontrol32936 exit0/10.468s,
+same node metrics. Raw+separate processreceipts retained; shader cloud/policy
+guards not weakened. Reviewer/worker closed; GPU/Node handles terminal. No new
+frontendbuild/native/ordinarybrowser/FPS acceptance or proddeploy; public stays
+38d29799d. NEXT split point-origin body visibility from atmosphere using existing
+query infrastructure, keep borrowed G0 and measure stage/wholeframe cost. No
+game scene activation yet; all broad goal gates remain ACTIVE.
+
 Sky indirect graph seam: docs/sky-indirect-integration-2026-11-09.md. Previous
 goal turn PROGRESS: a2425bc3f committed/pushed admission+producer-inclusive
 cost. Now shared optional controller wired into browser Pro/targets/RHI, central

@@ -188,3 +188,5 @@ docs/evidence/frame-sky-field-20261109/** -text whitespace=cr-at-eol,-blank-at-e
 docs/evidence/admitted-sky-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/frame-sky-cost-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/sky-indirect-integration-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/borrowed-sky-relief-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
+docs/evidence/borrowed-sky-control-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

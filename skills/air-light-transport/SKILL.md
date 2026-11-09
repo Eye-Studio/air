@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Borrowed current-frame sky: `../../docs/borrowed-scene-sky-2026-11-09.md`.
+Point atmosphere still uses camera reference for stable altitude/intersections;
+replacing camera with anchor or zeroing terrain is not exact world transport.
+Borrow real immutable G0 instead. Current cloud capability has no diffuse-sky
+reads (source closure tests), which is NOT physically complete cloud lighting.
+Full-relief node errors~.0015% max, but120s process cap FAILED. Do not promote;
+split actual point-origin visibility/integration before more monolithic retries.
+
 Sky graph seam: `../../docs/sky-indirect-integration-2026-11-09.md`.
 Optional controller is now wired through browser Pro targets and RHI submit/
 abort/dispose, with current-uploaded-frame matching. RealD3D12 output byte-equal

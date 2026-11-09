@@ -5,6 +5,15 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 # Air Render Architecture
 
+Borrowed sky producer: `../../docs/borrowed-scene-sky-2026-11-09.md`.
+Optional sceneLayout/stage.sceneGroup retain actual G0 camera/terrain16/relief18;
+F64 anchor-origin config only, no copied/rebased scene. Own config/domain/texture
+slots and preserve fence/discard rules. Missing group rejects pre-allocation.
+Real full-relief2048node data passed numerically but child exceeded120s total
+cap: process acceptance FAILED, do not repeat unchanged or enable. Spherical
+control exited0/10.468s. Next split point body visibility and integration with
+stage timings; no scene/native/FPS activation or broad spatial qualification.
+
 Optional sky-indirect graph seam: `../../docs/sky-indirect-integration-2026-11-09.md`.
 Shared controller/explicit Pro preparation use central compiler+pipeline cache;
 target dispatcher takes one variant OR canonical pass. Protect owned encoder

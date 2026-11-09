@@ -9,23 +9,30 @@ const MAX_TEXELS = 65536;
 /** Frame-local radiance producer. CPU readiness means pipeline preparation,
  * NOT completed texels: encode() orders the bake before its consumers in the
  * caller-owned encoder. Caller still owns domain accuracy and error scopes.
+ * An explicit sceneLayout borrows stage's sceneGroup unchanged: caller keeps
+ * its camera/terrain/relief buffers immutable through the ticket's GPU fence.
  */
 export function createWebGPUFrameSkyField({device, canonical, selectStageModuleSource,
   compile, revision, capabilities, maxResources = 3, representation = 'radiance', functionRange,
-  packInput = packSkyRadianceFieldInput} = {}) {
+  packInput = packSkyRadianceFieldInput, sceneLayout: borrowedSceneLayout} = {}) {
   if (!device || typeof compile !== 'function' || typeof revision !== 'string' || !revision
     || !Number.isInteger(maxResources) || maxResources < 1 || maxResources > 8)
     throw TypeError('Frame sky field adapters, revision and bounded capacity required');
   if (!['radiance','phase-factored'].includes(representation)) throw TypeError('Unknown frame sky representation');
   if (typeof packInput !== 'function') throw TypeError('Frame sky input packer required');
-  if (!capabilities || capabilities.worldGeometry !== true || capabilities.globalRelief !== false
+  const borrowed = borrowedSceneLayout !== undefined;
+  if (borrowed && (!borrowedSceneLayout || typeof borrowedSceneLayout !== 'object'))
+    throw TypeError('Frame sky borrowed scene layout required');
+  if (!capabilities || capabilities.worldGeometry !== true
+    || typeof capabilities.globalRelief !== 'boolean' || capabilities.globalRelief && !borrowed
     || capabilities.cloudTransport !== false)
-    throw Error('Frame sky field requires explicit spherical atmosphere without relief/cloud transport');
+    throw Error('Frame sky field requires explicit world/cloud-free capabilities and borrowed layout for relief');
   const code = representation === 'phase-factored'
     ? createPhaseFactoredSkyBakeWGSL({canonical, functionRange, selectStageModuleSource})
     : createDiffuseSkyFieldBakeWGSL({canonical, selectStageModuleSource});
   if (!canonical.includes('fn uGravityBodyRadius() -> f32 { return u.characterParams.y; }')
-    || code.includes('@group(0) @binding(18)')) throw Error('Unsupported frame sky atmosphere source');
+    || code.includes('@group(0) @binding(18)') && (!borrowed || !capabilities.globalRelief))
+    throw Error('Unsupported frame sky atmosphere source');
   let runtime = null, preparing = null, preparationFailure = null, closed = false, allocations = 0, retirements = 0;
   const slots = new Set(), tickets = new Set(), waiters = new Set(), errors = [];
   const notify = () => {for (const wake of waiters) wake(); waiters.clear();};
@@ -41,7 +48,7 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
     if (preparationFailure) return Promise.reject(preparationFailure);
     if (preparing) return preparing;
     preparing = Promise.resolve().then(async () => {
-      const sceneLayout = device.createBindGroupLayout({entries:[
+      const sceneLayout = borrowedSceneLayout ?? device.createBindGroupLayout({entries:[
         {binding:0, visibility:GPUShaderStage.COMPUTE, buffer:{type:'uniform', minBindingSize:512}},
         {binding:16, visibility:GPUShaderStage.COMPUTE, buffer:{type:'read-only-storage', minBindingSize:512}},
       ]});
@@ -60,15 +67,15 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
   const allocate = (width, height) => {
     const resources = [], own = resource => (resources.push(resource), resource);
     try {
-      const frame = own(device.createBuffer({size:512, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST}));
+      const frame = borrowed ? null : own(device.createBuffer({size:512, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST}));
       const config = own(device.createBuffer({size:64, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST}));
       const domain = own(device.createBuffer({size:80, usage:GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST}));
-      const terrain = own(device.createBuffer({size:512, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST}));
-      device.queue.writeBuffer(terrain, 0, new Float32Array(128));
+      const terrain = borrowed ? null : own(device.createBuffer({size:512, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST}));
+      if (!borrowed) device.queue.writeBuffer(terrain, 0, new Float32Array(128));
       const texture = own(device.createTexture({label:'frame-sky-radiance', size:[width,height], format:'rgba32float',
         usage:GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING}));
       const view = texture.createView();
-      const sceneGroup = device.createBindGroup({layout:runtime.sceneLayout, entries:[
+      const sceneGroup = borrowed ? null : device.createBindGroup({layout:runtime.sceneLayout, entries:[
         {binding:0, resource:{buffer:frame}}, {binding:16, resource:{buffer:terrain}},
       ]});
       const fieldGroup = device.createBindGroup({layout:runtime.fieldLayout, entries:[
@@ -89,14 +96,26 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
   return Object.freeze({
     representation,
     prepare,
-    stage({descriptor, renderOrigin, maxDistance}) {
+    stage({descriptor, renderOrigin, maxDistance, sceneGroup}) {
       if (closed) throw Error('Frame sky field disposed');
       const described = describeSkyRadianceField(descriptor);
       if (!described || !runtime || errors.length) return null;
       if (described.snapshot.modelRevision !== revision) throw Error('Frame sky model revision mismatch');
       const [width, height] = described.snapshot.resolution;
       if (width * height > MAX_TEXELS) throw RangeError('Frame sky texture budget exceeded');
-      const packed = packSkyRadianceFieldBake(described.snapshot);
+      if (borrowed && (!sceneGroup || typeof sceneGroup !== 'object'))
+        throw TypeError('Frame sky borrowed scene group required');
+      let packed;
+      if (borrowed) {
+        if (!Array.isArray(renderOrigin) || renderOrigin.length !== 3 || !renderOrigin.every(Number.isFinite))
+          throw TypeError('Invalid frame sky borrowed render origin');
+        // Preserve the actual camera/terrain frame; subtract F64 before F32 conversion.
+        const config = new Float32Array(16);
+        config.set(described.snapshot.anchor.map((v, i) => v - renderOrigin[i]));
+        config.set(described.snapshot.east, 4); config.set(described.snapshot.up, 8); config.set(described.snapshot.north, 12);
+        if (!config.every(Number.isFinite)) throw RangeError('Sky bake packet overflows F32');
+        packed = {config};
+      } else packed = packSkyRadianceFieldBake(described.snapshot);
       const configuration = packInput(described.snapshot, renderOrigin, maxDistance, true);
       if (configuration === null) return null;
       if (!(configuration instanceof Float32Array) || configuration.length !== 20 || !configuration.every(Number.isFinite))
@@ -110,7 +129,7 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
       }
       slot.busy = true;
       try {
-        device.queue.writeBuffer(slot.frame, 0, packed.frame);
+        if (!borrowed) device.queue.writeBuffer(slot.frame, 0, packed.frame);
         device.queue.writeBuffer(slot.config, 0, packed.config);
         device.queue.writeBuffer(slot.domain, 0, configuration);
       } catch (error) {destroySlot(slot); throw error;}
@@ -131,7 +150,7 @@ export function createWebGPUFrameSkyField({device, canonical, selectStageModuleS
           let pass;
           try {
             pass = encoder.beginComputePass({label:'frame-sky-radiance-bake'});
-            pass.setPipeline(runtime.pipeline); pass.setBindGroup(0, slot.sceneGroup); pass.setBindGroup(1, slot.fieldGroup);
+            pass.setPipeline(runtime.pipeline); pass.setBindGroup(0, borrowed ? sceneGroup : slot.sceneGroup); pass.setBindGroup(1, slot.fieldGroup);
             pass.dispatchWorkgroups(Math.ceil(width/8), Math.ceil(height/8));
             pass.end(); pass = null; state = 'encoded';
           } catch (error) {state = 'invalid'; if (pass) try {pass.end();} catch {} throw error;}

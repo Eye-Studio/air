@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Borrowed-frame sky: `docs/borrowed-scene-sky-2026-11-09.md`.
+Actual G0 borrowing, no copied terrain/changed camera; node readbacks retained.
+Full-relief process cap FAILED despite numeric output; spherical control exited0.
+Next split actual point visibility, no game/native/startup/FPS acceptance.
 Sky indirect graph seam: `docs/sky-indirect-integration-2026-11-09.md`.
 Shared optional controller, browser Pro/target/RHI lifecycle, central cache,
 current-uploaded-frame coherence. Actual D3D12 output exact/1slot retired;

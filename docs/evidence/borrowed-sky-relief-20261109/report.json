@@ -1,0 +1,61 @@
+{
+  "executionPassed": true,
+  "errors": [],
+  "nonzero": 6144,
+  "maxRelative": 0.000015050191470860719,
+  "relativeL1": 1.7165970800716449e-7,
+  "retired": {
+    "closed": true,
+    "prepared": false,
+    "preparing": false,
+    "preparationFailure": null,
+    "resources": 0,
+    "liveTickets": 0,
+    "allocations": 1,
+    "retirements": 1,
+    "errors": []
+  },
+  "scope": "Borrowed exact current-frame camera/body/global-relief scene bindings; absent resident terrain; table-node comparison only, not spatial/cloud/native/FPS qualification.",
+  "pins": {
+    "exact.wgsl": {
+      "bytes": 58690,
+      "sha256": "857d5c0c8a99a0d66d28b7c630996656a76e2cd2fb34c7085c09155739a83b6c"
+    },
+    "lookup.wgsl": {
+      "bytes": 61462,
+      "sha256": "1458dee4d8082d5d09a351b83f60c90dc52dff95a18694724fcfc131971806ce"
+    },
+    "frame.bin": {
+      "bytes": 512,
+      "sha256": "2ce6cf0ddf4995b88e6713bbc8689961b3d358692336a7e08f46047fda770d51"
+    },
+    "config.bin": {
+      "bytes": 64,
+      "sha256": "0bcb9506034601a76bf42aa620c63d9dc25ddbc1f31aec065de24f93aea171d9"
+    },
+    "descriptor.json": {
+      "bytes": 520,
+      "sha256": "2a96714e200f48f7c2a652bbe0b5c3aca51548325064f956ae06f6ea1639fc19"
+    },
+    "source-reference.json": {
+      "bytes": 419,
+      "sha256": "ecc65a2e1480fd72173833526df59a8697e4b02c65190c7c9c94c0082c9e8401"
+    },
+    "source-rhi__webgpu-frame-sky-field.mjs": {
+      "bytes": 11757,
+      "sha256": "04476b2151ca5e86a7067a0f75f4b8f8b8d9cab12746996c4cdbe701a6803d7f"
+    },
+    "bake.wgsl": {
+      "bytes": 59180,
+      "sha256": "9faa47f3fdcf94034c06212c0d435c398f20de21372e93600725e7c8e8b1bc93"
+    },
+    "exact.bin": {
+      "bytes": 32768,
+      "sha256": "3ddaa15a2685816cf2403a6fed2b0130afdf0f957d8a65b5d3fabe94d442e6f8"
+    },
+    "lookup.bin": {
+      "bytes": 32768,
+      "sha256": "6b22a546a12f57d7c513efdb5c1266f45e83b846c0cf65b36e5366b7797c671d"
+    }
+  }
+}

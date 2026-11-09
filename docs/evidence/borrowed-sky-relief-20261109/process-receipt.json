@@ -1,0 +1,11 @@
+{
+  "ownedPid": 32780,
+  "wallCapSeconds": 120,
+  "processAccepted": false,
+  "termination": "Owned wrapper wall cap exceeded; child job stopped",
+  "reportWritten": true,
+  "artifactTimesLocal": {"bakeSource": "2026-11-09 04:34:37", "readbacksAndReport": "2026-11-09 04:36:28"},
+  "interpretation": "GPU results exist and cleanup reported zero resources; process did not exit within total cap. No separate compilation/dispatch/exit timing retained; do not assign all 120 seconds to one phase.",
+  "performanceAccepted": false,
+  "spatialQualificationAccepted": false
+}

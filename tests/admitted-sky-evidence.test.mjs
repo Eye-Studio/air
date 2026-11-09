@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {summarizeIndirectCostPairs} from '../tools/research/indirect-cost-ablation.mjs';
 import {decodeHalf} from '../tools/dof-prefilter-gpu.mjs';
+import {restorePrivateFrameSkyScene} from './helpers/frame-sky-input-revision.mjs';
 
 const directory=name=>new URL('../docs/evidence/'+name+'/',import.meta.url);
 const admission=directory('admitted-sky-20261109'),cost=directory('frame-sky-cost-20261109');
@@ -21,7 +22,9 @@ for(const [name,root]of [['admission',admission],['producer-inclusive cost',cost
       if(file.startsWith('source-')){
         const path=file.slice(7).replaceAll('__','/');
         const current=await readFile(new URL('../'+path,import.meta.url));
-        assert.equal(bytes.toString().replaceAll('\r\n','\n'),current.toString().replaceAll('\r\n','\n'),path);
+        const normalized=bytes.toString().replaceAll('\r\n','\n');let matching=current.toString().replaceAll('\r\n','\n');
+        if(path==='rhi/webgpu-frame-sky-field.mjs'&&matching!==normalized)matching=restorePrivateFrameSkyScene(matching);
+        assert.equal(normalized,matching,path);
       }
     }
   });
