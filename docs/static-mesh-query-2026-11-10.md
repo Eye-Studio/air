@@ -98,3 +98,15 @@ Then admit unlit primary raster BEFORE Direct, keeping actor SSR/depth/motion
 and exactly one atmospheric integration. Do not embed the whole BVH/shading
 stack in every monolithic shader; retain the independent intersection stage.
 All original platform/water/geography/optics/game gates remain OPEN.
+
+Root transport audit before the grass redirect: `rhi/webgpu-glass-transport.js`
+owns one tile-major grouped compute pass and private scratch; external mesh
+query/merge needs an explicit synchronous stage boundary that closes/rebinds
+the pass, preserving default grouping/indirect admission. Derive record offsets
+from the actual manifest, not guessed bytes: dry Specular uses compact `.leaf`,
+water-enabled uses parent/leaves. Post-Expand nearest merge before Lighting
+must reconstruct all used opaque-leaf fields and reset water expansion state
+if a nearer mesh supersedes canonical water. Keep canonical t as query maximum,
+skip inactive records explicitly and never treat INVALID/EXHAUSTED as a miss.
+Actual texture/material evaluation and primary/secondary attenuation ordering
+remain mandatory. These are source findings, not an implemented adapter.

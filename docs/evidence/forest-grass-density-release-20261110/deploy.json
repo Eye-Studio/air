@@ -1,0 +1,190 @@
+{
+  "id": 42706954918,
+  "revision": "be5ad89ae5f41144215672bde84d02b3269776d3",
+  "status": "completed",
+  "conclusion": "success",
+  "url": "https://github.com/Eye-Studio/air/actions/runs/42706954918",
+  "jobs": [
+    {
+      "id": 129466163588,
+      "name": "build-push",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerName": "fsaint-vps-2",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (build started card)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run echo \"tag=${GITHUB_SHA}\" >> \"$GITHUB_OUTPUT\"",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check runner disk headroom",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Login GHCR",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build frontend image",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Push frontend image",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build world data image",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Push world data image",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (build failed)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Notify Telegram (build cancelled)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Login GHCR",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    },
+    {
+      "id": 129466165049,
+      "name": "world-data-check",
+      "status": "completed",
+      "conclusion": "skipped",
+      "runnerName": null,
+      "steps": []
+    },
+    {
+      "id": 129467992175,
+      "name": "deploy",
+      "status": "completed",
+      "conclusion": "success",
+      "runnerName": "fsaint-vps-2",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build appleboy/scp-action@v0.1.7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build appleboy/ssh-action@v1.0.3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Upload deploy files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deploy started)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Deploy via SSH",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Set up public release verification",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Install release verification dependencies",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify public HTTPS release",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deployed)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Notify Telegram (deploy failed)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Notify Telegram (deploy cancelled)",
+          "status": "completed",
+          "conclusion": "skipped"
+        },
+        {
+          "name": "Post Set up public release verification",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ]
+    }
+  ]
+}

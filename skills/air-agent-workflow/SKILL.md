@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Latest dense-grass release: ../../docs/forest-grass-density-release-2026-11-10.md.
+Runtimebe5ad89ae/Deploy42706954918 SUCCESS, independent public/local HTTPS bytes
+verified. Supersedes85d6 delivery below; no repeated deploy/Telegram/network test.
+Unlit-primary/static-query root candidates are NOT production integrations.
+
 Latest prepared-fog release: ../../docs/local-fog-prepared-release-2026-11-09.md.
 Runtime85d6e0cae/Deploy42694037016 SUCCESS, exact public/local HTTPS verified.
 Supersedes d823 delivery below; no repeated deploy/Telegram/network tests.
