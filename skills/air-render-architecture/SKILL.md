@@ -11,6 +11,11 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
+cached crossings/total and exact homogeneous core; eight scattering samples
+and shadow quality retained. Actual HDR parity and isolated fog-pass timing,
+not whole-game FPS. Selected native has no fog host; root native opts in.
+
 Actor view demand: ../../docs/forest-view-demand-2026-11-09.md. Cache one
 resolution before drawView; preserve history ordering and projected-shadow
 demand. Actor SSR observes screen pixels later hidden by raster: no naive mask.

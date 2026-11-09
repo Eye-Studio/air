@@ -2,11 +2,13 @@ import {createLocalFogVolumeWGSL} from './local-fog-volume.mjs';
 import {createLocalFogLightingWGSL} from './local-fog-lighting.mjs';
 import {createStaticSunShadowReceiverWGSL} from './static-sun-shadow.mjs';
 import {createCascadedSunShadowReceiverWGSL} from './cascaded-sun-shadow-receiver.mjs';
+import {createLocalFogRayWGSL} from './local-fog-ray.mjs';
 /** Analytic extinction and bounded solar single scattering, before optics.
  * Optional real-mesh Sun visibility; no multiple scattering. Alpha exact. */
-export function createLocalFogComposeWGSL({staticSunShadows=false,cascadedSunShadows=false}={}){
+export function createLocalFogComposeWGSL({staticSunShadows=false,cascadedSunShadows=false,preparedView=false}={}){
  if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded fog shadows require static Sun shadows');
- return createLocalFogVolumeWGSL()+createLocalFogLightingWGSL({staticSunShadows})
+ if(typeof preparedView!=='boolean')throw TypeError('Explicit prepared fog ray capability required');
+ const source=createLocalFogVolumeWGSL({analyticCore:preparedView})+(preparedView?createLocalFogRayWGSL({analyticCore:true}):'')+createLocalFogLightingWGSL({staticSunShadows,preparedView})
  +(staticSunShadows?(cascadedSunShadows?createCascadedSunShadowReceiverWGSL(1):createStaticSunShadowReceiverWGSL(1)):'')+`
 struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f, optics:vec4f, source:vec4f, reserved:vec4f, };
 @group(0) @binding(0) var<uniform> frame:FogFrame;
@@ -27,4 +29,16 @@ struct FogFrame { rect:vec4u, origin:vec4f, forward:vec4f, right:vec4f, up:vec4f
    frame.reserved.xyz,frame.reserved.w,frame.source.w,mu);
  textureStore(output,p,vec4f(color.rgb*transmission+frame.source.rgb*(1.0-transmission)+scatter,color.a));
 }
-`;}
+`;
+ if(!preparedView)return source;
+ let result=source;
+ for(const [site,replacement]of [
+  ['let tau=localFogOpticalDepth(frame.origin.xyz,direction,distance,frame.optics.y,frame.optics.z);',
+   'let fogRay=prepareLocalFogRay(frame.origin.xyz,direction,distance,frame.optics.y,frame.optics.z);\n let tau=localFogPreparedTotal(fogRay);'],
+  ['frame.reserved.xyz,frame.reserved.w,frame.source.w,mu);','frame.reserved.xyz,frame.reserved.w,frame.source.w,mu,fogRay);'],
+ ]){
+  if(result.split(site).length!==2)throw Error('Fog prepared composition boundary changed');
+  result=result.replace(site,replacement);
+ }
+ return result;
+}

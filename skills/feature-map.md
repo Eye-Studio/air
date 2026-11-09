@@ -1510,3 +1510,9 @@ Euclidean wrap and minimumi32 safety. Actual Vulkan negative-index failure and
 fixed Vulkan/DX12 production primary plus browser GPU controls are recorded.
 CPU helper-body/oracle/mutant checks complement, not replace, those GPU gates.
 Native ordinary/coverage/FPS/public delivery remain separate requirements.
+# Prepared Fog Rays (2026-11-09)
+
+`docs/local-fog-prepared-2026-11-09.md`: shared cached view ray and exact
+homogeneous core, actual HDR control parity and component timing. Explicit
+browser opt-in, not selected native fog parity or complete game FPS.
+

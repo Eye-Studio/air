@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
+cached crossings/total and exact homogeneous core; eight scattering samples
+and shadow quality retained. Actual HDR parity and isolated fog-pass timing,
+not whole-game FPS. Selected native has no fog host; root native opts in.
+
 Published forest cascades2ec0d4d02: ../../docs/forest-cascade-release-2026-11-09.md.
 Actual producer/consumer controls plus independent HTTPS delivery. Not normal
 browser/frame performance or native cascade/grass acceptance. Static maps still
