@@ -38,3 +38,15 @@ NOT ordinary browser image/console/FPS, native optical parity, finite-disc
 geometry visibility, fog irradiance, dense grass or smooth near-field shadow
 acceptance. Last two user reports remain OPEN and must not be closed by this
 release. Build/public delivery will be recorded after actual completion.
+
+## Delivery
+
+Runtimea16a003042abaf344c6e7bc2d1342dd76ff7e9d2 published. Deploy42663143302
+SUCCESS, build129319672955 / deploy129321498663. Trusted public HTTPS revision,
+HTML, bundle hashes and UI assets verify in coordinator receipt
+`.air-agents/forest-optics-public-verification-20261109.json`.
+Public app.783cc41cd6.js / character.981209d93a.js. Local HTTPS4173 serves the
+same revision, clean160.3s build app.6d815e1729.js, independently verified in
+`.air-agents/forest-optics-local-verification-20261109.json`.
+No ordinary browser image/console/FPS acceptance or new grass/shadow-quality
+fix is implied. Do not repeat the successful deployment or Telegram tests.
