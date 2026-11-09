@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Published forest cascades2ec0d4d02: ../../docs/forest-cascade-release-2026-11-09.md.
+Actual producer/consumer controls plus independent HTTPS delivery. Not normal
+browser/frame performance or native cascade/grass acceptance. Static maps still
+contain only trees+ground, not animated character casters.
+
 Forest near/far integration: ../../docs/forest-cascade-integration-2026-11-09.md.
 All original indexed casters enter both maps; crop XY only, preserve full Z and
 world frame. Optional224B/320B layouts keep default/native source unchanged.

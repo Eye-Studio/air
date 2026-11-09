@@ -65,10 +65,17 @@ recomputes image/depth/material/night, raw timestamps and character controls.
 `tests/cascaded-sun-shadow-host.test.mjs` executes production demand/packing;
 exact source reversals preserve earlier immutable GPU provenance, not requalify it.
 
+Independent selected-release runs also pass both GPU fixtures: all126 binary
+controls (excluding timers/uploads) match root captures exactly. Selected full
+suite3392PASS/40skip/0fail; final root6157tests/6119PASS/38skip/0fail. Default
+assembly passes; offline Cargo check passes12.88s with59existing warnings.
+Cargo/default checks do not execute native cascade pipelines.
+
 ## Acceptance Limits
 
 Actual component images were inspected, not a normal browser game frame.
 Full browser image/console/FPS, native cascade/grass integration, horizon/moving
 Sun quality, real sky/fog incident surface irradiance and the complete project
-goal remain OPEN. Production deployment is separately blocked before CI jobs;
-see `forest-grass-delivery-2026-11-09.md`. No unchanged deployment retry.
+goal remain OPEN. Production2ec0d4d02 is now independently verified after
+successful Deploy42679838077: see `forest-cascade-release-2026-11-09.md`.
+The previous grass pre-job CI failure is historical, not a current blocker.

@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Forest grass/cascades: ../../docs/forest-cascade-release-2026-11-09.md.
+2ec0d4d02/Deploy42679838077 SUCCESS; independent public/local exact HTTPS bytes,
+four dataset stages actually CACHED. Do not repeat successful deployment or
+Telegram tests. Earlier pre-job CI failures no longer block this runtime.
+Full original platform-parity goal remains ACTIVE/incomplete.
+
 Selected indirect publication: `../../docs/indirect-selected-release-2026-11-09.md`.
 Runtime75fc1a995 delivered successfully in42532561213; trusted public revision
 and bundles verified. All4geodata preparation stages CACHED. Do not repeat
