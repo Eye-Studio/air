@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Forest cascade release: ../../docs/forest-cascade-release-2026-11-09.md.
+Runtime2ec0d4d02/Deploy42679838077 SUCCESS and independent public/local HTTPS
+verified. Four dataset RUN stages CACHED; do not repeat this successful deploy
+or Telegram/network tests. Previous ad1184 pre-job failures are historical,
+not a current blocker. Full original goal remains ACTIVE/incomplete.
+
 Render tick publication: `../../docs/indirect-render-sample-tick-2026-11-09.md`.
 38d29799d/Deploy42536138987 SUCCESS and independent public HTTPS verified. All4
 data preparation stages CACHED; no duplicate push/redeploy/Telegram test. Root

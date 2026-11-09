@@ -76,5 +76,6 @@ Cargo/default checks do not execute native cascade pipelines.
 Actual component images were inspected, not a normal browser game frame.
 Full browser image/console/FPS, native cascade/grass integration, horizon/moving
 Sun quality, real sky/fog incident surface irradiance and the complete project
-goal remain OPEN. Production deployment is separately blocked before CI jobs;
-see `forest-grass-delivery-2026-11-09.md`. No unchanged deployment retry.
+goal remain OPEN. Production2ec0d4d02 is now independently verified after
+successful Deploy42679838077: see `forest-cascade-release-2026-11-09.md`.
+The previous grass pre-job CI failure is historical, not a current blocker.

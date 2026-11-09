@@ -1,5 +1,10 @@
 # Optional Focused Sun Shadow
 
+Historical initial staging record. Current shared host integration and actual
+full-forest evidence supersede the unwired statements below:
+`forest-cascade-integration-2026-11-09.md` and
+`forest-cascade-release-2026-11-09.md`. Native cascade remains unintegrated.
+
 Isolated, unwired candidate, 2026-11-09. No existing file/default/binding edits.
 Coordinator owns integration, graphics ABI, pass scheduling and acceptance.
 

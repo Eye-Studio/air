@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Published forest grass+cascades: docs/forest-cascade-release-2026-11-09.md.
+2ec0d4d02/Deploy42679838077 SUCCESS, independent public/local exact HTTPS bytes.
+Four geographic dataset RUN stages CACHED. No repeated deployment/Telegram tests;
+ordinary browser/fullgame FPS and native parity are not implied by delivery.
+
 Forest near/far integration: docs/forest-cascade-integration-2026-11-09.md.
 Shared optional224B receivers/320B character, real far2048+near1024 maps, F64
 fixed-frame focus, global caster Z, smooth far fallback. Actual full forest and

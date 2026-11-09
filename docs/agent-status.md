@@ -1,92 +1,83 @@
 # Current Agent Handoff
 
-## Goal And Delivery
+## Full Goal
 
-Full goal ACTIVE and incomplete. Preserve ALL acceptance gates in
-`docs/platform-parity-goal.md`, not only forest work. Current turn is concrete
-PROGRESS: real GPU draws, packed uploads, exact terrain-query fast path and
-browser integration, not merely candidate planning.
+ACTIVE/incomplete. Preserve ALL gates in docs/platform-parity-goal.md, not just
+forest work. Last two turns are concrete PROGRESS: dense grass and actual
+near/far shadow integration, real GPU controls, tests and local clean builds.
+No complete-browser FPS or native cascade/grass parity accepted.
 
-Public/local stable runtime remains a16a00304, Deploy42663143302 SUCCESS.
-Exact trusted HTTPS receipts: .air-agents/forest-optics-{public,local}-verification-20261109.json.
-Includes taller night fog, Sun lens medium attenuation, actual tree shadows,
-per-fragment astronaut reception and removal of authored night light floors.
-Do NOT redeploy this unchanged. Keep HTTPS4173 listener31872/launcher29384.
+## Runtime And Delivery
 
-## Current Grass Release
-
+Root branch codex/packed-light-shadow-release runtime checkpoint3b66d65b8 pushed, tracked
+changes clean (many unrelated untracked experiments preserved).
 Selected .air-agents/indirect-release-20261109 branch
-codex/forest-shadow-release-20261109: ad1184f0f on a1af82e2d adds actual dense
-grass host integration, RU/EN toggle, packed per-view dynamic UBOs and shared
-queryHeightLocal. Selected clean build PASS161.5s, manifest ad1184f0f/dirtyfalse,
-app.26fc93b016.js /character.52b54c4d0b.js. Pushed main+own branch. Local generated
-frontend promoted; trusted HTTPS verification passes this exact new revision.
-Public deployment42673126427 attempt1 failed before build job creation; no logs,
-only skipped dependents. Failed-jobs retry403 (none existed); FULL rerun201.
-Attempt2 ALSO failed before any job was created; watcher terminal. No unchanged
-retry. User notified: API cause absent, org runner access403. Public trusted
-HTTPS independently still a16; local new ad1184. See
-docs/forest-grass-delivery-2026-11-09.md. Production publication gate OPEN.
+codex/forest-shadow-release-20261109 runtime2ec0d4d02 pushed main+own branch;
+current HEAD may include later docs-only close-outs, inspect git rather than rebuild.
 
-Implementation/evidence/invariants/limits:
-docs/forest-grass-integration-2026-11-09.md.
-21 actual D3D12 frames x3 attachments bitexact before packed upload and after
-height-only query. 7979tufts/15958tri. Integrated synthetic forest/fog GPU:
-tree64136/grass15262/ground68803/sky15639 pixels; errors0/resourcesAfterDispose0.
-Root and selected independent GPU controls pass. Three tracked ZIP archives
-with exact hashes and recomputed tests, not report-only acceptance.
-Observed isolated warm CPU encode1.1033->0.2606ms; cold select1.1469ms median.
-GPU timestamps quantized; zero is NOT free work. No whole-game FPS claim.
+Local HTTPS4173 NOW serves clean2ec0d4d0298d35cb29f33e40fe4d0903d5739e2f:
+app.d80e8e19a4.js, character.14ee48c9a1.js; build173.0s/dirtyfalse. Exact trusted
+manifest/landing/game/bundle/UI receipt:
+.air-agents/forest-cascade-local-verification-20261109.json.
+Keep listener31872/launcher29384, cert/assets/old bundles; no server restart.
 
-Selected full3362PASS/40skip/0fail; final added archive assertions+grass16PASS,
-assembly PASS. Root latest6124tests/6086PASS/38skip/0fail includes height-only
-query and final archive plus focused-shadow tests. Offline Cargo
-PASS15.85s/59existing warnings predates only
-the height-only JS API (default WGSL unchanged). Native grass NOT wired.
-Old sparse merged grass remains; video toggle disables dense near cover only.
-Dense grass receives existing far tree map, does NOT cast additional shadows.
+Production NOW independently verified2ec0d4d02, Deploy42679838077 SUCCESS:
+build129371089636/deploy129373209840 on fsaint-vps-2. Public app.2f910f161d.js /
+character.14ee48c9a1.js. .air-agents/forest-cascade-public-verification-20261109.json
+checks exact trusted manifest/HTML/bundles/UI bytes. Four dataset RUN stages
+actually CACHED. Earlier ad1184 pre-job CI failures are historical: runner
+condition changed and both real jobs executed. Watcher19765 TERMINAL success.
+docs/forest-cascade-release-2026-11-09.md records delivery and limits.
+DO NOT duplicate this successful deployment or Telegram/network checks.
 
-Root working changes include host/history-test migrations unique to its newer
-research renderer. Do not overwrite selected rhi/webgpu.js with root or merge
-all root experiments. Exact historical source reversal lives in
-tests/helpers/forest-grass-host-revision.mjs; immutable evidence pins unchanged.
-Root handoff/skill changes need a scoped checkpoint commit.
+## Implemented Shadow Milestone
 
-## Stepped Shadows Side Task
+docs/forest-cascade-integration-2026-11-09.md has methods, paths, evidence, limits.
+Far2048+near1024 maps use SAME complete79632tri forest/ground caster geometry,
+not proxies/near-only casters. Near48mx8m receiver focus uses shared F64
+origin-difference helper, fixed-grid XY crop and original full caster Z.
+Smooth8texel near/far fallback, no physical finite-Sun softness claim.
+4MiB additional map; default/native WGSL and144B/240B layouts unchanged.
 
-McClintock01a1c157-c848-73a2-b8d0-7682897581f7 completed and closed. Owned ONLY
-new isolated near-shadow helper/runner/tests/docs. Candidate files:
-engine/render/focused-sun-shadow-frame.mjs,
-shaders/webgpu/cascaded-sun-shadow.mjs,
-tools/focused-sun-shadow-gpu.mjs plus corresponding tests/docs.
-No production integration/binding changes. World-fixed near XY fit retains full
-caster depth; separate1024map is4MiB, not blindly enlarging global2048map.
+Optional224B rigid/grass/fog and320B character receivers wired through browser
+host. Sun/shadows-off demand bypass; per-frame shared snapshot across views;
+whole-encoder submit/discard and partial/fence lifetimes tested.
+Actual full forest256x160 fixture includes9094grass tufts and15controls.
+6545changed/9062darkened pixels, depth/material exact, nights bitexact, errors0.
+Character owner real320B/binding2 six controls:2304receiver/8dark8lit/36fog;
+simple geometry, not astronaut-image/full browser acceptance.
+Root AND selected GPU runs pass;126binary controls match exactly.
+Tracked ZIP docs/evidence/forest-cascade-20261109/gpu.zip SHA47c85326...bd057
+with raw images/maps/timestamps/sources and failed initial quantized-zero log.
+Two archive tests recompute controls, not report-only booleans.
 
-First coordinator GPU attempt .air-agents/focused-sun-shadow-draw-20261109 failed
-at producer-inclusive timing >0 (tiny work quantized zero), NOT declared passing.
-Corrected aggregate64 run PASS12cases x16727receivers/errors0, raw output in
-.air-agents/focused-sun-shadow-aggregate64-20261109. Producer-inclusive warm
-median1.245184ms aggregate /0.019456ms normalized is TINY fixture only, not full
-forest. Retained tracked ZIP+recomputed evidence test now PASS; see
-docs/focused-sun-shadow-2026-11-09.md. No production shadow fix/FPS acceptance.
-Do not let this side task block delivering separately accepted dense grass.
+Grouped16 complete map passes give observed warm medians .114688ms far vs
+.149504ms far+near, NOT single-frame/FPS/all-device performance.
+Actual combined optional preparation154.37ms, not whole engine startup.
+Selected3392PASS/40skip/0fail; root6157tests/6119PASS/38skip/0fail. Assembly PASS,
+offline Cargo PASS12.88s/59existing warnings. All test/GPU/Cargo handles terminal.
+Exact new host reversal preserves historical immutable evidence pins.
+Prior grass details: docs/forest-grass-integration-2026-11-09.md.
 
-## Rules And Remaining Gates
+## Coordination And Next Gates
 
-Browser Use unavailable; no CDP/UI bypass of prior URL policy or invented
-ordinary image/console/FPS acceptance. Cursor breaker CLOSED after paid empty
-timeouts; do not retry unchanged or spawn workers for a ratio. No workers active
-now. All build/test/GPU/deploy handles terminal. No terminal/tab proliferation.
+McClintock01a1c157-c848-73a2-b8d0-7682897581f7 completed/closed; no active workers.
+Cursor breaker CLOSED after paid empty timeouts; no unchanged paid retry.
+Browser Use still absent in ALL_TOOLS; no CDP/UI bypass or invented browser
+console/image/FPS evidence. Keep updates concise and no terminal proliferation.
+Full suites --test-concurrency=4; never overlap native build.rs with same-tree
+evidence snapshots. Exact-path staging only. Selected host is older than root:
+promote reviewed narrow hunks, never overwrite all rhi/webgpu.js/app/modules.
 
-Bound full Node suites --test-concurrency=4; never overlap same-worktree Cargo
-build.rs generation with evidence snapshots. Exact-path staging only; preserve
-many unrelated untracked experiments. Do not copy root .gitattributes wholesale
-into selected (already corrected with scoped3archive rules).
-Selected integration doc CLI corrected after build: forest-scene-gpu takes
-`<dawn-index.js> <output> dense-grass`, WITHOUT an extra d3d12 argument.
-
-Remaining: actual near-shadow integration/cost, ordinary browser/full-game
-performance, genuine occluded atmospheric/fog incident surface irradiance,
-finite-disc source visibility and native parity, plus ALL water/geo/optics/
-mobile/XR/rocket gates in the full goal. Prior chronology is archived in
-docs/agent-status-history-2026-11-09.md; read only for specific missing evidence.
+NEXT ordinary browser/fullgame performance and actual quality when permitted,
+native cascade/grass integration and genuine incident atmospheric/fog irradiance.
+Static maps contain ground+trees only: animated character casting onto late rigid
+receivers is not added by this change. Do not hide that with proxy shadows.
+Current runtime delivery is complete, not the complete project goal. All build/
+test/GPU/Cargo/deploy handles terminal; docs-only close-out pushes do not deploy.
+Remaining forest/fullgame performance, native cascade/grass integration,
+genuine occluded atmospheric/fog surface irradiance, ordinary browser image/FPS,
+and ALL other water/geo/optics/mobile/XR/rocket/platform gates remain OPEN.
+Prior chronology: docs/agent-status-history-2026-11-09.md, only read for a gap.
+Selected main's earlier long handoff is also preserved in
+docs/agent-status-selected-history-2026-11-09.md; not required routine context.

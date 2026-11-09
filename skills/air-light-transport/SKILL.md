@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Published2ec0d4d02: ../../docs/forest-cascade-release-2026-11-09.md. Real
+grass/cascade integration and independent HTTPS delivery, NOT normal game FPS
+or native parity. Older focused-map unwired notes below are historical only.
+
 Forest cascade integration: ../../docs/forest-cascade-integration-2026-11-09.md.
 Optional224B rigid/grass/fog and320B character layout, far2048+near1024, ALL
 original casters, world-fixed XY focus/full Z. Actual full forest+character
