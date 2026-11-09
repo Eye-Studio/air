@@ -3010,7 +3010,6 @@ function render(timeMs) {
         ? sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) * sunVisibilityFromSceneJS(lightingAnchorWorld, sunDir)
         : 0;
       const sunUp = dot3(sunDir, playerUp);
-      const ambientSky = 0.05 + Math.max(0, sunUp) * 0.18;
       // Model normals remain world-oriented after camera-relative translation.
       const charSunLen = Math.hypot(sunDir.x, sunDir.y, sunDir.z) || 1;
       const charSunDirNorm = {
@@ -3018,15 +3017,18 @@ function render(timeMs) {
         y: sunDir.y / charSunLen,
         z: sunDir.z / charSunLen,
       };
-      const orbitAmbient = 0.02 + sunVisibleAtCharacter * 0.08;
-      const earthAmbient = 0.06 + ambientSky * 0.22;
+      const skyBoundary=window.EngineAtmosphereSkyBoundary.estimate({sunDirection:sunDir,up:playerUp,
+        sunIntensity,enableSun:!!enableSun,enableAtmosphere:!!enableAtmosphere,density:atmosphereDensity,
+        height:Math.max(0,Math.hypot((renderOrigin.x-gravityBody.center.x)+lightingAnchor.x,
+          (renderOrigin.y-gravityBody.center.y)+lightingAnchor.y,(renderOrigin.z-gravityBody.center.z)+lightingAnchor.z)-gravityBody.radius)});
+      const worldAmbient=window.EngineAtmosphereSkyBoundary.luminance(skyBoundary);
       const sunLit = enableSun ? sunIntensity * sunVisibleAtCharacter * sunShadow : 0;
       lighting = {
         sunDir: charSunDirNorm,
         sunIntensity: sunLit,
         // sunLit already contains local shadow visibility.
         sunShadow: 1,
-        ambient: sceneMode === 'orbit' ? orbitAmbient : earthAmbient,
+        ambient: worldAmbient,
         localLights: [],
       };
       const downDir = { x: -playerUp.x, y: -playerUp.y, z: -playerUp.z };

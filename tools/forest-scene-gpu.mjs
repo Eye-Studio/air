@@ -35,12 +35,13 @@ struct Frame { size:vec4u, camera:vec4f, forward:vec4f, right:vec4f, up:vec4f, o
 }`;
 
 /** Isolated actual tree mesh and fog, with a synthetic local plane/sky only. */
-export async function run([dawn,output]){
+export async function run([dawn,output,mode]){
+ assert.ok(mode===undefined||mode==='close-trunk');
  assert.ok(typeof dawn==='string'&&isAbsolute(dawn)&&typeof output==='string'&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,value)=>{const b=typeof value==='string'?Buffer.from(value):Buffer.from(value.buffer??value,value.byteOffset??0,value.byteLength??value.length);
   await writeFile(join(output,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:sha(b)};};
  const scope={window:{}};
- for(const name of ['engine/world.js','engine/scene.js','engine/character/math.js']){
+ for(const name of ['engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js','engine/character/math.js']){
   const source=await readFile(new URL('../'+name,import.meta.url),'utf8');await save('source-'+name.replaceAll('/','__')+'.txt',source);vm.runInNewContext(source,scope,{filename:name});
  }
  for(const name of ['tools/forest-scene-gpu.mjs','engine/game/forest-scene.mjs','engine/render/static-world-layer.mjs',
@@ -49,17 +50,21 @@ export async function run([dawn,output]){
   await save('source-'+name.replaceAll('/','__')+'.txt',await readFile(new URL('../'+name,import.meta.url)));
  const apis=scope.window,built=createForestScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,
   normalize3:apis.EngineWorld.normalize3,sceneSeed:42}),forest=built.forest,mesh=forest.mesh;
- const svg=await readFile(new URL('../'+forest.textureURL,import.meta.url),'utf8'),hex=[...svg.matchAll(/fill="#([a-fA-F0-9]{6})"/g)].map(m=>m[1]);assert.equal(hex.length,8);
- const palette=Uint8Array.from(hex.flatMap(v=>[parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16),255]));
+ const svg=await readFile(new URL('../assets/forest/palette.svg',import.meta.url),'utf8'),hex=[...svg.matchAll(/fill="#([a-fA-F0-9]{6})"/g)].map(m=>m[1]);assert.equal(hex.length,8);
+ const atlasBytes=await readFile(new URL('../'+forest.textureURL,import.meta.url)),atlas=forest.textureURL.endsWith('.png')?PNG.sync.read(atlasBytes):{
+  width:8,height:1,data:Uint8Array.from(hex.flatMap(v=>[parseInt(v.slice(0,2),16),parseInt(v.slice(2,4),16),parseInt(v.slice(4,6),16),255]))};
+ const palette=atlas.data;await save('actual-atlas.bin',atlasBytes);
  await save('palette.svg',svg);await save('palette-rgba8.bin',palette);
  for(const key of ['positions','normals','uvs','indices'])await save('mesh-'+key+'.bin',mesh[key]);
  const axes=forest.axes,xyz=v=>({x:v[0],y:v[1],z:v[2]}),world=v=>axes[0].map((_,i)=>axes.reduce((s,a,k)=>s+a[i]*v[k],0));
  const pitch=5*Math.PI/180,localForward=[0,-Math.sin(pitch),Math.cos(pitch)],localUp=[0,Math.cos(pitch),Math.sin(pitch)];
- const view={renderOrigin:{...forest.anchor},camPos:xyz(world([0,2,0])),camRight:xyz(axes[0]),camUp:xyz(world(localUp)),camForward:xyz(world(localForward)),width:W,height:H,x:0,y:0,viewId:'mono'};
+ const nearest=forest.trees.reduce((a,b)=>Math.hypot(a.east,a.north)<Math.hypot(b.east,b.north)?a:b);
+ const cameraLocal=mode==='close-trunk'?[nearest.east,nearest.groundHeight+2,-nearest.north-1.2]:[0,2,0];
+ const view={renderOrigin:{...forest.anchor},camPos:xyz(world(cameraLocal)),camRight:xyz(axes[0]),camUp:xyz(world(localUp)),camForward:xyz(world(localForward)),width:W,height:H,x:0,y:0,viewId:'mono'};
  const sunRaw=world([-.35,.8,-.45]),sunLength=Math.hypot(...sunRaw),frame={fov:80,renderWidth:W,renderHeight:H,resetMotionBlur:true,enableSun:true,sunIntensity:8,sunDir:xyz(sunRaw.map(v=>v/sunLength))};
  const sourceRadiance=[0,0,0];
  await save('fixture.json',JSON.stringify({width:W,height:H,sceneSeed:42,anchor:forest.anchor,axes,fog:forest.fog,trees:forest.trees.length,
-  vertices:mesh.positions.length/3,triangles:mesh.indices.length/3,view,frame,sourceRadiance,frontFace:'cw',paletteHex:hex},null,2));
+    vertices:mesh.positions.length/3,triangles:mesh.indices.length/3,view,frame,sourceRadiance,frontFace:'cw',paletteHex:hex,atlasWidth:atlas.width,atlasHeight:atlas.height,mode:mode??'wide'},null,2));
  await save('background.wgsl',backgroundSource);await save('rigid.wgsl',RIGID_PRO_SURFACE_WGSL);await save('fog.wgsl',createLocalFogComposeWGSL());
  const api=await import(pathToFileURL(dawn).href);Object.assign(globalThis,api.globals);
  const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -77,27 +82,31 @@ export async function run([dawn,output]){
    const usage=GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST;
    const color=texture('forest-hdr','rgba16float',usage),hit=texture('forest-hit','rgba32float',usage),material=texture('forest-material','rgba16float',usage);
    const immutable=texture('background-metric','rgba32float',GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC);
+   const emptySceneHit=texture('empty-raster-occlusion','rgba32float',GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST);
    const depth=texture('forest-depth','depth32float',GPUTextureUsage.RENDER_ATTACHMENT);
-   const paletteTexture=own(device.createTexture({label:'forest-palette',size:[8,1],format:'rgba8unorm-srgb',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
-   device.queue.writeTexture({texture:paletteTexture},palette,{bytesPerRow:32},[8,1]);
-   const sampler=device.createSampler({minFilter:'nearest',magFilter:'nearest',mipmapFilter:'nearest',addressModeU:'clamp-to-edge',addressModeV:'clamp-to-edge'});
+   const paletteTexture=own(device.createTexture({label:'forest-palette',size:[atlas.width,atlas.height],format:'rgba8unorm-srgb',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
+   device.queue.writeTexture({texture:paletteTexture},palette,{bytesPerRow:atlas.width*4},[atlas.width,atlas.height]);
+   const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',addressModeU:'repeat',addressModeV:'repeat',maxAnisotropy:8});
    const module=device.createShaderModule({label:'synthetic-local-background',code:backgroundSource});
    const diagnostics=await module.getCompilationInfo();assert.deepEqual(diagnostics.messages.filter(m=>m.type==='error').map(m=>String(m.message)),[]);
    const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'backgroundMain'}});
-   const bg=new Float32Array(28);new Uint32Array(bg.buffer).set([W,H,0,0]);bg.set([0,2,0,0],4);bg.set(localForward,8);bg.set([1,0,0],12);bg.set(localUp,16);bg[20]=Math.tan(frame.fov*Math.PI/360);bg.set(axes[1],24);
+   const bg=new Float32Array(28);new Uint32Array(bg.buffer).set([W,H,0,0]);bg.set([...cameraLocal,0],4);bg.set(localForward,8);bg.set([1,0,0],12);bg.set(localUp,16);bg[20]=Math.tan(frame.fov*Math.PI/360);bg.set(axes[1],24);
    await save('background-frame.bin',bg);
    const uniform=own(device.createBuffer({size:bg.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(uniform,0,bg);
    const group=device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:uniform}},...([color,hit,material].map((t,i)=>({binding:i+1,resource:t.createView()})))]});
    rigid=await createRigidProPass(device);fog=await createWebGPULocalFog(fogDevice);
    layer=createStaticWorldLayer({mesh,anchor:['x','y','z'].map(k=>forest.anchor[k]),axes,makeViewProjection:(v,fov,aspect)=>apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16),v.camRight,v.camUp,v.camForward,fov,aspect,1)});
    ticket=layer.captureFrame();const [draw]=ticket.createForView(view,frame);await save('rigid-frame.bin',draw.frame);
-   const handle=rigid.upload(mesh,paletteTexture.createView(),sampler),encoder=device.createCommandEncoder({label:'forest-fixture'}),p=encoder.beginComputePass();
+   const handle=rigid.upload(mesh,paletteTexture.createView(),sampler),groundHandle=rigid.upload(forest.ground.groundMesh,paletteTexture.createView(),sampler);
+   const encoder=device.createCommandEncoder({label:'forest-fixture'}),p=encoder.beginComputePass();
    p.setPipeline(pipeline);p.setBindGroup(0,group);p.dispatchWorkgroups(W/8,H/8);p.end();
    encoder.copyTextureToTexture({texture:hit},{texture:immutable},[W,H]);
    const reads={},capture=(name,t,bpp)=>{const buffer=own(device.createBuffer({label:name,size:W*H*bpp,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));
     encoder.copyTextureToBuffer({texture:t},{buffer,bytesPerRow:W*bpp},[W,H]);reads[name]=buffer;};
    capture('background-depth.bin',immutable,16);rigid.beginFrame();
-   rigid.encode(encoder,handle,{frame:draw.frame,viewport:{x:0,y:0,width:W,height:H},colorView:color.createView(),hitView:hit.createView(),materialView:material.createView(),sceneHitView:immutable.createView(),depthView:depth.createView(),clearDepth:true});
+   const raster={frame:draw.frame,viewport:{x:0,y:0,width:W,height:H},colorView:color.createView(),hitView:hit.createView(),materialView:material.createView(),sceneHitView:emptySceneHit.createView(),depthView:depth.createView()};
+   rigid.encode(encoder,groundHandle,{...raster,clearDepth:true});capture('ground-depth.bin',hit,16);
+   rigid.encode(encoder,handle,{...raster,clearDepth:false});
    capture('before-fog.bin',color,8);capture('depth.bin',hit,16);capture('material.bin',material,8);
    fog.beginFrame();fog.encode({encoder,color,depth:hit,viewport:{x:0,y:0,width:W,height:H},view,frame,volume:forest.fog,sourceRadiance});
    capture('after-fog.bin',color,8);capture('after-depth.bin',hit,16);capture('after-material.bin',material,8);
@@ -108,9 +117,10 @@ export async function run([dawn,output]){
    let treePixels=0,skyPixels=0,groundPixels=0,changedPixels=0,maxFogError=0;const probes=[];
    const camera=['x','y','z'].map(k=>view.renderOrigin[k]+view.camPos[k]),tan=Math.tan(frame.fov*Math.PI/360);
    for(let i=0;i<W*H;i++){
-    const flags=decodeHalf(raw['material.bin'].readUInt16LE(i*8+4)),distance=raw['depth.bin'].readFloatLE(i*16+12),isTree=flags===80;
+    const flags=decodeHalf(raw['material.bin'].readUInt16LE(i*8+4)),distance=raw['depth.bin'].readFloatLE(i*16+12);
+    const groundDistance=raw['ground-depth.bin'].readFloatLE(i*16+12),isTree=flags===80&&distance!==groundDistance;
     assert.ok(Number.isFinite(distance));if(isTree){treePixels++;assert.ok(distance>0);const normal=[0,1,2].map(c=>raw['depth.bin'].readFloatLE(i*16+c*4));assert.ok(Math.abs(Math.hypot(...normal)-1)<.002);}
-    else{assert.deepEqual(raw['depth.bin'].subarray(i*16,i*16+16),raw['background-depth.bin'].subarray(i*16,i*16+16));if(distance>0)groundPixels++;else skyPixels++;}
+    else{assert.deepEqual(raw['depth.bin'].subarray(i*16,i*16+16),raw['ground-depth.bin'].subarray(i*16,i*16+16));if(distance>0)groundPixels++;else skyPixels++;}
     assert.equal(raw['before-fog.bin'].readUInt16LE(i*8+6),raw['after-fog.bin'].readUInt16LE(i*8+6));
     const before=[0,1,2].map(c=>decodeHalf(raw['before-fog.bin'].readUInt16LE(i*8+c*2))),after=[0,1,2].map(c=>decodeHalf(raw['after-fog.bin'].readUInt16LE(i*8+c*2)));
     assert.ok([...before,...after].every(Number.isFinite));if(before.some((v,c)=>v!==after[c]))changedPixels++;

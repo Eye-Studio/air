@@ -1,7 +1,7 @@
 import { createLocalFogVolume } from '../world/local-fog-volume.mjs';
 import { createForestGround } from './forest-ground.mjs';
 
-const TEXTURE_URL = 'assets/forest/palette.svg';
+const TEXTURE_URL = 'assets/forest/bark.png';
 const xyz = p => [p.x, p.y, p.z];
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 const subtract = (a, b) => a.map((x, i) => x - b[i]);
@@ -48,15 +48,11 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
   const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
   const toMesh = delta => axes.map(axis => Math.fround(dot(delta, axis)));
-  function triangle(a, b, c, palette) {
-    const u = subtract(b, a), v = subtract(c, a);
-    const normal = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    const length = Math.hypot(...normal); if (!(length > 1e-8)) throw Error('Degenerate forest triangle');
-    const unit = normal.map(x => Math.fround(x / length));
-    for (const p of [a, b, c]) {
-      indices.push(positions.length / 3); positions.push(...p); normals.push(...unit); uvs.push((palette + .5) / 8, .5);
-      p.forEach((x, i) => { minimum[i] = Math.min(minimum[i], x); maximum[i] = Math.max(maximum[i], x); });
-    }
+  function addVertex(p, normal, uv) {
+    const index = positions.length / 3;
+    positions.push(...p); normals.push(...normal); uvs.push(...uv);
+    p.forEach((x, i) => { minimum[i] = Math.min(minimum[i], x); maximum[i] = Math.max(maximum[i], x); });
+    return index;
   }
   const spawn = built.localSurfacePoint(0, playerGroundOffset, 0);
   built.playerSphere.pos = spawn;
@@ -79,9 +75,32 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
       center: Object.freeze([Math.cos(leanAngle) * lean * t * t - Math.sin(leanAngle) * bow * Math.sin(Math.PI * t),
         height * t, Math.sin(leanAngle) * lean * t * t + Math.cos(leanAngle) * bow * Math.sin(Math.PI * t)]),
       radius: radius * (1 - .82 * t) }));
-    const ringVertices = rings.map(r => Array.from({ length: 6 }, (_, i) => vertex([
-      r.center[0] + r.radius * Math.cos(phase + i * Math.PI / 3), r.center[1],
-      r.center[2] + r.radius * Math.sin(phase + i * Math.PI / 3)])));
+    const meshNormal = n => {
+      const world = offset(n), local = axes.map(a => dot(world, a)), length = Math.hypot(...local);
+      return local.map(v => Math.fround(v / length));
+    };
+    // No extra placement RNG draws. Endpoints duplicate only the UV seam;
+    // hard cap normals have their own vertices. All irregularity stays inward.
+    const ringPoints = rings.map((r, j) => Array.from({ length: 8 }, (_, i) => {
+      const angle = phase + i * Math.PI / 4;
+      const scale = .94 + .025 * Math.sin(3 * angle + phase + j * .7) + .015 * Math.cos(5 * angle - j * .4);
+      return vertex([r.center[0] + r.radius * scale * Math.cos(angle), r.center[1],
+        r.center[2] + r.radius * scale * Math.sin(angle)]);
+    }));
+    const ringVertices = rings.map((r, j) => {
+      const tangent = subtract(rings[Math.min(3, j + 1)].center, rings[Math.max(0, j - 1)].center);
+      return Array.from({ length: 9 }, (_, i) => {
+        const angle = phase + (i % 8) * Math.PI / 4, c = Math.cos(angle), s = Math.sin(angle);
+        const normal = meshNormal([c, .82 * radius / height - (c * tangent[0] + s * tangent[2]) / tangent[1], s]);
+        // Panel2 has a two-texel gutter; V repeats every four metres.
+        return addVertex(ringPoints[j][i % 8], normal, [(256 + 2.5 + i / 8 * 123) / 1024, r.center[1] / 4]);
+      });
+    });
+    const caps = [0, 3].map((j, end) => {
+      const normal = meshNormal([0, end ? 1 : -1, 0]), uv = [(end ? .5 : 1.5) / 8, .5];
+      return { center: addVertex(vertex(rings[j].center), normal, uv),
+        rim: ringPoints[j].map(p => addVertex(p, normal, uv)) };
+    });
     const colliderStart = sceneObjects.length;
     for (let segment = 0; segment < 3; segment++) {
       const lo = rings[segment], hi = rings[segment + 1], delta = offset(subtract(hi.center, lo.center));
@@ -100,11 +119,11 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
         renderable: false, static: true, friction: .8, restitution: 0 });
       part('trunk', () => {
         const bottom = ringVertices[segment], top = ringVertices[segment + 1];
-        for (let i = 0; i < 6; i++) {
-          const next = (i + 1) % 6;
-          triangle(bottom[i], top[i], bottom[next], i % 2); triangle(bottom[next], top[i], top[next], i % 2);
-          if (segment === 0) triangle(vertex(lo.center), bottom[i], bottom[next], 1);
-          if (segment === 2) triangle(vertex(hi.center), top[next], top[i], 0);
+        for (let i = 0; i < 8; i++) {
+          const next = i + 1;
+          indices.push(bottom[i], top[i], bottom[next], bottom[next], top[i], top[next]);
+          if (segment === 0) indices.push(caps[0].center, caps[0].rim[i], caps[0].rim[next % 8]);
+          if (segment === 2) indices.push(caps[1].center, caps[1].rim[next % 8], caps[1].rim[i]);
         }
       });
     }
@@ -121,7 +140,9 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
   }
   for (const index of grass.indices) indices.push(index + grassRange.vertexStart);
   // Ground is rendered through terrainPatch, never duplicated in this mesh.
-  if (trees.length < 1000 || trees.length > 1200 || indices.length / 3 > 72000) throw Error('Forest geometry budget exceeded');
+  if (trees.length < 1000 || trees.length > 1200 || indices.length / 3 > 80000
+    || positions.length * 4 + normals.length * 4 + uvs.length * 4 + indices.length * 4 >= 7 * 1024 ** 2)
+    throw Error('Forest geometry budget exceeded');
   const mesh = { name: 'forest', positions: new Float32Array(positions), normals: new Float32Array(normals),
     uvs: new Float32Array(uvs), indices: new Uint32Array(indices),
     groups: [{ start: 0, count: indices.length, materialIndex: 0 }],

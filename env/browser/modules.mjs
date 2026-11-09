@@ -23,6 +23,8 @@ import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createWebGPULocalFog} from '../../rhi/webgpu-local-fog.mjs';
 import {createLateRasterAtmospherePass} from '../../rhi/late-raster-atmosphere.mjs';
+import {estimateAtmosphereSkyBoundary,skyBoundaryLuminance} from '../../engine/render/atmosphere-sky-boundary.mjs';
+window.EngineAtmosphereSkyBoundary=Object.freeze({estimate:estimateAtmosphereSkyBoundary,luminance:skyBoundaryLuminance});
 import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
 import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';

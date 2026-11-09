@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Night floor removal: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
+Raster character no longer emits albedo*.015 or receives fixed Earth/orbit
+ambient floors. Shared clear-air single-scatter boundary estimate vanishes in
+deep night/vacuum/Sun-off. This is NOT occluded sky irradiance, local-fog
+incident scattering or per-fragment character tree shadows; these remain open.
+
 Forest selection: ../../docs/forest-shadow-selected-release-2026-11-09.md.
 Actual indexed geometry depth/PCF for ground/trees and fog Sun source, notambient.
 Late-only canonical atmosphere runs BEFORE local fog. Actual selected GPU and
