@@ -29,6 +29,26 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Current composed surface: docs/current-earth-surface-2026-11-09.md. Previous
+goal PROGRESS702663f72 pushed actual storage epochs and captured-field evidence.
+Now shared engine createReliefTerrainPatch serves ordinaryboot+movingresidency,
+no duplicate recipe; coherent filehost loader/mesh/house/uniforms. Binding16
+resident triangles REPLACE masked18background; signedglobal field alone is NOT
+resident-floor clearance. Fresh ETOPOfallback778GPU/CPU references allmatch.
+Actual child10664 exit0/22.058s/errors0, mandatory poisoned absent/mask/replacement
+gatesPASS; downfloor~5mm, belowfloor up1m/backgroundmask1. Initial19620 numeric
+observation retainedREJECTED for unpoisoned/nonfatal gates; fixed before2ndrun.
+Diagnostic pipeline21.035s NOT production compile/FPS acceptance. Localpoint404
+explicit fallback, notGLO30 or live service failure. FullNode5590PASS/38skip/
+0fail118.512s then15focusedPASS; NagaPASS; buildPASS131.4s app.3f71e949a5.js/
+character.68dffaec5a.js dirty702663f72. No new publicdeploy/browserimage/FPS/
+native/defaultsky activation. NEXT coherent snapshot spatial/angular sky
+qualification, actual point/camera generations and frontend lifetime. All full
+goal gates remain ACTIVE. GPU10664/19620, Node36275 and build9841 terminal.
+Copernicus worker completed sharedfactory and independently reviewed diagnostic;
+three gating defects fixed, final read-only review nofindings. Worker closed.
+Cursor circuitbreaker respected; no paidretry/extra deployment/Telegram test.
+
 Actual storage epochs/clearance: docs/scene-geometry-epochs-2026-11-09.md.
 Previous goal turn repeated existing fog CPU verification (no new feature).
 Now actual terrain/relief writes own immutable epochs, cached snapshots and

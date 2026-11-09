@@ -6,6 +6,7 @@ import { fineReliefPlan } from './fine-relief.mjs';
 import { pointReliefPlan } from './point-relief-demand.mjs';
 import { createPointReliefLoader } from './point-relief-loader.mjs';
 import { COPERNICUS_GLO30_NOTICE, COPERNICUS_GLO30_DISCLAIMER } from './copernicus-source.mjs';
+import { createReliefTerrainPatch } from './relief-terrain-patch.mjs';
 const POINT_NOTICE = `${COPERNICUS_GLO30_NOTICE} / ${COPERNICUS_GLO30_DISCLAIMER}`;
 
 const ROOT = '/assets/world/terrain/global';
@@ -92,7 +93,6 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
   const loader = createFineReliefLoader({ fetch, crypto });
   const pointEnabled = pointDetail;
   const pointLoader = pointEnabled ? createPointReliefLoader({ fetch, crypto }) : null;
-  const h = apis.EngineTerrainHeightGrid;
   const fineKey = plan => plan ? `${plan.x}/${plan.y}` : 'overview';
   const keyOf = interest => `${fineKey(interest?.fine)}|${interest?.point?.key ?? 'none'}`;
   return createReliefResidency({ initial,
@@ -108,16 +108,10 @@ export function createPlanetReliefStream({ apis, body, initial, fetch = globalTh
       return pointLoader ? pointLoader.load(parent, { ...options, plan: options.interest?.point, radius: body.radius, required: true }) : parent;
     },
     async build(relief, { lat, lon, signal }) {
-      const factory = await h.createGeographicPatchAsync({ world: apis.EngineWorld,
+      const patch = await createReliefTerrainPatch({ apis, relief,
         body, lat, lon, halfExtent: initial.patch.grid.halfExtent,
         spacing: relief.pointField ? Math.min(4, initial.patch.grid.spacing) : initial.patch.grid.spacing,
-        verticalDatum: h.EGM2008_VERTICAL_DATUM,
-        sampleHeight: (phi, lambda) => relief.sampleHeight(phi, lambda), signal });
-      signal.throwIfAborted();
-      const encoded = h.encodeMeshBinary(factory.mesh);
-      const patch = apis.EngineTerrainRuntimePatch.load(
-        apis.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, h),
-        encoded.buffer, { heightGrid: h });
+        signal });
       const stream = await createTerrainStream({ apis, body,
         initialPatch: patch, globalRelief: relief, fetch, crypto });
       return { patch, stream, payload: Object.freeze({ overview: initial.payload.overview,

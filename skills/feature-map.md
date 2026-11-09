@@ -1,6 +1,10 @@
 # Air Feature And Implementation Map
 
 This is a discovery index, not a chronology or a claim of complete parity.
+Current Earth composed surface: `docs/current-earth-surface-2026-11-09.md`.
+Shared `createReliefTerrainPatch` replaces boot/residency recipes. Actual fresh
+ETOPO778GPU/CPU resident rays pass with poisoned absent/replacement controls;
+old binding18 residual isn't resident16 clearance. No sky/native/FPS activation.
 Actual geometry upload epochs/receiver diagnostic:
 `docs/scene-geometry-epochs-2026-11-09.md`. Active write tokens and transactional
 snapshots feed exact cache keys; fullNode5577PASS. Canonical captured-relief42

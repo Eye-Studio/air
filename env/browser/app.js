@@ -1218,21 +1218,14 @@ async function prepareGameplayScene() {
           if (sceneClosed) return;
           globalReliefPayload = payload;
           const initialRelief = globalReliefPayload.relief;
-          const heightGrid = window.EngineTerrainHeightGrid;
           const body = { center: gravityBody.center, radius: gravityBody.radius };
-          const factory = await heightGrid.createGeographicPatchAsync({
-            world: window.EngineWorld, body,
+          loadedPatch = await window.EngineGlobalRelief.createTerrainPatch({
+            apis: window, body, relief: initialRelief,
             lat: gravityBody.spawn?.latDeg ?? 23, lon: gravityBody.spawn?.lonDeg ?? 0,
             halfExtent: 512, spacing: initialRelief.pointField ? 4 : 16,
-            verticalDatum: heightGrid.EGM2008_VERTICAL_DATUM,
-            sampleHeight: (lat, lon) => initialRelief.sampleHeight(lat, lon),
             signal: sceneLifetime.signal,
           });
           if (sceneClosed) return;
-          const encoded = heightGrid.encodeMeshBinary(factory.mesh);
-          loadedPatch = window.EngineTerrainRuntimePatch.load(
-            window.EngineTerrainRegionalStream.buildManifest(factory, encoded, body, heightGrid),
-            encoded.buffer, { heightGrid });
         } else loadedPatch = await loader.loadDefaultEarthSpawn({
           manifestUrl: DEFAULT_EARTH_TERRAIN_MANIFEST,
           fetch: typeof fetch === 'function' ? fetch.bind(globalThis) : undefined,

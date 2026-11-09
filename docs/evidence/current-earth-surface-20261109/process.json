@@ -1,0 +1,9 @@
+{
+  "command": "pwsh -NoProfile -File .air-agents/optical-height-hull-20261108/run.ps1 -Case admittedsky -RunName -current-surface-2 -InputDirectory currentSurface",
+  "childPid": 10664,
+  "exitCode": 0,
+  "wallSeconds": 22.0577106,
+  "memoryLimitGiB": 6,
+  "wallLimitSeconds": 120,
+  "scope": "Owned D3D12 diagnostic process, not production shader timing or game FPS."
+}

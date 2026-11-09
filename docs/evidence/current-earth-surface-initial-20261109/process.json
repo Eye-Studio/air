@@ -1,0 +1,7 @@
+{
+  "childPid": 19620,
+  "exitCode": 0,
+  "wallSeconds": 37.4002021,
+  "acceptanceRejected": true,
+  "reason": "Independent review found that absent dispatch could reuse stale output; below-floor replacement witness and CPU disagreement were not mandatory process gates. Retained as initial diagnostic only. Superseded by poisoned and gated current-earth-surface-20261109."
+}

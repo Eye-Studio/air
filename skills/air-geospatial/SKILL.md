@@ -4,6 +4,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Current shared surface: docs/current-earth-surface-2026-11-09.md.
+`createReliefTerrainPatch` owns boot/residency mesh+runtime construction with
+engine ports and cancellation, no host IO. Binding16 resident triangles replace
+masked background18 roots; `globalReliefField` alone is NOT floor clearance.
+Actual fresh ETOPO source/frame778GPU rays agree with CPU resident mesh, with
+mandatory absent/replacement controls. Filehost point404 means ETOPO fallback,
+not production service failure or GLO30 admission. No sky radiance/FPS/native
+or general spatial-proof claim. Do not lift receivers to repair old mixed data.
+
 Loader deadlines: docs/local-fog-relief-deadline-2026-11-08.md. Overview30s scope
 must end before fine detail's independent30s lifetime. Preserve abort reasons,
 integrity and publication guards. Local trusted9.3MBGET200/.262s/TLS0 does not

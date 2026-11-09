@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Composed Earth surface: `../../docs/current-earth-surface-2026-11-09.md`.
+Fresh shared boot/terrain/uniform inputs,778actual GPU queries agree with CPU
+triangles for ETOPO fallback. Poison EACH dispatch output, require absent terrain
+miss/mask0 and actual belowfloor root1m/backgroundmask1; numeric false must exit
+nonzero after report. Initial unpoisoned run explicitly rejected/retained.
+21s diagnostic pipeline creation is NOT fast production startup or frameFPS.
+Binding18 residual alone does not test resident16 floor. Sky interpolation and
+point-source generation admission remain separate open gates.
+
 Actual receiver clearance: `../../docs/scene-geometry-epochs-2026-11-09.md`.
 Retained canonical NVIDIA field42points exits0/errors0, but3CPU-DEM+5mm house
 receivers are captured-GPU underground3.5-5.2cm. This mixes actual authored DEM

@@ -1,5 +1,12 @@
 # Scene Geometry Epochs And Actual Relief Clearance
 
+Follow-up: `current-earth-surface-2026-11-09.md` proves that binding18 residual
+alone is NOT clearance against resident binding16 triangles. Shared current
+surface construction and778actual composed-body GPU rays now pass for ETOPO
+fallback. The historical negative fields below remain diagnostic data, not an
+active production bug or a reason to lift receivers. Point/cloud/sky-radiance
+qualification remains open.
+
 ## Implementation
 
 `rhi/webgpu-scene-buffers.js` owns immutable opaque terrain/relief epochs at

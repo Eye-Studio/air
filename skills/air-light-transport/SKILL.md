@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Composed surface gate: `../../docs/current-earth-surface-2026-11-09.md`.
+Resident16 triangles REPLACE masked global18 roots, not union/blend. Use actual
+`intersectGravityBody` selection for sky visibility; signed `globalReliefField`
+alone cannot certify floor clearance. Fresh ETOPO778GPU/CPU rays pass including
+mandatory replacement/absent controls. Not whole-sky interpolation, point/cloud
+coverage or ordinary sceneFPS acceptance. Shared constructor now keeps test and
+boot/residency mesh recipe identical without changing physics/shader formulas.
+
 Exact Sun-only reuse: `../../docs/point-sky-geometry-reuse-2026-11-09.md`.
 Geometry key excludes Sun only after validating actual root uniform reads;
 camera/config/origin/source/residency/buffer changes rebuild. Real GPU full/reuse/
