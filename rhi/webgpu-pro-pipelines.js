@@ -263,6 +263,13 @@
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
+    const { sunLensTransmission = false } = options;
+    if(typeof sunLensTransmission!=='boolean')throw TypeError('Sun lens transmission capability must be boolean');
+    if(sunLensTransmission&&typeof window.EngineSunLensTransmission?.shader!=='function')throw Error('Sun lens transmission module required');
+    const sunLensAPI=sunLensTransmission?window.EngineSunLensTransmission:null;
+    const sunLensDescriptor=sunLensAPI?.layout();
+    const sunLensLayout=sunLensDescriptor?device.createBindGroupLayout(sunLensDescriptor):null;
+    const hasSunLens=id=>!!sunLensAPI&&sunLensAPI.passes.includes(id);
     const { reliefSourceCapability = 'full' } = options;
     if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
@@ -426,7 +433,7 @@
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
           bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
-            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : [])],
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensLayout]:[])],
         });
       }
       return pipelineLayouts[passId];
@@ -443,7 +450,7 @@
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
       return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
-        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : [])];
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensDescriptor]:[])];
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
@@ -520,7 +527,7 @@
           bank.aerialFieldGraph = { aerialFieldProduce: select(graph.producer, 'aerialFieldMain'),
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
-        const code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+        let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -528,6 +535,7 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
         });
+        if(hasSunLens(passId))code=sunLensAPI.shader(code);
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -940,6 +948,8 @@
     }
 
     return {
+      sunLensLayout,
+      hasSunLens,
       get pipelines() { return pipelines; },
       canUseAerialFieldSource,
       async prepareAerialField() {

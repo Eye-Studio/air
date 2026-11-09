@@ -218,3 +218,5 @@ docs/evidence/static-sun-shadow-20261109/** -text whitespace=cr-at-eol,-blank-at
 docs/evidence/late-raster-atmosphere-20261109/** -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
 docs/evidence/rounded-bark-20261109/*.zip -text
 docs/evidence/forest-character-receiver-20261109/*.zip -text
+docs/evidence/sun-lens-transmission-20261109/*.zip -text
+docs/evidence/forest-night-fog-20261109/*.zip -text

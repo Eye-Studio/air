@@ -31,6 +31,10 @@ import {createStaticSunShadowPass} from '../../rhi/static-sun-shadow-pass.mjs';
 import {createStaticSunShadowFrame} from '../../engine/render/static-sun-shadow-frame.mjs';
 import {packStaticSunShadowReceiver} from '../../engine/render/static-sun-shadow-receiver.mjs';
 import {packForestCharacterLighting,createForestCharacterShader} from '../../engine/render/forest-character-lighting.mjs';
+import {createSunLensTransmissionWGSL,sunLensLayoutDescriptor,SUN_LENS_PASSES} from '../../shaders/webgpu/sun-lens-transmission.mjs';
+import {createSunLensTransmissionOwner} from '../../rhi/sun-lens-transmission.mjs';
+window.EngineSunLensTransmission=Object.freeze({shader:createSunLensTransmissionWGSL,layout:sunLensLayoutDescriptor,
+ passes:SUN_LENS_PASSES,create:createSunLensTransmissionOwner});
 import {createWebGPUSkyIndirect,skyIndirectBakeBindGroups,skyRadianceInputLayoutDescriptor,matchesSkyIndirectFrame} from '../../rhi/webgpu-sky-indirect.mjs';
 import {createWebGPUPointSkyIndirect} from '../../rhi/webgpu-point-sky-indirect.mjs';
 import {createWebGPUIndirectContinuation} from '../../rhi/webgpu-indirect-continuation.mjs';

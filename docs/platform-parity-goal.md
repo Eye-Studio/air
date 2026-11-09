@@ -1,5 +1,11 @@
 # Active goal: one engine, browser-quality native game
 
+Latest forest feedback2026-11-09: grass must provide dense convincing near-field
+cover with bounded distance LOD/instancing, not globally inflated triangle cost.
+Tree shadows must not show coarse map steps. Stutter/full-frame CPU+GPU cost
+must be measured and corrected. Night fog must still extinguish the sky/stars;
+disabling Sun does not disable medium extinction. Preserve graded boundaries.
+
 Latest2026-11-09 character requirement: visible portions of a moving astronaut
 must independently receive real tree/scene shadows and Sun-to-surface fog/air
 extinction, with atmospheric and fog incident scattered light. One CPU anchor

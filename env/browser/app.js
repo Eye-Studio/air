@@ -3052,10 +3052,11 @@ function render(timeMs) {
         y: player.pos.y - renderOrigin.y,
         z: player.pos.z - renderOrigin.z,
       };
-      const sunShadow = sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
-      const sunVisibleAtCharacter = enableSun
-        ? sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) * sunVisibilityFromSceneJS(lightingAnchorWorld, sunDir)
-        : 0;
+      const forestRasterLighting = !characterInRayScene && rhi.hasForestCharacterLighting?.() === true;
+      const sunShadow = forestRasterLighting ? 1 : sampleCharacterSunShadow(lightingAnchor, playerUp, sunDir, renderOrigin);
+      const planetSunVisible = enableSun ? sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) : 0;
+      const sunVisibleAtCharacter = planetSunVisible * (forestRasterLighting ? 1
+        : enableSun ? sunVisibilityFromSceneJS(lightingAnchorWorld, sunDir) : 0);
       const sunUp = dot3(sunDir, playerUp);
       // Model normals remain world-oriented after camera-relative translation.
       const charSunLen = Math.hypot(sunDir.x, sunDir.y, sunDir.z) || 1;
@@ -3074,7 +3075,7 @@ function render(timeMs) {
         sunDir: charSunDirNorm,
         sunIntensity: sunLit,
         // Receiver-ready route excludes BOTH CPU box/anchor shadow factors.
-        rawDirectSun: enableSun ? sunIntensity * sunVisibilityFromCameraJS(lightingAnchorWorld, sunDir) : 0,
+        rawDirectSun: enableSun ? sunIntensity * planetSunVisible : 0,
         // sunLit already contains local shadow visibility.
         sunShadow: 1,
         ambient: worldAmbient,

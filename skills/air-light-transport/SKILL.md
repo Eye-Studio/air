@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Forest optics/night follow-up: ../../docs/forest-optics-and-night-fog-2026-11-09.md.
+Per-view medium transmission affects ONLY solar lens ghosts/streaks through
+optional16B group2, not globalSun/headlamp/scene RGB. Real Pro output compiled
+and six lens controls pass; night actual fog-owner controls expose thin vertical
+layer, fixed40->160m radius. No ordinary image/FPS, native optical parity,
+finite-disc geometry or genuine surface fog/occluded-sky irradiance acceptance.
+
 Forest review follow-up: ../../docs/late-raster-atmosphere-2026-11-09.md.
 Lazy first-requesting-view shadow map fixes Sun-off/on Compare order. Canonical
 planetary integration runs only on late raster pixels BEFORE local fog, with

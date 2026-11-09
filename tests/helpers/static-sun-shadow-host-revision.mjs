@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {restorePreSunLensHost} from './sun-lens-host-revision.mjs';
 
 // Reviewed against git diff HEAD -- rhi/webgpu.js. Historical authentication
 // only: never remove arbitrary ranges or change the archived receipt hashes.
@@ -101,7 +102,7 @@ const markers = /\b(?:staticSunShadows|staticSunPass|staticSunPreparation|static
 
 export function restorePreStaticSunShadowHost(source) {
   if (typeof source !== 'string' && !Buffer.isBuffer(source)) throw new TypeError('Host source string or Buffer required');
-  source = source.toString().replaceAll('\r\n', '\n');
+  source = restorePreSunLensHost(source);
   if (!markers.test(source)) return source;
   for (const [after, before] of STATIC_SUN_SHADOW_HOST_REVERSALS) {
     assert.equal(source.split(after).length, 2, `Unreviewed static Sun shadow host shape: ${after.split('\n')[0]}`);

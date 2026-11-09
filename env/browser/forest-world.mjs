@@ -8,7 +8,9 @@ export async function createForestWorld({rhi,forest,math,signal}){
     max:forest.mesh.bounds.max.map((v,i)=>Math.max(v,forest.ground.groundMesh.bounds.max[i]))};
   await rhi.prepareStaticSunShadows([ground,mesh],{anchor:forest.anchor,axes:forest.axes,bounds,volume:forest.fog});signal.throwIfAborted();
   await rhi.prepareLocalFog();signal.throwIfAborted();
-  return createStaticWorldLayer({meshes:[ground,mesh],anchor:['x','y','z'].map(k=>forest.anchor[k]),axes:forest.axes,makeViewProjection(view,fov,aspect){
+  return createStaticWorldLayer({meshes:[ground,mesh],anchor:['x','y','z'].map(k=>forest.anchor[k]),axes:forest.axes,
+    atmosphereDomain:{gravityCenter:['x','y','z'].map(k=>forest.ground.spec.body.center[k]),radiusMeters:forest.ground.spec.body.radius},
+    makeViewProjection(view,fov,aspect){
     const out=new Float32Array(16);math.mat4ViewProjRayMatch(out,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return out;
   }});
 }

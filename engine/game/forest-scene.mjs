@@ -151,6 +151,6 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
   const fogCenter = anchorArray.map((v, i) => v + axes[1][i] * 20);
   return { ...built, spheres: [built.playerSphere], sceneMode: 'forest', orbitalRing: null, sceneObjects,
     forest: { mesh, textureURL: TEXTURE_URL, anchor, axes, trees: Object.freeze(trees), ground, grassRange,
-      fog: createLocalFogVolume({ center: fogCenter, axes: axes.map(a => [...a]), radii: [250, 40, 250],
+      fog: createLocalFogVolume({ center: fogCenter, axes: axes.map(a => [...a]), radii: [250, 160, 250],
         coreRadius: .7, visibilityMeters: 40, visibilityTransmission: .01 }) } };
 }

@@ -27,7 +27,7 @@ function fixture(failingOwner) {
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
     abortTransmissionSample() { assert.equal(context.lazyPrimaryTransmission,false); assert.equal(context.transmissionObserver,null); },
     lease: null,
-    characterPass:null,
+    characterPass:null,sunLensOwner:null,
     exposureMeter:null,
     refitPass: owner('refit'), frameAdmission: owner('admission'), refitStatusMonitor: owner('monitor'),
     uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],

@@ -1,9 +1,23 @@
+import {estimateAtmosphereSkyBoundary} from './atmosphere-sky-boundary.mjs';
+
 /** Static local mesh anchored in F64 world coordinates. RHI owns the uploaded
  * mesh; this layer owns only presented per-view transform history. */
-export function createStaticWorldLayer({mesh,meshes=[mesh],anchor,axes,makeViewProjection}){
+export function createStaticWorldLayer({mesh,meshes=[mesh],anchor,axes,makeViewProjection,atmosphereDomain}){
   if(!Array.isArray(meshes)||meshes.length<1||meshes.length>16||meshes.some(m=>!m||typeof m!=='object')||new Set(meshes).size!==meshes.length)
     throw TypeError('Static layer requires1..16 distinct mesh handles');
   meshes=meshes.slice();
+  let boundaryUp=axes[1].slice(),boundaryHeight=0;
+  if(atmosphereDomain!==undefined){
+    const center=atmosphereDomain?.gravityCenter,radius=atmosphereDomain?.radiusMeters;
+    if(!Array.isArray(center)||center.length!==3||!center.every(Number.isFinite)
+      ||!Array.isArray(anchor)||anchor.length!==3||!anchor.every(Number.isFinite)
+      ||!Number.isFinite(radius)||radius<=0)throw TypeError('Finite static atmosphere domain center and positive radiusMeters required');
+    // Subtract global F64 coordinates before any local/F32 geometry terms.
+    const radial=anchor.map((v,i)=>v-center[i]),distance=Math.hypot(...radial);
+    if(!Number.isFinite(distance)||distance<=0)throw RangeError('Static atmosphere anchor must be away from gravity center');
+    boundaryHeight=distance-radius;
+    boundaryUp=radial.map(v=>v/distance);
+  }
   let previous=new Map(),disposed=false;
   return {
     captureFrame(){
@@ -18,10 +32,13 @@ export function createStaticWorldLayer({mesh,meshes=[mesh],anchor,axes,makeViewP
           const vp=makeViewProjection(view,frame.fov,width/height),old=previous.get(id),motion=!!old&&!frame.resetMotionBlur&&old.width===width&&old.height===height;
           const words=new Float32Array(104);words.set(vp);words.set(model,16);words.set(model,32);
           const sun=keys.map(k=>frame.sunDir[k]),length=Math.hypot(...sun);for(let i=0;i<3;i++)sun[i]/=Math.max(length,1e-10);
-          const heightSun=axes[1].reduce((s,v,i)=>s+v*sun[i],0),sky=frame.enableSun?Math.max(0,heightSun):0;
+          const heightSun=axes[1].reduce((s,v,i)=>s+v*sun[i],0);
           const light=frame.enableSun&&heightSun>0?frame.sunIntensity*.06:0;
+          const sky=estimateAtmosphereSkyBoundary({sunDirection:sun,up:boundaryUp,sunIntensity:frame.sunIntensity,
+            enableSun:!!frame.enableSun,enableAtmosphere:frame.enableAtmosphere>0.5,
+            density:frame.atmosphereDensity??1,height:boundaryHeight});
           words.set([0,0,0,0],48);words.set([...sun,.9],52);words.set([light,light*.98,light*.94,0],56);
-          words.set([.012+sky*.04,.016+sky*.05,.02+sky*.06,0],60);
+          words.set([...sky,0],60);
           words.set(motion?old.vp:vp,64);words.set(motion?old.model:model,80);words.set([width,height,motion?1:0,view.x??0],96);words.set([view.y??0,0,0,0],100);
           pending.set(id,{vp:vp.slice(),model:model.slice(),width,height});return meshes.map(mesh=>({mesh,frame:words}));
         },
