@@ -3,6 +3,11 @@ import assert from 'node:assert/strict';
 // Reviewed against git diff HEAD -- rhi/webgpu.js. Historical authentication
 // only: never remove arbitrary ranges or change the archived receipt hashes.
 export const STATIC_SUN_SHADOW_HOST_REVERSALS = Object.freeze([
+  ['      uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false}={}){','      uploadRigidMesh(mesh,{colorURL,flipY=false}={}){'],
+  ["        if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');",
+   "        if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean')throw TypeError('Rigid atlas URL and flipY required');"],
+  ["          const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8,\n            addressModeU:repeatTexture?'repeat':'clamp-to-edge',addressModeV:repeatTexture?'repeat':'clamp-to-edge'});",
+   "          const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8});"],
   ['    staticSunShadows = false,\n', ''],
   ["    if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');\n", ''],
   [`    let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;

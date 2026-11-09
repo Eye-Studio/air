@@ -220,7 +220,7 @@ fn characterRadiance(input: VSOut) -> vec3f {
   let sunScale = u.sunDir.w * u.lighting.x * 0.06;
   let sunCol = vec3f(1.0, 0.98, 0.94) * ndl * sunScale;
   let skyAmb = vec3f(0.74, 0.78, 0.84) * u.lighting.y;
-  let diffuse = albedo * (sunCol * 0.85 + skyAmb * 1.15) + albedo * 0.015;
+  let diffuse = albedo * (sunCol * 0.85 + skyAmb * 1.15);
 
   let halfDir = normalize(sunDir + viewDir);
   let ndh = max(dot(n, halfDir), 0.0);

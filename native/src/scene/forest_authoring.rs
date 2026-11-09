@@ -4,6 +4,8 @@ use super::rigid_asset::RigidMeshAsset;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 
+const BARK_PNG: &[u8] = include_bytes!("../../../assets/forest/bark.png");
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct ForestCollider {
@@ -39,7 +41,10 @@ struct MeshPacket {
 struct Palette {
     width: usize,
     height: usize,
-    rgba: Vec<u8>,
+    #[serde(default)]
+    rgba: Option<Vec<u8>>,
+    #[serde(default)]
+    texture_url: Option<String>,
 }
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -69,6 +74,8 @@ pub(crate) struct ForestAsset {
     pub mesh: RigidMeshAsset,
     pub fog: ForestFog,
     pub palette_rgba: Vec<u8>,
+    pub palette_width: u32,
+    pub palette_height: u32,
     pub ground_rgba: [u8; 4],
     pub terrain: Option<Vec<f32>>,
 }
@@ -164,13 +171,26 @@ impl ForestAsset {
             "Forest fog",
         )?;
         require(
-            p.palette.width == 8
-                && p.palette.height == 1
-                && p.palette.rgba.len() == 32
-                && p.palette.rgba.chunks_exact(4).all(|x| x[3] == 255)
+            (((p.schema_version == 1 || p.schema_version == 2) && p.palette.width == 8
+                && p.palette.height == 1 && p.palette.rgba.as_ref().is_some_and(|rgba| rgba.len() == 32)
+                && p.palette.texture_url.is_none())
+                || (p.schema_version == 2 && p.palette.width == 1024
+                    && p.palette.height == 512 && p.palette.rgba.is_none()
+                    && p.palette.texture_url.as_deref() == Some("assets/forest/bark.png")))
                 && p.ground_rgba[3] == 255,
             "Forest palette",
         )?;
+        // Only the exact authored identifier above can select embedded bytes;
+        // never resolve arbitrary packet paths or embed decoded pixels in JSON.
+        let palette_rgba = if p.palette.texture_url.is_some() {
+            let image = image::load_from_memory_with_format(BARK_PNG, image::ImageFormat::Png)
+                .map_err(|e| format!("Forest bark PNG: {e}"))?;
+            require(image.width() == 1024 && image.height() == 512, "Forest bark dimensions")?;
+            image.to_rgba8().into_raw()
+        } else {
+            p.palette.rgba.unwrap()
+        };
+        require(palette_rgba.chunks_exact(4).all(|x| x[3] == 255), "Forest palette alpha")?;
         let m = p.mesh;
         require(
             m.vertex_count >= 3
@@ -223,7 +243,7 @@ impl ForestAsset {
                     && v[6] >= 0.
                     && v[6] <= 1.
                     && v[7] >= 0.
-                    && v[7] <= 1.
+                    && v[7] <= if p.schema_version == 1 { 1. } else { 16. }
                     && ((v[3] * v[3] + v[4] * v[4] + v[5] * v[5]) - 1.).abs() < 0.001,
                 "Forest vertex",
             )?;
@@ -263,7 +283,9 @@ impl ForestAsset {
                 source_triangle_count: m.index_count / 3,
             },
             fog: p.fog,
-            palette_rgba: p.palette.rgba,
+            palette_width: p.palette.width as u32,
+            palette_height: p.palette.height as u32,
+            palette_rgba,
             ground_rgba: p.ground_rgba,
             terrain: p.terrain,
         })
@@ -326,11 +348,18 @@ mod tests {
     fn shared_factory_asset_has_all_collision_and_render_data() {
         let f = ForestAsset::shared().unwrap();
         assert_eq!(f.colliders.len(), 3264);
-        assert_eq!(f.mesh.source_triangle_count, 62224);
-        assert_eq!(f.mesh.vertices.len(), 186672 * 8);
+        assert_eq!(f.mesh.source_triangle_count, 79632);
+        assert_eq!(f.mesh.vertices.len(), 88752 * 8);
+        assert_eq!(MESH.len(), 3795664);
+        assert!(MESH.len() < 7 * 1024 * 1024);
         assert!(f.terrain.is_some());
         assert_eq!(f.player_radius, 0.36);
-        assert_eq!(f.palette_rgba.len(), 32);
+        assert_eq!((f.palette_width, f.palette_height), (1024, 512));
+        let image = image::load_from_memory_with_format(
+            BARK_PNG, image::ImageFormat::Png,
+        ).unwrap().to_rgba8();
+        assert_eq!(f.palette_rgba, image.into_raw());
+        assert!(f.mesh.vertices.chunks_exact(8).any(|v| v[7] > 1.));
         assert_eq!(f.fog.radii, [250., 40., 250.]);
     }
     #[test]
@@ -344,7 +373,12 @@ mod tests {
             changed(|p| p["mesh"]["bounds_min"][0] = 999.into()),
             changed(|p| p["colliders"][0]["half"][0] = (-1).into()),
             changed(|p| p["fog"]["core_radius"] = 1.into()),
-            changed(|p| p["palette"]["rgba"][3] = 0.into()),
+            changed(|p| p["palette"]["rgba"] = serde_json::json!([98,68,46,255])),
+            changed(|p| p["palette"]["width"] = 8.into()),
+            changed(|p| p["palette"]["height"] = 1.into()),
+            changed(|p| p["palette"]["texture_url"] = "assets/forest/palette.svg".into()),
+            changed(|p| p["palette"]["texture_url"] = "../assets/forest/bark.png".into()),
+            changed(|p| { p["palette"].as_object_mut().unwrap().remove("texture_url"); }),
         ] {
             assert!(ForestAsset::parse(&s, MESH).is_err());
         }
@@ -372,5 +406,32 @@ mod tests {
         bad.push(0);
         assert!(ForestAsset::parse(SOURCE, &bad).is_err());
         assert!(ForestAsset::parse(SOURCE, &MESH[..MESH.len() - 1]).is_err());
+        assert!(SOURCE.len() < 2 * 1024 * 1024);
+        let oversized = format!("{SOURCE}{}", " ".repeat(2 * 1024 * 1024));
+        assert_eq!(ForestAsset::parse(&oversized, MESH).unwrap_err(), "Forest input budget");
+        assert_eq!(ForestAsset::parse(SOURCE, &vec![0; 16 * 1024 * 1024 + 1]).unwrap_err(), "Forest input budget");
+    }
+    #[test]
+    fn legacy_schema_one_palette_and_unit_uv_admission_stays_supported() {
+        let mut p: serde_json::Value = serde_json::from_str(SOURCE).unwrap();
+        p["schema_version"] = 1.into();
+        p.as_object_mut().unwrap().remove("terrain");
+        p["palette"] = serde_json::json!({"width":8,"height":1,"rgba":([98,68,46,255].repeat(8))});
+        let mut bytes = MESH.to_vec();
+        let count = p["mesh"]["vertex_count"].as_u64().unwrap() as usize;
+        for i in 0..count {
+            let offset = 16 + i * 32 + 28;
+            bytes[offset..offset + 4].copy_from_slice(&0.5f32.to_le_bytes());
+        }
+        p["mesh"]["sha256"] = format!("{:x}", Sha256::digest(&bytes)).into();
+        let source = serde_json::to_string(&p).unwrap();
+        let legacy = ForestAsset::parse(&source, &bytes).unwrap();
+        assert_eq!((legacy.palette_width, legacy.palette_height), (8, 1));
+        assert_eq!(legacy.palette_rgba.len(), 32);
+        assert!(legacy.terrain.is_none());
+        // A validly hashed legacy packet still rejects tiled coordinates.
+        bytes[44..48].copy_from_slice(&2f32.to_le_bytes());
+        p["mesh"]["sha256"] = format!("{:x}", Sha256::digest(&bytes)).into();
+        assert!(ForestAsset::parse(&serde_json::to_string(&p).unwrap(), &bytes).is_err());
     }
 }

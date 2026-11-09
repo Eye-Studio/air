@@ -1596,9 +1596,9 @@ async function createWebGPURHI(canvas, {
         if(disposed){await created.dispose();throw Error('Static Sun shadow closed during preparation');}
         staticSunCaster=caster;staticSunPass=created;
       },
-      uploadRigidMesh(mesh,{colorURL,flipY=false}={}){
+      uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false}={}){
         mutableRigidResources();
-        if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean')throw TypeError('Rigid atlas URL and flipY required');
+        if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');
         const job=(async()=>{
         if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows}));
         const created=await rigidPreparation;
@@ -1612,7 +1612,8 @@ async function createWebGPURHI(canvas, {
           entry=api.createMipmappedTexture(device,bitmap,[255,255,255,255],'rgba8unorm-srgb',flipY);
           rigidTextures.add(entry.texture);await api.generateMipChains(device,[entry],'rgba8unorm-srgb',{checkOpen:mutableRigidResources});
           mutableRigidResources();
-          const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8});
+          const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8,
+            addressModeU:repeatTexture?'repeat':'clamp-to-edge',addressModeV:repeatTexture?'repeat':'clamp-to-edge'});
           return rigidPass.upload(mesh,entry.texture.createView(),sampler);
         }catch(error){if(entry){await device.queue.onSubmittedWorkDone().catch(()=>{});entry.texture.destroy();rigidTextures.delete(entry.texture);}throw error;}
         finally{bitmap?.close();}

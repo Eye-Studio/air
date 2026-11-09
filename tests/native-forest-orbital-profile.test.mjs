@@ -10,13 +10,15 @@ import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {restoreHistoricalIndirectTick} from './helpers/render-tick-source-revision.mjs';
 import {restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
+import {restoreCharacterEmissionFloorV0} from './helpers/character-source-revision.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
 function wgslFiles(directory,{historicalTick=false}={}){
  const files=[];
  function walk(p){for(const e of readdirSync(p,{withFileTypes:true})){
   const path=join(p,e.name);if(e.isDirectory())walk(path);else if(e.name.endsWith('.wgsl')){
-   const raw=readFileSync(path),historic=historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(raw.toString()):raw.toString();
+   const raw=readFileSync(path),historic=historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(raw.toString())
+    :historicalTick&&e.name==='character.wgsl'?restoreCharacterEmissionFloorV0(raw.toString()):raw.toString();
    const data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(historic)):raw;
    files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
   }

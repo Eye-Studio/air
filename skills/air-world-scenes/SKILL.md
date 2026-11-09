@@ -3,6 +3,11 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Rounded bark candidate: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
+Indexed8-sided smooth trunks, shared bakedPNG, repeat sampler, unchanged spawn/
+colliders;3.62MiBmesh but2.67MiBatlas+mips, not total VRAM halving. Actual close/
+wide GPU and native decode units pass; browser image/FPS/release gates separate.
+
 Native forest capture: docs/native-forest-capture-2026-11-08.md. Actual shared
 planet/trees/astronaut/fog Vulkan image now retained and CPU checked. Ordinary
 window/controls/post/FPS still not accepted; first timing baseline unstable.

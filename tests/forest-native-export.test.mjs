@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import {exportForestScene} from '../native/tools/export-forest-scene.mjs';
 import {createForestScene} from '../engine/game/forest-scene.mjs';
 import {packRigidVertices} from '../rhi/rigid-surface-pass.mjs';
+import {PNG} from 'pngjs';
 
 const context=vm.createContext({window:{}});
 for(const name of ['world','scene','player','terrain/runtime-patch','terrain/gpu-packet'])vm.runInContext(readFileSync(new URL('../engine/'+name+'.js',import.meta.url),'utf8'),context);
@@ -36,7 +37,8 @@ test('native packet has strict schema, actual runtime player, all colliders and 
 test('mesh binary is exact little-endian packRigidVertices output including all indices and header hash',()=>{
  const packed=packRigidVertices(original.forest.mesh),meta=packet.mesh;
  assert.deepEqual([0,4,8,12].map(i=>meshBytes.readUInt32LE(i)),[0x31524641,1,packed.vertices.length/8,packed.indices.length]);
- assert.equal(meta.vertex_count,186672);assert.equal(meta.index_count,186672);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
+ assert.equal(meta.vertex_count,88752);assert.equal(meta.index_count,238896);assert.equal(meta.vertex_stride,32);assert.equal(meta.front_face,'ccw');
+ assert.equal(meta.byte_length,3795664);assert.ok(meta.byte_length<7*1024**2);
  assert.equal(meta.byte_length,16+packed.vertices.byteLength+packed.indices.byteLength);assert.equal(meshBytes.length,meta.byte_length);
  assert.equal(meta.sha256,createHash('sha256').update(meshBytes).digest('hex'));
  const scalar=Buffer.alloc(4);
@@ -46,12 +48,27 @@ test('mesh binary is exact little-endian packRigidVertices output including all 
  assert.deepEqual(meta.bounds_min,original.forest.mesh.bounds.min);assert.deepEqual(meta.bounds_max,original.forest.mesh.bounds.max);
 });
 
-test('palette and ground bytes come from actual SVG fills without color-space conversion',()=>{
+test('atlas pixels decode the shared material PNG exactly; ground color stays unchanged',()=>{
  const rgba=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).concat(255);
- const svg=readFileSync(new URL('../assets/forest/palette.svg',import.meta.url),'utf8');
- assert.deepEqual(packet.palette,{width:8,height:1,rgba:[...svg.matchAll(/fill="#([\da-fA-F]{6})"/g)].flatMap(m=>rgba(m[1]))});
+ const url=original.forest.mesh.materials[0].textureURL;
+ assert.equal(url,original.forest.textureURL);assert.equal(url,'assets/forest/bark.png');
+ const atlas=PNG.sync.read(readFileSync(new URL('../'+url,import.meta.url)));
+ assert.deepEqual(packet.palette,{width:atlas.width,height:atlas.height,texture_url:url});
+ assert.equal(atlas.width,1024);assert.equal(atlas.height,512);
+ assert.ok(!Object.hasOwn(packet.palette,'rgba'),'PNG pixels must never be serialized as JSON numbers');
+ assert.ok(Buffer.byteLength(JSON.stringify(packet))<2*1024**2);
  const ground=readFileSync(new URL('../assets/forest/ground.svg',import.meta.url),'utf8').match(/fill="#([\da-fA-F]{6})"/)[1];
- assert.deepEqual(packet.ground_rgba,rgba(ground));assert.equal(packet.palette.rgba.length,32);
+ assert.deepEqual(packet.ground_rgba,rgba(ground));assert.equal(atlas.data.length,2097152);
+ for(const mutate of [s=>s.forest.textureURL='assets/forest/palette.svg',
+  s=>s.forest.mesh.materials[0].textureURL='assets/forest/palette.svg',
+  s=>s.forest.mesh.materials[0].textureURL='../bark.png'])
+  assert.throws(()=>exportForestScene({},options=>{const s=createForestScene(options);mutate(s);return s;}),/material URL/);
+ for(const path of ['native/src/gfx/ray_init.rs','native/src/gfx/forest_capture_gpu_tests.rs']){
+  const source=readFileSync(new URL('../'+path,import.meta.url),'utf8');
+  assert.match(source,/forest\.mesh,forest\.palette_width,forest\.palette_height/);
+  assert.match(source,/forest\.palette_height > 1/);assert.match(source,/AtlasSampling::MipmappedRepeat/);
+  assert.doesNotMatch(source,/forest\.mesh,8,1/);
+ }
 });
 
 test('seed/radius inputs are strict and bounded; repeat exports own independent bytes and metadata',()=>{

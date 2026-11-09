@@ -2,7 +2,7 @@ import {createForestScene} from '../../engine/game/forest-scene.mjs';
 import {createStaticWorldLayer} from '../../engine/render/static-world-layer.mjs';
 export async function createForestWorld({rhi,forest,math,signal}){
   signal.throwIfAborted();
-  const mesh=await rhi.uploadRigidMesh(forest.mesh,{colorURL:forest.textureURL});signal.throwIfAborted();
+  const mesh=await rhi.uploadRigidMesh(forest.mesh,{colorURL:forest.textureURL,repeatTexture:true});signal.throwIfAborted();
   const ground=await rhi.uploadRigidMesh(forest.ground.groundMesh,{colorURL:'assets/forest/ground.svg'});signal.throwIfAborted();
   const bounds={min:forest.mesh.bounds.min.map((v,i)=>Math.min(v,forest.ground.groundMesh.bounds.min[i])),
     max:forest.mesh.bounds.max.map((v,i)=>Math.max(v,forest.ground.groundMesh.bounds.max[i]))};

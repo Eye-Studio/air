@@ -1,5 +1,13 @@
 # Active goal: one engine, browser-quality native game
 
+Latest2026-11-09 character requirement: visible portions of a moving astronaut
+must independently receive real tree/scene shadows and Sun-to-surface fog/air
+extinction, with atmospheric and fog incident scattered light. One CPU anchor
+ray lighting the whole suit, authored night ambient floors or material emission
+are NOT acceptance. Rounded bark tree surfaces must remain efficient and shared
+across hosts. See docs/rounded-bark-and-night-light-2026-11-09.md for partial
+implementation/evidence and the still-open receiver/irradiance work.
+
 Additional2026-11-09 optical requirement: direct Sun lens glare/ghosts/halo must
 follow incident spectral energy after planetary atmosphere, local graded fog
 and partial source-disc visibility. Keep real medium in-scattering separate;

@@ -10,14 +10,15 @@ This short handoff does not replace or narrow that objective.
 
 ## Published And Local State
 
-- Last verified public runtime `fa911a417`, successful deploy `42625670955`;
-  see `docs/png-cache-release-2026-11-09.md`. PNG plus FBX/SVG/relief fixes
-  are now published; render-owned indirect sample serial and Forest retained.
+- Last verified public runtime `9b49fbcd4`, successful deploy `42643763954`;
+  see `docs/forest-shadow-selected-release-2026-11-09.md`. Grass/shared ground,
+  dryforest/solar fog/tree map/late atmosphere plus earlier PNG/FBX/relief fixes
+  are published. Corrected receiver frame scope, no ordinarybrowser acceptance.
   Research sky cache, bounded-secondary and unrelated optics/native work NOT promoted.
 - Working branch `codex/packed-light-shadow-release`; see `git log -1` for the
   current checkpoint. No production DOF activation is claimed.
-- Local HTTPS4173 serves app.c08a05a9b3.js / character.1cccbf29c6.js,
-  built177.9s from dirty1ffe2b98b with grass/ground/exterior contacts and tree shadows. Trusted host
+- Local HTTPS4173 serves selected9b49fbcd4 app.2bd6b68b0b.js / character.c3f7cd2e10.js,
+  clean189.4s build; exact trusted manifest/HTML/bundle/UI verification PASS. Trusted host
   groundHTML/bundles/forestSVG return200. Root research remains different from
   public/selected main; this is NOT a new public or browser/FPS receipt.
 - Browser Use is unavailable. Do not bypass prior URL policy through CDP/UI,
@@ -25,12 +26,35 @@ This short handoff does not replace or narrow that objective.
 
 ## Latest Actual Progress
 
+Latest user asks rounded/bark trees and character world lighting. Candidate
+docs/rounded-bark-and-night-light-2026-11-09.md: indexed8side smoothtrunks,
+shared51KiBPNG/miprepeat sampler, unchanged colliders/spawn.3.62MiBmesh;
+atlas+mips2.67MiB offsets most savedVRAM. ActualD3D12 close/widePNG images and
+160fogprobes/view PASS/errors0, inspected; archive2controls passes, NOT newmap/
+browser/FPS acceptance. Native decodedsharedPNG+width/height+miprepeat RHI
+route corrected too (old nativecallers hardcoded8x1).6nativeforestunitsPASS.
+Night candidate removes browser world ambient floors and shared suit*.015
+emission using clear-air boundary estimate; NOT perfragment shadow/fog GI.
+FullRoot6052tests/6014PASS/38skip/0fail after exact historical compatibility
+and source reversal repairs. Newarchive/host/boundary checks pass separately.
+Banach and Einstein consumed/closed; allownedGPU/Cargo/Node/build/deploy handles
+terminal. KeepHTTPS31872/launcher29384. Onlynewworld/candidate changes pending
+rootcommit/selectedpromotion; do NOT rootbuild over stable local indiscriminately.
+
+NEXT PRIORITY character incident lighting: CPU sampleCharacterSunShadow isone
+anchor ray scanning physics boxes and toggles WHOLE actor. Forestmap currently
+builds during rigid draw AFTER character. Build map beforeactor and pass actual
+view; use shared receiver perFRAGMENT, removeanchor multiplier onlyafterready.
+Use analytic Sun-to-surface fog extinction, not camera-legfog or single whole-
+body transmission. Scattered fog/atmosphere irradiance on raster actors still
+required. No fake ambient/material-color fix, no proxy shadows. See goaladdedgate.
+
 URGENT:78ccf3c66Deploy42640082757 succeeded and public exactHTTPS verified, BUT
 postpublication audit reproduced a real receiver lexical-scope bug: helper
 outside try read its inner let-frame. Explicit viewFrame argument now fixes both
 rigid/fog call sites; no shader/ABI change. See forest-shadow-scope-fix-2026-11-09.md.
-Root10focused scope/Compare/historical tests PASS; selected hotfix publication
-pending. Do not call78cc browser-accepted. New rounded bark/tree worker and
+Root10focused scope/Compare/historical tests PASS; selected hotfix9b49fbcd4
+publication/exactpublicHTTPSverified. Do not call78cc browser-accepted. Rounded bark/tree and
 night ambient/emission fixes remain separate unstaged candidates.
 
 Release selection IN PROGRESS in .air-agents/indirect-release-20261109 on new

@@ -130,7 +130,9 @@ pub fn spawn_ray_warmup(
                     progress.start("forest");
                     let forest=crate::scene::forest_authoring::ForestAsset::shared()?;
                     let result=pollster::block_on(super::native_rigid::NativeRigid::from_rgba(
-                        &device,&queue,&forest.mesh,8,1,&forest.palette_rgba,[0.;3],super::native_rigid::AtlasSampling::PaletteNearest,
+                        &device,&queue,&forest.mesh,forest.palette_width,forest.palette_height,&forest.palette_rgba,[0.;3],
+                        if forest.palette_height > 1 { super::native_rigid::AtlasSampling::MipmappedRepeat }
+                        else { super::native_rigid::AtlasSampling::PaletteNearest },
                     ));
                     match result {Ok(asset)=>{progress.ready("forest");Some(asset)},Err(error)=>{progress.failed("forest");return Err(error)}}
                 } else if request.actors == SceneActors::Rocket {

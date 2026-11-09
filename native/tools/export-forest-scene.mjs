@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import vm from 'node:vm';
+import {PNG} from 'pngjs';
 import {createForestScene} from '../../engine/game/forest-scene.mjs';
 import {packRigidVertices} from '../../rhi/rigid-surface-pass.mjs';
 
@@ -34,8 +35,20 @@ export function exportForestScene(options={},createScene=createForestScene){
  for(let i=0;i<vertices.length;i++)meshBytes.writeFloatLE(vertices[i],16+i*4);
  const indexOffset=16+vertices.byteLength;
  for(let i=0;i<indices.length;i++)meshBytes.writeUInt32LE(indices[i],indexOffset+i*4);
- const colors=[...read('assets/forest/palette.svg').matchAll(/fill="#([\da-fA-F]{6})"/g)].map(m=>rgba(m[1]));
- if(colors.length!==8)throw Error('Expected eight actual forest palette fills');
+ const textureURL=forest.mesh.materials?.[0]?.textureURL;
+ if(!['assets/forest/bark.png','assets/forest/palette.svg'].includes(textureURL)||forest.textureURL!==textureURL)
+  throw Error('Forest material URL must close over the shared atlas');
+ let palette;
+ if(textureURL==='assets/forest/bark.png'){
+  const atlas=PNG.sync.read(readFileSync(new URL('../../'+textureURL,import.meta.url)));
+  if(atlas.width!==1024||atlas.height!==512||atlas.data.length!==1024*512*4
+   ||!atlas.data.every((v,i)=>i%4!==3||v===255))throw Error('Expected opaque 1024x512 forest bark PNG');
+  palette={width:atlas.width,height:atlas.height,texture_url:textureURL};
+ }else{
+  const colors=[...read(textureURL).matchAll(/fill="#([\da-fA-F]{6})"/g)].map(m=>rgba(m[1]));
+  if(colors.length!==8)throw Error('Expected eight actual forest palette fills');
+  palette={width:8,height:1,rgba:colors.flat()};
+ }
  const ground=read('assets/forest/ground.svg').match(/fill="#([\da-fA-F]{6})"/);
  if(!ground)throw Error('Actual forest ground fill missing');
  const packet={schema_version:1,body_radius:bodyRadius,anchor_body_relative:anchor.map(finite),
@@ -46,11 +59,12 @@ export function exportForestScene(options={},createScene=createForestScene){
    bounds_min:forest.mesh.bounds.min.map(finite),bounds_max:forest.mesh.bounds.max.map(finite),front_face:'ccw',vertex_stride:32},
   fog:{center:forest.fog.center.map((v,i)=>finite(v-anchor[i])),axes:forest.fog.axes.map(a=>a.map(finite)),radii:forest.fog.radii.map(finite),
    core_radius:finite(forest.fog.coreRadius),extinction:finite(forest.fog.extinction)},
-  palette:{width:8,height:1,rgba:colors.flat()},ground_rgba:rgba(ground[1])};
+  palette,ground_rgba:rgba(ground[1])};
  if(scene.terrainPatch){
   packet.schema_version=2;
   packet.terrain=Array.from(apis.EngineTerrainGpuPacket.pack(scene.terrainPatch,forest.anchor),finite);
  }
+ if(Buffer.byteLength(JSON.stringify(packet))>2*1024**2)throw RangeError('Forest authoring JSON exceeds 2MiB');
  return {packet,meshBytes};
 }
 

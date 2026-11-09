@@ -112,8 +112,9 @@ fn native_forest_capture_gpu(){
     buffers.upload_character(&device,&queue,&character.shadow.data).unwrap();
     frame.character_bvh_nodes=character.shadow.node_count() as u32;frame.character_tri_count=0.;
     stage("forest rigid compile/upload");
-    let mut rigid=pollster::block_on(NativeRigid::from_rgba(&device,&queue,&forest.mesh,8,1,
-        &forest.palette_rgba,[0.;3],AtlasSampling::PaletteNearest)).unwrap();
+    let mut rigid=pollster::block_on(NativeRigid::from_rgba(&device,&queue,&forest.mesh,forest.palette_width,forest.palette_height,
+        &forest.palette_rgba,[0.;3],if forest.palette_height > 1 { AtlasSampling::MipmappedRepeat }
+        else { AtlasSampling::PaletteNearest })).unwrap();
     let rigid_frame=rigid.prepare_static(forest,&camera,&authored,&frame,WIDTH,HEIGHT,true).unwrap();
     stage("local fog compile");
     let mut fog=pollster::block_on(LocalFog::new(&device)).unwrap();

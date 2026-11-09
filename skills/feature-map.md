@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rounded bark/night candidate: docs/rounded-bark-and-night-light-2026-11-09.md.
+Shared indexed geometry/PNG and native bounded asset decode; night floor
+removal. Root6014NodePASS, actual two-view component GPU, NOT new publication
+or character per-fragment/participating incident-light acceptance.
+
 This is a discovery index, not a chronology or a claim of complete parity.
 Late raster atmospheric transport: docs/late-raster-atmosphere-2026-11-09.md.
 Shared canonical formula, late-only pre-fog pass and Compare Sun-order fix.

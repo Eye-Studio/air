@@ -12,6 +12,13 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Night/forest follow-up: ../../docs/rounded-bark-and-night-light-2026-11-09.md.
+Remove authored world ambient floors and unconditional material emission;
+clear-air boundary estimate is NOT occluded sky/fog irradiance. Current one-CPU-
+anchor shadow lights/darkens the whole actor; per-fragment tree-map reception
+and source-to-surface fog extinction remain OPEN. Build map before actor draw
+and remove anchor factor only after receiver readiness, never fake ambient fill.
+
 Persistent FBX bytes: `../../docs/static-model-cache-2026-11-09.md`.
 PNG follow-up uses one shared browser-static-assets owner for explicit suit maps
 and common WebGPU bitmap loads. Blob decode URLs revoke on success/failure;
