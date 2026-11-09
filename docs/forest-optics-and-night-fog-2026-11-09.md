@@ -56,3 +56,14 @@ Latest user reports sparse grass, stepped tree shadows and stutter. Dense
 world-anchored tile/instance grass is an independent worker candidate, not
 published. Shadow-map resolution/near-field coverage and full-frame performance
 still need measured correction; neither is fixed by these optics changes.
+
+## Selected Delivery
+
+Selecteda16a00304 actually published: Deploy42663143302 SUCCESS, build129319672955
+and deploy129321498663. Public trusted revision/HTML/bundle/UI bytes verified
+in `.air-agents/forest-optics-public-verification-20261109.json`; local HTTPS4173
+same revision, clean160.3s build, independent trusted verification. Selected
+full3387tests/3347PASS/40skip/0fail; includes latest night-height/CPU-demand.
+No ordinary browser image/FPS claim. Grass candidate6522a57bb is root research
+ONLY,9CPU tests and actual pipeline compile76ms/errors0, NO instanced draw or
+runtime integration. Coarse tree shadow quality remains OPEN too.
