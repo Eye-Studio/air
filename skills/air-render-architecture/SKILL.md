@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Static unlit primary material owner: ../../docs/raster-primary-material-2026-11-09.md.
+Shared32B MRT/416Bframe, explicit flags128 (not late16/motion64), real material
+Hit decoding, nearest immutable ray-depth occlusion. Actual GPU and Naga pass;
+NOT game dispatch or FPS acceptance. Do not move the legacy prelit output early
+or mask transport before actual secondary mesh/material visibility exists.
+
 Shared prepared fog: ../../docs/local-fog-prepared-2026-11-09.md. Explicit
 browser/root-native generator opt-in, unchanged128B/224B resources and lifetime.
 Selected release has no native fog consumer; one shared shader does not imply

@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest Candidate: Static Unlit Primary Material
+
+This turn PROGRESS: docs/raster-primary-material-2026-11-09.md. Actual new
+unlit MRT producer/Hit decoder; root optional primaryOpaque pass shares owner,
+default late pipeline unchanged. Flags128/material vs late16/motion64. Five
+actual GPU controls4617/4047receivers, near/reverse/light outputs bitexact,
+all MRTs/outside/occluded data checked, metric max error6.47e-6m/errors0.
+No game admission or FPS claim. PUBLIC/LOCAL STILL85d6e0cae below; no new deploy.
+
+Root6196tests/6158PASS/38skip plus2new archive checks; focused13PASS. New
+source Naga and isolated browser-module esbuild PASS (not npm production build).
+Offline Cargo check13.04s/59existing warnings PASS; all handles now terminal.
+No same-tree Cargo generation overlapped full tests. Raw ZIP and authenticated
+pixel tests tracked. One bounded Codex specialist Anscombe01a1c209-bd2a-76b0-ac80-e97d546607f4
+completed/closed after shader audit and material-contract implementation.
+
+NEXT integrate explicit material decode BEFORE Direct, but first preserve
+secondary static mesh/material queries and existing tree shadows; do not enable
+white albedo/stale hit1 or fake prelit skip path. Keep atmospheric transport
+once and preserve actor SSR/depth/motion. Full goal and all prior gates OPEN.
+
 ## Full Goal And Priority
 
 ACTIVE/incomplete. Preserve ALL gates in docs/platform-parity-goal.md: engine
@@ -22,8 +43,9 @@ docs/local-fog-prepared-release-2026-11-09.md and retained public/local/deploy
 receipts are authoritative. No duplicate push/deploy/Telegram/network test.
 HTTPS4173 server31872 remains alive; preserve cert/assets/old bundles.
 
-Root code9b0bf1318 pushed codex/packed-light-shadow-release; later docs-only
-checkpoints may exist. Selected RHI/native are older: narrow reviewed hunks
+Root codex/packed-light-shadow-release now includes the unlit-primary candidate
+above; inspect HEAD. Prior fog implementation9b0bf1318 is already pushed.
+Selected RHI/native are older: narrow reviewed hunks
 only, never replace all rhi/webgpu.js/native/skills with research-root versions.
 Unrelated untracked research/logs must stay untouched, exact-path staging only.
 

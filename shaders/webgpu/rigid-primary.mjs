@@ -1,0 +1,34 @@
+import {RIGID_PRO_SURFACE_WGSL} from './rigid-pro-surface.mjs';
+import {RIGID_BRDF_WGSL} from './rigid-surface.mjs';
+
+/** Static unlit primary geometry. Same 32-byte MRT budget,416B frame and mesh
+ * layout as the late rigid pass, but these are MATERIAL outputs, never HDR. */
+export function createRigidPrimaryWGSL(){
+ const marker=RIGID_BRDF_WGSL;
+ if(RIGID_PRO_SURFACE_WGSL.split(marker).length!==2)throw Error('Shared rigid vertex boundary changed');
+ const vertex=RIGID_PRO_SURFACE_WGSL.slice(0,RIGID_PRO_SURFACE_WGSL.indexOf(marker));
+ return vertex+`
+struct PrimaryOutput { @location(0) albedo:vec4f, @location(1) hit:vec4f, @location(2) material:vec4f, };
+@fragment fn fsMain(input:Surface)->PrimaryOutput {
+ let distance=length(input.position-frame.camera.xyz);
+ let sceneDistance=textureLoad(sceneHit,vec2i(input.clip.xy),0).w;
+ if(sceneDistance>0.0 && distance>sceneDistance+0.003){discard;}
+ let albedo=textureSample(colorMap,colorSampler,input.uv).rgb;
+ var out:PrimaryOutput;
+ out.albedo=vec4f(albedo,frame.ambient.w);
+ out.hit=vec4f(normalize(input.normal),distance);
+ // Bit128: static raster MATERIAL; not bit16 late-lit repair/bit64 motion.
+ out.material=vec4f(frame.lightDirection.w,frame.lightRadiance.w,128.0,-1.0);
+ return out;
+}
+`;
+}
+
+/** Explicit Hit decoder for the new material contract. Caller declares Hit;
+ * no textures/globals or change to the legacy mixed late-raster decoder. */
+export function createRigidPrimaryHitDecodeWGSL(){return `
+fn isStaticRasterPrimary(flags:f32)->bool{return (u32(flags+0.01)&128u)!=0u;}
+fn decodeStaticRasterPrimary(h0:vec4f,h1:vec4f,h2:vec4f)->Hit{
+ return Hit(h0.w,h0.xyz,h1.xyz,h1.w,h2.x,h2.y,0.0,0.0,0.0,0.0,vec2f(0.0),-1.0);
+}
+`;}

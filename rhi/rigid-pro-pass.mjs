@@ -4,7 +4,11 @@ import {staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shado
 import {disabledSunShadowReceiver} from '../engine/render/static-sun-shadow-receiver.mjs';
 import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-shadow-receiver.mjs';
 import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
-export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false}={}){
+import {createRigidPrimaryWGSL} from '../shaders/webgpu/rigid-primary.mjs';
+import {packRasterPrimaryFrame} from '../engine/render/raster-primary-material.mjs';
+export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false,primaryOpaque=false}={}){
+  if(typeof primaryOpaque!=='boolean')throw TypeError('Explicit primary opaque capability required');
+  if(primaryOpaque&&(staticSunShadows||cascadedSunShadows))throw Error('Unlit primary cannot own lighting/shadow bindings');
   if(typeof staticSunShadows!=='boolean')throw TypeError('Static sunlight shadow capability must be boolean');
   if(typeof cascadedSunShadows!=='boolean'||cascadedSunShadows&&!staticSunShadows)throw TypeError('Cascaded shadows require static Sun shadows');
   const shadowBytes=cascadedSunShadows?224:144;
@@ -17,10 +21,11 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
     {binding:3,visibility:2,texture:{sampleType:'unfilterable-float'}},
   ]});
   const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:(cascadedSunShadows?cascadedSunShadowReceiverEntries:staticSunShadowReceiverEntries)(2)}):null;
-  const module=device.createShaderModule({label:'rigid-pro-surface',code:createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
+  const label=primaryOpaque?'rigid-primary-material':'rigid-pro-surface';
+  const module=device.createShaderModule({label,code:primaryOpaque?createRigidPrimaryWGSL():createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
   if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
-  const pipeline=await device.createRenderPipelineAsync({label:'rigid-pro-surface',layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),
+  const pipeline=await device.createRenderPipelineAsync({label,layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),
     vertex:{module,entryPoint:'vsMain',buffers:[{arrayStride:32,attributes:[
       {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x3'},{shaderLocation:2,offset:24,format:'float32x2'},
     ]}]},fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba16float'},{format:'rgba32float'},{format:'rgba16float'}]},
@@ -55,13 +60,18 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
         meshes.set(handle,{buffers,count:data.indices.length,colorView,sampler});return handle;
       }catch(error){buffers.forEach(b=>b.destroy());throw error;}
     },
-    encode(encoder,handle,{frame,viewport,colorView,hitView,materialView,sceneHitView,depthView,clearDepth=false,sunShadow}){
+    encode(encoder,handle,{frame,viewport,colorView,hitView,materialView,sceneHitView,depthView,clearDepth=false,sunShadow,primaryMaterial}){
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
       if(!started||next>=maxDraws)throw Error('Rigid Pro frame/draw budget');
       if(!(frame instanceof Float32Array)||frame.length!==104||!frame.every(Number.isFinite))throw RangeError('Rigid Pro frame ABI');
       if(!viewport||![viewport.x,viewport.y,viewport.width,viewport.height].every(Number.isSafeInteger)
         ||viewport.x<0||viewport.y<0||viewport.width<1||viewport.height<1)throw RangeError('Rigid Pro viewport');
       if(!colorView||!hitView||!materialView||!sceneHitView||!depthView||sceneHitView===hitView)throw Error('Rigid Pro requires immutable scene depth');
+      if(primaryOpaque){
+        if(colorView===hitView||colorView===materialView||hitView===materialView)throw Error('Primary material MRTs must be distinct');
+        if(sceneHitView===colorView||sceneHitView===materialView)throw Error('Primary material cannot overwrite sampled scene depth');
+        frame=packRasterPrimaryFrame(frame,primaryMaterial);
+      }else if(primaryMaterial!==undefined)throw Error('Primary material requires the unlit primary pass');
       const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledReceiver()):null;
       if(shadowLayout&&(!(shadowPacket instanceof Float32Array)||shadowPacket.byteLength!==shadowBytes||!shadowPacket.every(Number.isFinite)))throw RangeError('Rigid shadow receiver ABI');
       let slot=slots[next];
@@ -77,7 +87,7 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
       }
       const group=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:slot.buffer}},
         {binding:1,resource:mesh.sampler},{binding:2,resource:mesh.colorView},{binding:3,resource:sceneHitView}]});
-      const pass=encoder.beginRenderPass({label:'rigid-pro-surface',colorAttachments:[colorView,hitView,materialView].map(view=>({view,loadOp:'load',storeOp:'store'})),
+      const pass=encoder.beginRenderPass({label,colorAttachments:[colorView,hitView,materialView].map(view=>({view,loadOp:'load',storeOp:'store'})),
         depthStencilAttachment:{view:depthView,depthLoadOp:clearDepth?'clear':'load',depthStoreOp:'store',depthClearValue:1}});
       try{pass.setPipeline(pipeline);pass.setBindGroup(0,group);if(shadowGroup)pass.setBindGroup(1,shadowGroup);pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
         pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);pass.setVertexBuffer(0,mesh.buffers[0]);pass.setIndexBuffer(mesh.buffers[1],'uint32');pass.drawIndexed(mesh.count);

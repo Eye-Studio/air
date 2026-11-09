@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Early material prerequisite: ../../docs/raster-primary-material-2026-11-09.md.
+New static unlit flags128 producer +explicit Hit decoder is GPU-qualified only.
+Legacy bit64 loader substitutes white albedo and late raster leaves hit1 stale;
+do not use it as an unlit primary material. Secondary traceScene currently has
+no generic rigid-mesh query; depth/Sun maps cannot substitute reflected/GI geometry.
+
 Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Cache view
 crossings/total tau, integrate homogeneous core by length, retain boundary
 quadrature/eight scattering samples and shadow queries. Explicit preparedView

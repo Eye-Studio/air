@@ -633,3 +633,9 @@ and exact homogeneous-core integration; eight scattering samples unchanged.
 Actual owner controls and forest near HDR parity; compact timestamps retained.
 Browser/root-native opt-in, not selected-native fog parity or whole-game FPS.
 
+# Static Raster Primary Material (2026-11-09)
+
+`docs/raster-primary-material-2026-11-09.md`: actual unlit three-MRT producer,
+explicit material/Hit decoder and raw GPU depth/UV/nearest-view controls.
+Candidate prerequisite, NOT game dispatch or FPS/secondary/native acceptance.
+
