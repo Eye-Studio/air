@@ -18,9 +18,10 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined'].includes(variant));
-  const combinedPool=['combined','local-combined'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined'].includes(variant);
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined'].includes(variant));
+  const directional=variant==='directional-combined',localPool=variant==='local-combined'||directional;
+  const combinedPool=['combined','local-combined','directional-combined'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -49,7 +50,8 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='sky'?h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base)
     :variant==='solar'?h.window.EngineDirectSolarQueryBuilder.createSolarQueryDirectTransport(base)
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
-    :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base):laneGraph;
+    :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
+    :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const graphs=retainedBaseline?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
@@ -245,14 +247,11 @@ export async function run([dawn, output, variant='canonical']) {
       if(variant==='solar'||combinedPool){
         const b=banks.candidate,controls=[];
         const stride=candidate.manifest.bytesPerPixel;
-        if(variant==='local-combined'){
+        if(localPool){
           frame[14]=0;frame[35]=4;device.queue.writeBuffer(resources.get(0),0,frame);
           await save('controls-frame.bin',frame);
         }
-        for(const omit of ['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combinedPool?['directSkyResolve']:[]),
-          ...(variant==='local-combined'?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[])]){
-          const stages=b.stages.filter(stage=>stage.id!==omit);
-          // Capture this owner's scratch without changing the production owner.
+        const captureSchedule=async(stages,controlWidth)=>{
           let scratch;
           const host={limits:device.limits,createBindGroup:d=>device.createBindGroup(d),createBuffer(d){
             const isScratch=d.label==='direct-tile-scratch';const value=device.createBuffer(isScratch?{...d,usage:d.usage|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}:d);
@@ -263,14 +262,36 @@ export async function run([dawn, output, variant='canonical']) {
           const read=buffer(scratch.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
           diagnostic.beginFrame();const encoder=device.createCommandEncoder();
           encoder.copyBufferToBuffer(b.poison,0,scratch,0,scratch.size);
-          // The last 64-column tile contains surfaces, not enough sky. Inspect
-          // a single first tile for the missing-sky control instead of claiming
-          // its untouched ground records prove sky completion.
-          const controlWidth=omit==='directSkyResolve'?256:width;
-          const inspectedPixels=(controlWidth===256?256:64)*height;
           diagnostic.encode(encoder,b.pipelines,sceneGroup,effectsGroup,controlWidth,height,0);
           encoder.copyBufferToBuffer(scratch,0,read,0,scratch.size);
           device.queue.submit([encoder.finish()]);const bytes=await readBuffer(read);
+          diagnostic.dispose();
+          return bytes;
+        };
+        const sunOmissions=['directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility'];
+        for(const omit of ['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combinedPool?['directSkyResolve']:[]),
+          ...(localPool?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[]),
+          ...(directional?sunOmissions:[])]){
+          const stages=b.stages.filter(stage=>stage.id!==omit);
+          const sunControl=directional&&sunOmissions.includes(omit);
+          // Non-gravity Sun receivers and a sky witness occur in the first tile.
+          const controlWidth=omit==='directSkyResolve'||sunControl?256:width;
+          const inspectedPixels=(controlWidth===256?256:64)*height;
+          let expectedInvalid=null,prefixName=null;
+          if(omit==='directSunShadowBody'||omit==='directSunShadowCharacter'){
+            const at=b.stages.findIndex(stage=>stage.id===omit);assert.ok(at>0);
+            const prefix=await captureSchedule(b.stages.slice(0,at),controlWidth);
+            prefixName='negative-'+omit+'-prefix.bin';await save(prefixName,prefix);
+            expectedInvalid=0;const wanted=omit==='directSunShadowBody'?2:3;
+            for(let i=0;i<inspectedPixels;i++){
+              const start=i*stride;if(prefix.readUInt32LE(start+28)!==3)continue;
+              assert.equal(prefix.readUInt32LE(start+32),0);
+              const count=prefix.readUInt32LE(start+36);assert.ok(count<=10);
+              for(let lane=0;lane<count;lane++)if(prefix.readUInt32LE(start+48+lane*32+28)===wanted){expectedInvalid++;break;}
+            }
+            assert.ok(expectedInvalid>0,'Sun omission must have real pending queries');
+          }
+          const bytes=await captureSchedule(stages,controlWidth);
           let invalid=0;
           for(let i=0;i<inspectedPixels;i++){
             if(combinedPool){
@@ -279,15 +300,23 @@ export async function run([dawn, output, variant='canonical']) {
             }else if(![1,4].includes(bytes.readUInt32LE(i*48+28)))invalid++;
           }
           await save('negative-'+omit+'-scratch.bin',bytes);
-          let expectedInvalid=null;
           if(omit==='directSkyResolve'){
             expectedInvalid=0;
             for(let y=0;y<height;y++)for(let x=0;x<controlWidth;x++)
               if(primaryBytes.get(0).readFloatLE((y*width+x)*16+12)<0)expectedInvalid++;
             assert.ok(expectedInvalid>0,'The inspected tile must contain actual sky misses');
             assert.equal(invalid,expectedInvalid,'Every actual sky miss must reject omitted resolve');
+          }else if(sunControl){
+            if(expectedInvalid===null){
+              expectedInvalid=0;
+              for(let y=0;y<height;y++)for(let x=0;x<controlWidth;x++){
+                const index=y*width+x,flags=Math.floor(decodeHalf(primaryBytes.get(2).readUInt16LE(index*8+4))+.01);
+                if(primaryBytes.get(0).readFloatLE(index*16+12)>=0&&!(flags&4))expectedInvalid++;
+              }
+            }
+            assert.ok(expectedInvalid>0);assert.equal(invalid,expectedInvalid,'Every dependent receiver must reject omitted Sun work');
           }else assert.ok(invalid>100,omit+' must not look complete');
-          controls.push({omit,invalid,inspectedPixels,expectedInvalid});
+          controls.push({omit,invalid,inspectedPixels,expectedInvalid,...(prefixName?{prefixName}:{})});
         }
         await save('solar-controls.json',controls);
       }

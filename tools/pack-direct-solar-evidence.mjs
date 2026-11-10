@@ -4,14 +4,16 @@ import {createHash} from 'node:crypto';
 import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {zipSync,unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {decodeHalf} from './dof-prefilter-gpu.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 export async function verifySolarEvidence(read){
   const report=JSON.parse(await read('probe/report.json'));
   const owner=JSON.parse(await read('owner.json'));
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
-  assert.equal(report.passed,true);assert.ok(['solar','combined','local-combined'].includes(report.variant));assert.deepEqual(report.errors,[]);
-  const combined=report.variant!=='solar',local=report.variant==='local-combined';
+  assert.equal(report.passed,true);assert.ok(['solar','combined','local-combined','directional-combined'].includes(report.variant));assert.deepEqual(report.errors,[]);
+  const directional=report.variant==='directional-combined';
+  const combined=report.variant!=='solar',local=report.variant==='local-combined'||directional;
   assert.equal(report.width,320);assert.equal(report.height,192);assert.equal(report.records.length,16);
   for(const [name,pin]of Object.entries(report.pins)){
     const bytes=await read('probe/'+name);assert.equal(bytes.length,pin.bytes);assert.equal(sha(bytes),pin.sha256,name);
@@ -45,11 +47,14 @@ export async function verifySolarEvidence(read){
     assert.ok(consumed>100,'Real atmosphere queries required');
   }
   const controls=JSON.parse(await read('probe/solar-controls.json'));
+  const sunOmissions=['directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility'];
   assert.deepEqual(controls.map(c=>c.omit),['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combined?['directSkyResolve']:[]),
-    ...(local?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[])]);
+    ...(local?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[]),
+    ...(directional?sunOmissions:[])]);
   for(const control of controls){
     const bytes=await read(`probe/negative-${control.omit}-scratch.bin`);let invalid=0;
-    const expectedPixels=control.omit==='directSkyResolve'?256*192:64*192;
+    const sunControl=directional&&sunOmissions.includes(control.omit);
+    const expectedPixels=control.omit==='directSkyResolve'||sunControl?256*192:64*192;
     if(combined)assert.equal(control.inspectedPixels,expectedPixels);
     for(let i=0;i<expectedPixels;i++){
       if(combined){const start=i*464;
@@ -61,14 +66,52 @@ export async function verifySolarEvidence(read){
       const hit=await read('probe/primary-0.bin');let expected=0;
       for(let y=0;y<192;y++)for(let x=0;x<256;x++)if(hit.readFloatLE((y*320+x)*16+12)<0)expected++;
       assert.ok(expected>0);assert.equal(control.expectedInvalid,expected);assert.equal(invalid,expected);
+    }else if(sunControl){
+      let expected=0;
+      if(['directSunShadowBody','directSunShadowCharacter'].includes(control.omit)){
+        const prefixName=`negative-${control.omit}-prefix.bin`;
+        assert.equal(control.prefixName,prefixName);assert.ok(report.pins[prefixName]);
+        const prefix=await read('probe/'+prefixName),wanted=control.omit==='directSunShadowBody'?2:3;
+        assert.equal(prefix.length,expectedPixels*464);
+        for(let i=0;i<expectedPixels;i++){
+          const start=i*464;
+          if(prefix.readUInt32LE(start+28)!==3)continue;
+          assert.equal(prefix.readUInt32LE(start+32),0,'Sun prefix must have no prior error');
+          const count=prefix.readUInt32LE(start+36);assert.ok(count<=10,'Sun query count must be bounded');
+          for(let lane=0;lane<count;lane++)if(prefix.readUInt32LE(start+48+lane*32+28)===wanted){expected++;break;}
+        }
+      }else{
+        const hit=await read('probe/primary-0.bin'),packed=await read('probe/primary-2.bin');
+        for(let y=0;y<192;y++)for(let x=0;x<256;x++){
+          const index=y*320+x,t=hit.readFloatLE(index*16+12);
+          const rawFlags=decodeHalf(packed.readUInt16LE(index*8+4));
+          assert.ok(Number.isFinite(t)&&Number.isFinite(rawFlags));
+          const flags=Math.floor(rawFlags+.01);
+          if(t>=0&&!(flags&4))expected++;
+        }
+      }
+      assert.ok(expected>0,'Sun omission must have real dependent receivers');
+      assert.equal(control.expectedInvalid,expected,control.omit+' reported expectation');
+      assert.equal(invalid,expected,control.omit+' exact dependent receiver count');
     }else assert.ok(invalid>100);
   }
   if(combined){
-    const bodies=['directSkyViewBody','directSkySunBody','directSolarAirBody',...(local?['directShadowBody']:[])];
+    const bodies=['directSkyViewBody','directSkySunBody','directSolarAirBody',...(local?['directShadowBody']:[]),
+      ...(directional?['directSunShadowBody']:[])];
     const source=await read('probe/candidate-'+bodies[0]+'.wgsl');
     for(const id of bodies)assert.deepEqual(await read('probe/candidate-'+id+'.wgsl'),source);
     const actual=report.compiles.filter(c=>bodies.some(id=>c.label==='candidate-'+id));
     assert.equal(actual.length,bodies.length);assert.equal(actual.filter(c=>c.cached===true).length,bodies.length-1);
+  }
+  if(directional){
+    assert.deepEqual(await read('probe/candidate-directShadowCharacter.wgsl'),
+      await read('probe/candidate-directSunShadowCharacter.wgsl'));
+    const characters=report.compiles.filter(c=>['candidate-directShadowCharacter','candidate-directSunShadowCharacter'].includes(c.label));
+    assert.equal(characters.length,2);
+    assert.equal(characters.filter(c=>c.label==='candidate-directShadowCharacter').length,1);
+    assert.equal(characters.filter(c=>c.label==='candidate-directSunShadowCharacter').length,1);
+    assert.equal(characters.filter(c=>c.cached===true).length,1);
+    assert.equal(characters.find(c=>c.label==='candidate-directSunShadowCharacter').cached,true);
   }
   if(local)assert.deepEqual(await read('probe/controls-frame.bin'),await read('probe/mode-0-frame.bin'));
   return{fullFrameOutputs:16,negativeControls:controls.length,observedF16Ulp:0,compiler:report.compiles,

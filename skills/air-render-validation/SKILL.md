@@ -10,6 +10,12 @@ small radii, omitted stages/Z truncation/stale completed records. A forged-state
 test must update its blob hash to exercise protocol checks beyond authentication.
 Controlled bitexact images are not ordinary host/FPS or application startup.
 
+Directional shared proof: ../../docs/direct-directional-composition-2026-11-10.md.
+16exactframes/21F32cases/13full+6controlled negative schedules. Sun body/character
+omissions require FIRST256x192tile and raw pending prefix counts4809/15542;
+last64tile has zero eligible Sun-body rows. Preserve canonical analytic branch,
+no invented planet-root query. Reauthenticated state/value forgeries must fail.
+
 Dispatch follow-up: ../../docs/direct-shadow-dispatch-2026-11-10.md.
 GPU timestamps include competing-context delays. Same work1.5..40ms plus a
 Chrome GPU-engine69-71% observation makes relative budget arithmetic INELIGIBLE

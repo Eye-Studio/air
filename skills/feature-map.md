@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Shared clear Direct: docs/direct-directional-composition-2026-11-10.md. Same
+464B pool handles sky/local/directional/surface.18IDs/13modules,19/59dispatches;
+browser/native isolated opt-in, defaults OFF.16exactframes/21scalarcases and
+19negative controls; raw omission prefix witnesses. Ordinary startup/frame cost
+and production promotion remain OPEN, not solved by module-count reduction.
+
 Primary sky stages: docs/direct-sky-queries-2026-11-10.md. Exact canonical root
 gather/body/resolve,464B records;15GPU sky cases/6bad schedules/16complete owner
 outputs qualified. Default app/native integration and controlled FPS remain

@@ -115,13 +115,13 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
         assert.equal(direct.params.primarySolarQueries, true);
         assert.equal(direct.params.localShadowQueries, name === 'local' ? true : undefined);
         const base = shared.manifest.buildDirectTransportWGSL(shared.ray, direct.params);
-        const expected = name === 'local' ? composer.composeSkySolarLocalTransport(base)
+        const expected = name === 'local' ? composer.composeClearDirectTransport(base)
           : composer.composeSkySolarTransport(base);
-        const catalog = name === 'local' ? composer.getLocalStageCatalog() : composer.getStageCatalog();
+        const catalog = name === 'local' ? composer.getClearStageCatalog() : composer.getStageCatalog();
         assert.deepEqual(direct.manifest, plain(expected.manifest));
         assert.deepEqual(direct.stageOrder, plain(expected.manifest.stageOrder));
         assert.equal(direct.bytesPerPixel, 464);
-        assert.equal(direct.stages.length, name === 'local' ? 15 : 11);
+        assert.equal(direct.stages.length, name === 'local' ? 18 : 11);
         assert.equal(new Set(direct.stages.map(stage => stage.id)).size, direct.stages.length);
         assert.deepEqual(direct.stages, plain(catalog.map(stage => ({
           id: stage.id, file: `ray-profiles/${profile.id}/${stage.file}`,
@@ -131,10 +131,19 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
         if (name === 'local') {
           const schedule = shared.window.EngineDirectShadowQueryBuilder.executionStages(expected);
           assert.deepEqual(direct.manifest.executionStageIds, plain(schedule.map(stage => stage.id)));
-          assert.equal(schedule.length, profile.params.lineLighting ? 56 : 16);
+          assert.equal(schedule.length, profile.params.lineLighting ? 59 : 19);
           assert.equal(direct.stages.find(stage => stage.id === 'directSkySunBody').workgroupsZ, 13);
           for (const id of ['directShadowBody', 'directShadowCharacter'])
             assert.equal(direct.stages.find(stage => stage.id === id).workgroupsZ, 5);
+          for (const id of ['directSunShadowBody', 'directSunShadowCharacter'])
+            assert.equal(direct.stages.find(stage => stage.id === id).workgroupsZ, 10);
+          const reduceAt = schedule.findIndex(stage => stage.id === 'directSolarVisibility');
+          assert.ok(reduceAt >= 3);
+          assert.deepEqual(plain(schedule.slice(reduceAt - 3, reduceAt).map(stage => stage.id)),
+            ['directSunShadowPrepare', 'directSunShadowBody', 'directSunShadowCharacter']);
+        } else {
+          assert.equal(direct.manifest.executionStageIds.length, 11);
+          assert.ok(direct.stages.every(stage => !stage.id.startsWith('directSunShadow')));
         }
         for (const stage of direct.stages) {
           const code = readFileSync(join(directory, stage.file), 'utf8');
@@ -144,8 +153,8 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
         }
       }
     }
-    assert.equal(emitted.length, 60, 'all 15 actual modules for each of four candidates');
-    await t.test('Naga validates all 15 actual candidate modules per clear profile, without GPU execution', {
+    assert.equal(emitted.length, 72, 'all 18 actual modules for each of four candidates');
+    await t.test('Naga validates all 72 actual candidate modules across four clear profiles, without GPU execution', {
       skip: !existsSync(validator) ? 'Existing Naga executable unavailable; no Cargo build requested' : false,
     }, () => {
       for (const { file, code } of emitted) {

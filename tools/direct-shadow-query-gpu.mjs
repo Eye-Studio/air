@@ -7,7 +7,8 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit','lit-packed','unlit-packed'].includes(variant));
+assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed'].includes(variant));
+const sun=variant==='sun-packed';
 const packed=variant.endsWith('-packed'),stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
@@ -19,12 +20,13 @@ const params = { maxSpheres:32,worldGeometry:true,globalRelief:false,orbitalGeom
   primaryWater:false,lineLighting:variant.startsWith('lit'),cloudTransport:false,pruneStageFunctions:packed,
   ...(packed?{proPrimarySkyMiss:true}:{}) };
 const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
-const candidate = packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
+const candidate = sun?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
+  :packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
   :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
-const cases = [0,1,1.5,2,2.5,3].map(mode=>({name:'mode-'+mode,mode,shadows:true,head:true,lines:3}));
-cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
+const cases = (sun?[0,.5,1,1.5,2,2.5,3]:[0,1,1.5,2,2.5,3]).map(mode=>({name:'mode-'+mode,mode,shadows:true,head:!sun,lines:sun?0:3}));
+if(!sun)cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
   {name:'head-only',mode:2,shadows:true,head:true,lines:0},
   {name:'line-only',mode:3,shadows:true,head:false,lines:3},
   {name:'no-lights',mode:3,shadows:true,head:false,lines:0},
@@ -40,10 +42,24 @@ cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
   {name:'missing-first-body',mode:0,shadows:true,head:true,lines:3,omitFirstBody:true},
   {name:'invalid-state',mode:0,shadows:true,head:true,lines:3,invalidState:true},
   {name:'invalid-count',mode:0,shadows:true,head:true,lines:3,invalidCount:true});
+else cases.push(
+  {name:'off',mode:2,shadows:false}, {name:'sun-disabled',mode:2,shadows:true,enabled:false},
+  {name:'dim',mode:2,shadows:true,intensity:.0005}, {name:'intensity-threshold',mode:2,shadows:true,intensity:.001},
+  {name:'intensity-above',mode:2,shadows:true,intensity:.001001},
+  {name:'grazing-below',mode:2,shadows:true,direction:[1,.00005,0]},
+  {name:'grazing-above',mode:2,shadows:true,direction:[1,.0002,0]},
+  {name:'reverse-Sun',mode:2,shadows:true,direction:[0,-1,0]},
+  {name:'small-disc',mode:2,shadows:true,radius:0}, {name:'large-disc',mode:2,shadows:true,radius:.1},
+  {name:'body-blocker',mode:2,shadows:true,body:true}, {name:'body-disabled',mode:2,shadows:true,body:true,noBody:true},
+  {name:'triangle-bvh',mode:0,shadows:true,bvh:true}, {name:'analytic-bvh',mode:3,shadows:true,bvh:true},
+  {name:'missing-body',mode:0,shadows:true,omitBody:true}, {name:'missing-producer',mode:0,shadows:true,omitPrepare:true},
+  {name:'missing-character',mode:0,shadows:true,omitCharacter:true}, {name:'missing-reduce',mode:0,shadows:true,omitReduce:true},
+  {name:'invalid-state',mode:0,shadows:true,invalidState:true}, {name:'invalid-count',mode:0,shadows:true,invalidCount:true});
 await save('cases.json',cases);
 const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
-const report={scope:'Controlled synthetic primary hits, real local-light/shadow math; not full scene/relief/FPS acceptance',
+const report={scope:sun?'Controlled synthetic primary hits, directional solar visibility; not full scene/relief/FPS acceptance':'Controlled synthetic primary hits, real local-light/shadow math; not full scene/relief/FPS acceptance',
   lineLighting:params.lineLighting,...(packed?{packed:true,stride}:{}),errors:[],compiles:[],records:[]};
+if(sun)report.directional=true;
 await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
  report.adapter=Object.fromEntries(['vendor','architecture','device','description'].map(k=>[k,adapter.info[k]]));
@@ -86,7 +102,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   for(let i=0;i<N;i++){
     hit0.set([0,i%11===0?-1:1,0,i%17===0?-1:8],i*4);
     hit1.set([0x3800,0x3800,0x3800,0],i*4);
-    hit2.set([0x3800,i%19===0?0x4000:0,i%13===0?0x4400:i%3===0?0x4000:0,0xbc00],i*4);
+    hit2.set([0x3800,i%19===0?0x4000:0,i%13===0?0x4400:i%3===0?0x4000:sun&&i%5===0?0x3c00:0,0xbc00],i*4);
   }
   for(const [b,data]of [hit0,hit1,hit2,hit3].entries()){
     device.queue.writeTexture({texture:textures[b]},data,{bytesPerRow:W*(b===0?16:8)},[W,H]);await save('hit'+b+'.bin',data);
@@ -99,13 +115,15 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     {binding:1,visibility:4,buffer:{type:'uniform',minBindingSize:16}}]});
   const pipelineLayout=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layout]});
   const pipelines={};
-  const codes={reference:h.window.EngineWgslModuleSelector.selectStageModuleSource(base.files['direct-lighting.wgsl'],'directMain')};
-  for(const stage of candidate.manifest.stageCatalog.filter(s=>/Shadow|Lighting$/.test(s.id)&&s.id!=='directSolarLighting'))codes[stage.id]=candidate.files[stage.file];
+  const reduceId=sun?'directSolarVisibility':'directShadowReduce';
+  const selectedIds=sun?['directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility']:null;
+  const codes={reference:h.window.EngineWgslModuleSelector.selectStageModuleSource(base.files[sun?'direct-solar-visibility.wgsl':'direct-lighting.wgsl'],'directMain')};
+  for(const stage of candidate.manifest.stageCatalog.filter(s=>sun?selectedIds.includes(s.id):/Shadow|Lighting$/.test(s.id)&&s.id!=='directSolarLighting'))codes[stage.id]=candidate.files[stage.file];
   const countField=packed?'skyExpected':'sampleCount';
   const countLine=`  let count = directStageRecords[recordIndex].${countField};`;
-  assert.equal(codes.directShadowReduce.split(countLine).length,2);
-  codes.invalidCount=codes.directShadowReduce.replace(countLine,`  directStageRecords[recordIndex].${countField} = 6u;\n`+countLine);
-  codes.invalidState=codes.directShadowReduce.replace(countLine,
+  assert.equal(codes[reduceId].split(countLine).length,2);
+  codes.invalidCount=codes[reduceId].replace(countLine,`  directStageRecords[recordIndex].${countField} = ${sun?11:6}u;\n`+countLine);
+  codes.invalidState=codes[reduceId].replace(countLine,
     `  if (directStageRecords[recordIndex].${countField} > 0u) { directStageRecords[recordIndex].${packed?'skyQueries':'samples'}[0].state = 9u; }\n`+countLine);
   for(const [name,code]of Object.entries(codes)){
     await save(name+'.wgsl',code);const start=performance.now();
@@ -118,7 +136,8 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   const groups=buffers.map(b=>device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:b}},{binding:1,resource:{buffer:tile}}]}));
   const reads=buffers.map(b=>buffer(b.size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST));
   for(const c of cases){
-    frame[13]=c.shadows?1:0;frame[14]=c.mode;frame[35]=c.head?4:0;frame[90]=c.lines;
+    frame[13]=c.shadows?1:0;frame[14]=c.mode;frame[35]=c.head?4:0;frame[90]=c.lines??0;
+    if(sun){frame.set([...(c.direction??[0,1,0]),c.intensity??36],40);frame[44]=c.enabled===false?0:1;frame[45]=c.radius??.00465;}
     frame[98]=c.bvh?-1:1;frame[99]=c.bvh?8:0;
     frame[27]=c.body?0:1;frame[31]=c.body?0:1;
     if(c.body){frame.set([0,5.5,-.1,Math.hypot(2.5,7.9)-1.2],56);frame[89]=c.noBody ? .4 : 1.2;frame[98]=0;}
@@ -129,7 +148,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     device.queue.writeBuffer(frameBuffer,0,frame);device.queue.writeBuffer(resources.get(7),0,character);
     await save(c.name+'-frame.bin',frame);await save(c.name+'-character.bin',character);
     const words=stride/4,initial=new Uint32Array(N*words).fill(0x7fc01234);
-    for(let i=0;i<N;i++){initial.fill(0,i*words,i*words+(packed?10:8));initial[i*words+3]=0x3f800000;
+    for(let i=0;i<N;i++){initial.fill(0,i*words,i*words+(packed?10:8));initial[i*words+3]=sun?0:0x3f800000;
       if(!packed)initial[i*words+5]=0x3f800000;}
     device.queue.writeBuffer(buffers[0],0,new Uint8Array(N*16));device.queue.writeBuffer(buffers[1],0,initial);
     const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
@@ -137,16 +156,17 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     pass.setBindGroup(2,groups[0]);pass.setPipeline(pipelines.reference);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));
     pass.setBindGroup(2,groups[1]);
     let bodyPosition=0;
-    for(const id of candidate.manifest.executionStageIds.filter(id=>id.startsWith('directShadow')||id==='directLighting')){
-      if(id==='directShadowPrepare')bodyPosition=0;
-      if(id==='directShadowPrepare'&&c.omitPrepare)continue;
-      if(id==='directShadowBody'){
+    for(const id of candidate.manifest.executionStageIds.filter(id=>sun?selectedIds.includes(id):id.startsWith('directShadow')||id==='directLighting')){
+      if(id===(sun?'directSunShadowPrepare':'directShadowPrepare'))bodyPosition=0;
+      if(id===(sun?'directSunShadowPrepare':'directShadowPrepare')&&c.omitPrepare)continue;
+      if(id===(sun?'directSunShadowBody':'directShadowBody')){
         bodyPosition++;
-        if(bodyPosition===2&&c.omitBody||bodyPosition===1&&c.omitFirstBody)continue;
+        if((sun||bodyPosition===2)&&c.omitBody||bodyPosition===1&&c.omitFirstBody)continue;
       }
-      if(id==='directShadowCharacter'&&c.omitCharacter)continue;
-      const selected=id==='directShadowReduce'&&c.invalidCount?'invalidCount':id==='directShadowReduce'&&c.invalidState?'invalidState':id;
-      pass.setPipeline(pipelines[selected]);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8),/Body|Character/.test(id)?5:1);
+      if(id===(sun?'directSunShadowCharacter':'directShadowCharacter')&&c.omitCharacter)continue;
+      if(id===reduceId&&c.omitReduce)continue;
+      const selected=id===reduceId&&c.invalidCount?'invalidCount':id===reduceId&&c.invalidState?'invalidState':id;
+      pass.setPipeline(pipelines[selected]);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8),/Body|Character/.test(id)?sun?10:5:1);
     }
     pass.end();for(let k=0;k<2;k++)encoder.copyBufferToBuffer(buffers[k],0,reads[k],0,reads[k].size);
     device.queue.submit([encoder.finish()]);
@@ -154,26 +174,26 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     await save(c.name+'-reference.bin',raw[0]);await save(c.name+'-candidate.bin',raw[1]);
     let maxError=0,errors=0,positive=0;
     for(let i=0;i<N;i++){
-      if(raw[1].readUInt32LE(i*stride+(packed?32:28))!==0)errors++;
-      for(let k=0;k<3;k++){
+      if(raw[1].readUInt32LE(i*stride+(packed?32:28))!==0||sun&&raw[1].readUInt32LE(i*stride+28)===3)errors++;
+      for(const k of sun?[3]:[0,1,2]){
         const a=raw[0].readFloatLE(i*16+k*4),b=raw[1].readFloatLE(i*stride+k*4);
         assert.ok(Number.isFinite(a)&&Number.isFinite(b));if(a>0)positive++;
         maxError=Math.max(maxError,Math.abs(a-b));
       }
     }
     report.records.push({name:c.name,maxError,queryErrors:errors,positiveChannels:positive});
-    if(c.omitBody||c.omitPrepare||c.omitCharacter||c.omitFirstBody&&params.lineLighting||c.invalidCount||c.invalidState)
+    if(c.omitBody||c.omitPrepare||c.omitCharacter||c.omitReduce||c.omitFirstBody&&params.lineLighting||c.invalidCount||c.invalidState)
       assert.ok(errors>0,'Missing or invalid work must reject unresolved samples');
     else {assert.equal(errors,0);assert.ok(maxError<.00002,`${c.name}: ${maxError}`);}
   }
   const body=await readFile(join(out,'body-blocker-reference.bin'));
   const clear=await readFile(join(out,'body-disabled-reference.bin'));
   report.bodyWitnessChannels=0;
-  for(let i=0;i<N;i++)for(let k=0;k<3;k++)if(clear.readFloatLE(i*16+k*4)-body.readFloatLE(i*16+k*4)>.001)report.bodyWitnessChannels++;
+  for(let i=0;i<N;i++)for(const k of sun?[3]:[0,1,2])if(clear.readFloatLE(i*16+k*4)-body.readFloatLE(i*16+k*4)>.001)report.bodyWitnessChannels++;
   assert.ok(report.bodyWitnessChannels>0,'Canonical body query must affect actual colors');
-  const eight=await readFile(join(out,'max-eight-off-reference.bin')),three=await readFile(join(out,'off-reference.bin'));
   report.additionalLightWitnessChannels=0;
-  for(let i=0;i<N;i++)for(let k=0;k<3;k++)if(eight.readFloatLE(i*16+k*4)-three.readFloatLE(i*16+k*4)>.001)report.additionalLightWitnessChannels++;
+  if(!sun){const eight=await readFile(join(out,'max-eight-off-reference.bin')),three=await readFile(join(out,'off-reference.bin'));
+    for(let i=0;i<N;i++)for(let k=0;k<3;k++)if(eight.readFloatLE(i*16+k*4)-three.readFloatLE(i*16+k*4)>.001)report.additionalLightWitnessChannels++;}
   if(params.lineLighting)assert.ok(report.additionalLightWitnessChannels>0,'Extra line emitters must actually contribute');
   else assert.equal(report.additionalLightWitnessChannels,0,'Disabled line source must remain absent');
   assert.equal(await device.popErrorScope(),null);assert.deepEqual(report.errors,[]);

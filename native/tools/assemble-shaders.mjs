@@ -384,14 +384,14 @@ const STAGE_CONTRACTS = [
   {
     id: 'direct',
     stages: params => params.primarySolarQueries
-      ? (params.localShadowQueries ? ctx.window.EngineDirectQueryComposer.getLocalStageCatalog()
+      ? (params.localShadowQueries ? ctx.window.EngineDirectQueryComposer.getClearStageCatalog()
         : ctx.window.EngineDirectQueryComposer.getStageCatalog())
       : params.primarySkyQueries ? ctx.window.EngineDirectSkyQueryBuilder.getStageCatalog()
       : params.localShadowQueries ? ctx.window.EngineDirectShadowQueryBuilder.getStageCatalog() : manifest.DIRECT_TRANSPORT_STAGES,
     build: (params = DEFAULT_PARAMS) => {
       const graph=manifest.buildDirectTransportWGSL(ray, { ...params });
       if(params.primarySolarQueries)return params.localShadowQueries
-        ? ctx.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(graph)
+        ? ctx.window.EngineDirectQueryComposer.composeClearDirectTransport(graph)
         : ctx.window.EngineDirectQueryComposer.composeSkySolarTransport(graph);
       if(params.primarySkyQueries)return ctx.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       return params.localShadowQueries?ctx.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph):graph;
@@ -425,7 +425,7 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
-const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce)|direct-sky-(view-body|sun-prepare|sun-body|resolve)|direct-solar-air-(prepare|body))\.wgsl$/;
+const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce)|direct-sun-shadow-(prepare|body|character)|direct-sky-(view-body|sun-prepare|sun-body|resolve)|direct-solar-air-(prepare|body))\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
   if (contract.id === 'direct') {

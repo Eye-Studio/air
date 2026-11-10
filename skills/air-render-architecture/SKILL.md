@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Clear Direct composition: ../../docs/direct-directional-composition-2026-11-10.md.
+All3 existing query flags select18IDs/13modules and19/59dispatches in browser
+and isolated native export. Five body IDs and two character IDs alias actual
+pipelines, not just source. Same464B pool: kind3 directional vs kind2 local;
+per-lane writes/serial errors, preserve sky/ring guards and canonical sampling.
+Defaults OFF; numerical proof is not whole-game startup/FPS acceptance.
+
 Local integration: ../../docs/direct-local-composition-2026-11-10.md.
 464B overlay has explicit kind2/slot ownership; never reuse source distance as
 returned root or overwrite sky rows. Parallel query lanes only write lane state;

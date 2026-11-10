@@ -1,5 +1,32 @@
 # Current Agent Handoff
 
+## Shared Directional/Sky/Local/Surface Pool
+
+Previous turn PROGRESS: controlled Sun GPU owner32020 verified terminal exit0,
+21exactF32/6negative cases; native72Naga modules passed. Current integration:
+docs/direct-directional-composition-2026-11-10.md. composeClearDirectTransport
+extends SAME464B pool, kind3 Sun/kind2local,18IDs/13modules,19/59dispatches.
+Five body IDs and two character IDs alias actual pipelines. Hard1/soft10/
+analytic12box+sphere+centerchar unchanged; NO new analytic planet query.
+RHI existing all3flags and native isolated exports select same shared factory.
+Older factories/cloud/default source unchanged; fixture before hashes immutable.
+Full GPU child30956 exit0/31.899s:16F16frames exact,13omission controls. FIRST
+256x192tile prefixes prove4809body/15542char dependents,49151ordinary rows;
+last64tile has ZERO eligible nonGravitySun rows. Do not use vacuous controls.
+Archive23978657B SHA2be187f8cbedb46c0d22e410c7e39b92c8c701a9c4d84014b75addd601a3379f.
+New/current source and reauthenticated forgery tests PASS. Focused20+13PASS.
+Full root6366/6328PASS/38skip/0fail327.912s,8242 terminal exit0; then serial
+offline gl-native check PASS15.46s/58existing warnings,76642 terminal exit0.
+AssemblyPASS. Mendel reviewed native/verifier/source, no findings, now CLOSED.
+All owned jobs terminal; Cursor breaker remains closed, no paid timeout retry.
+Defaults OFF, ordinary game/native-window NOT activated; selected runtime
+b522636f7/public deploy unchanged. No root build overwrote selected dist.
+Chrome MUST remain open, user refused closure. Contended timings NOT FPS or
+cold-cache ratios. New solar reducer40ms/producer136ms observed compile; common
+body11.675s/primary14.142s remain. Next gate FULL FRAME COST/MEMORY and ordinary
+startup, NOT another disconnected factory or unchanged numeric GPU repeat.
+Full original goal remains ACTIVE and incomplete.
+
 ## Shared Local/Sky/Surface Pool
 
 Previous turn PROGRESS:2bf16cc34 pushed composition. Current shared local

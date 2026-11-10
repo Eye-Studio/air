@@ -253,5 +253,159 @@ ${localTail}
       execution:'Canonical sky; per-emitter local gather/body/character/body/reduce; local color; solar visibility and surface extinction. One464B pool and identical body module for four stage IDs.',
     }};
   }
-  window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog};
+  function getClearStageCatalog() {
+    const catalog = getLocalStageCatalog(), at = catalog.findIndex(stage => stage.id === 'directSolarVisibility');
+    if (at < 0) throw Error('Direct Sun query catalog changed');
+    catalog.splice(at, 0,
+      {id:'directSunShadowPrepare',file:'direct-sun-shadow-prepare.wgsl',readonly:false,workgroupsZ:1},
+      {id:'directSunShadowBody',file:'direct-sun-shadow-body.wgsl',readonly:false,workgroupsZ:10},
+      {id:'directSunShadowCharacter',file:'direct-sun-shadow-character.wgsl',readonly:false,workgroupsZ:10});
+    return catalog;
+  }
+  function composeClearDirectTransport(base) {
+    const graph = composeSkySolarLocalTransport(base);
+    const selector = window.EngineWgslModuleSelector, range = selector.functionRange;
+    const file = 'direct-solar-visibility.wgsl', original = base.files[file];
+    const compact = original.match(/struct DirectCompactPixel\s*\{[^}]*\}/)?.[0];
+    const shared = graph.files[file].match(/struct DirectSkyQuery\s*\{[^}]*\}\s*struct DirectCompactPixel\s*\{[^}]*\}/)?.[0];
+    if (!compact || !shared || /\bdirectSunRecord\b/.test(original)) throw Error('Direct Sun query ABI collision');
+    const direction = range(original, 'directionalShadow').text;
+    if ((direction.match(/\bintersectGravityBody\(/g) || []).length !== 2
+      || (direction.match(/\bcharacterShadowBlocked\(/g) || []).length !== 3)
+      throw Error('Directional shadow query policy changed');
+    once(direction, '  let ro = pos + normal * 0.025 + lightDir * 0.002;', '');
+    once(direction, '    var sampleCount = 10;', '');
+    const hard = `    if (receiverIsGravityBody < 0.5) {
+      let tP = intersectGravityBody(ro, lightDir);
+      if (tP > 0.0) { return 0.0; }
+    }
+    if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
+      return 0.0;
+    }
+    return 1.0;`;
+    let gather = once(direction, hard, `    directSunStore(0u, ro, lightDir, select(3u, 2u, receiverIsGravityBody < 0.5));
+    directStageRecords[directSunRecord].skyExpected = 1u;
+    return 1.0;`);
+    gather = once(gather, `      if (!blocked && receiverIsGravityBody < 0.5) {
+        let tP = intersectGravityBody(sampleRo, dir);
+        if (tP > 0.0) { blocked = true; }
+      }
+      if (!blocked && characterShadowBlocked(sampleRo, dir, 1.0e20)) {
+        blocked = true;
+      }
+      if (!blocked) { visibility = visibility + 1.0; }`,
+      `      let state = select(select(3u, 2u, receiverIsGravityBody < 0.5), 1u, blocked);
+      directSunStore(u32(i), sampleRo, dir, state);`);
+    gather = once(gather, '    return visibility / f32(sampleCount);',
+      '    directStageRecords[directSunRecord].skyExpected = u32(sampleCount);\n    return 1.0;');
+    gather = once(gather, `  if (characterShadowBlocked(ro, lightDir, 1.0e20)) {
+    return 0.0;
+  }
+  return clamp(visibility, 0.0, 1.0);`,
+      `  directSunStore(0u, ro, lightDir, 3u);
+  directStageRecords[directSunRecord].skyExpected = 1u;
+  return clamp(visibility, 0.0, 1.0);`);
+    if (/\b(?:intersectGravityBody|characterShadowBlocked)\(/.test(gather)) throw Error('Unsplit directional shadow closure');
+    const caller = range(original, 'shadeSolarVisibility').text;
+    if ((caller.match(/\bdirectionalShadow\(/g) || []).length !== 1)
+      throw Error('Directional solar caller policy changed');
+    const main = range(original, 'directMain').text;
+    const guardEnd = main.indexOf('  let baseUv =');
+    const loadEnd = main.indexOf('  directStageRecords[recordIndex].solarVisibility =');
+    if (guardEnd < 0 || loadEnd < guardEnd) throw Error('Directional solar entry policy changed');
+    const guardLoad = main.slice(0, loadEnd);
+    const prepareMain = guardLoad + `  if (directStageRecords[recordIndex].skyActive == 2u) { directStageRecords[recordIndex].skyError = 1u; }
+  directStageRecords[recordIndex].skyActive = 3u;
+  directStageRecords[recordIndex].skyPhase = 1u;
+  directStageRecords[recordIndex].skyViewReady = 0u;
+  directStageRecords[recordIndex].skyExpected = 0u;
+  for (var lane = 0u; lane < 10u; lane++) { directStageRecords[recordIndex].skyQueries[lane] = DirectSkyQuery(); }
+  directSunRecord = recordIndex;
+  directStageRecords[recordIndex].skyViewRoot = shadeSolarVisibility(camPos, rd, hit, 1.0);
+}`;
+    const helper = `
+var<private> directSunRecord:u32;
+fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
+  directStageRecords[directSunRecord].skyQueries[lane] = DirectSkyQuery(origin, 0.0, direction, state);
+}
+`;
+    let prepare = once(once(once(original, compact, shared), direction, gather), main, prepareMain) + helper;
+    prepare = selector.selectStageModuleSource(prepare, 'directMain');
+    let body = graph.files['direct-shadow-body.wgsl'];
+    body = once(body, '  } else if (phase == 0u) {', `  } else if (directStageRecords[recordIndex].skyActive == 3u) {
+    if (phase != 1u || lane >= directStageRecords[recordIndex].skyExpected || lane >= 10u
+        || directStageRecords[recordIndex].skyQueries[lane].state != 2u) { return; }
+    origin = directStageRecords[recordIndex].skyQueries[lane].origin;
+    direction = directStageRecords[recordIndex].skyQueries[lane].position;
+  } else if (phase == 0u) {`);
+    body = once(body, `  if (directStageRecords[recordIndex].skyActive == 2u) {
+    if (!(abs(root) <= 3.402823e38)) {`,
+      `  if (directStageRecords[recordIndex].skyActive == 3u) {
+    let state = select(3u, 1u, root > 0.0);
+    directStageRecords[recordIndex].skyQueries[lane].state = select(0u, state, abs(root) <= 3.402823e38);
+    return;
+  }
+  if (directStageRecords[recordIndex].skyActive == 2u) {
+    if (!(abs(root) <= 3.402823e38)) {`);
+    body = selector.selectStageModuleSource(body, 'directMain');
+    let character = graph.files['direct-shadow-character.wgsl'];
+    character = once(character, '  if (directStageRecords[recordIndex].skyActive != 2u) { return; }',
+      '  let sunQuery = directStageRecords[recordIndex].skyActive == 3u;\n  if (directStageRecords[recordIndex].skyActive != 2u && !sunQuery) { return; }');
+    character = once(character, 'lane >= 5u', 'lane >= select(5u, 10u, sunQuery)');
+    character = once(character, '  let sample = directLocalLoad(recordIndex, lane);',
+      `  var sample:DirectShadowSample;
+  if (sunQuery) {
+    let query = directStageRecords[recordIndex].skyQueries[lane];
+    sample = DirectShadowSample(query.origin, query.state, query.position, 1.0e20);
+  } else { sample = directLocalLoad(recordIndex, lane); }`);
+    character = once(character, 'var state = select(4u, 2u, directStageRecords[recordIndex].skyViewReady == 0u);',
+      'var state = select(4u, 2u, !sunQuery && directStageRecords[recordIndex].skyViewReady == 0u);');
+    character = once(character, 'characterShadowBlocked(sample.origin, sample.direction, sample.distance - 0.02)',
+      'characterShadowBlocked(sample.origin, sample.direction, select(sample.distance - 0.02, 1.0e20, sunQuery))');
+    character = selector.selectStageModuleSource(character, 'directMain');
+    const reduceMain = guardLoad + `  let count = directStageRecords[recordIndex].skyExpected;
+  var visibility = directStageRecords[recordIndex].skyViewRoot;
+  var invalid = directStageRecords[recordIndex].skyActive != 3u || directStageRecords[recordIndex].skyPhase != 1u || count > 10u;
+  if (!invalid && count > 0u) {
+    var sum = 0.0;
+    for (var lane = 0u; lane < count; lane++) {
+      let state = directStageRecords[recordIndex].skyQueries[lane].state;
+      if (state == 4u) { sum += 1.0; }
+      else if (state != 1u) { invalid = true; }
+    }
+    visibility *= sum / f32(count);
+  }
+  if (invalid) { directStageRecords[recordIndex].skyError = 1u; visibility = 0.0; }
+  directStageRecords[recordIndex].solarVisibility = visibility;
+  directStageRecords[recordIndex].skyActive = 0u;
+  directStageRecords[recordIndex].skyPhase = 0u;
+  directStageRecords[recordIndex].skyViewReady = 0u;
+}`;
+    const reduce = selector.selectStageModuleSource(once(once(original, compact, shared), main, reduceMain), 'directMain');
+    const files = {};
+    for (const [name, originalCode] of Object.entries(graph.files)) {
+      if (name === file) {
+        files['direct-sun-shadow-prepare.wgsl'] = prepare;
+        files['direct-sun-shadow-body.wgsl'] = body;
+        files['direct-sun-shadow-character.wgsl'] = character;
+      }
+      let code = name === file ? reduce : originalCode;
+      if (['direct-sky-view-body.wgsl','direct-sky-sun-body.wgsl','direct-shadow-body.wgsl','direct-solar-air-body.wgsl'].includes(name)) code = body;
+      if (name === 'direct-shadow-character.wgsl') code = character;
+      if (name === 'direct-solar-air-prepare.wgsl') code = once(code,
+        'if (directStageRecords[recordIndex].skyActive == 2u)',
+        'if (directStageRecords[recordIndex].skyActive == 2u || directStageRecords[recordIndex].skyActive == 3u)');
+      files[name] = code;
+    }
+    const catalog = getClearStageCatalog();
+    if (Object.keys(files).join() !== catalog.map(stage => stage.file).join()) throw Error('Clear Direct catalog mismatch');
+    const schedule = graph.manifest.executionStageIds.flatMap(id => id === 'directSolarVisibility'
+      ? ['directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter',id] : [id]);
+    return {...graph,files,manifest:{...graph.manifest,stageCatalog:catalog,stages:Object.keys(files),executionStageIds:schedule,
+      stageOrder:schedule.map(id=>id.slice(6).replace(/^./,c=>c.toLowerCase())),
+      directionalQueries:{version:1,activeKind:3,slots:10,hardSamples:1,softSamples:10,analyticSamples:1},
+      execution:'Shared464B clear-world Direct: sky, local emitter queries, directional primitive gather/body/character/reduction, surface extinction and color. Five body IDs and two character IDs share modules.',
+    }};
+  }
+  window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,composeClearDirectTransport,getClearStageCatalog};
 })();

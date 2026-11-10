@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared directional pool: ../../docs/direct-directional-composition-2026-11-10.md.
+composeClearDirectTransport extends sky/local/surface in the SAME464B pool.
+Kind3 Sun rays preserve original hard1/soft10/analytic12box+sphere+centerchar
+math. Analytic canonical has NO body query; do not add one in compiler refactor.
+Five body IDs/two character IDs share modules/pipelines.16frames/21solar cases
+exact; source/protocol qualification only, default game/native-window OFF.
+
 Shared local pool: ../../docs/direct-local-composition-2026-11-10.md.
 composeSkySolarLocalTransport keeps464B; lanes0..4 rays,5..9max distances,
 10..12positions store9visibilities. Kind2 local metadata differs from sky kind1.
