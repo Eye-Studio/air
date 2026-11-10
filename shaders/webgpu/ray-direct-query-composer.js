@@ -442,6 +442,31 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
     return rules.intervals.find(rule=>rule.upperBound === null
       || (rule.inclusive ? mode <= rule.upperBound : mode < rule.upperBound)).depths;
   }
+  function getQueryDemandRules(manifest) {
+    if (!getQueryDispatchRules(manifest)) return null;
+    let emitter = -1;
+    const sourceByOccurrence = manifest.executionStageIds.map(id=>{
+      if (id === 'directShadowPrepare') emitter++;
+      return id === 'directShadowBody' || id === 'directShadowCharacter' ? emitter : null;
+    });
+    return Object.freeze({version:1,headlampUniformIndex:35,lineCountUniformIndex:90,
+      headlampDisabledAtOrBelow:Math.fround(.001),maxLineCount:8,
+      optionalStageIds:Object.freeze(['directShadowBody','directShadowCharacter']),
+      sourceByOccurrence:Object.freeze(sourceByOccurrence)});
+  }
+  function resolveQueryDispatchMask(rules, demand) {
+    if (!rules || !demand || typeof demand !== 'object') return null;
+    const finiteF32 = value => typeof value === 'number' && Number.isFinite(value)
+      && Number.isFinite(Math.fround(value)) ? Math.fround(value) : null;
+    const intensity = finiteF32(demand.headlampIntensity),lines = finiteF32(demand.lineCount);
+    const headDisabled = intensity !== null && intensity <= rules.headlampDisabledAtOrBelow;
+    // Valid integral uploaded counts agree with i32(characterParams.z + .5).
+    // Unknown/fractional counts retain every line query instead of guessing.
+    const knownLines = lines !== null && Number.isInteger(lines) && lines >= 0 && lines <= rules.maxLineCount;
+    const mask = rules.sourceByOccurrence.map(source=>source === null || (source === 0
+      ? !headDisabled : !knownLines || source <= lines));
+    return mask.every(Boolean) ? null : Object.freeze(mask);
+  }
   window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,
-    composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths};
+    composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths,getQueryDemandRules,resolveQueryDispatchMask};
 })();

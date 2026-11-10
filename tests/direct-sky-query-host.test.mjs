@@ -118,11 +118,16 @@ test('clear shared pool reuses body and character pipelines and cloud upgrade re
       const sun=plan.stages.findIndex(s=>s[0]==='directSunShadowBody');
       assert.equal(hard[sun],1);assert.equal(soft[sun],10);
       assert.equal(plans[0].resolveDispatchDepths(NaN),null);
+      assert.deepEqual(Array.from(plans[0].optionalStageIds),['directShadowBody','directShadowCharacter']);
+      const inactive=plans[0].resolveDispatchMask({headlampIntensity:0,lineCount:0});
+      assert.equal(inactive.filter(v=>!v).length,lineLighting?27:3);
+      assert.equal(inactive[plan.stages.findIndex(s=>s[0]==='directLighting')],true);
       api.setCloudTransportDemand(true);await cloudPrepared(api);
       assert.equal(api.getDirectTransportPlanKey(),key);assert.equal(api.publishCloudTransport(),true);
       const cloud=JSON.parse(api.getDirectTransportPlanKey());assert.equal(cloud.recordStride,16);assert.equal(cloud.stages.length,5);
       api.createDirectTransportResources(320,192);assert.equal(plans[1].recordStride,16);
       assert.equal(plans[1].resolveDispatchDepths,undefined);
+      assert.equal(plans[1].resolveDispatchMask,undefined);
     }finally{await api.stopCompilation();}
   }
 });

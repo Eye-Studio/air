@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Inactive query demand: ../../docs/direct-query-demand-2026-11-10.md. Uploaded
+F32words35/90 prove disabled headlamp/absent integral-count line sources. Only
+local body/character occurrences optional; producer/reduce/lighting MANDATORY
+for cursor, ambient/emission/errors. Mask/depth copied at full indices before
+filter; retained depths control indirect eligibility. Unknown state retains
+queries; threshold is Math.fround(.001), fractional counts NOT guessed.
+
 Mode-bounded Direct: ../../docs/direct-query-depth-2026-11-10.md. Shared table
 uses uploaded F32mode14; head1/4/1, line1/3/5 with exact2.5line3,Sun1/10/1.
 Host owner snapshots per-occurrence bounded depths BEFORE allocation; apply to

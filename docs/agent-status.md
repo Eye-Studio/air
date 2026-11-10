@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Inactive Local Query Dispatch Integrated
+
+Previous turn PROGRESS:b6505df4f pushed mode-bounded depth. Current new source
+demand gate docs/direct-query-demand-2026-11-10.md. Same18WGSL/order/464B ABI.
+Shared getQueryDemandRules/resolveQueryDispatchMask only allow local BODY/CHAR
+occurrences inactive by uploadedF32words35/90. Threshold Math.fround(.001), NOT
+JSdouble.001; integral count0..8 only, fractional/unknown retain line queries.
+Producer/reducer/lighting NEVER skipped: cursor/ambient/emission/errors remain.
+Generic owner optional-IDallowlist plus full boolean masks validated/copied
+before alloc/callback; original occurrence depth indices retained beforefilter;
+filtered effective depths drive indirect admission/fallback. Mandatory skips
+reject. RHI copies F32demand perview; native isolated export shares metadata,
+ordinary native consumption OPEN. All3capability defaults remain OFF.
+FullGPU21120/session95843 terminal exit0/26.875s:56exactfullviews, original4mode
+canonical references+3boundaries. Baseline previous mode-bounded shared graph,
+NOT canonical5. Head-off38->32commands,1904640->1720320invocations; other modes
+unchanged. NOT gameFPS/instructions/coldstartup acceptance. Chrome stays open.
+LineGPU8960 exit0/9.425s:29cases,23RGBF32exact/6negatives, actualpositive command
+IDs/indices/depths checked. No-light46->19commands,headOnly22,lineOnly28,all8=46.
+F32threshold19 vsabove22,unknownfractional43; body/extra witnesses204each.
+Archive15399581B SHA79950fc97de950620fe032759991e912f29291d4148ac2003532de95a35edc81.
+Verifier preserves olddepth archive/4tests; current source/mandatory-skip and
+threshold receiptforgeries rejected. Focused21+15+22PASS incl72Naga modules.
+Bernoulli23owner regressions + independent verifier reviewed; CLOSED.
+Root6412/6374PASS/38skip/0fail311.472s,67301 terminal exit0; thenserialoffline
+gl-native PASS15.33s/58existing warnings,3620 terminal exit0. AssemblyPASS.
+All owned jobs terminal. Selected/public b522636f7 unchanged/no build or deploy.
+Full original goal ACTIVE. NEXT: actual local prepare clears five sample slots
+before every emitter, then overwrites live lanes. directLocalStoreSample writes
+32Bquery+4Bdistance:180Bsource-level resets/pixel/emitter even absent sources.
+This is source analysis NOT measured bandwidth. Audit eliminating redundant
+initialization with count/state poison proof, especially near-source<=.04 state4
+partial writes, while keeping phase/cursor/errors and sky rows. Qualify current
+new shader vs canonical; historical source must reconstruct exactly, not repin.
+Then original canonical and whole-frame/startup cost gates BEFORE default deploy.
+
 ## Mode-Bounded Query Launches Integrated
 
 Previous turn PROGRESS:b20afc60b pushed rejected cost gate/launch ledger.

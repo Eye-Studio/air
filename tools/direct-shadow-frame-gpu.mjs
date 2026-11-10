@@ -18,11 +18,11 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant));
-  const depthPolicy=variant==='directional-depth',cost=variant==='directional-cost'||depthPolicy;
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant));
+  const demandPolicy=variant==='directional-demand',depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant);
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -164,9 +164,12 @@ export async function run([dawn, output, variant='canonical']) {
           createBuffer(descriptor){const isScratch=descriptor.label==='direct-tile-scratch';
             const b=device.createBuffer(isScratch?{...descriptor,usage:descriptor.usage|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}:descriptor);
             if(isScratch)scratch=b;return b;}};
+        const dispatchRules=depthPolicy?h.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest):null;
+        const demandRules=demandPolicy?h.window.EngineDirectQueryComposer.getQueryDemandRules(graph.manifest):null;
         const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:diagnosticDevice,layouts,
-          ...(depthPolicy&&name==='candidate'?{resolveDispatchDepths:mode=>h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(
-            h.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest),mode)}:{}),
+          ...(depthPolicy&&(name==='candidate'||demandPolicy)?{resolveDispatchDepths:mode=>h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(dispatchRules,mode)}:{}),
+          ...(demandPolicy&&name==='candidate'?{optionalStageIds:demandRules.optionalStageIds,
+            resolveDispatchMask:demand=>h.window.EngineDirectQueryComposer.resolveQueryDispatchMask(demandRules,demand)}:{}),
           recordStride:graph.manifest.bytesPerPixel,targetWidth:width,targetHeight:height,stages,label:'direct'});
         owners.push(owner);assert.ok(scratch);
         banks[name]={owner,pipelines,scratch,stages,poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC),
@@ -198,7 +201,8 @@ export async function run([dawn, output, variant='canonical']) {
             return {setPipeline:p=>pass.setPipeline(p),setBindGroup:(...a)=>pass.setBindGroup(...a),end:()=>pass.end(),
               dispatchWorkgroups:(...a)=>{actualDispatches.push(a);pass.dispatchWorkgroups(...a);}};
           };
-          const start=performance.now();b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,{shadowMode:frame[14]});
+          const start=performance.now();b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,
+            {shadowMode:frame[14],sourceDemand:{headlampIntensity:frame[35],lineCount:frame[90]}});
           const encodeMs=performance.now()-start;assert.equal(passes,1);
           encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
           encoder.copyBufferToBuffer(b.scratch,0,b.scratchRead,0,b.scratch.size);
@@ -345,7 +349,8 @@ export async function run([dawn, output, variant='canonical']) {
               beginningOfPassWriteIndex:index++,endOfPassWriteIndex:index++}});
               pass.setPipeline(current);for(const [slot,{group,offsets}]of groups)pass.setBindGroup(slot,group,offsets);
               pass.dispatchWorkgroups(...args);pass.end();},end(){}};}};
-          b.owner.encode(diagnosticEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,{shadowMode:frame[14]});assert.equal(index,count);
+          b.owner.encode(diagnosticEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,
+            {shadowMode:frame[14],sourceDemand:{headlampIntensity:frame[35],lineCount:frame[90]}});assert.equal(index,count);
           encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
           encoder.resolveQuerySet(qs,0,count,resolve,0);encoder.copyBufferToBuffer(resolve,0,read,0,count*8);
           device.queue.submit([encoder.finish()]);const bytes=await readBuffer(outputRead),ticks=await readBuffer(read);

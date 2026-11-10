@@ -447,7 +447,8 @@
           stages: stages.map(stage => [stage.id, Boolean(stage.readonly), stage.workgroupsZ ?? 1]) });
         const dispatchRules = graph.manifest.directionalQueries
           ? window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest) : null;
-        plan = Object.freeze({ key, stages, recordStride, dispatchRules }); directPlans.set(graph, plan);
+        const demandRules = dispatchRules ? window.EngineDirectQueryComposer.getQueryDemandRules(graph.manifest) : null;
+        plan = Object.freeze({ key, stages, recordStride, dispatchRules, demandRules }); directPlans.set(graph, plan);
       }
       return plan;
     }
@@ -1331,6 +1332,8 @@
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages: plan.stages, label: 'direct',
           ...(plan.dispatchRules ? {resolveDispatchDepths:mode=>window.EngineDirectQueryComposer.resolveQueryDispatchDepths(plan.dispatchRules,mode)} : {}),
+          ...(plan.demandRules ? {optionalStageIds:plan.demandRules.optionalStageIds,
+            resolveDispatchMask:demand=>window.EngineDirectQueryComposer.resolveQueryDispatchMask(plan.demandRules,demand)} : {}),
           recordStride: plan.recordStride, targetWidth, targetHeight });
       },
       getDirectTransportPlanKey() { return directTransportPlan().key; },

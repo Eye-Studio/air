@@ -50,5 +50,5 @@ test('ordinary host forwards the uploaded F32 mode to Direct only',async()=>{
   const host=await readFile(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
   const targets=await readFile(new URL('../rhi/webgpu-frame-targets.js',import.meta.url),'utf8');
   assert.match(host,/directShadowMode:\s*uniformData\[14\]/);
-  assert.match(targets,/currentViewSlot,\s*\{shadowMode:proPassOptions\.directShadowMode\}/);
+  assert.match(targets,/currentViewSlot,\s*\{shadowMode:proPassOptions\.directShadowMode,sourceDemand:proPassOptions\.directSourceDemand\}/);
 });

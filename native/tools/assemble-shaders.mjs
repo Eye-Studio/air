@@ -554,6 +554,7 @@ for (const profile of EXPORT_PROFILES) {
       stages,
       manifest: graph.manifest,
       ...(graph.manifest.directionalQueries ? {queryDispatchRules:ctx.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest)} : {}),
+      ...(graph.manifest.directionalQueries ? {queryDemandRules:ctx.window.EngineDirectQueryComposer.getQueryDemandRules(graph.manifest)} : {}),
     });
   }
 

@@ -22,7 +22,11 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride), resolveDispatchDepths }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride), resolveDispatchDepths,
+    optionalStageIds = [], resolveDispatchMask }) {
+    if (resolveDispatchMask !== undefined && typeof resolveDispatchMask !== 'function') {
+      throw TypeError('Transport dispatch mask resolver must be a function');
+    }
     if (resolveDispatchDepths !== undefined && typeof resolveDispatchDepths !== 'function') {
       throw TypeError('Transport dispatch depth resolver must be a function');
     }
@@ -35,6 +39,16 @@
       }
       return Object.freeze({ id: stage.id, readonly: stage.readonly, depth });
     });
+    const optionalIds = new Set();
+    if (!Array.isArray(optionalStageIds)) throw TypeError('Invalid transport optional stage IDs');
+    for (let index = 0; index < optionalStageIds.length; index++) {
+      const id = optionalStageIds[index];
+      if (!Object.prototype.hasOwnProperty.call(optionalStageIds, index)
+        || typeof id !== 'string' || !schedule.some(stage => stage.id === id) || optionalIds.has(id)) {
+        throw TypeError('Invalid transport optional stage IDs: unique known IDs required');
+      }
+      optionalIds.add(id);
+    }
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
@@ -72,6 +86,25 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const explicitMask = options.dispatchMask;
+        const dispatchMask = explicitMask !== undefined ? explicitMask : resolveDispatchMask?.(options.sourceDemand);
+        let mask = null;
+        if (dispatchMask !== undefined && dispatchMask !== null) {
+          if (!Array.isArray(dispatchMask) || dispatchMask.length !== schedule.length) {
+            throw TypeError('Invalid transport dispatch mask: complete schedule required');
+          }
+          mask = Object.freeze(schedule.map((stage, index) => {
+            const active = dispatchMask[index];
+            if (!Object.prototype.hasOwnProperty.call(dispatchMask, index) || typeof active !== 'boolean'
+              || (!active && !optionalIds.has(stage.id))) {
+              throw TypeError('Invalid transport dispatch mask: boolean required, only optional stages may be skipped');
+            }
+            return active;
+          }));
+          if (!mask.some(Boolean)) throw TypeError('Invalid transport dispatch mask: active stage required');
+        } else if (explicitMask === null) {
+          throw TypeError('Invalid transport dispatch mask: complete schedule required');
+        }
         const explicitDepths = options.dispatchDepths;
         const dispatchDepths = explicitDepths !== undefined ? explicitDepths : resolveDispatchDepths?.(options.shadowMode);
         let effectiveSchedule = schedule;
@@ -91,6 +124,8 @@
         } else if (explicitDepths === null) {
           throw TypeError('Invalid transport dispatch depths: complete schedule required');
         }
+        // Keep original occurrence indices until both complete inputs are snapshotted.
+        if (mask) effectiveSchedule = Object.freeze(effectiveSchedule.filter((stage, index) => mask[index]));
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;

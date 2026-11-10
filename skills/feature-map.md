@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Inactive local queries: docs/direct-query-demand-2026-11-10.md. Actual uploaded
+F32source state removes only body/character queries, never producer/reducer/
+lighting.56exactviews+23lineRGBpositives/6negatives, all-local-off46->19commands.
+Optional-ID allowlist and snapshotted full-occurrence masks preserve indirect
+fallback. Shared browser/native-export metadata, nativewindow/defaultsOPEN;
+no publishedFPSfix. Next audit producer clearing/storage traffic and total cost.
+
 Bounded query depth: docs/direct-query-depth-2026-11-10.md. Unchanged WGSL/stage
 order uses uploadedF32mode to reduce inactive Zlanes,49.18%fewer hard/analytic
 launches on qualified owner.56exactframes+19lineF32positives/6negatives; shared
