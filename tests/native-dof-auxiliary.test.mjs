@@ -31,7 +31,8 @@ test('per-profile optical auxiliary exports reproduce shared sources without def
     const catalog = JSON.parse(exported('ray-native-profiles.json'));
     const full = JSON.parse(exported('ray-atomic-manifest.json'));
     const staged = JSON.parse(exported('ray-staged-manifest.json'));
-    const { ray, manifest, window } = await loadRayTransport('glass');
+    const { ray: rawRay, manifest, window } = await loadRayTransport('glass');
+    const ray = manifest.createRuntimeRaySourceProvider(rawRay);
     const build = (id, params) => manifest.buildRayPassWGSL(ray, id, { ...params });
     // Snapshot the legacy atomic consumers before requesting any auxiliaries.
     // This is a current-generator/export invariance test, not a historical GPU oracle.

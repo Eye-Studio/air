@@ -510,6 +510,13 @@ improving a CPU family proof. Distinct unimplemented call-site audit:
 
 ## Shadow Invariants
 
+Daylight stars: `../../docs/stellar-radiometry-2026-11-10.md`. Real hosts select
+the shared radiometric-v2 source provider once; raw factory defaults exist for
+historical proof replay only. Calibrate stellar energy against shared solar
+units, not Sun-disk visibility or altitude. Day 8-bit contrast 0, night/orbit
+energy retained in actual scalar/resolved GPU images. No new pass or marcher.
+Procedural population/polar PSF remain approximate; not a real stellar catalog.
+
 Finite local relief candidate: `../../docs/direct-local-segment-2026-11-10.md`.
 Research transformer preserves natural march steps and only stops AFTER original
 hit tests beyond a finite emitter cutoff. Do not clamp the final step or alter

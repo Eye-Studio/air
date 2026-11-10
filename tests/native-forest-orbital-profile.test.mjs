@@ -8,6 +8,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {restoreHistoricalIndirectTick} from './helpers/render-tick-source-revision.mjs';
+import {restoreIllustrativeStellarSource} from './helpers/stellar-source-revision.mjs';
 import {restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {restoreCharacterEmissionFloorV0} from './helpers/character-source-revision.mjs';
@@ -19,10 +20,11 @@ function wgslFiles(directory,{historicalTick=false}={}){
  function walk(p){for(const e of readdirSync(p,{withFileTypes:true})){
   const path=join(p,e.name);if(e.isDirectory())walk(path);else if(e.name.endsWith('.wgsl')){
    const raw=readFileSync(path);
+   const source=historicalTick?restoreIllustrativeStellarSource(raw.toString()):raw.toString();
    if(historicalTick&&e.name==='rocket-plume.wgsl')assert.equal(raw.toString(),createRocketPlumeWGSL({metricDepth:true,litSmoke:true}));
    const historic=historicalTick&&e.name==='rocket-plume.wgsl'?createRocketPlumeWGSL({metricDepth:true})
-    :historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(raw.toString())
-    :historicalTick&&e.name==='character.wgsl'?restoreCharacterEmissionFloorV0(raw.toString()):raw.toString();
+    :historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(source)
+    :historicalTick&&e.name==='character.wgsl'?restoreCharacterEmissionFloorV0(source):source;
    const data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(historic)):raw;
    files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
   }
@@ -52,6 +54,7 @@ test('temporary forest assembly reconstructs pinned pre-tick legacy WGSL and exp
    assert.equal(sha(JSON.stringify(legacy)),'f848b474804d05816a1d01d5f4ecaf2937522bc5cf4cfb5e3329685c3a340fd6');
   });
   const h=await loadRayTransport('glass'),fn=(code,name)=>h.window.EngineWgslModuleSelector.functionRange(code,name).text;
+  h.ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   await t.test('new trace, all four transports and eight atomic passes use the same canonical factories',()=>{
    assert.equal(read(forest.traceFile),h.manifest.buildRayPassWGSL(h.ray,'trace',params));
    assert.equal(fn(read(forest.traceFile),'uGravityBodyRadius'),fn(h.ray.createRayHeaderWGSL(32,true),'uGravityBodyRadius'));

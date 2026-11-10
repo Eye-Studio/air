@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Daylight stellar radiometry: docs/stellar-radiometry-2026-11-10.md. Shared runtime
+source provider for WebGPU/native export, no day/altitude mask. Actual GPU day
+contrast0 vs old89/116; night17/orbit19levels retained, scalar/resolved agreement.
+Raw historical factories/pins preserved. Selected delivery needs its own record;
+isolated sky proof is not full-game FPS or native-window acceptance.
+
 Finite local relief traversal: docs/direct-local-segment-2026-11-10.md. Explicit
 research pass keeps natural steps/interpolation, stops after first step past
 emitter, never changes Sun/Sky cutoff.56full exact outputs/26624shadow decisions,

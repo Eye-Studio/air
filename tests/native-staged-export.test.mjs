@@ -210,7 +210,17 @@ test('native export contains exactly the shared stage bodies and graph metadata'
   try {
     assert.equal(result.status, 0, `${result.stderr}${result.stdout}`);
     const catalog = JSON.parse(readFileSync(join(outDir, 'ray-staged-manifest.json'), 'utf8'));
-    const { ray, manifest } = await loadRayTransport('direct');
+    const { ray: rawRay, manifest } = await loadRayTransport('direct');
+    const ray = manifest.createRuntimeRaySourceProvider(rawRay);
+    const compositeParams = { maxSpheres: 32, worldGeometry: true, globalRelief: true,
+      primaryWater: false, primarySkyDeferred: true };
+    const composite = readFileSync(join(outDir, 'atmosphere-composite-cooperative.wgsl'), 'utf8');
+    assert.equal(composite, ray.createAtmosphereCooperativeCompositePassWGSL(
+      manifest.buildRayPassWGSL(ray, 'atmosphere', compositeParams),
+      { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true }));
+    assert.ok(composite.includes('fn getPrimarySkyColorResolved('));
+    assert.ok(composite.includes('return stars * STAR_RADIANCE_SCALE;'));
+    assert.ok(!composite.includes('cameraSunFade'), 'cooperative resolved sky must also use runtime radiometry');
     const nativeY = source => source.replace('  baseUv.y = -baseUv.y;\n', '  // native: skip browser canvas Y flip\n');
     for (const graph of catalog.graphs) {
       const kind = graph.id[0].toUpperCase() + graph.id.slice(1);

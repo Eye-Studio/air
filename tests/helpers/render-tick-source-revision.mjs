@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {restoreLegacyPlumeHost,restoreLegacyRocketRenderer} from './rocket-render-host-revision.mjs';
+import {restorePreStellarRuntimeManifest} from './stellar-source-revision.mjs';
 
 // Historical source authentication only, not GPU/native/whole-frame requalification.
 // These normalized whole-file pairs describe ONLY the reviewed real-frame tick revision.
@@ -152,6 +153,8 @@ export function restorePreRenderTickSource(path, source) {
   if(path==='native/src/gfx/renderer.rs')source=restoreLegacyRocketRenderer(source);
   const revision = revisions[path];
   if (sha(source) === revision.before) return source;
+  if(path==='shaders/webgpu/ray-pass-manifest.js'&&source.includes('createRuntimeRaySourceProvider'))
+    source=restorePreStellarRuntimeManifest(source);
   assert.equal(sha(source), revision.after, `Unreviewed render tick source: ${path}`);
   for (const { before, after } of revision.edits) {
     assert.equal(source.split(after).length, 2, `Unique reviewed tick edit: ${path}`);

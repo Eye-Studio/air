@@ -16,6 +16,7 @@ async function fixture(extra = {}) {
   }, EngineWgslModuleSelector: { selectStageModuleSource: (source, entry) => source + ':' + entry },
   EngineReliefPreparationLease: { create: createReliefPreparationLease },
   EngineRayPassManifest: {
+    createRuntimeRaySourceProvider: ray => ray,
     buildRayPassWGSL: (_, id, params) => { events.push(['source', id, params]); return id; },
     buildDirectTransportWGSL: () => ({ files: { 'direct.wgsl': 'direct' }, manifest: { bytesPerPixel: 16 } }),
     getGlassTransportStages: () => [], getSpecularTransportStages: () => [], getDirectTransportStages: () => stages,

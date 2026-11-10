@@ -1,5 +1,6 @@
 (function () {
   const {
+    createRuntimeRaySourceProvider,
     buildRayPassWGSL,
     buildGlassTransportWGSL,
     buildSpecularTransportWGSL,
@@ -323,7 +324,7 @@
     const canonicalCoreOrder = worldGeometry ? [...PRO_RENDER_CORE_ORDER, 'atmosphere',
       ...(cloudTransport && cooperativeAtmosphere ? ['atmosphereClouds'] : [])] : PRO_RENDER_CORE_ORDER.slice();
     const corePassOrder = lazyPrimaryTransmission ? [...canonicalCoreOrder, 'transmissionFallback'] : canonicalCoreOrder;
-    const ray = window.EngineShaderChunks.webgpuRay;
+    const ray = createRuntimeRaySourceProvider(window.EngineShaderChunks.webgpuRay);
     const computeStage = GPUShaderStage.COMPUTE;
 
     const sceneLayoutDescriptor = {

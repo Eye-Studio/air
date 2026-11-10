@@ -89,6 +89,7 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
     assert.deepEqual(snapshot(join(temp, 'zero')), baseline, 'all flags zero preserve default bytes');
     const stock = json(join(temp, 'unset/ray-native-profiles.json'));
     const shared = await loadRayTransport('direct');
+    shared.ray = shared.manifest.createRuntimeRaySourceProvider(shared.ray);
     const composer = shared.window.EngineDirectQueryComposer;
     const emitted = [];
     for (const name of ['solar', 'local']) {

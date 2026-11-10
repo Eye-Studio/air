@@ -30,6 +30,7 @@ function host({ failPipelineOnce = null, shaderWork, pipelineWork, deferredSky =
           primarySkyDeferred: id === 'direct' && deferredSky } };
     };
   }
+  manifest.createRuntimeRaySourceProvider = ray => ray;
   manifest.getGlassTransportStages = () => manifest.GLASS_TRANSPORT_STAGES;
   manifest.getSpecularTransportStages = () => manifest.SPECULAR_TRANSPORT_STAGES;
   const device = {

@@ -1,5 +1,9 @@
 # Daylight Stars: Source Audit
 
+Superseded implementation: `stellar-radiometry-2026-11-10.md`. Current runtime
+source providers now use calibrated stellar energy; actual day/night/orbit GPU
+checks pass. This original audit is retained as diagnosis, not release evidence.
+
 Latest user reports stars visible from ground in daytime. No current screenshot
 or controlled view packet is supplied. User Chrome/GROUND tabs must not be touched.
 This is a source diagnosis, not a verified runtime fix or a newly deployed change.

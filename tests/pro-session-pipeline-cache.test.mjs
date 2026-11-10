@@ -12,6 +12,7 @@ function fixture(allPasses = false) {
   const glossy = [{ id: 'glossyRead', file: 'glossyRead.wgsl', readonly: true }];
   const graph = stages => (_, options) => ({ files: Object.fromEntries(stages.map(s => [s.file, s.id + JSON.stringify(options)])), manifest: { bytesPerPixel: 16 } });
   const window = { EngineShaderChunks: { webgpuRay: {} }, EngineRayPassManifest: {
+    createRuntimeRaySourceProvider: ray => ray,
     buildRayPassWGSL: (_, id, options) => id + JSON.stringify(options),
     buildDirectTransportWGSL: (_, options) => ({ files: { 'direct.wgsl': JSON.stringify(options) }, manifest: { bytesPerPixel: 16 } }),
     buildGlassTransportWGSL: graph(glass), buildSpecularTransportWGSL: graph(specular), buildGlossyTransportWGSL: graph(glossy),

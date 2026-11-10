@@ -19,7 +19,7 @@ function fixture() {
     return {manifest: {bytesPerPixel: 16}, files: Object.fromEntries(selected.map(stage =>
       [stage.file, JSON.stringify({role, id: stage.id, ...params})]))};
   };
-  const window = {EngineShaderChunks: {webgpuRay: {}},
+  const window = {EngineShaderChunks: {webgpuRay: actual.ray},
     EngineReliefPreparationLease: {create: createReliefPreparationLease},
     EngineReflectionDemand: {foldColorPasses: ids => ids},
     EngineRayPassManifest: {...actual.manifest,

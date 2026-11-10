@@ -1,5 +1,47 @@
 # Current Agent Handoff
 
+## Daylight Stars: Local Delivery Verified, Public CI Queued
+
+Previous goal continuation PROGRESS: actual radiometric-v2 source policy, GPU
+images and host wiring implemented. docs/stellar-radiometry-2026-11-10.md.
+Shared createRuntimeRaySourceProvider wraps raw stars/sky/cooperative composite
+once in RHI/native. Raw defaults remain illustrative for historical receipts;
+NO UI flag/new pass/binding/texture/marcher. Calibration uses shared solar units
+and IAU bolometric ratio; procedural/polar/PSF approximations remain documented.
+Current getSkyColor removes disk-visible55%fade. Active reflection misses use
+shared getSkyColor; unused simplified reflectionSkyColor was not actual path.
+GPU child28796 exit0/1.497s, actual scalar/resolved seven256x128sky views.
+Day display contrast0 vslegacy89/116; night17/orbit19 retained, no-star controls,
+raw starsnonzero, Sun-disk-occluded skybytesunchanged. Images inspected.
+Archive2457419B SHAc2fd6af655ae195641ed1f9fe71d5815165bbcf36d1bb277b1acaf02b6d349eb.
+Curie host worker CLOSED; rootfocused8, historical18/tick9 PASS. Original root
+full6historical-manifest authentication failures fixed by exact whole-file
+source reversal; prior pins/188legacy hashes NOTchanged. Final root6558tests/
+6520PASS/38skip/0fail298.913s,12630terminalexit0. Rootserialofflinegl-native
+PASS36.46s/58existingwarnings,80790terminalexit0. Logs stellar-full-tests-final
+and stellar-native-check in.air-agents. Early PowerShell launches returned
+DLLinitfailure -1073741502: Cargo/commit/build did NOTstart; login:false restored
+launches. Do not assume failed-start handles live or close Chrome to recover.
+SELECTED clean checkout .air-agents/indirect-release-20261109, branchcodex/
+forest-shadow-release-20261109, commit5d7cdb86d on prior main6029ddc42. Contains
+ONLY6sourcefiles currentstars+hostwiring and relevant tests/docs/evidence, no
+query-graph research. Selected3496/3455PASS/41skip/0fail71.579s,59390exit0;
+selectedNaga6PASS13.785s,88083exit0. Build42917terminalexit0/109.5s, clean
+revision5d7cdb86d63bac2a59350ef7d52e196eb5f2f03d, app.feacaf51a0.js;
+character.f7a5935e32.js/styles.be87a848e6.css unchanged. SelectedHEAD pushed to
+main ONCE. Deploy42799239897 is queued after in_progress, observerLIVE5892
+(.air-agents/observe-stellar-deploy.mjs), samehead. Do NOT rerun deployment.
+ghCLI absent; observer uses existingGitHubGitcredential in memory, never logs
+tokens. Local4173 had NO listener after session interruption. Copied exact
+selectedbundles/pages/build-info over rootdist WITHOUT deleting old bundles;
+startedONEhiddenHTTPShelper6236/Node20136, strictTLS/currentcert. Localtrusted
+HTTPS verify PASS usingnode--use-system-ca; .air-agents/stellar-local-delivery-
+20261110.json. Localnow5d7cdb86d,publicnotyetverified. Chrome/GROUNDtabs MUST
+remainuntouched (explicitNO), no automaticreload. Nextpollsameobserver5892,
+verifyCIterminal/publicexactHTTPS and recorddelivery; no repeatedTelegram tests.
+Rootchanges stilluncommitted; stage exactstellar paths only, preserveothers.
+Full original goalACTIVE; ordinary userview/nativewindow/gameFPS unverified.
+
 ## Finite Local Relief: Exact Root Matrix, Two Cost Modes Still Fail
 
 Previous goal turn PROGRESS:ef8664f9a pushed phaseCcandidate/evidence,notdefault.
