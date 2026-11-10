@@ -16,6 +16,8 @@ metadata, largephysicalbuffers explicitlyomitted/notindependentlyrequalified.
 source/selectedmain/local/public change, no build/deploy/Telegram. All owned
 jobs/agents terminal. Published3eefe06a5 remainslastacceptedruntime. Fullgoal/
 daytimeFPS/userimage/nativeMetal remainOPEN.
+Research84df5f40b pushed. Selectedmainc1c615607 is docs-only rejection-knowledge
+successor; no runtime/build/deploy change and no new full-suite warranted.
 
 ## Zero-Source Shared Runtime Integration
 
