@@ -3,6 +3,14 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Selected regional GPU: ../../docs/regional-selected-gpu-release-2026-11-10.md.
+The480s selected full A/B job FAILED; do not rerun its unchanged heavy Solar.
+Selected-only33.158s job compares42buffers to pinned prior full GPU output,
+with exact frame/scene identity and real fine-reflection controls. This is
+cross-revision image equivalence, not selected-full execution or FPS speedup.
+Explicit source roots require expected revision and no extra code inputs;
+authenticate captured RHI/contracts as well as emitted WGSL.
+
 Primary sky proof: ../../docs/direct-sky-queries-2026-11-10.md. Validate new
 WGSL with Naga before spending driver compile time; persist diagnostic fields,
 not opaque GPUCompilationMessage objects. Explicitly test .5 enable boundary,

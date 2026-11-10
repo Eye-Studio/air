@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Selected regional runtime/release: docs/regional-selected-gpu-release-2026-11-10.md.
+Mainf126b3782 admits strict fine-v1 on dry Earth. Selected-only actual GPU42
+buffers equal authenticated prior full-reference output; NOT selected-full
+execution/FPS. Fullselected A/B deadline FAILED; no unchanged heavy rerun.
+Explicit source root, expected commit and source/contract authentication are
+implemented in tools/helpers/regional-{source-root,host-evidence,reference-capture}.mjs.
+Local/publicHTTPS f126b3782 independently verified; Deploy42815459273 SUCCESS.
+Never repeat that completed deploy or send extra Telegram network-test cards.
+
 Regional primary/reflection frame: docs/regional-reflection-frame-2026-11-10.md.
 84exact real Gbuffer/HDR comparisons,3342active reflections,933unmasked fine
 ground hits; ON/OFF/omission controls. SpecularSolarcompile193->10.9s, but

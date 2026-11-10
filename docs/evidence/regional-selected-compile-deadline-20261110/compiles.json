@@ -1,0 +1,62 @@
+[
+  {
+    "label": "full-primary",
+    "ms": 17206.193900000002
+  },
+  {
+    "label": "full-atmosphere",
+    "ms": 17743.619
+  },
+  {
+    "label": "full-directPrepare",
+    "ms": 50723.7503
+  },
+  {
+    "label": "full-directLighting",
+    "ms": 36053.7617
+  },
+  {
+    "label": "full-directSolarVisibility",
+    "ms": 39232.2558
+  },
+  {
+    "label": "full-directSolarLighting",
+    "ms": 9878.8174
+  },
+  {
+    "label": "full-directCompose",
+    "ms": 32.333700000017416
+  },
+  {
+    "label": "full-specularPrepare",
+    "ms": 37.242900000012014
+  },
+  {
+    "label": "full-specularExpand",
+    "ms": 24263.76920000001
+  },
+  {
+    "label": "full-specularLighting",
+    "ms": 50889.74549999999
+  },
+  {
+    "label": "full-specularSolarLighting",
+    "ms": 223954.1766
+  },
+  {
+    "label": "full-specularCompose",
+    "ms": 40.272800000035204
+  },
+  {
+    "label": "regional-v1-primary",
+    "ms": 2282.3933000000543
+  },
+  {
+    "label": "regional-v1-atmosphere",
+    "ms": 2371.5198999999557
+  },
+  {
+    "label": "regional-v1-directPrepare",
+    "ms": 2815.3673000000417
+  }
+]

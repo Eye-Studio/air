@@ -5,9 +5,11 @@ import {createHash} from 'node:crypto';
 import {zipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {PNG} from 'pngjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
-import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
+import {loadRegionalSourceHost} from './helpers/regional-source-root.mjs';
 import {summarizeRegionalReflection} from './helpers/regional-reflection-witnesses.mjs';
 import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mjs';
+import {verifyRegionalHostEvidence} from './helpers/regional-host-evidence.mjs';
+import {loadRegionalReferenceCapture} from './helpers/regional-reference-capture.mjs';
 
 const [input,destination]=process.argv.slice(2);assert.ok(input&&destination);
 const root=resolve(input),out=resolve(destination),entries={};
@@ -15,7 +17,10 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 const read=async name=>{const b=await readFile(join(root,name));entries[name]=b;return b;};
 const owner=JSON.parse(await read('owner.json')),report=JSON.parse(await read('probe/report.json'));
 assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
-assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);assert.equal(report.records.length,12);
+const frozen=report.reference?await loadRegionalReferenceCapture(process.env.AIR_REGIONAL_REFERENCE_CAPTURE):null;
+if(frozen)assert.deepEqual(report.reference,frozen.receipt);
+const names=frozen?['regional-v1']:['full','regional-v1'];
+assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);assert.equal(report.records.length,frozen?6:12);
 for(const [name,pin]of Object.entries(report.pins)){
   assert.ok(name&&!name.includes('/')&&!name.includes('\\')&&!name.includes('..'));
   const bytes=await read('probe/'+name);assert.equal(bytes.length,pin.bytes);assert.equal(sha(bytes),pin.sha256);
@@ -25,13 +30,25 @@ const frame=new Float32Array(rawFrame.buffer,rawFrame.byteOffset,rawFrame.length
 const relief=new Float32Array(rawRelief.buffer,rawRelief.byteOffset,rawRelief.length/4);
 assert.equal(frame[0],256);assert.equal(frame[1],192);assert.equal(frame[15],1);assert.equal(frame[17],0);
 assert.equal(frame[18],1);assert.equal(frame[63],0);
+if(frozen){
+  assert.deepEqual(rawFrame,frozen.get('frame.bin'));
+  assert.deepEqual(JSON.parse(get('params.json')),JSON.parse(frozen.get('params.json')));
+  for(const binding of [1,6,7,12,16,17,18])assert.deepEqual(get('scene-'+binding+'.bin'),frozen.get('scene-'+binding+'.bin'));
+}
 const geometry=JSON.parse(get('geometry.json')),packedGeometry=packControlledSceneGeometry(geometry);
 for(const [n,data]of [[1,packedGeometry.spheres],[6,packedGeometry.boxes]])
   assert.deepEqual(get('scene-'+n+'.bin'),Buffer.from(data.buffer,data.byteOffset,data.byteLength));
-const h=await loadRayTransport('specular'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+const sourceHost=await loadRegionalSourceHost();
+if(get('source-root.json'))assert.deepEqual(JSON.parse(get('source-root.json')),sourceHost.provenance);
+else assert.equal(sourceHost.provenance.explicit,false,'Old captures cannot claim an explicit selected source');
+const h=await sourceHost.loadRayTransport('specular'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+if(sourceHost.provenance.explicit){
+  Object.assign(entries,await verifyRegionalHostEvidence({sourceRoot:sourceHost.root,window:h.window,
+    captured:path=>get('source-'+path.replaceAll('/','__')),contracts:JSON.parse(get('contracts.json'))}));
+}
 const params=JSON.parse(get('params.json')),selector=h.window.EngineWgslModuleSelector;
 assert.equal(params.primaryWater,false);assert.equal(params.globalRelief,true);assert.equal(params.cloudTransport,false);
-for(const name of ['full','regional-v1']){
+for(const name of names){
   const p={...params,reliefSourceCapability:name};
   for(const [id,entry]of [['trace','traceMain'],['atmosphere','atmosphereMain']])
     assert.equal(get(name+'-'+(id==='trace'?'primary':id)+'.wgsl').toString(),
@@ -47,13 +64,13 @@ const median=v=>[...v].sort((a,b)=>a-b)[1];
 for(const terrain of ['resident','relief-only']){
   if(terrain==='relief-only')assert.ok(get(terrain+'-terrain.bin').every(b=>b===0));
   else assert.deepEqual(get(terrain+'-terrain.bin'),get('scene-16.bin'));
-  for(const name of ['full','regional-v1']){
+  for(const name of names){
     for(let sample=0;sample<3;sample++){
       for(const binding of [0,1,2,3,4,5,9]){
         const bytes=get(`${terrain}-${name}-${sample}-${binding}.bin`);
         assert.equal(bytes.length,256*192*(binding===0?16:8));
         for(let i=0;i<256*192*4;i++)assert.ok(Number.isFinite(binding===0?bytes.readFloatLE(i*4):decodeHalf(bytes.readUInt16LE(i*2))));
-        assert.deepEqual(bytes,get(`${terrain}-full-0-${binding}.bin`));
+        assert.deepEqual(bytes,frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-full-0-${binding}.bin`));
       }
       const tick=get(`${terrain}-${name}-${sample}-ticks.bin`),ms=Number(tick.readBigUInt64LE(8)-tick.readBigUInt64LE(0))/1e6;
       assert.ok(ms>0&&Number.isFinite(ms));
@@ -80,10 +97,10 @@ for(const terrain of ['resident','relief-only']){
     }
     assert.ok(failedRgb>0,stage);controls.push({terrain,kind:'omit',stage,failedRgb});
   }
-  costs.push({terrain,fullMedianMs:median(report.records.filter(r=>r.terrain===terrain&&r.name==='full').map(r=>r.gpuMs)),
+  costs.push({terrain,fullMedianMs:frozen?null:median(report.records.filter(r=>r.terrain===terrain&&r.name==='full').map(r=>r.gpuMs)),
     regionalMedianMs:median(report.records.filter(r=>r.terrain===terrain&&r.name==='regional-v1').map(r=>r.gpuMs))});
 }
-const summary={scope:report.scope,primaryAndHdrBuffersCompared:84,witnesses,costs,controls,
+const summary={scope:report.scope,reference:report.reference??null,primaryAndHdrBuffersCompared:frozen?42:84,witnesses,costs,controls,
   limits:['Three samples with other Chrome load; not steady-state/FPS acceptance','No actor/real texture atlas/glass/glossy/post/presentation',
     'Tile-reuse equality asserted by the executed child, but separate tiled readbacks were not retained','Not native-window or ordinary browser activation']};
 entries['summary.json']=Buffer.from(JSON.stringify(summary,null,2));
@@ -92,7 +109,7 @@ for(const [name,bytes]of Object.entries(entries)){const hash=sha(bytes);index.en
 blobs['index.json']=Buffer.from(JSON.stringify(index));await mkdir(out);
 const archive=Buffer.from(zipSync(blobs,{level:9}));await writeFile(join(out,'qualification.zip'),archive,{flag:'wx'});
 await writeFile(join(out,'summary.json'),JSON.stringify({...summary,archiveBytes:archive.length,archiveSha256:sha(archive)},null,2),{flag:'wx'});
-for(const name of ['full','regional-v1']){
+for(const name of names){
   const bytes=get('resident-'+name+'-0-5.bin'),png=new PNG({width:256,height:192});
   for(let i=0;i<256*192;i++){for(let c=0;c<3;c++){const hdr=Math.max(0,decodeHalf(bytes.readUInt16LE(i*8+c*2)));png.data[i*4+c]=Math.round(255*Math.pow(hdr/(1+hdr),1/2.2));}png.data[i*4+3]=255;}
   await writeFile(join(out,name+'-preview.png'),PNG.sync.write(png),{flag:'wx'});

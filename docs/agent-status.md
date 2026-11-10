@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Selected Regional Released: Public And Local f126b3782 Verified
+
+Latest docs/regional-selected-gpu-release-2026-11-10.md. Mainf126b3782 published
+ONCE; Deploy42815459273 SUCCESS. Independent trusted public/local HTTPS exact
+revision,bothpages,5bundlehashes,4UIassets PASS. Public app6c067f5f8f vs local
+d72f8aa9b8 are independent clean obfuscator builds, not identical bytes. Old
+bundles retained; listener18448/helper19792 unchanged; NO Chrome/tabs/reloads.
+No duplicate deploy/Telegram/network test. Watch68302 terminal0, all jobs closed.
+
+Selected full A/B child22816/session51428 FAILED480.111s deadline; fullSpecSolar
+223.954s, incompleteframes. Do not repeat it. Instead selected-only child22368/
+64642 terminal0/33.158s uses actual clean f126 sources +RHI,42completebuffers
+BYTEEXACT to pinned prior root full GPU reference. Exactframe/params/sceneidentity;
+3342realreflections,914/933finegeohits,OFF9986RGB,all4omit controls andtile128PASS.
+Cross-revision equality NOT current selected-full execution/timing. GPUerrors0;
+maxregionalcompileSolar9.474s. CoreGPUmedian29.098/11.207ms only3samples,
+NOTwholegameFPS. Archive14395863B SHA9c4a5004c5cc6a7e3b7e15ca09ca542d3a9714197bd9e5a4270289312a7f3c3c.
+Source-root helper enforcesexpectedcommit/cleantracked/noextracode; packer checks
+actualRHI/contracts. Euler read-only audit closed; all3findings addressed and
+negative testsadded. Focused12PASS. Newtest firstmissedmanifestinit; harnessfixed
+usingcapturedmanifest, rawproofunchanged. No currentfullrootsuitererunclaim.
+Cleanselectedbuild127.1s/session95469 terminal0; earlierdirtybuildQAonly.
+Ownlogs moved under selected.air-agents/regional-selected-20261110/.
+
+NEXT inspect real initialpacket admission (overview-only stillfull), then actual
+ordinaryEarthcost/remaining nativeprofile rather than another frozenbenchmark.
+Originalgoal ACTIVE; fullplatform/water/character/optics/mobile/XR/store gatesOPEN.
+
 ## Selected Regional Admission: Checks Passed, GPU Release Gate Open
 
 See docs/regional-selected-admission-2026-11-10.md. Minimal port in selected

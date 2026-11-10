@@ -1,0 +1,9 @@
+{
+  "pid": 22816,
+  "code": null,
+  "signal": "SIGKILL",
+  "deadlineExpired": true,
+  "killError": null,
+  "elapsedMs": 480110.9207,
+  "passed": false
+}

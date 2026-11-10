@@ -14,8 +14,9 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 Selected regional admission: ../../docs/regional-selected-admission-2026-11-10.md.
 Minimal clean-main port admits strict fine-v1 only under ordinary dry-Earth
 permission; coarse-only startup stays full. Selected3497PASS/Naga/native check
-are not selected GPU acceptance. Root84buffer proof has different box normals;
-do not publish it as selected-source evidence or re-run unchanged root Solar.
+are not selected GPU acceptance. Later selected-only42buffer GPU equality is
+recorded in ../../docs/regional-selected-gpu-release-2026-11-10.md; it compares
+to an authenticated prior full reference, NOT current selected full execution.
 
 Shared regional capability: ../../docs/regional-runtime-integration-2026-11-10.md.
 Canonical shader/registration now lives in shaders/webgpu; world validator in
