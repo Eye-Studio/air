@@ -5,11 +5,18 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packet
+adapters zero power when enable<=0.5, preserving authored power and extinction.
+No WGSL/ABI/new passes; actual scalar/resolved/cooperative GPU controls pass.
+Not a Sun-enabled sunrise/day-stars fix; publication/image gates separate.
+Runtime37dbc9045/Deploy42869910978 SUCCESS; public/LAN trusted bytes verified.
+No repeated deployment; chromatic background extinction still needs work.
+
 Sky-energy contract audit: ../../docs/sky-energy-contract-audit-2026-11-10.md.
 RGB view transmission is reduced to scalar alpha for backgrounds; scalar and
-cooperative agreement does not validate chromatic extinction. Sun-off still
-feeds atmospheric scattering. Source findings only, not user-image diagnosis.
-Next independent Beer/toggle GPU controls; do not repeat unchanged star probes.
+cooperative agreement does not validate chromatic extinction. Sun-off finding
+is addressed by the packet contract above. Neither diagnoses the user image.
+Next independent RGB Beer controls; do not repeat unchanged star probes.
 
 Shared host integration: ../../docs/secondary-origin-host-2026-11-10.md.
 Use secondary-transport-origins.mjs for paired transforms+pruning BEFOREoptics.

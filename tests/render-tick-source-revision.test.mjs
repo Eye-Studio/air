@@ -8,11 +8,12 @@ import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restorePreSkyIndirectHost} from './helpers/sky-indirect-host-revision.mjs';
 import {restoreLegacyRocketRenderer} from './helpers/rocket-render-host-revision.mjs';
 import {restorePreStellarRuntimeManifest} from './helpers/stellar-source-revision.mjs';
+import {restoreSolarPacketSource} from './helpers/solar-packet-source-revision.mjs';
 
 const sha = text => createHash('sha256').update(text).digest('hex');
 for (const [path, pins] of Object.entries(RENDER_TICK_SOURCE_PINS)) {
   test(`historical source only: exact whole-file tick reversal and drift rejection: ${path}`, async () => {
-    const raw = (await readFile(new URL('../' + path, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+    const raw = restoreSolarPacketSource(path, await readFile(new URL('../' + path, import.meta.url), 'utf8'));
     const current=path==='rhi/webgpu.js'?restorePreSkyIndirectHost(raw):
       path==='native/src/gfx/renderer.rs'?restoreLegacyRocketRenderer(raw):
       path==='shaders/webgpu/ray-pass-manifest.js'?restorePreStellarRuntimeManifest(raw):raw;

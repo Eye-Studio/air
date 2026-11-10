@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Disabled Sun source: docs/solar-source-toggle-2026-11-10.md. Browser/native
+packet power gates at enable>0.5 without changing WGSL or extinction. Actual
+scalar/resolved/cooperative GPU controls and reversible authored settings;
+not a diagnosis of Sun-enabled daytime stars. Publication/image gates separate.
+
 HDR sharpen anti-ringing: docs/sharpen-local-range-2026-11-10.md. Default35%
 post kernel produced black rims from FINITE radiance beforeAA; localHDRclamp
 reuses4taps. Fullpost->blit16GPUcases pass; originaluserA/B remains separate.

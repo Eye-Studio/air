@@ -1,5 +1,10 @@
 # Sky Energy Contract Follow-Up
 
+Follow-up implementation and independent source-disable GPU checks:
+`solar-source-toggle-2026-11-10.md`. The source audit below is historical;
+the chromatic background contract remains open. The toggle correction does
+not establish the reported Sun-enabled daytime image's cause.
+
 ## Scope
 
 Bounded Codex shader review (Tesla, closed), followed by coordinator inspection

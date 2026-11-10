@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restoreSolarPacketSource} from './solar-packet-source-revision.mjs';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
 /** Authenticate a pure function move; not new GPU qualification. */
 export function restoreInlineSkyFrame(source,extracted){
   source=source.toString().replaceAll('\r\n','\n');
-  extracted=extracted.toString().replaceAll('\r\n','\n');
+  extracted=restoreSolarPacketSource('engine/render/sky-indirect-frame.mjs',extracted);
   const before='fc0fb0c207e5fabb2b095b96fa9131d480309b5629ac038f8432a357d58a99e5';
   if(sha(source)===before)return source;
   assert.equal(sha(source),'7ee973e007a314e0424eb979be2db01272c096630db986b504ce7bbac00c05fb');

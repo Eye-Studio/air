@@ -70,7 +70,8 @@
     uniformData[40] = frame.sunDir.x;
     uniformData[41] = frame.sunDir.y;
     uniformData[42] = frame.sunDir.z;
-    uniformData[43] = frame.sunIntensity;
+    // Source enable applies to every transport consumer, including atmosphere.
+    uniformData[43] = frame.enableSun > 0.5 ? frame.sunIntensity : 0;
     uniformData[44] = frame.enableSun;
     uniformData[45] = frame.sunAngularRadius;
     uniformData[46] = frame.enableAtmosphere;

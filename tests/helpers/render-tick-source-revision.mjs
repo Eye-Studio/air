@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import {restoreLegacyPlumeHost,restoreLegacyRocketRenderer} from './rocket-render-host-revision.mjs';
 import {restorePreStellarRuntimeManifest} from './stellar-source-revision.mjs';
+import {restoreSolarPacketSource} from './solar-packet-source-revision.mjs';
 
 // Historical source authentication only, not GPU/native/whole-frame requalification.
 // These normalized whole-file pairs describe ONLY the reviewed real-frame tick revision.
@@ -148,7 +149,7 @@ export const hasRenderTickSourceRevision = path => Object.hasOwn(revisions, path
  * Already-authenticated pre-tick input is accepted for composed reversals. */
 export function restorePreRenderTickSource(path, source) {
   assert.ok(hasRenderTickSourceRevision(path), `Unreviewed render tick path: ${path}`);
-  source = normalize(source);
+  source = restoreSolarPacketSource(path, normalize(source));
   if(path==='rhi/webgpu.js')source=restoreLegacyPlumeHost(source);
   if(path==='native/src/gfx/renderer.rs')source=restoreLegacyRocketRenderer(source);
   const revision = revisions[path];

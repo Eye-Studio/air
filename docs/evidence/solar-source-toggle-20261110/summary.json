@@ -1,0 +1,20 @@
+[
+  {
+    "scene": "ground",
+    "oldOffDifference": 18.991606280207634,
+    "extinctionWitnesses": 4,
+    "solarWitnesses": 12
+  },
+  {
+    "scene": "orbit",
+    "oldOffDifference": 21.020802319049835,
+    "extinctionWitnesses": 0,
+    "solarWitnesses": 0
+  },
+  {
+    "scene": "vacuum",
+    "oldOffDifference": 21.020802319049835,
+    "extinctionWitnesses": 0,
+    "solarWitnesses": 0
+  }
+]

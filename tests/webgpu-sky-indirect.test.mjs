@@ -97,3 +97,11 @@ test('current uploaded frame rejects stale Sun, body, atmosphere and aliased F64
   }
   assert.equal(matchesSkyIndirectFrame(input,u,{renderOrigin:{x:1e-50,y:0,z:0}}),false);
 });
+
+test('disabled Sun descriptor accepts zero source power, not the retained settings value',()=>{
+  const input={descriptor:{...descriptor,sunEnabled:false},renderOrigin:[0,0,0]},
+    view={renderOrigin:{x:0,y:0,z:0}},u=new Float32Array(128);
+  u.set(descriptor.sunDirection,40);u[46]=1;u[47]=1;u[48]=1;u[57]=-6371000;u[89]=6371000;
+  assert.equal(matchesSkyIndirectFrame(input,u,view),true);
+  u[43]=36;assert.equal(matchesSkyIndirectFrame(input,u,view),false);
+});

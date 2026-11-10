@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Disabled Solar Source Packet
+
+Latest docs/solar-source-toggle-2026-11-10.md. Browser/native frame adapters
+zero packed source power for enable<=0.5, preserving authored power/direction,
+atmosphere/extinction and all enabled packet bits. No WGSL/ABI/pass/sample change.
+Research sky-frame consistency follows the same power rule; not promoted to main.
+Aquinas native worker completed/closed. Root native2tests PASS38.83s build;
+selected native2tests PASS58.40s. Actual D3D12 child26628 terminal0/.636s:
+scalar/resolved sky + real cooperative quadrature,3scenes/5variants/4rays.
+Corrected off == enabled-zero; on==old-on; ground4extinction/12solar witnesses.
+Old-off sky deltas18.99/21.02/21.02. Initial harness23996 failed missing legacy
+option (artifacts retained); corrected call only, not relaxed assertions.
+41056B GPU capsule independently verified in research AND selected sources.
+Selected3527tests/3485PASS42skip0fail73.386s. Selected source37dbc9045 committed;
+local build22520 terminal0/139.9s; LAN4173trustedHTTPS PASS app.2a2610b2a3.js.
+Main pushed once, Deploy42869910978 SUCCESS; independent trusted public HTTPS
+revision/pages/bundles/UI PASS app.8301d3f32e.js, receipts tracked. Root initial12861
+terminal1/6711tests/2historical tick-source pin failures; corrected direct test
+precondition with the exact inverse,12focusedPASS. Final root24040 terminal0:
+6711tests/6673PASS38skip0fail289.527s. All owned handles terminal. Do not repeat
+passed full suites/GPU/deployment or Telegram/network checks. No
+Chrome interaction. Not a Sun-enabled sunrise/day-stars or chromatic fix.
+
 ## Sky Energy Follow-Up
 
 Tesla Codex read-only shader review completed/closed. Coordinator rechecked
