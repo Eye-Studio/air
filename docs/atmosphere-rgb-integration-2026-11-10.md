@@ -87,3 +87,17 @@ full-frame performance remain unverified. This fixes chromatic transport, not
 all causes of a white astronaut/smoke or every exposure/optics issue. Surface
 sky irradiance, water/terrain/performance and all original goal gates remain.
 Publication requires its own clean build and public/LAN HTTPS receipts.
+
+## Delivery
+
+Selected runtimef082bd9aa5bcb70279682dcd3acd5cd376cd35da built clean in113.4s.
+Local app.fe815a0887.js / character.55741bdbcd.js / unchanged styles. Main pushed
+once; existing LAN4173 passes independent trusted HTTPS revision/page/bundle/UI
+verification. Bundles copied before HTML, build-info last; old immutable assets
+and browser tabs retained. Receipt: `evidence/atmosphere-rgb-integration-20261110/local-delivery.json`.
+Deploy42877683784 build-push and deploy jobs completed SUCCESS. Independent
+public trusted HTTPS verification passes the exact runtime revision, both pages,
+five bundles and four UI assets: public app.c56b0d7f71.js and the same character/
+styles. Receipt: `evidence/atmosphere-rgb-integration-20261110/public-delivery.json`.
+Do not repeat this successful deployment, unchanged GPU/full suites or Telegram
+checks. Ordinary user image/native window/Metal/whole-frame FPS remain open.
