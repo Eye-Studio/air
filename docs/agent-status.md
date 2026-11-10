@@ -15,9 +15,12 @@ Naga skips reflect absent standalone validator; selected Cargo nativecheck75062
 PASS12.60s/58warnings validates activegeneratedWGSL, notnativewindow/Metal.
 Root initial53010 terminal1/7fail; historical exact reversals+string-valuedmock
 fixed; final16267 terminal0/6727tests6689PASS38skip0fail357.482s. No repinned
-archives. Selected sourcef082bd9aa committed, build25879 LIVE; poll same handle,
-no duplicate build. Main not pushed for this RGB release yet. No GPU/worker/
-test/Cargo handle live. Full goal/image/FPS/nativewindow remainOPEN.
+archives. Selected sourcef082bd9aa committed; build25879 terminal0/113.4s,
+app.fe815a0887.js/character.55741bdbcd.js. Main pushed once; LAN4173trustedHTTPS
+revision/pages/bundles/UI PASS, receipt tracked. Deploy42877683784 SUCCESS;
+independent publicHTTPS revision/pages/bundles/UI PASS app.c56b0d7f71.js,
+character.55741bdbcd.js. Both receipts tracked; no repeat build/push/Telegram.
+No GPU/worker/test/Cargo handle live. Full goal/image/FPS/nativewindow remainOPEN.
 
 ## RGB Atmosphere Local Contract Candidate
 

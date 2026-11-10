@@ -9,14 +9,16 @@ RGB runtime: ../../docs/atmosphere-rgb-integration-2026-11-10.md. Shared browser
 native provider carries local scatter/transmission, no extra integral/buffer.
 Query and late-raster consumers paired; standalone segment vec4 ABI unchanged.
 Selected actual scalar/cooperative sky +217late pixels GPU qualified. Original
-user image, Metal and whole-game FPS still open; publication needs own receipts.
+user image, Metal and whole-game FPS still open.
+Runtimef082bd9aa/Deploy42877683784 SUCCESS; strictpublic/LANdelivery verified.
+No repeat deployment. GPU proof is controlled, not the user's original image.
 
 Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packet
 adapters zero power when enable<=0.5, preserving authored power and extinction.
 No WGSL/ABI/new passes; actual scalar/resolved/cooperative GPU controls pass.
 Not a Sun-enabled sunrise/day-stars fix; publication/image gates separate.
 Runtime37dbc9045/Deploy42869910978 SUCCESS; public/LAN trusted bytes verified.
-No repeated deployment; chromatic background extinction still needs work.
+No repeated deployment; superseded by the RGB runtime integration above.
 
 Sky-energy contract audit: ../../docs/sky-energy-contract-audit-2026-11-10.md.
 RGB view transmission is reduced to scalar alpha for backgrounds; scalar and
