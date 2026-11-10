@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+DELIVEREDshared support runtime9d98a68ad: public+LAN4173 cleanCIbytes verified,
+Deploy42901197427 success; see host-integration receipt below. No redeploy or
+Telegram retry. Rocket3FPS still needs actual-scene timing, not frozenEarthproof.
+
 Shared support runtime: ../../docs/global-support-host-integration-2026-11-10.md.
 Browserdefaulttrue ONLYfuseddryclearv3; sharedregisteredESM, otherbanksretainold.
 Actual8controlledrootcases and unsafe-rate rejection retained. Selected9d98a68ad

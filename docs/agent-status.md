@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Delivered Shared Support Runtime
+
+Runtime9d98a68add5140b8f502264d3e903d61db3fd5f3 nowPUBLIC+LAN4173. Deploy
+42901197427 SUCCESS; trustedHTTPS exactrevision/2pages/5bundles/4UI independently
+PASS. LANsyncedalreadyverifiedcleanCIartifacts (12files), notdirtylocalmetadata.
+Appda8dc787ae/characterd1452d67e8/CSSbe87. ImmutableassetsbeforeHTML/identity,
+oldassetsretained; noChrome/serverrestart. Receipts in docs/evidence/global-
+support-integration-20261111. DoNOTrerunbuild/deploy/Telegram unchanged.
+Rootresearch66d7fb196 pushed; selectedmain7fe568d17 is docs-only successor,
+runtime remains9d98a68ad. No new build/deploy required for that docs push.
+ActualRocketidle3FPS UNMEASURED/OPEN; sourceadmissionfault repairedbutnotcausal
+FPSproof. Adaptiveaerial/progressive exclusions/contactownership unchanged.
+Next ordinaryRocketactualframeprofile (including CPUrigid/physics vsGPUfull
+terrain path), preservefidelity; doNOTclaim frozenEarth12-14% equalsRocketFPS.
+Allownedlocaljobs/workers terminal; fullgoalACTIVE. Prior LIVE/PENDING below
+is historical, superseded by deliveredreceipt above.
+
 ## Shared Support Runtime And Rocket Admission
 
 Latest docs/global-support-host-integration-2026-11-10.md (continuedNov11).

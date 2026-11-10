@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Delivery of shared support runtime9d98a68ad: public+LAN4173 exactcleanCI bytes
+verified; Deploy42901197427 SUCCESS. Receipts docs/evidence/global-support-
+integration-20261111. ActualRocket3FPS remainsOPEN; no unchanged redeploy needed.
+
 Shared support runtime/Rocket routing: docs/global-support-host-integration-2026-11-10.md.
 BrowserRHI guards defaulttrue globalSupportStep perbank, native registers same
 ESM (ordinarynativeoverviewunchanged). Controlled8GPUroots+mutant retained;

@@ -1,5 +1,14 @@
 # Global Support Host Integration
 
+DELIVERED2026-11-11: runtime9d98a68add5140b8f502264d3e903d61db3fd5f3,
+Deploy42901197427 SUCCESS. Public and LAN4173 trusted HTTPS independently verify
+exact revision/pages/five bundles/four UI assets. Appda8dc787ae, characterd1452d67e8,
+CSSbe87a848e6. LAN received the already-verified clean CI artifact set, not a
+relabeled local build. Immutable assets first, HTML then identity; no tab/server
+restart. Receipts: evidence/global-support-integration-20261111/{public,local}-
+delivery.json. Later pending-delivery paragraphs are historical. Reported Rocket
+3FPS remains open without actual view timing; do not rerun this successful deploy.
+
 ## Runtime Contract
 
 One shared shaders/webgpu/global-support-step.mjs policy is registered by
