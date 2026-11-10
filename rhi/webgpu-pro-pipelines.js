@@ -257,6 +257,8 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
+    const { globalSupportStep = true } = options;
+    if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
@@ -421,6 +423,8 @@
       let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
+        globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+          && primaryWater === false && bank.cloudTransport === false,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if(id==='direct'&&localShadowQueries&&!primarySkyQueries)graph=window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
@@ -588,6 +592,8 @@
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
+          globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+            && primaryWater === false && bank.cloudTransport === false,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
@@ -1157,6 +1163,7 @@
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
           primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          globalSupportStep: false, // Continuation-generator input, not a final module.
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -1255,6 +1262,7 @@
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
           primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          globalSupportStep: false, // Continuation-generator input, not a final module.
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,

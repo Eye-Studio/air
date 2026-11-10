@@ -75,13 +75,13 @@ test('ordinary permission rejects ambiguous truthy flags', () => {
   for (const ordinaryAdaptive of [null, 0, 1, 'true']) assert.throws(() => choose(input(v3, { ordinaryAdaptive })), /Boolean relief policy/);
 });
 
-test('game admits the ordinary optimization only for dry Earth, not rocket or water scenes', () => {
+test('game admits dry Earth and Rocket to the same schema optimization, not water scenes', () => {
   const source = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   const expression = source.match(/ordinaryAdaptive: ([^\n]+),/)[1];
   const allowed = new Function('ACTIVE_SCENE', 'rocketMission', 'waterBodies', 'return ' + expression);
   for (const scene of ['earth', 'orbit', 'lab-room', 'lake', 'water-glass']) {
     for (const rocket of [false, true]) for (const water of [[], [{}]]) {
-      assert.equal(allowed(scene, rocket, water), scene === 'earth' && !rocket && water.length === 0);
+      assert.equal(allowed(scene, rocket, water), scene === 'earth' && water.length === 0);
     }
   }
 });

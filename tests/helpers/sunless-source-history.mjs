@@ -12,6 +12,47 @@ const revisions = [
 /** Exact host inverse for immutable old receipts, never a runtime override. */
 export function restorePreSunlessHostSource(input) {
   let source = input.toString().replaceAll('\r\n', '\n');
+  if (source.includes('registerGlobalSupportStep')) {
+    const remove = text => { assert.equal(source.split(text).length, 2, 'Unreviewed global support host source'); source = source.replace(text, ''); };
+    const native = source.includes('function hostSourceParams(params)');
+    const spaced = native || source.includes('registerGlobalSupportStep(context.window)');
+    remove(`import {${spaced ? ' ' : ''}registerGlobalSupportStep${spaced ? ' ' : ''}} from '../../shaders/webgpu/global-support-step.mjs';\n`);
+    remove(native ? 'registerGlobalSupportStep(ctx.window);\n' : spaced
+      ? '  registerGlobalSupportStep(context.window);\n' : 'registerGlobalSupportStep(window);\n');
+    if (native) {
+      remove(` *   --relief-source-capability single-point-v3 --point-sample-fusion
+ *     Isolated dry-clear relief profile only; requires a nondefault --out-dir.
+ *     --no-global-support-step retains the prior fused root step for comparison.
+`);
+      remove('  globalSupportStep: false,\n');
+      remove(`    if (arg === '--point-sample-fusion') { pointSampleFusionExport = true; continue; }
+    if (arg === '--no-global-support-step') { globalSupportStepExport = false; continue; }
+    if (arg === '--relief-source-capability' || arg.startsWith('--relief-source-capability=')) {
+      reliefSourceExport = arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : argv[++i];
+      if (reliefSourceExport !== 'single-point-v3') throw Error('Isolated relief source requires single-point-v3');
+      continue;
+    }
+`);
+      remove('let reliefSourceExport = null;\nlet pointSampleFusionExport = false;\nlet globalSupportStepExport = true;\n');
+      remove(`if ((reliefSourceExport || pointSampleFusionExport || !globalSupportStepExport)
+    && (!process.argv.slice(2).some(arg => arg === '--out-dir' || arg === '--output-dir' || arg.startsWith('--out-dir='))
+      || directoryKey(outDir) === directoryKey(join(nativeDir, 'shaders', 'generated'))))
+  throw Error('Relief source export requires an isolated --out-dir');
+if (pointSampleFusionExport && !reliefSourceExport) throw Error('Point sample fusion requires single-point-v3 relief source');
+
+function hostSourceParams(params) {
+  const isolatedRelief = reliefSourceExport && params.globalRelief === true && params.primaryWater === false;
+  return { ...params,
+    ...(isolatedRelief ? { reliefSourceCapability: reliefSourceExport, cloudTransport: false,
+      pointSampleFusion: pointSampleFusionExport } : {}),
+    globalSupportStep: Boolean(isolatedRelief && pointSampleFusionExport && globalSupportStepExport),
+  };
+}
+`);
+      source = source.replace('  const params = hostSourceParams(profile.params);', '  const params = { ...profile.params };');
+    }
+    assert.ok(revisions.slice(0, 3).some(([after]) => after === sha(source)), 'Unreviewed global support host source');
+  }
   if (source.includes('Shared global support step policy missing')) {
     assert.equal(sha(source), 'b6133674045d591beca0175203f52fe02755a1c8d2d709d259a325bc356e04d0',
       'Unreviewed global support host source');

@@ -1,5 +1,11 @@
 # Active goal: one engine, browser-quality native game
 
+Latest2026-11-10 Rocket user report: roughly3FPS while idle on the launchpad,
+possibly terrain/photo related. Treat as OPEN severe steady-state regression;
+ordinary Earth frozen-core gains do not qualify Rocket FPS. Source audit found
+Rocket excluded from detailed-schema specialization. Shared source admission
+and unchanged contacts need runtime acceptance, not a quality/detail downgrade.
+
 Latest2026-11-10 user image: dark/dotted contour around the Sun and possibly
 lab lamps on a bright background. Reproduce actual frame before changing source
 radiance or suppressing optics. Check HDR finite values, presentation/AA/upscale,

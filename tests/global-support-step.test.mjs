@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { useSolarGlobalSupportStep } from '../tools/candidates/solar-global-support-step.mjs';
@@ -26,9 +27,9 @@ function graph(options) {
   };
 }
 const baseline = graph(params);
-registerGlobalSupportStep(h.window);
 const enabled = graph({ ...params, globalSupportStep: true });
 const hasRoot = source => source.includes('fn intersectGlobalReliefDistance(');
+const validator = process.env.AIR_WGSL_VALIDATOR ?? fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url));
 
 test('shared helper body is exactly the qualified tools helper', () => {
   assert.equal(useGlobalSupportStep.toString(),
@@ -99,8 +100,8 @@ test('registration is frozen, rejects duplicates and missing policy fails closed
 });
 
 for (const [name, source] of Object.entries(enabled)) {
-  test(`actual ${name} passes Naga, not GPU or visual acceptance`, () => {
-    const checked = spawnSync(fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url)), [], {
+  test(`actual ${name} passes Naga, not GPU or visual acceptance`, { skip: !existsSync(validator) }, () => {
+    const checked = spawnSync(validator, [], {
       input: source, encoding: 'utf8', windowsHide: true, timeout: 30000,
     });
     assert.ifError(checked.error);

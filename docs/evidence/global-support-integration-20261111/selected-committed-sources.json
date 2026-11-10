@@ -1,0 +1,70 @@
+{
+  "provenance": {
+    "revision": "9d98a68add5140b8f502264d3e903d61db3fd5f3",
+    "trackedDirty": false
+  },
+  "matches": [
+    {
+      "name": "primary",
+      "bytes": 80422,
+      "sha256": "9cc4660d632196364af1981778d47c4836dad2ece4f6f2c12195ddf66f90ad1f"
+    },
+    {
+      "name": "atmosphere",
+      "bytes": 59232,
+      "sha256": "708e8929d25ffcff77b293ddd58cdff6872d8e551e48e5709c41cf188ce0c658"
+    },
+    {
+      "name": "directPrepare",
+      "bytes": 72941,
+      "sha256": "de56fd825d4f2b11386bed62617b9c3fb89bc4891e9a6b3e3cc3bea38be6f177"
+    },
+    {
+      "name": "directLighting",
+      "bytes": 78899,
+      "sha256": "3143567499708870667dc8cd799ac0d1da08ebc4b8340d5eab413b55e0371775"
+    },
+    {
+      "name": "directSolarVisibility",
+      "bytes": 75294,
+      "sha256": "9439b51150222dd9284d63eddfe94a1441b5470ec49bc5729f27f8a39241478b"
+    },
+    {
+      "name": "directSolarLighting",
+      "bytes": 64833,
+      "sha256": "dbbc99a40829e338776ca8cc096e26b658e6bdf0bb8367cab97e33c6089edcb0"
+    },
+    {
+      "name": "directCompose",
+      "bytes": 20693,
+      "sha256": "6e5fe8f637f2d1f8f3719f3e143970d646543d21497691bbb82b075b373f461b"
+    },
+    {
+      "name": "specularPrepare",
+      "bytes": 20555,
+      "sha256": "aa6b51cb753923a1ae8f6a21574a92a729e4be7c39b96c01b997b81a4fece86e"
+    },
+    {
+      "name": "specularExpand",
+      "bytes": 102545,
+      "sha256": "fb293561e3dc873980314dbaeb49657190ad7447c5f04a180756caab51650eb5"
+    },
+    {
+      "name": "specularLighting",
+      "bytes": 76921,
+      "sha256": "a75ee3ca458e7b2aaf14c8bb5722c6f331fc2760104af8c154adf43c46e0a1cf"
+    },
+    {
+      "name": "specularSolarLighting",
+      "bytes": 93795,
+      "sha256": "06620c17a01a80afbd6ef54738f1efb9bc087b29e4431b89439de766d0ce6da6"
+    },
+    {
+      "name": "specularCompose",
+      "bytes": 22388,
+      "sha256": "2a789d39bef793a178dccc4592b7910fc47a95f82263a89a9037170bee743550"
+    }
+  ],
+  "archiveSha256": "c1bdd2a510571f9163b5516dd18d260b077ef1c0642f718373617d7175a6fa8b",
+  "scope": "Exact selected assembled source equality to executed frozen GPU candidate; not new execution or Rocket FPS evidence"
+}

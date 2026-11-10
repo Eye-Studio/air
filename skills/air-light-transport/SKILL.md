@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared support runtime: ../../docs/global-support-host-integration-2026-11-10.md.
+Browserdefaulttrue ONLYfuseddryclearv3; sharedregisteredESM, otherbanksretainold.
+Actual8controlledrootcases and unsafe-rate rejection retained. Selected9d98a68ad
+12sources equalGPUcandidate; fullselectedtests/Cargo pass. UserRocket3FPS:
+sourceadmission wronglyforcedfull/legacy; dryRocket nowshares schema selection,
+contacts unchanged. No measuredRocketFPSclaim; publication checks separate.
+
 Global support step: ../../docs/global-support-step-2026-11-10.md. Positivefield
 fallback uses existingglobal mixedfield bound across shortlocaldomain caps,
 retains overlap/retry/tolerances. No deepnegative generalization or later

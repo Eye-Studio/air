@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Shared Support Runtime And Rocket Admission
+
+Latest docs/global-support-host-integration-2026-11-10.md (continuedNov11).
+Feynmanhostimplementation closed. Shared browser/native registration; RHIdefault
+true ONLYdryclearfusedv3; otherbanks false. ResearchnativeisolatedCLIexists,
+selectednative registrationONLY (no ordinaryv3/data parity). Root58focusedPASS
+5.567s, no rootfullsuite. New8controlledGPUrootcases PASS, unsafeglobalrate
+mutantREJECTED; rawsources/binaries under global-support-root-controls-20261110.
+Poincarereviewclosed: Rocket wasfull/legacy forever due !rocketMission ordinary
+admission. Removed ONLYthatsourceexclusion, not immutablepadcontacts/aerial/
+progressive. User3FPSidleRocket remains UNMEASURED/OPEN, not fixedbyroutingclaim.
+Selectedruntime9d98a68add5140b8f502264d3e903d61db3fd5f3 pushedmain.12actual
+selectedsource outputs equalexecutedallpassGPUcapsule, trackedcleanreceipt in
+docs/evidence/global-support-integration-20261111/selected-committed-sources.json.
+Selectedfull3561tests3550PASS11skip0fail61.831s +20newhosttestsPASSseparately;
+firstsixlegacytestfailures repaired guardedregex/count/VMcapture, notweakening.
+SelectedCargoPASS10.31s/58warnings afterNode. Build44345terminal0/115.2s,
+app5ac5b6a5f3/characterd1452d67e8/CSSbe87. Builddirty=true ONLYfiveownuntracked
+logs (now moved intact into ignored .air-agents/global-support-logs-20261111).
+DoNOTrelabelitclean. Use clean CI artifacts to syncLAN aftersuccess, not another
+unchangedbuild. Selectedstatusfullyclean. Deploy42901197427 confirmedLIVE
+build-push/frontend build; continue polling SAMEjob, no retry/Telegramtests.
+Public/LANdelivery stillPENDING. All localjobs/workers terminal. No Chrome touch.
+Fullgoal ACTIVE; source/runtimecleanbuild/ordinaryRocketFPS remain distinct.
+
 ## Global Support Step Candidate
 
 Latest docs/global-support-step-2026-11-10.md. Newpositivefield rootstep crosses

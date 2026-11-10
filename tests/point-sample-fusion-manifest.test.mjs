@@ -51,5 +51,6 @@ test('production bank selection applies the same guarded opt-out to primary and 
   const guard="pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'";
   // Transport, primary, staged sky and tiled exact indirect share policy.
   assert.equal(code.split(guard).length,5);
-  assert.equal((code.match(/&& primaryWater === false && bank.cloudTransport === false/g)||[]).length,4);
+  assert.equal((code.match(/&& primaryWater === false && bank.cloudTransport === false/g)||[]).length,6);
+  assert.equal(code.split("globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'").length,3);
 });

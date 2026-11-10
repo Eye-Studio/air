@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared support runtime/Rocket routing: docs/global-support-host-integration-2026-11-10.md.
+BrowserRHI guards defaulttrue globalSupportStep perbank, native registers same
+ESM (ordinarynativeoverviewunchanged). Controlled8GPUroots+mutant retained;
+selected9d98a68ad sources matchactualcostcapsule; fulltests/Cargo pass. Rocket
+drysourceadmission nowsharesEarth, immutablepadcontacts retained. Reported3FPS
+isOPEN until measured; release/publicdelivery distinct from sourcequalification.
+
 Global support step candidate: docs/global-support-step-2026-11-10.md.
 shaders/webgpu/global-support-step.mjs +manifestoptin, toolsalias samebody;
 existing global mixedfield bound can safely outstep localreach for f>0.05.

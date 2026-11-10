@@ -6,6 +6,9 @@
  *   --out-dir <path> | --out-dir=<path>
  *     Write generated outputs under <path> (tests use a temp dir; default is
  *     native/shaders/generated). Never implied by CWD alone.
+ *   --relief-source-capability single-point-v3 --point-sample-fusion
+ *     Isolated dry-clear relief profile only; requires a nondefault --out-dir.
+ *     --no-global-support-step retains the prior fused root step for comparison.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -19,6 +22,7 @@ import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-poi
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
+import { registerGlobalSupportStep } from '../../shaders/webgpu/global-support-step.mjs';
 import { applySecondaryTransportOrigins } from '../../shaders/webgpu/secondary-transport-origins.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
@@ -55,6 +59,7 @@ const DEFAULT_PARAMS = Object.freeze({
   worldGeometry: true,
   primaryWater: true,
   lineLighting: true,
+  globalSupportStep: false,
 });
 /** Scene-capability native exports; generic staged catalog stays DEFAULT_PARAMS. */
 const NATIVE_PROFILES = Object.freeze([
@@ -138,6 +143,13 @@ function resolveOutDir(argv) {
   let directory;
   for (let i = 2; i < argv.length; i++) {
     const arg = argv[i];
+    if (arg === '--point-sample-fusion') { pointSampleFusionExport = true; continue; }
+    if (arg === '--no-global-support-step') { globalSupportStepExport = false; continue; }
+    if (arg === '--relief-source-capability' || arg.startsWith('--relief-source-capability=')) {
+      reliefSourceExport = arg.includes('=') ? arg.slice(arg.indexOf('=') + 1) : argv[++i];
+      if (reliefSourceExport !== 'single-point-v3') throw Error('Isolated relief source requires single-point-v3');
+      continue;
+    }
     if (arg.startsWith('--out-dir=')) {
       const value = arg.slice('--out-dir='.length);
       if (!value) throw new Error('--out-dir requires a path');
@@ -157,8 +169,25 @@ function resolveOutDir(argv) {
   return directory ?? join(nativeDir, 'shaders', 'generated');
 }
 
+let reliefSourceExport = null;
+let pointSampleFusionExport = false;
+let globalSupportStepExport = true;
 const outDir = resolveOutDir(process.argv);
 const directoryKey=path=>process.platform==='win32'?resolve(path).toLowerCase():resolve(path);
+if ((reliefSourceExport || pointSampleFusionExport || !globalSupportStepExport)
+    && (!process.argv.slice(2).some(arg => arg === '--out-dir' || arg === '--output-dir' || arg.startsWith('--out-dir='))
+      || directoryKey(outDir) === directoryKey(join(nativeDir, 'shaders', 'generated'))))
+  throw Error('Relief source export requires an isolated --out-dir');
+if (pointSampleFusionExport && !reliefSourceExport) throw Error('Point sample fusion requires single-point-v3 relief source');
+
+function hostSourceParams(params) {
+  const isolatedRelief = reliefSourceExport && params.globalRelief === true && params.primaryWater === false;
+  return { ...params,
+    ...(isolatedRelief ? { reliefSourceCapability: reliefSourceExport, cloudTransport: false,
+      pointSampleFusion: pointSampleFusionExport } : {}),
+    globalSupportStep: Boolean(isolatedRelief && pointSampleFusionExport && globalSupportStepExport),
+  };
+}
 if(secondaryOriginExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
   throw Error('Secondary transport origin export cannot overwrite default generated shaders');
 if(localShadowQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
@@ -175,6 +204,7 @@ registerSinglePointReliefSource(ctx.window);
 registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
 registerSunlessAtmosphere(ctx.window);
+registerGlobalSupportStep(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
@@ -549,7 +579,7 @@ const profileSourceFiles = [];
 for (const profile of EXPORT_PROFILES) {
   const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
   mkdirSync(profileDir, { recursive: true });
-  const params = { ...profile.params };
+  const params = hostSourceParams(profile.params);
   const filePrefix = `${PROFILE_SUBDIR}/${profile.id}`;
   const traceRel = `${filePrefix}/ray-trace.wgsl`;
   // Compute-only: keep shared Y convention (no legacy monolithic fragment flip).
