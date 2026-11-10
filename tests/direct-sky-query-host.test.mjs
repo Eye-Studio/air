@@ -80,3 +80,24 @@ test('default and initial-cloud banks remain canonical; incompatible capability 
     {...defaults,proPrimarySkyMiss:false},{...defaults,localShadowQueries:true}])
     await assert.rejects(f.create(options),/Primary sky queries/);
 });
+test('composed sky and surface transport shares one body pipeline and preserves cloud publication',async()=>{
+  const f=await realSourceSession(),plans=capturePlans(f),api=await f.create({...defaults,primarySolarQueries:true});
+  try{
+    const clear=api.getDirectTransportPlanKey();
+    assert.equal(JSON.parse(clear).recordStride,464);assert.equal(JSON.parse(clear).stages.length,11);
+    assert.equal(api.pipelines.directSkyViewBody,api.pipelines.directSkySunBody);
+    assert.equal(api.pipelines.directSkyViewBody,api.pipelines.directSolarAirBody);
+    assert.equal(f.codes.filter(code=>code.includes('struct DirectSkyQuery')).length,9);
+    api.createDirectTransportResources(320,192);assert.equal(plans[0].stages.length,11);
+    const before=f.codes.length;api.setCloudTransportDemand(true);await cloudPrepared(api);
+    assert.equal(api.getDirectTransportPlanKey(),clear);
+    assert.equal(f.codes.slice(before).filter(code=>code.includes('struct DirectSkyQuery')).length,0);
+    assert.equal(api.publishCloudTransport(),true);assert.equal(JSON.parse(api.getDirectTransportPlanKey()).recordStride,16);
+    assert.equal(api.pipelines.directSolarAirBody,undefined);
+  }finally{await api.stopCompilation();}
+});
+test('surface query capability requires the shared sky plan and a strict boolean',async()=>{
+  const f=await realSourceSession();
+  for(const options of [{...defaults,primarySolarQueries:1},{...defaults,primarySkyQueries:false,primarySolarQueries:true}])
+    await assert.rejects(f.create(options),/Primary solar queries/);
+});

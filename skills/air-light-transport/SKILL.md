@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Composed sky/surface queries: ../../docs/direct-query-composition-2026-11-10.md.
+464B pool/slot0 reused only after sky resolve, ordinary receivers only. Eleven
+IDs/nine modules; three body IDs share exact code/layout and one compilation.
+16full Direct frames exact,4bad schedules; sky control covers ONLY1actual miss.
+Browser/RHI explicit primarySkyQueries+primarySolarQueries, default off; native,
+ordinary game/FPS/startup and remaining local/visibility roots still OPEN.
+
 Surface solar query: ../../docs/direct-solar-query-2026-11-10.md.
 Separate extinction's receiver+radial-bias body ray from directional shadows.
 Keep original prefix gates/night tail/four density samples; radius<=1 is valid.

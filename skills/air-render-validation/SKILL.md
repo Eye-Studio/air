@@ -681,6 +681,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Composed graph control coverage: ../../docs/direct-query-composition-2026-11-10.md.
+Derive omission witnesses from actual uploaded primary bytes and inspected tile,
+not arbitrary >100 thresholds. This frame has8sky misses/first tile1. Save bad
+scratch BEFORE assertions and retain failed owners; reauthenticated completion
+forgeries must fail protocol/coverage checks, not only archive integrity.
+
 Sky host integration: ../../docs/direct-sky-query-host-2026-11-10.md.
 Host mock checks and Naga export validation are not ordinary game acceptance.
 Test actual stock export eligibility: a flag that transforms zero real profiles

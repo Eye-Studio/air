@@ -4,12 +4,13 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 
-const [dawn,destination]=process.argv.slice(2);
+const [dawn,destination,variant='solar']=process.argv.slice(2);
 assert.ok(dawn&&destination,'Expected Dawn module and fresh output directory');
+assert.ok(['solar','combined'].includes(variant),'Explicit solar or combined variant required');
 const out=resolve(destination),logs={stdout:[],stderr:[]};
 await mkdir(out);
 const result=await runOwnedProcess(process.execPath,
-  [fileURLToPath(new URL('./direct-shadow-frame-gpu.mjs',import.meta.url)),resolve(dawn),join(out,'probe'),'solar'],
+  [fileURLToPath(new URL('./direct-shadow-frame-gpu.mjs',import.meta.url)),resolve(dawn),join(out,'probe'),variant],
   {deadlineMs:300000,onOutput(stream,data){logs[stream].push(data);}});
 for(const [stream,data]of Object.entries(logs))await writeFile(join(out,stream+'.log'),Buffer.concat(data));
 await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));

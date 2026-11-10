@@ -292,6 +292,7 @@ async function createWebGPURHI(canvas, {
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     localShadowQueries = false,
     primarySkyQueries = false,
+    primarySolarQueries = false,
     layeredDof = layeredDofRequested(),
     layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
@@ -322,6 +323,8 @@ async function createWebGPURHI(canvas, {
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries))
       throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
+    if (typeof primarySolarQueries !== 'boolean' || primarySolarQueries && !primarySkyQueries)
+      throw TypeError('Primary solar queries require primary sky queries');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
@@ -542,6 +545,7 @@ async function createWebGPURHI(canvas, {
       progressiveCore,
       localShadowQueries,
       primarySkyQueries,
+      primarySolarQueries,
       lazyPrimaryTransmission,
       reliefSourceCapability,
       glassSkyStage,

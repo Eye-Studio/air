@@ -7,9 +7,7 @@ const paths = ['rhi/webgpu.js', 'rhi/webgpu-pro-pipelines.js',
   'rhi/webgpu-frame-targets.js', 'native/tools/assemble-shaders.mjs'];
 const normalize = text => text.replaceAll('\r\n', '\n');
 const hash = text => createHash('sha256').update(text).digest('hex');
-const base = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-assert.equal(base, execFileSync('git', ['rev-parse', '76841e21f'], { encoding: 'utf8' }).trim(),
-  'Capture requires the reviewed pre-integration revision');
+const base = execFileSync('git', ['rev-parse', '76841e21f'], { encoding: 'utf8' }).trim();
 const files = paths.map(path => {
   const before = normalize(execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8' }));
   const after = normalize(readFileSync(path, 'utf8'));

@@ -634,6 +634,10 @@ are dated evidence. Recheck actual code; do not revive a closed candidate from
 an old "Next" paragraph or turn an optional method into a default silently.
 
 ## Direct Query Candidates
+Composed sky/surface graph and RHI opt-in:
+`../docs/direct-query-composition-2026-11-10.md`. Reuses464B/slot0 and one body
+pipeline, preserves original shading; full Direct numeric proof, not startup/FPS.
+
 Surface solar extinction query candidate:
 `../docs/direct-solar-query-2026-11-10.md`. Canonical independent body root,
 original Beer/color math,48B tile records, full Direct numeric evidence;

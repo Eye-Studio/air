@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Composed Direct pool: ../../docs/direct-query-composition-2026-11-10.md.
+Reuse464B sky slot0 for later surface extinction, not appended48B allocations.
+Sky/ring early-outs precede ANY writes; distinct phase/state meanings must be
+translated explicitly. Three IDs reuse identical WGSL/layout/pipeline. Cloud
+bank keeps16B ABI; plan-keyed owner lifetime unchanged. Default activation open.
+
 Staged local shadow candidate: ../../docs/direct-shadow-queries-2026-11-10.md.
 Actual shared factory240B/pixel, five32B query lanes and readiness at68. Unique
 catalog9, execution50with lines/10without; cursor is per-pixel scratch, not a

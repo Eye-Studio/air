@@ -292,12 +292,17 @@
     if (typeof solarParentDirectionalBounds !== 'boolean'
       || solarParentDirectionalBounds && (!reliefDirectionalBounds || primaryWater)) throw TypeError('Solar parent relief capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
-    const { primarySkyQueries = false } = options;
+    const { primarySkyQueries = false, primarySolarQueries = false } = options;
     if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries))
       throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
     if (primarySkyQueries && typeof window.EngineDirectSkyQueryBuilder?.createSkyQueryDirectTransport !== 'function')
       throw Error('Shared primary sky query builder required');
-    const directCatalog = primarySkyQueries ? window.EngineDirectSkyQueryBuilder.getStageCatalog() : directStages;
+    if (typeof primarySolarQueries !== 'boolean' || primarySolarQueries && !primarySkyQueries)
+      throw TypeError('Primary solar queries require primary sky queries');
+    if (primarySolarQueries && typeof window.EngineDirectQueryComposer?.composeSkySolarTransport !== 'function')
+      throw Error('Shared Direct query composer required');
+    const directCatalog = primarySolarQueries ? window.EngineDirectQueryComposer.getStageCatalog()
+      : primarySkyQueries ? window.EngineDirectSkyQueryBuilder.getStageCatalog() : directStages;
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
@@ -411,7 +416,9 @@
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if(id==='direct'&&localShadowQueries)graph=window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
-      if(id==='direct'&&usesSkyQueries(bank))graph=window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
+      if(id==='direct'&&usesSkyQueries(bank))graph=primarySolarQueries
+        ?window.EngineDirectQueryComposer.composeSkySolarTransport(graph)
+        :window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       if (Object.keys(graph.files).join() !== transportStages(id, bank).map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }

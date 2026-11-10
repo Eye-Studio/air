@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Shared Sky And Surface Pool, Explicit RHI Opt-in
+
+Previous turn PROGRESS:56338f11e pushed isolated solar split. Current composer
+docs/direct-query-composition-2026-11-10.md combines exact sky+surface transport
+in464B pool, reuses slot0 for ordinary surfaces only after sky resolve.11IDs/
+9modules; sky-view/Sun/surface-body share ONE actual pipeline, no extra buffer.
+RHI/controller primarySolarQueries:true requires primarySkyQueries:true;
+clear composed/cloud canonical catalogs and two-plan lifetime preserved. Both
+default OFF, game/native composition not activated; no selected dist/deploy.
+GPU C child34856 exit0/94.66s, session76283 terminal.16full Direct frames exact,
+4omission controls (12281/3382/3382 invalid surfaces;1/1first-tile sky misses).
+Earlier A29520/B11824 exit1 due invalid >100sky-coverage assertion: actual frame
+contains8sky misses, cropped first tile1. Both failed receipts preserved in ZIP.
+Archive14288485B SHA9d50a2bfd41b097e96d584e38153f9280feb72a536b5a909b67a33ad80582cf5.
+11Naga modules/independent Zeno8tests PASS/reviewer CLOSED. Final focused23PASS
+includes host7/composer8/evidence3/exact-reversal5; old proof hashes unchanged.
+Assembly PASS. Initial whole suite6332/6294PASS/38skip/0fail283.52s terminal30308;
+final all-code6337tests/6299PASS/38skip/0fail266.43s,94773 terminal exit0
+(.air-agents/direct-combined-host-final-tests-20261110.log).
+Offline native gl-native check PASS15.67s/58existing warnings,86845 terminal
+exit0. Default generated WGSL checked, not native composed-graph execution.
+Chrome MUST stay open per refusal. Timings contended/not FPS or cold ratios.
+Remaining local41.5s/visibility28.8s still dominate; do not declare33% fixed.
+Next adapt existing local query producer/character/reducer to SAME ordinary-row
+pool/shared body module, not a new disconnected factory. Retain canonical sample
+directions/distances and character/body early-out order; map storage explicitly
+and review reuse before implementation. Then solar visibility/common frame cost.
+Current sky/surface body reuse does NOT eliminate local/visibility root copies.
+All owned GPU/worker jobs terminal. No unchanged numerical/compiler reruns.
+
 ## Surface Solar Query Numeric Gate
 
 Previous turn PROGRESS:14b88ae48 host wiring pushed. Current solar candidate:
