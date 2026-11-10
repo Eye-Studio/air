@@ -1,0 +1,636 @@
+{
+  "equalBuffers": 84,
+  "summary": {
+    "resident": {
+      "width": 512,
+      "height": 320,
+      "activePixels": 63028,
+      "scopes": [
+        "other",
+        "sky-view-body",
+        "camera-sun",
+        "volume-sun"
+      ],
+      "calls": [
+        11469,
+        50584,
+        50584,
+        607008
+      ],
+      "steps": [
+        105838,
+        739407,
+        404672,
+        105366
+      ],
+      "maxima": [
+        10,
+        461,
+        8,
+        1024
+      ],
+      "atLimit": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "hotPixels": [
+        {
+          "x": 350,
+          "y": 273,
+          "totalSteps": 1044,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            12,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            12,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 412,
+          "y": 251,
+          "totalSteps": 1043,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 160,
+          "y": 224,
+          "totalSteps": 1022,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1003
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1003
+          ]
+        },
+        {
+          "x": 353,
+          "y": 191,
+          "totalSteps": 975,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            956
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            956
+          ]
+        },
+        {
+          "x": 370,
+          "y": 258,
+          "totalSteps": 886,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            867
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            867
+          ]
+        },
+        {
+          "x": 205,
+          "y": 245,
+          "totalSteps": 827,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            806
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            806
+          ]
+        },
+        {
+          "x": 384,
+          "y": 231,
+          "totalSteps": 660,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            14,
+            8,
+            638
+          ],
+          "maxima": [
+            0,
+            14,
+            8,
+            638
+          ]
+        },
+        {
+          "x": 401,
+          "y": 198,
+          "totalSteps": 646,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            627
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            627
+          ]
+        },
+        {
+          "x": 182,
+          "y": 304,
+          "totalSteps": 576,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            555
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            555
+          ]
+        },
+        {
+          "x": 273,
+          "y": 289,
+          "totalSteps": 573,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            554
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            554
+          ]
+        },
+        {
+          "x": 193,
+          "y": 289,
+          "totalSteps": 568,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            17,
+            8,
+            543
+          ],
+          "maxima": [
+            0,
+            17,
+            8,
+            543
+          ]
+        },
+        {
+          "x": 472,
+          "y": 190,
+          "totalSteps": 535,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            20,
+            8,
+            507
+          ],
+          "maxima": [
+            0,
+            20,
+            8,
+            507
+          ]
+        }
+      ],
+      "scope": "Instrumented integer global-relief root counts only; not GPU cost, budget-exhaustion proof or game FPS"
+    },
+    "relief-only": {
+      "width": 512,
+      "height": 320,
+      "activePixels": 63028,
+      "scopes": [
+        "other",
+        "sky-view-body",
+        "camera-sun",
+        "volume-sun"
+      ],
+      "calls": [
+        11470,
+        50583,
+        50583,
+        606996
+      ],
+      "steps": [
+        105847,
+        739363,
+        404664,
+        105254
+      ],
+      "maxima": [
+        10,
+        461,
+        8,
+        1024
+      ],
+      "atLimit": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "hotPixels": [
+        {
+          "x": 350,
+          "y": 273,
+          "totalSteps": 1044,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            12,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            12,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 412,
+          "y": 251,
+          "totalSteps": 1043,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 160,
+          "y": 224,
+          "totalSteps": 1022,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1003
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1003
+          ]
+        },
+        {
+          "x": 353,
+          "y": 191,
+          "totalSteps": 975,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            956
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            956
+          ]
+        },
+        {
+          "x": 370,
+          "y": 258,
+          "totalSteps": 886,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            867
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            867
+          ]
+        },
+        {
+          "x": 205,
+          "y": 245,
+          "totalSteps": 827,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            806
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            806
+          ]
+        },
+        {
+          "x": 384,
+          "y": 231,
+          "totalSteps": 660,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            14,
+            8,
+            638
+          ],
+          "maxima": [
+            0,
+            14,
+            8,
+            638
+          ]
+        },
+        {
+          "x": 401,
+          "y": 198,
+          "totalSteps": 646,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            627
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            627
+          ]
+        },
+        {
+          "x": 182,
+          "y": 304,
+          "totalSteps": 576,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            555
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            555
+          ]
+        },
+        {
+          "x": 273,
+          "y": 289,
+          "totalSteps": 573,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            554
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            554
+          ]
+        },
+        {
+          "x": 193,
+          "y": 289,
+          "totalSteps": 568,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            17,
+            8,
+            543
+          ],
+          "maxima": [
+            0,
+            17,
+            8,
+            543
+          ]
+        },
+        {
+          "x": 472,
+          "y": 190,
+          "totalSteps": 535,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            20,
+            8,
+            507
+          ],
+          "maxima": [
+            0,
+            20,
+            8,
+            507
+          ]
+        }
+      ],
+      "scope": "Instrumented integer global-relief root counts only; not GPU cost, budget-exhaustion proof or game FPS"
+    }
+  },
+  "scope": "Current actual integer work attribution with exact physical buffers; no timing, original-view or ordinary FPS claim",
+  "archiveBytes": 24169300,
+  "archiveSha256": "0b9ac513f418df64f0256fb8bda210ed82804eaf68cd3be647046c4243cf7496"
+}

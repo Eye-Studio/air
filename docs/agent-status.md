@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Current Solar Work Counters
+
+Latest docs/current-solar-work-2026-11-10.md. NEW actual v3 source/data diagnostic,
+not old217 counters. Kepler source module+6tests complete/closed; coordinatorhost
+dedicated group3:0 buffer64B/pixel, explicit9storageonlyQA. No physicalrecord/
+Compose replacement. Child596/session83226 terminal0/112.416s/errors0. Selected
+cleanc1c615607 runtime3eefe06a5, Sun36/512x320/v3fusion/4m/resident+reliefonly.
+84physicalfullbuffer comparisons exact/finite, 3integer repeats/cohort exact,
+63028activepixels. Resident calls11469/50584/50584/607008; steps105838/739407/
+404672/105366. Maxima10/461/8/1024. Two1024volume roots at350,273 and412,251
+in BOTHcohorts. Raw6buffers/fullscene/physicalimages/sources retained in24.17MB
+dedupZIP; archiveSHA0b9ac513f418df64f0256fb8bda210ed82804eaf68cd3be647046c4243cf7496.
+10focusedtests/NagaPASS2.991s/0skip. No fullsuite/Cargo/browser or perfcostclaim.
+NEXT exactcurrent2pixel sample/root args+termination/finalstate capture BEFORE
+stagnation/budget changes. CameraSunrepeat reflects currentcameraoriginBUG;
+doNOTcache differentsecondaryorigin answers. No runtime/main/deploychange.
+All ownedjobs/workers terminal. Fullgoal/daytimeFPS/userimage/nativeMetalOPEN.
+
 ## Solar Shell Prefix Rejected
 
 Latest docs/solar-shell-demand-rejected-2026-11-10.md. NEW source-level prefix

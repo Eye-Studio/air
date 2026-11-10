@@ -21,6 +21,8 @@ import {useSecondarySkyOrigins} from '../shaders/webgpu/secondary-sky-origin.mjs
 import {assertGpuBufferEqual} from './helpers/gpu-buffer-equality.mjs';
 import {captureReadbacks} from './helpers/capture-readbacks.mjs';
 import {useSunlessAtmosphere} from '../shaders/webgpu/sunless-atmosphere.mjs';
+import {createSolarWorkSource} from './solar-work-source.mjs';
+import {analyzeSolarWork} from './helpers/solar-work-readback.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
@@ -30,12 +32,16 @@ async function run(dawn,destination){
   const pointOrigin=process.env.AIR_POINT_PROFILE_ORIGIN;
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
   const secondaryOrigin=process.env.AIR_SECONDARY_SKY_ORIGIN==='1';
+  const solarWork=process.env.AIR_SOLAR_WORK_DIAGNOSTICS==='1';
+  assert.ok(process.env.AIR_SOLAR_WORK_DIAGNOSTICS===undefined||solarWork,'Strict solar diagnostic flag required');
+  assert.ok(!solarWork||(pointOrigin&&profileOnly&&process.env.AIR_REGIONAL_PROFILE!=='1'&&process.env.AIR_REGIONAL_QUEUED_PROFILE!=='1'),
+    'Solar work diagnostics require real point inputs and no performance profiling');
   const sunless=process.env.AIR_SUNLESS_ATMOSPHERE!==undefined;
   const sunlessPower=sunless?Number(process.env.AIR_SUNLESS_ATMOSPHERE):null;
   assert.ok(!sunless||['0','36'].includes(process.env.AIR_SUNLESS_ATMOSPHERE),'Explicit zero or enabled solar-power comparison required');
   assert.ok(!sunless||(pointOrigin&&profileOnly),'Sunless comparison requires explicit real point profile');
-  const paired=localStatistics||secondaryOrigin||sunless;
-  assert.ok([localStatistics,secondaryOrigin,sunless].filter(Boolean).length<=1,'One candidate per comparison');
+  const paired=localStatistics||secondaryOrigin||sunless||solarWork;
+  assert.ok([localStatistics,secondaryOrigin,sunless,solarWork].filter(Boolean).length<=1,'One candidate per comparison');
   assert.ok(!secondaryOrigin||(pointOrigin&&profileOnly),'Secondary origin requires explicit real point profile');
   const preserveSolar=process.env.AIR_POINT_STATS_NO_SOLAR==='1';
   assert.ok(!preserveSolar||localStatistics,'Solar preservation requires the statistics comparison');
@@ -90,7 +96,13 @@ async function run(dawn,destination){
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
   }));
-  const cachedName=activeCapability+(sunless?'-sunless-atmosphere':secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  const cachedName=activeCapability+(solarWork?'-solar-work':sunless?'-sunless-atmosphere':secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  if(solarWork){
+    await save('source-tools__solar-work-source.mjs',await readFile(new URL('./solar-work-source.mjs',import.meta.url)));
+    const original=descriptions[activeCapability],file='specular-solar-lighting.wgsl';
+    descriptions[cachedName]={...original,specular:{...original.specular,files:{...original.specular.files,
+      [file]:createSolarWorkSource(original.specular.files[file],h.builder.functionRange)}}};
+  }
   if(sunless){
     await save('sunless-policy.json',{power:sunlessPower,scope:'Same-input scalar integral branch; not disabled atmosphere or a night-horizon approximation'});
     await save('source-shaders__webgpu__sunless-atmosphere.mjs',await readFile(new URL('../shaders/webgpu/sunless-atmosphere.mjs',import.meta.url)));
@@ -133,7 +145,9 @@ async function run(dawn,destination){
   const queuedProfile=process.env.AIR_REGIONAL_QUEUED_PROFILE==='1',queuedProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
-    const device=await adapter.requestDevice({requiredFeatures:['timestamp-query'],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+    assert.ok(!solarWork||adapter.limits.maxStorageBuffersPerShaderStage>=9,'Solar diagnostics need nine storage bindings');
+    const device=await adapter.requestDevice({requiredFeatures:['timestamp-query'],requiredLimits:{maxStorageTexturesPerShaderStage:8,
+      ...(solarWork?{maxStorageBuffersPerShaderStage:9}:{})}});
     const resources=[],owners=[],own=x=>(resources.push(x),x);let closing=false,scoped=false;
     device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
     const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(info.message);});
@@ -187,6 +201,15 @@ async function run(dawn,destination){
         {binding:1,visibility:4,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]})]));
       const pl={};for(const role of ['direct','specular'])for(const access of ['write','read'])
         pl[role+access]=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io[role==='direct'?'shade':role].layout,scratchLayouts[access]]});
+      const workPipelines=new Set();let workGroup,workBuffer,workRead,workPoison,workLayout;
+      if(solarWork){
+        const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'storage'}}]});
+        workBuffer=buffer(N*64,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+        workRead=buffer(N*64,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+        workPoison=buffer(new Uint32Array(N*16).fill(0xffffffff),GPUBufferUsage.COPY_SRC);
+        workGroup=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:workBuffer}}]});
+        workLayout=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io.specular.layout,scratchLayouts.write,layout]});
+      }
       const mainLayout=role=>device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io[role].layout]});
       const primaryLayout=mainLayout('primary'),atmosphereLayout=mainLayout('atmosphere'),banks={};
       const makeOwner=(graph,role,stages,edge=256)=>{
@@ -204,7 +227,11 @@ async function run(dawn,destination){
           atmosphere:await compile(name+'-atmosphere',desc.atmosphere,atmosphereLayout,'atmosphereMain')};
         for(const role of ['direct','specular']){
           const stages=role==='direct'?h.manifest.DIRECT_TRANSPORT_STAGES:h.manifest.getSpecularTransportStages(params);
-          const pipelines={};for(const stage of stages)pipelines[stage.id]=await compile(name+'-'+stage.id,desc[role].files[stage.file],pl[role+(stage.readonly?'read':'write')],role+'Main');
+          const pipelines={};for(const stage of stages){
+            const work=solarWork&&name===cachedName&&stage.id==='specularSolarLighting';
+            pipelines[stage.id]=await compile(name+'-'+stage.id,desc[role].files[stage.file],work?workLayout:pl[role+(stage.readonly?'read':'write')],role+'Main');
+            if(work)workPipelines.add(pipelines[stage.id]);
+          }
           b[role]={...makeOwner(desc[role],role,stages),pipelines,stages};await save(name+'-'+role+'-manifest.json',desc[role].manifest);
         }
         if(profileLeaves){
@@ -224,13 +251,22 @@ async function run(dawn,destination){
         frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
         const encoder=device.createCommandEncoder();
         const stages=[];let nextQuery=2;
-        const timed=profile?{beginComputePass(descriptor={}){
+        const measured=profile?{beginComputePass(descriptor={}){
           assert.ok(nextQuery+1<128,'Unexpected profiling pass count');
           const first=nextQuery;nextQuery+=2;
           stages.push({name:descriptor.label,begin:first,end:first+1});
           return encoder.beginComputePass({...descriptor,timestampWrites:{querySet:qs,
             beginningOfPassWriteIndex:first,endOfPassWriteIndex:first+1}});
         }}:encoder;
+        const work=solarWork&&name===cachedName;
+        const timed=!work?measured:{beginComputePass(descriptor){
+          const pass=measured.beginComputePass(descriptor);
+          return new Proxy(pass,{get(target,key){
+            if(key==='setPipeline')return pipeline=>{target.setPipeline(pipeline);target.setBindGroup(3,workPipelines.has(pipeline)?workGroup:null);};
+            const value=target[key];return typeof value==='function'?value.bind(target):value;
+          }});
+        }};
+        if(work)encoder.copyBufferToBuffer(workPoison,0,workBuffer,0,workBuffer.size);
         if(!deferRead)for(const binding of [5,9])encoder.copyBufferToTexture({buffer:poison,bytesPerRow:W*8},{texture:targets.get(binding)},[W,H]);
         const start=encoder.beginComputePass({timestampWrites:{querySet:qs,beginningOfPassWriteIndex:0}});start.end();
         if(!off&&!omit&&!tiled){encodePass(timed,b.primary,io.primary.group,'primary',sceneBinding);
@@ -251,12 +287,14 @@ async function run(dawn,destination){
         for(const binding of bindings)encoder.copyTextureToBuffer({texture:targets.get(binding)},
           {buffer:imageReads.get(binding),bytesPerRow:W*(binding===0?16:8)},[W,H]);
         if(readImages&&!off&&!tiled&&!omit)encoder.copyBufferToBuffer(memory.scratch,0,memory.read,0,memory.scratch.size);
+        if(work)encoder.copyBufferToBuffer(workBuffer,0,workRead,0,workBuffer.size);
         const queryCount=profile?nextQuery:2;
         const tickRead=deferRead?buffer(queryCount*8,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ):ticks;
         encoder.resolveQuerySet(qs,0,queryCount,resolve,0);encoder.copyBufferToBuffer(resolve,0,tickRead,0,queryCount*8);
         device.queue.submit([encoder.finish()]);
         const read=async()=>{
           const result={};for(const binding of bindings)result[binding]=await mapped(imageReads.get(binding));
+          if(work)result.solarWork=await mapped(workRead);
           result.ticks=Buffer.from((await mapped(tickRead)).subarray(0,queryCount*8));result.stages=stages;
           if(readImages&&!off&&!tiled&&!omit)result.scratch=await mapped(memory.read);return result;
         };
@@ -267,11 +305,17 @@ async function run(dawn,destination){
         device.queue.writeBuffer(sceneBuffers.get(16),0,terrainBytes);await save(terrain+'-terrain.bin',terrainBytes);
         let reference=frozen?Object.fromEntries([0,1,2,3,4,5,9].map(binding=>
           [binding,frozen.get(`${terrain}-full-0-${binding}.bin`)])):null;
-        let candidateReference=null;
+        let candidateReference=null,workReference=null;
         for(let sample=0;sample<3;sample++)for(const name of paired
           ?(sample%2?[cachedName,activeCapability]:[activeCapability,cachedName])
           :frozen||profileOnly?[activeCapability]:sample%2?[activeCapability,'full']:['full',activeCapability]){
           await progress({phase:'frame',terrain,name,sample});const data=await capture(name);
+          if(solarWork&&name===cachedName){
+            if(workReference)assertGpuBufferEqual(data.solarWork,workReference,'Deterministic solar counters differ');
+            else workReference=data.solarWork;
+            await save(`${terrain}-solar-work-${sample}.bin`,data.solarWork);
+            await save(`${terrain}-solar-work-${sample}.json`,analyzeSolarWork(data.solarWork,W,H));
+          }
           const expected=secondaryOrigin&&name===cachedName?candidateReference:reference;
           for(const binding of [0,1,2,3,4,5,9]){
             for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?data[binding].readFloatLE(i*4):decodeHalf(data[binding].readUInt16LE(i*2))),
@@ -377,7 +421,8 @@ async function run(dawn,destination){
   });
   await save('report.json',{passed:true,width:W,height:H,profileOnly,sourceCapability:activeCapability,
     records,witnesses,controls,compiles,errors,pins,reference:frozen?.receipt??null,
-    scope:`Actual Earth ${activeCapability} primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS`});
+    scope:solarWork?'Actual instrumented Solar work counters with ordinary physical output equality; timings NOT performance evidence':
+      `Actual Earth ${activeCapability} primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS`});
   console.log(JSON.stringify({passed:true,records,witnesses,controls,compiles}));
 }
 const [dawn,destination,child]=process.argv.slice(2);

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Current Solar work attribution: docs/current-solar-work-2026-11-10.md.
+Tools-only separate64B integer buffer, explicit ninth storagebinding (not normal
+engineABI).84physical comparisons exact, actualv3 scoped rootcounts/hotpixels.
+Fullpacket/images/counters archive retained; two1024roots need return/state
+capture before any stagnation/budget inference. Not GPU timing or FPS evidence.
+
 Rejected solar shell demand: docs/solar-shell-demand-rejected-2026-11-10.md.
 Identical canonical shell prefix preserves resident terrain, but genuinev3
 paired daytime cores regress17-18%.512raw timestamps/sourcepairs retained;

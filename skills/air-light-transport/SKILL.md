@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Current actual Solar work: ../../docs/current-solar-work-2026-11-10.md.
+Dedicated integer buffer leaves84physical buffers exact; six repeats agree.
+Currentv3 sky/camera/volume counts retained. Two volume roots reach1024 at
+350,273/412,251, not proof of exhaustion/stagnation. NEXT exactrootstatecapture,
+not budgetcuts or unchanged oldcounter retry. Camera-origin reuse is NOT valid
+after arbitrary secondary-origin correction. No ordinary-FPS/runtime claim.
+
 Rejected shell prefix: ../../docs/solar-shell-demand-rejected-2026-11-10.md.
 Skipping global/header work outside IDENTICAL canonical shell while retaining
 resident terrain was correct in the realv3 frame, but made matched daytime core
