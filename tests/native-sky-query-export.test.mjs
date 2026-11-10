@@ -138,7 +138,7 @@ test('isolated export emits named clear-sky graphs while defaults and stock prof
 async function exporterContracts(flag = '1') {
   const shared = await loadRayTransport('direct');
   const context = { ctx: { window: shared.window }, manifest: shared.manifest, ray: shared.ray,
-    primarySkyQueryExport: flag, localShadowQueryExport: undefined,
+    primarySkyQueryExport: flag, localShadowQueryExport: undefined, primarySolarQueryExport: undefined,
     DEFAULT_PARAMS: { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: true },
     glassTransportParams: params => params };
   vm.createContext(context);

@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Local integration: ../../docs/direct-local-composition-2026-11-10.md.
+464B overlay has explicit kind2/slot ownership; never reuse source distance as
+returned root or overwrite sky rows. Parallel query lanes only write lane state;
+serial reducer owns shared error. Emitted catalogs15 vs execution16/56 differ.
+Cloud16B plan has no repeated IDs: inspect actual manifest, not feature flag.
+
 Composed Direct pool: ../../docs/direct-query-composition-2026-11-10.md.
 Reuse464B sky slot0 for later surface extinction, not appended48B allocations.
 Sky/ring early-outs precede ANY writes; distinct phase/state meanings must be

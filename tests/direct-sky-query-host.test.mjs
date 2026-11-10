@@ -101,3 +101,20 @@ test('surface query capability requires the shared sky plan and a strict boolean
   for(const options of [{...defaults,primarySolarQueries:1},{...defaults,primarySkyQueries:false,primarySolarQueries:true}])
     await assert.rejects(f.create(options),/Primary solar queries/);
 });
+test('shared local pool compiles one body for four IDs and cloud upgrade retains the canonical plan',async()=>{
+  for(const lineLighting of [false,true]){
+    const f=await realSourceSession(),plans=capturePlans(f),api=await f.create({...defaults,primarySolarQueries:true,localShadowQueries:true,lineLighting});
+    try{
+      const key=api.getDirectTransportPlanKey(),plan=JSON.parse(key);
+      assert.equal(plan.recordStride,464);assert.equal(plan.stages.length,lineLighting?56:16);
+      for(const id of ['directSkySunBody','directSolarAirBody','directShadowBody'])
+        assert.equal(api.pipelines[id],api.pipelines.directSkyViewBody,id);
+      assert.equal(f.codes.filter(code=>code.includes('struct DirectSkyQuery')).length,12);
+      api.createDirectTransportResources(320,192);assert.equal(plans[0].stages.length,lineLighting?56:16);
+      api.setCloudTransportDemand(true);await cloudPrepared(api);
+      assert.equal(api.getDirectTransportPlanKey(),key);assert.equal(api.publishCloudTransport(),true);
+      const cloud=JSON.parse(api.getDirectTransportPlanKey());assert.equal(cloud.recordStride,16);assert.equal(cloud.stages.length,5);
+      api.createDirectTransportResources(320,192);assert.equal(plans[1].recordStride,16);
+    }finally{await api.stopCompilation();}
+  }
+});

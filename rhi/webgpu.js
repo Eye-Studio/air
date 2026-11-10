@@ -321,7 +321,7 @@ async function createWebGPURHI(canvas, {
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
-    if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries))
+    if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries && !primarySolarQueries))
       throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
     if (typeof primarySolarQueries !== 'boolean' || primarySolarQueries && !primarySkyQueries)
       throw TypeError('Primary solar queries require primary sky queries');

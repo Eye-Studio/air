@@ -10,8 +10,8 @@ export async function verifySolarEvidence(read){
   const report=JSON.parse(await read('probe/report.json'));
   const owner=JSON.parse(await read('owner.json'));
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
-  assert.equal(report.passed,true);assert.ok(['solar','combined'].includes(report.variant));assert.deepEqual(report.errors,[]);
-  const combined=report.variant==='combined';
+  assert.equal(report.passed,true);assert.ok(['solar','combined','local-combined'].includes(report.variant));assert.deepEqual(report.errors,[]);
+  const combined=report.variant!=='solar',local=report.variant==='local-combined';
   assert.equal(report.width,320);assert.equal(report.height,192);assert.equal(report.records.length,16);
   for(const [name,pin]of Object.entries(report.pins)){
     const bytes=await read('probe/'+name);assert.equal(bytes.length,pin.bytes);assert.equal(sha(bytes),pin.sha256,name);
@@ -45,7 +45,8 @@ export async function verifySolarEvidence(read){
     assert.ok(consumed>100,'Real atmosphere queries required');
   }
   const controls=JSON.parse(await read('probe/solar-controls.json'));
-  assert.deepEqual(controls.map(c=>c.omit),['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combined?['directSkyResolve']:[])]);
+  assert.deepEqual(controls.map(c=>c.omit),['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combined?['directSkyResolve']:[]),
+    ...(local?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[])]);
   for(const control of controls){
     const bytes=await read(`probe/negative-${control.omit}-scratch.bin`);let invalid=0;
     const expectedPixels=control.omit==='directSkyResolve'?256*192:64*192;
@@ -63,12 +64,13 @@ export async function verifySolarEvidence(read){
     }else assert.ok(invalid>100);
   }
   if(combined){
-    const bodies=['directSkyViewBody','directSkySunBody','directSolarAirBody'];
+    const bodies=['directSkyViewBody','directSkySunBody','directSolarAirBody',...(local?['directShadowBody']:[])];
     const source=await read('probe/candidate-'+bodies[0]+'.wgsl');
     for(const id of bodies)assert.deepEqual(await read('probe/candidate-'+id+'.wgsl'),source);
     const actual=report.compiles.filter(c=>bodies.some(id=>c.label==='candidate-'+id));
-    assert.equal(actual.length,3);assert.equal(actual.filter(c=>c.cached===true).length,2);
+    assert.equal(actual.length,bodies.length);assert.equal(actual.filter(c=>c.cached===true).length,bodies.length-1);
   }
+  if(local)assert.deepEqual(await read('probe/controls-frame.bin'),await read('probe/mode-0-frame.bin'));
   return{fullFrameOutputs:16,negativeControls:controls.length,observedF16Ulp:0,compiler:report.compiles,
     promotionAccepted:false,limits:'Full Direct fixture, no actor/post/presentation; Chrome contention, not game FPS or startup acceptance'};
 }

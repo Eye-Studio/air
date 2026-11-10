@@ -29,7 +29,11 @@ const localShadowQueryExport=process.env.AIR_LOCAL_SHADOW_QUERIES;
 if(localShadowQueryExport!==undefined&&!['0','1'].includes(localShadowQueryExport))throw Error('Strict AIR_LOCAL_SHADOW_QUERIES flag required');
 const primarySkyQueryExport=process.env.AIR_PRIMARY_SKY_QUERIES;
 if(primarySkyQueryExport!==undefined&&!['0','1'].includes(primarySkyQueryExport))throw Error('Strict AIR_PRIMARY_SKY_QUERIES flag required');
-if(primarySkyQueryExport==='1'&&localShadowQueryExport==='1')throw Error('Primary sky and local shadow query exports are mutually exclusive');
+const primarySolarQueryExport=process.env.AIR_PRIMARY_SOLAR_QUERIES;
+if(primarySolarQueryExport!==undefined&&!['0','1'].includes(primarySolarQueryExport))throw Error('Strict AIR_PRIMARY_SOLAR_QUERIES flag required');
+if(primarySolarQueryExport==='1'&&primarySkyQueryExport!=='1')throw Error('Primary solar query export requires AIR_PRIMARY_SKY_QUERIES=1');
+if(primarySkyQueryExport==='1'&&localShadowQueryExport==='1'&&primarySolarQueryExport!=='1')
+  throw Error('Primary sky and local shadow query exports are mutually exclusive unless AIR_PRIMARY_SOLAR_QUERIES=1 is explicit');
 if(primarySkyQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))
   throw Error('Primary sky query export requires isolated --out-dir');
 if(localShadowQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))
@@ -236,6 +240,8 @@ const transportModules = [
   'shaders/webgpu/ray-direct-transport-builder.js',
   'shaders/webgpu/ray-direct-shadow-query-builder.js',
   'shaders/webgpu/ray-direct-sky-query-builder.js',
+  'shaders/webgpu/ray-direct-solar-query-builder.js',
+  'shaders/webgpu/ray-direct-query-composer.js',
   'shaders/webgpu/ray-glossy-transport-builder.js',
   'shaders/webgpu/ray-relief-directional.js',
 ];
@@ -377,10 +383,16 @@ for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
 const STAGE_CONTRACTS = [
   {
     id: 'direct',
-    stages: params => params.primarySkyQueries ? ctx.window.EngineDirectSkyQueryBuilder.getStageCatalog()
+    stages: params => params.primarySolarQueries
+      ? (params.localShadowQueries ? ctx.window.EngineDirectQueryComposer.getLocalStageCatalog()
+        : ctx.window.EngineDirectQueryComposer.getStageCatalog())
+      : params.primarySkyQueries ? ctx.window.EngineDirectSkyQueryBuilder.getStageCatalog()
       : params.localShadowQueries ? ctx.window.EngineDirectShadowQueryBuilder.getStageCatalog() : manifest.DIRECT_TRANSPORT_STAGES,
     build: (params = DEFAULT_PARAMS) => {
       const graph=manifest.buildDirectTransportWGSL(ray, { ...params });
+      if(params.primarySolarQueries)return params.localShadowQueries
+        ? ctx.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(graph)
+        : ctx.window.EngineDirectQueryComposer.composeSkySolarTransport(graph);
       if(params.primarySkyQueries)return ctx.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       return params.localShadowQueries?ctx.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph):graph;
     },
@@ -413,16 +425,22 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
-const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce)|direct-sky-(view-body|sun-prepare|sun-body|resolve))\.wgsl$/;
+const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce)|direct-sky-(view-body|sun-prepare|sun-body|resolve)|direct-solar-air-(prepare|body))\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
   if (contract.id === 'direct') {
     const resolved = { ...params,
-      ...(localShadowQueryExport==='1'&&params.primaryWater===false?{localShadowQueries:true}:{}),
+      ...(localShadowQueryExport==='1'&&primarySkyQueryExport!=='1'&&params.primaryWater===false?{localShadowQueries:true}:{}),
       proPrimarySkyMiss: params.worldGeometry === true && params.cooperativeAtmosphere !== true };
     if (primarySkyQueryExport === '1' && resolved.worldGeometry === true && resolved.primaryWater === false
         && resolved.cloudTransport === false && resolved.cooperativeAtmosphere !== true && resolved.proPrimarySkyMiss === true)
-      resolved.primarySkyQueries = true;
+      {
+        resolved.primarySkyQueries = true;
+        if (primarySolarQueryExport === '1') {
+          resolved.primarySolarQueries = true;
+          if (localShadowQueryExport === '1') resolved.localShadowQueries = true;
+        }
+      }
     return resolved;
   }
   return contract.id === 'glass' ? glassTransportParams(params) : { ...params };

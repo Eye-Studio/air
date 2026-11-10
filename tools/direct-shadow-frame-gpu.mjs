@@ -18,8 +18,9 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined'].includes(variant));
-  const retainedBaseline = ['sky','solar','combined'].includes(variant);
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined'].includes(variant));
+  const combinedPool=['combined','local-combined'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -47,7 +48,8 @@ export async function run([dawn, output, variant='canonical']) {
     ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'})
     :variant==='sky'?h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base)
     :variant==='solar'?h.window.EngineDirectSolarQueryBuilder.createSolarQueryDirectTransport(base)
-    :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base):laneGraph;
+    :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
+    :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base):laneGraph;
   const graphs=retainedBaseline?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
@@ -64,10 +66,10 @@ export async function run([dawn, output, variant='canonical']) {
   for(const [name,graph] of Object.entries(graphs))await save(name+'-manifest.json',graph.manifest);
   if(variant==='sky')await save('source-shaders__webgpu__ray-direct-sky-query-builder.js',
     await readFile(new URL('../shaders/webgpu/ray-direct-sky-query-builder.js',import.meta.url)));
-  if(variant==='solar'||variant==='combined'){
+  if(variant==='solar'||combinedPool){
     await save('source-shaders__webgpu__ray-direct-solar-query-builder.js',
       await readFile(new URL('../shaders/webgpu/ray-direct-solar-query-builder.js',import.meta.url)));
-    if(variant==='combined')for(const file of ['ray-direct-query-composer.js','ray-direct-sky-query-builder.js'])
+    if(combinedPool)for(const file of ['ray-direct-query-composer.js','ray-direct-sky-query-builder.js'])
       await save('source-shaders__webgpu__'+file,await readFile(new URL('../shaders/webgpu/'+file,import.meta.url)));
     for(const [file,code]of Object.entries(candidate.files)){
       const result=spawnSync(fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe',import.meta.url)),[],{input:code,encoding:'utf8'});
@@ -208,12 +210,12 @@ export async function run([dawn, output, variant='canonical']) {
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');
           }
-          if(variant==='sky'||variant==='combined')for(let i=0;i<64*height;i++){
+          if(variant==='sky'||combinedPool)for(let i=0;i<64*height;i++){
             const start=i*464;
             assert.equal(scratchBytes.readUInt32LE(start+32),0,'Sky query errors must remain zero');
             if(scratchBytes.readUInt32LE(start+28)===1)assert.equal(scratchBytes.readUInt32LE(start+24),2,'Sky record must be resolved');
           }
-          if(variant==='combined'){
+          if(combinedPool){
             let consumed=0;for(let i=0;i<64*height;i++)if(scratchBytes.readUInt32LE(i*464+20)===4)consumed++;
             assert.ok(consumed>100,'Reused surface solar slot must execute');
             if(sample===0)await save(`mode-${mode}-combined-scratch.bin`,scratchBytes);
@@ -240,10 +242,15 @@ export async function run([dawn, output, variant='canonical']) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
-      if(variant==='solar'||variant==='combined'){
+      if(variant==='solar'||combinedPool){
         const b=banks.candidate,controls=[];
         const stride=candidate.manifest.bytesPerPixel;
-        for(const omit of ['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(variant==='combined'?['directSkyResolve']:[])]){
+        if(variant==='local-combined'){
+          frame[14]=0;frame[35]=4;device.queue.writeBuffer(resources.get(0),0,frame);
+          await save('controls-frame.bin',frame);
+        }
+        for(const omit of ['directSolarAirPrepare','directSolarAirBody','directSolarLighting',...(combinedPool?['directSkyResolve']:[]),
+          ...(variant==='local-combined'?['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce','directLighting']:[])]){
           const stages=b.stages.filter(stage=>stage.id!==omit);
           // Capture this owner's scratch without changing the production owner.
           let scratch;
@@ -266,7 +273,7 @@ export async function run([dawn, output, variant='canonical']) {
           device.queue.submit([encoder.finish()]);const bytes=await readBuffer(read);
           let invalid=0;
           for(let i=0;i<inspectedPixels;i++){
-            if(variant==='combined'){
+            if(combinedPool){
               const start=i*stride;
               if(bytes.readUInt32LE(start+32)!==0||(bytes.readUInt32LE(start+28)===1&&bytes.readUInt32LE(start+24)!==2))invalid++;
             }else if(![1,4].includes(bytes.readUInt32LE(i*48+28)))invalid++;

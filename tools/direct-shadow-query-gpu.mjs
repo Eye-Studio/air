@@ -7,7 +7,8 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit'].includes(variant));
+assert.ok(['lit','unlit','lit-packed','unlit-packed'].includes(variant));
+const packed=variant.endsWith('-packed'),stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
   ? value : JSON.stringify(value, null, 2), { flag: 'wx' });
@@ -15,9 +16,11 @@ const h = await loadRayTransport('direct');
 vm.runInNewContext(await readFile(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8'), {window:h.window});
 const contracts = h.window.EngineWebGPUProPipelines.getProResourceContracts();
 const params = { maxSpheres:32,worldGeometry:true,globalRelief:false,orbitalGeometry:false,
-  primaryWater:false,lineLighting:variant==='lit',cloudTransport:false,pruneStageFunctions:false };
+  primaryWater:false,lineLighting:variant.startsWith('lit'),cloudTransport:false,pruneStageFunctions:packed,
+  ...(packed?{proPrimarySkyMiss:true}:{}) };
 const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
-const candidate = h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
+const candidate = packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
+  :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
 const cases = [0,1,1.5,2,2.5,3].map(mode=>({name:'mode-'+mode,mode,shadows:true,head:true,lines:3}));
@@ -40,7 +43,7 @@ cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
 await save('cases.json',cases);
 const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
 const report={scope:'Controlled synthetic primary hits, real local-light/shadow math; not full scene/relief/FPS acceptance',
-  lineLighting:params.lineLighting,errors:[],compiles:[],records:[]};
+  lineLighting:params.lineLighting,...(packed?{packed:true,stride}:{}),errors:[],compiles:[],records:[]};
 await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
  const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
  report.adapter=Object.fromEntries(['vendor','architecture','device','description'].map(k=>[k,adapter.info[k]]));
@@ -98,11 +101,12 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   const pipelines={};
   const codes={reference:h.window.EngineWgslModuleSelector.selectStageModuleSource(base.files['direct-lighting.wgsl'],'directMain')};
   for(const stage of candidate.manifest.stageCatalog.filter(s=>/Shadow|Lighting$/.test(s.id)&&s.id!=='directSolarLighting'))codes[stage.id]=candidate.files[stage.file];
-  const countLine='  let count = directStageRecords[recordIndex].sampleCount;';
+  const countField=packed?'skyExpected':'sampleCount';
+  const countLine=`  let count = directStageRecords[recordIndex].${countField};`;
   assert.equal(codes.directShadowReduce.split(countLine).length,2);
-  codes.invalidCount=codes.directShadowReduce.replace(countLine,'  directStageRecords[recordIndex].sampleCount = 6u;\n'+countLine);
+  codes.invalidCount=codes.directShadowReduce.replace(countLine,`  directStageRecords[recordIndex].${countField} = 6u;\n`+countLine);
   codes.invalidState=codes.directShadowReduce.replace(countLine,
-    '  if (directStageRecords[recordIndex].sampleCount > 0u) { directStageRecords[recordIndex].samples[0].state = 9u; }\n'+countLine);
+    `  if (directStageRecords[recordIndex].${countField} > 0u) { directStageRecords[recordIndex].${packed?'skyQueries':'samples'}[0].state = 9u; }\n`+countLine);
   for(const [name,code]of Object.entries(codes)){
     await save(name+'.wgsl',code);const start=performance.now();
     const module=device.createShaderModule({code});const info=await module.getCompilationInfo();
@@ -110,7 +114,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     pipelines[name]=await device.createComputePipelineAsync({layout:pipelineLayout,compute:{module,entryPoint:'directMain'}});
     report.compiles.push({name,ms:performance.now()-start});
   }
-  const buffers=[buffer(N*16,storage|GPUBufferUsage.COPY_SRC),buffer(N*240,storage|GPUBufferUsage.COPY_SRC)];
+  const buffers=[buffer(N*16,storage|GPUBufferUsage.COPY_SRC),buffer(N*stride,storage|GPUBufferUsage.COPY_SRC)];
   const groups=buffers.map(b=>device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:b}},{binding:1,resource:{buffer:tile}}]}));
   const reads=buffers.map(b=>buffer(b.size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST));
   for(const c of cases){
@@ -124,15 +128,16 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     else character.set([0,4.5,0,.45,0,6,0,0]);
     device.queue.writeBuffer(frameBuffer,0,frame);device.queue.writeBuffer(resources.get(7),0,character);
     await save(c.name+'-frame.bin',frame);await save(c.name+'-character.bin',character);
-    const initial=new Uint32Array(N*240/4).fill(0x7fc01234);
-    for(let i=0;i<N;i++){initial.fill(0,i*60,i*60+8);initial[i*60+3]=0x3f800000;initial[i*60+5]=0x3f800000;}
+    const words=stride/4,initial=new Uint32Array(N*words).fill(0x7fc01234);
+    for(let i=0;i<N;i++){initial.fill(0,i*words,i*words+(packed?10:8));initial[i*words+3]=0x3f800000;
+      if(!packed)initial[i*words+5]=0x3f800000;}
     device.queue.writeBuffer(buffers[0],0,new Uint8Array(N*16));device.queue.writeBuffer(buffers[1],0,initial);
     const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
     pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,effectsGroup);
     pass.setBindGroup(2,groups[0]);pass.setPipeline(pipelines.reference);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));
     pass.setBindGroup(2,groups[1]);
     let bodyPosition=0;
-    for(const id of [...candidate.manifest.executionStageIds.slice(1,-4),'directLighting']){
+    for(const id of candidate.manifest.executionStageIds.filter(id=>id.startsWith('directShadow')||id==='directLighting')){
       if(id==='directShadowPrepare')bodyPosition=0;
       if(id==='directShadowPrepare'&&c.omitPrepare)continue;
       if(id==='directShadowBody'){
@@ -149,9 +154,9 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     await save(c.name+'-reference.bin',raw[0]);await save(c.name+'-candidate.bin',raw[1]);
     let maxError=0,errors=0,positive=0;
     for(let i=0;i<N;i++){
-      if(raw[1].readUInt32LE(i*240+28)!==0)errors++;
+      if(raw[1].readUInt32LE(i*stride+(packed?32:28))!==0)errors++;
       for(let k=0;k<3;k++){
-        const a=raw[0].readFloatLE(i*16+k*4),b=raw[1].readFloatLE(i*240+k*4);
+        const a=raw[0].readFloatLE(i*16+k*4),b=raw[1].readFloatLE(i*stride+k*4);
         assert.ok(Number.isFinite(a)&&Number.isFinite(b));if(a>0)positive++;
         maxError=Math.max(maxError,Math.abs(a-b));
       }

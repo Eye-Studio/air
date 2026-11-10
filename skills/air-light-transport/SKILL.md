@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared local pool: ../../docs/direct-local-composition-2026-11-10.md.
+composeSkySolarLocalTransport keeps464B; lanes0..4 rays,5..9max distances,
+10..12positions store9visibilities. Kind2 local metadata differs from sky kind1.
+Preserve char/body order and unmodified direction/distance. Four body IDs share
+one pipeline.16full frames/33RGB cases exact; default/game/FPS/visibility OPEN.
+
 Composed sky/surface queries: ../../docs/direct-query-composition-2026-11-10.md.
 464B pool/slot0 reused only after sky resolve, ordinary receivers only. Eleven
 IDs/nine modules; three body IDs share exact code/layout and one compilation.

@@ -634,6 +634,11 @@ are dated evidence. Recheck actual code; do not revive a closed candidate from
 an old "Next" paragraph or turn an optional method into a default silently.
 
 ## Direct Query Candidates
+Shared local/sky/surface pool:
+`../docs/direct-local-composition-2026-11-10.md`.464B overlay,15IDs/12modules,
+one body pipeline for four IDs; browser opt-in and same-source native export,
+full/micro numeric proof. Solar visibility, ordinary activation and FPS open.
+
 Composed sky/surface graph and RHI opt-in:
 `../docs/direct-query-composition-2026-11-10.md`. Reuses464B/slot0 and one body
 pipeline, preserves original shading; full Direct numeric proof, not startup/FPS.

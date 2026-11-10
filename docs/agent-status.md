@@ -1,5 +1,34 @@
 # Current Agent Handoff
 
+## Shared Local/Sky/Surface Pool
+
+Previous turn PROGRESS:2bf16cc34 pushed composition. Current shared local
+integration: docs/direct-local-composition-2026-11-10.md.15IDs/12modules,
+16/56ordered dispatches, one464B pool; four body IDs share actual pipeline.
+Lanes0..4rays,5..9distances,10..12visibility9; local kind2 vs sky/surface1.
+Headlamp char-before-body/line body-before-char preserved. Never derive source
+distance/direction again from biased origins. Metadata/race/error gates explicit.
+Full child3504 exit0/51.804s;16outputs exact,9omission controls reject. Local
+children16336/24452 exit0;33RGB-F32 exact/11negative cases. Earlier3816 exit1
+exposed error-sentinel collision;34096 exit1 beforeGPU unpruned source. Both
+rejected receipts in archive24053191B SHA b953b510fa8f4beb6239fa94bf24ec901c427f301625ffe82f1f5bef9cbb47ce.
+Final focused12PASS, all15Naga modules; native worker3PASS/60actual Naga modules.
+Huygens/Noether CLOSED. Strict native solar flag+sky flag, all3 for local composer,
+isolated named clear profiles ONLY. Default/stock exports unchanged. RHI same3
+flags opt-in; cloud remains canonical16B/5stages, old local-only still supported.
+All defaults OFF: game/native window NOT activated; no selected dist/build/deploy.
+Full root6353/6315PASS/38skip/0fail313.15s;48231 terminal. Legacy/native source
+regressions17PASS, fixture regenerated with immutable before hashes. AssemblyPASS.
+Offline gl-native check PASS15.61s/58existing warnings;29258 terminal exit0,
+default exports not candidate window. No Node generation tests overlapped it.
+Fresh currentGPU70%1080MHz/P3 (separate Chrome31816 3D counter28.69%). Chrome
+identity rechecked, MUST remain open. Do not reuse old idle assumptions or call
+these contended timestamps FPS acceptance. No live owned GPU/test/worker job.
+Current local color35ms/bodyshared11.8s; solar visibility22.5s still heavy.
+Next: solar visibility into SAME pool/root module, then full-frame/memory cost
+and ordinary startup gate. Do NOT create disconnected approximations or repeat
+passed full/controlled probes unchanged. Full original goal remains ACTIVE.
+
 ## Shared Sky And Surface Pool, Explicit RHI Opt-in
 
 Previous turn PROGRESS:56338f11e pushed isolated solar split. Current composer

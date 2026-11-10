@@ -18,7 +18,7 @@ test('native Direct admission requires explicit world and non-cooperative atmosp
   assert.ok(build, 'actual Direct contract builder');
   const resolve = vm.runInNewContext(`(${build[0]})`, {
     DEFAULT_PARAMS: { worldGeometry: true }, ray: {}, localShadowQueryExport:undefined,
-    primarySkyQueryExport: undefined,
+    primarySkyQueryExport: undefined, primarySolarQueryExport: undefined,
     glassTransportParams: params => params,
   });
   const invoke = params => resolve({ id: 'direct' }, params);
