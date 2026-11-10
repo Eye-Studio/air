@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rejected solar shell demand: docs/solar-shell-demand-rejected-2026-11-10.md.
+Identical canonical shell prefix preserves resident terrain, but genuinev3
+paired daytime cores regress17-18%.512raw timestamps/sourcepairs retained;
+large physical readbacks omitted. Tools-only CLOSED, no runtime/deploy change.
+
 Shared zero-source runtime: docs/sunless-runtime-integration-2026-11-10.md.
 Browser/native register one policy; scalar extinction preserved. Fullroot/
 selected/Cargo pass,12actualselected source matches, clean3eefe06a5 LAN verified.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rejected shell prefix: ../../docs/solar-shell-demand-rejected-2026-11-10.md.
+Skipping global/header work outside IDENTICAL canonical shell while retaining
+resident terrain was correct in the realv3 frame, but made matched daytime core
+17-18% slower. Source parked in tools/candidates; temporary harness flag removed.
+No unchanged wrapper/validation-hoist or shell-padding retry, runtime or deploy.
+
 Zero-source shared integration: ../../docs/sunless-runtime-integration-2026-11-10.md.
 One ESM policy registered by browser/native, after RGB.12selected source modules
 equal executed GPU candidate; full root/selected tests and native Cargo pass.

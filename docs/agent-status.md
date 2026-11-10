@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Solar Shell Prefix Rejected
+
+Latest docs/solar-shell-demand-rejected-2026-11-10.md. NEW source-level prefix
+targets wrapper/header cost outside SAMEcanonical shells, preserves resident
+terrain/fullfallback, no qualityreduction. Pascal reviewclosed/no sourceblocker;
+oneactualSolar NagaPASS. Child13004/session62958 terminal0/138.401s/errors0:
+truev3/fusion/4m/512x320 selectedclean74d4d04ed runtime3eefe06a5 Sun36. Paired
+resident14.680064->17.334272ms(+18.08%), relief14.614528->17.104896(+17.04%).
+Maxdrift1.159%, Solar5.439->7.799/5.374->7.733ms. CostFAIL/CLOSED. No new
+parameter/padding/validation-hoist retries. Source parkedTOOLS-only; temporary
+harnessflag/import removed. Bounded835198Bgzip retains512rawticks/sources/
+metadata, largephysicalbuffers explicitlyomitted/notindependentlyrequalified.
+5focusedtestsPASS; initialnewtestsyntax corrected/noGPUrerun. No application
+source/selectedmain/local/public change, no build/deploy/Telegram. All owned
+jobs/agents terminal. Published3eefe06a5 remainslastacceptedruntime. Fullgoal/
+daytimeFPS/userimage/nativeMetal remainOPEN.
+
 ## Zero-Source Shared Runtime Integration
 
 Latest docs/sunless-runtime-integration-2026-11-10.md. registerSunlessAtmosphere
