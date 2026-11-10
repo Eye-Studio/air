@@ -10,6 +10,13 @@ small radii, omitted stages/Z truncation/stale completed records. A forged-state
 test must update its blob hash to exercise protocol checks beyond authentication.
 Controlled bitexact images are not ordinary host/FPS or application startup.
 
+Storage B proof: ../../docs/direct-query-storage-2026-11-10.md. Three actual
+GPUjobs:56fullviews,21Sunpositives/6negative,15Skycases/6negative,maxULP0. Preserve
+7280disabledSun poisonwords and all561pixels/errorcontrol. Skycaptures poison
+scratch EXCEPT stale-seed control. Aline32 is inherited, not newGPU. Archives
+verify captured sources; working-tree equivalence belongs to separate tests.
+Hard/soft budgetPASS,analytic/offFAIL; no default/deploy/gameFPS acceptance.
+
 Initialization proof: ../../docs/direct-query-initialization-2026-11-10.md.
 Original5stage baseline,56exactframes/26linepositives/6negative cases; .039/.04/
 .041 poison witnesses0/68/0. Verify raworigin/direction/distance NaNbits alongside

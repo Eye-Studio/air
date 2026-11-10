@@ -115,7 +115,7 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
         assert.equal(direct.params.primarySolarQueries, true);
         assert.equal(direct.params.localShadowQueries, name === 'local' ? true : undefined);
         const base = shared.manifest.buildDirectTransportWGSL(shared.ray, direct.params);
-        const expected = name === 'local' ? composer.optimizeClearQueryInitialization(composer.composeClearDirectTransport(base))
+        const expected = name === 'local' ? composer.composeOptimizedClearDirectTransport(base)
           : composer.composeSkySolarTransport(base);
         const catalog = name === 'local' ? composer.getClearStageCatalog() : composer.getStageCatalog();
         assert.deepEqual(direct.manifest, plain(expected.manifest));

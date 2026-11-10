@@ -7,9 +7,9 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init'].includes(variant));
-const sun=variant==='sun-packed';
-const initPolicy=variant==='lit-init',demandPolicy=variant==='lit-demand'||initPolicy,depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy,stride=packed?464:240;
+assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init','sun-storage'].includes(variant));
+const sun=variant==='sun-packed'||variant==='sun-storage',storagePolicy=variant==='sun-storage';
+const initPolicy=variant==='lit-init',demandPolicy=variant==='lit-demand'||initPolicy,depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy||storagePolicy,stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
   ? value : JSON.stringify(value, null, 2), { flag: 'wx' });
@@ -23,7 +23,8 @@ const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
 const unoptimized = sun||depthPolicy?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
   :packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
   :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
-const candidate=initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
+const candidate=storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
+  :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
 const cases = (sun?[0,.5,1,1.5,2,2.5,3]:[0,1,1.5,2,2.5,3]).map(mode=>({name:'mode-'+mode,mode,shadows:true,head:!sun,lines:sun?0:3}));

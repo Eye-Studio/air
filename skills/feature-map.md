@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary/Sun query initialization: docs/direct-query-storage-2026-11-10.md. Shared
+runtime factory applies A+B; no physical ABI/sample changes.3actualGPUjobs cover
+full56/Sun21/Sky15+12negatives, NaNdata and small-radius/atmosphere boundaries;
+local32explicitlyinherited. Originalcost stillfails2modes. Next no-op phase/
+barrier/coalescing audit; no production/native-window performance claim.
+
 Local initialization compiler pass: docs/direct-query-initialization-2026-11-10.md.
 Shared browser/native export removes180Bsource-level reset stores/pixel/emitter
 without changing layout/math.56exactoriginal-comparison frames and near.04raw

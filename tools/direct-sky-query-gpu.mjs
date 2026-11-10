@@ -10,7 +10,9 @@ import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {spawnSync} from 'node:child_process';
 
-export async function run([dawn,destination,referenceFolder]) {
+export async function run([dawn,destination,referenceFolder,variant='sky']) {
+  assert.ok(['sky','storage'].includes(variant));
+  const storagePolicy=variant==='storage';if(storagePolicy)assert.ok(referenceFolder);
   const out=resolve(destination);await mkdir(out);
   const pins={},save=async(name,value)=>{
     const bytes=typeof value==='string'?Buffer.from(value):ArrayBuffer.isView(value)
@@ -24,7 +26,8 @@ export async function run([dawn,destination,referenceFolder]) {
   const h=await loadRayTransport('direct');
   const params=JSON.parse(raw('direct-params.json'));
   const base=h.manifest.buildDirectTransportWGSL(h.ray,params);
-  const candidate=h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base);
+  const candidate=storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
+    :h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base);
   let reference=null;
   if(referenceFolder){
     const root=resolve(referenceFolder),report=JSON.parse(await readFile(join(root,'report.json')));
@@ -34,7 +37,7 @@ export async function run([dawn,destination,referenceFolder]) {
       const bytes=await readFile(join(root,name));assert.equal(bytes.length,pin.bytes);
       assert.equal(createHash('sha256').update(bytes).digest('hex'),pin.sha256,name);
     }
-    for(const [file,code]of Object.entries(candidate.files))
+    if(!storagePolicy)for(const [file,code]of Object.entries(candidate.files))
       assert.equal(code,await readFile(join(root,'assembled-'+file),'utf8'));
     assert.equal(base.files['direct-prepare.wgsl'],await readFile(join(root,'baseline-directPrepare.wgsl'),'utf8'));
     reference={root,report};await save('reference-report.json',report);await save('reference-owner.json',owner);
@@ -45,6 +48,8 @@ export async function run([dawn,destination,referenceFolder]) {
   for(const path of ['tools/direct-sky-query-gpu.mjs','shaders/webgpu/ray-direct-sky-query-builder.js',
     'rhi/webgpu-glass-transport.js','rhi/glass-transport-plan.js'])
     await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
+  if(storagePolicy)await save('source-shaders__webgpu__ray-direct-query-composer.js',
+    await readFile(new URL('../shaders/webgpu/ray-direct-query-composer.js',import.meta.url)));
   await save('contracts.json',contracts);await save('params.json',params);await save('manifest.json',candidate.manifest);
   const nativeValidator=resolve('native/target/debug/wgsl-validate.exe'),naga=[];
   for(const [file,code]of Object.entries(candidate.files)){
@@ -118,8 +123,10 @@ export async function run([dawn,destination,referenceFolder]) {
       const pipelineLayouts=Object.fromEntries(['write','read'].map(key=>[key,device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layouts[key]]})]));
       context.GPUBufferUsage=GPUBufferUsage;
       for(const file of ['glass-transport-plan.js','webgpu-glass-transport.js'])vm.runInNewContext(await readFile(new URL('../rhi/'+file,import.meta.url),'utf8'),context);
-      const catalog=h.window.EngineDirectSkyQueryBuilder.getStageCatalog();
-      const skyStages=catalog.filter(s=>!['directLighting','directSolarVisibility','directSolarLighting'].includes(s.id));
+      const catalog=storagePolicy?candidate.manifest.stageCatalog:h.window.EngineDirectSkyQueryBuilder.getStageCatalog();
+      const skyStages=storagePolicy?catalog.filter(s=>['directPrepare','directSkyViewBody','directSkySunPrepare',
+        'directSkySunBody','directSkyResolve','directCompose'].includes(s.id))
+        :catalog.filter(s=>!['directLighting','directSolarVisibility','directSolarLighting'].includes(s.id));
       const baseStages=h.manifest.DIRECT_TRANSPORT_STAGES.filter(s=>['directPrepare','directCompose'].includes(s.id));
       const banks={};
       const createOwner=(name,graph,stages,pipelines)=>{
@@ -130,7 +137,8 @@ export async function run([dawn,destination,referenceFolder]) {
         const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:host,layouts,recordStride:graph.manifest.bytesPerPixel,
           targetWidth:W,targetHeight:H,stages,label:'direct',preferredTileEdge:128});owners.push(owner);
         const read=buffer(scratch.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
-        return{name,owner,graph,stages,pipelines,scratch,read};
+        const scratchPoison=storagePolicy?buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC):null;
+        return{name,owner,graph,stages,pipelines,scratch,read,scratchPoison};
       };
       const variants=reference?[['candidate',candidate,skyStages]]:[['baseline',base,baseStages],['candidate',candidate,skyStages]];
       for(const [name,graph,stages]of variants){
@@ -139,8 +147,9 @@ export async function run([dawn,destination,referenceFolder]) {
       }
       const pitch=Math.ceil(W*8/256)*256,read=buffer(pitch*H,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
       const poison=buffer(new Uint16Array(pitch*H/2).fill(0x7e00),GPUBufferUsage.COPY_SRC);
-      const capture=async b=>{
+      const capture=async(b,preserveState=false)=>{
         b.owner.beginFrame();const encoder=device.createCommandEncoder();
+        if(b.scratchPoison&&!preserveState)encoder.copyBufferToBuffer(b.scratchPoison,0,b.scratch,0,b.scratch.size);
         encoder.copyBufferToTexture({buffer:poison,bytesPerRow:pitch},{texture:targets.get(4)},[W,H]);
         b.owner.encode(encoder,b.pipelines,sceneGroup,effectsGroup,W,H,0);
         encoder.copyTextureToBuffer({texture:targets.get(4)},{buffer:read,bytesPerRow:pitch},[W,H]);
@@ -203,7 +212,7 @@ export async function run([dawn,destination,referenceFolder]) {
         const stages=skyStages.filter(s=>s.id!==c.omit).map(s=>c.truncated&&s.id==='directSkySunBody'?{...s,workgroupsZ:1}:s);
         const bad=createOwner(c.name,candidate,stages,banks.candidate.pipelines);
         if(c.stale){const seed=await capture(banks.candidate);device.queue.writeBuffer(bad.scratch,0,seed.state);await save('negative-'+c.name+'-seed.bin',seed.state);}
-        const result=await capture(bad);let invalid=0;
+        const result=await capture(bad,c.stale);let invalid=0;
         for(let pixel=0;pixel<N;pixel++)if(result.state.readUInt32LE(pixel*464+32)!==0||result.state.readUInt32LE(pixel*464+24)!==2)invalid++;
         assert.equal(invalid,N,c.name+' must not look completed');
         await save('negative-'+c.name+'-output.bin',result.bytes);await save('negative-'+c.name+'-scratch.bin',result.state);
@@ -218,6 +227,7 @@ export async function run([dawn,destination,referenceFolder]) {
     }
   });
   assert.deepEqual(errors,[]);await save('report.json',{passed:true,scope:'Controlled primary sky preparation only, not full Direct/game/FPS',
+    ...(storagePolicy?{variant:'storage'}:{}),
     referenceKind:reference?'Retained canonical pixels; exact packets/sources authenticated':'Canonical GPU stages in this process',
     width:W,height:H,compiles,records,errors,pins,tolerance:'At most one positive F16 output ULP, alpha exact; no performance claim'});
 }

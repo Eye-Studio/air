@@ -6,7 +6,7 @@ import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 
 const [dawn,destination,variant='solar']=process.argv.slice(2);
 assert.ok(dawn&&destination,'Expected Dawn module and fresh output directory');
-assert.ok(['solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost'].includes(variant),'Explicit solar/combined variant required');
+assert.ok(['solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost'].includes(variant),'Explicit solar/combined variant required');
 const out=resolve(destination),logs={stdout:[],stderr:[]};
 await mkdir(out);
 const result=await runOwnedProcess(process.execPath,

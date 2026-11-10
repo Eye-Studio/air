@@ -478,6 +478,45 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
       optionalStageIds:Object.freeze(['directShadowBody','directShadowCharacter']),
       sourceByOccurrence:Object.freeze(sourceByOccurrence)});
   }
+  function optimizeClearQueryStorageInitialization(graph) {
+    if (!getQueryDispatchRules(graph?.manifest) || graph.manifest.localQueryInitialization?.version !== 1
+        || graph.manifest.localQueryInitialization.resetSamples !== false || graph.manifest.queryStorageInitialization)
+      throw Error('Unsupported Direct query storage initialization policy');
+    const primaryFile = 'direct-prepare.wgsl',sunFile = 'direct-sun-shadow-prepare.wgsl';
+    const primary = graph.files[primaryFile],sun = graph.files[sunFile];
+    const body = graph.files['direct-sky-view-body.wgsl'],character = graph.files['direct-sun-shadow-character.wgsl'];
+    const sunStart = body?.indexOf('  } else if (directStageRecords[recordIndex].skyActive == 3u) {');
+    const sunEnd = body?.indexOf('  } else if (phase == 0u)',sunStart);
+    if (!(sunStart >= 0 && sunEnd > sunStart)) throw Error('Direct query storage guard changed');
+    const sunBody = body.slice(sunStart,sunEnd);
+    for (const [source,guard] of [[primary,'directStageRecords[recordIndex].skyQueries[0].origin = uCamPos() + localUp * SURFACE_RAY_BIAS;'],
+      [body,'if (lane != 0u || directStageRecords[recordIndex].skyViewReady != 1u) { return; }'],
+      [graph.files['direct-sky-sun-prepare.wgsl'],'for (var i = 0u; i < 13u; i++) { directStageRecords[recordIndex].skyQueries[i] = DirectSkyQuery(); }'],
+      [sun,'directStageRecords[directSunRecord].skyQueries[lane] = DirectSkyQuery(origin, 0.0, direction, state);'],
+      [sun,'  directStageRecords[recordIndex].skyExpected = 0u;'],
+      [sunBody,'lane >= directStageRecords[recordIndex].skyExpected || lane >= 10u'],
+      [sunBody,'directStageRecords[recordIndex].skyQueries[lane].state != 2u) { return; }'],
+      [character,'lane >= directStageRecords[recordIndex].skyExpected || lane >= select(5u, 10u, sunQuery)'],
+      [character,'  if (sample.state != 3u) { return; }']]) {
+      if (typeof source !== 'string' || !source.includes(guard)) throw Error('Direct query storage guard changed');
+    }
+    const initial = `  directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0,
+    -1.0, select(2u, 1u, viewPending), 0u, skyRequested, 0u, 0u, array<DirectSkyQuery, 13>());`;
+    const metadata = `  directStageRecords[recordIndex].color = color;
+  directStageRecords[recordIndex].solarVisibility = 1.0;
+  directStageRecords[recordIndex].skyViewRoot = -1.0;
+  directStageRecords[recordIndex].skyViewReady = select(2u, 1u, viewPending);
+  directStageRecords[recordIndex].skyPhase = 0u;
+  directStageRecords[recordIndex].skyActive = skyRequested;
+  directStageRecords[recordIndex].skyError = 0u;
+  directStageRecords[recordIndex].skyExpected = 0u;`;
+    const sunReset = '  for (var lane = 0u; lane < 10u; lane++) { directStageRecords[recordIndex].skyQueries[lane] = DirectSkyQuery(); }';
+    return {...graph,files:{...graph.files,[primaryFile]:once(primary,initial,metadata),[sunFile]:once(sun,sunReset,'')},
+      manifest:{...graph.manifest,queryStorageInitialization:Object.freeze({version:1,primaryQueries:false,sunQueries:false})}};
+  }
+  function composeOptimizedClearDirectTransport(base) {
+    return optimizeClearQueryStorageInitialization(optimizeClearQueryInitialization(composeClearDirectTransport(base)));
+  }
   function resolveQueryDispatchMask(rules, demand) {
     if (!rules || !demand || typeof demand !== 'object') return null;
     const finiteF32 = value => typeof value === 'number' && Number.isFinite(value)
@@ -493,5 +532,5 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
   }
   window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,
     composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths,getQueryDemandRules,resolveQueryDispatchMask,
-    optimizeClearQueryInitialization};
+    optimizeClearQueryInitialization,optimizeClearQueryStorageInitialization,composeOptimizedClearDirectTransport};
 })();

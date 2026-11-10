@@ -1,5 +1,42 @@
 # Current Agent Handoff
 
+## Primary/Sun Bulk Clears Removed: Two Cost Modes Still Fail
+
+Previous turn PROGRESS:318c60b0a pushed localAreset pass. Current B milestone
+docs/direct-query-storage-2026-11-10.md. Shared composeOptimizedClearDirectTransport
+runtime factory = clear+A+B, used by RHI/nativeisolatedexport. B changes2leaves:
+primary whole13slot initialization ->8exactmetadatawrites; directionalSun10slot
+clear removed. localAunchanged. SAME464B ABI/catalog/order/samples/flags.
+SKYsunprepare13clear retained; biasedsmallbodyquery0origin stillwritten.
+Metadata queryStorageInitialization={version:1,primaryQueries:false,sunQueries:false}.
+Sartre34newtests/25mutations PASS; A+B58PASS/all18Naga; nativehost11PASS/72Naga.
+FullGPU29360/session70197 exit0/151.040s: ORIGINAL5stage vsB,56exactviews7modes.
+Medians hard2.425->2.654PASS,soft3.342->3.703PASS,analytic1.278->2.294FAIL,
+off.688->1.147FAIL. DO NOT promote or claimFPSfix. Chrome/tabs MUST stay untouched
+(explicit NO to puttingGROUNDmenus). No isolated/cold-cache claims.
+Sun34308 exit0/2.444s:21F32exact/6negative;7280disabledquerywordsremainrawNaN,
+body witness14. Sky25184/session59166 exit0/10.256s:15casesmaxULP0 inclsmall
+radius/night/atmosboundaries+6controls each561invalid. Everycapturepoisons
+scratch EXCEPT stale control explicitlyretains validseed.18Nagamodules.
+Aline32 proof inherited from immutableAarchive, NOT rerun:5captured fullLocal
+kernels matchAfullbytes; previous26positive/6negative poisonproof kept. Verifier
+MUST use CAPTURED not workingtree sources; coordinator removed currentloader
+dependency from archivalvalidation. Separate currentfactory/source test exists.
+Archive19275262B SHA26984190bb67ca190bf07cf47f37c188aca213b2aa47994296b83466cd6da50b.
+Newaggregate checksfull/Sun/Sky source/input/rawoutput/error/poison/stale/Naga
+receipts; old3archive suites12PASS. Focused42PASS. Sartre CLOSED/alljobs terminal.
+Root6478/6440PASS/38skip/0fail344.380s,42327 terminal exit0; thenserialoffline
+gl-nativePASS15.61s/58existing warnings,99339 exit0. AssemblyPASS. All3defaults
+stillOFF/nativewindowOPEN. Publicselectedb522636f7 unchanged,no build/deploy.
+Full original goal ACTIVE. NEXT audit PROVABLY EMPTY query dispatches/barriers:
+headlamp FIRSTbody neverseesstate2(initialstate3/1); line SECONDbody neversees2
+(char returns4forline); analyticSunbody neversees2(canonicalhasno bodycall);
+SkyViewBodylargeF32radius>1 has viewReady2 so returns. These are sourceobservations
+NOT implemented/accepted masks. Any next optimization needs exact F32mode/radius
+and source-state contracts, keep producer/reducer/ambient/emission/error gates.
+If whole-cost stillfails consider ordered per-ray query fusion/coalescing rather
+than endless standalonepass additions. No unverified proxy lighting shortcuts.
+
 ## Local Reset Stores Removed, Original Cost Still Rejected
 
 Previous turn PROGRESS:67df3bb77 pushed source-demand masking. Current milestone

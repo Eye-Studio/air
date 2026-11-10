@@ -12,6 +12,7 @@ const MODES = [0, .5, 1.5, 2, 2.5, 3, -1];
 const BANKS = ['baseline', 'candidate'];
 const ORIGINAL_SHA = '2fcb5cfa7e16a988d2be72c320f8ca9eb1a2ca15af830fdd2fa247cee7071810';
 const DEMAND_SHA = '79950fc97de950620fe032759991e912f29291d4148ac2003532de95a35edc81';
+const INHERITED_LOCAL_SHA = 'a7a1f6e5e1d5c004886ec0627d20aa31bf06597e7eca5032290aeb2482b5b24b';
 const CANONICAL = ['directPrepare', 'directLighting', 'directSolarVisibility', 'directSolarLighting', 'directCompose'];
 const LOCAL_RESET = '  for (var i = 0u; i < 5u; i++) { directLocalStoreSample(recordIndex, i, DirectShadowSample()); }';
 const SCHEDULE = ['directPrepare', 'directSkyViewBody', 'directSkySunPrepare', 'directSkySunBody',
@@ -25,6 +26,18 @@ const launched = dispatches => dispatches.reduce((sum, [x, y, z]) => sum + x * y
 async function priorDemandEvidence() {
   const bytes = await readFile(new URL('../docs/evidence/direct-query-demand-20261110/qualification.zip', import.meta.url));
   assert.equal(sha(bytes), DEMAND_SHA);
+  const blobs = unzipSync(bytes), index = JSON.parse(Buffer.from(blobs['index.json']));
+  return key => {
+    const pin = index.entries[key]; assert.ok(pin, key);
+    const data = Buffer.from(blobs['blobs/' + pin.sha256]);
+    assert.equal(data.length, pin.bytes); assert.equal(sha(data), pin.sha256);
+    return data;
+  };
+}
+
+async function inheritedLocalEvidence() {
+  const bytes = await readFile(new URL('../docs/evidence/direct-query-initialization-20261110/qualification.zip', import.meta.url));
+  assert.equal(sha(bytes), INHERITED_LOCAL_SHA);
   const blobs = unzipSync(bytes), index = JSON.parse(Buffer.from(blobs['index.json']));
   return key => {
     const pin = index.entries[key]; assert.ok(pin, key);
@@ -73,18 +86,39 @@ function verifyLocalConsumers(files) {
   assert.doesNotMatch(reducer, /directLocalLoad\(|\.(?:origin|position|distance|root)\b/);
 }
 
-function verifyInitializationManifest(candidate, previous) {
-  const {localQueryInitialization, ...rest} = candidate;
+function verifyInitializationManifest(candidate, previous, storage = false) {
+  const {localQueryInitialization, ...remaining} = candidate;
   assert.deepEqual(localQueryInitialization, {version:1, resetSamples:false});
-  assert.deepEqual(rest, previous, 'Initialization changed another manifest field');
+  if (storage) {
+    const {queryStorageInitialization, ...rest} = remaining;
+    assert.deepEqual(queryStorageInitialization, {version:1, primaryQueries:false, sunQueries:false});
+    assert.deepEqual(rest, previous, 'Storage initialization changed another manifest field');
+  } else assert.deepEqual(remaining, previous, 'Initialization changed another manifest field');
 }
 
-function verifyInitializationShader(id, actual, previous) {
+function verifyInitializationShader(id, actual, previous, storage = false) {
   const source = previous.toString();
   if (id === 'directShadowPrepare') {
     assert.equal(LOCAL_RESET.length, 97);
     assert.equal(source.split(LOCAL_RESET).length, 2);
     assert.equal(actual.toString(), source.replace(LOCAL_RESET, ''), 'Only the exact local reset may change');
+  } else if (storage && id === 'directPrepare') {
+    const initial = `  directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0,
+    -1.0, select(2u, 1u, viewPending), 0u, skyRequested, 0u, 0u, array<DirectSkyQuery, 13>());`;
+    const metadata = `  directStageRecords[recordIndex].color = color;
+  directStageRecords[recordIndex].solarVisibility = 1.0;
+  directStageRecords[recordIndex].skyViewRoot = -1.0;
+  directStageRecords[recordIndex].skyViewReady = select(2u, 1u, viewPending);
+  directStageRecords[recordIndex].skyPhase = 0u;
+  directStageRecords[recordIndex].skyActive = skyRequested;
+  directStageRecords[recordIndex].skyError = 0u;
+  directStageRecords[recordIndex].skyExpected = 0u;`;
+    assert.equal(source.split(initial).length, 2);
+    assert.equal(actual.toString(), source.replace(initial, metadata), 'Only the exact primary metadata initialization may change');
+  } else if (storage && id === 'directSunShadowPrepare') {
+    const reset = '  for (var lane = 0u; lane < 10u; lane++) { directStageRecords[recordIndex].skyQueries[lane] = DirectSkyQuery(); }';
+    assert.equal(source.split(reset).length, 2);
+    assert.equal(actual.toString(), source.replace(reset, ''), 'Only the exact Sun query reset may change');
   } else assert.deepEqual(actual, previous, 'Initialization changed shader: ' + id);
 }
 
@@ -271,8 +305,9 @@ export async function verifyQueryDepthEvidence(read) {
   const owner = JSON.parse(await read('owner.json'));
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   const report = JSON.parse(await read('probe/report.json'));
-  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost'].includes(report.variant)); assert.equal(report.passed, true);
-  const initialization = report.variant === 'directional-init-cost';
+  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost', 'directional-storage-cost'].includes(report.variant)); assert.equal(report.passed, true);
+  const storage = report.variant === 'directional-storage-cost';
+  const initialization = report.variant === 'directional-init-cost' || storage;
   const demand = report.variant === 'directional-demand' || initialization;
   const previousDemand = initialization ? await priorDemandEvidence() : null;
   assert.deepEqual(report.errors, []); assert.equal(report.width, 320); assert.equal(report.height, 192);
@@ -302,7 +337,7 @@ export async function verifyQueryDepthEvidence(read) {
   const baseline = json('baseline-manifest.json'), candidate = json('candidate-manifest.json');
   if (initialization) {
     assert.deepEqual(baseline, JSON.parse(Buffer.from(original['baseline-manifest.json'])));
-    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')));
+    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')), storage);
     assert.equal(baseline.bytesPerPixel, 16);
     assert.equal(baseline.stages.length, 5);
     for (const id of CANONICAL)
@@ -327,7 +362,7 @@ export async function verifyQueryDepthEvidence(read) {
       : get('baseline-' + stage.id + '.wgsl');
     assert.ok(bytes.length > 0);
     const actual = get('candidate-' + stage.id + '.wgsl');
-    if (initialization) verifyInitializationShader(stage.id, actual, bytes);
+    if (initialization) verifyInitializationShader(stage.id, actual, bytes, storage);
     else assert.deepEqual(actual, bytes, 'Shader changed: ' + stage.id);
     candidateSources[stage.id] = actual.toString();
     shaderHashes[stage.id] = sha(actual);
@@ -444,8 +479,20 @@ export async function verifyQueryDepthEvidence(read) {
     assert.ok(Number.isFinite(totalMs) && totalMs > 0);
     return { ...profile, totalMs };
   });
-  const line = await verifyLineEvidence(read, demand ? policy : null, previousDemand);
+  let lineRead = read;
+  if (storage) {
+    const inherited = await inheritedLocalEvidence();
+    const localStages = candidate.stageCatalog.filter(stage => stage.id.startsWith('directShadow') || stage.id === 'directLighting');
+    assert.equal(localStages.length, 5);
+    for (const stage of localStages)
+      assert.equal(candidateSources[stage.id], inherited('probe/candidate-' + stage.id + '.wgsl').toString(),
+        'Captured local kernel differs from inherited A evidence: ' + stage.id);
+    lineRead = key => inherited(key);
+  }
+  const line = await verifyLineEvidence(lineRead, demand ? policy : null, previousDemand);
   return { variant: report.variant, records: 56, canonicalSha256: ORIGINAL_SHA, shaderHashes, line,
+    ...(storage ? {inheritedLocalEvidenceSha256:INHERITED_LOCAL_SHA,
+      localEvidenceScope:'Inherited A-pass line32 GPU evidence; five captured full-frame local kernels byte-exact, not a new line GPU execution'} : {}),
     ...(initialization ? {previousDemandSha256:DEMAND_SHA, baselineSchedule:CANONICAL} : {}),
     schedule: SCHEDULE, dispatchesPerRecord: demand ? { baseline: initialization ? 10 : 38, candidate: { default: 38, noSource: 32 } } : 38,
     modes, witnesses, headlampWitnessChannels,

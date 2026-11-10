@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary/Sun storage pass: ../../docs/direct-query-storage-2026-11-10.md. Whole
+13query init replaced with8metadata writes; directional10reset removed. SKY
+13reset MUST remain for partial scatter; phase0 small-bodyorigin stillwritten.
+Actual15Skycases/6bad schedules and21SunF32cases/6bad controls; disabledSun7280
+poison words preserved.56fullviews exact; inherited local32 proof explicit.
+
 Reset-free local compile pass: ../../docs/direct-query-initialization-2026-11-10.md.
 optimizeClearQueryInitialization removes ONLY five reset stores, retaining
 count0/factor/phase/cursor/error/visibility. Live rays fully stored; state4near

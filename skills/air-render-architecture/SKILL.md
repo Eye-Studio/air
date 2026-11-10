@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Storage initialization pass: ../../docs/direct-query-storage-2026-11-10.md.
+composeOptimizedClearDirectTransport is browser/native shared runtime entry;
+after A, B writes only8metadata fields and removes10Sun resets. Preserve biased
+small-body origin/readiness and SKY13reset before partial scatter preparation.
+Same464B ABI/cat/order; exact2newleaves, older factories/proofs unchanged.
+Source-level736Bstore removal is NOT measured bandwidth; cost stillfails2modes.
+
 Local initialization pass: ../../docs/direct-query-initialization-2026-11-10.md.
 Browser/native isolated assembly invokes optimizeClearQueryInitialization AFTER
 clear composition. Only one leaf/reset loop changes, same464B ABI/catalog/order;
