@@ -1,0 +1,70 @@
+{
+  "revision": "9d1f8d7a09dd9322659c51d841b6f534c868b9b5",
+  "files": [
+    {
+      "path": "landing.d91d546fd2.js",
+      "bytes": 14603,
+      "sha256": "d91d546fd2449c4fa7171b871c38b31ce317b3e0a6c5c75e043bf5f678f0783a"
+    },
+    {
+      "path": "landing.00c6d53919.css",
+      "bytes": 11554,
+      "sha256": "00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a"
+    },
+    {
+      "path": "app.e28cbde6ef.js",
+      "bytes": 1863496,
+      "sha256": "e28cbde6eff4dac66d190deb0146c7cd34f88c0d73e9f7641901576f5ce690a3"
+    },
+    {
+      "path": "character.424f0fe5c9.js",
+      "bytes": 1129684,
+      "sha256": "424f0fe5c913a444bbc9323c0faf68bfd81d7dc0d6c32a77397e7e5c083e28f9"
+    },
+    {
+      "path": "styles.be87a848e6.css",
+      "bytes": 10239,
+      "sha256": "be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917"
+    },
+    {
+      "path": "planet-detail-worker.a5ff1d0fe8.js",
+      "bytes": 7629,
+      "sha256": "a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b"
+    },
+    {
+      "path": "assets/ui/ground/optics-study.png",
+      "bytes": 1962188,
+      "sha256": "276ca7fde8e93c3bedfb8ae20d46078cc89f679440a70dbaa62c0f6c3d98e22c"
+    },
+    {
+      "path": "assets/ui/ground/ground-background.jpg",
+      "bytes": 244261,
+      "sha256": "05de0256f67c7b7b42614457404fc01eb35311de7fc739b2ac1c08d2fb2f3b89"
+    },
+    {
+      "path": "assets/ui/ground/inter.ttf",
+      "bytes": 876576,
+      "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031"
+    },
+    {
+      "path": "assets/ui/ground/oswald.ttf",
+      "bytes": 172088,
+      "sha256": "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817"
+    },
+    {
+      "path": "index.html",
+      "bytes": 15318,
+      "sha256": "91a843f98e29a08e0a2adb655b8a2a875c61110b7cedff0fea04502191c15a46"
+    },
+    {
+      "path": "ground/index.html",
+      "bytes": 29480,
+      "sha256": "eb281d1507fa343d0735410d5418bd38fdce2e941e5095b760cae808c340e5c2"
+    },
+    {
+      "path": "build-info.json",
+      "bytes": 1149,
+      "sha256": "9ca4db0d09e2c443838bf8cf5be60a0d6c21caa79604b498d97493ed0bfb3ba5"
+    }
+  ]
+}

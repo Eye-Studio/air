@@ -159,6 +159,11 @@ still not GPU execution.
 
 # Air Render Validation
 
+Photo worker release: ../../docs/planet-photo-worker-release-2026-11-11.md.
+Verify worker MIME/content-addressed bytes as well as entry bundles; legacy
+manifest remains valid. Node-thread fullatlas parity/heartbeat is not browser
+Worker/CSP/GPU/FPS acceptance. Runtime9d1f8d7a0 delivered; no duplicate deploy.
+
 Fixed authored Earth fixture added alongside Orbit in the SAME owner:
 docs/native-earth-fixed-frame-2026-11-06.md. ActualVk/Dx20checked draws with real
 localDEM/31spheres/13boxes/player/character; coverage32122sphere+49659boxpixels,

@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Photo worker release: ../../docs/planet-photo-worker-release-2026-11-11.md.
+Runtime9d1f8d7a0 public/LAN HTTPS bytes and Worker MIME verified,Deploy42922897951
+SUCCESS. Fresh snapshot buffers transfer, resident ImageBitmaps never do. Keep
+exact16row geographic math, cancellation/deadline cleanup and hashed worker URL.
+Actual1024 Node-thread parity is NOT browserFPS acceptance; Rocket3FPS OPEN.
+
 Rocket IO-cache release: ../../docs/rocket-world-cache-release-2026-11-11.md.
 Runtime261b0b2b/Deploy42906564402 SUCCESS, public+LAN exactHTTPS verified.
 Basis-length roundoff must not bypass the100ms interest cache; relative1e-12

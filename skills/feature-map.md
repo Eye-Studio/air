@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Photo Worker release: docs/planet-photo-worker-release-2026-11-11.md.
+Browser exact16row shared compositor off-thread, fresh snapshot transfers,
+bounded lifecycle, hashed worker bundle/MIME verified public and LAN9d1f8d7a0.
+No shader changes or whole-game FPS acceptance.
+
 Detailed terrain support runtime: docs/global-support-runtime-release-2026-11-11.md.
 Shared global-support-step.mjs, guarded per fuseddryclearv3 bank. Runtime9d98a68ad
 public/LAN verified, Deploy42901197427 success. Rocket schema admission repaired;
