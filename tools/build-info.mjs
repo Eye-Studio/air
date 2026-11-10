@@ -41,7 +41,7 @@ export async function readUIAssetManifest(packageRoot) {
   return validateUIAssets(assets);
 }
 
-export function createBuildInfo({ revision, dirty, builtAt, app, character, css, landing, uiAssets }) {
+export function createBuildInfo({ revision, dirty, builtAt, app, character, css, landing, uiAssets, workers }) {
   if (!/^[0-9a-f]{40}$/i.test(revision)) throw new Error('Build revision must be a full Git SHA');
   if (typeof dirty !== 'boolean' || !Number.isFinite(Date.parse(builtAt))) {
     throw new Error('Invalid build provenance');
@@ -53,6 +53,14 @@ export function createBuildInfo({ revision, dirty, builtAt, app, character, css,
     }
   }
   const info = { schemaVersion: 1, revision, dirty, builtAt, bundles: { app, character, css } };
+  if (workers !== undefined) {
+    if (!workers || typeof workers !== 'object' || Array.isArray(workers)
+      || Object.keys(workers).length !== 1 || !Object.hasOwn(workers, 'planetDetail')
+      || !/^planet-detail-worker\.[0-9a-f]{10}\.js$/.test(workers.planetDetail)) {
+      throw new Error('Invalid planet detail worker manifest');
+    }
+    info.workers = { planetDetail: workers.planetDetail };
+  }
   if (landing !== undefined) {
     if (!/^landing\.[0-9a-f]{10}\.js$/.test(landing?.script) ||
         !/^landing\.[0-9a-f]{10}\.css$/.test(landing?.css)) {

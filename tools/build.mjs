@@ -12,6 +12,7 @@ import { verifyBmngReleasePack } from './bmng-release-pack.mjs';
 import { prepareBmngPyramidRelease } from './prepare-bmng-pyramid-release.mjs';
 import { createBmngCompatibility } from './bmng-compatibility.mjs';
 import { copyWebRuntimeInput } from './copy-web-runtime-input.mjs';
+import { bundlePlanetDetailWorker } from './planet-detail-worker-build.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -105,7 +106,7 @@ function obfuscate(code, { sourceType = 'script' } = {}) {
   }).getObfuscatedCode();
 }
 
-async function bundleCharacter(entry) {
+async function bundleCharacter(entry, define = {}) {
   const result = await esbuild.build({
     absWorkingDir: root,
     entryPoints: [entry],
@@ -117,6 +118,7 @@ async function bundleCharacter(entry) {
     minify: true,
     legalComments: 'none',
     logLevel: 'warning',
+    define,
   });
   return result.outputFiles[0].text;
 }
@@ -213,7 +215,11 @@ async function main() {
   await writeFile(join(dist, appName), classicOut);
 
   report(`Bundle module ${modules[0]}`);
-  const characterMin = await bundleCharacter(modules[0]);
+  const detailWorker = await bundlePlanetDetailWorker(root);
+  await writeFile(join(dist, detailWorker.name), detailWorker.source);
+  const characterMin = await bundleCharacter(modules[0], {
+    __AIR_PLANET_COMPOSITOR_WORKER_URL__: JSON.stringify('/' + detailWorker.name),
+  });
   const characterName = `character.${contentHash(characterMin)}.js`;
   await writeFile(join(dist, characterName), characterMin);
 
@@ -288,6 +294,7 @@ async function main() {
     character: characterName,
     css: cssName,
     landing,
+    workers: { planetDetail: detailWorker.name },
     uiAssets: await readUIAssetManifest(dist),
   });
   await writeFile(join(dist, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);

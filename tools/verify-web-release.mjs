@@ -52,6 +52,7 @@ export async function verifyWebRelease(address, expectedRevision, { fetcher = fe
     app: manifest.bundles?.app, character: manifest.bundles?.character, css: manifest.bundles?.css,
     landing: manifest.landing,
     uiAssets: manifest.uiAssets,
+    workers: manifest.workers,
   });
   if (validated.landing && (manifest.entrypoints?.landing !== '/' || manifest.entrypoints?.game !== '/ground/')) {
     throw new Error('Invalid landing/game entrypoints');
@@ -113,6 +114,13 @@ export async function verifyWebRelease(address, expectedRevision, { fetcher = fe
     await checkPage(base, validated.bundles);
   }
   const assets = [];
+  for (const name of Object.values(validated.workers ?? {})) {
+    const bytes = await getBytes(new URL('/' + name, base), MAX_BUNDLE, fetcher);
+    if (createHash('sha256').update(bytes).digest('hex').slice(0, 10) !== name.split('.')[1]) {
+      throw new Error(`Worker content mismatch: ${name}`);
+    }
+    checked.push({ name, bytes: bytes.length });
+  }
   for (const [path, asset] of Object.entries(validated.uiAssets ?? {})) {
     // createBuildInfo validates the COMPLETE exact allowlist before any asset URL
     // is constructed. Asset URLs are root-relative, like the shipped HTML/CSS.
