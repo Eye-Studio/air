@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Detailed terrain runtime: ../../docs/global-support-runtime-release-2026-11-11.md.
+Single shared global-support-step ESM, positive-exterior mixedfield bound only;
+preserve overlap/retry/tolerances. Default only fused dryclearv3. Rocket now uses
+schema specialization, padcontacts unchanged. Runtime9d98a68ad public/LAN exact
+CI bytes verified, Deploy42901197427 success. Frozen core12-14%gain is NOT the
+user's Rocket3FPS resolution; ordinary-view/FPS/Metal gates remain open.
+
 Current Solar work: ../../docs/current-solar-work-2026-11-10.md. Tools-only
 actualv3 counters preserve84physical buffers. Two volume roots at350,273 and
 412,251 reach1024steps; rootstate/returnclass stillmissing. No budgetcuts,

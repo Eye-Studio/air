@@ -1,0 +1,10 @@
+{
+  "id": 42901197427,
+  "name": "Deploy",
+  "head_sha": "9d98a68add5140b8f502264d3e903d61db3fd5f3",
+  "status": "completed",
+  "conclusion": "success",
+  "html_url": "https://github.com/Eye-Studio/air/actions/runs/42901197427",
+  "created_at": "2026-11-10T21:03:05Z",
+  "updated_at": "2026-11-10T21:07:04Z"
+}

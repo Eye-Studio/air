@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Detailed terrain support runtime: docs/global-support-runtime-release-2026-11-11.md.
+Shared global-support-step.mjs, guarded per fuseddryclearv3 bank. Runtime9d98a68ad
+public/LAN verified, Deploy42901197427 success. Rocket schema admission repaired;
+padcontacts/data/fidelity preserved. Frozen12-14%gain != measuredRocketFPS.
+
 RGB atmosphere runtime: docs/atmosphere-rgb-integration-2026-11-10.md. Common
 browser/native provider and paired late raster, no new GPU buffers. Selected
 actual sky/217late pixel GPU controls pass. Original-user image/Metal/FPS open;
