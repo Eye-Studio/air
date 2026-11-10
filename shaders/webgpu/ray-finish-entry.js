@@ -25,7 +25,6 @@ fn proGatherSample(
   centerCoc: f32
 ) -> vec4f {
   let sp = proClampPixel(pixel + vec2i(round(offsetPx)), dims);
-  let sampleFx = proOutputRadiance(sp);
   let sampleDepth = proDepthAt(sp);
   let sampleCoc = proCocPixels(sampleDepth, sp);
   let maxCoc = max(centerCoc, sampleCoc);
@@ -35,6 +34,8 @@ fn proGatherSample(
   let diskW = 1.0 - smoothstep(maxCoc * 0.92, maxCoc + 0.01, offsetLen);
   // Samples outside the aperture have no coverage, even across depth edges.
   let weight = depthW * diskW;
+  if (weight <= 0.0) { return vec4f(0.0); }
+  let sampleFx = proOutputRadiance(sp);
   return vec4f(sampleFx * weight, weight);
 }
 

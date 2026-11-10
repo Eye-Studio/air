@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Zero-coverage ordinary DOF: ../../docs/ordinary-dof-coverage-2026-11-10.md.
+Gate zero weight BEFORE radiance read; inf*0 poisoned rejected taps. TwelveGPU
+cases qualify helper only; researchnotserved. User Sunrim persists after f8e99,
+DOFmayalreadyOff. EmptynearSun probe is NOT actualscene/Metal acceptance.
+
 Bright-source bounds: ../../docs/bright-source-presentation-2026-11-10.md.
 Runtimef8e99a042/Deploy42857321414 SUCCESS; strictpublic/LANdelivery verified.
 Do not repeat deployment/Telegram tests. Original userframe acceptance pending.

@@ -7,7 +7,9 @@ import {PNG} from 'pngjs';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
-const [dawn,destination] = process.argv.slice(2),out = resolve(destination);
+const [dawn,destination,mode] = process.argv.slice(2),out = resolve(destination);
+assert.ok(mode===undefined||mode==='sun-detail','Unknown stellar probe mode');
+const sunDetail=mode==='sun-detail';
 await mkdir(out);
 const pins = {},save = async (name,value) => {
   const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -31,9 +33,9 @@ fn uGravityBodyRadius()->f32{return 6371000.0;}
 fn uCameraHeight()->f32{return u.camera.x;}
 fn heightAboveGravityBody(p:vec3f)->f32{return length(p)-6371000.0;}
 fn uSkyRotation()->f32{return 0.0;}
-fn uAperture()->f32{return 0.1;}
-fn uGlowStrength()->f32{return 0.0;}
-fn sunInCameraFrame(d:vec3f)->f32{return 0.0;}
+fn uAperture()->f32{return ${sunDetail?'0.001':'0.1'};}
+fn uGlowStrength()->f32{return ${sunDetail?'0.2':'0.0'};}
+fn sunInCameraFrame(d:vec3f)->f32{return ${sunDetail?'1.0':'0.0'};}
 fn orbitalRingSkyGlow(d:vec3f,p:vec3f)->vec3f{return vec3f(0.0);}
 fn integrateClouds(d:vec3f,t:f32)->vec4f{return vec4f(0.0);}
 fn intersectGravityBody(ro:vec3f,rd:vec3f)->f32 {
@@ -51,9 +53,13 @@ const entry = `
 @compute @workgroup_size(8,8) fn stellarMain(@builtin(global_invocation_id) gid:vec3u) {
   if(gid.x>=256u||gid.y>=128u){return;}
   let index=gid.y*256u+gid.x;
-  let lon=(f32(gid.x)+0.5)/256.0*6.28318530718-3.14159265359;
+${sunDetail?`  let sun=normalize(u.sunDirIntensity.xyz);
+  let east=normalize(cross(sun,vec3f(0.0,0.0,1.0)));
+  let up=cross(east,sun);
+  let offset=(vec2f(gid.xy)+vec2f(.5)-vec2f(128.0,64.0))/128.0*.025;
+  let rd=normalize(sun+east*offset.x+up*offset.y);`:`  let lon=(f32(gid.x)+0.5)/256.0*6.28318530718-3.14159265359;
   let lat=(f32(gid.y)+0.5)/128.0*1.50+0.02;
-  let rd=vec3f(cos(lon)*cos(lat),sin(lat),sin(lon)*cos(lat));
+  let rd=vec3f(cos(lon)*cos(lat),sin(lat),sin(lon)*cos(lat));`}
   let sky=getPrimarySkyColor(rd);
   let stars=getStarField(rd);
   result[index*3u]=vec4f(sky,1.0);
@@ -88,7 +94,13 @@ for(const path of ['shaders/webgpu/ray-stars.js','shaders/webgpu/ray-sky.js','sh
   'shaders/webgpu/ray-header.js','shaders/webgpu/ray-atmosphere.js','shaders/webgpu/ray-atmosphere-cooperative.js',
   'shaders/webgpu/ray-finish-tone.js','tools/stellar-sky-gpu.mjs'])
   await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
-const cases = [
+const cases = sunDetail?[
+  {name:'surface-point23-noon',height:.23,sun:[0,1,0],exposure:1,air:1,density:1,occluded:0},
+  {name:'surface-point23-low-sun',height:.23,sun:[.9998,.02,0],exposure:1,air:1,density:1,occluded:0},
+  {name:'surface-two-noon',height:2,sun:[0,1,0],exposure:1,air:1,density:1,occluded:0},
+  {name:'orbital-sun',height:200000,sun:[0,1,0],exposure:1,air:1,density:1,occluded:0},
+  {name:'vacuum-sun',height:2,sun:[0,1,0],exposure:1,air:0,density:1,occluded:0},
+]:[
   {name:'ground-day',height:2,sun:[0,1,0],exposure:1,air:1,density:1,occluded:0},
   {name:'ground-day-occluded',height:2,sun:[0,1,0],exposure:1,air:1,density:1,occluded:1},
   {name:'ground-night',height:2,sun:[0,-1,0],exposure:160,air:1,density:1,occluded:0},
@@ -134,6 +146,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
         await save(c.name+'-'+name+'.bin',outputs[name]);
         const png=new PNG({width:W,height:H});
         for(let n=0;n<N;n++)for(let k=0;k<4;k++) {
+          if(sunDetail){const hdr=outputs[name].readFloatLE(n*48+k*4);assert.ok(Number.isFinite(hdr)&&hdr>=0,c.name+'/'+name+' finite HDR');}
           const value=outputs[name].readFloatLE(n*48+32+k*4);assert.ok(Number.isFinite(value)&&value>=0&&value<=1);
           png.data[n*4+k]=Math.round(value*255);
         }
@@ -151,11 +164,13 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
       }
       if(c.name==='ground-day'||c.name==='ground-day-occluded'){assert.ok(currentDelta<=1);assert.ok(legacyDelta>10);}
       if(['ground-night','orbit-day','vacuum-day'].includes(c.name))assert.ok(nightWitnesses>10);
-      assert.ok(rawStarWitnesses>10);
+      if(!sunDetail)assert.ok(rawStarWitnesses>10);
       report.cases.push({name:c.name,currentDelta,legacyDelta,nightWitnesses,rawStarWitnesses});
     }
     assert.equal(await device.popErrorScope(),null);assert.deepEqual(report.errors,[]);
   } finally {await device.queue.onSubmittedWorkDone();for(const value of owned.reverse())value.destroy();closing=true;device.destroy();await lost;}
 });
-report.passed=true;await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
+report.passed=true;
+if(sunDetail)report.scope='Actual canonical scalar/resolved sky near Sun, controlled empty spherical scene with glare; NOT actual client scene, Metal or DOF reproduction';
+await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
 console.log(JSON.stringify({passed:true,cases:report.cases,compiles:report.compiles}));

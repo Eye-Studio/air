@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Remaining User Rim And Ordinary DOF Coverage
+
+Userupdatedlocal4173image STILL showsSunrim after f8e99a042. Presentationrepair
+didNOTcloseuserdefect. Saysnoblur/doesnotknowDOFsetting; Offdefault. DoNOTclaim
+DOFcause. SentEffects/Motion->DOF location; nootheruseractionknown.
+Latest docs/ordinary-dof-coverage-2026-11-10.md. Real separatebug: rejectedzero
+coveragefetch multipliedinf*0->NaN->black. SharedhelpernowgatesBEFOREradiance
+fetch. ActualD3D12child17176 terminal0/.664s:12cases,all3infrejectedfixed,6finite
+RGBexact, gettercounts4/2/17->1 onlyrejected. Capsuletracked/tests rejecttamper.
+Goodallworkerclosed,19focusedPASS. Researchonly; runtime/publicstillf8e99a042.
+Actual emptynearSun scalar/resolved probe6708 terminal0/1.281s:20outputsallHDR
+finite,glareon/height.23m/lowSuncovered,noSunrim ininspectedview. Notactualscene/
+Metalproof. Newoptional sun-detail mode preservesdefaultstellarproofs.
+NoGPU/workerhandleslive, no newdeployment justifiedforuserOffDOF. Nextactual
+clientpass/source/settingssnapshot, not unchangedprobe repetitions. GoalACTIVE.
+
 ## Bright-Source Presentation Fix And Selected Delivery
 
 Latest docs/bright-source-presentation-2026-11-10.md. Actual sharedblit onD3D12

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Ordinary DOF rejection: docs/ordinary-dof-coverage-2026-11-10.md. Zero coverage
+must not fetch/multiply radiance.12GPU helpercases,6finiteRGBexact; researchonly.
+UpdateduserSunrim stillOPEN/DOFunknown; emptynearSun controls do not close it.
+
 Bright presentation: docs/bright-source-presentation-2026-11-10.md. Sharedblit
 bounds F16 beforeAA/cubic; controlledinfiniteinput darkring removed,12validGPU
 framesexact. User4173Sun/lamps and daytime stars need ordinaryview acceptance.
