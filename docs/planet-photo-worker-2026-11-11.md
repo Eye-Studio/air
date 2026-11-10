@@ -66,7 +66,8 @@ Selected build960eb88cb passes152.9s after cached dataset verification, output
 character.424f0fe5c9.js and planet-detail-worker.a5ff1d0fe8.js. The module actually
 references that root Worker URL and contains no unresolved build token. Subsequent
 MIME-only release-gate tests14pass in selected9d1f8d7a0. No runtime code changed
-between these two commits. Main push9d1f8d7a0 succeeded; CI/public/LAN delivery
-remain separate gates, recorded after their actual runs.
+between these two commits. Deploy42922897951 SUCCESS, independent exact trusted
+public/LAN bytes and worker MIME verified. Receipt:
+docs/planet-photo-worker-release-2026-11-11.md. No duplicate deployment needed.
 No ordinary browser image/FPS acceptance: approved browser tooling unavailable;
 no CDP/shell workaround or user-tab manipulation was used.

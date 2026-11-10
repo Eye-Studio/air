@@ -1,0 +1,23 @@
+[
+  {
+    "name": "selected-tests",
+    "rawBytes": 340528,
+    "rawSha256": "fbd8d75f05d6859e17c1c71de69a9d7b16e2a6b53c4ebe2407133506a77cd2ef",
+    "packedBytes": 113486,
+    "packedSha256": "3864cf19e1cd49e4a44d9de1e2c6213872ec9e303db3e26b737eb6415f681a7e"
+  },
+  {
+    "name": "selected-build",
+    "rawBytes": 3563,
+    "rawSha256": "8b6e4cd44fafd71c9bcd437776d598d2da8e243b76e1c8a1aa4b093f8635f25a",
+    "packedBytes": 1490,
+    "packedSha256": "f69be7719d1ba7349fe0be84a4d353a9ca84f3f9c4f47a4ecd7f3f56c2079f61"
+  },
+  {
+    "name": "selected-delivery-tests",
+    "rawBytes": 1435,
+    "rawSha256": "f1183ad89008881d11ae2551d603d58bdd45c21f85031634974641cfd708bd43",
+    "packedBytes": 742,
+    "packedSha256": "13b52880853181425271d332cf0fc37bc7923a5a92c48a487100ebca49be9424"
+  }
+]

@@ -5,6 +5,8 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 # Air Geospatial World
 
 Photo worker implementation: ../../docs/planet-photo-worker-2026-11-11.md.
+DELIVERED9d1f8d7a0/Deploy42922897951 SUCCESS/public+LAN exacttrustedHTTPS/MIME;
+../../docs/planet-photo-worker-release-2026-11-11.md. Do not redeploy unchanged.
 Browser snapshots pixels on host, transfers only fresh whole layer ArrayBuffers,
 then executes exact shared16row arithmetic in one bounded cancellable Worker.
 Never transfer/close resident ImageBitmaps or change row formulas. Worker errors

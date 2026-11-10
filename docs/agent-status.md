@@ -9,16 +9,18 @@ unchanged. Full1024 actual compiled Worker via Node adapter matches oldCPU outpu
 for0/4/8details; hostsubmit.4-.8ms, worker154-321ms, NOT browserFPS proof.
 Selected fulltests3595total/3538pass/57skip/0fail61.112s; unavailableNaga/native
 hosts skipped. Build960 passes152.9s;14finalMIMEtests pass. Independentreview no
-findings/47focusedtests. Mainpush complete; Deploy42922897951 verifiedin_progress
-frontend-build,job130201928861. Poll exactrun; do NOT push/redeploy again.
-See docs/planet-photo-worker-2026-11-11.md.
+findings/47focusedtests. Deploy42922897951 SUCCESS. Independent trustedHTTPS
+public/LAN exactclean9d1f8d7a0,6bundles+workerMIME/4UIassets/twoentrypages verified.
+13verifiedpublic files mirrored toLAN immutablefirst/HTMLthenidentity; no restart
+or tabtouch. Do NOT push/redeploy again. See docs/planet-photo-worker-release-2026-11-11.md
+and docs/planet-photo-worker-2026-11-11.md.
 New actual GPU threeview profile: down3.211ms/horizon7.143/sky2.163 at512x320.
 Primary trace4.653horizon vs.328down, not atmosphere increase. Readonly audit found
 repeated detailplan work and bounded progressive fullatlas publications, NOT a
 stationary terrain reload. CPU1024compositor240-358ms across64batches. Retained
 archives/verification: docs/rocket-view-and-imagery-cost-2026-11-11.md.
-Fullbrowser3FPS remainsOPEN; no tabtouch/bypass. Latest delivered public/LAN261b
-until independently verified otherwise. AllGPU/test/build/worker handles terminal.
+Fullbrowser3FPS remainsOPEN; no tabtouch/bypass. Latest delivered public/LAN9d1f8d7a0.
+AllGPU/test/build/worker/CI handles terminal; main docs-only receipt may follow.
 
 ## Latest Paired Rocket Gate (Supersedes Pending Claims Below)
 
