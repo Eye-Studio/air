@@ -98,8 +98,18 @@ fn presentationUv(uv: vec2f, eye: vec2f) -> vec2f {
   return clamp(uv * size, lo, hi) / size;
 }
 
+fn presentationRadiance(color: vec3f) -> vec3f {
+  // Source targets are rgba16float. Overflow means saturated light, not black.
+  // Bound BEFORE filtering: zero/negative kernel weights times infinity are NaN.
+  var finite = clamp(color, vec3f(0.0), vec3f(65504.0));
+  if (!(color.x == color.x)) { finite.x = 0.0; }
+  if (!(color.y == color.y)) { finite.y = 0.0; }
+  if (!(color.z == color.z)) { finite.z = 0.0; }
+  return finite;
+}
+
 fn presentationSample(uv: vec2f, eye: vec2f) -> vec3f {
-  return textureSampleLevel(blitTex, blitSampler, presentationUv(uv, eye), 0.0).rgb;
+  return presentationRadiance(textureSampleLevel(blitTex, blitSampler, presentationUv(uv, eye), 0.0).rgb);
 }
 
 fn edgeLuma(rgb: vec3f) -> f32 {
@@ -155,7 +165,7 @@ fn reconstruct(uv: vec2f) -> vec3f {
   var localMax = vec3f(0.0);
   for (var y = 0; y < 4; y++) {
     for (var x = 0; x < 4; x++) {
-      let value = textureLoad(blitTex, clamp(base + vec2i(x-1, y-1), lo, hi), 0).rgb;
+      let value = presentationRadiance(textureLoad(blitTex, clamp(base + vec2i(x-1, y-1), lo, hi), 0).rgb);
       color += value * wx[x] * wy[y];
       if (x >= 1 && x <= 2 && y >= 1 && y <= 2) {
         localMin = min(localMin, value);

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Bright presentation: docs/bright-source-presentation-2026-11-10.md. Sharedblit
+bounds F16 beforeAA/cubic; controlledinfiniteinput darkring removed,12validGPU
+framesexact. User4173Sun/lamps and daytime stars need ordinaryview acceptance.
+
 Daylight stars: docs/stellar-radiometry-2026-11-10.md. Shared WebGPU/native
 runtime source policy, actual scalar/resolved sky GPU images and raw evidence.
 Day contrast0 vs legacy89/116; night17/orbit19levels retained. No whole-game FPS

@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Bright-source bounds: ../../docs/bright-source-presentation-2026-11-10.md.
+Shared blit bounds F16 inputs BEFORE AA/cubic arithmetic; infinity no longer
+creates dotted dark contours. Twelve finite GPU frames byte-identical. Invalid
+ring proof is not diagnosis of user Sun/DOF input or ordinary-image acceptance.
+
 Manual exposure: ../../docs/manual-exposure-2026-11-10.md. Browser autoISO OFF
 means ISO100 independent of aperture; never derive ISO from apertureArea and
 then multiply exposure by apertureArea again. Actual app-branch CPU tests cover
