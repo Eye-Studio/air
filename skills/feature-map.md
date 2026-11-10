@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Default local traversal: docs/default-local-segment-2026-11-10.md. Ordinary
+five-stage16B Direct, only local shader changes;32full buffers exact and4cost
+modes pass. Compile29.4->48.6s FAILSstartup intent; point/line GPU stillOPEN.
+No production activation. Unlike older querygraph, no18stage/464B scratch cost.
+
 Daylight stellar radiometry: docs/stellar-radiometry-2026-11-10.md. Shared runtime
 source provider for WebGPU/native export, no day/altitude mask. Actual GPU day
 contrast0 vs old89/116; night17/orbit19levels retained, scalar/resolved agreement.

@@ -14,12 +14,14 @@ import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {boundDirectLocalReliefQueries} from './research/direct-local-segment.mjs';
+import {boundDefaultLocalRelief} from './research/default-local-segment.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant));
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost'].includes(variant));
+  const defaultSegmentPolicy=variant==='default-segment-cost';
   const segmentPolicy=variant==='directional-segment-cost',phasePolicy=variant==='directional-phase-cost'||segmentPolicy;
   const storagePolicy=variant==='directional-storage-cost'||phasePolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
   const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
@@ -47,7 +49,7 @@ export async function run([dawn, output, variant='canonical']) {
   const params={...metadata.params,physicalIndirect:false,pointDiffuseSky:false,
     cooperativeAtmosphere:false,proPrimarySkyMiss:true,reliefDirectionalBounds:true,
     solarParentDirectionalBounds:true};
-  const base=h.manifest.buildDirectTransportWGSL(h.ray,params);
+  const base=h.manifest.buildDirectTransportWGSL(defaultSegmentPolicy?h.manifest.createRuntimeRaySourceProvider(h.ray):h.ray,params);
   const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
   const unoptimized=variant==='dispatch'
     ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'})
@@ -57,7 +59,8 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
-  const candidate=segmentPolicy?boundDirectLocalReliefQueries(phaseGraph,{functionRange:h.builder.functionRange})
+  const candidate=defaultSegmentPolicy?boundDefaultLocalRelief(base,{functionRange:h.builder.functionRange})
+    :segmentPolicy?boundDirectLocalReliefQueries(phaseGraph,{functionRange:h.builder.functionRange})
     :phasePolicy?phaseGraph
     :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
     :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
@@ -87,7 +90,7 @@ export async function run([dawn, output, variant='canonical']) {
       assert.equal(result.status,0,file+': '+result.stderr);
     }
   }
-  if(segmentPolicy)for(const path of ['tools/research/direct-local-segment.mjs','shaders/webgpu/wgsl-module-selector.js'])
+  if(segmentPolicy||defaultSegmentPolicy)for(const path of [defaultSegmentPolicy?'tools/research/default-local-segment.mjs':'tools/research/direct-local-segment.mjs','shaders/webgpu/wgsl-module-selector.js'])
     await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   const api=await import(pathToFileURL(dawn).href); Object.assign(globalThis,api.globals);
   const errors=[],compiles=[],records=[],stageProfiles=[];
@@ -229,7 +232,7 @@ export async function run([dawn, output, variant='canonical']) {
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate'&&!retainedBaseline)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');

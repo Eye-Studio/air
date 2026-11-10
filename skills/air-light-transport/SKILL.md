@@ -510,6 +510,13 @@ improving a CPU family proof. Distinct unimplemented call-site audit:
 
 ## Shadow Invariants
 
+Default five-stage finite local traversal:
+`../../docs/default-local-segment-2026-11-10.md`. Ordinary16B Direct only,
+no extra dispatch/module; local wrapper resets private range before any later
+sky work.32full HDR buffers exact; all4Direct cost modes pass on3060Ti/D3D12.
+But local shader compilation29.4->48.6s, detailed tiers/line execution OPEN.
+Research-only, not activated or deployed; do not trade startup for frame time.
+
 Daylight stars: `../../docs/stellar-radiometry-2026-11-10.md`. Real hosts select
 the shared radiometric-v2 source provider once; raw factory defaults exist for
 historical proof replay only. Calibrate stellar energy against shared solar

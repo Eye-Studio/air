@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Default Local Relief: GPU Cost Pass, Compile Regression Still Open
+
+This turn PROGRESS: docs/default-local-segment-2026-11-10.md. New explicit
+tools/research/default-local-segment.mjs targets actual ordinary5stage16BDirect,
+NOT18modulequerygraph. Only directLighting changes; local wrapper clears private
+enable after canonical body query. Natural steps/retries/root/masking untouched.
+Singer independent reviewCLOSED, confirmed active2headlamp+1line sites; softShadow
+is pruned, analyticline hasNObody call. Cursorbreaker remainsclosed/no paidretry.
+Child28020/session58190terminalexit0/199.532s,D3D12RTX3060Ti.32fullHDRbuffers
+exact4modes,actualprimary/localwitnesses,errors0. Direct medians default->candidate:
+hard13.599->10.093,soft20.644->9.798,analytic4.882->3.342,off2.097->1.901ms;
+all4pass budget. Compile defaultPrepare67.725s,local29.392->48.581s REGRESSES.
+No runtimeactivation/deploy; v1ETOPOonly,pointv3/v4/actualLine executionunqualified.
+Archive12497918B SHA3bba9e860e7bb675662ef6ca6e284ff5c8d0504ff1381c495a869ef931ab24f8.
+Source+realNaga+archive10PASS; sourceincludingoldsegment35PASS. Fullnpmtest
+session21703 terminalexit0:6568tests/6530PASS/38skip/0fail273.979s. Thenserial
+offlinegl-nativecheckPASS7.87s/58existingwarnings. Logs.air-agents/default-local-
+segment-{full-tests,native-check}-20261110.log. Allownedhandles nowterminal.
+Next examine admittedreliefsourcecapability vsbroadfullsource onoverview data,
+then qualify detail or retainoriginal; doNOTpromote solelyonDirectcostgain.
+Chrome/GROUNDtabsuntouched(explicitNO). Public/local5d7cdb86d preserved;
+originalfullgoalACTIVE. Daylight stars section below is completed delivery.
+
 ## Daylight Stars: Public And Local Delivery Verified
 
 Previous goal continuation PROGRESS: actual radiometric-v2 source policy, GPU
