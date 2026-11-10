@@ -264,7 +264,7 @@
     const sunLensLayout=sunLensDescriptor?device.createBindGroupLayout(sunLensDescriptor):null;
     const hasSunLens=id=>!!sunLensAPI&&sunLensAPI.passes.includes(id);
     const { reliefSourceCapability = 'full' } = options;
-    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
+    if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) {
       throw TypeError('Relief source capability requires a compatible world');
     }
@@ -657,6 +657,7 @@
 
     // Full is absorbing; an incompatible specialized packet needs full source.
     const reliefCapabilityTarget = capability => activeBank.reliefSourceCapability === 'full' ? 'full'
+      : capability === 'overview-v1' && activeBank.reliefSourceCapability === 'regional-v1' ? 'regional-v1'
       : capability === 'overview-v1' && activeBank.reliefSourceCapability !== 'overview-v1' ? 'full' : capability;
     const reliefTarget = capability => bankFor(reliefCapabilityTarget(capability), cloudDemand || activeBank.cloudTransport);
     const reliefBankReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
@@ -698,7 +699,7 @@
     }
 
     async function prepareReliefSourceCapability(capability, { signal: preparationSignal } = {}) {
-      if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)) throw TypeError('Relief source capability');
+      if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)) throw TypeError('Relief source capability');
       signal?.throwIfAborted();
       if (compilationStopped) throw Error('Pro renderer disposed');
       const leaseCapability = reliefCapabilityTarget(capability);
@@ -893,9 +894,10 @@
 
     function getDispatchOrder(options = {}) { return getDispatchPlan(options).passes; }
 
-    // Point cohorts keep the full scene ABI and borrow the canonical clear pair.
+    // Admitted regional/point cohorts borrow the unchanged full-ABI clear pair.
     function canUseAerialFieldSource() {
       return !compilationStopped && (activeBank.reliefSourceCapability === 'full'
+        || activeBank.reliefSourceCapability === 'regional-v1'
         || activeBank.reliefSourceCapability === 'single-point-v3'
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }

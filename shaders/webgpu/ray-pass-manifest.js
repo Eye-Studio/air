@@ -447,7 +447,7 @@
 
   function finalizeStageGraph(transport, params) {
     validateReliefSourceCapability(params);
-    const specialized = ['overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(params?.reliefSourceCapability);
+    const specialized = ['overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(params?.reliefSourceCapability);
     if (params?.pruneStageFunctions === false) return specialized ? { ...transport,
       files: Object.fromEntries(Object.entries(transport.files).map(([file, source]) =>
         [file, finalizePointSampleFusion(applyReliefSourceCapability(source, params), params, file)])) } : transport;
@@ -465,7 +465,7 @@
       throw TypeError('Point parent elision must be boolean');
     }
     const capability = params?.reliefSourceCapability ?? 'full';
-    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)
+    if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)
         || capability !== 'full' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
       throw TypeError('Relief source capability requires a compatible world graph');
     }
@@ -491,9 +491,11 @@
 
   function applyReliefSourceCapability(source, params) {
     const capability = params?.reliefSourceCapability;
-    if (!['overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability) || !source.includes('fn globalReliefHeaderOk(')) return source;
+    if (!['overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability) || !source.includes('fn globalReliefHeaderOk(')) return source;
     const specialize = capability === 'overview-v1'
       ? window.EngineOverviewReliefSource?.specializeOverviewReliefSource
+      : capability === 'regional-v1'
+        ? window.EngineRegionalReliefSource?.specializeRegionalReliefSource
       : capability === 'single-point-v3'
         ? window.EngineSinglePointReliefSource?.specializeSinglePointReliefSource
         : window.EnginePointPairReliefSource?.specializePointPairReliefSource;

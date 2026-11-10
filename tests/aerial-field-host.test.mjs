@@ -150,8 +150,8 @@ test('overview source cannot prepare or admit a full-relief field; detail upgrad
   await f.pro.stopCompilation();
 });
 
-test('single and pair transport reuse one full-clear aerial pair without mixing source banks', async()=>{
-  for(const reliefSourceCapability of ['single-point-v3','point-pair-v3-v4']){
+test('regional, single and pair transport reuse one full-clear aerial pair without mixing source banks', async()=>{
+  for(const reliefSourceCapability of ['regional-v1','single-point-v3','point-pair-v3-v4']){
     const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
     const transport=pro.pipelines,original={...transport};
     assert.equal(pro.canUseAerialFieldSource(),true);
@@ -180,7 +180,7 @@ test('single and pair transport reuse one full-clear aerial pair without mixing 
 });
 
 test('specialized cloud demand excludes cloudy views and OFF recovers the same canonical clear pair',async()=>{
-  for(const reliefSourceCapability of ['single-point-v3','point-pair-v3-v4']){
+  for(const reliefSourceCapability of ['regional-v1','single-point-v3','point-pair-v3-v4']){
     const f=await fixture({globalRelief:true,reliefSourceCapability}),{pro}=f;
     await pro.prepareAerialField();pro.setAerialFieldEnabled(true);
     const canonical=pro.getAerialFieldRuntime(groundView);

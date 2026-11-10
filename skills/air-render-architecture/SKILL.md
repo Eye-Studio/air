@@ -11,6 +11,12 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Regional source: ../../docs/regional-selected-admission-2026-11-10.md.
+Strict regional-v1 retains primary602 fine data; ordinary dry-Earth admission
+does not enable overview-only startup. RHI banks retain atomic upgrade/rollback
+and borrow the canonical full-clear aerial pair. Shared Naga/native checks are
+not actual selected GPU/image/FPS acceptance; root research has different normals.
+
 Prepared fog rays: ../../docs/local-fog-prepared-2026-11-09.md. Shared WGSL
 cached crossings/total and exact homogeneous core; eight scattering samples
 and shadow quality retained. Actual HDR parity and isolated fog-pass timing,

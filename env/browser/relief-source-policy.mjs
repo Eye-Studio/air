@@ -32,7 +32,7 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
   }
   if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0') && packet) {
     const capability = selectReliefSourceCapability(packet, { adaptive: true });
-    if (capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
+    if (capability === 'regional-v1' || capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
       return Object.freeze({ capability, mode: 'adaptive' });
     }
   }
