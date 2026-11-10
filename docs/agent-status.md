@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Selected Regional Admission: Checks Passed, GPU Release Gate Open
+
+See docs/regional-selected-admission-2026-11-10.md. Minimal port in selected
+.air-agents/indirect-release-20261109 now admits strict regional-v1 for ordinary
+dry Earth. Overview-only/missing/unsupported still full; v3/v4 unchanged.
+Focused39+42PASS including actual selected Naga matrix. Full3507/3497PASS/
+10skip/0fail63.237s, session74285 terminal0. Serial assembly/offline native
+check18.40s/58existing warnings, session54762 terminal0. No owned jobs remain.
+Root GPU84buffer proof is NOT selected qualification: older box normals retained.
+NEXT qualify selected actual GPU/startup, build and publish only after acceptance.
+No deploy or browser reload. Public/local5d7cdb86d retained. LANHTTPS4173 verified
+trusted/exact pages5bundles4UI; Node18448/helper19792 LAN-only, localhost refusal
+not a service outage. Arendt bounded endpoint worker closed; Cursor breaker kept.
+Original goal ACTIVE, broader performance/platform/water/character gates OPEN.
+
 ## Regional Primary/Reflection GPU Passed: Selected Release And Native Profile Next
 
 This turn PROGRESS: docs/regional-reflection-frame-2026-11-10.md. New bounded
