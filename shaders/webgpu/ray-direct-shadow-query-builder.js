@@ -294,7 +294,9 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     if(!Number.isFinite(demand?.shadowMode))throw RangeError('Packed local shadow mode');
     const mode=Math.fround(demand.shadowMode),count=Math.trunc(Math.fround(Math.fround(demand.lineCount)+.5));
     const headlamp=Math.fround(demand.headlampIntensity)>Math.fround(.001);
-    const depth=mode>=3&&count>0?5:mode>=.5&&mode<2.5&&headlamp?4:1;
+    const headlampDepth=headlamp&&mode>=.5&&mode<2.5?4:1;
+    const lineDepth=count>0?(mode>2.5?5:mode>1.5?3:1):1;
+    const depth=Math.max(headlampDepth,lineDepth);
     return executionStages(graph).map(stage=>stage.workgroupsZ===5?depth:1);
   }
   window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages, dispatchMask, dispatchDepths };

@@ -82,6 +82,15 @@ test('active emitter masks mirror packed f32 counts and never skip mandatory tra
   assert.equal(policy({lineCount:0,headlampIntensity:.0010000002}).filter(Boolean).length,10,'Next packed f32 value');
   assert.equal(policy({lineCount:4,headlampIntensity:0}).filter(Boolean).length,30);
   for(const shadowMode of [undefined,NaN,Infinity])assert.throws(()=>calls[0].resolveDispatchDepths({lineCount:0,headlampIntensity:25,shadowMode}));
+  for(const lineCount of [0,4,8])for(const headlampIntensity of [0,25])
+   for(const rawMode of [-1,0,.49,.5,1.5,1.5000001,2,2.49999,2.5,2.500001,2.75,3]){
+    const mode=Math.fround(rawMode);
+    const head=headlampIntensity>0&&mode>=.5&&mode<2.5?4:1;
+    const line=lineCount>0?(mode>2.5?5:mode>1.5?3:1):1;
+    const depths=calls[0].resolveDispatchDepths({lineCount,headlampIntensity,shadowMode:rawMode});
+    assert.equal(Math.max(...depths),Math.max(head,line),`Mode ${rawMode}, lines ${lineCount}, lamp ${headlampIntensity}`);
+   }
+  assert.ok(f.codes.some(c=>c.includes('u.flags0.z > 1.5')&&c.includes('sampleCount = 3u')),'Canonical line producer has three samples');
   const local=f.codes.filter(c=>c.includes('fn directShadowEmitterCount'));
   assert.ok(local.length>=2,'Shader readiness uses the same active-count contract');
  }finally{await api.stopCompilation();}
