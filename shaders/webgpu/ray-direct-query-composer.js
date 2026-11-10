@@ -413,10 +413,15 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
     if (manifest.directionalQueries.version !== 1 || manifest.shadowQueries?.version !== 2
         || ![1, 9].includes(emitters)) throw Error('Unsupported Direct dispatch policy');
     const local = ['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowBody','directShadowReduce'];
-    const expected = ['directPrepare','directSkyViewBody','directSkySunPrepare','directSkySunBody','directSkyResolve',
+    let expected = ['directPrepare','directSkyViewBody','directSkySunPrepare','directSkySunBody','directSkyResolve',
       ...Array.from({length:emitters},()=>local).flat(), 'directLighting',
       'directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility',
       'directSolarAirPrepare','directSolarAirBody','directSolarLighting','directCompose'];
+    if (manifest.queryPhasePruning) {
+      if (JSON.stringify(manifest.queryPhasePruning) !== JSON.stringify({version:1,headlampFirstBody:false,lineSecondBody:false}))
+        throw Error('Unsupported Direct query phase policy');
+      expected = pruneLocalBodyPhases(expected);
+    }
     if (manifest.executionStageIds?.join() !== expected.join()) throw Error('Direct dispatch schedule changed');
     const catalog = getClearStageCatalog();
     if (JSON.stringify(manifest.stageCatalog) !== JSON.stringify(catalog)) throw Error('Direct dispatch catalog changed');
@@ -517,6 +522,97 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
   function composeOptimizedClearDirectTransport(base) {
     return optimizeClearQueryStorageInitialization(optimizeClearQueryInitialization(composeClearDirectTransport(base)));
   }
+  function pruneLocalBodyPhases(schedule) {
+    let emitter = -1, body = 0;
+    return schedule.filter(id=>{
+      if (id === 'directShadowPrepare') { emitter++; body = 0; }
+      if (id !== 'directShadowBody') return true;
+      body++;
+      return emitter === 0 ? body !== 1 : body !== 2;
+    });
+  }
+  function optimizeClearQueryPhases(graph) {
+    if (!getQueryDispatchRules(graph?.manifest) || graph.manifest.queryPhasePruning
+        || graph.manifest.queryStorageInitialization?.version !== 1
+        || graph.manifest.queryStorageInitialization.primaryQueries !== false
+        || graph.manifest.queryStorageInitialization.sunQueries !== false)
+      throw Error('Unsupported Direct query phase policy');
+    const range = window.EngineWgslModuleSelector.functionRange;
+    const prepare = graph.files['direct-shadow-prepare.wgsl'];
+    const helper = `fn directShadowStore(index:u32, lane:u32, pos:vec3f, normal:vec3f, lightPos:vec3f, kind:u32) {
+  let delta = lightPos - pos;
+  let distance = length(delta);
+  if (kind >= 2u && distance <= 0.04) {
+    directStageRecords[index].skyQueries[lane].state = 4u;
+    return;
+  }
+  let direction = delta / distance;
+  let origin = shadowRayOrigin(pos, normal, direction);
+  var state = select(2u, 3u, kind < 2u || kind == 3u);
+  if ((kind == 0u || kind == 2u) && directShadowPrimitiveBlocked(origin, direction, distance)) { state = 1u; }
+  directLocalStoreSample(index, lane, DirectShadowSample(origin, state, direction, distance));
+}`;
+    const characterTail = `  if (sample.state != 3u) { return; }
+  var state = select(4u, 2u, !sunQuery && directStageRecords[recordIndex].skyViewReady == 0u);
+  if (characterShadowBlocked(sample.origin, sample.direction, select(sample.distance - 0.02, 1.0e20, sunQuery))) { state = 1u; }
+  directStageRecords[recordIndex].skyQueries[lane].state = state;
+}`;
+    const characterLoad = `  let sunQuery = directStageRecords[recordIndex].skyActive == 3u;
+  if (directStageRecords[recordIndex].skyActive != 2u && !sunQuery) { return; }
+  let lane = gid.z;
+  if (directStageRecords[recordIndex].skyPhase != directStageRecords[recordIndex].skyViewReady + 1u) { return; }
+  if (lane >= directStageRecords[recordIndex].skyExpected || lane >= select(5u, 10u, sunQuery)) { return; }
+  var sample:DirectShadowSample;
+  if (sunQuery) {
+    let query = directStageRecords[recordIndex].skyQueries[lane];
+    sample = DirectShadowSample(query.origin, query.state, query.position, 1.0e20);
+  } else { sample = directLocalLoad(recordIndex, lane); }
+`;
+    const main = range(prepare, 'directMain').text;
+    const character = range(graph.files['direct-shadow-character.wgsl'], 'directMain').text;
+    const body = range(graph.files['direct-shadow-body.wgsl'], 'directMain').text;
+    const localStart = body.indexOf('  if (directStageRecords[recordIndex].skyActive == 2u) {');
+    const localEnd = body.indexOf('  } else if', localStart);
+    const localGuard = `  if (directStageRecords[recordIndex].skyActive == 2u) {
+    if (directStageRecords[recordIndex].skyPhase != directStageRecords[recordIndex].skyViewReady + 1u
+        || lane >= directStageRecords[recordIndex].skyExpected || lane >= 5u
+        || directStageRecords[recordIndex].skyQueries[lane].state != 2u) { return; }
+    origin = directStageRecords[recordIndex].skyQueries[lane].origin;
+    direction = directStageRecords[recordIndex].skyQueries[lane].position;
+`;
+    const store = `fn directLocalStoreSample(index:u32, lane:u32, value:DirectShadowSample) {
+  directStageRecords[index].skyQueries[lane] = DirectSkyQuery(value.origin, 0.0, value.direction, value.state);
+  directStageRecords[index].skyQueries[5u + lane].root = value.distance;
+}`;
+    const load = `fn directLocalLoad(index:u32, lane:u32) -> DirectShadowSample {
+  let query = directStageRecords[index].skyQueries[lane];
+  return DirectShadowSample(query.origin, query.state, query.position,
+    directStageRecords[index].skyQueries[5u + lane].root);
+}`;
+    const kinds = [...main.matchAll(/directShadowStore\([^;]*, ([0-3])u\);/g)].map(match=>Number(match[1]));
+    const expectedKinds = graph.manifest.shadowQueries.emitters === 1 ? [0,0,1] : [0,0,1,3,2,2];
+    const head = main.indexOf('  if (emitter == 0u) {');
+    const line = main.indexOf('  let lightIndex = emitter - 1u;');
+    const headCalls = (main.slice(head, line < 0 ? undefined : line).match(/directShadowStore\(/g) || []).length;
+    if (range(prepare, 'directShadowStore').text !== helper
+        || range(prepare, 'directLocalStoreSample').text !== store
+        || range(graph.files['direct-shadow-character.wgsl'], 'directLocalLoad').text !== load
+        || range(graph.files['direct-shadow-body.wgsl'], 'directLocalLoad').text !== load
+        || character.slice(character.indexOf('  let sunQuery =')) !== characterLoad + characterTail
+        || !main.includes('  let emitter = directStageRecords[recordIndex].skyViewReady;')
+        || head < 0 || headCalls !== 3 || kinds.join() !== expectedKinds.join()
+        || (main.match(/directShadowStore\(/g) || []).length !== expectedKinds.length
+        || (graph.manifest.shadowQueries.emitters === 9 && line <= head)
+        || localStart < 0 || localEnd <= localStart || body.slice(localStart,localEnd) !== localGuard
+        || !body.includes('var state = select(3u, 4u, directStageRecords[recordIndex].skyViewReady == 0u);'))
+      throw Error('Direct query phase state policy changed');
+    // Head rays start character-pending; line rays finish after character.
+    // Only remove body dispatches that cannot observe a body-pending lane.
+    const schedule = pruneLocalBodyPhases(graph.manifest.executionStageIds);
+    return {...graph, manifest:{...graph.manifest,executionStageIds:schedule,
+      stageOrder:schedule.map(id=>id.slice(6).replace(/^./,c=>c.toLowerCase())),
+      queryPhasePruning:Object.freeze({version:1,headlampFirstBody:false,lineSecondBody:false})}};
+  }
   function resolveQueryDispatchMask(rules, demand) {
     if (!rules || !demand || typeof demand !== 'object') return null;
     const finiteF32 = value => typeof value === 'number' && Number.isFinite(value)
@@ -532,5 +628,5 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
   }
   window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,
     composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths,getQueryDemandRules,resolveQueryDispatchMask,
-    optimizeClearQueryInitialization,optimizeClearQueryStorageInitialization,composeOptimizedClearDirectTransport};
+    optimizeClearQueryInitialization,optimizeClearQueryStorageInitialization,optimizeClearQueryPhases,composeOptimizedClearDirectTransport};
 })();

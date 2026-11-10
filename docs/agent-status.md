@@ -1,5 +1,40 @@
 # Current Agent Handoff
 
+## Empty Local Body Phases: Exact, Still Too Expensive
+
+Previous immediate goal turn was NO PROGRESS (tab refusal acknowledgement only).
+This continuation makes source/GPU progress; docs/direct-query-phases-2026-11-10.md.
+Explicit optimizeClearQueryPhases(Bgraph) removes headFIRSTbody/lineSECONDbody;
+19->18/59->50schedule. SAME18modules/464BABI; depth/demand occurrence identity.
+Recommended runtime factory remains A+B, C deliberately NOT wired/defaulted.
+Mill independent tests caught guardmatchesSun and mutable sample-loader/cursor;
+coordinator fixed LOCALbranch scoping and exact state-forwarding checks. Final
+focused phase/evidence38PASS; historical evidence12PASS; assemblyPASS.
+Local6412exit0/9.451s:NEW26F32exact/6negative, nearpoison0/68/0. Full34836/
+session96709exit0/147.213s:56exactF16views/7modes vsORIGINAL5stage with18Naga,
+actualcommands/timestamps. Hard2.589->3.408FAIL,soft3.441->3.703PASS,
+analytic1.311->2.130FAIL,off.524->.983FAIL. NOFPSfix/promotion/deploy.
+Archive17525967B SHAc8417d46eabf7d95745fecb7dc45c3af0eb565a37372fddb41ceac473566fff4.
+Verifierextends oldbranches withoutrepins; C localGPU NOTinherited. Current
+factory+explicitC emits exactcaptured modules/schedule despite laterguardtightening.
+Chrome/tabs MUST stay untouched; NO putGROUNDmenus (latestexplicitrefusal).
+Public/LANb522636f7/server4173 preserved. No rootbuild/dist replacement.
+Fullgoal ACTIVE. NEXT reduceactual inter-pass storage/queue cost via ordered
+per-ray queryfusion/coalescing, not simply moretinykernels. AnalyticSunBody and
+large-radiusSkyView omission stillunimplemented. Localalloff must retain
+ambient/emission/completion; never host-skip entirelighting. Root6516tests/
+6478PASS/38skip/0fail340.609s,session6645terminalexit0. Thenserialoffline
+gl-nativePASS30.16s/58existingwarnings,89247terminalexit0. Currentverifier
+inputauthstrengthening17evidencetestsPASS10.076s,87428terminalexit0. Logs
+.air-agents/query-phases-{full-tests,native-check,evidence-final}-20261110.log.
+MillCLOSED; allownedGPU/test/workerhandlesterminal. No rootbundlebuild because
+it wouldoverwrite selectedLANdist. No ordinarybrowser/nativewindow acceptance.
+Source lead: finite local body query still callsunboundedintersectGravityBody;
+ray-intersectionsglobaldistance and terrain use1e12 then body compares with
+sample.distance-.02. global-reliefmarcheracceptsmaxT; finite-light-specific
+boundedquery MAYhelp, but end-segmentclamping changesapproxroot, needsactual
+booleanboundary/patchseamproof. Not implemented/measured; Sun/Sky not finite.
+
 ## Primary/Sun Bulk Clears Removed: Two Cost Modes Still Fail
 
 Previous turn PROGRESS:318c60b0a pushed localAreset pass. Current B milestone

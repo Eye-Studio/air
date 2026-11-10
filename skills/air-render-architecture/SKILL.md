@@ -1165,6 +1165,13 @@ contracts, not matching directory names, establish portability.
 
 ## Workflow
 
+Empty-query compiler pass: `../../docs/direct-query-phases-2026-11-10.md`.
+`optimizeClearQueryPhases` removes provably empty LOCAL body occurrences without
+changing any WGSL module or ABI; mode/demand arrays preserve surviving occurrence
+identity. Guard the LOCAL branch, not matching Sun text. Actual full/local GPU
+proof is exact, but original cost still fails3modes: pass stays explicit/unwired,
+runtime factory remains A+B. Fewer passes alone are not a production speedup.
+
 For browser startup/cache diagnosis, reuse the existing device-session snapshot
 and bounded counters documented in `../../docs/pipeline-cache-diagnostics-2026-11-07.md`.
 Pending cached entries differ from all outstanding builds; retirement does not

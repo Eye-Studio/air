@@ -86,7 +86,23 @@ function verifyLocalConsumers(files) {
   assert.doesNotMatch(reducer, /directLocalLoad\(|\.(?:origin|position|distance|root)\b/);
 }
 
-function verifyInitializationManifest(candidate, previous, storage = false) {
+function prunedSchedule(schedule) {
+  let emitter = -1, body = 0;
+  return schedule.filter(id => {
+    if (id === 'directShadowPrepare') { emitter++; body = 0; }
+    return id !== 'directShadowBody' || (++body === (emitter === 0 ? 2 : 1));
+  });
+}
+
+function verifyInitializationManifest(candidate, previous, storage = false, phase = false) {
+  if (phase) {
+    const {queryPhasePruning, ...rest} = candidate;
+    assert.deepEqual(queryPhasePruning, {version:1, headlampFirstBody:false, lineSecondBody:false});
+    const schedule = prunedSchedule(previous.executionStageIds);
+    assert.deepEqual(rest.executionStageIds, schedule);
+    assert.deepEqual(rest.stageOrder, schedule.map(id => id.slice(6).replace(/^./, c => c.toLowerCase())));
+    candidate = {...rest, executionStageIds:previous.executionStageIds, stageOrder:previous.stageOrder};
+  }
   const {localQueryInitialization, ...remaining} = candidate;
   assert.deepEqual(localQueryInitialization, {version:1, resetSamples:false});
   if (storage) {
@@ -147,11 +163,18 @@ function demandMask(policy, manifest, demand) {
   return actual;
 }
 
-async function verifyLineEvidence(read, policy = null, initialization = null) {
+async function verifyLineEvidence(read, policy = null, initialization = null, phase = false) {
   const demand = policy !== null;
   const json = async name => JSON.parse(await read('line/' + name));
   const owner = await json('owner.json'), report = await json('probe/report.json');
   const cases = await json('probe/cases.json');
+  // Reuse A's immutable INPUT/reference packets, not its old GPU execution.
+  const phaseReference = phase ? await inheritedLocalEvidence() : null;
+  if (phaseReference) {
+    assert.deepEqual(cases, JSON.parse(phaseReference('line/probe/cases.json')));
+    for (const name of ['reference.wgsl','spheres.bin','boxes.bin','lights.bin','hit0.bin','hit1.bin','hit2.bin','hit3.bin'])
+      assert.deepEqual(await read('line/probe/' + name), phaseReference('line/probe/' + name));
+  }
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   assert.deepEqual(report.errors, []); assert.equal(report.packed, true);
   assert.equal(report.stride, 464); assert.equal(report.lineLighting, true);
@@ -175,11 +198,11 @@ async function verifyLineEvidence(read, policy = null, initialization = null) {
   const manifest = demand ? await json('probe/manifest.json') : null;
   if (demand) {
     assert.equal(manifest.shadowQueries.emitters, 9);
-    assert.equal(manifest.executionStageIds.length, 59);
+    assert.equal(manifest.executionStageIds.length, phase ? 50 : 59);
     assert.equal(manifest.bytesPerPixel, 464);
   }
   if (initialization) {
-    verifyInitializationManifest(manifest, JSON.parse(initialization('line/probe/manifest.json')));
+    verifyInitializationManifest(manifest, JSON.parse(initialization('line/probe/manifest.json')), phase, phase);
     const files = {};
     for (const stage of manifest.stageCatalog.filter(s => s.id.startsWith('directShadow') || s.id === 'directLighting')) {
       const actual = Buffer.from(await read('line/probe/' + stage.id + '.wgsl'));
@@ -190,6 +213,10 @@ async function verifyLineEvidence(read, policy = null, initialization = null) {
   }
   let exactCases = 0, negativeCases = 0;
   for (const [index, c] of cases.entries()) {
+    if (phaseReference) for (const suffix of ['frame.bin','character.bin','lights.bin','reference.bin']) {
+      const key = `line/probe/${c.name}-${suffix}`;
+      assert.deepEqual(await read(key), phaseReference(key), 'Phase input/reference changed: ' + key);
+    }
     for (const flag of ['omitBody', 'omitPrepare', 'omitCharacter', 'omitFirstBody', 'invalidState', 'invalidCount']) {
       assert.equal(Boolean(c[flag]), negatives[c.name] === flag, 'Unexpected negative-control flags');
     }
@@ -305,8 +332,9 @@ export async function verifyQueryDepthEvidence(read) {
   const owner = JSON.parse(await read('owner.json'));
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   const report = JSON.parse(await read('probe/report.json'));
-  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost', 'directional-storage-cost'].includes(report.variant)); assert.equal(report.passed, true);
-  const storage = report.variant === 'directional-storage-cost';
+  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost', 'directional-storage-cost', 'directional-phase-cost'].includes(report.variant)); assert.equal(report.passed, true);
+  const phase = report.variant === 'directional-phase-cost';
+  const storage = report.variant === 'directional-storage-cost' || phase;
   const initialization = report.variant === 'directional-init-cost' || storage;
   const demand = report.variant === 'directional-demand' || initialization;
   const previousDemand = initialization ? await priorDemandEvidence() : null;
@@ -337,15 +365,16 @@ export async function verifyQueryDepthEvidence(read) {
   const baseline = json('baseline-manifest.json'), candidate = json('candidate-manifest.json');
   if (initialization) {
     assert.deepEqual(baseline, JSON.parse(Buffer.from(original['baseline-manifest.json'])));
-    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')), storage);
+    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')), storage, phase);
     assert.equal(baseline.bytesPerPixel, 16);
     assert.equal(baseline.stages.length, 5);
     for (const id of CANONICAL)
       assert.deepEqual(get('baseline-' + id + '.wgsl'), Buffer.from(original['baseline-' + id + '.wgsl']),
         'Canonical baseline changed: ' + id);
   } else assert.deepEqual(candidate, baseline, 'Policy-only banks must have identical manifests');
-  assert.deepEqual(candidate.executionStageIds, SCHEDULE);
-  assert.deepEqual(candidate.stageOrder, SCHEDULE.map(id => id.slice(6).replace(/^./, c => c.toLowerCase())));
+  const schedule = phase ? prunedSchedule(SCHEDULE) : SCHEDULE;
+  assert.deepEqual(candidate.executionStageIds, schedule);
+  assert.deepEqual(candidate.stageOrder, schedule.map(id => id.slice(6).replace(/^./, c => c.toLowerCase())));
   assert.equal(candidate.stageCatalog.length, 18);
   assert.equal(candidate.shadowQueries.emitters, 1);
   assert.equal(candidate.bytesPerPixel, 464);
@@ -368,7 +397,7 @@ export async function verifyQueryDepthEvidence(read) {
     shaderHashes[stage.id] = sha(actual);
   }
   if (initialization) verifyLocalConsumers(candidateSources);
-  const staticDepths = SCHEDULE.map(id => catalog.get(id).workgroupsZ ?? 1);
+  const staticDepths = schedule.map(id => catalog.get(id).workgroupsZ ?? 1);
   for (const depth of staticDepths) assert.ok(Number.isSafeInteger(depth) && depth >= 1);
   const depthsByMode = new Map();
   const masksByMode = new Map();
@@ -382,11 +411,11 @@ export async function verifyQueryDepthEvidence(read) {
     if ([0, 2, 3, -1].includes(mode)) assert.deepEqual(frame, Buffer.from(original[`mode-${mode}-frame.bin`]));
     const uploadedMode = frame.readFloatLE(14 * 4);
     const effective = Array.from(policy.resolveQueryDispatchDepths(rules, uploadedMode));
-    assert.equal(effective.length, 19);
+    assert.equal(effective.length, schedule.length);
     // Independent shader thresholds: hard / soft / analytic headlamp and Sun.
     const head = uploadedMode < .5 ? 1 : uploadedMode < 2.5 ? 4 : 1;
     const sun = uploadedMode < .5 ? 1 : uploadedMode < 2.5 ? 10 : 1;
-    const independent = SCHEDULE.map((id, index) => {
+    const independent = schedule.map((id, index) => {
       if (['directShadowBody', 'directShadowCharacter'].includes(id)) return head;
       if (['directSunShadowBody', 'directSunShadowCharacter'].includes(id)) return sun;
       return staticDepths[index];
@@ -398,7 +427,7 @@ export async function verifyQueryDepthEvidence(read) {
       const mask = demandMask(policy, candidate, {
         headlampIntensity: frame.readFloatLE(35 * 4), lineCount: frame.readFloatLE(90 * 4),
       });
-      assert.deepEqual(mask, SCHEDULE.map(id => mode !== -1 || !['directShadowBody', 'directShadowCharacter'].includes(id)));
+      assert.deepEqual(mask, schedule.map(id => mode !== -1 || !['directShadowBody', 'directShadowCharacter'].includes(id)));
       masksByMode.set(mode, mask);
     }
   }
@@ -435,7 +464,7 @@ export async function verifyQueryDepthEvidence(read) {
     const mask = demand && record.name === 'candidate' ? masksByMode.get(record.mode) : null;
     const expected = [32, 8].flatMap(x => depths.flatMap((depth, index) => mask?.[index] === false ? [] : [[x, 24, depth]]));
     assert.equal(record.dispatches.length, initialization && record.name === 'baseline' ? 10
-      : demand && record.name === 'candidate' && record.mode === -1 ? 32 : 38);
+      : demand && record.name === 'candidate' && record.mode === -1 ? 32 : schedule.length * 2);
     assert.deepEqual(record.dispatches, expected, 'Actual dispatch schedule/depth mismatch: ' + key);
     const sampleKey = `${record.mode}:${record.name}`;
     if (!samples.has(sampleKey)) samples.set(sampleKey, []);
@@ -465,12 +494,12 @@ export async function verifyQueryDepthEvidence(read) {
 
   assert.deepEqual(report.stageProfiles.map(p => p.name), BANKS);
   const stageProfiles = report.stageProfiles.map(profile => {
-    const schedule = initialization && profile.name === 'baseline' ? CANONICAL : SCHEDULE;
-    assert.equal(profile.stages.length, schedule.length * 2);
-    const ticks = get(profile.name + '-stage-profile.bin'); assert.equal(ticks.length, schedule.length * 2 * 16);
+    const profileSchedule = initialization && profile.name === 'baseline' ? CANONICAL : schedule;
+    assert.equal(profile.stages.length, profileSchedule.length * 2);
+    const ticks = get(profile.name + '-stage-profile.bin'); assert.equal(ticks.length, profileSchedule.length * 2 * 16);
     let totalMs = 0, previousEnd = 0n;
     for (const [index, stage] of profile.stages.entries()) {
-      assert.equal(stage.id, schedule[index % schedule.length]); assert.equal(stage.tile, Math.floor(index / schedule.length));
+      assert.equal(stage.id, profileSchedule[index % profileSchedule.length]); assert.equal(stage.tile, Math.floor(index / profileSchedule.length));
       const begin = ticks.readBigUInt64LE(index * 16), end = ticks.readBigUInt64LE(index * 16 + 8);
       assert.ok(begin >= previousEnd && end >= begin, 'Nonmonotonic stage timestamps');
       const ms = Number(end - begin) / 1e6; assert.ok(Number.isFinite(ms) && ms >= 0);
@@ -480,7 +509,7 @@ export async function verifyQueryDepthEvidence(read) {
     return { ...profile, totalMs };
   });
   let lineRead = read;
-  if (storage) {
+  if (storage && !phase) {
     const inherited = await inheritedLocalEvidence();
     const localStages = candidate.stageCatalog.filter(stage => stage.id.startsWith('directShadow') || stage.id === 'directLighting');
     assert.equal(localStages.length, 5);
@@ -489,12 +518,12 @@ export async function verifyQueryDepthEvidence(read) {
         'Captured local kernel differs from inherited A evidence: ' + stage.id);
     lineRead = key => inherited(key);
   }
-  const line = await verifyLineEvidence(lineRead, demand ? policy : null, previousDemand);
+  const line = await verifyLineEvidence(lineRead, demand ? policy : null, previousDemand, phase);
   return { variant: report.variant, records: 56, canonicalSha256: ORIGINAL_SHA, shaderHashes, line,
-    ...(storage ? {inheritedLocalEvidenceSha256:INHERITED_LOCAL_SHA,
+    ...(storage && !phase ? {inheritedLocalEvidenceSha256:INHERITED_LOCAL_SHA,
       localEvidenceScope:'Inherited A-pass line32 GPU evidence; five captured full-frame local kernels byte-exact, not a new line GPU execution'} : {}),
     ...(initialization ? {previousDemandSha256:DEMAND_SHA, baselineSchedule:CANONICAL} : {}),
-    schedule: SCHEDULE, dispatchesPerRecord: demand ? { baseline: initialization ? 10 : 38, candidate: { default: 38, noSource: 32 } } : 38,
+    schedule, dispatchesPerRecord: demand ? { baseline: initialization ? 10 : schedule.length * 2, candidate: { default: schedule.length * 2, noSource: 32 } } : schedule.length * 2,
     modes, witnesses, headlampWitnessChannels,
     compiles: report.compiles, stageProfiles, promotionAccepted: false,
     limits: 'Launched invocations, not active rays, instruction counts, FPS eligibility or speedup. Controlled complete Direct plus line microcases; no full-frame line performance, game, startup, native-window or MetalFX acceptance.' };

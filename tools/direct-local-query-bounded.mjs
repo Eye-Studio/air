@@ -4,7 +4,7 @@ import {resolve,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 const [dawn,destination,variant='lit-packed']=process.argv.slice(2);
-assert.ok(dawn&&destination);assert.ok(['lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init','sun-storage'].includes(variant));
+assert.ok(dawn&&destination);assert.ok(['lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init','sun-storage','lit-phases'].includes(variant));
 const out=resolve(destination),logs={stdout:[],stderr:[]};await mkdir(out);
 const result=await runOwnedProcess(process.execPath,
   [fileURLToPath(new URL('./direct-shadow-query-gpu.mjs',import.meta.url)),resolve(dawn),join(out,'probe'),variant],

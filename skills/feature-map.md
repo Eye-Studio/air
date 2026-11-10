@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Empty local phases: docs/direct-query-phases-2026-11-10.md. Explicit shared
+compiler pass preserves all18modules/464B ABI and removes impossible body phases,
+19->18 /59->50schedule.56full exact outputs plus NEW26local positives/6controls,
+actual command/timestamp and near-source poison receipts. Cost STILL FAILS3modes;
+not runtime-factory integration, default activation, deployment or gameFPS proof.
+
 Primary/Sun query initialization: docs/direct-query-storage-2026-11-10.md. Shared
 runtime factory applies A+B; no physical ABI/sample changes.3actualGPUjobs cover
 full56/Sun21/Sky15+12negatives, NaNdata and small-radius/atmosphere boundaries;

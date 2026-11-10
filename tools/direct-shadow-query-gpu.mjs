@@ -7,9 +7,9 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init','sun-storage'].includes(variant));
+assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init','sun-storage','lit-phases'].includes(variant));
 const sun=variant==='sun-packed'||variant==='sun-storage',storagePolicy=variant==='sun-storage';
-const initPolicy=variant==='lit-init',demandPolicy=variant==='lit-demand'||initPolicy,depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy||storagePolicy,stride=packed?464:240;
+const phasePolicy=variant==='lit-phases',initPolicy=variant==='lit-init'||phasePolicy,demandPolicy=variant==='lit-demand'||initPolicy,depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy||storagePolicy,stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
   ? value : JSON.stringify(value, null, 2), { flag: 'wx' });
@@ -23,7 +23,8 @@ const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
 const unoptimized = sun||depthPolicy?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
   :packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
   :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
-const candidate=storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
+const candidate=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base))
+  :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
   :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
@@ -170,7 +171,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,effectsGroup);
     pass.setBindGroup(2,groups[0]);pass.setPipeline(pipelines.reference);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));
     pass.setBindGroup(2,groups[1]);
-    let bodyPosition=0;
+    let bodyPosition=0,emitter=-1;
     const depths=depthPolicy?h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(
       h.window.EngineDirectQueryComposer.getQueryDispatchRules(candidate.manifest),frame[14]):null;
     const mask=demandPolicy?h.window.EngineDirectQueryComposer.resolveQueryDispatchMask(
@@ -179,10 +180,10 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     for(const [stageIndex,id]of candidate.manifest.executionStageIds.entries()){
       if(!(sun?selectedIds.includes(id):id.startsWith('directShadow')||id==='directLighting'))continue;
       if(mask?.[stageIndex]===false)continue;
-      if(id===(sun?'directSunShadowPrepare':'directShadowPrepare'))bodyPosition=0;
+      if(id===(sun?'directSunShadowPrepare':'directShadowPrepare')){bodyPosition=0;emitter++;}
       if(id===(sun?'directSunShadowPrepare':'directShadowPrepare')&&c.omitPrepare)continue;
       if(id===(sun?'directSunShadowBody':'directShadowBody')){
-        bodyPosition++;
+        bodyPosition=phasePolicy?(emitter===0?2:1):bodyPosition+1;
         if((sun||bodyPosition===2)&&c.omitBody||bodyPosition===1&&c.omitFirstBody)continue;
       }
       if(id===(sun?'directSunShadowCharacter':'directShadowCharacter')&&c.omitCharacter)continue;
@@ -216,7 +217,8 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
       ...(demandPolicy?{dispatches:actualDispatches}:{}),...(initPolicy?{clearPoisonWitnesses}:{})});
     if(c.omitBody||c.omitPrepare||c.omitCharacter||c.omitReduce||c.omitFirstBody&&params.lineLighting||c.invalidCount||c.invalidState)
       assert.ok(errors>0,'Missing or invalid work must reject unresolved samples');
-    else {assert.equal(errors,0);assert.ok(maxError<.00002,`${c.name}: ${maxError}`);}
+    else {assert.equal(errors,0);assert.ok(maxError<.00002,`${c.name}: ${maxError}`);
+      if(phasePolicy)assert.equal(maxError,0,'Pruned phases preserve every RGB F32 value');}
   }
   const body=await readFile(join(out,'body-blocker-reference.bin'));
   const clear=await readFile(join(out,'body-disabled-reference.bin'));

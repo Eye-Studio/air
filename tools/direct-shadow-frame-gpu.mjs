@@ -18,12 +18,13 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost'].includes(variant));
-  const storagePolicy=variant==='directional-storage-cost',initPolicy=variant==='directional-init-cost'||storagePolicy;
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant));
+  const phasePolicy=variant==='directional-phase-cost';
+  const storagePolicy=variant==='directional-storage-cost'||phasePolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
   const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost'].includes(variant);
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -54,7 +55,8 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
-  const candidate=storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
+  const candidate=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base))
+    :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
     :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
   const graphs=retainedBaseline&&!cost?{candidate}:{baseline:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
