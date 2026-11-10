@@ -56,3 +56,24 @@ controlled repair solved it. Ground daytime-stars reproduction stays OPEN.
 Clean selected release suite: 3512 tests, 3470 passed, 42 skipped, zero failed,
 55.767 s. This is not ordinary browser/Metal acceptance. The selected change
 excludes all unrelated secondary-origin and other research branch experiments.
+
+## Delivery
++
+
+Selected runtime `f8e99a042bcb008358ae42782a1f690dabbab7d4` built clean in
+119.6 s: local `app.731746cb03.js`, unchanged character/styles. It was pushed
+once to main. Production Deploy42857321414 completed SUCCESS. Independent
+trusted HTTPS verifies the same revision, landing/game HTML, five bundles and
+four UI assets. Public app.41a7127f96.js differs from local only through the
+normal separate obfuscated build. Public receipt:
+`evidence/bright-source-presentation-20261110/public-delivery.json`.
+Do not repeat successful deployment or Telegram/network checks.
+
+LAN4173 now independently passes trusted HTTPS revision, landing/game HTML,
+all five bundles and four UI-asset validation. Bundles were copied before HTML,
+then build-info last, preserving old immutable bundles/assets and the existing
+server. No browser tab was touched. Receipt:
+`evidence/bright-source-presentation-20261110/local-delivery.json`.
+Root focused source/archive/Naga tests: 18 passed, no failures/skips. The user
+has been asked to refresh manually and confirm their original Sun/lamp view;
+that visual acceptance is still pending.
