@@ -37,27 +37,27 @@ test('real tiled owner executes repeated pipelines tile-major with immutable per
  try{
   owner.beginFrame();const first={eye:'first'};
   owner.encode(encoder,api.pipelines,first,{},257,129,0,{sourceDemand:{lineCount:8,headlampIntensity:25,shadowMode:3}});
-  assert.equal(calls.length,100);
-  assert.ok(calls.slice(0,50).every(c=>c.offset===0&&c.scene===first));
-  assert.ok(calls.slice(50).every(c=>c.offset===256&&c.scene===first));
+  assert.equal(calls.length,66);
+  assert.ok(calls.slice(0,33).every(c=>c.offset===0&&c.scene===first));
+  assert.ok(calls.slice(33).every(c=>c.offset===256&&c.scene===first));
   assert.equal(calls[0].current,api.pipelines.directPrepare);
-  assert.equal(calls[49].current,api.pipelines.directCompose);
-  assert.equal(calls[2].current,api.pipelines.directShadowBody);
-  assert.equal(calls[4].current,calls[2].current);assert.equal(calls[2].z,5);
+  assert.equal(calls[32].current,api.pipelines.directCompose);
+  assert.equal(calls[2].current,api.pipelines.directShadowCharacter);
+  assert.equal(calls[3].current,api.pipelines.directShadowBody);assert.equal(calls[3].z,5);
   const second={eye:'second'};owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:8,headlampIntensity:25,shadowMode:3}});
-  assert.equal(calls.length,150);assert.ok(calls.slice(100).every(c=>c.scene===second&&c.offset===0));
+  assert.equal(calls.length,99);assert.ok(calls.slice(66).every(c=>c.scene===second&&c.offset===0));
   calls.length=0;
   owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:0,headlampIntensity:25,shadowMode:0}});
-  assert.equal(calls.length,10,'No work is dispatched for eight absent line lamps');
+  assert.equal(calls.length,9,'No absent lamps or provably inactive first headlamp body query');
   assert.equal(calls[0].current,api.pipelines.directPrepare);
-  assert.equal(calls[9].current,api.pipelines.directCompose);
+  assert.equal(calls[8].current,api.pipelines.directCompose);
   assert.ok(calls.every(c=>c.z===1),'Hard shadows retain exactly their one sample lane');
   calls.length=0;
   owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:0,headlampIntensity:0,shadowMode:0}});
   assert.equal(calls.length,5,'No local query chains when every local source is disabled');
   calls.length=0;
   owner.encode(encoder,api.pipelines,first,{},128,64,0,{sourceDemand:{lineCount:4,headlampIntensity:25,shadowMode:1}});
-  assert.equal(calls.length,30,'Each active emitter retains its complete ordered query chain');
+  assert.equal(calls.length,25,'All active intersections remain in their original order');
   assert.equal(calls[2].z,4,'Soft headlamp requires all four original disk samples');
   assert.throws(()=>owner.encode(encoder,api.pipelines,first,{},128,64,0,{sourceDemand:{lineCount:9}}),/Packed local light count/);
  }finally{owner.dispose();await api.stopCompilation();}
@@ -71,16 +71,16 @@ test('active emitter masks mirror packed f32 counts and never skip mandatory tra
   api.createDirectTransportResources(32,24);
   const policy=calls[0].resolveDispatchMask;
   for(const [raw,count]of [[0,0],[.49,0],[.5,1],[4,4],[8.49,8]]){
-   const mask=policy({lineCount:raw,headlampIntensity:25});
-   assert.equal(mask.filter(Boolean).length,10+count*5);
+   const mask=policy({lineCount:raw,headlampIntensity:25,shadowMode:0});
+   assert.equal(mask.filter(Boolean).length,9+count*4);
    assert.equal(mask[0],true);assert.ok(mask.slice(-4).every(Boolean));
-   for(let i=0;i<9;i++)assert.deepEqual(Array.from(mask.slice(1+i*5,6+i*5)),Array(5).fill(i<=count));
+   for(let i=0;i<9;i++)assert.deepEqual(Array.from(mask.slice(1+i*5,6+i*5)),i>count?Array(5).fill(false):i===0?[true,false,true,true,true]:[true,true,true,false,true]);
   }
   for(const raw of [undefined,NaN,Infinity,-2,8.5,9])assert.throws(()=>policy({lineCount:raw,headlampIntensity:25}));
-  assert.equal(policy({lineCount:0,headlampIntensity:.001}).filter(Boolean).length,5);
-  assert.equal(policy({lineCount:0,headlampIntensity:.0010000001}).filter(Boolean).length,5,'Same packed f32 threshold');
-  assert.equal(policy({lineCount:0,headlampIntensity:.0010000002}).filter(Boolean).length,10,'Next packed f32 value');
-  assert.equal(policy({lineCount:4,headlampIntensity:0}).filter(Boolean).length,30);
+  assert.equal(policy({lineCount:0,headlampIntensity:.001,shadowMode:0}).filter(Boolean).length,5);
+  assert.equal(policy({lineCount:0,headlampIntensity:.0010000001,shadowMode:0}).filter(Boolean).length,5,'Same packed f32 threshold');
+  assert.equal(policy({lineCount:0,headlampIntensity:.0010000002,shadowMode:0}).filter(Boolean).length,9,'Next packed f32 value');
+  assert.equal(policy({lineCount:4,headlampIntensity:0,shadowMode:0}).filter(Boolean).length,25);
   for(const shadowMode of [undefined,NaN,Infinity])assert.throws(()=>calls[0].resolveDispatchDepths({lineCount:0,headlampIntensity:25,shadowMode}));
   for(const lineCount of [0,4,8])for(const headlampIntensity of [0,25])
    for(const rawMode of [-1,0,.49,.5,1.5,1.5000001,2,2.49999,2.5,2.500001,2.75,3]){
@@ -93,6 +93,30 @@ test('active emitter masks mirror packed f32 counts and never skip mandatory tra
   assert.ok(f.codes.some(c=>c.includes('u.flags0.z > 1.5')&&c.includes('sampleCount = 3u')),'Canonical line producer has three samples');
   const local=f.codes.filter(c=>c.includes('fn directShadowEmitterCount'));
   assert.ok(local.length>=2,'Shader readiness uses the same active-count contract');
+ }finally{await api.stopCompilation();}
+});
+
+test('masked body occurrences are no-ops for every reachable sample state and blocker outcome',async()=>{
+ const source=readFileSync(new URL('../shaders/webgpu/ray-direct-shadow-query-builder.js',import.meta.url),'utf8');
+ for(const policy of ['var state = select(2u, 3u, kind < 2u || kind == 3u);',
+  'var state = select(3u, 4u, directStageRecords[recordIndex].emitter == 0u);',
+  'var state = select(4u, 2u, directStageRecords[recordIndex].emitter == 0u);'])assert.ok(source.includes(policy));
+ const f=await realSourceSession(),captures=[];
+ f.window.EngineWebGPUGlassTransport={createWebGPUTransport(options){captures.push(options);return {};}};
+ const api=await f.create({localShadowQueries:true,lineLighting:true});
+ try{
+  api.createDirectTransportResources(32,24);
+  for(const mode of [0,.5,1.5,2,2.5,2.75,3])for(const emitter of [0,1,4,8])
+   for(const bodyBlocked of [false,true])for(const characterBlocked of [false,true]){
+    const mask=captures[0].resolveDispatchMask({lineCount:8,headlampIntensity:25,shadowMode:mode});
+    const run=masked=>{let state=emitter===0||mode>2.5?3:2;const queries=[];
+     for(const [phase,type]of [[1,'body'],[2,'character'],[3,'body']]){
+      if(masked&&!mask[1+emitter*5+phase])continue;
+      if(type==='body'&&state===2){queries.push(type);state=bodyBlocked?1:emitter===0?4:3;}
+      if(type==='character'&&state===3){queries.push(type);state=characterBlocked?1:emitter===0?2:4;}
+     }return {state,queries};};
+    assert.deepEqual(run(true),run(false));
+   }
  }finally{await api.stopCompilation();}
 });
 test('default browser graph retains compact legacy resource plan and rejects wet/nonboolean query requests',async()=>{

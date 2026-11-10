@@ -284,10 +284,22 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     if(!Number.isFinite(raw)||count<0||count>8||queries.emitters===1&&count!==0)
       throw RangeError('Packed local light count');
     if(!Number.isFinite(demand?.headlampIntensity))throw RangeError('Packed headlamp intensity');
+    if(!Number.isFinite(demand?.shadowMode))throw RangeError('Packed local shadow mode');
     const headlamp=Math.fround(demand.headlampIntensity)>Math.fround(.001);
+    const mode=Math.fround(demand.shadowMode);
     const stages=executionStages(graph),active=count===0&&!headlamp?0:1+count;
     if(stages.length!==5+queries.emitters*5)throw Error('Active emitter schedule changed');
-    return stages.map((_,i)=>i===0||i>queries.emitters*5||Math.floor((i-1)/5)<active);
+    return stages.map((_,i)=>{
+      if(i===0||i>queries.emitters*5)return true;
+      const emitter=Math.floor((i-1)/5),phase=(i-1)%5;
+      if(emitter>=active)return false;
+      // Headlamp starts character-pending; line queries finish at character.
+      // Analytic lines start character-pending too. These body dispatches
+      // cannot encounter state 2 and therefore cannot write any sample.
+      if(phase===1&&(emitter===0||mode>2.5))return false;
+      if(phase===3&&emitter>0)return false;
+      return true;
+    });
   }
   function dispatchDepths(graph,demand){
     dispatchMask(graph,demand);
