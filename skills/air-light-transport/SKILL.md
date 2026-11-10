@@ -6,12 +6,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 # Air Light Transport
 
 Selected local-query candidate: ../../docs/rocket-local-query-candidate-2026-11-11.md.
-Not released/default OFF. Full RHI pixels/7 light transitions match, expensive
+Not released/default OFF. Full RHI pixels/10 light transitions match, expensive
 DirectLighting ~42s ->57ms, but fixed50 stages regress GPU and latest P95 still
 fails. Final a682 fixes review-found line depth: headlamp1/4/1, lines1/3/5
 at independent boundaries; never infer line samples from headlamp mode alone.
-Packed source threshold is f32(.001). Three-sample GPU cases and paired tail
-acceptance remain pending; old825 capture cannot qualify the correction.
+Packed source threshold is f32(.001). Expanded GPU now qualifies those cases.
+4352 skips only canonical inactive body phases: headlamp first body, sampled
+line second body, analytic line both bodies (strict packed mode>2.5). Query
+order/prepare/reduce unchanged. Independent review/14focused tests pass, but
+same-device ABBAAB still fails idle P95 (1.1053x). No production activation;
+browser3FPS unresolved. See paired capture/reference in candidate document.
 
 DELIVEREDshared support runtime9d98a68ad: public+LAN4173 cleanCIbytes verified,
 Deploy42901197427 success; see host-integration receipt below. No redeploy or

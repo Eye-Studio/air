@@ -61,7 +61,7 @@ off. They also match while scratch is reused across seven states:
 has an independent positive image witness. GPU errors/texture warnings are empty.
 Actual field bytes and asset/input identities match between each compared pair.
 
-## Review Correction And Missing Gates
+## Review Correction And Expanded GPU Verification
 
 Independent Curie review found a P1 after the last GPU capture: the depth bound
 missed three-sample lines at mode 2 and fractional modes 2.5/2.75. It could leave
@@ -69,14 +69,55 @@ pending samples and produce black lighting. This bug never reached production.
 `a68268ff4` fixes the CPU depth as the maximum of independent canonical demands:
 headlamp 1/4/1 at `<0.5`/`<2.5`; lines 1/3/5 at `>1.5`/`>2.5`.
 It passes boundary tests with headlamp on/off and 0/4/8 line counts. The GPU
-capture still belongs to the earlier `825513665`, NOT this correction.
+seven-state capture belongs to the earlier `825513665`, NOT this correction.
+The subsequent ten-state capture described below now qualifies the corrected
+formula for these exact full-RHI inputs, not all scenes or browser gameplay.
 
 Thirteen candidate source/host tests pass. Nine actual point-v3 modules passed
 Naga before this CPU-only formula correction; Naga is not pipeline execution.
-The probe now includes three extra full-RHI cases at modes 2/2.5/2.75 with the
-headlamp off. Those expanded cases, paired tail nonregression, full selected
-tests/build and native qualification remain pending. Do not enable or deploy
-this candidate from the seven-state evidence alone.
+The probe includes three extra full-RHI cases at modes 2/2.5/2.75 with the
+headlamp off. They now execute and match canonical final-display bytes.
+Paired tail nonregression still fails; full selected tests/build and native
+qualification remain pending. Do not enable or deploy this candidate.
+
+## Same-Process Paired Results
+
+`tools/rocket-rhi-frame-gpu.mjs` supports `AIR_ROCKET_PAIRED=1` with the headlamp
+fixture. It recreates actual RHI owners on the same GPU device, with shared
+immutable pipeline cache, in ABBAAB order. Each owner measures lit then idle,
+12 warmup + 28 measured frames each. Setup/resource uploads are outside timed
+frames. Each variant/state has 84 measured samples. A timing callback barrier
+prevents late samples crossing cohort boundaries. No browser tabs are touched.
+
+| Candidate | Lit Median / P95 Ratio | Idle Median / P95 Ratio | Gate |
+| --- | --- | --- | --- |
+| `a68268ff4` | 1.047368 / 1.091346 | 1.021276 / 1.029126 | Reject lit P95 |
+| `4352b60ba` | 1.042105 / 0.963134 | 1.021276 / 1.105263 | Reject idle P95 |
+
+Ratios are candidate/baseline. Every median and P95 must be <=1.05; neither
+candidate passes the combined gate. Do not average away a failing state or
+select the favourable cohort. These are short headless cohorts, not proof of
+browser 3 FPS causation, cold-cache compile time or idle GPU isolation.
+
+`4352b60ba` elides body dispatches proven inactive by canonical query state:
+headlamp starts character-pending, sampled lines reach character-pending after
+their first body, analytic lines (`packed mode >2.5`) start character-pending.
+Prepare/reduce, actual query order and shaders are unchanged. Independent review
+found no correctness issue; 14 candidate host/target tests pass. Explicit initial
+0/1/4-state and reducer-error simulation controls remain a test coverage gap.
+The change remains isolated and default OFF; it is not a game FPS fix.
+
+Both corrected candidates have exact on/off/rigid and all ten transition images,
+same actual relief and asset identities, no GPU errors/texture warnings, and zero
+measured buffer/texture allocations or image uploads. Repeated identical asset
+loads from recreated owners are deduplicated by full input identity, not by path;
+different content for an existing path still rejects comparison.
+
+`tools/rocket-rhi-paired-evidence.mjs` recomputes gates from raw samples and RGBA
+readbacks. `tests/rocket-rhi-paired-evidence.test.mjs` tests malformed evidence;
+`tests/rocket-paired-capture.test.mjs` revalidates actual retained captures.
+Together with local-query evidence tests: 18 pass, no skips. Synthetic tests
+alone do not authenticate actual execution; retained owner/provenance logs do.
 
 ## Evidence And Next Work
 
@@ -90,9 +131,17 @@ recompute costs, check compiled query stages, real-light witnesses, transition
 images and five-percent median/P95 gates. Missing three-sample coverage stays
 false. No failed cohort was repinned or relabelled as a performance success.
 
-Next: execute the expanded correction cases and compare interleaved warmed
-canonical/query RHI cohorts before promotion. Do not repeat the unchanged fixed
-50-stage experiment. If promoted later, port the shared optional factory changes
+Additional archive `docs/evidence/rocket-paired-query-20261111/captures.json.gz`
+retains the expanded reference and both paired candidates: 358338 bytes, SHA-256
+`a10e29f42401a63295c11f4cc9dd83ca900dab0ec16abfe4ef1c3692e990745e`.
+It references authenticated parent blobs from the earlier archive instead of
+duplicating unchanged terrain/source data. Historical source hashes are checked,
+not repinned. Lossless PNG readbacks reconstruct exact RGBA for verification.
+
+Next: investigate a specific remaining scratch/scheduling cost or the ordinary
+browser CPU/streaming frame. Do not rerun unchanged paired candidates hoping for
+a favourable tail; do not weaken the five-percent gate. If promoted later,
+port the shared optional factory changes
 into canonical research/native registration without copying the smaller selected
 RHI over the research tree's other sky/optics work. All current jobs/workers are
 terminal; no browser tab was touched.

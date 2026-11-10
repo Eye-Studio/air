@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "bytes": 358338,
+  "sha256": "a10e29f42401a63295c11f4cc9dd83ca900dab0ec16abfe4ef1c3692e990745e",
+  "parent": {
+    "path": "docs/evidence/rocket-local-query-20261111/captures.json.gz",
+    "sha256": "1ffe0a08e0e35172d1ff26f43887906e230f7bb145cb4e42e8aa4bf4cf813cfd"
+  },
+  "runs": {
+    "reference": "77463a9bee486b03e5a4cae0e213d383cac02646",
+    "corrected": "a68268ff40275fbdd592bafa563ad0f74b43d07c",
+    "noOpElision": "4352b60babe19062048d27fa9f0ed4c46cd95425"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Both paired candidates fail a full-frame P95 gate; browser 3 FPS unresolved"
+  }
+}

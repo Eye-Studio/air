@@ -19,11 +19,13 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
-  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS'])
+  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
   const headlamp=process.env.AIR_ROCKET_HEADLAMP==='1';
   const lightTransitions=process.env.AIR_ROCKET_LIGHT_TRANSITIONS==='1';
+  const paired=process.env.AIR_ROCKET_PAIRED==='1';
+  assert.ok(!paired||headlamp,'Paired cohorts require the headlamp preset');
   assert.ok(!lightTransitions||headlamp,'Transition controls require the headlamp cohort');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
@@ -113,13 +115,14 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,headlamp,lightTransitions,
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
-    try{
-      rhi=await host.create(canvas,{...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
+    const rhiOptions={...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
         localShadowQueries,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
-        async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}});
+        async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
+    try{
+      rhi=await host.create(canvas,rhiOptions);
       rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
       await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
       await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus()});
@@ -131,13 +134,20 @@ async function run(dawn,destination,sourceRoot,origin){
       const m=input.mission,xyz=a=>({x:a[0],y:a[1],z:a[2]});
       runtime=createRocketFlightRuntime({RocketFlight,body:m.body,state:m.state,components:m.components,aerodynamics:m.aerodynamics,
         orientation:{right:xyz(m.right),forward:xyz(m.forward),up:xyz(m.up)}});
-      layer=createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
+      const makeLayer=mesh=>createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
         makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
+      layer=makeLayer(mesh);
+      let submittedFrames=0;
+      const awaitSamples=async()=>{
+        const deadline=performance.now()+2000;
+        while(samples.length<submittedFrames&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,1));
+        assert.equal(samples.length,submittedFrames,'Every submitted frame must retain its timing sample');
+      };
       const draw=async(includeRigid,record=false)=>{
         const frame={...input.frame},snapshot=layer.captureFrame(),before={...counts},t=performance.now();
         try{rhi.beginFrame(frame);rhi.setScene(input.packet);rhi.drawView(input.view);
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,frame),{x:0,y:0,width:512,height:320},input.view);
-          rhi.finishView();rhi.endFrame();snapshot.commit();
+          rhi.finishView();rhi.endFrame();submittedFrames++;snapshot.commit();
         }catch(e){await save('frame-failure.json',{message:e.message,stack:e.stack});snapshot.discard();rhi.abortFrame?.();throw e;}
         const submitMs=performance.now()-t;await rhi.waitForGpu();await tick();
         if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
@@ -174,6 +184,31 @@ async function run(dawn,destination,sourceRoot,origin){
         await save('idle-timings.json',{gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
+      }
+      if(paired){
+        const sequence=[false,true,true,false,false,true],cohorts=[];
+        for(const [index,queries]of sequence.entries()){
+          await awaitSamples();layer.dispose();await rhi.dispose();rhi=null;
+          rhi=await host.create(canvas,{...rhiOptions,localShadowQueries:queries});
+          rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
+          await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
+          const mesh=await rhi.uploadRigidMesh(JSON.parse(meshBytes).meshes[0],{colorURL:input.mission.render.texture,flipY:true});
+          layer=makeLayer(mesh);
+          const ready={core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus()};
+          assert.equal(ready.core.state,'ready');assert.equal(ready.reflection.base,'ready');
+          const states=[];
+          for(const name of ['lit','idle']){
+            input.packet.lineLightCount=0;input.frame.shadowMethod=0;input.frame.playerLightIntensity=name==='lit'?25:0;
+            await awaitSamples();const gpuStart=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+            for(let i=0;i<40;i++)await draw(true,i>=12);
+            await awaitSamples();await capture(`paired-${index}-${name}`);
+            states.push({name,gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+          }
+          cohorts.push({index,localShadowQueries:queries,ready,states});
+          await save('paired-cohort-'+index+'.json',cohorts.at(-1));
+          await progress({stage:'paired',cohorts:cohorts.length,errors,diagnostics});
+        }
+        await save('paired.json',{schema:1,sequence,cohorts,errors,diagnostics});
       }
       let changed=0,energy=0;for(let i=0;i<on.length;i+=4){energy+=on[i]+on[i+1]+on[i+2];if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;}
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);

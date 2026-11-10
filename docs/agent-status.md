@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest Paired Rocket Gate (Supersedes Pending Claims Below)
+
+PROGRESS, not release acceptance. Expanded ten-state actual GPU runs now match
+canonical final-display bytes for a682 correction and isolated4352b60ba body-noop
+elision. Paired actual-RHI same-device ABBAAB, lit+idle, 12warm+28measured/state,
+84samples/variant/state: a682 fails lit P95 1.0913x;4352 fails idle P95 1.1053x.
+Neither passes combined <=1.05 median/P95 gate; no activation/build/deploy.
+4352 body dispatch mask preserves query order/prepare/reduce; independent review
+no findings,14focused candidate tests pass. Explicit terminal-state/error simulator
+coverage remains gap. Root18evidence tests pass; snapshot archive358338B SHA
+a10e29f42401a63295c11f4cc9dd83ca900dab0ec16abfe4ef1c3692e990745e references
+authenticated earlier archive. See docs/rocket-local-query-candidate-2026-11-11.md.
+Tools now support paired GPU callback barriers and strict pure verification.
+All owned jobs/workers terminal, no tabs touched. Public/LAN still261b; main77463.
+Full goal/browser3FPS unresolved. NEXT specific scratch/scheduling cost hypothesis
+or ordinary-browser CPU/streaming profile; no unchanged GPU retries/cherry-pick.
+
 ## Local Shadow Compilation Candidate
 
 Latest docs/rocket-local-query-candidate-2026-11-11.md. Previous turn PROGRESS:

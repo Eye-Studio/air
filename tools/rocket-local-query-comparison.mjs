@@ -15,7 +15,9 @@ export function compareRocketLocalQueryFrames(reference,candidate){
   assert.deepEqual(normalize(reference.settings),normalize(candidate.settings),'Only the query organization may differ');
   assert.deepEqual(reference.fixture,candidate.fixture,'Actual camera/data request identity');
   assert.ok(reference.relief.equals(candidate.relief),'Actual resident detailed field must be identical');
-  const assets=s=>s.evidence.report.assets.map(x=>JSON.stringify(x)).sort();
+  // Paired cohorts recreate renderer owners; repeated identical loads do not
+  // change input identity. Different bytes for the same path remain distinct.
+  const assets=s=>[...new Set(s.evidence.report.assets.map(x=>JSON.stringify(x)))].sort();
   assert.deepEqual(assets(reference),assets(candidate),'Same actual image/mesh inputs');
   for(const name of ['rigid-on','rigid-off','light-off'])
     assert.ok(reference.images[name].equals(candidate.images[name]),'Full display mismatch: '+name);

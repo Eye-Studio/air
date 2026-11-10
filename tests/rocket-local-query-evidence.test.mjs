@@ -50,3 +50,11 @@ test('a rehashed wrong transition image and absent compiled query stage cannot q
   const c=load('transitionCandidate');c.stdout=c.stdout.replace('ready directShadowBody ','omitted directShadowBody ');
   assert.throws(()=>compareRocketLocalQueryFrames(a,c),/Actual query pipeline/);
 });
+
+test('repeated identical renderer asset loads preserve identity, changed bytes do not',()=>{
+  const a=load('transitionReference'),b=load('transitionCandidate');
+  b.evidence.report.assets.push(...structuredClone(b.evidence.report.assets));
+  assert.equal(compareRocketLocalQueryFrames(a,b).passed,true);
+  b.evidence.report.assets.push({...b.evidence.report.assets[0],sha256:'0'.repeat(64)});
+  assert.throws(()=>compareRocketLocalQueryFrames(a,b),/Same actual image\/mesh inputs/);
+});

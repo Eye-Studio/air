@@ -7,10 +7,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 Local-query promotion gates: ../../docs/rocket-local-query-candidate-2026-11-11.md.
 Keep image fidelity separate from performance. 50stage candidate is bit-exact
-but61% slower; latest7state capture has near-equal median but fails P95. Review
-found an untested three-sample line mode despite all captured images matching.
-Final CPU correction is NOT GPU-qualified by that old capture; require expanded
-mode2/2.5/2.75/headlamp-off controls and retain failed gates explicitly.
+but61% slower. Expanded10state GPU now qualifies a682/4352 line-depth correction
+for modes2/2.5/2.75/headlamp-off, with exact canonical images. Same-device ABBAAB
+40frames/state,12warm,84measured/variant/state: a682 fails lit P95;4352 fails idle
+P95 by10.5%. Neither promoted. Pure paired verifier and authenticated source/raw
+capture tests retain failure;18tests pass. Deduplicate repeated owner asset loads
+by exact content identity, not path. Do not rerun unchanged to seek a better tail.
 
 Full Rocket RHI evidence: ../../docs/rocket-full-rhi-profile-2026-11-11.md.
 Actual selected production RHI + rigid/output/post/blit runs through a tools-only

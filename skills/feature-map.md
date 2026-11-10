@@ -1,10 +1,11 @@
 # Air Feature And Implementation Map
 
 Local query compile candidate: docs/rocket-local-query-candidate-2026-11-11.md.
-Isolated branch codex/rocket-local-shadow-compile/a68268ff4; no game activation.
-9module RHI/240B tile + packed per-view masks/depths. Actual five cohorts retain
-field/sources/PNG/timings; image match does not clear performance/P95 or missing
-three-sample GPU gate. Never publish it as a 3FPS fix or copy whole selected RHI
+Isolated branch codex/rocket-local-shadow-compile/4352b60ba; no game activation.
+9module RHI/240B tile + packed per-view masks/depths + canonical body-noop elision.
+Expanded10state GPU images match, including three-sample lines. Paired same-device
+ABBAAB gates still FAIL: a682 lit P95+9.1%,4352 idle P95+10.5%. Authenticated
+captures and18tests retain rejection. Never publish it as a 3FPS fix or copy whole selected RHI
 over research sky/optics work.
 
 Rocket full production RHI: docs/rocket-full-rhi-profile-2026-11-11.md.
