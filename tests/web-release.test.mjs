@@ -19,7 +19,8 @@ function fixture() {
   const fetcher = async (url, options) => {
     calls.push({ url: url.href, options });
     const body = url.pathname.endsWith('build-info.json') ? JSON.stringify(manifest) : files.get(url.pathname);
-    return new Response(body ?? 'missing', { status: body === undefined ? 404 : 200 });
+    return new Response(body ?? 'missing', { status: body === undefined ? 404 : 200,
+      ...(url.pathname.includes('planet-detail-worker.') ? {headers:{'content-type':'application/javascript'}} : {}) });
   };
   return { manifest, names, files, calls, fetcher };
 }
@@ -63,6 +64,12 @@ test('declared photo worker is fetched and authenticated, not inferred from HTML
   data.manifest.workers={planetDetail:name};data.files.set('/'+name,body);
   const result=await verifyWebRelease('https://stand.example/','a'.repeat(40),data);
   assert.ok(result.bundles.some(x=>x.name===name));
+  const normal=data.fetcher;
+  await assert.rejects(verifyWebRelease('https://stand.example/','a'.repeat(40),{fetcher:async(...args)=>{
+    const response=await normal(...args);
+    if(String(args[0]).endsWith(name))response.headers.set('content-type','text/plain');
+    return response;
+  }}),/worker JavaScript MIME required/);
   data.files.set('/'+name,'stale worker');
   await assert.rejects(verifyWebRelease('https://stand.example/','a'.repeat(40),data),/Worker content mismatch/);
   data.files.delete('/'+name);
