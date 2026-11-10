@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Clear cost rejection: docs/direct-directional-cost-2026-11-10.md. Same-session
+32exactoutputs;all4median budgets FAIL, Chrome retained/no isolated FPS claim.
+tools/direct-transport-cost-ledger.mjs accounts actual planner/schedules;1080p
+clear126.5M/408.5M launched invocations,29MiB bounded scratch. Next demand/queue
+work MUST preserve ambient/emission and local cursor release; host-only skip
+of local stages is unsafe. No default/published runtime change.
+
 Shared clear Direct: docs/direct-directional-composition-2026-11-10.md. Same
 464B pool handles sky/local/directional/surface.18IDs/13modules,19/59dispatches;
 browser/native isolated opt-in, defaults OFF.16exactframes/21scalarcases and

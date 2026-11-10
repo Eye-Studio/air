@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Clear cost gate: ../../docs/direct-directional-cost-2026-11-10.md. Canonical vs
+shared owner A/B fails4mode budgets under Chrome contention: keep default OFF.
+1080p clear launches126.5M/408.5M invocations without/with line capability;
+these are NOT active rays or instruction counts. Bounded scratch29MiB vs1MiB.
+Do NOT omit directLighting as local-only: it owns ambient/emission, and lighting
+without local completion also violates cursor/readiness. Optimize demand/queue
+with exact lighting and pool lifecycle, not more disconnected leaf splitting.
+
 Clear Direct composition: ../../docs/direct-directional-composition-2026-11-10.md.
 All3 existing query flags select18IDs/13modules and19/59dispatches in browser
 and isolated native export. Five body IDs and two character IDs alias actual

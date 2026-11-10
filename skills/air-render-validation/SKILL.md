@@ -16,6 +16,12 @@ omissions require FIRST256x192tile and raw pending prefix counts4809/15542;
 last64tile has zero eligible Sun-body rows. Preserve canonical analytic branch,
 no invented planet-root query. Reauthenticated state/value forgeries must fail.
 
+Cost follow-up: ../../docs/direct-directional-cost-2026-11-10.md.32interleaved
+outputs exact;4mode budgets FAIL, contended timings NOT intrinsic slowdown/FPS.
+Stage split-pass sums are diagnostic only. Ledger counts launched invocations,
+not active rays, and distinguishes per-tile scratch from whole-frame storage.
+No unchanged A/B rerun or default promotion. Preserve rejected cost evidence.
+
 Dispatch follow-up: ../../docs/direct-shadow-dispatch-2026-11-10.md.
 GPU timestamps include competing-context delays. Same work1.5..40ms plus a
 Chrome GPU-engine69-71% observation makes relative budget arithmetic INELIGIBLE

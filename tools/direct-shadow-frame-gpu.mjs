@@ -18,10 +18,11 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined'].includes(variant));
-  const directional=variant==='directional-combined',localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined'].includes(variant);
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost'].includes(variant));
+  const cost=variant==='directional-cost';
+  const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -52,7 +53,7 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
-  const graphs=retainedBaseline?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
+  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
@@ -182,7 +183,7 @@ export async function run([dawn, output, variant='canonical']) {
         if(reference)assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
-        for(let sample=-1;sample<4;sample++)for(const name of retainedBaseline?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
+        for(let sample=-1;sample<4;sample++)for(const name of retainedBaseline&&!cost?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
           const b=banks[name];b.owner.beginFrame();await progress({phase:'dispatch',name,mode,sample});
           const encoder=device.createCommandEncoder();
           encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
@@ -212,12 +213,12 @@ export async function run([dawn, output, variant='canonical']) {
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');
           }
-          if(variant==='sky'||combinedPool)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&(variant==='sky'||combinedPool))for(let i=0;i<64*height;i++){
             const start=i*464;
             assert.equal(scratchBytes.readUInt32LE(start+32),0,'Sky query errors must remain zero');
             if(scratchBytes.readUInt32LE(start+28)===1)assert.equal(scratchBytes.readUInt32LE(start+24),2,'Sky record must be resolved');
           }
-          if(combinedPool){
+          if(name==='candidate'&&combinedPool){
             let consumed=0;for(let i=0;i<64*height;i++)if(scratchBytes.readUInt32LE(i*464+20)===4)consumed++;
             assert.ok(consumed>100,'Reused surface solar slot must execute');
             if(sample===0)await save(`mode-${mode}-combined-scratch.bin`,scratchBytes);
@@ -244,7 +245,7 @@ export async function run([dawn, output, variant='canonical']) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
-      if(variant==='solar'||combinedPool){
+      if(!cost&&(variant==='solar'||combinedPool)){
         const b=banks.candidate,controls=[];
         const stride=candidate.manifest.bytesPerPixel;
         if(localPool){
@@ -320,7 +321,7 @@ export async function run([dawn, output, variant='canonical']) {
         }
         await save('solar-controls.json',controls);
       }
-      if(variant==='dispatch'){
+      if(variant==='dispatch'||cost){
         frame[14]=2;frame[35]=4;device.queue.writeBuffer(resources.get(0),0,frame);
         for(const [name,b] of Object.entries(banks)){
           await progress({phase:'stage-profile',name});b.owner.beginFrame();

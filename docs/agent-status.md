@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Clear Direct Cost Rejected: Reduce Empty Launches Next
+
+Previous turn PROGRESS: cfac7254d pushed full shared directional integration.
+Current cost evidence: docs/direct-directional-cost-2026-11-10.md. NEW same-device
+canonical5 vs shared18IDs/19dispatches comparison, not unchanged old probe.
+GPU child21572/session57944 terminal exit0/149.475s;32exactF16outputs, real
+primary/house/floor/sky witnesses. All4median budgets FAIL. Canonical->candidate
+hard2.687->3.867ms,soft3.670->4.325,analytic1.475->3.015,headlampOFF.492->1.835.
+These are contended controlled Direct-only data, NOT gameFPS/intrinsic ratios.
+Chrome MUST stay open:before70%1275MHz/P3,after43%1635MHz/P0. Do NOT promote or
+repeat unchanged A/B. Archive15326344B SHA233f894e265707ede223d748a41a4e33c3b830f3e56299a290b74b917064972b.
+Ledger tools/direct-transport-cost-ledger.mjs uses actual production planner and
+catalog/schedule:1080p at256edge clear126489600/408499200 invocations without/
+with line capability vs canonical10368000. NOT active rays/instruction counts.
+Scratch bounded29MiB vs1MiB, not whole-frame; stereo accounting has explicit
+view/target dims and does not claim concurrent-eye sharing.8ledger tests PASS.
+Cost/evidence/currentSource/forgery+ledger16PASS; historical+host21PASS;assemblyPASS.
+No whole-root/Cargo rerun for QA-only changes; last root/native cfac gates above.
+Mencius source analysis: do NOT merely skip all local stages when lights OFF.
+directLighting ALSO owns ambient/emission, and keeping it alone fails cursor
+readiness. Uploaded uniforms35(headlamp)/90(lines) exist in webgpu.js before
+proDispatch but are not forwarded as Direct demand. See source paths in costdoc.
+NEXT: safe shared no-local-source path preserving ambient/emission and explicit
+cursor/pool release, OR bounded sparse GPU query queue avoiding full inactive Z
+lanes. Must validate actual runtime/no-source semantics, not new disconnected
+factory or more compiler-only splitting. No default/selected/public changes.
+All owned jobs terminal, Mencius CLOSED. Full original goal remains ACTIVE.
+
 ## Shared Directional/Sky/Local/Surface Pool
 
 Previous turn PROGRESS: controlled Sun GPU owner32020 verified terminal exit0,
