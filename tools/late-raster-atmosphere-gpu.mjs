@@ -8,7 +8,7 @@ import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {createLateRasterAtmospherePass} from '../rhi/late-raster-atmosphere.mjs';
 import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmosphere.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
-import {decodeHalf} from './dof-prefilter-gpu.mjs';
+import {decodeHalf} from './helpers/half-float.mjs';
 
 export async function run([dawn,output]){
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
@@ -16,7 +16,7 @@ export async function run([dawn,output]){
  const h=await loadRayTransport('glass'),root=h.window;
  vm.runInNewContext(await readFile(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8'),{window:root});
  const options={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false,globalRelief:false,cloudTransport:false,pruneStageFunctions:false,primarySkyDeferred:false};
- const canonical=h.manifest.buildRayPassWGSL(h.ray,'atmosphere',options);
+ const canonical=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),'atmosphere',options);
  await save('canonical.wgsl',canonical);await save('executed.wgsl',createLateRasterAtmosphereWGSL(canonical,root.EngineWgslModuleSelector));
  for(const name of ['rhi/late-raster-atmosphere.mjs','shaders/webgpu/late-raster-atmosphere.mjs','tools/late-raster-atmosphere-gpu.mjs'])await save('source-'+name.replaceAll('/','__'),await readFile(new URL('../'+name,import.meta.url)));
  const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);

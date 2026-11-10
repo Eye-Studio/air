@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import {restoreLegacyShadowQueryAssembler} from './helpers/rocket-render-host-revision.mjs';
+import {restorePreRgbHostSource} from './helpers/rgb-atmosphere-history.mjs';
 
 const root = new URL('../', import.meta.url);
 const base = new URL('docs/evidence/native-dof-auxiliary-20261107/', root);
@@ -25,7 +26,7 @@ test('all 74 historical files and eight source pins authenticate with exact revi
   }
   assert.equal(index.sources.length, 8);
   for (const pin of index.sources) {
-    let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
+    let source = restorePreRgbHostSource(pin.path,readFileSync(new URL(pin.path, root), 'utf8'));
     if (pin.path === 'native/tools/assemble-shaders.mjs') {
       source=restoreLegacyShadowQueryAssembler(source);
       const litProfile = `  Object.freeze({

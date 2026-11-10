@@ -30,9 +30,10 @@ export function rgbAtmosphereReference(c) {
 }
 
 export async function buildRgbAtmosphereFixture(kind) {
-  assert.ok(['scalar','cooperative'].includes(kind));
+  assert.ok(['scalar','cooperative','sky-scalar','sky-cooperative'].includes(kind));
+  const sky=kind.startsWith('sky-');if(sky)kind=kind.slice(4);
   const h=await loadRayTransport('direct'),raw=h.ray,policy=h.window.EngineAtmosphereTransport;
-  const current=policy.createProvider(h.manifest.createRuntimeRaySourceProvider(raw));
+  const current=h.manifest.createRuntimeRaySourceProvider(raw);
   const cases=rgbAtmosphereCases;
   const common=`
 struct Frame {atmosphereParams:vec4f,atmosphereColor:vec4f,sunDirIntensity:vec4f}
@@ -60,20 +61,37 @@ fn writeTransport(i:u32,scatter:vec3f,transmission:vec3f){
 ${raw.createSolarUnitsWGSL()}
 `;
   function source(rgb) {
-    if(kind==='scalar')return common+(rgb?current:raw).createRayAtmosphereWGSL()+`
+    const skyProvider=rgb?current:raw;
+    const helpers=sky?`
+fn uSkyRotation()->f32{return 0.;}fn rotateY(rd:vec3f,a:f32)->vec3f{return rd;}
+fn getStarField(rd:vec3f)->vec3f{return vec3f(.2,.4,.8);}
+fn sunVisibilityFromCamera(rd:vec3f)->f32{return 0.;}
+fn sunVisibilityFromScene(rd:vec3f)->f32{return 1.;}
+fn uAperture()->f32{return .001;}fn uGlowStrength()->f32{return 0.;}
+fn sunInCameraFrame(rd:vec3f)->f32{return 0.;}
+fn orbitalRingSkyGlow(rd:vec3f,p:vec3f)->vec3f{return vec3f(0.);}
+fn integrateClouds(rd:vec3f,t:f32)->vec4f{return vec4f(0.);}
+`:'';
+    if(kind==='scalar')return common+helpers+skyProvider.createRayAtmosphereWGSL()
+      +(sky?skyProvider.createRaySkyWGSL():'')+`
 @compute @workgroup_size(4) fn checkMain(@builtin(global_invocation_id) gid:vec3u){
   let i=gid.x;if(i>=16u){return;}setup(i);let a=integrateAtmosphereSegment(vec3f(0.,0.,1.),-1.,false);
-  writeTransport(i,${rgb?'a.scatter,a.transmission':'a.rgb,vec3f(1.-a.a)'});
+  writeTransport(i,${rgb?'a.scatter,a.transmission':'a.rgb,vec3f(1.-a.a)'});${sky?'\n  output[i*4u+2u]=vec4f(getPrimarySkyColor(vec3f(0.,0.,1.)),1.);':''}
 }`;
     const callbacks=`
 fn atmosphereCooperativeQueryCount()->u32{return 16u;}
 fn atmosphereCooperativeGroupWidth()->u32{return 4u;}
 fn atmosphereCooperativeQueryAt(i:u32)->vec4f{setup(i);return vec4f(0.,0.,1.,-1.);}
 fn atmosphereCooperativeStoreResult(i:u32,atmosphereLayer: vec4f){
-  writeTransport(i,${rgb?'atmosphereLayer.scatter,atmosphereLayer.transmission':'atmosphereLayer.rgb,vec3f(1.-atmosphereLayer.a)'});
+  writeTransport(i,${rgb?'atmosphereLayer.scatter,atmosphereLayer.transmission':'atmosphereLayer.rgb,vec3f(1.-atmosphereLayer.a)'});${sky?`
+  let od=opticalDepthToSun(uCamPos()+vec3f(0.,0.,SURFACE_RAY_BIAS),vec3f(0.,0.,-1.),6471000.,8500.);
+  output[i*4u+2u]=vec4f(resolvedSky(vec3f(0.,0.,1.),atmosphereLayer,vec2f(-1.,od)),1.);`:''}
 }
 `;
-    let code=common+raw.createAtmosphereQuadratureWGSL()+callbacks+raw.createAtmosphereCooperativeEntryWGSL();
+    let code=common+helpers+raw.createAtmosphereQuadratureWGSL()
+      +(sky?h.builder.functionRange(raw.createRayAtmosphereWGSL(),'opticalDepthToSun').text
+        +skyProvider.createAtmosphereResolvedSkyWGSL('resolvedSky'):'')
+      +callbacks+raw.createAtmosphereCooperativeEntryWGSL();
     if(rgb)code=policy.transform(code);
     return code.replace('fn atmosphereCooperativeMain(', 'fn checkMain(');
   }
@@ -89,7 +107,7 @@ const [dawn,destination,child]=process.argv.slice(2);
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href) {
   if(child==='child') {
     await mkdir(destination);
-    for(const kind of ['scalar','cooperative']) {
+    for(const kind of ['scalar','cooperative','sky-scalar','sky-cooperative']) {
       const target=join(destination,kind);await mkdir(target);
       await runNumericGpuFixture(resolve(dawn),target,await buildRgbAtmosphereFixture(kind));
     }

@@ -627,12 +627,15 @@
       throw TypeError('Runtime stellar source factories required');
     // Raw factories retain the captured illustrative revision for old evidence.
     // Every real host selects this shared current policy, never a UI feature flag.
-    return {...ray,stellarSourceRevision:'radiometric-v2',
+    const stellarProvider = {...ray,stellarSourceRevision:'radiometric-v2',
       createRayStarsWGSL:options=>ray.createRayStarsWGSL({...options,stellarRadiometry:true}),
       createRaySkyWGSL:options=>ray.createRaySkyWGSL({...options,stellarRadiometry:true}),
       ...(typeof ray.createAtmosphereCooperativeCompositePassWGSL === 'function'
         ? {createAtmosphereCooperativeCompositePassWGSL:(source,capabilities)=>
           ray.createAtmosphereCooperativeCompositePassWGSL(source,{...capabilities,stellarRadiometry:true})} : {})};
+    if (typeof window.EngineAtmosphereTransport?.createProvider !== 'function')
+      throw Error('Runtime RGB atmosphere source policy missing');
+    return window.EngineAtmosphereTransport.createProvider(stellarProvider);
   }
 
   window.EngineRayPassManifest = {

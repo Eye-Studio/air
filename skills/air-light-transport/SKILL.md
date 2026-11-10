@@ -5,11 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-RGB atmosphere candidate: ../../docs/atmosphere-rgb-contract-2026-11-10.md.
-Local scatter/transmission struct preserves spectral Beer without new buffers
-or integration. Actual scalar/cooperative16case GPU controls pass;15full source
-modules Naga-valid. NOT runtime wired/deployed. Query prefix/signature and late
-raster adapters must be paired before activation; don't repeat unchanged slab QA.
+RGB runtime: ../../docs/atmosphere-rgb-integration-2026-11-10.md. Shared browser/
+native provider carries local scatter/transmission, no extra integral/buffer.
+Query and late-raster consumers paired; standalone segment vec4 ABI unchanged.
+Selected actual scalar/cooperative sky +217late pixels GPU qualified. Original
+user image, Metal and whole-game FPS still open; publication needs own receipts.
 
 Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packet
 adapters zero power when enable<=0.5, preserving authored power and extinction.

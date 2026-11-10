@@ -10,7 +10,7 @@ test('one immutable runtime source policy calibrates stars without mutating capt
   assert.notEqual(current,raw);assert.equal(current.stellarSourceRevision,'radiometric-v2');
   assert.equal(current.createRayHeaderWGSL,raw.createRayHeaderWGSL);
   assert.equal(current.createRayStarsWGSL(options),raw.createRayStarsWGSL({stellarRadiometry:true}));
-  assert.equal(current.createRaySkyWGSL(options),raw.createRaySkyWGSL({...options,stellarRadiometry:true}));
+  assert.equal(current.createRaySkyWGSL(options),h.window.EngineAtmosphereTransport.transform(raw.createRaySkyWGSL({...options,stellarRadiometry:true})));
   assert.equal(raw.createRayStarsWGSL(),before);assert.equal(raw.createRaySkyWGSL(),sky);
   assert.match(before,/return stars;/);assert.match(sky,/cameraSunFade/);
   assert.doesNotMatch(current.createRaySkyWGSL(options),/cameraSunFade/);

@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -26,7 +27,7 @@ for(const [name,pin]of Object.entries(report.pins)){
 }
 const params=JSON.parse(entries['probe/direct-params.json']);
 const h=await loadRayTransport('direct');
-const baseline=h.manifest.buildDirectTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),params);
+const baseline=h.manifest.buildDirectTransportWGSL(createHistoricalRadiometricV2Provider(h.ray),params);
 let candidate,fineWitnesses;
 if(report.variant==='default-regional-cost'){
   const raw=entries['probe/scene-18.bin'];
@@ -62,7 +63,7 @@ if(report.variant==='default-regional-cost'){
   assertOverviewReliefPacket(new Float32Array(raw.buffer,raw.byteOffset,raw.byteLength/4));
   const candidateParams=JSON.parse(entries['probe/candidate-params.json']);
   assert.deepEqual(candidateParams,{...params,reliefSourceCapability:'overview-v1'});
-  candidate=h.manifest.buildDirectTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),candidateParams);
+  candidate=h.manifest.buildDirectTransportWGSL(createHistoricalRadiometricV2Provider(h.ray),candidateParams);
 }else candidate=(report.variant==='default-parameter-cost'?parameterizeDefaultLocalRelief:boundDefaultLocalRelief)
   (baseline,{functionRange:h.builder.functionRange});
 for(const [name,graph]of Object.entries({baseline,candidate})){

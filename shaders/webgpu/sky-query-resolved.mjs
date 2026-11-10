@@ -32,9 +32,11 @@ export function buildResolvedSkySource(baseSource, selector) {
     ['  let blocked = intersectGravityBody(pos + up * SURFACE_RAY_BIAS, sunDir);\n', ''],
   ]);
   if (/\bup\b/.test(optical)) throw Error('Resolved sky source contract changed: optical up usage');
+  const integral = selector.functionRange(baseSource, 'integrateAtmosphereSegment').text;
+  const resultType = integral.includes('-> AtmosphereTransport {') ? 'AtmosphereTransport' : 'vec4f';
   const integration = clone('integrateAtmosphereSegment', [
-    ['fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> vec4f {',
-      'fn bodyQueryIntegrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool, recordIndex: u32) -> vec4f {'],
+    [`fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> ${resultType} {`,
+      `fn bodyQueryIntegrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool, recordIndex: u32) -> ${resultType} {`],
     ['intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd)', 'skyFirstRoots[recordIndex * 2u]'],
     ['opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight)',
       'bodyQueryOpticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight, skyVolumeRoots[recordIndex * 12u + u32(i)])'],

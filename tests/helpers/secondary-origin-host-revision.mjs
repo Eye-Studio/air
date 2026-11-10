@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePreRgbHostSource} from './rgb-atmosphere-history.mjs';
 const hash=text=>createHash('sha256').update(text).digest('hex');
 const revisions=[
   ['26782261f285ed27b0a8835a95216583393a9b16cfdaf2ebd56ea944d8af9e87','41988b7daef4ddc37236bea77dcadb7cd7eacb26f95ff4e25bc3ca704fed6a48','rhi'],
@@ -10,7 +11,7 @@ const revisions=[
 
 /** Exact optional-host reversal, not historical GPU execution or relaxed pins. */
 export function restoreBeforeSecondaryOriginHost(input){
-  let source=input.toString().replaceAll('\r\n','\n');const digest=hash(source);
+  let source=restorePreRgbHostSource('native/tools/assemble-shaders.mjs',input);const digest=hash(source);
   if(revisions.some(([before])=>before===digest))return source;
   if(!/secondaryTransportOrigins|secondaryOriginExport|registerSecondaryTransportOrigins/.test(source))return source;
   const revision=revisions.find(([,after])=>after===digest);assert.ok(revision,'Unreviewed secondary origin host revision');

@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {join,resolve} from 'node:path';
@@ -23,7 +24,7 @@ export async function verifySecondarySkyEvidence(read){
   // every nonfunction declaration still has to match, independent of ordering.
   const fingerprint=value=>sha(Buffer.from(JSON.stringify(canonicalWgslCapture(value,range))));
   assert.equal(fingerprint(actual),fingerprint(useSecondarySkyOrigins(old,range)));
-  const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const ray=createHistoricalRadiometricV2Provider(h.ray);
   assert.equal(range(old,'getSkyColorInternal').text,range(ray.createRaySkyWGSL(),'getSkyColorInternal').text);
   assert.equal(range(old,'integrateAtmosphereSegment').text,range(ray.createRayAtmosphereWGSL(),'integrateAtmosphereSegment').text);
   const cases=JSON.parse(await read('probe/cases.json'));

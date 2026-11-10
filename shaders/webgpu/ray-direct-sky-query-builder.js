@@ -105,7 +105,9 @@ struct DirectCompactPixel {
 }`;
     const prefixStart=atmosphere.indexOf('{')+1,prefixEnd=atmosphere.indexOf('  let betaR =');
     if(prefixEnd<0)throw Error('Atmosphere segment prefix missing');
-    const prefix=once(atmosphere.slice(prefixStart,prefixEnd),clipBlock,'').replaceAll('return vec4f(0.0);','return;');
+    const prefix=once(atmosphere.slice(prefixStart,prefixEnd),clipBlock,'')
+      .replaceAll('return vec4f(0.0);','return;')
+      .replaceAll('return AtmosphereTransport(vec3f(0.0), vec3f(1.0));','return;');
     const helpers=`
 fn directSkyStoreSolar(index:u32, lane:u32, pos:vec3f) {
   let up = normalize(pos - uBodyCenter());

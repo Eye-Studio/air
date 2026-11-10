@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from './helpers/historical-radiometric-provider.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
@@ -5,7 +6,7 @@ import { restoreIllustrativeStellarSource } from './helpers/stellar-source-revis
 
 test('stellar historical inverse exactly restores raw factories, active passes and transport modules', { timeout: 60000 }, async () => {
   const { ray, manifest } = await loadRayTransport('glass');
-  const runtime = manifest.createRuntimeRaySourceProvider(ray);
+  const runtime = createHistoricalRadiometricV2Provider(ray);
   const compare = (current, raw, label) => {
     assert.equal(restoreIllustrativeStellarSource(current), raw, label);
     assert.equal(restoreIllustrativeStellarSource(raw), raw, `${label}: raw unchanged`);

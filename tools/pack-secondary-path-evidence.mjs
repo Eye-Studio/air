@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -22,7 +23,7 @@ export async function verifySecondaryPathEvidence(read){
   const fingerprint=value=>sha(Buffer.from(JSON.stringify(canonicalWgslCapture(value,range))));
   assert.equal(fingerprint(corrected),fingerprint(useSecondaryPathAtmosphere(original,range)));
   assert.equal(range(original,'addPathAtmosphere').text,(await read('probe/canonical-add-path.wgsl')).toString());
-  const graph=h.manifest.buildGlassTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),
+  const graph=h.manifest.buildGlassTransportWGSL(createHistoricalRadiometricV2Provider(h.ray),
     {maxSpheres:32,worldGeometry:true,orbitalGeometry:true,primaryWater:false,cloudTransport:false});
   assert.equal(range(original,'continuationComposeStoredLeg').text,
     range(graph.files['glass-compose.wgsl'],'continuationComposeStoredLeg').text);

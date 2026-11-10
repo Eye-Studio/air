@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,readdir,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -20,7 +21,7 @@ export async function verifySolarSourceToggle(read) {
       assert.equal(bytes.toString().replaceAll('\r\n','\n'),current.toString().replaceAll('\r\n','\n'),path);
     }
   }
-  const h=await loadRayTransport('direct'),raw=h.ray,ray=h.manifest.createRuntimeRaySourceProvider(raw);
+  const h=await loadRayTransport('direct'),raw=h.ray,ray=createHistoricalRadiometricV2Provider(raw);
   const scalar=(await read('probe/scalar.wgsl')).toString(),coop=(await read('probe/cooperative.wgsl')).toString();
   for(const source of [raw.createRayAtmosphereWGSL(),ray.createRaySkyWGSL(),
     raw.createAtmosphereResolvedSkyWGSL('resolvedSky',{stellarRadiometry:true})])assert.ok(scalar.includes(source));

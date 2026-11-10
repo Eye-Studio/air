@@ -9,6 +9,7 @@ import {packControlledSceneGeometry} from '../tools/helpers/controlled-scene-buf
 import {decodeHalf} from '../tools/dof-prefilter-gpu.mjs';
 import {restorePreBorrowedSkyOwner} from './helpers/indirect-owner-source-revision.mjs';
 import {restorePrePointProfileFixture} from './helpers/point-profile-source-revision.mjs';
+import {restorePreRgbHostSource} from './helpers/rgb-atmosphere-history.mjs';
 
 const root=new URL('../docs/evidence/indirect-primary-frame-20261109/',import.meta.url);
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -63,7 +64,7 @@ test('retained primary full-frame evidence authenticates per-frame poison covera
       ?restorePreBorrowedSkyOwner(readFileSync(new URL('../'+path,import.meta.url)))
       :path==='tools/helpers/indirect-primary-frame-fixture.mjs'
         ?restorePrePointProfileFixture(readFileSync(new URL('../'+path,import.meta.url)))
-      :text(readFileSync(new URL('../'+path,import.meta.url))),path);
+      :restorePreRgbHostSource(path,readFileSync(new URL('../'+path,import.meta.url))),path);
   assert.match(text(f['source-tools__indirect-primary-frame-gpu.mjs']),/fill\(0x7e00\)/);
   assert.equal(r.after.liveTickets,0);assert.equal(r.after.slots,0);assert.equal(r.before.busySlots,0);
   assert.equal(r.before.nextTag,360,'Eight ordinary frames plus one diagnostic frame, 40 tiles each');

@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## RGB Atmosphere Runtime Integration
+
+Latest docs/atmosphere-rgb-integration-2026-11-10.md. Normal shared runtime
+provider now wraps RGB source policy; browser boot/native explicitly loadmodule.
+Query signatures/prefixes/point accessors adapted without readiness/ABI change.
+Kant worker closed: late raster now uses shared provider + actual typed producer
+signature; mask/underwater/staged-alpha/borrowed-resource contracts retained.
+Default scalar/cooperative sky actual GPU596 PASS1.506s; selected owned20100
+PASS4.678s, selected late10720 PASS3.860s/217changed807untouched/alphaexact.
+82914Barchive verifies exact defaultsource+rawoutputs/negative controls.
+Selected3539tests/3494PASS45skip0fail79.080s then2archivefocusedPASS. Threeextra
+Naga skips reflect absent standalone validator; selected Cargo nativecheck75062
+PASS12.60s/58warnings validates activegeneratedWGSL, notnativewindow/Metal.
+Root initial53010 terminal1/7fail; historical exact reversals+string-valuedmock
+fixed; final16267 terminal0/6727tests6689PASS38skip0fail357.482s. No repinned
+archives. Selected sourcef082bd9aa committed, build25879 LIVE; poll same handle,
+no duplicate build. Main not pushed for this RGB release yet. No GPU/worker/
+test/Cargo handle live. Full goal/image/FPS/nativewindow remainOPEN.
+
 ## RGB Atmosphere Local Contract Candidate
 
 Latest docs/atmosphere-rgb-contract-2026-11-10.md. New shared classic source

@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -16,7 +17,7 @@ export async function createSecondaryWaterAirFixture(){
   const h=await loadRayTransport('glass'),range=h.builder.functionRange;
   base=base.replace(range(base,'boxCount').text,'fn boxCount()->i32{return 0;}')
     .replace(range(base,'sunInCameraFrame').text,'fn sunInCameraFrame(d:vec3f)->f32{return 0.0;}');
-  const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const ray=createHistoricalRadiometricV2Provider(h.ray);
   const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:true,primaryWater:true,cloudTransport:false};
   const graph=h.manifest.buildGlassTransportWGSL(ray,params),compose=graph.files['glass-compose.wgsl'];
   const struct=(source,name)=>{const match=source.match(new RegExp('struct '+name+' \\{[^]*?\\n\\}'));

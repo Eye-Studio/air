@@ -1,5 +1,9 @@
 # Local RGB Atmosphere Transport
 
+Follow-up runtime integration: `atmosphere-rgb-integration-2026-11-10.md`.
+This document preserves the initial isolated candidate and its then-open gates;
+read the follow-up for current source wiring, adapters and execution evidence.
+
 ## Implementation And Scope
 
 Research-only `shaders/webgpu/ray-atmosphere-transport.js` exposes

@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -50,7 +51,7 @@ for(const [n,data]of [[1,packedGeometry.spheres],[6,packedGeometry.boxes]])
 const sourceHost=await loadRegionalSourceHost();
 if(get('source-root.json'))assert.deepEqual(JSON.parse(get('source-root.json')),sourceHost.provenance);
 else assert.equal(sourceHost.provenance.explicit,false,'Old captures cannot claim an explicit selected source');
-const h=await sourceHost.loadRayTransport('specular'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+const h=await sourceHost.loadRayTransport('specular'),ray=createHistoricalRadiometricV2Provider(h.ray);
 if(sourceHost.provenance.explicit){
   Object.assign(entries,await verifyRegionalHostEvidence({sourceRoot:sourceHost.root,window:h.window,
     captured:path=>get('source-'+path.replaceAll('/','__')),contracts:JSON.parse(get('contracts.json'))}));

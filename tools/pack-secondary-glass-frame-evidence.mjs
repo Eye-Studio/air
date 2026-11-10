@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
 import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -22,7 +23,7 @@ export async function verifySecondaryGlassFrame(read){
   }
   const f=JSON.parse(await read('probe/fixture.json'));assert.equal(f.width,96);assert.equal(f.height,64);
   assert.equal(f.bodyRadius,6371000);assert.equal(f.qaAltitude,2000);assert.equal(f.params.primaryWater,false);
-  const raw=await loadRayTransport('glass'),runtime=raw.manifest.createRuntimeRaySourceProvider(raw.ray);
+  const raw=await loadRayTransport('glass'),runtime=createHistoricalRadiometricV2Provider(raw.ray);
   const qaRay={...runtime,createRayIntersectionsWGSL(options){
     const source=runtime.createRayIntersectionsWGSL(options),fn=raw.builder.functionRange(source,'orbitalRingMajorRadius').text;
     return source.replace(fn,fn.replace('200000.0',f.qaAltitude+'.0'));

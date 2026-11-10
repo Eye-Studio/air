@@ -161,8 +161,10 @@ export function buildIndirectSkyContinuation({canonical, selector, sceneLayout, 
     'for (var i = 0; i < 12; i = i + 1) {',
     'let fi = (f32(i) + 0.5) / 12.0;',
     'let samplePos = origin + rd * (pathStart + path * fi);']) once(integral,required,required);
-  prefix = once(prefix,sig+' -> vec4f', 'fn indirectSkyPath(origin: vec3f, rd: vec3f, maxDist: f32, traceBody: bool, firstRoot:f32) -> vec2f');
-  prefix = once(prefix,bodyCall,'firstRoot').replaceAll('return vec4f(0.0);','return vec2f(0.0);')+'  return vec2f(pathStart,path);\n}\n';
+  const atmosphereType = integral.includes(sig+' -> AtmosphereTransport') ? 'AtmosphereTransport' : 'vec4f';
+  prefix = once(prefix,sig+' -> '+atmosphereType, 'fn indirectSkyPath(origin: vec3f, rd: vec3f, maxDist: f32, traceBody: bool, firstRoot:f32) -> vec2f');
+  prefix = once(prefix,bodyCall,'firstRoot').replaceAll('return vec4f(0.0);','return vec2f(0.0);')
+    .replaceAll('return AtmosphereTransport(vec3f(0.0), vec3f(1.0));','return vec2f(0.0);')+'  return vec2f(pathStart,path);\n}\n';
   let resolved = once(integral,sig,sig.replace('integrateAtmosphereSegmentAt','indirectSkyIntegral').replace('traceBody: bool)','traceBody: bool, lane:u32)'));
   resolved = once(resolved,bodyCall,'indirectSkyViewResults[lane]');
   resolved = once(resolved,'opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight)',
@@ -334,7 +336,7 @@ ${firstChecks}
             if (indirectSkySunReady[slot] != indirectSkyTile.tag || !(abs(indirectSkySunResults[slot]) <= 3.402823466e38)) { return; }
           }
         }
-        radiance = indirectSkyIntegral(record.origin.xyz,record.direction.xyz,-1.0,true,lane).rgb;
+        radiance = indirectSkyIntegral(record.origin.xyz,record.direction.xyz,-1.0,true,lane).${atmosphereType==='AtmosphereTransport'?'scatter':'rgb'};
       } else if (record.metadata.y != 0u || record.metadata.z != 1u || !indirectSkyFinite(record.radiance)) { return; }
       if (!indirectSkyFinite(vec4f(radiance,0.0))) { return; }
       indirect = indirect + radiance;

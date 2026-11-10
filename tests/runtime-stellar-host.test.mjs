@@ -14,7 +14,8 @@ test('active and prepared RHI banks share one runtime provider and preserve sour
   const untouched = () => 'unchanged';
   const rawRay = Object.freeze({
     createRayStarsWGSL: options => ({ ...options }),
-    createRaySkyWGSL: options => ({ ...options }),
+    createRaySkyWGSL: options => '//'+JSON.stringify(options)+'\nfn mockSky() {}',
+    createRayAtmosphereWGSL: () => 'fn mockAtmosphere() {}',
     untouched,
   });
   function source(ray, id, params) {
@@ -24,7 +25,8 @@ test('active and prepared RHI banks share one runtime provider and preserve sour
     assert.equal(ray.untouched, untouched);
     assert.equal(ray.untouched(), 'unchanged');
     assert.deepEqual(ray.createRayStarsWGSL(starsOptions), { ...starsOptions, stellarRadiometry: true });
-    assert.deepEqual(ray.createRaySkyWGSL(skyOptions), { ...skyOptions, stellarRadiometry: true });
+    assert.deepEqual(JSON.parse(ray.createRaySkyWGSL(skyOptions).split('\n')[0].slice(2)), { ...skyOptions, stellarRadiometry: true });
+    assert.equal(ray.atmosphereTransmissionRevision,'rgb-v1');
     requests.push({ id, ...params });
     return `${params.reliefSourceCapability}/${params.cloudTransport}:${id}`;
   }
@@ -78,7 +80,7 @@ test('active and prepared RHI banks share one runtime provider and preserve sour
     assert.ok(requests.some(p => p.reliefSourceCapability === 'full' && p.cloudTransport));
     assert.ok(compiled.length > 0);
     assert.equal(rawRay.createRayStarsWGSL(starsOptions).stellarRadiometry, false);
-    assert.equal(rawRay.createRaySkyWGSL(skyOptions).stellarRadiometry, false);
+    assert.equal(JSON.parse(rawRay.createRaySkyWGSL(skyOptions).split('\n')[0].slice(2)).stellarRadiometry, false);
     assert.equal(rawRay.stellarSourceRevision, undefined);
     assert.equal(starsOptions.stellarRadiometry, false);
     assert.equal(skyOptions.stellarRadiometry, false);

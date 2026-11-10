@@ -1,9 +1,9 @@
 # Air Feature And Implementation Map
 
-RGB atmosphere transport candidate: docs/atmosphere-rgb-contract-2026-11-10.md.
-Shared local struct retains transView for primary/path and cooperative-composite
-consumers, no new bindings/queries.16case actual GPU Beer/source controls and
-15Naga modules pass. NOT runtime integrated; query and late-raster gates explicit.
+RGB atmosphere runtime: docs/atmosphere-rgb-integration-2026-11-10.md. Common
+browser/native provider, paired query/late raster consumers, no new buffers.
+Selected actual sky/217late pixel GPU controls pass. No original-user image/
+Metal/whole-game FPS acceptance; publication separately recorded.
 
 Disabled Sun source: docs/solar-source-toggle-2026-11-10.md. Browser/native
 packet power gates at enable>0.5 without changing WGSL or extinction. Actual

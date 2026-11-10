@@ -4,9 +4,10 @@ import {spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
+import {createHistoricalRadiometricV2Provider} from './helpers/historical-radiometric-provider.mjs';
 
-const h=await loadRayTransport('direct'),raw=h.ray,current=h.manifest.createRuntimeRaySourceProvider(raw);
-const policy=h.window.EngineAtmosphereTransport,ray=policy.createProvider(current);
+const h=await loadRayTransport('direct'),raw=h.ray,current=createHistoricalRadiometricV2Provider(raw);
+const policy=h.window.EngineAtmosphereTransport,ray=h.manifest.createRuntimeRaySourceProvider(raw);
 
 test('RGB policy is explicit, preserves old provider and standalone segment output',()=>{
   const before=current.createRayAtmosphereWGSL();

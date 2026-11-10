@@ -260,6 +260,7 @@ load('shaders/webgpu/ray-pass-manifest.js');
 load('rhi/webgpu-pro-pipelines.js');
 
 load('shaders/webgpu/ray-atmosphere-cooperative.js');
+load('shaders/webgpu/ray-atmosphere-transport.js');
 const rawRay = ctx.window.EngineShaderChunks.webgpuRay;
 const manifest = ctx.window.EngineRayPassManifest;
 if (!rawRay?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
