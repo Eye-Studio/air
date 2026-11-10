@@ -52,7 +52,11 @@ struct DirectCompactPixel {
     if(activeEmitters)for(const file of Object.keys(rewritten)){
       if(lineLighting&&!rewritten[file].includes('fn lineLightCount('))
         rewritten[file]+='\n'+range(source,'lineLightCount').text+'\n';
-      rewritten[file]+=`\nfn directShadowEmitterCount()->u32 { return ${lineLighting?'1u + u32(clamp(lineLightCount(), 0, 8))':'1u'}; }\n`;
+      rewritten[file]+=`\nfn directShadowEmitterCount()->u32 {
+  let count = ${lineLighting?'lineLightCount()':'0'};
+  if (count == 0 && !(u.playerLightPosIntensity.w > 0.001)) { return 0u; }
+  return 1u + u32(clamp(count, 0, 8));
+}\n`;
     }
     rewritten['direct-prepare.wgsl'] = once(rewritten['direct-prepare.wgsl'],
       'DirectCompactPixel(color, 1.0)',
@@ -279,9 +283,19 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     const count=Math.trunc(Math.fround(Math.fround(raw)+.5));
     if(!Number.isFinite(raw)||count<0||count>8||queries.emitters===1&&count!==0)
       throw RangeError('Packed local light count');
-    const stages=executionStages(graph),active=1+count;
+    if(!Number.isFinite(demand?.headlampIntensity))throw RangeError('Packed headlamp intensity');
+    const headlamp=Math.fround(demand.headlampIntensity)>Math.fround(.001);
+    const stages=executionStages(graph),active=count===0&&!headlamp?0:1+count;
     if(stages.length!==5+queries.emitters*5)throw Error('Active emitter schedule changed');
     return stages.map((_,i)=>i===0||i>queries.emitters*5||Math.floor((i-1)/5)<active);
   }
-  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages, dispatchMask };
+  function dispatchDepths(graph,demand){
+    dispatchMask(graph,demand);
+    if(!Number.isFinite(demand?.shadowMode))throw RangeError('Packed local shadow mode');
+    const mode=Math.fround(demand.shadowMode),count=Math.trunc(Math.fround(Math.fround(demand.lineCount)+.5));
+    const headlamp=Math.fround(demand.headlampIntensity)>Math.fround(.001);
+    const depth=mode>=3&&count>0?5:mode>=.5&&mode<2.5&&headlamp?4:1;
+    return executionStages(graph).map(stage=>stage.workgroupsZ===5?depth:1);
+  }
+  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages, dispatchMask, dispatchDepths };
 })();

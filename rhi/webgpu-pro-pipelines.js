@@ -1058,7 +1058,8 @@
             ? window.EngineDirectShadowQueryBuilder.executionStages(transportGraphs.direct) : directStages,
           label: 'direct',
           ...(localShadowQueries?{optionalStageIds:['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce'],
-            resolveDispatchMask:demand=>window.EngineDirectShadowQueryBuilder.dispatchMask(transportGraphs.direct,demand)}:{}),
+            resolveDispatchMask:demand=>window.EngineDirectShadowQueryBuilder.dispatchMask(transportGraphs.direct,demand),
+            resolveDispatchDepths:demand=>window.EngineDirectShadowQueryBuilder.dispatchDepths(transportGraphs.direct,demand)}:{}),
           recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlassTransportResources(targetWidth, targetHeight) {

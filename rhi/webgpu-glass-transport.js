@@ -22,7 +22,7 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    optionalStageIds = [], resolveDispatchMask = null,
+    optionalStageIds = [], resolveDispatchMask = null, resolveDispatchDepths = null,
     preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
@@ -35,7 +35,8 @@
     });
     if(!Array.isArray(optionalStageIds)||new Set(optionalStageIds).size!==optionalStageIds.length
       ||optionalStageIds.some(id=>!schedule.some(stage=>stage.id===id))
-      ||resolveDispatchMask!==null&&typeof resolveDispatchMask!=='function')throw TypeError('Transport mask policy');
+      ||resolveDispatchMask!==null&&typeof resolveDispatchMask!=='function'
+      ||resolveDispatchDepths!==null&&typeof resolveDispatchDepths!=='function')throw TypeError('Transport mask policy');
     const optionalIds=new Set(optionalStageIds);
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
@@ -75,16 +76,26 @@
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
         let effectiveSchedule=schedule;
+        let admitted;
         if(resolveDispatchMask){
           const mask=resolveDispatchMask(options.sourceDemand);
           if(!Array.isArray(mask)||mask.length!==schedule.length)throw TypeError('Complete transport mask required');
-          const admitted=schedule.map((stage,i)=>{
+          admitted=schedule.map((stage,i)=>{
             if(!Object.hasOwn(mask,i)||typeof mask[i]!=='boolean'||!mask[i]&&!optionalIds.has(stage.id))
               throw TypeError('Only optional transport occurrences may be masked');
             return mask[i];
           });
-          effectiveSchedule=schedule.filter((_,i)=>admitted[i]);
         }
+        if(resolveDispatchDepths){
+          const depths=resolveDispatchDepths(options.sourceDemand);
+          if(!Array.isArray(depths)||depths.length!==schedule.length)throw TypeError('Complete transport depths required');
+          effectiveSchedule=schedule.map((stage,i)=>{
+            if(!Object.hasOwn(depths,i)||!Number.isSafeInteger(depths[i])||depths[i]<1||depths[i]>stage.depth)
+              throw RangeError('Bounded transport depths required');
+            return Object.freeze({...stage,depth:depths[i]});
+          });
+        }
+        if(admitted)effectiveSchedule=effectiveSchedule.filter((_,i)=>admitted[i]);
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;

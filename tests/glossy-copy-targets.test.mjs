@@ -96,6 +96,24 @@ function fxPair(targets) {
   return { scratch: views.fxScratchView.texture, temp: views.fxTempView.texture };
 }
 
+test('Direct targets forward each immutable view demand and output-only needs no local inputs',()=>{
+  const {targets}=loadTargets();targets.ensurePostTextures(64,32);
+  const calls=[];
+  const owner={pipelines:{output:{}},getDispatchPlan:()=>({passes:['direct']}),
+    createDirectTransportResources(){return {encode(...args){calls.push({slot:args[6],demand:args[7].sourceDemand});},dispose(){}};}};
+  for(const lineCount of [0,4]){
+    targets.nextViewSlot(3);
+    const demand=Object.freeze({lineCount,headlampIntensity:25,shadowMode:0});
+    targets.dispatchProRender(fakeEncoder(),owner,{}, {direct:{}},{directSourceDemand:demand,viewWidth:32,viewHeight:32});
+    assert.strictEqual(calls.at(-1).demand,demand);
+  }
+  assert.deepEqual(calls.map(c=>c.slot),[0,1]);
+  assert.deepEqual(calls.map(c=>c.demand.lineCount),[0,4]);
+  targets.dispatchProRender(fakeEncoder(),owner,{}, {output:{}},{outputOnly:true});
+  assert.equal(calls.length,2);
+  targets.dispose();
+});
+
 test('base and reflected atmosphere use distinct declared inputs without copies or double dispatch',()=>{
   const {targets}=loadTargets();targets.ensurePostTextures(20,12);
   const direct={},reflected={},output={};

@@ -36,7 +36,7 @@ test('real tiled owner executes repeated pipelines tile-major with immutable per
  const encoder={beginComputePass:()=>pass};
  try{
   owner.beginFrame();const first={eye:'first'};
-  owner.encode(encoder,api.pipelines,first,{},257,129,0,{sourceDemand:{lineCount:8}});
+  owner.encode(encoder,api.pipelines,first,{},257,129,0,{sourceDemand:{lineCount:8,headlampIntensity:25,shadowMode:3}});
   assert.equal(calls.length,100);
   assert.ok(calls.slice(0,50).every(c=>c.offset===0&&c.scene===first));
   assert.ok(calls.slice(50).every(c=>c.offset===256&&c.scene===first));
@@ -44,16 +44,21 @@ test('real tiled owner executes repeated pipelines tile-major with immutable per
   assert.equal(calls[49].current,api.pipelines.directCompose);
   assert.equal(calls[2].current,api.pipelines.directShadowBody);
   assert.equal(calls[4].current,calls[2].current);assert.equal(calls[2].z,5);
-  const second={eye:'second'};owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:8}});
+  const second={eye:'second'};owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:8,headlampIntensity:25,shadowMode:3}});
   assert.equal(calls.length,150);assert.ok(calls.slice(100).every(c=>c.scene===second&&c.offset===0));
   calls.length=0;
-  owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:0}});
+  owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:0,headlampIntensity:25,shadowMode:0}});
   assert.equal(calls.length,10,'No work is dispatched for eight absent line lamps');
   assert.equal(calls[0].current,api.pipelines.directPrepare);
   assert.equal(calls[9].current,api.pipelines.directCompose);
+  assert.ok(calls.every(c=>c.z===1),'Hard shadows retain exactly their one sample lane');
   calls.length=0;
-  owner.encode(encoder,api.pipelines,first,{},128,64,0,{sourceDemand:{lineCount:4}});
+  owner.encode(encoder,api.pipelines,second,{},128,64,1,{sourceDemand:{lineCount:0,headlampIntensity:0,shadowMode:0}});
+  assert.equal(calls.length,5,'No local query chains when every local source is disabled');
+  calls.length=0;
+  owner.encode(encoder,api.pipelines,first,{},128,64,0,{sourceDemand:{lineCount:4,headlampIntensity:25,shadowMode:1}});
   assert.equal(calls.length,30,'Each active emitter retains its complete ordered query chain');
+  assert.equal(calls[2].z,4,'Soft headlamp requires all four original disk samples');
   assert.throws(()=>owner.encode(encoder,api.pipelines,first,{},128,64,0,{sourceDemand:{lineCount:9}}),/Packed local light count/);
  }finally{owner.dispose();await api.stopCompilation();}
 });
@@ -66,12 +71,17 @@ test('active emitter masks mirror packed f32 counts and never skip mandatory tra
   api.createDirectTransportResources(32,24);
   const policy=calls[0].resolveDispatchMask;
   for(const [raw,count]of [[0,0],[.49,0],[.5,1],[4,4],[8.49,8]]){
-   const mask=policy({lineCount:raw});
+   const mask=policy({lineCount:raw,headlampIntensity:25});
    assert.equal(mask.filter(Boolean).length,10+count*5);
    assert.equal(mask[0],true);assert.ok(mask.slice(-4).every(Boolean));
    for(let i=0;i<9;i++)assert.deepEqual(Array.from(mask.slice(1+i*5,6+i*5)),Array(5).fill(i<=count));
   }
-  for(const raw of [undefined,NaN,Infinity,-2,8.5,9])assert.throws(()=>policy({lineCount:raw}));
+  for(const raw of [undefined,NaN,Infinity,-2,8.5,9])assert.throws(()=>policy({lineCount:raw,headlampIntensity:25}));
+  assert.equal(policy({lineCount:0,headlampIntensity:.001}).filter(Boolean).length,5);
+  assert.equal(policy({lineCount:0,headlampIntensity:.0010000001}).filter(Boolean).length,5,'Same packed f32 threshold');
+  assert.equal(policy({lineCount:0,headlampIntensity:.0010000002}).filter(Boolean).length,10,'Next packed f32 value');
+  assert.equal(policy({lineCount:4,headlampIntensity:0}).filter(Boolean).length,30);
+  for(const shadowMode of [undefined,NaN,Infinity])assert.throws(()=>calls[0].resolveDispatchDepths({lineCount:0,headlampIntensity:25,shadowMode}));
   const local=f.codes.filter(c=>c.includes('fn directShadowEmitterCount'));
   assert.ok(local.length>=2,'Shader readiness uses the same active-count contract');
  }finally{await api.stopCompilation();}
