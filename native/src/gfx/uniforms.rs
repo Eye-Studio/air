@@ -532,7 +532,14 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         ),
         (
             abi::SUN_DIR_INTENSITY,
-            vector(frame.sun_dir, frame.sun_intensity),
+            vector(
+                frame.sun_dir,
+                if frame.enable_sun > 0.5 {
+                    frame.sun_intensity
+                } else {
+                    0.0
+                },
+            ),
         ),
         (
             abi::ATMOSPHERE_PARAMS,
@@ -649,6 +656,105 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
         ),
     ] {
         uniform_data[slot..slot + 4].copy_from_slice(&value);
+    }
+}
+
+#[cfg(test)]
+mod solar_packet_tests {
+    use super::*;
+    use crate::constants::scene_abi::frame_uniforms as abi;
+
+    fn pack(frame: &FrameState) -> Vec<f32> {
+        let view = ViewState {
+            orbital_coordinates: None,
+            ray_y_sign: -1.0,
+            coverage_sample_index: 0,
+            resolution_width: 1280.0,
+            resolution_height: 720.0,
+            eye_offset_x: 0.0,
+            cam_pos: [0.0, 0.0, 0.0],
+            cam_yaw: 0.0,
+            cam_pitch: 0.0,
+            cam_roll: 0.0,
+            body_center: [0.0, 0.0, 0.0],
+            camera_height: 0.0,
+            render_origin: [0.0, 0.0, 0.0],
+            cam_forward: None,
+            cam_right: None,
+            cam_up: None,
+        };
+        let mut words = vec![0.0; UNIFORM_BUFFER_SIZE / 4];
+        write_uniforms(&mut words, frame, &view);
+        words
+    }
+
+    #[test]
+    fn solar_packet_gates_only_intensity_at_shader_threshold() {
+        for intensity in [23.125_f32, -7.25, -0.0, f32::MAX] {
+            for enable_sun in [0.0, 0.5, f32::from_bits(0.5_f32.to_bits() + 1), 1.0] {
+                let frame = FrameState {
+                    enable_sun,
+                    sun_intensity: intensity,
+                    sun_dir: [-0.25, 0.75, 0.125],
+                    ..FrameState::default()
+                };
+                let words = pack(&frame);
+                let expected = if enable_sun > 0.5 { intensity } else { 0.0 };
+                assert_eq!(words[abi::SUN_DIR_INTENSITY + 3].to_bits(), expected.to_bits());
+                assert_eq!(
+                    &words[abi::SUN_DIR_INTENSITY..abi::SUN_DIR_INTENSITY + 3],
+                    &frame.sun_dir,
+                );
+                assert_eq!(words[abi::ATMOSPHERE_PARAMS].to_bits(), enable_sun.to_bits());
+                assert_eq!(frame.sun_intensity.to_bits(), intensity.to_bits());
+                assert_eq!(frame.enable_sun.to_bits(), enable_sun.to_bits());
+            }
+        }
+    }
+
+    #[test]
+    fn solar_packet_toggle_preserves_authored_state_and_extinction_words() {
+        for enable_atmosphere in [0.0, 1.0] {
+            let mut frame = FrameState {
+                sun_intensity: 23.125,
+                sun_dir: [-0.25, 0.75, 0.125],
+                sun_angular_radius: 0.007,
+                enable_atmosphere,
+                atmosphere_density: 0.63,
+                atmosphere_thickness: 1.8,
+                atmosphere_color: [0.31, 0.57, 0.91],
+                ..FrameState::default()
+            };
+            let enabled = pack(&frame);
+            assert_eq!(
+                &enabled[abi::ATMOSPHERE_PARAMS + 1..abi::ATMOSPHERE_PARAMS + 4],
+                &[0.007, enable_atmosphere, 0.63],
+            );
+            assert_eq!(
+                &enabled[abi::ATMOSPHERE_COLOR..abi::ATMOSPHERE_COLOR + 4],
+                &[1.8, 0.31, 0.57, 0.91],
+            );
+            for enable_sun in [0.0, 0.5, 1.0] {
+                frame.enable_sun = enable_sun;
+                let toggled = pack(&frame);
+                for (index, (&actual, &original)) in toggled.iter().zip(&enabled).enumerate() {
+                    if index != abi::SUN_DIR_INTENSITY + 3 && index != abi::ATMOSPHERE_PARAMS {
+                        assert_eq!(actual.to_bits(), original.to_bits(), "ABI word {index}");
+                    }
+                }
+                assert_eq!(frame.enable_sun, enable_sun);
+                assert_eq!(frame.sun_intensity, 23.125);
+                assert_eq!(frame.sun_dir, [-0.25, 0.75, 0.125]);
+                assert_eq!(frame.sun_angular_radius, 0.007);
+                assert_eq!(frame.enable_atmosphere, enable_atmosphere);
+                assert_eq!(frame.atmosphere_density, 0.63);
+                assert_eq!(frame.atmosphere_thickness, 1.8);
+                assert_eq!(frame.atmosphere_color, [0.31, 0.57, 0.91]);
+                if enable_sun > 0.5 {
+                    assert_eq!(toggled, enabled);
+                }
+            }
+        }
     }
 }
 

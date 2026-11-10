@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packet
+adapters zero power when enable<=0.5, preserving authored power and extinction.
+No WGSL/ABI/new passes; actual scalar/resolved/cooperative GPU controls pass.
+Not a Sun-enabled sunrise/day-stars fix; publication/image gates separate.
+
 Daylight stars: `../../docs/stellar-radiometry-2026-11-10.md`. Real hosts select
 the shared radiometric-v2 source provider once; raw factory defaults exist for
 historical proof replay only. Stellar energy uses shared solar units, not a
