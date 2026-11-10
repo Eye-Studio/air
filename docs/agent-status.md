@@ -17,6 +17,8 @@ NEXT exactcurrent2pixel sample/root args+termination/finalstate capture BEFORE
 stagnation/budget changes. CameraSunrepeat reflects currentcameraoriginBUG;
 doNOTcache differentsecondaryorigin answers. No runtime/main/deploychange.
 All ownedjobs/workers terminal. Fullgoal/daytimeFPS/userimage/nativeMetalOPEN.
+Research39fc048fb pushed; selectedmain2e400584d is docs-only observation/skill
+successor. Runtime stays3eefe06a5; no build/deploy/new full-suite required.
 
 ## Solar Shell Prefix Rejected
 
