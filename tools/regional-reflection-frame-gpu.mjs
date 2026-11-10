@@ -25,6 +25,7 @@ import {createSolarWorkSource} from './solar-work-source.mjs';
 import {analyzeSolarWork} from './helpers/solar-work-readback.mjs';
 import {createSolarRootStateSource} from './solar-root-state-source.mjs';
 import {analyzeSolarRootStates} from './helpers/solar-root-state-readback.mjs';
+import {useSolarGlobalSupportStep} from './candidates/solar-global-support-step.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
@@ -35,6 +36,12 @@ async function run(dawn,destination){
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
   const secondaryOrigin=process.env.AIR_SECONDARY_SKY_ORIGIN==='1';
   const solarWork=process.env.AIR_SOLAR_WORK_DIAGNOSTICS==='1';
+  const globalSupport=process.env.AIR_SOLAR_GLOBAL_SUPPORT_STEP==='1';
+  const allGlobalSupport=process.env.AIR_ALL_GLOBAL_SUPPORT_STEP==='1';
+  assert.ok(process.env.AIR_ALL_GLOBAL_SUPPORT_STEP===undefined||allGlobalSupport,'Strict all-pass support candidate flag required');
+  assert.ok(!allGlobalSupport||(pointOrigin&&profileOnly),'All-pass support candidate requires actual point profile');
+  assert.ok(process.env.AIR_SOLAR_GLOBAL_SUPPORT_STEP===undefined||globalSupport,'Strict global support candidate flag required');
+  assert.ok(!globalSupport||(pointOrigin&&profileOnly),'Global support candidate requires actual point profile');
   const rootTargets=process.env.AIR_SOLAR_ROOT_TARGETS===undefined?null:JSON.parse(process.env.AIR_SOLAR_ROOT_TARGETS);
   assert.ok(process.env.AIR_SOLAR_ROOT_TARGETS===undefined||(solarWork&&Array.isArray(rootTargets)),
     'Root targets require explicit integer diagnostics and an array');
@@ -45,8 +52,8 @@ async function run(dawn,destination){
   const sunlessPower=sunless?Number(process.env.AIR_SUNLESS_ATMOSPHERE):null;
   assert.ok(!sunless||['0','36'].includes(process.env.AIR_SUNLESS_ATMOSPHERE),'Explicit zero or enabled solar-power comparison required');
   assert.ok(!sunless||(pointOrigin&&profileOnly),'Sunless comparison requires explicit real point profile');
-  const paired=localStatistics||secondaryOrigin||sunless||solarWork;
-  assert.ok([localStatistics,secondaryOrigin,sunless,solarWork].filter(Boolean).length<=1,'One candidate per comparison');
+  const paired=localStatistics||secondaryOrigin||sunless||solarWork||globalSupport||allGlobalSupport;
+  assert.ok([localStatistics,secondaryOrigin,sunless,solarWork,globalSupport,allGlobalSupport].filter(Boolean).length<=1,'One candidate per comparison');
   assert.ok(!secondaryOrigin||(pointOrigin&&profileOnly),'Secondary origin requires explicit real point profile');
   const preserveSolar=process.env.AIR_POINT_STATS_NO_SOLAR==='1';
   assert.ok(!preserveSolar||localStatistics,'Solar preservation requires the statistics comparison');
@@ -101,7 +108,21 @@ async function run(dawn,destination){
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
   }));
-  const cachedName=activeCapability+(solarWork?'-solar-work':sunless?'-sunless-atmosphere':secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  const cachedName=activeCapability+(allGlobalSupport?'-all-global-support-step':globalSupport?'-global-support-step':solarWork?'-solar-work':sunless?'-sunless-atmosphere':secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  if(globalSupport||allGlobalSupport){
+    assert.equal(activeCapability,'single-point-v3');
+    await save('source-tools__candidates__solar-global-support-step.mjs',await readFile(new URL('./candidates/solar-global-support-step.mjs',import.meta.url)));
+    const original=descriptions[activeCapability],file='specular-solar-lighting.wgsl';
+    descriptions[cachedName]={...original,specular:{...original.specular,files:{...original.specular.files,
+      [file]:useSolarGlobalSupportStep(original.specular.files[file],h.builder.functionRange)}}};
+    if(allGlobalSupport){
+      const transform=code=>code.includes('fn intersectGlobalReliefDistance(')
+        ?useSolarGlobalSupportStep(code,h.builder.functionRange):code;
+      const graph=value=>({...value,files:Object.fromEntries(Object.entries(value.files).map(([key,code])=>[key,transform(code)]))});
+      descriptions[cachedName]={primary:transform(original.primary),atmosphere:transform(original.atmosphere),
+        direct:graph(original.direct),specular:graph(original.specular)};
+    }
+  }
   if(solarWork){
     await save('source-tools__solar-work-source.mjs',await readFile(new URL('./solar-work-source.mjs',import.meta.url)));
     const original=descriptions[activeCapability],file='specular-solar-lighting.wgsl';

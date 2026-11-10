@@ -1,0 +1,116 @@
+# Global Support Step Candidate
+
+## Method And Invariants
+
+The actual roots in current-solar-root-state-2026-11-10.md are limited by
+trace.z near detailed-support boundaries. Existing packet slot6 is the global
+mixed point/parent field bound, whereas descriptor+3 is the parent-only bound.
+The actual packet has1.1993659734725952 and1.1448009014129639 respectively.
+For the captured positive field5832.46484375, the global conservative step is
+about4862.96m, versus the local support cap1.5731022357940674m.
+
+tools/candidates/solar-global-support-step.mjs is tools-only. At each actual
+root iteration it uses max(existingRate, slot6*rdLen) to cross a local support
+boundary ONLY if f>0.05 and the unrelaxed global safe step exceeds the local
+support reach. The selected rate is NOT subsequently tangent-reduced. Canonical
+overrelax1.5, same-origin conservative retry, equal-sign exclusion-ball overlap
+test, root tolerances, shell interval, iteration limit and all sampled fields
+are retained. No surface, detail, sample or quality is disabled.
+
+Positive-field admission matters: the gradient envelope assumes radius >=
+R+minHeight before the first root. It is not a universal certificate for deep
+negative-field starts. The candidate retains the old step in that case.
+Independent Dewey review approved this exterior-domain argument, including
+the mixed-field blend gradient and overlap test; it does NOT establish portable
+outward rounding for projection/trigonometry or every possible first-root case.
+It also found ordinary native currently exports overview-v1, not browser v3
+residency. No native v3 parity claim follows from a shared source method.
+
+## Solar-only Cost Qualification
+
+Owned child20452/session59155 exited0 in115.195s/errors[]. Same selected clean
+2e400584dd77a581890a70fc6d72f2d01e359402, runtime3eefe06a5. Actual v3/fusion,
+4m point grid, Sun36,512x320 ordinary-close fixture. Only Specular Solar source
+changes; all other11 source modules remain exact.112 physical whole-buffer
+comparisons, including queued final images, are byte-exact and finite.
+
+| Terrain | Baseline Core ms | Candidate Core ms | Reduction |
+| --- | ---: | ---: | ---: |
+| Resident |15.007744|14.352384|4.37%|
+| Relief-only |14.417920|13.926400|3.41%|
+
+Specular Solar stage medians5.505024->4.784128ms and5.406720->4.784128ms.
+Both-cohort fixed5% core gate FAILS; Solar-only candidate is NOT promoted.
+Do not repeat this scope unchanged or label stage improvement as game FPS.
+64 alternating samples/variant/cohort/mode,16warmups excluded,512raw timestamp
+records retained. First/last-half grouped median drift stays below2.4%.
+
+Archive docs/evidence/solar-global-support-step-20261110/qualification.zip:
+23909581bytes, SHA256
+365a155bacf3c53c5956b34351aefbc340f43a0704c2e02d223f0715cf0ce522.
+All pins/source/physical data/timestamps retained through deduplication.
+tools/pack-global-support-evidence.mjs independently recomputes equalities and
+raw timestamp statistics. Five focused tests pass/0skip/0fail in3.080s,
+including Naga and rehashed changed-source/image/timing rejection controls.
+
+## Broader Shared-root Trial
+
+An additional bounded trial applies the SAME guarded root-step method to all
+eligible modules of the actual v3 graph, including primary/Direct/Expand, not
+just Solar. This is a different call-site scope, not shell-prefix/padding retry
+or altered solver parameters. AIR_ALL_GLOBAL_SUPPORT_STEP=1 is mutually
+exclusive with Solar-only and other candidates. No runtime admission exists.
+Owned child2036/session78217 exited0 in159.006s/errors[]. Same clean selected
+source/settings as above. All112 physical comparisons remain exact and finite.
+
+| Terrain | Baseline Core ms | Candidate Core ms | Reduction |
+| --- | ---: | ---: | ---: |
+| Resident |14.647296|12.877824|12.08%|
+| Relief-only |14.614528|12.550144|14.13%|
+
+Grouped P90 improves15.269888->13.434880 and15.007744->12.976128ms. Maximum
+grouped first/last-half median drift1.58%. Both fixed5% core gates PASS. These
+are separate paired runs, NOT an incremental attribution between Solar-only
+and all-pass trials; inter-run Solar stage differences do not identify cause.
+No clock locking or hardware-counter attribution was performed.
+
+Archive docs/evidence/all-global-support-step-20261110/qualification.zip:
+24079599bytes, SHA256
+c1bdd2a510571f9163b5516dd18d260b077ef1c0642f718373617d7175a6fa8b.
+Same512 raw timing records and full pinned physical data retained. Actual
+source pair verification covers all12 modules, changing only root-containing
+ones through the same transform. No visual-quality or ordinary-FPS claim.
+
+## Shared-source Opt-in
+
+Euclid implemented shaders/webgpu/global-support-step.mjs and the final-module
+policy in ray-pass-manifest.js. The tools helper now aliases the same ESM body,
+not a second shader implementation. Explicit globalSupportStep=true is required;
+default/false preserve existing generated bytes. Unsupported graphs reject and
+rootless modules are unchanged. The policy runs after fusion and optional Expand
+parent elision, never on continuation-generator inputs. Actual primary, Direct,
+Specular and atmosphere modules pass Naga. No ABI or new GPU resource exists.
+
+Exact historical-source restoration in tests/helpers/sunless-source-history.mjs
+now removes the reviewed opt-in manifest edits before its existing pre-sunless
+hash checks. An initial regression exposed the unhandled new host hash, then an
+incomplete inverse exposed the changed fusion control-flow block; both were
+repaired in implementation, not by repinning any old GPU archive.
+
+Host registration and parameter forwarding are deliberately NOT enabled yet:
+env/browser/modules.mjs, native/tools/assemble-shaders.mjs and the two parameter
+paths in rhi/webgpu-pro-pipelines.js are the next integration sites. Ordinary
+native also lacks current v3 detailed residency. Root research source differs
+from selected main's box-normal code: six generated modules differ only by that
+pre-existing correction. Selected integration must match the actual captured
+12-module candidate, not claim root research source equality from these tests.
+
+Final focused verification:39tests PASS/0skip/0fail in5.497s, covering shared
+source, Naga, both new cost archives, prior root captures and exact historical
+source inverses. No full suite, application build or Cargo was run at this
+opt-in-only milestone.
+
+Full runtime/default admission, original user view, native/Metal, independent
+first-root/tangent controls and release checks remain OPEN. This receipt does
+not deploy the optimization or resolve the complete project goal. Both owned
+GPU jobs and reviewers are terminal; no user Chrome tab was manipulated.

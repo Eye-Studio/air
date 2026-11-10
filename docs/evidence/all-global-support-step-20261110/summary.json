@@ -1,0 +1,258 @@
+{
+  "allPasses": true,
+  "changedSources": 9,
+  "equalBuffers": 112,
+  "comparisons": [
+    {
+      "terrain": "resident",
+      "baselineMs": 14.647296,
+      "candidateMs": 12.877824,
+      "reduction": 0.12080536912751683
+    },
+    {
+      "terrain": "relief-only",
+      "baselineMs": 14.614528,
+      "candidateMs": 12.550144,
+      "reduction": 0.141255605381166
+    }
+  ],
+  "profiles": {
+    "single-point-v3": {
+      "scope": "Queued frozen GPU sequence; not animated ordinary-game FPS",
+      "kind": "specular-leaves",
+      "profiledPassCount": 23,
+      "rows": [
+        {
+          "terrain": "resident",
+          "samplesPerMode": 48,
+          "groupedMedianMs": 14.647296,
+          "profiledMedianMs": 14.90944,
+          "groupedDistribution": {
+            "minMs": 14.286848,
+            "p90Ms": 15.269888,
+            "maxMs": 15.859712,
+            "firstHalfMedianMs": 14.712831999999999,
+            "lastHalfMedianMs": 14.614528
+          },
+          "profiledDistribution": {
+            "minMs": 14.286848,
+            "p90Ms": 15.269888,
+            "maxMs": 16.187392,
+            "firstHalfMedianMs": 14.876672,
+            "lastHalfMedianMs": 14.942208
+          },
+          "observerRatio": 1.0178970917225951,
+          "stages": [
+            {
+              "name": "primary",
+              "medianMs": 2.719744
+            },
+            {
+              "name": "direct-tiled-light-transport",
+              "medianMs": 0.786432
+            },
+            {
+              "name": "specular-stage-specularPrepare",
+              "medianMs": 0.262144
+            },
+            {
+              "name": "specular-stage-specularExpand",
+              "medianMs": 3.8666240000000003
+            },
+            {
+              "name": "specular-stage-specularLighting",
+              "medianMs": 0.065536
+            },
+            {
+              "name": "specular-stage-specularSolarLighting",
+              "medianMs": 5.505024
+            },
+            {
+              "name": "specular-stage-specularCompose",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "atmosphere",
+              "medianMs": 1.31072
+            }
+          ]
+        },
+        {
+          "terrain": "relief-only",
+          "samplesPerMode": 48,
+          "groupedMedianMs": 14.614528,
+          "profiledMedianMs": 14.352384,
+          "groupedDistribution": {
+            "minMs": 13.893632,
+            "p90Ms": 15.007744,
+            "maxMs": 15.269888,
+            "firstHalfMedianMs": 14.516224000000001,
+            "lastHalfMedianMs": 14.7456
+          },
+          "profiledDistribution": {
+            "minMs": 13.893632,
+            "p90Ms": 14.7456,
+            "maxMs": 15.204352,
+            "firstHalfMedianMs": 14.319616,
+            "lastHalfMedianMs": 14.548992
+          },
+          "observerRatio": 0.9820627802690584,
+          "stages": [
+            {
+              "name": "primary",
+              "medianMs": 2.752512
+            },
+            {
+              "name": "direct-tiled-light-transport",
+              "medianMs": 0.720896
+            },
+            {
+              "name": "specular-stage-specularPrepare",
+              "medianMs": 0.196608
+            },
+            {
+              "name": "specular-stage-specularExpand",
+              "medianMs": 3.60448
+            },
+            {
+              "name": "specular-stage-specularLighting",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "specular-stage-specularSolarLighting",
+              "medianMs": 5.373952
+            },
+            {
+              "name": "specular-stage-specularCompose",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "atmosphere",
+              "medianMs": 1.245184
+            }
+          ]
+        }
+      ]
+    },
+    "single-point-v3-all-global-support-step": {
+      "scope": "Queued frozen GPU sequence; not animated ordinary-game FPS",
+      "kind": "specular-leaves",
+      "profiledPassCount": 23,
+      "rows": [
+        {
+          "terrain": "resident",
+          "samplesPerMode": 48,
+          "groupedMedianMs": 12.877824,
+          "profiledMedianMs": 13.041664,
+          "groupedDistribution": {
+            "minMs": 12.648448,
+            "p90Ms": 13.43488,
+            "maxMs": 13.697024,
+            "firstHalfMedianMs": 12.877824,
+            "lastHalfMedianMs": 12.877824
+          },
+          "profiledDistribution": {
+            "minMs": 12.713984,
+            "p90Ms": 13.565952,
+            "maxMs": 14.942208,
+            "firstHalfMedianMs": 13.074432000000002,
+            "lastHalfMedianMs": 13.008896
+          },
+          "observerRatio": 1.0127226463104326,
+          "stages": [
+            {
+              "name": "primary",
+              "medianMs": 2.686976
+            },
+            {
+              "name": "direct-tiled-light-transport",
+              "medianMs": 0.720896
+            },
+            {
+              "name": "specular-stage-specularPrepare",
+              "medianMs": 0.196608
+            },
+            {
+              "name": "specular-stage-specularExpand",
+              "medianMs": 3.801088
+            },
+            {
+              "name": "specular-stage-specularLighting",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "specular-stage-specularSolarLighting",
+              "medianMs": 3.801088
+            },
+            {
+              "name": "specular-stage-specularCompose",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "atmosphere",
+              "medianMs": 1.376256
+            }
+          ]
+        },
+        {
+          "terrain": "relief-only",
+          "samplesPerMode": 48,
+          "groupedMedianMs": 12.550144,
+          "profiledMedianMs": 12.582912,
+          "groupedDistribution": {
+            "minMs": 12.255232,
+            "p90Ms": 12.976128,
+            "maxMs": 13.1072,
+            "firstHalfMedianMs": 12.45184,
+            "lastHalfMedianMs": 12.582912
+          },
+          "profiledDistribution": {
+            "minMs": 12.255232,
+            "p90Ms": 13.1072,
+            "maxMs": 13.893632,
+            "firstHalfMedianMs": 12.517376,
+            "lastHalfMedianMs": 12.910592
+          },
+          "observerRatio": 1.0026109660574414,
+          "stages": [
+            {
+              "name": "primary",
+              "medianMs": 2.686976
+            },
+            {
+              "name": "direct-tiled-light-transport",
+              "medianMs": 0.720896
+            },
+            {
+              "name": "specular-stage-specularPrepare",
+              "medianMs": 0.196608
+            },
+            {
+              "name": "specular-stage-specularExpand",
+              "medianMs": 3.60448
+            },
+            {
+              "name": "specular-stage-specularLighting",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "specular-stage-specularSolarLighting",
+              "medianMs": 3.6700160000000004
+            },
+            {
+              "name": "specular-stage-specularCompose",
+              "medianMs": 0.131072
+            },
+            {
+              "name": "atmosphere",
+              "medianMs": 1.31072
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scope": "Paired frozen daytime core; not ordinary FPS, first-root proof, native/Metal or user-image acceptance",
+  "archiveBytes": 24079599,
+  "archiveSha256": "c1bdd2a510571f9163b5516dd18d260b077ef1c0642f718373617d7175a6fa8b"
+}

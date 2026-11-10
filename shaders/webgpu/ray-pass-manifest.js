@@ -500,6 +500,13 @@
   }
 
   function validateReliefSourceCapability(params) {
+    if (params?.globalSupportStep !== undefined && typeof params.globalSupportStep !== 'boolean') {
+      throw TypeError('Global support step must be boolean');
+    }
+    if (params?.globalSupportStep === true && (params.pointSampleFusion !== true
+        || params.reliefSourceCapability !== 'single-point-v3')) {
+      throw TypeError('Global support step requires fused single-point-v3 relief');
+    }
     if (params?.regionalParentElision !== undefined && typeof params.regionalParentElision !== 'boolean') {
       throw TypeError('Regional parent elision must be boolean');
     }
@@ -523,12 +530,18 @@
     const range = window.EngineWgslModuleSelector?.functionRange;
     if (typeof fuse !== 'function' || typeof range !== 'function') throw Error('Shared point sample fusion generator missing');
     // Continuation and directional rewrites must finish before pinned function fusion.
-    const fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
+    let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });
     // Other passes regress: only the measured Expand graph admits this rewrite.
-    if (file !== 'specular-expand.wgsl' || params.regionalParentElision === false) return fused;
-    const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
-    if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
-    return elide(fused, range);
+    if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
+      const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+      if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+      fused = elide(fused, range);
+    }
+    // Apply once to final modules, never to continuation-generator inputs.
+    if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
+    const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
+    if (typeof step !== 'function') throw Error('Shared global support step policy missing');
+    return step(fused, range);
   }
 
   function applyReliefSourceCapability(source, params) {

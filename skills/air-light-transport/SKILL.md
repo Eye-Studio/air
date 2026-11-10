@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Global support step: ../../docs/global-support-step-2026-11-10.md. Positivefield
+fallback uses existingglobal mixedfield bound across shortlocaldomain caps,
+retains overlap/retry/tolerances. No deepnegative generalization or later
+tangent reduction. Actual allpasscore12.08/14.13%faster,112buffers exact;
+Solaronly scope misses5%gate/CLOSED. Shared ESM +manifestexplicitoptin exists,
+defaultOFF, hosts/paramforwarding NOTyetintegrated. No runtime/FPS/native parity
+claim; selected12source match and remaining acceptance precede deployment.
+
 Current root termination: ../../docs/current-solar-root-state-2026-11-10.md.
 Actual two1024volume roots exhaust budget, NOTlast-stepstagnation: t/fadvance,
 flags0. Finalstep1.573m is trace.z/supportlimited with field5.8-5.9km. Branch

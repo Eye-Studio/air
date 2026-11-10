@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Global Support Step Candidate
+
+Latest docs/global-support-step-2026-11-10.md. Newpositivefield rootstep crosses
+localsupport using existingglobal mixedfield bound; no budget/qualitycut.
+Deweyreview approves exterior domain only, no deepnegativeabs(f) or later
+tangentreduction. Solaronly child20452/session59155 terminal0/115.195s/errors0:
+15.007744->14.352384/14.417920->13.926400ms,3.4-4.4% BELOW5%gate, CLOSEDscope.
+Allpass child2036/session78217 terminal0/159.006s/errors0:14.647296->12.877824/
+14.614528->12.550144ms,12.08/14.13% gain;P90better,drift<1.58%,112physical
+comparisons exact/finite EACHtrial. FullpinnedZIPs retained in docs/evidence/
+{solar,all}-global-support-step-20261110; independent rawtick/source verification.
+EuclidsharedESM+manifestoptin done/CLOSED; toolsalias onebody. DefaultOFF,
+globalSupportStep=true only fusedsinglev3. No hosts/paramforwarding/default yet.
+Exacthistoricalmanifestinverse added, no archive repin. Rootresearch sixmodules
+differ from selectedcapture ONLYpreexistingboxnormalfix; selected12source equality
+needed before release. NEXT hostregistration env/browser/modules.mjs +native
+assembly, two rhi params, firstroot/tangentcontrols +selected tests/build/publication.
+No unchanged Solaronly or closedshellprefix rerun. AllGPUjobs/workers terminal.
+Final39focusedtestsPASS5.497s/0skip incl12moduleNaga/new+oldarchives/inverses.
+No new deploy/userChrome/nativeMetal/ordinaryFPS acceptance; fullgoalACTIVE.
+
 ## Current Solar Root State
 
 Latest docs/current-solar-root-state-2026-11-10.md. Child28016/session87192

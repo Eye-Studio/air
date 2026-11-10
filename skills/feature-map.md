@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Global support step candidate: docs/global-support-step-2026-11-10.md.
+shaders/webgpu/global-support-step.mjs +manifestoptin, toolsalias samebody;
+existing global mixedfield bound can safely outstep localreach for f>0.05.
+Twoactualpaired scopes: Solaronly<5%gate/CLOSED; allgraph12.08/14.13%coregain,
+112physical equalities/fullarchives pertrial. DefaultOFF, no hosts/forwarding
+or deployment. Rootresearch/selectedbox-normal mismatch must not be repinned.
+
 Current Solar root state: docs/current-solar-root-state-2026-11-10.md.
 Actual two pixels/24volume events per cohort:22intervalmiss,2budgetexit1024,
 NOlast-stepstagnation; final step is support-distance-limited1.573m. Samebuffer

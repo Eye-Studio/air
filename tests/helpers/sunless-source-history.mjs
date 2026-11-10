@@ -12,6 +12,38 @@ const revisions = [
 /** Exact host inverse for immutable old receipts, never a runtime override. */
 export function restorePreSunlessHostSource(input) {
   let source = input.toString().replaceAll('\r\n', '\n');
+  if (source.includes('Shared global support step policy missing')) {
+    assert.equal(sha(source), 'b6133674045d591beca0175203f52fe02755a1c8d2d709d259a325bc356e04d0',
+      'Unreviewed global support host source');
+    const validation = `    if (params?.globalSupportStep !== undefined && typeof params.globalSupportStep !== 'boolean') {
+      throw TypeError('Global support step must be boolean');
+    }
+    if (params?.globalSupportStep === true && (params.pointSampleFusion !== true
+        || params.reliefSourceCapability !== 'single-point-v3')) {
+      throw TypeError('Global support step requires fused single-point-v3 relief');
+    }
+`;
+    const policy = `    // Apply once to final modules, never to continuation-generator inputs.
+    if (params?.globalSupportStep !== true || !fused.includes('fn intersectGlobalReliefDistance(')) return fused;
+    const step = window.EngineGlobalSupportStep?.useGlobalSupportStep;
+    if (typeof step !== 'function') throw Error('Shared global support step policy missing');
+    return step(fused, range);`;
+    assert.equal(source.split(validation).length, 2); assert.equal(source.split(policy).length, 2);
+    source = source.replace(validation, '').replace(policy, '    return fused;');
+    source = source.replace('    let fused = fuse(source, range, { parentElision: params.pointParentElision !== false });',
+      '    const fused = fuse(source, range, { parentElision: params.pointParentElision !== false });');
+    source = source.replace(`    if (file === 'specular-expand.wgsl' && params.regionalParentElision !== false) {
+      const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+      if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+      fused = elide(fused, range);
+    }
+    return fused;`, `    if (file !== 'specular-expand.wgsl' || params.regionalParentElision === false) return fused;
+    const elide = window.EnginePointSampleFusion?.elideRegionalCoarseParent;
+    if (typeof elide !== 'function') throw Error('Shared regional parent elision generator missing');
+    return elide(fused, range);`);
+    assert.equal(sha(source), '635057a81e90a13cc07a44de8a90483b0bea5694e6b91e1a822f28ff7efa3b7c',
+      'Exact pre-global-support manifest restoration');
+  }
   if (!/registerSunlessAtmosphere|Runtime atmosphere source demand policy missing/.test(source)) return source;
   const revision = revisions.find(([after]) => after === sha(source));
   assert.ok(revision, 'Unreviewed sunless host source');
