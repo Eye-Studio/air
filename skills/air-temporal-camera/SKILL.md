@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Black-tail metering: ../../docs/exposure-black-tail-2026-11-10.md. Production
+browser opts into relative local black rejection in the existing32B/256sample
+meter. Actual GPU preserves uniformly dim signals and stops black-background
+gain; NOT reloaded-user-image, percentile-histogram, native or whole-frame FPS
+acceptance. Do not darken object albedo to compensate for an exposure error.
+
 DOF radius repair: `../../docs/dof-coc-release-2026-11-07.md`. Shared staged
 gather/focus metadata use inverse-depth radius with actual projection scale and
 radial-ray off-axis correction, not the3200 heuristic. Sky taps/center normalize
