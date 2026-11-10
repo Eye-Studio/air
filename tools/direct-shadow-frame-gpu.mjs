@@ -16,7 +16,7 @@ import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch'].includes(variant));
+  assert.ok(['canonical','dispatch','sky'].includes(variant));
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -41,20 +41,24 @@ export async function run([dawn, output, variant='canonical']) {
   const base=h.manifest.buildDirectTransportWGSL(h.ray,params);
   const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
   const candidate=variant==='dispatch'
-    ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'}):laneGraph;
-  const graphs={baseline:variant==='dispatch'?laneGraph:base,candidate};
+    ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'})
+    :variant==='sky'?h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base):laneGraph;
+  const graphs=variant==='sky'?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
-  if(variant==='dispatch'){
+  if(variant==='dispatch'||variant==='sky'){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
     assert.equal(createHash('sha256').update(archive).digest('hex'),'2fcb5cfa7e16a988d2be72c320f8ca9eb1a2ca15af830fdd2fa247cee7071810');
     reference=unzipSync(archive);
-    for(const stage of laneGraph.manifest.stageCatalog)
-      assert.equal(laneGraph.files[stage.file],new TextDecoder().decode(reference['candidate-'+stage.id+'.wgsl']));
+    for(const stage of variant==='sky'?h.manifest.DIRECT_TRANSPORT_STAGES:laneGraph.manifest.stageCatalog)
+      assert.equal((variant==='sky'?base:laneGraph).files[stage.file],
+        new TextDecoder().decode(reference[(variant==='sky'?'baseline-':'candidate-')+stage.id+'.wgsl']));
   }
   await save('direct-params.json',params);
   await save('fixture.json',metadata); await save('geometry.json',scene.geometry);
   await save('frame.bin',frame); await save('contracts.json',p.contracts);
   for(const [name,graph] of Object.entries(graphs))await save(name+'-manifest.json',graph.manifest);
+  if(variant==='sky')await save('source-shaders__webgpu__ray-direct-sky-query-builder.js',
+    await readFile(new URL('../shaders/webgpu/ray-direct-sky-query-builder.js',import.meta.url)));
   const api=await import(pathToFileURL(dawn).href); Object.assign(globalThis,api.globals);
   const errors=[],compiles=[],records=[],stageProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -159,7 +163,7 @@ export async function run([dawn, output, variant='canonical']) {
         if(reference)assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
-        for(let sample=-1;sample<4;sample++)for(const name of sample%2===0?['baseline','candidate']:['candidate','baseline']){
+        for(let sample=-1;sample<4;sample++)for(const name of variant==='sky'?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
           const b=banks[name];b.owner.beginFrame();await progress({phase:'dispatch',name,mode,sample});
           const encoder=device.createCommandEncoder();
           encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
@@ -184,10 +188,15 @@ export async function run([dawn, output, variant='canonical']) {
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference)assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate')for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&variant!=='sky')for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');
+          }
+          if(variant==='sky')for(let i=0;i<64*height;i++){
+            const start=i*464;
+            assert.equal(scratchBytes.readUInt32LE(start+32),0,'Sky query errors must remain zero');
+            if(scratchBytes.readUInt32LE(start+28)===1)assert.equal(scratchBytes.readUInt32LE(start+24),2,'Sky record must be resolved');
           }
           if(sample>=0){await save(`mode-${mode}-${name}-${sample}.bin`,bytes);
             await save(`mode-${mode}-${name}-${sample}-timestamps.bin`,timestamps);

@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Staged Primary Sky: Numeric Gates Passed, Hosts Still Open
+
+docs/direct-sky-queries-2026-11-10.md: new shared factory gathers exact view/
+cameraSun/12scatter rays, runs one canonical body module, resolves original sky.
+464B/px29MiB/tile, same G2/tile ABI. Explicit bitmask handles Atmos==.5 correctly.
+15GPU cases maxF16ULP0;6bad schedules reject all561pixels; complete actual Earth
+owner16outputs/2tiles exactly match canonical.9modules Naga PASS. Observed sky
+51s->~12s, NOT application startup: local55.9s/solar38.3+14.3s still heavy.
+Ordinary browser/native selection NOT wired, default unchanged, no deploy.
+Actual children4348/32164/27012 terminal exit0; Cicero CLOSED. Focused19PASS;
+full root6295tests/6257PASS/38skip/0fail297.74s; session34215 terminal exit0.
+Native offline gl-native check PASS25.94s/58warnings, session58759 terminal.
+Default generated WGSL checked, not candidate native integration. No dist build.
+Next: per-bank host/native integration and controlled cost; do not repeat
+qualified sky microprobes or substitute clear-only behavior for cloud/water.
+Chrome-close permission still pending; don't kill unrelated apps silently.
+
 ## Dispatch Follow-up And Actual Atmosphere Boundary
 
 docs/direct-shadow-dispatch-2026-11-10.md: optional pixel query factory mode,

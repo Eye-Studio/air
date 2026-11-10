@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Staged primary sky: ../../docs/direct-sky-queries-2026-11-10.md.
+New factory isolates canonical view/Sun roots from density/scattering;15GPU
+cases bitexact,6unfinished schedules rejected,16full-frame outputs exact.
+Slot0 camera and1..12scatter use explicit masks: Atmos==.5 skips camera only.
+Preserve double bias, radius<=1 clipping, state readiness and literal medium
+math.464Brecord/29MiB tile; ordinary hosts not wired, FPS/default promotion OPEN.
+The ~12s sky compile observation is NOT a fix for total application startup.
+
 Atmosphere compiler boundary: ../../docs/direct-shadow-dispatch-2026-11-10.md.
 Removing the small-body primary-sky fallback alone still compiled41s and was
 reverted. opticalDepthToSun embeds a canonical terrain/body query before four

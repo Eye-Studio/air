@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primary sky stages: docs/direct-sky-queries-2026-11-10.md. Exact canonical root
+gather/body/resolve,464B records;15GPU sky cases/6bad schedules/16complete owner
+outputs qualified. Default app/native integration and controlled FPS remain
+OPEN; local/solar compile closures still dominate, no startup-fix deployment.
+
 Dispatch/sky follow-up: docs/direct-shadow-dispatch-2026-11-10.md. Optional pixel
 query organization has complete-owner exact GPU outputs; timing is ineligible
 under heavy Chrome GPU contention. Rejected sky-radius shortcut removed again;
