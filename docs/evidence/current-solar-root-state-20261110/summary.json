@@ -1,0 +1,3344 @@
+{
+  "equalBuffers": 84,
+  "summary": {
+    "resident": {
+      "width": 512,
+      "height": 320,
+      "activePixels": 63028,
+      "scopes": [
+        "other",
+        "sky-view-body",
+        "camera-sun",
+        "volume-sun"
+      ],
+      "calls": [
+        11469,
+        50584,
+        50584,
+        607008
+      ],
+      "steps": [
+        105838,
+        739407,
+        404672,
+        105366
+      ],
+      "maxima": [
+        10,
+        461,
+        8,
+        1024
+      ],
+      "atLimit": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "hotPixels": [
+        {
+          "x": 350,
+          "y": 273,
+          "totalSteps": 1044,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            12,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            12,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 412,
+          "y": 251,
+          "totalSteps": 1043,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 160,
+          "y": 224,
+          "totalSteps": 1022,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1003
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1003
+          ]
+        },
+        {
+          "x": 353,
+          "y": 191,
+          "totalSteps": 975,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            956
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            956
+          ]
+        },
+        {
+          "x": 370,
+          "y": 258,
+          "totalSteps": 886,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            867
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            867
+          ]
+        },
+        {
+          "x": 205,
+          "y": 245,
+          "totalSteps": 827,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            806
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            806
+          ]
+        },
+        {
+          "x": 384,
+          "y": 231,
+          "totalSteps": 660,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            14,
+            8,
+            638
+          ],
+          "maxima": [
+            0,
+            14,
+            8,
+            638
+          ]
+        },
+        {
+          "x": 401,
+          "y": 198,
+          "totalSteps": 646,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            627
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            627
+          ]
+        },
+        {
+          "x": 182,
+          "y": 304,
+          "totalSteps": 576,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            555
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            555
+          ]
+        },
+        {
+          "x": 273,
+          "y": 289,
+          "totalSteps": 573,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            554
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            554
+          ]
+        },
+        {
+          "x": 193,
+          "y": 289,
+          "totalSteps": 568,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            17,
+            8,
+            543
+          ],
+          "maxima": [
+            0,
+            17,
+            8,
+            543
+          ]
+        },
+        {
+          "x": 472,
+          "y": 190,
+          "totalSteps": 535,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            20,
+            8,
+            507
+          ],
+          "maxima": [
+            0,
+            20,
+            8,
+            507
+          ]
+        }
+      ],
+      "scope": "Instrumented integer global-relief root counts only; not GPU cost, budget-exhaustion proof or game FPS"
+    },
+    "relief-only": {
+      "width": 512,
+      "height": 320,
+      "activePixels": 63028,
+      "scopes": [
+        "other",
+        "sky-view-body",
+        "camera-sun",
+        "volume-sun"
+      ],
+      "calls": [
+        11470,
+        50583,
+        50583,
+        606996
+      ],
+      "steps": [
+        105847,
+        739363,
+        404664,
+        105254
+      ],
+      "maxima": [
+        10,
+        461,
+        8,
+        1024
+      ],
+      "atLimit": [
+        0,
+        0,
+        0,
+        2
+      ],
+      "hotPixels": [
+        {
+          "x": 350,
+          "y": 273,
+          "totalSteps": 1044,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            12,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            12,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 412,
+          "y": 251,
+          "totalSteps": 1043,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1024
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1024
+          ]
+        },
+        {
+          "x": 160,
+          "y": 224,
+          "totalSteps": 1022,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            1003
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            1003
+          ]
+        },
+        {
+          "x": 353,
+          "y": 191,
+          "totalSteps": 975,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            956
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            956
+          ]
+        },
+        {
+          "x": 370,
+          "y": 258,
+          "totalSteps": 886,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            867
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            867
+          ]
+        },
+        {
+          "x": 205,
+          "y": 245,
+          "totalSteps": 827,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            806
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            806
+          ]
+        },
+        {
+          "x": 384,
+          "y": 231,
+          "totalSteps": 660,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            14,
+            8,
+            638
+          ],
+          "maxima": [
+            0,
+            14,
+            8,
+            638
+          ]
+        },
+        {
+          "x": 401,
+          "y": 198,
+          "totalSteps": 646,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            627
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            627
+          ]
+        },
+        {
+          "x": 182,
+          "y": 304,
+          "totalSteps": 576,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            13,
+            8,
+            555
+          ],
+          "maxima": [
+            0,
+            13,
+            8,
+            555
+          ]
+        },
+        {
+          "x": 273,
+          "y": 289,
+          "totalSteps": 573,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            11,
+            8,
+            554
+          ],
+          "maxima": [
+            0,
+            11,
+            8,
+            554
+          ]
+        },
+        {
+          "x": 193,
+          "y": 289,
+          "totalSteps": 568,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            17,
+            8,
+            543
+          ],
+          "maxima": [
+            0,
+            17,
+            8,
+            543
+          ]
+        },
+        {
+          "x": 472,
+          "y": 190,
+          "totalSteps": 535,
+          "calls": [
+            0,
+            1,
+            1,
+            12
+          ],
+          "steps": [
+            0,
+            20,
+            8,
+            507
+          ],
+          "maxima": [
+            0,
+            20,
+            8,
+            507
+          ]
+        }
+      ],
+      "scope": "Instrumented integer global-relief root counts only; not GPU cost, budget-exhaustion proof or game FPS"
+    }
+  },
+  "rootStates": {
+    "resident": {
+      "scopes": [
+        "global-relief-root"
+      ],
+      "summary": {
+        "targetCount": 2,
+        "activeEvents": 24,
+        "inactiveEvents": 0,
+        "reasonCounts": {
+          "disabled": 0,
+          "tiny-radius": 0,
+          "interval-miss": 22,
+          "direction-invalid": 0,
+          "initial-hit": 0,
+          "tolerance-hit": 0,
+          "bracket": 0,
+          "interval-exit": 0,
+          "iteration-budget": 2
+        }
+      },
+      "events": [
+        {
+          "eventIndex": 0,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            3495.84814453125,
+            5674.3056640625,
+            2041.9654541015625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1816.29541015625,
+          "previousT": 1731.9818115234375,
+          "previousF": 5832.46484375,
+          "attemptedT": 1733.554931640625,
+          "attemptedF": 5834.037109375,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000494122505188,
+          "previousTrace": [
+            5832.46484375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5834.037109375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 1,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 1,
+          "origin": [
+            10487.5439453125,
+            17038.515625,
+            6111.45361328125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -6390.02880859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 2,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 2,
+          "origin": [
+            17479.2421875,
+            28402.7265625,
+            10180.94140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -14616.361328125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 3,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 3,
+          "origin": [
+            24470.9375,
+            39766.93359375,
+            14250.4296875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -22862.693359375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 4,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 4,
+          "origin": [
+            31462.634765625,
+            51131.14453125,
+            18319.91796875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -31129.03125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 5,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 5,
+          "origin": [
+            38454.328125,
+            62495.3515625,
+            22389.40625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -39415.375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 6,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 6,
+          "origin": [
+            45446.02734375,
+            73859.5703125,
+            26458.89453125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -47721.734375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 7,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 7,
+          "origin": [
+            52437.71875,
+            85223.7734375,
+            30528.380859375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -56048.09375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 8,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 8,
+          "origin": [
+            59429.42578125,
+            96587.9921875,
+            34597.87109375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -64394.47265625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 9,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 9,
+          "origin": [
+            66421.1171875,
+            107952.1953125,
+            38667.359375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -72760.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 10,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 10,
+          "origin": [
+            73412.8125,
+            119316.40625,
+            42736.84375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -81147.2421875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 11,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 11,
+          "origin": [
+            80404.5078125,
+            130680.625,
+            46806.3359375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -89553.6796875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 12,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            -1706.5655517578125,
+            5680.8740234375,
+            2057.937744140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1799.7567138671875,
+          "previousT": 1796.2991943359375,
+          "previousF": 5915.08203125,
+          "attemptedT": 1797.872314453125,
+          "attemptedF": 5916.65576171875,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000415563583374,
+          "previousTrace": [
+            5915.08203125,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5916.65576171875,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 13,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 1,
+          "origin": [
+            -5119.6962890625,
+            17058.220703125,
+            6159.3701171875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -6435.26513671875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 14,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 2,
+          "origin": [
+            -8532.828125,
+            28435.56640625,
+            10260.802734375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -14684.4541015625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 15,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 3,
+          "origin": [
+            -11945.9599609375,
+            39812.9140625,
+            14362.236328125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -22947.80859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 16,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 4,
+          "origin": [
+            -15359.08984375,
+            51190.25390625,
+            18463.66796875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -31225.322265625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 17,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 5,
+          "origin": [
+            -18772.22265625,
+            62567.60546875,
+            22565.103515625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -39517.01171875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 18,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 6,
+          "origin": [
+            -22185.353515625,
+            73944.953125,
+            26666.53515625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -47822.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 19,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 7,
+          "origin": [
+            -25598.482421875,
+            85322.2890625,
+            30767.96484375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -56142.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 20,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 8,
+          "origin": [
+            -29011.615234375,
+            96699.6484375,
+            34869.3984375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -64477.0625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 21,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 9,
+          "origin": [
+            -32424.74609375,
+            108076.9921875,
+            38970.83203125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -72825.4140625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 22,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 10,
+          "origin": [
+            -35837.87890625,
+            119454.3359375,
+            43072.26171875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -81187.9453125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 23,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 11,
+          "origin": [
+            -39251.01171875,
+            130831.6953125,
+            47173.69921875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -89564.640625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        }
+      ],
+      "budgetEvents": [
+        {
+          "eventIndex": 0,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            3495.84814453125,
+            5674.3056640625,
+            2041.9654541015625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1816.29541015625,
+          "previousT": 1731.9818115234375,
+          "previousF": 5832.46484375,
+          "attemptedT": 1733.554931640625,
+          "attemptedF": 5834.037109375,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000494122505188,
+          "previousTrace": [
+            5832.46484375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5834.037109375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 12,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            -1706.5655517578125,
+            5680.8740234375,
+            2057.937744140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1799.7567138671875,
+          "previousT": 1796.2991943359375,
+          "previousF": 5915.08203125,
+          "attemptedT": 1797.872314453125,
+          "attemptedF": 5916.65576171875,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000415563583374,
+          "previousTrace": [
+            5915.08203125,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5916.65576171875,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        }
+      ],
+      "noProgressObservations": [],
+      "scope": "Final attempted-step observations only; reason 9 proves budget exit, not all-step stagnation, GPU cost or game FPS"
+    },
+    "relief-only": {
+      "scopes": [
+        "global-relief-root"
+      ],
+      "summary": {
+        "targetCount": 2,
+        "activeEvents": 24,
+        "inactiveEvents": 0,
+        "reasonCounts": {
+          "disabled": 0,
+          "tiny-radius": 0,
+          "interval-miss": 22,
+          "direction-invalid": 0,
+          "initial-hit": 0,
+          "tolerance-hit": 0,
+          "bracket": 0,
+          "interval-exit": 0,
+          "iteration-budget": 2
+        }
+      },
+      "events": [
+        {
+          "eventIndex": 0,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            3495.84814453125,
+            5674.3056640625,
+            2041.9654541015625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1816.29541015625,
+          "previousT": 1731.9818115234375,
+          "previousF": 5832.46484375,
+          "attemptedT": 1733.554931640625,
+          "attemptedF": 5834.037109375,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000494122505188,
+          "previousTrace": [
+            5832.46484375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5834.037109375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 1,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 1,
+          "origin": [
+            10487.5439453125,
+            17038.515625,
+            6111.45361328125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -6390.02880859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 2,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 2,
+          "origin": [
+            17479.2421875,
+            28402.7265625,
+            10180.94140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -14616.361328125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 3,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 3,
+          "origin": [
+            24470.9375,
+            39766.93359375,
+            14250.4296875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -22862.693359375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 4,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 4,
+          "origin": [
+            31462.634765625,
+            51131.14453125,
+            18319.91796875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -31129.03125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 5,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 5,
+          "origin": [
+            38454.328125,
+            62495.3515625,
+            22389.40625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -39415.375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 6,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 6,
+          "origin": [
+            45446.02734375,
+            73859.5703125,
+            26458.89453125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -47721.734375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 7,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 7,
+          "origin": [
+            52437.71875,
+            85223.7734375,
+            30528.380859375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -56048.09375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 8,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 8,
+          "origin": [
+            59429.42578125,
+            96587.9921875,
+            34597.87109375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -64394.47265625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 9,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 9,
+          "origin": [
+            66421.1171875,
+            107952.1953125,
+            38667.359375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -72760.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 10,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 10,
+          "origin": [
+            73412.8125,
+            119316.40625,
+            42736.84375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -81147.2421875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 11,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 11,
+          "origin": [
+            80404.5078125,
+            130680.625,
+            46806.3359375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -89553.6796875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 12,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            -1706.5655517578125,
+            5680.8740234375,
+            2057.937744140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1799.7567138671875,
+          "previousT": 1796.2991943359375,
+          "previousF": 5915.08203125,
+          "attemptedT": 1797.872314453125,
+          "attemptedF": 5916.65576171875,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000415563583374,
+          "previousTrace": [
+            5915.08203125,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5916.65576171875,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 13,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 1,
+          "origin": [
+            -5119.6962890625,
+            17058.220703125,
+            6159.3701171875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -6435.26513671875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 14,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 2,
+          "origin": [
+            -8532.828125,
+            28435.56640625,
+            10260.802734375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -14684.4541015625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 15,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 3,
+          "origin": [
+            -11945.9599609375,
+            39812.9140625,
+            14362.236328125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -22947.80859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 16,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 4,
+          "origin": [
+            -15359.08984375,
+            51190.25390625,
+            18463.66796875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -31225.322265625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 17,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 5,
+          "origin": [
+            -18772.22265625,
+            62567.60546875,
+            22565.103515625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -39517.01171875,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 18,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 6,
+          "origin": [
+            -22185.353515625,
+            73944.953125,
+            26666.53515625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -47822.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 19,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 7,
+          "origin": [
+            -25598.482421875,
+            85322.2890625,
+            30767.96484375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -56142.859375,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 20,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 8,
+          "origin": [
+            -29011.615234375,
+            96699.6484375,
+            34869.3984375
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -64477.0625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 21,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 9,
+          "origin": [
+            -32424.74609375,
+            108076.9921875,
+            38970.83203125
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -72825.4140625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 22,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 10,
+          "origin": [
+            -35837.87890625,
+            119454.3359375,
+            43072.26171875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -81187.9453125,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 23,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 11,
+          "origin": [
+            -39251.01171875,
+            130831.6953125,
+            47173.69921875
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": -89564.640625,
+          "previousT": 0,
+          "previousF": 0,
+          "attemptedT": 0,
+          "attemptedF": 0,
+          "stepT": 0,
+          "rate": 0,
+          "previousTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "nextTrace": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "reason": 3,
+          "reasonLabel": "interval-miss",
+          "iterationCount": 0,
+          "flags": 0,
+          "result": -1,
+          "attempted": false,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        }
+      ],
+      "budgetEvents": [
+        {
+          "eventIndex": 0,
+          "targetIndex": 0,
+          "pixel": [
+            350,
+            273
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            3495.84814453125,
+            5674.3056640625,
+            2041.9654541015625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1816.29541015625,
+          "previousT": 1731.9818115234375,
+          "previousF": 5832.46484375,
+          "attemptedT": 1733.554931640625,
+          "attemptedF": 5834.037109375,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000494122505188,
+          "previousTrace": [
+            5832.46484375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5834.037109375,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        },
+        {
+          "eventIndex": 12,
+          "targetIndex": 1,
+          "pixel": [
+            412,
+            251
+          ],
+          "sampleIndex": 0,
+          "origin": [
+            -1706.5655517578125,
+            5680.8740234375,
+            2057.937744140625
+          ],
+          "direction": [
+            0,
+            0.3907311260700226,
+            0.9205048680305481
+          ],
+          "minT": 0.009999999776482582,
+          "maxT": 999999995904,
+          "tEnter": 0.009999999776482582,
+          "tExit": 1799.7567138671875,
+          "previousT": 1796.2991943359375,
+          "previousF": 5915.08203125,
+          "attemptedT": 1797.872314453125,
+          "attemptedF": 5916.65576171875,
+          "stepT": 1.5731022357940674,
+          "rate": 1.000415563583374,
+          "previousTrace": [
+            5915.08203125,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "nextTrace": [
+            5916.65576171875,
+            1.1448009014129639,
+            1.5731022357940674,
+            0
+          ],
+          "reason": 9,
+          "reasonLabel": "iteration-budget",
+          "iterationCount": 1024,
+          "flags": 0,
+          "result": -1,
+          "attempted": true,
+          "sameT": false,
+          "sameF": false,
+          "retryConservativeBefore": false,
+          "retrySelectedAtLastAttempt": false
+        }
+      ],
+      "noProgressObservations": [],
+      "scope": "Final attempted-step observations only; reason 9 proves budget exit, not all-step stagnation, GPU cost or game FPS"
+    }
+  },
+  "scope": "Current actual integer work attribution with exact physical buffers; no timing, original-view or ordinary FPS claim",
+  "archiveBytes": 24178237,
+  "archiveSha256": "fca84f81b4bac9b7e8f61845117755ce97bfe6296d8b69a0e3bffe0285f2c087"
+}

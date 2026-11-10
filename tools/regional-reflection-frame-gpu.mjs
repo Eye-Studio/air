@@ -23,6 +23,8 @@ import {captureReadbacks} from './helpers/capture-readbacks.mjs';
 import {useSunlessAtmosphere} from '../shaders/webgpu/sunless-atmosphere.mjs';
 import {createSolarWorkSource} from './solar-work-source.mjs';
 import {analyzeSolarWork} from './helpers/solar-work-readback.mjs';
+import {createSolarRootStateSource} from './solar-root-state-source.mjs';
+import {analyzeSolarRootStates} from './helpers/solar-root-state-readback.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
@@ -33,6 +35,9 @@ async function run(dawn,destination){
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
   const secondaryOrigin=process.env.AIR_SECONDARY_SKY_ORIGIN==='1';
   const solarWork=process.env.AIR_SOLAR_WORK_DIAGNOSTICS==='1';
+  const rootTargets=process.env.AIR_SOLAR_ROOT_TARGETS===undefined?null:JSON.parse(process.env.AIR_SOLAR_ROOT_TARGETS);
+  assert.ok(process.env.AIR_SOLAR_ROOT_TARGETS===undefined||(solarWork&&Array.isArray(rootTargets)),
+    'Root targets require explicit integer diagnostics and an array');
   assert.ok(process.env.AIR_SOLAR_WORK_DIAGNOSTICS===undefined||solarWork,'Strict solar diagnostic flag required');
   assert.ok(!solarWork||(pointOrigin&&profileOnly&&process.env.AIR_REGIONAL_PROFILE!=='1'&&process.env.AIR_REGIONAL_QUEUED_PROFILE!=='1'),
     'Solar work diagnostics require real point inputs and no performance profiling');
@@ -100,8 +105,13 @@ async function run(dawn,destination){
   if(solarWork){
     await save('source-tools__solar-work-source.mjs',await readFile(new URL('./solar-work-source.mjs',import.meta.url)));
     const original=descriptions[activeCapability],file='specular-solar-lighting.wgsl';
-    descriptions[cachedName]={...original,specular:{...original.specular,files:{...original.specular.files,
-      [file]:createSolarWorkSource(original.specular.files[file],h.builder.functionRange)}}};
+    let counted=createSolarWorkSource(original.specular.files[file],h.builder.functionRange);
+    if(rootTargets){
+      counted=createSolarRootStateSource(counted,h.builder.functionRange,{targets:rootTargets,width:W,height:H});
+      await save('solar-root-targets.json',rootTargets);
+      await save('source-tools__solar-root-state-source.mjs',await readFile(new URL('./solar-root-state-source.mjs',import.meta.url)));
+    }
+    descriptions[cachedName]={...original,specular:{...original.specular,files:{...original.specular.files,[file]:counted}}};
   }
   if(sunless){
     await save('sunless-policy.json',{power:sunlessPower,scope:'Same-input scalar integral branch; not disabled atmosphere or a night-horizon approximation'});
@@ -204,9 +214,10 @@ async function run(dawn,destination){
       const workPipelines=new Set();let workGroup,workBuffer,workRead,workPoison,workLayout;
       if(solarWork){
         const layout=device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'storage'}}]});
-        workBuffer=buffer(N*64,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
-        workRead=buffer(N*64,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
-        workPoison=buffer(new Uint32Array(N*16).fill(0xffffffff),GPUBufferUsage.COPY_SRC);
+        const records=N+(rootTargets?rootTargets.length*24:0);
+        workBuffer=buffer(records*64,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST);
+        workRead=buffer(records*64,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+        workPoison=buffer(new Uint32Array(records*16).fill(0xffffffff),GPUBufferUsage.COPY_SRC);
         workGroup=device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:workBuffer}}]});
         workLayout=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io.specular.layout,scratchLayouts.write,layout]});
       }
@@ -314,7 +325,8 @@ async function run(dawn,destination){
             if(workReference)assertGpuBufferEqual(data.solarWork,workReference,'Deterministic solar counters differ');
             else workReference=data.solarWork;
             await save(`${terrain}-solar-work-${sample}.bin`,data.solarWork);
-            await save(`${terrain}-solar-work-${sample}.json`,analyzeSolarWork(data.solarWork,W,H));
+            await save(`${terrain}-solar-work-${sample}.json`,analyzeSolarWork(data.solarWork.subarray(0,N*64),W,H));
+            if(rootTargets)await save(`${terrain}-solar-roots-${sample}.json`,analyzeSolarRootStates(data.solarWork.subarray(N*64),rootTargets));
           }
           const expected=secondaryOrigin&&name===cachedName?candidateReference:reference;
           for(const binding of [0,1,2,3,4,5,9]){

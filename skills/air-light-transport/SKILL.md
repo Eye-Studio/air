@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Current root termination: ../../docs/current-solar-root-state-2026-11-10.md.
+Actual two1024volume roots exhaust budget, NOTlast-stepstagnation: t/fadvance,
+flags0. Finalstep1.573m is trace.z/supportlimited with field5.8-5.9km. Branch
+and allstep history unproven.84physicalbuffers exact, targeted repeats retained.
+Next conservative support-geometry proof/cost gate; no finiteguard/budgetcut or
+closed shellprefix retry. Tools-only; no runtime/daytimeFPS fix claimed.
+
 Current actual Solar work: ../../docs/current-solar-work-2026-11-10.md.
 Dedicated integer buffer leaves84physical buffers exact; six repeats agree.
 Currentv3 sky/camera/volume counts retained. Two volume roots reach1024 at

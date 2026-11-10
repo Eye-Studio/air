@@ -74,6 +74,11 @@ node --test tests/solar-work-source.test.mjs tests/solar-work-readback.test.mjs 
 
 ## Next Missing Observation
 
+UPDATE: docs/current-solar-root-state-2026-11-10.md now records the actual
+targeted capture. Both roots exhaust the budget without last-step stagnation;
+the final step is support-distance-limited. The missing-capture statement below
+is historical, not a request to repeat the same observation.
+
 For the two actual current pixels, capture exact volume sample indices/root
 arguments, return class and final solver state (t/f/trace, attempted next step,
 interval end and iteration). Do not import the old synthetic finite-stagnation

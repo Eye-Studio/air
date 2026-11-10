@@ -9,6 +9,8 @@ import { createSolarWorkSource } from './solar-work-source.mjs';
 import { analyzeSolarWork } from './helpers/solar-work-readback.mjs';
 import { assertGpuBufferEqual } from './helpers/gpu-buffer-equality.mjs';
 import { decodeHalf } from './helpers/half-float.mjs';
+import { createSolarRootStateSource } from './solar-root-state-source.mjs';
+import { analyzeSolarRootStates } from './helpers/solar-root-state-readback.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 export async function verifySolarWorkEvidence(read) {
@@ -22,8 +24,11 @@ export async function verifySolarWorkEvidence(read) {
   for (const [name, pin] of Object.entries(report.pins)) {
     const b = await read('probe/' + name); assert.equal(b.length, pin.bytes, name); assert.equal(hash(b), pin.sha256, name);
   }
+  const rootTargets = report.pins['solar-root-targets.json'] ? await json('probe/solar-root-targets.json') : null;
+  if (rootTargets) assert.deepEqual(rootTargets, [[350, 273], [412, 251]]);
   assert.deepEqual(await json('probe/source-root.json'), {
-    revision: 'c1c61560739421e4c31c8d531f6d636d6eaaab5e', trackedDirty: false, explicit: true,
+    revision: rootTargets ? '2e400584dd77a581890a70fc6d72f2d01e359402' : 'c1c61560739421e4c31c8d531f6d636d6eaaab5e',
+    trackedDirty: false, explicit: true,
   });
   const original = 'single-point-v3', diagnostic = original + '-solar-work';
   const h = await loadRayTransport('specular');
@@ -31,10 +36,11 @@ export async function verifySolarWorkEvidence(read) {
   assert.equal(keys.length, 12);
   for (const key of keys) {
     const code = (await read('probe/' + key)).toString(), leaf = key.endsWith('-specularSolarLighting.wgsl');
-    assert.equal((await read('probe/' + diagnostic + key.slice(original.length))).toString(),
-      leaf ? createSolarWorkSource(code, h.builder.functionRange) : code);
+    let expected = leaf ? createSolarWorkSource(code, h.builder.functionRange) : code;
+    if (leaf && rootTargets) expected = createSolarRootStateSource(expected, h.builder.functionRange, { targets: rootTargets, width: 512, height: 320 });
+    assert.equal((await read('probe/' + diagnostic + key.slice(original.length))).toString(), expected);
   }
-  const summary = {}; let equalBuffers = 0;
+  const summary = {}, rootStates = {}; let equalBuffers = 0;
   for (const terrain of ['resident', 'relief-only']) {
     for (const binding of [0, 1, 2, 3, 4, 5, 9]) {
       const baseline = await read(`probe/${terrain}-${original}-0-${binding}.bin`);
@@ -47,17 +53,31 @@ export async function verifySolarWorkEvidence(read) {
       }
     }
     const first = await read(`probe/${terrain}-solar-work-0.bin`);
-    summary[terrain] = analyzeSolarWork(first, 512, 320);
+    assert.equal(first.length, 512 * 320 * 64 + (rootTargets ? rootTargets.length * 12 * 128 : 0));
+    summary[terrain] = analyzeSolarWork(first.subarray(0, 512 * 320 * 64), 512, 320);
+    if (rootTargets) {
+      rootStates[terrain] = analyzeSolarRootStates(first.subarray(512 * 320 * 64), rootTargets);
+      assert.equal(rootStates[terrain].events.length, 24);
+      for (let i = 0; i < rootTargets.length; i++) {
+        const events = rootStates[terrain].events.filter(event => event.targetIndex === i);
+        const [x, y] = rootTargets[i], offset = (y * 512 + x) * 64;
+        assert.equal(first.readUInt32LE(offset + 12), events.length);
+        assert.equal(first.readUInt32LE(offset + 28), events.reduce((total, event) => total + event.iterationCount, 0));
+        assert.equal(first.readUInt32LE(offset + 44), Math.max(...events.map(event => event.iterationCount)));
+      }
+    }
     assert.ok(summary[terrain].activePixels > 20);
     assert.ok(summary[terrain].calls.slice(1).every(value => value > 0));
     for (let sample = 0; sample < 3; sample++) {
       const bytes = await read(`probe/${terrain}-solar-work-${sample}.bin`);
       assertGpuBufferEqual(bytes, first, 'Repeated integer diagnostic differs');
       assert.deepEqual(await json(`probe/${terrain}-solar-work-${sample}.json`), summary[terrain]);
+      if (rootTargets) assert.deepEqual(await json(`probe/${terrain}-solar-roots-${sample}.json`), rootStates[terrain]);
     }
   }
   assert.equal(equalBuffers, 84);
-  return { equalBuffers, summary, scope: 'Current actual integer work attribution with exact physical buffers; no timing, original-view or ordinary FPS claim' };
+  return { equalBuffers, summary, ...(rootTargets ? { rootStates } : {}),
+    scope: 'Current actual integer work attribution with exact physical buffers; no timing, original-view or ordinary FPS claim' };
 }
 
 async function pack(root, output) {

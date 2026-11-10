@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Current Solar Root State
+
+Latest docs/current-solar-root-state-2026-11-10.md. Child28016/session87192
+terminal0/115.659s/errors0; selectedclean2e400584d/runtime3eefe06a5. Targeted
+two-pixel tail leaves84physicalbuffers exact; three repeats/cohort deterministic.
+24events/cohort:22intervalmiss,2budgetexit/sample0/1024/flags0/result-1.
+NOlaststepstagnation: t/f both advance. Finalstep1.573102m equals trace.z,
+field5832/5915m; supportdistance caps step, branch/allstep history NOTproven.
+DoNOTimportfiniteguard/cutbudget/retryclosedshellprefix. NEXT actualsupport
+branch/geometry conservative skip proof+matched fullframecost, not oldsynthetics.
+NewdedupZIP24.178MB SHA fca84f81b4bac9b7e8f61845117755ce97bfe6296d8b69a0e3bffe0285f2c087.
+13focusedtestsPASS4.607s/0skip inclNaga/botharchives/rehashednegativecontrols.
+Menciusreviewclosed/no blocker; missingarchive-test gap now addressed. No new
+runtime/build/deploy/browser/nativeMetal/FPS acceptance. AllGPUjobs terminal.
+Fullgoal ACTIVE; user deferred checking sharpening toggle; tabs untouched.
+
 ## Current Solar Work Counters
 
 Latest docs/current-solar-work-2026-11-10.md. NEW actual v3 source/data diagnostic,
