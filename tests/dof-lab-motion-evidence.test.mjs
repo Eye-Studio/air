@@ -16,11 +16,12 @@ import { createOpticalCentralGuide } from '../shaders/webgpu/optical-central-gui
 import { createRayOutputMotionWGSL } from '../shaders/webgpu/ray-output-motion.mjs';
 import { decodeHalf } from '../tools/dof-prefilter-gpu.mjs';
 import { postMixHalfBounds } from '../tools/dof-reactive-gpu.mjs';
+import {restoreHistoricalOpticsSafety} from './helpers/optics-safety-source-revision.mjs';
 
 const W = 512, H = 320, N = W * H;
 const reader = createOpticalEvidenceReader(new URL('../docs/evidence/dof-lab-motion-qualified-20261108/', import.meta.url));
 const sha = b => createHash('sha256').update(b).digest('hex');
-const text = b => b.toString().replaceAll('\r\n', '\n');
+const text = b => restoreHistoricalOpticsSafety(b);
 const load = async (role, name) => (await reader).readArtifact(`${role}/${name}`);
 const reports = Promise.all(['eager', 'deferred'].map(async role => JSON.parse(await load(role, 'report.json'))));
 const median = values => { const s = [...values].sort((a, b) => a - b); return (s[s.length / 2 - 1] + s[s.length / 2]) / 2; };
@@ -191,7 +192,7 @@ test('entry-v0 historical: current helper/source snapshots and generated shader 
     reactiveVertical: ray.createRayDofReactiveDilateWGSL('vertical') };
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/post.js', import.meta.url), 'utf8'), { window: h.window });
   generated.post = h.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float');
-  for (const [name, code] of Object.entries(generated)) assert.equal((await load('deferred', name + '.wgsl')).toString(), code);
+  for (const [name, code] of Object.entries(generated)) assert.equal((await load('deferred', name + '.wgsl')).toString(), restoreHistoricalOpticsSafety(code));
   assert.equal((await load('deferred', 'motion-host-central-guide.wgsl')).toString(), createOpticalCentralGuide({ h, params }));
   const graph = createApertureTransportGraph({ h, params, features: { reflections: true, glossy: true } });
   assert.equal((await load('deferred', 'motion-host-primary.wgsl')).toString(), graph.primary);

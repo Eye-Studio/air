@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Sky-energy contract audit: ../../docs/sky-energy-contract-audit-2026-11-10.md.
+RGB view transmission is reduced to scalar alpha for backgrounds; scalar and
+cooperative agreement does not validate chromatic extinction. Sun-off still
+feeds atmospheric scattering. Source findings only, not user-image diagnosis.
+Next independent Beer/toggle GPU controls; do not repeat unchanged star probes.
+
 Shared host integration: ../../docs/secondary-origin-host-2026-11-10.md.
 Use secondary-transport-origins.mjs for paired transforms+pruning BEFOREoptics.
 Browser/native opt-in only, noordinaryactivation. NewhostbankGPU/image/cost OPEN.

@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Sky Energy Follow-Up
+
+Tesla Codex read-only shader review completed/closed. Coordinator rechecked
+factories/packing. docs/sky-energy-contract-audit-2026-11-10.md records RGB
+transmission collapsed into scalar background alpha and Sun-off atmospheric
+scattering still using intensity. Neither proves the user daytime-star cause.
+No runtime edits/GPU/browser operations. Need new independent chromatic Beer
+and Sun-off/intensity-zero controls, not unchanged stellar probes. Cursor
+breaker remains closed; no paid retries. Root full suite53738 terminal0:
+6704tests/6666PASS/38skip/0fail,286.275s. Log
+`.air-agents/sharpen-local-range-root-tests-final-20261110.log`. No owned worker,
+GPU or test job remains live. Do not repeat this unchanged full test run.
+
 ## Finite HDR Sharpening Rim: Actual Post Chain
 
 Latest docs/sharpen-local-range-2026-11-10.md. FoundmissedactivepostMain unsharp
@@ -10,10 +23,14 @@ terminal0/.728s/1.023s:12sourcecasesdarkedges old,newall0;4flatdisplayframesexac
 Afterpost two-toneHDR exactinput/finite. Archive85870B independentlyverified.
 Lockeworkerclosed.16rootfocusedPASS; selectedinitialfull1historicalhashfailure
 fixedbyexactreviewedkernelinverse (oldpinsunchanged). Finalselected3522tests/
-3480PASS42skip0fail54.462s. Selectedcommit542ed8b45; buildsession77527 LIVE at
-lastcheck, logfile .air-agents/sharpen-local-range-selected-build-20261110.log.
-DoNOTduplicate build/redeploy f8. Whenbuildterminal publishnewLAN+mainonce,
-watchspecificCI/publicHTTPS. UseraskedSystem->PostprocessingOffA/B, noansweryet.
+3480PASS42skip0fail54.462s. Selected542ed8b45 builtclean113.6s/77527terminal0;
+mainpushedonce, LAN4173trustedHTTPSallPASS app.bab896f7cc.js. No tab/restart.
+Deploy42864736261 SUCCESS; independent public trustedHTTPS PASS for542ed8b45,
+app.df324b942e.js. Public/local receipts in the sharpening evidence directory.
+FullrootNode27483 terminal1: historical source oracles needed exact inverses;
+corrected historical tests pass focused checks; successor full run53738 above
+now passes without changing old evidence pins. Both logs retained.
+User deferred PostprocessingOffA/B; original-view acceptance remains pending.
 No browserinteraction, noGPU/workerlive, nativewindow/Metal/FPS notaccepted.
 
 ## Remaining User Rim And Ordinary DOF Coverage

@@ -11,11 +11,12 @@ import { createLabSparseGather } from '../tools/dof-lab-reconstruction-gpu.mjs';
 import { withCharacterBvhVisibility } from '../shaders/webgpu/character-bvh-visibility.mjs';
 import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs';
 import { createApertureTransportGraph } from '../shaders/webgpu/aperture-transport-graph.mjs';
+import {restoreHistoricalOpticsSafety} from './helpers/optics-safety-source-revision.mjs';
 
 const root = new URL('../docs/evidence/dof-actual-lab-reconstruction-qualified-20261108/', import.meta.url);
 const reader = createOpticalEvidenceReader(root);
 const sha = b => createHash('sha256').update(b).digest('hex');
-const sourceText = bytes => bytes.toString().replaceAll('\r\n', '\n');
+const sourceText = bytes => restoreHistoricalOpticsSafety(bytes);
 const W = 512, H = 320, N = W * H;
 const load = async name => (await reader).readArtifact(name);
 const report = async role => JSON.parse(await load(`${role}/report.json`));
@@ -138,10 +139,10 @@ test('entry-v0 historical: executed source snapshots and generated shader bodies
     reconstruct: 'createRayDofSplitReconstructWGSL', composite: 'createRayDofCompositeWGSL' };
   for (const [name, factory] of Object.entries(factories))
     assert.equal((await load(`reconstruction/${name}.wgsl`)).toString(), h.ray[factory]());
-  assert.equal((await load('reconstruction/sparse.wgsl')).toString(), createLabSparseGather(h));
+  assert.equal((await load('reconstruction/sparse.wgsl')).toString(), restoreHistoricalOpticsSafety(createLabSparseGather(h)));
   const sparse = (await load('reconstruction/sparse.wgsl')).toString();
   for (const name of ['proDepthAt', 'proClampPixel', 'proGatherSample', 'proScreenDofColor'])
-    assert.equal(h.builder.functionRange(sparse, name).text, h.builder.functionRange(h.ray.createRayFinishDofWGSL(), name).text);
+    assert.equal(h.builder.functionRange(sparse, name).text, restoreHistoricalOpticsSafety(h.builder.functionRange(h.ray.createRayFinishDofWGSL(), name).text));
   for (const name of ['thinLensCocRadius', 'proCocPixels'])
     assert.equal(h.builder.functionRange(sparse, name).text, h.builder.functionRange(h.ray.createRayFocusMetadataWGSL(), name).text);
   for (const role of ['sharp', 'reconstruction']) {

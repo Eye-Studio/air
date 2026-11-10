@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
+import {restoreHistoricalOpticsSafety} from './helpers/optics-safety-source-revision.mjs';
 
 const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
 const scope = { window: {} };
@@ -22,7 +23,7 @@ test('historical native Vulkan/DX12 packets prove bypass with exact pre-tick hos
     assert.equal(bytes.length, pin.bytes); assert.equal(hash(bytes), pin.sha256);
   }
   for (const pin of index.sources) {
-    let current = read(pin.path).replaceAll('\r\n', '\n');
+    let current = restoreHistoricalOpticsSafety(read(pin.path));
     // Historical host source only; reverse the tick before older forest/plume edits.
     if (hasRenderTickSourceRevision(pin.path)) current = restorePreRenderTickSource(pin.path, current);
     const retained = readFileSync(new URL(pin.file, base)).toString();
@@ -93,7 +94,7 @@ test('historical native Vulkan/DX12 packets prove bypass with exact pre-tick hos
     const report = JSON.parse(bytes('report.json'));
     assert.equal(report.passed, true); assert.equal(report.backend, backend);
     assert.deepEqual(report.validation_errors, []); assert.equal(report.ordinary_accepted, false);
-    assert.equal(bytes('post.wgsl').toString(), post);
+    assert.equal(bytes('post.wgsl').toString(), restoreHistoricalOpticsSafety(post));
     const input = bytes('input-color.bin'), sharp = bytes('sharp-post.bin'), resolved = bytes('defocused-post.bin');
     assert.equal(input.length, 33 * 19 * 8); assert.equal(sharp.length, input.length);
     assert.deepEqual(resolved, input);

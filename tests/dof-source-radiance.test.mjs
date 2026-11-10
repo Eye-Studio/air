@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreHistoricalOpticsSafety} from './helpers/optics-safety-source-revision.mjs';
 
 const h = await loadRayTransport('specular');
 const { ray, manifest, builder } = h;
@@ -29,14 +30,14 @@ test('retained D3D12 gate used exact current shader and completed twelve bounded
   assert.equal(report.ordinaryAccepted, false); assert.equal(report.performanceAccepted, false);
 });
 
-test('default factory bytes and existing selected passes preserve pre-change source pins', () => {
+test('historical default factory and selected passes preserve pre-change pins through reviewed optics inverses', () => {
   assert.equal(hash(ray.createRayFinishToneWGSL()), 'be9f3c45545222905b8bcded92fe2c3326e25706f87385fe96ec567ff6729245');
   assert.equal(hash(ray.createRayFinishFastEntryWGSL()), 'e93f5b1e02d15f3f5d5b92155e382dd3bd346a5fa142af64030e3fa38171c042');
   for (const primaryWater of [false, true]) for (const [pass, pin] of [
     ['resolve', 'fac7ddef3dfd5a3c136badc057b1af7e07a43565cc6fbd4cf1015b006341a22c'],
     ['output', '1d991566ba3cf1d9625593c0196b1b5eadc78aa11b6592afbe8cfa3d1e9e32f2'],
     ['outputDof', 'b99fa5a7fbdac4a152dcb42dcb1e2ca19dffb7591977ee5b3380e2969ec6cd02'],
-  ]) assert.equal(hash(build(pass, { primaryWater })), pin, pass);
+  ]) assert.equal(hash(restoreHistoricalOpticsSafety(build(pass, { primaryWater }))), pin, pass);
 });
 
 test('resolved factory changes only the source accessor and rejects coercion', () => {

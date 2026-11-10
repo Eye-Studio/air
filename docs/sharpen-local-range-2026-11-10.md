@@ -61,3 +61,25 @@ reconstructs ONLY the exact reviewed before/after rgba16float kernel revision;
 original historical hashes remain untouched and unrelated drift rejects.
 The final full run includes this reversal test. Root focused sixteen tests
 also pass; this is not a newly claimed full research-tree suite.
+
+Subsequent full research-tree suite53738 completed with6704tests/6666passed/
+38skipped/0failed in286.275s. Five historical optical source comparisons needed
+exact reviewed inverses for presentation bounds, zero-coverage DOF and the
+sharpening clamp. `tests/helpers/optics-safety-source-revision.mjs` preserves
+original archive pins, authenticates whole factories/function bodies and rejects
+unrelated factory drift. This is historical compatibility, not re-execution of
+those old native/GPU recordings. Actual new sharpening execution is above.
+
+## Delivery
+
+Selected runtime542ed8b4537fd26886913984f307f10ce4cbd584 built clean in113.6s:
+local app.bab896f7cc.js, unchanged character/styles. Main pushed once. Existing
+LAN4173 server now passes independent trusted HTTPS checks for this revision,
+both pages, five bundles and four UI assets. Bundles precede HTML, build-info
+last; old immutable bundles/assets retained and browser tabs untouched.
+Receipt: `evidence/sharpen-local-range-20261110/local-delivery.json`.
+Deploy42864736261 completed successfully for542ed8b4537fd26886913984f307f10ce4cbd584.
+Independent public trusted-HTTPS verification passed for the revision, pages,
+bundles and UI assets; public app.df324b942e.js. Receipt:
+`evidence/sharpen-local-range-20261110/public-delivery.json`.
+User deferred the settings A/B; original-view confirmation remains pending.

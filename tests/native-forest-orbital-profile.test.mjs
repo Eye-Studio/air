@@ -13,6 +13,7 @@ import {restoreConstantSourceFog} from './helpers/forest-historical-source.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {restoreCharacterEmissionFloorV0} from './helpers/character-source-revision.mjs';
 import {createRocketPlumeWGSL} from '../shaders/webgpu/rocket-plume.mjs';
+import {restoreHistoricalOpticsSafety} from './helpers/optics-safety-source-revision.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url)),sha=b=>createHash('sha256').update(b).digest('hex');
 function wgslFiles(directory,{historicalTick=false}={}){
@@ -25,7 +26,7 @@ function wgslFiles(directory,{historicalTick=false}={}){
    const historic=historicalTick&&e.name==='rocket-plume.wgsl'?createRocketPlumeWGSL({metricDepth:true})
     :historicalTick&&e.name==='local-fog-compose.wgsl'?restoreConstantSourceFog(source)
     :historicalTick&&e.name==='character.wgsl'?restoreCharacterEmissionFloorV0(source):source;
-   const data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(historic)):raw;
+   const data=historicalTick?Buffer.from(restoreHistoricalIndirectTick(restoreHistoricalOpticsSafety(historic))):raw;
    files.push({file:relative(directory,path).replaceAll('\\','/'),bytes:data.length,sha256:sha(data)});
   }
  }}walk(directory);return files.sort((a,b)=>a.file<b.file?-1:a.file>b.file?1:0);
