@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Secondary Sky Origin Candidate: Actual GPU Proof
+
+Latest docs/secondary-sky-origin-2026-11-10.md. Confirmed continuation miss sky
+uses cameraorigin. Opt-insharedpost-assemblytransform passesro through body/Sun/
+air and excludes observerlensglare; primaryskybytes/canonicalmath retained.
+No runtimeimport/flag/binding/defaultchange. ActualNaga Direct/Glass/Specular/
+Glossy stages PASS. Ptolemy sourceauditclosed; nevercertifybiasedcameraray with
+secondaryMISS. Glass addPathAtmosphere ownership stillneedsauditbeforeactivation.
+
+Firstownedprobe27588 terminal1 beforeGPU: duplicatecontrolledsunInCameraFrame;
+fixedprobeassemblyonly. Intermediate22844 terminal0/.846s fourcases. Final5956
+terminal0/.696s fivecases/zeroGPUerrors. All64x32HDR outputs BYTEEXACT relocated
+camera reference;6144RGBchangedvswrongoldpathineachcase. Actualsphere/box only,
+no terrain/water/cloud/fog/frameFPS claim.30KBarchive docs/evidence/secondary-
+sky-origin-20261110/gpu.zip and verifier authenticates bodies/inputs/outputs.
+Rootfull npmtestsession50516 terminal0:6644tests/6606PASS38skip0fail289.405s.
+AllGPU/worker/testhandlesclosed. NoCargo/browserinteraction. Sourcefollowup:
+WATER_SEC_SKY leavesareaironly(!inWater),retainairlegro. GlassComposeLegstill
+usescamera addPathAtmosphere AFTERleafcomposition; finiteorigin and potential
+skymissdoubleintegration needexplicitqualificationbeforeactivation.
+Nextreal-v3/rebased/water/glassfullframe+cost. Runtime/publicremain298604ea7;
+no new deployment is justified by isolated proof. UserdaystarsreportstillOPEN.
+
 ## Manual Exposure Published
 
 Confirmed browser manualISO/aperture coupling fixed in roota05db27f8 and selected

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Secondary sky origin: ../../docs/secondary-sky-origin-2026-11-10.md. Current
+miss helpers incorrectly evaluate sky atcamera; opt-in post-assembly transform
+passes continuationro into body/Sun/air math and excludes lens glare. Fiveactual
+sphere/box GPUcases exact to relocatedcamera reference. NOTterrain/water/frame/
+FPS or runtime activation. AsecondaryMISS never certifies a differentbiasedray.
+
 Actual point cost/rejected cache: ../../docs/actual-point-cost-2026-11-10.md.
 Realv3 point/fusion input differs from earlier v1fallback. Exact4x4statistics
 trailer made Solar slower; fullcache REJECTED. CanonicalSolar-preserving mode

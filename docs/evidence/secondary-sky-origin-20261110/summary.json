@@ -1,0 +1,32 @@
+{
+  "results": [
+    {
+      "name": "ground-from-orbit",
+      "maxRelative": 0,
+      "changed": 6144
+    },
+    {
+      "name": "orbit-from-ground",
+      "maxRelative": 0,
+      "changed": 6144
+    },
+    {
+      "name": "origin-clear-camera-boxed",
+      "maxRelative": 0,
+      "changed": 6144
+    },
+    {
+      "name": "lens-glare-excluded",
+      "maxRelative": 0,
+      "changed": 6144
+    },
+    {
+      "name": "vacuum-lens-glare-excluded",
+      "maxRelative": 0,
+      "changed": 6144
+    }
+  ],
+  "scope": "Spherical atmosphere and real box/Sun query origin proof; no terrain, water weighting, complete-frame cost or runtime admission",
+  "archiveBytes": 30525,
+  "archiveSha256": "e154207aa131b6c1024696acfeadb6f698d557ce72732991d81c233783e92000"
+}

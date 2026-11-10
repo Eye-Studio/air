@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Secondary sky correction candidate: docs/secondary-sky-origin-2026-11-10.md.
+Post-assembly continuation origin/Sun/air routing; primary source untouched.
+Fiveactual sphere/box GPUcases exact to relocatedcamera reference. RuntimeOFF;
+realterrain/watersegment/fullframe/cost acceptance stillOPEN.
+
 Manual camera: docs/manual-exposure-2026-11-10.md. AutoISO OFF now fixes ISO100
 instead of multiplying aperture gain twice; f/5.6->f/2.8 yields4x, not16x.
 Actual app-branch tests; this does not close daytime-star/native/image gates.
