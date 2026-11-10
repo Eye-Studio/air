@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Published sunrise follow-up: docs/sunrise-lighting-release-2026-11-10.md.
+Runtimeb522636f7/Deploy42732286588 SUCCESS; independent public/local HTTPS and
+public WASM hash verified. No automatic user-tab reload or duplicate deployment.
+User-image, native parity, whole FPS and NVIDIA33% remain OPEN.
+
 Sunrise feedback: docs/rocket-smoke-air-2026-11-10.md and
 docs/exposure-black-tail-2026-11-10.md. Shared Rust source-air extinction;
 relative black rejection in live browser's existing256sample/32B meter.

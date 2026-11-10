@@ -11,11 +11,17 @@ actual production plume draw checked. Root20c3988bf adds black-tail meter policy
 half-black test measured .005477 -> .3, fixing43.8x false gain; uniformly dark
 .0005 remains unchanged. Actual GPU reductions/error0; no ordinary-image claim.
 See docs/rocket-smoke-air-2026-11-10.md and docs/exposure-black-tail-2026-11-10.md.
-Selected b522636f7 currently building/testing, sessions1994(build)/72751(Node).
+Selected b522636f731d6f4de50fb4c692e50435a5f871b0 is now PUBLIC/local.
+Deploy42732286588 SUCCESS, independent public/trusted local HTTPS PASS and
+actual public152513B WASM hash matches tested artifact. Selected3488tests/
+3447PASS/41skip/0fail, build245.3s; app0c46905a91/characterf7a5935e32.
+docs/sunrise-lighting-release-2026-11-10.md retains exact receipts and limits.
+All owned build/test/native/GPU/deploy watchers terminal; server31872 retained.
+Do not duplicate deploy or Telegram test. Browser reload/user image still OPEN.
 Previous smoke-only86cce36fb build233.4s and3446PASS/41skip finished, superseded
 by batched smoke+meter build; was NOT pushed/deployed. Local HTTPS still e11.
-Current logs smoke-air-meter-selected-{build,tests}-20261110.log are in ROOT,
-not .air-agents (redirect path). No repeated deploy until current checks pass.
+Current logs smoke-air-meter-selected-{build,tests}-20261110.log were moved
+from ROOT into .air-agents after terminal completion.
 Astro/terrain sky-irradiance agreement, actual user's image and cold NVIDIA
 startup still OPEN. Separate manual-ISO aperture-squared coupling observed in
 app.js2617 but not changed; do not conflate it with the autoISO GPU-meter repair.
@@ -32,7 +38,7 @@ Next: browser unique stage catalog vs repeated schedule, native export/host,
 producer-inclusive performance BEFORE default activation. No more microprobes.
 Root full suite before smoke-air/meter changes6255/6217PASS/38skip, nofail.
 Latest direct candidate focused8PASS; retained evidence authenticated. All GPU/
-native/root-old-Node sessions terminal; only selected build/tests above remain.
+native/root-old-Node sessions terminal; no selected build/test remains live.
 
 ## Compiler Isolation Follow-up
 
