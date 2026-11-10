@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Coarse Startup Released: Public And Local f6d511377 Verified
+
+Latest docs/regional-coarse-startup-2026-11-10.md. Ordinary dry-Earth strict
+overview-only data maps to existing regional-v1, preserving later primary fine
+in the same bank. Shared selector/shaders/RHI unchanged. Missing/invalid stays
+full; opt-out/QA/rocket/water/v3-v4 unchanged. Root policy aligned with selected.
+Actual coarse paths: detaildisabled or |lat|>=84.5. Fine HTTP/hash/deadline errors
+PROPAGATE, not coarsefallback (corrects initial hypothesis). Newton auditclosed.
+
+GPU child9384 exited0/.974s;169global realETOPO heights/header/weight equal full
+andoverview, nofinewitnesses. All3executedclosures equal selectedloader output.
+Not normal/root/fullframe or FPS proof. Archive8381879B
+SHA512809ad5d96ee3fefb9b0014f82c6be7b7a59f285933cc35eafcbb608e41851.
+Root focused41PASS. Selected full3507/3497PASS10skip0fail61.035s, session92286
+terminal0. Build114.7s/session4203 terminal0, clean f6d511377. MainpushedONCE,
+Deploy42817544269 SUCCESS, watcher93221 terminal0. Independent trusted public/
+LANHTTPS exactrevision,bothpages,5bundlehashes,4UIassets PASS. Receipts in new
+coarseevidencefolder. Listener18448/helper19792 unchanged; NO tabs/reloads,
+duplicate servers/deploys/Telegramtestcards. Allownedworkers/processhandlesclosed.
+
+NEXT ordinary Earth framecost: prior docs/ordinary-earth-cost-2026-11-03.md
+already attributes specular Expand/Solar; read closed candidate decisions before
+another variant. Native profile admission remains open. Don't repeat completed
+frozen benchmark/fullSolarcompile. Fulloriginalgoal ACTIVE; allbroadergateskept.
+
 ## Selected Regional Released: Public And Local f126b3782 Verified
 
 Latest docs/regional-selected-gpu-release-2026-11-10.md. Mainf126b3782 published

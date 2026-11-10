@@ -31,8 +31,10 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
     return Object.freeze({ capability: packet ? selectReliefSourceCapability(packet, options) : 'overview-v1', mode });
   }
   if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0') && packet) {
-    const capability = selectReliefSourceCapability(packet, { adaptive: true });
-    if (capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
+    const selected = selectReliefSourceCapability(packet, { adaptive: true });
+    // One v1 source accepts both coarse startup and later primary fine data.
+    const capability = selected === 'overview-v1' ? 'regional-v1' : selected;
+    if (capability === 'regional-v1' || capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
       return Object.freeze({ capability, mode: 'adaptive' });
     }
   }

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Coarse startup mapping: docs/regional-coarse-startup-2026-11-10.md. Browser
+ordinary policy reuses regional-v1 for strict overview data; world selector and
+shader source unchanged. Fine errors propagate, not silent coarse fallback.
+Actual169height samples equal full/overview; no full-frame/FPS claim.
+Public/local f6d511377 verified, Deploy42817544269 SUCCESS; no redeploy needed.
+
 Selected regional runtime/release: docs/regional-selected-gpu-release-2026-11-10.md.
 Mainf126b3782 admits strict fine-v1 on dry Earth. Selected-only actual GPU42
 buffers equal authenticated prior full-reference output; NOT selected-full

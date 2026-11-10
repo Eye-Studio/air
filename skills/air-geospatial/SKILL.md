@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Coarse regional startup: ../../docs/regional-coarse-startup-2026-11-10.md.
+Strict overview-only ordinary dry Earth can use regional-v1, retaining later
+primary fine without a new shader bank. Coarse data occurs with detail disabled
+or polar plan exclusion; fine HTTP/hash/deadline failures propagate, NOT coarse
+fallback. Never infer packet validity from WGSL header/version alone. GPU169
+height samples are not full-frame/root/normal or ordinary performance proof.
+
 Runtime schema integration: ../../docs/regional-runtime-integration-2026-11-10.md.
 assertRegionalReliefPacket now belongs to engine/terrain/relief-source-capability,
 not tools or shaders. Adaptive parent-v1+primary-fine can request regional-v1;

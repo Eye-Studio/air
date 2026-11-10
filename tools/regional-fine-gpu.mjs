@@ -18,11 +18,13 @@ async function run(dawn,input,destination){
     pins[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
   };
   const raw=await readFile(resolve(input)),packet=new Float32Array(raw.buffer,raw.byteOffset,raw.byteLength/4);
-  const admission=assertRegionalReliefPacket(packet);assert.equal(admission.hasFine,true);
+  const coarseOnly=process.env.AIR_REGIONAL_COARSE_PROBE==='1';
+  const admission=assertRegionalReliefPacket(packet);assert.equal(admission.hasFine,!coarseOnly);
   await save('relief.bin',raw);await save('admission.json',admission);
   const coordinates=[-.001,0,.0001,.2499,.5,1,5,9,9.5,9.75,9.9999,10,10.001];
   const rows=[];for(const y of coordinates)for(const x of coordinates)
-    rows.push(packet[11]*5-180+x,90-packet[12]*5-y);
+    rows.push(coarseOnly?-180+x*36:packet[11]*5-180+x,
+      coarseOnly?90-y*18:90-packet[12]*5-y);
   const positions=new Float32Array(rows),count=rows.length/2;await save('positions.bin',positions);
   const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
   const params={maxSpheres:32,worldGeometry:true,globalRelief:true,orbitalGeometry:false,
@@ -84,12 +86,15 @@ fn regionalFineMain(@builtin(global_invocation_id) gid: vec3u) {
   let fineWitnesses=0,rejectionWitnesses=0;
   for(let i=0;i<count;i++){
     const at=i*16;assert.equal(outputs.regional.readFloatLE(at),1);
-    assert.equal(outputs.rejectedOverview.readFloatLE(at),0);
+    assert.equal(outputs.rejectedOverview.readFloatLE(at),coarseOnly?1:0);
     if(outputs.regional.readFloatLE(at+8)>.1&&Math.abs(outputs.regional.readFloatLE(at+4)-outputs.regional.readFloatLE(at+12))>.01)fineWitnesses++;
     if(outputs.regional.readFloatLE(at+4)!==outputs.rejectedOverview.readFloatLE(at+4))rejectionWitnesses++;
   }
-  assert.ok(fineWitnesses>10);assert.ok(rejectionWitnesses>10);
-  await save('report.json',{passed:true,count,fineWitnesses,rejectionWitnesses,compiles,errors,pins,
+  if(coarseOnly){
+    assert.equal(fineWitnesses,0);assert.equal(rejectionWitnesses,0);
+    assert.deepEqual(outputs.rejectedOverview,outputs.baseline);
+  }else{assert.ok(fineWitnesses>10);assert.ok(rejectionWitnesses>10);}
+  await save('report.json',{passed:true,count,coarseOnly,fineWitnesses,rejectionWitnesses,compiles,errors,pins,
     scope:'Actual regional parent-v1 fine height samples/header/edge weights; not scene image or FPS'});
   console.log(JSON.stringify({passed:true,count,fineWitnesses,rejectionWitnesses,compiles}));
 }

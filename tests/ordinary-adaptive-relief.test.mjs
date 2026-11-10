@@ -19,12 +19,14 @@ function point(longitude, value) {
 const actor = point(0, 220), camera = point(.008, 400);
 const v3 = actor.gpuPacket(radius);
 const v4 = composePointReliefCamera(actor, camera, { radius, moatCells: 2 }).gpuPacket(radius);
+const regional = new Float32Array(24 + 602 * 602);
+regional.set([1, 1, 4, 2, -100, 100, 2, 0, 0, 24, 602, 35, 12, .5, 10800]);
 const input = (packet, extra = {}) => ({ precisionQA: false, globalRelief: true, packet,
   location: { hostname: 'airengine.tech', search: '' }, ordinaryAdaptive: true, ...extra });
 
 test('admitted ordinary route selects only strict detailed schemas without mutating input', () => {
   for (const hostname of ['airengine.tech', 'localhost', '192.168.2.80']) {
-    for (const [packet, capability] of [[v3, 'single-point-v3'], [v4, 'point-pair-v3-v4']]) {
+    for (const [packet, capability] of [[parent.gpuPacket(radius), 'regional-v1'], [regional, 'regional-v1'], [v3, 'single-point-v3'], [v4, 'point-pair-v3-v4']]) {
       const before = packet.slice();
       const result = choose(input(packet, { location: { hostname, search: '' } }));
       assert.deepEqual(result, { capability, mode: 'adaptive' });
@@ -34,10 +36,13 @@ test('admitted ordinary route selects only strict detailed schemas without mutat
 });
 
 test('ordinary fallback never starts overview or erases unsupported geometry', () => {
+  const malformedRegional = regional.slice(); malformedRegional[10] = 601;
+  const paddedRegional = new Float32Array(regional.length + 4); paddedRegional.set(regional);
   const parent2 = v4.slice(); parent2[parent2[15]] = 2;
   const padded = new Float32Array(v4.length + 4); padded.set(v4);
   const poison = v3.slice(); poison[poison[15] + 3] = NaN;
-  for (const packet of [null, undefined, [], {}, new Float32Array(0), parent.gpuPacket(radius), parent2, padded, poison]) {
+  for (const packet of [null, undefined, [], {}, new Float32Array(0), parent2, padded, poison,
+    malformedRegional, paddedRegional]) {
     assert.deepEqual(choose(input(packet)), full);
   }
   assert.deepEqual(choose(input(v3, { globalRelief: false })), full);
@@ -47,6 +52,16 @@ test('ordinary fallback never starts overview or erases unsupported geometry', (
 });
 
 test('public opt-out and private QA retain their distinct policies', () => {
+  const coarse = parent.gpuPacket(radius);
+  for (const packet of [coarse, regional]) {
+    assert.deepEqual(choose(input(packet, { precisionQA: true })), full);
+    assert.deepEqual(choose(input(packet, { ordinaryAdaptive: false })), full);
+    assert.deepEqual(choose(input(packet, { location: { hostname: 'airengine.tech', search: '?reliefSourceCohorts=0' } })), full);
+  }
+  for (const extra of [{ globalRelief: false }, { ordinaryAdaptive: false }, { precisionQA: true },
+    { location: { hostname: 'airengine.tech', search: '?reliefSourceCohorts=0' } }]) {
+    assert.deepEqual(choose(input(regional, extra)), full);
+  }
   for (const search of ['?reliefSourceCohorts=0', '?reliefSourceCohorts=1&reliefSourceCohorts=0']) {
     assert.deepEqual(choose(input(v3, { location: { hostname: 'airengine.tech', search } })), full);
   }
