@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rejected daytime shell prefix: ../../docs/solar-shell-demand-rejected-2026-11-10.md.
+Canonical-shell prevalidation bypass retaining resident terrain was17-18%slower
+in paired realv3 cores. CLOSED/tools-only; no wrapper/padding/naming retry or
+runtime/deployment change. Research84df5f40b retains rawtimings/source/tests.
+
 Zero-source scalar runtime: ../../docs/sunless-runtime-integration-2026-11-10.md.
 One shared browser/native source policy preserves extinction and skips solar
 subrays only at zero actual power.12selected modules equal GPU-qualified source;
