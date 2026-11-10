@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Smoke low-Sun follow-up: ../../docs/rocket-smoke-air-2026-11-10.md.
+Shared Rust8sample spherical source-air column with real density/thickness,
+spectral Beer loss before smoke HG scattering. Legacy ABI unchanged; new paired
+WASM binding required. Never fall back from smoke radiance to white albedo.
+Actual isolated GPU before/after verified; NOT all-white astronaut/exposure,
+ordinary screenshot, observer-path air or NVIDIA33% startup acceptance.
+
 Lit persistent smoke/shared emitters: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
 Rust/WASM owns snapshot illumination; no authored white smoke radiance at night.
 HG/finite-line source estimate +planet eclipse, Beer sphere-chord coverage.
