@@ -77,3 +77,26 @@ match the GPU capsule. No research-only sky field host is promoted.
 Selected serial native test58642 also passed both packet tests after58.40s
 build,29 existing warnings. Its generated shader validation is not a native
 window, macOS or Metal execution result.
+
+## Publication
+
+Selected37dbc90456d65052740b4f59e882d0f77bcf9276 built clean in139.9s;
+app.2a2610b2a3.js, character/styles unchanged. Main pushed once. LAN4173 passes
+independent trusted HTTPS revision/pages/bundles/UI checks. Publication copied
+bundles before HTML and build-info last; old immutable assets and browser tabs
+retained. Receipt: `evidence/solar-source-toggle-20261110/local-delivery.json`.
+Deploy42869910978 completed SUCCESS for this exact runtime revision. Independent
+public trusted HTTPS checks also passed: public app.8301d3f32e.js and unchanged
+character/styles. Receipt: `evidence/solar-source-toggle-20261110/public-delivery.json`.
+Do not repeat this successful deployment or Telegram/network checks. Original
+user image acceptance remains separate; browser tabs were not touched.
+
+## Research Integration
+
+Initial root12861:6711tests/6671pass/2fail/38skip,333.693s. The two failures
+were direct historical tick-source preconditions comparing today's packet
+writers to pre-gate sources. Exact reviewed solar inverses now compose before
+that comparison;12focused checks pass, including drift rejection. No original
+archive pins were changed. Final root24040:6711tests/6673passed/38skipped/0failed
+in289.527s. Native generators ran before, not concurrently with root snapshots.
+All owned GPU/worker/build/test handles are terminal.

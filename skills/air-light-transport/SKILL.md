@@ -9,6 +9,8 @@ Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packe
 adapters zero power when enable<=0.5, preserving authored power and extinction.
 No WGSL/ABI/new passes; actual scalar/resolved/cooperative GPU controls pass.
 Not a Sun-enabled sunrise/day-stars fix; publication/image gates separate.
+Runtime37dbc9045/Deploy42869910978 SUCCESS; public/LAN trusted bytes verified.
+No repeated deployment; chromatic background extinction still needs work.
 
 Daylight stars: `../../docs/stellar-radiometry-2026-11-10.md`. Real hosts select
 the shared radiometric-v2 source provider once; raw factory defaults exist for
