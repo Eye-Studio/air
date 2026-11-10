@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Rocket IO-cache release: ../../docs/rocket-world-cache-release-2026-11-11.md.
+Runtime261b0b2b/Deploy42906564402 SUCCESS, public+LAN exactHTTPS verified.
+Basis-length roundoff must not bypass the100ms interest cache; relative1e-12
+comparison retains meaningfulscale/projection/query/jump/turn/age invalidation.
+This is IO-only, not physics/ray tolerance or a measured fix for Rocket3FPS.
+
 Advancing overview transfers: ../../docs/lan-relief-progress-2026-11-09.md.
 30s inactivity plus180s absolute bound; only nonempty chunks renew, compressed
 Content-Length is not decoded length. Preserve exact size/SHA/abort protections.
