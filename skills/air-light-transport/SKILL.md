@@ -510,6 +510,12 @@ improving a CPU family proof. Distinct unimplemented call-site audit:
 
 ## Shadow Invariants
 
+Regional qualification: ../../docs/regional-relief-compile-2026-11-10.md.
+Explicit stop parameter still regresses compiler27.8->48.3s; don't retry that
+method unchanged. Correct parent-v1+fine specialization keeps all fine sampling,
+32full frames exact/169height samples exact with49actual fine witnesses. The
+overview-only predecessor disabled relief and is REJECTED despite matching frames.
+
 Default five-stage finite local traversal:
 `../../docs/default-local-segment-2026-11-10.md`. Ordinary16B Direct only,
 no extra dispatch/module; local wrapper resets private range before any later

@@ -1,0 +1,13 @@
+{
+  "accepted": false,
+  "status": "rejected-incompatible-packet",
+  "archiveSha256": "d887271a398cf39a1401737d16423a982ff3d93f27d694ebb8afe759d5404505",
+  "actualVersion": 1,
+  "actualFineOffset": 2332816,
+  "actualFineWidth": 602,
+  "actualPacketFloats": 2695220,
+  "requiredOverviewFloats": 2332816,
+  "reason": "overview-v1 supports no fine layer. The real ETOPO fixture includes a regional fine layer. Candidate HeaderOk rejects it and disables global relief. Identical Direct outputs on a masked/resident local mesh are not positive terrain equivalence.",
+  "runtimeActivation": false,
+  "policyChangeRevertedBeforeCommit": true
+}

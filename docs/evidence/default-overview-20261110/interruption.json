@@ -1,0 +1,8 @@
+{
+  "status": "interrupted",
+  "qualification": "incomplete",
+  "observation": "After tool-session restart, handle9553 is unknown; OS node inventory contains no probe or owning bounded runner. No owner.json or report.json exists.",
+  "lastSavedPhase": "compile baseline-directPrepare",
+  "knownCompletedCompile": "primary-trace 11762.8324ms",
+  "recovery": "Fresh owned run default-overview-20261110-b; interrupted folder preserved. Not a shader timeout, success, or measured candidate result."
+}

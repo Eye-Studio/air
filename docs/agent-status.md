@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Regional Compile: Qualified Fine-Preserving Candidate, Runtime Integration Next
+
+This continuation PROGRESS: docs/regional-relief-compile-2026-11-10.md.
+Explicit stopparameter failed startupagain27.825->48.272s despite32exactHDR
+and4costPASS. Nashindependentsource7tests foundmissing5stageguard; fixed,agent
+CLOSED. NoCursorpaidretry(providerbreaker). Keep parametercandidateunactivated.
+Overview owner9553lost with externaltoolrestart; OSconfirmednoownedprocess and
+noowner/report,partialfolderpreserved. Recoverychild10396/session56154exit0,
+butoverview result INVALID: actualv1has602fine,headerrejected it. Matching32frames
+hid disabledrelief behind residentmesh. admission.json accepted=false; policy
+proposalrevertedbeforecommit. Harness/packer nowrejectincompatibleoverviewdata.
+Correct tools/research/regional-relief-source.mjs retains602fine/weights/normal,
+usescanonicalpins andonealgorithm,removesonlyabsentpoint/cameravariants.
+Actualchild26640/session55895exit0/123.541s,32fullHDRexact,errors0. Directcompile
+prepare46.845->3.547s/local27.689->3.640/solarvisibility17.751->2.453/solarcolor
+7.105->1.043. Costhard11.436->8.880,soft14.254->14.418,analytic4.260->3.932,
+off2.753->2.097ms; allbudgetPASS,softNOTspeedup. FullChromeuserloaduntouched.
+Finechild19468exit0/1.219s:169F32actualsamplesexact,49fine-vs-coarsewitnesses,
+allregionalheadersenabled; overviewnegativeheaders0/49wrongheights. Archive
+10510490B SHA74ddb8c7a0da39ad1db0d732ec784c3437a557fbd3fd26310eb7c08e86c5bc4f.
+Naga5DirectmodulesPASS, focusedsource/admission/upgrade29PASS before final
+regionaltests. Fullnpmtest1939terminalexit0:6585tests/6547PASS/38skip/0fail,
+288.453s. Thenserialofflinegl-nativecheckPASS. Logs.air-agents/regional-relief-
+{full-tests,native-check}-20261110.log. NoownedGPU/test/workerhandleslive.
+NEXT integrate ONEsharedregional-v1capability with strictworldschema,canonical
+shaderregistration/browser/nativeassembly andatomicRHIbank beforedefault.
+Qualify primary/specular/glass/glossy/atmosphere + ordinarygame startup/image/cost;
+currentproofDirectonly+height,NOTgameFPS/reflections/nativewindow. DoNOTforce
+overview,dropfine,repinoldproofsorclaimcandidatealreadydeployed. No newQAflag.
+Public/local5d7cdb86d retained. HTTPSlistenerlost atsameexternalrestart; ONEhidden
+helper19792 restoredexistingdist,strictTLS/revision/assetsPASS. Tabsuntouched.
+LaterGetNetTCPConnectionreturnednolisten/FinWait1whilehelper19792/Node18448
+remainedalive; strictHTTPSverificationAGAINpassed. DoNOTrestartbasedsolelyon
+sockettable; no secondhelperstarted. Native/regularbrowservisualunverified.
+FulloriginalgoalACTIVE/incomplete; runtimepolicyunchanged,allGPUowners terminal.
+
 ## Default Local Relief: GPU Cost Pass, Compile Regression Still Open
 
 This turn PROGRESS: docs/default-local-segment-2026-11-10.md. New explicit

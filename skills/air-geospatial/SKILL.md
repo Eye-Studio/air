@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Regional capability evidence: ../../docs/regional-relief-compile-2026-11-10.md.
+Version1 does NOT imply overview-only: actual2160x1080packet has fineOffset2332816
+and602x602primary layer. Overview-only HeaderOk disables it; equal local frames
+can be masked by resident triangles. Require strict packet and independent fine
+height witnesses before source specialization. Proper regional candidate retains
+fine interpolation/normal footprint; new shared runtime cohort remains OPEN.
+
 LAN loading fix: `../../docs/lan-relief-progress-2026-11-09.md`.
 Overview deadline is30s inactivity/180s absolute, not30s whole download. Only
 nonempty chunks renew idle; check abort after reads. Decode gzip/br before

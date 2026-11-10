@@ -159,6 +159,30 @@ test('matching overview prepares synchronously but allocates only at idle commit
   tx.commit(); assert.equal(f.context.proPipelines.reliefSourceCapability, 'overview-v1'); tx.dispose();
 });
 
+test('ordinary adaptive overview retains both-eye data until detailed source is ready',async()=>{
+  for(const [packet,capability]of [[singlePointPacket(),'single-point-v3'],[pointPairPacket(),'point-pair-v3-v4']]){
+    const f=fixture();f.context.reliefSourcePolicy='adaptive';
+    const original=packet.slice(),pending=f.context.prepare(packet);
+    packet.fill(99);
+    assert.deepEqual(f.events,['validate',['prepare-source',capability]]);
+    assert.equal(f.context.proSceneBindGroups,f.oldGroups);
+    assert.equal(f.context.sceneBuffers.globalReliefBuffer,f.oldBuffer);
+    assert.equal(f.context.proPipelines.reliefSourceCapability,'overview-v1');
+    f.sourceTx.commit=()=>{f.events.push('source-commit');f.context.proPipelines.reliefSourceCapability=capability;};
+    f.pending.resolve(f.sourceTx);const tx=await pending;
+    f.setReady(false);assert.equal(tx.isReady(),false);assert.throws(()=>tx.commit(),/pending/);
+    assert.equal(f.context.proSceneBindGroups,f.oldGroups);
+    assert.ok(!f.events.some(e=>Array.isArray(e)&&e[0]==='allocate'));
+    f.setReady(true);tx.commit();
+    assert.equal(f.context.proPipelines.reliefSourceCapability,capability);
+    assert.deepEqual(f.events.find(e=>Array.isArray(e)&&e[0]==='allocate')[1],Array.from(original));
+    assert.ok(f.context.proSceneBindGroups.every(g=>g.buffer===f.nextBuffer));
+    assert.ok(f.events.indexOf('source-commit')<f.events.indexOf('data-commit'));
+    tx.rollback();assert.equal(f.context.proSceneBindGroups,f.oldGroups);
+    assert.equal(f.context.sceneBuffers.globalReliefBuffer,f.oldBuffer);tx.dispose();
+  }
+});
+
 test('allocation/bind failure cannot publish a new shader cohort or leak its transaction', async () => {
   const f = fixture(), prepared = f.context.prepare(fullPacket()); f.pending.resolve(f.sourceTx); const tx = await prepared;
   f.context.proPipelines.createSceneBindGroup = () => { throw Error('bind failed'); };

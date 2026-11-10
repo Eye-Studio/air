@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Regional compile: docs/regional-relief-compile-2026-11-10.md. Proper parent-v1
+with602fine, not overview-only.32exact frames+169exact GPU samples/49fine
+witnesses; four Direct cost budgets pass, stagecompile~1-4s vs7-47s. Research
+only: shared regional-v1 cohort/default/native/full-frame activation stillOPEN.
+Overview-only fake speedup retained as rejected negativecontrol; schema mandatory.
+
 Default local traversal: docs/default-local-segment-2026-11-10.md. Ordinary
 five-stage16B Direct, only local shader changes;32full buffers exact and4cost
 modes pass. Compile29.4->48.6s FAILSstartup intent; point/line GPU stillOPEN.

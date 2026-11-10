@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Regional source qualification: ../../docs/regional-relief-compile-2026-11-10.md.
+Version1 may include602fine: NEVER coerce it to overview-only. A rejected header
+can hide behind resident mesh and still produce32matching frames. Require schema
+admission AND actual fine-height witnesses. Regional candidate preserves primary
+fine math and5stage16B Direct; compile46.8->3.55s/28.0->3.64s. Not runtime wired.
+Next integrate shared regional-v1 bank atomically with data, not another QA flag.
+
 Storage initialization pass: ../../docs/direct-query-storage-2026-11-10.md.
 composeOptimizedClearDirectTransport is browser/native shared runtime entry;
 after A, B writes only8metadata fields and removes10Sun resets. Preserve biased

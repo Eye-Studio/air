@@ -15,13 +15,19 @@ import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {boundDirectLocalReliefQueries} from './research/direct-local-segment.mjs';
 import {boundDefaultLocalRelief} from './research/default-local-segment.mjs';
+import {parameterizeDefaultLocalRelief} from './research/default-local-parameter.mjs';
+import {assertOverviewReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
+import {specializeRegionalDirect,assertRegionalReliefPacket} from './research/regional-relief-source.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost'].includes(variant));
-  const defaultSegmentPolicy=variant==='default-segment-cost';
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost'].includes(variant));
+  const regionalPolicy=variant==='default-regional-cost';
+  const overviewPolicy=variant==='default-overview-cost';
+  const parameterPolicy=variant==='default-parameter-cost';
+  const defaultSegmentPolicy=variant==='default-segment-cost'||parameterPolicy||overviewPolicy||regionalPolicy;
   const segmentPolicy=variant==='directional-segment-cost',phasePolicy=variant==='directional-phase-cost'||segmentPolicy;
   const storagePolicy=variant==='directional-storage-cost'||phasePolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
   const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
@@ -41,6 +47,8 @@ export async function run([dawn, output, variant='canonical']) {
     await save('source-' + path.replaceAll('/', '__'), await readFile(new URL('../' + path, import.meta.url)));
   const width=320, height=192, pixels=width*height;
   const fixture=await buildIndirectPrimaryFrameFixture({width,height}), {scene,frame,metadata,program:p}=fixture;
+  if(overviewPolicy)assertOverviewReliefPacket(scene.relief);
+  if(regionalPolicy)await save('relief-admission.json',assertRegionalReliefPacket(scene.relief));
   frame[63]=0; // Direct only, no stochastic GI in this comparison.
   frame.set([...frame.slice(4,7),4],32); frame.set([1,.8,.6,0],36);
   frame.set([...frame.slice(72,75),.75],92);
@@ -59,7 +67,12 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
-  const candidate=defaultSegmentPolicy?boundDefaultLocalRelief(base,{functionRange:h.builder.functionRange})
+  const candidate=regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
+      selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
+    :overviewPolicy?h.manifest.buildDirectTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),
+      {...params,reliefSourceCapability:'overview-v1'})
+    :parameterPolicy?parameterizeDefaultLocalRelief(base,{functionRange:h.builder.functionRange})
+    :defaultSegmentPolicy?boundDefaultLocalRelief(base,{functionRange:h.builder.functionRange})
     :segmentPolicy?boundDirectLocalReliefQueries(phaseGraph,{functionRange:h.builder.functionRange})
     :phasePolicy?phaseGraph
     :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
@@ -90,8 +103,13 @@ export async function run([dawn, output, variant='canonical']) {
       assert.equal(result.status,0,file+': '+result.stderr);
     }
   }
-  if(segmentPolicy||defaultSegmentPolicy)for(const path of [defaultSegmentPolicy?'tools/research/default-local-segment.mjs':'tools/research/direct-local-segment.mjs','shaders/webgpu/wgsl-module-selector.js'])
+  if(segmentPolicy||defaultSegmentPolicy&&!overviewPolicy)for(const path of [defaultSegmentPolicy?'tools/research/default-local-segment.mjs':'tools/research/direct-local-segment.mjs','shaders/webgpu/wgsl-module-selector.js'])
     await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
+  if(overviewPolicy)await save('candidate-params.json',{...params,reliefSourceCapability:'overview-v1'});
+  if(regionalPolicy)for(const path of ['tools/research/regional-relief-source.mjs','shaders/webgpu/overview-relief-source.mjs'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
+  if(parameterPolicy)await save('source-tools__research__default-local-parameter.mjs',
+    await readFile(new URL('./research/default-local-parameter.mjs',import.meta.url)));
   const api=await import(pathToFileURL(dawn).href); Object.assign(globalThis,api.globals);
   const errors=[],compiles=[],records=[],stageProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{

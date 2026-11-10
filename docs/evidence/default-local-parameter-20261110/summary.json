@@ -1,0 +1,39 @@
+{
+  "scope": "Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS",
+  "exactImages": 32,
+  "costs": [
+    {
+      "mode": 0,
+      "baselineMs": 5.275648,
+      "candidateMs": 2.686976,
+      "passed": true
+    },
+    {
+      "mode": 2,
+      "baselineMs": 17.039360000000002,
+      "candidateMs": 6.520832,
+      "passed": true
+    },
+    {
+      "mode": 3,
+      "baselineMs": 4.9479679999999995,
+      "candidateMs": 3.375104,
+      "passed": true
+    },
+    {
+      "mode": -1,
+      "baselineMs": 2.7197440000000004,
+      "candidateMs": 1.769472,
+      "passed": true
+    }
+  ],
+  "costPassed": true,
+  "limits": [
+    "Controlled ETOPO-v1 Earth frame; no character/post/presentation",
+    "No detailed-point or actual line-light GPU qualification",
+    "Chrome workloads remain active; not whole-game FPS",
+    "Research transformer only; no runtime activation or deployment"
+  ],
+  "archiveBytes": 10431265,
+  "archiveSha256": "38792e5053cc150c57f704fda0d7829e9fca30032280fbb8bedca05fdf48422e"
+}
