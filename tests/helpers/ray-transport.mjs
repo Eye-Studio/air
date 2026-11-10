@@ -4,11 +4,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
+import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export async function loadRayTransport(kind) {
   if (!['glass', 'direct', 'specular', 'glossy'].includes(kind)) throw new Error('Unsupported transport');
   const context = { window: {} };
+  registerSunlessAtmosphere(context.window);
   registerPointPairReliefSource(context.window);
   registerPointSampleFusion(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/overview-relief-registration.mjs'))))

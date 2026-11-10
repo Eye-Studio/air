@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Zero-source scalar runtime: ../../docs/sunless-runtime-integration-2026-11-10.md.
+One shared browser/native source policy preserves extinction and skips solar
+subrays only at zero actual power.12selected modules equal GPU-qualified source;
+selected full suite and Cargo pass. Whole-game/daytime/Metal/image acceptance
+and publication remain separate; cooperative/prepared producers are unchanged.
+
 RGB runtime: ../../docs/atmosphere-rgb-integration-2026-11-10.md. Shared browser/
 native provider carries local scatter/transmission, no extra integral/buffer.
 Late-raster consumer paired; standalone segment vec4 ABI unchanged. Selected

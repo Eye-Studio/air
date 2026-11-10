@@ -7,6 +7,7 @@ import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {buildRgbAtmosphereFixture} from '../tools/atmosphere-rgb-gpu.mjs';
 import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmosphere.mjs';
 import {decodeHalf} from '../tools/helpers/half-float.mjs';
+import {createHistoricalRgbProvider} from './helpers/historical-rgb-provider.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const archive=await readFile(new URL('../docs/evidence/atmosphere-rgb-integration-20261110/gpu.zip',import.meta.url));
 assert.equal(sha(archive),'5df3aebde4248b2e8aa264577b5cc71395de34f8d29e9a39e3de4deba3d34127');
@@ -37,7 +38,7 @@ test('selected late-raster GPU owner preserves mask, viewport, alpha and finite 
   for(const [name,pin]of Object.entries(report.pins)) {
     const bytes=read('late/probe/'+name);assert.equal(bytes.length,pin.bytes);assert.equal(sha(bytes),pin.sha256);
   }
-  const h=await loadRayTransport('glass'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const h=await loadRayTransport('glass'),ray=createHistoricalRgbProvider(h);
   const source=h.manifest.buildRayPassWGSL(ray,'atmosphere',{maxSpheres:32,worldGeometry:true,orbitalGeometry:false,
     primaryWater:false,lineLighting:false,globalRelief:false,cloudTransport:false,pruneStageFunctions:false,primarySkyDeferred:false});
   const actual=read('late/probe/executed.wgsl');

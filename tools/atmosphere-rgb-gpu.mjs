@@ -5,6 +5,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {runNumericGpuFixture} from './indirect-energy-gpu.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {createHistoricalRgbProvider} from '../tests/helpers/historical-rgb-provider.mjs';
 
 export const rgbAtmosphereCases=Object.freeze([
   ...[0,1000,100000,1000000].flatMap(path=>[.01,1,10].map(density=>({path,density,air:1,power:36,blocked:0}))),
@@ -33,7 +34,7 @@ export async function buildRgbAtmosphereFixture(kind) {
   assert.ok(['scalar','cooperative','sky-scalar','sky-cooperative'].includes(kind));
   const sky=kind.startsWith('sky-');if(sky)kind=kind.slice(4);
   const h=await loadRayTransport('direct'),raw=h.ray,policy=h.window.EngineAtmosphereTransport;
-  const current=h.manifest.createRuntimeRaySourceProvider(raw);
+  const current=createHistoricalRgbProvider(h);
   const cases=rgbAtmosphereCases;
   const common=`
 struct Frame {atmosphereParams:vec4f,atmosphereColor:vec4f,sunDirIntensity:vec4f}
