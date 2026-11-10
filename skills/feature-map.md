@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Zero-source atmosphere: docs/sunless-atmosphere-2026-11-10.md. Pure shared
+postassembly scalar candidate retains RGB extinction, skips12solar queries when
+sourcepower0. Genuinev3 cores -17.96/-17.67%, enabled nonregression/224framebuffer
+equalities/1024rawtimings qualified. Unintegrated/runtimeOFF; not daytimeFPS.
+
 Published-source planet cost: docs/planet-rgb-profile-2026-11-10.md. Archived
 queued raw timestamps distinguish complete frozen core from individual stage
 medians and API compile wall times. Not an optimization, moving-scene FPS,

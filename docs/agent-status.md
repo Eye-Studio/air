@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Zero-Source Atmosphere Candidate
+
+Latest docs/sunless-atmosphere-2026-11-10.md. NEW bounded source policy
+sunless-atmosphere.mjs guards only scalar integrator solar optical-depth calls
+when actual radiometric power is zero; density/transmission unchanged. Shared
+pure source transform, NOT runtime/boot/native integration. Raw factories and
+ordinary source defaults unchanged; no independent platform math/resources.
+McClintock review completed/closed; tightened signature/duplicate-call guards.
+Actual numeric child25808 terminal0/1.433s: camera/At zero/negative four kernels,
+12->0queries, physical192words per kernel exact, extinction retained.
+Actual realv3 frame child23432 terminal0/130.753s: power0 same-input paired
+resident14.778368->12.124160ms(-17.96%), relief14.090240->11.599872(-17.67%).
+Enabled child8756 terminal0/112.376s:15.138816->14.942208 and14.516224->14.286848;
+small differences NOT a claimed daytime speedup.224fullbuffer equalities and
+1024raw timing records preserved in two deduparchives; errors0. Both5%gain,
+enabled<=2%median/5%P90overhead and<=5%drift gates pass (maxdrift3.582%).
+60focused Node/evidence/Naga tests PASS3.062s/0skip; initial archive negative
+test expected `differs` but actual correct rejection said `differ`, wordingonly
+fixed/noGPUrerun. Archive hashes/repro/limits in receipt. All jobs terminal;
+no worker/GPU/Chrome manipulation. NEXT shared runtime integration requires
+careful provider/query adapters+historical inverse tests and selected build/
+publication checks, not another unchanged cost run. Cooperative path intentionally
+untouched. Whole-game/daytime performance/original image/nativeMetal/fullgoal OPEN.
+
 ## Current Published-Source Planet Profile
 
 Latest docs/planet-rgb-profile-2026-11-10.md. Profile input is selected clean

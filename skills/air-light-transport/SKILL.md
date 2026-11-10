@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Zero-source candidate: ../../docs/sunless-atmosphere-2026-11-10.md. Explicit
+postassembly scalar guard skips solar subrays, never view extinction, only at
+zero radiometric power (NOT a night-horizon shortcut). Actual realv3 same-input
+paired cores improve17.96/17.67% with sourceOFF; enabled nonregression gates and
+224complete buffer equalities pass. RuntimeOFF/unintegrated; no ordinary-FPS or
+daytime speedup claim. Cooperative path unchanged. Do not rerun qualified cores
+unchanged; next shared generator/host integration and release acceptance.
+
 Current published-source cost: ../../docs/planet-rgb-profile-2026-11-10.md.
 Real v3/fused close-view core remains dominated by Specular Solar, not proven
 whole-game FPS. Do not reopen cooperative secondary sky from the stale NEXT

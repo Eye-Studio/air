@@ -20,6 +20,7 @@ import {usePointLocalStatistics} from './research/point-local-statistics-source.
 import {useSecondarySkyOrigins} from '../shaders/webgpu/secondary-sky-origin.mjs';
 import {assertGpuBufferEqual} from './helpers/gpu-buffer-equality.mjs';
 import {captureReadbacks} from './helpers/capture-readbacks.mjs';
+import {useSunlessAtmosphere} from '../shaders/webgpu/sunless-atmosphere.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
@@ -29,8 +30,12 @@ async function run(dawn,destination){
   const pointOrigin=process.env.AIR_POINT_PROFILE_ORIGIN;
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
   const secondaryOrigin=process.env.AIR_SECONDARY_SKY_ORIGIN==='1';
-  const paired=localStatistics||secondaryOrigin;
-  assert.ok(!(localStatistics&&secondaryOrigin),'One candidate per comparison');
+  const sunless=process.env.AIR_SUNLESS_ATMOSPHERE!==undefined;
+  const sunlessPower=sunless?Number(process.env.AIR_SUNLESS_ATMOSPHERE):null;
+  assert.ok(!sunless||['0','36'].includes(process.env.AIR_SUNLESS_ATMOSPHERE),'Explicit zero or enabled solar-power comparison required');
+  assert.ok(!sunless||(pointOrigin&&profileOnly),'Sunless comparison requires explicit real point profile');
+  const paired=localStatistics||secondaryOrigin||sunless;
+  assert.ok([localStatistics,secondaryOrigin,sunless].filter(Boolean).length<=1,'One candidate per comparison');
   assert.ok(!secondaryOrigin||(pointOrigin&&profileOnly),'Secondary origin requires explicit real point profile');
   const preserveSolar=process.env.AIR_POINT_STATS_NO_SOLAR==='1';
   assert.ok(!preserveSolar||localStatistics,'Solar preservation requires the statistics comparison');
@@ -62,6 +67,7 @@ async function run(dawn,destination){
   assert.ok(!localStatistics||(pointOrigin&&activeCapability==='single-point-v3'),
     'Local statistics comparison requires actual single-point data');
   frame[15]=1;frame[17]=0;frame[18]=1;frame[63]=0;
+  if(sunless)frame[43]=sunlessPower;
   if(!profileOnly){frame.set([...frame.slice(4,7),4],32);frame.set([1,.8,.6,0],36);frame.set([...frame.slice(72,75),.75],92);}
   await save('fixture.json',f.metadata);await save('frame.bin',frame);await save('geometry.json',scene.geometry);
   for(const path of ['tools/regional-reflection-frame-gpu.mjs','rhi/webgpu-pro-pipelines.js','rhi/webgpu-glass-transport.js','rhi/glass-transport-plan.js',
@@ -84,7 +90,18 @@ async function run(dawn,destination){
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
   }));
-  const cachedName=activeCapability+(secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  const cachedName=activeCapability+(sunless?'-sunless-atmosphere':secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
+  if(sunless){
+    await save('sunless-policy.json',{power:sunlessPower,scope:'Same-input scalar integral branch; not disabled atmosphere or a night-horizon approximation'});
+    await save('source-shaders__webgpu__sunless-atmosphere.mjs',await readFile(new URL('../shaders/webgpu/sunless-atmosphere.mjs',import.meta.url)));
+    const original=descriptions[activeCapability];
+    const transform=code=>/\bfn integrateAtmosphereSegment(?:At)?\(/.test(code)
+      ?useSunlessAtmosphere(code,h.builder.functionRange):code;
+    const graph=value=>({...value,files:Object.fromEntries(Object.entries(value.files).map(([key,code])=>[key,transform(code)]))});
+    descriptions[cachedName]={primary:transform(original.primary),atmosphere:transform(original.atmosphere),
+      direct:graph(original.direct),specular:graph(original.specular)};
+    assert.notEqual(descriptions[cachedName].specular.files['specular-solar-lighting.wgsl'],original.specular.files['specular-solar-lighting.wgsl']);
+  }
   if(localStatistics){
     const original=descriptions[activeCapability];
     const transform=code=>usePointLocalStatistics(code,h.builder.functionRange);
