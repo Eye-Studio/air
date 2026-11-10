@@ -55,6 +55,24 @@ for (const moving of [false, true]) {
   });
 }
 
+test('slow rotation and unit-length roundoff retain the IO sampling cadence', () => {
+  const f=fixture();
+  for(let i=0;i<300;i++){
+    const angle=i*.0001,c=Math.cos(angle),s=Math.sin(angle);
+    const roundoff=1+((i%3)-1)*Number.EPSILON;
+    f.basis.forward={x:s*roundoff,y:0,z:-c*roundoff};
+    f.basis.right={x:c,y:0,z:s};f.options.timeMs=i*10;
+    f.sample();assert.equal(f.sampler.stats().queries,Math.floor(i/10)+1);
+  }
+  assert.equal(f.rayCalls(),450);
+});
+
+test('meaningful small projection scale changes still invalidate immediately', () => {
+  const f=fixture();f.sample();
+  f.basis.right.x*=1+1e-8;f.options.timeMs=1;f.sample();
+  assert.equal(f.sampler.stats().queries,2);
+});
+
 test('100 ms boundary refreshes without a sliding cache deadline', () => {
   const f = fixture(), first = f.sample();
   for (const time of [1, 50, 99.999]) {
