@@ -510,6 +510,11 @@ improving a CPU family proof. Distinct unimplemented call-site audit:
 
 ## Shadow Invariants
 
+Primary/reflection qualification: ../../docs/regional-reflection-frame-2026-11-10.md.
+Current regional source has actual primary+Direct+Specular+atmosphere GPU parity,
+including unmasked fine ground reflections. No whole-game FPS/native/material
+acceptance; do not repeat the successful193s full Solar baseline unchanged.
+
 Regional qualification: ../../docs/regional-relief-compile-2026-11-10.md.
 Explicit stop parameter still regresses compiler27.8->48.3s; don't retry that
 method unchanged. Correct parent-v1+fine specialization keeps all fine sampling,

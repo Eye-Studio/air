@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Regional Primary/Reflection GPU Passed: Selected Release And Native Profile Next
+
+This turn PROGRESS: docs/regional-reflection-frame-2026-11-10.md. New bounded
+tools/regional-reflection-frame-gpu.mjs executes actualcurrentprimary+Direct+
+dry5stageSpecular+atmosphere, realEarthhouse/spheres/finev1,256x192, noactor/
+textureatlas/Glass/Glossy/post/presentation. HookereadonlyreviewCLOSED found
+fixture reflections/shadedreflectiondefaultOFF; explicitlyenabled15=1/18=1,
+blur17=0/GI63=0. Cursorbreakerclosed/nopaidretry. Child2524/session74922
+terminalexit0/431.840s,errors0/NodeDawnD3D12RTX3060Ti,480sowneddeadlineNOTexpired.
+Twoscenariosresidentandzero-binding16(nohiddenmesh),3alternatedframespervariant:
+84completeGbuffer/HDRbuffersBYTEEXACT.3342realSpheres/active reflections; resident
+2688hits654misses914fineGround,unmasked2679hits663misses933fineGround. Independent
+generated-layoutdecoder confirmsall914/933insidefinegeosupport. OFF9986RGBdiff,
+Expand/Lighting/Solar/Composeomissionsrejected. Tile128reuseassertedwithinchild,
+butseparatetiledrawnotretained: don'tclaimindependenttiledreplayproof.
+Fullcompile365.308s/newregional30.128s,3tinypipelinesreusedsameprocess. FullSpecSolar
+192.707->10.856s; primary11.386->2.296,atmos15.787->2.541. No persistentcacheclaim.
+ResidentGPUmedian29.164->29.295ms(NOimprovement),unmasked10.027->8.913;3samples/
+Chromecontention/notsteadygameFPS. ActualGPUhardwareacceptanceforordinarygameOPEN.
+Archive14587444B SHA3546ffdb4d0e6be137be24fcaa651de920e47a7456b70ead4bda58e44e22446f.
+PackerverifiescurrentWGSL/data/manifests,allrawframes/ticks,derivedwitnesses and
+controls. RegionalPNGpreviewinspected,CPUReinhard/gammaexportNOTbrowsercapture.
+Focused15PASS(includeNagamatrix). Noengine/nativechanges: priorfull6596/6558PASS/
+38skip+Cargocheckremainbaseline,notnewruns. AllownedGPU/worker/testhandlesclosed.
+NEXT stoprepeatingthisqualifiedfullSolarprobe; prepareminimal SELECTED-main patch
+and native regionalprofileexport, checkactualselectedsource/data compatibility,
+ordinaryownerstartup/image/cost andrelease. No main/defaultactivationorbuild/deploy
+thisturn. Public/local5d7cdb86d retained; Chrome/GROUNDtabsuntouched(explicitNO).
+OriginalfullgoalACTIVE/incomplete, allbroaderwater/character/geo/platformgateskept.
+
 ## Shared Regional Capability: Source/RHI Integrated, Runtime Release Still Open
 
 This turn PROGRESS: docs/regional-runtime-integration-2026-11-10.md.

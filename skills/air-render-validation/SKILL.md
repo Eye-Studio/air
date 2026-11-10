@@ -1131,6 +1131,12 @@ for real solver execution gates. Record main-tree versus candidate revision.
 
 ## Establish A Baseline
 
+Regional reflection frame: ../../docs/regional-reflection-frame-2026-11-10.md.
+Earth fixture disables reflection/shaded hits by default; matching disabled
+frames are not acceptance. Require real sphere/active-ray/hit/sky witnesses and
+ON/OFF plus per-stage RGB omission controls. Remove resident terrain in a control
+to expose global fine-field failures hidden by its mask. Use generated offsets.
+
 Actual one-bounce numeric GPU gate: `../../docs/indirect-energy-2026-11-07.md`,
 `tools/indirect-energy-gpu.mjs`. Exact selected estimator/sample functions,
 eight controlled D3D12 cases, full readbacks, old-energy-bias and dispatch-omit

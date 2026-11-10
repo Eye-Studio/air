@@ -1,0 +1,202 @@
+import assert from 'node:assert/strict';
+import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {buildIndirectPrimaryFrameFixture} from './helpers/indirect-primary-frame-fixture.mjs';
+import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mjs';
+import {assertRegionalReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
+import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
+import {decodeHalf} from './dof-prefilter-gpu.mjs';
+import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+
+async function run(dawn,destination){
+  const out=resolve(destination);await mkdir(out);const pins={};
+  const save=async(name,value)=>{
+    const b=typeof value==='string'?Buffer.from(value):Buffer.isBuffer(value)?value:ArrayBuffer.isView(value)
+      ?Buffer.from(value.buffer,value.byteOffset,value.byteLength):Buffer.from(JSON.stringify(value,null,2));
+    await writeFile(join(out,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};
+  };
+  const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data));
+  const W=256,H=192,N=W*H,f=await buildIndirectPrimaryFrameFixture({width:W,height:H});
+  const {scene,frame}=f;assertRegionalReliefPacket(scene.relief);
+  frame[15]=1;frame[17]=0;frame[18]=1;frame[63]=0;
+  frame.set([...frame.slice(4,7),4],32);frame.set([1,.8,.6,0],36);frame.set([...frame.slice(72,75),.75],92);
+  await save('fixture.json',f.metadata);await save('frame.bin',frame);await save('geometry.json',scene.geometry);
+  for(const path of ['tools/regional-reflection-frame-gpu.mjs','rhi/webgpu-glass-transport.js','rhi/glass-transport-plan.js',
+    'shaders/webgpu/regional-relief-source.mjs','shaders/webgpu/ray-pass-manifest.js'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
+  const h=await loadRayTransport('specular'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const params={...f.metadata.params,physicalIndirect:false,pointDiffuseSky:false,proPrimarySkyMiss:true,
+    cooperativeAtmosphere:false,reliefDirectionalBounds:true,solarParentDirectionalBounds:true};
+  await save('params.json',params);
+  const descriptions=Object.fromEntries(['full','regional-v1'].map(cap=>{
+    const p={...params,reliefSourceCapability:cap};
+    return [cap,{primary:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'trace',p),'traceMain'),
+      atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
+      direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
+  }));
+  const context={window:h.window,URLSearchParams};
+  vm.runInNewContext(await readFile(new URL('../rhi/webgpu-pro-pipelines.js',import.meta.url),'utf8'),context);
+  const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();await save('contracts.json',contracts);
+  const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);context.GPUBufferUsage=GPUBufferUsage;
+  for(const name of ['glass-transport-plan.js','webgpu-glass-transport.js'])
+    vm.runInNewContext(await readFile(new URL('../rhi/'+name,import.meta.url),'utf8'),context);
+  const errors=[],compiles=[],records=[],witnesses=[],controls=[];
+  await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
+    const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
+    const device=await adapter.requestDevice({requiredFeatures:['timestamp-query'],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
+    const resources=[],owners=[],own=x=>(resources.push(x),x);let closing=false,scoped=false;
+    device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+    const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(info.message);});
+    const buffer=(data,usage)=>{
+      const b=own(device.createBuffer({size:typeof data==='number'?data:data.byteLength,
+        usage:usage|(typeof data==='number'?0:GPUBufferUsage.COPY_DST)}));
+      if(typeof data!=='number')device.queue.writeBuffer(b,0,data);return b;
+    };
+    const mapped=async b=>{await b.mapAsync(GPUMapMode.READ);try{return Buffer.from(b.getMappedRange().slice(0));}finally{b.unmap();}};
+    const cache=new Map(),compile=async(label,code,layout,entryPoint)=>{
+      await save(label+'.wgsl',code);const key=entryPoint+code;
+      if(cache.has(key)&&cache.get(key).layout===layout){compiles.push({label,cached:true,ms:0});return cache.get(key).pipeline;}
+      await progress({phase:'compile',label});const start=performance.now(),module=device.createShaderModule({code});
+      const messages=(await module.getCompilationInfo()).messages;assert.deepEqual(messages.filter(m=>m.type==='error'),[]);
+      const pipeline=await device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
+      compiles.push({label,ms:performance.now()-start});cache.set(key,{pipeline,layout});
+      await writeFile(join(out,'compiles.json'),JSON.stringify(compiles,null,2));return pipeline;
+    };
+    try{
+      device.pushErrorScope('validation');scoped=true;
+      await save('adapter.json',Object.fromEntries(['vendor','architecture','device','description'].map(k=>[k,adapter.info[k]])));
+      const packed=packControlledSceneGeometry(scene.geometry),sceneBuffers=new Map([[0,buffer(frame,GPUBufferUsage.UNIFORM)]]);
+      for(const [binding,data]of [[1,packed.spheres],[6,packed.boxes],[16,scene.terrain],[18,scene.relief],
+        ...[7,12,17].map(binding=>[binding,new Float32Array(128)])]){
+        sceneBuffers.set(binding,buffer(data,GPUBufferUsage.STORAGE));await save('scene-'+binding+'.bin',data);
+      }
+      const dummy=own(device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
+      device.queue.writeTexture({texture:dummy},new Uint8Array([90,105,65,255]),{bytesPerRow:4},[1,1]);
+      const sampler=device.createSampler({minFilter:'linear',magFilter:'linear'}),sceneLayout=device.createBindGroupLayout({entries:contracts.sceneLayout});
+      const sceneGroup=device.createBindGroup({layout:sceneLayout,entries:contracts.sceneLayout.map(e=>({binding:e.binding,
+        resource:e.buffer?{buffer:sceneBuffers.get(e.binding)}:e.binding===2?sampler:dummy.createView()}))});
+      const targets=new Map([0,1,2,3,4,5,8,9].map(binding=>[binding,own(device.createTexture({size:[W,H],
+        format:binding===0?'rgba32float':'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST}))]));
+      const io={};for(const role of ['primary','shade','specular','atmosphere']){
+        const layout=device.createBindGroupLayout({entries:contracts.layouts[role]});
+        io[role]={layout,group:device.createBindGroup({layout,entries:contracts.bindings[role].map(binding=>({binding,resource:targets.get(binding).createView()}))})};
+      }
+      const scratchLayouts=Object.fromEntries(['write','read'].map(key=>[key,device.createBindGroupLayout({entries:[
+        {binding:0,visibility:4,buffer:{type:key==='read'?'read-only-storage':'storage'}},
+        {binding:1,visibility:4,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}}]})]));
+      const pl={};for(const role of ['direct','specular'])for(const access of ['write','read'])
+        pl[role+access]=device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io[role==='direct'?'shade':role].layout,scratchLayouts[access]]});
+      const mainLayout=role=>device.createPipelineLayout({bindGroupLayouts:[sceneLayout,io[role].layout]});
+      const primaryLayout=mainLayout('primary'),atmosphereLayout=mainLayout('atmosphere'),banks={};
+      const makeOwner=(graph,role,stages,edge=256)=>{
+        let scratch;const proxy={limits:device.limits,createBindGroup:d=>device.createBindGroup(d),createBuffer(d){
+          const b=device.createBuffer(d.label===role+'-tile-scratch'?{...d,usage:d.usage|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}:d);
+          if(d.label===role+'-tile-scratch')scratch=b;return b;}};
+        const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:proxy,layouts:scratchLayouts,recordStride:graph.manifest.bytesPerPixel,
+          targetWidth:W,targetHeight:H,stages,label:role,preferredTileEdge:edge});owners.push(owner);
+        return {owner,scratch,read:buffer(scratch.size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST),
+          poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC)};
+      };
+      for(const [name,desc]of Object.entries(descriptions)){
+        const b={primary:await compile(name+'-primary',desc.primary,primaryLayout,'traceMain'),
+          atmosphere:await compile(name+'-atmosphere',desc.atmosphere,atmosphereLayout,'atmosphereMain')};
+        for(const role of ['direct','specular']){
+          const stages=role==='direct'?h.manifest.DIRECT_TRANSPORT_STAGES:h.manifest.getSpecularTransportStages(params);
+          const pipelines={};for(const stage of stages)pipelines[stage.id]=await compile(name+'-'+stage.id,desc[role].files[stage.file],pl[role+(stage.readonly?'read':'write')],role+'Main');
+          b[role]={...makeOwner(desc[role],role,stages),pipelines,stages};await save(name+'-'+role+'-manifest.json',desc[role].manifest);
+        }banks[name]=b;
+      }
+      const reads=new Map([...targets].map(([binding])=>[binding,buffer(N*(binding===0?16:8),GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)]));
+      const poison=buffer(new Uint16Array(N*4).fill(0x7e00),GPUBufferUsage.COPY_SRC);
+      const qs=own(device.createQuerySet({type:'timestamp',count:2})),resolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+      const encodePass=(encoder,pipeline,group)=>{const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
+      const capture=async(name,{off=false,omit=null,tiled=false}={})=>{
+        const b=banks[name];frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
+        const encoder=device.createCommandEncoder();
+        for(const binding of [5,9])encoder.copyBufferToTexture({buffer:poison,bytesPerRow:W*8},{texture:targets.get(binding)},[W,H]);
+        const start=encoder.beginComputePass({timestampWrites:{querySet:qs,beginningOfPassWriteIndex:0}});start.end();
+        if(!off&&!omit&&!tiled){encodePass(encoder,b.primary,io.primary.group);
+          b.direct.owner.beginFrame();b.direct.owner.encode(encoder,b.direct.pipelines,sceneGroup,io.shade.group,W,H,0);}
+        const spec=b.specular;let memory=spec;
+        if(tiled)memory=makeOwner(descriptions[name].specular,'specular',spec.stages,128);
+        if(omit)memory=makeOwner(descriptions[name].specular,'specular',spec.stages.filter(s=>s.id!==omit));
+        const owner=memory.owner;
+        // Poison only the owner actually being encoded. The ordinary owner has
+        // full-view 256 capacity, allowing complete reflection-witness readback.
+        encoder.copyBufferToBuffer(memory.poison,0,memory.scratch,0,memory.scratch.size);
+        owner.beginFrame();owner.encode(encoder,spec.pipelines,sceneGroup,io.specular.group,W,H,0);
+        if(!omit)encodePass(encoder,b.atmosphere,io.atmosphere.group);
+        const end=encoder.beginComputePass({timestampWrites:{querySet:qs,endOfPassWriteIndex:1}});end.end();
+        const bindings=omit?[9]:off||tiled?[5,9]:[0,1,2,3,4,5,9];
+        for(const binding of bindings)encoder.copyTextureToBuffer({texture:targets.get(binding)},
+          {buffer:reads.get(binding),bytesPerRow:W*(binding===0?16:8)},[W,H]);
+        if(!off&&!tiled&&!omit)encoder.copyBufferToBuffer(spec.scratch,0,spec.read,0,spec.scratch.size);
+        encoder.resolveQuerySet(qs,0,2,resolve,0);encoder.copyBufferToBuffer(resolve,0,ticks,0,16);
+        device.queue.submit([encoder.finish()]);const result={};for(const binding of bindings)result[binding]=await mapped(reads.get(binding));
+        result.ticks=await mapped(ticks);if(!off&&!tiled&&!omit)result.scratch=await mapped(spec.read);return result;
+      };
+      for(const terrain of ['resident','relief-only']){
+        const terrainBytes=terrain==='resident'?scene.terrain:new Float32Array(scene.terrain.length);
+        device.queue.writeBuffer(sceneBuffers.get(16),0,terrainBytes);await save(terrain+'-terrain.bin',terrainBytes);
+        let reference;
+        for(let sample=0;sample<3;sample++)for(const name of sample%2?['regional-v1','full']:['full','regional-v1']){
+          await progress({phase:'frame',terrain,name,sample});const data=await capture(name);
+          for(const binding of [0,1,2,3,4,5,9]){
+            for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?data[binding].readFloatLE(i*4):decodeHalf(data[binding].readUInt16LE(i*2))),
+              `Nonfinite ${binding} word ${i}`);
+            await save(`${terrain}-${name}-${sample}-${binding}.bin`,data[binding]);
+            if(reference)assert.deepEqual(data[binding],reference[binding],`Complete ${binding} differs`);
+          }
+          if(!reference)reference=data;
+          await save(`${terrain}-${name}-${sample}-ticks.bin`,data.ticks);
+          records.push({terrain,name,sample,gpuMs:Number(data.ticks.readBigUInt64LE(8)-data.ticks.readBigUInt64LE(0))/1e6});
+          if(sample===0){
+            await save(terrain+'-'+name+'-scratch.bin',data.scratch);
+            const stride=descriptions[name].specular.manifest.bytesPerPixel;
+            let spheres=0,active=0,hits=0,misses=0,fineHits=0;
+            for(let i=0;i<N;i++){
+              if(decodeHalf(data[2].readUInt16LE(i*8+6))>=0&&decodeHalf(data[1].readUInt16LE(i*8+6))>=.01)spheres++;
+              const at=i*stride;if(data.scratch.readFloatLE(at)<.5||data.scratch.readFloatLE(at+16)<.5)continue;
+              assert.ok(data.scratch.readFloatLE(at+24)>0);active++;
+              const t=data.scratch.readFloatLE(at+240);assert.ok(Number.isFinite(t));
+              if(t<0){misses++;continue;}hits++;
+              if(data.scratch.readFloatLE(at+296)>.5)fineHits++;
+            }
+            assert.ok(spheres>20&&active>20&&hits>10&&misses>10,JSON.stringify({terrain,name,spheres,active,hits,misses}));
+            if(terrain==='relief-only')assert.ok(fineHits>10,'Unmasked global fine surface must be reflected');
+            witnesses.push({terrain,name,spheres,active,hits,misses,fineHits});
+          }
+        }
+        const on=await capture('regional-v1'),off=await capture('regional-v1',{off:true});
+        let difference=0;for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on[9].readUInt16LE(i*8+c*2)!==off[9].readUInt16LE(i*8+c*2))difference++;
+        assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
+        const tiled=await capture('regional-v1',{tiled:true});assert.deepEqual(tiled[9],on[9]);assert.deepEqual(tiled[5],on[5]);
+        for(const omit of ['specularExpand','specularLighting','specularSolarLighting','specularCompose']){
+          const data=await capture('regional-v1',{omit});assert.notDeepEqual(data[9],on[9],omit+' must not pass');
+          await save(terrain+'-omit-'+omit+'.bin',data[9]);controls.push({terrain,kind:'omit',stage:omit,rejected:true});
+        }
+      }
+      assert.equal(await device.popErrorScope(),null);scoped=false;assert.deepEqual(errors,[]);
+    }finally{
+      await device.queue.onSubmittedWorkDone();for(const owner of owners)owner.dispose();
+      if(scoped){const error=await device.popErrorScope();await save('failed-validation.json',{error:error?.message,errors});}
+      resources.reverse().forEach(r=>r.destroy());closing=true;device.destroy();await lost;
+    }
+  });
+  await save('report.json',{passed:true,records,witnesses,controls,compiles,errors,pins,
+    scope:'Actual Earth fine-v1 primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS'});
+  console.log(JSON.stringify({passed:true,records,witnesses,controls,compiles}));
+}
+const [dawn,destination,child]=process.argv.slice(2);
+if(child==='child')await run(dawn,destination);
+else{
+  assert.ok(dawn&&destination);const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
+  const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),'child'],
+    {deadlineMs:480000,onOutput(stream,data){logs[stream].push(data);}});
+  for(const [name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
+  await writeFile(join(out,'owner.json'),JSON.stringify(owner,null,2));console.log(JSON.stringify(owner));if(!owner.passed)process.exitCode=1;
+}

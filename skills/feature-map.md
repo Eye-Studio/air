@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Regional primary/reflection frame: docs/regional-reflection-frame-2026-11-10.md.
+84exact real Gbuffer/HDR comparisons,3342active reflections,933unmasked fine
+ground hits; ON/OFF/omission controls. SpecularSolarcompile193->10.9s, but
+residentGPUmedianunchanged. Selected-main/native profile/ordinary release next.
+
 Shared regional integration: docs/regional-runtime-integration-2026-11-10.md.
 One canonical shader and world validator, browser/native registration, shared
 manifest/RHI source banks with aerial reuse. Source/Naga/lifecycle coverage;

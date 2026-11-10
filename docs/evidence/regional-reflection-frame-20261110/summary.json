@@ -1,0 +1,126 @@
+{
+  "scope": "Actual Earth fine-v1 primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS",
+  "primaryAndHdrBuffersCompared": 84,
+  "witnesses": [
+    {
+      "terrain": "resident",
+      "name": "full",
+      "spheres": 3342,
+      "active": 3342,
+      "hits": 2688,
+      "misses": 654,
+      "fineHits": 914,
+      "fineSupportHits": 914
+    },
+    {
+      "terrain": "resident",
+      "name": "regional-v1",
+      "spheres": 3342,
+      "active": 3342,
+      "hits": 2688,
+      "misses": 654,
+      "fineHits": 914,
+      "fineSupportHits": 914
+    },
+    {
+      "terrain": "relief-only",
+      "name": "full",
+      "spheres": 3342,
+      "active": 3342,
+      "hits": 2679,
+      "misses": 663,
+      "fineHits": 933,
+      "fineSupportHits": 933
+    },
+    {
+      "terrain": "relief-only",
+      "name": "regional-v1",
+      "spheres": 3342,
+      "active": 3342,
+      "hits": 2679,
+      "misses": 663,
+      "fineHits": 933,
+      "fineSupportHits": 933
+    }
+  ],
+  "costs": [
+    {
+      "terrain": "resident",
+      "fullMedianMs": 29.16352,
+      "regionalMedianMs": 29.294592
+    },
+    {
+      "terrain": "relief-only",
+      "fullMedianMs": 10.027008,
+      "regionalMedianMs": 8.912896
+    }
+  ],
+  "controls": [
+    {
+      "terrain": "resident",
+      "kind": "off",
+      "difference": 9986
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularExpand",
+      "failedRgb": 10026
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularLighting",
+      "failedRgb": 7269
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularSolarLighting",
+      "failedRgb": 4719
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularCompose",
+      "failedRgb": 147456
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "off",
+      "difference": 9986
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularExpand",
+      "failedRgb": 10026
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularLighting",
+      "failedRgb": 7296
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularSolarLighting",
+      "failedRgb": 4801
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularCompose",
+      "failedRgb": 147456
+    }
+  ],
+  "limits": [
+    "Three samples with other Chrome load; not steady-state/FPS acceptance",
+    "No actor/real texture atlas/glass/glossy/post/presentation",
+    "Tile-reuse equality asserted by the executed child, but separate tiled readbacks were not retained",
+    "Not native-window or ordinary browser activation"
+  ],
+  "archiveBytes": 14587444,
+  "archiveSha256": "3546ffdb4d0e6be137be24fcaa651de920e47a7456b70ead4bda58e44e22446f"
+}
