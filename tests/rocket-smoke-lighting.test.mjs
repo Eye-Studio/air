@@ -9,6 +9,25 @@ const R=6371000,config={nozzles:[[0,-22.5,0]],nominalThrustN:100},origin=[0,R+2.
 const attitude={forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}};
 function snapshot(){const s=new Float64Array(20);s[0]=1;s[2]=R+25;s[8]=1;s[11]=100;s[13]=1;s[14]=1;return s;}
 const night={sunDir:{x:0,y:-1,z:0},sunIntensity:36,enableSun:1};
+test('low Sun is spectrally extinguished before illuminating smoke; geometric visibility alone is not daylight',()=>{
+ const plume=createRocketPlumeKernel(RocketPlumeState,{...config,persistentSmoke:true});
+ try{
+  const angle=-Math.PI/180;
+  const frame={sunDir:{x:Math.cos(angle),y:Math.sin(angle),z:0},sunIntensity:36,enableSun:1,
+   enableAtmosphere:1,atmosphereThickness:1,atmosphereDensity:1};
+  const particle={position:[0,R+2000,0],radius:2,color:[1,1,1],opacity:.9,kind:'smoke'};
+  const air=plume.shadeParticles([particle],[],origin,R,frame)[0];
+  const bare=plume.shadeParticles([particle],[],origin,R,{...frame,enableAtmosphere:0})[0];
+  assert.ok(bare.color[0]>.01,'Elevated cloud still sees geometric Sun below ground horizon');
+  assert.ok(air.color[0]<bare.color[0]*.05);
+  assert.ok(air.color[0]>air.color[1]&&air.color[1]>air.color[2]);
+  assert.ok(air.color[2]<air.color[0]*.05);
+  assert.equal(air.opacity,particle.opacity);
+  assert.deepEqual(plume.shadeParticles([particle],[],origin,R,{...frame,atmosphereDensity:0})[0].color,bare.color);
+  assert.deepEqual(plume.shadeParticles([particle],[],origin,R,{...frame,enableSun:0})[0].color,[0,0,0]);
+  assert.throws(()=>plume.shadeParticles([particle],[],origin,R,{...frame,atmosphereDensity:NaN}),/atmosphere/);
+ }finally{plume.dispose();}
+});
 test('actual shared Rust smoke loses flame illumination at cutoff without losing its coverage',()=>{
  const plume=createRocketPlumeKernel(RocketPlumeState,{...config,persistentSmoke:true});
  try{

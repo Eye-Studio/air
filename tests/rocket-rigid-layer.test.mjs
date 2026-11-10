@@ -7,6 +7,14 @@ function fixture(){const s=new Float64Array(20);s[0]=1;s[2]=6371025;s[8]=1;s[17]
   return {vehicle:{snapshot:s},attitude:{forward:{x:0,y:1,z:0},right:{x:1,y:0,z:0},up:{x:0,y:0,z:-1}}};}
 const frame={fov:70,renderWidth:100,renderHeight:80,sunDir:{x:0,y:1,z:0},sunIntensity:20,enableSun:1};
 const view={viewId:'mono',renderOrigin:{x:0,y:0,z:0},camPos:{x:0,y:0,z:0},width:100,height:80};
+
+test('smoke cannot silently bypass shared lighting and upload its white albedo',()=>{
+ const layer=createRocketRigidLayer({mesh:1,bodyCenter:center,bodyRadius:6371000,getFlight:fixture,
+  makeViewProjection:()=>identity.slice(),getPlume:{particles:()=>[
+   {position:[0,6371025,0],kind:'smoke',color:[1,1,1],opacity:.9,radius:1}]}});
+ assert.throws(()=>layer.captureFrame(),/smoke requires shared lighting/);
+ layer.dispose();
+});
 test('MRT frame uses correct body-center/origin, accepted history only and distinct stereo eyes',()=>{
   const flight=fixture(),layer=createRocketRigidLayer({mesh:42,bodyCenter:center,bodyRadius:6371000,getFlight:()=>flight,makeViewProjection:()=>identity.slice()});
   const initial=layer.captureFrame(),a=initial.createForView(view,frame)[0];

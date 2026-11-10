@@ -2,7 +2,7 @@
 use crate::{
     launch_vehicle::Vec3,
     rocket_controls::RocketAttitude,
-    rocket_plume::{PlumeConfig, RocketPlume, PlumeParticle, PlumeLight, shade_smoke_particles},
+    rocket_plume::{PlumeConfig, RocketPlume, PlumeParticle, PlumeLight, SmokeAtmosphere, shade_smoke_particles_in_air},
 };
 #[cfg(target_arch = "wasm32")]
 use wasm_bindgen::prelude::*;
@@ -64,6 +64,15 @@ impl RocketPlumeState {
     pub fn enable_persistent_smoke(&mut self) -> Result<(),String> {self.inner.enable_persistent_smoke()}
     pub fn shade_particles(&self, particles:&[f64], lights:&[f64], origin:&[f64], body_radius:f64,
         sun:&[f64], sun_intensity:f64) -> Result<Vec<f64>,String> {
+        self.shade_particles_in_air(particles,lights,origin,body_radius,sun,sun_intensity,&[])
+    }
+    pub fn shade_particles_in_air(&self, particles:&[f64], lights:&[f64], origin:&[f64], body_radius:f64,
+        sun:&[f64], sun_intensity:f64, air:&[f64]) -> Result<Vec<f64>,String> {
+        let atmosphere = match air {
+            [] => None,
+            [thickness_scale,density] => Some(SmokeAtmosphere {thickness_scale:*thickness_scale,density:*density}),
+            _ => return Err("Invalid smoke atmosphere ABI".into()),
+        };
         if particles.len()%9!=0||particles.len()>512*9||lights.len()%12!=0||lights.len()>8*12
             ||origin.len()!=3||sun.len()!=3 {return Err("Invalid smoke lighting ABI".into());}
         let mut input=Vec::new();
@@ -76,7 +85,7 @@ impl RocketPlumeState {
             if l[11]!=0. {return Err("Invalid smoke light padding".into());}
             sources.push(PlumeLight{p0:[l[0],l[1],l[2]],radius:l[3],p1:[l[4],l[5],l[6]],emission:l[7],color:[l[8],l[9],l[10]]});
         }
-        let shaded=shade_smoke_particles(&input,&sources,origin.try_into().unwrap(),body_radius,sun.try_into().unwrap(),sun_intensity)?;
+        let shaded=shade_smoke_particles_in_air(&input,&sources,origin.try_into().unwrap(),body_radius,sun.try_into().unwrap(),sun_intensity,atmosphere)?;
         let mut out=Vec::new();
         for p in shaded{out.extend(p.position);out.push(p.radius);out.extend(p.color);out.push(p.opacity);out.push(if p.smoke {1.}else{0.});}
         Ok(out)
