@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Frame cost measurement: ../../docs/regional-frame-cost-2026-11-10.md. Per-frame
+CPU maps/disk writes can leave the GPU underloaded: four excluded warmup pairs
+did NOT settle the paced sample. Queued frozen128frames/terrain has separate
+timestamp readbacks and only final image copy. Keep48 retained pairs, P90 and
+first/last-half drift; not ordinary-game FPS. Validate raw nested timestamps,
+retain failure metadata before assertions, and measure leaf-profiler overhead.
+
 Selected regional GPU: ../../docs/regional-selected-gpu-release-2026-11-10.md.
 The480s selected full A/B job FAILED; do not rerun its unchanged heavy Solar.
 Selected-only33.158s job compares42buffers to pinned prior full GPU output,

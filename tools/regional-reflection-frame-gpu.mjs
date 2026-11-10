@@ -9,6 +9,7 @@ import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mj
 import {assertRegionalReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
 import {loadRegionalSourceHost} from './helpers/regional-source-root.mjs';
 import {loadRegionalReferenceCapture} from './helpers/regional-reference-capture.mjs';
+import {decodeRegionalProfileTicks} from './helpers/regional-profile.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
@@ -55,7 +56,10 @@ async function run(dawn,destination){
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);context.GPUBufferUsage=GPUBufferUsage;
   for(const name of ['glass-transport-plan.js','webgpu-glass-transport.js'])
     vm.runInNewContext(await readFile(join(sourceRoot,'rhi',name),'utf8'),context);
-  const errors=[],compiles=[],records=[],witnesses=[],controls=[];
+  const errors=[],compiles=[],records=[],witnesses=[],controls=[],profiles=[];
+  const profileFrames=process.env.AIR_REGIONAL_PROFILE==='1';
+  const profileLeaves=process.env.AIR_REGIONAL_PROFILE_LEAVES==='specular';
+  const queuedProfile=process.env.AIR_REGIONAL_QUEUED_PROFILE==='1',queuedProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     const device=await adapter.requestDevice({requiredFeatures:['timestamp-query'],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
@@ -122,36 +126,58 @@ async function run(dawn,destination){
           const stages=role==='direct'?h.manifest.DIRECT_TRANSPORT_STAGES:h.manifest.getSpecularTransportStages(params);
           const pipelines={};for(const stage of stages)pipelines[stage.id]=await compile(name+'-'+stage.id,desc[role].files[stage.file],pl[role+(stage.readonly?'read':'write')],role+'Main');
           b[role]={...makeOwner(desc[role],role,stages),pipelines,stages};await save(name+'-'+role+'-manifest.json',desc[role].manifest);
-        }banks[name]=b;
+        }
+        if(profileLeaves){
+          context.location={search:'?framePerf=1&gpuPassPerf=1&gpuStagePerf=specular'};
+          try{b.specularProfile={...makeOwner(desc.specular,'specular',b.specular.stages),
+            pipelines:b.specular.pipelines,stages:b.specular.stages};}
+          finally{delete context.location;}
+        }
+        banks[name]=b;
       }
       const reads=new Map([...targets].map(([binding])=>[binding,buffer(N*(binding===0?16:8),GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)]));
       const poison=buffer(new Uint16Array(N*4).fill(0x7e00),GPUBufferUsage.COPY_SRC);
-      const qs=own(device.createQuerySet({type:'timestamp',count:2})),resolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
-      const encodePass=(encoder,pipeline,group)=>{const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
-      const capture=async(name,{off=false,omit=null,tiled=false}={})=>{
+      const qs=own(device.createQuerySet({type:'timestamp',count:32})),resolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(256,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+      const encodePass=(encoder,pipeline,group,label)=>{const pass=encoder.beginComputePass({label});pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
+      const capture=async(name,{off=false,omit=null,tiled=false,profile=false,deferRead=false,readImages=true}={})=>{
         const b=banks[name];frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
         const encoder=device.createCommandEncoder();
-        for(const binding of [5,9])encoder.copyBufferToTexture({buffer:poison,bytesPerRow:W*8},{texture:targets.get(binding)},[W,H]);
+        const stages=[];let nextQuery=2;
+        const timed=profile?{beginComputePass(descriptor={}){
+          assert.ok(nextQuery+1<32,'Unexpected profiling pass count');
+          const first=nextQuery;nextQuery+=2;
+          stages.push({name:descriptor.label,begin:first,end:first+1});
+          return encoder.beginComputePass({...descriptor,timestampWrites:{querySet:qs,
+            beginningOfPassWriteIndex:first,endOfPassWriteIndex:first+1}});
+        }}:encoder;
+        if(!deferRead)for(const binding of [5,9])encoder.copyBufferToTexture({buffer:poison,bytesPerRow:W*8},{texture:targets.get(binding)},[W,H]);
         const start=encoder.beginComputePass({timestampWrites:{querySet:qs,beginningOfPassWriteIndex:0}});start.end();
-        if(!off&&!omit&&!tiled){encodePass(encoder,b.primary,io.primary.group);
-          b.direct.owner.beginFrame();b.direct.owner.encode(encoder,b.direct.pipelines,sceneGroup,io.shade.group,W,H,0);}
-        const spec=b.specular;let memory=spec;
+        if(!off&&!omit&&!tiled){encodePass(timed,b.primary,io.primary.group,'primary');
+          b.direct.owner.beginFrame();b.direct.owner.encode(timed,b.direct.pipelines,sceneGroup,io.shade.group,W,H,0);}
+        const spec=b.specular;let memory=profile&&b.specularProfile?b.specularProfile:spec;
         if(tiled)memory=makeOwner(descriptions[name].specular,'specular',spec.stages,128);
         if(omit)memory=makeOwner(descriptions[name].specular,'specular',spec.stages.filter(s=>s.id!==omit));
         const owner=memory.owner;
         // Poison only the owner actually being encoded. The ordinary owner has
         // full-view 256 capacity, allowing complete reflection-witness readback.
-        encoder.copyBufferToBuffer(memory.poison,0,memory.scratch,0,memory.scratch.size);
-        owner.beginFrame();owner.encode(encoder,spec.pipelines,sceneGroup,io.specular.group,W,H,0);
-        if(!omit)encodePass(encoder,b.atmosphere,io.atmosphere.group);
+        if(!deferRead)encoder.copyBufferToBuffer(memory.poison,0,memory.scratch,0,memory.scratch.size);
+        owner.beginFrame();owner.encode(timed,spec.pipelines,sceneGroup,io.specular.group,W,H,0);
+        if(!omit)encodePass(timed,b.atmosphere,io.atmosphere.group,'atmosphere');
         const end=encoder.beginComputePass({timestampWrites:{querySet:qs,endOfPassWriteIndex:1}});end.end();
-        const bindings=omit?[9]:off||tiled?[5,9]:[0,1,2,3,4,5,9];
+        const bindings=!readImages?[]:omit?[9]:off||tiled?[5,9]:[0,1,2,3,4,5,9];
         for(const binding of bindings)encoder.copyTextureToBuffer({texture:targets.get(binding)},
           {buffer:reads.get(binding),bytesPerRow:W*(binding===0?16:8)},[W,H]);
-        if(!off&&!tiled&&!omit)encoder.copyBufferToBuffer(spec.scratch,0,spec.read,0,spec.scratch.size);
-        encoder.resolveQuerySet(qs,0,2,resolve,0);encoder.copyBufferToBuffer(resolve,0,ticks,0,16);
-        device.queue.submit([encoder.finish()]);const result={};for(const binding of bindings)result[binding]=await mapped(reads.get(binding));
-        result.ticks=await mapped(ticks);if(!off&&!tiled&&!omit)result.scratch=await mapped(spec.read);return result;
+        if(readImages&&!off&&!tiled&&!omit)encoder.copyBufferToBuffer(memory.scratch,0,memory.read,0,memory.scratch.size);
+        const queryCount=profile?nextQuery:2;
+        const tickRead=deferRead?buffer(queryCount*8,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ):ticks;
+        encoder.resolveQuerySet(qs,0,queryCount,resolve,0);encoder.copyBufferToBuffer(resolve,0,tickRead,0,queryCount*8);
+        device.queue.submit([encoder.finish()]);
+        const read=async()=>{
+          const result={};for(const binding of bindings)result[binding]=await mapped(reads.get(binding));
+          result.ticks=Buffer.from((await mapped(tickRead)).subarray(0,queryCount*8));result.stages=stages;
+          if(readImages&&!off&&!tiled&&!omit)result.scratch=await mapped(memory.read);return result;
+        };
+        return deferRead?{read}:read();
       };
       for(const terrain of ['resident','relief-only']){
         const terrainBytes=terrain==='resident'?scene.terrain:new Float32Array(scene.terrain.length);
@@ -186,6 +212,40 @@ async function run(dawn,destination){
             witnesses.push({terrain,name,spheres,active,hits,misses,fineHits});
           }
         }
+        if(profileFrames)for(let sample=0;sample<20;sample++)for(const profile of sample%2?[true,false]:[false,true]){
+          const data=await capture('regional-v1',{profile});
+          const file=`profile-${terrain}-${sample}-${profile?'stages':'grouped'}.bin`;
+          await save(file,data.ticks);
+          const metadata={terrain,sample,warmup:sample<4,profile,file};
+          await writeFile(join(out,'profile-progress.json'),JSON.stringify([...profiles,{...metadata,stages:data.stages,pending:true}]));
+          profiles.push({...metadata,...decodeRegionalProfileTicks(data.ticks,data.stages)});
+          await writeFile(join(out,'profile-progress.json'),JSON.stringify(profiles));
+          for(const binding of [0,1,2,3,4,5,9]){
+            if(!data[binding].equals(reference[binding]))await save(`failure-${terrain}-${sample}-${profile}-${binding}.bin`,data[binding]);
+            assert.deepEqual(data[binding],reference[binding]);
+          }
+        }
+        if(queuedProfile){
+          const pending=[];
+          for(let sample=0;sample<64;sample++)for(const profile of sample%2?[true,false]:[false,true]){
+            const metadata={terrain,sample,warmup:sample<16,profile,
+              file:`queued-profile-${terrain}-${sample}-${profile?'stages':'grouped'}.bin`};
+            const result=await capture('regional-v1',{profile,deferRead:true,readImages:sample===63&&!profile});
+            pending.push({...metadata,result});
+          }
+          await device.queue.onSubmittedWorkDone();
+          for(const {result,...metadata}of pending){
+            const data=await result.read();await save(metadata.file,data.ticks);
+            await writeFile(join(out,'queued-profile-progress.json'),JSON.stringify([...queuedProfiles,
+              {...metadata,stages:data.stages,pending:true}]));
+            queuedProfiles.push({...metadata,...decodeRegionalProfileTicks(data.ticks,data.stages)});
+            await writeFile(join(out,'queued-profile-progress.json'),JSON.stringify(queuedProfiles));
+            if(metadata.sample===63&&!metadata.profile)for(const binding of [0,1,2,3,4,5,9]){
+              await save(`queued-final-${terrain}-${binding}.bin`,data[binding]);
+              assert.deepEqual(data[binding],reference[binding]);
+            }
+          }
+        }
         const on=await capture('regional-v1'),off=await capture('regional-v1',{off:true});
         let difference=0;for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on[9].readUInt16LE(i*8+c*2)!==off[9].readUInt16LE(i*8+c*2))difference++;
         assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
@@ -195,6 +255,8 @@ async function run(dawn,destination){
           await save(terrain+'-omit-'+omit+'.bin',data[9]);controls.push({terrain,kind:'omit',stage:omit,rejected:true});
         }
       }
+      if(profileFrames)await save('profile.json',profiles);
+      if(queuedProfile)await save('queued-profile.json',queuedProfiles);
       assert.equal(await device.popErrorScope(),null);scoped=false;assert.deepEqual(errors,[]);
     }finally{
       await device.queue.onSubmittedWorkDone();for(const owner of owners)owner.dispose();

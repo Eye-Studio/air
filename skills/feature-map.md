@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Current source cost: docs/regional-frame-cost-2026-11-10.md. Paced timing was
+not stationary even after4warmups; queued frozen profiling retains48pairs and
+raw nested timestamps. Resident2.425ms/P902.818ms at256x192, NOT gameFPS.
+No production renderer change or deployment. Representative camera/size NEXT.
+
 Coarse startup mapping: docs/regional-coarse-startup-2026-11-10.md. Browser
 ordinary policy reuses regional-v1 for strict overview data; world selector and
 shader source unchanged. Fine errors propagate, not silent coarse fallback.

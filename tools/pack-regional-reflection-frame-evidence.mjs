@@ -10,6 +10,7 @@ import {summarizeRegionalReflection} from './helpers/regional-reflection-witness
 import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mjs';
 import {verifyRegionalHostEvidence} from './helpers/regional-host-evidence.mjs';
 import {loadRegionalReferenceCapture} from './helpers/regional-reference-capture.mjs';
+import {summarizeRegionalProfile} from './helpers/regional-profile.mjs';
 
 const [input,destination]=process.argv.slice(2);assert.ok(input&&destination);
 const root=resolve(input),out=resolve(destination),entries={};
@@ -100,7 +101,12 @@ for(const terrain of ['resident','relief-only']){
   costs.push({terrain,fullMedianMs:frozen?null:median(report.records.filter(r=>r.terrain===terrain&&r.name==='full').map(r=>r.gpuMs)),
     regionalMedianMs:median(report.records.filter(r=>r.terrain===terrain&&r.name==='regional-v1').map(r=>r.gpuMs))});
 }
-const summary={scope:report.scope,reference:report.reference??null,primaryAndHdrBuffersCompared:frozen?42:84,witnesses,costs,controls,
+const profile=get('profile.json')?await summarizeRegionalProfile(JSON.parse(get('profile.json')),async file=>get(file)):null;
+const queuedProfile=get('queued-profile.json')?await summarizeRegionalProfile(JSON.parse(get('queued-profile.json')),
+  async file=>get(file),{samples:64,warmup:16,prefix:'queued-profile'}):null;
+if(queuedProfile)for(const terrain of ['resident','relief-only'])for(const binding of [0,1,2,3,4,5,9])
+  assert.deepEqual(get(`queued-final-${terrain}-${binding}.bin`),frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-full-0-${binding}.bin`));
+const summary={scope:report.scope,reference:report.reference??null,profile,queuedProfile,primaryAndHdrBuffersCompared:frozen?42:84,witnesses,costs,controls,
   limits:['Three samples with other Chrome load; not steady-state/FPS acceptance','No actor/real texture atlas/glass/glossy/post/presentation',
     'Tile-reuse equality asserted by the executed child, but separate tiled readbacks were not retained','Not native-window or ordinary browser activation']};
 entries['summary.json']=Buffer.from(JSON.stringify(summary,null,2));

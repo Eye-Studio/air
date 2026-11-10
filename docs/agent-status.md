@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Frame Cost Attribution: Paced Bias Found, Queued Profile Verified
+
+Latest docs/regional-frame-cost-2026-11-10.md. Tools-only profiling, actual
+selectedf6d511377 sources/contracts,256x192 Earthfine,3342reflectivepixels.
+No actor/atlas/post/present; NOTordinarygameFPS. Public/localf6d511377 unchanged;
+no deploy, Chrome/tabs/processes untouched. Root tracked engine code unchanged.
+
+Three sequential ownedjobs terminal0:13344/27171 27.066s grouped,27184/98434
+26.796s pacedleaves,5404/43752 27.149s queuedleaves. Paced4warmups insufficient:
+residentmedian3.801/P9010.224ms, drift4.456->3.539ms. NOcold-to-warm speedupclaim.
+Queued128frames/terrain,64balancedpairs/16predeclaredexcluded/48retained eachmode;
+per-frame unique tickreadbacks, finalimagecopyonly, no per-framepoison inqueue.
+Residentgrouped2.425ms/P902.818,halvesboth2.425;unmasked2.097/P902.556.
+LeafmediansExpand.393/Solar.328/local.262/atmo.524ms, notadditive; observed65.536us
+quantization.42initial+14queuedfinalbuffers exact to pinnedpriorfullreference;
+256raw timingrows, intermediatequeued images NOT retained/compared individually.
+GPUerrors0;14focusedPASS inclrawtimestamp/badschedule/metadata controls.
+
+Trackedleaf archive14426578B SHA950afdeb98043e0c550fb189c1988dd71d32764e04e9898b55423e8e670b8197;
+queued14488385B SHA9539f9333aa61d0ddaa7de6f6b6b826a02f37e5e5dc28c54698fee075c7ebe15.
+Helperregional-profile decodes rawintervals and validates tail/warmup/schema.
+Kierkegaard reviewclosed: rawvalidation+incrementalfailurepersistence fixed.
+No fullsuite/nativecheck rerun claim; shader source and game runtime unchanged.
+
+NEXT representative ordinarycamera+render-size cost, not another identical tiny
+fixture. Read olderordinarycost/closedcandidate decisions before shaderchanges;
+controlled v1fixture not v3ordinaryworld/city acceptance. Fullgoal ACTIVE/allgates.
+
 ## Coarse Startup Released: Public And Local f6d511377 Verified
 
 Latest docs/regional-coarse-startup-2026-11-10.md. Ordinary dry-Earth strict
