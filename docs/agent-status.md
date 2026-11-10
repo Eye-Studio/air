@@ -1,5 +1,33 @@
 # Current Agent Handoff
 
+## Actual Point Profile And Rejected Statistics Promotion
+
+Latest docs/actual-point-cost-2026-11-10.md; original broader goal ACTIVE.
+Real bounded HTTPS point-fetch port now feeds shared world loader: actualv3/
+single-point-v3/fusionON,4m/cells256.512x320 initialcore17.760ms, notgameFPS.
+Oldv1fallback5.472ms is DIFFERENTdata, notpairedoptimization. Rootfinalpre-A/B
+Node6635/6597PASS38skip0fail134.654s. Exact guarded historical helper inverse
+preserves old source pins. Earlier finaltest handle is terminal, no rerun needed.
+
+Candidate6.24MB4x4statistics GPUtrailer retains strictCPUlogicalpackets and all
+ray/boundformulae.729fieldqueries exact/576mutatedwords prove realcacheuse.
+Fulloriginal/cachechild11968/session75333 terminal0/176.392s:112buffers exact,
+but15.368->17.039ms resident and15.008->16.712ms relief-only, REJECTED slower.
+One narrower no-Solarchild16812/session89836 terminal0/121.381s:112buffersexact,
+15.466->14.615ms(-5.51%) and15.073->14.352ms(-4.78%). Bothcases>=5% costgate
+stillFAIL. DoNOTpromote/repeatunchanged. Pack/verifier authenticates512ticks/
+sourcepairs perrun; two24MBarchivesin docs/evidence/point-stats{,-no-solar}-frame-ab-20261110.
+No rendererdefault/native/window/browserFPS claim. Runtime/publicf6d511377unchanged.
+
+Latestdaystarsreport remainsOPEN: docs/stellar-radiometry-2026-11-10.md followup.
+Public/localbuildinfos current;8stellarchecksPASS; sourceauditEpicurus foundno
+ordinaryboot/preview/rawstarbypass, thenclosed. Dormant shaders/webgpu.js facade
+isNOTactivegamepath; doNOTfixitandclaimuserbugsolved. Needactualscene/frame/
+settings/loadedrevision to reproduce. Chrome/tabs NEVERtouched, userforbids.
+Cursorbreaker remainsclosed; no paidretry. AllGPU/workerhandles terminal.
+FinalcompleteNode session76760 terminal0:6638tests/6600PASS38skip0fail140.214s.
+NoCargo/nativegeneration thisturn; no browseractivationorFPS acceptance.
+
 ## Larger Camera Profile: Actual Point-Service Port Is Next
 
 Latest docs/ordinary-regional-frame-cost-2026-11-10.md. No live Chrome read

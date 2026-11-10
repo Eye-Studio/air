@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual point cost/rejected cache: ../../docs/actual-point-cost-2026-11-10.md.
+Realv3 point/fusion input differs from earlier v1fallback. Exact4x4statistics
+trailer made Solar slower; fullcache REJECTED. CanonicalSolar-preserving mode
+gains5.51/4.78% in frozen cores only, below BOTHcases5% gate; not runtime/default.
+Do not compare different-run17.760ms to later paired timings as an optimization.
+
 Primary/Sun storage pass: ../../docs/direct-query-storage-2026-11-10.md. Whole
 13query init replaced with8metadata writes; directional10reset removed. SKY
 13reset MUST remain for partial scatter; phase0 small-bodyorigin stillwritten.

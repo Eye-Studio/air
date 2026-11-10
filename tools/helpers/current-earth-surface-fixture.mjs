@@ -16,7 +16,8 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 /** Actual boot loader/mesh/house/packing paths, with a file-only host port.
  * Point service absence is explicit; never relabel the fallback as point detail.
  */
-export async function buildCurrentEarthSurfaceFixture() {
+export async function buildCurrentEarthSurfaceFixture({ pointFetch } = {}) {
+  if (pointFetch !== undefined && typeof pointFetch !== 'function') throw TypeError('Point fetch port required');
   const host = createEngineVmHost(), { context, window: apis } = host;
   loadEngineScripts(context, ['world.js', 'bodies.js', 'player.js', 'world/terrain-cell.js',
     'terrain/height-grid.js', 'terrain/runtime-patch.js', 'terrain/regional-stream.js', 'terrain/gpu-packet.js']);
@@ -32,7 +33,8 @@ export async function buildCurrentEarthSurfaceFixture() {
   const fineFetch = createAssetRootFetch(fineRoot);
   const finePrefix = '/assets/world/terrain/global/tiles-60s/';
   const fetchPort = async (url, init) => {
-    const response = await (url.startsWith(finePrefix)
+    const response = await (pointFetch && url.startsWith('/world-data/terrain-detail/copernicus-point-v1/')
+      ? pointFetch(url, init) : url.startsWith(finePrefix)
       ? fineFetch('/' + url.slice(finePrefix.length), init) : assetFetch(url, init));
     const bytes = new Uint8Array(await response.clone().arrayBuffer());
     requests.push({ url, status: response.status, bytes: bytes.length, sha256: sha(bytes) });
@@ -40,6 +42,7 @@ export async function buildCurrentEarthSurfaceFixture() {
   };
   const payload = await loadGlobalRelief({ radius: body.radius, detail: { lat, lon, point: true },
     fetch: fetchPort, crypto: webcrypto });
+  if (pointFetch) assert.ok(payload.relief.pointField, 'Requested real point service must supply point detail, not silent fallback');
   const patch = await createReliefTerrainPatch({ apis, body, relief: payload.relief, lat, lon });
   const { MAX_SPHERES: maxSpheres, PLAYER_INDEX: playerIndex } = apis.EngineWorld.constants;
   const scene = apis.EngineScene.createDefaultScene({ sceneMode: 'earth', spawnMode: 'surface',

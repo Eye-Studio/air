@@ -6,19 +6,28 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {buildIndirectPrimaryFrameFixture} from './helpers/indirect-primary-frame-fixture.mjs';
 import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mjs';
-import {assertRegionalReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
+import {assertRegionalReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,
+  selectReliefSourceCapability} from '../engine/terrain/relief-source-capability.mjs';
+import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
 import {loadRegionalSourceHost} from './helpers/regional-source-root.mjs';
 import {loadRegionalReferenceCapture} from './helpers/regional-reference-capture.mjs';
 import {decodeRegionalProfileTicks} from './helpers/regional-profile.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {appendPointLocalStatistics} from './research/point-local-statistics.mjs';
+import {usePointLocalStatistics} from './research/point-local-statistics-source.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
   const viewPreset=process.env.AIR_REGIONAL_VIEW;
   assert.ok(!viewPreset||['ordinary-overview','ordinary-close'].includes(viewPreset),'Known profile view required');
   const profileOnly=Boolean(viewPreset);
+  const pointOrigin=process.env.AIR_POINT_PROFILE_ORIGIN;
+  const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
+  const preserveSolar=process.env.AIR_POINT_STATS_NO_SOLAR==='1';
+  assert.ok(!preserveSolar||localStatistics,'Solar preservation requires the statistics comparison');
+  assert.ok(!pointOrigin||profileOnly,'Real point data requires an explicit camera profile');
   const frozen=process.env.AIR_REGIONAL_REFERENCE_CAPTURE
     ?await loadRegionalReferenceCapture(process.env.AIR_REGIONAL_REFERENCE_CAPTURE):null;
   assert.ok(!profileOnly||!frozen,'Different views cannot claim equality to the frozen doorway reference');
@@ -29,12 +38,21 @@ async function run(dawn,destination){
     await writeFile(join(out,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};
   };
   await save('source-root.json',provenance);
+  if(pointOrigin)await save('point-profile-origin.json',{origin:new URL(pointOrigin).origin,
+    scope:'Explicit LAN diagnostic fetch port; not browser residency'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data));
   const f=profileOnly?await (await import('./helpers/ordinary-earth-profile-fixture.mjs')).buildOrdinaryEarthProfileFixture({
-    preset:viewPreset==='ordinary-close'?'close':'overview'})
+    preset:viewPreset==='ordinary-close'?'close':'overview',pointFetch:pointOrigin?createPointProfileFetch(pointOrigin):undefined})
     :await buildIndirectPrimaryFrameFixture({width:256,height:192});
   const W=f.metadata.width,H=f.metadata.height,N=W*H;
-  const {scene,frame}=f;assertRegionalReliefPacket(scene.relief);
+  const {scene,frame}=f;
+  if(pointOrigin){
+    if(scene.relief[0]===3)assertSinglePointReliefPacket(scene.relief);else assertPointPairReliefPacket(scene.relief);
+  }else assertRegionalReliefPacket(scene.relief);
+  const activeCapability=pointOrigin?selectReliefSourceCapability(scene.relief,{adaptive:true}):'regional-v1';
+  assert.ok(!pointOrigin||['single-point-v3','point-pair-v3-v4'].includes(activeCapability),'Actual detailed schema required');
+  assert.ok(!localStatistics||(pointOrigin&&activeCapability==='single-point-v3'),
+    'Local statistics comparison requires actual single-point data');
   frame[15]=1;frame[17]=0;frame[18]=1;frame[63]=0;
   if(!profileOnly){frame.set([...frame.slice(4,7),4],32);frame.set([1,.8,.6,0],36);frame.set([...frame.slice(72,75),.75],92);}
   await save('fixture.json',f.metadata);await save('frame.bin',frame);await save('geometry.json',scene.geometry);
@@ -44,19 +62,29 @@ async function run(dawn,destination){
       ?new URL('../'+path,import.meta.url):join(sourceRoot,path)));
   const h=await loadRayTransport('specular'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   const params={...f.metadata.params,physicalIndirect:false,pointDiffuseSky:false,proPrimarySkyMiss:true,
-    cooperativeAtmosphere:false,reliefDirectionalBounds:true,solarParentDirectionalBounds:true};
+    cooperativeAtmosphere:false,reliefDirectionalBounds:true,solarParentDirectionalBounds:true,
+    ...(pointOrigin?{pointSampleFusion:activeCapability==='single-point-v3'}:{})};
   await save('params.json',params);
   if(frozen){
     assert.deepEqual(JSON.parse(frozen.get('params.json')),params);
     assert.deepEqual(frozen.get('frame.bin'),Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength));
     await save('reference.json',frozen.receipt);
   }
-  const descriptions=Object.fromEntries(['full','regional-v1'].map(cap=>{
-    const p={...params,reliefSourceCapability:cap};
+  const descriptions=Object.fromEntries(['full',activeCapability].map(cap=>{
+    const p={...params,reliefSourceCapability:cap,...(pointOrigin?{pointSampleFusion:cap==='single-point-v3'}:{})};
     return [cap,{primary:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'trace',p),'traceMain'),
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
   }));
+  const cachedName=activeCapability+'-local-statistics'+(preserveSolar?'-no-solar':'');
+  if(localStatistics){
+    const original=descriptions[activeCapability];
+    const transform=code=>usePointLocalStatistics(code,h.builder.functionRange);
+    const graph=value=>({...value,files:Object.fromEntries(Object.entries(value.files).map(([key,code])=>
+      [key,preserveSolar&&key==='specular-solar-lighting.wgsl'?code:transform(code)]))});
+    descriptions[cachedName]={primary:transform(original.primary),atmosphere:transform(original.atmosphere),
+      direct:graph(original.direct),specular:graph(original.specular)};
+  }
   const context={window:h.window,URLSearchParams};
   vm.runInNewContext(await readFile(join(sourceRoot,'rhi/webgpu-pro-pipelines.js'),'utf8'),context);
   const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();await save('contracts.json',contracts);
@@ -103,6 +131,15 @@ async function run(dawn,destination){
       const sampler=device.createSampler({minFilter:'linear',magFilter:'linear'}),sceneLayout=device.createBindGroupLayout({entries:contracts.sceneLayout});
       const sceneGroup=device.createBindGroup({layout:sceneLayout,entries:contracts.sceneLayout.map(e=>({binding:e.binding,
         resource:e.buffer?{buffer:sceneBuffers.get(e.binding)}:e.binding===2?sampler:dummy.createView()}))});
+      let cachedGroup;
+      if(localStatistics){
+        const payload=appendPointLocalStatistics(scene.relief);
+        await save('local-statistics-payload.json',{logicalFloatCount:payload.logicalFloatCount,
+          bytes:payload.bytes,gpuBytes:payload.gpuPacket.byteLength});
+        const cachedBuffer=buffer(payload.gpuPacket,GPUBufferUsage.STORAGE);
+        cachedGroup=device.createBindGroup({layout:sceneLayout,entries:contracts.sceneLayout.map(e=>({binding:e.binding,
+          resource:e.buffer?{buffer:e.binding===18?cachedBuffer:sceneBuffers.get(e.binding)}:e.binding===2?sampler:dummy.createView()}))});
+      }
       const targets=new Map([0,1,2,3,4,5,8,9].map(binding=>[binding,own(device.createTexture({size:[W,H],
         format:binding===0?'rgba32float':'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC|GPUTextureUsage.COPY_DST}))]));
       const io={};for(const role of ['primary','shade','specular','atmosphere']){
@@ -145,9 +182,10 @@ async function run(dawn,destination){
       const reads=new Map([...targets].map(([binding])=>[binding,buffer(N*(binding===0?16:8),GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)]));
       const poison=buffer(new Uint16Array(N*4).fill(0x7e00),GPUBufferUsage.COPY_SRC);
       const qs=own(device.createQuerySet({type:'timestamp',count:128})),resolve=buffer(1024,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(1024,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
-      const encodePass=(encoder,pipeline,group,label)=>{const pass=encoder.beginComputePass({label});pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
+      const encodePass=(encoder,pipeline,group,label,sceneBinding)=>{const pass=encoder.beginComputePass({label});pass.setPipeline(pipeline);pass.setBindGroup(0,sceneBinding);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
       const capture=async(name,{off=false,omit=null,tiled=false,profile=false,deferRead=false,readImages=true}={})=>{
-        const b=banks[name];frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
+        const b=banks[name],sceneBinding=name===cachedName?cachedGroup:sceneGroup;
+        frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
         const encoder=device.createCommandEncoder();
         const stages=[];let nextQuery=2;
         const timed=profile?{beginComputePass(descriptor={}){
@@ -159,8 +197,8 @@ async function run(dawn,destination){
         }}:encoder;
         if(!deferRead)for(const binding of [5,9])encoder.copyBufferToTexture({buffer:poison,bytesPerRow:W*8},{texture:targets.get(binding)},[W,H]);
         const start=encoder.beginComputePass({timestampWrites:{querySet:qs,beginningOfPassWriteIndex:0}});start.end();
-        if(!off&&!omit&&!tiled){encodePass(timed,b.primary,io.primary.group,'primary');
-          b.direct.owner.beginFrame();b.direct.owner.encode(timed,b.direct.pipelines,sceneGroup,io.shade.group,W,H,0);}
+        if(!off&&!omit&&!tiled){encodePass(timed,b.primary,io.primary.group,'primary',sceneBinding);
+          b.direct.owner.beginFrame();b.direct.owner.encode(timed,b.direct.pipelines,sceneBinding,io.shade.group,W,H,0);}
         const spec=b.specular;let memory=profile&&b.specularProfile?b.specularProfile:spec;
         if(tiled)memory=makeOwner(descriptions[name].specular,'specular',spec.stages,128);
         if(omit)memory=makeOwner(descriptions[name].specular,'specular',spec.stages.filter(s=>s.id!==omit));
@@ -168,8 +206,8 @@ async function run(dawn,destination){
         // Poison only the owner actually being encoded. The ordinary owner has
         // full-view 256 capacity, allowing complete reflection-witness readback.
         if(!deferRead)encoder.copyBufferToBuffer(memory.poison,0,memory.scratch,0,memory.scratch.size);
-        owner.beginFrame();owner.encode(timed,spec.pipelines,sceneGroup,io.specular.group,W,H,0);
-        if(!omit)encodePass(timed,b.atmosphere,io.atmosphere.group,'atmosphere');
+        owner.beginFrame();owner.encode(timed,spec.pipelines,sceneBinding,io.specular.group,W,H,0);
+        if(!omit)encodePass(timed,b.atmosphere,io.atmosphere.group,'atmosphere',sceneBinding);
         const end=encoder.beginComputePass({timestampWrites:{querySet:qs,endOfPassWriteIndex:1}});end.end();
         const bindings=!readImages?[]:omit?[9]:off||tiled?[5,9]:[0,1,2,3,4,5,9];
         for(const binding of bindings)encoder.copyTextureToBuffer({texture:targets.get(binding)},
@@ -191,7 +229,9 @@ async function run(dawn,destination){
         device.queue.writeBuffer(sceneBuffers.get(16),0,terrainBytes);await save(terrain+'-terrain.bin',terrainBytes);
         let reference=frozen?Object.fromEntries([0,1,2,3,4,5,9].map(binding=>
           [binding,frozen.get(`${terrain}-full-0-${binding}.bin`)])):null;
-        for(let sample=0;sample<3;sample++)for(const name of frozen||profileOnly?['regional-v1']:sample%2?['regional-v1','full']:['full','regional-v1']){
+        for(let sample=0;sample<3;sample++)for(const name of localStatistics
+          ?(sample%2?[cachedName,activeCapability]:[activeCapability,cachedName])
+          :frozen||profileOnly?[activeCapability]:sample%2?[activeCapability,'full']:['full',activeCapability]){
           await progress({phase:'frame',terrain,name,sample});const data=await capture(name);
           for(const binding of [0,1,2,3,4,5,9]){
             for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?data[binding].readFloatLE(i*4):decodeHalf(data[binding].readUInt16LE(i*2))),
@@ -228,7 +268,7 @@ async function run(dawn,destination){
           }
         }
         if(profileFrames)for(let sample=0;sample<20;sample++)for(const profile of sample%2?[true,false]:[false,true]){
-          const data=await capture('regional-v1',{profile});
+          const data=await capture(activeCapability,{profile});
           const file=`profile-${terrain}-${sample}-${profile?'stages':'grouped'}.bin`;
           await save(file,data.ticks);
           const metadata={terrain,sample,warmup:sample<4,profile,file};
@@ -242,10 +282,12 @@ async function run(dawn,destination){
         }
         if(queuedProfile){
           const pending=[];
-          for(let sample=0;sample<64;sample++)for(const profile of sample%2?[true,false]:[false,true]){
-            const metadata={terrain,sample,warmup:sample<16,profile,
-              file:`queued-profile-${terrain}-${sample}-${profile?'stages':'grouped'}.bin`};
-            const result=await capture('regional-v1',{profile,deferRead:true,readImages:sample===63&&!profile});
+          for(let sample=0;sample<64;sample++)for(const name of localStatistics
+            ?(sample%2?[cachedName,activeCapability]:[activeCapability,cachedName]):[activeCapability])
+          for(const profile of sample%2?[true,false]:[false,true]){
+            const metadata={terrain,sample,warmup:sample<16,profile,...(localStatistics?{variant:name}:{}),
+              file:`queued-profile-${terrain}-${sample}-${localStatistics?name+'-':''}${profile?'stages':'grouped'}.bin`};
+            const result=await capture(name,{profile,deferRead:true,readImages:sample===63&&!profile});
             pending.push({...metadata,result});
           }
           await device.queue.onSubmittedWorkDone();
@@ -256,17 +298,17 @@ async function run(dawn,destination){
             queuedProfiles.push({...metadata,...decodeRegionalProfileTicks(data.ticks,data.stages)});
             await writeFile(join(out,'queued-profile-progress.json'),JSON.stringify(queuedProfiles));
             if(metadata.sample===63&&!metadata.profile)for(const binding of [0,1,2,3,4,5,9]){
-              await save(`queued-final-${terrain}-${binding}.bin`,data[binding]);
+              await save(`queued-final-${terrain}-${localStatistics?metadata.variant+'-':''}${binding}.bin`,data[binding]);
               assert.deepEqual(data[binding],reference[binding]);
             }
           }
         }
-        const on=await capture('regional-v1'),off=await capture('regional-v1',{off:true});
+        const on=await capture(activeCapability),off=await capture(activeCapability,{off:true});
         let difference=0;for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on[9].readUInt16LE(i*8+c*2)!==off[9].readUInt16LE(i*8+c*2))difference++;
         assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
-        const tiled=await capture('regional-v1',{tiled:true});assert.deepEqual(tiled[9],on[9]);assert.deepEqual(tiled[5],on[5]);
+        const tiled=await capture(activeCapability,{tiled:true});assert.deepEqual(tiled[9],on[9]);assert.deepEqual(tiled[5],on[5]);
         for(const omit of ['specularExpand','specularLighting','specularSolarLighting','specularCompose']){
-          const data=await capture('regional-v1',{omit});
+          const data=await capture(activeCapability,{omit});
           await save(terrain+'-omit-'+omit+'.bin',data[9]);
           const inactiveLocal=profileOnly&&omit==='specularLighting'&&frame[35]===0&&!params.lineLighting;
           if(!inactiveLocal)assert.notDeepEqual(data[9],on[9],omit+' must not pass');
@@ -283,8 +325,9 @@ async function run(dawn,destination){
       resources.reverse().forEach(r=>r.destroy());closing=true;device.destroy();await lost;
     }
   });
-  await save('report.json',{passed:true,width:W,height:H,profileOnly,records,witnesses,controls,compiles,errors,pins,reference:frozen?.receipt??null,
-    scope:'Actual Earth fine-v1 primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS'});
+  await save('report.json',{passed:true,width:W,height:H,profileOnly,sourceCapability:activeCapability,
+    records,witnesses,controls,compiles,errors,pins,reference:frozen?.receipt??null,
+    scope:`Actual Earth ${activeCapability} primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS`});
   console.log(JSON.stringify({passed:true,records,witnesses,controls,compiles}));
 }
 const [dawn,destination,child]=process.argv.slice(2);

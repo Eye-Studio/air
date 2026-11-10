@@ -8,6 +8,7 @@ import {summarizeIndirectPrimaryWitnesses} from '../tools/helpers/indirect-prima
 import {packControlledSceneGeometry} from '../tools/helpers/controlled-scene-buffers.mjs';
 import {decodeHalf} from '../tools/dof-prefilter-gpu.mjs';
 import {restorePreBorrowedSkyOwner} from './helpers/indirect-owner-source-revision.mjs';
+import {restorePrePointProfileFixture} from './helpers/point-profile-source-revision.mjs';
 
 const root=new URL('../docs/evidence/indirect-primary-frame-20261109/',import.meta.url);
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -60,6 +61,8 @@ test('retained primary full-frame evidence authenticates per-frame poison covera
     'engine/render/indirect-continuation-plan.mjs','shaders/webgpu/indirect-sky-continuation.mjs'])
     assert.equal(text(f['source-'+path.replaceAll('/','__')]),path==='rhi/webgpu-indirect-continuation.mjs'
       ?restorePreBorrowedSkyOwner(readFileSync(new URL('../'+path,import.meta.url)))
+      :path==='tools/helpers/indirect-primary-frame-fixture.mjs'
+        ?restorePrePointProfileFixture(readFileSync(new URL('../'+path,import.meta.url)))
       :text(readFileSync(new URL('../'+path,import.meta.url))),path);
   assert.match(text(f['source-tools__indirect-primary-frame-gpu.mjs']),/fill\(0x7e00\)/);
   assert.equal(r.after.liveTickets,0);assert.equal(r.after.slots,0);assert.equal(r.before.busySlots,0);

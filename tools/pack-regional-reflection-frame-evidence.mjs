@@ -11,6 +11,7 @@ import {packControlledSceneGeometry} from './helpers/controlled-scene-buffers.mj
 import {verifyRegionalHostEvidence} from './helpers/regional-host-evidence.mjs';
 import {loadRegionalReferenceCapture} from './helpers/regional-reference-capture.mjs';
 import {summarizeRegionalProfile} from './helpers/regional-profile.mjs';
+import {selectReliefSourceCapability} from '../engine/terrain/relief-source-capability.mjs';
 
 const [input,destination]=process.argv.slice(2);assert.ok(input&&destination);
 const root=resolve(input),out=resolve(destination),entries={};
@@ -21,8 +22,10 @@ assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.de
 const frozen=report.reference?await loadRegionalReferenceCapture(process.env.AIR_REGIONAL_REFERENCE_CAPTURE):null;
 if(frozen)assert.deepEqual(report.reference,frozen.receipt);
 const profileOnly=report.profileOnly===true;
+const activeCapability=report.sourceCapability??'regional-v1';
+assert.ok(['regional-v1','single-point-v3','point-pair-v3-v4'].includes(activeCapability));
 assert.ok(!profileOnly||!frozen);
-const names=frozen||profileOnly?['regional-v1']:['full','regional-v1'];
+const names=frozen||profileOnly?[activeCapability]:['full',activeCapability];
 assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);assert.equal(report.records.length,frozen||profileOnly?6:12);
 for(const [name,pin]of Object.entries(report.pins)){
   assert.ok(name&&!name.includes('/')&&!name.includes('\\')&&!name.includes('..'));
@@ -31,6 +34,7 @@ for(const [name,pin]of Object.entries(report.pins)){
 const get=name=>entries['probe/'+name],rawFrame=get('frame.bin'),rawRelief=get('scene-18.bin');
 const frame=new Float32Array(rawFrame.buffer,rawFrame.byteOffset,rawFrame.length/4);
 const relief=new Float32Array(rawRelief.buffer,rawRelief.byteOffset,rawRelief.length/4);
+if(report.sourceCapability)assert.equal(selectReliefSourceCapability(relief,{adaptive:true}),activeCapability);
 const W=report.width??256,H=report.height??192,N=W*H;
 assert.ok([256,512].includes(W)&&[192,320].includes(H));
 assert.equal(frame[0],W);assert.equal(frame[1],H);assert.equal(frame[15],1);assert.equal(frame[17],0);
@@ -75,7 +79,7 @@ for(const terrain of ['resident','relief-only']){
         const bytes=get(`${terrain}-${name}-${sample}-${binding}.bin`);
         assert.equal(bytes.length,N*(binding===0?16:8));
         for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?bytes.readFloatLE(i*4):decodeHalf(bytes.readUInt16LE(i*2))));
-        assert.deepEqual(bytes,frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-${profileOnly?'regional-v1':'full'}-0-${binding}.bin`));
+        assert.deepEqual(bytes,frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-${profileOnly?activeCapability:'full'}-0-${binding}.bin`));
       }
       const tick=get(`${terrain}-${name}-${sample}-ticks.bin`),ms=Number(tick.readBigUInt64LE(8)-tick.readBigUInt64LE(0))/1e6;
       assert.ok(ms>0&&Number.isFinite(ms));
@@ -100,7 +104,7 @@ for(const terrain of ['resident','relief-only']){
     if(terrain==='relief-only')assert.ok(fineSupportHits>10);
     witnesses.push({terrain,name,...derived});
   }
-  const on=get(`${terrain}-regional-v1-0-9.bin`),off=get(terrain+'-off.bin');let difference=0;
+  const on=get(`${terrain}-${activeCapability}-0-9.bin`),off=get(terrain+'-off.bin');let difference=0;
   for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on.readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))difference++;
   assert.ok(difference>100);assert.deepEqual(report.controls.find(c=>c.terrain===terrain&&c.kind==='off'),{terrain,kind:'off',difference});
   controls.push({terrain,kind:'off',difference});
@@ -117,15 +121,18 @@ for(const terrain of ['resident','relief-only']){
     controls.push({terrain,kind:'omit',stage,failedRgb,...(inactiveLocal?{expectedInactiveLocal:true}:{})});
   }
   costs.push({terrain,fullMedianMs:frozen||profileOnly?null:median(report.records.filter(r=>r.terrain===terrain&&r.name==='full').map(r=>r.gpuMs)),
-    regionalMedianMs:median(report.records.filter(r=>r.terrain===terrain&&r.name==='regional-v1').map(r=>r.gpuMs))});
+    regionalMedianMs:median(report.records.filter(r=>r.terrain===terrain&&r.name===activeCapability).map(r=>r.gpuMs))});
 }
 const profile=get('profile.json')?await summarizeRegionalProfile(JSON.parse(get('profile.json')),async file=>get(file)):null;
 const queuedProfile=get('queued-profile.json')?await summarizeRegionalProfile(JSON.parse(get('queued-profile.json')),
   async file=>get(file),{samples:64,warmup:16,prefix:'queued-profile'}):null;
 if(queuedProfile)for(const terrain of ['resident','relief-only'])for(const binding of [0,1,2,3,4,5,9])
-  assert.deepEqual(get(`queued-final-${terrain}-${binding}.bin`),frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-${profileOnly?'regional-v1':'full'}-0-${binding}.bin`));
-const summary={scope:report.scope,reference:report.reference??null,profile,queuedProfile,
-  comparison:profileOnly?'regional-self-repeat/not-full-reference':'full-reference',primaryAndHdrBuffersCompared:frozen||profileOnly?42:84,witnesses,costs,controls,
+  assert.deepEqual(get(`queued-final-${terrain}-${binding}.bin`),frozen?frozen.get(`${terrain}-full-0-${binding}.bin`):get(`${terrain}-${profileOnly?activeCapability:'full'}-0-${binding}.bin`));
+const summary={scope:activeCapability==='regional-v1'?report.scope:report.scope.replace('fine-v1',activeCapability),
+  sourceCapability:activeCapability,...(activeCapability!=='regional-v1'?{capturedScope:report.scope}:{}),
+  reference:report.reference??null,profile,queuedProfile,
+  comparison:profileOnly?(activeCapability==='regional-v1'?'regional-self-repeat/not-full-reference':'source-self-repeat/not-full-reference'):'full-reference',
+  primaryAndHdrBuffersCompared:frozen||profileOnly?42:84,witnesses,costs,controls,
   limits:['Three samples with other Chrome load; not steady-state/FPS acceptance','No actor/real texture atlas/glass/glossy/post/presentation',
     'Tile-reuse equality asserted by the executed child, but separate tiled readbacks were not retained','Not native-window or ordinary browser activation']};
 entries['summary.json']=Buffer.from(JSON.stringify(summary,null,2));

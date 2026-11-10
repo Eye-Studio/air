@@ -6,9 +6,9 @@ const QUERY = '?geoLat=22.99973&geoLon=0&geoHeight=370&geoPitch=-45';
 const vec = p => [p.x, p.y, p.z];
 
 /** CPU-only geographic preset over the existing real Earth fixture, not a game capture. */
-export async function buildOrdinaryEarthProfileFixture({ preset = 'overview' } = {}) {
+export async function buildOrdinaryEarthProfileFixture({ preset = 'overview', pointFetch } = {}) {
   if (!['overview', 'close'].includes(preset)) throw new TypeError('Known Earth camera preset required');
-  const f = await buildIndirectPrimaryFrameFixture({ width: 512, height: 320 });
+  const f = await buildIndirectPrimaryFrameFixture({ width: 512, height: 320, pointFetch });
   const { context, window } = createEngineVmHost();
   loadEngineScripts(context, ['world.js']);
   const { bodyCenter, radius, origin } = f.scene.metadata;

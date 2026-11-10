@@ -743,6 +743,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Actual detailed point input: ../../docs/actual-point-cost-2026-11-10.md.
+Explicit HTTPS point port must return a real field; preserve v3/fusion and4m
+mesh coherence. Frozen512x320 core17.760ms is NOT gameFPS or paired with older
+v1 fallback. Exact729field queries do NOT establish full-root/frame/cost parity.
+AIR_POINT_LOCAL_STATS requests a matched full-frame candidate test, not a default.
+
 Composed graph control coverage: ../../docs/direct-query-composition-2026-11-10.md.
 Derive omission witnesses from actual uploaded primary bytes and inspected tile,
 not arbitrary >100 thresholds. This frame has8sky misses/first tile1. Save bad

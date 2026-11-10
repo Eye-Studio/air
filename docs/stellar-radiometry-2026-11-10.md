@@ -1,5 +1,27 @@
 # Daylight Stellar Radiometry
 
+## Follow-Up Report: Daytime Stars Still Observed
+
+The latest user report remains OPEN, not disproven by earlier controlled GPU
+evidence. On continuation, public and local build-info both reported runtime
+f6d511377; the local app bundle includes radiometric-v2. Eight focused
+policy/host/archive tests passed. This does not identify the user's loaded
+scene, settings, uniform values, exposure or already-open tab's bundle.
+
+Independent source review (Epicurus, read-only, closed) traced ordinary browser
+startup through app/createRHI/WebGPU/pro-pipelines and found no active raw-star
+provider bypass. Boot preview outputs hit albedo/black misses; pending glass
+copies existing lit color. The dormant public facade `shaders/webgpu.js`
+uses raw source factories, but no application caller was found. Late-raster
+atmosphere uses raw factories only for pruned surface evaluation, not sky.
+Do not change these dormant paths and call that a fix for this report.
+
+No browser interaction occurred: user explicitly requires existing Chrome tabs
+to remain untouched. Next obtain the actual scene/frame settings and loaded
+revision (or a matching reproducible snapshot) before changing atmosphere or
+exposure. A height/daytime star mask is not a substitute for radiometric sky
+composition. Runtime screenshot acceptance and the reported defect remain open.
+
 ## Runtime Policy
 
 `EngineRayPassManifest.createRuntimeRaySourceProvider(rawRay)` selects the same

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actual point cost/candidate: docs/actual-point-cost-2026-11-10.md. Real shared
+loader v3/4m resident mesh core17.760ms at512x320; Solar8.126/Expand4.063ms.
+Exact4x4 statistics GPU trailer preserves729field queries, not full-frame/FPS
+acceptance. Strict logical CPU packets unchanged; candidate/game defaults off.
+
 Larger camera/source audit: docs/ordinary-regional-frame-cost-2026-11-10.md.
 512x320 close view has63711reflective primaries/5.472ms controlled core, NOT game
 FPS.23tile-major diagnosticpasses, last-tile scratch scope explicit. LAN point

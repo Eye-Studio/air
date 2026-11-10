@@ -1,0 +1,10 @@
+{
+  "count": 729,
+  "changed": 576,
+  "logicalBytes": 11833716,
+  "gpuBytes": 18076148,
+  "addedBytes": 6242432,
+  "scope": "GPU field/bound sample equivalence with nonvacuous cache use; no full roots, image, frame cost or default admission",
+  "archiveBytes": 62415,
+  "archiveSha256": "7ba9e402ebf7aaf2990d8c9a0ab60a0f2e6ad7421c35f42eae4e0bb40294632e"
+}

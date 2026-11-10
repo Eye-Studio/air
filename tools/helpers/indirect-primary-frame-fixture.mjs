@@ -10,11 +10,11 @@ const normalize = a => { const length = Math.hypot(...a); return a.map(v => v / 
 /** Current file-host Earth inputs and real primary shader, not a synthetic G-buffer.
  * This only constructs CPU inputs/source; it does not compile or dispatch a GPU.
  */
-export async function buildIndirectPrimaryFrameFixture({ width = 128, height = 96 } = {}) {
+export async function buildIndirectPrimaryFrameFixture({ width = 128, height = 96, pointFetch } = {}) {
   if (![width, height].every(v => Number.isSafeInteger(v) && v > 0 && v <= 512)) {
     throw new RangeError('Indirect primary dimensions must be integers in 1..512');
   }
-  const scene = await buildCurrentEarthSurfaceFixture();
+  const scene = await buildCurrentEarthSurfaceFixture({ pointFetch });
   const m = scene.metadata;
   const outside = m.receivers.find(r => r.name === 'doorway-outside');
   const near = m.receivers.find(r => r.name === 'doorway-near');
