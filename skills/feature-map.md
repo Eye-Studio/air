@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Full Direct performance gate: docs/direct-shadow-frame-2026-11-10.md. Actual
+Earth primary + all owner stages,32exact outputs/raw timestamps. Sampled queries
+15.04ms vs4.75canonical: REJECTED, default stays OFF. Prepare/solar still compile
+for tens of seconds. No NVIDIA startup fix or new production deployment.
+
 Optional query host: docs/direct-shadow-query-host-2026-11-10.md. Browser/native
 compile unique modules separately from repeated tile-major execution. Default
 OFF; dry-only isolated export. Owner/export tests and Naga are not actual full

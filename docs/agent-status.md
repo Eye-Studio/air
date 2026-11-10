@@ -1,5 +1,17 @@
 # Current Agent Handoff
 
+## Full Direct Owner Performance Gate: Rejected
+
+docs/direct-shadow-frame-2026-11-10.md: actual Earth/ETOPO/primary + complete
+browser owner,2tiles,32timed outputs exact, GPU errors0, real headlamp witness.
+Soft mode2 candidate15.041ms vs canonical4.751ms; analytic1.573vs1.147ms.
+Default remains OFF; NVIDIA33% not fixed. Prepare54.71s/solar22.70s+8.55s still
+dominate candidate compilation; local-color30ms/body6.84s alone do not solve it.
+Final GPU child20296 terminal exit0; four new focused tests PASS. Archive and
+raw timestamp authentication retained; no default source/build/deploy change.
+Dewey CLOSED; Cursor breaker closed. Next: actual sampled-stage cost split and
+query organization, plus sky/solar compile coupling; no unchanged microprobe.
+
 ## Optional Shadow Query Host Integration
 
 See docs/direct-shadow-query-host-2026-11-10.md. Browser and native now separate
@@ -8,7 +20,7 @@ Native opt-in export requires isolated output, cannot replace normal generated
 bank. Browser owner4PASS, Rust schedule6PASS, optional45modules Naga PASS;
 final affected fixtures20PASS. Full suite6230PASS/38skip/0fail; no ordinary GPU/FPS
 acceptance, no NVIDIA33% fix or production deployment claimed. Fermat CLOSED.
-Next gate: actual producer-inclusive graph performance, not repeated microprobes.
+Producer-inclusive gate now executed and REJECTED above, not game acceptance.
 
 ## Sunrise Feedback And Current Release Candidate
 

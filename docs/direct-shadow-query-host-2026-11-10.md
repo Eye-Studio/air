@@ -1,5 +1,9 @@
 # Direct Shadow Query Host Integration
 
+Follow-up: `direct-shadow-frame-2026-11-10.md` executes the complete owner.
+Numerical comparison passes; sampled/analytic performance gates FAIL. Do not
+activate this optional graph by default based on the source/host checks below.
+
 ## Scope
 
 Optional integration of the shared query graph described in
