@@ -104,7 +104,7 @@ test('entry-v0 historical: ordinary owner snapshots eligibility and forwards onl
   const start = pro.indexOf('    const { reliefDirectionalBounds =');
   const end = pro.indexOf('    if (typeof proPrimarySkyMiss', start);
   const capture = new Function('options', 'globalRelief', 'worldGeometry', 'primaryWater',
-    pro.slice(start, end) + '\nreturn () => solarParentDirectionalBounds;');
+    'const DIRECT_TRANSPORT_STAGES = [];\n' + pro.slice(start, end) + '\nreturn () => solarParentDirectionalBounds;');
   for (const globalRelief of [false, true]) for (const worldGeometry of [false, true]) for (const primaryWater of [false, true]) {
     const options = {}, get = capture(options, globalRelief, worldGeometry, primaryWater);
     const expected = globalRelief && worldGeometry && !primaryWater;

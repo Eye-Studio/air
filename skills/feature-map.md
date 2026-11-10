@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Optional query host: docs/direct-shadow-query-host-2026-11-10.md. Browser/native
+compile unique modules separately from repeated tile-major execution. Default
+OFF; dry-only isolated export. Owner/export tests and Naga are not actual full
+graph GPU cost, startup acceptance or production delivery.
+
 Published sunrise follow-up: docs/sunrise-lighting-release-2026-11-10.md.
 Runtimeb522636f7/Deploy42732286588 SUCCESS; independent public/local HTTPS and
 public WASM hash verified. No automatic user-tab reload or duplicate deployment.

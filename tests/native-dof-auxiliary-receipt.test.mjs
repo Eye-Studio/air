@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreLegacyShadowQueryAssembler} from './helpers/rocket-render-host-revision.mjs';
 
 const root = new URL('../', import.meta.url);
 const base = new URL('docs/evidence/native-dof-auxiliary-20261107/', root);
@@ -26,6 +27,7 @@ test('all 74 historical files and eight source pins authenticate with exact revi
   for (const pin of index.sources) {
     let source = readFileSync(new URL(pin.path, root), 'utf8').replaceAll('\r\n', '\n');
     if (pin.path === 'native/tools/assemble-shaders.mjs') {
+      source=restoreLegacyShadowQueryAssembler(source);
       const litProfile = `  Object.freeze({
     id: 'world-dry-lit',
     params: Object.freeze({

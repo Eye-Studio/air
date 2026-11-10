@@ -53,7 +53,7 @@ test('directional relief capability snapshots the dry world-relief default and s
   const declarationAndGuard = pipelines.slice(start, end);
   assert.match(declarationAndGuard, /^    const \{ reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater \} = options;/);
   const snapshot = new Function('options', 'globalRelief', 'worldGeometry', 'primaryWater',
-    declarationAndGuard + '\nreturn () => reliefDirectionalBounds;');
+    'const DIRECT_TRANSPORT_STAGES = [];\n' + declarationAndGuard + '\nreturn () => reliefDirectionalBounds;');
   for (const globalRelief of [false, true]) for (const worldGeometry of [false, true]) for (const primaryWater of [false, true]) {
     const expected = globalRelief && worldGeometry && !primaryWater;
     for (const options of [{}, { reliefDirectionalBounds: undefined }]) {

@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Optional Shadow Query Host Integration
+
+See docs/direct-shadow-query-host-2026-11-10.md. Browser and native now separate
+nine unique compiled modules from ten/fifty repeated dispatches, default OFF.
+Native opt-in export requires isolated output, cannot replace normal generated
+bank. Browser owner4PASS, Rust schedule6PASS, optional45modules Naga PASS;
+final affected fixtures20PASS. Full suite6230PASS/38skip/0fail; no ordinary GPU/FPS
+acceptance, no NVIDIA33% fix or production deployment claimed. Fermat CLOSED.
+Next gate: actual producer-inclusive graph performance, not repeated microprobes.
+
 ## Sunrise Feedback And Current Release Candidate
 
 User reports white smoke AFTER cutoff and all-white astronaut at sunrise from
@@ -19,7 +29,7 @@ docs/sunrise-lighting-release-2026-11-10.md retains exact receipts and limits.
 All owned build/test/native/GPU/deploy watchers terminal; server31872 retained.
 Do not duplicate deploy or Telegram test. Browser reload/user image still OPEN.
 Previous smoke-only86cce36fb build233.4s and3446PASS/41skip finished, superseded
-by batched smoke+meter build; was NOT pushed/deployed. Local HTTPS still e11.
+by batched smoke+meter build; was NOT pushed/deployed. Local HTTPS now b522.
 Current logs smoke-air-meter-selected-{build,tests}-20261110.log were moved
 from ROOT into .air-agents after terminal completion.
 Astro/terrain sky-irradiance agreement, actual user's image and cold NVIDIA

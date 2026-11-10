@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optional query host: ../../docs/direct-shadow-query-host-2026-11-10.md.
+Unique compiled catalog is NOT execution schedule: repeated queries retain
+tile-major order and per-view snapshots. Browser localShadowQueries defaults
+false; native AIR_LOCAL_SHADOW_QUERIES=1 requires isolated nondefault output.
+Owner/Rust/Naga proof is not producer-inclusive GPU cost or NVIDIA startup fix.
+
 Smoke low-Sun follow-up: ../../docs/rocket-smoke-air-2026-11-10.md.
 Shared Rust8sample spherical source-air column with real density/thickness,
 spectral Beer loss before smoke HG scattering. Legacy ABI unchanged; new paired

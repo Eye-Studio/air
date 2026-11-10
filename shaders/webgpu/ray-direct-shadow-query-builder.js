@@ -1,4 +1,20 @@
 (function () {
+  function getStageCatalog() {
+    return ['direct-prepare','direct-shadow-prepare','direct-shadow-body','direct-shadow-character',
+      'direct-shadow-reduce','direct-lighting','direct-solar-visibility','direct-solar-lighting','direct-compose']
+      .map(name=>({id:name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),file:name+'.wgsl',
+        readonly:name==='direct-compose',workgroupsZ:/-body|-character/.test(name)?5:1}));
+  }
+  function executionStages(graph) {
+    const catalog=graph?.manifest?.stageCatalog,ids=graph?.manifest?.executionStageIds;
+    if(!Array.isArray(catalog)||!Array.isArray(ids)||!ids.length||ids.length>128)
+      throw Error('Bounded shadow query schedule required');
+    const map=new Map(catalog.map(stage=>[stage.id,stage]));
+    if(map.size!==catalog.length)throw Error('Unique shadow query pipelines required');
+    const stages=ids.map(id=>{if(typeof id!=='string'||!map.has(id))throw Error('Unknown shadow query stage');return {...map.get(id)};});
+    if(new Set(ids).size!==catalog.length)throw Error('Unused shadow query pipeline');
+    return stages;
+  }
   function once(source, before, after) {
     if (!before || source.split(before).length !== 2) throw Error('Direct shadow query source boundary changed');
     return source.replace(before, after);
@@ -205,10 +221,8 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     stage('direct-shadow-reduce.wgsl', reduce);
     files['direct-lighting.wgsl'] = selector.selectStageModuleSource(lighting, 'directMain');
     for (const file of ['direct-solar-visibility.wgsl', 'direct-solar-lighting.wgsl', 'direct-compose.wgsl']) files[file] = rewritten[file];
-    const catalog = Object.keys(files).map(file => ({
-      id: file.replace(/\.wgsl$/, '').replace(/-([a-z])/g, (_, x) => x.toUpperCase()), file,
-      readonly: file === 'direct-compose.wgsl', workgroupsZ: /-body|-character/.test(file) ? 5 : 1,
-    }));
+    const catalog = getStageCatalog();
+    if(Object.keys(files).join()!==catalog.map(stage=>stage.file).join())throw Error('Shadow query catalog mismatch');
     const emitterStages = ['directShadowPrepare', 'directShadowBody', 'directShadowCharacter', 'directShadowBody', 'directShadowReduce'];
     const executionStageIds = ['directPrepare', ...Array.from({ length: emitters }, () => emitterStages).flat(),
       'directLighting', 'directSolarVisibility', 'directSolarLighting', 'directCompose'];
@@ -234,5 +248,5 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
       execution: 'Tile-major prepare; per-emitter producer -> body -> character -> body -> reduce; local -> solar visibility -> solar color -> compose. Immutable scene/view; five reusable query lanes.',
     } };
   }
-  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport };
+  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages };
 })();

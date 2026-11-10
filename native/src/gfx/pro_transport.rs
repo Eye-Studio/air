@@ -14,6 +14,57 @@ struct Stage {
     readonly: bool,
     depth: u32,
 }
+
+const MAX_EXECUTION_STAGES: usize = 128;
+
+fn execution_order(graph: &serde_json::Value) -> Result<Vec<usize>, String> {
+    let descriptors = graph["stages"]
+        .as_array()
+        .ok_or("Missing Direct stage order")?;
+    if descriptors.is_empty() || descriptors.len() > MAX_EXECUTION_STAGES {
+        return Err("Direct stage catalog must contain 1..=128 stages".into());
+    }
+    let mut catalog = HashMap::new();
+    for (index, descriptor) in descriptors.iter().enumerate() {
+        let id = descriptor["id"]
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .ok_or("Invalid Direct stage id")?;
+        if catalog.insert(id, index).is_some() {
+            return Err(format!("Duplicate Direct stage id: {id}"));
+        }
+    }
+    let manifest = graph.get("manifest");
+    if manifest.is_some_and(|value| !value.is_object()) {
+        return Err("Invalid Direct manifest".into());
+    }
+    let Some(execution) = manifest.and_then(|value| value.get("executionStageIds")) else {
+        return Ok((0..descriptors.len()).collect());
+    };
+    let execution = execution
+        .as_array()
+        .ok_or("Invalid Direct execution stage order")?;
+    if execution.is_empty() || execution.len() > MAX_EXECUTION_STAGES {
+        return Err("Direct execution order must contain 1..=128 stages".into());
+    }
+    let mut used = vec![false; descriptors.len()];
+    let mut order = Vec::with_capacity(execution.len());
+    for value in execution {
+        let id = value
+            .as_str()
+            .filter(|id| !id.is_empty())
+            .ok_or("Invalid Direct execution stage id")?;
+        let index = *catalog
+            .get(id)
+            .ok_or_else(|| format!("Unknown Direct execution stage: {id}"))?;
+        used[index] = true;
+        order.push(index);
+    }
+    if used.contains(&false) {
+        return Err("Direct execution order omits a catalog stage".into());
+    }
+    Ok(order)
+}
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TransportKind {
     Direct,
@@ -41,6 +92,7 @@ pub struct ProTransportPass {
     target_layout: wgpu::BindGroupLayout,
     scratch_layouts: [wgpu::BindGroupLayout; 2],
     stages: Vec<Stage>,
+    execution_order: Vec<usize>,
     stride: u64,
     output_format: wgpu::TextureFormat,
     profile: ShaderProfile,
@@ -112,6 +164,7 @@ impl ProTransportPass {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
         let graph = profile.graph(kind.id())?;
+        let execution_order = execution_order(&graph)?;
         let stride = graph["bytesPerPixel"]
             .as_u64()
             .ok_or("Missing Direct record stride")?;
@@ -254,6 +307,7 @@ impl ProTransportPass {
             target_layout,
             scratch_layouts,
             stages,
+            execution_order,
             stride,
             output_format,
             profile,
@@ -419,7 +473,7 @@ impl ProTransportPass {
             self.stages
                 .iter()
                 .all(|stage| super::frame_profile::glass_stage_slot(&stage.id).is_some())
-                && p.glass_admits(resources.plan.tiles.len(), self.stages.len())
+                && p.glass_admits(resources.plan.tiles.len(), self.execution_order.len())
         });
         let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
             label: Some("direct-tiled-light-transport"),
@@ -428,7 +482,8 @@ impl ProTransportPass {
         pass.set_bind_group(0, view.scene_bind_group(), &[]);
         pass.set_bind_group(1, &targets.group, &[]);
         for tile in &resources.plan.tiles {
-            for stage in &self.stages {
+            for &index in &self.execution_order {
+                let stage = &self.stages[index];
                 let timing = if self.kind == TransportKind::Glass {
                     profile.and_then(|p| p.glass_pair(&stage.id))
                 } else {
@@ -456,6 +511,10 @@ impl ProTransportPass {
         Ok(())
     }
 }
+
+#[cfg(test)]
+#[path = "pro_transport_schedule_tests.rs"]
+mod schedule_tests;
 
 #[cfg(test)]
 #[path = "pro_direct_gpu_tests.rs"]

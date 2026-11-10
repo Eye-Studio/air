@@ -8,7 +8,7 @@
  *     native/shaders/generated). Never implied by CWD alone.
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
 import vm from 'node:vm';
@@ -25,6 +25,10 @@ import { createLocalFogComposeWGSL } from '../../shaders/webgpu/local-fog-compos
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
+const localShadowQueryExport=process.env.AIR_LOCAL_SHADOW_QUERIES;
+if(localShadowQueryExport!==undefined&&!['0','1'].includes(localShadowQueryExport))throw Error('Strict AIR_LOCAL_SHADOW_QUERIES flag required');
+if(localShadowQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))
+  throw Error('Shadow query export requires isolated --out-dir');
 const MAX_SPHERES = 32;
 const SCENE_FORMAT = 'rgba16float';
 const STAGED_SUBDIR = 'ray-staged';
@@ -127,6 +131,9 @@ function resolveOutDir(argv) {
 }
 
 const outDir = resolveOutDir(process.argv);
+const directoryKey=path=>process.platform==='win32'?resolve(path).toLowerCase():resolve(path);
+if(localShadowQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
+  throw Error('Shadow query export cannot replace the ordinary generated bank');
 const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
@@ -210,6 +217,7 @@ const transportModules = [
   'shaders/webgpu/ray-glass-tile.js',
   'shaders/webgpu/ray-specular-transport-builder.js',
   'shaders/webgpu/ray-direct-transport-builder.js',
+  'shaders/webgpu/ray-direct-shadow-query-builder.js',
   'shaders/webgpu/ray-glossy-transport-builder.js',
   'shaders/webgpu/ray-relief-directional.js',
 ];
@@ -351,8 +359,11 @@ for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
 const STAGE_CONTRACTS = [
   {
     id: 'direct',
-    stages: manifest.DIRECT_TRANSPORT_STAGES,
-    build: (params = DEFAULT_PARAMS) => manifest.buildDirectTransportWGSL(ray, { ...params }),
+    stages: params => params.localShadowQueries ? ctx.window.EngineDirectShadowQueryBuilder.getStageCatalog() : manifest.DIRECT_TRANSPORT_STAGES,
+    build: (params = DEFAULT_PARAMS) => {
+      const graph=manifest.buildDirectTransportWGSL(ray, { ...params });
+      return params.localShadowQueries?ctx.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph):graph;
+    },
   },
   {
     id: 'glass',
@@ -382,10 +393,11 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
-const SAFE_STAGE_FILE = /^(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)\.wgsl$/;
+const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce))\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
   if (contract.id === 'direct') return { ...params,
+    ...(localShadowQueryExport==='1'&&params.primaryWater===false?{localShadowQueries:true}:{}),
     proPrimarySkyMiss: params.worldGeometry === true && params.cooperativeAtmosphere !== true };
   return contract.id === 'glass' ? glassTransportParams(params) : { ...params };
 }

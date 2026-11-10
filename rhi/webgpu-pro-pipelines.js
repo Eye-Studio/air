@@ -262,6 +262,12 @@
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
+    const { localShadowQueries = false } = options;
+    if(typeof localShadowQueries!=='boolean'||localShadowQueries&&primaryWater)
+      throw TypeError('Local shadow queries require an explicit dry Direct capability');
+    if(localShadowQueries&&typeof window.EngineDirectShadowQueryBuilder?.getStageCatalog!=='function')
+      throw Error('Shared local shadow query builder required');
+    const directStages=localShadowQueries?window.EngineDirectShadowQueryBuilder.getStageCatalog():DIRECT_TRANSPORT_STAGES;
     const { lazyPrimaryTransmission = false } = options;
     const { sunLensTransmission = false } = options;
     if(typeof sunLensTransmission!=='boolean')throw TypeError('Sun lens transmission capability must be boolean');
@@ -381,7 +387,7 @@
       }
     };
     const transports = {
-      direct: { stages: DIRECT_TRANSPORT_STAGES, build: buildDirectTransportWGSL, entry: 'directMain' },
+      direct: { stages: directStages, build: buildDirectTransportWGSL, entry: 'directMain' },
       glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
       specular: { stages: specularStages, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
@@ -390,11 +396,12 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
+      if(id==='direct'&&localShadowQueries)graph=window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -1279,7 +1286,7 @@
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages: DIRECT_TRANSPORT_STAGES, label: 'direct',
+          stages: localShadowQueries?window.EngineDirectShadowQueryBuilder.executionStages(transportGraphs.direct):DIRECT_TRANSPORT_STAGES, label: 'direct',
           recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlassTransportResources(targetWidth, targetHeight) {
