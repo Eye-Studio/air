@@ -1,7 +1,8 @@
 (function () {
-  function createRaySkyWGSL({ proPrimarySkyMiss = false, pointDiffuseSky = false } = {}) {
+  function createRaySkyWGSL({ proPrimarySkyMiss = false, pointDiffuseSky = false, stellarRadiometry = false } = {}) {
     if (typeof proPrimarySkyMiss !== 'boolean') throw TypeError('Pro primary sky must be boolean');
     if (typeof pointDiffuseSky !== 'boolean') throw TypeError('Point diffuse sky must be boolean');
+    if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
     let source = `
 fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let sunDir = normalize(u.sunDirIntensity.xyz);
@@ -87,6 +88,10 @@ fn atmosphereVolumeToSurface(rd: vec3f, maxDist: f32) -> vec4f {
   return integrateAtmosphere(rd, maxDist);
 }
 `;
+    if (stellarRadiometry) {
+      source = source.replace('  let cameraSunFade = 1.0 - sunVisible * 0.55;\n', '')
+        .replace(' * skyVisible * cameraSunFade;', ' * skyVisible;');
+    }
     if (pointDiffuseSky) {
       source += `
 fn getDiffuseSkyColorAt(origin: vec3f, rd: vec3f) -> vec3f {

@@ -9,6 +9,7 @@ function fixture() {
   const passes=['trace','direct','resolve','output','outputDof','preview','atmosphere'];
   const window={EngineProgressiveCore:{create:createProgressiveCore},EngineShaderChunks:{webgpuRay:{}},
     EngineReflectionDemand:{foldColorPasses:ids=>ids},EngineRayPassManifest:{
+      createRuntimeRaySourceProvider:ray=>ray,
       buildRayPassWGSL:(_ray,id)=>id,
       buildDirectTransportWGSL:()=>({files:{'direct.wgsl':'directLeaf'},manifest:{bytesPerPixel:16}}),
       buildGlassTransportWGSL:()=>{},buildSpecularTransportWGSL:()=>{},buildGlossyTransportWGSL:()=>{},

@@ -19,8 +19,8 @@ function fixture({ realSources = false } = {}) {
   const calls = [], failures = new Map(), holds = new Map(); let ownerCreations = 0, observerPreparations = 0;
   const stages = { direct: actual.manifest.DIRECT_TRANSPORT_STAGES, glass: actual.manifest.getGlassTransportStages({ primaryWater: false }),
     specular: actual.manifest.SPECULAR_TRANSPORT_STAGES, glossy: actual.manifest.GLOSSY_TRANSPORT_STAGES };
-  const graph = (name, params) => {
-    if (realSources) return actual.manifest[`build${name[0].toUpperCase() + name.slice(1)}TransportWGSL`](actual.ray, params);
+  const graph = (ray, name, params) => {
+    if (realSources) return actual.manifest[`build${name[0].toUpperCase() + name.slice(1)}TransportWGSL`](ray, params);
     return { manifest: { bytesPerPixel: 16 }, files: Object.fromEntries(stages[name]
       .map(s => [s.file, `${params.cloudTransport ? 'cloud' : 'clear'}:${s.id}`])) };
   };
@@ -28,12 +28,12 @@ function fixture({ realSources = false } = {}) {
     EngineTransmissionPreparation: { create(options) { ownerCreations++; return createTransmissionPreparation(options); } },
     EngineTransmissionDemandObserver: { prepare(options) { observerPreparations++; return prepareTransmissionDemandObserver(options); } },
     EngineWgslModuleSelector: selectorContext.window.EngineWgslModuleSelector,
-    EngineShaderChunks: { webgpuRay: { createRayProGBufferCommonWGSL: actual.ray.createRayProGBufferCommonWGSL } },
+    EngineShaderChunks: { webgpuRay: actual.ray },
     EngineReflectionDemand: { foldColorPasses: ids => ids }, EngineRayPassManifest: {
       ...actual.manifest,
-      buildRayPassWGSL: (_ray, id, p) => realSources ? actual.manifest.buildRayPassWGSL(actual.ray, id, p) : `${p.cloudTransport ? 'cloud' : 'clear'}:${id}`,
-      buildDirectTransportWGSL: (_ray, p) => graph('direct', p), buildGlassTransportWGSL: (_ray, p) => graph('glass', p),
-      buildSpecularTransportWGSL: (_ray, p) => graph('specular', p), buildGlossyTransportWGSL: (_ray, p) => graph('glossy', p),
+      buildRayPassWGSL: (ray, id, p) => realSources ? actual.manifest.buildRayPassWGSL(ray, id, p) : `${p.cloudTransport ? 'cloud' : 'clear'}:${id}`,
+      buildDirectTransportWGSL: (ray, p) => graph(ray, 'direct', p), buildGlassTransportWGSL: (ray, p) => graph(ray, 'glass', p),
+      buildSpecularTransportWGSL: (ray, p) => graph(ray, 'specular', p), buildGlossyTransportWGSL: (ray, p) => graph(ray, 'glossy', p),
     } };
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8'),
     { window, GPUShaderStage: { COMPUTE: 4 }, console: { info() {} }, performance: { now: () => 0 } });
@@ -87,14 +87,15 @@ test('default/explicit-false retain original compile fingerprints and eager refl
 });
 
 test('actual default WGSL hashes match independently assembled canonical sources and explicit opt-out', async () => {
+  const ray = actual.manifest.createRuntimeRaySourceProvider(actual.ray);
   const p = { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: true, glassSkyStage: false,
     globalRelief: false, cooperativeAtmosphere: false, cloudTransport: false, proPrimarySkyMiss: true, reliefDirectionalBounds: false };
-  const direct = actual.manifest.buildDirectTransportWGSL(actual.ray, p);
-  const glass = actual.manifest.buildGlassTransportWGSL(actual.ray, p);
-  const specular = actual.manifest.buildSpecularTransportWGSL(actual.ray, p);
+  const direct = actual.manifest.buildDirectTransportWGSL(ray, p);
+  const glass = actual.manifest.buildGlassTransportWGSL(ray, p);
+  const specular = actual.manifest.buildSpecularTransportWGSL(ray, p);
   const a = fixture({ realSources: true }), b = fixture({ realSources: true });
-  const expected = [actual.manifest.buildRayPassWGSL(actual.ray, 'trace', p), direct.files[a.stages.direct[0].file],
-    ...['resolve', 'output', 'atmosphere'].map(id => actual.manifest.buildRayPassWGSL(actual.ray, id, p)),
+  const expected = [actual.manifest.buildRayPassWGSL(ray, 'trace', p), direct.files[a.stages.direct[0].file],
+    ...['resolve', 'output', 'atmosphere'].map(id => actual.manifest.buildRayPassWGSL(ray, id, p)),
     ...a.stages.direct.slice(1).map(s => direct.files[s.file]), ...a.stages.glass.map(s => glass.files[s.file]),
     ...a.stages.specular.map(s => specular.files[s.file])].map(sha);
   for (const [f, options] of [[a, {}], [b, { lazyPrimaryTransmission: false }]]) {

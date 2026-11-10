@@ -578,7 +578,21 @@
     return finalizeStageGraph(transport, params);
   }
 
+  function createRuntimeRaySourceProvider(ray) {
+    if (!ray || typeof ray.createRayStarsWGSL !== 'function' || typeof ray.createRaySkyWGSL !== 'function')
+      throw TypeError('Runtime stellar source factories required');
+    // Raw factories retain the captured illustrative revision for old evidence.
+    // Every real host selects this shared current policy, never a UI feature flag.
+    return {...ray,stellarSourceRevision:'radiometric-v2',
+      createRayStarsWGSL:options=>ray.createRayStarsWGSL({...options,stellarRadiometry:true}),
+      createRaySkyWGSL:options=>ray.createRaySkyWGSL({...options,stellarRadiometry:true}),
+      ...(typeof ray.createAtmosphereCooperativeCompositePassWGSL === 'function'
+        ? {createAtmosphereCooperativeCompositePassWGSL:(source,capabilities)=>
+          ray.createAtmosphereCooperativeCompositePassWGSL(source,{...capabilities,stellarRadiometry:true})} : {})};
+  }
+
   window.EngineRayPassManifest = {
+    createRuntimeRaySourceProvider,
     PASSES,
     DIRECT_TRANSPORT_STAGES,
     GLASS_TRANSPORT_STAGES,

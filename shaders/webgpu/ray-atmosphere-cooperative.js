@@ -211,11 +211,12 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     return assembleCooperativePass(baseSource, capabilities);
   }
 
-  function createAtmosphereResolvedSkyWGSL(functionName = 'getPrimarySkyColorResolved') {
+  function createAtmosphereResolvedSkyWGSL(functionName = 'getPrimarySkyColorResolved', { stellarRadiometry = false } = {}) {
     if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(functionName)) throw TypeError('Resolved sky function name');
+    if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
     const root = window.EngineShaderChunks.webgpuRay;
     const range = window.EngineWgslModuleSelector.functionRange;
-    let sky = range(root.createRaySkyWGSL(), 'getSkyColorInternal').text;
+    let sky = range(root.createRaySkyWGSL({stellarRadiometry}), 'getSkyColorInternal').text;
     const [beforeSky, afterSky] = splitOnce(sky, 'fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {');
     sky = beforeSky + `fn ${functionName}(rd: vec3f, atmosphere: vec4f, skyQueries: vec2f) -> vec3f {` + afterSky;
     const [beforeBody, afterBody] = splitOnce(sky, '  let bodyBlockRay = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);');
@@ -239,7 +240,8 @@ fn atmosphereCooperativeQueryAt(index: u32) -> vec4f {
     }
     const root = window.EngineShaderChunks.webgpuRay;
     const range = window.EngineWgslModuleSelector.functionRange;
-    const sky = createAtmosphereResolvedSkyWGSL();
+    const sky = createAtmosphereResolvedSkyWGSL('getPrimarySkyColorResolved',
+      {stellarRadiometry:capabilities.stellarRadiometry === true});
     const effects = range(root.createRayProEffectsAtmosWGSL(), 'applyProEffectsAtmos').text;
     const [, glow] = splitOnce(effects, '  let lum =');
     const helpers = sky + `

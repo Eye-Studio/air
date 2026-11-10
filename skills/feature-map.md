@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Daylight stars: docs/stellar-radiometry-2026-11-10.md. Shared WebGPU/native
+runtime source policy, actual scalar/resolved sky GPU images and raw evidence.
+Day contrast0 vs legacy89/116; night17/orbit19levels retained. No whole-game FPS
+or native-window acceptance follows; see the release record for publication.
+
 Published sunrise follow-up: docs/sunrise-lighting-release-2026-11-10.md.
 Runtimeb522636f7/Deploy42732286588 SUCCESS; independent public/local HTTPS and
 public WASM hash verified. No automatic user-tab reload or duplicate deployment.

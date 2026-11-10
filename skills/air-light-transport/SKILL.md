@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Daylight stars: `../../docs/stellar-radiometry-2026-11-10.md`. Real hosts select
+the shared radiometric-v2 source provider once; raw factory defaults exist for
+historical proof replay only. Stellar energy uses shared solar units, not a
+Sun-disk or altitude mask. Actual scalar/resolved GPU sky checks retain night
+stars while hiding day contrast; no extra pass/marcher. Procedural field and
+polar PSF remain approximate, not an astronomical catalog.
+
 Smoke low-Sun follow-up: ../../docs/rocket-smoke-air-2026-11-10.md.
 Shared Rust8sample spherical source-air column with real density/thickness,
 spectral Beer loss before smoke HG scattering. Legacy ABI unchanged; new paired

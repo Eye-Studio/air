@@ -185,7 +185,8 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(sourceIndex.map((m) => m[1]), expectedSourcePaths);
     assert.ok(sourceIndex.every((m) => m[1] === m[2]), 'Rust source and include path must agree');
 
-    const { ray, manifest } = await loadRayTransport('direct');
+    const { ray: rawRay, manifest } = await loadRayTransport('direct');
+    const ray = manifest.createRuntimeRaySourceProvider(rawRay);
     const profileRoot = join(outDir, 'ray-profiles');
     const onDisk = listFilesRecursive(profileRoot).sort();
     const expectedDisk = EXPECTED_PROFILES.flatMap((profile) => [

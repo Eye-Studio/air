@@ -16,7 +16,7 @@ function fixture() {
   const code = (p, id) => `${p.reliefSourceCapability}/${p.cloudTransport ? 'clouds' : 'clear'}:${id}`;
   const graph = (name, p) => ({ manifest: { bytesPerPixel: 16 },
     files: Object.fromEntries(stages[name].map(stage => [stage.file, code(p, stage.id)])) });
-  const window = { EngineShaderChunks: { webgpuRay: {} }, EngineReflectionDemand: { foldColorPasses: ids => ids },
+  const window = { EngineShaderChunks: { webgpuRay: actual.ray }, EngineReflectionDemand: { foldColorPasses: ids => ids },
     EngineReliefPreparationLease: {create:createReliefPreparationLease},
     EngineTransmissionPreparation: {create:createTransmissionPreparation},
     EngineRayPassManifest: { ...actual.manifest,

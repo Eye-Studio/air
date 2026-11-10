@@ -1,6 +1,7 @@
 (function () {
-  function createRayStarsWGSL() {
-    return `
+  function createRayStarsWGSL({ stellarRadiometry = false } = {}) {
+    if (typeof stellarRadiometry !== 'boolean') throw TypeError('Stellar radiometry must be boolean');
+    let source = `
 fn starHash(p: vec3f) -> f32 {
   return fract(sin(dot(p, vec3f(127.1, 311.7, 74.7))) * 43758.5453123);
 }
@@ -95,6 +96,20 @@ fn sunInCameraFrame(sunDir: vec3f) -> f32 {
   return insideX * insideY;
 }
 `;
+    if (stellarRadiometry) {
+      // IAU2015 B2/B3 bolometric zero point relative to nominal solar irradiance.
+      // Integral of the authored smooth radial kernel is .3*pi*r^2 in UV.
+      const radiometry = `
+const STAR_REFERENCE_SOLID_ANGLE: f32 = 0.3 * 3.141592653589793
+  * (0.72 * 0.105 * 0.105 + 1.95 * 0.205 * 0.205) / (54.0 * 108.0);
+const STAR_ZERO_POINT_IRRADIANCE: f32 = (36.0 * SOLAR_IRRADIANCE_PER_UNIT) * (2.518021002e-8 / 1361.0);
+const STAR_RADIANCE_SCALE: f32 = STAR_ZERO_POINT_IRRADIANCE / STAR_REFERENCE_SOLID_ANGLE;
+`;
+      source = radiometry + source.replace('return stars;', 'return stars * STAR_RADIANCE_SCALE;')
+        .replace('smoothstep(0.105, 0.0, length(d))', '(1.0 - smoothstep(0.0, 0.105, length(d)))')
+        .replace('smoothstep(0.205, 0.0, length(d))', '(1.0 - smoothstep(0.0, 0.205, length(d)))');
+    }
+    return source;
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

@@ -181,12 +181,13 @@ for (const file of transportModules) load(file);
 load('shaders/webgpu/ray-pass-manifest.js');
 load('rhi/webgpu-pro-pipelines.js');
 
-const ray = ctx.window.EngineShaderChunks.webgpuRay;
 load('shaders/webgpu/ray-atmosphere-cooperative.js');
+const rawRay = ctx.window.EngineShaderChunks.webgpuRay;
 const manifest = ctx.window.EngineRayPassManifest;
-if (!ray?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
+if (!rawRay?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
   throw new Error('Failed to load webgpu ray shader chunks or pass manifest');
 }
+const ray = manifest.createRuntimeRaySourceProvider(rawRay);
 if (!manifest.buildDirectTransportWGSL || !manifest.buildGlassTransportWGSL
   || !manifest.buildSpecularTransportWGSL || !manifest.buildGlossyTransportWGSL) {
   throw new Error('Failed to load shared tiled transport builders');
@@ -242,12 +243,12 @@ writeWgsl(join(outDir, 'global-relief-trace.wgsl'), manifest.buildRayPassWGSL(ra
   maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true,
 }));
 writeWgsl(join(outDir, 'atmosphere-segment-cooperative.wgsl'),
-  ctx.window.EngineShaderChunks.webgpuRay.createAtmosphereCooperativeSegmentPassWGSL(
+  ray.createAtmosphereCooperativeSegmentPassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {
       maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true, primaryWater: false,
     }), { worldGeometry: true, primaryWater: false }));
 writeWgsl(join(outDir, 'atmosphere-composite-cooperative.wgsl'),
-  ctx.window.EngineShaderChunks.webgpuRay.createAtmosphereCooperativeCompositePassWGSL(
+  ray.createAtmosphereCooperativeCompositePassWGSL(
     manifest.buildRayPassWGSL(ray, 'atmosphere', {
       maxSpheres: MAX_SPHERES, worldGeometry: true, globalRelief: true, primaryWater: false, primarySkyDeferred: true,
     }), { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true }));
