@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
+import {restoreBeforeSkyQueryHost} from './sky-query-host-revision.mjs';
 const plumeAfter='()=>window.EngineRocketPlume.create(device,{metricDepth:true,allowMultipleViewsPerEncoder:true,litSmoke:true})';
 const plumeBefore='()=>window.EngineRocketPlume.create(device,{metricDepth:true,allowMultipleViewsPerEncoder:true})';
 export function restoreLegacyPlumeHost(source){
+ source=restoreBeforeSkyQueryHost(source);
  source=source.toString().replaceAll('\r\n','\n');
  for(const added of ['    localShadowQueries = false,\n','      localShadowQueries,\n']){
   if(source.includes(added)){assert.equal(source.split(added).length,2);source=source.replace(added,'');}
@@ -26,6 +28,7 @@ export function restoreLegacyRocketRenderer(source){
 }
 const detail='        onStage?.setDetail?.(`Pro Render · ${passId} · shader/pipeline`);\n';
 export function restoreCompilerDetailHost(source){
+ source=restoreBeforeSkyQueryHost(source);
  const capability=`    const { localShadowQueries = false } = options;
     if(typeof localShadowQueries!=='boolean'||localShadowQueries&&primaryWater)
       throw TypeError('Local shadow queries require an explicit dry Direct capability');
@@ -48,6 +51,7 @@ export function restoreCompilerDetailHost(source){
 }
 
 export function restoreLegacyShadowQueryAssembler(source){
+ source=restoreBeforeSkyQueryHost(source);
  const flag=`const localShadowQueryExport=process.env.AIR_LOCAL_SHADOW_QUERIES;
 if(localShadowQueryExport!==undefined&&!['0','1'].includes(localShadowQueryExport))throw Error('Strict AIR_LOCAL_SHADOW_QUERIES flag required');
 if(localShadowQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))

@@ -292,6 +292,12 @@
     if (typeof solarParentDirectionalBounds !== 'boolean'
       || solarParentDirectionalBounds && (!reliefDirectionalBounds || primaryWater)) throw TypeError('Solar parent relief capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
+    const { primarySkyQueries = false } = options;
+    if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries))
+      throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
+    if (primarySkyQueries && typeof window.EngineDirectSkyQueryBuilder?.createSkyQueryDirectTransport !== 'function')
+      throw Error('Shared primary sky query builder required');
+    const directCatalog = primarySkyQueries ? window.EngineDirectSkyQueryBuilder.getStageCatalog() : directStages;
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw TypeError('cooperativeAtmosphere must be boolean');
     if (cooperativeAtmosphere && (!worldGeometry || primaryWater)) throw TypeError('Cooperative atmosphere requires a dry world');
@@ -387,12 +393,15 @@
       }
     };
     const transports = {
-      direct: { stages: directStages, build: buildDirectTransportWGSL, entry: 'directMain' },
+      direct: { stages: directCatalog, build: buildDirectTransportWGSL, entry: 'directMain' },
       glass: { stages: glassStages, build: buildGlassTransportWGSL, entry: 'glassMain' },
       specular: { stages: specularStages, build: buildSpecularTransportWGSL, entry: 'specularMain' },
       glossy: { stages: GLOSSY_TRANSPORT_STAGES, build: buildGlossyTransportWGSL, entry: 'glossyMain' },
     };
     const stageOwner = passId => Object.entries(transports).find(([, transport]) => transport.stages.some(stage => stage.id === passId));
+    const usesSkyQueries = bank => primarySkyQueries && bank.cloudTransport === false;
+    const transportStages = (id, bank) => id === 'direct' && primarySkyQueries && !usesSkyQueries(bank)
+      ? DIRECT_TRANSPORT_STAGES : transports[id].stages;
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
@@ -402,16 +411,33 @@
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if(id==='direct'&&localShadowQueries)graph=window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
-      if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
+      if(id==='direct'&&usesSkyQueries(bank))graph=window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
+      if (Object.keys(graph.files).join() !== transportStages(id, bank).map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
       for (const other of banks.values()) {
-        if (other.transportGraphs[id] && other.transportGraphs[id].manifest.bytesPerPixel !== graph.manifest.bytesPerPixel) {
+        if (!(primarySkyQueries && id === 'direct') && other.transportGraphs[id] && other.transportGraphs[id].manifest.bytesPerPixel !== graph.manifest.bytesPerPixel) {
           throw new Error(`${id} cloud variant changed transport storage stride`);
         }
       }
       return transportGraphs[id] = graph;
     };
+    const directPlans = new WeakMap();
+    function directTransportPlan() {
+      if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
+      const graph = transportGraphs.direct;
+      let plan = directPlans.get(graph);
+      if (!plan) {
+        const stages = Object.freeze((localShadowQueries
+          ? window.EngineDirectShadowQueryBuilder.executionStages(graph) : transportStages('direct', activeBank))
+          .map(stage => Object.freeze({ ...stage })));
+        const recordStride = graph.manifest.bytesPerPixel;
+        const key = JSON.stringify({ recordStride, tileBytes: graph.manifest.tileABI?.bytes,
+          stages: stages.map(stage => [stage.id, Boolean(stage.readonly), stage.workgroupsZ ?? 1]) });
+        plan = Object.freeze({ key, stages, recordStride }); directPlans.set(graph, plan);
+      }
+      return plan;
+    }
     const transportLayoutDescriptors = Object.fromEntries(['write', 'read'].map(key => [key, { entries: [
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
@@ -464,6 +490,9 @@
       options.assertWanted?.();
       requireBankOpen(bank);
       const { pipelines, compilePromises } = bank;
+      if (primarySkyQueries && stageOwner(passId)?.[0] === 'direct'
+          && !transportStages('direct', bank).some(stage => stage.id === passId))
+        throw new Error('Direct stage is unavailable in the requested source bank');
       // A retained family must not turn its own child into background work when
       // a cached source bank publishes while it is queued or between stages.
       const foregroundOwned = !AERIAL_FIELD_ENTRIES[passId] && (options.foregroundOwned === true || bank === activeBank);
@@ -497,9 +526,10 @@
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId, bank);
-          for (const stage of transports[passId].stages) await compilePass(stage.id,
+          const stages = transportStages(passId, bank);
+          for (const stage of stages) await compilePass(stage.id,
             { ...options, foregroundFamily: priority }, bank);
-          pipelines[passId] = pipelines[transports[passId].stages.at(-1).id];
+          pipelines[passId] = pipelines[stages.at(-1).id];
           return pipelines[passId];
         })();
         return tracked();
@@ -645,7 +675,7 @@
       ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
       ...(indirectContinuationPolicy?.reconstruction && indirectContinuationPublished ? ['indirect'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
-      .filter(id => !AERIAL_FIELD_ENTRIES[id]);
+      .filter(id => !AERIAL_FIELD_ENTRIES[id] && !(primarySkyQueries && stageOwner(id)?.[0] === 'direct'));
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
@@ -1284,11 +1314,12 @@
           (!reactive || pipelines.focusMetadata));
       },
       createDirectTransportResources(targetWidth, targetHeight) {
-        if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
+        const plan = directTransportPlan();
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages: localShadowQueries?window.EngineDirectShadowQueryBuilder.executionStages(transportGraphs.direct):DIRECT_TRANSPORT_STAGES, label: 'direct',
-          recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
+          stages: plan.stages, label: 'direct',
+          recordStride: plan.recordStride, targetWidth, targetHeight });
       },
+      getDirectTransportPlanKey() { return directTransportPlan().key; },
       createGlassTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.glass || !pipelines.glass) throw new Error('Glass transport pipelines not ready');
         return window.EngineWebGPUGlassTransport.createWebGPUGlassTransport({ device, layouts: transportLayouts,

@@ -5,7 +5,8 @@ import vm from 'node:vm';
 
 const assembler = readFileSync(new URL('../native/tools/assemble-shaders.mjs', import.meta.url), 'utf8').replaceAll('\r\n', '\n');
 // Evaluate only the declarative profile catalog, never the assembler or shader builders.
-const declarations = assembler.slice(assembler.indexOf('const MAX_SPHERES ='), assembler.indexOf('function resolveOutDir'));
+const declarations = 'const primarySkyQueryExport = undefined;\n'
+  + assembler.slice(assembler.indexOf('const MAX_SPHERES ='), assembler.indexOf('function resolveOutDir'));
 const profiles = vm.runInNewContext(`${declarations}\nJSON.stringify([{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES])`);
 const catalog = JSON.parse(profiles);
 

@@ -1,0 +1,82 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {realSourceSession} from './helpers/pro-real-source-session.mjs';
+const defaults={primarySkyQueries:true,worldGeometry:true,primaryWater:false,cloudTransport:false};
+function capturePlans(f){const plans=[];f.window.EngineWebGPUGlassTransport={createWebGPUTransport:o=>(plans.push(o),{dispose(){}})};return plans;}
+async function cloudPrepared(api){
+  for(let i=0;i<50;i++){
+    const status=api.getCloudTransportStatus();
+    if(status.state==='prepared')return;
+    assert.notEqual(status.state,'error',status.error);
+    await new Promise(setImmediate);
+  }
+  assert.fail('Cloud bank did not finish bounded fake-device preparation');
+}
+test('actual controller compiles the sky catalog and allocates its matching stable plan',async()=>{
+  const f=await realSourceSession(),plans=capturePlans(f),api=await f.create(defaults);
+  try{
+    const key=api.getDirectTransportPlanKey(),plan=JSON.parse(key);
+    assert.equal(plan.recordStride,464);assert.equal(plan.stages.length,9);
+    assert.equal(plan.stages.find(s=>s[0]==='directSkySunBody')[2],13);
+    api.createDirectTransportResources(320,192);
+    assert.equal(plans[0].recordStride,464);assert.equal(plans[0].stages.length,9);
+    assert.equal(api.pipelines.directSkyViewBody,api.pipelines.directSkySunBody,'Identical module/layout must share the compiler cache');
+    assert.equal(f.codes.filter(code=>code.includes('struct DirectSkyQuery')).length,8);
+    assert.equal(api.getDirectTransportPlanKey(),key);
+  }finally{await api.stopCompilation();}
+});
+test('cloud upgrade prepares only canonical Direct leaves and publishes its16B plan atomically',async()=>{
+  const f=await realSourceSession(),plans=capturePlans(f),api=await f.create(defaults);
+  try{
+    const clearKey=api.getDirectTransportPlanKey();api.createDirectTransportResources(320,192);
+    const before=f.codes.length;api.setCloudTransportDemand(true);
+    assert.equal(api.publishCloudTransport(),false);assert.equal(api.getDirectTransportPlanKey(),clearKey);
+    await cloudPrepared(api);
+    assert.equal(api.getDirectTransportPlanKey(),clearKey,'Preparation cannot publish a different allocation contract');
+    assert.equal(f.codes.slice(before).filter(code=>code.includes('struct DirectSkyQuery')).length,0);
+    assert.equal(api.publishCloudTransport(),true);
+    const cloudKey=api.getDirectTransportPlanKey();assert.notEqual(cloudKey,clearKey);
+    assert.equal(JSON.parse(cloudKey).recordStride,16);assert.equal(JSON.parse(cloudKey).stages.length,5);
+    assert.equal(api.pipelines.directSkyResolve,undefined);
+    api.createDirectTransportResources(320,192);assert.equal(plans[1].recordStride,16);assert.equal(plans[1].stages.length,5);
+  }finally{await api.stopCompilation();}
+});
+test('equal plans share keys across relief-source publication and rollback',async()=>{
+  const f=await realSourceSession(),api=await f.create({...defaults,globalRelief:true,reliefSourceCapability:'overview-v1'});
+  let lease;
+  try{
+    const key=api.getDirectTransportPlanKey();lease=await api.prepareReliefSourceCapability('full');
+    assert.equal(api.getDirectTransportPlanKey(),key);assert.equal(lease.commit(),true);
+    assert.equal(api.reliefSourceCapability,'full');assert.equal(api.getDirectTransportPlanKey(),key);
+    lease.rollback();assert.equal(api.reliefSourceCapability,'overview-v1');assert.equal(api.getDirectTransportPlanKey(),key);
+  }finally{lease?.dispose();await api.stopCompilation();}
+});
+test('failed cloud preparation cannot publish or replace the accepted clear plan',async()=>{
+  const f=await realSourceSession(),api=await f.create(defaults);
+  try{
+    const key=api.getDirectTransportPlanKey(),pipelines=api.pipelines;
+    f.device.createComputePipelineAsync=async()=>{throw Error('controlled cloud pipeline failure');};
+    api.setCloudTransportDemand(true);
+    let failed=false;
+    for(let i=0;i<50;i++){
+      if(api.getCloudTransportStatus().state==='error'){failed=true;break;}
+      await new Promise(setImmediate);
+    }
+    assert.equal(failed,true,'Cloud failure must be observable');
+    assert.equal(api.publishCloudTransport(),false);
+    assert.equal(api.getDirectTransportPlanKey(),key);
+    assert.equal(api.pipelines,pipelines);
+  }finally{await api.stopCompilation();}
+});
+test('default and initial-cloud banks remain canonical; incompatible capability combinations reject',async()=>{
+  for(const options of [{worldGeometry:true,cloudTransport:false},{...defaults,cloudTransport:true}]){
+    const f=await realSourceSession(),plans=capturePlans(f),api=await f.create(options);
+    try{api.createDirectTransportResources(64,32);assert.equal(plans[0].recordStride,16);assert.equal(plans[0].stages.length,5);}
+    finally{await api.stopCompilation();}
+  }
+  const f=await realSourceSession();
+  for(const options of [{...defaults,primarySkyQueries:1},{...defaults,worldGeometry:false},
+    {...defaults,primaryWater:true},{...defaults,cooperativeAtmosphere:true},
+    {...defaults,proPrimarySkyMiss:false},{...defaults,localShadowQueries:true}])
+    await assert.rejects(f.create(options),/Primary sky queries/);
+});

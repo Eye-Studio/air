@@ -2,7 +2,7 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "test": "node --test tests/*.test.mjs",
+    "test": "node --test --test-concurrency=4 tests/*.test.mjs",
     "dev": "powershell -NoProfile -File tools/start-web-https.ps1",
     "dev:https": "powershell -NoProfile -File tools/start-web-https.ps1",
     "bake:character": "node tools/bake-character.mjs",

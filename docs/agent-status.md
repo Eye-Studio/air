@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Primary Sky Host Wiring (Default Off)
+
+docs/direct-sky-query-host-2026-11-10.md: browser/RHI per-bank catalogs and
+bounded two-plan FrameTargets owners wired. Clear9/464B, cloud5/16B; atomic
+publication, retained unsubmitted/per-eye resources, equal relief plans reuse.
+Native isolated AIR_PRIMARY_SKY_QUERIES=1 adds four named clear profiles;
+undefined cloud means ON, stock/default outputs unchanged. Actual36modules
+Naga PASS. No game opt-in/native runtime activation or selected dist change.
+Focused host/targets/shadow14PASS plus new failure guard5PASS in sky-host file;
+historical/export17PASS. Full root run/final check results below when terminal.
+Meitner reviewed/CLOSED. Cursor breaker stays closed. Main NVIDIA33% issue
+still OPEN: partial sky compile~12s is NOT whole startup; local/solar heavy.
+Do not redeploy unchanged b522 or repeat qualified GPU microprobes. Continue
+remaining local/solar query closures and controlled ordinary-host acceptance.
+Exact fixture/helper preserves old proof hashes; future host edits require
+reviewed reversal, not silent old receipt repins. npm test now concurrency4.
+User explicitly declined closing Chrome: DO NOT close it for profiling.
+Contention disqualifies ordinary FPS comparisons; continue source/compiler work.
+Offline native gl-native check PASS16.02s/58existing warnings, session83865
+terminal exit0. First bounded full run6313/6269PASS/38skip/6fail298.67s;
+all six are old extraction/revision-test adaptations, fixed and focused checks
+PASS. Final bounded full rerun6316tests/6278PASS/38skip/0fail265.98s;
+session35827 terminal exit0, log .air-agents/sky-host-final-tests-20261110.log.
+Assembly/name check PASS. No build/dist overwrite, GPU job or deployment.
+
 ## Staged Primary Sky: Numeric Gates Passed, Hosts Still Open
 
 docs/direct-sky-queries-2026-11-10.md: new shared factory gathers exact view/

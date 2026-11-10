@@ -633,6 +633,12 @@ Methods, scene lists, dimensions and acceptance claims in archived checkpoints
 are dated evidence. Recheck actual code; do not revive a closed candidate from
 an old "Next" paragraph or turn an optional method into a default silently.
 
+## Primary Sky Host Candidate
+Primary sky query host integration (default OFF):
+`../docs/direct-sky-query-host-2026-11-10.md`. Browser bank-specific catalogs,
+two stable allocation plans, isolated native clear-sky profile exports and
+exact historical-source reversal checks. Ordinary startup/FPS acceptance open.
+
 ## Feature Knowledge Contract
 
 For each implemented/changed feature, keep these in its skill or linked

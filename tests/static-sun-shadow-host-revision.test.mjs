@@ -7,10 +7,11 @@ import { restorePrePointSkyHost } from './helpers/point-sky-host-revision.mjs';
 import { restorePreSkyIndirectHost } from './helpers/sky-indirect-host-revision.mjs';
 import { RENDER_TICK_SOURCE_PINS, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
 import {restorePreForestGrassHost} from './helpers/forest-grass-host-revision.mjs';
+import {restoreBeforeSkyQueryHost} from './helpers/sky-query-host-revision.mjs';
 
 const root = new URL('../', import.meta.url);
 const normalize = source => source.toString().replaceAll('\r\n', '\n');
-const current = normalize(readFileSync(new URL('rhi/webgpu.js', root)));
+const current = restoreBeforeSkyQueryHost(normalize(readFileSync(new URL('rhi/webgpu.js', root))));
 const sha = source => createHash('sha256').update(source).digest('hex');
 const head = restorePreStaticSunShadowHost(current);
 // Reviewed HEAD 1ffe2b98b host, before the uncommitted static sunlight wiring.

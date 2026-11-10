@@ -55,7 +55,7 @@
     let glassTransport = null;
     let primaryGlassDemandOwner = null;
     let specularTransport = null;
-    let directTransport = null;
+    const directTransports = new Map();
     let glossyTransport = null;
     let aerialField = null;
     let aerialComparison = null, comparisonFrameSerial = 0;
@@ -99,7 +99,8 @@
       glassTransport?.dispose(); glassTransport = null;
       primaryGlassDemandOwner?.dispose(); primaryGlassDemandOwner = null;
       specularTransport?.dispose(); specularTransport = null;
-      directTransport?.dispose(); directTransport = null;
+      for (const owner of new Set(directTransports.values())) owner.dispose();
+      directTransports.clear();
       glossyTransport?.dispose(); glossyTransport = null;
       aerialField?.dispose(); aerialField = null;
       if (sceneTexture) sceneTexture.destroy();
@@ -331,7 +332,7 @@
         glassTransport?.beginFrame();
         primaryGlassDemandOwner?.beginFrame();
         specularTransport?.beginFrame();
-        directTransport?.beginFrame();
+        for (const owner of new Set(directTransports.values())) owner.beginFrame();
         glossyTransport?.beginFrame();
       },
       nextViewSlot(uniformBufferCount) {
@@ -439,7 +440,14 @@
         for (const passId of passOrder) {
           if(proPassOptions.deferOutput&&['output','outputDof'].includes(passId))continue;
           if (passId === 'direct') {
-            directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
+            const planKey = proPipelines.getDirectTransportPlanKey?.() ?? null;
+            let directTransport = directTransports.get(planKey);
+            if (!directTransport) {
+              // Retain both plans: an older encoder may still reference either owner.
+              if (directTransports.size >= 2) throw Error('Direct transport plan cache capacity exceeded');
+              directTransport = proPipelines.createDirectTransportResources(targetWidth, targetHeight);
+              directTransports.set(planKey, directTransport);
+            }
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
               viewWidth, viewHeight, currentViewSlot);
             continue;

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Optional sky host wiring: ../../docs/direct-sky-query-host-2026-11-10.md.
+Per-bank clear9/464B vs cloud5/16B catalogs require plan-keyed owners, not one
+mutable allocation. Retain both through source publication/unsubmitted encoders.
+Native opt-in adds named clear variants: undefined clouds means enabled, never
+silently reinterpret it. Default/game activation and NVIDIA startup stay OPEN.
+
 Staged primary sky: ../../docs/direct-sky-queries-2026-11-10.md.
 New factory isolates canonical view/Sun roots from density/scattering;15GPU
 cases bitexact,6unfinished schedules rejected,16full-frame outputs exact.

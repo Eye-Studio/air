@@ -27,6 +27,11 @@ const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
 const localShadowQueryExport=process.env.AIR_LOCAL_SHADOW_QUERIES;
 if(localShadowQueryExport!==undefined&&!['0','1'].includes(localShadowQueryExport))throw Error('Strict AIR_LOCAL_SHADOW_QUERIES flag required');
+const primarySkyQueryExport=process.env.AIR_PRIMARY_SKY_QUERIES;
+if(primarySkyQueryExport!==undefined&&!['0','1'].includes(primarySkyQueryExport))throw Error('Strict AIR_PRIMARY_SKY_QUERIES flag required');
+if(primarySkyQueryExport==='1'&&localShadowQueryExport==='1')throw Error('Primary sky and local shadow query exports are mutually exclusive');
+if(primarySkyQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))
+  throw Error('Primary sky query export requires isolated --out-dir');
 if(localShadowQueryExport==='1'&&process.argv[2]!=='--out-dir'&&!process.argv[2]?.startsWith('--out-dir='))
   throw Error('Shadow query export requires isolated --out-dir');
 const MAX_SPHERES = 32;
@@ -101,6 +106,16 @@ const NATIVE_PROFILES = Object.freeze([
   }),
 ]);
 
+// Undefined cloudTransport means enabled in the shared factory. Keep stock
+// profiles intact; only the isolated opt-in adds explicitly clear variants.
+const EXPORT_PROFILES = primarySkyQueryExport === '1'
+  ? [...NATIVE_PROFILES, ...NATIVE_PROFILES
+    .filter(({ params }) => params.worldGeometry === true && params.primaryWater === false
+      && params.cooperativeAtmosphere !== true)
+    .map(({ id, params }) => ({ id: `${id}-clear-sky`,
+      params: { ...params, cloudTransport: false, cooperativeAtmosphere: false } }))]
+  : NATIVE_PROFILES;
+
 function orbitalGeometryCapability(params) {
   const value = params.orbitalGeometry;
   if (value !== undefined && typeof value !== 'boolean') throw TypeError('orbitalGeometry capability must be boolean');
@@ -134,6 +149,8 @@ const outDir = resolveOutDir(process.argv);
 const directoryKey=path=>process.platform==='win32'?resolve(path).toLowerCase():resolve(path);
 if(localShadowQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
   throw Error('Shadow query export cannot replace the ordinary generated bank');
+if(primarySkyQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
+  throw Error('Primary sky query export cannot replace the ordinary generated bank');
 const stagedDir = join(outDir, STAGED_SUBDIR);
 
 const ctx = { window: { EngineShaderChunks: {}, EngineRayPassManifest: null } };
@@ -218,6 +235,7 @@ const transportModules = [
   'shaders/webgpu/ray-specular-transport-builder.js',
   'shaders/webgpu/ray-direct-transport-builder.js',
   'shaders/webgpu/ray-direct-shadow-query-builder.js',
+  'shaders/webgpu/ray-direct-sky-query-builder.js',
   'shaders/webgpu/ray-glossy-transport-builder.js',
   'shaders/webgpu/ray-relief-directional.js',
 ];
@@ -359,9 +377,11 @@ for (const passId of manifest.PRO_RENDER_PASS_ORDER) {
 const STAGE_CONTRACTS = [
   {
     id: 'direct',
-    stages: params => params.localShadowQueries ? ctx.window.EngineDirectShadowQueryBuilder.getStageCatalog() : manifest.DIRECT_TRANSPORT_STAGES,
+    stages: params => params.primarySkyQueries ? ctx.window.EngineDirectSkyQueryBuilder.getStageCatalog()
+      : params.localShadowQueries ? ctx.window.EngineDirectShadowQueryBuilder.getStageCatalog() : manifest.DIRECT_TRANSPORT_STAGES,
     build: (params = DEFAULT_PARAMS) => {
       const graph=manifest.buildDirectTransportWGSL(ray, { ...params });
+      if(params.primarySkyQueries)return ctx.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       return params.localShadowQueries?ctx.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph):graph;
     },
   },
@@ -393,12 +413,18 @@ const PROFILE_ATOMIC_PASS_IDS = Object.freeze([
   'outputRadiance', 'outputResolved', 'focusMetadata',
 ]);
 
-const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce))\.wgsl$/;
+const SAFE_STAGE_FILE = /^(?:(direct|glass|specular|glossy)-(prepare|center|rays|expand|lighting|sky-lighting|solar-visibility|solar-lighting|compose)|direct-shadow-(prepare|body|character|reduce)|direct-sky-(view-body|sun-prepare|sun-body|resolve))\.wgsl$/;
 
 function resolveContractParams(contract, params = DEFAULT_PARAMS) {
-  if (contract.id === 'direct') return { ...params,
-    ...(localShadowQueryExport==='1'&&params.primaryWater===false?{localShadowQueries:true}:{}),
-    proPrimarySkyMiss: params.worldGeometry === true && params.cooperativeAtmosphere !== true };
+  if (contract.id === 'direct') {
+    const resolved = { ...params,
+      ...(localShadowQueryExport==='1'&&params.primaryWater===false?{localShadowQueries:true}:{}),
+      proPrimarySkyMiss: params.worldGeometry === true && params.cooperativeAtmosphere !== true };
+    if (primarySkyQueryExport === '1' && resolved.worldGeometry === true && resolved.primaryWater === false
+        && resolved.cloudTransport === false && resolved.cooperativeAtmosphere !== true && resolved.proPrimarySkyMiss === true)
+      resolved.primarySkyQueries = true;
+    return resolved;
+  }
   return contract.id === 'glass' ? glassTransportParams(params) : { ...params };
 }
 
@@ -483,7 +509,7 @@ writeFileSync(join(outDir, 'ray-staged-sources.rs'),
 
 const profileRecords = [];
 const profileSourceFiles = [];
-for (const profile of NATIVE_PROFILES) {
+for (const profile of EXPORT_PROFILES) {
   const profileDir = join(outDir, PROFILE_SUBDIR, profile.id);
   mkdirSync(profileDir, { recursive: true });
   const params = { ...profile.params };
@@ -564,15 +590,15 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
     `    (${JSON.stringify(file)}, include_str!(${JSON.stringify(file)})),`).join('\n')
   + '\n];\n'
   + 'pub const CAPABILITIES: &[(&str, bool, bool, bool)] = &[\n'
-  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...EXPORT_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${params.worldGeometry}, ${params.primaryWater}, ${params.lineLighting}),`).join('\n')
   + '\n];\n'
   + 'pub const GLOBAL_RELIEF_CAPABILITIES: &[(&str, bool)] = &[\n'
-  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...EXPORT_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${params.globalRelief === true}),`).join('\n')
   + '\n];\n'
   + 'pub const ORBITAL_GEOMETRY_CAPABILITIES: &[(&str, bool)] = &[\n'
-  + [{id: 'full', params: DEFAULT_PARAMS}, ...NATIVE_PROFILES].map(({id, params}) =>
+  + [{id: 'full', params: DEFAULT_PARAMS}, ...EXPORT_PROFILES].map(({id, params}) =>
     `    (${JSON.stringify(id)}, ${orbitalGeometryCapability(params)}),`).join('\n')
   + '\n];\n');
 

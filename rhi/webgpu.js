@@ -291,6 +291,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     localShadowQueries = false,
+    primarySkyQueries = false,
     layeredDof = layeredDofRequested(),
     layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
@@ -319,6 +320,8 @@ async function createWebGPURHI(canvas, {
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
+    if (typeof primarySkyQueries !== 'boolean' || primarySkyQueries && (!worldGeometry || primaryWater || !proPrimarySkyMiss || cooperativeAtmosphere || localShadowQueries))
+      throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
@@ -538,6 +541,7 @@ async function createWebGPURHI(canvas, {
       primaryGlassDemand,
       progressiveCore,
       localShadowQueries,
+      primarySkyQueries,
       lazyPrimaryTransmission,
       reliefSourceCapability,
       glassSkyStage,

@@ -681,6 +681,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Sky host integration: ../../docs/direct-sky-query-host-2026-11-10.md.
+Host mock checks and Naga export validation are not ordinary game acceptance.
+Test actual stock export eligibility: a flag that transforms zero real profiles
+is not successful integration. Authenticate historical exact source reversals;
+never update pinned old GPU proof hashes to hide a host change.
+
 Host motion gate: `../../docs/reconstructed-indirect-host-motion-2026-11-09.md`.
 Actual Pro compiler+isolated target indirect branch,3fresh primary cameras and
 serials, samples/fills/alpha exact; not fullcore/browser/FPS/actor acceptance.

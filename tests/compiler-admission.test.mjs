@@ -50,7 +50,7 @@ function productionPriority(state, bank, passId, inherited = {}, oldPolicy = fal
 
 test('production families capture foreground ownership, retain it and propagate it to every child', () => {
   assert.match(source, /if \(compilerPriorityIsForeground\(priority\)\) retainForeground\(attempt\);/);
-  assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage.id,\s*\{ \.\.\.options, foregroundFamily: priority \}, bank\);/);
+  assert.match(source, /const stages = transportStages\(passId, bank\);\s*for \(const stage of stages\) await compilePass\(stage.id,\s*\{ \.\.\.options, foregroundFamily: priority \}, bank\);/);
   assert.match(source, /if \(compilePromises\[passId\]\) return tracked\(\);/);
   assert.ok(source.indexOf(registration[0]) < source.indexOf('if (compilePromises[passId]) return tracked();'));
   assert.match(ownershipPolicy, /!AERIAL_FIELD_ENTRIES\[passId\]/);

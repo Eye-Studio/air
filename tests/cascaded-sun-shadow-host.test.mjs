@@ -8,7 +8,8 @@ import {packCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shado
 import {cameraLocalForSunShadow,createForestSunShadowFocusFrame} from '../engine/render/forest-sun-shadow-focus.mjs';
 import {restoreUnpreparedFogHost} from './helpers/prepared-fog-revision.mjs';
 import {restoreStandardGrassHost} from './helpers/dense-grass-host-revision.mjs';
-const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8').replaceAll('\r\n','\n');
+import {restoreBeforeSkyQueryHost} from './helpers/sky-query-host-revision.mjs';
+const source=restoreBeforeSkyQueryHost(readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8'));
 
 test('exact reviewed cascade reversal preserves historical host identity and rejects mutations',()=>{
  const previous=restorePreCascadedSunShadowHost(source);
