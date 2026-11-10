@@ -76,14 +76,22 @@ only explicit QA tools were staged. This is not native pipeline acceptance.
 
 ## Next Action And Remaining Goal
 
-Use the already checked cooperative atmosphere quadrature as the next source
-owner (`docs/atmosphere-cooperative-2026-10-27.md`), NOT more copies of the same
-nested12x4 atmosphere function. For compact secondary sky, propose callbacks
-reading each actual tile leaf rd, skipping non-misses, and writing resolved
-sky into existing leaf.color. Preserve camera-relative clipping, sun depth,
-ordered reduction, stars/sun/ring terms and later Beer ownership. This is NOT
-implemented or accepted here; wet multi-leaf dispatch needs its own explicit
-protocol, not the primary G-buffer endpoint assumption.
+The original next action (cooperative compact secondary-sky quadrature) is
+SUPERSEDED, not an untried implementation opportunity. Read
+`docs/specular-cooperative-sky-2026-10-28.md` before proposing that path:
+four-ray combined/split variants failed D3D12 allocation or NVIDIA Vulkan
+compilation/device loss; the one-ray segment variant also failed. The earlier
+primary-atmosphere qualification does not qualify these secondary closures.
+Do not reconstruct their callbacks, alter lane counts, or rerun compilation
+without a concrete new compiler/algorithm explanation.
+
+Current published-source attribution is recorded in
+`docs/planet-rgb-profile-2026-11-10.md`. It identifies costly stages, not a newly
+accepted optimization. A replacement must be materially different from the
+closed scalar splits, cooperative variants and local-statistics cache, retain
+transport/geometry quality, and pass complete producer-inclusive paired cost
+checks before promotion. No smaller source or larger stage count is itself a
+performance result.
 
 All original image/startup/FPS/native/public, planetary terrain/photo coverage,
 water/physics/VR/Rocket and other full-goal gates remain OPEN. No game build,

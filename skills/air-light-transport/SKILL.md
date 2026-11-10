@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Current published-source cost: ../../docs/planet-rgb-profile-2026-11-10.md.
+Real v3/fused close-view core remains dominated by Specular Solar, not proven
+whole-game FPS. Do not reopen cooperative secondary sky from the stale NEXT
+in the scalar-split receipt: ../../docs/specular-cooperative-sky-2026-10-28.md
+records failed four-ray AND one-ray GPU compiler variants. Primary cooperative
+atmosphere success does not qualify that secondary closure.
+
 RGB runtime: ../../docs/atmosphere-rgb-integration-2026-11-10.md. Shared browser/
 native provider carries local scatter/transmission, no extra integral/buffer.
 Query and late-raster consumers paired; standalone segment vec4 ABI unchanged.

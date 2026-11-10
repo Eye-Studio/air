@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Published-source planet cost: docs/planet-rgb-profile-2026-11-10.md. Archived
+queued raw timestamps distinguish complete frozen core from individual stage
+medians and API compile wall times. Not an optimization, moving-scene FPS,
+Metal qualification or a reason to rerun closed cooperative secondary variants.
+
 RGB atmosphere runtime: docs/atmosphere-rgb-integration-2026-11-10.md. Common
 browser/native provider, paired query/late raster consumers, no new buffers.
 Selected actual sky/217late pixel GPU controls pass. No original-user image/

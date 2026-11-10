@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Current Published-Source Planet Profile
+
+Latest docs/planet-rgb-profile-2026-11-10.md. Profile input is selected clean
+d3da5fd28fa633843cd76dfa3fccbba641558980 (runtime f082bd9aa), actual v3
+513x513 field/fusion and 4m resident mesh, 512x320 close view. Owned child26600
+terminal0/98.895s; outer99639 terminal0. Queued64pairs/cohort,16warmup,
+48retained: resident17.661952ms, relief-only17.268736ms. Solar7.995392ms
+both; Expand3.997696/3.833856ms. API pipeline creation Solar36967.4804ms,
+not isolated cold driver compilation. No actor/material atlas/GI/post/UI;
+not whole-game FPS, optimization, regression comparison or original-view proof.
+Closed scalar sky/visibility splits, local-statistics cache and secondary
+cooperative variants must NOT be retried unchanged. The scalar-splits receipt
+had a stale cooperative NEXT; corrected to link actual failed4ray AND1ray
+compiler trials. No runtime change, rebuild, deployment or Chrome interaction.
+Independent validator completed/closed: 638745B bounded archive,336raw timing
+buffers,3focused tests PASS. Large scene/image/scratch readbacks are explicitly
+omitted with hash inventories; no new image/packet acceptance. All owned handles
+terminal; no worker/GPU left running. Full goal remains ACTIVE/incomplete.
+
 ## RGB Atmosphere Runtime Integration
 
 Latest docs/atmosphere-rgb-integration-2026-11-10.md. Normal shared runtime
