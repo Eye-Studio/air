@@ -1,0 +1,42 @@
+{
+  "flatFramesIdentical": 4,
+  "beforeDarkPixels": [
+    528,
+    220,
+    592,
+    220,
+    1024,
+    1024,
+    1024,
+    1024,
+    528,
+    220,
+    592,
+    220,
+    0,
+    0,
+    0,
+    0
+  ],
+  "afterDarkPixels": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "scope": "Actual shared postMain sharpness35% -> blit/AA/upscale, all inputs finite; DOF/MB/history off. Not actual user view or FPS acceptance",
+  "archiveBytes": 85870,
+  "archiveSha256": "1e6c32c23ecb0266433108e3a29824318ea533e8f9822c09b3c674a31f658f8d"
+}

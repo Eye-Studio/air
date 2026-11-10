@@ -5,12 +5,19 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { WATER_FRAME_ADMISSION_WGSL } from '../engine/water/frame-admission.mjs';
 import { admissionHistoryControls, POST_CONTROL_SHA256, COMPOSE_CONTROL_SHA256 } from './admission-history-sources.mjs';
+import {restorePreSharpenPost} from './helpers/sharpen-source-revision.mjs';
 
 const context={window:{}};
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/post.js',import.meta.url),'utf8'),context);
-const post=context.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float');
+const currentPost=context.window.EngineShaderChunks.webgpuPost.createPostWGSL('rgba16float');
+const post=restorePreSharpenPost(currentPost);
 const controls=admissionHistoryControls(post,WATER_FRAME_ADMISSION_WGSL.compose);
 const hash=text=>createHash('sha256').update(text).digest('hex');
+
+test('historical post controls retain the exact reviewed pre-sharpen source without repinning',()=>{
+  assert.notEqual(currentPost,post);assert.equal(restorePreSharpenPost(post),post);
+  assert.throws(()=>restorePreSharpenPost(currentPost+'\n// unrelated drift\n'),/Unreviewed/);
+});
 
 test('negative controls recover exact independently pinned pre-fix production sources',()=>{
   assert.equal(hash(controls.post),POST_CONTROL_SHA256);

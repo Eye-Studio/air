@@ -494,8 +494,12 @@ fn postMain(@builtin(global_invocation_id) id: vec3u) {
     let up = loadClamped(p + vec2i(0, -1)).rgb;
     let down = loadClamped(p + vec2i(0, 1)).rgb;
     let blur = (left + right + up + down) * 0.25;
-    // Linear HDR path: do not clamp to display white before blit transfer.
-    color = max(color + (color - blur) * post.sharpness * 1.35, vec3f(0.0));
+    // Limit sharpening to the local HDR range, not display white. Unbounded
+    // negative lobes turn bright-source edges into black rings before AA.
+    let localMin = min(color, min(min(left, right), min(up, down)));
+    let localMax = max(color, max(max(left, right), max(up, down)));
+    color = clamp(color + (color - blur) * post.sharpness * 1.35,
+      max(localMin, vec3f(0.0)), max(localMax, vec3f(0.0)));
   }
   // Persist the CURRENT eligibility, never blend the mask. Checking both
   // frames rejects moving surfaces and the background they just uncovered.

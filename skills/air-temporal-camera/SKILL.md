@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Sharpen source rims: ../../docs/sharpen-local-range-2026-11-10.md. Separate
+postMain unsharp defaults35% and could make finite bright-source neighbors
+black BEFORE blit. LocalHDRbounds reuse4taps, no [0,1] cap;16actualGPU chain
+cases lose rims. DoNOTconfuse with bokeh or prior infinite-input blit guard.
+
 Bright-source bounds: ../../docs/bright-source-presentation-2026-11-10.md.
 Runtimef8e99a042/Deploy42857321414 SUCCESS; strictpublic/LANdelivery verified.
 Do not repeat deployment/Telegram tests. Original userframe acceptance pending.

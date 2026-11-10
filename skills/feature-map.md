@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+HDR sharpen anti-ringing: docs/sharpen-local-range-2026-11-10.md. Default35%
+post kernel produced black rims from FINITE radiance beforeAA; localHDRclamp
+reuses4taps. Fullpost->blit16GPUcases pass; originaluserA/B remains separate.
+
 Bright presentation: docs/bright-source-presentation-2026-11-10.md. Sharedblit
 bounds F16 beforeAA/cubic; controlledinfiniteinput darkring removed,12validGPU
 framesexact. User4173Sun/lamps and daytime stars need ordinaryview acceptance.
