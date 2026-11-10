@@ -13,6 +13,7 @@ import { withApertureLensState } from '../shaders/webgpu/aperture-lens-state.mjs
 import { createLensStateGlass } from '../shaders/webgpu/aperture-lens-glass.mjs';
 import { createGlassCpuCameraReference } from '../tools/helpers/glass-cpu-camera-reference.mjs';
 import { hasRenderTickSourceRevision, restorePreRenderTickSource } from './helpers/render-tick-source-revision.mjs';
+import {restorePreGlassCandidates} from './helpers/glass-candidate-source-revision.mjs';
 
 const root = new URL('../docs/evidence/aperture-glass-20261108/', import.meta.url);
 const index = JSON.parse(await readFile(new URL('index.json', root), 'utf8'));
@@ -36,7 +37,8 @@ test('entry-v0 historical: Glass GPU inputs, pre-tick source reconstruction and 
   for (const [path, pin] of Object.entries(index.sources)) {
     const saved = await readFile(new URL(pin.file, root)), current = await readFile(new URL('../' + path, import.meta.url));
     // Historical source reconstruction only; archived outputs/pins stay immutable.
-    const historical = hasRenderTickSourceRevision(path) ? restorePreRenderTickSource(path, normalize(current)) : normalize(current);
+    const restored=restorePreGlassCandidates(path,current);
+    const historical = hasRenderTickSourceRevision(path) ? restorePreRenderTickSource(path, restored) : restored;
     assert.equal(saved.length, pin.bytes); assert.equal(sha(saved), pin.sha256); assert.equal(historical, normalize(saved), path);
   }
   const native = JSON.parse(await load('manifest.json', true));

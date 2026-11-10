@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { createLensStateGlass } from '../shaders/webgpu/aperture-lens-glass.mjs';
+import {useSecondarySkyOrigins} from '../shaders/webgpu/secondary-sky-origin.mjs';
+import {useSecondaryPathAtmosphere} from '../shaders/webgpu/secondary-path-atmosphere.mjs';
 
 const h = await loadRayTransport('glass'), range = h.builder.functionRange;
 const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false,
@@ -48,4 +50,25 @@ test('unsupported Glass topology, drift and unknown cloud camera consumers rejec
   }
   const cloudy = { ...params, cloudTransport: true };
   assert.throws(() => createLensStateGlass({ h, graph: build(cloudy), params: cloudy }), /Unaudited camera-origin/);
+});
+
+test('scoped candidate transforms run before optical camera adaptation and leave default sources intact',()=>{
+  const graph=build(params),before=JSON.stringify(graph),seen=[];
+  const baseline=createLensStateGlass({h,graph,params});
+  const candidate=createLensStateGlass({h,graph,params,sourceTransform:(code,name)=>{
+    seen.push(name);assert.doesNotMatch(code,/apertureStateCameraPos\(/);return code;
+  }});
+  assert.deepEqual(candidate.files,baseline.files);assert.deepEqual(seen,Array.from(graph.manifest.stages));
+  assert.equal(candidate.manifest.candidateSource,true);assert.equal(baseline.manifest.candidateSource,undefined);
+  assert.equal(JSON.stringify(graph),before);
+  assert.throws(()=>createLensStateGlass({h,graph,params,sourceTransform:42}));
+  assert.throws(()=>createLensStateGlass({h,graph,params,sourceTransform:()=>null}));
+});
+
+test('secondary corrections reject the wrong post-optical application order',()=>{
+  const runtime={...h,ray:h.manifest.createRuntimeRaySourceProvider(h.ray)};
+  const graph=runtime.manifest.buildGlassTransportWGSL(runtime.ray,params);
+  const optical=createLensStateGlass({h:runtime,graph,params});
+  assert.throws(()=>useSecondarySkyOrigins(optical.files['glass-solar-lighting.wgsl'],range),/before optical camera adaptation/);
+  assert.throws(()=>useSecondaryPathAtmosphere(optical.files['glass-compose.wgsl'],range),/before optical camera adaptation/);
 });

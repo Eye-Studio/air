@@ -1,0 +1,39 @@
+{
+  "results": [
+    {
+      "name": "finite-ground-from-orbit",
+      "changed": true
+    },
+    {
+      "name": "reflection-sky-miss",
+      "changed": true
+    },
+    {
+      "name": "finite-orbit-from-ground",
+      "changed": true
+    },
+    {
+      "name": "short-path-bypass",
+      "changed": false
+    },
+    {
+      "name": "medium-off",
+      "changed": false
+    },
+    {
+      "name": "skip-atmosphere",
+      "changed": false
+    },
+    {
+      "name": "apply-off",
+      "changed": false
+    },
+    {
+      "name": "reflection-gravity-exception",
+      "changed": false
+    }
+  ],
+  "scope": "Actual compact stored-leg finite-air numeric policy; no full glass/water frame, terrain or FPS acceptance",
+  "archiveBytes": 33885,
+  "archiveSha256": "3f0f2d66f965a2d683518962f2b0bb154c36da19f2b9154474635b8648ade418"
+}

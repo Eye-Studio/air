@@ -8,6 +8,7 @@ export function useSecondarySkyOrigins(source,functionRange){
     throw TypeError('Fresh secondary sky source required');
   const call= /getSkyColor\((?:leaf\.rd|rd)\)/;
   if(!call.test(source))return source;
+  if(source.includes('apertureStateCameraPos('))throw Error('Correct secondary sky before optical camera adaptation');
   if(!source.includes('STAR_RADIANCE_SCALE'))throw Error('Radiometric sky source required');
   const get=name=>{
     const range=functionRange(source,name);

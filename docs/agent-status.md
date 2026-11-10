@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Secondary Glass Air GPU Qualification
+
+Latest docs/secondary-glass-air-2026-11-10.md. Compact8case actualGPU child7632
+terminal0/1.221s: corrected paths exact relocated-camera reference; water is a
+negative sentinel, NOT wet-water proof. Real5stage Glass QA at2km/Earth6371km
+child27756 terminal0/24.987s/noGPUerrors:3487glasspixels/2312sky/8149finitelegs,
+1198changedRGB. Geometry/weights/depth/alpha exact. Failed near-vacuum fixture424
+preserved; witness threshold unchanged. Both archives independently verified.
+Apply secondary sky/finite-air corrections BEFORE optical camera adaptation;
+late ordering now rejects. Default sources unchanged, runtime candidates OFF.
+Historical optional-API inverses exact and drift-rejecting, not GPU reruns.
+Validation skill entry shortened; complete old text retained/pinned in ledger.
+Full root run terminal:6663tests/6625PASS38skip0fail294.565s. No duplicate run.
+CPU fixed-transfer preview inspected: noisy QA surfaces, not finalquality proof.
+No browser interaction/deployment; day-stars user frame remains OPEN. Next
+wet-water/host integration and ordinary appearance/performance, not dry retries.
+
 ## Real Point Secondary-Origin Frame And Finite Glass Candidate
 
 Latest docs/secondary-origin-point-frame-2026-11-10.md. Successful drycoreGPU

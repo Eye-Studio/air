@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Glass air GPU qualification: ../../docs/secondary-glass-air-2026-11-10.md.
+Compact8cases exact relocated-camera reference; full5stage QA2km Earth-air
+frame preserves geometry/weights/depth. Correct origins BEFORE optical camera
+adaptation; late transforms reject. RuntimeOFF; water/game/native/FPS stillOPEN.
+
 Real point/glass segments: ../../docs/secondary-origin-point-frame-2026-11-10.md.
 Dry Specular origin correction preserves Gbuffer0..3/lit4; HDR5/9 intentionally
 change. Actualpairedcore+2.35/2.63%cost, NOTspeedup. Finite-glass OFF transform

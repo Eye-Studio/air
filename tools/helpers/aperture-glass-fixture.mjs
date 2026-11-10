@@ -6,7 +6,7 @@ import { createGlassCpuCameraReference } from './glass-cpu-camera-reference.mjs'
 
 /** World-enabled primary and actual Glass. No fabricated ring-tagged Gbuffer. */
 export async function createApertureGlassFixture({ device, h, params, width, height,
-  sceneBuffers, uniform, dummy, sampler, own, save }) {
+  sceneBuffers, uniform, dummy, sampler, own, save, glassVariants }) {
   assert.equal(params.worldGeometry, true); assert.equal(params.primaryWater, false);
   const buffer = (data, usage) => {
     const b = device.createBuffer({ size: typeof data === 'number' ? data : data.byteLength, usage }); own(b);
@@ -71,13 +71,25 @@ export async function createApertureGlassFixture({ device, h, params, width, hei
   }
   const canonical = h.manifest.buildGlassTransportWGSL(h.ray, params);
   const actual = createLensStateGlass({ h, graph: canonical, params });
-  const reference = createGlassCpuCameraReference({ h, graph: canonical, params });
-  const wrong = Object.fromEntries(Object.entries(actual.files).map(([name, code]) => {
-    assert.equal(code.split('apertureStateLens = opticalStoredLens;').length, 2);
-    return [name, code.replace('apertureStateLens = opticalStoredLens;', 'apertureStateLens = vec2f(0.0);')];
-  }));
+  let variants;
+  if(glassVariants===undefined){
+    const reference = createGlassCpuCameraReference({ h, graph: canonical, params });
+    const wrong = Object.fromEntries(Object.entries(actual.files).map(([name, code]) => {
+      assert.equal(code.split('apertureStateLens = opticalStoredLens;').length, 2);
+      return [name, code.replace('apertureStateLens = opticalStoredLens;', 'apertureStateLens = vec2f(0.0);')];
+    }));
+    variants={actual:actual.files,reference:reference.files,wrong};
+  }else{
+    assert.ok(glassVariants&&typeof glassVariants==='object'&&!Array.isArray(glassVariants));
+    const entries=Object.entries(glassVariants);assert.ok(entries.length>=1&&entries.length<=4);
+    variants=Object.fromEntries(entries.map(([name,transform])=>{
+      assert.match(name,/^[a-z][a-z0-9-]*$/);assert.notEqual(name,'reference');
+      assert.ok(transform===null||typeof transform==='function');
+      return [name,createLensStateGlass({h,graph:canonical,params,sourceTransform:transform??undefined}).files];
+    }));
+  }
   const records = makeRecords(width * height * 1104), banks = {};
-  for (const [kind, files] of Object.entries({ actual: actual.files, reference: reference.files, wrong })) {
+  for (const [kind, files] of Object.entries(variants)) {
     banks[kind] = [];
     for (const [i, name] of actual.manifest.stages.entries()) {
       const code = files[name], access = /var<storage,\s*read> glassStageRecords/.test(code) ? 'read' : 'read_write';
@@ -104,6 +116,7 @@ export async function createApertureGlassFixture({ device, h, params, width, hei
       for (const stage of directStages) dispatch(encoder, stage.pipeline, directGroup, directRecords.groups[stage.access], optical);
     },
     encodeGlass(encoder, { name = 'actual', sequence, rays }) {
+      if(!banks[name])throw Error('Unknown Glass fixture variant: '+name);
       device.queue.writeBuffer(records.data, 0, records.poison);
       const group = name === 'reference' ? device.createBindGroup({ layout: cpuLayout, entries: [
         { binding: 0, resource: { buffer: buffer(rays, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST) } },

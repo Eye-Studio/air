@@ -9,6 +9,7 @@ export function useSecondaryPathAtmosphere(source,functionRange){
   const calls=['addPathAtmosphere(col, rd, dist)','addPathAtmosphere(color, leg.rd, parent.pathDist)',
     `addPathAtmosphere(color, ${storedLeg}.rd, ${storedParent}.pathDist)`];
   if(!calls.some(call=>source.includes(call)))return source;
+  if(source.includes('apertureStateCameraPos('))throw Error('Correct secondary finite air before optical camera adaptation');
   if(/getSkyColor\((?:rd|leaf\.rd)\)/.test(source))throw Error('Correct secondary sky origins first');
   const get=name=>{
     const range=functionRange(source,name);

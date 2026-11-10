@@ -1,0 +1,11 @@
+{
+  "witnesses": {
+    "glassPixels": 3487,
+    "skyLegs": 2312,
+    "finiteLegs": 8149,
+    "changedRgb": 1198
+  },
+  "scope": "Authored 2km Earth-air torus primary plus five-stage optical Glass, corrected secondary origins and finite air; NOT production orbit, lake water, point terrain or FPS acceptance",
+  "archiveBytes": 1613576,
+  "archiveSha256": "620a5a83a0dbba6b30918e19158ce136a3fb3514bf684dced741a46ec9e15f2e"
+}

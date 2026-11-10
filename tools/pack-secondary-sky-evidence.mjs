@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {zipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {useSecondarySkyOrigins} from '../shaders/webgpu/secondary-sky-origin.mjs';
+import {canonicalWgslCapture} from './helpers/wgsl-capture-functions.mjs';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 
 export async function verifySecondarySkyEvidence(read){
@@ -18,17 +19,10 @@ export async function verifySecondarySkyEvidence(read){
   }
   const h=await loadRayTransport('specular'),range=h.builder.functionRange;
   const old=(await read('probe/camera.wgsl')).toString(),actual=(await read('probe/origin.wgsl')).toString();
-  const canonical=value=>{
-    const functions=[...value.matchAll(/\bfn ([A-Za-z_]\w*)\(/g)].map(match=>({name:match[1],...range(value,match[1])}));
-    let declarations=value;
-    for(const fn of [...functions].sort((a,b)=>b.start-a.start))
-      declarations=declarations.slice(0,fn.start)+declarations.slice(fn.end);
-    return {functions:functions.map(({name,text})=>[name,text]).sort((a,b)=>a[0].localeCompare(b[0])),
-      declarations:declarations.replace(/\s+/g,'')};
-  };
   // The probe appends its entry after transformation; every function body and
   // every nonfunction declaration still has to match, independent of ordering.
-  assert.deepEqual(canonical(actual),canonical(useSecondarySkyOrigins(old,range)));
+  const fingerprint=value=>sha(Buffer.from(JSON.stringify(canonicalWgslCapture(value,range))));
+  assert.equal(fingerprint(actual),fingerprint(useSecondarySkyOrigins(old,range)));
   const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   assert.equal(range(old,'getSkyColorInternal').text,range(ray.createRaySkyWGSL(),'getSkyColorInternal').text);
   assert.equal(range(old,'integrateAtmosphereSegment').text,range(ray.createRayAtmosphereWGSL(),'integrateAtmosphereSegment').text);

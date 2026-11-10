@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Secondary Glass air qualification: docs/secondary-glass-air-2026-11-10.md.
+Actual compact8case GPU matches relocated-camera reference; full5stage QA
+Earth-air Glass preserves geometry/weights/depth with1198RGB changes. QA2km,
+NOT production200km/water/FPS. Corrections precede optics; default remainsOFF.
+Render-validation entry is concise; dated ledger preserves prior knowledge.
+
 Real point secondary sky/glass candidate: docs/secondary-origin-point-frame-2026-11-10.md.
 Drycore realv3+2.35/2.63%cost, Gbuffer/litbase exact, reflected/finalHDR corrected.
 Distinct deferred image readbacks and bounded error reporting fixed diagnostics.
