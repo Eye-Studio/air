@@ -14,9 +14,12 @@ generatedsnapshot overlap.12committed selected sources EXACTGPUcapsulecandidate;
 trackedclean source3eefe06a578e70b15e7811a69110550a15d56258, receiptretained.
 Selectedbuild62389 terminal0/117.4s app.bc854a2539.js/character.dbd544c90c.js/
 styles.be87a848e6.css. LAN4173 trustedHTTPS revision/pages/5bundles/4UI PASS,
-receipt tracked. Mainpushonce; Deploy42887288803 confirmedIN_PROGRESS. NEXTpoll
-SAMErun, verifypublictrustedHTTPS aftersuccess; NOduplicate deploy/Telegram or
-GPUcost reruns. No ownedlocalprocess/worker live. Fullgoal/daytimeFPS/userimage/
+receipt tracked. Mainpushonce; Deploy42887288803 SUCCESS. Independentpublic
+trustedHTTPS revision/pages/5bundles/4UI PASS app.e960423b97.js, receiptretained.
+Selectedmain74d4d04ed is docs-only delivery successor; runtime remains3eefe06a5,
+no new build/deploy required. NOduplicate deploy/Telegram or GPUcost reruns.
+No ownedlocalprocess/worker live.
+Fullgoal/daytimeFPS/userimage/
 nativewindow/Metal remainOPEN. Prior candidate RuntimeOFF statements are historical.
 
 ## Zero-Source Atmosphere Candidate

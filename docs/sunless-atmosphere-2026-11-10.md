@@ -1,5 +1,13 @@
 # Zero-source atmospheric query elimination
 
+## Runtime Successor
+
+The candidate-only status below describes this qualification's original scope.
+Shared runtime integration and successful public/LAN delivery are now recorded
+in `sunless-runtime-integration-2026-11-10.md`. Do not rerun the qualified GPU
+cores unchanged or mistake this receipt's historical RuntimeOFF for a current
+host limitation. Ordinary image/daytime FPS/Metal remain unqualified.
+
 ## Implementation And Invariants
 
 `shaders/webgpu/sunless-atmosphere.mjs::useSunlessAtmosphere` is an explicit

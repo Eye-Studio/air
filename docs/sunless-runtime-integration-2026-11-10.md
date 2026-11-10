@@ -74,5 +74,10 @@ LAN4173 trusted HTTPS verification passed for the exact revision, both pages,
 all five bundles and four UI assets. Immutable bundles were published before
 HTML and identity last, preserving old assets and the live server. Receipt:
 `evidence/sunless-runtime-integration-20261110/local-delivery.json`.
-Main was pushed once. Deploy42887288803 is confirmed IN_PROGRESS; do not start
-another deployment or Telegram/network test. Public acceptance is still pending.
+Main was pushed once. Deploy42887288803 completed SUCCESS. Independent trusted
+public HTTPS verification passed for the same runtime revision, both pages,
+five bundles and four UI assets: app.e960423b97.js, character.dbd544c90c.js,
+styles.be87a848e6.css. Receipt:
+`evidence/sunless-runtime-integration-20261110/public-delivery.json`.
+Do not repeat this successful deployment or Telegram/network tests. Original
+user image, ordinary moving-frame FPS, native-window and Metal gates remain open.

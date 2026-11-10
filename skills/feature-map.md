@@ -3,7 +3,8 @@
 Shared zero-source runtime: docs/sunless-runtime-integration-2026-11-10.md.
 Browser/native register one policy; scalar extinction preserved. Fullroot/
 selected/Cargo pass,12actualselected source matches, clean3eefe06a5 LAN verified.
-Deploy42887288803 running; public and ordinary image/FPS acceptance separate.
+Deploy42887288803 SUCCESS; publicHTTPS exactbytes verified. Ordinary image/FPS
+acceptance remains separate.
 
 Zero-source atmosphere: docs/sunless-atmosphere-2026-11-10.md. Pure shared
 postassembly scalar candidate retains RGB extinction, skips12solar queries when

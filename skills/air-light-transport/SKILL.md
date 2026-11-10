@@ -8,7 +8,7 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Zero-source shared integration: ../../docs/sunless-runtime-integration-2026-11-10.md.
 One ESM policy registered by browser/native, after RGB.12selected source modules
 equal executed GPU candidate; full root/selected tests and native Cargo pass.
-Selected3eefe06a5 builtclean/LANHTTPS verified; Deploy42887288803 inprogress.
+Selected3eefe06a5 builtclean/LAN/publicHTTPS verified; Deploy42887288803 SUCCESS.
 No duplicate deploy/Telegram tests. Whole-game/daytime/Metal/image gates open.
 
 Zero-source candidate: ../../docs/sunless-atmosphere-2026-11-10.md. Explicit
