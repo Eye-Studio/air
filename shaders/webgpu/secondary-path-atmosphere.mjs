@@ -20,13 +20,13 @@ export function useSecondaryPathAtmosphere(source,functionRange){
   const signature='fn addPathAtmosphere(sceneCol: vec3f, rd: vec3f, pathDist: f32)';
   if(!original.startsWith(signature)||original.split('integrateAtmosphere(rd, pathDist)').length!==2)
     throw Error('Canonical path atmosphere policy changed');
-  const helper=original.replace(signature,'fn addSecondaryPathAtmosphereAt(sceneCol: vec3f, origin: vec3f, rd: vec3f, pathDist: f32)')
+  let helper=original.replace(signature,'fn addSecondaryPathAtmosphereAt(sceneCol: vec3f, origin: vec3f, rd: vec3f, pathDist: f32)')
     .replace('integrateAtmosphere(rd, pathDist)','integrateAtmosphereSegmentAt(origin, rd, pathDist, true)');
   const core=get('integrateAtmosphereSegment').text.replace('fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool)',
     'fn integrateAtmosphereSegmentAt(origin: vec3f, rd: vec3f, maxDist: f32, traceBody: bool)').replaceAll('uCamPos()','origin');
   const existing=source.includes('fn integrateAtmosphereSegmentAt(');
   if(existing&&get('integrateAtmosphereSegmentAt').text!==core)throw Error('Point atmosphere core differs');
-  const edits=[];
+  const edits=[];let waterMedium=false;
   for(const [name,call,before,after,replacement]of [
     ['glassShadeLeg',calls[0],'if (applyAtm > 0.5)',
       'if (resolved.t >= 0.0 && applyAtm > 0.5)','addSecondaryPathAtmosphereAt(col, ro, rd, dist)'],
@@ -39,6 +39,7 @@ export function useSecondaryPathAtmosphere(source,functionRange){
   ]){
     if(!source.includes(call))continue;
     const range=get(name);
+    waterMedium ||= range.text.includes('.waterMode > 0.5') || range.text.includes('composeWaterColor(');
     if(range.text.split(call).length!==2||range.text.split(before).length!==2||source.split(call).length!==2)
       throw Error('Secondary finite path ownership changed: '+name);
     let guard=after;
@@ -49,6 +50,12 @@ export function useSecondaryPathAtmosphere(source,functionRange){
     edits.push({...range,text:range.text.replace(before,guard).replace(call,replacement)});
   }
   if(!edits.length)throw Error('Secondary finite path callers missing');
+  if(waterMedium){
+    if(!source.includes('fn waterContains('))throw Error('Wet secondary finite air requires canonical medium membership');
+    // The finite parent stops at the first interface: an underwater origin owns
+    // water attenuation, never an overlapping atmospheric segment.
+    helper=helper.replace('  let atm =', '  if (waterContains(origin)) { return sceneCol; }\n  let atm =');
+  }
   let result=source;
   for(const edit of edits.sort((a,b)=>b.start-a.start))result=result.slice(0,edit.start)+edit.text+result.slice(edit.end);
   return marker+result+'\n'+(existing?'':core+'\n')+helper+'\n';

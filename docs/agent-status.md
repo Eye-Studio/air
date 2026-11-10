@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Wet Secondary Air Ownership
+
+Latest docs/secondary-water-air-2026-11-10.md. New real defect: wetGlass parent
+could apply air to water-owned finite travel. Candidate now excludes canonical
+waterContains(origin), after original short/disabled bypass; dry output exact.
+ActualGPU child15632 terminal0/1.017s,10cases/6changes/8independentBeerchecks,
+noGPUerrors, correctedcomposedRGB exact relocated-camera reference. Private
+authored wetrecords/flatmembership, NOTgeometry/fullframe/game/FPS. Earlier
+26500passed8cases but lacked submergedparent; do not rerun unchanged.
+11focusedtestsPASS including wet/dryNaga+old dryGPU archives; nofullsuite claimed.
+Meitner read-onlyreviewclosed. Remaining: ordered finiteair/water segments,
+opaque terminalair and Glass transmission-to-water expansion. RuntimeOFF;
+no browser/deployment. UserdaystarsOPEN, no reason to repeat calibrated tests.
+
 ## Secondary Glass Air GPU Qualification
 
 Latest docs/secondary-glass-air-2026-11-10.md. Compact8case actualGPU child7632

@@ -70,6 +70,20 @@ test('actual compact/full stored-leg guards enforce finite ownership across the 
   assert.equal(checked,864);
 });
 
+test('water-capable finite compose rejects overlapping air on a submerged parent segment',()=>{
+  let wet=0,dry=0;
+  for(const {actual}of pairs){
+    if(!actual.includes('fn addSecondaryPathAtmosphereAt('))continue;
+    const body=range(actual,'addSecondaryPathAtmosphereAt').text;
+    const owners=['glassShadeLeg','continuationComposeLeg','continuationComposeStoredLeg']
+      .filter(name=>actual.includes('fn '+name+'(')).map(name=>range(actual,name).text);
+    const water=owners.some(text=>text.includes('.waterMode > 0.5')||text.includes('composeWaterColor('));
+    assert.equal(body.includes('if (waterContains(origin)) { return sceneCol; }'),water);
+    if(water)wet++;else dry++;
+  }
+  assert.ok(wet>0&&dry>0);
+});
+
 const validator=fileURLToPath(new URL('../native/target/debug/wgsl-validate'+(process.platform==='win32'?'.exe':''),import.meta.url));
 test('paired sky/finite-air candidates compile actual wet and dry transport modules with Naga',
   {skip:existsSync(validator)?false:'Build Naga validator'},()=>{

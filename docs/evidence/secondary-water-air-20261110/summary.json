@@ -1,0 +1,20 @@
+{
+  "cases": [
+    "escaped-sky-from-orbit-camera",
+    "escaped-sky-after-two-meters",
+    "escaped-sky-after-twenty-meters",
+    "exiting-primary-water",
+    "air-leg-before-water",
+    "same-origin-control",
+    "no-atmosphere-control",
+    "unsupported-terminal-control",
+    "underwater-parent-no-air",
+    "underwater-air-off-control"
+  ],
+  "changed": 6,
+  "beer": 8,
+  "black": 1,
+  "scope": "Canonical wet Glass sky light, Beer paths, Fresnel/terminal weighting and finite air; manually authored private records, NOT geometric expansion/full water frame/FPS",
+  "archiveBytes": 36552,
+  "archiveSha256": "445f042c116176fd93f54a75a879a9aebf0c7b34056729e8ea85e88534151fd3"
+}

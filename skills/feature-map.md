@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Wet air ownership: docs/secondary-water-air-2026-11-10.md. Underwater finite
+parents no longer acquire air in candidate. TenGPU sky/Beer/Fresnel cases,
+8independent attenuation checks; not actual geometric water/fullframe/FPS.
+Ordered airsegments and glass-to-water transmission remain next; runtimeOFF.
+
 Secondary Glass air qualification: docs/secondary-glass-air-2026-11-10.md.
 Actual compact8case GPU matches relocated-camera reference; full5stage QA
 Earth-air Glass preserves geometry/weights/depth with1198RGB changes. QA2km,

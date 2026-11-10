@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Wet continuation media: ../../docs/secondary-water-air-2026-11-10.md.
+Candidate finiteair must reject canonical waterContains(origin); wetGlass could
+otherwise apply both water and air to one parent segment. TenGPU numeric cases
+cover sky/Beer/Fresnel, not geometry/frame/FPS. Ordered bent air intervals and
+Glass transmission-water expansion remain incomplete; default transforms OFF.
+
 Absent water uploads: docs/disabled-feature-demand-2026-11-06.md. Scene-buffer
 owner initializes disabled data once; null/undefined/empty-array frames skip
 packing/writes, removal clears once. Every present descriptor still uploads,
