@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Finite HDR Sharpening Rim: Actual Post Chain
+
+Latest docs/sharpen-local-range-2026-11-10.md. FoundmissedactivepostMain unsharp
+defaults35%: finitebg2/source432 makesnegative-48.79->black BEFOREblit. Notbokeh
+or nonfiniteinput. Newlocalmin/maxclamp reuses4neighbors, keepsHDR>1, noABI/new
+passes/samples. Actual fullpostMain->blit+AA/upscale16cases before12892/after10344
+terminal0/.728s/1.023s:12sourcecasesdarkedges old,newall0;4flatdisplayframesexact.
+Afterpost two-toneHDR exactinput/finite. Archive85870B independentlyverified.
+Lockeworkerclosed.16rootfocusedPASS; selectedinitialfull1historicalhashfailure
+fixedbyexactreviewedkernelinverse (oldpinsunchanged). Finalselected3522tests/
+3480PASS42skip0fail54.462s. Selectedcommit542ed8b45; buildsession77527 LIVE at
+lastcheck, logfile .air-agents/sharpen-local-range-selected-build-20261110.log.
+DoNOTduplicate build/redeploy f8. Whenbuildterminal publishnewLAN+mainonce,
+watchspecificCI/publicHTTPS. UseraskedSystem->PostprocessingOffA/B, noansweryet.
+No browserinteraction, noGPU/workerlive, nativewindow/Metal/FPS notaccepted.
+
 ## Remaining User Rim And Ordinary DOF Coverage
 
 Userupdatedlocal4173image STILL showsSunrim after f8e99a042. Presentationrepair

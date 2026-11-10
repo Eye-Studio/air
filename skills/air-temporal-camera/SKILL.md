@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Sharpen source rims: ../../docs/sharpen-local-range-2026-11-10.md. Separate
+postMain unsharp defaults35% and could make finite bright-source neighbors
+black BEFORE blit. LocalHDRbounds reuse4taps, no [0,1] cap;16actualGPU chain
+cases lose rims. DoNOTconfuse with bokeh or prior infinite-input blit guard.
+
 Zero-coverage ordinary DOF: ../../docs/ordinary-dof-coverage-2026-11-10.md.
 Gate zero weight BEFORE radiance read; inf*0 poisoned rejected taps. TwelveGPU
 cases qualify helper only; researchnotserved. User Sunrim persists after f8e99,

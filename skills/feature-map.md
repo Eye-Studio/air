@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+HDR sharpen anti-ringing: docs/sharpen-local-range-2026-11-10.md. Default35%
+post kernel produced black rims from FINITE radiance beforeAA; localHDRclamp
+reuses4taps. Fullpost->blit16GPUcases pass; originaluserA/B remains separate.
+
 Ordinary DOF rejection: docs/ordinary-dof-coverage-2026-11-10.md. Zero coverage
 must not fetch/multiply radiance.12GPU helpercases,6finiteRGBexact; researchonly.
 UpdateduserSunrim stillOPEN/DOFunknown; emptynearSun controls do not close it.
