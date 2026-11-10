@@ -278,6 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
+    primaryParentDirectionalBounds = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -291,6 +292,11 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof primaryParentDirectionalBounds !== 'boolean') throw TypeError('primaryParentDirectionalBounds must be boolean');
+    if (primaryParentDirectionalBounds && (worldGeometry !== true || globalRelief !== true
+        || primaryWater !== false || cloudTransport !== false || reliefSourceCapability !== 'single-point-v3')) {
+      throw TypeError('Primary parent bounds require clear dry world/global single-point-v3 relief');
+    }
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
     if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -491,6 +497,7 @@ async function createWebGPURHI(canvas, {
       progressiveCore,
       lazyPrimaryTransmission,
       reliefSourceCapability,
+      primaryParentDirectionalBounds,
       glassSkyStage,
       proPrimarySkyMiss,
       worldGeometry,

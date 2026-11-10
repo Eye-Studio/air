@@ -420,7 +420,16 @@
       },
     };
     const assembled = pass.chunks.map((chunk) => invokeChunk(ray, chunk, resolvedParams)).join('\n');
-    const source = assembled;
+    // The canonical parent transform requires the unspecialized, unpruned root.
+    let source = assembled;
+    if (passId === 'trace' && params?.primaryParentDirectionalBounds === true) {
+      const apply = window.EngineReliefDirectionalBuilder?.applyParentERPDirectionalSource;
+      const range = window.EngineWgslModuleSelector?.functionRange;
+      if (typeof apply !== 'function' || typeof range !== 'function') {
+        throw Error('Shared primary parent bound builder missing');
+      }
+      source = apply(source, range);
+    }
     if (passId === 'atmosphere' && params?.cooperativeAtmosphere === true) {
       const composite = ray.createAtmosphereCooperativeCompositePassWGSL(source,
         { worldGeometry: true, primaryWater: false, clouds: false, primarySkyDeferred: true });
@@ -458,6 +467,14 @@
   }
 
   function validateReliefSourceCapability(params) {
+    if (params?.primaryParentDirectionalBounds !== undefined && typeof params.primaryParentDirectionalBounds !== 'boolean') {
+      throw TypeError('primaryParentDirectionalBounds must be boolean');
+    }
+    if (params?.primaryParentDirectionalBounds === true && (params.worldGeometry !== true
+        || params.globalRelief !== true || params.reliefSourceCapability !== 'single-point-v3'
+        || params.primaryWater !== false || params.cloudTransport !== false)) {
+      throw TypeError('Primary parent bounds require clear dry world/global single-point-v3 relief');
+    }
     if (params?.globalSupportStep !== undefined && typeof params.globalSupportStep !== 'boolean') {
       throw TypeError('Global support step must be boolean');
     }

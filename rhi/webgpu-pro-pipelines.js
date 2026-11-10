@@ -251,8 +251,17 @@
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
     if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
+    const { primaryParentDirectionalBounds = false } = options;
+    if (typeof primaryParentDirectionalBounds !== 'boolean') throw TypeError('primaryParentDirectionalBounds must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
+    const assertPrimaryParentProfile = (capability, clouds) => {
+      if (primaryParentDirectionalBounds && (worldGeometry !== true || globalRelief !== true
+          || primaryWater !== false || clouds !== false || capability !== 'single-point-v3')) {
+        throw TypeError('Primary parent bounds require clear dry world/global single-point-v3 relief');
+      }
+    };
+    assertPrimaryParentProfile(options.reliefSourceCapability ?? 'full', cloudTransport);
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
@@ -512,6 +521,7 @@
         }
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          primaryParentDirectionalBounds,
           reliefSourceCapability: bank.reliefSourceCapability,
           globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -625,6 +635,7 @@
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
+      if (enabled) assertPrimaryParentProfile(activeBank.reliefSourceCapability, true);
       if (compilationStopped) throw new Error('Pro renderer disposed');
       const previousDemand = cloudDemand;
       cloudDemand = enabled;
@@ -665,7 +676,11 @@
     const reliefCapabilityTarget = capability => activeBank.reliefSourceCapability === 'full' ? 'full'
       : capability === 'overview-v1' && activeBank.reliefSourceCapability === 'regional-v1' ? 'regional-v1'
       : capability === 'overview-v1' && activeBank.reliefSourceCapability !== 'overview-v1' ? 'full' : capability;
-    const reliefTarget = capability => bankFor(reliefCapabilityTarget(capability), cloudDemand || activeBank.cloudTransport);
+    const reliefTarget = capability => {
+      const target = reliefCapabilityTarget(capability);
+      assertPrimaryParentProfile(target, cloudDemand || activeBank.cloudTransport);
+      return bankFor(target, cloudDemand || activeBank.cloudTransport);
+    };
     const reliefBankReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
     function ensureReliefBank(capability) {
       signal?.throwIfAborted();

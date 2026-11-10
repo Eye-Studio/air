@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary parent candidate (isolated, default OFF):
+references/primary-parent-candidate-20261111.md. Reuses the exact existing parent
+ERP transform for trace before specialization/pruning/fusion; source tests only.
+No primary GPU/visual/cost acceptance, native activation or production release.
+
 Detailed terrain runtime: ../../docs/global-support-runtime-release-2026-11-11.md.
 Single shared global-support-step ESM, positive-exterior mixedfield bound only;
 preserve overlap/retry/tolerances. Default only fused dryclearv3. Rocket now uses

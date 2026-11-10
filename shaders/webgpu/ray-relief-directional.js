@@ -263,6 +263,7 @@ function applySolarParentERPDirectionalGraph(graph, functionRange) {
 }
 
   window.EngineReliefDirectionalBuilder = Object.freeze({
+    applyParentERPDirectionalSource,
     applySpecularReliefDirectionalGraph,
     applySolarParentERPDirectionalGraph,
     revision: PARENT_ERP_CANDIDATE_REVISION + "+" + BLEND_ERP_CANDIDATE_REVISION,
