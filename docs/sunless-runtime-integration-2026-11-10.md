@@ -30,4 +30,10 @@ Selected full suite10954:3543tests/3498PASS/45skip/0fail in72.403s.
 Standalone validator fixtures account for three skips beyond the research tree;
 native Cargo check39839 separately PASSED in12.80s with58existing warnings and
 validates active generated WGSL. Neither is a native-window or Metal GPU test.
-Publication is pending its own clean frontend build and trusted HTTPS receipts.
+Runtime3eefe06a578e70b15e7811a69110550a15d56258 built clean in117.4s,
+app.bc854a2539.js/character.dbd544c90c.js/styles.be87a848e6.css. Existing LAN4173
+trusted HTTPS verifies the exact revision, pages, five bundles and four UI assets.
+Deploy42887288803 completed SUCCESS; independent public trusted HTTPS checks
+pass for3eefe06a5 and app.e960423b97.js, with the same character/styles. Receipts
+are in `docs/evidence/sunless-runtime-integration-20261110/`. Do not rebuild,
+redeploy or send extra Telegram/network test messages for this successful release.

@@ -8,8 +8,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Zero-source scalar runtime: ../../docs/sunless-runtime-integration-2026-11-10.md.
 One shared browser/native source policy preserves extinction and skips solar
 subrays only at zero actual power.12selected modules equal GPU-qualified source;
-selected full suite and Cargo pass. Whole-game/daytime/Metal/image acceptance
-and publication remain separate; cooperative/prepared producers are unchanged.
+selected full suite and Cargo pass.3eefe06a5/Deploy42887288803 SUCCESS; public/LAN
+trusted bytes verified. Whole-game/daytime/Metal/image acceptance remains open;
+cooperative/prepared producers unchanged. No repeat deploy or Telegram tests.
 
 RGB runtime: ../../docs/atmosphere-rgb-integration-2026-11-10.md. Shared browser/
 native provider carries local scatter/transmission, no extra integral/buffer.
