@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Local query compile candidate: docs/rocket-local-query-candidate-2026-11-11.md.
+Isolated branch codex/rocket-local-shadow-compile/a68268ff4; no game activation.
+9module RHI/240B tile + packed per-view masks/depths. Actual five cohorts retain
+field/sources/PNG/timings; image match does not clear performance/P95 or missing
+three-sample GPU gate. Never publish it as a 3FPS fix or copy whole selected RHI
+over research sky/optics work.
+
 Rocket full production RHI: docs/rocket-full-rhi-profile-2026-11-11.md.
 New host/probe/evidence verifier retains168source snapshots, complete rigid/
 output/post/blit path and actual image controls. GPU6.5536ms median/7.0124P95

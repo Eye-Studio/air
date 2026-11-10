@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Selected local-query candidate: ../../docs/rocket-local-query-candidate-2026-11-11.md.
+Not released/default OFF. Full RHI pixels/7 light transitions match, expensive
+DirectLighting ~42s ->57ms, but fixed50 stages regress GPU and latest P95 still
+fails. Final a682 fixes review-found line depth: headlamp1/4/1, lines1/3/5
+at independent boundaries; never infer line samples from headlamp mode alone.
+Packed source threshold is f32(.001). Three-sample GPU cases and paired tail
+acceptance remain pending; old825 capture cannot qualify the correction.
+
 DELIVEREDshared support runtime9d98a68ad: public+LAN4173 cleanCIbytes verified,
 Deploy42901197427 success; see host-integration receipt below. No redeploy or
 Telegram retry. Rocket3FPS still needs actual-scene timing, not frozenEarthproof.

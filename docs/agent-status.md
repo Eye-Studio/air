@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Local Shadow Compilation Candidate
+
+Latest docs/rocket-local-query-candidate-2026-11-11.md. Previous turn PROGRESS:
+isolated selected-based branch codex/rocket-local-shadow-compile, worktree
+.air-agents/rocket-local-shadow-candidate-20261111, final a68268ff40275fbdd592bafa563ad0f74b43d07c.
+Local query optin/defaultfalse:9modules/240Btile, packed active-emitter mask
+and source-specific depth. Fixed50 GPU19.99ms vs12.39 rejected; activecount13.37
+notpromoted; zero/depth825capture13.0417 vs12.9106median, P9514.8111vs13.1727
+FAILS5%tail gate. Idle28frames6.2915/6.8157ms is unpaired. DirectLighting actual
+41.869s->57ms; startup148.040->108.224s (NOTcoldcache). Full RHI images exact
+on/off/rigid and7transitions8->0->4->8/modes0/1/3, real field bytes match.
+Curie P1: mode2/fractional2.5/2.75 lines need3/5 lanes with headlampoff; source
+825underdispatched. Fixed CPUformula in a682,13candidate testsPASS; old825GPU
+MUST NOT qualify fix. Probe/comparison now track expanded10cases/coveragefalse
+forolddata; correction not GPUexecuted yet. Ninepoint-v3 modulesNaga pass before
+CPU-only fix. NEXT expandedcaseGPU +interleaved warmed cost/tail beforepromotion;
+fullselectedsuite/build/native stillpending. No appactivation/deploy thisturn.
+Fivecohorts/source/field/PNG/rawticks archive12,539,054B SHA
+1ffe0a08e0e35172d1ff26f43887906e230f7bb145cb4e42e8aa4bf4cf813cfd.
+Allownedjobs/workers terminal, noChrome/tabtouch; Cursor breaker closed.
+Public/LAN still261b, main77463 docs-only. Fullgoal/browser3FPS OPEN.
+
 ## Full Rocket RHI Attribution
 
 Latest docs/rocket-full-rhi-profile-2026-11-11.md. Previous turn PROGRESS:

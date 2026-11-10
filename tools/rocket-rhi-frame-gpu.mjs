@@ -19,6 +19,12 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS'])
+    assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
+  const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
+  const headlamp=process.env.AIR_ROCKET_HEADLAMP==='1';
+  const lightTransitions=process.env.AIR_ROCKET_LIGHT_TRANSITIONS==='1';
+  assert.ok(!lightTransitions||headlamp,'Transition controls require the headlamp cohort');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
@@ -26,6 +32,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   const fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
+    playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime;
   const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
   const root=resolve(sourceRoot),assetInputs=[];
@@ -94,6 +102,7 @@ async function run(dawn,destination,sourceRoot,origin){
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,globals:{...api.globals,fetch:fileFetch,createImageBitmap,OffscreenCanvas:ResizeCanvas,
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
+    if(localShadowQueries)assert.equal(typeof host.window.EngineDirectShadowQueryBuilder?.createShadowQueryDirectTransport,'function');
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
@@ -101,10 +110,12 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
+      localShadowQueries,headlamp,lightTransitions,
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
     try{
       rhi=await host.create(canvas,{...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
+        localShadowQueries,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
@@ -141,10 +152,33 @@ async function run(dawn,destination,sourceRoot,origin){
         }finally{read.destroy();}
       };
       await draw(true);const on=await capture('rigid-on');await draw(false);const off=await capture('rigid-off');
+      if(headlamp){input.frame.playerLightIntensity=0;await draw(true);await capture('light-off');}
+      if(lightTransitions){
+        const m=fixture.scene.metadata,target=fixture.metadata.target;
+        const point=(e,h,n)=>target.map((v,k)=>v+m.east[k]*e+m.up[k]*h+m.north[k]*n);
+        input.packet.lineLightP0=new Float32Array(24);input.packet.lineLightP1=new Float32Array(24);
+        input.packet.lineLightMeta=new Float32Array(16);input.packet.lineLightColors=new Float32Array(24);
+        for(let i=0;i<8;i++){const a=point((i%4-1.5)*30,30,Math.floor(i/4)*50-25);
+          input.packet.lineLightP0.set(a,i*3);input.packet.lineLightP1.set(a.map((v,k)=>v+m.east[k]*10),i*3);
+          input.packet.lineLightMeta.set([.2,20],i*2);input.packet.lineLightColors.set([1,.8,.55],i*3);}
+        const cases=[[8,0,25],[0,0,0],[4,0,25],[8,3,25],[0,3,25],[4,1,25],[8,0,25],
+          [4,2,0],[4,2.5,0],[4,2.75,0]];
+        await save('transition-settings.json',{cases,packet:Object.fromEntries(['lineLightP0','lineLightP1','lineLightMeta','lineLightColors'].map(k=>[k,[...input.packet[k]]]))});
+        for(const [i,[count,mode,power]]of cases.entries()){
+          input.packet.lineLightCount=count;input.frame.shadowMethod=mode;input.frame.playerLightIntensity=power;
+          await draw(true);await draw(true);await capture('transition-'+i);
+        }
+        input.packet.lineLightCount=0;input.frame.shadowMethod=0;input.frame.playerLightIntensity=0;
+        const gpuStart=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+        for(let i=0;i<40;i++)await draw(true,i>=12);
+        await save('idle-timings.json',{gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),
+          state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
+        await capture('idle-final');
+      }
       let changed=0,energy=0;for(let i=0;i<on.length;i+=4){energy+=on[i]+on[i+1]+on[i+2];if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;}
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
       await save('report.json',{passed:true,adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
-        gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.map(x=>x.submitMs)),
+        gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
     }finally{

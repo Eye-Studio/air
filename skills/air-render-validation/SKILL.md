@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Local-query promotion gates: ../../docs/rocket-local-query-candidate-2026-11-11.md.
+Keep image fidelity separate from performance. 50stage candidate is bit-exact
+but61% slower; latest7state capture has near-equal median but fails P95. Review
+found an untested three-sample line mode despite all captured images matching.
+Final CPU correction is NOT GPU-qualified by that old capture; require expanded
+mode2/2.5/2.75/headlamp-off controls and retain failed gates explicitly.
+
 Full Rocket RHI evidence: ../../docs/rocket-full-rhi-profile-2026-11-11.md.
 Actual selected production RHI + rigid/output/post/blit runs through a tools-only
 VM host, not a core reconstruction. Retained final capture: 28 measured frames,
