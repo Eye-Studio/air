@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Staged local shadow candidate: ../../docs/direct-shadow-queries-2026-11-10.md.
+Actual shared factory240B/pixel, five32B query lanes and readiness at68. Unique
+catalog9, execution50with lines/10without; cursor is per-pixel scratch, not a
+mutated tile uniform. Both real GPU color variants match F32 words; invalid/
+missing dispatches reject. NOT ordinary-browser/native activation or frame cost.
+Integrate catalog vs schedule separately; do not repeat qualified microprobes.
+
 Rocket compile boundary: ../../docs/rocket-compile-isolation-2026-11-10.md.
 Headlamp and line sample loops retain repeated body/character query closures;
 color-only stage splitting does not remove them. Current canonical body query

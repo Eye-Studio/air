@@ -7,12 +7,19 @@ import vm from 'node:vm';
 import {installRocketCompileCandidates} from './helpers/rocket-compile-candidates.mjs';
 import {buildBodyQueryStage} from '../shaders/webgpu/body-query-stage.mjs';
 const [tree,destination,variant]=process.argv.slice(2),root=resolve(tree),out=resolve(destination);
-assert.ok(variant===undefined||['split','adaptive','looped','query','headlamp-off','body-query'].includes(variant));
+assert.ok(variant===undefined||['split','adaptive','looped','query','headlamp-off','body-query','shadow-queries'].includes(variant));
 await mkdir(out,{recursive:true});
 const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')).href);
 const results=[];
 for(const lineLighting of [false,true]){
  const h=await loadRayTransport('direct'),requests=[];let active='';
+ if(variant==='shadow-queries'){
+  const manifest=h.manifest,build=manifest.buildDirectTransportWGSL;
+  const wrap=(ray,params)=>h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(build(ray,{...params,pruneStageFunctions:false}));
+  manifest.DIRECT_TRANSPORT_STAGES=wrap(h.ray,{maxSpheres:32,worldGeometry:true,orbitalGeometry:false,
+   primaryWater:false,globalRelief:true,lineLighting,cloudTransport:false}).manifest.stageCatalog;
+  manifest.buildDirectTransportWGSL=wrap;
+ }
  if(variant==='looped')installRocketCompileCandidates(h.window);
  if(variant==='split'&&lineLighting){
   installRocketCompileCandidates(h.window);

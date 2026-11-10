@@ -21,7 +21,8 @@ then Beer transmission before HG scattering. No constant night/source floor.
 This is a small numerical column approximation, NOT an analytic closed-form
 multiple-scattering atmosphere or a fluid solver.
 
-Browser WASM and native source call the same function with their scene settings.
+Browser WASM and coordinator native source call the same function with their scene
+settings. The selected public release does not promote the newer native host.
 Legacy shade_particles/shade_smoke_particles entrypoints retain their ABI and
 no-air behavior; new shade_particles_in_air is additive. The browser kernel
 requires the new binding explicitly. New paired JS/WASM is152513bytes.

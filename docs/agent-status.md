@@ -1,5 +1,39 @@
 # Current Agent Handoff
 
+## Sunrise Feedback And Current Release Candidate
+
+User reports white smoke AFTER cutoff and all-white astronaut at sunrise from
+all sides; RTX3060Ti still waits minutes at33%, Mac about5s. Public e11 JS/WASM
+were rechecked, remote old148290B WASM matched; do not blame a stale server.
+Rootd912e47e0 adds shared source-air smoke transmission, new compatible binding,
+new152513B WASM and fail-closed smoke adapter. Native root rocket10PASS/2ignored,
+actual production plume draw checked. Root20c3988bf adds black-tail meter policy:
+half-black test measured .005477 -> .3, fixing43.8x false gain; uniformly dark
+.0005 remains unchanged. Actual GPU reductions/error0; no ordinary-image claim.
+See docs/rocket-smoke-air-2026-11-10.md and docs/exposure-black-tail-2026-11-10.md.
+Selected b522636f7 currently building/testing, sessions1994(build)/72751(Node).
+Previous smoke-only86cce36fb build233.4s and3446PASS/41skip finished, superseded
+by batched smoke+meter build; was NOT pushed/deployed. Local HTTPS still e11.
+Current logs smoke-air-meter-selected-{build,tests}-20261110.log are in ROOT,
+not .air-agents (redirect path). No repeated deploy until current checks pass.
+Astro/terrain sky-irradiance agreement, actual user's image and cold NVIDIA
+startup still OPEN. Separate manual-ISO aperture-squared coupling observed in
+app.js2617 but not changed; do not conflate it with the autoISO GPU-meter repair.
+
+## Shared Query Graph Checkpoint
+
+docs/direct-shadow-queries-2026-11-10.md: canonical new shared factory,240B/pixel,
+50dispatches/tile with lamps or10headlamp-only. Actual22case lit and22case unlit
+GPU local-stage controls match EVERY accepted F32 color word. Six negative
+controls and real body/extra-light witnesses; full-relief leaf14.232s/errors0,
+Naga18modules. Independent reviewers Rawls/Hooke CLOSED; Cursor breaker closed.
+NOT game-active, NOT ordinary prepare/solar/compose execution or frame-ms proof.
+Next: browser unique stage catalog vs repeated schedule, native export/host,
+producer-inclusive performance BEFORE default activation. No more microprobes.
+Root full suite before smoke-air/meter changes6255/6217PASS/38skip, nofail.
+Latest direct candidate focused8PASS; retained evidence authenticated. All GPU/
+native/root-old-Node sessions terminal; only selected build/tests above remain.
+
 ## Compiler Isolation Follow-up
 
 docs/rocket-compile-isolation-2026-11-10.md retains actual four-probe evidence.

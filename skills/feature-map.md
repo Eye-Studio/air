@@ -1,5 +1,17 @@
 # Air Feature And Implementation Map
 
+Sunrise feedback: docs/rocket-smoke-air-2026-11-10.md and
+docs/exposure-black-tail-2026-11-10.md. Shared Rust source-air extinction;
+relative black rejection in live browser's existing256sample/32B meter.
+Actual WASM/GPU controls, not user-image or character/terrain GI acceptance.
+Selected build/public delivery must be checked separately; NVIDIA33% remains open.
+
+Shared local query graph: docs/direct-shadow-queries-2026-11-10.md. Five reusable
+query lanes preserve canonical intersections and original emitter ordering,
+readiness prevents unfinished visibility. Actual lit/unlit GPU words exact;
+body/extra-emitter witnesses and six negative controls. Root-only factory,
+not game-active; ordinary schedule/native export/producer-inclusive cost OPEN.
+
 Rocket compile isolation: docs/rocket-compile-isolation-2026-11-10.md.
 Tools-only owned75s subprocess deadline, exact stage transform assertions and
 retained failed/duplicate/successful modules. Independent canonical query
