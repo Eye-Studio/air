@@ -1,0 +1,40 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: specularLighting must not pass
+    at file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/regional-reflection-frame-gpu.mjs:266:65
+    at async withDawnRuntime (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/dawn-runtime-owner.mjs:6:16)
+    at async run (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/regional-reflection-frame-gpu.mjs:67:3)
+    at async file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/regional-reflection-frame-gpu.mjs:284:20 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: Buffer(1310720) [Uint8Array] [
+    201, 55, 86, 56, 202, 52,  9, 70, 201, 55, 86, 56,
+    202, 52,  9, 70, 201, 55, 86, 56, 202, 52,  9, 70,
+    201, 55, 86, 56, 202, 52,  9, 70, 201, 55, 86, 56,
+    202, 52,  8, 70, 201, 55, 86, 56, 202, 52,  8, 70,
+    201, 55, 86, 56, 202, 52,  8, 70, 201, 55, 86, 56,
+    202, 52,  8, 70, 201, 55, 86, 56, 202, 52,  8, 70,
+    201, 55, 86, 56, 202, 52,  7, 70, 201, 55, 86, 56,
+    202, 52,  7, 70, 201, 55, 86, 56, 202, 52,  7, 70,
+    201, 55, 86, 56,
+    ... 1310620 more items
+  ],
+  expected: Buffer(1310720) [Uint8Array] [
+    201, 55, 86, 56, 202, 52,  9, 70, 201, 55, 86, 56,
+    202, 52,  9, 70, 201, 55, 86, 56, 202, 52,  9, 70,
+    201, 55, 86, 56, 202, 52,  9, 70, 201, 55, 86, 56,
+    202, 52,  8, 70, 201, 55, 86, 56, 202, 52,  8, 70,
+    201, 55, 86, 56, 202, 52,  8, 70, 201, 55, 86, 56,
+    202, 52,  8, 70, 201, 55, 86, 56, 202, 52,  8, 70,
+    201, 55, 86, 56, 202, 52,  7, 70, 201, 55, 86, 56,
+    202, 52,  7, 70, 201, 55, 86, 56, 202, 52,  7, 70,
+    201, 55, 86, 56,
+    ... 1310620 more items
+  ],
+  operator: 'notDeepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.14.1

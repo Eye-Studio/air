@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Larger Camera Profile: Actual Point-Service Port Is Next
+
+Latest docs/ordinary-regional-frame-cost-2026-11-10.md. No live Chrome read
+channel (no remote-debug flags); no restart/navigation/tab interaction. Native
+shared geographiccamera+F64 fixture via Linnaeus(disjoint2files,3PASS,closed),
+coordinator added closepreset.512x320 currentselectedf6d511377 sources/contracts,
+same31spheres13boxes; noactor/atlas/GI/post/presentation. NOTgameFPS.
+
+Initialoverviewjob27544/session30667 FAILED26.375s: omission of local lighting
+doesnothing with headlampOFF/linelightsabsent. Guardnowrecords scopedno-op, does
+NOTenablefakelight/skipproductionpass. Negativeowner/stderr retained. Successful
+overview25772/92108 terminal0/27.870s;4574reflectiveprimarypixels(2.8%),too sparse.
+Close19204/25994 terminal0/28.387s;63711pixels(38.9%),residentgrouped5.472ms/
+P905.964ms;halves5.505/5.439. Expand1.311/Solar1.245/atmo.852ms medians(nonadditive).
+Four256tiles ->23profiledpasses; helpervalidates/sumsperframe. Scratchrecycled,
+fullviewactive/fine counts NOTclaimed.42initial+14finaloutputs self-repeat exact,
+NOTfullreference. GPUerrors0,raw256timingrecords/view,15focusedPASS. Existing
+archevidencetestsstillpass; nofullroot/native rerunclaim. AllGPU/workersclosed.
+Archivesoverview15806676B SHA3bd6ddb71c21ba6c65fa90018a6998af7f7123c99afe1a6c8e0fb6d2a40af4ec;
+close22376164B SHA4422f8bad78d27e85b5c81de91e0d3637c1510f3c2076458544aeec663c851f3.
+
+CRITICAL NEXT: file-only fixture point404 is artificial. Actual trustedLAN
+/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1072.json returned
+200/ready/realentry/2991B (snapshot13:17:56UTC). DoesNOTprovebrowserresidency.
+Inject real boundedpoint-fetchport into buildCurrentEarthSurfaceFixture and
+forward via buildIndirect/ordinary fixtures, admit actualv3/v4 cohort instead
+of forcingregional-v1. Respect exact packet/frame/terrain coherence. Do not
+repeat tinyv1/frozenfullSolar probes or tunefallback as if detailedgameplay.
+Main/local/publicf6d511377 unchanged; no deploy/noFPSfix. Fullgoal ACTIVE.
+
 ## Frame Cost Attribution: Paced Bias Found, Queued Profile Verified
 
 Latest docs/regional-frame-cost-2026-11-10.md. Tools-only profiling, actual

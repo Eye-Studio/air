@@ -24,7 +24,7 @@ export async function summarizeRegionalProfile(rows, readTicks, { samples = 20, 
   const coarse = ['primary', 'direct-tiled-light-transport', 'specular-tiled-light-transport', 'atmosphere'];
   const leaves = ['primary', 'direct-tiled-light-transport', ...['Prepare', 'Expand', 'Lighting', 'SolarLighting', 'Compose']
     .map(id => 'specular-stage-specular' + id), 'atmosphere'];
-  const seen = new Set(); let names;
+  const seen = new Set(); let names, passCount;
   for (const row of rows) {
     assert.ok(['resident', 'relief-only'].includes(row.terrain));
     assert.ok(Number.isInteger(row.sample) && row.sample >= 0 && row.sample < samples);
@@ -35,14 +35,21 @@ export async function summarizeRegionalProfile(rows, readTicks, { samples = 20, 
     assert.deepEqual(decodeRegionalProfileTicks(await readTicks(file), rawStages), { totalMs: row.totalMs, stages: row.stages });
     if (row.profile) {
       const actual = row.stages.map(s => s.name);
-      assert.ok(JSON.stringify(actual) === JSON.stringify(coarse) || JSON.stringify(actual) === JSON.stringify(leaves));
-      if (names) assert.deepEqual(actual, names); else names = actual;
+      const middle = actual.slice(2, -1), pattern = leaves.slice(2, -1);
+      const tiledLeaves = actual[0] === 'primary' && actual[1] === coarse[1] && actual.at(-1) === 'atmosphere'
+        && middle.length > 0 && middle.length % 5 === 0 && middle.length <= 60
+        && middle.every((name, i) => name === pattern[i % 5]);
+      assert.ok(JSON.stringify(actual) === JSON.stringify(coarse) || tiledLeaves);
+      const unique = [...new Set(actual)];
+      if (names) { assert.deepEqual(unique, names); assert.equal(actual.length, passCount); }
+      else { names = unique; passCount = actual.length; }
     } else assert.deepEqual(row.stages, []);
   }
   const median = a => { a.sort((a, b) => a - b); return (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2; };
   return { scope: prefix === 'profile' ? 'Paced controlled GPU sequence; not sustained ordinary-game FPS'
     : 'Queued frozen GPU sequence; not animated ordinary-game FPS',
     kind: names.length === 4 ? 'grouped-passes' : 'specular-leaves',
+    ...(passCount > names.length ? { profiledPassCount: passCount } : {}),
     rows: ['resident', 'relief-only'].map(terrain => {
       const retained = rows.filter(r => r.terrain === terrain && !r.warmup);
       const grouped = retained.filter(r => !r.profile), profiled = retained.filter(r => r.profile);
@@ -59,6 +66,7 @@ export async function summarizeRegionalProfile(rows, readTicks, { samples = 20, 
       return { terrain, samplesPerMode: samples - warmup, groupedMedianMs, profiledMedianMs,
         ...(prefix === 'queued-profile' ? { groupedDistribution: distribution(grouped), profiledDistribution: distribution(profiled) } : {}),
         observerRatio: profiledMedianMs / groupedMedianMs,
-        stages: names.map(name => ({ name, medianMs: median(profiled.map(r => r.stages.find(s => s.name === name).ms)) })) };
+        stages: names.map(name => ({ name, medianMs: median(profiled.map(r => r.stages
+          .filter(s => s.name === name).reduce((sum, s) => sum + s.ms, 0))) })) };
     }) };
 }

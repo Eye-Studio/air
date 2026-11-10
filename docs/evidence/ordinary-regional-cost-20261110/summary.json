@@ -1,0 +1,220 @@
+{
+  "scope": "Actual Earth fine-v1 primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS",
+  "reference": null,
+  "profile": null,
+  "queuedProfile": {
+    "scope": "Queued frozen GPU sequence; not animated ordinary-game FPS",
+    "kind": "specular-leaves",
+    "profiledPassCount": 23,
+    "rows": [
+      {
+        "terrain": "resident",
+        "samplesPerMode": 48,
+        "groupedMedianMs": 3.997696,
+        "profiledMedianMs": 3.997696,
+        "groupedDistribution": {
+          "minMs": 3.670016,
+          "p90Ms": 4.521984,
+          "maxMs": 5.177344,
+          "firstHalfMedianMs": 4.227072,
+          "lastHalfMedianMs": 3.964928
+        },
+        "profiledDistribution": {
+          "minMs": 3.735552,
+          "p90Ms": 4.521984,
+          "maxMs": 5.24288,
+          "firstHalfMedianMs": 4.128768,
+          "lastHalfMedianMs": 3.997696
+        },
+        "observerRatio": 1,
+        "stages": [
+          {
+            "name": "primary",
+            "medianMs": 0.393216
+          },
+          {
+            "name": "direct-tiled-light-transport",
+            "medianMs": 0.524288
+          },
+          {
+            "name": "specular-stage-specularPrepare",
+            "medianMs": 0.196608
+          },
+          {
+            "name": "specular-stage-specularExpand",
+            "medianMs": 0.7208960000000001
+          },
+          {
+            "name": "specular-stage-specularLighting",
+            "medianMs": 0.065536
+          },
+          {
+            "name": "specular-stage-specularSolarLighting",
+            "medianMs": 0.720896
+          },
+          {
+            "name": "specular-stage-specularCompose",
+            "medianMs": 0.131072
+          },
+          {
+            "name": "atmosphere",
+            "medianMs": 1.114112
+          }
+        ]
+      },
+      {
+        "terrain": "relief-only",
+        "samplesPerMode": 48,
+        "groupedMedianMs": 3.866624,
+        "profiledMedianMs": 3.866624,
+        "groupedDistribution": {
+          "minMs": 3.60448,
+          "p90Ms": 4.456448,
+          "maxMs": 4.521984,
+          "firstHalfMedianMs": 3.866624,
+          "lastHalfMedianMs": 3.866624
+        },
+        "profiledDistribution": {
+          "minMs": 3.60448,
+          "p90Ms": 4.194304,
+          "maxMs": 4.58752,
+          "firstHalfMedianMs": 3.93216,
+          "lastHalfMedianMs": 3.866624
+        },
+        "observerRatio": 1,
+        "stages": [
+          {
+            "name": "primary",
+            "medianMs": 0.32768
+          },
+          {
+            "name": "direct-tiled-light-transport",
+            "medianMs": 0.458752
+          },
+          {
+            "name": "specular-stage-specularPrepare",
+            "medianMs": 0.262144
+          },
+          {
+            "name": "specular-stage-specularExpand",
+            "medianMs": 0.720896
+          },
+          {
+            "name": "specular-stage-specularLighting",
+            "medianMs": 0.065536
+          },
+          {
+            "name": "specular-stage-specularSolarLighting",
+            "medianMs": 0.65536
+          },
+          {
+            "name": "specular-stage-specularCompose",
+            "medianMs": 0.131072
+          },
+          {
+            "name": "atmosphere",
+            "medianMs": 1.048576
+          }
+        ]
+      }
+    ]
+  },
+  "comparison": "regional-self-repeat/not-full-reference",
+  "primaryAndHdrBuffersCompared": 42,
+  "witnesses": [
+    {
+      "terrain": "resident",
+      "name": "regional-v1",
+      "spheres": 4574,
+      "scratchScope": "last-tile-only/not-full-view-witness"
+    },
+    {
+      "terrain": "relief-only",
+      "name": "regional-v1",
+      "spheres": 4574,
+      "scratchScope": "last-tile-only/not-full-view-witness"
+    }
+  ],
+  "costs": [
+    {
+      "terrain": "resident",
+      "fullMedianMs": null,
+      "regionalMedianMs": 52.822016
+    },
+    {
+      "terrain": "relief-only",
+      "fullMedianMs": null,
+      "regionalMedianMs": 3.801088
+    }
+  ],
+  "controls": [
+    {
+      "terrain": "resident",
+      "kind": "off",
+      "difference": 13597
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularExpand",
+      "failedRgb": 13722
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularLighting",
+      "failedRgb": 0,
+      "expectedInactiveLocal": true
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularSolarLighting",
+      "failedRgb": 12606
+    },
+    {
+      "terrain": "resident",
+      "kind": "omit",
+      "stage": "specularCompose",
+      "failedRgb": 491520
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "off",
+      "difference": 13597
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularExpand",
+      "failedRgb": 13722
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularLighting",
+      "failedRgb": 0,
+      "expectedInactiveLocal": true
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularSolarLighting",
+      "failedRgb": 12608
+    },
+    {
+      "terrain": "relief-only",
+      "kind": "omit",
+      "stage": "specularCompose",
+      "failedRgb": 491520
+    }
+  ],
+  "limits": [
+    "Three samples with other Chrome load; not steady-state/FPS acceptance",
+    "No actor/real texture atlas/glass/glossy/post/presentation",
+    "Tile-reuse equality asserted by the executed child, but separate tiled readbacks were not retained",
+    "Not native-window or ordinary browser activation"
+  ],
+  "archiveBytes": 15806676,
+  "archiveSha256": "3bd6ddb71c21ba6c65fa90018a6998af7f7123c99afe1a6c8e0fb6d2a40af4ec"
+}

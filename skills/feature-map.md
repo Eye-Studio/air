@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Larger camera/source audit: docs/ordinary-regional-frame-cost-2026-11-10.md.
+512x320 close view has63711reflective primaries/5.472ms controlled core, NOT game
+FPS.23tile-major diagnosticpasses, last-tile scratch scope explicit. LAN point
+metadata ready but filefixture404: actual point fetch/schema integration NEXT.
+
 Current source cost: docs/regional-frame-cost-2026-11-10.md. Paced timing was
 not stationary even after4warmups; queued frozen profiling retains48pairs and
 raw nested timestamps. Resident2.425ms/P902.818ms at256x192, NOT gameFPS.

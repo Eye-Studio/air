@@ -3,6 +3,15 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Larger camera profiles: ../../docs/ordinary-regional-frame-cost-2026-11-10.md.
+At512x320 the256tile policy yields23profiled passes; sum matching leaves over
+tiles before frame medians. Recycled scratch is last-tile data, NEVER full-view
+active/fine witnesses. Full images compare to same-view regional repeats, not
+an unrelated full reference. A local-light omission may legitimately do nothing
+when headlamp/line sources are absent; retain positive Expand/Solar/OFF controls.
+LAN point endpoint is ready while file fixture returns artificial404; current
+v1 timings do not establish live detailed-point gameplay cost.
+
 Frame cost measurement: ../../docs/regional-frame-cost-2026-11-10.md. Per-frame
 CPU maps/disk writes can leave the GPU underloaded: four excluded warmup pairs
 did NOT settle the paced sample. Queued frozen128frames/terrain has separate

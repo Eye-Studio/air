@@ -1,0 +1,9 @@
+{
+  "url": "https://192.168.2.80:4173/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1072.json",
+  "httpStatus": 200,
+  "status": "ready",
+  "bytes": 2991,
+  "sha256": "c4477ae42114a546994580ce5cbf88d57fddec5cd503b501f6e1f72db39d254f",
+  "observedAt": "2026-11-10T13:17:56.532Z",
+  "scope": "LAN point metadata ready; does not prove the existing browser loaded it"
+}

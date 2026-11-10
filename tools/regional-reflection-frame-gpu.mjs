@@ -16,8 +16,12 @@ import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
+  const viewPreset=process.env.AIR_REGIONAL_VIEW;
+  assert.ok(!viewPreset||['ordinary-overview','ordinary-close'].includes(viewPreset),'Known profile view required');
+  const profileOnly=Boolean(viewPreset);
   const frozen=process.env.AIR_REGIONAL_REFERENCE_CAPTURE
     ?await loadRegionalReferenceCapture(process.env.AIR_REGIONAL_REFERENCE_CAPTURE):null;
+  assert.ok(!profileOnly||!frozen,'Different views cannot claim equality to the frozen doorway reference');
   const out=resolve(destination);await mkdir(out);const pins={};
   const save=async(name,value)=>{
     const b=typeof value==='string'?Buffer.from(value):Buffer.isBuffer(value)?value:ArrayBuffer.isView(value)
@@ -26,10 +30,13 @@ async function run(dawn,destination){
   };
   await save('source-root.json',provenance);
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data));
-  const W=256,H=192,N=W*H,f=await buildIndirectPrimaryFrameFixture({width:W,height:H});
+  const f=profileOnly?await (await import('./helpers/ordinary-earth-profile-fixture.mjs')).buildOrdinaryEarthProfileFixture({
+    preset:viewPreset==='ordinary-close'?'close':'overview'})
+    :await buildIndirectPrimaryFrameFixture({width:256,height:192});
+  const W=f.metadata.width,H=f.metadata.height,N=W*H;
   const {scene,frame}=f;assertRegionalReliefPacket(scene.relief);
   frame[15]=1;frame[17]=0;frame[18]=1;frame[63]=0;
-  frame.set([...frame.slice(4,7),4],32);frame.set([1,.8,.6,0],36);frame.set([...frame.slice(72,75),.75],92);
+  if(!profileOnly){frame.set([...frame.slice(4,7),4],32);frame.set([1,.8,.6,0],36);frame.set([...frame.slice(72,75),.75],92);}
   await save('fixture.json',f.metadata);await save('frame.bin',frame);await save('geometry.json',scene.geometry);
   for(const path of ['tools/regional-reflection-frame-gpu.mjs','rhi/webgpu-pro-pipelines.js','rhi/webgpu-glass-transport.js','rhi/glass-transport-plan.js',
     'shaders/webgpu/regional-relief-source.mjs','shaders/webgpu/ray-pass-manifest.js'])
@@ -119,7 +126,7 @@ async function run(dawn,destination){
           poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC)};
       };
       for(const [name,desc]of Object.entries(descriptions)){
-        if(frozen&&name==='full')continue;
+        if((frozen||profileOnly)&&name==='full')continue;
         const b={primary:await compile(name+'-primary',desc.primary,primaryLayout,'traceMain'),
           atmosphere:await compile(name+'-atmosphere',desc.atmosphere,atmosphereLayout,'atmosphereMain')};
         for(const role of ['direct','specular']){
@@ -137,14 +144,14 @@ async function run(dawn,destination){
       }
       const reads=new Map([...targets].map(([binding])=>[binding,buffer(N*(binding===0?16:8),GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)]));
       const poison=buffer(new Uint16Array(N*4).fill(0x7e00),GPUBufferUsage.COPY_SRC);
-      const qs=own(device.createQuerySet({type:'timestamp',count:32})),resolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(256,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
+      const qs=own(device.createQuerySet({type:'timestamp',count:128})),resolve=buffer(1024,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(1024,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
       const encodePass=(encoder,pipeline,group,label)=>{const pass=encoder.beginComputePass({label});pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
       const capture=async(name,{off=false,omit=null,tiled=false,profile=false,deferRead=false,readImages=true}={})=>{
         const b=banks[name];frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
         const encoder=device.createCommandEncoder();
         const stages=[];let nextQuery=2;
         const timed=profile?{beginComputePass(descriptor={}){
-          assert.ok(nextQuery+1<32,'Unexpected profiling pass count');
+          assert.ok(nextQuery+1<128,'Unexpected profiling pass count');
           const first=nextQuery;nextQuery+=2;
           stages.push({name:descriptor.label,begin:first,end:first+1});
           return encoder.beginComputePass({...descriptor,timestampWrites:{querySet:qs,
@@ -184,7 +191,7 @@ async function run(dawn,destination){
         device.queue.writeBuffer(sceneBuffers.get(16),0,terrainBytes);await save(terrain+'-terrain.bin',terrainBytes);
         let reference=frozen?Object.fromEntries([0,1,2,3,4,5,9].map(binding=>
           [binding,frozen.get(`${terrain}-full-0-${binding}.bin`)])):null;
-        for(let sample=0;sample<3;sample++)for(const name of frozen?['regional-v1']:sample%2?['regional-v1','full']:['full','regional-v1']){
+        for(let sample=0;sample<3;sample++)for(const name of frozen||profileOnly?['regional-v1']:sample%2?['regional-v1','full']:['full','regional-v1']){
           await progress({phase:'frame',terrain,name,sample});const data=await capture(name);
           for(const binding of [0,1,2,3,4,5,9]){
             for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?data[binding].readFloatLE(i*4):decodeHalf(data[binding].readUInt16LE(i*2))),
@@ -197,6 +204,14 @@ async function run(dawn,destination){
           records.push({terrain,name,sample,gpuMs:Number(data.ticks.readBigUInt64LE(8)-data.ticks.readBigUInt64LE(0))/1e6});
           if(sample===0){
             await save(terrain+'-'+name+'-scratch.bin',data.scratch);
+            if(profileOnly&&N>256*256){
+              let spheres=0;
+              for(let i=0;i<N;i++)if(data[0].readFloatLE(i*16+12)>0
+                &&decodeHalf(data[2].readUInt16LE(i*8+6))>=0&&decodeHalf(data[1].readUInt16LE(i*8+6))>=.01)spheres++;
+              assert.ok(spheres>20,'Reflective primary geometry required');
+              witnesses.push({terrain,name,spheres,scratchScope:'last-tile-only/not-full-view-witness'});
+              continue;
+            }
             const stride=descriptions[name].specular.manifest.bytesPerPixel;
             let spheres=0,active=0,hits=0,misses=0,fineHits=0;
             for(let i=0;i<N;i++){
@@ -251,8 +266,12 @@ async function run(dawn,destination){
         assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
         const tiled=await capture('regional-v1',{tiled:true});assert.deepEqual(tiled[9],on[9]);assert.deepEqual(tiled[5],on[5]);
         for(const omit of ['specularExpand','specularLighting','specularSolarLighting','specularCompose']){
-          const data=await capture('regional-v1',{omit});assert.notDeepEqual(data[9],on[9],omit+' must not pass');
-          await save(terrain+'-omit-'+omit+'.bin',data[9]);controls.push({terrain,kind:'omit',stage:omit,rejected:true});
+          const data=await capture('regional-v1',{omit});
+          await save(terrain+'-omit-'+omit+'.bin',data[9]);
+          const inactiveLocal=profileOnly&&omit==='specularLighting'&&frame[35]===0&&!params.lineLighting;
+          if(!inactiveLocal)assert.notDeepEqual(data[9],on[9],omit+' must not pass');
+          controls.push({terrain,kind:'omit',stage:omit,rejected:!data[9].equals(on[9]),
+            ...(inactiveLocal?{expectedInactiveLocal:true}:{})});
         }
       }
       if(profileFrames)await save('profile.json',profiles);
@@ -264,7 +283,7 @@ async function run(dawn,destination){
       resources.reverse().forEach(r=>r.destroy());closing=true;device.destroy();await lost;
     }
   });
-  await save('report.json',{passed:true,records,witnesses,controls,compiles,errors,pins,reference:frozen?.receipt??null,
+  await save('report.json',{passed:true,width:W,height:H,profileOnly,records,witnesses,controls,compiles,errors,pins,reference:frozen?.receipt??null,
     scope:'Actual Earth fine-v1 primary, Direct, five-stage Specular and atmosphere; no actor/material atlas/post/presentation; not game FPS'});
   console.log(JSON.stringify({passed:true,records,witnesses,controls,compiles}));
 }

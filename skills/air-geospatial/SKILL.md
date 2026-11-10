@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Profile source mismatch: ../../docs/ordinary-regional-frame-cost-2026-11-10.md.
+The file-only current-earth fixture cannot resolve /world-data point services
+and records404, even though LAN region16/2880/1072 currently returns200/ready.
+Inject an actual bounded fetch port and retain its real v3/v4 schema for detailed
+performance work; don't infer browser residency merely from endpoint readiness
+or treat a regional-v1 fallback benchmark as detailed-point gameplay acceptance.
+
 Coarse regional startup: ../../docs/regional-coarse-startup-2026-11-10.md.
 Strict overview-only ordinary dry Earth can use regional-v1, retaining later
 primary fine without a new shader bank. Coarse data occurs with detail disabled
