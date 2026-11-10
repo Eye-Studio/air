@@ -2613,8 +2613,9 @@ function render(timeMs) {
     virtualFStop = expApproach(virtualFStop, manualFStop, 8.0, dt);
     virtualApertureMm = virtualFocalMm / Math.max(0.7, virtualFStop);
     const apertureArea = Math.pow(5.6 / Math.max(0.7, virtualFStop), 2.0);
+    // Manual aperture must not also drive ISO and square its exposure gain.
+    virtualISO = expApproach(virtualISO, 100.0, 5.0, dt);
     currentExposure = Math.max(0.02, Math.min(96.0, apertureArea * (virtualISO / 100.0)));
-    virtualISO = expApproach(virtualISO, Math.max(25, Math.min(25600, 100 * apertureArea)), 5.0, dt);
   } else {
     const baseFStop = 5.6;
     const sceneLuma = freshExposure ? measuredExposure.luminance

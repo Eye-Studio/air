@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Manual exposure: ../../docs/manual-exposure-2026-11-10.md. Browser autoISO OFF
+means ISO100 independent of aperture; never derive ISO from apertureArea and
+then multiply exposure by apertureArea again. Actual app-branch CPU tests cover
+inverse-square response and30/60/144Hz transitions, NOT native/user-image parity.
+
 Black-tail metering: ../../docs/exposure-black-tail-2026-11-10.md. Production
 browser opts into relative local black rejection in the existing32B/256sample
 meter. Actual GPU preserves uniformly dim signals and stops black-background
