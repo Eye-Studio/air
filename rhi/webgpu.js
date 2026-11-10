@@ -1521,6 +1521,7 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            directShadowMode: uniformData[14],
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
             skyIndirect: frame.skyIndirectInput && window.EngineSkyIndirect.matchesFrame(frame.skyIndirectInput,uniformData,view)
               ? frame.skyIndirectInput : null,

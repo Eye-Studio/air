@@ -1,9 +1,16 @@
 # Air Feature And Implementation Map
 
+Bounded query depth: docs/direct-query-depth-2026-11-10.md. Unchanged WGSL/stage
+order uses uploadedF32mode to reduce inactive Zlanes,49.18%fewer hard/analytic
+launches on qualified owner.56exactframes+19lineF32positives/6negatives; shared
+browser/native-export policy, defaultOFF/nativewindowOPEN. Generic owner copies
+per-occurrence depths and retains correct indirect fallback; original cost gate
+still OPEN, not gameFPS/default promotion or deployment acceptance.
+
 Clear cost rejection: docs/direct-directional-cost-2026-11-10.md. Same-session
 32exactoutputs;all4median budgets FAIL, Chrome retained/no isolated FPS claim.
-tools/direct-transport-cost-ledger.mjs accounts actual planner/schedules;1080p
-clear126.5M/408.5M launched invocations,29MiB bounded scratch. Next demand/queue
+tools/direct-transport-cost-ledger.mjs accounts static planner/schedules;1080p
+prior clear126.5M/408.5M invocations,29MiB bounded scratch. Next demand/queue
 work MUST preserve ambient/emission and local cursor release; host-only skip
 of local stages is unsafe. No default/published runtime change.
 

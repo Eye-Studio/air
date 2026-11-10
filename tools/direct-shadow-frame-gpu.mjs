@@ -18,11 +18,11 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost'].includes(variant));
-  const cost=variant==='directional-cost';
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant));
+  const depthPolicy=variant==='directional-depth',cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost'].includes(variant);
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -53,7 +53,7 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
-  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:variant==='dispatch'?laneGraph:base,candidate};
+  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
@@ -165,6 +165,8 @@ export async function run([dawn, output, variant='canonical']) {
             const b=device.createBuffer(isScratch?{...descriptor,usage:descriptor.usage|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}:descriptor);
             if(isScratch)scratch=b;return b;}};
         const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:diagnosticDevice,layouts,
+          ...(depthPolicy&&name==='candidate'?{resolveDispatchDepths:mode=>h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(
+            h.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest),mode)}:{}),
           recordStride:graph.manifest.bytesPerPixel,targetWidth:width,targetHeight:height,stages,label:'direct'});
         owners.push(owner);assert.ok(scratch);
         banks[name]={owner,pipelines,scratch,stages,poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC),
@@ -178,9 +180,9 @@ export async function run([dawn, output, variant='canonical']) {
       const timeResolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
       const timeRead=buffer(16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
       const modeOutputs=new Map();
-      for(const mode of [0,2,3,-1]){
+      for(const mode of depthPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
         frame[14]=Math.max(mode,0);frame[35]=mode===-1?0:4;device.queue.writeBuffer(resources.get(0),0,frame);
-        if(reference)assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
+        if(reference&&reference['mode-'+mode+'-frame.bin'])assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
         for(let sample=-1;sample<4;sample++)for(const name of retainedBaseline&&!cost?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
@@ -188,10 +190,15 @@ export async function run([dawn, output, variant='canonical']) {
           const encoder=device.createCommandEncoder();
           encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
           encoder.copyBufferToBuffer(b.poison,0,b.scratch,0,b.scratch.size);
-          let passes=0;
+          let passes=0;const actualDispatches=[];
           const timedEncoder={beginComputePass(descriptor){passes++;return encoder.beginComputePass({...descriptor,
             timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});}};
-          const start=performance.now();b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0);
+          if(depthPolicy)timedEncoder.beginComputePass=descriptor=>{
+            passes++;const pass=encoder.beginComputePass({...descriptor,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});
+            return {setPipeline:p=>pass.setPipeline(p),setBindGroup:(...a)=>pass.setBindGroup(...a),end:()=>pass.end(),
+              dispatchWorkgroups:(...a)=>{actualDispatches.push(a);pass.dispatchWorkgroups(...a);}};
+          };
+          const start=performance.now();b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,{shadowMode:frame[14]});
           const encodeMs=performance.now()-start;assert.equal(passes,1);
           encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
           encoder.copyBufferToBuffer(b.scratch,0,b.scratchRead,0,b.scratch.size);
@@ -207,7 +214,7 @@ export async function run([dawn, output, variant='canonical']) {
           }
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
-          if(reference)assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
+          if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
           if(name==='candidate'&&!retainedBaseline)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
@@ -235,7 +242,7 @@ export async function run([dawn, output, variant='canonical']) {
           }
           if(sample>=0){await save(`mode-${mode}-${name}-${sample}.bin`,bytes);
             await save(`mode-${mode}-${name}-${sample}-timestamps.bin`,timestamps);
-            records.push({mode,name,sample,gpuMs,encodeMs,submitMs,positive,exact:true});
+            records.push({mode,name,sample,gpuMs,encodeMs,submitMs,positive,exact:true,...(depthPolicy?{dispatches:actualDispatches}:{})});
             await writeFile(join(output,'records.json'),JSON.stringify(records,null,2));}
         }
         modeOutputs.set(mode,expected);
@@ -338,7 +345,7 @@ export async function run([dawn, output, variant='canonical']) {
               beginningOfPassWriteIndex:index++,endOfPassWriteIndex:index++}});
               pass.setPipeline(current);for(const [slot,{group,offsets}]of groups)pass.setBindGroup(slot,group,offsets);
               pass.dispatchWorkgroups(...args);pass.end();},end(){}};}};
-          b.owner.encode(diagnosticEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0);assert.equal(index,count);
+          b.owner.encode(diagnosticEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,{shadowMode:frame[14]});assert.equal(index,count);
           encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
           encoder.resolveQuerySet(qs,0,count,resolve,0);encoder.copyBufferToBuffer(resolve,0,read,0,count*8);
           device.queue.submit([encoder.finish()]);const bytes=await readBuffer(outputRead),ticks=await readBuffer(read);

@@ -129,6 +129,7 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
           ...(stage.workgroupsZ != null ? { workgroupsZ: stage.workgroupsZ } : {}),
         }))));
         if (name === 'local') {
+          assert.deepEqual(direct.queryDispatchRules, plain(composer.getQueryDispatchRules(expected.manifest)));
           const schedule = shared.window.EngineDirectShadowQueryBuilder.executionStages(expected);
           assert.deepEqual(direct.manifest.executionStageIds, plain(schedule.map(stage => stage.id)));
           assert.equal(schedule.length, profile.params.lineLighting ? 59 : 19);
@@ -142,6 +143,7 @@ test('actual isolated exports preserve stock bytes and exactly share the compose
           assert.deepEqual(plain(schedule.slice(reduceAt - 3, reduceAt).map(stage => stage.id)),
             ['directSunShadowPrepare', 'directSunShadowBody', 'directSunShadowCharacter']);
         } else {
+          assert.equal(direct.queryDispatchRules,undefined);
           assert.equal(direct.manifest.executionStageIds.length, 11);
           assert.ok(direct.stages.every(stage => !stage.id.startsWith('directSunShadow')));
         }

@@ -10,6 +10,12 @@ small radii, omitted stages/Z truncation/stale completed records. A forged-state
 test must update its blob hash to exercise protocol checks beyond authentication.
 Controlled bitexact images are not ordinary host/FPS or application startup.
 
+Mode depth proof: ../../docs/direct-query-depth-2026-11-10.md.56exact owner
+outputs/7modes, actual38XYZdispatches/view; line19exact+6negative cases. Exact2.5
+line/head/Sun bounds differ. Fewer launches NOT active rays or FPS. A/B baseline
+is previous SHARED graph, NOT canonical5stage; do not erase rejected cost gate.
+QA CPU resolver rebuilt rules, unlike plan-cached ordinary host. Chrome retained.
+
 Directional shared proof: ../../docs/direct-directional-composition-2026-11-10.md.
 16exactframes/21F32cases/13full+6controlled negative schedules. Sun body/character
 omissions require FIRST256x192tile and raw pending prefix counts4809/15542;

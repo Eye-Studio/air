@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Mode-Bounded Query Launches Integrated
+
+Previous turn PROGRESS:b20afc60b pushed rejected cost gate/launch ledger.
+Current docs/direct-query-depth-2026-11-10.md. SAME18WGSL modules/order/464B ABI;
+shared getQueryDispatchRules/resolveQueryDispatchDepths round uploadedF32mode14.
+Head1/4/1, Sun1/10/1; line1(up to1.5)/3(up toexact2.5)/5. Exact2.5 matters.
+RHI forwards uniformData14, cached graph owner captures immutable table. Cloud/
+other/default plans remain static; invalid mode falls back full. Generic owner
+validates/copies per-occurrence depths before allocation, cannot skip/increase,
+uses effective depth for direct AND indirect bank eligibility/fallback.
+Native isolated export shares queryDispatchRules metadata, ordinary native
+window does NOT consume opt-in graph/table yet. Default all3flags remain OFF.
+GPU34852/session83778 exit0/26.065s:56exactfullviews/7modes, actual38XYZcommands
+verified per view; four modes pinned to original canonical outputs, three extra
+boundaries match full-depth bank. Hard/analytic3747840->1904640invocations,
+soft->3563520. NOT active rays/instructions/FPS. Baseline is previous SHARED
+graph, NOT canonical5; prior cost rejection remains OPEN. Chrome stays open.
+LineGPU2660 exit0/9.367s:25cases,19RGBF32exact+6bad controls, body/extra witnesses
+204each. No full-frame line performance or ordinary browser image acceptance.
+Archive15393275B SHA01c6bc65db5b619ac18ec9060da443ff54dccb27612199e2134792fcbe47c275.
+Policy/owner/evidence17PASS, focusedhost/native24PASS/72Naga; Laplace owner36PASS,
+independent verifier implemented/reviewed, now CLOSED. Current sources and
+forged command/color rejection verified. Immutable fixturebeforehashes retained.
+Root6395/6357PASS/38skip/0fail324.923s,10620 terminal exit0; then serial native
+offline gl-native check PASS15.76s/58existing warnings,78599 terminal exit0.
+AssemblyPASS. All owned jobs terminal. No build overwrote selected dist; public
+b522636f7 unchanged/no deploy. Full original goal ACTIVE/incomplete.
+NEXT concrete safe demand candidate: skip ONLY local body/character QUERY
+dispatches for a CPU-proven inactive source (uploaded35<=.001 or emitter beyond
+integer uploaded90 count), while RETAINING producer+reduce+lighting to preserve
+cursor, ambient/emission, error and pool release. This needs explicit validated
+stage-demand support, actual disabled/active GPU cases and shared native metadata;
+current depth API intentionally forbids0/skipping. Do not simply drop local
+blocks or repeat passed depth probes. Also audit per-emitter clearing traffic
+before assuming more shader splitting helps. Sparse queue is another later path.
+
 ## Clear Direct Cost Rejected: Reduce Empty Launches Next
 
 Previous turn PROGRESS: cfac7254d pushed full shared directional integration.

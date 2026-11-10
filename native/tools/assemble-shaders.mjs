@@ -553,6 +553,7 @@ for (const profile of EXPORT_PROFILES) {
       stageOrder: Array.from(graph.manifest.stageOrder),
       stages,
       manifest: graph.manifest,
+      ...(graph.manifest.directionalQueries ? {queryDispatchRules:ctx.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest)} : {}),
     });
   }
 

@@ -11,9 +11,16 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Mode-bounded Direct: ../../docs/direct-query-depth-2026-11-10.md. Shared table
+uses uploaded F32mode14; head1/4/1, line1/3/5 with exact2.5line3,Sun1/10/1.
+Host owner snapshots per-occurrence bounded depths BEFORE allocation; apply to
+direct AND indirect-bank eligibility. Never skip stages/increase depth. RHI
+captures immutable graph policy; cloud/default keep static. Native isolated
+export shares metadata but ordinary native consumption remains OPEN.
+
 Clear cost gate: ../../docs/direct-directional-cost-2026-11-10.md. Canonical vs
 shared owner A/B fails4mode budgets under Chrome contention: keep default OFF.
-1080p clear launches126.5M/408.5M invocations without/with line capability;
+Prior static1080p clear launches126.5M/408.5M without/with line capability;
 these are NOT active rays or instruction counts. Bounded scratch29MiB vs1MiB.
 Do NOT omit directLighting as local-only: it owns ambient/emission, and lighting
 without local completion also violates cursor/readiness. Optimize demand/queue

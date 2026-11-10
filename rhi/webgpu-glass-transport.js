@@ -22,7 +22,10 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride), resolveDispatchDepths }) {
+    if (resolveDispatchDepths !== undefined && typeof resolveDispatchDepths !== 'function') {
+      throw TypeError('Transport dispatch depth resolver must be a function');
+    }
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -69,6 +72,25 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        const explicitDepths = options.dispatchDepths;
+        const dispatchDepths = explicitDepths !== undefined ? explicitDepths : resolveDispatchDepths?.(options.shadowMode);
+        let effectiveSchedule = schedule;
+        if (dispatchDepths !== undefined && dispatchDepths !== null) {
+          if (!Array.isArray(dispatchDepths) || dispatchDepths.length !== schedule.length) {
+            throw TypeError('Invalid transport dispatch depths: complete schedule required');
+          }
+          // Snapshot by occurrence, not pipeline ID, before allocation or host callbacks.
+          effectiveSchedule = Object.freeze(schedule.map((stage, index) => {
+            const depth = dispatchDepths[index];
+            if (!Object.prototype.hasOwnProperty.call(dispatchDepths, index)
+              || !Number.isSafeInteger(depth) || depth < 1 || depth > stage.depth) {
+              throw TypeError('Invalid transport dispatch depths: bounded integer required for every stage');
+            }
+            return Object.freeze({ ...stage, depth });
+          }));
+        } else if (explicitDepths === null) {
+          throw TypeError('Invalid transport dispatch depths: complete schedule required');
+        }
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -78,7 +100,7 @@
             || Array.from(depths).some(depth => !Number.isSafeInteger(depth) || depth < 1 || depth > maxDepth))
             throw TypeError('Invalid transport indirect depth banks');
           // Each stage retains its real Z depth. Unprepared banks fall back.
-          if (schedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
+          if (effectiveSchedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
         }
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
@@ -87,7 +109,7 @@
         let boundOffset;
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
-        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
+        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of effectiveSchedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {

@@ -407,5 +407,41 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
       execution:'Shared464B clear-world Direct: sky, local emitter queries, directional primitive gather/body/character/reduction, surface extinction and color. Five body IDs and two character IDs share modules.',
     }};
   }
-  window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,composeClearDirectTransport,getClearStageCatalog};
+  function getQueryDispatchRules(manifest) {
+    if (!manifest?.directionalQueries) return null;
+    const emitters = manifest.shadowQueries?.emitters;
+    if (manifest.directionalQueries.version !== 1 || manifest.shadowQueries?.version !== 2
+        || ![1, 9].includes(emitters)) throw Error('Unsupported Direct dispatch policy');
+    const local = ['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowBody','directShadowReduce'];
+    const expected = ['directPrepare','directSkyViewBody','directSkySunPrepare','directSkySunBody','directSkyResolve',
+      ...Array.from({length:emitters},()=>local).flat(), 'directLighting',
+      'directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility',
+      'directSolarAirPrepare','directSolarAirBody','directSolarLighting','directCompose'];
+    if (manifest.executionStageIds?.join() !== expected.join()) throw Error('Direct dispatch schedule changed');
+    const catalog = getClearStageCatalog();
+    if (JSON.stringify(manifest.stageCatalog) !== JSON.stringify(catalog)) throw Error('Direct dispatch catalog changed');
+    const byId = new Map(catalog.map(stage=>[stage.id,stage.workgroupsZ??1]));
+    // Preserve the distinct headlamp/Sun (<2.5) and line (>2.5) boundaries.
+    const intervals = [[.5,false,1,1,1],[1.5,true,4,1,10],[2.5,false,4,3,10],
+      [2.5,true,1,3,1],[null,false,1,5,1]];
+    return Object.freeze({uniformIndex:14,rounding:'f32',intervals:Object.freeze(intervals.map(([upperBound,inclusive,head,line,sun])=>{
+      let emitter = -1;
+      const depths = expected.map(id=>{
+        if (id === 'directShadowPrepare') emitter++;
+        if (id === 'directShadowBody' || id === 'directShadowCharacter') return emitter === 0 ? head : line;
+        if (id === 'directSunShadowBody' || id === 'directSunShadowCharacter') return sun;
+        return byId.get(id);
+      });
+      return Object.freeze({upperBound,inclusive,depths:Object.freeze(depths)});
+    }))});
+  }
+  function resolveQueryDispatchDepths(rules, shadowMode) {
+    if (!rules || typeof shadowMode !== 'number' || !Number.isFinite(shadowMode)) return null;
+    const mode = Math.fround(shadowMode);
+    if (!Number.isFinite(mode)) return null;
+    return rules.intervals.find(rule=>rule.upperBound === null
+      || (rule.inclusive ? mode <= rule.upperBound : mode < rule.upperBound)).depths;
+  }
+  window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,
+    composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths};
 })();

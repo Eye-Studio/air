@@ -7,9 +7,9 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed'].includes(variant));
+assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth'].includes(variant));
 const sun=variant==='sun-packed';
-const packed=variant.endsWith('-packed'),stride=packed?464:240;
+const depthPolicy=variant==='lit-depth',packed=variant.endsWith('-packed')||depthPolicy,stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
   ? value : JSON.stringify(value, null, 2), { flag: 'wx' });
@@ -20,12 +20,13 @@ const params = { maxSpheres:32,worldGeometry:true,globalRelief:false,orbitalGeom
   primaryWater:false,lineLighting:variant.startsWith('lit'),cloudTransport:false,pruneStageFunctions:packed,
   ...(packed?{proPrimarySkyMiss:true}:{}) };
 const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
-const candidate = sun?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
+const candidate = sun||depthPolicy?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
   :packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
   :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
 const cases = (sun?[0,.5,1,1.5,2,2.5,3]:[0,1,1.5,2,2.5,3]).map(mode=>({name:'mode-'+mode,mode,shadows:true,head:!sun,lines:sun?0:3}));
+if(depthPolicy)for(const mode of [.5,1.5001,2.5001])cases.push({name:'mode-'+mode,mode,shadows:true,head:true,lines:3});
 if(!sun)cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
   {name:'head-only',mode:2,shadows:true,head:true,lines:0},
   {name:'line-only',mode:3,shadows:true,head:false,lines:3},
@@ -118,7 +119,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   const reduceId=sun?'directSolarVisibility':'directShadowReduce';
   const selectedIds=sun?['directSunShadowPrepare','directSunShadowBody','directSunShadowCharacter','directSolarVisibility']:null;
   const codes={reference:h.window.EngineWgslModuleSelector.selectStageModuleSource(base.files[sun?'direct-solar-visibility.wgsl':'direct-lighting.wgsl'],'directMain')};
-  for(const stage of candidate.manifest.stageCatalog.filter(s=>sun?selectedIds.includes(s.id):/Shadow|Lighting$/.test(s.id)&&s.id!=='directSolarLighting'))codes[stage.id]=candidate.files[stage.file];
+  for(const stage of candidate.manifest.stageCatalog.filter(s=>sun?selectedIds.includes(s.id):s.id.startsWith('directShadow')||s.id==='directLighting'))codes[stage.id]=candidate.files[stage.file];
   const countField=packed?'skyExpected':'sampleCount';
   const countLine=`  let count = directStageRecords[recordIndex].${countField};`;
   assert.equal(codes[reduceId].split(countLine).length,2);
@@ -156,7 +157,10 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     pass.setBindGroup(2,groups[0]);pass.setPipeline(pipelines.reference);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8));
     pass.setBindGroup(2,groups[1]);
     let bodyPosition=0;
-    for(const id of candidate.manifest.executionStageIds.filter(id=>sun?selectedIds.includes(id):id.startsWith('directShadow')||id==='directLighting')){
+    const depths=depthPolicy?h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(
+      h.window.EngineDirectQueryComposer.getQueryDispatchRules(candidate.manifest),frame[14]):null;
+    for(const [stageIndex,id]of candidate.manifest.executionStageIds.entries()){
+      if(!(sun?selectedIds.includes(id):id.startsWith('directShadow')||id==='directLighting'))continue;
       if(id===(sun?'directSunShadowPrepare':'directShadowPrepare'))bodyPosition=0;
       if(id===(sun?'directSunShadowPrepare':'directShadowPrepare')&&c.omitPrepare)continue;
       if(id===(sun?'directSunShadowBody':'directShadowBody')){
@@ -166,7 +170,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
       if(id===(sun?'directSunShadowCharacter':'directShadowCharacter')&&c.omitCharacter)continue;
       if(id===reduceId&&c.omitReduce)continue;
       const selected=id===reduceId&&c.invalidCount?'invalidCount':id===reduceId&&c.invalidState?'invalidState':id;
-      pass.setPipeline(pipelines[selected]);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8),/Body|Character/.test(id)?sun?10:5:1);
+      pass.setPipeline(pipelines[selected]);pass.dispatchWorkgroups(Math.ceil(W/8),Math.ceil(H/8),depths?.[stageIndex]??(/Body|Character/.test(id)?sun?10:5:1));
     }
     pass.end();for(let k=0;k<2;k++)encoder.copyBufferToBuffer(buffers[k],0,reads[k],0,reads[k].size);
     device.queue.submit([encoder.finish()]);

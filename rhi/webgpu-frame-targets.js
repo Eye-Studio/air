@@ -449,7 +449,7 @@
               directTransports.set(planKey, directTransport);
             }
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot, {shadowMode:proPassOptions.directShadowMode});
             continue;
           }
           if (passId === 'glass') {

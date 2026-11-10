@@ -445,7 +445,9 @@
         const recordStride = graph.manifest.bytesPerPixel;
         const key = JSON.stringify({ recordStride, tileBytes: graph.manifest.tileABI?.bytes,
           stages: stages.map(stage => [stage.id, Boolean(stage.readonly), stage.workgroupsZ ?? 1]) });
-        plan = Object.freeze({ key, stages, recordStride }); directPlans.set(graph, plan);
+        const dispatchRules = graph.manifest.directionalQueries
+          ? window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest) : null;
+        plan = Object.freeze({ key, stages, recordStride, dispatchRules }); directPlans.set(graph, plan);
       }
       return plan;
     }
@@ -1328,6 +1330,7 @@
         const plan = directTransportPlan();
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages: plan.stages, label: 'direct',
+          ...(plan.dispatchRules ? {resolveDispatchDepths:mode=>window.EngineDirectQueryComposer.resolveQueryDispatchDepths(plan.dispatchRules,mode)} : {}),
           recordStride: plan.recordStride, targetWidth, targetHeight });
       },
       getDirectTransportPlanKey() { return directTransportPlan().key; },
