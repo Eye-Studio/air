@@ -18,11 +18,12 @@ import {fileURLToPath} from 'node:url';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant));
-  const demandPolicy=variant==='directional-demand',depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost'].includes(variant));
+  const initPolicy=variant==='directional-init-cost';
+  const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand'].includes(variant);
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -46,14 +47,15 @@ export async function run([dawn, output, variant='canonical']) {
     solarParentDirectionalBounds:true};
   const base=h.manifest.buildDirectTransportWGSL(h.ray,params);
   const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
-  const candidate=variant==='dispatch'
+  const unoptimized=variant==='dispatch'
     ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'})
     :variant==='sky'?h.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(base)
     :variant==='solar'?h.window.EngineDirectSolarQueryBuilder.createSolarQueryDirectTransport(base)
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
-  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
+  const candidate=initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
+  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));

@@ -11,6 +11,9 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const MODES = [0, .5, 1.5, 2, 2.5, 3, -1];
 const BANKS = ['baseline', 'candidate'];
 const ORIGINAL_SHA = '2fcb5cfa7e16a988d2be72c320f8ca9eb1a2ca15af830fdd2fa247cee7071810';
+const DEMAND_SHA = '79950fc97de950620fe032759991e912f29291d4148ac2003532de95a35edc81';
+const CANONICAL = ['directPrepare', 'directLighting', 'directSolarVisibility', 'directSolarLighting', 'directCompose'];
+const LOCAL_RESET = '  for (var i = 0u; i < 5u; i++) { directLocalStoreSample(recordIndex, i, DirectShadowSample()); }';
 const SCHEDULE = ['directPrepare', 'directSkyViewBody', 'directSkySunPrepare', 'directSkySunBody',
   'directSkyResolve', 'directShadowPrepare', 'directShadowBody', 'directShadowCharacter',
   'directShadowBody', 'directShadowReduce', 'directLighting', 'directSunShadowPrepare',
@@ -18,6 +21,72 @@ const SCHEDULE = ['directPrepare', 'directSkyViewBody', 'directSkySunPrepare', '
   'directSolarAirPrepare', 'directSolarAirBody', 'directSolarLighting', 'directCompose'];
 const median = values => { const sorted = [...values].sort((a, b) => a - b); return (sorted[1] + sorted[2]) / 2; };
 const launched = dispatches => dispatches.reduce((sum, [x, y, z]) => sum + x * y * z * 64, 0);
+
+async function priorDemandEvidence() {
+  const bytes = await readFile(new URL('../docs/evidence/direct-query-demand-20261110/qualification.zip', import.meta.url));
+  assert.equal(sha(bytes), DEMAND_SHA);
+  const blobs = unzipSync(bytes), index = JSON.parse(Buffer.from(blobs['index.json']));
+  return key => {
+    const pin = index.entries[key]; assert.ok(pin, key);
+    const data = Buffer.from(blobs['blobs/' + pin.sha256]);
+    assert.equal(data.length, pin.bytes); assert.equal(sha(data), pin.sha256);
+    return data;
+  };
+}
+
+function verifyLocalConsumers(files) {
+  const compact = source => source.replace(/\s+/g, '');
+  const fn = (source, name) => {
+    const start = source.indexOf('fn ' + name + '('); assert.ok(start >= 0, name);
+    const open = source.indexOf('{', start); let depth = 1, end = open + 1;
+    for (; depth && end < source.length; end++) {
+      if (source[end] === '{') depth++;
+      else if (source[end] === '}') depth--;
+    }
+    assert.equal(depth, 0, name + ': complete function required');
+    return compact(source.slice(start, end));
+  };
+  const body = fn(files.directShadowBody, 'directMain'), character = fn(files.directShadowCharacter, 'directMain');
+  const start = body.indexOf('if(directStageRecords[recordIndex].skyActive==2u){');
+  const end = body.indexOf('}elseif(directStageRecords[recordIndex].skyActive==3u)', start);
+  assert.ok(start >= 0 && end > start, 'Local body branch required');
+  const local = body.slice(start, end);
+  assert.match(local, /skyPhase!=directStageRecords\[recordIndex\]\.skyViewReady\+1u/);
+  assert.match(local, /lane>=directStageRecords\[recordIndex\]\.skyExpected\|\|lane>=5u/);
+  assert.match(local, /skyQueries\[lane\]\.state!=2u\)\{return;\}/);
+  const guard = local.indexOf('{return;}'); assert.ok(guard >= 0);
+  assert.doesNotMatch(local.slice(0, guard), /skyQueries\[lane\]\.(?:origin|position|root)|directLocalLoad\(/);
+  assert.ok(body.indexOf('intersectGravityBody(origin,direction)') > end);
+  const count = 'if(lane>=directStageRecords[recordIndex].skyExpected||lane>=select(5u,10u,sunQuery)){return;}';
+  const pending = 'if(sample.state!=3u){return;}';
+  const countAt = character.indexOf(count), pendingAt = character.indexOf(pending);
+  assert.ok(countAt >= 0 && pendingAt > countAt);
+  assert.doesNotMatch(character.slice(0, countAt + count.length), /directLocalLoad\(|letquery=/);
+  assert.doesNotMatch(character.slice(0, pendingAt + pending.length), /characterShadowBlocked\(|sample\.(?:origin|direction|distance)/);
+  const store = fn(files.directShadowPrepare, 'directShadowStore');
+  assert.match(store, /if\(kind>=2u&&distance<=0.04\)\{directStageRecords\[index\]\.skyQueries\[lane\]\.state=4u;return;\}/);
+  assert.match(store, /directLocalStoreSample\(index,lane,DirectShadowSample\(origin,state,direction,distance\)\)/);
+  assert.match(fn(files.directShadowPrepare, 'directMain'), /skyExpected=0u;/);
+  const reducer = fn(files.directShadowReduce, 'directMain');
+  assert.match(reducer, /if\(count>0u\)/);
+  assert.match(reducer, /skyQueries\[i\]\.state/);
+  assert.doesNotMatch(reducer, /directLocalLoad\(|\.(?:origin|position|distance|root)\b/);
+}
+
+function verifyInitializationManifest(candidate, previous) {
+  const {localQueryInitialization, ...rest} = candidate;
+  assert.deepEqual(localQueryInitialization, {version:1, resetSamples:false});
+  assert.deepEqual(rest, previous, 'Initialization changed another manifest field');
+}
+
+function verifyInitializationShader(id, actual, previous) {
+  const source = previous.toString();
+  if (id === 'directShadowPrepare') {
+    assert.equal(LOCAL_RESET.length, 97);
+    assert.equal(source.split(LOCAL_RESET).length, 2);
+    assert.equal(actual.toString(), source.replace(LOCAL_RESET, ''), 'Only the exact local reset may change');
+  } else assert.deepEqual(actual, previous, 'Initialization changed shader: ' + id);
+}
 
 function demandMask(policy, manifest, demand) {
   const rules = policy.getQueryDemandRules(manifest);
@@ -44,7 +113,7 @@ function demandMask(policy, manifest, demand) {
   return actual;
 }
 
-async function verifyLineEvidence(read, policy = null) {
+async function verifyLineEvidence(read, policy = null, initialization = null) {
   const demand = policy !== null;
   const json = async name => JSON.parse(await read('line/' + name));
   const owner = await json('owner.json'), report = await json('probe/report.json');
@@ -52,7 +121,8 @@ async function verifyLineEvidence(read, policy = null) {
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   assert.deepEqual(report.errors, []); assert.equal(report.packed, true);
   assert.equal(report.stride, 464); assert.equal(report.lineLighting, true);
-  assert.equal(cases.length, demand ? 29 : 25); assert.equal(report.records.length, demand ? 29 : 25);
+  assert.equal(cases.length, initialization ? 32 : demand ? 29 : 25);
+  assert.equal(report.records.length, initialization ? 32 : demand ? 29 : 25);
   const expectedNames = ['mode-0', 'mode-1', 'mode-1.5', 'mode-2', 'mode-2.5', 'mode-3',
     'mode-0.5', 'mode-1.5001', 'mode-2.5001', 'off', 'head-only', 'line-only', 'no-lights',
     'max-eight-lines', 'max-eight-analytic', 'max-eight-off', 'body-blocker', 'body-disabled',
@@ -60,6 +130,8 @@ async function verifyLineEvidence(read, policy = null) {
     'missing-first-body', 'invalid-state', 'invalid-count'];
   if (demand) expectedNames.splice(9, 0, 'head-threshold', 'head-above-threshold',
     'head-rounded-threshold', 'fractional-lines');
+  if (initialization) expectedNames.splice(expectedNames.indexOf('off'), 0,
+    'near-line-below', 'near-line-boundary', 'near-line-above');
   assert.deepEqual(cases.map(c => c.name), expectedNames);
   assert.deepEqual(report.records.map(r => r.name), expectedNames);
   const negatives = { 'missing-second-body': 'omitBody', 'missing-producer': 'omitPrepare',
@@ -71,6 +143,16 @@ async function verifyLineEvidence(read, policy = null) {
     assert.equal(manifest.shadowQueries.emitters, 9);
     assert.equal(manifest.executionStageIds.length, 59);
     assert.equal(manifest.bytesPerPixel, 464);
+  }
+  if (initialization) {
+    verifyInitializationManifest(manifest, JSON.parse(initialization('line/probe/manifest.json')));
+    const files = {};
+    for (const stage of manifest.stageCatalog.filter(s => s.id.startsWith('directShadow') || s.id === 'directLighting')) {
+      const actual = Buffer.from(await read('line/probe/' + stage.id + '.wgsl'));
+      verifyInitializationShader(stage.id, actual, initialization('line/probe/' + stage.id + '.wgsl'));
+      files[stage.id] = actual.toString();
+    }
+    verifyLocalConsumers(files);
   }
   let exactCases = 0, negativeCases = 0;
   for (const [index, c] of cases.entries()) {
@@ -101,6 +183,30 @@ async function verifyLineEvidence(read, policy = null) {
       }
     }
     const record = report.records[index];
+    if (initialization) {
+      const near = {'near-line-below':.039, 'near-line-boundary':.04, 'near-line-above':.041};
+      const isNear = Object.hasOwn(near, c.name);
+      assert.equal(Object.hasOwn(c, 'nearLine'), isNear);
+      const frame = Buffer.from(await read(`line/probe/${c.name}-frame.bin`));
+      const camera = [4,5,6,7].map(i => frame.readFloatLE(i * 4));
+      assert.deepEqual(camera, isNear ? [0,0,-8,0] : [0,3,-8,60]);
+      const lights = Buffer.from(await read(`line/probe/${c.name}-lights.bin`));
+      const expectedLights = Buffer.from(await read('line/probe/lights.bin'));
+      if (isNear) {
+        assert.deepEqual(c, {name:c.name, mode:3, shadows:true, head:false, lines:1, nearLine:near[c.name]});
+        [-1,c.nearLine,0,.12,1,c.nearLine,0,4,1,.2,.1,0].forEach((value, i) => expectedLights.writeFloatLE(value, i * 4));
+      }
+      assert.deepEqual(lights, expectedLights, c.name + ': uploaded line geometry');
+      let clearPoisonWitnesses = 0;
+      if (isNear) for (let i = 0; i < 91; i++) {
+        const lane = i * 464 + 48 + 2 * 32;
+        if (b.readUInt32LE(lane + 28) === 4
+            && [0,4,8,16,20,24].every(offset => b.readUInt32LE(lane + offset) === 0x7fc01234)
+            && b.readUInt32LE(i * 464 + 48 + 7 * 32 + 12) === 0x7fc01234) clearPoisonWitnesses++;
+      }
+      assert.equal(record.clearPoisonWitnesses, clearPoisonWitnesses, c.name + ': raw poison witnesses');
+      assert.equal(clearPoisonWitnesses > 0, c.name === 'near-line-boundary');
+    }
     if (demand && !bad) {
       const frame = Buffer.from(await read(`line/probe/${c.name}-frame.bin`));
       const mode = frame.readFloatLE(14 * 4), head = frame.readFloatLE(35 * 4), lines = frame.readFloatLE(90 * 4);
@@ -138,9 +244,10 @@ async function verifyLineEvidence(read, policy = null) {
     assert.equal(record.positiveChannels, positiveChannels); assert.ok(positiveChannels > 0);
     if (bad) { assert.ok(queryErrors > 0); negativeCases++; }
     else { assert.equal(queryErrors, 0); assert.equal(maxError, 0); exactCases++; }
-    summaries.push({ ...c, queryErrors, maxError, positiveChannels, exact: !bad });
+    summaries.push({ ...c, queryErrors, maxError, positiveChannels, exact: !bad,
+      ...(initialization ? {clearPoisonWitnesses:record.clearPoisonWitnesses} : {}) });
   }
-  assert.equal(exactCases, demand ? 23 : 19); assert.equal(negativeCases, 6);
+  assert.equal(exactCases, initialization ? 26 : demand ? 23 : 19); assert.equal(negativeCases, 6);
   const witness = (higher, lower) => {
     let count = 0;
     for (let i = 0; i < 91; i++) for (let k = 0; k < 3; k++) {
@@ -164,8 +271,10 @@ export async function verifyQueryDepthEvidence(read) {
   const owner = JSON.parse(await read('owner.json'));
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   const report = JSON.parse(await read('probe/report.json'));
-  assert.ok(['directional-depth', 'directional-demand'].includes(report.variant)); assert.equal(report.passed, true);
-  const demand = report.variant === 'directional-demand';
+  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost'].includes(report.variant)); assert.equal(report.passed, true);
+  const initialization = report.variant === 'directional-init-cost';
+  const demand = report.variant === 'directional-demand' || initialization;
+  const previousDemand = initialization ? await priorDemandEvidence() : null;
   assert.deepEqual(report.errors, []); assert.equal(report.width, 320); assert.equal(report.height, 192);
   assert.ok(report.pins && Object.keys(report.pins).length > 0);
   const pinned = new Map();
@@ -191,7 +300,15 @@ export async function verifyQueryDepthEvidence(read) {
   }
   const policy = context.window.EngineDirectQueryComposer;
   const baseline = json('baseline-manifest.json'), candidate = json('candidate-manifest.json');
-  assert.deepEqual(candidate, baseline, 'Policy-only banks must have identical manifests');
+  if (initialization) {
+    assert.deepEqual(baseline, JSON.parse(Buffer.from(original['baseline-manifest.json'])));
+    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')));
+    assert.equal(baseline.bytesPerPixel, 16);
+    assert.equal(baseline.stages.length, 5);
+    for (const id of CANONICAL)
+      assert.deepEqual(get('baseline-' + id + '.wgsl'), Buffer.from(original['baseline-' + id + '.wgsl']),
+        'Canonical baseline changed: ' + id);
+  } else assert.deepEqual(candidate, baseline, 'Policy-only banks must have identical manifests');
   assert.deepEqual(candidate.executionStageIds, SCHEDULE);
   assert.deepEqual(candidate.stageOrder, SCHEDULE.map(id => id.slice(6).replace(/^./, c => c.toLowerCase())));
   assert.equal(candidate.stageCatalog.length, 18);
@@ -204,12 +321,18 @@ export async function verifyQueryDepthEvidence(read) {
   assert.equal(catalog.size, 18);
   assert.deepEqual(candidate.stages, candidate.stageCatalog.map(stage => stage.file));
   const shaderHashes = {};
+  const candidateSources = {};
   for (const stage of candidate.stageCatalog) {
-    const bytes = get('baseline-' + stage.id + '.wgsl');
+    const bytes = initialization ? previousDemand('probe/candidate-' + stage.id + '.wgsl')
+      : get('baseline-' + stage.id + '.wgsl');
     assert.ok(bytes.length > 0);
-    assert.deepEqual(get('candidate-' + stage.id + '.wgsl'), bytes, 'Shader changed: ' + stage.id);
-    shaderHashes[stage.id] = sha(bytes);
+    const actual = get('candidate-' + stage.id + '.wgsl');
+    if (initialization) verifyInitializationShader(stage.id, actual, bytes);
+    else assert.deepEqual(actual, bytes, 'Shader changed: ' + stage.id);
+    candidateSources[stage.id] = actual.toString();
+    shaderHashes[stage.id] = sha(actual);
   }
+  if (initialization) verifyLocalConsumers(candidateSources);
   const staticDepths = SCHEDULE.map(id => catalog.get(id).workgroupsZ ?? 1);
   for (const depth of staticDepths) assert.ok(Number.isSafeInteger(depth) && depth >= 1);
   const depthsByMode = new Map();
@@ -272,10 +395,12 @@ export async function verifyQueryDepthEvidence(read) {
     if ([0, 2, 3, -1].includes(record.mode)) {
       assert.deepEqual(bytes, Buffer.from(original[`mode-${record.mode}-baseline-0.bin`]));
     }
-    const depths = !demand && record.name === 'baseline' ? staticDepths : depthsByMode.get(record.mode);
+    const depths = initialization && record.name === 'baseline' ? CANONICAL.map(() => 1)
+      : !demand && record.name === 'baseline' ? staticDepths : depthsByMode.get(record.mode);
     const mask = demand && record.name === 'candidate' ? masksByMode.get(record.mode) : null;
     const expected = [32, 8].flatMap(x => depths.flatMap((depth, index) => mask?.[index] === false ? [] : [[x, 24, depth]]));
-    assert.equal(record.dispatches.length, demand && record.name === 'candidate' && record.mode === -1 ? 32 : 38);
+    assert.equal(record.dispatches.length, initialization && record.name === 'baseline' ? 10
+      : demand && record.name === 'candidate' && record.mode === -1 ? 32 : 38);
     assert.deepEqual(record.dispatches, expected, 'Actual dispatch schedule/depth mismatch: ' + key);
     const sampleKey = `${record.mode}:${record.name}`;
     if (!samples.has(sampleKey)) samples.set(sampleKey, []);
@@ -289,7 +414,7 @@ export async function verifyQueryDepthEvidence(read) {
         gpuMaxMs: Math.max(...records.map(r => r.gpuMs)) }];
     }));
     const savedInvocations = roles.baseline.launchedInvocations - roles.candidate.launchedInvocations;
-    assert.ok(savedInvocations >= 0);
+    if (!initialization) assert.ok(savedInvocations >= 0);
     return { mode, uploadedMode: Math.max(mode, 0), ...roles, savedInvocations,
       reductionFraction: savedInvocations / roles.baseline.launchedInvocations };
   });
@@ -305,11 +430,12 @@ export async function verifyQueryDepthEvidence(read) {
 
   assert.deepEqual(report.stageProfiles.map(p => p.name), BANKS);
   const stageProfiles = report.stageProfiles.map(profile => {
-    assert.equal(profile.stages.length, 38);
-    const ticks = get(profile.name + '-stage-profile.bin'); assert.equal(ticks.length, 38 * 16);
+    const schedule = initialization && profile.name === 'baseline' ? CANONICAL : SCHEDULE;
+    assert.equal(profile.stages.length, schedule.length * 2);
+    const ticks = get(profile.name + '-stage-profile.bin'); assert.equal(ticks.length, schedule.length * 2 * 16);
     let totalMs = 0, previousEnd = 0n;
     for (const [index, stage] of profile.stages.entries()) {
-      assert.equal(stage.id, SCHEDULE[index % 19]); assert.equal(stage.tile, Math.floor(index / 19));
+      assert.equal(stage.id, schedule[index % schedule.length]); assert.equal(stage.tile, Math.floor(index / schedule.length));
       const begin = ticks.readBigUInt64LE(index * 16), end = ticks.readBigUInt64LE(index * 16 + 8);
       assert.ok(begin >= previousEnd && end >= begin, 'Nonmonotonic stage timestamps');
       const ms = Number(end - begin) / 1e6; assert.ok(Number.isFinite(ms) && ms >= 0);
@@ -318,9 +444,10 @@ export async function verifyQueryDepthEvidence(read) {
     assert.ok(Number.isFinite(totalMs) && totalMs > 0);
     return { ...profile, totalMs };
   });
-  const line = await verifyLineEvidence(read, demand ? policy : null);
+  const line = await verifyLineEvidence(read, demand ? policy : null, previousDemand);
   return { variant: report.variant, records: 56, canonicalSha256: ORIGINAL_SHA, shaderHashes, line,
-    schedule: SCHEDULE, dispatchesPerRecord: demand ? { baseline: 38, candidate: { default: 38, noSource: 32 } } : 38,
+    ...(initialization ? {previousDemandSha256:DEMAND_SHA, baselineSchedule:CANONICAL} : {}),
+    schedule: SCHEDULE, dispatchesPerRecord: demand ? { baseline: initialization ? 10 : 38, candidate: { default: 38, noSource: 32 } } : 38,
     modes, witnesses, headlampWitnessChannels,
     compiles: report.compiles, stageProfiles, promotionAccepted: false,
     limits: 'Launched invocations, not active rays, instruction counts, FPS eligibility or speedup. Controlled complete Direct plus line microcases; no full-frame line performance, game, startup, native-window or MetalFX acceptance.' };

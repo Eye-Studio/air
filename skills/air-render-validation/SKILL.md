@@ -10,6 +10,13 @@ small radii, omitted stages/Z truncation/stale completed records. A forged-state
 test must update its blob hash to exercise protocol checks beyond authentication.
 Controlled bitexact images are not ordinary host/FPS or application startup.
 
+Initialization proof: ../../docs/direct-query-initialization-2026-11-10.md.
+Original5stage baseline,56exactframes/26linepositives/6negative cases; .039/.04/
+.041 poison witnesses0/68/0. Verify raworigin/direction/distance NaNbits alongside
+state4, not merely reported counts. Exact97char leaf deletion/other17unchanged.
+Cost fails hard/analytic/off. Fresh laterGPU3% does NOT justify stale70%Chrome
+attribution; tabs must remain untouched. No wholeFPS/default/deploy acceptance.
+
 Source-demand proof: ../../docs/direct-query-demand-2026-11-10.md.56exactviews,
 23line RGB positives/6negative controls; actual stage indices/depths validated.
 All-local-off46->19microcommands, NOT gameFPS. At F32.001 head is OFF; unknown

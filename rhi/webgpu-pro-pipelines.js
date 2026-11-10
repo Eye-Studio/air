@@ -420,7 +420,7 @@
           && primaryWater === false && bank.cloudTransport === false });
       if(id==='direct'&&localShadowQueries&&!primarySkyQueries)graph=window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
       if(id==='direct'&&usesSkyQueries(bank))graph=primarySolarQueries
-        ?localShadowQueries?window.EngineDirectQueryComposer.composeClearDirectTransport(graph)
+        ?localShadowQueries?window.EngineDirectQueryComposer.optimizeClearQueryInitialization(window.EngineDirectQueryComposer.composeClearDirectTransport(graph))
           :window.EngineDirectQueryComposer.composeSkySolarTransport(graph)
         :window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       if (Object.keys(graph.files).join() !== transportStages(id, bank).map(stage => stage.file).join()) {

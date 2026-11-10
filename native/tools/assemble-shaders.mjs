@@ -391,7 +391,7 @@ const STAGE_CONTRACTS = [
     build: (params = DEFAULT_PARAMS) => {
       const graph=manifest.buildDirectTransportWGSL(ray, { ...params });
       if(params.primarySolarQueries)return params.localShadowQueries
-        ? ctx.window.EngineDirectQueryComposer.composeClearDirectTransport(graph)
+        ? ctx.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(ctx.window.EngineDirectQueryComposer.composeClearDirectTransport(graph))
         : ctx.window.EngineDirectQueryComposer.composeSkySolarTransport(graph);
       if(params.primarySkyQueries)return ctx.window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       return params.localShadowQueries?ctx.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph):graph;

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Local initialization compiler pass: docs/direct-query-initialization-2026-11-10.md.
+Shared browser/native export removes180Bsource-level reset stores/pixel/emitter
+without changing layout/math.56exactoriginal-comparison frames and near.04raw
+state4+NaN68witnesses;26linepositives/6negatives. Original cost stillfails3modes,
+no promotion. Next audit full query-array initialization and memory coalescing.
+
 Inactive local queries: docs/direct-query-demand-2026-11-10.md. Actual uploaded
 F32source state removes only body/character queries, never producer/reducer/
 lighting.56exactviews+23lineRGBpositives/6negatives, all-local-off46->19commands.

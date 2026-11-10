@@ -7,9 +7,9 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
 const [dawn, destination, variant='lit'] = process.argv.slice(2), out = resolve(destination);
-assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand'].includes(variant));
+assert.ok(['lit','unlit','lit-packed','unlit-packed','sun-packed','lit-depth','lit-demand','lit-init'].includes(variant));
 const sun=variant==='sun-packed';
-const demandPolicy=variant==='lit-demand',depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy,stride=packed?464:240;
+const initPolicy=variant==='lit-init',demandPolicy=variant==='lit-demand'||initPolicy,depthPolicy=variant==='lit-depth'||demandPolicy,packed=variant.endsWith('-packed')||depthPolicy,stride=packed?464:240;
 await mkdir(out);
 const save = (name, value) => writeFile(join(out, name), typeof value === 'string' || ArrayBuffer.isView(value)
   ? value : JSON.stringify(value, null, 2), { flag: 'wx' });
@@ -20,9 +20,10 @@ const params = { maxSpheres:32,worldGeometry:true,globalRelief:false,orbitalGeom
   primaryWater:false,lineLighting:variant.startsWith('lit'),cloudTransport:false,pruneStageFunctions:packed,
   ...(packed?{proPrimarySkyMiss:true}:{}) };
 const base = h.manifest.buildDirectTransportWGSL(h.ray, params);
-const candidate = sun||depthPolicy?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
+const unoptimized = sun||depthPolicy?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base)
   :packed?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
   :h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
+const candidate=initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
 await save('manifest.json', candidate.manifest);
 const W=13,H=7,N=W*H;
 const cases = (sun?[0,.5,1,1.5,2,2.5,3]:[0,1,1.5,2,2.5,3]).map(mode=>({name:'mode-'+mode,mode,shadows:true,head:!sun,lines:sun?0:3}));
@@ -31,6 +32,8 @@ if(demandPolicy)cases.push({name:'head-threshold',mode:2,shadows:true,head:true,
   {name:'head-above-threshold',mode:2,shadows:true,head:true,headIntensity:.001001,lines:0},
   {name:'head-rounded-threshold',mode:2,shadows:true,head:true,headIntensity:.00100000001,lines:0},
   {name:'fractional-lines',mode:3,shadows:true,head:false,lines:3.49});
+if(initPolicy)for(const [name,nearLine]of [['below',.039],['boundary',.04],['above',.041]])
+  cases.push({name:'near-line-'+name,mode:3,shadows:true,head:false,lines:1,nearLine});
 if(!sun)cases.push({name:'off',mode:3,shadows:false,head:true,lines:3},
   {name:'head-only',mode:2,shadows:true,head:true,lines:0},
   {name:'line-only',mode:3,shadows:true,head:false,lines:3},
@@ -141,6 +144,12 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
   const groups=buffers.map(b=>device.createBindGroup({layout,entries:[{binding:0,resource:{buffer:b}},{binding:1,resource:{buffer:tile}}]}));
   const reads=buffers.map(b=>buffer(b.size,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST));
   for(const c of cases){
+    if(initPolicy){
+      frame.set(c.nearLine?[0,0,-8,0]:[0,3,-8,60],4);
+      const actualLights=lights.slice();
+      if(c.nearLine)actualLights.set([-1,c.nearLine,0,.12,1,c.nearLine,0,4,1,.2,.1,0]);
+      device.queue.writeBuffer(resources.get(12),0,actualLights);await save(c.name+'-lights.bin',actualLights);
+    }
     frame[13]=c.shadows?1:0;frame[14]=c.mode;frame[35]=c.headIntensity??(c.head?4:0);frame[90]=c.lines??0;
     if(sun){frame.set([...(c.direction??[0,1,0]),c.intensity??36],40);frame[44]=c.enabled===false?0:1;frame[45]=c.radius??.00465;}
     frame[98]=c.bvh?-1:1;frame[99]=c.bvh?8:0;
@@ -195,7 +204,15 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
         maxError=Math.max(maxError,Math.abs(a-b));
       }
     }
-    report.records.push({name:c.name,maxError,queryErrors:errors,positiveChannels:positive,...(demandPolicy?{dispatches:actualDispatches}:{})});
+    let clearPoisonWitnesses=0;
+    if(initPolicy&&c.nearLine)for(let i=0;i<N;i++){
+      const start=i*stride+48+2*32;
+      if(raw[1].readUInt32LE(start+28)===4&&[0,4,8,16,20,24].every(offset=>raw[1].readUInt32LE(start+offset)===0x7fc01234)
+          &&raw[1].readUInt32LE(i*stride+48+7*32+12)===0x7fc01234)clearPoisonWitnesses++;
+    }
+    if(initPolicy&&c.nearLine)assert.equal(clearPoisonWitnesses>0,c.name==='near-line-boundary','Near-source clear-only poison witness');
+    report.records.push({name:c.name,maxError,queryErrors:errors,positiveChannels:positive,
+      ...(demandPolicy?{dispatches:actualDispatches}:{}),...(initPolicy?{clearPoisonWitnesses}:{})});
     if(c.omitBody||c.omitPrepare||c.omitCharacter||c.omitReduce||c.omitFirstBody&&params.lineLighting||c.invalidCount||c.invalidState)
       assert.ok(errors>0,'Missing or invalid work must reject unresolved samples');
     else {assert.equal(errors,0);assert.ok(maxError<.00002,`${c.name}: ${maxError}`);}

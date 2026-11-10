@@ -1,5 +1,41 @@
 # Current Agent Handoff
 
+## Local Reset Stores Removed, Original Cost Still Rejected
+
+Previous turn PROGRESS:67df3bb77 pushed source-demand masking. Current milestone
+docs/direct-query-initialization-2026-11-10.md. Shared optimizer pass
+optimizeClearQueryInitialization AFTER composeClear in RHI/native export. ONLY
+directShadowPrepare leaf loses exact97char five reset loop, metadata
+localQueryInitialization={version:1,resetSamples:false}; other17modules identical
+to immutable demand archive. No new userflag/ABI/samples/order changes. Default
+all3flags OFF, nativewindow not using opt-in graph; stock outputs unchanged.
+Initial mutation test found local guard validation matchedSun text; FIXED via
+actual LOCAL branch slicing BEFORE GPU. Current24testsPASS/18actualNaga modules.
+FullGPU24964/session24710 exit0/153.845s:ORIGINALcanonical5baseline vs optimized
+clear candidate,56exactviews/7modes. Hard1.638->3.768ms FAIL;sampled3.408->3.867
+PASS;analytic1.180->2.327FAIL;headOff.655->1.180FAIL. DO NOT promote/default/deploy.
+No unchanged comparison rerun. Timings controlledDirect-only, not wholegameFPS.
+Chrome/tabs MUST remain untouched: user explicitly refused puttingGROUNDmenus.
+Fresh laternvidia3%1155MHz/P3/2163MiB; do NOT blameallcost on stale70%Chrome.
+Line30600 exit0/9.488s:32cases,26RGBF32exact/6negative, near.039/.04/.041 poison
+witnesses0/68/0. At exact.04state4 retains rawNaN origin/direction/maxdistance,
+yet finite exactRGB. Sources/receipts/guard and NaN words checked, not reportonly.
+Archive15589183B SHAa7a1f6e5e1d5c004886ec0627d20aa31bf06597e7eca5032290aeb2482b5b24b.
+Verifier olddepth/demandbranches8testsPASS; currentproof/source/forgeries and
+optimizer36focusedPASS; host/native11PASS/72Naga. Beauvoir CLOSED, alljobs terminal.
+Root6440/6402PASS/38skip/0fail325.076s,4714 terminal exit0; thenserialoffline
+gl-nativePASS15.65s/58existing warnings,46810 exit0. AssemblyPASS. Public/selected
+b522636f7 unchanged, no rootbuild/dist replacement/deploy. Full goal ACTIVE.
+NEXT concrete source audit: primary prepare still constructs whole13queryarray
+(416B/pixel) though ordinary-row queries later written before use; Sun producer
+clears10slots(320B/pixel) before full active stores. Sky Sun prepare separately
+clears13slots on SKYrows and may need inactive states: don't blindly remove it.
+Consider separate composable compiler pass so previous factory/proof sources
+stay exact, with poisoned ordinary/sky/small-radius and source-boundary gates.
+Then original5stage/wholeframe/startup cost gate. If stillslow, inspect physical
+coalescing/dispatch barriers rather than endless smaller shaders.180Blocal
+reset deletion is source-level store arithmetic, NOT measured bandwidth.
+
 ## Inactive Local Query Dispatch Integrated
 
 Previous turn PROGRESS:b6505df4f pushed mode-bounded depth. Current new source

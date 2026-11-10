@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Reset-free local compile pass: ../../docs/direct-query-initialization-2026-11-10.md.
+optimizeClearQueryInitialization removes ONLY five reset stores, retaining
+count0/factor/phase/cursor/error/visibility. Live rays fully stored; state4near
+rays must not consume stale fields. LOCAL body guard checks must not accidentally
+match the Sun branch. Near.04 actual68poison witnesses preserve exact finite
+RGB; 26linepositives/6negatives +56fullviews exact. Cost3of4modes still FAIL.
+
 Shared directional pool: ../../docs/direct-directional-composition-2026-11-10.md.
 composeClearDirectTransport extends sky/local/surface in the SAME464B pool.
 Kind3 Sun rays preserve original hard1/soft10/analytic12box+sphere+centerchar

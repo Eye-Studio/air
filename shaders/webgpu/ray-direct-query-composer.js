@@ -435,6 +435,30 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
       return Object.freeze({upperBound,inclusive,depths:Object.freeze(depths)});
     }))});
   }
+  function optimizeClearQueryInitialization(graph) {
+    if (!getQueryDispatchRules(graph?.manifest) || graph.manifest.localQueryInitialization)
+      throw Error('Unsupported Direct local initialization policy');
+    const file = 'direct-shadow-prepare.wgsl',prepare = graph.files[file];
+    const reset = '  for (var i = 0u; i < 5u; i++) { directLocalStoreSample(recordIndex, i, DirectShadowSample()); }';
+    const body = graph.files['direct-shadow-body.wgsl'],character = graph.files['direct-shadow-character.wgsl'];
+    const localStart = body?.indexOf('  if (directStageRecords[recordIndex].skyActive == 2u) {');
+    const localEnd = body?.indexOf('  } else if',localStart);
+    if (!(localStart >= 0 && localEnd > localStart)) throw Error('Direct local initialization guard changed');
+    const localBody = body.slice(localStart,localEnd);
+    for (const [source,guard] of [[prepare,'  directStageRecords[recordIndex].skyExpected = 0u;'],
+      [prepare,'directLocalStoreSample(index, lane, DirectShadowSample(origin, state, direction, distance));'],
+      [prepare,'directStageRecords[index].skyQueries[lane].state = 4u;'],
+      [localBody,'|| lane >= directStageRecords[recordIndex].skyExpected || lane >= 5u'],
+      [localBody,'|| directStageRecords[recordIndex].skyQueries[lane].state != 2u) { return; }'],
+      [character,'  if (sample.state != 3u) { return; }']]) {
+      if (typeof source !== 'string' || !source.includes(guard)) throw Error('Direct local initialization guard changed');
+    }
+    // Every pending lane is written by directShadowStore. Clear-only near rays
+    // publish state4; consumers return before using their stale ray fields.
+    const optimized = once(prepare,reset,'');
+    return {...graph,files:{...graph.files,[file]:optimized},manifest:{...graph.manifest,
+      localQueryInitialization:Object.freeze({version:1,resetSamples:false})}};
+  }
   function resolveQueryDispatchDepths(rules, shadowMode) {
     if (!rules || typeof shadowMode !== 'number' || !Number.isFinite(shadowMode)) return null;
     const mode = Math.fround(shadowMode);
@@ -468,5 +492,6 @@ fn directSunStore(lane:u32, origin:vec3f, direction:vec3f, state:u32) {
     return mask.every(Boolean) ? null : Object.freeze(mask);
   }
   window.EngineDirectQueryComposer = {composeSkySolarTransport,getStageCatalog,composeSkySolarLocalTransport,getLocalStageCatalog,
-    composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths,getQueryDemandRules,resolveQueryDispatchMask};
+    composeClearDirectTransport,getClearStageCatalog,getQueryDispatchRules,resolveQueryDispatchDepths,getQueryDemandRules,resolveQueryDispatchMask,
+    optimizeClearQueryInitialization};
 })();

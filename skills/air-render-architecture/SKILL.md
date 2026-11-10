@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Local initialization pass: ../../docs/direct-query-initialization-2026-11-10.md.
+Browser/native isolated assembly invokes optimizeClearQueryInitialization AFTER
+clear composition. Only one leaf/reset loop changes, same464B ABI/catalog/order;
+older factories/proofs unchanged. Guard actual LOCAL branch, not any matching
+Sun text. State4near lanes may retain poison fields; consumers must not use them.
+Original5stage cost stillfails3modes, so default/deploy remain OFF.
+
 Inactive query demand: ../../docs/direct-query-demand-2026-11-10.md. Uploaded
 F32words35/90 prove disabled headlamp/absent integral-count line sources. Only
 local body/character occurrences optional; producer/reduce/lighting MANDATORY
