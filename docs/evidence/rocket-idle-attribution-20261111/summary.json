@@ -1,0 +1,44 @@
+{
+  "passed": false,
+  "ownerFailure": "reflection omission witness below required threshold; overall capture NOT accepted",
+  "samplesPerMode": 48,
+  "groupedMedianMs": 5.8654720000000005,
+  "groupedP90Ms": 6.422528,
+  "stages": [
+    {
+      "name": "primary",
+      "medianMs": 3.2768
+    },
+    {
+      "name": "direct-tiled-light-transport",
+      "medianMs": 0.851968
+    },
+    {
+      "name": "specular-stage-specularPrepare",
+      "medianMs": 0.196608
+    },
+    {
+      "name": "specular-stage-specularExpand",
+      "medianMs": 0.131072
+    },
+    {
+      "name": "specular-stage-specularLighting",
+      "medianMs": 0.065536
+    },
+    {
+      "name": "specular-stage-specularSolarLighting",
+      "medianMs": 0.098304
+    },
+    {
+      "name": "specular-stage-specularCompose",
+      "medianMs": 0.131072
+    },
+    {
+      "name": "atmosphere",
+      "medianMs": 1.114112
+    }
+  ],
+  "scope": "Partial resident core timestamps only; no rigid, post/optics, UI, presentation, relief-only cohort, accepted image or ordinary Rocket FPS claim",
+  "gzipBytes": 12258047,
+  "gzipSha256": "1e13f96a21d8d88c0c824723f053f97161412421b6d29cd5c8222f2c6ce12e77"
+}

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Idle Rocket attribution: ../../docs/rocket-idle-attribution-2026-11-11.md.
+RealWASM/JoltCPU~0.12ms is not browser-frame proof. Newpadcore capture FAILED
+reflectionoffwitness; partial128rawticks~5.87ms retained, NOT acceptedFPS/image.
+Do not weaken control or rerun unchanged core. Next include actual rigid/late
+atmosphere/optics/post and CPUworld/residency. Capture progress before assertions.
+
 Use for graphics evidence collection, not permission to change the user's
 graphics preferences, replace their scene, or launch expensive repeated jobs.
 Paths and commands below are relative to the repository root.

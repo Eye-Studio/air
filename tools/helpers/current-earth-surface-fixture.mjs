@@ -110,6 +110,8 @@ export async function buildCurrentEarthSurfaceFixture({ pointFetch } = {}) {
   const geometry = serializeEngineSceneGeometry(scene, { bodyRadius: body.radius,
     latitude: lat, longitude: lon, maxSpheres, maxBoxes: apis.EngineWorld.constants.MAX_BOXES });
   return { frame: uniform, terrain, relief, packedRays, geometry,
+    localSurfacePoint: scene.localSurfacePoint,
+    body,
     metadata: { version: 1, bodyCenter: vec(body.center), radius: body.radius,
       origin: vec(origin), cameraHeight, up, east, north, receivers, rays,
       source: payload.source, pointStatus: payload.pointStatus ?? null,

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Idle Rocket attribution: docs/rocket-idle-attribution-2026-11-11.md.
+tools/rocket-idle-cpu-profile.mjs +rawCPU evidence; authoredpad profile fixture,
+partialfailedGPU archive/verifier. CPU~.12ms and partialcore~5.87ms doNOTresolve
+reported3FPS. Actualwholeframe/latepasses/residency remain next; no deploy.
+
 Delivery of shared support runtime9d98a68ad: public+LAN4173 exactcleanCI bytes
 verified; Deploy42901197427 SUCCESS. Receipts docs/evidence/global-support-
 integration-20261111. ActualRocket3FPS remainsOPEN; no unchanged redeploy needed.

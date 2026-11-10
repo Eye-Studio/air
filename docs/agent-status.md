@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Idle Rocket Attribution
+
+Latest docs/rocket-idle-attribution-2026-11-11.md. RussellCPUworkerclosed:
+actual9040tri/5382contactcloud/WASMJolt240frames. cpu-raw.json sessiontick
+median0.1224/P95.3128ms,paused.0049ms/0steps; rawsummarychecked/inputhashes.
+Notbrowser/DOM/rigid/GPU cost. Newauthoredpadcamera/fov/linecap profile child3400
+session14239 TERMINAL1/185.562s: reflectionoff difference>100 witness fails;
+GPUerrors[]. DoNOTclaimpass/loosencontrol. BEFOREfail128residentrawticks:
+5.865472ms median/6.422528P90,primary3.2768/direct.851968/Solar.098304/atmo1.114112.
+No rigid/lateoutput/optics/post/UI/present, no relief-onlycohort; notgameFPS.
+Partial12.258MBgzip retained actualscene/frame/WGSL/rawticks, largeimagesomitted
+withinventory. SHA1e13f96a21d8d88c0c824723f053f97161412421b6d29cd5c8222f2c6ce12e77.
+Newverifierkeepsownerfailed+negativecontrols.6focusedPASS.755s/0skip.
+Futureharness savescompileprogress/offimage+difference BEFOREassert andsnapshots
+padhelpers; originalexacthelper notretained(no retroactiveclaim). No unchanged
+GPUretry. NEXTfullframeinclrigid/lateatmo/optics/post +CPUworld/residencyprofile.
+Asyncuserquestion asks if3FPSpersistsAFTERpublished9d98; noanswer yet.
+Alljobs/workers terminal; no runtimechange/build/deploy/Chrome touch. FullgoalOPEN.
+
 ## Delivered Shared Support Runtime
 
 Runtime9d98a68add5140b8f502264d3e903d61db3fd5f3 nowPUBLIC+LAN4173. Deploy

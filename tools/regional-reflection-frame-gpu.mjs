@@ -30,7 +30,7 @@ import {useSolarGlobalSupportStep} from './candidates/solar-global-support-step.
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
   const viewPreset=process.env.AIR_REGIONAL_VIEW;
-  assert.ok(!viewPreset||['ordinary-overview','ordinary-close'].includes(viewPreset),'Known profile view required');
+  assert.ok(!viewPreset||['ordinary-overview','ordinary-close','rocket-pad'].includes(viewPreset),'Known profile view required');
   const profileOnly=Boolean(viewPreset);
   const pointOrigin=process.env.AIR_POINT_PROFILE_ORIGIN;
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
@@ -68,11 +68,17 @@ async function run(dawn,destination){
     await writeFile(join(out,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};
   };
   await save('source-root.json',provenance);
+  if(viewPreset==='rocket-pad')for(const path of ['tools/helpers/rocket-pad-profile-fixture.mjs',
+    'tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/indirect-primary-frame-fixture.mjs',
+    'engine/game/rocket-mission-spec.mjs'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   await save('source-tools__helpers__capture-readbacks.mjs',await readFile(new URL('./helpers/capture-readbacks.mjs',import.meta.url)));
   if(pointOrigin)await save('point-profile-origin.json',{origin:new URL(pointOrigin).origin,
     scope:'Explicit LAN diagnostic fetch port; not browser residency'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data));
-  const f=profileOnly?await (await import('./helpers/ordinary-earth-profile-fixture.mjs')).buildOrdinaryEarthProfileFixture({
+  const f=viewPreset==='rocket-pad'?await (await import('./helpers/rocket-pad-profile-fixture.mjs')).buildRocketPadProfileFixture({
+    pointFetch:pointOrigin?createPointProfileFetch(pointOrigin):undefined})
+    :profileOnly?await (await import('./helpers/ordinary-earth-profile-fixture.mjs')).buildOrdinaryEarthProfileFixture({
     preset:viewPreset==='ordinary-close'?'close':'overview',pointFetch:pointOrigin?createPointProfileFetch(pointOrigin):undefined})
     :await buildIndirectPrimaryFrameFixture({width:256,height:192});
   const W=f.metadata.width,H=f.metadata.height,N=W*H;
@@ -103,7 +109,8 @@ async function run(dawn,destination){
     await save('reference.json',frozen.receipt);
   }
   const descriptions=Object.fromEntries(['full',activeCapability].map(cap=>{
-    const p={...params,reliefSourceCapability:cap,...(pointOrigin?{pointSampleFusion:cap==='single-point-v3'}:{})};
+    const p={...params,reliefSourceCapability:cap,...(pointOrigin?{pointSampleFusion:cap==='single-point-v3'}:{}),
+      ...(viewPreset==='rocket-pad'?{globalSupportStep:cap==='single-point-v3'}:{})};
     return [cap,{primary:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'trace',p),'traceMain'),
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
@@ -195,6 +202,7 @@ async function run(dawn,destination){
       const messages=(await module.getCompilationInfo()).messages;assert.deepEqual(messages.filter(m=>m.type==='error'),[]);
       const pipeline=await device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
       compiles.push({label,ms:performance.now()-start});cache.set(key,{pipeline,layout});
+      await writeFile(join(out,'compile-progress.json'),JSON.stringify(compiles));
       await writeFile(join(out,'compiles.json'),JSON.stringify(compiles,null,2));return pipeline;
     };
     try{
@@ -432,7 +440,9 @@ async function run(dawn,destination){
         }
         const on=await capture(activeCapability),off=await capture(activeCapability,{off:true});
         let difference=0;for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on[9].readUInt16LE(i*8+c*2)!==off[9].readUInt16LE(i*8+c*2))difference++;
-        assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
+        await save(terrain+'-off.bin',off[9]);
+        await writeFile(join(out,'reflection-control-progress.json'),JSON.stringify({terrain,difference,requiredExclusive:100}));
+        assert.ok(difference>100);controls.push({terrain,kind:'off',difference});
         const tiled=await capture(activeCapability,{tiled:true});assertGpuBufferEqual(tiled[9],on[9]);assertGpuBufferEqual(tiled[5],on[5]);
         for(const omit of ['specularExpand','specularLighting','specularSolarLighting','specularCompose']){
           const data=await capture(activeCapability,{omit});
