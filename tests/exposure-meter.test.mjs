@@ -14,13 +14,16 @@ test('meter reduction uses geometric mean and rejects malformed or invalid GPU d
   }
   assert.match(createExposureMeterWGSL(), /@workgroup_size\(8, 8\)/);
   assert.doesNotMatch(createExposureMeterWGSL(), /exposure|uniform/);
+  assert.doesNotMatch(createExposureMeterWGSL(),/peaks\[/);
+  assert.match(createExposureMeterWGSL({rejectBlackTail:true}),/blackLevel = max\(1.0e-8, peaks\[0\] \* 0.01\)/);
+  assert.throws(()=>createExposureMeterWGSL({rejectBlackTail:1}),/policy/);
 });
 
 function fakeDevice() {
-  const events=[], buffers=[]; let finishPipeline, finishMap;
+  const events=[], buffers=[], shaderCodes=[]; let finishPipeline, finishMap;
   const value=new Float32Array([64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64]);
   const device={
-    createBindGroupLayout:()=>({}),createPipelineLayout:()=>({}),createShaderModule:()=>({}),
+    createBindGroupLayout:()=>({}),createPipelineLayout:()=>({}),createShaderModule:options=>{shaderCodes.push(options.code);return {};},
     createComputePipelineAsync:()=>new Promise(resolve=>{finishPipeline=()=>resolve({getBindGroupLayout:()=>({})});}),
     createBuffer:options=>{const b={...options,destroy(){events.push('destroy');},
       mapAsync(){events.push('map');return new Promise(resolve=>{finishMap=resolve;});},
@@ -28,7 +31,7 @@ function fakeDevice() {
     createBindGroup:()=>{events.push('bind');return {};},
   };
   const encoder=()=>({beginComputePass(){events.push('compute');return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(x,y){assert.equal(x*y,4);},end(){}};},copyBufferToBuffer(){events.push('copy');}});
-  return {device,events,buffers,encoder,pipeline:()=>finishPipeline(),mapped:()=>finishMap()};
+  return {device,events,buffers,shaderCodes,encoder,pipeline:()=>finishPipeline(),mapped:()=>finishMap()};
 }
 
 test('one lazy compile, one readback, submission ownership, low-rate scheduling and disposal', async () => {
@@ -39,6 +42,7 @@ test('one lazy compile, one readback, submission ownership, low-rate scheduling 
     const view={},a=f.encoder(),b=f.encoder();
     assert.equal(meter.encode(a,view,false),false);assert.equal(f.buffers.length,0);
     assert.equal(meter.encode(a,view,true),false);f.pipeline();await Promise.resolve();await Promise.resolve();
+    assert.deepEqual(f.shaderCodes,[createExposureMeterWGSL({rejectBlackTail:true})]);
     assert.equal(meter.encode(a,view,true),true);
     assert.equal(meter.encode(b,view,true),false);
     meter.afterSubmit(b);assert.equal(f.events.includes('map'),false);

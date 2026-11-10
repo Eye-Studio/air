@@ -1,5 +1,6 @@
-export function createExposureMeterWGSL() {
-  return `
+export function createExposureMeterWGSL({rejectBlackTail=false}={}) {
+  if(typeof rejectBlackTail!=='boolean')throw TypeError('Explicit meter black-tail policy required');
+  const source = `
 @group(0) @binding(0) var source: texture_2d<f32>;
 @group(0) @binding(1) var<storage, read_write> result: array<vec2f>;
 var<workgroup> partial: array<vec2f, 64>;
@@ -24,6 +25,20 @@ fn meter(@builtin(global_invocation_id) id: vec3u,
   }
   if (local == 0u) { result[group.y * 2u + group.x] = partial[0]; }
 }`;
+  if(!rejectBlackTail)return source;
+  return source.replace('var<workgroup> partial: array<vec2f, 64>;',
+    'var<workgroup> partial: array<vec2f, 64>;\nvar<workgroup> peaks: array<f32, 64>;')
+    .replace('  var value = vec2f(0.0);\n  if (luma >= 0.0 && luma <= 1.0e20) {',`  let valid = luma >= 0.0 && luma <= 1.0e20;
+  peaks[local] = select(0.0, luma, valid);
+  workgroupBarrier();
+  for (var stride = 32u; stride > 0u; stride = stride / 2u) {
+    if (local < stride) { peaks[local] = max(peaks[local], peaks[local + stride]); }
+    workgroupBarrier();
+  }
+  // Reject the local black tail, not dark-but-uniformly-lit night scenes.
+  let blackLevel = max(1.0e-8, peaks[0] * 0.01);
+  var value = vec2f(0.0);
+  if (valid && luma >= blackLevel) {`);
 }
 
 export function decodeExposureMeter(values) {

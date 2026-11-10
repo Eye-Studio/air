@@ -15,7 +15,7 @@ export function createExposureMeter(device, { now = () => performance.now(), onE
       ] });
       const built = await device.createComputePipelineAsync({ label:'HDR exposure meter',
         layout:device.createPipelineLayout({ bindGroupLayouts:[layout] }),
-        compute:{ module:device.createShaderModule({ code:createExposureMeterWGSL() }), entryPoint:'meter' } });
+        compute:{ module:device.createShaderModule({ code:createExposureMeterWGSL({rejectBlackTail:true}) }), entryPoint:'meter' } });
       if (closed) return;
       output = device.createBuffer({ size:32, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
       readback = device.createBuffer({ size:32, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
