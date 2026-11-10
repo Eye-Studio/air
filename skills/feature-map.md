@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+RGB atmosphere runtime: docs/atmosphere-rgb-integration-2026-11-10.md. Common
+browser/native provider and paired late raster, no new GPU buffers. Selected
+actual sky/217late pixel GPU controls pass. Original-user image/Metal/FPS open;
+publication separately recorded. Root-only experimental query banks not added.
+
 Disabled Sun source: docs/solar-source-toggle-2026-11-10.md. Browser/native
 packet power gates at enable>0.5 without changing WGSL or extinction. Actual
 scalar/resolved/cooperative GPU controls and reversible authored settings;

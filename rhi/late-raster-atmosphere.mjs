@@ -4,7 +4,8 @@ import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmo
  * remain borrowed from Pro. No duplicate frame ABI or atmosphere formula. */
 export async function createLateRasterAtmospherePass(device,{root,maxSpheres}){
  const contracts=root.EngineWebGPUProPipelines.getProResourceContracts();
- const source=root.EngineRayPassManifest.buildRayPassWGSL(root.EngineShaderChunks.webgpuRay,'atmosphere',{
+ const ray=root.EngineRayPassManifest.createRuntimeRaySourceProvider(root.EngineShaderChunks.webgpuRay);
+ const source=root.EngineRayPassManifest.buildRayPassWGSL(ray,'atmosphere',{
   maxSpheres,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:false,
   globalRelief:false,cloudTransport:false,pruneStageFunctions:false,primarySkyDeferred:false});
  const code=createLateRasterAtmosphereWGSL(source,root.EngineWgslModuleSelector);

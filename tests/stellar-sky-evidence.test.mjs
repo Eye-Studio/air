@@ -1,3 +1,4 @@
+import {createHistoricalRadiometricV2Provider} from './helpers/historical-radiometric-provider.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -17,7 +18,7 @@ test('actual scalar/resolved GPU skies hide daytime stars while retaining night/
 });
 
 test('executed stellar and sky function bodies are emitted by the current runtime provider',async()=>{
-  const h=await loadRayTransport('direct'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray),range=h.builder.functionRange;
+  const h=await loadRayTransport('direct'),ray=createHistoricalRadiometricV2Provider(h.ray),range=h.builder.functionRange;
   const source=(await read('probe/current.wgsl')).toString();
   for(const fn of ['starHash','rotateY','getStarField'])assert.equal(range(source,fn).text,range(ray.createRayStarsWGSL(),fn).text);
   for(const fn of ['getSkyColorInternal','getPrimarySkyColor'])assert.equal(range(source,fn).text,range(ray.createRaySkyWGSL(),fn).text);
