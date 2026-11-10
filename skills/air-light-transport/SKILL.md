@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Current Solar work: ../../docs/current-solar-work-2026-11-10.md. Tools-only
+actualv3 counters preserve84physical buffers. Two volume roots at350,273 and
+412,251 reach1024steps; rootstate/returnclass stillmissing. No budgetcuts,
+cost-from-counts inference or cross-secondary-origin camera caching. Not FPS.
+
 Rejected daytime shell prefix: ../../docs/solar-shell-demand-rejected-2026-11-10.md.
 Canonical-shell prevalidation bypass retaining resident terrain was17-18%slower
 in paired realv3 cores. CLOSED/tools-only; no wrapper/padding/naming retry or
