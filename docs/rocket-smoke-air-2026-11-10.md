@@ -35,7 +35,7 @@ Billboard shader, bindings, coverage, persistent lifetime and particle cap uncha
 Actual WASM low-Sun test:2km cloud, Sun elevation-1degree, zero plume emitters.
 Geometric Sun remains visible; air reduces red by>20x and suppresses blue further.
 Density0/disabled atmosphere preserve the bare source; disabled Sun is exactly0.
-Opacity remains unchanged. Selected focused tests22PASS/1skip, WASM ABI50PASS;
+Opacity remains unchanged. Final focused tests23PASS/1skip, WASM ABI50PASS;
 native rocket tests10PASS/2GPU-ignored. Native window not tested.
 
 Actual production plume pass128x128 D3D12, compile102.20ms, errors0. Raw center

@@ -1,5 +1,16 @@
 # Current Agent Handoff
 
+## Published Sunrise Follow-up
+
+Runtime b522636f731d6f4de50fb4c692e50435a5f871b0 public/local, deployment42732286588
+SUCCESS. Independent HTTPS revision/bundle/UI and actual public152513B WASM
+hash verified. Full selected3447PASS/41skip/0fail; build245.3s. See
+docs/sunrise-lighting-release-2026-11-10.md for receipts and limits. Smoke now
+attenuates low Sun through air; autoISO rejects black-background votes. Actual
+reloaded user image, sky GI agreement and NVIDIA33% startup remain OPEN.
+Root-only shadow-query graph not activated here. All owned work terminal;
+HTTPS4173server31872 retained. No duplicate deploy/Telegram test needed.
+
 ## Latest Smoke And Fuller Grass Delivery
 
 Public/local runtime e11d2d3a4b9cf5e3106529188c41938cde593d14 verified independently

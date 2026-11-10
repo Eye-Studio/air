@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Published sunrise follow-up: docs/sunrise-lighting-release-2026-11-10.md.
+Runtimeb522636f7/Deploy42732286588 SUCCESS; independent public/local HTTPS and
+public WASM hash verified. No automatic user-tab reload or duplicate deployment.
+User-image, native parity, whole FPS and NVIDIA33% remain OPEN.
+
 Lit persistent smoke +fuller grass: docs/rocket-smoke-fuller-grass-2026-11-10.md.
 Shared Rust/WASM snapshot light policy, bounded90s cloud coarsening, Beer kernel
 coverage and native finite-light packet/profile. Dense grass actual dimensions
