@@ -86,8 +86,14 @@ publication still requires its own successful build/CI/public delivery receipt.
 Clean selected build completed in 109.5 s: runtime
 `5d7cdb86d63bac2a59350ef7d52e196eb5f2f03d`, app.feacaf51a0.js, unchanged
 character.f7a5935e32.js and styles.be87a848e6.css. Pushed to main once;
-Deploy 42799239897 is queued/in progress, not yet accepted as delivered.
+Deploy 42799239897 completed successfully. Public strict HTTPS delivery
+verification passed for the exact runtime revision, HTML, bundles and UI assets.
 Local HTTPS4173 now serves the selected revision and passed strict certificate,
 HTML, bundle and UI-asset verification (`node --use-system-ca`). Old bundles
 were retained; no user tab reloaded. The old listener was absent, so one hidden
 HTTPS helper was started (helper6236 / Node20136), not a duplicate listener.
+
+Durable delivery receipts: `docs/evidence/stellar-release-20261110/` contains
+CI job/step results, build metadata and independent public/local verification.
+These verify delivery, not full-game image quality or FPS. Existing browser tabs
+were not reloaded. The broader platform/performance goal remains incomplete.

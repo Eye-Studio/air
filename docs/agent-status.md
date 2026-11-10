@@ -1,6 +1,6 @@
 # Current Agent Handoff
 
-## Daylight Stars: Local Delivery Verified, Public CI Queued
+## Daylight Stars: Public And Local Delivery Verified
 
 Previous goal continuation PROGRESS: actual radiometric-v2 source policy, GPU
 images and host wiring implemented. docs/stellar-radiometry-2026-11-10.md.
@@ -29,17 +29,18 @@ query-graph research. Selected3496/3455PASS/41skip/0fail71.579s,59390exit0;
 selectedNaga6PASS13.785s,88083exit0. Build42917terminalexit0/109.5s, clean
 revision5d7cdb86d63bac2a59350ef7d52e196eb5f2f03d, app.feacaf51a0.js;
 character.f7a5935e32.js/styles.be87a848e6.css unchanged. SelectedHEAD pushed to
-main ONCE. Deploy42799239897 is queued after in_progress, observerLIVE5892
-(.air-agents/observe-stellar-deploy.mjs), samehead. Do NOT rerun deployment.
+main ONCE. Deploy42799239897 completed successfully; observer5892 is terminal
+exit0. Public strict HTTPS delivery verification PASS for exact runtime5d7cdb86d.
+Do NOT rerun deployment or send additional Telegram test cards.
 ghCLI absent; observer uses existingGitHubGitcredential in memory, never logs
 tokens. Local4173 had NO listener after session interruption. Copied exact
 selectedbundles/pages/build-info over rootdist WITHOUT deleting old bundles;
 startedONEhiddenHTTPShelper6236/Node20136, strictTLS/currentcert. Localtrusted
 HTTPS verify PASS usingnode--use-system-ca; .air-agents/stellar-local-delivery-
-20261110.json. Localnow5d7cdb86d,publicnotyetverified. Chrome/GROUNDtabs MUST
-remainuntouched (explicitNO), no automaticreload. Nextpollsameobserver5892,
-verifyCIterminal/publicexactHTTPS and recorddelivery; no repeatedTelegram tests.
-Rootchanges stilluncommitted; stage exactstellar paths only, preserveothers.
+20261110.json. Local and public now verified5d7cdb86d. Chrome/GROUNDtabs MUST
+remainuntouched (explicitNO), no automaticreload. Durable CI/build/public/local
+receipts: docs/evidence/stellar-release-20261110/. Runtime root work committed
+and pushed as5a5e5fa4b; release receipts are a documentation-only follow-up.
 Full original goalACTIVE; ordinary userview/nativewindow/gameFPS unverified.
 
 ## Finite Local Relief: Exact Root Matrix, Two Cost Modes Still Fail
