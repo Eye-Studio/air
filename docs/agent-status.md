@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## RGB Atmosphere Local Contract Candidate
+
+Latest docs/atmosphere-rgb-contract-2026-11-10.md. New shared classic source
+adapter ray-atmosphere-transport.js keeps scatter+RGB transmission in a local
+struct, preserving math/loops/queries and existing final HDR targets. Explicit
+createProvider only; NOT wired into boot/native export/current runtime. Raw
+factories and standalone cooperative segment ABI unchanged. Scalar consumers
+and final cooperative-composite callback adapted together; no extra buffers.
+Actual RTX/D3D12 child23012 terminal0/.798s: scalar+coop16homogeneous cases
+match independent Beer/source formula, original scalar-alpha controls fail.
+Initial8388 scalarPASS/coopfixtureparseFAIL; corrected callback parameter space
+only. Module-only scalar diagnostic terminal0; not another rendering proof.
+18163Barchive independently tests source/raw floats/reference/negative control.
+18focusedPASS/0skip;15full wet/dry/cooperative modules Naga valid, NOT15GPUframes.
+Anscombe review closed. Next exact integration blockers: sky-query-resolved
+signature, direct-sky void-prefix return, indirect-sky point prefix/accessor,
+late-raster raw-provider+alpha consumer, secondary-origin/water consistency.
+No runtime source change/deploy/new full-suite warranted yet. Do not repeat
+unchanged Beer probe; no GPU/worker/test handles live. Full goal remains active.
+
 ## Disabled Solar Source Packet
 
 Latest docs/solar-source-toggle-2026-11-10.md. Browser/native frame adapters

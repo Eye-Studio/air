@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+RGB atmosphere candidate: ../../docs/atmosphere-rgb-contract-2026-11-10.md.
+Local scatter/transmission struct preserves spectral Beer without new buffers
+or integration. Actual scalar/cooperative16case GPU controls pass;15full source
+modules Naga-valid. NOT runtime wired/deployed. Query prefix/signature and late
+raster adapters must be paired before activation; don't repeat unchanged slab QA.
+
 Disabled Sun: ../../docs/solar-source-toggle-2026-11-10.md. Browser/native packet
 adapters zero power when enable<=0.5, preserving authored power and extinction.
 No WGSL/ABI/new passes; actual scalar/resolved/cooperative GPU controls pass.
