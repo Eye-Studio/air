@@ -1,5 +1,20 @@
 # Current Agent Handoff
 
+## Dispatch Follow-up And Actual Atmosphere Boundary
+
+docs/direct-shadow-dispatch-2026-11-10.md: optional pixel query factory mode,
+default lanes unchanged. Actual complete-owner32outputs exact vs retained
+canonical. Stage timings obtained but UNQUALIFIED: Chrome GPU PID31816 uses
+~69-71% GPU; same work varies1.5..40ms. Do not promote from budget arithmetic or
+call the earlier3x delta an isolated intrinsic regression. Asked permission to
+close Chrome; pending. Native/runtime publication unchanged, default query OFF.
+Small-radius sky guard shortcut still compiled41.3s; source/host changes removed.
+Next real compile boundary: opticalDepthToSun canonical body query before its
+four density samples;12scatter positions plus cameraSun, exact origins/sentinel.
+Actual GPU children13348/25156 terminal exit0; Newton CLOSED, no paid retries.
+Focused15PASS,2pixel modules Naga PASS. Root full suite6276tests/6238PASS/38skip/
+0fail304.27s; session89516 terminal exit0. All owned GPU/test handles terminal.
+
 ## Full Direct Owner Performance Gate: Rejected
 
 docs/direct-shadow-frame-2026-11-10.md: actual Earth/ETOPO/primary + complete

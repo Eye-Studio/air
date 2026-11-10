@@ -3,6 +3,13 @@ name: air-render-validation
 description: "Verify Air graphics changes with shader/pipeline checks, existing-browser visual regression tests, console/GPU errors, and reproducible CPU/GPU performance measurements. Use before declaring a rendering bug fixed."
 ---
 
+Dispatch follow-up: ../../docs/direct-shadow-dispatch-2026-11-10.md.
+GPU timestamps include competing-context delays. Same work1.5..40ms plus a
+Chrome GPU-engine69-71% observation makes relative budget arithmetic INELIGIBLE
+for promotion. Do not infer intrinsic query cost from inactive-stage gaps.
+Preserve raw data and source-correctness proof; obtain idle/authorized host
+control before claiming a performance improvement. Default graph stays off.
+
 Full Direct owner gate: ../../docs/direct-shadow-frame-2026-11-10.md.
 Exact complete-graph pixels do not imply acceptable cost: sampled mode regressed
 4.75->15.04ms. Keep query default OFF. Set the diagnostic beam explicitly; its

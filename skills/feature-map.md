@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Dispatch/sky follow-up: docs/direct-shadow-dispatch-2026-11-10.md. Optional pixel
+query organization has complete-owner exact GPU outputs; timing is ineligible
+under heavy Chrome GPU contention. Rejected sky-radius shortcut removed again;
+actual next boundary is atmospheric Sun-body queries vs density/scattering.
+No new runtime defaults/deployment or NVIDIA startup fix.
+
 Full Direct performance gate: docs/direct-shadow-frame-2026-11-10.md. Actual
 Earth primary + all owner stages,32exact outputs/raw timestamps. Sampled queries
 15.04ms vs4.75canonical: REJECTED, default stays OFF. Prepare/solar still compile

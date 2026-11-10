@@ -1,0 +1,18 @@
+{
+  "scope": "Naga only, no native GPU execution",
+  "validatorSha256": "2f6ade2487a54507a45701145fcfba7d6794fc3d0ee88cd35297b5d75bbcc650",
+  "modules": [
+    {
+      "file": "candidate-directShadowBody.wgsl",
+      "sha256": "4a34f59d7c8d577fb6b46f06c4b5be9f520a64674e6fae0668e8eaa8ddf4debd",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed",
+      "exitCode": 0
+    },
+    {
+      "file": "candidate-directShadowCharacter.wgsl",
+      "sha256": "f8a5fb3161c32b69e5553510f67e4f57b52989f52780b330e295846cf8163930",
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed",
+      "exitCode": 0
+    }
+  ]
+}

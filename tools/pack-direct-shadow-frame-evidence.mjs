@@ -42,8 +42,17 @@ export async function qualifyRead(read) {
   assert.equal(JSON.parse(await read('local-light-witness.json')).headlampWitnessChannels,headlampWitnessChannels);
   const witnesses=JSON.parse(await read('witnesses.json'));
   assert.equal(witnesses.passed,true);assert.ok(witnesses.skyPixels>0&&witnesses.floorPixels>100&&witnesses.matchedHousePixels>0);
+  if(report.variant==='dispatch')for(const profile of report.stageProfiles){
+    const ticks=await read(profile.name+'-stage-profile.bin');assert.equal(ticks.length,profile.stages.length*16);
+    assert.equal(profile.stages.length,20);
+    for(const [i,stage]of profile.stages.entries()){
+      const ms=Number(ticks.readBigUInt64LE(i*16+8)-ticks.readBigUInt64LE(i*16))/1e6;
+      assert.equal(stage.ms,ms);assert.ok(Number.isFinite(ms)&&ms>=0);
+    }
+  }
   return {headlampWitnessChannels,witnesses,timing:summarizeDirectShadowFrameTiming(report.records),
-    compiles:report.compiles,scope:report.scope};
+    compiles:report.compiles,stageProfiles:report.stageProfiles??[],scope:report.scope,
+    promotionAccepted:false,limits:'Timing budget arithmetic alone does not prove GPU isolation or ordinary scene acceptance'};
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

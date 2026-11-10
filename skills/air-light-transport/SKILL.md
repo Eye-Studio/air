@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Atmosphere compiler boundary: ../../docs/direct-shadow-dispatch-2026-11-10.md.
+Removing the small-body primary-sky fallback alone still compiled41s and was
+reverted. opticalDepthToSun embeds a canonical terrain/body query before four
+density samples; twelve scattering samples plus cameraSun retain that closure.
+Separate query production/execution/resolution, not atmosphere quality or physics.
+Pixel query mode is source-only, numerically verified but cost NOT accepted.
+
 Optional query host: ../../docs/direct-shadow-query-host-2026-11-10.md.
 Unique compiled catalog is NOT execution schedule: repeated queries retain
 tile-major order and per-view snapshots. Browser localShadowQueries defaults

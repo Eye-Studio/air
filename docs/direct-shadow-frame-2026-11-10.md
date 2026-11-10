@@ -1,5 +1,10 @@
 # Full Direct Shadow Graph: Performance Gate Rejected
 
+Later control: `direct-shadow-dispatch-2026-11-10.md` found heavy concurrent
+Chrome GPU load and unstable timestamps. Preserve this run's raw observations,
+but do not interpret the3x delta below as an isolated intrinsic architectural
+regression. Promotion remains rejected pending an adequately controlled run.
+
 ## Result
 
 The optional query graph is numerically correct for this complete Earth Direct

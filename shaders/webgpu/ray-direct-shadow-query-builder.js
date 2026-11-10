@@ -1,9 +1,10 @@
 (function () {
-  function getStageCatalog() {
+  function getStageCatalog({ queryDispatch = 'lanes' } = {}) {
+    if(!['lanes','pixel'].includes(queryDispatch))throw TypeError('Shadow query dispatch must be lanes or pixel');
     return ['direct-prepare','direct-shadow-prepare','direct-shadow-body','direct-shadow-character',
       'direct-shadow-reduce','direct-lighting','direct-solar-visibility','direct-solar-lighting','direct-compose']
       .map(name=>({id:name.replace(/-([a-z])/g,(_,c)=>c.toUpperCase()),file:name+'.wgsl',
-        readonly:name==='direct-compose',workgroupsZ:/-body|-character/.test(name)?5:1}));
+        readonly:name==='direct-compose',workgroupsZ:queryDispatch==='lanes'&&/-body|-character/.test(name)?5:1}));
   }
   function executionStages(graph) {
     const catalog=graph?.manifest?.stageCatalog,ids=graph?.manifest?.executionStageIds;
@@ -20,7 +21,8 @@
     return source.replace(before, after);
   }
 
-  function createShadowQueryDirectTransport(graph) {
+  function createShadowQueryDirectTransport(graph, { queryDispatch = 'lanes' } = {}) {
+    if(!['lanes','pixel'].includes(queryDispatch))throw TypeError('Shadow query dispatch must be lanes or pixel');
     const selector = window.EngineWgslModuleSelector;
     const range = selector?.functionRange;
     if (!range || graph?.manifest?.recordType !== 'DirectCompactPixel'
@@ -152,17 +154,30 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
   if (lane >= directStageRecords[recordIndex].sampleCount || lane >= 5u) { return; }
   let sample = directStageRecords[recordIndex].samples[lane];
 `;
-    const body = sampleGuard + `  if (sample.state != 2u) { return; }
+    let body = sampleGuard + `  if (sample.state != 2u) { return; }
   let distance = intersectGravityBody(sample.origin, sample.direction);
   var state = select(3u, 4u, directStageRecords[recordIndex].emitter == 0u);
   if (distance > 0.015 && distance < sample.distance - 0.02) { state = 1u; }
   directStageRecords[recordIndex].samples[lane].state = state;
 }`;
-    const character = sampleGuard + `  if (sample.state != 3u) { return; }
+    let character = sampleGuard + `  if (sample.state != 3u) { return; }
   var state = select(4u, 2u, directStageRecords[recordIndex].emitter == 0u);
   if (characterShadowBlocked(sample.origin, sample.direction, sample.distance - 0.02)) { state = 1u; }
   directStageRecords[recordIndex].samples[lane].state = state;
 }`;
+    if(queryDispatch==='pixel') {
+      // Keep each pixel's bounded samples together; the canonical query remains
+      // one call in the module, with a storage-supplied dynamic trip count.
+      const pixelGuard=guard+`  if (directStageRecords[recordIndex].preparedEmitter != directStageRecords[recordIndex].emitter + 1u) { return; }
+  let count = min(directStageRecords[recordIndex].sampleCount, 5u);
+  for (var lane = 0u; lane < count; lane++) {
+  let sample = directStageRecords[recordIndex].samples[lane];
+`;
+      const groupSamples=(source,state)=>once(once(source,sampleGuard,pixelGuard),
+        `if (sample.state != ${state}u) { return; }`, `if (sample.state != ${state}u) { continue; }`)
+        .replace(/\n\}$/, '\n  }\n}');
+      body=groupSamples(body,2);character=groupSamples(character,3);
+    }
     const reduce = guard + `  let emitter = directStageRecords[recordIndex].emitter;
   if (emitter >= ${emitters}u) { directStageRecords[recordIndex].queryError = 1u; return; }
   let count = directStageRecords[recordIndex].sampleCount;
@@ -221,7 +236,7 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     stage('direct-shadow-reduce.wgsl', reduce);
     files['direct-lighting.wgsl'] = selector.selectStageModuleSource(lighting, 'directMain');
     for (const file of ['direct-solar-visibility.wgsl', 'direct-solar-lighting.wgsl', 'direct-compose.wgsl']) files[file] = rewritten[file];
-    const catalog = getStageCatalog();
+    const catalog = getStageCatalog({queryDispatch});
     if(Object.keys(files).join()!==catalog.map(stage=>stage.file).join())throw Error('Shadow query catalog mismatch');
     const emitterStages = ['directShadowPrepare', 'directShadowBody', 'directShadowCharacter', 'directShadowBody', 'directShadowReduce'];
     const executionStageIds = ['directPrepare', ...Array.from({ length: emitters }, () => emitterStages).flat(),
@@ -239,6 +254,7 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     ] };
     return { ...graph, files, manifest: { ...graph.manifest, bytesPerPixel: 240,
       recordType: 'DirectCompactPixel', shadowQueries: { version: 1, emitters, samples: 5,
+        ...(queryDispatch==='pixel'?{dispatch:'pixel'}:{}),
         sampleStride: 32, visibilityOffset: 32, samplesOffset: 80, errorOffset: 28 },
       layouts: {...graph.manifest.layouts,DirectShadowSample:sampleLayout,DirectCompactPixel:pixelLayout},
       stageOrder: executionStageIds.map(id=>id.slice('direct'.length).replace(/^./,c=>c.toLowerCase())),

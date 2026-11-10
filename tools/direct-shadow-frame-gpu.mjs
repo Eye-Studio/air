@@ -10,11 +10,13 @@ import {summarizeIndirectPrimaryWitnesses} from './helpers/indirect-primary-witn
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
-export async function run([dawn, output]) {
+export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
+  assert.ok(['canonical','dispatch'].includes(variant));
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -37,14 +39,24 @@ export async function run([dawn, output]) {
     cooperativeAtmosphere:false,proPrimarySkyMiss:true,reliefDirectionalBounds:true,
     solarParentDirectionalBounds:true};
   const base=h.manifest.buildDirectTransportWGSL(h.ray,params);
-  const candidate=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
-  const graphs={baseline:base,candidate};
+  const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
+  const candidate=variant==='dispatch'
+    ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'}):laneGraph;
+  const graphs={baseline:variant==='dispatch'?laneGraph:base,candidate};
+  let reference=null;
+  if(variant==='dispatch'){
+    const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
+    assert.equal(createHash('sha256').update(archive).digest('hex'),'2fcb5cfa7e16a988d2be72c320f8ca9eb1a2ca15af830fdd2fa247cee7071810');
+    reference=unzipSync(archive);
+    for(const stage of laneGraph.manifest.stageCatalog)
+      assert.equal(laneGraph.files[stage.file],new TextDecoder().decode(reference['candidate-'+stage.id+'.wgsl']));
+  }
   await save('direct-params.json',params);
   await save('fixture.json',metadata); await save('geometry.json',scene.geometry);
   await save('frame.bin',frame); await save('contracts.json',p.contracts);
   for(const [name,graph] of Object.entries(graphs))await save(name+'-manifest.json',graph.manifest);
   const api=await import(pathToFileURL(dawn).href); Object.assign(globalThis,api.globals);
-  const errors=[],compiles=[],records=[];
+  const errors=[],compiles=[],records=[],stageProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});
     assert.ok(adapter&&!adapter.info.isFallbackAdapter&&adapter.features.has('timestamp-query'));
@@ -57,12 +69,17 @@ export async function run([dawn, output]) {
       usage:usage|(typeof data==='number'?0:GPUBufferUsage.COPY_DST)}));
       if(typeof data!=='number')device.queue.writeBuffer(b,0,data);return b;};
     const readBuffer=async b=>{await b.mapAsync(GPUMapMode.READ);try{return Buffer.from(b.getMappedRange().slice(0));}finally{b.unmap();}};
+    const compileCache=new Map();
     const compile=async(label,code,layout,entryPoint)=>{
       await save(label+'.wgsl',code);await progress({phase:'compile',label});
+      const key=entryPoint+'\n'+code;
+      const cached=compileCache.get(key);
+      if(cached?.layout===layout){compiles.push({label,cached:true,ms:0});return cached.pipeline;}
       const start=performance.now(),module=device.createShaderModule({code});
       assert.deepEqual((await module.getCompilationInfo()).messages.filter(m=>m.type==='error'),[]);
       const pipeline=await device.createComputePipelineAsync({layout,compute:{module,entryPoint}});
       compiles.push({label,ms:performance.now()-start});
+      compileCache.set(key,{pipeline,layout});
       await writeFile(join(output,'compiles.json'),JSON.stringify(compiles,null,2));return pipeline;
     };
     try{
@@ -96,6 +113,7 @@ export async function run([dawn, output]) {
         const row=width*(binding===0?16:8),read=buffer(row*height,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
         const encoder=device.createCommandEncoder();encoder.copyTextureToBuffer({texture:targets.get(binding)},{buffer:read,bytesPerRow:row},[width,height]);
         device.queue.submit([encoder.finish()]);const bytes=await readBuffer(read);primaryBytes.set(binding,bytes);await save('primary-'+binding+'.bin',bytes);
+        if(reference)assert.deepEqual(bytes,Buffer.from(reference['primary-'+binding+'.bin']));
       }
       const witnesses=summarizeIndirectPrimaryWitnesses({frame,geometry:scene.geometry,hit:primaryBytes.get(0),material:primaryBytes.get(2),width,height});
       await save('witnesses.json',witnesses);assert.equal(witnesses.passed,true,JSON.stringify(witnesses));
@@ -108,13 +126,15 @@ export async function run([dawn, output]) {
       context.GPUBufferUsage=GPUBufferUsage;
       for(const file of ['glass-transport-plan.js','webgpu-glass-transport.js'])
         vm.runInNewContext(await readFile(new URL('../rhi/'+file,import.meta.url),'utf8'),context);
+      const transportPipelineLayouts=Object.fromEntries(['write','read'].map(key=>[key,
+        device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layouts[key]]})]));
       const banks={};
       for(const [name,graph] of Object.entries(graphs)){
-        const catalog=name==='candidate'?graph.manifest.stageCatalog:h.manifest.DIRECT_TRANSPORT_STAGES;
-        const stages=name==='candidate'?h.window.EngineDirectShadowQueryBuilder.executionStages(graph):catalog;
+        const catalog=graph.manifest.stageCatalog??h.manifest.DIRECT_TRANSPORT_STAGES;
+        const stages=graph.manifest.executionStageIds?h.window.EngineDirectShadowQueryBuilder.executionStages(graph):catalog;
         const pipelines={};
         for(const stage of catalog)pipelines[stage.id]=await compile(name+'-'+stage.id,graph.files[stage.file],
-          device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layouts[stage.readonly?'read':'write']]}),'directMain');
+          transportPipelineLayouts[stage.readonly?'read':'write'],'directMain');
         let scratch;
         const diagnosticDevice={limits:device.limits,createBindGroup:descriptor=>device.createBindGroup(descriptor),
           createBuffer(descriptor){const isScratch=descriptor.label==='direct-tile-scratch';
@@ -123,7 +143,7 @@ export async function run([dawn, output]) {
         const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:diagnosticDevice,layouts,
           recordStride:graph.manifest.bytesPerPixel,targetWidth:width,targetHeight:height,stages,label:'direct'});
         owners.push(owner);assert.ok(scratch);
-        banks[name]={owner,pipelines,scratch,poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC),
+        banks[name]={owner,pipelines,scratch,stages,poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC),
           scratchRead:buffer(scratch.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)};
       }
       const outputTexture=targets.get(4),row=width*8;
@@ -136,6 +156,7 @@ export async function run([dawn, output]) {
       const modeOutputs=new Map();
       for(const mode of [0,2,3,-1]){
         frame[14]=Math.max(mode,0);frame[35]=mode===-1?0:4;device.queue.writeBuffer(resources.get(0),0,frame);
+        if(reference)assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
         for(let sample=-1;sample<4;sample++)for(const name of sample%2===0?['baseline','candidate']:['candidate','baseline']){
@@ -162,6 +183,7 @@ export async function run([dawn, output]) {
           }
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
+          if(reference)assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
           if(name==='candidate')for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
@@ -179,6 +201,36 @@ export async function run([dawn, output]) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
+      if(variant==='dispatch'){
+        frame[14]=2;frame[35]=4;device.queue.writeBuffer(resources.get(0),0,frame);
+        for(const [name,b] of Object.entries(banks)){
+          await progress({phase:'stage-profile',name});b.owner.beginFrame();
+          const count=b.stages.length*2*2,qs=own(device.createQuerySet({type:'timestamp',count}));
+          const resolve=buffer(count*8,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
+          const read=buffer(count*8,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
+          const encoder=device.createCommandEncoder();
+          encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
+          encoder.copyBufferToBuffer(b.poison,0,b.scratch,0,b.scratch.size);
+          let index=0,current;const groups=new Map();
+          const diagnosticEncoder={beginComputePass(){return{
+            setPipeline(pipeline){current=pipeline;},setBindGroup(slot,group,offsets){groups.set(slot,{group,offsets});},
+            dispatchWorkgroups(...args){const pass=encoder.beginComputePass({timestampWrites:{querySet:qs,
+              beginningOfPassWriteIndex:index++,endOfPassWriteIndex:index++}});
+              pass.setPipeline(current);for(const [slot,{group,offsets}]of groups)pass.setBindGroup(slot,group,offsets);
+              pass.dispatchWorkgroups(...args);pass.end();},end(){}};}};
+          b.owner.encode(diagnosticEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0);assert.equal(index,count);
+          encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
+          encoder.resolveQuerySet(qs,0,count,resolve,0);encoder.copyBufferToBuffer(resolve,0,read,0,count*8);
+          device.queue.submit([encoder.finish()]);const bytes=await readBuffer(outputRead),ticks=await readBuffer(read);
+          assert.deepEqual(bytes,modeOutputs.get(2));await save(name+'-stage-profile.bin',ticks);
+          const stages=[];for(let i=0;i<count/2;i++){
+            const ms=Number(ticks.readBigUInt64LE(i*16+8)-ticks.readBigUInt64LE(i*16))/1e6;
+            assert.ok(Number.isFinite(ms)&&ms>=0);stages.push({tile:Math.floor(i/b.stages.length),id:b.stages[i%b.stages.length].id,ms});
+          }
+          assert.ok(stages.reduce((sum,s)=>sum+s.ms,0)>0);stageProfiles.push({name,stages});
+          await writeFile(join(output,'stage-profiles.json'),JSON.stringify(stageProfiles,null,2));
+        }
+      }
       assert.equal(await device.popErrorScope(),null);scoped=false;assert.deepEqual(errors,[]);
     }finally{
       await device.queue.onSubmittedWorkDone();for(const owner of owners)owner.dispose();
@@ -188,6 +240,7 @@ export async function run([dawn, output]) {
   });
   assert.deepEqual(errors,[]);
   await save('report.json',{scope:'Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS',
-    width,height,passed:true,errors,compiles,records,pins,diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback added outside measured owner pass'});
+    variant,width,height,passed:true,errors,compiles,records,stageProfiles,pins,
+    diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback outside owner timing. Stage profiles split passes and are diagnostic only.'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(process.argv.slice(2));
