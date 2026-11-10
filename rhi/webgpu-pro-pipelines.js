@@ -249,6 +249,8 @@
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
+    const { globalSupportStep = true } = options;
+    if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
@@ -373,6 +375,8 @@
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
+        globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+          && primaryWater === false && bank.cloudTransport === false,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
@@ -509,6 +513,8 @@
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
+          globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
+            && primaryWater === false && bank.cloudTransport === false,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',

@@ -19,6 +19,7 @@ import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-poi
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
 import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
+import { registerGlobalSupportStep } from '../../shaders/webgpu/global-support-step.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
 import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
@@ -112,6 +113,7 @@ registerSinglePointReliefSource(ctx.window);
 registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
 registerSunlessAtmosphere(ctx.window);
+registerGlobalSupportStep(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {
