@@ -4,6 +4,21 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Photo worker implementation: ../../docs/planet-photo-worker-2026-11-11.md.
+Browser snapshots pixels on host, transfers only fresh whole layer ArrayBuffers,
+then executes exact shared16row arithmetic in one bounded cancellable Worker.
+Never transfer/close resident ImageBitmaps or change row formulas. Worker errors
+propagate; only Worker-unavailable hosts keep old cooperative path. Build emits
+hashed module, injects root URL, declares workers.planetDetail and verifies bytes.
+Actual1024 outputs match old CPU hashes; Node adapter is NOT browser FPS proof.
+
+Rocket direction/photo attribution: ../../docs/rocket-view-and-imagery-cost-2026-11-11.md.
+Actual production-RHI horizon costs7.143ms vs ground3.211 at512x320; primary trace
+4.653vs.328ms, not atmosphere increase. Frozen data is NOT browser3FPS causation.
+Actual CPU compositor synthetic1024square publication costs240-358ms active work
+distributed64batches (P95~6-8ms); Node timer wall~1s is NOT browser stall duration.
+Preserve exact16row geographic slicing when moving work to another execution host.
+
 Rocket imagery-interest cache: ../../docs/rocket-world-cpu-cache-2026-11-11.md.
 Camera basis lengths need a bounded relative comparison: exact equality makes
 rotation roundoff defeat the 100ms IO cache. Keep body/projection/query/jump/

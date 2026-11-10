@@ -10,8 +10,11 @@ const parentBytes = readFileSync(parentPath);
 const parentHash = '1ffe0a08e0e35172d1ff26f43887906e230f7bb145cb4e42e8aa4bf4cf813cfd';
 if (hash(parentBytes) !== parentHash) throw Error('Parent evidence identity changed');
 const parent = JSON.parse(gunzipSync(parentBytes));
+if(process.argv.length>3||process.argv[2]!==undefined&&process.argv[2]!=='--view-sweep')throw Error('Expected no arguments or --view-sweep');
+const viewSweep=process.argv[2]==='--view-sweep';
 const archive = {schema: 1, parent: {path: parentPath, sha256: parentHash}, runs: {}, blobs: {},
-  promotion: {approved: false, reason: 'Both paired candidates fail a full-frame P95 gate; browser 3 FPS unresolved'}};
+  promotion: {approved: false, reason: viewSweep?'View-direction attribution only; browser 3 FPS unresolved'
+    :'Both paired candidates fail a full-frame P95 gate; browser 3 FPS unresolved'}};
 function retain(bytes) {
   const key = hash(bytes);
   if (!Object.hasOwn(parent.blobs, key)) archive.blobs[key] = bytes.toString('base64');
@@ -23,7 +26,7 @@ function walk(root, prefix = '') {
     return entry.isDirectory() ? walk(root, path) : [path];
   });
 }
-const runs = [
+const runs = viewSweep ? [['reference','rocket-view-sweep-20261111','77463a9be']] : [
   ['reference', 'rocket-expanded-reference-20261111', '77463a9be'],
   ['corrected', 'rocket-expanded-paired-candidate-20261111', 'a68268ff4'],
   ['noOpElision', 'rocket-noop-body-paired-20261111', '4352b60ba'],
@@ -48,7 +51,7 @@ for (const [name, folder, revision] of runs) {
   }
   archive.runs[name] = run;
 }
-const out = resolve('docs/evidence/rocket-paired-query-20261111');
+const out = resolve('docs/evidence',viewSweep?'rocket-view-sweep-20261111':'rocket-paired-query-20261111');
 mkdirSync(out, {recursive: true});
 const packed = gzipSync(Buffer.from(JSON.stringify(archive)), {level: 9});
 writeFileSync(join(out, 'captures.json.gz'), packed);

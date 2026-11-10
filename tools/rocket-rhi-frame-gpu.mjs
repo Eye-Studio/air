@@ -16,15 +16,18 @@ import {createRocketRigidLayer} from '../engine/game/rocket-rigid-layer.mjs';
 import {createRocketFlightRuntime} from '../engine/game/rocket-flight-runtime.mjs';
 import init,{RocketFlight} from '../assets/physics/rocket-flight/rocket-flight.js';
 import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
+import {rocketViewSweep} from './helpers/rocket-view-sweep.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
-  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED'])
+  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
   const headlamp=process.env.AIR_ROCKET_HEADLAMP==='1';
   const lightTransitions=process.env.AIR_ROCKET_LIGHT_TRANSITIONS==='1';
   const paired=process.env.AIR_ROCKET_PAIRED==='1';
+  const viewSweep=process.env.AIR_ROCKET_VIEW_SWEEP==='1';
+  assert.ok(!viewSweep||!paired,'Keep view attribution separate from paired schedule cost');
   assert.ok(!paired||headlamp,'Paired cohorts require the headlamp preset');
   assert.ok(!lightTransitions||headlamp,'Transition controls require the headlamp cohort');
   const out=resolve(destination);await mkdir(out);
@@ -108,7 +111,7 @@ async function run(dawn,destination,sourceRoot,origin){
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
-      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs'])
+      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs'])
       await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
@@ -184,6 +187,21 @@ async function run(dawn,destination,sourceRoot,origin){
         await save('idle-timings.json',{gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
+      }
+      if(viewSweep){
+        const original={...input.view},states=[];
+        const [x,y,z]=input.mission.forward;
+        for(const c of rocketViewSweep(original,{x,y,z})){
+          await awaitSamples();Object.assign(input.view,c.view);
+          const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+          for(let i=0;i<40;i++)await draw(true,i>=12);
+          await awaitSamples();await capture('view-'+c.name);
+          states.push({name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
+            cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+          await progress({stage:'view-sweep',states:states.length,errors,diagnostics});
+        }
+        Object.assign(input.view,original);
+        await save('view-sweep.json',{schema:1,states,errors,diagnostics});
       }
       if(paired){
         const sequence=[false,true,true,false,false,true],cohorts=[];

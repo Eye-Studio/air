@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Photo Worker Release And Horizon Attribution
+
+PROGRESS: selected main pushed9d1f8d7a09dd9322659c51d841b6f534c868b9b5
+(runtime960eb88cb + MIME gate). Browser photo atlas now executes exact shared
+16row arithmetic in bounded cancellable Worker; hashes/resident bitmap ownership
+unchanged. Full1024 actual compiled Worker via Node adapter matches oldCPU output
+for0/4/8details; hostsubmit.4-.8ms, worker154-321ms, NOT browserFPS proof.
+Selected fulltests3595total/3538pass/57skip/0fail61.112s; unavailableNaga/native
+hosts skipped. Build960 passes152.9s;14finalMIMEtests pass. Independentreview no
+findings/47focusedtests. Mainpush complete; Deploy42922897951 verifiedin_progress
+frontend-build,job130201928861. Poll exactrun; do NOT push/redeploy again.
+See docs/planet-photo-worker-2026-11-11.md.
+New actual GPU threeview profile: down3.211ms/horizon7.143/sky2.163 at512x320.
+Primary trace4.653horizon vs.328down, not atmosphere increase. Readonly audit found
+repeated detailplan work and bounded progressive fullatlas publications, NOT a
+stationary terrain reload. CPU1024compositor240-358ms across64batches. Retained
+archives/verification: docs/rocket-view-and-imagery-cost-2026-11-11.md.
+Fullbrowser3FPS remainsOPEN; no tabtouch/bypass. Latest delivered public/LAN261b
+until independently verified otherwise. AllGPU/test/build/worker handles terminal.
+
 ## Latest Paired Rocket Gate (Supersedes Pending Claims Below)
 
 PROGRESS, not release acceptance. Expanded ten-state actual GPU runs now match

@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Off-thread photo atlas: docs/planet-photo-worker-2026-11-11.md.
+env/browser/planet-detail-compositor-{port,worker}.mjs + host exact16row compose;
+hashed build/manifest/release verification. Full1024x1024 byte-parity and actual
+compiled worker execution through Node adapter; ordinary browser FPS still OPEN.
+
+Rocket horizon/photo CPU attribution: docs/rocket-view-and-imagery-cost-2026-11-11.md.
+Actual RHI three directions, primary horizon4.653ms vs.328down at512x320.
+Synthetic photo compositor240-358ms active/publication across64batches; not3FPS
+causation. Raw authenticated archives and separate GPU/CPU scope checks retained.
+
 Local query compile candidate: docs/rocket-local-query-candidate-2026-11-11.md.
 Isolated branch codex/rocket-local-shadow-compile/4352b60ba; no game activation.
 9module RHI/240B tile + packed per-view masks/depths + canonical body-noop elision.

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Direction attribution: ../../docs/rocket-view-and-imagery-cost-2026-11-11.md.
+Retain actual local-up camera bases and fixed projection/position in view sweeps.
+Three sequential frozen directions diagnose workload, not user/browser FPS or
+terrain-only attribution. Pure CPU photo publications exclude bitmap/GPU work;
+aggregate active work and perbatch blocking are different measurements.
+
 Local-query promotion gates: ../../docs/rocket-local-query-candidate-2026-11-11.md.
 Keep image fidelity separate from performance. 50stage candidate is bit-exact
 but61% slower. Expanded10state GPU now qualifies a682/4352 line-depth correction
