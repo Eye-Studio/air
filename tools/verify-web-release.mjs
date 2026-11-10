@@ -7,13 +7,18 @@ const MAX_MANIFEST = 16 * 1024;
 const MAX_HTML = 2 * 1024 * 1024;
 const MAX_BUNDLE = 32 * 1024 * 1024;
 
-async function getBytes(url, limit, fetcher) {
+async function getBytes(url, limit, fetcher, javascript = false) {
   const response = await fetcher(url, {
     cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(30000),
   });
   if (!response.ok) {
     await response.body?.cancel();
     throw new Error(`${url.pathname}: HTTP ${response.status}`);
+  }
+  if (javascript && !['application/javascript', 'text/javascript'].includes(
+    response.headers.get('content-type')?.split(';')[0].trim().toLowerCase())) {
+    await response.body?.cancel();
+    throw new Error(`${url.pathname}: worker JavaScript MIME required`);
   }
   const length = Number(response.headers.get('content-length'));
   if (length > limit) {
@@ -115,7 +120,7 @@ export async function verifyWebRelease(address, expectedRevision, { fetcher = fe
   }
   const assets = [];
   for (const name of Object.values(validated.workers ?? {})) {
-    const bytes = await getBytes(new URL('/' + name, base), MAX_BUNDLE, fetcher);
+    const bytes = await getBytes(new URL('/' + name, base), MAX_BUNDLE, fetcher, true);
     if (createHash('sha256').update(bytes).digest('hex').slice(0, 10) !== name.split('.')[1]) {
       throw new Error(`Worker content mismatch: ${name}`);
     }
