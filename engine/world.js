@@ -314,18 +314,21 @@
         });
         if (Math.abs(dot3(directions[0], cross3(directions[1], directions[2]))) < 1e-10) throw new RangeError('view footprint basis');
         const { a, b } = geodeticReference(body);
-        const identity = [body.center.x, body.center.y, body.center.z, a, b, fovDegrees, aspect, ...lengths];
+        const identity = [body.center.x, body.center.y, body.center.z, a, b, fovDegrees, aspect];
         requests++;
         const jump = previous && Math.hypot(position.x - previous.position.x, position.y - previous.position.y,
           position.z - previous.position.z) > Math.max(1, (previous.value?.interest.distance ?? 0) * .1);
         const turn = previous && directions.some((v, i) => dot3(v, previous.directions[i]) < .99);
+        // Rotation roundoff must not turn a 100ms IO hint into per-frame ray work.
+        const rescaled = previous && lengths.some((value, i) =>
+          Math.abs(value - previous.lengths[i]) > 1e-12 * Math.max(value, previous.lengths[i]));
         const invalid = !previous || previous.query !== surfaceRayQuery || identity.some((value, i) => value !== previous.identity[i])
-          || timeMs < previous.timeMs || timeMs - previous.timeMs >= intervalMs || jump || turn;
+          || timeMs < previous.timeMs || timeMs - previous.timeMs >= intervalMs || jump || turn || rescaled;
         if (invalid) {
           queries++;
           const result = surfaceViewDetailInterest(position, basis, body, { fovDegrees, aspect, surfaceRayQuery });
           const value = result === null ? null : Object.freeze({ bounds: Object.freeze({ ...result.bounds }), interest: Object.freeze({ ...result.interest }) });
-          previous = { position: { ...position }, directions, identity, query: surfaceRayQuery, timeMs, value };
+          previous = { position: { ...position }, directions, lengths, identity, query: surfaceRayQuery, timeMs, value };
         }
         return previous.value;
       },

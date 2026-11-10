@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {summarizeMs} from '../tools/rocket-idle-cpu-profile.mjs';
+import {restorePreSamplerRoundoff} from './helpers/world-sampler-history.mjs';
 
 test('recorded CPU timings recompute from raw samples and retain actual input provenance',async()=>{
   const r=JSON.parse(await readFile(new URL('../docs/evidence/rocket-idle-attribution-20261111/cpu-raw.json',import.meta.url)));
@@ -13,7 +14,7 @@ test('recorded CPU timings recompute from raw samples and retain actual input pr
     const bytes=await readFile(new URL('../'+path,import.meta.url));
     const variants=[bytes];
     if(/\.(?:js|mjs|json)$/.test(path)){
-      const lf=bytes.toString().replaceAll('\r\n','\n');
+      const lf=path==='engine/world.js'?restorePreSamplerRoundoff(bytes):bytes.toString().replaceAll('\r\n','\n');
       variants.push(Buffer.from(lf),Buffer.from(lf.replaceAll('\n','\r\n')));
     }
     assert.ok(variants.some(b=>createHash('sha256').update(b).digest('hex')===sha),path);

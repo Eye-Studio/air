@@ -112,6 +112,7 @@ export async function buildCurrentEarthSurfaceFixture({ pointFetch } = {}) {
   return { frame: uniform, terrain, relief, packedRays, geometry,
     localSurfacePoint: scene.localSurfacePoint,
     body,
+    payload, world: apis.EngineWorld,
     metadata: { version: 1, bodyCenter: vec(body.center), radius: body.radius,
       origin: vec(origin), cameraHeight, up, east, north, receivers, rays,
       source: payload.source, pointStatus: payload.pointStatus ?? null,

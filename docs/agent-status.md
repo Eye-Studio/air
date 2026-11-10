@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Rocket World CPU Cache
+
+Latest: docs/rocket-world-cpu-cache-2026-11-11.md. User said to verify ourselves,
+not ask for another retest. Browser/Computer Use URL policy blocked; no CDP or
+shell substitute, no existing tab changes. Real bounded HTTPS world profiler
+retains before/after identical terrain packet. Stationary CPU total ~0.02ms;
+slow-turn cache queried 56/80 due basis-length roundoff, now14/80. IO-only
+relative comparison retains age/turn/jump/projection/query/scale invalidation.
+Root56 focused PASS; selected3583 tests/3572PASS/11skip/0fail,64.291s.
+Selected runtime261b0b2b1bd66e9b8accca8153c28ecf8148060b pushedmain;
+Deploy42906564402 SUCCESS; public+LAN4173 exact clean CI revision, both pages,
+five bundles/fourUI independently verified; app5e25b97e55. Receipts in
+docs/evidence/rocket-world-cache-release-20261111. No repeat deployment. CPU fix
+does NOT explain user3FPS; streaming/decode/upload/full-frame remain open.
+Nash read-only audit completed/closed: no steady-idle upload/reallocation loop
+proved; mesh init-only, rigid uniforms416B reused. Full-target rgba32float depth
+copy + output/DOF/post/blit still unmeasured; actual browser target/settings
+unknown,512x320 core not equivalent. Details in latestdoc. No livejobs/workers.
+Main77463a9be is docs-only successor (runtime stays261b); no repeatdeploy.
+Cursor breaker remains closed. FullgoalOPEN, not solved by tinyCPU savings.
+
 ## Idle Rocket Attribution
 
 Latest docs/rocket-idle-attribution-2026-11-11.md. RussellCPUworkerclosed:

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rocket world CPU/cache: docs/rocket-world-cpu-cache-2026-11-11.md.
+Shared engine/world.js IO sampler preserves 100ms refresh despite rotational
+basis roundoff; genuine scale/jump/turn/projection changes invalidate it.
+Raw before/after terrain-identical CPU receipts and authenticated historical
+source inverse retained. Selected261b0b2b; delivery receipt separate, 3FPS open.
+
 Idle Rocket attribution: docs/rocket-idle-attribution-2026-11-11.md.
 tools/rocket-idle-cpu-profile.mjs +rawCPU evidence; authoredpad profile fixture,
 partialfailedGPU archive/verifier. CPU~.12ms and partialcore~5.87ms doNOTresolve

@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Rocket imagery-interest cache: ../../docs/rocket-world-cpu-cache-2026-11-11.md.
+Camera basis lengths need a bounded relative comparison: exact equality makes
+rotation roundoff defeat the 100ms IO cache. Keep body/projection/query/jump/
+turn/age invalidations and meaningful-scale tests. This is not renderer-ray or
+physics tolerance. Actual CPU receipts exclude transfer/decode/upload and do
+not resolve the reported 3FPS browser frame.
+
 Profile source mismatch: ../../docs/ordinary-regional-frame-cost-2026-11-10.md.
 The file-only current-earth fixture cannot resolve /world-data point services
 and records404, even though LAN region16/2880/1072 currently returns200/ready.
