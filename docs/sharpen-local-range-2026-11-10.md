@@ -61,3 +61,15 @@ reconstructs ONLY the exact reviewed before/after rgba16float kernel revision;
 original historical hashes remain untouched and unrelated drift rejects.
 The final full run includes this reversal test. Root focused sixteen tests
 also pass; this is not a newly claimed full research-tree suite.
+
+## Delivery
+
+Runtime `542ed8b4537fd26886913984f307f10ce4cbd584` built clean in113.6s.
+The existing LAN4173 server passes trusted HTTPS revision/page/bundle/UI checks;
+local app.bab896f7cc.js. Immutable assets were retained; browser tabs untouched.
+Deploy42864736261 completed successfully for the same source revision.
+Independent public trusted-HTTPS checks passed; public app.df324b942e.js.
+Receipts: `evidence/sharpen-local-range-20261110/local-delivery.json` and
+`evidence/sharpen-local-range-20261110/public-delivery.json`.
+The user deferred the settings A/B; original-view confirmation remains pending.
+Do not repeat this deployment or treat delivery as user-image acceptance.
