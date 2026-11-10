@@ -35,6 +35,8 @@ ordinary game timings or portable projection/trigonometric error certification.
 Raw WGSL/binaries/report are retained under docs/evidence/global-support-root-
 controls-20261110; its test regenerates source from the immutable archive and
 independently checks raw output against analytic first-root tolerance windows.
+Captured WGSL intentionally retains canonical whitespace. Its local Git
+attributes preserve exact input bytes rather than formatting archived evidence.
 
 ## Rocket Regression Routing
 

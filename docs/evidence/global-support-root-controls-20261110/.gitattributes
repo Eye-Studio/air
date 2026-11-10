@@ -1,0 +1,2 @@
+# Preserve the exact compiled input, including whitespace and line endings.
+*.wgsl -text -diff
