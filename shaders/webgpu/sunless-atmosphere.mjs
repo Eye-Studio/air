@@ -1,4 +1,4 @@
-/** Post-assembly candidate: extinction survives a disabled solar source. */
+/** Extinction survives a disabled solar source; shared by all source hosts. */
 export function useSunlessAtmosphere(source, functionRange) {
   if (typeof source !== 'string' || typeof functionRange !== 'function') {
     throw TypeError('Atmosphere source and function selector required');
@@ -28,4 +28,19 @@ export function useSunlessAtmosphere(source, functionRange) {
     result = result.slice(0, edit.start) + edit.text + result.slice(edit.end);
   }
   return result;
+}
+
+export function registerSunlessAtmosphere(scope) {
+  if (!scope || typeof scope !== 'object') throw TypeError('Atmosphere policy host required');
+  if (scope.EngineSunlessAtmosphere) throw Error('Sunless atmosphere policy already registered');
+  scope.EngineSunlessAtmosphere = Object.freeze({
+    createProvider(ray) {
+      if (typeof ray?.createRayAtmosphereWGSL !== 'function') throw TypeError('Atmosphere source provider required');
+      if (ray.atmosphereSourceDemandRevision) throw Error('Sunless atmosphere policy already applied');
+      const range = scope.EngineWgslModuleSelector?.functionRange;
+      if (typeof range !== 'function') throw Error('Atmosphere function selector missing');
+      return { ...ray, atmosphereSourceDemandRevision: 'zero-source-v1',
+        createRayAtmosphereWGSL: (...args) => useSunlessAtmosphere(ray.createRayAtmosphereWGSL(...args), range) };
+    },
+  });
 }

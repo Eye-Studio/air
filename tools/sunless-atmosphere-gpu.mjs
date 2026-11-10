@@ -7,6 +7,7 @@ import { useSunlessAtmosphere } from '../shaders/webgpu/sunless-atmosphere.mjs';
 import { buildRgbAtmosphereFixture, rgbAtmosphereCases } from './atmosphere-rgb-gpu.mjs';
 import { runNumericGpuFixture } from './indirect-energy-gpu.mjs';
 import { runOwnedProcess } from './helpers/owned-process-deadline.mjs';
+import { createHistoricalRgbProvider } from '../tests/helpers/historical-rgb-provider.mjs';
 
 function once(source, before, after) {
   assert.equal(source.split(before).length, 2, before);
@@ -15,7 +16,7 @@ function once(source, before, after) {
 
 export async function buildSunlessAtmosphereFixture({ point = false, negative = false } = {}) {
   const h = await loadRayTransport('direct');
-  const ray = h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const ray = createHistoricalRgbProvider(h);
   const fixture = await buildRgbAtmosphereFixture('scalar');
   let baseline = fixture.source;
   if (point) {

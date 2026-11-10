@@ -5,11 +5,18 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Zero-source shared integration: ../../docs/sunless-runtime-integration-2026-11-10.md.
+One ESM policy registered by browser/native, after RGB.12selected source modules
+equal executed GPU candidate; full root/selected tests and native Cargo pass.
+Selected3eefe06a5 builtclean/LANHTTPS verified; Deploy42887288803 inprogress.
+No duplicate deploy/Telegram tests. Whole-game/daytime/Metal/image gates open.
+
 Zero-source candidate: ../../docs/sunless-atmosphere-2026-11-10.md. Explicit
 postassembly scalar guard skips solar subrays, never view extinction, only at
 zero radiometric power (NOT a night-horizon shortcut). Actual realv3 same-input
 paired cores improve17.96/17.67% with sourceOFF; enabled nonregression gates and
-224complete buffer equalities pass. RuntimeOFF/unintegrated; no ordinary-FPS or
+224complete buffer equalities pass. Qualification receipt predates the runtime
+integration above; no ordinary-FPS or
 daytime speedup claim. Cooperative path unchanged. Do not rerun qualified cores
 unchanged; next shared generator/host integration and release acceptance.
 

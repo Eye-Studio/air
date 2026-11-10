@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePreSunlessHostSource} from './sunless-source-history.mjs';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
 /** Historical manifest authentication only; never a runtime policy override. */
 export function restorePreRgbRuntimeManifest(input) {
-  let source=input.replaceAll('\r\n','\n');
+  let source=restorePreSunlessHostSource(input);
   if(!source.includes('Runtime RGB atmosphere source policy missing'))return source;
   assert.equal(sha(source),'b3235cd567e56079419625e57c49ee5c7c60c8202f49b0afcc6ba3743de8678e','Unreviewed RGB runtime manifest');
   source=source.replace('    const stellarProvider = {...ray,stellarSourceRevision:',

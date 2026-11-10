@@ -5,12 +5,13 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { useSunlessAtmosphere } from '../shaders/webgpu/sunless-atmosphere.mjs';
+import { createHistoricalRgbProvider } from './helpers/historical-rgb-provider.mjs';
 
 const validator = fileURLToPath(new URL('../native/target/debug/wgsl-validate' + (process.platform === 'win32' ? '.exe' : ''), import.meta.url));
 test('candidate scalar branches validate inside complete dry and wet RGB render passes',
   { skip: existsSync(validator) ? false : 'Existing standalone Naga validator unavailable' }, async () => {
     const h = await loadRayTransport('direct');
-    const ray = h.manifest.createRuntimeRaySourceProvider(h.ray);
+    const ray = createHistoricalRgbProvider(h);
     let checked = 0;
     for (const primaryWater of [false, true]) for (const pass of ['monolithic', 'direct', 'glass', 'specular', 'glossy', 'indirect', 'atmosphere']) {
       const original = h.manifest.buildRayPassWGSL(ray, pass, {

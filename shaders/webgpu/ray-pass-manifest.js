@@ -635,7 +635,9 @@
           ray.createAtmosphereCooperativeCompositePassWGSL(source,{...capabilities,stellarRadiometry:true})} : {})};
     if (typeof window.EngineAtmosphereTransport?.createProvider !== 'function')
       throw Error('Runtime RGB atmosphere source policy missing');
-    return window.EngineAtmosphereTransport.createProvider(stellarProvider);
+    if (typeof window.EngineSunlessAtmosphere?.createProvider !== 'function')
+      throw Error('Runtime atmosphere source demand policy missing');
+    return window.EngineSunlessAtmosphere.createProvider(window.EngineAtmosphereTransport.createProvider(stellarProvider));
   }
 
   window.EngineRayPassManifest = {

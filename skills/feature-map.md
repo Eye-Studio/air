@@ -1,9 +1,15 @@
 # Air Feature And Implementation Map
 
+Shared zero-source runtime: docs/sunless-runtime-integration-2026-11-10.md.
+Browser/native register one policy; scalar extinction preserved. Fullroot/
+selected/Cargo pass,12actualselected source matches, clean3eefe06a5 LAN verified.
+Deploy42887288803 running; public and ordinary image/FPS acceptance separate.
+
 Zero-source atmosphere: docs/sunless-atmosphere-2026-11-10.md. Pure shared
 postassembly scalar candidate retains RGB extinction, skips12solar queries when
 sourcepower0. Genuinev3 cores -17.96/-17.67%, enabled nonregression/224framebuffer
-equalities/1024rawtimings qualified. Unintegrated/runtimeOFF; not daytimeFPS.
+equalities/1024rawtimings qualified. Superseded by shared integration above;
+not daytimeFPS.
 
 Published-source planet cost: docs/planet-rgb-profile-2026-11-10.md. Archived
 queued raw timestamps distinguish complete frozen core from individual stage

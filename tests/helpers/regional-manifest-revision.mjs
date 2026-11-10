@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePreSunlessHostSource} from './sunless-source-history.mjs';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 // Historical source authentication only. No generated hash or old GPU receipt
 // is advanced by registering the new, independently qualified capability.
@@ -17,7 +18,7 @@ export function restorePreRegionalManifest(source){
 }
 
 export function restorePreRegionalLoader(source){
-  source=source.replaceAll('\r\n','\n');
+  source=restorePreSunlessHostSource(source);
   const before='1efcb4f06b4d4ba1ed58f54fa8e01e498a631ef1dc9a951e07c832b1634aa8fa';
   if(sha(source)===before)return source;
   assert.equal(sha(source),'55dbf93a1ace823c8dc62b6399ff3b4a344122e0748189d2d3afd439c7963a34',

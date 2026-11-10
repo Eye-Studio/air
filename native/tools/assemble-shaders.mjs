@@ -18,6 +18,7 @@ import { registerRegionalReliefSource } from '../../shaders/webgpu/regional-reli
 import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
+import { registerSunlessAtmosphere } from '../../shaders/webgpu/sunless-atmosphere.mjs';
 import { applySecondaryTransportOrigins } from '../../shaders/webgpu/secondary-transport-origins.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
@@ -173,6 +174,7 @@ registerRegionalReliefSource(ctx.window);
 registerSinglePointReliefSource(ctx.window);
 registerPointSampleFusion(ctx.window);
 registerPointPairReliefSource(ctx.window);
+registerSunlessAtmosphere(ctx.window);
 vm.createContext(ctx);
 
 function load(rel) {

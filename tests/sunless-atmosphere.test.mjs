@@ -2,11 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { useSunlessAtmosphere } from '../shaders/webgpu/sunless-atmosphere.mjs';
+import { createHistoricalRgbProvider } from './helpers/historical-rgb-provider.mjs';
 
 // Source contracts only: no WGSL compiler, GPU, image or timing evidence.
 const h = await loadRayTransport('direct');
 const range = h.window.EngineWgslModuleSelector.functionRange;
-const runtime = h.manifest.createRuntimeRaySourceProvider(h.ray);
+const runtime = createHistoricalRgbProvider(h);
 const call = '    let odSun = opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight);';
 const guarded = `    var odSun = -1.0;
     // A zero source cannot scatter; the ordered view-extinction loop still runs.

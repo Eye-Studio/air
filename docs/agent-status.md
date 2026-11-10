@@ -1,5 +1,24 @@
 # Current Agent Handoff
 
+## Zero-Source Shared Runtime Integration
+
+Latest docs/sunless-runtime-integration-2026-11-10.md. registerSunlessAtmosphere
+in one shared ESM feeds browser/native provider AFTERstellar/RGB. Rawfactories/
+cooperative APIs unchanged; historicalRGBprobes explicitoldprovider. Averroes
+review12PASS/closed; currenttyped resolvedquery guard retained. Rootfull12902
+terminal1/6792tests6742PASS38skip12fail297.759s; exacthost/WGSLinverses repaired
+all49focusedPASS. Final87858 terminal0/6806tests6768PASS38skip0fail331.492s.
+No archive/hashrepin. Selected10954 terminal0/3543tests3498PASS45skip0fail72.403s;
+selectedCargo39839 terminal0/12.80s/58existingwarnings. No same-checkout Cargo/
+generatedsnapshot overlap.12committed selected sources EXACTGPUcapsulecandidate;
+trackedclean source3eefe06a578e70b15e7811a69110550a15d56258, receiptretained.
+Selectedbuild62389 terminal0/117.4s app.bc854a2539.js/character.dbd544c90c.js/
+styles.be87a848e6.css. LAN4173 trustedHTTPS revision/pages/5bundles/4UI PASS,
+receipt tracked. Mainpushonce; Deploy42887288803 confirmedIN_PROGRESS. NEXTpoll
+SAMErun, verifypublictrustedHTTPS aftersuccess; NOduplicate deploy/Telegram or
+GPUcost reruns. No ownedlocalprocess/worker live. Fullgoal/daytimeFPS/userimage/
+nativewindow/Metal remainOPEN. Prior candidate RuntimeOFF statements are historical.
+
 ## Zero-Source Atmosphere Candidate
 
 Latest docs/sunless-atmosphere-2026-11-10.md. NEW bounded source policy

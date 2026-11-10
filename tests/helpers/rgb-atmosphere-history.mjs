@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePreSunlessHostSource,restorePreSunlessAtmosphereWGSL} from './sunless-source-history.mjs';
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
 /** Reviewed source inverses for old receipts; no runtime or GPU requalification. */
 export function restorePreRgbHostSource(path,input) {
-  let s=input.toString().replaceAll('\r\n','\n');
+  let s=restorePreSunlessHostSource(input);
   if(path==='native/tools/assemble-shaders.mjs'&&s.includes("load('shaders/webgpu/ray-atmosphere-transport.js');")) {
     assert.equal(sha(s),'ea01e33ba31360b730f0691e5a1131df26ef35c5a8dd4810a84bd1b1eb98116f','Unreviewed RGB assembler source');
     s=s.replace("load('shaders/webgpu/ray-atmosphere-transport.js');\n",'');
@@ -24,7 +25,7 @@ export function restorePreRgbHostSource(path,input) {
 
 /** Callers MUST authenticate unchanged historical whole-output pins afterward. */
 export function restorePreRgbAtmosphereWGSL(input) {
-  let s=input.toString().replaceAll('\r\n','\n');
+  let s=restorePreSunlessAtmosphereWGSL(input);
   if(!s.includes('AtmosphereTransport'))return s;
   const type='\n// Spectral Beer transmission remains local to a ray, never a scalar opacity.\nstruct AtmosphereTransport {\n  scatter: vec3f,\n  transmission: vec3f,\n}\n';
   if(s.includes(type))s=s.replace(type,'');

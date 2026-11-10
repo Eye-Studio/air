@@ -1,0 +1,71 @@
+{
+  "scope": "Exact selected runtime source equality to previously executed GPU candidate; not a new GPU dispatch, ordinary image or Metal test",
+  "source": {
+    "revision": "3eefe06a578e70b15e7811a69110550a15d56258",
+    "trackedDirty": false
+  },
+  "sourcePolicy": "zero-source-v1",
+  "archiveSha256": "6d75d51e13b614ad4e16de565ca90c200946e2cb70ce8a3e1f9fdcb49cc9c934",
+  "matches": [
+    {
+      "name": "primary",
+      "bytes": 80103,
+      "sha256": "25e928c57572961f0b90f8da2cbd4883aeca1d93473d4481364b7c699f05b288"
+    },
+    {
+      "name": "atmosphere",
+      "bytes": 58913,
+      "sha256": "d8147c460b3e11365a2d9ba8a3712479e20a53fe2a569753f4e190d4fad2d20d"
+    },
+    {
+      "name": "directPrepare",
+      "bytes": 72622,
+      "sha256": "f1e7ac19fc52c015ffbdfc6ea1b0245b6aff4754c0413e9dc8e92d4445ba0750"
+    },
+    {
+      "name": "directLighting",
+      "bytes": 78580,
+      "sha256": "8f458b8580e6abea9c517d7fd10f1de5f6ff0e457e81c9fbd0f68f12534ab9a1"
+    },
+    {
+      "name": "directSolarVisibility",
+      "bytes": 74975,
+      "sha256": "ef3e0d3859c5e53c91d8280445e781e27f202062f6a3b79d7b2f1c6c3f36d4f2"
+    },
+    {
+      "name": "directSolarLighting",
+      "bytes": 64514,
+      "sha256": "3d725d83bf58c3ea3a6651fb70f848fdd8d33685efa62df0f64cf6a1d7be7f47"
+    },
+    {
+      "name": "directCompose",
+      "bytes": 20693,
+      "sha256": "6e5fe8f637f2d1f8f3719f3e143970d646543d21497691bbb82b075b373f461b"
+    },
+    {
+      "name": "specularPrepare",
+      "bytes": 20555,
+      "sha256": "aa6b51cb753923a1ae8f6a21574a92a729e4be7c39b96c01b997b81a4fece86e"
+    },
+    {
+      "name": "specularExpand",
+      "bytes": 102226,
+      "sha256": "0581a1e980bd52cd7022a3eda2fbf0444c9c71aa9a5120c1f50ac4f0bdc0c333"
+    },
+    {
+      "name": "specularLighting",
+      "bytes": 76602,
+      "sha256": "e3b29978fe686028c70ff3cc80b9d49701411c75a4410938ffc195d189dfb0f8"
+    },
+    {
+      "name": "specularSolarLighting",
+      "bytes": 93476,
+      "sha256": "79f91db22bee0561bb0f4516e88c12cfd0eee9d818cfa7532a387967af60be05"
+    },
+    {
+      "name": "specularCompose",
+      "bytes": 22388,
+      "sha256": "2a789d39bef793a178dccc4592b7910fc47a95f82263a89a9037170bee743550"
+    }
+  ]
+}
