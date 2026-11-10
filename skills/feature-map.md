@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Shared regional integration: docs/regional-runtime-integration-2026-11-10.md.
+One canonical shader and world validator, browser/native registration, shared
+manifest/RHI source banks with aerial reuse. Source/Naga/lifecycle coverage;
+ordinary owner/default/native profile and public delivery remain OPEN.
+
 Regional compile: docs/regional-relief-compile-2026-11-10.md. Proper parent-v1
 with602fine, not overview-only.32exact frames+169exact GPU samples/49fine
 witnesses; four Direct cost budgets pass, stagecompile~1-4s vs7-47s. Research

@@ -1,0 +1,34 @@
+✔ tiled exact indirect is explicit, central-cache admitted, bank-pinned and owns actual scene bindings (8.4418ms)
+✔ optional tiled sky policy selects the composed factory and remains bank/policy pinned (3.5309ms)
+✔ reconstructed indirect uses central admission and publishes once at the frame boundary (3.8953ms)
+✔ reconstruction requested OFF during preparation cannot publish a late result (2.4351ms)
+✔ already prepared destination bank catches newly published reconstruction demand (2.1505ms)
+✔ pending destination compilation catches reconstruction published between its leaves (2.6387ms)
+✔ tiled indirect rejects unsupported capabilities and malformed limits without creating an owner (6.4975ms)
+✔ sky indirect stays demand-only and uses the central cache for both optional stages (5.9258ms)
+✔ staged point sky is explicit, pins the source bank and forwards every small stage through central cache (3.0248ms)
+✔ point-sky preparation rejects missing policy/unsupported world without compiling or allocating an owner (4.0931ms)
+✔ field is explicit and fully ready before selection; ordinary graph has no field resources (2.0979ms)
+✔ unsupported graphs and storage limits fail without field compilation (4.4123ms)
+✔ clear field preparation stays independent of cloud capability and actual cloud demand (1.8438ms)
+✔ cloud publication during field preparation never migrates field stages into the cloud bank (5.2751ms)
+✔ actual frame dispatch delegates the atmosphere owner and never encodes baseline on top (1.6812ms)
+✔ QA control is only admitted inside loopback precision path (0.5974ms)
+✔ current-view gate excludes space and shell boundary but retains canonical atmosphere unchanged (1.5577ms)
+✔ overview source cannot prepare or admit a full-relief field; detail upgrade remains required (1.4078ms)
+✔ regional, single and pair transport reuse one full-clear aerial pair without mixing source banks (5.5918ms)
+✔ specialized cloud demand excludes cloudy views and OFF recovers the same canonical clear pair (9.2887ms)
+✔ single to pair to single source publication and rollback reuse canonical aerial without recompilation (2.2442ms)
+✔ late specialized aerial preparation drains on stop without runtime publication or resolve compilation (1.9035ms)
+✔ rejected views dispatch one canonical pass and never construct field owner or encode its passes (1.242ms)
+✔ CPU cost admission and shared shader use the same current atmosphere shell constant (0.8783ms)
+✔ comparison runtime is private preparation access, never enables presentation field or cloud bank (2.0615ms)
+✔ same-view comparison runs before canonical atmosphere without redirecting presentation bindings (1.0579ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 144.1535

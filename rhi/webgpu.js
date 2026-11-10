@@ -313,7 +313,7 @@ async function createWebGPURHI(canvas, {
     if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
     if (!['binned', 'disc', 'area', 'coherent', 'split'].includes(layeredDofKernel)) throw TypeError('Unknown layered DOF kernel');
-    if (!['full', 'overview-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
+    if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
         || reliefSourceCapability !== 'full' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source capability');
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
         || reliefSourcePolicy !== 'legacy' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source policy');
@@ -886,7 +886,9 @@ async function createWebGPURHI(canvas, {
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
         mutableRigidResources();
-        if (proPipelines.reliefSourceCapability === 'overview-v1') {
+        if (proPipelines.reliefSourceCapability === 'regional-v1') {
+          window.EngineReliefSourceCapability.assertRegionalReliefPacket(packet);
+        } else if (proPipelines.reliefSourceCapability === 'overview-v1') {
           window.EngineReliefSourceCapability.assertOverviewReliefPacket(packet);
         } else if (proPipelines.reliefSourceCapability === 'single-point-v3') {
           window.EngineReliefSourceCapability.assertSinglePointReliefPacket(packet);

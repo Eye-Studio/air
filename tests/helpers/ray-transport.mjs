@@ -19,6 +19,8 @@ export async function loadRayTransport(kind, options = {}) {
   registerPointSampleFusion(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/overview-relief-registration.mjs'))))
     .registerOverviewReliefSource(context.window);
+  (await import(pathToFileURL(resolve(root, 'shaders/webgpu/regional-relief-registration.mjs'))))
+    .registerRegionalReliefSource(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/single-point-relief-registration.mjs'))))
     .registerSinglePointReliefSource(context.window);
   (await import(pathToFileURL(resolve(root, 'shaders/webgpu/water-secondary-registration.mjs'))))

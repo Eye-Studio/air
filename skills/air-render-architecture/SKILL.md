@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Shared regional capability: ../../docs/regional-runtime-integration-2026-11-10.md.
+Canonical shader/registration now lives in shaders/webgpu; world validator in
+engine/terrain. RHI accepts regional-v1, preserves atomic data/source banks and
+borrows the unchanged full-clear aerial pair. Five runtime Direct sources equal
+executed archive bytes. Naga/source/lifecycle checks are NOT ordinary runtime
+acceptance; game default and native profile selection remain unpromoted.
+
 Regional source qualification: ../../docs/regional-relief-compile-2026-11-10.md.
 Version1 may include602fine: NEVER coerce it to overview-only. A rejected header
 can hide behind resident mesh and still produce32matching frames. Require schema

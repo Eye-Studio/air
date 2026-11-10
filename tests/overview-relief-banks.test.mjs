@@ -66,6 +66,39 @@ test('single/pair source banks are reused on return without retaining the slower
   await api.stopCompilation();
 });
 
+test('regional source retains overview compatibility and upgrades details only at atomic commit',async()=>{
+  const f=fixture(),api=await f.create({reliefSourceCapability:'regional-v1'});
+  const count=f.calls.length;
+  const overview=await api.prepareReliefSourceCapability('overview-v1');overview.commit();overview.dispose();
+  assert.equal(api.reliefSourceCapability,'regional-v1');assert.equal(f.calls.length,count);
+  for(const capability of ['single-point-v3','point-pair-v3-v4']){
+    const hold=deferred();f.holds.set(capability+'/clear:trace',hold);
+    const pending=api.prepareReliefSourceCapability(capability);
+    await eventually(()=>f.calls.includes(capability+'/clear:trace'));
+    assert.equal(api.reliefSourceCapability,'regional-v1');hold.resolve();
+    const tx=await pending;assert.equal(api.reliefSourceCapability,'regional-v1');
+    tx.commit();assert.equal(api.reliefSourceCapability,capability);tx.dispose();
+    const back=await api.prepareReliefSourceCapability('regional-v1');back.commit();back.dispose();
+    assert.equal(api.reliefSourceCapability,'regional-v1');
+  }
+  const prior=f.calls.length;
+  const cached=await api.prepareReliefSourceCapability('single-point-v3');cached.commit();cached.dispose();
+  assert.equal(f.calls.length,prior);
+  await api.stopCompilation();
+});
+
+test('prepared regional source catches late cloud/reflection/DOF demand before publication',async()=>{
+  const f=fixture(),api=await f.create();
+  const tx=await api.prepareReliefSourceCapability('regional-v1');
+  api.setCloudTransportDemand(true);
+  await api.compileReflectionPasses({skipGlossy:false,skipIndirect:false});await api.ensureOutputDof();
+  assert.equal(tx.isReady(),false);await tx.whenReady();assert.equal(tx.isReady(),true);
+  assert.equal(api.reliefSourceCapability,'overview-v1');tx.commit();
+  for(const id of ['trace','glass','specular','glossy','indirect','outputDof'])
+    assert.match(api.pipelines[id].code,/^regional-v1\/clouds:/);
+  tx.dispose();await api.stopCompilation();
+});
+
 test('one cancelled consumer cannot cancel another consumer of the same source bank',async()=>{
   const f=fixture(),api=await f.create(),hold=deferred(),abort=new AbortController();
   f.holds.set('full/clear:trace',hold);

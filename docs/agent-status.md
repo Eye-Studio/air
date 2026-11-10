@@ -1,5 +1,35 @@
 # Current Agent Handoff
 
+## Shared Regional Capability: Source/RHI Integrated, Runtime Release Still Open
+
+This turn PROGRESS: docs/regional-runtime-integration-2026-11-10.md.
+Shader promoted ONCE to shaders/webgpu/regional-relief-source.mjs withregistration;
+browser/nativeassembler registersame. World assertRegionalReliefPacket promoted
+toengine/terrain; researchtoolnowadapter/reexport. Turingowns2schema/testfiles,
+22PASS1existingNagaSKIP, CLOSED; Cursorbreakerclosed/nopaidretry.
+Manifest/RHIacceptregional-v1, directuploadstrictvalidator,banks preserveoverview
+compatibility andatomicv3/v4upgrades/return. Latecloud/reflection/DOFdemand tests.
+Preservedcanonicalfull-clear aerialpair reuse forregional, noextraABI/copy.
+Current5runtimeDirectsources BYTEEXACT executedregionalarchive withcapturedparams;
+.air-agents/regional-runtime-retained-identity-20261110.json. No freshGPU/FPSclaim.
+Nagaactualallbasepluscloudline/waterline/directionalvariants PASS; schema/source/
+bank50PASS; finalhistorical/aerial/upload/source43PASS. ESMmodulebundle0warnings
+(.air-agents/regional-runtime-modules-20261110.mjs),rootdistNOTrebuilt.
+Firstfull94105terminalexit1:6595/6556PASS/38skip/1fail279.330s dueoldLabloader
+snapshotregistrationdelta. FixedEXACTwholefileinverse, oldhashes/framesNOTrepinned.
+Manifestinversecomposesstellar/tick, hostfixturebefore/base76841e21funchanged.
+Finalfull43201terminalexit0:6596tests/6558PASS/38skip/0fail277.302s. Thenserial
+offlinegl-nativecheck27167terminalexit0/PASS18.23s/58existingwarnings. Logs
+.air-agents/regional-runtime-{full-final,native-check}-20261110.log; durable
+receipts docs/evidence/regional-runtime-integration-20261110/. Noownedjobsleft.
+NOgameinitialregionaldefaultrelease; adaptiveowners mayrequestregional laterin
+sourcetree, soqualifyend-to-endbeforepromotion. Nativeprofile selectionstillOLD;
+registration/commonNaga isnotnativewindoworVulkan/Metal runtimeacceptance.
+NEXT qualifyintegratedprimary/reflection/atmosphere GPUowners+nativeprofileexport,
+ordinaryownerstartup/image/cost, thenselectedrelease. No newQAflag/no overview
+coercion. Public/local5d7cdb86d preserved; browser/GROUNDtabsuntouched(explicitNO).
+FulloriginalgoalACTIVE/incomplete. NoownedGPUorworkerjobs remainlive.
+
 ## Regional Compile: Qualified Fine-Preserving Candidate, Runtime Integration Next
 
 This continuation PROGRESS: docs/regional-relief-compile-2026-11-10.md.

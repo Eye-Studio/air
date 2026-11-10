@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {restorePreRegionalManifest} from './regional-manifest-revision.mjs';
 // Historical source reconstruction only, never a runtime rendering policy.
 const radiometry = `
 const STAR_REFERENCE_SOLID_ANGLE: f32 = 0.3 * 3.141592653589793
@@ -20,6 +21,7 @@ export function restoreIllustrativeStellarSource(source) {
 
 export function restorePreStellarRuntimeManifest(source) {
   source=source.replaceAll('\r\n','\n');
+  if(source.includes('EngineRegionalReliefSource'))source=restorePreRegionalManifest(source);
   const sha=value=>createHash('sha256').update(value).digest('hex');
   const before='c4e60d0c7de05f960acbf8d7c049cc10efab713a3bedb3dbe28f7b5d6470d28f';
   if(sha(source)===before)return source;

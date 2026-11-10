@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { createOpticalEvidenceReader } from '../tools/helpers/optical-evidence-reader.mjs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { restoreDefaultOrbitalSceneWrapper } from './helpers/box-source-revision.mjs';
+import {restorePreRegionalLoader} from './helpers/regional-manifest-revision.mjs';
 
 const archive = await createOpticalEvidenceReader(new URL('../docs/evidence/ray-box-exit-normal-20261108/', import.meta.url));
 const load = name => archive.readArtifact(name);
@@ -25,7 +26,7 @@ test('archived exit-v1 full Lab transport keeps all six prior HDR controls exact
   for (const path of ['shaders/webgpu/ray-scene.js', 'tests/helpers/ray-transport.mjs'])
     assert.equal(text(await current.readArtifact('source-' + path.replaceAll('/', '__') + '.txt')),
       path==='shaders/webgpu/ray-scene.js'?restoreDefaultOrbitalSceneWrapper(text(await readFile(new URL('../' + path, import.meta.url)))):
-        text(await readFile(new URL('../' + path, import.meta.url))), path);
+        restorePreRegionalLoader(text(await readFile(new URL('../' + path, import.meta.url)))), path);
   for (const record of r.records) for (const role of record.roles) {
     const name = `${record.cameraCase}-${record.phase}-${role.role}-after.bin`;
     assert.deepEqual(await current.readArtifact(name), await previous.readArtifact(name));

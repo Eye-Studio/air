@@ -130,12 +130,42 @@ export function assertPointPairReliefPacket(p) {
     descriptorOffset: d, cameraDescriptorOffset: c, floatCount: p.length });
 }
 
+/** Exact logical v1 admission, including optional primary fine data. Schema
+ * validation does not transfer byte ownership or certify publication/bounds.
+ */
+export function assertRegionalReliefPacket(packet){
+  if(!(packet instanceof Float32Array)||packet.length<24
+      ||typeof SharedArrayBuffer!=='undefined'&&packet.buffer instanceof SharedArrayBuffer)
+    throw TypeError('Owned regional relief packet required');
+  const p=packet,w=p[2],h=p[3],need=16+w*h;
+  if(p[0]!==1||p[1]!==1||!Number.isInteger(w)||!Number.isInteger(h)
+      ||w<2||w>4320||h<2||h>2160||w!==2*h||p[15]!==0)
+    throw RangeError('Regional v1 header');
+  if(![...p.subarray(4,9)].every(Number.isFinite)||p[4]<-12000||p[5]>10000||p[5]<p[4]
+      ||p[6]<1||p[6]>10000||p[7]<p[4]||p[7]>p[5]||p[8]<p[4]||p[8]>p[5])
+    throw RangeError('Regional elevation bounds');
+  if(p[9]===0){
+    if(p.length!==need||p.subarray(9,16).some(v=>v!==0))throw RangeError('Regional overview extent');
+  }else if(p[9]!==need||p[10]!==602||!Number.isInteger(p[11])||p[11]<0||p[11]>=72
+      ||!Number.isInteger(p[12])||p[12]<1||p[12]>33||p[13]!==.5||p[14]!==10800
+      ||p.length!==need+602*602)throw RangeError('Regional primary fine extent');
+  for(let i=16;i<p.length;i++)if(!Number.isFinite(p[i])||p[i]<p[4]||p[i]>p[5])
+    throw RangeError('Regional payload elevation');
+  return Object.freeze({version:1,hasFine:p[9]!==0,width:w,height:h});
+}
+
 export function selectReliefSourceCapability(packet, { pointPair = false, adaptive = false } = {}) {
   if (typeof pointPair !== 'boolean' || typeof adaptive !== 'boolean' || pointPair && adaptive) {
     throw TypeError('Boolean, nonconflicting relief source capability options required');
   }
   try {
-    if(packet?.[0]===1){assertOverviewReliefPacket(packet);return 'overview-v1';}
+    if(packet?.[0]===1){
+      if(adaptive){
+        const regional=assertRegionalReliefPacket(packet);
+        return regional.hasFine?'regional-v1':'overview-v1';
+      }
+      assertOverviewReliefPacket(packet);return 'overview-v1';
+    }
     if(pointPair && (packet?.[0]===3 || packet?.[0]===4)) {
       assertPointPairReliefPacket(packet);return 'point-pair-v3-v4';
     }

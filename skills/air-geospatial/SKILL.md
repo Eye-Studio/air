@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Runtime schema integration: ../../docs/regional-runtime-integration-2026-11-10.md.
+assertRegionalReliefPacket now belongs to engine/terrain/relief-source-capability,
+not tools or shaders. Adaptive parent-v1+primary-fine can request regional-v1;
+untyped/shared/padded/point/camera packets cannot. Legacy selection unchanged.
+Do not publish new bytes before compatible source readiness or drop fine data.
+
 Regional capability evidence: ../../docs/regional-relief-compile-2026-11-10.md.
 Version1 does NOT imply overview-only: actual2160x1080packet has fineOffset2332816
 and602x602primary layer. Overview-only HeaderOk disables it; equal local frames
