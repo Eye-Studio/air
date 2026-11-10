@@ -9,6 +9,7 @@ import {registerRegionalReliefSource} from '../../shaders/webgpu/regional-relief
 import {registerSinglePointReliefSource} from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import {registerPointSampleFusion} from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import {registerPointPairReliefSource} from '../../shaders/webgpu/point-pair-relief-registration.mjs';
+import {registerSecondaryTransportOrigins} from '../../shaders/webgpu/secondary-transport-origins.mjs';
 import {createReliefPreparationLease} from '../../rhi/relief-preparation-lease.mjs';
 import {assertOverviewReliefPacket,assertRegionalReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability} from '../../engine/terrain/relief-source-capability.mjs';
 import {createInitialReliefPublication} from '../../engine/terrain/initial-relief-publication.mjs';
@@ -98,6 +99,7 @@ registerRegionalReliefSource(window);
 registerSinglePointReliefSource(window);
 registerPointSampleFusion(window);
 registerPointPairReliefSource(window);
+registerSecondaryTransportOrigins(window);
 window.EngineReliefPreparationLease=Object.freeze({create:createReliefPreparationLease});
 window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,assertRegionalReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability});
 window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});

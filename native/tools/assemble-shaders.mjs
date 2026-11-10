@@ -18,6 +18,7 @@ import { registerRegionalReliefSource } from '../../shaders/webgpu/regional-reli
 import { registerSinglePointReliefSource } from '../../shaders/webgpu/single-point-relief-registration.mjs';
 import { registerPointSampleFusion } from '../../shaders/webgpu/point-sample-fusion-registration.mjs';
 import { registerPointPairReliefSource } from '../../shaders/webgpu/point-pair-relief-registration.mjs';
+import { applySecondaryTransportOrigins } from '../../shaders/webgpu/secondary-transport-origins.mjs';
 import { deriveSceneAbi, emitSceneAbiRust } from './scene-abi.mjs';
 import { RIGID_PRO_SURFACE_WGSL } from '../../shaders/webgpu/rigid-pro-surface.mjs';
 import { createRocketPlumeWGSL } from '../../shaders/webgpu/rocket-plume.mjs';
@@ -26,6 +27,11 @@ import { createLocalFogComposeWGSL } from '../../shaders/webgpu/local-fog-compos
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const nativeDir = join(__dirname, '..');
 const root = join(nativeDir, '..');
+const secondaryOriginExport=process.env.AIR_SECONDARY_TRANSPORT_ORIGINS;
+if(secondaryOriginExport!==undefined&&!['0','1'].includes(secondaryOriginExport))
+  throw Error('Strict AIR_SECONDARY_TRANSPORT_ORIGINS flag required');
+if(secondaryOriginExport==='1'&&!process.argv.slice(2).some(arg=>arg==='--out-dir'||arg.startsWith('--out-dir=')))
+  throw Error('Secondary transport origin export requires an isolated --out-dir');
 const localShadowQueryExport=process.env.AIR_LOCAL_SHADOW_QUERIES;
 if(localShadowQueryExport!==undefined&&!['0','1'].includes(localShadowQueryExport))throw Error('Strict AIR_LOCAL_SHADOW_QUERIES flag required');
 const primarySkyQueryExport=process.env.AIR_PRIMARY_SKY_QUERIES;
@@ -152,6 +158,8 @@ function resolveOutDir(argv) {
 
 const outDir = resolveOutDir(process.argv);
 const directoryKey=path=>process.platform==='win32'?resolve(path).toLowerCase():resolve(path);
+if(secondaryOriginExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
+  throw Error('Secondary transport origin export cannot overwrite default generated shaders');
 if(localShadowQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
   throw Error('Shadow query export cannot replace the ordinary generated bank');
 if(primarySkyQueryExport==='1'&&directoryKey(outDir)===directoryKey(join(nativeDir,'shaders','generated')))
@@ -495,10 +503,15 @@ function atomicPassEntryPoint(passId) {
 }
 
 const graphRecords = [];
+function buildRuntimeTransport(contract,params){
+  const graph=contract.build(params);
+  return secondaryOriginExport==='1'
+    ?applySecondaryTransportOrigins(graph,ctx.window.EngineWgslModuleSelector):graph;
+}
 for (const contract of STAGE_CONTRACTS) {
   const params = resolveContractParams(contract, DEFAULT_PARAMS);
   const stages = resolveContractStages(contract, params);
-  const graph = contract.build(params);
+  const graph = buildRuntimeTransport(contract,params);
   writeStageGraphFiles(graph, stages, stagedDir, contract.id);
   graphRecords.push({
     id: contract.id,
@@ -544,7 +557,7 @@ for (const profile of EXPORT_PROFILES) {
   for (const contract of STAGE_CONTRACTS) {
     const graphParams = resolveContractParams(contract, params);
     const stageList = resolveContractStages(contract, graphParams);
-    const graph = contract.build(graphParams);
+    const graph = buildRuntimeTransport(contract,graphParams);
     writeStageGraphFiles(graph, stageList, profileDir, `${profile.id}/${contract.id}`);
     const stages = stageRecords(stageList, graph, filePrefix);
     for (const stage of stages) profileSourceFiles.push(stage.file);

@@ -11,6 +11,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Secondary-origin host admission: ../../docs/secondary-origin-host-2026-11-10.md.
+Browser strictsecondaryTransportOrigins defaultsfalse, applied per assembledbank
+after querycomposition; native strictflag requiresisolatedoutdir. Sharedmodule
+pruneschangedstages only, ABI/order unchanged.42Naga/twoexports not hostGPU/FPS.
+
 Selected regional admission: ../../docs/regional-selected-admission-2026-11-10.md.
 Minimal clean-main port admits strict fine-v1 only under ordinary dry-Earth
 permission; coarse-only startup stays full. Selected3497PASS/Naga/native check

@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+Latestusercrop2026-11-10: dark/dotted Sun contour, possiblylablamps. OPEN.
+Inspected blit reconstruction: already clamps negative-lobe ringing tolocalHDR.
+displayTransfer inblit/ray-finish-tone uses x/(1+x), mapsNaNto0; potential HDR
+overflow risk, NOTconfirmed cropcause. Crosshair is darkonbright but crossshaped;
+doNOTdeclare user'sring a cursor. Fullframe askedasync; noresponseyet. Nooptics
+codechangedblindly. ExistingChromeuntouched. Check realfiniteHDR/DOF/AA/overlay.
+
+## Shared Secondary-Origin Host Admission
+
+Latest docs/secondary-origin-host-2026-11-10.md. One shared prunedgraphtransform
+registered browser+imported native; browser strictsecondaryTransportOrigins
+defaultsfalse; native AIR_SECONDARY_TRANSPORT_ORIGINS=1 requiresisolatedoutdir,
+rejectsdefaultgenerated. NoABI/stages/defaultsourcechange.16focusedPASSincl42
+wet/dryNaga and actualtwo nativeexports/everymainstage sourcecomparison.
+Lorentzworkerclosed. Initialroot31796 terminal1/6681tests/2historicalhostpin
+failures loaded earlier text. Exactreviewedinverse added;3focusedPASS. Finalroot
+27853 terminal0/6683tests/6645PASS38skip0fail286.124s. Keep bothlogs/norepinning.
+Browsermodules esbuild isolated2.4MiB PASS; ordinarydist untouched.Alljobsclosed.
+NoGPU/browser/Cargo/deployment/newFPSclaim. Next actualprunedhostGPU/optics/
+ordinaryimage+cost beforedefaultpromotion. Wetorderedsegments and userdaystarsOPEN.
+
 ## Wet Secondary Air Ownership
 
 Latest docs/secondary-water-air-2026-11-10.md. New real defect: wetGlass parent

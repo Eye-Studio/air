@@ -263,6 +263,10 @@
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
+    const { secondaryTransportOrigins = false } = options;
+    if(typeof secondaryTransportOrigins!=='boolean')throw TypeError('Secondary transport origins must be boolean');
+    if(secondaryTransportOrigins&&typeof window.EngineSecondaryTransportOrigins?.apply!=='function')
+      throw Error('Shared secondary transport origin builder required');
     const { localShadowQueries = false } = options;
     if(typeof localShadowQueries!=='boolean'||localShadowQueries&&primaryWater)
       throw TypeError('Local shadow queries require an explicit dry Direct capability');
@@ -424,6 +428,7 @@
         ?localShadowQueries?window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(graph)
           :window.EngineDirectQueryComposer.composeSkySolarTransport(graph)
         :window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
+      if(secondaryTransportOrigins)graph=window.EngineSecondaryTransportOrigins.apply(graph,window.EngineWgslModuleSelector);
       if (Object.keys(graph.files).join() !== transportStages(id, bank).map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }

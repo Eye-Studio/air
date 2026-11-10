@@ -1,5 +1,11 @@
 # Active goal: one engine, browser-quality native game
 
+Latest2026-11-10 user image: dark/dotted contour around the Sun and possibly
+lab lamps on a bright background. Reproduce actual frame before changing source
+radiance or suppressing optics. Check HDR finite values, presentation/AA/upscale,
+DOF and overlay ownership separately; the small crop does not identify the pass.
+This is an OPEN rendering defect, not closed by secondary-origin source tests.
+
 Latest forest feedback2026-11-09: grass must provide dense convincing near-field
 cover with bounded distance LOD/instancing, not globally inflated triangle cost.
 Tree shadows must not show coarse map steps. Stutter/full-frame CPU+GPU cost

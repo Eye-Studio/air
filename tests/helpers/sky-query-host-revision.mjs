@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { restoreBeforeSecondaryOriginHost } from './secondary-origin-host-revision.mjs';
 
 const fixture = JSON.parse(readFileSync(new URL('../fixtures/sky-query-host-revision.json', import.meta.url), 'utf8'));
 const hash = text => createHash('sha256').update(text).digest('hex');
 
 // Restore only the reviewed host integration; historical GPU evidence stays pinned.
 export function restoreBeforeSkyQueryHost(input) {
-  let source = input.toString().replaceAll('\r\n', '\n');
+  let source = restoreBeforeSecondaryOriginHost(input);
   const digest = hash(source);
   const file = fixture.files.find(file => file.afterHash === digest);
   if (!file) {

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Secondary-origin shared host: docs/secondary-origin-host-2026-11-10.md.
+Common pruned graph module feeds strict opt-in browser banks and isolated native
+exports; same ABI/stages, ordinary defaultsOFF. Actual twoexportsourcecomparison
+and42Naga modules are not new hostGPU/frame/FPS acceptance or daystars fix.
+
 Wet air ownership: docs/secondary-water-air-2026-11-10.md. Underwater finite
 parents no longer acquire air in candidate. TenGPU sky/Beer/Fresnel cases,
 8independent attenuation checks; not actual geometric water/fullframe/FPS.

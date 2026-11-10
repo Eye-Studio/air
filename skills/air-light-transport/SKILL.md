@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Shared host integration: ../../docs/secondary-origin-host-2026-11-10.md.
+Use secondary-transport-origins.mjs for paired transforms+pruning BEFOREoptics.
+Browser/native opt-in only, noordinaryactivation. NewhostbankGPU/image/cost OPEN.
+
 Wet media ownership: ../../docs/secondary-water-air-2026-11-10.md. Finiteair
 candidate rejects submerged origin, preserving dry bytes. TenactualGPU cases
 qualify wet sky/Beer/weights, NOT full geometric water transport. Ordered air
