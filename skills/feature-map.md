@@ -633,7 +633,12 @@ Methods, scene lists, dimensions and acceptance claims in archived checkpoints
 are dated evidence. Recheck actual code; do not revive a closed candidate from
 an old "Next" paragraph or turn an optional method into a default silently.
 
-## Primary Sky Host Candidate
+## Direct Query Candidates
+Surface solar extinction query candidate:
+`../docs/direct-solar-query-2026-11-10.md`. Canonical independent body root,
+original Beer/color math,48B tile records, full Direct numeric evidence;
+boundary matrix, common graph integration and ordinary startup still open.
+
 Primary sky query host integration (default OFF):
 `../docs/direct-sky-query-host-2026-11-10.md`. Browser bank-specific catalogs,
 two stable allocation plans, isolated native clear-sky profile exports and

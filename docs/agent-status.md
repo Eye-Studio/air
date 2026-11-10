@@ -1,5 +1,29 @@
 # Current Agent Handoff
 
+## Surface Solar Query Numeric Gate
+
+Previous turn PROGRESS:14b88ae48 host wiring pushed. Current solar candidate:
+docs/direct-solar-query-2026-11-10.md. New shared pure factory separates exact
+receiver/radial-bias body root from original solar color;7stages/48B/3MiB tile.
+Real Earth primary/full Direct16outputs bitexact vs authenticated old canonical;
+three omitted stages expose12288/3382/3382 unfinished records. Actual child18476
+exit0/208.265s; session68516 terminal. Seven Naga modules/focused8tests PASS.
+Compile observations: air producer38.7ms/body12.109s/color68.5ms. UNCHANGED
+prepare79.65s/local59.96s/visibility36.92s remain; NOT a startup fix. Chrome kept
+open per explicit refusal, timestamps not accepted FPS. Lovelace review closed.
+Evidence12995854B SHA b679f628763d595b5793ed5ccebdf3e7ac4f57ae45bedc324bf7c4f9bb68e027.
+Source drift guards added after GPU run emit identical WGSL (evidence test).
+No ordinary/native activation, dist build/replacement or deploy. Boundary GPU
+matrix and composition with sky/local ABIs still OPEN. Compose is canonical;
+negative completion detection is explicit scratch protocol, not output monitor.
+Full root6321tests/6283PASS/38skip/0fail274.30s, session45238 terminal exit0,
+log .air-agents/direct-solar-final-tests-20261110.log. New evidence tests added
+after suite enumeration also pass in final focused8(factory5+evidence3).
+No GPU process remains; don't repeat passed full-frame/compiler probe unchanged.
+Next: remaining local/solar visibility closures and shared query-service
+composition, bounded execution/memory cost before ordinary activation. Do not
+create more disconnected approximations or interpret this as whole goal done.
+
 ## Primary Sky Host Wiring (Default Off)
 
 docs/direct-sky-query-host-2026-11-10.md: browser/RHI per-bank catalogs and

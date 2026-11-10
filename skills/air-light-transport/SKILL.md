@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Surface solar query: ../../docs/direct-solar-query-2026-11-10.md.
+Separate extinction's receiver+radial-bias body ray from directional shadows.
+Keep original prefix gates/night tail/four density samples; radius<=1 is valid.
+Seven-stage48B candidate has16full-frame exact outputs/three bad schedules;
+not default, not boundary-matrix/native/game/FPS or NVIDIA-startup acceptance.
+
 Optional sky host wiring: ../../docs/direct-sky-query-host-2026-11-10.md.
 Per-bank clear9/464B vs cloud5/16B catalogs require plan-keyed owners, not one
 mutable allocation. Retain both through source publication/unsubmitted encoders.
