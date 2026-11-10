@@ -2,6 +2,7 @@ import preparation from '../../assets/world/imagery/esa-worldcover-2021/annual-v
 import { WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
 import { planPlanetDetail as planDetail } from '../../engine/world/detail-imagery-plan.mjs';
 import { composeGeographicImagery } from '../../engine/world/imagery-composite.mjs';
+import { composeDetailInWorker } from './planet-detail-compositor-port.mjs';
 
 const ROOT = '/assets/world/imagery/esa-worldcover-2021/annual-v3';
 
@@ -20,11 +21,24 @@ async function imagePixels(image) {
 
 export async function composePlanetDetail(plan, parents, details, signal) {
   const layers = [];
-  for (let i = 0; i < parents.length; i++) layers.push({ width: 512, height: 512,
-    bounds: plan.parentPlan.tiles[i].tile.bounds, data: await imagePixels(parents[i]) });
+  for (let i = 0; i < parents.length; i++) {
+    signal?.throwIfAborted();
+    layers.push({ width: 512, height: 512,
+      bounds: plan.parentPlan.tiles[i].tile.bounds, data: await imagePixels(parents[i]) });
+  }
   const children = [];
-  for (const detail of details) children.push({ width: 512, height: 512,
-    bounds: detail.tile.bounds, data: await imagePixels(detail.image) });
+  for (const detail of details) {
+    signal?.throwIfAborted();
+    children.push({ width: 512, height: 512,
+      bounds: detail.tile.bounds, data: await imagePixels(detail.image) });
+  }
+  if (typeof Worker === 'function') {
+    const data = await composeDetailInWorker({ width: plan.width, height: plan.height,
+      bounds: plan.bounds, parents: layers, details: children }, { signal });
+    signal?.throwIfAborted();
+    return createImageBitmap(new ImageData(data, plan.width, plan.height),
+      { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+  }
   const data = new Uint8ClampedArray(plan.width * plan.height * 4);
   const latStep = (plan.bounds.latMax - plan.bounds.latMin) / plan.height;
   // Asset publication is infrequent; yield between bounded row batches so UI/menu stays responsive.

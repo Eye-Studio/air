@@ -56,6 +56,19 @@ test('two-entrypoint release verifies both pages, five bundles and four required
   assert.deepEqual(result.assets.map(asset=>asset.path),Object.keys(UI_ASSET_LIMITS));
 });
 
+test('declared photo worker is fetched and authenticated, not inferred from HTML',async()=>{
+  const data=landingFixture(),body='export const worker=1;';
+  const hash=createHash('sha256').update(body).digest('hex').slice(0,10);
+  const name=`planet-detail-worker.${hash}.js`;
+  data.manifest.workers={planetDetail:name};data.files.set('/'+name,body);
+  const result=await verifyWebRelease('https://stand.example/','a'.repeat(40),data);
+  assert.ok(result.bundles.some(x=>x.name===name));
+  data.files.set('/'+name,'stale worker');
+  await assert.rejects(verifyWebRelease('https://stand.example/','a'.repeat(40),data),/Worker content mismatch/);
+  data.files.delete('/'+name);
+  await assert.rejects(verifyWebRelease('https://stand.example/','a'.repeat(40),data),/HTTP 404/);
+});
+
 test('dual-entrypoint UI manifest rejects missing, extra, unsafe or invalid entries before fetching runtime', async () => {
   const first = Object.keys(UI_ASSET_LIMITS)[0];
   for (const mutate of [

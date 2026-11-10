@@ -68,6 +68,15 @@ test('build manifest distinguishes dirty local builds and immutable bundle ident
   }
 });
 
+test('optional photo worker manifest accepts only one immutable local bundle',()=>{
+  const workers={planetDetail:'planet-detail-worker.0123456789.js'};
+  assert.deepEqual(createBuildInfo({...fixture,workers}).workers,workers);
+  for(const bad of [null,[],{}, {...workers,extra:workers.planetDetail},
+    {planetDetail:'/evil.js'},{planetDetail:'../planet-detail-worker.0123456789.js'},
+    {planetDetail:'https://other.example/a.js'},{planetDetail:'planet-detail-worker.js'}])
+    assert.throws(()=>createBuildInfo({...fixture,workers:bad}),/worker manifest/);
+});
+
 test('legacy schema1 stays unchanged; dual-entrypoint build info requires the complete UI manifest', () => {
   const legacy = createBuildInfo(fixture);
   assert.equal(legacy.schemaVersion,1);

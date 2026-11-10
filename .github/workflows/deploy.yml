@@ -21,6 +21,7 @@ on:
       - 'rhi/**'
       - 'shaders/**'
       - 'tools/build.mjs'
+      - 'tools/planet-detail-worker-build.mjs'
       - 'tools/copy-web-runtime-input.mjs'
       - 'tools/orbital-render-dimensions.mjs'
       - 'tools/build-info.mjs'
