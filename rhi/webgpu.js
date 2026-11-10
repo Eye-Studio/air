@@ -283,6 +283,7 @@ async function createWebGPURHI(canvas, {
     staticSunShadows = false,
     cascadedSunShadows = false,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
+    localShadowQueries = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -291,6 +292,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (typeof localShadowQueries !== 'boolean' || localShadowQueries && primaryWater)
+      throw TypeError('Local shadow queries require an explicit dry Direct capability');
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
     if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -487,6 +490,7 @@ async function createWebGPURHI(canvas, {
       signal,
       primaryTransmission,
       primaryWater,
+      localShadowQueries,
       primaryGlassDemand,
       progressiveCore,
       lazyPrimaryTransmission,

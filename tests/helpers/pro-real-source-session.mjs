@@ -31,6 +31,6 @@ export async function realSourceSession({legacyPostRelief=false,sunLensAPI=null}
     {maxSpheres:32,sceneBuffers:{},sceneTextures:{},primaryTransmission:false,
       primaryWater:false,worldGeometry:false,globalRelief:false,cloudTransport:false,
       pipelineCache:cache,...options});
-  return {create,cache,device,codes,get modules(){return modules;},get pipelines(){return pipelines;},
+  return {window,create,cache,device,codes,get modules(){return modules;},get pipelines(){return pipelines;},
     snapshot:()=>({...cache.snapshot(device),observedModuleCalls:modules,observedPipelineCalls:pipelines})};
 }
