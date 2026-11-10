@@ -4,9 +4,10 @@ import {resolve,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {zipSync} from 'three/examples/jsm/libs/fflate.module.js';
-import {summarizeRegionalProfile} from './helpers/regional-profile.mjs';
+import {summarizePairedProfiles} from './helpers/paired-profile-evidence.mjs';
 import {appendPointLocalStatistics} from './research/point-local-statistics.mjs';
 import {usePointLocalStatistics} from './research/point-local-statistics-source.mjs';
+import {assertGpuBufferEqual} from './helpers/gpu-buffer-equality.mjs';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -44,23 +45,12 @@ export async function verifyPointStatsFrame(read){
     const baseline=await read(`probe/${terrain}-${original}-0-${binding}.bin`);
     for(const variant of [original,cached]){
       for(let sample=0;sample<3;sample++){
-        assert.deepEqual(await read(`probe/${terrain}-${variant}-${sample}-${binding}.bin`),baseline);equalBuffers++;
+        assertGpuBufferEqual(await read(`probe/${terrain}-${variant}-${sample}-${binding}.bin`),baseline);equalBuffers++;
       }
-      assert.deepEqual(await read(`probe/queued-final-${terrain}-${variant}-${binding}.bin`),baseline);equalBuffers++;
+      assertGpuBufferEqual(await read(`probe/queued-final-${terrain}-${variant}-${binding}.bin`),baseline);equalBuffers++;
     }
   }
-  const profiles={};
-  for(const variant of [original,cached]){
-    const selected=rows.filter(row=>row.variant===variant);assert.equal(selected.length,256);
-    const names=new Map();
-    const canonical=selected.map(row=>{
-      const file=`queued-profile-${row.terrain}-${row.sample}-${row.profile?'stages':'grouped'}.bin`;
-      assert.equal(row.file,`queued-profile-${row.terrain}-${row.sample}-${variant}-${row.profile?'stages':'grouped'}.bin`);
-      assert.ok(!names.has(file));names.set(file,row.file);return {...row,file};
-    });
-    profiles[variant]=await summarizeRegionalProfile(canonical,file=>read('probe/'+names.get(file)),
-      {samples:64,warmup:16,prefix:'queued-profile'});
-  }
+  const profiles=await summarizePairedProfiles(rows,file=>read('probe/'+file),{original,candidate:cached});
   const comparisons=profiles[original].rows.map((baseline,i)=>{
     const candidate=profiles[cached].rows[i];assert.equal(candidate.terrain,baseline.terrain);
     return {terrain:baseline.terrain,baselineMs:baseline.groupedMedianMs,candidateMs:candidate.groupedMedianMs,

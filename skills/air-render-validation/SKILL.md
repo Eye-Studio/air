@@ -743,6 +743,12 @@ still not GPU execution.
 
 # Air Render Validation
 
+Deferred frame ownership: ../../docs/secondary-origin-point-frame-2026-11-10.md.
+Distinct variants need OWN image readbacks until map; timestamps were already
+distinct. Older stats queued finals alias, so not independent image witnesses.
+Use bounded GPU-buffer hash/offset errors, never structural multi-MiB diffs.
+Binding4=litbase,5=finalatmoHDR,9=reflectedHDR; don't freeze5 in a semantic fix.
+
 Actual detailed point input: ../../docs/actual-point-cost-2026-11-10.md.
 Explicit HTTPS point port must return a real field; preserve v3/fusion and4m
 mesh coherence. Frozen512x320 core17.760ms is NOT gameFPS or paired with older

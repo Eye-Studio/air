@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Real point/glass segments: ../../docs/secondary-origin-point-frame-2026-11-10.md.
+Dry Specular origin correction preserves Gbuffer0..3/lit4; HDR5/9 intentionally
+change. Actualpairedcore+2.35/2.63%cost, NOTspeedup. Finite-glass OFF transform
+uses legro and skips resolvedMISS; compact storedleg has leaf.hit, notresolved.
+864actualguard cases+wet/dryNaga are NOT complete glass/water GPU acceptance.
+
 Secondary sky origin: ../../docs/secondary-sky-origin-2026-11-10.md. Current
 miss helpers incorrectly evaluate sky atcamera; opt-in post-assembly transform
 passes continuationro into body/Sun/air math and excludes lens glare. Fiveactual

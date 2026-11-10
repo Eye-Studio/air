@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Real point secondary sky/glass candidate: docs/secondary-origin-point-frame-2026-11-10.md.
+Drycore realv3+2.35/2.63%cost, Gbuffer/litbase exact, reflected/finalHDR corrected.
+Distinct deferred image readbacks and bounded error reporting fixed diagnostics.
+Finiteglass compact/full864guards+Naga; default/host/glass-water GPU stillOPEN.
+
 Secondary sky correction candidate: docs/secondary-sky-origin-2026-11-10.md.
 Post-assembly continuation origin/Sun/air routing; primary source untouched.
 Fiveactual sphere/box GPUcases exact to relocatedcamera reference. RuntimeOFF;

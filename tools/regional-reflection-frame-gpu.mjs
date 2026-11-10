@@ -17,6 +17,9 @@ import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {appendPointLocalStatistics} from './research/point-local-statistics.mjs';
 import {usePointLocalStatistics} from './research/point-local-statistics-source.mjs';
+import {useSecondarySkyOrigins} from '../shaders/webgpu/secondary-sky-origin.mjs';
+import {assertGpuBufferEqual} from './helpers/gpu-buffer-equality.mjs';
+import {captureReadbacks} from './helpers/capture-readbacks.mjs';
 
 async function run(dawn,destination){
   const {root:sourceRoot,loadRayTransport,provenance}=await loadRegionalSourceHost();
@@ -25,6 +28,10 @@ async function run(dawn,destination){
   const profileOnly=Boolean(viewPreset);
   const pointOrigin=process.env.AIR_POINT_PROFILE_ORIGIN;
   const localStatistics=process.env.AIR_POINT_LOCAL_STATS==='1';
+  const secondaryOrigin=process.env.AIR_SECONDARY_SKY_ORIGIN==='1';
+  const paired=localStatistics||secondaryOrigin;
+  assert.ok(!(localStatistics&&secondaryOrigin),'One candidate per comparison');
+  assert.ok(!secondaryOrigin||(pointOrigin&&profileOnly),'Secondary origin requires explicit real point profile');
   const preserveSolar=process.env.AIR_POINT_STATS_NO_SOLAR==='1';
   assert.ok(!preserveSolar||localStatistics,'Solar preservation requires the statistics comparison');
   assert.ok(!pointOrigin||profileOnly,'Real point data requires an explicit camera profile');
@@ -38,6 +45,7 @@ async function run(dawn,destination){
     await writeFile(join(out,name),b,{flag:'wx'});pins[name]={bytes:b.length,sha256:createHash('sha256').update(b).digest('hex')};
   };
   await save('source-root.json',provenance);
+  await save('source-tools__helpers__capture-readbacks.mjs',await readFile(new URL('./helpers/capture-readbacks.mjs',import.meta.url)));
   if(pointOrigin)await save('point-profile-origin.json',{origin:new URL(pointOrigin).origin,
     scope:'Explicit LAN diagnostic fetch port; not browser residency'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data));
@@ -76,7 +84,7 @@ async function run(dawn,destination){
       atmosphere:h.window.EngineWgslModuleSelector.selectStageModuleSource(h.manifest.buildRayPassWGSL(ray,'atmosphere',p),'atmosphereMain'),
       direct:h.manifest.buildDirectTransportWGSL(ray,p),specular:h.manifest.buildSpecularTransportWGSL(ray,p)}];
   }));
-  const cachedName=activeCapability+'-local-statistics'+(preserveSolar?'-no-solar':'');
+  const cachedName=activeCapability+(secondaryOrigin?'-secondary-origin':'-local-statistics'+(preserveSolar?'-no-solar':''));
   if(localStatistics){
     const original=descriptions[activeCapability];
     const transform=code=>usePointLocalStatistics(code,h.builder.functionRange);
@@ -84,6 +92,17 @@ async function run(dawn,destination){
       [key,preserveSolar&&key==='specular-solar-lighting.wgsl'?code:transform(code)]))});
     descriptions[cachedName]={primary:transform(original.primary),atmosphere:transform(original.atmosphere),
       direct:graph(original.direct),specular:graph(original.specular)};
+  }
+  if(secondaryOrigin){
+    await save('source-shaders__webgpu__secondary-sky-origin.mjs',await readFile(new URL('../shaders/webgpu/secondary-sky-origin.mjs',import.meta.url)));
+    const original=descriptions[activeCapability];
+    const graph=(value,entry)=>({...value,files:Object.fromEntries(Object.entries(value.files).map(([key,code])=>{
+      const transformed=useSecondarySkyOrigins(code,h.builder.functionRange);
+      return [key,transformed===code?code:h.window.EngineWgslModuleSelector.selectStageModuleSource(transformed,entry)];
+    }))});
+    descriptions[cachedName]={primary:original.primary,atmosphere:original.atmosphere,
+      direct:params.primaryWater===false?original.direct:graph(original.direct,'directMain'),
+      specular:graph(original.specular,'specularMain')};
   }
   const context={window:h.window,URLSearchParams};
   vm.runInNewContext(await readFile(join(sourceRoot,'rhi/webgpu-pro-pipelines.js'),'utf8'),context);
@@ -184,7 +203,7 @@ async function run(dawn,destination){
       const qs=own(device.createQuerySet({type:'timestamp',count:128})),resolve=buffer(1024,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),ticks=buffer(1024,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
       const encodePass=(encoder,pipeline,group,label,sceneBinding)=>{const pass=encoder.beginComputePass({label});pass.setPipeline(pipeline);pass.setBindGroup(0,sceneBinding);pass.setBindGroup(1,group);pass.dispatchWorkgroups(W/8,H/8);pass.end();};
       const capture=async(name,{off=false,omit=null,tiled=false,profile=false,deferRead=false,readImages=true}={})=>{
-        const b=banks[name],sceneBinding=name===cachedName?cachedGroup:sceneGroup;
+        const b=banks[name],sceneBinding=localStatistics&&name===cachedName?cachedGroup:sceneGroup;
         frame[15]=off?0:1;device.queue.writeBuffer(sceneBuffers.get(0),0,frame);
         const encoder=device.createCommandEncoder();
         const stages=[];let nextQuery=2;
@@ -210,15 +229,17 @@ async function run(dawn,destination){
         if(!omit)encodePass(timed,b.atmosphere,io.atmosphere.group,'atmosphere',sceneBinding);
         const end=encoder.beginComputePass({timestampWrites:{querySet:qs,endOfPassWriteIndex:1}});end.end();
         const bindings=!readImages?[]:omit?[9]:off||tiled?[5,9]:[0,1,2,3,4,5,9];
+        const imageReads=captureReadbacks(reads,bindings,{deferred:deferRead,
+          allocate:binding=>buffer(N*(binding===0?16:8),GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)});
         for(const binding of bindings)encoder.copyTextureToBuffer({texture:targets.get(binding)},
-          {buffer:reads.get(binding),bytesPerRow:W*(binding===0?16:8)},[W,H]);
+          {buffer:imageReads.get(binding),bytesPerRow:W*(binding===0?16:8)},[W,H]);
         if(readImages&&!off&&!tiled&&!omit)encoder.copyBufferToBuffer(memory.scratch,0,memory.read,0,memory.scratch.size);
         const queryCount=profile?nextQuery:2;
         const tickRead=deferRead?buffer(queryCount*8,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ):ticks;
         encoder.resolveQuerySet(qs,0,queryCount,resolve,0);encoder.copyBufferToBuffer(resolve,0,tickRead,0,queryCount*8);
         device.queue.submit([encoder.finish()]);
         const read=async()=>{
-          const result={};for(const binding of bindings)result[binding]=await mapped(reads.get(binding));
+          const result={};for(const binding of bindings)result[binding]=await mapped(imageReads.get(binding));
           result.ticks=Buffer.from((await mapped(tickRead)).subarray(0,queryCount*8));result.stages=stages;
           if(readImages&&!off&&!tiled&&!omit)result.scratch=await mapped(memory.read);return result;
         };
@@ -229,17 +250,22 @@ async function run(dawn,destination){
         device.queue.writeBuffer(sceneBuffers.get(16),0,terrainBytes);await save(terrain+'-terrain.bin',terrainBytes);
         let reference=frozen?Object.fromEntries([0,1,2,3,4,5,9].map(binding=>
           [binding,frozen.get(`${terrain}-full-0-${binding}.bin`)])):null;
-        for(let sample=0;sample<3;sample++)for(const name of localStatistics
+        let candidateReference=null;
+        for(let sample=0;sample<3;sample++)for(const name of paired
           ?(sample%2?[cachedName,activeCapability]:[activeCapability,cachedName])
           :frozen||profileOnly?[activeCapability]:sample%2?[activeCapability,'full']:['full',activeCapability]){
           await progress({phase:'frame',terrain,name,sample});const data=await capture(name);
+          const expected=secondaryOrigin&&name===cachedName?candidateReference:reference;
           for(const binding of [0,1,2,3,4,5,9]){
             for(let i=0;i<N*4;i++)assert.ok(Number.isFinite(binding===0?data[binding].readFloatLE(i*4):decodeHalf(data[binding].readUInt16LE(i*2))),
               `Nonfinite ${binding} word ${i}`);
             await save(`${terrain}-${name}-${sample}-${binding}.bin`,data[binding]);
-            if(reference)assert.deepEqual(data[binding],reference[binding],`Complete ${binding} differs`);
+            if(expected)assertGpuBufferEqual(data[binding],expected[binding],`Complete ${binding} differs`);
+            if(secondaryOrigin&&name===cachedName&&binding<=4)
+              assertGpuBufferEqual(data[binding],reference[binding],`Primary/base ${binding} must not change`);
           }
-          if(!reference)reference=data;
+          if(secondaryOrigin&&name===cachedName){if(!candidateReference)candidateReference=data;}
+          else if(!reference)reference=data;
           await save(`${terrain}-${name}-${sample}-ticks.bin`,data.ticks);
           records.push({terrain,name,sample,gpuMs:Number(data.ticks.readBigUInt64LE(8)-data.ticks.readBigUInt64LE(0))/1e6});
           if(sample===0){
@@ -277,16 +303,16 @@ async function run(dawn,destination){
           await writeFile(join(out,'profile-progress.json'),JSON.stringify(profiles));
           for(const binding of [0,1,2,3,4,5,9]){
             if(!data[binding].equals(reference[binding]))await save(`failure-${terrain}-${sample}-${profile}-${binding}.bin`,data[binding]);
-            assert.deepEqual(data[binding],reference[binding]);
+            assertGpuBufferEqual(data[binding],reference[binding]);
           }
         }
         if(queuedProfile){
           const pending=[];
-          for(let sample=0;sample<64;sample++)for(const name of localStatistics
+          for(let sample=0;sample<64;sample++)for(const name of paired
             ?(sample%2?[cachedName,activeCapability]:[activeCapability,cachedName]):[activeCapability])
           for(const profile of sample%2?[true,false]:[false,true]){
-            const metadata={terrain,sample,warmup:sample<16,profile,...(localStatistics?{variant:name}:{}),
-              file:`queued-profile-${terrain}-${sample}-${localStatistics?name+'-':''}${profile?'stages':'grouped'}.bin`};
+            const metadata={terrain,sample,warmup:sample<16,profile,...(paired?{variant:name}:{}),
+              file:`queued-profile-${terrain}-${sample}-${paired?name+'-':''}${profile?'stages':'grouped'}.bin`};
             const result=await capture(name,{profile,deferRead:true,readImages:sample===63&&!profile});
             pending.push({...metadata,result});
           }
@@ -298,20 +324,27 @@ async function run(dawn,destination){
             queuedProfiles.push({...metadata,...decodeRegionalProfileTicks(data.ticks,data.stages)});
             await writeFile(join(out,'queued-profile-progress.json'),JSON.stringify(queuedProfiles));
             if(metadata.sample===63&&!metadata.profile)for(const binding of [0,1,2,3,4,5,9]){
-              await save(`queued-final-${terrain}-${localStatistics?metadata.variant+'-':''}${binding}.bin`,data[binding]);
-              assert.deepEqual(data[binding],reference[binding]);
+              await save(`queued-final-${terrain}-${paired?metadata.variant+'-':''}${binding}.bin`,data[binding]);
+              const expected=secondaryOrigin&&metadata.variant===cachedName?candidateReference:reference;
+              assertGpuBufferEqual(data[binding],expected[binding]);
             }
           }
+        }
+        if(secondaryOrigin){
+          let changed=0;
+          for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(reference[9].readUInt16LE(i*8+c*2)!==candidateReference[9].readUInt16LE(i*8+c*2))changed++;
+          assert.ok(changed>100,'Secondary-origin correction must affect actual reflected radiance');
+          controls.push({terrain,kind:'secondary-origin',changed});
         }
         const on=await capture(activeCapability),off=await capture(activeCapability,{off:true});
         let difference=0;for(let i=0;i<N;i++)for(let c=0;c<3;c++)if(on[9].readUInt16LE(i*8+c*2)!==off[9].readUInt16LE(i*8+c*2))difference++;
         assert.ok(difference>100);await save(terrain+'-off.bin',off[9]);controls.push({terrain,kind:'off',difference});
-        const tiled=await capture(activeCapability,{tiled:true});assert.deepEqual(tiled[9],on[9]);assert.deepEqual(tiled[5],on[5]);
+        const tiled=await capture(activeCapability,{tiled:true});assertGpuBufferEqual(tiled[9],on[9]);assertGpuBufferEqual(tiled[5],on[5]);
         for(const omit of ['specularExpand','specularLighting','specularSolarLighting','specularCompose']){
           const data=await capture(activeCapability,{omit});
           await save(terrain+'-omit-'+omit+'.bin',data[9]);
           const inactiveLocal=profileOnly&&omit==='specularLighting'&&frame[35]===0&&!params.lineLighting;
-          if(!inactiveLocal)assert.notDeepEqual(data[9],on[9],omit+' must not pass');
+          if(!inactiveLocal)assert.ok(!data[9].equals(on[9]),omit+' must not pass');
           controls.push({terrain,kind:'omit',stage:omit,rejected:!data[9].equals(on[9]),
             ...(inactiveLocal?{expectedInactiveLocal:true}:{})});
         }

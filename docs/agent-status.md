@@ -1,5 +1,30 @@
 # Current Agent Handoff
 
+## Real Point Secondary-Origin Frame And Finite Glass Candidate
+
+Latest docs/secondary-origin-point-frame-2026-11-10.md. Successful drycoreGPU
+19856/session20782 terminal0/102.605s, realv3/fusion/4m/512x320/currentselected
+298604ea7. Original/corrected medians resident15.335/15.696ms, relief14.942/
+15.335ms:2.35/2.63%COSTincrease, notFPSfix. Gbuffer0..3+litbase4 exact; HDR5/9
+change2337/2335RGBwords, alphaexact.84selfrepeat+10crossanchors;512rawticks.
+32.36MBarchive docs/evidence/secondary-origin-point-frame-20261110/gpu.zip.
+
+2496/7120failed incorrectdiagnosticclassified finalfx5 asbase;7120ownedchild
+stoppedafter~25.5GiB structuralBufferdiffmemory. Newboundedbufferassertions
+preventpayloadretention.13984failedshareddeferredreadbacks; eachvariant nowowns
+imagesuntilmap. Oldstatsqueuedfinals alias, NOT independentimagewitnesses;
+their immediatecaptures/ticksandcostrejectsunchanged. DO NOT repinoldarchives.
+Transporttargetrole test protects4/5/9semantics. AllGPUhandlesclosed.
+
+New OFF/unwired secondary-path-atmosphere.mjs preservesfinitelegroanddistance,
+skipsresolvedskymissdoubleair. Storedcompactusesleaf.hit,fullresolved.Hit; noABI
+expansion.864actualguardexpressions+wet/dryNaga PASS, NOTnumericalglassGPUproof.
+Franklinreviewclosed. Sharedpaired-profilevalidationrefactored;13focusedPASS.
+Rootfullnpmtestsession65014 terminal0:6654tests/6616PASS38skip0fail293.759s.
+AllownedGPU/worker/testhandlesclosed; no unchanged rerun needed.
+NoCargo/browserinteraction; runtime/public298604ea7 unchanged. UserdaystarsOPEN.
+Nextfullglass/waternumericalframes+hostintegration, not repeat drycore proof.
+
 ## Secondary Sky Origin Candidate: Actual GPU Proof
 
 Latest docs/secondary-sky-origin-2026-11-10.md. Confirmed continuation miss sky
