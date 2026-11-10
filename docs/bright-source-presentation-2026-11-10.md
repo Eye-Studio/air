@@ -61,8 +61,12 @@ excludes all unrelated secondary-origin and other research branch experiments.
 
 Selected runtime `f8e99a042bcb008358ae42782a1f690dabbab7d4` built clean in
 119.6 s: local `app.731746cb03.js`, unchanged character/styles. It was pushed
-once to main. Production Deploy42857321414 was confirmed in progress; its final
-outcome must be checked before claiming public delivery.
+once to main. Production Deploy42857321414 completed SUCCESS. Independent
+trusted HTTPS verifies the same revision, landing/game HTML, five bundles and
+four UI assets. Public app.41a7127f96.js differs from local only through the
+normal separate obfuscated build. Public receipt:
+`evidence/bright-source-presentation-20261110/public-delivery.json`.
+Do not repeat successful deployment or Telegram/network checks.
 
 LAN4173 now independently passes trusted HTTPS revision, landing/game HTML,
 all five bundles and four UI-asset validation. Bundles were copied before HTML,

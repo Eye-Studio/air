@@ -6,6 +6,8 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 # Air Temporal Camera
 
 Bright-source bounds: ../../docs/bright-source-presentation-2026-11-10.md.
+Runtimef8e99a042/Deploy42857321414 SUCCESS; strictpublic/LANdelivery verified.
+Do not repeat deployment/Telegram tests. Original userframe acceptance pending.
 Shared blit bounds F16 inputs BEFORE AA/cubic arithmetic; infinity no longer
 creates dotted dark contours. Twelve finite GPU frames byte-identical. Invalid
 ring proof is not diagnosis of user Sun/DOF input or ordinary-image acceptance.

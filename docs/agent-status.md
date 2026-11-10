@@ -11,8 +11,10 @@ allGPU/workerhandlesclosed.18rootfocusedPASSincl42Naga; selected3512tests/
 3470PASS42skip0fail55.767s. NoFPS/nativewindow/Metalclaim.
 Selectedmain f8e99a042 builtclean119.6s; pushedonce. Local4173stricttrustedHTTPS
 verifiesrevision/pages/5bundles/4UIassets, app.731746cb03.js. Distpublishedwithout
-serverrestart, oldassets/bundlesretained. Deploy42857321414 confirmedLIVE; poll
-samejob, thenpublicverify. UserSun/lamps refreshedview pending; daystarsOPEN.
+serverrestart, oldassets/bundlesretained. Deploy42857321414 SUCCESS; independent
+strictpublicHTTPSrevision/pages/5bundles/4UIassetsPASS, app.41a7127f96.js. Both
+deliveryreceipts tracked. DO NOTrepeat successfuldeploy/Telegram/networktests.
+UserSun/lamps refreshedview pending; daystarsOPEN.
 
 Latestusercrop2026-11-10: dark/dotted Sun contour, possiblylablamps. OPEN.
 Inspected blit reconstruction: already clamps negative-lobe ringing tolocalHDR.
