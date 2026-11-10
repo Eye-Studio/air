@@ -5,6 +5,16 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full Rocket RHI evidence: ../../docs/rocket-full-rhi-profile-2026-11-11.md.
+Actual selected production RHI + rigid/output/post/blit runs through a tools-only
+VM host, not a core reconstruction. Retained final capture: 28 measured frames,
+6.5536ms median at512x320, image/omission witnesses and no GPU/texture errors.
+Not browser FPS or user settings. Verify stderr/texture fallback and readiness,
+not just owner exit0: an earlier zero-exit run lost its day texture. Independent
+verifier excludes two later image controls from steady-state summaries.
+Compile bottlenecks are DirectLighting42.751s, SpecularLighting45.033s and
+SpecularSolar24.260s on this run; no unchanged small-target retry.
+
 Idle Rocket attribution: ../../docs/rocket-idle-attribution-2026-11-11.md.
 RealWASM/JoltCPU~0.12ms is not browser-frame proof. Newpadcore capture FAILED
 reflectionoffwitness; partial128rawticks~5.87ms retained, NOT acceptedFPS/image.

@@ -1,0 +1,165 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,join,sep} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import {performance} from 'node:perf_hooks';
+import {setImmediate as tick} from 'node:timers/promises';
+import {PNG} from 'pngjs';
+import {spawn} from 'node:child_process';
+import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {buildRocketPadProfileFixture} from './helpers/rocket-pad-profile-fixture.mjs';
+import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
+import {rocketRhiFrameInput} from './helpers/rocket-rhi-frame-input.mjs';
+import {createRocketRigidLayer} from '../engine/game/rocket-rigid-layer.mjs';
+import {createRocketFlightRuntime} from '../engine/game/rocket-flight-runtime.mjs';
+import init,{RocketFlight} from '../assets/physics/rocket-flight/rocket-flight.js';
+import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
+
+const sha=b=>createHash('sha256').update(b).digest('hex');
+async function run(dawn,destination,sourceRoot,origin){
+  const out=resolve(destination);await mkdir(out);
+  const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
+  const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
+  const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
+  const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
+  const fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime;
+  const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
+  const root=resolve(sourceRoot),assetInputs=[];
+  const fileFetch=async url=>{
+    const p=resolve(root,String(url).replace(/^\//,''));assert.ok(p.startsWith(root+sep),'Local asset path');
+    const b=await readFile(p);assetInputs.push({path:String(url),bytes:b.length,sha256:sha(b)});
+    return new Response(b,{headers:{'Content-Type':/\.png$/i.test(p)?'image/png':'image/jpeg'}});
+  };
+  class ResizeCanvas {
+    constructor(width,height){this.width=width;this.height=height;}
+    getContext(kind){assert.equal(kind,'2d');return {drawImage:bitmap=>{this.sourceEncoded=bitmap.sourceEncoded;assert.ok(this.sourceEncoded,'Encoded resize input');}};}
+  }
+  const createImageBitmap=async blob=>{
+    const b=blob instanceof ResizeCanvas?blob.sourceEncoded:Buffer.from(await blob.arrayBuffer());
+    let decoded;
+    if(b[0]===137)decoded=PNG.sync.read(b);
+    else{
+      // Native decode avoids jpeg-js's >1.5GiB working set for the real 16K map.
+      let dimensions;
+      for(let p=2;p<b.length-8;){assert.equal(b[p],255,'JPEG marker');const marker=b[p+1],size=b.readUInt16BE(p+2);
+        if([192,193,194].includes(marker)){dimensions={height:b.readUInt16BE(p+5),width:b.readUInt16BE(p+7)};break;}p+=2+size;}
+      assert.ok(dimensions&&dimensions.width*dimensions.height<=140*1024*1024,'Bounded JPEG dimensions');
+      const sourceDimensions=dimensions;
+      if(blob instanceof ResizeCanvas)dimensions={width:blob.width,height:blob.height};
+      const expected=dimensions.width*dimensions.height*4;
+      const data=await new Promise((resolve,reject)=>{
+        const resize=blob instanceof ResizeCanvas?['-vf',`scale=${dimensions.width}:${dimensions.height}:flags=lanczos`]:[];
+        const child=spawn('ffmpeg',['-hide_banner','-loglevel','error','-threads','1','-i','pipe:0',...resize,'-f','rawvideo','-pix_fmt','rgba','pipe:1'],{windowsHide:true,stdio:['pipe','pipe','pipe']});
+        const timer=setTimeout(()=>child.kill(),30000);
+        const chunks=[],messages=[];let length=0,overflow=false;
+        child.stdout.on('data',c=>{length+=c.length;if(length>expected){overflow=true;child.kill();}else chunks.push(c);});
+        child.stderr.on('data',c=>messages.push(c));child.on('error',e=>{clearTimeout(timer);reject(e);});child.stdin.on('error',()=>{});
+        child.on('close',code=>{clearTimeout(timer);code||overflow||length!==expected?reject(Error('Native JPEG decode failed: '+Buffer.concat(messages).toString())):resolve(Buffer.concat(chunks,length));});
+        child.stdin.end(b);
+      });decoded={...dimensions,data,sourceDimensions};
+    }
+    return {...decoded,sourceEncoded:b,close(){this.data=null;this.sourceEncoded=null;}};
+  };
+  await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
+    const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
+    const gpuPort={getPreferredCanvasFormat:()=>'rgba8unorm',requestAdapter:async()=>({
+      features:adapter.features,limits:adapter.limits,info:adapter.info,
+      async requestDevice(desc){
+        rawDevice=await adapter.requestDevice(desc);
+        rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
+        rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
+        const queue=new Proxy(rawDevice.queue,{get(q,k){
+          if(k==='copyExternalImageToTexture')return (src,dst,size)=>{
+            let data=src.source.data;assert.ok(data,'Decoded RGBA image required');
+            const w=src.source.width,h=src.source.height;
+            if(src.flipY){const flipped=new Uint8Array(data.length);for(let y=0;y<h;y++)flipped.set(data.subarray(y*w*4,(y+1)*w*4),(h-1-y)*w*4);data=flipped;}
+            counts.writeTextureCalls++;q.writeTexture(dst,data,{bytesPerRow:w*4,rowsPerImage:h},size);
+          };
+          if(k==='writeBuffer')return (...args)=>{counts.writeBufferCalls++;const d=args[2],unit=ArrayBuffer.isView(d)?d.BYTES_PER_ELEMENT:1;
+            counts.writeBufferBytes+=args[4]===undefined?d.byteLength-(args[3]??0)*unit:unit*args[4];return q.writeBuffer(...args);};
+          const v=q[k];return typeof v==='function'?v.bind(q):v;
+        }});
+        device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
+          if(k==='createTexture'||k==='createBuffer')return (...args)=>{counts[k==='createTexture'?'textures':'buffers']++;return d[k](...args);};
+          const v=d[k];return typeof v==='function'?v.bind(d):v;}});return device;
+      }} )};
+    const canvas={width:1024,height:640,getContext(kind){assert.equal(kind,'webgpu');return {
+      configure(){if(canvasTexture)canvasTexture.destroy();canvasTexture=device.createTexture({label:'headless-final-display',size:[canvas.width,canvas.height],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});},
+      unconfigure(){canvasTexture?.destroy();canvasTexture=null;},getCurrentTexture(){return canvasTexture;}};}};
+    const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
+    const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,globals:{...api.globals,fetch:fileFetch,createImageBitmap,OffscreenCanvas:ResizeCanvas,
+      performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
+      location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
+    host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
+    await save('source-provenance.json',host.provenance);
+    for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
+      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs'])
+      await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
+    await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
+    await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
+      scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
+    await progress({stage:'construct',errors});
+    try{
+      rhi=await host.create(canvas,{...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
+        primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
+        initialSpecular:true,initialGlossy:false,initialIndirect:false,
+        async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}});
+      rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
+      await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
+      await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus()});
+      assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
+      const meshPath=input.mission.render.mesh,meshBytes=await readFile(join(root,meshPath));
+      await save('mesh-input.json',{path:meshPath,bytes:meshBytes.length,sha256:sha(meshBytes)});
+      const mesh=await rhi.uploadRigidMesh(JSON.parse(meshBytes).meshes[0],{colorURL:input.mission.render.texture,flipY:true});
+      await init({module_or_path:await readFile(new URL('../assets/physics/rocket-flight/rocket-flight_bg.wasm',import.meta.url))});
+      const m=input.mission,xyz=a=>({x:a[0],y:a[1],z:a[2]});
+      runtime=createRocketFlightRuntime({RocketFlight,body:m.body,state:m.state,components:m.components,aerodynamics:m.aerodynamics,
+        orientation:{right:xyz(m.right),forward:xyz(m.forward),up:xyz(m.up)}});
+      layer=createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
+        makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
+      const draw=async(includeRigid,record=false)=>{
+        const frame={...input.frame},snapshot=layer.captureFrame(),before={...counts},t=performance.now();
+        try{rhi.beginFrame(frame);rhi.setScene(input.packet);rhi.drawView(input.view);
+          if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,frame),{x:0,y:0,width:512,height:320},input.view);
+          rhi.finishView();rhi.endFrame();snapshot.commit();
+        }catch(e){await save('frame-failure.json',{message:e.message,stack:e.stack});snapshot.discard();rhi.abortFrame?.();throw e;}
+        const submitMs=performance.now()-t;await rhi.waitForGpu();await tick();
+        if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
+      };
+      for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
+      await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
+      const capture=async name=>{
+        const bytesPerRow=canvas.width*4,read=device.createBuffer({size:bytesPerRow*canvas.height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+        try{const encoder=device.createCommandEncoder();encoder.copyTextureToBuffer({texture:canvasTexture},{buffer:read,bytesPerRow},[canvas.width,canvas.height]);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+          const b=Buffer.from(read.getMappedRange()).subarray(0);const image=Buffer.from(b);read.unmap();await save(name+'.rgba',image);
+          await save(name+'.png',PNG.sync.write({width:canvas.width,height:canvas.height,data:image}));images.push({name,sha256:sha(image)});return image;
+        }finally{read.destroy();}
+      };
+      await draw(true);const on=await capture('rigid-on');await draw(false);const off=await capture('rigid-off');
+      let changed=0,energy=0;for(let i=0;i<on.length;i+=4){energy+=on[i]+on[i+1]+on[i+2];if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;}
+      await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+      await save('report.json',{passed:true,adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+        gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.map(x=>x.submitMs)),
+        scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
+      console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
+    }finally{
+      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu});
+      layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{rawDevice?.destroy();}
+    }
+  });
+}
+const [dawn,destination,sourceRoot,origin,child]=process.argv.slice(2);
+if(child==='child')await run(dawn,destination,sourceRoot,origin);
+else{
+  assert.ok(dawn&&destination&&sourceRoot&&origin,'Dawn, output, source checkout, HTTPS point origin required');
+  const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
+  const result=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),resolve(sourceRoot),origin,'child'],
+    {deadlineMs:480000,onOutput(name,data){logs[name].push(data);}});
+  for(const[name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
+  await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(!result.passed)process.exitCode=1;
+}

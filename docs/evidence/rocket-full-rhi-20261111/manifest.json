@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "bytes": 630949,
+  "sha256": "c1fc93dcf53d599de4cf255431967c41b6deda426b780d16a3bdd21216857968",
+  "files": 19,
+  "sources": 168,
+  "hardwareSurvey": "NVIDIA GeForce RTX 3060 Ti, 621.14, 8192 MiB"
+}

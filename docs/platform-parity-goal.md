@@ -1,5 +1,14 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-11 attribution update (not closure): the full selected production RHI
+now has an independently checked offscreen Rocket capture, including real rigid
+mesh, ready reflections, output/post/blit. At the authored512x320 target it
+measures6.5536ms median GPU, with no recurring allocation/image upload. Ordinary
+browser3FPS remains OPEN: actual user settings, resolution, streaming and RAF
+were not captured. See docs/rocket-full-rhi-profile-2026-11-11.md. Startup also
+retains measured long DirectLighting/SpecularLighting/Solar pipeline operations;
+do not turn the narrow runtime result into whole-game or compilation acceptance.
+
 Latest2026-11-10 Rocket user report: roughly3FPS while idle on the launchpad,
 possibly terrain/photo related. Treat as OPEN severe steady-state regression;
 ordinary Earth frozen-core gains do not qualify Rocket FPS. Source audit found

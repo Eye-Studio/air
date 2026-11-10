@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Production headless RHI host: ../../docs/rocket-full-rhi-profile-2026-11-11.md.
+tools/helpers/headless-rhi-host.mjs loads real factories/registrations from one
+explicit source root and retains hashes, without app/DOM imports or GPU mocks.
+Share typed-array constructors across VM boundaries; Dawn enum namespaces can
+be functions. Point-detail scene packets require current pointFrames and late
+rigid draws require rasterRigidPending; don't silently omit either in probes.
+Full-frame offscreen execution is distinct from ordinary browser acceptance.
+
 Secondary-origin host admission: ../../docs/secondary-origin-host-2026-11-10.md.
 Browser strictsecondaryTransportOrigins defaultsfalse, applied per assembledbank
 after querycomposition; native strictflag requiresisolatedoutdir. Sharedmodule

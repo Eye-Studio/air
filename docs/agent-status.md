@@ -1,5 +1,28 @@
 # Current Agent Handoff
 
+## Full Rocket RHI Attribution
+
+Latest docs/rocket-full-rhi-profile-2026-11-11.md. Previous turn PROGRESS:
+tools-only actual production RHI (selected clean77463a9be/runtime261b) now
+executes real v3 terrain, Rocket mesh/atlas, ready reflections, late depth copy,
+output/post/history/blit. No browser/tab workarounds. Final child25188 exited0
+146.727s; 12warm+28measured at512x320/display1024x640: GPUmedian6.5536ms,
+P95 7.012352; CPUsubmit .9334/1.4712ms. 6358pixel real rigid omission witness;
+images inspected, no GPU errors or texture warnings. Zero measured allocations/
+image uploads,531712B bufferwrites/frame. Independent verifier uses raw40frame
+timings (original report aggregate includes2later controls; do not use it).
+Retained168production sources/rawdata/images/failures in630949B gzip, SHA
+c1fc93dcf53d599de4cf255431967c41b6deda426b780d16a3bdd21216857968.
+14focusedPASS/0skip/0fail1.596s. No runtime/shader/native edits or redeploy.
+Four earlier tool attempts rejected/retained, including zero-exit day-texture
+fallback. Native codec resize is not browser-pixel parity. Actual packet not
+retained, only request hashes/fixture inputs. Full browser3FPS stillOPEN.
+NEXT actual compiler leaves DirectLighting42.751s/SpecularLighting45.033s/
+SpecularSolar24.260s; ordinary browser settings/resolution/scheduling still
+unknown under URL-policy block. Do not repeat unchangedsmalltarget/core or
+reduce fidelity speculatively. All workers/jobs/FFmpeg terminal; Cursor breaker
+closed. Public/LAN runtime stays261b, main77463a9be docs-only successor.
+
 ## Rocket World CPU Cache
 
 Latest: docs/rocket-world-cpu-cache-2026-11-11.md. User said to verify ourselves,

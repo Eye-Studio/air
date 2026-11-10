@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Rocket full production RHI: docs/rocket-full-rhi-profile-2026-11-11.md.
+New host/probe/evidence verifier retains168source snapshots, complete rigid/
+output/post/blit path and actual image controls. GPU6.5536ms median/7.0124P95
+at512x320, zero recurring allocation/image uploads; NOT browser3FPS closure.
+DirectLighting42.751s/SpecularLighting45.033s/Solar24.260s pipeline startup
+operations identified. All jobs terminal; no runtime change/redeploy this turn.
+
 Rocket world CPU/cache: docs/rocket-world-cpu-cache-2026-11-11.md.
 Shared engine/world.js IO sampler preserves 100ms refresh despite rotational
 basis roundoff; genuine scale/jump/turn/projection changes invalidate it.
