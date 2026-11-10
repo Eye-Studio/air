@@ -1,5 +1,37 @@
 # Current Agent Handoff
 
+## Manual Exposure Published
+
+Confirmed browser manualISO/aperture coupling fixed in roota05db27f8 and selected
+298604ea7cf5325736900326932a4ad8df2e8c79. Only4selectedfiles: app manualbranch,
+two actual-branch CPUtests, doc and opticalskill. No shader/GPU/resourcechanges.
+ISO100 independent of aperture, existing5/s smoothing retained; inverse-square
+gain instead of fourthpower. NOTproofdaystars/whiteuserimagefixed/nativeparity.
+Root focused10PASS. Selected fullnpmtest3509/3467PASS42skip0fail56.463s.
+Buildsession19889 terminal0/118.3s. Selectedapp.4403f6ecf3.js, characterunchanged
+9ed8f7924a andstylesbe87a848e6. Pushedselected298604ea7 to main once. LAN4173
+updated onlybuiltimmutablebundles/HTML/manifestlast; existinglistener/tabsretained.
+StricttrustedLAN verificationpassed exactrevision/bothpages/5bundles/4UIassets.
+Deploy42833662553 SUCCESS; monitorsession22822 terminal0. Independenttrusted
+publicHTTPS verification passed298604ea7/bothpages/5bundles/4UIassets; receipt
+docs/evidence/manual-exposure-release-20261110/public-delivery.json. Publicapp
+f0adc5f09a.js differsfromlocal byseparateobfuscation; character/CSSunchanged.
+DoNOTrepush/redeploy/retestTelegram. Allownedtest/build/monitor/workersclosed.
+No ordinarybrowserimage/native/FPS acceptance; user'sdaystarsreportstillOPEN.
+
+Singer read-only shaderreviewclosed: point-sky geometryreuse is alreadyoptional
+GI, NOTa currentcore/Solar acceleration. View-body ray iterations54.625% is
+historical ITERATIONattribution, notGPUtime. Prior sky/atmosphere rootduplicate
+alreadyremoved; doNOTrediscover/retryclosedcamera-context/parent-fusion trials.
+
+Concrete next source audit: secondary miss paths in ray-specular-transport-
+builder.js, ray-glass-transport-builder.js and ray-glossy-transport-builder.js
+call getSkyColor(rd), whose ray-sky.js uses uCamPos for body/air evaluation,
+not the continuation ro. A secondary MISS is NOT proof that the CAMERA's ray
+misses terrain. Establish correct secondary-origin atmosphere/visibility before
+trying to skip that root; never claim a numeric-equivalent optimization from
+such a mismatched certificate. This is a source finding, not runtime acceptance.
+
 ## Actual Point Profile And Rejected Statistics Promotion
 
 Latest docs/actual-point-cost-2026-11-10.md; original broader goal ACTIVE.

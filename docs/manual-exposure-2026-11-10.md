@@ -20,3 +20,23 @@ screenshot or a claim that the reported daylight stars/white smoke are solved.
 No WGSL/pipeline changes, GPU passes or resources are introduced. Native's
 camera controller is not changed; native UI/optical-camera parity remains an
 independent open requirement. The full project goal remains active.
+
+## Release Evidence
+
+Root focused camera/stellar checks:10passed. Clean selected full suite:3509tests,
+3467passed/42skipped/0fail in56.463s. The42skips are not native/GPU acceptance.
+Selected commit298604ea7cf5325736900326932a4ad8df2e8c79 contains only the manual
+branch correction, tests, this document and its skill entry. Clean build118.3s;
+local app.4403f6ecf3.js, character.9ed8f7924a.js, styles.be87a848e6.css.
+
+Main was pushed once. Deploy42833662553 completed SUCCESS. Independent trusted
+HTTPS verification checked public revision, both landing/game pages, all five
+content-hashed bundles and four UI assets; public app.f0adc5f09a.js differs from
+local only by the normal separately obfuscated build. Raw delivery receipt:
+`docs/evidence/manual-exposure-release-20261110/public-delivery.json`.
+
+LAN4173 independently verified the same runtime revision after built bundles,
+HTML and finally build-info were copied into the existing served dist. No
+server restart, Chrome navigation/reload, repeated deployment or Telegram
+network-test message. This is delivery/CPU-policy proof, not a visual repair
+claim for the user's daytime-stars screenshot, nor a whole-frame FPS result.

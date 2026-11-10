@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Manual camera: docs/manual-exposure-2026-11-10.md. AutoISO OFF now fixes ISO100
+instead of multiplying aperture gain twice; f/5.6->f/2.8 yields4x, not16x.
+Actual app-branch tests; this does not close daytime-star/native/image gates.
+
 Actual point cost/candidate: docs/actual-point-cost-2026-11-10.md. Real shared
 loader v3/4m resident mesh core17.760ms at512x320; Solar8.126/Expand4.063ms.
 Exact4x4 statistics GPU trailer preserves729field queries, not full-frame/FPS
