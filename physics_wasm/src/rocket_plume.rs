@@ -332,6 +332,48 @@ impl RocketPlume {
 /// Bounded single-scatter approximation for billboard kernels, not a fluid solver.
 pub fn shade_smoke_particles(particles: &[PlumeParticle], lights: &[PlumeLight],
     eye: [f64;3], body_radius: f64, sun: [f64;3], sun_intensity: f64) -> Result<Vec<PlumeParticle>,String> {
+    shade_smoke_particles_in_air(particles, lights, eye, body_radius, sun, sun_intensity, None)
+}
+
+#[derive(Clone, Copy, Debug)]
+pub struct SmokeAtmosphere {
+    pub thickness_scale: f64,
+    pub density: f64,
+}
+
+// Bounded spherical exponential column, matching the engine's metre-based
+// Rayleigh/Mie coefficients. A Sun visible above a cloud's geometric horizon
+// can still be strongly extinguished by a long, low atmospheric path.
+fn smoke_solar_transmission(position: Vec3, sun: Vec3, radius: f64, air: SmokeAtmosphere) -> [f64;3] {
+    if air.density == 0. { return [1.;3]; }
+    let outer = radius + 100000. * air.thickness_scale;
+    let r = position.norm();
+    let b = position.dot(sun);
+    let discriminant = b*b + (outer-r)*(outer+r);
+    if discriminant <= 0. { return [1.;3]; }
+    let root = discriminant.sqrt();
+    let start = (-b-root).max(0.);
+    let end = -b+root;
+    if end <= start { return [1.;3]; }
+    let step = (end-start)/8.;
+    let mut column = 0.;
+    for i in 0..8 {
+        let sample = position.add(sun.scale(start+(i as f64+0.5)*step));
+        let height = (sample.norm()-radius).max(0.);
+        column += (-height/8500.).exp()*step;
+    }
+    [5.802e-6,13.558e-6,33.100e-6].map(|beta| (-(beta+5.0e-6)*air.density*column).exp())
+}
+
+pub fn shade_smoke_particles_in_air(particles: &[PlumeParticle], lights: &[PlumeLight],
+    eye: [f64;3], body_radius: f64, sun: [f64;3], sun_intensity: f64,
+    atmosphere: Option<SmokeAtmosphere>) -> Result<Vec<PlumeParticle>,String> {
+    if let Some(air) = atmosphere {
+        if !air.thickness_scale.is_finite() || air.thickness_scale <= 0. || air.thickness_scale > 100.
+            || !air.density.is_finite() || air.density < 0. || air.density > 100. {
+            return Err("Invalid smoke atmosphere".into());
+        }
+    }
     if particles.len()>512 || lights.len()>MAX_NOZZLES || !eye.iter().all(|v|v.is_finite())
         || !body_radius.is_finite() || body_radius<=0. || !sun.iter().all(|v|v.is_finite())
         || !sun_intensity.is_finite() || sun_intensity<0. {
@@ -357,7 +399,10 @@ pub fn shade_smoke_particles(particles: &[PlumeParticle], lights: &[PlumeLight],
             let height=position.norm()-body_radius;let b=position.dot(sun);
             let eclipsed=b<0.&&b*b>=height*(2.*body_radius+height);
             let solar=if eclipsed {0.} else {sun_intensity*0.06*phase(view.dot(sun))};
-            let mut incident=[solar,solar*0.98,solar*0.94];
+            let transmission = if solar > 0. {
+                atmosphere.map_or([1.;3], |air| smoke_solar_transmission(position,sun,body_radius,air))
+            } else { [0.;3] };
+            let mut incident=[solar*transmission[0],solar*0.98*transmission[1],solar*0.94*transmission[2]];
             for light in lights {
                 let a=Vec3::new(light.p0[0],light.p0[1],light.p0[2]);
                 let b=Vec3::new(light.p1[0],light.p1[1],light.p1[2]);

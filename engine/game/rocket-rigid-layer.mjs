@@ -10,6 +10,8 @@ export function createRocketRigidLayer({mesh,bodyCenter,bodyRadius,getFlight,mak
       if(disposed)throw Error('Rocket rigid layer disposed');
       const flight=getFlight(),snapshot=flight.vehicle.snapshot.slice();
       const particles=getPlume?.particles([0,0,0])??null;
+      if(particles?.some(p=>p.kind==='smoke')&&typeof getPlume?.shadeParticles!=='function')
+        throw Error('Rocket smoke requires shared lighting; unlit albedo cannot be rendered');
       const attitude=structuredClone(flight.attitude),pending=new Map();let closed=false;
       const lights=getPlume?.lights ? getPlume.lights([0,0,0],bodyRadius)
         : rocketExhaustLights({snapshot,attitude,nozzles,nominalThrustN,bodyRadius});

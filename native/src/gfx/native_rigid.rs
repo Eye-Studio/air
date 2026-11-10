@@ -371,9 +371,11 @@ impl NativeRigid {
             basis.up.z as f32,
         ]);
         let mut rows = Vec::new();
-        let lit_particles=air_physics::rocket_plume::shade_smoke_particles(&pose.plume_particles,&pose.plume_lights,
+        let air=(lighting.enable_atmosphere>0.5).then_some(air_physics::rocket_plume::SmokeAtmosphere {
+            thickness_scale:lighting.atmosphere_thickness as f64,density:lighting.atmosphere_density as f64});
+        let lit_particles=air_physics::rocket_plume::shade_smoke_particles_in_air(&pose.plume_particles,&pose.plume_lights,
             origin,scene.gravity_body_radius_f64(),lighting.sun_dir.map(f64::from),
-            if lighting.enable_sun>0.5 {lighting.sun_intensity as f64} else {0.})?;
+            if lighting.enable_sun>0.5 {lighting.sun_intensity as f64} else {0.},air)?;
         for p in &lit_particles {
             let relative = p.position;
             // Out-of-view distant emitters must not overflow the local render packet.

@@ -21,6 +21,12 @@ const night={enableSun:1,sunIntensity:36,sunDir:{x:0,y:-1,z:0}};
 const cases=[{name:'night-burning',particles:kernel.shadeParticles(smoke,lights,origin,R,night)},
  {name:'night-cutoff',particles:kernel.shadeParticles(smoke,[],origin,R,night)},
  {name:'day-cutoff',particles:kernel.shadeParticles(smoke,[],origin,R,{...night,sunDir:{x:0,y:1,z:0}})}];
+const cloud={...smoke[0],position:[0,R+2000,0],radius:2,opacity:.9};
+const angle=-Math.PI/180,dawnFrame={enableSun:1,sunIntensity:36,
+ sunDir:{x:Math.cos(angle),y:Math.sin(angle),z:0},enableAtmosphere:1,atmosphereDensity:1,atmosphereThickness:1};
+const cloudEye=[0,R+2000,-10];
+cases.push({name:'dawn-unattenuated',particles:kernel.shadeParticles([cloud],[],cloudEye,R,{...dawnFrame,enableAtmosphere:0})},
+ {name:'dawn-air',particles:kernel.shadeParticles([cloud],[],cloudEye,R,dawnFrame)});
 kernel.dispose();await writeFile(join(out,'particles.json'),JSON.stringify(cases,null,2));
 const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
 const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
