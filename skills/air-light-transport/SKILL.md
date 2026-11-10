@@ -510,6 +510,14 @@ improving a CPU family proof. Distinct unimplemented call-site audit:
 
 ## Shadow Invariants
 
+Finite local relief candidate: `../../docs/direct-local-segment-2026-11-10.md`.
+Research transformer preserves natural march steps and only stops AFTER original
+hit tests beyond a finite emitter cutoff. Do not clamp the final step or alter
+Sun/Sky ranges.26624actual version1-relief decisions/56full images exact, but
+point tiers/line execution remain open and overall cost fails2modes. Unwired,
+NOT a default/published fix. Rejected multicall QA exceeded300s compilation;
+one-heavy-call shader + data-expanded rows completed. Do not repeat old probe.
+
 1. Establish receiver, occluder, emitter geometry, coordinate frame and interval.
    A local-light blocker must be between receiver and emitter, unlike a sun ray.
 2. Preserve the posed mesh silhouette. Capsules, cylinders, bind pose or painted

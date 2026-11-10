@@ -1,5 +1,47 @@
 # Current Agent Handoff
 
+## Finite Local Relief: Exact Root Matrix, Two Cost Modes Still Fail
+
+Previous goal turn PROGRESS:ef8664f9a pushed phaseCcandidate/evidence,notdefault.
+Current docs/direct-local-segment-2026-11-10.md. Explicit research transformer
+tools/research/direct-local-segment.mjs AFTERC. SAME18WGSLcatalog/18or50schedule/
+464BABI; fivebodyaliases get4reversible inserts. Localonly privatecutoff=distance
+-.02; stop AFTERcanonical root/tolerance/retry checks, NEVERclampfinalstep.
+Sun/Sky flagfalse, no staleLocalreads. Runtimefactory remainsA+B/unwiredC+finite.
+Locke sidecar28tests found pendingguardmatchedSun; scopedLOCALfixed. AgentCLOSED.
+Firstchild32612/session20802deadlineSIGKILL300.146s duringcandidateQAcompile;
+referenceQA75.450s. THREEheavycalls+13loop expanded compilation. Preservefailed
+receipt; do not rerun unchanged. CorrectedONEcall +CPUdataexpanded26krows:
+child14692/session4830exit0/176.699s; reference/candidateQA10.649/12.040s.
+56fullF16outputs exact7modes vsORIGINAL5stage,18Naga/pipelines. Matrix26624
+decisions/3520exactblocked/3296harmlessshortened/11648miss combinations; nonlocal
+controlsrootbitsmatch. REALfixtureETOPOversion1; pointhostUNAVAILABLE,nov3/v4proof.
+Hard3.113->3.178PASS,soft5.341->3.637PASS,analytic1.311->1.671FAIL,
+off.786->1.343FAIL. DO NOT promote/claimFPSfix. Chrome/tabsuntouched.
+Archive18058971B SHA45763941580d875db516d4ced5674f973d3cdd8e77ca3286dc8075b522580ce2.
+Failedprobezip47213B SHAe5dac7ac9000a996db59994a58564eec2a1703a9050dbf73f2940417cae9ff07.
+Verifierchecks4exactsourceinserts,actualrawmatrix/commands/ticks/fullpixels;
+line32protocol explicitlyinheritedC,NOTnew changed-bodylineGPU run. Current
+source/evidence33PASS; prior37focusedPASS; assemblyPASS. Root6549tests/6511PASS/
+38skip/0fail365.294s,session1023terminalexit0. Thenserialofflinegl-nativePASS
+.44s/58existingwarnings. Logs.air-agents/local-segment-{full-tests,native-check}
+-20261110.log. AllGPU/test/workerhandles terminal; no lingeringowned jobs.
+Public/LANb522636f7/HTTPS4173 preserved; no rootbuild/dist replacement/deploy.
+FullgoalACTIVE. PRIORITYNEXT isolate/test finite-ray work in the ACTIVE default
+renderer against the unchanged default, rather than accumulate more unshipped
+querygraphflags. Shared algorithm, no shadercopies or proxygeometry. Admission
+must cover pointtiers/fullLine or conservatively retain original for unqualified
+profiles. Need actual default full-frame/runtime and startup/cost gates before
+selected release. AnalyticSunbodymask/localalloff are secondary Cgraph work and
+must retain ambient/emission/cursors/errors. Nativewindow/gameFPS stillOPEN.
+LATESTUSER asks why stars visible atDAYgroundlevel. Source diagnosis in
+docs/daylight-stars-audit-2026-11-10.md: ray-sky cameraSunFade keeps>=45%stars,
+ray-stars rawpeaks.72/1.95 vsHDR uncalibrated; reflectionSkyColor hasNOatmosphere.
+Not altitude, not fixed yet. Newpriority fixradiometric/exposure-consistent sky
+and reflections; NOhardday/night switch (wouldbreakorbitalviews). Keepprior
+frozenGPUarchives honest when advancing source revision. Currentselectedtab/image
+unavailable/no tabtouchpermission. Sourceaudit is NOT deployed visualfix.
+
 ## Empty Local Body Phases: Exact, Still Too Expensive
 
 Previous immediate goal turn was NO PROGRESS (tab refusal acknowledgement only).

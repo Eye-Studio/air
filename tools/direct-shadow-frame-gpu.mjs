@@ -13,18 +13,19 @@ import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {boundDirectLocalReliefQueries} from './research/direct-local-segment.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant));
-  const phasePolicy=variant==='directional-phase-cost';
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant));
+  const segmentPolicy=variant==='directional-segment-cost',phasePolicy=variant==='directional-phase-cost'||segmentPolicy;
   const storagePolicy=variant==='directional-storage-cost'||phasePolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
   const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant);
-  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost'].includes(variant);
+  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant);
+  const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
     const bytes = typeof value === 'string' ? Buffer.from(value) : ArrayBuffer.isView(value)
@@ -55,7 +56,9 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='combined'?h.window.EngineDirectQueryComposer.composeSkySolarTransport(base)
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
-  const candidate=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base))
+  const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
+  const candidate=segmentPolicy?boundDirectLocalReliefQueries(phaseGraph,{functionRange:h.builder.functionRange})
+    :phasePolicy?phaseGraph
     :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
     :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
   const graphs=retainedBaseline&&!cost?{candidate}:{baseline:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
@@ -84,6 +87,8 @@ export async function run([dawn, output, variant='canonical']) {
       assert.equal(result.status,0,file+': '+result.stderr);
     }
   }
+  if(segmentPolicy)for(const path of ['tools/research/direct-local-segment.mjs','shaders/webgpu/wgsl-module-selector.js'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   const api=await import(pathToFileURL(dawn).href); Object.assign(globalThis,api.globals);
   const errors=[],compiles=[],records=[],stageProfiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -261,6 +266,84 @@ export async function run([dawn, output, variant='canonical']) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
+      if(segmentPolicy){
+        const probeWidth=64,probeHeight=32,count=probeWidth*probeHeight,stride=464;
+        const scratch=banks.candidate.scratch,read=banks.candidate.scratchRead;
+        assert.ok(scratch.size>=count*stride);
+        const input=new Float32Array(count*stride/4),m=scene.metadata;
+        const up=m.up,east=m.east,north=m.north;
+        assert.ok([up,east,north].every(v=>Array.isArray(v)&&v.length===3));
+        const heights=[-4,-2,-.1,0,.1,1,5,50],offsets=[0,25,100,1000];
+        for(let y=0;y<probeHeight;y++)for(let x=0;x<probeWidth;x++){
+          const at=(y*probeWidth+x)*stride/4;
+          const angle=(x%16)*Math.PI/8,elevation=[-1,-.15,-.001,.15][Math.floor(x/16)];
+          const direction=up.map((v,i)=>v*elevation+(east[i]*Math.cos(angle)+north[i]*Math.sin(angle))*Math.sqrt(1-elevation*elevation));
+          const origin=up.map((v,i)=>frame[4+i]+v*heights[y%8]+east[i]*offsets[Math.floor(y/8)]);
+          input.set(origin,at+12);input.set(direction,at+16);
+        }
+        await save('segment-input.bin',input);
+        const main=`fn directMain(@builtin(global_invocation_id) gid: vec3u) {
+  let index = gid.y * 256u + gid.x;
+  if (index >= arrayLength(&directStageRecords)) { return; }
+  let ro = directStageRecords[index].skyQueries[0].origin;
+  let rd = directStageRecords[index].skyQueries[0].position;
+  directLocalSegmentEnabled = directStageRecords[index].skyActive == 2u;
+  directLocalSegmentEnd = directStageRecords[index].skyQueries[0].root;
+  let root = intersectGravityBody(ro, rd);
+  directStageRecords[index].color = vec3f(root);
+}`;
+        const tile=buffer(new Uint32Array([0,0,probeWidth,probeHeight]),GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+        const group=device.createBindGroup({layout:layouts.write,entries:[{binding:0,resource:{buffer:scratch}},
+          {binding:1,resource:{buffer:tile}}]});
+        const snapshots={},pipelines={};
+        for(const [name,graph]of [['reference',phaseGraph],['candidate',candidate]]){
+          await progress({phase:'segment-boundaries',name});
+          const source=graph.files['direct-shadow-body.wgsl'];
+          const code=source.replace(h.builder.functionRange(source,'directMain').text,main)
+            +(name==='reference'?'\nvar<private> directLocalSegmentEnabled:bool;\nvar<private> directLocalSegmentEnd:f32;\n':'');
+          pipelines[name]=await compile('segment-probe-'+name,code,transportPipelineLayouts.write,'directMain');
+        }
+        const capture=async(name,pipeline,data)=>{
+          await progress({phase:'segment-boundaries-dispatch',name});
+          device.queue.writeBuffer(scratch,0,data);
+          const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
+          pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,effectsGroup);pass.setBindGroup(2,group,[0]);
+          const records=data.byteLength/stride;assert.equal(records%256,0);
+          pass.dispatchWorkgroups(32,records/256/8);pass.end();
+          encoder.copyBufferToBuffer(scratch,0,read,0,data.byteLength);device.queue.submit([encoder.finish()]);
+          snapshots[name]=(await readBuffer(read)).subarray(0,data.byteLength);await save('segment-'+name+'.bin',snapshots[name]);
+        };
+        await capture('reference',pipelines.reference,input);
+        const expanded=new Float32Array(count*13*stride/4),flags=new Uint32Array(expanded.buffer);
+        for(let n=0;n<count;n++){
+          const root=snapshots.reference.readFloatLE(n*stride),bits=snapshots.reference.readUInt32LE(n*stride);
+          const adjacent=new ArrayBuffer(8),floats=new Float32Array(adjacent),words=new Uint32Array(adjacent);
+          words[0]=bits-1;words[1]=bits+1;
+          const ends=[.014999,.015,.015001,.02,.04,.1,1,10,100,1e4,root>0?floats[0]:1,root,root>0?floats[1]:1];
+          for(let i=0;i<13;i++){
+            const at=(n*13+i)*stride/4;
+            expanded.set(input.subarray(n*stride/4+12,n*stride/4+20),at+12);
+            expanded[at+15]=ends[i];flags[at+7]=2;
+          }
+        }
+        await save('segment-expanded-input.bin',expanded);
+        await capture('candidate',pipelines.candidate,expanded);
+        for(let n=0;n<count*13;n++)flags[n*stride/4+7]=0;
+        await capture('control',pipelines.candidate,expanded);
+        let blocked=0,shortened=0,misses=0;
+        for(let n=0;n<count;n++)for(let i=0;i<13;i++){
+          const at=(n*13+i)*stride,a=snapshots.reference,b=snapshots.candidate;
+          const root=a.readFloatLE(n*stride),limited=b.readFloatLE(at),end=b.readFloatLE(at+60);
+          assert.ok([root,limited,end].every(Number.isFinite));
+          assert.equal(snapshots.control.readUInt32LE(at),a.readUInt32LE(n*stride),'Non-local cutoff is ignored');
+          assert.equal(root>.015&&root<end,limited>.015&&limited<end,'Same finite local blocker');
+          if(root>.015&&root<end){blocked++;assert.equal(b.readUInt32LE(at),a.readUInt32LE(n*stride),'Blocking root remains exact');}
+          if(root!==limited)shortened++;if(root<0)misses++;
+        }
+        assert.ok(blocked>100&&shortened>100&&misses>100);
+        await save('segment-probe.json',{width:probeWidth,height:probeHeight,tests:count*13,blocked,shortened,misses,
+          scope:'Real Earth relief rays and cutoff/root ULP boundaries; not all world tiers or native/window performance'});
+      }
       if(!cost&&(variant==='solar'||combinedPool)){
         const b=banks.candidate,controls=[];
         const stride=candidate.manifest.bytesPerPixel;

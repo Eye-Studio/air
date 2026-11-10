@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Finite local relief traversal: docs/direct-local-segment-2026-11-10.md. Explicit
+research pass keeps natural steps/interpolation, stops after first step past
+emitter, never changes Sun/Sky cutoff.56full exact outputs/26624shadow decisions,
+3520exactblocking roots; original cost stillfailsanalytic/off. Version1ETOPOonly,
+line32protocol inherited/point tiers open; NOT runtime activation or deployment.
+Failed300s multicall QA retained; corrected one-call data-expanded matrix passed.
+
 Empty local phases: docs/direct-query-phases-2026-11-10.md. Explicit shared
 compiler pass preserves all18modules/464B ABI and removes impossible body phases,
 19->18 /59->50schedule.56full exact outputs plus NEW26local positives/6controls,

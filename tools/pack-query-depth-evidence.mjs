@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 import vm from 'node:vm';
 import { zipSync, unzipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { decodeHalf } from './dof-prefilter-gpu.mjs';
+import {SEGMENT_BODY_IDS,stripLocalSegmentInserts,verifyLocalSegmentProbe} from './helpers/direct-local-segment-proof.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const MODES = [0, .5, 1.5, 2, 2.5, 3, -1];
@@ -13,6 +14,7 @@ const BANKS = ['baseline', 'candidate'];
 const ORIGINAL_SHA = '2fcb5cfa7e16a988d2be72c320f8ca9eb1a2ca15af830fdd2fa247cee7071810';
 const DEMAND_SHA = '79950fc97de950620fe032759991e912f29291d4148ac2003532de95a35edc81';
 const INHERITED_LOCAL_SHA = 'a7a1f6e5e1d5c004886ec0627d20aa31bf06597e7eca5032290aeb2482b5b24b';
+const PHASE_SHA = 'c8417d46eabf7d95745fecb7dc45c3af0eb565a37372fddb41ceac473566fff4';
 const CANONICAL = ['directPrepare', 'directLighting', 'directSolarVisibility', 'directSolarLighting', 'directCompose'];
 const LOCAL_RESET = '  for (var i = 0u; i < 5u; i++) { directLocalStoreSample(recordIndex, i, DirectShadowSample()); }';
 const SCHEDULE = ['directPrepare', 'directSkyViewBody', 'directSkySunPrepare', 'directSkySunBody',
@@ -44,6 +46,16 @@ async function inheritedLocalEvidence() {
     const data = Buffer.from(blobs['blobs/' + pin.sha256]);
     assert.equal(data.length, pin.bytes); assert.equal(sha(data), pin.sha256);
     return data;
+  };
+}
+async function phaseEvidence() {
+  const bytes = await readFile(new URL('../docs/evidence/direct-query-phases-20261110/qualification.zip',import.meta.url));
+  assert.equal(sha(bytes),PHASE_SHA);
+  const blobs = unzipSync(bytes),index = JSON.parse(Buffer.from(blobs['index.json']));
+  return key => {
+    const pin = index.entries[key]; assert.ok(pin,key);
+    const data = Buffer.from(blobs['blobs/'+pin.sha256]);
+    assert.equal(data.length,pin.bytes); assert.equal(sha(data),pin.sha256); return data;
   };
 }
 
@@ -94,7 +106,11 @@ function prunedSchedule(schedule) {
   });
 }
 
-function verifyInitializationManifest(candidate, previous, storage = false, phase = false) {
+function verifyInitializationManifest(candidate, previous, storage = false, phase = false, segment = false) {
+  if (segment) {
+    const {localReliefSegment,...rest} = candidate;
+    assert.deepEqual(localReliefSegment,{version:1,naturalSteps:true}); candidate = rest;
+  }
   if (phase) {
     const {queryPhasePruning, ...rest} = candidate;
     assert.deepEqual(queryPhasePruning, {version:1, headlampFirstBody:false, lineSecondBody:false});
@@ -332,8 +348,9 @@ export async function verifyQueryDepthEvidence(read) {
   const owner = JSON.parse(await read('owner.json'));
   assert.equal(owner.code, 0); assert.equal(owner.passed, true); assert.equal(owner.deadlineExpired, false);
   const report = JSON.parse(await read('probe/report.json'));
-  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost', 'directional-storage-cost', 'directional-phase-cost'].includes(report.variant)); assert.equal(report.passed, true);
-  const phase = report.variant === 'directional-phase-cost';
+  assert.ok(['directional-depth', 'directional-demand', 'directional-init-cost', 'directional-storage-cost', 'directional-phase-cost', 'directional-segment-cost'].includes(report.variant)); assert.equal(report.passed, true);
+  const segment = report.variant === 'directional-segment-cost';
+  const phase = report.variant === 'directional-phase-cost' || segment;
   const storage = report.variant === 'directional-storage-cost' || phase;
   const initialization = report.variant === 'directional-init-cost' || storage;
   const demand = report.variant === 'directional-demand' || initialization;
@@ -365,7 +382,7 @@ export async function verifyQueryDepthEvidence(read) {
   const baseline = json('baseline-manifest.json'), candidate = json('candidate-manifest.json');
   if (initialization) {
     assert.deepEqual(baseline, JSON.parse(Buffer.from(original['baseline-manifest.json'])));
-    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')), storage, phase);
+    verifyInitializationManifest(candidate, JSON.parse(previousDemand('probe/candidate-manifest.json')), storage, phase, segment);
     assert.equal(baseline.bytesPerPixel, 16);
     assert.equal(baseline.stages.length, 5);
     for (const id of CANONICAL)
@@ -391,7 +408,8 @@ export async function verifyQueryDepthEvidence(read) {
       : get('baseline-' + stage.id + '.wgsl');
     assert.ok(bytes.length > 0);
     const actual = get('candidate-' + stage.id + '.wgsl');
-    if (initialization) verifyInitializationShader(stage.id, actual, bytes, storage);
+    if (initialization) verifyInitializationShader(stage.id,
+      segment && SEGMENT_BODY_IDS.includes(stage.id) ? Buffer.from(stripLocalSegmentInserts(actual.toString())) : actual, bytes, storage);
     else assert.deepEqual(actual, bytes, 'Shader changed: ' + stage.id);
     candidateSources[stage.id] = actual.toString();
     shaderHashes[stage.id] = sha(actual);
@@ -509,6 +527,14 @@ export async function verifyQueryDepthEvidence(read) {
     return { ...profile, totalMs };
   });
   let lineRead = read;
+  let segmentProbe = null;
+  if (segment) {
+    const inherited = await phaseEvidence();
+    segmentProbe = verifyLocalSegmentProbe(get,inherited('probe/candidate-directShadowBody.wgsl').toString(),candidateSources.directShadowBody);
+    for (const id of ['directShadowPrepare','directShadowCharacter','directShadowReduce','directLighting'])
+      assert.equal(candidateSources[id],inherited('probe/candidate-'+id+'.wgsl').toString());
+    lineRead = key => inherited(key);
+  }
   if (storage && !phase) {
     const inherited = await inheritedLocalEvidence();
     const localStages = candidate.stageCatalog.filter(stage => stage.id.startsWith('directShadow') || stage.id === 'directLighting');
@@ -520,6 +546,8 @@ export async function verifyQueryDepthEvidence(read) {
   }
   const line = await verifyLineEvidence(lineRead, demand ? policy : null, previousDemand, phase);
   return { variant: report.variant, records: 56, canonicalSha256: ORIGINAL_SHA, shaderHashes, line,
+    ...(segment ? {segmentProbe,inheritedLocalEvidenceSha256:PHASE_SHA,
+      localEvidenceScope:'Inherited phase line32 protocol baseline; changed relief body separately executed in full headlamp graph and real-relief segment matrix, not new line-frame GPU proof'} : {}),
     ...(storage && !phase ? {inheritedLocalEvidenceSha256:INHERITED_LOCAL_SHA,
       localEvidenceScope:'Inherited A-pass line32 GPU evidence; five captured full-frame local kernels byte-exact, not a new line GPU execution'} : {}),
     ...(initialization ? {previousDemandSha256:DEMAND_SHA, baselineSchedule:CANONICAL} : {}),
