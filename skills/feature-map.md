@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Bright presentation: docs/bright-source-presentation-2026-11-10.md. Sharedblit
+bounds F16 beforeAA/cubic; controlledinfiniteinput darkring removed,12validGPU
+framesexact. User4173Sun/lamps and daytime stars need ordinaryview acceptance.
+
 Secondary-origin shared host: docs/secondary-origin-host-2026-11-10.md.
 Common pruned graph module feeds strict opt-in browser banks and isolated native
 exports; same ABI/stages, ordinary defaultsOFF. Actual twoexportsourcecomparison

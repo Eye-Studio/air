@@ -1,0 +1,18 @@
+{
+  "finiteFramesIdentical": 12,
+  "beforeInvalidDarkPixels": [
+    1216,
+    1118,
+    0,
+    94
+  ],
+  "afterInvalidDarkPixels": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "scope": "Actual presentation-only neutral source proof; deliberate nonfinite input is NOT user-scene HDR diagnosis or DOF/whole-frame acceptance",
+  "archiveBytes": 53849,
+  "archiveSha256": "37feea9d70ca22c8016aa24cd19fc8df746146e4da80564e078f980d025eb7a7"
+}

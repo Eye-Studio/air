@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## Bright-Source Presentation Fix And Selected Delivery
+
+Latest docs/bright-source-presentation-2026-11-10.md. Actual sharedblit onD3D12
+reproduced invalidinfiniteinput dotted contour: darkpixels1216/1118/0/94 in
+linear/cubic +/-AA. NewF16presentationbounds beforeAA/cubic makesall0;12finite
+RGBAframesBYTEEXACT. Bothimagesinspected. NotproofuserupstreamHDR is nonfinite.
+OwnedGPU23312failedJSbooleanoverrideharness;26536before/12892afterterminal0,
+allGPU/workerhandlesclosed.18rootfocusedPASSincl42Naga; selected3512tests/
+3470PASS42skip0fail55.767s. NoFPS/nativewindow/Metalclaim.
+Selectedmain f8e99a042 builtclean119.6s; pushedonce. Local4173stricttrustedHTTPS
+verifiesrevision/pages/5bundles/4UIassets, app.731746cb03.js. Distpublishedwithout
+serverrestart, oldassets/bundlesretained. Deploy42857321414 confirmedLIVE; poll
+samejob, thenpublicverify. UserSun/lamps refreshedview pending; daystarsOPEN.
+
 Latestusercrop2026-11-10: dark/dotted Sun contour, possiblylablamps. OPEN.
 Inspected blit reconstruction: already clamps negative-lobe ringing tolocalHDR.
 displayTransfer inblit/ray-finish-tone uses x/(1+x), mapsNaNto0; potential HDR
