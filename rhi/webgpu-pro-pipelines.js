@@ -387,7 +387,7 @@
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if (id === 'direct' && localShadowQueries)
-        graph = window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph);
+        graph = window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(graph,{activeEmitters:true});
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -1057,6 +1057,8 @@
           stages: localShadowQueries
             ? window.EngineDirectShadowQueryBuilder.executionStages(transportGraphs.direct) : directStages,
           label: 'direct',
+          ...(localShadowQueries?{optionalStageIds:['directShadowPrepare','directShadowBody','directShadowCharacter','directShadowReduce'],
+            resolveDispatchMask:demand=>window.EngineDirectShadowQueryBuilder.dispatchMask(transportGraphs.direct,demand)}:{}),
           recordStride: transportGraphs.direct.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlassTransportResources(targetWidth, targetHeight) {

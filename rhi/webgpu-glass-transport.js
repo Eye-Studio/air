@@ -22,6 +22,7 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
+    optionalStageIds = [], resolveDispatchMask = null,
     preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
@@ -32,6 +33,10 @@
       }
       return Object.freeze({ id: stage.id, readonly: stage.readonly, depth });
     });
+    if(!Array.isArray(optionalStageIds)||new Set(optionalStageIds).size!==optionalStageIds.length
+      ||optionalStageIds.some(id=>!schedule.some(stage=>stage.id===id))
+      ||resolveDispatchMask!==null&&typeof resolveDispatchMask!=='function')throw TypeError('Transport mask policy');
+    const optionalIds=new Set(optionalStageIds);
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
@@ -69,6 +74,17 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        let effectiveSchedule=schedule;
+        if(resolveDispatchMask){
+          const mask=resolveDispatchMask(options.sourceDemand);
+          if(!Array.isArray(mask)||mask.length!==schedule.length)throw TypeError('Complete transport mask required');
+          const admitted=schedule.map((stage,i)=>{
+            if(!Object.hasOwn(mask,i)||typeof mask[i]!=='boolean'||!mask[i]&&!optionalIds.has(stage.id))
+              throw TypeError('Only optional transport occurrences may be masked');
+            return mask[i];
+          });
+          effectiveSchedule=schedule.filter((_,i)=>admitted[i]);
+        }
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -78,7 +94,7 @@
             || Array.from(depths).some(depth => !Number.isSafeInteger(depth) || depth < 1 || depth > maxDepth))
             throw TypeError('Invalid transport indirect depth banks');
           // Each stage retains its real Z depth. Unprepared banks fall back.
-          if (schedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
+          if (effectiveSchedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
         }
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
@@ -87,7 +103,7 @@
         let boundOffset;
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
-        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
+        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of effectiveSchedule) {
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {

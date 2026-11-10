@@ -21,7 +21,8 @@
     return source.replace(before, after);
   }
 
-  function createShadowQueryDirectTransport(graph, { queryDispatch = 'lanes' } = {}) {
+  function createShadowQueryDirectTransport(graph, { queryDispatch = 'lanes', activeEmitters = false } = {}) {
+    if(typeof activeEmitters!=='boolean')throw TypeError('Active emitter scheduling must be boolean');
     if(!['lanes','pixel'].includes(queryDispatch))throw TypeError('Shadow query dispatch must be lanes or pixel');
     const selector = window.EngineWgslModuleSelector;
     const range = selector?.functionRange;
@@ -32,6 +33,7 @@
     const source = graph.files['direct-lighting.wgsl'];
     const lineLighting = source.includes('fn lineLightIrradiance(');
     const emitters = lineLighting ? 9 : 1;
+    const emitterLimit = activeEmitters ? 'directShadowEmitterCount()' : `${emitters}u`;
     const declaration = `struct DirectShadowSample {
   origin: vec3f, state: u32,
   direction: vec3f, distance: f32,
@@ -47,6 +49,11 @@ struct DirectCompactPixel {
     if (!struct) throw Error('Direct compact declaration missing');
     const rewritten = Object.fromEntries(Object.entries(graph.files).map(([file, code]) =>
       [file, once(code, struct, declaration)]));
+    if(activeEmitters)for(const file of Object.keys(rewritten)){
+      if(lineLighting&&!rewritten[file].includes('fn lineLightCount('))
+        rewritten[file]+='\n'+range(source,'lineLightCount').text+'\n';
+      rewritten[file]+=`\nfn directShadowEmitterCount()->u32 { return ${lineLighting?'1u + u32(clamp(lineLightCount(), 0, 8))':'1u'}; }\n`;
+    }
     rewritten['direct-prepare.wgsl'] = once(rewritten['direct-prepare.wgsl'],
       'DirectCompactPixel(color, 1.0)',
       'DirectCompactPixel(color, 1.0, 0u, 1.0, 0u, 0u, array<f32, 9>(), 0u, array<DirectShadowSample, 5>())');
@@ -145,7 +152,7 @@ fn directShadowStore(index:u32, lane:u32, pos:vec3f, normal:vec3f, lightPos:vec3
   directStageRecords[recordIndex].factor = 1.0;
   directStageRecords[recordIndex].sampleCount = 0u;
   for (var i = 0u; i < 5u; i++) { directStageRecords[recordIndex].samples[i] = DirectShadowSample(); }
-  if (emitter >= ${emitters}u) { directStageRecords[recordIndex].queryError = 1u; return; }
+  if (emitter >= ${emitterLimit}) { directStageRecords[recordIndex].queryError = 1u; return; }
 ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directStageRecords[recordIndex].queryError = 1u; return; }\n' : ''}
 ` + load + `  if (hit.t < 0.0 || hit.isRing > 0.5 || hit.emission > 0.001 || u.flags0.y < 0.5) { return; }
 ` + headProducer + lineProducer + '}';
@@ -179,7 +186,7 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
       body=groupSamples(body,2);character=groupSamples(character,3);
     }
     const reduce = guard + `  let emitter = directStageRecords[recordIndex].emitter;
-  if (emitter >= ${emitters}u) { directStageRecords[recordIndex].queryError = 1u; return; }
+  if (emitter >= ${emitterLimit}) { directStageRecords[recordIndex].queryError = 1u; return; }
   let count = directStageRecords[recordIndex].sampleCount;
   var visibility = directStageRecords[recordIndex].factor;
   if (directStageRecords[recordIndex].preparedEmitter != emitter + 1u || count > 5u) {
@@ -219,7 +226,7 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     lighting = once(lighting, originalMain, once(originalMain,
       '  directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);',
       `  directShadowRecord = recordIndex;
-  if (directStageRecords[recordIndex].emitter != ${emitters}u || directStageRecords[recordIndex].queryError != 0u) {
+  if (directStageRecords[recordIndex].emitter != ${emitterLimit} || directStageRecords[recordIndex].queryError != 0u) {
     directStageRecords[recordIndex].color = vec3f(0.0); return;
   }
   directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);`));
@@ -254,6 +261,7 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
     ] };
     return { ...graph, files, manifest: { ...graph.manifest, bytesPerPixel: 240,
       recordType: 'DirectCompactPixel', shadowQueries: { version: 1, emitters, samples: 5,
+        ...(activeEmitters?{activeEmitters:true}:{}),
         ...(queryDispatch==='pixel'?{dispatch:'pixel'}:{}),
         sampleStride: 32, visibilityOffset: 32, samplesOffset: 80, errorOffset: 28 },
       layouts: {...graph.manifest.layouts,DirectShadowSample:sampleLayout,DirectCompactPixel:pixelLayout},
@@ -264,5 +272,16 @@ ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directSt
       execution: 'Tile-major prepare; per-emitter producer -> body -> character -> body -> reduce; local -> solar visibility -> solar color -> compose. Immutable scene/view; five reusable query lanes.',
     } };
   }
-  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages };
+  function dispatchMask(graph, demand) {
+    const queries=graph?.manifest?.shadowQueries;
+    if(queries?.activeEmitters!==true||![1,9].includes(queries.emitters))throw Error('Active emitter graph required');
+    const raw=demand?.lineCount;
+    const count=Math.trunc(Math.fround(Math.fround(raw)+.5));
+    if(!Number.isFinite(raw)||count<0||count>8||queries.emitters===1&&count!==0)
+      throw RangeError('Packed local light count');
+    const stages=executionStages(graph),active=1+count;
+    if(stages.length!==5+queries.emitters*5)throw Error('Active emitter schedule changed');
+    return stages.map((_,i)=>i===0||i>queries.emitters*5||Math.floor((i-1)/5)<active);
+  }
+  window.EngineDirectShadowQueryBuilder = { createShadowQueryDirectTransport, getStageCatalog, executionStages, dispatchMask };
 })();

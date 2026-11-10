@@ -438,7 +438,7 @@
           if (passId === 'direct') {
             directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
-              viewWidth, viewHeight, currentViewSlot);
+              viewWidth, viewHeight, currentViewSlot,{sourceDemand:proPassOptions.directSourceDemand});
             continue;
           }
           if (passId === 'glass') {
