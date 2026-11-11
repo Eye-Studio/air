@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Portable Specularflags: guardedunusedwaterSurface17 removal onlyinQuery/Local,
+owner-local WeakMapscene groups preserveeye/relief snapshots; genericoptional
+scene resolver. docs/rocket-specular-portable-flags-2026-11-11.md owns actualv7
+device8,60canonicalRGBAexact andall10median/P95PASS. OFF; no browser3FPSfix or
+character/positiveocclusion/nativequalification. Historicalv6failure follows.
+
 External Specularflags: ray-specular-shadow-batch-builder.js nowkeeps384B and
 fourcanonicalpipelineidentities, isolatedRHI onlyQuery/Localextraarena. Actual
 external-v6-layout-rejected failed9buffersvsdevice8; no FPSresult/promotion.

@@ -8,17 +8,18 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
-- Current external flags candidate OFF/FAILED GPU layout validation, not P95.
-  docs/rocket-specular-external-flags-2026-11-11.md owns the new contract/evidence.
-  Pure384B+external180B preserves four canonical sources AND pipeline cache
-  objects. But actual owner25992 terminal1/no deadline293.671s: scene7+records1
-  +flags1=9storage buffers vs enabled8 (adapter16 is not enabled16). No candidate
-  timing cohort. All124resources destroyed/0live, no usertabs touched. Failure
-  archived external-v6-layout-rejected; original captures remain immutable.
-  Host now rejects before layouts/compilation; QA rejects an implicit device
-  limit request. Do NOT repeat unchanged or silently escalate limits. Next
-  portable binding reduction, or explicit separately qualified higher-limit tier.
-  22focused tests PASS incl12Naga modules; fullsuite result recorded in newdoc.
+- Current portable externalflags candidate OFF, narrow GPU gate nowPASS.
+  docs/rocket-specular-portable-flags-2026-11-11.md owns methods/evidence/limits.
+  GuardedunusedwaterSurface17 omission inQuery/Local +owner-local per-viewscene
+  mappingfits6+2=8storagebuffers. Fourcanonicalpipelineidentities unchanged.
+  Actualowner10672 terminal0/no deadline458.087s, device8/adapter16,6ABBAAB
+  cohorts/84samplesperrole/state,60independentcanonicalRGBAexact, ALL10median
+  ANDP95<=1.05 (worst+1.98%/+2.46%). Nooverall speedup/browser3FPSclaim.
+  196resourcesdestroyed/0live,logicalpeak1062067072B != VRAM, cache16/13hits/0pending.
+  25focusedPASS incl24Naga; full3666/3586PASS/80skip/0fail. NoownedGPUjobsremain.
+  Historicalexternal-v6-layout-rejected retained:9vs8failure/all124destroyed.
+  No unchangedretry/limit escalation/promotion. Nextpositivequery-occlusion and
+  character-present witnesses, actualbrowserhost attribution/native remainOPEN.
 
 - Previous inline Specular candidate OFF/not promoted. Rootbatchbuilder332a2a94c and
   isolatedhosta3bb19328 on codex/specular-local-shadow-queries:6stages/576B/
@@ -35,7 +36,7 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   58pass inclNaga/rawcapture. Noownedjobs/workersremain; nofrontend/nativebuild.
   docs/rocket-specular-shadow-batch-2026-11-11.md owns latestreceipt. Old V4
   streamedhard8+9.82% is history, not nexttarget. ActualframeABI124words.
-  Itmotivatedtheexternalarenavariant above, nowblockedbyenabledbindingbudget.
+  Itmotivatedexternalarenav1; portablev2above nowclosesitsbindingbudgetfailure.
   Keepallstate5% and character/positiveocclusion/browser/native gates open.
 
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764

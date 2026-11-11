@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Portable external flags: ../../docs/rocket-specular-portable-flags-2026-11-11.md.
+Dry Query/Local remove guarded UNUSED waterSurface binding17 and use owner-local
+per-view reduced scene groups:6scene+2transport buffers=standard8. Four canonical
+stages retain byte-identical source/layout/cache objects. Actual portable-v7
+device8/adapter16,60canonicalRGBAexact, all10median/P95 gatesPASS; OFF pending
+positive-occlusion/character/browser/native gates. Never silently raise limits.
+
 External shadow flags: ../../docs/rocket-specular-external-flags-2026-11-11.md.
 Canonical384B/four unchanged cached pipelines are source-tested, but actual
 GPU rejected seven scene buffers+records+flags=9 against enabled device8.

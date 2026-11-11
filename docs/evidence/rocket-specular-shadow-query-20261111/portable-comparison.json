@@ -1,0 +1,931 @@
+{
+  "states": [
+    {
+      "index": 0,
+      "case": [
+        8,
+        0,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 72.810496,
+        "p95Ms": 75.104256,
+        "totalMs": 6132.858880000001
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 74.186752,
+        "p95Ms": 76.873728,
+        "totalMs": 6265.372671999999
+      },
+      "medianRatio": 1.0189018901890188,
+      "p95Ratio": 1.0235602094240837,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.2889999999897555,
+        "p95Ms": 1.6856000000261702,
+        "totalMs": 111.73440000001574
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.3906000000424683,
+        "p95Ms": 1.944199999968987,
+        "totalMs": 122.93800000031479
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.57056,
+            "totalMs": 401.4079999999999
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 401.0803199999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 65.011712,
+            "p95Ms": 67.1744,
+            "totalMs": 5474.287616
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 65.20832,
+            "p95Ms": 67.436544,
+            "totalMs": 5500.5020159999995
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 57.80275200000011
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.900544,
+            "p95Ms": 2.228224,
+            "totalMs": 164.03660799999997
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.359296,
+            "totalMs": 169.86931200000024
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.359296,
+            "totalMs": 169.73824000000022
+          }
+        }
+      }
+    },
+    {
+      "index": 1,
+      "case": [
+        0,
+        0,
+        0
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 8.912896,
+        "p95Ms": 10.092544,
+        "totalMs": 762.5113600000005
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 8.84736,
+        "p95Ms": 9.633792,
+        "totalMs": 752.2222079999996
+      },
+      "medianRatio": 0.9926470588235294,
+      "p95Ratio": 0.9545454545454545,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 0.958600000012666,
+        "p95Ms": 1.4516999999759719,
+        "totalMs": 86.04849999997532
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 0.9452000000164844,
+        "p95Ms": 1.4503999999724329,
+        "totalMs": 84.87059999996563
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.111808,
+            "totalMs": 397.4758399999997
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 4.980736,
+            "totalMs": 397.5413759999998
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.245184,
+            "p95Ms": 1.769472,
+            "totalMs": 107.28243199999991
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.245184,
+            "p95Ms": 1.507328,
+            "totalMs": 104.39884799999993
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 59.04793600000011
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.65536,
+            "totalMs": 53.73952000000007
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.29376,
+            "totalMs": 168.82073600000027
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.031616,
+            "totalMs": 167.44448000000025
+          }
+        }
+      }
+    },
+    {
+      "index": 2,
+      "case": [
+        4,
+        0,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 43.712512,
+        "p95Ms": 46.137344,
+        "totalMs": 3702.652928000003
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 44.2368,
+        "p95Ms": 45.940736,
+        "totalMs": 3746.430976
+      },
+      "medianRatio": 1.0119940029985008,
+      "p95Ratio": 0.9957386363636365,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.2656999999890104,
+        "p95Ms": 1.5883000000030734,
+        "totalMs": 109.66059999994468
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.3479999999981374,
+        "p95Ms": 1.5654000000213273,
+        "totalMs": 113.3707000000868
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 403.1119359999999
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.373952,
+            "totalMs": 401.34246399999984
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 35.71712,
+            "p95Ms": 37.486592,
+            "totalMs": 3039.3630720000015
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 35.782656,
+            "p95Ms": 36.896768,
+            "totalMs": 3027.6976639999993
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.720896,
+            "p95Ms": 0.917504,
+            "totalMs": 59.2445440000001
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.376256,
+            "p95Ms": 1.703936,
+            "totalMs": 119.07891199999995
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.424832,
+            "totalMs": 170.91788800000026
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.228224,
+            "totalMs": 169.73824000000022
+          }
+        }
+      }
+    },
+    {
+      "index": 3,
+      "case": [
+        8,
+        3,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 16.908288,
+        "p95Ms": 17.956864,
+        "totalMs": 1438.908416
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 17.03936,
+        "p95Ms": 18.153472,
+        "totalMs": 1457.52064
+      },
+      "medianRatio": 1.0077519379844961,
+      "p95Ratio": 1.010948905109489,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 0.9905000000144355,
+        "p95Ms": 1.4015000000363216,
+        "totalMs": 88.36640000029001
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.1306999999796972,
+        "p95Ms": 1.6429999999818392,
+        "totalMs": 100.9064999994589
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.24288,
+            "totalMs": 398.00012799999985
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 4.980736,
+            "totalMs": 397.1481599999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 9.17504,
+            "p95Ms": 9.895936,
+            "totalMs": 783.6794880000001
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 9.17504,
+            "p95Ms": 9.8304,
+            "totalMs": 785.3178879999999
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.720896,
+            "p95Ms": 0.720896,
+            "totalMs": 59.637760000000114
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 0.851968,
+            "p95Ms": 1.114112,
+            "totalMs": 74.64550399999996
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.29376,
+            "totalMs": 168.95180800000023
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.29376,
+            "totalMs": 170.19699200000025
+          }
+        }
+      }
+    },
+    {
+      "index": 4,
+      "case": [
+        0,
+        3,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 16.252928,
+        "p95Ms": 17.235968,
+        "totalMs": 1380.9745920000012
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 16.449536,
+        "p95Ms": 17.432576,
+        "totalMs": 1394.8026880000007
+      },
+      "medianRatio": 1.0120967741935483,
+      "p95Ratio": 1.0114068441064639,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 0.9790999999968335,
+        "p95Ms": 1.418999999994412,
+        "totalMs": 90.1416999999783
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.115300000004936,
+        "p95Ms": 1.547000000020489,
+        "totalMs": 100.26040000031935
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.308416,
+            "totalMs": 399.83513599999986
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.308416,
+            "totalMs": 398.3278079999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 8.585216,
+            "p95Ms": 8.912896,
+            "totalMs": 723.9106559999994
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 8.585216,
+            "p95Ms": 9.109504,
+            "totalMs": 724.500479999999
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 58.392576000000105
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 0.851968,
+            "p95Ms": 0.917504,
+            "totalMs": 73.00710399999997
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.228224,
+            "totalMs": 169.8693120000002
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.359296,
+            "totalMs": 169.80377600000017
+          }
+        }
+      }
+    },
+    {
+      "index": 5,
+      "case": [
+        4,
+        1,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 65.20832,
+        "p95Ms": 67.043328,
+        "totalMs": 5498.404864
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 66.19136,
+        "p95Ms": 68.091904,
+        "totalMs": 5578.555392000003
+      },
+      "medianRatio": 1.015075376884422,
+      "p95Ratio": 1.0156402737047898,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.2669999999925494,
+        "p95Ms": 1.5410000000265427,
+        "totalMs": 111.17390000016894
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.381200000003446,
+        "p95Ms": 1.6350000000093132,
+        "totalMs": 117.87630000017816
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.046272,
+            "totalMs": 396.2961919999999
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 400.4249599999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 57.344,
+            "p95Ms": 59.31008,
+            "totalMs": 4846.321663999997
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 57.67168,
+            "p95Ms": 59.441152,
+            "totalMs": 4859.494399999996
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.720896,
+            "p95Ms": 0.720896,
+            "totalMs": 58.458112000000106
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.376256,
+            "p95Ms": 1.441792,
+            "totalMs": 117.70265599999993
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.031616,
+            "totalMs": 167.70662400000023
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.424832,
+            "totalMs": 171.50771200000025
+          }
+        }
+      }
+    },
+    {
+      "index": 6,
+      "case": [
+        8,
+        0,
+        25
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 72.941568,
+        "p95Ms": 74.645504,
+        "totalMs": 6141.181952000003
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 74.38336,
+        "p95Ms": 76.480512,
+        "totalMs": 6267.863039999999
+      },
+      "medianRatio": 1.0197663971248876,
+      "p95Ratio": 1.0245829675153644,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.2875000000349246,
+        "p95Ms": 1.5401000000420026,
+        "totalMs": 110.17580000020098
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.3963000000221655,
+        "p95Ms": 1.741199999989476,
+        "totalMs": 121.03019999997923
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.373952,
+            "totalMs": 400.6215679999998
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 400.9492479999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 65.142784,
+            "p95Ms": 66.387968,
+            "totalMs": 5484.183552
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 65.273856,
+            "p95Ms": 67.305472,
+            "totalMs": 5501.091840000001
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.720896,
+            "p95Ms": 0.917504,
+            "totalMs": 59.76883200000011
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.900544,
+            "p95Ms": 2.097152,
+            "totalMs": 164.10214399999992
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.031616,
+            "totalMs": 167.90323200000026
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.424832,
+            "totalMs": 172.3596800000002
+          }
+        }
+      }
+    },
+    {
+      "index": 7,
+      "case": [
+        4,
+        2,
+        0
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 122.814464,
+        "p95Ms": 125.82912,
+        "totalMs": 10351.017983999998
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 123.666432,
+        "p95Ms": 126.418944,
+        "totalMs": 10416.553984000002
+      },
+      "medianRatio": 1.0069370330843117,
+      "p95Ratio": 1.0046875,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.323499999998603,
+        "p95Ms": 1.5751000000163913,
+        "totalMs": 114.6867999996175
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.4623999999603257,
+        "p95Ms": 1.7835000000195578,
+        "totalMs": 125.00009999988833
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.373952,
+            "totalMs": 399.0487039999999
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.177344,
+            "totalMs": 398.2622719999998
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 115.081216,
+            "p95Ms": 117.440512,
+            "totalMs": 9693.822976000003
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 115.081216,
+            "p95Ms": 117.899264,
+            "totalMs": 9698.213888
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 58.39257600000012
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.376256,
+            "p95Ms": 1.703936,
+            "totalMs": 118.94783999999996
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.29376,
+            "totalMs": 170.13145600000016
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.424832,
+            "totalMs": 171.3766400000002
+          }
+        }
+      }
+    },
+    {
+      "index": 8,
+      "case": [
+        4,
+        2.5,
+        0
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 122.355712,
+        "p95Ms": 124.780544,
+        "totalMs": 10305.863679999995
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 123.338752,
+        "p95Ms": 125.50144,
+        "totalMs": 10369.302527999998
+      },
+      "medianRatio": 1.0080342795929298,
+      "p95Ratio": 1.0057773109243697,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 1.3277000000234693,
+        "p95Ms": 1.6212999999988824,
+        "totalMs": 114.89959999994608
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 1.4233000000240281,
+        "p95Ms": 1.761400000017602,
+        "totalMs": 124.19019999989541
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 399.6385279999997
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.505024,
+            "totalMs": 400.81817599999977
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 114.688,
+            "p95Ms": 116.523008,
+            "totalMs": 9649.192960000004
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 115.01568,
+            "p95Ms": 116.457472,
+            "totalMs": 9651.355648
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 58.9824000000001
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.376256,
+            "p95Ms": 1.441792,
+            "totalMs": 118.42355199999996
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.228224,
+            "totalMs": 168.5585920000003
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.359296,
+            "totalMs": 169.01734400000024
+          }
+        }
+      }
+    },
+    {
+      "index": 9,
+      "case": [
+        4,
+        2.75,
+        0
+      ],
+      "reference": {
+        "calls": 84,
+        "medianMs": 9.895936,
+        "p95Ms": 10.878976,
+        "totalMs": 839.9749120000006
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 9.8304,
+        "p95Ms": 10.81344,
+        "totalMs": 834.3388160000009
+      },
+      "medianRatio": 0.9933774834437085,
+      "p95Ratio": 0.9939759036144579,
+      "cpuReference": {
+        "calls": 84,
+        "medianMs": 0.8904999999795109,
+        "p95Ms": 1.4400000000023283,
+        "totalMs": 81.26080000016373
+      },
+      "cpuCandidate": {
+        "calls": 84,
+        "medianMs": 0.9456000000354834,
+        "p95Ms": 1.506699999968987,
+        "totalMs": 87.82010000018636
+      },
+      "passes": {
+        "pro-trace": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 4.718592,
+            "totalMs": 394.9199359999997
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 4.653056,
+            "p95Ms": 5.439488,
+            "totalMs": 397.0826239999997
+          }
+        },
+        "direct-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 2.228224,
+            "p95Ms": 2.228224,
+            "totalMs": 188.2849280000002
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 2.228224,
+            "p95Ms": 2.228224,
+            "totalMs": 186.77760000000023
+          }
+        },
+        "specular-tiled-light-transport": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.720896,
+            "totalMs": 57.93382400000011
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 0.65536,
+            "p95Ms": 0.65536,
+            "totalMs": 53.47737600000006
+          }
+        },
+        "pro-atmosphere": {
+          "reference": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.031616,
+            "totalMs": 169.80377600000028
+          },
+          "candidate": {
+            "calls": 84,
+            "medianMs": 1.96608,
+            "p95Ms": 2.031616,
+            "totalMs": 168.0343040000003
+          }
+        }
+      }
+    }
+  ],
+  "specularShadowBatch": true,
+  "specularShadowStorage": "external-f32-v2/384+180/scene-no-water",
+  "activeWitnessPixels": 369754,
+  "gpuWithinFivePercent": true,
+  "promotionAccepted": false,
+  "logicalPeakBytes": 1062067072,
+  "limits": "Same-device retained QA-owner ten-state ABBAAB GPU gate; not browser FPS, character-present, native or whole-product acceptance."
+}

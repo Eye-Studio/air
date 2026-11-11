@@ -1,0 +1,42 @@
+{
+  "candidateRevision": "946b5a826",
+  "focused": {
+    "pass": 25,
+    "skip": 0,
+    "fail": 0
+  },
+  "full": {
+    "total": 3666,
+    "pass": 3586,
+    "skip": 80,
+    "fail": 0
+  },
+  "rootFocused": {
+    "pass": 55,
+    "skip": 0,
+    "fail": 0
+  },
+  "gpuCase": "portable-v7",
+  "gpuPassed": true,
+  "allStateTimingGate": true,
+  "productionPromoted": false,
+  "review": {
+    "scope": "six-file source diff only",
+    "actionableFindings": 0,
+    "independentGpuRerun": false
+  },
+  "logs": {
+    "portable-focused.log.gz": {
+      "bytes": 1335,
+      "sha256": "682087867d66b19dcf7d2458859f6f12b30633ad34ae95d16fc566e54f707159"
+    },
+    "portable-full.log.gz": {
+      "bytes": 116055,
+      "sha256": "b0e9c4ac173b31caf195cf02d4a29e0ad814fd0ed7dec26cb5866a73262b3019"
+    },
+    "portable-root-focused.log.gz": {
+      "bytes": 2628,
+      "sha256": "16ae14d56d979446aca88fc22c701553f81cbc47fd328be79e3a7dd33af56cea"
+    }
+  }
+}

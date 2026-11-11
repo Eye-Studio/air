@@ -1,5 +1,8 @@
 # External Specular Shadow Flags
 
+Historical v1 failure. The [portable v2 successor](rocket-specular-portable-flags-2026-11-11.md)
+removes a guarded unused scene binding and actually passes on enabled limit8.
+
 Default OFF; isolated candidate, not a fix qualification for browser Rocket3FPS.
 Isolated host commit `790605e0d` on `codex/specular-local-shadow-queries`.
 Supersedes the inline576B implementation as a research candidate only. Original

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Portable scene binding contract: ../../docs/rocket-specular-portable-flags-2026-11-11.md.
+Actualportable-v7 explicitly records device8/adapter16 and frozen exclusions[17],
+60independentcanonicalframes/ABBAAB84samples, all10medianANDP95<=1.05,196resources
+destroyed/0live. No-regression gate, not speedup/browser3FPS/character acceptance.
+Retain failedv6, reject relabeling its ABI and never rerun unchanged to seekpass.
+
 External flags: ../../docs/rocket-specular-external-flags-2026-11-11.md.
 Source/Naga/cache tests passed while actual device rejected9storage buffers
 against enabled8. Failed external-v6-layout-rejected capture retains GPUerrors

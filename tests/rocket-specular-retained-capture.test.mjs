@@ -126,3 +126,30 @@ test('external flags retain the real nine-versus-eight layout rejection, not a f
   }
   for(const row of json('probe/source-provenance.json').files)evidence.blob(evidence.archive.sources[row.sha256]);
 });
+
+test('portable v2 runs on enabled eight-buffer device with all ten GPU gates and canonical pixels',()=>{
+  const own=evidence.archive.cases['portable-v7'].files,read=path=>evidence.blob(own[path]);
+  const json=path=>JSON.parse(read(path)),owner=json('owner.json');
+  assert.equal(owner.pid,10672);assert.equal(owner.passed,true);assert.equal(owner.code,0);
+  assert.equal(owner.deadlineExpired,false);assert.equal(owner.elapsedMs,458087.0317);
+  const report=json('probe/specular-retained-pair.json'),settings=json('probe/input-settings.json');
+  assert.deepEqual(report.specularStorageLimits,{adapter:16,device:8});
+  const images=Object.fromEntries(report.cohorts.flatMap(cohort=>cohort.states.map(state=>
+    [state.image.name,read('probe/'+state.image.name+'.rgba')])));
+  const input=()=>({report:structuredClone(report),settings:structuredClone(settings),images,cleanup:json('probe/retained-cleanup.json')});
+  const result=validateRocketSpecularRetainedPair(input());
+  assert.deepEqual(result,JSON.parse(readFileSync(new URL('../docs/evidence/rocket-specular-shadow-query-20261111/portable-comparison.json',import.meta.url))));
+  assert.equal(result.gpuWithinFivePercent,true);assert.equal(result.promotionAccepted,false);
+  assert.ok(result.states.every(state=>state.medianRatio<=1.05&&state.p95Ratio<=1.05));
+  const canonical=evidence.archive.cases['canonical-light-reference'].files;
+  for(const cohort of report.cohorts)for(const state of cohort.states){
+    assert.ok(images[state.image.name].equals(PNG.sync.read(read('probe/'+state.image.name+'.png')).data));
+    assert.ok(images[state.image.name].equals(evidence.blob(canonical['probe/specular-light-'+state.index+'.rgba'])));
+  }
+  for(const change of [x=>{x.report.specularStorageLimits.device=9;},
+    x=>{x.settings.specularShadowResourceContract.excludedSceneBindings=[];},
+    x=>{x.report.specularShadowStorage='external-f32-v1/384+180';}]){
+    const value=input();change(value);assert.throws(()=>validateRocketSpecularRetainedPair(value));
+  }
+  for(const row of json('probe/source-provenance.json').files)evidence.blob(evidence.archive.sources[row.sha256]);
+});

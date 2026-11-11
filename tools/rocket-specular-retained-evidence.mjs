@@ -19,7 +19,8 @@ function checkBudget(budget){
 export function validateRocketSpecularRetainedPair({report,cleanup,settings,images}){
   const cases=getRocketSpecularLightCases();
   const batch=settings.specularShadowBatch===true;
-  const external=settings.specularShadowStorage==='external-f32-v1/384+180';
+  const portable=settings.specularShadowStorage==='external-f32-v2/384+180/scene-no-water';
+  const external=portable||settings.specularShadowStorage==='external-f32-v1/384+180';
   if(settings.specularShadowStorage!==undefined){
     assert.equal(external,true,'Known external flag ABI required');assert.equal(batch,true);
     assert.equal(report.specularShadowStorage,settings.specularShadowStorage);
@@ -29,6 +30,11 @@ export function validateRocketSpecularRetainedPair({report,cleanup,settings,imag
     assert.equal(contract.flagStride,180);assert.equal(contract.flagLanesPerRecord,45);
     assert.equal(contract.group,2);assert.equal(contract.binding,2);assert.equal(contract.defaultEnabled,false);
     assert.deepEqual(contract.stages,['specularShadowQuery','specularLighting']);
+    if(portable){
+      assert.deepEqual(contract.excludedSceneBindings,[17]);
+      assert.equal(report.specularStorageLimits.device,8,'Actual enabled standard device limit required');
+      assert.ok(Number.isInteger(report.specularStorageLimits.adapter)&&report.specularStorageLimits.adapter>=8);
+    }
   }else assert.equal(report.specularShadowStorage,undefined,'External flags require explicit input ABI');
   if(batch)assert.equal(report.specularShadowBatch,true,'Explicit batch report required');
   else assert.notEqual(report.specularShadowBatch,true,'Batch requires its own source/layout admission');

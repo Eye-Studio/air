@@ -159,8 +159,8 @@ async function run(dawn,destination,sourceRoot,origin){
     const gpuPort={getPreferredCanvasFormat:()=>'rgba8unorm',requestAdapter:async()=>({
       features:adapter.features,limits:adapter.limits,info:adapter.info,
       async requestDevice(desc){
-        if(specularShadowBatch)assert.ok((desc.requiredLimits?.maxStorageBuffersPerShaderStage??8)>=9,
-          'External flag capture requires an explicit >=9 storage-buffer device contract; no implicit limit escalation');
+        if(specularShadowBatch)assert.equal(desc.requiredLimits?.maxStorageBuffersPerShaderStage??8,8,
+          'Portable external flag capture must retain the standard eight-buffer device contract');
         if(specularRetainedPair&&device){
           assert.equal(JSON.stringify(desc),deviceDescriptor,'Identical shared-device feature/limit request');
           borrowedDeviceReturns++;return device;
@@ -245,11 +245,12 @@ async function run(dawn,destination,sourceRoot,origin){
     selector=host.window.EngineWgslModuleSelector;
     const specularShadowResourceContract=specularShadowBatch
       ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
-    const specularShadowStorage=specularShadowBatch?'external-f32-v1/384+180':null;
+    const specularShadowStorage=specularShadowBatch?'external-f32-v2/384+180/scene-no-water':null;
     if(specularShadowBatch){
       assert.equal(specularShadowResourceContract.storage,'external-f32');
       assert.equal(specularShadowResourceContract.recordStride,384);
       assert.equal(specularShadowResourceContract.flagStride,180);
+      assert.deepEqual(Array.from(specularShadowResourceContract.excludedSceneBindings),[17]);
     }
     if(specularRetainedPair){
       retainedPipelineCache=host.window.EngineWebGPUPipelineCache.create();
@@ -569,6 +570,8 @@ async function run(dawn,destination,sourceRoot,origin){
         }
         if(specularRetainedPair)await save('specular-retained-pair.json',{schema:1,diagnosticOnly:true,sequence,cases,packet,cohorts,
           ...(specularShadowBatch?{specularShadowBatch:true,specularShadowStorage,specularShadowResourceContract}:{}),
+          ...(specularShadowBatch?{specularStorageLimits:{adapter:adapter.limits.maxStorageBuffersPerShaderStage,
+            device:rawDevice.limits.maxStorageBuffersPerShaderStage}}:{}),
           device:{physicalDeviceRequests,borrowedDeviceReturns},lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),
           cache:retainedPipelineCache.snapshot(device),errors,diagnostics,
           scope:'Same-device retained QA owners, ABBAAB ten-state frozen pair-field RHI; not ordinary browser FPS or character validation.'});
