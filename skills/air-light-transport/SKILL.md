@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Affine ray bounds: ../../docs/affine-relief-envelope-2026-11-12.md. New CPU
+affine-ray-vertical-envelope retains common t before boxification. Include
+rho*(D+E), notrho*D; construction16/dot32events, explicitdirection*time and
+up*unweighteddisplacement FTZ, outwardF32t endpoints. Normalization unchanged.
+Radial/composed affineVertical=false default; heightPolynomial=false enables
+reviewed64event signed[-.25,1.25]composition only experimentally.35tests,
+12305retainedRTXaltitudes enclosed,9575fields/577newcontexts; all273raysstill
+UNKNOWN. Nextcamera supportboundary and atan2zero domains; no capcut/weightclamp
+or unknown-as-miss. CPUmodel/retainedGPUvalues are NOT newGPU/runtimeFPSproof.
+
 Opaque actor CPU policy: ../../docs/opaque-actor-envelope-2026-11-11.md. Existing
 composed builder option opaqueActorElision defaultsfalse. Model ONLY elided
 shader's earlyreturn when entiresegment actorweight[1,1] and mask[0,0]; same

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {verifyRadialAltitude} from '../tools/radial-altitude-evidence.mjs';
 
@@ -16,7 +17,10 @@ test('actual RTX radial heights enclose with original uploaded UBO and whole can
   assert.equal(evidence.manifest.sha256,'9bc4b206ca7d05e910ad937ce41664ed53f1d09659b48c10bce4751207bf93ea');
   assert.equal(upstream.manifest.sha256,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');
   assert.deepEqual(verifyRadialAltitude(read,options),evidence.manifest.result);
-  for(const name of ['radial-altitude-envelope.mjs','f32-coordinate-interval.mjs','height-envelope.mjs'])
+  // Original capture predates the OFF-by-default affine vertical option.
+  assert.equal(createHash('sha256').update(read('probe/radial-altitude-envelope.mjs')).digest('hex'),
+    'dd1ca24359e49486655c29dcf021ebb8f4e92649701b1ec9e347fe9d7415ad15');
+  for(const name of ['f32-coordinate-interval.mjs','height-envelope.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
   for(const name of ['radial-altitude-probe.mjs','radial-altitude-gpu.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../tools/'+name,import.meta.url))));

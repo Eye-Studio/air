@@ -6,6 +6,7 @@ import {boundPointGridValues} from './point-grid-value-envelope.mjs';
 import {boundPointActorMask} from './point-actor-mask-envelope.mjs';
 import {boundRadialAltitude} from './radial-altitude-envelope.mjs';
 import {boundHeightF32Envelope} from './height-f32-envelope.mjs';
+import {boundHeightPolynomial} from './height-polynomial-envelope.mjs';
 import {sub} from './f32-coordinate-interval.mjs';
 
 const unknown=reason=>Object.freeze({status:'unknown',reason,gpuCertified:false});
@@ -19,8 +20,10 @@ const range=b=>[b.min,b.max];
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false}={}){
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
+  if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
+  if(typeof heightPolynomial!=='boolean')throw TypeError('Height polynomial policy must be boolean');
   const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
   const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
   const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
@@ -31,8 +34,10 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false}={}
   const grids=Object.fromEntries(pointNames.map(n=>[n,planet.getGrid(n)]));
   return Object.freeze({version:planet.version,gpuCertified:false,
     fieldPolicy:opaqueActorElision?'point-pair-exact-one-elision':'canonical-height-polynomial',
+    altitudePolicy:affineVertical?'affine-ray-vertical':'component-intervals',
+    compositionPolicy:heightPolynomial?'bounded-height-polynomial':'linear-height-f32-64ops-v1',
     querySegment(args){
-      const altitude=boundRadialAltitude(args);if(altitude.status==='unknown')return unknown(altitude.reason);
+      const altitude=boundRadialAltitude({...args,affineVertical});if(altitude.status==='unknown')return unknown(altitude.reason);
       if(opaqueActorElision&&frames.actor){
         const frame=frames.actor,coordinate=boundPointRayCoordinates({...args,frame});
         const actor=boundPointGridValues({grid:grids.actor,coordinates:coordinate,blendCells:frame[15]});
@@ -54,15 +59,15 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false}={}
       for(const name of pointNames){
         const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame});
         const value=boundPointGridValues({grid:grids[name],coordinates:coordinate,blendCells:frame[15]});
-        if(value.status==='unknown'||!value.compositionAdmissible)return unknown(`${name}: ${value.reason??'weight outside composition domain'}`);
+        if(value.status==='unknown'||!heightPolynomial&&!value.compositionAdmissible)return unknown(`${name}: ${value.reason??'weight outside composition domain'}`);
         points[name]={coordinate,value};nodesVisited+=value.nodesVisited;
       }
       const actor=points.actor?.value??absent,camera=points.camera?.value??absent;
       const mask=planet.version===4?boundPointActorMask({coordinates:points.actor.coordinate,width:frames.actor[7],height:frames.actor[11],moatCells})
         :Object.freeze({status:'bounded',mask:zero,compositionAdmissible:true,gpuCertified:false});
-      if(mask.status==='unknown'||!mask.compositionAdmissible)return unknown(mask.reason??'mask outside composition domain');
+      if(mask.status==='unknown'||!heightPolynomial&&!mask.compositionAdmissible)return unknown(mask.reason??'mask outside composition domain');
       try{
-        const height=boundHeightF32Envelope({parent:parent.height,actor:actor.height,camera:camera.height,
+        const height=(heightPolynomial?boundHeightPolynomial:boundHeightF32Envelope)({parent:parent.height,actor:actor.height,camera:camera.height,
           actorWeight:range(actor.weight),cameraWeight:range(camera.weight),actorMask:range(mask.mask)});
         const field=sub(altitude.altitude,height);
         return Object.freeze({status:'bounded',field,height,parent:parent.height,altitude:altitude.altitude,

@@ -23,7 +23,7 @@ function sum(terms) {
   return total + correction;
 }
 
-/** Unintegrated CPU model of mix(P,A,a)+(C-P)*w*m, NOT clipped weights.
+/** Experimental CPU model of mix(P,A,a)+(C-P)*w*m, NOT clipped weights.
  * Source heights are F32 values enclosed by physical [-12000,12000] intervals;
  * weight intervals enclose actual source values in [-.25,1.25]. F64 endpoints
  * are allowed. All 64 multiaffine corners use compensated F64 term summation.

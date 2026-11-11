@@ -13,8 +13,11 @@ No ownedGPUjobremains. [Seedcompile](local-visibility-loop-2026-11-12.md):
 Direct95.398->37.689s,Specular102.868->36.857s APIwalls,18exactcases/family;
 archivesa28eaa0c/84752fb4. NOT coldstartup/FPS/terrainacceptance.
 
-[Opaque model](opaque-actor-envelope-2026-11-11.md) OFF:821opaque/304newbounds,
-2461defaultcontexts/276outcomesexact;12tests,273raysUNKNOWN/34944queries.
+[Affine model](affine-relief-envelope-2026-11-12.md) OFF:12305retainedRTXaltitudes
+enclosed/2457narrower; signedheightcomposition9575fields/577newcontexts.35tests,
+defaults exact;273raysstillUNKNOWN/34944queries. NEXTcamera supportcrossing and
+atan2zero domains, notcapincrease. Common-t/error cross term+explicitFTZ retained.
+[Opaque model](opaque-actor-envelope-2026-11-11.md):821opaque/304newbounds,OFF.
 [Compile diagnosis](local-light-compile-closure-2026-11-11.md):priorDirect141s/
 Specular154s vs16msmodule; callsiteexpansion inference, not compilerphaseproof.
 
@@ -32,15 +35,12 @@ retry or deployment. Archive18357850B/46843cac retains547artifacts/119blobs;
 cohort1/frame4 with1.6x unchangedoutput, notcompilationproof. NEXT establish
 scheduling/clock/execution cause before changedexperiment; browser/startupOPEN.
 
-[CPU classifier](relief-ray-classifier-2026-11-11.md):26704terminal0/2.584s,
-ALL273rays UNKNOWN at128queries (34944); archive879494B/52255531 fullleafreplay.
-Early longitude-sign gap~100..125m; no unchangedcapincrease/activation. Clipped
-row2 interval~275km differs requestedmaxT1e12 (failedpreflight1980 retained).
-Three controlsblocked/clear/blocked, NOTfirstroot. Next removeparentdependence
-in opaque domains + signedweightmodel, requalifyGPU then retrychangedtraversal.
-[Height polynomial](height-polynomial-envelope-2026-11-11.md) is UNINTEGRATED:
+[CPU classifier](relief-ray-classifier-2026-11-11.md):historical26704terminal0,
+ALL273UNKNOWN/34944queries; archive52255531 fullleafreplay. Clipped275km differs
+requested1e12, preflight1980retained. Notfirstroot/currentpolicyresults above.
+[Height polynomial](height-polynomial-envelope-2026-11-11.md) is CPUopt-in only:
 [-.25,1.25]weights, strengthenedUNWEIGHTED FTZreserve afternewcounterexample,
-7CPUtests only. Old scalar/helper/source/GPUdefaults unchanged.
+Old scalar/helper/source/GPUdefaults unchanged; composeduse/evidence above.
 
 [Composition](composed-relief-envelope-2026-11-11.md):6690enclosed/5615unknown,
 archivecd6938b8 with activeblendcontrols. Unknown577parent+273weight+273mask.

@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Affine segment model: engine/world/affine-ray-vertical-envelope.mjs;
+radial/composed affineVertical optionfalse bydefault, sharedt retained with
+16/32event+explicitFTZ/cross-term reserves. ComposedheightPolynomial also opt-in,
+signed[-.25,1.25]weights neverclipped. docs/affine-relief-envelope-2026-11-12.md.
+12305retainedRTXaltitudes enclosed/2457narrower,9575fullfields/577newcontexts;
+35CPUtests/defaultshistoricalexact.273raysstillUNKNOWN/34944queries. NEXT camera
+supportcrossing/atan2zerodomains, notcapincrease. No runtime/GPU/FPSacceptance.
+
 Visibilityloop fullRHI: docs/local-visibility-loop-rhi-2026-11-12.md; sameRHI
 17580terminal0/29.912s,48RGBA+48finiteHDRexact,94800tri/two poses,168released.
 OverallcostFAIL4states(0/1,2/0,2/1,2.5/0); no unchangedretry/default/deploy.
@@ -40,9 +48,10 @@ docs/point-pair-full-rhi-2026-11-11.md. Not browserFPS/startup/native acceptance
 Adaptive model classifier: engine/world/envelope-ray-classifier.mjs and tools/
 relief-classifier-cpu.mjs; archive52255531:273real clippedintervals ALLunknown at
 128queries, early parent-sign-domain gap. Fulltrace CPU replaytests and controls;
-docs/relief-ray-classifier-2026-11-11.md. No completedGPU/FPSfix. Unintegrated
+docs/relief-ray-classifier-2026-11-11.md. No completedGPU/FPSfix. CPUopt-in
 height-polynomial-envelope.mjs admits signed weights with unweightedFTZ reserve;
-docs/height-polynomial-envelope-2026-11-11.md;7CPUtests, noGPUqualification.
+docs/height-polynomial-envelope-2026-11-11.md; original7tests plus composed
+retained-field checks above, no runtimeGPUqualification.
 
 Composed relief: parent-grid-height-envelope.mjs + composed-relief-envelope.mjs
 join all candidate numeric models over one immutable packet. Planet getGrid API

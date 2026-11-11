@@ -1,4 +1,5 @@
 import * as f from './f32-coordinate-interval.mjs';
+import {boundAffineRayVertical} from './affine-ray-vertical-envelope.mjs';
 
 const point = value => f.interval(value, value);
 const finiteF32 = value => Number.isFinite(value) && Math.fround(value) === value;
@@ -18,7 +19,8 @@ const unknown = reason => Object.freeze({status: 'unknown', reason, gpuCertified
  * whole-compiler behavior, completed rays, or runtime visibility. No registration.
  */
 export function boundRadialAltitude({cameraPosition, bodyCenter, bodyRadius, cameraHeight,
-  origin, direction, t0, t1} = {}) {
+  origin, direction, t0, t1, affineVertical=false} = {}) {
+  if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
   if (![cameraPosition, bodyCenter, origin, direction].every(vector)
     || !finiteF32(bodyRadius) || bodyRadius < 1e5 || bodyRadius > 1e8
     || !finiteF32(cameraHeight) || cameraHeight < -12000 || cameraHeight > 1e7
@@ -31,7 +33,9 @@ export function boundRadialAltitude({cameraPosition, bodyCenter, bodyRadius, cam
     const up = radial.map(v => f.div(v, radialLength));
     const position = origin.map((v, i) => f.add(point(v), f.mul(point(direction[i]), t)));
     const d = position.map((v, i) => f.sub(v, point(cameraPosition[i])));
-    const vertical = f.dot3(d, up);
+    const vertical = affineVertical
+      ? boundAffineRayVertical({origin,direction,cameraPosition,up,t0,t1}).vertical
+      : f.dot3(d, up);
     const tangent = d.map((v, i) => f.sub(v, f.mul(up[i], vertical)));
     const camH = f.add(point(cameraHeight), vertical);
     const tt = nonnegative(f.dot3(tangent, tangent));
