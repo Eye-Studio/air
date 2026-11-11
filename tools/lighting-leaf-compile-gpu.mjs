@@ -1,0 +1,80 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {resolve,join} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+
+const sha=b=>createHash('sha256').update(b).digest('hex');
+async function run(dawn,out,root){
+  await mkdir(out);
+  const save=(name,value)=>writeFile(join(out,name),typeof value==='string'?value:JSON.stringify(value,null,2),{flag:'wx'});
+  const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')));
+  const h=await loadRayTransport('specular');
+  const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:true,
+    globalRelief:true,cloudTransport:false,proPrimarySkyMiss:true,reliefDirectionalBounds:true,
+    solarParentDirectionalBounds:true,reliefSourceCapability:'point-pair-v3-v4',cooperativeAtmosphere:false};
+  const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const canonical=h.manifest.buildSpecularTransportWGSL(ray,params);
+  const code=canonical.files['specular-lighting.wgsl'];
+  assert.equal(sha(code),'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce the actual102s source');
+  const candidate=h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,'specular');
+  assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
+  assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
+  for(const [name,source]of Object.entries(canonical.files))if(name!=='specular-lighting.wgsl')
+    assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
+  const files=Object.entries(candidate.files).filter(([name])=>name==='specular-lighting.wgsl'||!(name in canonical.files));
+  assert.equal(files.length,3,'Base, headlamp and line stages only');
+  await save('parameters.json',params);await save('canonical-manifest.json',canonical.manifest);await save('candidate-manifest.json',candidate.manifest);
+  const api=await import(pathToFileURL(resolve(dawn)));Object.assign(globalThis,api.globals);
+  const report={scope:'Serial pipeline compilation only, not shader execution, full RHI startup, cold-cache or browser FPS',
+    records:[],errors:[],passed:false};
+  await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
+    const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
+    const device=await adapter.requestDevice();
+    report.adapter=Object.fromEntries(['vendor','device','description','architecture'].map(k=>[k,adapter.info[k]]));
+    report.enabledLimits={maxStorageBuffersPerShaderStage:device.limits.maxStorageBuffersPerShaderStage};
+    device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));
+    let closing=false;const lost=device.lost.then(info=>{if(!closing)report.errors.push(info.message);});
+    device.pushErrorScope('validation');
+    try{
+      vm.runInNewContext(await readFile(join(root,'rhi/webgpu-pro-pipelines.js'),'utf8'),{window:h.window});
+      const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();
+      await save('contracts.json',contracts);
+      const layout=device.createPipelineLayout({bindGroupLayouts:[
+        device.createBindGroupLayout({entries:contracts.sceneLayout}),
+        device.createBindGroupLayout({entries:contracts.layouts[contracts.passLayouts.specular]}),
+        device.createBindGroupLayout({entries:[
+          {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
+          {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}},
+        ]}),
+      ]});
+      for(const [index,[name,source]]of [['canonical',code],...files].entries()){
+        const label=index===0?'canonical':name;
+        await save(label+'.wgsl',source);const before=performance.now();
+        const module=device.createShaderModule({label,code:source});
+        const messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
+        await save(label+'-diagnostics.json',messages);assert.ok(messages.every(m=>m.type!=='error'));
+        const moduleMs=performance.now()-before,pipelineStart=performance.now();
+        await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint:'specularMain'}});
+        const record={label,sha256:sha(source),bytes:Buffer.byteLength(source),moduleMs,pipelineMs:performance.now()-pipelineStart};
+        report.records.push(record);await save(label+'-timing.json',record);
+      }
+      assert.equal(await device.popErrorScope(),null);assert.deepEqual(report.errors,[]);
+      report.canonicalMs=report.records[0].moduleMs+report.records[0].pipelineMs;
+      report.candidateTotalMs=report.records.slice(1).reduce((sum,r)=>sum+r.moduleMs+r.pipelineMs,0);
+      report.passed=true;
+    }finally{closing=true;device.destroy();await lost;await save('report.json',report);}
+  });
+}
+const [dawn,out,root,child]=process.argv.slice(2);assert.ok(dawn&&out&&root);
+if(child==='child')await run(dawn,out,root);
+else{
+  const target=resolve(out);await mkdir(target);const logs={stdout:[],stderr:[]};
+  const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(target,'probe'),resolve(root),'child'],
+    {deadlineMs:600000,onOutput(name,data){logs[name].push(data);}});
+  for(const[name,parts]of Object.entries(logs))await writeFile(join(target,name+'.log'),Buffer.concat(parts));
+  await writeFile(join(target,'owner.json'),JSON.stringify(owner,null,2));console.log(JSON.stringify(owner));if(!owner.passed)process.exitCode=1;
+}

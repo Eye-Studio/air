@@ -6,7 +6,13 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-Current next work: candidatec42d1382e in
+Current work: Codex Mill `01a1cb0c-6367-70a1-ae1f-cd1afecd56d7` owns builder
+and newtests ONLY in `.air-agents/local-emitter-split-20261111` (selectedc458).
+Explicit splitLocalEmitterStages for direct/specular: base -> headlamp -> line,
+sameF32scratch, no ABI/bindings/quality reduction/default activation. Coordinator
+compile harness/protocol: local-emitter-stage-split-2026-11-11.md. No owned GPU
+yet. Must prune independent emitter closures and preserve misses/unshaded/wet.
+No Cursor paid retry. Previous quadrature candidatec42d1382e remains OFF in
 `.air-agents/atmosphere-quadrature-reuse-20261111` (selectedc458 base).
 Reuse12sample potentials for upperreserve and ledger; explicit build option,
 default unchanged, no fewer samples/terrainqueries/bindings. traceBody=true
