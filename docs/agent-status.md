@@ -3,15 +3,22 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: measured opaque point-pair elision,
-NOT production FPS/GPU traversal acceleration.
+Previous continuation made progress: full-RHI point-pair elision qualification,
+NOT production FPS or completed GPU traversal acceleration.
 
 [Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
 terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median
 2.654208->1.720320ms, P95 3.153920->1.761280ms; all273results/128Brecords exact.
 Archive600344B/4814f8fb pins both outcomes. Query input hashes absent inrun;
 future metadata fixed, historical driver5687a798 retained. No unchanged retries.
-NEXT full-RHI/atmosphere HDR +multi-view/Sun cost gates, then selective release.
+[FullRHI](point-pair-full-rhi-2026-11-11.md):28308 terminal0/820.757s,9pipelines,
+144RGBA+144HDRexact;12steady median/P95 gains,horizon89.457->41.353ms.
+OverallFAIL:Sun10ground canonicalspread6.63%,Sun0sky13.03/7.59%,Sun0ground
+warmmax+11.36%(cohort1/frame4 Specular/output,NOTfirstuse). OFF/no unchanged
+retry or deployment. Archive18357850B/46843cac retains547artifacts/119blobs;
+20focusedtestsPASS and independentPopperreview/timelinehelper. Offline peak is
+cohort1/frame4 with1.6x unchangedoutput, notcompilationproof. NEXT establish
+scheduling/clock/execution cause before changedexperiment; browser/startupOPEN.
 
 [CPU classifier](relief-ray-classifier-2026-11-11.md):26704terminal0/2.584s,
 ALL273rays UNKNOWN at128queries (34944); archive879494B/52255531 fullleafreplay.

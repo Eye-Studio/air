@@ -1,0 +1,2303 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 18357850,
+  "sha256": "46843cac75579dec07e9dc19b91c10d33e482f7c222a73d6dfb55bea9fb7f6d9",
+  "files": 547,
+  "uniqueBlobs": 119,
+  "result": {
+    "states": [
+      {
+        "name": "view-ground",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 6.22592,
+          "p95Ms": 7.012352,
+          "totalMs": 610.8610559999993
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 399.3763839999999
+        },
+        "medianRatio": 0.6631578947368421,
+        "p95Ratio": 0.663551401869159,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 6.22592,
+          "p95Ms": 6.946816,
+          "totalMs": 763.0356479999995
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 499.1221760000001
+        },
+        "allMedianRatio": 0.6631578947368421,
+        "allP95Ratio": 0.669811320754717,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 6.22592,
+          "p95Ms": 6.750208,
+          "totalMs": 152.17459200000002
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 99.74579199999997
+        },
+        "warmMaximumRatio": 0.6228070175438597,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.6631578947368421
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.6526315789473685
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.6631578947368421
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 6.22592,
+            "p95Ms": 7.340032,
+            "totalMs": 208.47001600000002
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.128768,
+            "p95Ms": 4.784128,
+            "totalMs": 136.11827199999996
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.063232,
+            "p95Ms": 4.390912,
+            "totalMs": 131.66182399999994
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 6.22592,
+            "p95Ms": 6.619136,
+            "totalMs": 201.7853440000001
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 6.22592,
+            "p95Ms": 6.291456,
+            "totalMs": 200.60569600000008
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.128768,
+            "p95Ms": 4.128768,
+            "totalMs": 131.59628799999993
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1,
+          "candidate": 1.0161290322580645
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "view-horizon",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 11.010048,
+          "p95Ms": 11.730944,
+          "totalMs": 1068.498944
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 7.077888,
+          "p95Ms": 7.929856,
+          "totalMs": 696.0578559999998
+        },
+        "medianRatio": 0.6428571428571429,
+        "p95Ratio": 0.6759776536312849,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 11.010048,
+          "p95Ms": 11.730944,
+          "totalMs": 1335.0338560000014
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 7.077888,
+          "p95Ms": 7.929856,
+          "totalMs": 870.252544
+        },
+        "allMedianRatio": 0.6428571428571429,
+        "allP95Ratio": 0.6759776536312849,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 11.010048,
+          "p95Ms": 11.79648,
+          "totalMs": 266.534912
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 7.077888,
+          "p95Ms": 7.86432,
+          "totalMs": 174.19468800000004
+        },
+        "warmMaximumRatio": 0.6961325966850829,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.6488095238095238
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.6488095238095238
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.6428571428571429
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 11.010048,
+            "p95Ms": 11.79648,
+            "totalMs": 355.92601599999995
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 7.143424,
+            "p95Ms": 7.929856,
+            "totalMs": 233.17708800000003
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 7.143424,
+            "p95Ms": 8.060928,
+            "totalMs": 235.33977600000006
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 11.010048,
+            "p95Ms": 11.403264,
+            "totalMs": 353.23903999999993
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 11.010048,
+            "p95Ms": 12.976128,
+            "totalMs": 359.3338879999999
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 7.077888,
+            "p95Ms": 7.340032,
+            "totalMs": 227.54099200000002
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1,
+          "candidate": 1.0092592592592593
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "view-sky",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 14.7456,
+          "p95Ms": 15.532032,
+          "totalMs": 1428.1605119999997
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 13.500416,
+          "p95Ms": 14.614528,
+          "totalMs": 1312.4894720000004
+        },
+        "medianRatio": 0.9155555555555556,
+        "p95Ratio": 0.9409282700421941,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 14.680064,
+          "p95Ms": 15.532032,
+          "totalMs": 1783.0379519999994
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 13.500416,
+          "p95Ms": 14.286848,
+          "totalMs": 1639.4485760000007
+        },
+        "allMedianRatio": 0.9196428571428571,
+        "allP95Ratio": 0.9198312236286921,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 14.614528,
+          "p95Ms": 15.40096,
+          "totalMs": 354.8774399999999
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 13.500416,
+          "p95Ms": 14.286848,
+          "totalMs": 326.9591039999999
+        },
+        "warmMaximumRatio": 0.9243697478991596,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.8874458874458874
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.9279279279279279
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.9422222222222223
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 15.138816,
+            "p95Ms": 15.532032,
+            "totalMs": 482.73817600000007
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 13.43488,
+            "p95Ms": 13.828096,
+            "totalMs": 431.4890240000001
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 13.500416,
+            "p95Ms": 13.893632,
+            "totalMs": 433.5861759999999
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 14.548992,
+            "p95Ms": 15.204352,
+            "totalMs": 468.91008000000005
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 14.7456,
+            "p95Ms": 15.597568,
+            "totalMs": 476.512256
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 13.893632,
+            "p95Ms": 15.990784,
+            "totalMs": 447.41427200000004
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.0405405405405406,
+          "candidate": 1.0341463414634147
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun-10-ground",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 26.017792,
+          "p95Ms": 28.704768,
+          "totalMs": 2554.789888
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 15.269888,
+          "p95Ms": 16.449536,
+          "totalMs": 1480.3927040000008
+        },
+        "medianRatio": 0.5869017632241813,
+        "p95Ratio": 0.5730593607305935,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 25.88672,
+          "p95Ms": 28.50816,
+          "totalMs": 3173.842944
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 15.269888,
+          "p95Ms": 16.449536,
+          "totalMs": 1851.9818240000004
+        },
+        "allMedianRatio": 0.589873417721519,
+        "allP95Ratio": 0.5770114942528735,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 25.493504,
+          "p95Ms": 27.19744,
+          "totalMs": 619.0530560000002
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 15.204352,
+          "p95Ms": 16.908288,
+          "totalMs": 371.58912
+        },
+        "warmMaximumRatio": 0.607981220657277,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.5918367346938775
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.5903307888040712
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.5598086124401913
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 25.690112,
+            "p95Ms": 28.901376,
+            "totalMs": 847.904768
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 15.204352,
+            "p95Ms": 16.384,
+            "totalMs": 493.944832
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 15.204352,
+            "p95Ms": 16.384,
+            "totalMs": 489.9471360000001
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 25.755648,
+            "p95Ms": 27.8528,
+            "totalMs": 833.2902399999999
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 27.394048,
+            "p95Ms": 28.704768,
+            "totalMs": 873.5948799999999
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 15.335424,
+            "p95Ms": 16.580608,
+            "totalMs": 496.50073599999985
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.066326530612245,
+          "candidate": 1.0086206896551724
+        },
+        "measurementComparable": false,
+        "accepted": false
+      },
+      {
+        "name": "sun-10-horizon",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 20.97152,
+          "p95Ms": 23.789568,
+          "totalMs": 2067.1365119999996
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 12.582912,
+          "p95Ms": 13.893632,
+          "totalMs": 1229.7175039999997
+        },
+        "medianRatio": 0.6,
+        "p95Ratio": 0.5840220385674931,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 20.97152,
+          "p95Ms": 23.330816,
+          "totalMs": 2572.091392
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 12.648448,
+          "p95Ms": 14.09024,
+          "totalMs": 1543.962624
+        },
+        "allMedianRatio": 0.6031249999999999,
+        "allP95Ratio": 0.6039325842696629,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 20.905984,
+          "p95Ms": 21.757952,
+          "totalMs": 504.9548799999999
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 12.77952,
+          "p95Ms": 14.155776,
+          "totalMs": 314.24512000000004
+        },
+        "warmMaximumRatio": 0.6235632183908045,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.5835866261398177
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.6018808777429467
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.6144200626959248
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 21.561344,
+            "p95Ms": 24.772608,
+            "totalMs": 701.693952
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 12.582912,
+            "p95Ms": 13.238272,
+            "totalMs": 406.78195200000005
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 12.582912,
+            "p95Ms": 13.565952,
+            "totalMs": 405.99552
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 20.905984,
+            "p95Ms": 23.789568,
+            "totalMs": 680.91904
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 20.905984,
+            "p95Ms": 23.330816,
+            "totalMs": 684.5235200000001
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 12.845056,
+            "p95Ms": 14.09024,
+            "totalMs": 416.940032
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.031347962382445,
+          "candidate": 1.0208333333333333
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun-10-sky",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 5.308416,
+          "p95Ms": 6.029312,
+          "totalMs": 517.2756480000005
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 400.4249600000002
+        },
+        "medianRatio": 0.7777777777777778,
+        "p95Ratio": 0.7717391304347827,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 5.308416,
+          "p95Ms": 5.963776,
+          "totalMs": 646.2504960000002
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 500.1707520000004
+        },
+        "allMedianRatio": 0.7777777777777778,
+        "allP95Ratio": 0.7802197802197802,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 5.308416,
+          "p95Ms": 5.373952,
+          "totalMs": 128.97484799999995
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056,
+          "totalMs": 99.74579199999998
+        },
+        "warmMaximumRatio": 0.701923076923077,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.7777777777777778
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.7654320987654321
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.7777777777777778
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 5.308416,
+            "p95Ms": 5.373952,
+            "totalMs": 170.72127999999992
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.128768,
+            "p95Ms": 4.128768,
+            "totalMs": 131.39967999999993
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.063232,
+            "p95Ms": 4.521984,
+            "totalMs": 132.12057599999997
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 5.308416,
+            "p95Ms": 5.373952,
+            "totalMs": 170.65574399999994
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 5.308416,
+            "p95Ms": 6.160384,
+            "totalMs": 175.89862399999993
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 4.128768,
+            "p95Ms": 4.9152,
+            "totalMs": 136.90470399999995
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1,
+          "candidate": 1.0161290322580645
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun-0-ground",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 2.818048,
+          "p95Ms": 2.883584,
+          "totalMs": 275.3167360000002
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 2.490368,
+          "p95Ms": 2.555904,
+          "totalMs": 240.32051199999972
+        },
+        "medianRatio": 0.8837209302325582,
+        "p95Ratio": 0.8863636363636364,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 2.818048,
+          "p95Ms": 2.883584,
+          "totalMs": 343.8018559999998
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 2.490368,
+          "p95Ms": 2.555904,
+          "totalMs": 301.0723839999995
+        },
+        "allMedianRatio": 0.8837209302325582,
+        "allP95Ratio": 0.8863636363636364,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 2.883584,
+          "p95Ms": 2.883584,
+          "totalMs": 68.48511999999998
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 2.490368,
+          "p95Ms": 2.555904,
+          "totalMs": 60.75187200000002
+        },
+        "warmMaximumRatio": 1.1136363636363635,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.8837209302325582
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.8837209302325582
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.8837209302325582
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.818048,
+            "p95Ms": 2.883584,
+            "totalMs": 91.22611199999999
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 2.555904,
+            "totalMs": 80.08499200000004
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 2.555904,
+            "totalMs": 80.01945600000005
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.818048,
+            "p95Ms": 3.2768,
+            "totalMs": 92.01254399999999
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.818048,
+            "p95Ms": 3.2768,
+            "totalMs": 92.07808000000001
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 2.555904,
+            "totalMs": 80.21606400000003
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1,
+          "candidate": 1
+        },
+        "measurementComparable": true,
+        "accepted": false
+      },
+      {
+        "name": "sun-0-horizon",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 89.45664,
+          "p95Ms": 95.68256,
+          "totalMs": 8579.252223999998
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 41.353216,
+          "p95Ms": 43.712512,
+          "totalMs": 3969.8431999999993
+        },
+        "medianRatio": 0.46227106227106235,
+        "p95Ratio": 0.45684931506849313,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 89.653248,
+          "p95Ms": 95.485952,
+          "totalMs": 10747.969535999995
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 41.222144,
+          "p95Ms": 43.974656,
+          "totalMs": 4958.45376
+        },
+        "allMedianRatio": 0.45979532163742687,
+        "allP95Ratio": 0.46053534660260814,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 90.701824,
+          "p95Ms": 95.420416,
+          "totalMs": 2168.717312
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 40.763392,
+          "p95Ms": 44.761088,
+          "totalMs": 988.6105599999999
+        },
+        "warmMaximumRatio": 0.4769630110317975,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.4613718411552347
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.47195213163799554
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.4617083946980854
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 90.76736,
+            "p95Ms": 95.68256,
+            "totalMs": 2866.5446400000005
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 41.877504,
+            "p95Ms": 44.498944,
+            "totalMs": 1338.5072639999999
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 41.353216,
+            "p95Ms": 43.319296,
+            "totalMs": 1313.800192
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 87.621632,
+            "p95Ms": 94.961664,
+            "totalMs": 2836.332544
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 88.997888,
+            "p95Ms": 96.206848,
+            "totalMs": 2876.3750400000004
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 41.091072,
+            "p95Ms": 43.450368,
+            "totalMs": 1317.5357439999998
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.0359012715033658,
+          "candidate": 1.0191387559808613
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun-0-sky",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 31.522816,
+          "p95Ms": 36.503552,
+          "totalMs": 3139.9608319999993
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 15.925248,
+          "p95Ms": 17.69472,
+          "totalMs": 1549.0744320000001
+        },
+        "medianRatio": 0.5051975051975052,
+        "p95Ratio": 0.48473967684021546,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 31.588352,
+          "p95Ms": 36.503552,
+          "totalMs": 3926.7205119999994
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 15.925248,
+          "p95Ms": 17.432576,
+          "totalMs": 1931.4769920000003
+        },
+        "allMedianRatio": 0.504149377593361,
+        "allP95Ratio": 0.4775583482944345,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 31.588352,
+          "p95Ms": 36.70016,
+          "totalMs": 786.7596800000001
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 15.925248,
+          "p95Ms": 16.515072,
+          "totalMs": 382.40255999999994
+        },
+        "warmMaximumRatio": 0.45276292335115864,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.4978991596638655
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.47397769516728633
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.5093945720250522
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 31.195136,
+            "p95Ms": 33.292288,
+            "totalMs": 1008.1402880000002
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 15.532032,
+            "p95Ms": 17.170432,
+            "totalMs": 505.87238399999995
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 16.71168,
+            "p95Ms": 18.153472,
+            "totalMs": 529.661952
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 35.258368,
+            "p95Ms": 36.896768,
+            "totalMs": 1100.6771200000003
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 31.391744,
+            "p95Ms": 35.323904,
+            "totalMs": 1031.1434239999999
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 15.990784,
+            "p95Ms": 17.432576,
+            "totalMs": 513.540096
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.130252100840336,
+          "candidate": 1.0759493670886078
+        },
+        "measurementComparable": false,
+        "accepted": false
+      },
+      {
+        "name": "sun--5-ground",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 2.818048,
+          "p95Ms": 3.473408,
+          "totalMs": 281.60819200000014
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 2.490368,
+          "p95Ms": 3.080192,
+          "totalMs": 249.69215999999975
+        },
+        "medianRatio": 0.8837209302325582,
+        "p95Ratio": 0.8867924528301886,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 2.818048,
+          "p95Ms": 3.473408,
+          "totalMs": 351.66617599999995
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 2.490368,
+          "p95Ms": 3.080192,
+          "totalMs": 312.0168959999997
+        },
+        "allMedianRatio": 0.8837209302325582,
+        "allP95Ratio": 0.8867924528301886,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 2.818048,
+          "p95Ms": 3.407872,
+          "totalMs": 70.05798399999998
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 2.490368,
+          "p95Ms": 3.080192,
+          "totalMs": 62.324736
+        },
+        "warmMaximumRatio": 0.7580645161290321,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.8837209302325582
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.8837209302325582
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.8636363636363638
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.818048,
+            "p95Ms": 3.342336,
+            "totalMs": 92.27468800000001
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 2.686976,
+            "totalMs": 81.06803200000004
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 3.080192,
+            "totalMs": 86.11430400000002
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.818048,
+            "p95Ms": 2.883584,
+            "totalMs": 91.029504
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 2.883584,
+            "p95Ms": 3.60448,
+            "totalMs": 98.30400000000002
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 2.490368,
+            "p95Ms": 3.014656,
+            "totalMs": 82.50982400000005
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.0232558139534884,
+          "candidate": 1
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun--5-horizon",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 13.76256,
+          "p95Ms": 15.597568,
+          "totalMs": 1371.078656
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 9.764864,
+          "p95Ms": 10.223616,
+          "totalMs": 944.8980479999999
+        },
+        "medianRatio": 0.7095238095238094,
+        "p95Ratio": 0.6554621848739496,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 13.76256,
+          "p95Ms": 15.794176,
+          "totalMs": 1715.3392640000015
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 9.764864,
+          "p95Ms": 10.420224,
+          "totalMs": 1184.956416
+        },
+        "allMedianRatio": 0.7095238095238094,
+        "allP95Ratio": 0.6597510373443983,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 13.697024,
+          "p95Ms": 17.432576,
+          "totalMs": 344.26060800000005
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 9.764864,
+          "p95Ms": 11.206656,
+          "totalMs": 240.05836799999992
+        },
+        "warmMaximumRatio": 0.6323529411764706,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.7129186602870813
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.6803652968036529
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.7095238095238094
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 13.697024,
+            "p95Ms": 15.335424,
+            "totalMs": 444.98944000000006
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 9.764864,
+            "p95Ms": 10.354688,
+            "totalMs": 316.0801279999999
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 9.764864,
+            "p95Ms": 10.616832,
+            "totalMs": 315.5558399999999
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 14.352384,
+            "p95Ms": 16.842752,
+            "totalMs": 468.7134720000001
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 13.76256,
+            "p95Ms": 15.532032,
+            "totalMs": 457.37574400000005
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 9.764864,
+            "p95Ms": 9.8304,
+            "totalMs": 313.26207999999986
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1.0478468899521531,
+          "candidate": 1
+        },
+        "measurementComparable": true,
+        "accepted": true
+      },
+      {
+        "name": "sun--5-sky",
+        "canonical": {
+          "calls": 96,
+          "medianMs": 12.45184,
+          "p95Ms": 13.238272,
+          "totalMs": 1205.9934719999992
+        },
+        "candidate": {
+          "calls": 96,
+          "medianMs": 10.223616,
+          "p95Ms": 11.337728,
+          "totalMs": 1007.1572479999994
+        },
+        "medianRatio": 0.8210526315789473,
+        "p95Ratio": 0.8564356435643564,
+        "allCanonical": {
+          "calls": 120,
+          "medianMs": 12.45184,
+          "p95Ms": 13.1072,
+          "totalMs": 1509.4906879999983
+        },
+        "allCandidate": {
+          "calls": 120,
+          "medianMs": 10.223616,
+          "p95Ms": 11.206656,
+          "totalMs": 1259.1431679999998
+        },
+        "allMedianRatio": 0.8210526315789473,
+        "allP95Ratio": 0.855,
+        "warmCanonical": {
+          "calls": 24,
+          "medianMs": 12.45184,
+          "p95Ms": 13.1072,
+          "totalMs": 303.4972160000001
+        },
+        "warmCandidate": {
+          "calls": 24,
+          "medianMs": 10.223616,
+          "p95Ms": 11.206656,
+          "totalMs": 251.98591999999994
+        },
+        "warmMaximumRatio": 0.7575757575757576,
+        "pairs": [
+          {
+            "canonicalCohort": 0,
+            "candidateCohort": 1,
+            "medianRatio": 0.8421052631578948
+          },
+          {
+            "canonicalCohort": 3,
+            "candidateCohort": 2,
+            "medianRatio": 0.8210526315789473
+          },
+          {
+            "canonicalCohort": 4,
+            "candidateCohort": 5,
+            "medianRatio": 0.8210526315789473
+          }
+        ],
+        "cohortStats": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 12.45184,
+            "p95Ms": 13.1072,
+            "totalMs": 400.81817600000016
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 10.48576,
+            "p95Ms": 11.337728,
+            "totalMs": 340.7872000000001
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 10.223616,
+            "p95Ms": 11.403264,
+            "totalMs": 338.231296
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 12.45184,
+            "p95Ms": 13.369344,
+            "totalMs": 403.5051520000001
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "calls": 32,
+            "medianMs": 12.45184,
+            "p95Ms": 13.303808,
+            "totalMs": 401.67014400000016
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "calls": 32,
+            "medianMs": 10.223616,
+            "p95Ms": 10.289152,
+            "totalMs": 328.1387519999999
+          }
+        ],
+        "sameRoleMedianSpread": {
+          "canonical": 1,
+          "candidate": 1.0256410256410258
+        },
+        "measurementComparable": true,
+        "accepted": true
+      }
+    ],
+    "pipelineUse": [
+      {
+        "index": 0,
+        "entryPoint": "traceMain",
+        "setCounts": {
+          "canonical": 1626,
+          "candidate": 1884
+        },
+        "executed": true
+      },
+      {
+        "index": 1,
+        "entryPoint": "directMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 2,
+        "entryPoint": "atmosphereMain",
+        "setCounts": {
+          "canonical": 1626,
+          "candidate": 1884
+        },
+        "executed": true
+      },
+      {
+        "index": 3,
+        "entryPoint": "directMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 4,
+        "entryPoint": "directMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 5,
+        "entryPoint": "directMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 6,
+        "entryPoint": "specularMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 7,
+        "entryPoint": "specularMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      },
+      {
+        "index": 8,
+        "entryPoint": "specularMain",
+        "setCounts": {
+          "canonical": 6504,
+          "candidate": 7536
+        },
+        "executed": true
+      }
+    ],
+    "scene": {
+      "baseline": [
+        {
+          "name": "ground",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 4.128768,
+            "p95Ms": 4.128768,
+            "totalMs": 115.08121599999994
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 0.32768,
+              "p95Ms": 0.393216,
+              "totalMs": 9.568256000000003
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 1.245184,
+              "p95Ms": 1.245184,
+              "totalMs": 34.603008000000024
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.65536,
+              "p95Ms": 0.65536,
+              "totalMs": 18.219008000000006
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 1.507328,
+              "p95Ms": 1.572864,
+              "totalMs": 42.991616000000015
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.196608,
+              "p95Ms": 0.262144,
+              "totalMs": 5.636096000000002
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 2.6214399999999998
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 0.9578000000910833,
+            "p95Ms": 1.3110999999335036,
+            "totalMs": 28.361999999382533
+          }
+        },
+        {
+          "name": "horizon",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 7.143424,
+            "p95Ms": 7.995392,
+            "totalMs": 204.47232000000002
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 2.555904,
+              "p95Ms": 3.014656,
+              "totalMs": 73.07263999999998
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 2.818048,
+              "p95Ms": 3.342336,
+              "totalMs": 81.395712
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.589824,
+              "p95Ms": 0.917504,
+              "totalMs": 17.03936
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 0.851968,
+              "p95Ms": 0.851968,
+              "totalMs": 23.527423999999996
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.262144
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.196608,
+              "p95Ms": 0.196608,
+              "totalMs": 5.570560000000001
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.262144
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 2.883584
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 1.3427000000374392,
+            "p95Ms": 1.959099999978207,
+            "totalMs": 40.46340000012424
+          }
+        },
+        {
+          "name": "sky",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 13.500416,
+            "p95Ms": 13.828096,
+            "totalMs": 379.32236799999987
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 0.524288,
+              "p95Ms": 0.589824,
+              "totalMs": 15.794176000000004
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 11.730944,
+              "p95Ms": 12.058624,
+              "totalMs": 330.30143999999996
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.524288,
+              "p95Ms": 0.524288,
+              "totalMs": 14.876672000000005
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.9175040000000002
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.458752,
+              "p95Ms": 0.524288,
+              "totalMs": 13.697024000000004
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.262144
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 2.686976
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 1.212000000057742,
+            "p95Ms": 1.4067999999970198,
+            "totalMs": 32.79070000012871
+          }
+        }
+      ],
+      "states": [
+        {
+          "elevation": 10,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 15.269888,
+            "p95Ms": 15.72864,
+            "totalMs": 244.90803199999996
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.32768,
+              "p95Ms": 0.393216,
+              "totalMs": 5.439488
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 2.228224,
+              "p95Ms": 2.686976,
+              "totalMs": 36.110336000000004
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.786432,
+              "totalMs": 11.796479999999997
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 11.14112,
+              "p95Ms": 11.206656,
+              "totalMs": 178.12684800000002
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.720896,
+              "totalMs": 11.403263999999998
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 1.7039360000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.9088999999221414,
+            "p95Ms": 1.623799999943003,
+            "totalMs": 15.781099999439903
+          }
+        },
+        {
+          "elevation": 10,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 12.582912,
+            "p95Ms": 12.910592,
+            "totalMs": 201.129984
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 2.555904,
+              "p95Ms": 2.62144,
+              "totalMs": 41.222143999999986
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 2.490368,
+              "p95Ms": 2.555904,
+              "totalMs": 39.976960000000005
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.65536,
+              "totalMs": 10.354688
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 6.029312,
+              "p95Ms": 6.160384,
+              "totalMs": 96.01024
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.851968,
+              "totalMs": 11.206655999999999
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5073280000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.994899999932386,
+            "p95Ms": 1.228899999987334,
+            "totalMs": 16.58409999962896
+          }
+        },
+        {
+          "elevation": 10,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 4.063232,
+            "p95Ms": 4.58752,
+            "totalMs": 65.536
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.524288,
+              "p95Ms": 0.589824,
+              "totalMs": 8.847360000000002
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 2.097152,
+              "p95Ms": 2.555904,
+              "totalMs": 33.61996800000001
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 0.65536,
+              "totalMs": 9.50272
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.065536,
+              "totalMs": 0.65536
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.747904
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.39321599999999995
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.8138999999500811,
+            "p95Ms": 0.9710999999660999,
+            "totalMs": 13.321099999826401
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 2.490368,
+            "p95Ms": 2.555904,
+            "totalMs": 40.10803200000001
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.32768,
+              "p95Ms": 0.393216,
+              "totalMs": 5.439488
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.393216,
+              "p95Ms": 0.458752,
+              "totalMs": 6.553599999999998
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.720896,
+              "totalMs": 11.403263999999998
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.196608,
+              "p95Ms": 0.262144,
+              "totalMs": 3.60448
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.747904
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 1.6384000000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.790500000002794,
+            "p95Ms": 1.5446999999694526,
+            "totalMs": 13.619699999690056
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 41.746432,
+            "p95Ms": 42.860544,
+            "totalMs": 666.3700480000001
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 2.555904,
+              "p95Ms": 2.62144,
+              "totalMs": 40.95999999999999
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 13.303808,
+              "p95Ms": 15.335424,
+              "totalMs": 217.84166399999995
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.420224
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 24.051712,
+              "p95Ms": 25.296896,
+              "totalMs": 383.2545280000001
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.917504,
+              "totalMs": 11.730943999999997
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.3898999999510124,
+            "p95Ms": 2.5842999999877065,
+            "totalMs": 26.72309999994468
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 15.466496,
+            "p95Ms": 16.842752,
+            "totalMs": 249.16787199999996
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.524288,
+              "p95Ms": 0.589824,
+              "totalMs": 8.912896000000002
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 13.43488,
+              "p95Ms": 14.876672,
+              "totalMs": 216.98969600000004
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 0.65536,
+              "totalMs": 9.568256000000002
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.524288
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.720896,
+              "totalMs": 11.141119999999999
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.309899999992922,
+            "p95Ms": 1.481099999975413,
+            "totalMs": 20.298900000052527
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 2.490368,
+            "p95Ms": 2.686976,
+            "totalMs": 40.10803200000001
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.32768,
+              "p95Ms": 0.393216,
+              "totalMs": 5.5705599999999995
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.393216,
+              "p95Ms": 0.65536,
+              "totalMs": 6.750207999999999
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.720896,
+              "totalMs": 11.468799999999998
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.196608,
+              "p95Ms": 0.262144,
+              "totalMs": 3.2767999999999993
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.81344
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.8085999999893829,
+            "p95Ms": 1.027500000083819,
+            "totalMs": 13.175300000235438
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 9.764864,
+            "p95Ms": 11.665408,
+            "totalMs": 160.628736
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 2.555904,
+              "p95Ms": 3.407872,
+              "totalMs": 41.943039999999996
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 5.636096,
+              "p95Ms": 7.340032,
+              "totalMs": 93.06111999999999
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.851968,
+              "totalMs": 10.616831999999999
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 2.0971520000000003
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.682368
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5073280000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 0.893099999986589,
+            "p95Ms": 1.3244999999878928,
+            "totalMs": 15.345199999865144
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 10.81344,
+            "p95Ms": 11.403264,
+            "totalMs": 171.44217600000002
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.524288,
+              "p95Ms": 0.98304,
+              "totalMs": 9.175040000000003
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 8.454144,
+              "p95Ms": 9.50272,
+              "totalMs": 137.822208
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 0.917504,
+              "totalMs": 10.616832
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.065536,
+              "totalMs": 0.65536
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.245184,
+              "totalMs": 11.206656
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.39321599999999995
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.0609999999869615,
+            "p95Ms": 2.2950000000419095,
+            "totalMs": 21.10100000014063
+          }
+        }
+      ],
+      "limits": "Sequential frozen real-data RHI solar attribution at512x320. No candidate speedup, browser FPS, streaming, dynamic exposure or astronaut qualification."
+    },
+    "allStatesAccepted": false,
+    "horizonMaterialGain": true,
+    "accepted": false,
+    "scope": "Frozen full-RHI image/HDR and paired frame cost only; not ordinary browser FPS, cold startup or native parity"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Full frozen cost gate did not pass; no default activation"
+  }
+}

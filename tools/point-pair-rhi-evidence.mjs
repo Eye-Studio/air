@@ -1,0 +1,74 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {validateAtmosphereFramePair} from './atmosphere-budget-evidence.mjs';
+import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
+import vm from 'node:vm';
+import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
+import {readRocketSunElevationCapture} from './rocket-sun-elevation-evidence.mjs';
+const sha=b=>createHash('sha256').update(b).digest('hex');
+
+export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readFile(resolve(directory,p))}={}){
+  const read=n=>readPort('probe/'+n),json=async n=>JSON.parse(await read(n));
+  const owner=JSON.parse(await readPort('owner.json'));assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);
+  const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,true);assert.equal(settings.atmosphereQueryBudget,1e-4);
+  assert.equal(settings.nearGroundCamera,true);assert.equal(settings.sunElevationSweep,true);
+  const scene=await readRocketSunElevationCapture(directory,{budgeted:true,read:readPort});
+  const manifest=await json('point-pair-pipelines.json'),runtime=await json('point-pair-runtime.json');
+  assert.equal(manifest.defaultActivated,false);assert.equal(runtime.defaultActivated,false);assert.equal(runtime.state,'ready');assert.equal(runtime.error,null);
+  assert.ok(manifest.pipelines.length>0);assert.equal(runtime.affectedPipelines,manifest.pipelines.length);assert.equal(runtime.pipelines.length,manifest.pipelines.length);
+  const context={window:{}};vm.runInNewContext((await read('source-shaders__webgpu__wgsl-module-selector.js')).toString(),context);
+  const pipelineUse=[];
+  for(const[index,row]of manifest.pipelines.entries()){
+    assert.equal(row.index,index);assert.equal(row.layout,'explicit-shared');
+    assert.equal(row.canonicalFile,`point-pair-${index}-canonical.wgsl`);assert.equal(row.candidateFile,`point-pair-${index}-candidate.wgsl`);assert.equal(row.diagnosticsFile,`point-pair-${index}-diagnostics.json`);
+    const canonical=(await read(row.canonicalFile)).toString(),candidate=(await read(row.candidateFile)).toString();
+    assert.equal(sha(canonical),row.canonicalSha256);assert.equal(sha(candidate),row.candidateSha256);
+    assert.equal(candidate,elideOpaquePairParent(canonical,context.window.EngineWgslModuleSelector.functionRange));
+    assert.ok(!(await json(row.diagnosticsFile)).some(v=>v.type==='error'));
+    for(const value of Object.values(row.apiWallMs))assert.ok(Number.isFinite(value)&&value>=0);
+    const use=runtime.pipelines[index];for(const key of Object.keys(row))assert.deepEqual(use[key],row[key]);
+    assert.ok(Number.isSafeInteger(use.setCounts.canonical)&&Number.isSafeInteger(use.setCounts.candidate));
+    assert.ok(use.setCounts.canonical>=0&&use.setCounts.candidate>=0);
+    assert.equal(use.setCounts.canonical>0,use.setCounts.candidate>0,'Used pipelines must execute in both roles');
+    if(row.entryPoint==='atmosphereMain'){assert.ok(canonical.includes('fn integrateAtmosphereSegmentBounded('));assert.ok(use.setCounts.canonical>0);}
+    pipelineUse.push({index,entryPoint:row.entryPoint,setCounts:use.setCounts,executed:use.setCounts.canonical>0});
+  }
+  assert.ok(pipelineUse.some(v=>v.entryPoint==='atmosphereMain'&&v.executed));
+  const names=['ground','horizon','sky'],states=[];
+  const stateNames=[...names.map(n=>'view-'+n),...[10,0,-5].flatMap(e=>names.map(n=>'sun-'+e+'-'+n))];
+  for(const name of stateNames){
+    const frame=await json('frame-pair-'+name+'.json'),images={};assert.equal(frame.name,name);assert.equal(frame.schema,3);assert.equal(frame.pointPairParentElision,true);
+    assert.equal(frame.skyCameraZeroAdmission,undefined);assert.equal(frame.cameraSolarMetadata,undefined);assert.equal(frame.atmosphereQuadratureReuse,undefined);
+    let firstImageSha,baseHdr,firstHdr;
+    for(const c of frame.cohorts){
+      images[c.image.name]=await read(c.image.name+'.rgba');
+      assert.ok(images[c.image.name].equals(await read(name+'.rgba')),'Paired image must match authenticated ordinary view/Sun state');
+      assert.equal(c.firstImage.name,'first-frame-pair-'+name+'-'+c.index+'-'+c.role);
+      const first=await read(c.firstImage.name+'.rgba');assert.equal(first.length,1024*640*4);assert.equal(sha(first),c.firstImage.sha256);
+      firstImageSha??=sha(first);assert.equal(sha(first),firstImageSha);assert.equal(c.firstQualityGpu.length,4);
+      for(const g of c.firstQualityGpu){assert.ok(g.gpuFrameMs>0&&Number.isFinite(g.gpuFrameMs));assert.equal(g.gpuPassTruncated,false);}
+      for(const[field,firstPhase]of [['hdr',false],['firstHdr',true]]){
+        const meta=c[field];assert.equal(meta.width,512);assert.equal(meta.height,320);assert.equal(meta.bytesPerRow,4096);assert.equal(meta.variant,c.role);
+        assert.equal(meta.name,`${firstPhase?'first-':''}solar-pair-${name}-${c.index}-${c.role}`);
+        const raw=await read(meta.name+'.hdr.bin');assert.equal(raw.length,4096*320);assert.equal(sha(raw),meta.sha256);
+        if(firstPhase)firstHdr??=raw;else baseHdr??=raw;
+        const analysis=analyzeHdrPair({width:512,height:320,bytesPerRow:4096,baseline:firstPhase?firstHdr:baseHdr,candidate:raw});
+        assert.equal(analysis.status,'PASS');assert.ok(raw.equals(firstPhase?firstHdr:baseHdr),'Raw HDR must be exact');
+        assert.deepEqual((firstPhase?frame.firstHdrAnalyses:frame.hdrAnalyses)[c.index],{index:c.index,role:c.role,analysis});
+      }
+    }
+    states.push(validateAtmosphereFramePair(frame,images));
+  }
+  const ready=await json('prepared-status.json');assert.equal(ready.core.state,'ready');assert.equal(ready.reflection.base,'ready');
+  const final=await json('final-progress.json');assert.deepEqual(final.errors,[]);assert.deepEqual(final.diagnostics,[]);
+  const horizon=states.find(v=>v.name==='sun-0-horizon');
+  return {states,pipelineUse,scene,allStatesAccepted:states.every(v=>v.accepted),horizonMaterialGain:horizon.medianRatio<=.9,
+    accepted:states.every(v=>v.accepted)&&horizon.medianRatio<=.9,
+    scope:'Frozen full-RHI image/HDR and paired frame cost only; not ordinary browser FPS, cold startup or native parity'};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  assert.equal(process.argv.length,3);const report=await readPointPairRhiEvidence(process.argv[2]);console.log(JSON.stringify(report,null,2));if(!report.accepted)process.exitCode=1;
+}

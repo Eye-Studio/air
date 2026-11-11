@@ -4,7 +4,12 @@ Opaque point-pair parent elision: shaders/webgpu/point-pair-parent-elision.mjs
 is opt-in only. Tools point-pair-{elision,query}-gpu.mjs qualify scalar equality
 and actual captured query replay. Archive 4814f8fb retains both scalar cost FAIL
 and query cost PASS (-35.19% median); all field/128B records exact. See
-docs/point-pair-parent-elision-2026-11-11.md. Next full-RHI image/cost gates.
+docs/point-pair-parent-elision-2026-11-11.md. Full-RHI28308 completes820.757s:
+all phase-matchedRGBA/HDR exact,12steady median/P95 improvements; horizon
+89.457->41.353ms. Overall costFAIL:two comparability states and one warmmax.
+StillOFF/no unchangedretry. tools/point-pair-rhi-evidence.mjs + CASarchive
+46843cac preserve all547artifacts/119blobs and independent15tests; see
+docs/point-pair-full-rhi-2026-11-11.md. Not browserFPS/startup/native acceptance.
 
 Adaptive model classifier: engine/world/envelope-ray-classifier.mjs and tools/
 relief-classifier-cpu.mjs; archive52255531:273real clippedintervals ALLunknown at

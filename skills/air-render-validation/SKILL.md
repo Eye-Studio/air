@@ -5,6 +5,16 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Point-pair fullRHI: ../../docs/point-pair-full-rhi-2026-11-11.md.28308 terminal0,
+820.757s,9shared-layout pipelines;144RGBA+144HDR exact,12steady median/P95
+gains inclSun0horizon89.457->41.353ms. OverallFAIL:Sun10ground canonical
+spread6.63%,Sun0sky spreads13.03/7.59%,Sun0ground warmmax+11.36% atcohort1
+frame4 (Specular/output, notfirstuse). No causal noise/compilation claim; OFF,
+no unchangedretry/relaxedgates/deploy. Archive46843cac includes all547artifacts;
+reader validates CAS/state/cost and rejects nonzero.15focusedtests. ActualHDR
+is postrigidoverlay, notisolatedatmosphere;firstreplayimage only, no allphase
+or percohortUBOreadback proof. Next offline cohort/pass attribution.
+
 Same-RHI control: ../../docs/local-shadow-one-rhi-2026-11-11.md.10956 oneactual
 RHI/resource set,48RGBAexact/117released; method3pose1P95+9.375%,hard0pose0
 +13.51% stillFAIL. OFF/no unchanged retry. Resource difference alone is not

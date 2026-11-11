@@ -11,6 +11,10 @@ finite v3/v4 parent1 packets; camera correction is masked inside actor support.
 All fallback expressions remain pinned. Actual RTX fields/records are exact;
 query median improves 35.19%, but scalar timing fails its cost gate. Archive
 4814f8fb; no full-RHI/visibility/FPS or production acceptance follows.
+Full-RHI follow-up ../../docs/point-pair-full-rhi-2026-11-11.md: allRGBA/HDR
+exact and steadycostlower, horizon89.457->41.353ms, but three strictcostgates
+FAIL(comparability/warmmax). Archive46843cac, tools/point-pair-rhi-{evidence,
+timeline}.mjs. Candidate remainsOFF/no unchangedretry or inferredbrowsergain.
 
 Actor mask model: ../../docs/point-actor-mask-2026-11-11.md. Actual fivecanonical
 coordinate/frame-load/mask functions tested as one pipeline with capturedfield

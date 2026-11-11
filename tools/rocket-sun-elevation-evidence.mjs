@@ -51,12 +51,12 @@ export function validateRocketSunElevationCapture({owner,fixture,settings,prepar
 }
 
 export async function readRocketSunElevationCapture(directory,options){
-  const root=resolve(directory),json=async p=>JSON.parse(await readFile(resolve(root,p),'utf8'));
+  const root=resolve(directory),read=options?.read??(p=>readFile(resolve(root,p))),json=async p=>JSON.parse(await read(p));
   const [owner,fixture,settings,prepared,baseline,report]=await Promise.all(['owner.json','probe/fixture.json',
     'probe/input-settings.json','probe/prepared-status.json','probe/view-sweep.json','probe/sun-sweep.json'].map(json)),images={};
-  assert.equal((await readFile(resolve(root,'probe/global-relief.bin'))).readFloatLE(0),4);
+  assert.equal((await read('probe/global-relief.bin')).readFloatLE(0),4);
   const final=await json('probe/final-progress.json');assert.deepEqual(final.errors,[]);assert.deepEqual(final.diagnostics,[]);
-  for(const s of [...baseline.states,...report.states])images[s.image.name]=await readFile(resolve(root,'probe',s.image.name+'.rgba'));
+  for(const s of [...baseline.states,...report.states])images[s.image.name]=await read('probe/'+s.image.name+'.rgba');
   return validateRocketSunElevationCapture({owner,fixture,settings,prepared,baseline,report,images},options);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
