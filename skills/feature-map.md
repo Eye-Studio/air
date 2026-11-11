@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Explicit local scene report: env/browser/scene-diagnostics.js, app capture and
+rhi/webgpu.js::getEncodedViewUniforms. Last CPU staging bits, existing statuses
+and perf only; no automatic export/GPU readback/profiling. Three focused test
+files and limits: docs/scene-diagnostics-export-2026-11-11.md. Not a 3FPS fix.
+
+
 Global relief preparation: `docs/global-relief-packet-cache-2026-11-11.md`.
 Private per-field angular statistics in `engine/terrain/global-relief.mjs`,
 fresh per-call packets/radius validation; exact old-formula/mutation tests in

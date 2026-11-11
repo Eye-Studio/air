@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Explicit Local Diagnostics
+
+New click-only JSON report in Settings/System/Backend; implementation/limits in
+docs/scene-diagnostics-export-2026-11-11.md. CPU u32 words preserve real last-view
+staging, not GPU completion. UI defaults differ from frozen QA (shadow3 vs0,
+autoISO vs disabled); actual browser3FPS still OPEN. Existing perf session only,
+no network/automatic export/profiling startup. Focused37PASS; no shader candidate
+activation. Selected suite/build/delivery acceptance pending.
+
+
 ## Global Relief CPU Preparation Release
 
 Runtime99f5e4efb3e724181bb5ddb95df63e3dcd8c2a60, Deploy42943578368 SUCCESS,

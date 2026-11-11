@@ -159,6 +159,14 @@ still not GPU execution.
 
 # Air Render Validation
 
+Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
+Settings/System/Backend download is click-only, no network/profiling startup.
+Unsigned CPU view words preserve exact staging bits, NOT GPU completion or
+multi-view history. UI controls may differ from effective uniforms; missing
+profiling is unknown, not zero cost. Frozen shadow0/exposure-off Rocket probes
+do not represent UI shadow3/auto-exposure defaults. Browser3FPS remains OPEN.
+
+
 Photo worker release: ../../docs/planet-photo-worker-release-2026-11-11.md.
 Verify worker MIME/content-addressed bytes as well as entry bundles; legacy
 manifest remains valid. Node-thread fullatlas parity/heartbeat is not browser
