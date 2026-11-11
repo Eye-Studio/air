@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Terrain hierarchy sidecar OFF: ../../docs/height-envelope-query-2026-11-12.md.
+SeparateAHE1u32packet,not silentexistingreliefABI extension. QA0:0binding is NOT
+production slot. Publishcanonicalfield+hierarchy revisionatomically,checkactual
+storage/maxBufferlimits,retireoldgenerationonlyafterfence; arraysmutablebyowner.
+8192dimensionlimit canmean447MB,not minimumWebGPUguarantee. RTXcomponent1036
+queries only; noRHI/continuousvisibility/FPS acceptance. Legacy sourcesunchanged.
+
 QA source reuse: tools/helpers/local-shadow-method-rhi-pair.mjs option
 reuseEquivalentSource=false bydefault. Explicitlayouts/no descriptororbindhooks
 whenenabled; identicalcode shares onecandidate ONLYperoriginalrecord. Fourmethod

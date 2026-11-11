@@ -3,7 +3,13 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation progressed: [finite-angle](point-zero-angle-2026-11-12.md),
+Previous continuation progressed: [GPU hierarchy](height-envelope-query-2026-11-12.md),
+OFF sharedAHE1sidecar/query;20580terminal0/.802s,1036queries/4released/noerrors,
+559complete/477fallback(incl14invalid),21.49MB. Prep109ms NOTFPS. Archive6414e89/
+53342B retainsfailed20312reservedname;25tests+Popperreview.41queries at4096
+budgetfallback, soNOTuniformlogcost. Hostrevision/lifetime/bindinglimits still
+unintegrated. NEXTsharedF32intervals+field/traversal/RHI, notextremamissshortcut.
+[Finite-angle](point-zero-angle-2026-11-12.md),
 OFF explicitguardedquotient WGSL+CPUmodel.273clear/12237queries is changedCPU
 graph ONLY, notGPUcontinuousvisibility. RTX27604terminal0/1.490s:12305fields/
 98440components exact vsoriginal ANDhistorical;43anglecontrols/10released.

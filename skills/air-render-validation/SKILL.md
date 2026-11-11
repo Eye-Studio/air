@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+GPU extrema: ../../docs/height-envelope-query-2026-11-12.md.20580terminal0/.802s,
+1036queries/4released/noerrors,109msprepare(notFPS),archive6414e89/53342B.
+559complete/477globalfallback includes14invalid;41budget4096exhaustions retained.
+Verifyfallback againstindependentCPUsourceextrema,notonlypacketglobalmetadata;
+matchingnarrowedmetadata negativecontrol rejects. No roundedfield/ray/RHIproof.
+
 Finite point angles: ../../docs/point-zero-angle-2026-11-12.md.
 27604terminal0/1.490s,12305fields exactvsindependenthistoricaloriginal andnew
 candidate,43anglecontrols/10released/noerrors. Archivec65fe913/694798B retains

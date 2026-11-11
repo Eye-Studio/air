@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPU extrema component: ../../docs/height-envelope-query-2026-11-12.md.
+AHE1sidecar builds once/gridgeneration,1u32leaf/2internal,relativewordoffsets,
+oddceilchildren,periodicX/edgeextension. SharedWGSL boundedDFS returnsGLOBAL
+onbudget,neverpartial-as-empty. RTX1036queries/4released,archive6414e89/53342B.
+41queriesexhaust4096; notuniformlogcost/FPS. Coordinate/interpolation/composition
+reserves andRHIrevision/lifetime/limits remain required; OFF/no default/deploy.
+
 Finite-angle OFF candidate: ../../docs/point-zero-angle-2026-11-12.md.
 stablePointAngles explicitly changes point-coordinate WGSL to guarded y/x near
 zero, not permission to weaken canonical atan2 bounds. Mixed predicate unions/

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU extrema OFF: `engine/world/height-envelope-gpu-packet.mjs` builds AHE1
+immutable-generation sidecars; `shaders/webgpu/height-envelope-query.mjs` queries
+half-open texelrects withwrap/edgeextension/globalfallback. Actual1036queries/
+21.49MB/4released, archive6414e89/53342B;25focusedtests. Details/method/invariants
+and openRHI/interval/traversal/FPS gates: `docs/height-envelope-query-2026-11-12.md`.
+41queriesbudget4096fallback, notuniformlogcost. No runtime/default/deploychange.
+
 Point supportcrossing: boundPointGridValues option supportCrossings=true opt-in
 clips only after originalrectcertificate; unions insideheight/weight withoutside0,
 no clamp/naivefinalheight shortcut. ComposedpointSupportPolicy preservesfalse

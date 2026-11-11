@@ -1,0 +1,14 @@
+{
+  "bytes": 53342,
+  "sha256": "6414e89dc4516679d3dd6d412c472311da0fb606658655838af901f3d0c731ed",
+  "parents": [],
+  "result": {
+    "queries": 1036,
+    "complete": 559,
+    "fallback": 477,
+    "invalid": 14,
+    "subnormal": 146,
+    "maxVisits": 4096,
+    "packetBytes": 21493312
+  }
+}
