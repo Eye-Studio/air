@@ -26,6 +26,7 @@ import {rocketSunElevationSweep} from './helpers/rocket-sun-elevation-sweep.mjs'
 import {createAtmosphereBudgetHDR} from './helpers/atmosphere-budget-hdr.mjs';
 import {createCameraSolarRhiPair} from './helpers/camera-solar-rhi-pair.mjs';
 import {createSkyCameraZeroRhiPair} from './helpers/sky-camera-zero-rhi-pair.mjs';
+import {compilationTimeline} from './helpers/compilation-timeline.mjs';
 import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
 import vm from 'node:vm';
 import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
@@ -34,6 +35,8 @@ import {createRetainedResourceBudget} from './helpers/retained-resource-budget.m
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_PIPELINE_TIMING===undefined||['0','1'].includes(process.env.AIR_PIPELINE_TIMING));
+  const compilationEvents=process.env.AIR_PIPELINE_TIMING==='1'?[]:null;
   assert.ok(process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES),'Strict Specular query flag');
   const specularLocalShadowQueries=process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES==='1';
   assert.ok(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS),'Strict Specular light control flag');
@@ -220,6 +223,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice=await adapter.requestDevice(desc);
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
+        if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
         if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
           contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference,timings:primaryTailTimings});
         const queue=new Proxy(rawDevice.queue,{get(q,k){
@@ -333,6 +337,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(atmosphereBudget?['tools/helpers/atmosphere-budget-hdr.mjs','tools/helpers/atmosphere-budget-pair-timing.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
+      ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
@@ -823,6 +828,7 @@ async function run(dawn,destination,sourceRoot,origin){
       if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');
       await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
         ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})});
+      if(compilationEvents)await save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents});
       closing=true;
       try{
         if(specularRetainedPair){

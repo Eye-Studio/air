@@ -6,6 +6,17 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
+Current next work: Codex Halley `01a1caf4-abd6-7d61-b8bf-b26db3f31a6b`
+owns ONLY builder/newtests in `.air-agents/atmosphere-quadrature-reuse-20261111`
+(selectedc458 base). Reuse12sample potentials for upperreserve and ledger;
+opt-in/default unchanged, no fewer samples/terrainqueries/bindings. No GPU yet.
+Laplace read-only hotspot review completed/CLOSED. Cursor breaker still CLOSED.
+Coordinator added QA AIR_PIPELINE_TIMING to record actual module/pipeline API
+start/end rather than stage-label deltas;2mocktestsPASS, fullRHI use OPEN.
+Standalone post tile owner29404 TERMINAL0/657ms: canonical~21/19ms compile,
+runtime-bound variant72/37ms.24actualoutputpairs exact, no speedup claim/deploy.
+Archive1310017B/2a8bd52a. See post-tile-startup-diagnosis-2026-11-11.md.
+
 Remote sibling commit355e83811 (physical iOS/Android launches) fetched and
 fast-forwarded into root after48c4b975e; preserve it in all future pushes.
 Native/iOS/menu/device-loss/Android Lab shader rewrites and skills changed.

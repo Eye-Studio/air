@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Post tile diagnosis: `../../docs/post-tile-startup-diagnosis-2026-11-11.md`.
+Large inter-stage startup gaps did not reproduce in isolated velocity kernels
+(canonical~21/19ms). Runtime-bounded loop candidate is image-exact in24 buffer
+pairs but slower to compile in that capture; NOT activated. Instrument actual
+pipeline API intervals before attributing whole stage delays to tiny kernels.
+
 Local native iPhone intermediate presentation:
 `../../docs/mobile-menu-frame-generation-2026-11-11.md`. iOS defaults on/Ray only;
 unchanged shared post fgMode2 globally shifts last real image, NOT optical flow
