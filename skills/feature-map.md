@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+GPU radial bounds OFF: `shaders/webgpu/radial-altitude-bounds.mjs` follows
+canonicalcamera-relative rationalaltitude, keepscommonT invertical and adds
+sourceconstruct/dot/FTZreserves. Wrapperownsadmission;unknownnotmiss. RTX12305
+altitudesenclosed,finite recordsexact/12released;archiveeca7c185/243326B.
+`point-mask-bounds.mjs` preparedCPU/sourceonly (4tests), NOTGPUqualified.
+Method/evidence/limits: `docs/radial-gpu-bounds-2026-11-12.md`.
+Stillparent/fine/composition/continuousfield/traversal/RHI/FPS; no runtimechange.
+
 GPU point sampler OFF: `shaders/webgpu/point-grid-bounds.mjs` connects GPU
 coordinateintervals/AHE1/extrema to roundedbilinearheight andsmoothstepweight.
 Two sequentialsignedreserves withphysicaldomainreject, crossingunion(height,weight)

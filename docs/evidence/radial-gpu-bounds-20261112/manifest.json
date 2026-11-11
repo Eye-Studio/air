@@ -1,0 +1,14 @@
+{
+  "bytes": 243326,
+  "sha256": "eca7c185b6492fb232644effe3c8b5224f75bb56e2b3d3a8574dea80c6843326",
+  "parents": [],
+  "result": {
+    "contexts": 2462,
+    "bounded": 2461,
+    "unknown": 1,
+    "enclosed": 12305,
+    "negative": 5,
+    "positive": 12300,
+    "changedFiniteScalarRecords": 0
+  }
+}

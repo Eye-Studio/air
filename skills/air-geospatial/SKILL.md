@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPU rational altitude OFF: ../../docs/radial-gpu-bounds-2026-11-12.md.
+radial-altitude-bounds.mjs retainscamera-relativegraph/commontime; sourceconstruct
+anddoterror/FTZreserves explicit. AffinehelperINTERNAL,radialwrapperadmitstime.
+RTX2461bounds/12305enclosed/12released,archiveeca7c185; notwholefield/FPS.
+point-mask-bounds.mjs preparedwith4CPU/sourcetests only,NOTGPUqualified.
+
 GPU sampler OFF: ../../docs/point-grid-gpu-2026-11-12.md. point-grid-bounds.mjs
 joinscoordinates/AHE1/bilinearreserve/weightpolynomial. TwoSEQUENTIALmixreserves;
 intermediateoutsidephysicaldomain->UNKNOWN,notclamp. CrossingsunionBOTHoutputs

@@ -3,7 +3,15 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation progressed: [GPU sampler](point-grid-gpu-2026-11-12.md),
+Previous continuation progressed: [GPU radial](radial-gpu-bounds-2026-11-12.md),
+OFF canonicalrationalaltitude+affinevertical.26952terminal0/4.152s,
+2461bounded/1zero-normalUNKNOWN/12305enclosed,allfinite scalarrecordsexact.
+12released/noerrors;APIprepare2.886sNOTFPS. Archiveeca7c185/243326B;15tests.
+Popperreview passeddeclaredcontract; affinehelper iswrapper-private(timeguard).
+Preparedpoint-mask-bounds.mjs+4CPU/sourcetests FROZENbutNOTGPUqualified.
+NEXTGPUmoat,parentERP/finesampling,composition,wholepositivecover/fullRHI/FPS.
+No ownedGPUjob remains. No defaults/nativebrowserregistration/deploychanged.
+[GPU sampler](point-grid-gpu-2026-11-12.md),
 OFFcoordinates+hierarchy+bilinear/weightintervals.29272terminal0/8.351s,
 3279bounded/1behindUNKNOWN/16395enclosed;16400scalarrecords exactvsretained.
 Transition5/crossing5/outside6006,3.52MBsidecar,5released/noerrors.

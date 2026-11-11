@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPUradial: ../../docs/radial-gpu-bounds-2026-11-12.md. OFFcanonicalrationalgraph,
+notworldlength-R. Affine commonT intervals +64uconstruction/128udotreserves and
+explicit256/512normalFTZamplification. Wrapperadmissionrequired; unknownpropagates.
+RTX12305altitudesenclosed/finite scalarrecordsexact;12released/noerrors.
+Actor-moatmoduleCPU/sourceonly; noGPUfield/visibility/FPS/defaultacceptance yet.
+
 GPU point sampler: ../../docs/point-grid-gpu-2026-11-12.md. OFF sharedbounds
 useconvexrealmix+2^-14B/1024normalreserve twice,validatingeachphysicaldomain.
 Neverreuseoriginalraw/clampintermediate; smoothstepinputclamp NOToutputclamp.

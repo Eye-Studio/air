@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+GPUradial: ../../docs/radial-gpu-bounds-2026-11-12.md.26952terminal0/4.152s,
+2461bounds/1zero-normalUNKNOWN/12305enclosed incl5negative;12released/noerrors.
+APIprepare2.886sNOTFPS,archiveeca7c185/243326B;15focusedtests. Scalarfinite
+recordsexacttoindependentoldcapture,invalidNaNidentitynotclaimed. Preparedmask
+modulehas4CPU/sourcechecksONLY,notGPUqualification orcomposedfieldacceptance.
+
 GPU sampler: ../../docs/point-grid-gpu-2026-11-12.md.29272terminal0/8.351s,
 3279GPUbounds/1unknown/16395enclosed;16400scalarrecords exact/5released/noerrors.
 APIprepare6.183sNOTFPS; archive749e9850/713084B. Transition5/crossing5/outside6006
