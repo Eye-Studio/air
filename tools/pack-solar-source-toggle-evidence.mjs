@@ -1,4 +1,5 @@
 import {createHistoricalRadiometricV2Provider} from '../tests/helpers/historical-radiometric-provider.mjs';
+import {restoreSkyCameraAdmissionIfPresent} from '../tests/helpers/historical-sky-camera-admission.mjs';
 import assert from 'node:assert/strict';
 import {readFile,readdir,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
@@ -18,13 +19,13 @@ export async function verifySolarSourceToggle(read) {
     if(name.startsWith('source-')) {
       const path=name.slice(7).replaceAll('__','/');
       const current=await readFile(new URL('../'+path,import.meta.url));
-      assert.equal(bytes.toString().replaceAll('\r\n','\n'),current.toString().replaceAll('\r\n','\n'),path);
+      assert.equal(bytes.toString().replaceAll('\r\n','\n'),restoreSkyCameraAdmissionIfPresent(current.toString()).replaceAll('\r\n','\n'),path);
     }
   }
   const h=await loadRayTransport('direct'),raw=h.ray,ray=createHistoricalRadiometricV2Provider(raw);
   const scalar=(await read('probe/scalar.wgsl')).toString(),coop=(await read('probe/cooperative.wgsl')).toString();
   for(const source of [raw.createRayAtmosphereWGSL(),ray.createRaySkyWGSL(),
-    raw.createAtmosphereResolvedSkyWGSL('resolvedSky',{stellarRadiometry:true})])assert.ok(scalar.includes(source));
+    restoreSkyCameraAdmissionIfPresent(raw.createAtmosphereResolvedSkyWGSL('resolvedSky',{stellarRadiometry:true}))])assert.ok(scalar.includes(source));
   for(const source of [raw.createAtmosphereQuadratureWGSL(),raw.createAtmosphereCooperativeEntryWGSL()])assert.ok(coop.includes(source));
   const results=[];
   for(const [scene,height,air]of [['ground',2,1],['orbit',200000,1],['vacuum',2,0]]) {

@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {restoreSkyCameraAdmissionIfPresent} from './helpers/historical-sky-camera-admission.mjs';
 import { restoreSolarEnergyHistory } from './helpers/solar-energy-history.mjs';
 import { restoreSolarZeroVisibilityHistory } from '../tools/solar-zero-visibility-fixture.mjs';
 import { restoreSceneBodyQueryHistory } from './helpers/scene-body-query-history.mjs';
@@ -194,7 +195,7 @@ for (const kind of ['specular', 'glossy']) {
         projected = prefix + select(legacyHelpers, legacyMain, prefix + 'fn glossyMain() {}')
           + '@compute @workgroup_size(8, 8)\n' + legacyMain;
       }
-      const history = restoreCharacterSlabHistory(projected);
+      const history = restoreCharacterSlabHistory(restoreSkyCameraAdmissionIfPresent(projected));
       const normalized = restoreSolarEnergyHistory(restoreSceneBodyQueryHistory(restoreLineShadowControlHistory(restoreSolarZeroVisibilityHistory(file === 'specular-lighting.wgsl' ? restoreLeafLightingHistory(history, 'specular') : history))));
       assert.equal(normalized.split(currentWaterKernel).length, 2, 'exactly one complete current water kernel');
       assert.equal(normalized.split(currentCurvatureHelper).length, 2, 'exactly one shared wave curvature helper');

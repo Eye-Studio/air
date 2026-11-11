@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreSkyCameraAdmission} from './helpers/historical-sky-camera-admission.mjs';
 
 const { ray, manifest, window: scope } = await loadRayTransport('glass');
 const fn = (source, name) => scope.EngineWgslModuleSelector.functionRange(source, name).text;
@@ -30,9 +31,9 @@ const profiles = [
 ];
 const build = (pass, options = {}) => manifest.buildRayPassWGSL(ray, pass, { maxSpheres: 32, ...options });
 
-test('legacy atmosphere/sky defaults remain byte-identical and point core changes only origin', () => {
+test('atmosphere and exact historical sky projection retain reviewed bytes; point core changes only origin', () => {
   assert.equal(hash(ray.createRayAtmosphereWGSL()), 'f22edde1b8533bfabe864ae8a3e39228b4b68fb8ec763901517b768608bf58eb');
-  assert.equal(hash(ray.createRaySkyWGSL()), '950badab4ee4aa874a81dd7128857ae4e194133738249cc95b95ba1a5fe5d7e4');
+  assert.equal(hash(restoreSkyCameraAdmission(ray.createRaySkyWGSL())), '950badab4ee4aa874a81dd7128857ae4e194133738249cc95b95ba1a5fe5d7e4');
   const point = ray.createRayAtmosphereWGSL({ pointDiffuseSky: true });
   const exact = ray.createRayAtmosphereWGSL();
   assert.ok(point.startsWith(exact));

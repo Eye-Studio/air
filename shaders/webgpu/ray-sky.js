@@ -21,18 +21,6 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   }
   let atmosphereRadiusForSun = uGravityBodyRadius() + atmosphereThicknessForGlow;
   let scaleHeightForSun = BODY_ATMOSPHERE_SCALE_HEIGHT;
-  var sunViewTransmittance = vec3f(1.0);
-  if (u.atmosphereParams.z > 0.5) {
-    let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);
-    let betaR = vec3f(5.802e-6, 13.558e-6, 33.100e-6) * u.atmosphereParams.w;
-    let betaM = vec3f(5.000e-6) * u.atmosphereParams.w;
-    if (sunViewOd < 0.0) {
-      sunViewTransmittance = vec3f(0.0);
-    } else {
-      sunViewTransmittance = exp(-(betaR + betaM * 0.35) * sunViewOd);
-    }
-  }
-  let sunViewLuma = dot(sunViewTransmittance, vec3f(0.299, 0.587, 0.114));
   var disk = 0.0;
   if (u.atmosphereParams.x > 0.5 && sunVisible > 0.001) {
     let c0 = cos(max(u.atmosphereParams.y * 2.0, 0.001));
@@ -50,7 +38,21 @@ fn getSkyColorInternal(rd: vec3f, allowClouds: f32) -> vec3f {
   let core = exp(-pow(sunAngle / max(glareRadius * 0.50, 0.001), 2.0)) * 3.20;
   let veil = exp(-pow(sunAngle / max(glareRadius * 1.25, 0.001), 1.45)) * 1.10;
   let skirt = exp(-pow(sunAngle / max(glareRadius * 3.20, 0.001), 1.14)) * 0.18;
-  let sunGlare = (core + veil + skirt) * visibilityGlow * apertureGlow * glowSetting * airGlowAttenuation * sunViewLuma;
+  let sunGlareBase = (core + veil + skirt) * visibilityGlow * apertureGlow * glowSetting * airGlowAttenuation;
+  var sunViewTransmittance = vec3f(1.0);
+  // Exact zero only: retain every nonzero disk and glare contribution.
+  if (u.atmosphereParams.z > 0.5 && (disk != 0.0 || sunGlareBase != 0.0)) {
+    let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);
+    let betaR = vec3f(5.802e-6, 13.558e-6, 33.100e-6) * u.atmosphereParams.w;
+    let betaM = vec3f(5.000e-6) * u.atmosphereParams.w;
+    if (sunViewOd < 0.0) {
+      sunViewTransmittance = vec3f(0.0);
+    } else {
+      sunViewTransmittance = exp(-(betaR + betaM * 0.35) * sunViewOd);
+    }
+  }
+  let sunViewLuma = dot(sunViewTransmittance, vec3f(0.299, 0.587, 0.114));
+  let sunGlare = sunGlareBase * sunViewLuma;
   let rawSunDisk = sunViewTransmittance * (disk * 12.0 + sunGlare) * u.sunDirIntensity.w;
   if (u.atmosphereParams.z < 0.5) {
     return stars + rawSunDisk + orbitalRingSkyGlow(rd, uCamPos());

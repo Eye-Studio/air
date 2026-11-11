@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreSkyCameraAdmissionIfPresent} from './helpers/historical-sky-camera-admission.mjs';
 
 const h = await loadRayTransport('specular');
 const solar = 'specular-solar-lighting.wgsl';
@@ -75,7 +76,7 @@ test('release Solar matches measured source after reversing only accepted wrap/f
   for (const lineLighting of [false, true]) {
     const params = { ...base, lineLighting }, original = build(params);
     const changed = build({ ...params, solarParentDirectionalBounds: true });
-    const historical = undoAcceptedWrapAndFusion(changed.files[solar]);
+    const historical = undoAcceptedWrapAndFusion(restoreSkyCameraAdmissionIfPresent(changed.files[solar]));
     assert.equal(createHash('sha256').update(historical).digest('hex'), hashes[Number(lineLighting)]);
     assert.deepEqual(changed.manifest, original.manifest);
     assert.deepEqual(Object.keys(changed.files), Object.keys(original.files));

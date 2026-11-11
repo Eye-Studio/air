@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {restoreSkyCameraAdmission} from './helpers/historical-sky-camera-admission.mjs';
 
 const { ray, manifest, builder } = await loadRayTransport('direct');
 const fn = (source, name) => builder.functionRange(source, name).text;
@@ -33,9 +34,9 @@ test('actual browser RHI defaults admit only scalar world topology, retaining ex
   assert.match(source, /typeof proPrimarySkyMiss !== 'boolean' \|\| proPrimarySkyMiss && cooperativeAtmosphere/);
 });
 
-test('default and explicit false preserve the reviewed complete legacy sky source', () => {
+test('default and explicit false share admission; exact historical projection preserves reviewed sky bytes', () => {
   assert.equal(ray.createRaySkyWGSL({ proPrimarySkyMiss: false }), legacy);
-  assert.equal(createHash('sha256').update(legacy).digest('hex'),
+  assert.equal(createHash('sha256').update(restoreSkyCameraAdmission(legacy)).digest('hex'),
     '950badab4ee4aa874a81dd7128857ae4e194133738249cc95b95ba1a5fe5d7e4');
   assert.ok(selected.startsWith(legacy));
   for (const name of ['getSkyColorInternal', 'getSkyColor', 'getPrimarySkyColor',

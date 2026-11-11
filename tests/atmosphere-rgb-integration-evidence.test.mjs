@@ -8,6 +8,7 @@ import {buildRgbAtmosphereFixture} from '../tools/atmosphere-rgb-gpu.mjs';
 import {createLateRasterAtmosphereWGSL} from '../shaders/webgpu/late-raster-atmosphere.mjs';
 import {decodeHalf} from '../tools/helpers/half-float.mjs';
 import {createHistoricalRgbProvider} from './helpers/historical-rgb-provider.mjs';
+import {restoreSkyCameraAdmissionIfPresent} from './helpers/historical-sky-camera-admission.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const archive=await readFile(new URL('../docs/evidence/atmosphere-rgb-integration-20261110/gpu.zip',import.meta.url));
 assert.equal(sha(archive),'5df3aebde4248b2e8aa264577b5cc71395de34f8d29e9a39e3de4deba3d34127');
@@ -22,7 +23,7 @@ test('selected runtime scalar and cooperative sky GPU outputs preserve the indep
     const report=JSON.parse(read(base+'report.json'));assert.deepEqual(report.errors,[]);
     assert.deepEqual(report.expected,f.expected);
     for(const [name,source]of [['current',f.source],['scalar-opacity-control',f.mutant]]) {
-      assert.equal(sha(read(base+name+'.wgsl')),sha(source),kind+'/'+name);
+      assert.equal(sha(read(base+name+'.wgsl')),sha(restoreSkyCameraAdmissionIfPresent(source)),kind+'/'+name);
       const raw=read(base+name+'.bin');assert.equal(raw.length,f.floatCount*4);
       const values=Array.from(new Float32Array(raw.buffer,raw.byteOffset,f.floatCount));
       assert.deepEqual(values,report.planes[name].values);

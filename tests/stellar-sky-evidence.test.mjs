@@ -1,4 +1,5 @@
 import {createHistoricalRadiometricV2Provider} from './helpers/historical-radiometric-provider.mjs';
+import {restoreSkyCameraAdmissionIfPresent} from './helpers/historical-sky-camera-admission.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -24,7 +25,7 @@ test('executed stellar and sky function bodies are emitted by the current runtim
   for(const fn of ['getSkyColorInternal','getPrimarySkyColor'])assert.equal(range(source,fn).text,range(ray.createRaySkyWGSL(),fn).text);
   const resolved=(await read('probe/resolved.wgsl')).toString();
   assert.equal(range(resolved,'getPrimarySkyColorResolved').text,
-    h.ray.createAtmosphereResolvedSkyWGSL('getPrimarySkyColorResolved',{stellarRadiometry:true}));
+    restoreSkyCameraAdmissionIfPresent(h.ray.createAtmosphereResolvedSkyWGSL('getPrimarySkyColorResolved',{stellarRadiometry:true})));
 });
 
 test('invented daytime contrast cannot replace the raw HDR/display/image proof',async()=>{
