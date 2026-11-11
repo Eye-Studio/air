@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Browser Workload Diagnostics Delivered
+
+PROGRESS. Root implementationd6394a82e +fixture2950898b9 ported EXACTLY into
+selected .air-agents/indirect-release-20261109, mainpushed5106335393f5ea683674e438858776e398e2667c.
+Only2envfiles/4test-doc files changed, no researchWGSL/native candidates. Opt-in
+framePerf exposes actualhost dimensions/solver/RHIcohort+viewSchema,5sync CPU
+subsets, bounded owned snapshot +snapshotActive read-only API, scrollable HUD.
+51focusedPASS; fullselected3608total/3551pass/57skip/0fail56.710s. First2fixture
+failures preserved (missing disabledprofiling outervars), fixed without geography
+assertion changes. BuildPASS151.5s; localdirty flag came ONLY from3own untracked
+logs since moved to docs/evidence/browser-frame-world-context-release-20261111.
+CI42941291845 SUCCESS, public and LAN independently verified at510633539.
+13 verified files mirrored immutable dependencies first, HTML/identity last.
+LAN verification used node --use-system-ca with existing Windows certificate
+trust, not a TLS bypass. No duplicate deploy/Telegram test. Evidence and limits:
+docs/browser-frame-world-context-release-2026-11-11.md.
+Rocket 3FPS regression remains OPEN: browser runtime workload/FPS not captured.
+NEXT capture actual browser context and CPU/GPU subsets; do not equate frozen
+512x320 replay timings with the user's workload or activate rejected candidates.
+
 ## Latest Tail Attribution And Browser Gap Audit
 
 PROGRESS. docs/relief-primary-tail-diagnostics-2026-11-11.md. ActualRHI diagnostic

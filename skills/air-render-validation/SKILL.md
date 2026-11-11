@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Browser workload context: ../../docs/browser-frame-world-context-2026-11-11.md.
+framePerf=1 samples actual host dimensions/solver/RHIcohort +5bounded synchronous
+world CPU subsets. Read existing owner via EngineFramePerf.snapshotActive(); do
+NOT create a new session to inspect one. Host context is not raw GPU-packet proof,
+async IO/worker CPU is excluded, and subsets must not be summed with totals.
+
 Tail diagnostics: ../../docs/relief-primary-tail-diagnostics-2026-11-11.md.
 Split3phases use6rawu64 timestamps, subtract beforeNumber,12warm excluded from40.
 Ordinary perfverifiers explicitlyreject splitdiagnostic. Actualimages/WGSLexact,

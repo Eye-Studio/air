@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Browser frame workload context: docs/browser-frame-world-context-2026-11-11.md.
+env/browser/app.js ->presenter.js noteCpuFrame context/worldPhases; bounded owned
+metadata and5CPUrings, scrollable debug panel, read-only snapshotActive API.
+No extra clocks/context work with profiling off. Source/DOM tests, not FPS fix.
+
 Tail cost attribution: docs/relief-primary-tail-diagnostics-2026-11-11.md.
 Rawtimestamp decoder +3phase RHI diagnostic isolates advance2.228ms vsfinish.066.
 Camera continuation isolated/defaultOFF: onequantum gain,3xcompile; notpromoted.

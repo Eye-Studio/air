@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Browser attribution fields: ../../docs/browser-frame-world-context-2026-11-11.md.
+Opt-in framePerf reports RHI current/requested/state alongside view packet schema,
+plus terrain/camera-relief/imagery synchronous CPU subsets. Do not substitute the
+actor packet, assumed v3, requested cohort or network wall time for these values.
+Snapshots are bounded host observations, not actual GPU buffer captures/FPS proof.
+
 Photo worker implementation: ../../docs/planet-photo-worker-2026-11-11.md.
 DELIVERED9d1f8d7a0/Deploy42922897951 SUCCESS/public+LAN exacttrustedHTTPS/MIME;
 ../../docs/planet-photo-worker-release-2026-11-11.md. Do not redeploy unchanged.

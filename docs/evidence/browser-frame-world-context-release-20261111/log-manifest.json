@@ -1,0 +1,30 @@
+[
+  {
+    "file": "first-node.log",
+    "bytes": 344226,
+    "sha256": "77ed0a8ae3923f839a48422d873bdfcb1bdc4895ac14b361351c7bf600a0ce63",
+    "gzipBytes": 114829,
+    "gzipSha256": "aa8c79d743816de39618dbd692979d4849ba283bbb05db0b13a48ea2ab879272"
+  },
+  {
+    "file": "node.log",
+    "bytes": 341791,
+    "sha256": "5f14056d05be694755f083465dcb844720c98e3c8286989c6b3421d5d4d3b3c0",
+    "gzipBytes": 114185,
+    "gzipSha256": "0a27745ac7937b5b30051d7720ce788c9dece6ac7faa6950055de42da07e58c1"
+  },
+  {
+    "file": "build.log",
+    "bytes": 3579,
+    "sha256": "81be6bc837071f11733d6a78580e1339d603d94006914477949f5df471c88b1f",
+    "gzipBytes": 1503,
+    "gzipSha256": "efb7fa8c5d30fba0bdb8ead34e0879c8ef377df6b986837055b5281d98742131"
+  },
+  {
+    "file": "ci-build.log",
+    "bytes": 61215,
+    "sha256": "27feba2482c6a3e95ef434fda9809bd0da204a616dd2fcdb9fcd6d6d639ef35a",
+    "gzipBytes": 14368,
+    "gzipSha256": "c488506caf8559ea3d3e4a00a9c4257eca906361c829e40a6781074d31e735f4"
+  }
+]
