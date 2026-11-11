@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Seed arithmetic repair: docs/relief-root-seed-context-2026-11-11.md.
+Shared seedReliefRoot keeps initialization+first canonical loop together;
+GPU originalfield finalroots exactlymatch extendedscalar, realretry at45/46.
+No RHI/native activation or browserFPS proof. Parent gateFAIL retained. Raw
+context/retry archives and15tests identify necessary arithmetic boundaries.
+
 Inactive root continuation: docs/relief-root-continuation-2026-11-11.md.
 shaders/webgpu/relief-root-continuation.mjs appends96B explicit pending state;
 actualGPU restores7168hits in both variants, residual gatePASS but distance gate

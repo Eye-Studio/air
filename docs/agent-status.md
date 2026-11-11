@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest Seed Arithmetic Repair
+
+PROGRESS. docs/relief-root-seed-context-2026-11-11.md. Root-only scalar matches
+oldbits; inline begin+advance still differs, excluding counters/storage-roundtrip
+as necessary causes. New shared seedReliefRoot keeps canonical initialization+
+first loop in one function. ActualGPU ALLoldsuccessfulbits restored BOTHvariants.
+Originalfield seed+serializedtail exactlymatches32768scalar control:7168hits,
+3072misses,0bitdiff. Parent crossvariant1405bitdiff gate stillFAIL (owner27592
+terminal1 by design). No ordinaryRHI/native integration/deploy. Real pendingretry
+witnesses:2rays/variant atstep45 retain trace/t/f, resumeconservative at46;
+zero/staleepoch pending guardsPASS. First-step-nowitness failure retained.
+15tests/NagaPASS, all5ownedGPUjobs/reviewerterminal. Archives+rawverifiers tracked.
+NEXT actual per-view resource pinning/primary-tail repair, fullframe reference+
+cost gates; ordinarybrowser3FPS OPEN. Runtimepublic/LAN stays9d1f8d7a0; don't
+redeploy unchanged or touch user tabs. Cursor paid timeout breaker unchanged.
+
 ## Latest Root Continuation Candidate
 
 PROGRESS, not released. See docs/relief-root-continuation-2026-11-11.md.

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Arithmetic boundary control: ../../docs/relief-root-seed-context-2026-11-11.md.
+Root-only scalar excludes diagnostic-counter cause; inline split excludes storage
+as necessary cause. Monolithic seed restores original successful bits and final
+originalfield scalar reference; do not generalize to all terrain/parent firstzero.
+Real retry witnesses at45/46 and pending-epoch controls are raw-recomputed.
+15testsPASS; primary-tail RHI/fullframe/browser3FPS gates remainOPEN.
+
 Root continuation QA: ../../docs/relief-root-continuation-2026-11-11.md.
 Authenticated raw state/residual checks include t==0, require hit witnesses and
 reject unwritten outputs. ResidualPASS does not erase failed distance/image gate.

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Seed context repair: ../../docs/relief-root-seed-context-2026-11-11.md.
+Keep canonical initialization and first loop in seedReliefRoot; splitting alone
+changes hit bits on this GPU, even without storage roundtrip. Originalfield
+seed+tail exactlymatches extendedscalar fixture. Parent crossvariant1405diff
+stillFAIL. Realretry retained at45/resumed46. No ordinary activation/FPS proof.
+
 Inactive continuation: ../../docs/relief-root-continuation-2026-11-11.md.
 Shared96B root state separates pending from miss, retains retry/cursor and tags;
 GPU restores7168hits for both variants, unchanged residual tolerancePASS. Exact

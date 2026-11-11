@@ -11,7 +11,7 @@ function once(text,before,after){
  */
 export function createReliefRootContinuationWGSL(source,functionRange){
   if(typeof source!=='string'||typeof functionRange!=='function'
-    ||/\b(?:ReliefRootState|beginReliefRoot|advanceReliefRoot|saveReliefRoot)\b/.test(source))throw TypeError('Fresh relief root source and functionRange required');
+    ||/\b(?:ReliefRootState|beginReliefRoot|advanceReliefRoot|saveReliefRoot|seedReliefRoot)\b/.test(source))throw TypeError('Fresh relief root source and functionRange required');
   const range=functionRange(source,'intersectGlobalReliefDistance');
   const signature='fn intersectGlobalReliefDistance(ro: vec3f, rd: vec3f, minT: f32, maxT: f32) -> f32 {';
   if(!range||source.slice(range.start,range.end)!==range.text||!range.text.startsWith(signature))throw Error('Canonical relief root function required');
@@ -38,6 +38,8 @@ export function createReliefRootContinuationWGSL(source,functionRange){
   body=once(body,'return miss;','return saveReliefRoot(state,t,f,trace,retryConservative,-1.0,2u,steps);');
   if(/\breturn\b/.test(prefix.replaceAll('return state;','').replaceAll('return saveReliefRoot(state,t,f,trace,retryConservative,t,1u,0u);','')))
     throw Error('Unsupported root initialization return');
+  const stepDeclaration=range.text.match(/^  let stepLimit = [^;\n]+;$/m)[0];
+  const seed=prefix+'\n'+stepDeclaration+`\n  var steps=0u;\n  for(var i=0;i<stepLimit;i=i+1){\n    steps++;\n`+body+`\n  }\n  return saveReliefRoot(state,t,f,trace,retryConservative,-1.0,0u,steps);\n`;
   return source+`
 // reliefRootContinuation:v1-96B-explicit-pending
 struct ReliefRootState {
@@ -60,6 +62,13 @@ fn beginReliefRoot(ro:vec3f,rd:vec3f,minT:f32,maxT:f32,epoch:u32,view:u32)->Reli
   if(epoch==0u){state.control.x=3u;return state;}
 ${prefix}
   return state;
+}
+// Keep initialization and the first bounded search in one arithmetic context.
+fn seedReliefRoot(ro:vec3f,rd:vec3f,minT:f32,maxT:f32,epoch:u32,view:u32)->ReliefRootState {
+  var state=ReliefRootState(vec4f(ro,minT),vec4f(rd,maxT),vec4f(0.0),vec4f(0.0),
+    vec4f(0.0,0.0,-1.0,0.0),vec4u(2u,0u,epoch,view));
+  if(epoch==0u){state.control.x=3u;return state;}
+${seed}
 }
 fn advanceReliefRoot(state:ReliefRootState,stepBudget:u32,expectedEpoch:u32,expectedView:u32)->ReliefRootState {
   if(expectedEpoch==0u||state.control.z!=expectedEpoch||state.control.w!=expectedView||state.control.x>3u){

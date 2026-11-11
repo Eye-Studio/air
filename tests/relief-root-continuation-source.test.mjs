@@ -169,6 +169,15 @@ test('namespace, canonical anchor and dishonest range mutations fail closed', op
 });
 
 const validator = fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url));
+test('seed retains canonical loop limit and computes initialization and first chunk in one function',options,()=>{
+  const code=build(),seed=range(code,'seedReliefRoot').text;
+  assert.ok(seed.includes(original.match(/^  let stepLimit = [^;\n]+;$/m)[0]));
+  assert.ok(compact(seed).includes('for(vari=0;i<stepLimit;i=i+1)'));
+  for(const expression of ['let rdLen = length(rd);','var trace = globalReliefTraceSample(ro + rd * t, rd, tangentSpeed);',
+    'let nextTrace = globalReliefTraceSample(ro + rd * tNext, rd, tangentSpeed);'])assert.ok(seed.includes(expression));
+  assert.doesNotMatch(seed,/beginReliefRoot\(|advanceReliefRoot\(/);
+  assert.throws(()=>build(source+'\nfn seedReliefRoot() {}'));
+});
 test('actual assembled continuation passes Naga parsing and validation (not GPU execution)',
   { skip: !available ? options.skip : !existsSync(validator) ? 'Existing Naga executable unavailable; no build requested' : false }, () => {
     const checked = spawnSync(validator, [], {

@@ -1,5 +1,13 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-11 continuation progress, not goal closure: shared canonical seed plus
+bounded tail restores exact extended-scalar roots on the recorded original-field
+horizon strip. Parent candidate still fails a cross-variant distance gate. Real
+retry-boundary execution now verified; production resource pinning/primary-tail
+integration, full-frame cost and reported browser3FPS remain OPEN. See
+docs/relief-root-seed-context-2026-11-11.md. No runtime redeployment follows this
+inactive numeric candidate; all original acceptance gates below remain in force.
+
 2026-11-11 attribution update (not closure): the full selected production RHI
 now has an independently checked offscreen Rocket capture, including real rigid
 mesh, ready reflections, output/post/blit. At the authored512x320 target it

@@ -1,5 +1,11 @@
 # Bounded Relief Root Continuation Candidate
 
+Successor: `relief-root-seed-context-2026-11-11.md` isolates the arithmetic-context
+change and repairs original-field first-hit bits with a canonical monolithic
+seed. Final original-field seed+tail output matches the extended scalar fixture
+exactly; real retry-boundary execution is now witnessed. Historical failures
+below remain retained. Production integration/browser FPS are STILL OPEN.
+
 Status: inactive shared-WGSL candidate, NOT a delivered FPS fix. Public/LAN
 runtime remains 9d1f8d7a0. No production RHI/native queue was changed and no
 deployment was repeated. User browser tabs were untouched.

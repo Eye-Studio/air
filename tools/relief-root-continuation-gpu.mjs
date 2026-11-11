@@ -10,6 +10,9 @@ import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const count=10240,guardCount=7,stateBytes=96;
+const seeded=process.env.AIR_RELIEF_SEED==='1';
+const retryControl=process.env.AIR_RELIEF_RETRY_CONTROL==='1';
+assert.ok(!(seeded&&retryControl),'Retry control must start at canonical initialization');
 async function run(dawn,destination){
   const out=resolve(destination);await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||Buffer.isBuffer(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
@@ -35,7 +38,7 @@ async function run(dawn,destination){
   let count=min(resumeParams.x,min(arrayLength(&resumeStates),arrayLength(&resumeRays)/2u));
   if(gid.x>=count){return;}
   ${kind==='Begin'?`let o=resumeRays[2u*gid.x];let d=resumeRays[2u*gid.x+1u];
-  resumeStates[gid.x]=beginReliefRoot(o.xyz,d.xyz,o.w,d.w,resumeParams.z,resumeParams.w);`
+  resumeStates[gid.x]=${seeded?'seedReliefRoot':'beginReliefRoot'}(o.xyz,d.xyz,o.w,d.w,resumeParams.z,resumeParams.w);`
     :'resumeStates[gid.x]=advanceReliefRoot(resumeStates[gid.x],resumeParams.y,resumeParams.z,resumeParams.w);'}
 }`;
   const programs=[];
@@ -83,7 +86,7 @@ async function run(dawn,destination){
         const encoder=device.createCommandEncoder();encoder.copyBufferToBuffer(states,0,read,0,poison.length);device.queue.submit([encoder.finish()]);
         await read.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();
         assert.ok(bytes.subarray(count*stateBytes).equals(poison.subarray(count*stateBytes)),'Guard records untouched');
-        await save(name+'.bin',bytes);return bytes;
+        if(name!==null)await save(name+'.bin',bytes);return bytes;
       };
       const summarize=bytes=>{
         const status=[0,0,0,0];let retryPending=0,maxSteps=0;
@@ -96,7 +99,7 @@ async function run(dawn,destination){
       for(let variant=0;variant<2;variant++){
         device.queue.writeBuffer(states,0,poison);dispatch(variant*2,0);
         const initial=await snapshot('v'+variant+'-initial');dispatch(variant*2+1,0);assert.ok((await snapshot('v'+variant+'-zero')).equals(initial));
-        dispatch(variant*2+1,1024);const first=await snapshot('v'+variant+'-1024');
+        if(!seeded)dispatch(variant*2+1,1024);const first=await snapshot('v'+variant+'-1024');
         const firstSummary=summarize(first);const scalar=files[variant?'candidate.bin':'baseline.bin'];
         let matched=0,firstRootBitDifferences=0,maxFirstRootDelta=0;
         for(let i=0;i<count;i++)if(scalar.readFloatLE(i*32)>=0){assert.equal(first.readUInt32LE(i*96+80),1);
@@ -109,8 +112,10 @@ async function run(dawn,destination){
           if(ref&&final.readUInt32LE(i*96+72)!==reference.readUInt32LE(i*32))referenceRootBitDifferences++;}
         assert.equal(misses,0);assert.equal(extra,0);
         dispatch(variant*2+1,1024);assert.ok((await snapshot('v'+variant+'-terminal')).equals(final),'Completed state idempotence');
+        let clampExpected=first;
+        if(seeded){device.queue.writeBuffer(states,0,first);dispatch(variant*2+1,1024);clampExpected=await snapshot('v'+variant+'-two-chunks');}
         device.queue.writeBuffer(states,0,poison);dispatch(variant*2,0);dispatch(variant*2+1,0xffffffff);
-        assert.ok((await snapshot('v'+variant+'-clamped')).equals(first),'Chunk cap remains1024');
+        assert.ok((await snapshot('v'+variant+'-clamped')).equals(clampExpected),'Chunk cap remains1024');
         device.queue.writeBuffer(states,0,poison);dispatch(variant*2,0);
         for(let round=0;round<32;round++)for(const chunk of [1,7,31,985])dispatch(variant*2+1,chunk);
         const split=await snapshot('v'+variant+'-split-final'),splitStateIdentity=split.equals(final);
@@ -119,14 +124,39 @@ async function run(dawn,destination){
         dispatch(variant*2+1,1,7,0);assert.ok((await snapshot('v'+variant+'-invalid-sticky')).equals(invalid));
         device.queue.writeBuffer(states,0,first);dispatch(variant*2+1,1,7,1);const wrongView=await snapshot('v'+variant+'-wrong-view');
         for(let i=0;i<count;i++)assert.equal(wrongView.readUInt32LE(i*96+80),3);
+        let retryWitnesses=null,retryStep=null;
+        if(retryControl){
+          device.queue.writeBuffer(states,0,initial);
+          let retry=initial,beforeRetry=initial;retryWitnesses=0;
+          for(let step=1;step<=64;step++){
+            beforeRetry=retry;dispatch(variant*2+1,1);retry=await snapshot(null);
+            for(let i=0;i<count;i++)if(retry.readUInt32LE(i*96+80)===0&&retry.readFloatLE(i*96+76)===1)retryWitnesses++;
+            if(retryWitnesses>0){retryStep=step;break;}
+          }
+          await save('v'+variant+'-retry-before.bin',beforeRetry);await save('v'+variant+'-retry-one.bin',retry);
+          for(let i=0;i<count;i++){
+            const at=i*96;if(retry.readUInt32LE(at+80)!==0||retry.readFloatLE(at+76)!==1)continue;
+            assert.equal(retry.readUInt32LE(at+84),retryStep);
+            assert.ok(retry.subarray(at+48,at+72).equals(beforeRetry.subarray(at+48,at+72)),'Rejected enlarged step preserves trace and cursor');
+          }
+          assert.ok(retryWitnesses>0,'A real conservative-retry boundary witness is required');
+          dispatch(variant*2+1,1);const afterRetry=await snapshot('v'+variant+'-retry-two');
+          for(let i=0;i<count;i++){
+            const at=i*96;if(retry.readUInt32LE(at+80)!==0||retry.readFloatLE(at+76)!==1)continue;
+            assert.equal(afterRetry.readFloatLE(at+76),0,'Conservative step clears retry');assert.equal(afterRetry.readUInt32LE(at+84),retryStep+1);
+          }
+          device.queue.writeBuffer(states,0,retry);dispatch(variant*2+1,0,0,0);const noEpoch=await snapshot('v'+variant+'-zero-epoch');
+          device.queue.writeBuffer(states,0,retry);dispatch(variant*2+1,0,8,0);const pendingMismatch=await snapshot('v'+variant+'-pending-epoch');
+          for(let i=0;i<count;i++){assert.equal(noEpoch.readUInt32LE(i*96+80),3);assert.equal(pendingMismatch.readUInt32LE(i*96+80),3);}
+        }
         results.push({variant,matchedScalarFirstChunk:matched,first:firstSummary,final:finalSummary,misses,extra,
-          firstRootBitDifferences,maxFirstRootDelta,referenceRootBitDifferences,splitStateIdentity});
+          firstRootBitDifferences,maxFirstRootDelta,referenceRootBitDifferences,splitStateIdentity,retryWitnesses,retryStep});
       }
       assert.equal(await device.popErrorScope(),null);scoped=false;await device.queue.onSubmittedWorkDone();assert.deepEqual(errors,[]);
     }finally{if(scoped){const e=await device.popErrorScope();if(e)errors.push(e.message);}for(const o of owned.reverse())o.destroy();closing=true;device.destroy();}
   });
   const passed=results.every(r=>r.firstRootBitDifferences===0&&r.referenceRootBitDifferences===0&&r.splitStateIdentity);
-  await save('report.json',{passed,count,guardCount,abi:ROOT_CONTINUATION_ABI,compiles,results,errors,
+  await save('report.json',{passed,seeded,retryControl,count,guardCount,abi:ROOT_CONTINUATION_ABI,compiles,results,errors,
     scope:'Actual recorded field/ray strip, bounded serialized WGSL root execution. Not production queue integration, full-frame image/performance, native or all-terrain acceptance.'});
   console.log(JSON.stringify({passed,results,errors}));if(!passed)process.exitCode=1;
 }
