@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Radial altitude: ../../docs/radial-altitude-envelope-2026-11-11.md.
+radial-altitude-envelope.mjs follows canonical camera-relative rational graph,
+never replaces with length-minus-radius. DenseF32 inputs, boundedroot/divdomain;
+unsupported normal/root isunknown. RTX10248:12305enclosed/5unknown including
+275km/fullrange spans,12buffers/noerrors; archive9bc4b206 complete UBO/source/
+fixture corruption checks. Not continuouscompiler/ray/FPS/runtime acceptance.
+ParentERP and fullcomposed hierarchy still required before acceleration.
+
 Actor moat mask: ../../docs/point-actor-mask-2026-11-11.md.
 point-actor-mask-envelope.mjs encloses canonical outside-clamp/length/smoothstep,
 exactzero inside actor support. Integer moat1..64 independent of half-grid.

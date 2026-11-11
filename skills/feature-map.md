@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Radial altitude: engine/world/radial-altitude-envelope.mjs follows captured
+camera-relative rational formula with F32 operation bounds. tools/radial-altitude-
+{probe,gpu,evidence}.mjs retain real496BUBO and fullcanonicalshader. Archive
+9bc4b206:12305enclosed/5unknown,275km/fullrange spans and discriminating controls.
+docs/radial-altitude-envelope-2026-11-11.md. No parentERP/ray/FPS/runtime claim.
+
 Actor moat mask: engine/world/point-actor-mask-envelope.mjs with outside-clamp/
 length/smoothstep bounds; tools/point-actor-mask-{probe,gpu,evidence}.mjs use
 exactcanonical coordinate/frame/mask functions. Archiveaa65126a:8215enclosed/

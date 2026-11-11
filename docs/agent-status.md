@@ -3,28 +3,32 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made concrete progress: actor-mask bounds and actual RTX
-checks, NOT production FPS/GPU traversal acceleration.
+Previous continuation made progress: radial-altitude bounds and actual RTX,
+NOT production FPS/GPU traversal acceleration.
+
+[Radial altitude](radial-altitude-envelope-2026-11-11.md):10248terminal0/.607s,
+12305enclosed/5unknown including275km/fullrange,12buffers/noerrors. Archive
+281058B/9bc4b206 pins actual496BUBO/whole shader/fixture+corruption controls.
+Next parentERP/roundedcomposition/completedquery then GPUtraversal; no defaults.
 
 [Actor mask](point-actor-mask-2026-11-11.md):27680terminal0/.639s,8215enclosed/
 5unknown,8buffers/noerrors; archive332238B/aa65126a. Exactzero inside, active
 side/cornercontrols,1370compositionInadmissible. Fullfixture+shader/raw checks.
-Next parentERP/radialaltitude/completedquery then GPUtraversal; no runtimechange.
 
 Read [point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
 15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
 Support-crossings stayunknown;1365bounded samples compositionInadmissible.
 Offline raw/control/source/schedule/corruption checks; inrun driver predates
-stronger named-control assertions. Next actor mask,parentERP,radial altitude,
-completed root/miss controls. Do not activate point envelopes as raycertificates.
+stronger named-control assertions. ParentERP/completed root-miss remain open.
+Do not activate point envelopes as raycertificates.
 
 Read [point coordinates](point-coordinate-envelope-2026-11-11.md):14424 terminal0/
 .629s,10920actual-ray samples enclosed across2184bounded contexts;2unknown toys
 (10samples) stay failclosed.3buffers/noerrors. Archive405979B/a8c7760f,15tests.
 ActualpointHeightCoordinate source/frame/ray/inputbytes authenticated. Samples
 do NOT prove continuousbounds or arbitrarycompilerfusion; gpuCertified=false.
-Point rectangles now connect to hierarchy/bilinear/weights; parentERP, actor mask
-and radial-altitude domains still missing before any ray interval can be skipped.
+Point rectangles now connect to hierarchy/bilinear/weights/mask/altitude models;
+parentERP and fullcomposed certificate still missing before skipping rayintervals.
 
 Read [rounded scalar model](height-f32-envelope-2026-11-11.md):25764TERMINAL0/
 .564s,518cases x4variants all2072enclosed;418escape reference-onlybounds.
@@ -34,15 +38,10 @@ gamma64/S/flush, incomingactualF32height/weights must alreadybe enclosed.
 No coordinate/bilinear/smoothstep/altitude/raycertificate. gpuCertified=false.
 Reference import/driver not captured inrun; future capture fixed/no rerun.
 
-Read [height foundation](planet-height-envelope-2026-11-11.md): immutable copied
-min/max pyramids, wrapped/clamped integer rectangles,32corner P+a(A-P)+b(C-P)
-composition and explicit tight weights. Actual capturedv4 grids tested.
-18focused tests PASS. v1 singlefine supported; standalone/embedded v2 dualfine
-REJECTED. All active fields default fullweights; missing rectangles reject.
-gpuCertified=false: F64reference bounds alone do NOT cover rounded WGSL.
-Next remaining upstream arithmetic + geographic segment/weight coverage, then GPU
-hierarchy using273ray fixture below. Do not activate mathematical envelopes as
-physical ray certificates or repeat fullscene startup for query-only tests.
+[Height foundation](planet-height-envelope-2026-11-11.md): immutableminmax,
+wrapped/clamped rectangles/32corner additivecomposition;actualv4grids/18tests.
+v1singlefine supported;v2dualfine rejected. Missingrectangles reject,activefields
+defaultfullweights. F64reference/gpuCertified=false is not physicalraycertificate.
 
 Read [actual-ray evidence](atmosphere-query-samples-2026-11-11.md) first.
 Corrected sample8268/session48272 TERMINAL0/320.590s: HDR exact;273 actual

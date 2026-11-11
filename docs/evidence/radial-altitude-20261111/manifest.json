@@ -1,0 +1,12 @@
+{
+  "bytes": 281058,
+  "sha256": "9bc4b206ca7d05e910ad937ce41664ed53f1d09659b48c10bce4751207bf93ea",
+  "parents": [],
+  "result": {
+    "bounded": 12305,
+    "unknown": 5,
+    "negative": 5,
+    "positive": 12300,
+    "scope": "Sampled radial altitude arithmetic only; no parent ERP, composed field, ray traversal, FPS or production acceptance"
+  }
+}
