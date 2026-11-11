@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Finite point angles: ../../docs/point-zero-angle-2026-11-12.md.
+27604terminal0/1.490s,12305fields exactvsindependenthistoricaloriginal andnew
+candidate,43anglecontrols/10released/noerrors. Archivec65fe913/694798B retains
+failed13488checker too.28focusedtests include originaldefaultreplays/corruption.
+273clearCPUcovers are changedgraph, NOT continuousGPUtraversal/FPS/visualproof.
+
 Visibilityloop fullRHI: ../../docs/local-visibility-loop-rhi-2026-11-12.md.
 17580terminal0/29.912s,48display/48finiteHDR exact,94800tri/twoposes/all4methods,
 168released/noerrors. StrictcostFAIL0pose1,2pose0/1,2.5pose0. Medianspass but

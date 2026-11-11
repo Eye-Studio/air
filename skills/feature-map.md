@@ -1335,3 +1335,13 @@ bounds, not GPU packets. `tests/global-relief-packet-cache.test.mjs` owns exact
 old-formula, field/radius/mutation and once-only scan tests. Measurement and
 limits: `docs/global-relief-packet-cache-2026-11-11.md`.
 
+## Finite Point-Angle Candidate (2026-11-12)
+
+OFF method: `shaders/webgpu/point-zero-angle-source.mjs` plus
+`engine/world/point-finite-angle-envelope.mjs`; guarded quotient2^-12 with
+mixed-branch union/FTZ, never certify raw atan2 at zero. CPU273clear/12237queries
+describes changed graph only. RTX12305fields exact/43controls,10buffersreleased;
+replay `tests/point-zero-angle-evidence.test.mjs`, archivec65fe913/694798B.
+Details/invariants/limits: `docs/point-zero-angle-2026-11-12.md`.
+GPU traversal, ordinary FPS and runtime/default/deploy acceptance remain open.
+

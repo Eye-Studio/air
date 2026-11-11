@@ -20,11 +20,12 @@ const range=b=>[b.min,b.max];
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false}={}){
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
   if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
   if(typeof heightPolynomial!=='boolean')throw TypeError('Height polynomial policy must be boolean');
   if(typeof supportCrossings!=='boolean')throw TypeError('Support crossing policy must be boolean');
+  if(typeof stablePointAngles!=='boolean')throw TypeError('Stable point angle policy must be boolean');
   const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
   const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
   const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
@@ -38,10 +39,11 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
     altitudePolicy:affineVertical?'affine-ray-vertical':'component-intervals',
     compositionPolicy:heightPolynomial?'bounded-height-polynomial':'linear-height-f32-64ops-v1',
     pointSupportPolicy:supportCrossings?'crossing-union':'strict',
+    pointAnglePolicy:stablePointAngles?'finite-linear-near-zero':'canonical-atan2',
     querySegment(args){
       const altitude=boundRadialAltitude({...args,affineVertical});if(altitude.status==='unknown')return unknown(altitude.reason);
       if(opaqueActorElision&&frames.actor){
-        const frame=frames.actor,coordinate=boundPointRayCoordinates({...args,frame});
+        const frame=frames.actor,coordinate=boundPointRayCoordinates({...args,frame,stablePointAngles});
         const actor=boundPointGridValues({grid:grids.actor,coordinates:coordinate,blendCells:frame[15],supportCrossings});
         if(actor.status==='bounded'&&actor.weight.min===1&&actor.weight.max===1){
           const mask=planet.version===4?boundPointActorMask({coordinates:coordinate,width:frame[7],height:frame[11],moatCells}):{mask:zero};
@@ -59,7 +61,7 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
       if(parent.status==='unknown')return unknown(parent.reason);
       const points={};let nodesVisited=parent.nodesVisited;
       for(const name of pointNames){
-        const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame});
+        const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame,stablePointAngles});
         const value=boundPointGridValues({grid:grids[name],coordinates:coordinate,blendCells:frame[15],supportCrossings});
         if(value.status==='unknown'||!heightPolynomial&&!value.compositionAdmissible)return unknown(`${name}: ${value.reason??'weight outside composition domain'}`);
         points[name]={coordinate,value};nodesVisited+=value.nodesVisited;

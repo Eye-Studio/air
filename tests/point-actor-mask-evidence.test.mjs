@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {verifyPointActorMask} from '../tools/point-actor-mask-evidence.mjs';
 
@@ -16,7 +17,9 @@ test('RTX actor-mask raw values and entire original frame-loading shader pass in
   assert.equal(archive.manifest.sha256,'aa65126aabc13836a61c9acc214c561453c29cd9598d5aac68caa1295582b7c7');
   assert.equal(upstream.manifest.sha256,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');
   assert.deepEqual(verifyPointActorMask(read,options),archive.manifest.result);
-  for(const name of ['point-actor-mask-envelope.mjs','point-ray-coordinate-envelope.mjs','f32-coordinate-interval.mjs','height-envelope.mjs'])
+  assert.equal(createHash('sha256').update(read('probe/point-ray-coordinate-envelope.mjs')).digest('hex'),
+    'b46089a109e5e2b5061080942e7fa5a6b120d47b6614809750b94527bce3f273');
+  for(const name of ['point-actor-mask-envelope.mjs','f32-coordinate-interval.mjs','height-envelope.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
   for(const name of ['point-actor-mask-probe.mjs','point-actor-mask-gpu.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../tools/'+name,import.meta.url))));

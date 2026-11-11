@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Finite-angle OFF candidate: ../../docs/point-zero-angle-2026-11-12.md.
+stablePointAngles explicitly changes point-coordinate WGSL to guarded y/x near
+zero, not permission to weaken canonical atan2 bounds. Mixed predicate unions/
+FTZ preserved; old defaults exact. CPU273clear/12237queries is NEWgraph only.
+RTX27604:12305fullfield samples exact,43anglecontrols,10released; no GPUtraversal
+or FPS/deploy acceptance. Next continuous positive-cover GPU hierarchy.
+
 Point sampling support: ../../docs/point-support-boundary-2026-11-12.md.
 Opt-in supportCrossings models actual outside0 AND insidebilinear outputs, not
 clamped geographic coordinates or emptyterrain. Originalrectcert must precede

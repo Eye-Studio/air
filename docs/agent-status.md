@@ -3,12 +3,15 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: [support boundary](point-support-boundary-2026-11-12.md)
-OFF:9460terminal0/.608s, no ownedGPUjobremains.
-975actualGPUsamples/39contexts/4released; archived69cf5e9/46301B,23tests.
-CPUqueries34944->18803at128cap; all273UNKNOWN,only283atan2zero-domain leaves,
-NO budgetexhaustion. NEXT explicit portable zero/subnormal-angle shader graph;
-WGSL20261106normal-y limit means do NOT justdropguard/declareclear.
+Previous continuation progressed: [finite-angle](point-zero-angle-2026-11-12.md),
+OFF explicitguardedquotient WGSL+CPUmodel.273clear/12237queries is changedCPU
+graph ONLY, notGPUcontinuousvisibility. RTX27604terminal0/1.490s:12305fields/
+98440components exact vsoriginal ANDhistorical;43anglecontrols/10released.
+Archivec65fe913/694798B includes failed13488checker/7released; corrected
+allcomponentmodel, notdroppedassertions. No ownedGPUjob remains. NEXT bounded
+GPUhierarchy/traversal withpositivecover/fallback, fullRHI thenordinaryFPS.
+[Supportboundary](point-support-boundary-2026-11-12.md):975samples/39contexts,
+9460terminal0/.608s; prior273UNKNOWN/18803queries. No default/deploychanges.
 
 [LoopfullRHI](local-visibility-loop-rhi-2026-11-12.md):17580terminal0/29.912s,
 48RGBA+48finiteHDRexact/94800tri/twoposes/168released. CostFAIL4states,allmedians

@@ -1,0 +1,15 @@
+{
+  "bytes": 694798,
+  "sha256": "c65fe9130fd7a2ba682760a07f7fe3561ed2efc1852fe30111d45d19d3e30512",
+  "parents": [],
+  "result": {
+    "fieldSamples": 12305,
+    "bounded": 8055,
+    "unknown": 4250,
+    "changedComponents": 0,
+    "maxFieldDelta": 0,
+    "maxComponentDelta": 0,
+    "angleControls": 43,
+    "linearControls": 23
+  }
+}

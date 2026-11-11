@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Explicit finite-angle graph: ../../docs/point-zero-angle-2026-11-12.md.
+OFF source builder preserves fallback/field/caps; guardedquotient nearzero has
+its own interval model, never relax rawatan2 admission.273CPUcompletecovers/
+12237queries are NOT GPUvisibility. RTX12305fullfields byteexact/43anglecontrols,
+archivec65fe913. NextGPUhierarchy/positivecover/fallback, thenfullRHI+ordinaryFPS.
+
 Supportcrossing model: ../../docs/point-support-boundary-2026-11-12.md.
 point-grid-value-envelope supportCrossings=false default; certifyoriginalrect,
 clipinsidebilinearneighbors, unionBOTHheight/weight withoutside0; negativeheight/

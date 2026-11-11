@@ -13,7 +13,10 @@ const options={selectorSource:readFileSync(new URL('../shaders/webgpu/wgsl-modul
 test('actual RTX point-coordinate samples stay within bounded segment arithmetic models',()=>{
   assert.equal(e.manifest.sha256,'a8c7760f60ec15a672e6c0545af0a3021025de7f7553a95c3736320b48ca4c41');
   assert.deepEqual(verifyPointCoordinateEnvelope(read,options),e.manifest.result);
-  for(const n of ['point-ray-coordinate-envelope.mjs','f32-coordinate-interval.mjs','height-envelope.mjs'])
+  // Immutable historical source; default-model replay above remains exact.
+  assert.equal(createHash('sha256').update(read('probe/point-ray-coordinate-envelope.mjs')).digest('hex'),
+    'b46089a109e5e2b5061080942e7fa5a6b120d47b6614809750b94527bce3f273');
+  for(const n of ['f32-coordinate-interval.mjs','height-envelope.mjs'])
     assert.ok(read('probe/'+n).equals(readFileSync(new URL('../engine/world/'+n,import.meta.url))));
 });
 test('all captured-ray contexts retain actual frame and ray bytes rather than guessed geography',()=>{
