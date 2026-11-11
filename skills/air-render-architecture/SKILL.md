@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Resident prerecorded relief replay: docs/relief-resident-replay-2026-11-12.md.
+Same12077queries/70passes in one submission, disjoint aligned views, all bytes
+exact.30samples late9.3..9.7ms with P8->P0 telemetry; not GPU-generated adaptive
+queues or fullframeFPS. Next bounded GPU queues/indirect counts and fail-closed
+overflow; keep preparation and readback cost separate from timestamp interval.
+
 OFF host wavefront reference: tools/relief-wavefront.mjs; tests/relief-wavefront.test.mjs.
 Per-ray budgets and complete interval coverage; only strictly positive complete
 field bounds prove clear. Atomic epoch/ticket checks reject stale/reordered

@@ -3,6 +3,12 @@
 ## Goal And Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
+LATEST resident replay: relief-resident-replay-2026-11-12.md.27872terminal0/14.451s,
+30samples same12077queries/70passes; late9.306..9.699ms vsinitial92.6ms, allbytes
+exact. SimultaneousNVIDIA trace P8/210MHz->P0/1665..1920MHz. Notadaptivequeue/FPS.
+Archivebd4a2b52/4571542B,2artifacttestsPASS.11resourcesreleased/noGPUjobs live.
+NEXT actual boundedGPU queues/indirectcounts +epochs/overflowUNKNOWN,thenfullRHI.
+Do not repeat unchanged timing or treat old99ms as steady throughput.
 Previous continuation progressed: [SPLIT GPU field](relief-split-2026-11-12.md).
 15620terminal0/18.933s;4pipelines/5passes,all2461bounds/statesexactin5batches,
 821opaque/1094poly/546UNKNOWN;11released/noerrors. MissingcameraGPUnegative

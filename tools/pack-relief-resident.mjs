@@ -1,0 +1,10 @@
+import {readFile,readdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {gzipSync,gunzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {checkReliefResident} from './check-relief-resident.mjs';
+const[root,out]=process.argv.slice(2);if(!root||!out)throw new Error('Expected probe directory and archive');
+const files={};for(const n of await readdir(root))files[n]=(await readFile(join(root,n))).toString('base64');
+const original=JSON.parse(gunzipSync(await readFile(new URL('../docs/evidence/relief-explicit-latitude-20261112.json.gz',import.meta.url))));
+const result=checkReliefResident(n=>Buffer.from(files[n],'base64'),n=>Buffer.from(original.files[n],'base64'));
+const capture=gzipSync(JSON.stringify({files,result}));await writeFile(out,capture,{flag:'wx'});console.log(JSON.stringify({bytes:capture.length,sha256:createHash('sha256').update(capture).digest('hex'),result}));
