@@ -1,5 +1,19 @@
 # Current Agent Handoff
 
+## CPU Host Lifecycle Follow-up
+
+PROGRESS via newreal-data evidence, not productFPSfix. Read
+docs/rocket-host-lifecycle-2026-11-11.md. ActualLAN camera feedback publishv4once,
+300stationary/drift/turnsteps yield no newrequests/prepare/commit; CPUmedian
+.0876/.5331/.3963ms, P95 .3284/1.0613/.9623. GPUtransaction counterport, not
+ordinary RHI migration or firstpublication cost. Authenticated rawreceipt +5
+source snapshots retained. Carson exposurehost actualsnippet5testsPASS, no
+terrainscan,6rays/fallback, freshmeter/manual bypass. Workerclosed. No proven
+CPUcause or implementationchange, no runtime redeploy. NEXT actual ordinary
+v3->v4 RHIpublication/readiness/framecost, not another explicitinitialpair GPU
+or unchanged CPU rerun. Public/LAN263b31486 and main480d35e5b unchanged.
+Broadgoal/3FPS OPEN. NoownedGPU/build jobs; BrowserUse absent/usertabs untouched.
+
 ## Explicit Local Diagnostics
 
 New click-only JSON report in Settings/System/Backend; implementation/limits in

@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+CPU camera feedback: ../../docs/rocket-host-lifecycle-2026-11-11.md. ActualLAN
+actor/camera data publishv4once,300stationary/drift/turnsteps retainresidentkey,
+no repeatedrequest/prepare/commit. MedianCPU.088-.533ms, NOT browser3FPS proof.
+GPUtransaction is a counterport, no asyncsourcebank migration acceptance.
+Do not rerun unchanged; next distinguish ordinary v3->v4 GPUpublication from
+already-prepared initial-pair RHI. Exposurefallback bounded6rays, no terrainscan.
+
 Rocket camera workload: ../../docs/rocket-camera-residency-2026-11-11.md.
 Authored pad actor2880/1072 and camera2879/1072 produce actualv4, not v3.
 Use real camera residency/point bytes and64frame words, preserve actor collider.

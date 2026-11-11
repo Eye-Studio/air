@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket host lifecycle: tools/rocket-camera-lifecycle-profile.mjs runs actualLAN
+camera source feedback, paired with retainedreceipt test. Independent exposure
+host call-count tests execute realapp snippets. Scope/limits/next migration gate:
+docs/rocket-host-lifecycle-2026-11-11.md. Neither establishes a browser3FPS fix.
+
 Rocket UI lighting subset: tools/helpers/rocket-ui-lighting-profile.mjs parses
 actual HTML/registry; isolated RHI flag +separate verifier/raw GPUcapture tests.
 docs/rocket-ui-lighting-profile-2026-11-11.md:3views,169source identities,
