@@ -37,10 +37,11 @@ export function create({device,constants}) {
   } catch(error){cleanup();throw error;}
 
   return {
-    encode({encoder,canonicalPipeline,candidatePipeline,sceneBindGroup,canonicalBufferGroup,candidateBufferGroup,width,height}) {
+    encode({encoder,canonicalPipeline,candidatePipeline,sceneBindGroup,canonicalBufferGroup,candidateBufferGroup,width,height,dispatchesPerPass=1}) {
       assert.equal(state,'idle','Exactly one encode per timing owner');
       for(const value of [width,height])assert.ok(Number.isSafeInteger(value)&&value>0&&value<=device.limits.maxTextureDimension2D,'Bounded positive dimensions');
       assert.ok(width*height<=1000000,'Bounded QA pixel count');
+      assert.ok(Number.isSafeInteger(dispatchesPerPass)&&dispatchesPerPass>=1&&dispatchesPerPass<=64,'Bounded dispatch aggregation');
       const x=Math.ceil(width/8),y=Math.ceil(height/8);
       assert.ok(x<=device.limits.maxComputeWorkgroupsPerDimension&&y<=device.limits.maxComputeWorkgroupsPerDimension);
       assert.ok(encoder&&canonicalPipeline&&candidatePipeline&&sceneBindGroup&&canonicalBufferGroup&&candidateBufferGroup,'Complete capture inputs');
@@ -49,7 +50,7 @@ export function create({device,constants}) {
       // must not be mutated until submission completes; identity cannot prove it.
       const roles={A:{pipeline:canonicalPipeline,group:canonicalBufferGroup,name:'canonical'},
         B:{pipeline:candidatePipeline,group:candidateBufferGroup,name:'candidate'}};
-      report={method:'ABBAAB; six cohorts, four one-dispatch passes each',order:[...ORDER],
+      report={method:'ABBAAB; six cohorts, four timestamp intervals each',order:[...ORDER],dispatchesPerPass,
         width,height,queryCount:QUERIES,bytes:BYTES,timestampUnit:'nanoseconds',
         scope:'Component timestamps with caller-supplied immutable inputs/private role groups; not full-frame or image acceptance'};
       state='encoded';device.pushErrorScope('validation');
@@ -60,7 +61,7 @@ export function create({device,constants}) {
             timestampWrites:{querySet,beginningOfPassWriteIndex:index*2,endOfPassWriteIndex:index*2+1}});
           try {
             pass.setPipeline(config.pipeline);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,config.group);
-            pass.dispatchWorkgroups(x,y);
+            for(let dispatch=0;dispatch<dispatchesPerPass;dispatch++)pass.dispatchWorkgroups(x,y);
           } finally {pass.end();}
           rows.push({cohort,role:config.name,sample,beginQuery:index*2,endQuery:index*2+1});
         }

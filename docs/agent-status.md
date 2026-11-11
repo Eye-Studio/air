@@ -9,12 +9,21 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
-- CURRENT GPU session22060 TERMINAL0, owner29100/368.742s/no errors:
-  .air-agents/rocket-atmosphere-budget-hdr-rhi-gpu-20261111. NoownedGPUjobs.
+- CURRENT owned GPU session97321: paired aggregate atmosphere capture RUNNING
+  .air-agents/rocket-atmosphere-budget-paired-aggregate-rhi-gpu-20261111.
+  Follow samehandle, no otherGPU jobs. Prior pairedsession35687/owner6024 FAILED
+  on valid sub-quantum sky timestamps0..65536ns, notsource/GPUvalidation.
+  Failed raw/reportretained; fixed64dispatch skyintervals (ground/horizon1),
+  no weakerintervalgate. Cleanup no longer masksfirsterror.16focusedPASS.
+  Wegener works offlineonly on empty-sky-meter isolatedcheckout/tests/GPUfixture,
+  no GPUauthorization until97321terminal. NewRHI dark-emptyclassification still
+  notGPUqualified/released; energy and black/brightmeterprotection unchanged.
+  Earlier GPU session22060 TERMINAL0, owner29100/368.742s/no errors:
+  .air-agents/rocket-atmosphere-budget-hdr-rhi-gpu-20261111.
   All12sameframeHDR/finalRGBA exact;0degground330->2.818ms,horizon200->85.918.
   Sequentialsky+5.297% stillFAIL5%allframe gate; doNOTblindretry/waive.
-  docs/atmosphere-query-budget-2026-11-11.md ownsarchive5652063c/17532286B.
-  Wegener now builds separateQA pairedtimestamp helper offline, no GPUallowed.
+  docs/atmosphere-query-budget-2026-11-11.md ownsarchive; failedpairappended,
+  now1d3edfd1/17583443B, oldsame-framecaseunchanged.
   Candidate isolated checkout
   .air-agents/atmosphere-bounded-queries-20261111 remains opt-in/default0,
   not promoted. Full candidate suite3635/3603PASS/32skip/0fail68.016s;

@@ -14,6 +14,8 @@ export function validateAtmospherePairTiming(report,raw){
   assert.equal(report.width,512);assert.equal(report.height,320);
   assert.equal(report.queryCount,48);assert.equal(report.bytes,384);assert.equal(raw.length,384);
   assert.equal(report.timestampUnit,'nanoseconds');
+  const dispatches=report.dispatchesPerPass??1;
+  assert.ok(Number.isSafeInteger(dispatches)&&dispatches>=1&&dispatches<=64);
   const order=['A','B','B','A','A','B'];assert.deepEqual(report.order,order);
   assert.equal(report.samples.length,24);
   const roles={canonical:[],candidate:[]};
@@ -27,8 +29,8 @@ export function validateAtmospherePairTiming(report,raw){
     assert.equal(sample.durationNs,Number(end-begin));roles[role].push(sample.durationNs);
   }
   for(const role of Object.keys(roles))assert.deepEqual(report[role+'Ns'],roles[role]);
-  const canonical=summarizeMs(roles.canonical.map(x=>x/1e6)),candidate=summarizeMs(roles.candidate.map(x=>x/1e6));
-  return {canonical,candidate,medianRatio:candidate.medianMs/canonical.medianMs,
+  const canonical=summarizeMs(roles.canonical.map(x=>x/1e6/dispatches)),candidate=summarizeMs(roles.candidate.map(x=>x/1e6/dispatches));
+  return {dispatchesPerPass:dispatches,canonical,candidate,medianRatio:candidate.medianMs/canonical.medianMs,
     p95Ratio:candidate.p95Ms/canonical.p95Ms};
 }
 export function validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}){

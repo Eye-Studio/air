@@ -99,7 +99,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
       if(pairedTiming){
         timing=createPairTiming({device,constants:{GPUBufferUsage,GPUMapMode}});
         timing.encode({encoder,canonicalPipeline:canonical,candidatePipeline:candidate,sceneBindGroup,
-          canonicalBufferGroup:canonicalGroup,candidateBufferGroup:candidateGroup,width:512,height:320});
+          canonicalBufferGroup:canonicalGroup,candidateBufferGroup:candidateGroup,width:512,height:320,
+          dispatchesPerPass:armed.endsWith('-sky')?64:1});
       }
     },
     async afterSubmit(){
@@ -111,6 +112,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
       catch(error){
         if(error.capture){await save('pair-'+armed+'-failed.json',error.capture.report);
           if(error.capture.rawTimestamps)await save('pair-'+armed+'-failed.bin',error.capture.rawTimestamps);}
+        await timing?.dispose();timing=null;armed=promise=last=null;
         throw error;
       }
       if(timed){await save('pair-'+armed+'.json',timed.report);await save('pair-'+armed+'.bin',timed.rawTimestamps);}

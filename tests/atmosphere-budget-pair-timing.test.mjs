@@ -27,7 +27,7 @@ function fixture(options={}) {
     if(options.encodeFailure)throw Error('encode failed');
     const row={desc,groups:[],ended:0};passes.push(row);
     return {setPipeline(value){row.pipeline=value;},setBindGroup(index,value){row.groups.push([index,value]);},
-      dispatchWorkgroups(...args){row.dispatch=args;},end(){row.ended++;}};
+      dispatchWorkgroups(...args){row.dispatch=args;row.dispatches=(row.dispatches??0)+1;},end(){row.ended++;}};
   },resolveQuerySet(...args){copies.push(['resolve',...args]);},copyBufferToBuffer(...args){copies.push(['copy',...args]);}};
   const args={encoder,canonicalPipeline:{name:'canonical'},candidatePipeline:{name:'candidate'},
     sceneBindGroup:{name:'scene'},canonicalBufferGroup:{name:'privateA'},candidateBufferGroup:{name:'privateB'},width:512,height:320};
@@ -60,8 +60,13 @@ test('timestamp feature and constants are required before allocation',()=>{
   const f=fixture({noFeature:true});assert.throws(()=>f.make(),/timestamp-query/);assert.equal(f.resources.length,0);
   const g=fixture();assert.throws(()=>create({device:g.device,constants:{}}));assert.equal(g.resources.length,0);
 });
+test('short sky intervals aggregate64 identical dispatches without weakening timestamp checks',async()=>{
+  const f=fixture(),owner=f.make();owner.encode({...f.args,dispatchesPerPass:64});
+  assert.ok(f.passes.every(p=>p.dispatches===64));
+  const {report}=await owner.afterSubmit();assert.equal(report.dispatchesPerPass,64);
+});
 test('invalid dimensions and non-private groups reject before encoding',async()=>{
-  for(const override of [{width:0},{width:1.5},{height:9000},{width:2000,height:2000},{candidatePipeline:null}]){
+  for(const override of [{width:0},{width:1.5},{height:9000},{width:2000,height:2000},{candidatePipeline:null},{dispatchesPerPass:0},{dispatchesPerPass:65}]){
     const f=fixture(),owner=f.make();assert.throws(()=>owner.encode({...f.args,...override}));
     assert.equal(f.passes.length,0);await owner.dispose();assert.ok(f.resources.every(r=>r.destroyed===1));
   }

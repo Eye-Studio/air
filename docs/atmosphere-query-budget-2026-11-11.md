@@ -57,6 +57,11 @@ the existing5% all-frame nonregression gate, even though atmosphere there costs
 only.065536ms. Do not relabel this as an all-state performance pass. Next new
 evidence must attribute paired same-input atmosphere cost; not repeat the same
 capture unchanged or waive the regression. Full browser and native still open.
+The exposure1 target ground image is almost black; equality of stored HDR,
+not just the displayed dark image, is essential here. A high-auto-exposure
+control remains required: an absolute unexposed budget must not silently become
+a larger visible error when the camera amplifies dark scenes. Do not claim the
+current12state fixture covers exposure160, path mode or animated smoke.
 
 Candidate suite3635total/3603PASS/32skip/0fail68.016s; real Naga enabled.
 AssemblyPASS. Independent reviewer found the QA helper saved but did not assert
@@ -65,9 +70,20 @@ verifier already rejects a failed gate. Four focused verifier/baseline tests
 pass, including corrupted raw bytes, forged summary and nonfinite controls.
 
 Archive `docs/evidence/atmosphere-query-budget-20261111/capture.json.gz`,
-17532286bytes, SHA2565652063ca2d35dfcabff40a4915fc95709dede590f76463248cb4ddf109139fa.
+17583443bytes, SHA2561d3edfd19a68ca3beeb6ae57509972d7e075d75ccec16db5d8a214a3a5bc8aa4.
 Pins exact parent camera/UI archives through manifest. Includes original executed
 helper bytes; the later PASS assertion does not retroactively change that run.
+The original same-frame case is unchanged; the archive additionally retains the
+failed paired owner6024 (314.426393s, exit1). Ground/horizon noon pass medians
+were exact3.145728/1.6384ms, then sky timestamps quantized to0 or65536ns. The
+positive-interval assertion correctly rejected unusable per-dispatch timing.
+All three timing resources closed. A later HDR-close assertion masked the first
+error in stderr, but the separately saved raw pair failure retains its cause.
+Both harness problems were corrected before a fresh owner:64identical dispatches
+per sky timing interval; ground/horizon stay1 to avoid excessively long passes.
+Raw interval durations remain strictly positive; normalization is explicit.
+No renderer source or existing quality/performance threshold changed for this
+new measurement. Actual aggregate capture remains pending.
 
 ## Reproduce
 
