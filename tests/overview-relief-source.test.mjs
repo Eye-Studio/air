@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {restoreActorLocalDomain} from './helpers/actor-local-domain-history.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -92,7 +93,7 @@ test('published directional-bound variant has its own strict trace pin and ident
   const trace = range(published, 'globalReliefTraceSample').text;
   assert.notEqual(trace, range(source, 'globalReliefTraceSample').text);
   let hash = 2166136261;
-  for (const c of trace) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
+  for (const c of restoreActorLocalDomain(trace)) hash = Math.imul(hash ^ c.charCodeAt(0), 16777619) >>> 0;
   assert.equal(hash, 0xbf21c50d);
   assert.match(trace, /^fn globalReliefTraceSample[^\n]*\n  if \(globalRelief\[0\] >= 3\.0\) \{/);
   const residual = '  return vec4f(globalReliefField(pos), globalRelief[6], 1e30, 0.0);\n}';

@@ -8,7 +8,7 @@ const PINS = Object.freeze({
   // Independent exact pins: canonical, and published positive-grazing-v3 /
   // composition-v1. Both retain the identical v1 final return; all directional
   // additions are inside the existing version>=3 branch.
-  globalReliefTraceSample: Object.freeze([0xca82fedf, 0xbf21c50d]),
+  globalReliefTraceSample: Object.freeze([0xca82fedf, 0xbf21c50d, 0x5f0d80db, 0xde03ca59]),
   globalReliefNormal: 0x8c530961,
   intersectGlobalReliefDistance: 0xb3525c92,
   globalReliefCoarseHeight: 0xb92376aa,

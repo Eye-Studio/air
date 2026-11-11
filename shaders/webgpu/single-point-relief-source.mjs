@@ -8,7 +8,7 @@ const PINS = Object.freeze({
   globalReliefSampleHeight: [0x11ae358e],
   globalReliefParentVersion: [0x053830b7],
   globalReliefField: [0x59e9b086],
-  globalReliefTraceSample: [0xca82fedf, 0xbf21c50d],
+  globalReliefTraceSample: [0xca82fedf, 0xbf21c50d, 0x5f0d80db, 0xde03ca59],
   globalReliefNormal: [0x8c530961],
   intersectGlobalReliefDistance: [0xb3525c92],
 });

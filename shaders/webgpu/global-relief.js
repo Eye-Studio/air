@@ -436,6 +436,14 @@ fn globalReliefTraceSample(pos: vec3f, rd: vec3f, tangentSpeed: f32) -> vec4f {
       let separate = length(globalReliefPointVector(d + 4u).xyz - globalReliefPointVector(camera + 4u).xyz)
         > globalRelief[d + 36u] + globalRelief[camera + 36u] + moat;
       localDescriptor = select(0u, camera, distance > 1.0 && cameraDistance <= 1.0 && separate);
+      // The camera delta is exactly zero throughout the actor rectangle.
+      // LocalTrace certifies a smaller rectangle wholly inside this support;
+      // its existing reach limits the step before the camera moat can vary.
+      let actorCoordinate = pointHeightCoordinate(actorFrame, pos);
+      let actorLast = vec2f(actorFrame.east.w, actorFrame.north.w) - vec2f(1.0);
+      if (all(actorCoordinate >= vec2f(0.0)) && all(actorCoordinate <= actorLast)) {
+        localDescriptor = d;
+      }
       distance = min(distance, cameraDistance);
     }
     if (distance > 1.0) {
