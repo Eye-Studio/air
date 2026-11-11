@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary budget discovery: ../../docs/rocket-primary-budget-2026-11-11.md.
+Actual horizon931rays hit1024steps. Existing-parent-transform primary candidate
+is15.3%faster in paired fullRHI, but5593display pixels differ. Larger-budget SAME
+scalar control diagnoses516oldmisses; candidate restores512 but still misses4.
+Keep both image and physical gates FAILED; do not activate/default it or repeat
+unchanged. Root budget exhaustion is incomplete work, NOT a proven miss. Next
+bounded continuation/status contract, preserving per-view/source/origin ownership.
+
 Selected local-query candidate: ../../docs/rocket-local-query-candidate-2026-11-11.md.
 Not released/default OFF. Full RHI pixels/10 light transitions match, expensive
 DirectLighting ~42s ->57ms, but fixed50 stages regress GPU and latest P95 still

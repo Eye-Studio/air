@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary terrain completion bug: docs/rocket-primary-budget-2026-11-11.md.
+Counters isolate931horizon rays at1024. Default-OFF shared-parent candidate0fe1
+passes paired cost but fails image and final4root misses. Actual larger-budget
+scalar control diagnoses516oldmisses; no promotion. Continue with explicit root
+completion/continuation, not geometry downgrades or blanket budget increases.
+
 Off-thread photo atlas: docs/planet-photo-worker-2026-11-11.md.
 env/browser/planet-detail-compositor-{port,worker}.mjs + host exact16row compose;
 hashed build/manifest/release verification. Full1024x1024 byte-parity and actual

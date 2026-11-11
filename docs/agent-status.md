@@ -1,5 +1,26 @@
 # Current Agent Handoff
 
+## Latest Primary Root Discovery
+
+PROGRESS. See docs/rocket-primary-budget-2026-11-11.md. Mainfd0506c44 is docs-only;
+public/LAN runtime9d1f8d7a0 (photo Worker delivered); no duplicate deploy.
+Actual image-identical counters owner3392 terminal0: horizon7,619,369steps,
+931rays at1024,12,178>=100; downmax10,skymax12. Instrumented cost NOT accepted.
+Isolated candidate .air-agents/rocket-primary-parent-candidate-20261111, branch
+codex/rocket-primary-parent-bounds, source0fe1cc2d2: exact existing parent ERP
+transform for trace, defaultOFF, no native activation.54tests/2optional skips,
+then8actual coordinatorNaga modulesPASS. ABBAAB owner8124 terminal0,185.653s:
+horizon7.274496->6.160384ms, down/sky nonregress, BUT5593pixels/max70 differ.
+Original fixed image gate FAIL retained. Larger scalar QA32768 root control on
+10240sameGPU-generated strip rays: baseline6652hits/931limit/516misses versus
+completed reference7168hits/0limit. Candidate7164hits/4limit/4misses, no falsehit,
+fieldresidual max.049987793. Owners28188/28380 terminal0; repacked JSON uniforms
+NOT capturedUBO, not analytic-first-zero/fullscene proof. New physical gate FAIL.
+NEXT root completion status/rare bounded continuation, NOT globalstep increase,
+lowerquality, relaxed pixel tolerance or unchanged paired rerun. Incompatible
+cloud/source transitions currentlyreject candidate optin; automaticactivation
+needs lifecycle policy. Allowned GPU/worker handles terminal; goal3FPS OPEN.
+
 ## Photo Worker Release And Horizon Attribution
 
 PROGRESS: selected main pushed9d1f8d7a09dd9322659c51d841b6f534c868b9b5

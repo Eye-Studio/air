@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Primary counter/reference evidence: ../../docs/rocket-primary-budget-2026-11-11.md.
+UV.zw diagnostic counts preserve actual images but change shader cost; normal
+RHI/view performance verifiers reject them. Fixed ABBAAB primary candidate gains
+15%horizon, fails image parity. Extended scalar QA control finds old truncated
+hits but4candidate misses remain: preserve failure, not a new tolerance patch.
+QA32768steps is not a production budget or analytic first-zero reference.
+
 Direction attribution: ../../docs/rocket-view-and-imagery-cost-2026-11-11.md.
 Retain actual local-up camera bases and fixed projection/position in view sweeps.
 Three sequential frozen directions diagnose workload, not user/browser FPS or

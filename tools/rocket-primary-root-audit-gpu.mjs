@@ -28,6 +28,14 @@ async function run(dawn,destination){
   const relief=await readFile(join(input,'global-relief.bin'));
   const contracts=host.window.EngineWebGPUProPipelines.getProResourceContracts(),selector=host.window.EngineWgslModuleSelector;
   const groups=[{entries:contracts.sceneLayout},{entries:contracts.layouts.primary},{entries:[]}];
+  const rootInstrument=(source,reference=false)=>{
+    const range=selector.functionRange(source,'intersectGlobalReliefDistance');
+    assert.equal(range.text.split('  let stepLimit = 1024;').length,2);
+    const loop='  for (var i = 0; i < stepLimit; i = i + 1) {';assert.equal(range.text.split(loop).length,2);
+    let body=range.text.replace(loop,loop+'\n    auditRootIterations += 1.0;');
+    if(reference)body=body.replace('  let stepLimit = 1024;','  let stepLimit = 32768;');
+    return 'var<private> auditRootIterations:f32=0.0;\n'+source.slice(0,range.start)+body+source.slice(range.end);
+  };
   const bufferLayout=(binding,type)=>({binding,visibility:4,buffer:{type,minBindingSize:32}});
   const producerEntry=`
 @group(3) @binding(0) var<storage,read_write> auditRays:array<vec4f>;
@@ -50,16 +58,19 @@ async function run(dawn,destination){
     let epsilon=max(0.05,abs(t)*1e-6)*16.0;
     field=vec4f(t,globalReliefField(o.xyz+d.xyz*t),
       globalReliefField(o.xyz+d.xyz*(t-epsilon)),globalReliefField(o.xyz+d.xyz*(t+epsilon)));
-    normal=vec4f(globalReliefNormal(o.xyz+d.xyz*t),epsilon);
+    normal=vec4f(globalReliefNormal(o.xyz+d.xyz*t),0.0);
   }
+  normal.w=auditRootIterations;
   auditResults[2u*gid.x]=field;auditResults[2u*gid.x+1u]=normal;
 }`;
   const programs=[assembleBodyQueryModule(sources[0],selector,groups,producerEntry,'auditCameraMain',[bufferLayout(0,'storage')]),
-    ...sources.map(s=>assembleBodyQueryModule(s,selector,groups,queryEntry,'auditRootMain',[bufferLayout(0,'read-only-storage'),bufferLayout(1,'storage')]))];
-  await save('metadata.json',{width,rows,firstRow,count,view,sourceRecords:records,reliefSha256:sha(relief),
+    ...[rootInstrument(sources[0]),rootInstrument(sources[1]),rootInstrument(sources[0],true)]
+      .map(s=>assembleBodyQueryModule(s,selector,groups,queryEntry,'auditRootMain',[bufferLayout(0,'read-only-storage'),bufferLayout(1,'storage')]))];
+  await save('metadata.json',{width,rows,firstRow,count,view,sourceRecords:records,reliefSha256:sha(relief),referenceLimit:32768,
     scope:'Actual saved production root functions; identical GPU-generated rays. Uniforms repacked from captured JSON, not captured UBO bytes. Terrain roots only, no full-scene closest-hit or FPS proof.'});
   await save('uniforms.bin',Buffer.from(uniforms.buffer));await save('relief.bin',relief);
   await save('source-provenance.json',host.provenance);
+  await save('source-audit-tool.mjs',await readFile(fileURLToPath(import.meta.url)));
   const errors=[],outputs=[],compiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
@@ -89,7 +100,7 @@ async function run(dawn,destination){
         encoder.copyBufferToBuffer(i===0?rays:results,0,read,0,count*32);device.queue.submit([encoder.finish()]);
         await read.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();
         const floats=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/4);assert.ok(floats.every(Number.isFinite),'No stale/poison/nonfinite readback');
-        await save(i===0?'rays.bin':i===1?'baseline.bin':'candidate.bin',bytes);outputs.push(bytes);
+        await save(i===0?'rays.bin':i===1?'baseline.bin':i===2?'candidate.bin':'reference32768.bin',bytes);outputs.push(bytes);
       }
       assert.equal(await device.popErrorScope(),null);scoped=false;await device.queue.onSubmittedWorkDone();assert.deepEqual(errors,[]);
     }finally{
