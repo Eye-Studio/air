@@ -68,6 +68,9 @@ isolate every clock/contention cause; nevertheless the5% gate FAILS by a large
 margin. Do not waive it, round it away or silently enable the preference.
 Source gates currently restrict pointSampleFusion/globalSupportStep to single
 point banks, a plausible reason for lost fast paths, not hardware-trace proof.
+Do not simply remove the capability guard: `fuseSinglePointTraceSample` requires
+the pinned single-v3/no-camera specialization marker and rejects camera branches.
+A compatible pair fast path needs a separately validated transform, not a flag.
 
 The selected product change therefore keeps ordinary adaptive source selection
 UNCHANGED and enables only Rocket's existing progressive-preview route. Actual

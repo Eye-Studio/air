@@ -8,8 +8,9 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
-- Current public/LAN runtime263b31486, Deploy42954172093 SUCCESS/exact trusted
-  HTTPS verified; main docs480d35e5b. No duplicate deploy/Telegram checks.
+- Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
+  SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.
+  No repeat deploy/tests. docs/rocket-preview-release-2026-11-11.md owns receipt.
 - Root branch codex/packed-light-shadow-release. Selected production checkout
   .air-agents/indirect-release-20261109 /codex/forest-shadow-release-20261109.
   Never merge whole research RHI/optics/native sources into selected main.
@@ -17,9 +18,9 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   ordinary Rocket uses existing progressive core; QA/optouts/otherdefaults and
   adaptive source admission unchanged. Full3630total/3573pass/57skip/0fail.
 - Build154.6sPASS, handle19550 terminal0, log.air-agents/rocket-preview-selected-build-20261111.log.
-  Earlier pair candidate0282763a0 build153.4s is superseded; don't publish it.
-  After accepted buildPASS pushselected exact runtime, inspect specific Deploy,
-  then verify/mirror public+LAN via node --use-system-ca tools/mirror-web-release.mjs.
+  Source e0dab0cef pushedmain; build-push130324943078/deploy130326066278 SUCCESS,
+  public/LAN receipts in docs/evidence/rocket-preview-release-20261111.
+  Earlier pair0282763a0 rejected, must not replace the accepted preview release.
 - Pair-preference candidate REJECTED: owner1980 canonicalactorv3 imageexact,
   but12.845ms median vs6.619ms specialized reference FAILS5%. Sourcepolicy root
   optional API remains dormant; selected76d6 addition reverted by e93b4ffb6,

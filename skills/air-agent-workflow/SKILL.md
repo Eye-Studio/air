@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Keep docs/agent-status.md a short current handoff (roughly100lines maximum),
+not a growing chronological log. Update the current block; archive older text
+with explicit historical labeling and linked evidence. Prior snapshot is
+docs/agent-status-history-2026-11-11.md; do not load it without a specific gap.
+
 Latest dense-grass release: ../../docs/forest-grass-density-release-2026-11-10.md.
 Runtimebe5ad89ae/Deploy42706954918 SUCCESS, independent public/local HTTPS bytes
 verified. Supersedes85d6 delivery below; no repeated deploy/Telegram/network test.
