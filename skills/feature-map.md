@@ -2,7 +2,8 @@
 
 Per-view solar candidate: docs/camera-solar-metadata-2026-11-11.md. Isolated
 camera-solar-metadata checkout keeps exact OD math, separate16B/view and unchanged
-496B FrameUBO. DefaultOFF,20source/mock/Naga checks; full-frame gates pending.
+496B FrameUBO. DefaultOFF,20source/mock/Naga checks; full-frame72HDR/RGBAexact
+but3groundcostgatesFAIL. Next primary-miss GPU demand afterTrace, beforeDirect.
 Root camera-solar-rhi-pair helper changes only directPrepare/producer, preserving
 delivered atmosphere budget. Solar-witness audit35,759rays/zero useful witnesses
 is rejected; tracked raw21file archive retains that result. No promotion/FPSclaim.

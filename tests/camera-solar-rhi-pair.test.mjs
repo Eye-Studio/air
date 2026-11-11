@@ -53,11 +53,12 @@ test('canonical/candidate switch replaces only the tracked direct pipeline and s
   const f=fixture();await f.ready();const other={name:'unrelated'},proxy=f.helper.interceptEncoder(f.encoder);
   f.helper.selectFrameVariant('canonical');
   const suppressed=proxy.beginComputePass({label:'camera-solar-metadata'});suppressed.setPipeline(other);suppressed.setBindGroup(3,{});suppressed.dispatchWorkgroups(1);suppressed.end();
-  assert.equal(f.passes.length,0);
+  assert.equal(f.passes.length,1);assert.equal(f.passes[0].ended,1);
+  assert.deepEqual(f.passes[0].pipelines,[]);assert.deepEqual(f.passes[0].dispatches,[]);
   const direct=proxy.beginComputePass({label:'direct-stage-prepare'});direct.setPipeline(f.candidate);direct.setPipeline(other);direct.setBindGroup(2,{},[16]);direct.dispatchWorkgroups(2,3);direct.end();
-  assert.deepEqual(f.passes[0].pipelines,[f.canonical,other]);assert.deepEqual(f.passes[0].groups[0].slice(0,1),[2]);assert.deepEqual(f.passes[0].groups[0][2],[16]);
-  assert.deepEqual(f.passes[0].dispatches,[[2,3]]);assert.equal(f.passes[0].ended,1);assert.equal(proxy.finish(),'real encoder finish');
-  proxy.beginComputePass({label:'camera-solar-metadata-other'}).end();assert.equal(f.passes.length,2);
+  assert.deepEqual(f.passes[1].pipelines,[f.canonical,other]);assert.deepEqual(f.passes[1].groups[0].slice(0,1),[2]);assert.deepEqual(f.passes[1].groups[0][2],[16]);
+  assert.deepEqual(f.passes[1].dispatches,[[2,3]]);assert.equal(f.passes[1].ended,1);assert.equal(proxy.finish(),'real encoder finish');
+  proxy.beginComputePass({label:'camera-solar-metadata-other'}).end();assert.equal(f.passes.length,3);
   f.helper.selectFrameVariant('candidate');const producer=proxy.beginComputePass({label:'camera-solar-metadata'});producer.setPipeline(other);producer.dispatchWorkgroups(1);producer.end();
   const cached=proxy.beginComputePass({label:'direct-stage-prepare'});cached.setPipeline(f.candidate);cached.end();
   assert.strictEqual(f.passes.at(-1).pipelines[0],f.candidate);

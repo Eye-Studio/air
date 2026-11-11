@@ -6,12 +6,15 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-Current GPU owner: session66264, host-fixed full-frame camera-solar capture at
+NO owned GPU/build/test jobs remain. Session66264 TERMINAL0, owner6756,
+509.390s, host-fixed full-frame camera-solar capture at
 `.air-agents/rocket-camera-solar-host-fixed-fullframe-rhi-gpu-20261111`.
 Candidate `.air-agents/camera-solar-metadata-20261111` defaultOFF;20focused
-source/mock/NagaPASS. Read camera-solar-metadata-2026-11-11.md for exact16B/view
-contract, failed setup owners10108/28676 and rejected solar-witness audit.
-Do not start another GPU job until this handle is confirmed terminal.
+source/mock/NagaPASS. All72HDR/RGBA cohorts exact, but performanceFAILS3ground
+states (Sun0 2.818->6.160ms); OFF. Sun0sky30.867->7.209/horizon88.474->77.660ms.
+Read camera-solar-metadata-2026-11-11.md for archive/source/timestamp limits.
+Next exact same-frame primary-miss GPU demand AFTERTrace/BEFOREDirect; never
+retry eager producer unchanged. No runtime promotion or browserFPSclaim.
 Session46461 TERMINAL0, owner26760,
 335.659423s, full-frame atmosphere ABBAAB capture in
 `.air-agents/rocket-atmosphere-budget-fullframe-pair-rhi-gpu-20261111`.
@@ -25,8 +28,8 @@ atmosphere-admission-delivery-2026-11-11.md. No duplicatepush/rerun/Telegramtest
 Next remaininghorizon atmosphere55.837ms/Direct30.671ms fromretained paired
 frames; not unchangedGPUretry. BrowserFPS/orbitimage/nativewindowremainOPEN.
 
-Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` reused for independent camera-solar
-owner and QAhelper tests; test-only files, no GPU. Prior metering branch
+Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after independent camera-solar
+owner/QAhelper tests and two helper ownership repairs; no GPU. Prior metering branch
 codex/empty-sky-meter bec372bf2 committed/pushed, selected b0d48d48c. Cursor paid provider
 breaker remains closed after paid empty timeouts; no automatic retry.
 

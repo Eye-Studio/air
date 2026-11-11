@@ -41,8 +41,11 @@ export function createCameraSolarRhiPair({save}){
     interceptEncoder(encoder){
       return new Proxy(encoder,{get(target,key){
         if(key==='beginComputePass')return descriptor=>{
-          if(descriptor?.label==='camera-solar-metadata'&&variant==='canonical')
-            return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};
+          if(descriptor?.label==='camera-solar-metadata'&&variant==='canonical'){
+            // Retain timestamp writes; only suppress the producer's GPU work.
+            const empty=target.beginComputePass(descriptor);
+            return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){empty.end();}};
+          }
           const pass=target.beginComputePass(descriptor);
           let passMetadata,passHdr;
           return new Proxy(pass,{get(p,k){
