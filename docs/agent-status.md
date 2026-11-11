@@ -1,5 +1,18 @@
 # Current Agent Handoff
 
+## Global Relief CPU Preparation Release
+
+Runtime99f5e4efb3e724181bb5ddb95df63e3dcd8c2a60, Deploy42943578368 SUCCESS,
+independent public/LAN trustedHTTPS exactrevision/bundles/UI verified;13files
+mirrored dependencies first. No duplicate deploy/Telegram test. Cache4immutable
+radius-independent bounds per decodedoverview; packets remainfresh/radiuschecked.
+Actual ETOPO repeated CPU preparation8.6343->1.3252msmedian; all78packets exact.
+Selected3616total/3559pass/57skip/0fail; build151.8sPASS. Evidence/invariants:
+docs/global-relief-packet-cache-2026-11-11.md and skills/air-geospatial/SKILL.md.
+This does NOT resolve reported Rocket3FPS or prove recurring idlepacket work.
+Next actualbrowser dimensions/cohort/settings/CPU+GPU attribution; no BrowserUse
+available, existingtabs untouched. Full original goal remains ACTIVE/incomplete.
+
 ## Published Sunrise Follow-up
 
 Runtime b522636f731d6f4de50fb4c692e50435a5f871b0 public/local, deployment42732286588

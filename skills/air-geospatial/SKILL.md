@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Global packet cache: ../../docs/global-relief-packet-cache-2026-11-11.md.
+Private decoded elevations allow lazy per-field angular derivative/extrema
+preparation once; radius validation/bounds remain per call, packets stay fresh.
+Never memoize an exposed mutable packet or reuse a radius-dependent Lipschitz
+value for another body. Exact old-formula/mutation tests and actual ETOPO CPU
+samples qualify preparation only, NOT recurring browser cost or a 3FPS fix.
+
 Photo worker release: ../../docs/planet-photo-worker-release-2026-11-11.md.
 Runtime9d1f8d7a0 public/LAN HTTPS bytes and Worker MIME verified,Deploy42922897951
 SUCCESS. Fresh snapshot buffers transfer, resident ImageBitmaps never do. Keep

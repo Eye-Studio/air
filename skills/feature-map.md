@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Global relief preparation: `docs/global-relief-packet-cache-2026-11-11.md`.
+Private per-field angular statistics in `engine/terrain/global-relief.mjs`,
+fresh per-call packets/radius validation; exact old-formula/mutation tests in
+`tests/global-relief-packet-cache.test.mjs`. CPU preparation, not FPS acceptance.
+
 Photo Worker release: docs/planet-photo-worker-release-2026-11-11.md.
 Browser exact16row shared compositor off-thread, fresh snapshot transfers,
 bounded lifecycle, hashed worker bundle/MIME verified public and LAN9d1f8d7a0.
