@@ -10,8 +10,9 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
-  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical):canonical,selector)+'\n'+reliefQueryStagesWgsl;
-  if(explicitLatitude)source=explicitParentLatitudeBounds(source);
+  const range=window.EngineWgslModuleSelector.functionRange;
+  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector)+'\n'+reliefQueryStagesWgsl;
+  if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){
     const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';
     if(!source.includes(from))throw new Error('Missing asin union anchor');

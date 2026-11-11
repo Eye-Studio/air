@@ -6,6 +6,24 @@ const states = [
   [[4,31,3,0]],
 ];
 
+/** Structural admission independent of numerical agreement with an old graph. */
+export function checkReliefSplitChannels(work){
+  assert.ok(Buffer.isBuffer(work)&&work.length>0&&work.length%96===0);
+  for(let at=0;at<work.length;at+=96){
+    const policy=work.readUInt32LE(at+64);assert.ok(policy<=2);
+    assert.deepEqual([68,72,76].map(k=>work.readUInt32LE(at+k)),[0,0,0]);
+    const state=[80,84,88,92].map(k=>work.readUInt32LE(at+k));
+    assert.ok(states[policy].some(s=>s.every((v,i)=>v===state[i])));
+    const used=policy===1?[0,2,3,4,5]:policy===2?[0,1,2,3,4,5,6,7]:[];
+    for(let k=0;k<8;k++){
+      const pair=[work.readFloatLE(at+k*8),work.readFloatLE(at+k*8+4)];
+      if(used.includes(k))assert.ok(pair.every(Number.isFinite)&&pair[0]<=pair[1]);
+      else assert.deepEqual(pair,[1,-1]);
+    }
+    if(policy===1){assert.deepEqual([work.readFloatLE(at+24),work.readFloatLE(at+28)],[0,0]);assert.deepEqual([work.readFloatLE(at+40),work.readFloatLE(at+44)],[1,1]);}
+  }
+}
+
 /** CPU artifact check only. The reference is the trusted 240B/row monolithic
  * actual output; this proves byte/state agreement, not reference correctness,
  * dispatch execution, visibility, or performance. Supports any nonempty count.

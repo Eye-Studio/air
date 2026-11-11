@@ -34,3 +34,19 @@ fine/polar transitions and other globalReliefLatLon consumers/images/cost.
 No additional GPU process remains live. Focus on reducing repeated coordinate/
 hierarchy work rather than declaring all-clear counts a performance success.
 Original whole-game/native/mobile/XR goal remains active and incomplete.
+
+## Review Hardening
+
+Source transforms now require the comment-safe WGSL function selector and exact
+canonical function bodies. Comment decoys, duplicate declarations, body drift
+and repeat application reject. All six resulting shader sources match the
+actual GPU archive byte-for-byte, so this host-only hardening does not require
+an unchanged GPU rerun or fabricate a new compiler measurement.
+
+`checkReliefSplitChannels` validates all policy lanes, stage masks/prior states,
+finite ordered available channels, invalid sentinels for unavailable channels,
+and opaque mask/weight identities. Independent replay now applies it to every
+adaptive batch and all five fixed batches. All five fixed buffers match and
+each encloses every available NEW scalar sample. Corrupted late-batch states,
+reserved lanes and unused channels are negative-tested.11focused tests PASS.
+Other graph consumers, fine/polar transitions, images and cost remain open.

@@ -39,6 +39,10 @@ source-only prototype must obtain its own scalar/GPU/cost evidence. Residual
 Explicit latitude NEWgraph GPU evidence now docs/relief-explicit-latitude-2026-11-12.md:
 actual scalar execution2064/12305 changed,max2.08mm,9575enclosed;273clear but
 98.894msGPU costFAIL. Own archive/scheduler replay, not old asin relabeling.
+Explicit graph transforms now exact-body/comment-safe scoped; all6compiled
+source bytes unchanged. Shared split-channel validation applies independently
+of old numeric agreement; all5fixed NEWscalar enclosures and adaptive states
+checked. This closes review hardening, not consumer/image/performance gates.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

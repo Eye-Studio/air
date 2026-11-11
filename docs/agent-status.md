@@ -55,6 +55,10 @@ NOW GPU8924terminal0/23.484s explicit NEWgraph:12305scalars/2064changed/max2.08m
 See relief-explicit-latitude-2026-11-12.md. Popper review agreesdomain/counts;
 NEXT harden scopedtransforms/allbatch state+NEWscalar checks, then consumers/
 transitions and repeatedcoordinate/hierarchy cost,not defaultactivation.
+HARDENINGdone:comment-safe exactfunction transformations;all6assembledsources
+byteequalactualarchive. Everyadaptive+all5fixedbatch state/channel checks;
+NEWscalars enclosedall5.11testsPASS. No unchangedGPUrerun. NEXTconsumers/fine/
+polar/image and reducecost; notprodready. Details explicitlatitudedoc.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.
