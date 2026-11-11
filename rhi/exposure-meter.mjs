@@ -15,7 +15,7 @@ export function createExposureMeter(device, { now = () => performance.now(), onE
       ] });
       const built = await device.createComputePipelineAsync({ label:'HDR exposure meter',
         layout:device.createPipelineLayout({ bindGroupLayouts:[layout] }),
-        compute:{ module:device.createShaderModule({ code:createExposureMeterWGSL({rejectBlackTail:true}) }), entryPoint:'meter' } });
+        compute:{ module:device.createShaderModule({ code:createExposureMeterWGSL({rejectBlackTail:true,classifyDarkEmpty:true}) }), entryPoint:'meter' } });
       if (closed) return;
       output = device.createBuffer({ size:32, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC });
       readback = device.createBuffer({ size:32, usage:GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ });
@@ -47,7 +47,7 @@ export function createExposureMeter(device, { now = () => performance.now(), onE
       mapping = readback.mapAsync(GPUMapMode.READ).then(() => {
         try {
           if (closed || sampledGeneration !== generation) return;
-          const value = decodeExposureMeter(new Float32Array(readback.getMappedRange()));
+          const value = decodeExposureMeter(new Float32Array(readback.getMappedRange()),{classifyDarkEmpty:true});
           if (value) latest = Object.freeze({ ...value, measuredAt:now(), sequence:++sequence });
         } finally { readback.unmap(); }
       }).catch(fail).finally(() => { mapping = null; });
