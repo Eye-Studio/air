@@ -6,7 +6,16 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/build/test jobs. Wet combined25264/session4140 TERMINAL0/321.471s:
+No owned GPU/build/test/worker jobs. Popper completed dead-groundSurface cleanup
+in `.air-agents/local-shadow-live-code-20261111`, pushed02eb36aaa(parentce729).
+Exact unused local/solar-split block and dead height helper removed:680bytes,
+no live math/order/ABI change.24focused/20Naga PASS. Actual25536/session24581
+TERMINAL0/32.504s,48RGBAexact/183released, all medians<=1.0 BUT method2pose1
+P95+7.14% and2.5pose0+8.62% FAIL. OFF/no unchanged retry. Failure moved states;
+cleanup did NOT establish a runtime fix. Next execution/scheduling attribution,
+not text-only variations. Archive6560696B/3c9db319 includes rawRHI+20Naga.
+[Cleanup/results](local-shadow-live-code-2026-11-11.md).
+ Wet combined25264/session4140 TERMINAL0/321.471s:
 `.air-agents/local-shadow-method-wet-gpu-20261111`. Fresh canonical304.195s,
 combined analytic12.669s.8complete65536B outputs byte-exact, four1024B leaves,
 status0..4/path/weight/noncolor preserved, positive lamp/shadow witnesses.
@@ -49,54 +58,12 @@ Independent source/input/raw verifier PASS; archive92375B/70a897d9. Eight focuse
 archive/seed/auth tests PASS incl negative controls. Serial observation, NOT
 cold-cache/whole startup/FPS/native/wet acceptance. No unchanged Direct rerun.
 
-Previous owner13276 TERMINAL0/8.424s at
-`.air-agents/local-shadow-method-analytic-gpu-20261111`: exactly ONE combined
-analytic shader compiled in6.013s (+.018s module). All8complete64record outputs
-byte-exact vs authenticated archived16016 reference; no new generic execution
-or matched timing baseline.28resources destroyed. Independent raw/source/input
-verification PASS; archive56257B/9e3826ab. No extra dispatches/default activation.
-
-Prior GPU session88073 TERMINAL1/owner6444 at600.341s at
-`.air-agents/local-emitter-wet-execution-gpu-20261111`: primaryWater full-source
-1024B,64parents/up to4leaves. Canonical425.826s, base completed, headlamp53.958s,
-line unfinished when600s deadline expired. NO execution outputs/wet parity.
-Archive126280B/3209c209; preserve failure, no unchanged retry. No owned jobs.
-Prior dry execution session4080,
-owner16016 TERMINAL0/161.792s at
-`.air-agents/local-emitter-execution-gpu-20261111`.
-
-Current candidateee4672b6a in `.air-agents/local-emitter-split-20261111`
-(selectedc458 base): explicit splitLocalEmitterStages Direct/Specular builder.
-Base -> headlamp -> line retains F32scratch, bindings/ABI/addition order,
-solar/Beer order and default historical output. New base removes dead height
-work; pruned emitter closures independent.12CPUtests/12Naga modules PASS.
-
-Compile owner27356/session54857 terminal0: canonical100.624s, all3new86.976s
-(base.059/headlamp18.56/line68.36s). One observation, not cold-cache or startup
-acceptance. Earlier setup owner29156 terminal1 omitted production8texture-limit
-request; preserve failure, do not confuse it with shader failure. Corrected
-device keeps8storageBuffers/8storageTextures, same production descriptors.
-
-Dry GPU execution now PASS:10complete64record384B pairs byte-exact, all
-non-color fields/unused records retained, positive headlamp+line sphere shadows,
-miss/unshaded/emissive/character flags checked;28resources destroyed. Actual
-shader hashes match previous compile; no substitute. Seed/raw tests2PASS.
-Archive22068B/f312ec65 parent143838B/b30d4b32. NO real character triangle
-occluder, wet/Direct/full-scene image or frame-cost proof. Not activated/deployed.
-Next cover wet and Direct kernels, then host stage wiring and matched frame
-cost. Do not repeat completed dry capture unchanged. Details:
-[local emitter split](local-emitter-stage-split-2026-11-11.md).
-
-New source candidate de60e1674 in `.air-agents/local-shadow-method-20261111`:
-explicit EngineLocalShadowMethod folds exact selected local method branches,
-Math.fround buckets (exact2.5 headlampanalytic/line3sample). No registration or
-default change. Kuhn completed/CLOSED.11newCPUtests/20Nagamodules PASS; combined
-GPU proof above now PASS for dry method3 only. Analytic line73..76KB ->32KB;
-combined78KB. See local-shadow-method-2026-11-11.md. Next actual shared pipeline
-ownership/source selection with mandatory F32 bucket match and safe setting
-changes, then Direct/wet/fullRHI images/cost before activation. No extra passes
-needed for this candidate. Wet reference nonexistent. Retain fresh baseline
-outputs immediately before later alternatives; no unchanged dry GPU retry.
+Earlier drySpecular13276: one combined6.013s pipeline,8exact384B outputs vs
+archived16016 reference, not a matched compile baseline. Archive9e3826ab.
+Prior generic wet split6444 timed out600s, no outputs/cleanup proof; archive
+3209c209 stays failed. All detailed records and original bounds are retained in
+[method evidence](local-shadow-method-2026-11-11.md) and
+[split evidence](local-emitter-stage-split-2026-11-11.md). No unchanged retries.
 
 ## Startup Diagnosis
 

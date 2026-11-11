@@ -5,7 +5,16 @@ Isolatedde60e1674 local-shadow-method.js folds only selected method branches,
 F32 cache buckets preserve exact2.5 asymmetry.11newCPU/20Naga PASS. GPU13276
 one COMBINED source6.013s/8exact64record dry analytic outputs vs authenticated
 archived reference, archive56257B/9e3826ab. No extra passes/default activation;
-Direct/wet/host setting lifecycle/fullRHI/native gates OPEN.
+Later Direct kernel29068 and wetkernel25264 are exact against fresh baselines,
+6.044s/12.669s specialized vs96.899s/304.195s canonical serial observations.
+Host candidatece72912ec has17mock lifecycle tests and initial analytic Lab
+fullRHI PASS; all-method14056 has48exact frames BUT twoP95 failures, OFF.
+See docs/local-shadow-full-rhi-2026-11-11.md. Dead-source cleanup02eb36aaa
+removes680unused bytes without live math/ABI changes;24focused/20Naga PASS,
+25536 has48exact frames BUT twoP95 failures, stillOFF. Raw archive3c9db319 and
+docs/local-shadow-live-code-2026-11-11.md retain methods, invariants and limits.
+No unchanged retries; next execution attribution, not text-only variations.
+Ordinary browser/Earth/Rocket/wet fullframe/native/default activation stay OPEN.
 Generic wet local-split owner6444 FAILED600second deadline before execution;
 docs/evidence/local-emitter-wet-timeout-20261111 pins raw failure3209c209.
 Do not repeat unchanged or mistake dry kernel parity for wet acceptance.

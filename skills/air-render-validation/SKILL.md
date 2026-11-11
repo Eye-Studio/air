@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Dead local-source cleanup02eb36aaa: ../../docs/local-shadow-live-code-2026-11-11.md.
+20Naga/24focused testsPASS;680dead source bytes removed, not a claimed GPUgain.
+Actual25536 all48RGBAexact/183released but method2pose1P95+7.14% and2.5pose0
++8.62% FAIL. OFF/no unchanged retry; failure moved states, no causal fix proved.
+Archive3c9db319 retains raw RHI+20Naga modules/logs. Next execution attribution,
+not another text-only change or relaxed/pooled cost thresholds.
+
 All-method local specialization14056:48RGBAexact/183released, all mediansPASS
 but hard0pose0P95+13.51% and method2pose1+7.14% FAIL. Keep candidate OFF, no
 unchanged retry. Hard SpecularP95 grows while unchanged Trace/Direct/Output do
