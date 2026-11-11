@@ -10,7 +10,12 @@
    * reserves accumulation error and most of the requested budget as headroom.
    * actual HDR/runtime gates still qualify finite-precision implementations.
    */
-  function build(source, budget) {
+  function build(source, budget, options = {}) {
+    if (!options || typeof options !== 'object' || Array.isArray(options)
+        || Object.keys(options).some(key => key !== 'reuseQuadrature')
+        || ('reuseQuadrature' in options && typeof options.reuseQuadrature !== 'boolean'))
+      throw TypeError('Atmosphere reuseQuadrature must be boolean');
+    const reuseQuadrature = options.reuseQuadrature === true;
     if (typeof source !== 'string' || !Number.isFinite(budget) || budget < 0 || budget > 1e-4)
       throw TypeError('Bounded atmosphere source and budget in 0..1e-4 required');
     if (budget === 0) return source;
@@ -62,6 +67,44 @@
         visible = !(intersectGravityBody(samplePos + sunUp * SURFACE_RAY_BIAS, sunDir) > 0.0);
       }
       if (visible) { scatter = scatter + potential; }`);
+    if (reuseQuadrature) {
+      const loop = '  for (var i = 0; i < 12; i = i + 1) {';
+      const advance = '    transView = transView * segmentTransmittance;\n  }';
+      const potential = '      let potential = transView * transSun * segmentScatter * solarIrradiance(u.sunDirIntensity.w);';
+      const samplePosition = `    let fi = (f32(i) + 0.5) / 12.0;
+    let samplePos = uCamPos() + rd * (pathStart + path * fi);`;
+      // Fail closed on quadrature drift, including its ordered extinction tail.
+      for (const marker of [loop, advance, potential, samplePosition]) once(segment, marker, marker);
+      const reserveStart = segment.indexOf('  let unoccludedUpper =');
+      const loopStart = segment.indexOf(loop);
+      const potentialEnd = segment.indexOf(potential) + potential.length;
+      const advanceStart = segment.indexOf(advance);
+      const reserve = once(segment.slice(reserveStart, loopStart),
+        `  let unoccludedUpper = integrateAtmosphereSegmentUnoccluded(rd, maxDist, false).${rgb ? 'scatter' : 'rgb'};\n`, '');
+      const prepare = segment.slice(loopStart, potentialEnd) + `
+      potentialContributions[i] = potential;
+      contributionEligible[i] = true;
+      unoccludedUpper = unoccludedUpper + potential;
+    }
+${advance}`;
+      const consume = `${loop}
+${samplePosition}
+    if (contributionEligible[i]) {
+      let potential = potentialContributions[i];` + segment.slice(potentialEnd, advanceStart) + '  }';
+      // Invocation-local values only: no new storage, bindings or pass dependency.
+      // Eligibility is separate so zero, negative and NaN potentials retain the
+      // original odSun >= 0.0 branch rather than a new radiometric predicate.
+      segment = segment.slice(0, reserveStart) + `  var potentialContributions: array<vec3f, 12>;
+  var contributionEligible: array<bool, 12>;
+  var unoccludedUpper = vec3f(0.0);
+` + prepare + `
+  // The historical reserve never clips against the body, even when the
+  // bounded transport does. Only that route needs a separate quadrature.
+  if (traceBody) {
+    unoccludedUpper = integrateAtmosphereSegmentUnoccluded(rd, maxDist, false).${rgb ? 'scatter' : 'rgb'};
+  }
+` + reserve + consume + segment.slice(advanceStart + advance.length);
+    }
     const apply = range(source, 'applyProEffectsAtmos');
     const call = 'atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);';
     const gain = '1.0 + abs(u.params0.z) * max(max(abs(u.lightColor.x), abs(u.lightColor.y)), abs(u.lightColor.z))';
