@@ -1,5 +1,17 @@
 # Air Feature And Implementation Map
 
+Latest local-light split candidate: docs/local-emitter-stage-split-2026-11-11.md.
+Isolatedee4672b6a ray-lighting-stage-builder.js exports explicit
+splitLocalEmitterStages (base/headlamp/line, unchanged F32 ABI/defaults).
+tools/helpers/local-emitter-execution.mjs executes actual compiled kernels;
+tests/local-emitter-execution-evidence.test.mjs authenticates10complete64record
+byte-exact dry384B pairs, positive lamps/sphere shadows and unchanged fields.
+Archive22068B/f312ec65. Wet/Direct/real-host cost/images/native still OPEN;
+NOT enabled in production. No unchanged dry/compile retry.
+Latest exact-zero and quadrature results supersede old pending descriptions
+below: docs/sky-camera-zero-protocol-2026-11-11.md and
+docs/atmosphere-quadrature-reuse-2026-11-11.md. Both cost gates FAILED/OFF.
+
 Per-view solar candidate: docs/camera-solar-metadata-2026-11-11.md. Isolated
 camera-solar-metadata checkout keeps exact OD math, separate16B/view and unchanged
 496B FrameUBO. HistoricaleagerV1 has72HDR/RGBAexact but3groundcostgatesFAIL.

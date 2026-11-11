@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "parents": [
+    {
+      "archive": "../local-emitter-compile-20261111/capture.json.gz",
+      "sha256": "b30d4b32a9053311c0f7d8048e3f255300ee457364c6f2fc9ada6fb27a91e8c0",
+      "bytes": 143838
+    }
+  ],
+  "bytes": 22068,
+  "sha256": "f312ec6544eb02944db3b914a84825f49d83c8315b183ac78c0ee4be41c5a680"
+}

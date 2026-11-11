@@ -97,3 +97,30 @@ image/texture appearance or FPS claim. Those gates remain required before
 activation. No loop/frame-count retuning after outcome. Compilation repeated
 only because this new execution gate needs live pipelines, not to seek faster
 compilation timings. One bounded owner; no browser or other GPU process spawned.
+
+## Dry GPU Execution Result
+
+Owner16016/session4080 TERMINAL0,161791.685ms, no deadline/validation/device
+errors. All ten complete64record scratch pairs were byte-exact. Independent
+archive test recomputes bytes/hashes, checks every non-color byte unchanged,
+all inactive records untouched, misses zero, unshaded albedo retained and all
+values finite. Positive headlamp/line illumination and sphere shadow reductions
+are verified separately; shadows-off restores the clear combined-light result.
+All28 fixture resources destroyed. Shader hashes match the previous compile
+capture exactly; no substitute kernel or lower-shadow mode was used.
+
+Archive22068B SHA-256
+`f312ec6544eb02944db3b914a84825f49d83c8315b183ac78c0ee4be41c5a680`, parent
+local-emitter-compile-20261111 pinnedb30d4b32. Two seed/raw-archive tests PASS.
+The archived helper,496B uniforms, sphere/line buffers, seed and all20 outputs
+permit independent checking. This capture's compile times differ from the
+earlier observation; do not replace earlier measurements with its faster
+candidate compile or call either a cold-cache/population result.
+
+Limitations: dry384B Specular only; synthetic continuation records, zero terrain/
+water packets, no real character triangle occluder, dummy unused textures. The
+character material flag is exercised, not the actual astronaut mesh. No wet/
+Direct, complete scene image, additional-dispatch GPU cost, browser/NVIDIA
+startup, native/Metal/mobile or production activation acceptance. Next cover
+wet and Direct kernel paths, then real host stage wiring and matched frame cost;
+do not repeat this completed dry kernel capture unchanged.
