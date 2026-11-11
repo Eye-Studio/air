@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
+Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
+control diagnoses516old misses; defaultOFF directional candidate restores512,
+still misses4. Speed gate passes, fidelity gates FAIL: do not activate unchanged.
+Next explicit completion/rare continuation; no quality downgrade/globalbudget bump.
+
 Detailed terrain runtime: ../../docs/global-support-runtime-release-2026-11-11.md.
 Single shared global-support-step ESM, positive-exterior mixedfield bound only;
 preserve overlap/retry/tolerances. Default only fused dryclearv3. Rocket now uses
