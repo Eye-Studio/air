@@ -3,15 +3,22 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made concrete progress: point-coordinate segment models
+Previous continuation made concrete progress: point-grid height/weight models
 and actual RTX checks, NOT production FPS/GPU traversal acceleration.
+
+Read [point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
+15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
+Support-crossings stayunknown;1365bounded samples compositionInadmissible.
+Offline raw/control/source/schedule/corruption checks; inrun driver predates
+stronger named-control assertions. Next actor mask,parentERP,radial altitude,
+completed root/miss controls. Do not activate point envelopes as raycertificates.
 
 Read [point coordinates](point-coordinate-envelope-2026-11-11.md):14424 terminal0/
 .629s,10920actual-ray samples enclosed across2184bounded contexts;2unknown toys
 (10samples) stay failclosed.3buffers/noerrors. Archive405979B/a8c7760f,15tests.
 ActualpointHeightCoordinate source/frame/ray/inputbytes authenticated. Samples
 do NOT prove continuousbounds or arbitrarycompilerfusion; gpuCertified=false.
-Next connect point rectangles to hierarchy/support/bilinear/weights; parentERP
+Point rectangles now connect to hierarchy/bilinear/weights; parentERP, actor mask
 and radial-altitude domains still missing before any ray interval can be skipped.
 
 Read [rounded scalar model](height-f32-envelope-2026-11-11.md):25764TERMINAL0/

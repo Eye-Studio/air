@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Point-grid values: engine/world/point-grid-value-envelope.mjs connects coordinate
+rectangles to immutable height pyramids, two rounded mixes and smoothstep weights.
+tools/point-coordinate-envelope-gpu.mjs opt-in AIR_POINT_SAMPLE_VALUES=1 retains
+actualWGSL. Archiveb3caaebc:15020enclosed/1380unknown; independent raw/source/
+schedule/corruption tests. docs/point-grid-values-2026-11-11.md. Support crossing
+isunknown; compositionAdmissible=false forbids scalar input. No runtime/FPS fix.
+
 Point coordinate bounds: engine/world/f32-coordinate-interval.mjs and
 point-ray-coordinate-envelope.mjs; actual tools/point-coordinate-envelope-gpu.mjs
 preserves capturedWGSL/frame/rays. Archivea8c7760f has10920enclosedsamples+

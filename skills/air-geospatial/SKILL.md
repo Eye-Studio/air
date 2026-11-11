@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point-grid values: ../../docs/point-grid-values-2026-11-11.md.
+point-grid-value-envelope.mjs queries immutable texel minmax and encloses two
+rounded bilinear mixes plus smoothstep weights. Outside support is exactzero;
+support crossings stayunknown. Never clip outputweight to[0,1]; honor
+compositionAdmissible before scalar composition. RTX17852:15020enclosed,
+1380unknown samples,4buffers/noerrors; archiveb3caaebc/raw corruption checks.
+ParentERP/actor mask/altitude and completed-ray proof remain; no runtime/FPS fix.
+
 Point segment arithmetic: ../../docs/point-coordinate-envelope-2026-11-11.md.
 f32-coordinate-interval.mjs + point-ray-coordinate-envelope.mjs preserve
 actualF32frame/ray inputs and explicitbilinearneighbor rects. Unsupportednorm/

@@ -1,0 +1,15 @@
+{
+  "bytes": 719432,
+  "sha256": "b3caaebc920f8c165d35c4914ba5ecc841f6f69ee99fcb70786ca3ae9af70347",
+  "parents": [],
+  "result": {
+    "bounded": 15020,
+    "unknown": 1380,
+    "plateau": 8190,
+    "outside": 5460,
+    "transition": 1370,
+    "compositionInadmissible": 1365,
+    "realUnknownOutsideZero": 546,
+    "scope": "Point-grid interpolation/weight models only; no parent ERP, actor mask, altitude, ray pruning or FPS acceptance"
+  }
+}
