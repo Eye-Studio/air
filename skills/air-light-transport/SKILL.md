@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Full-character cached queries: ../../docs/specular-character-shadow-2026-11-11.md.
+Actual94800tri/189599node BVH,2poses/23continuation states are rawbyteexact versus
+canonicalLocal. Positiveflags disappear withcharacterOFF and change527/984/737
+receivercolors; poseupdate changes57. Poisoninactive lanes remain untouched.
+This closeslocalcorrectness only: not full-RHI/browser/perf/native, nor improved
+closed-form area shadows (canonicalanalyticline stilluses5character probes).
+
 Six-stagebatch: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
 Same rays/samples/math, emitter*5+sample directflags, exactnegativeeligibility
 (NaN included), no streamedcounter/reduce. All60RGBAexact; maximummedian+2.35%

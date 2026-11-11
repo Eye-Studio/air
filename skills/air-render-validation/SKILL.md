@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Characterquery receipt: ../../docs/specular-character-shadow-2026-11-11.md.
+23rawbuffer comparisons usefull94800tri/2poses. Independently recompute positive
+flags, untouched0x7fc00000 lanes, deadfields and consumedcontrol/animationchanges;
+regenerateFBXpackets andverifyplottedpixels. NarrowLocalcorrectness, notfullRHI/
+performance/browser. Source snapshots afterrun != independentinrun provenance.
+
 Portable scene binding contract: ../../docs/rocket-specular-portable-flags-2026-11-11.md.
 Actualportable-v7 explicitly records device8/adapter16 and frozen exclusions[17],
 60independentcanonicalframes/ABBAAB84samples, all10medianANDP95<=1.05,196resources

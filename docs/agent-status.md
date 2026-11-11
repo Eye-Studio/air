@@ -8,6 +8,15 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
+- New local-character query gatePASS, no product/runtime change. Owner24476
+  terminal0/no deadline6.156s. Actual94800tri/189599nodeBVH,2poses/23states,
+  completecanonical/cachedrecords exact; positiveflags and consumedcontrols
+ 527/984/737pixels, animated57pixels. Idle/deadlanesretainexactNaNpoison.
+  All23resourcesdestroyed/0GPUerrors. New12focusedPASS plus broader receipt.
+  docs/specular-character-shadow-2026-11-11.md owns methods/rawCAS/limitations.
+  Nextfull-RHI characterimage/perf or actualbrowserhost attribution; not another
+  unchangedlocal run. Original3FPS and broadgoalremainOPEN, no ownedGPUjobs.
+
 - Current portable externalflags candidate OFF, narrow GPU gate nowPASS.
   docs/rocket-specular-portable-flags-2026-11-11.md owns methods/evidence/limits.
   GuardedunusedwaterSurface17 omission inQuery/Local +owner-local per-viewscene
@@ -18,8 +27,8 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   196resourcesdestroyed/0live,logicalpeak1062067072B != VRAM, cache16/13hits/0pending.
   25focusedPASS incl24Naga; full3666/3586PASS/80skip/0fail. NoownedGPUjobsremain.
   Historicalexternal-v6-layout-rejected retained:9vs8failure/all124destroyed.
-  No unchangedretry/limit escalation/promotion. Nextpositivequery-occlusion and
-  character-present witnesses, actualbrowserhost attribution/native remainOPEN.
+  No unchangedretry/limit escalation/promotion. Localfullcharacter/positivequery
+  witnesses nowabove; full-RHI/browserhost attribution/native remainOPEN.
 
 - Previous inline Specular candidate OFF/not promoted. Rootbatchbuilder332a2a94c and
   isolatedhosta3bb19328 on codex/specular-local-shadow-queries:6stages/576B/

@@ -1,0 +1,33 @@
+{
+  "focused": {
+    "pass": 12,
+    "skip": 0,
+    "fail": 0
+  },
+  "broader": {
+    "pass": 67,
+    "skip": 0,
+    "fail": 0
+  },
+  "gpu": {
+    "ownerPid": 24476,
+    "passed": true,
+    "elapsedMs": 6155.8403,
+    "states": 23,
+    "fullMeshTriangles": 94800,
+    "fullMeshNodes": 189599,
+    "animatedReceivers": 57
+  },
+  "productionChanged": false,
+  "browserFpsFixed": false,
+  "logs": {
+    "focused.log.gz": {
+      "bytes": 858,
+      "sha256": "a089575a4381887507f6bf3ce64e3f3490e7c3fe8ec3f39814cc774d2f96fddc"
+    },
+    "broader.log.gz": {
+      "bytes": 3205,
+      "sha256": "77edd1e632265f24e08b30e514c802bab8e70bc672311093733f7bd34b38c1b8"
+    }
+  }
+}

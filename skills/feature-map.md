@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Fullcharacter Specularquery witness: tools/specular-character-shadow-gpu.mjs,
+manifest-derived tools/helpers/specular-character-shadow-input.mjs and separate
+specular-character-shadow-evidence.mjs verifier. docs/specular-character-shadow-2026-11-11.md
+owns23exactcontinuationstates/fullBVH/positiveconsumption/57animatedreceiverchanges.
+Localcorrectness only; fullRHI/perf/browser/native gatesremain. No runtimechange.
+
 Portable Specularflags: guardedunusedwaterSurface17 removal onlyinQuery/Local,
 owner-local WeakMapscene groups preserveeye/relief snapshots; genericoptional
 scene resolver. docs/rocket-specular-portable-flags-2026-11-11.md owns actualv7

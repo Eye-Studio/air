@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Cachedshadow correctness: ../../docs/specular-character-shadow-2026-11-11.md.
+RealFBX/skin/fullBVH packets at0/.4s, independentlyregenerated hashes,23GPU
+canonical-vs-cached continuationbuffers exact. Positiveocclusion and57animated
+receiverchanges, not proxies. Not a fullframe/ordinarycharacter/material or
+performance qualification; receiverPNG is a numericalplot, not game screenshot.
+
 Per-view culling/output: ../../docs/forest-view-demand-2026-11-09.md. Cache
 the resolved draw before renderer dispatch; same state for composition, no
 double resolution. Pending is false only with no visible actor/projected shadow;
