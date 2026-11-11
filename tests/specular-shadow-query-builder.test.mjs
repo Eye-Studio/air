@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import {existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 
 const h = await loadRayTransport('specular');
 const api = h.window.EngineSpecularShadowQueryBuilder;
@@ -10,6 +12,14 @@ const candidate = api.createSpecularShadowQueryTransport(base);
 const files = candidate.files;
 const fn = (code, name) => h.builder.functionRange(code, name).text;
 const copy = value => JSON.parse(JSON.stringify(value));
+
+const validator=process.env.AIR_WGSL_VALIDATOR;
+test('Naga validates all seven generated candidate modules', {skip:!validator||!existsSync(validator)},()=>{
+  for(const [file,code] of Object.entries(files)){
+    const result=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000});
+    assert.equal(result.status,0,file+' '+result.stdout+' '+result.stderr);
+  }
+});
 
 test('actual lexical loader registers a pure default-off candidate without changing normal graphs', () => {
   assert.ok(api);
@@ -91,11 +101,56 @@ test('canonical sampling, reflection guards, spot/facing guards, near-light slot
   }
   const blocked = fn(local, 'headlampShadowBlocked');
   assert.ok(blocked.indexOf('specularCachedSample += 1u;') < blocked.indexOf('return true;'));
-  assert.match(fn(q, 'specularQueryRay'), /kind != 2u/);
-  assert.match(fn(q, 'specularQueryRay'), /tP > 0.015 && tP < distance - 0.02/);
-  assert.equal(fn(q, 'specularQueryRay').match(/characterShadowBlocked\(/g).length, 1);
-  assert.equal(fn(q, 'specularQueryRay').match(/intersectGravityBody\(/g).length, 1);
-  assert.match(fn(q, 'specularQueryRay'), /characterPhase = select\(1u, 0u, kind == 0u\)/);
+  for (const name of ['headlampShadowBlocked', 'headlampShadow']) {
+    assert.match(fn(q, name), /specularQueryRay\(ro, lightDir, distToLight, 0u\)/);
+  }
+});
+
+test('planner only records the selected lane; one shared tail evaluates after either emitter branch', () => {
+  for (const lineLighting of [true, false]) {
+    const q = api.createSpecularShadowQueryTransport(build({ lineLighting })).files['specular-shadow-query.wgsl'];
+    assert.equal(fn(q, 'specularQueryRay'), `fn specularQueryRay(ro:vec3f, dir:vec3f, distance:f32, kind:u32)->bool {
+  let sample = specularQuerySample;
+  specularQuerySample += 1u;
+  if (sample != specularQueryLane) { return false; }
+  specularQueryOrigin = ro;
+  specularQueryDirection = dir;
+  specularQueryDistance = distance;
+  specularQueryKind = kind;
+  specularQueryActive = true;
+  return false;
+}`);
+    for (const name of ['specularQueryRay', 'headlampShadow', 'headlampShadowBlocked',
+      ...(lineLighting ? ['lineLightIrradiance', 'lineLightSampleVisibility', 'characterBlocksLineLight'] : [])]) {
+      assert.doesNotMatch(fn(q, name), /\b(?:specularEvaluateQuery|characterShadowBlocked|intersectGravityBody)\s*\(/);
+    }
+    const main = fn(q, 'specularMain');
+    assert.equal(main.match(/specularEvaluateQuery\(\)/g)?.length, 1);
+    assert.equal(q.match(/specularEvaluateQuery\(\)/g)?.length, 2); // Declaration and shared tail only.
+    assert.ok(main.indexOf('specularQueryActive = false;') < main.indexOf('specularShadowEmitterCount()'));
+    assert.ok(main.indexOf('queryLanes[gid.z] = 0.0;') < main.indexOf('.isSpecular < 0.5'));
+    const plannerEnd = lineLighting ? 'mainShadows);\n    }\n  }' : 'headlampShadow(pos, leaf.hit.normal); }\n    }\n  }';
+    assert.ok(main.includes(plannerEnd + '\n  specularEvaluateQuery();\n  specularStageRecords[recordIndex].queryLanes[gid.z] = specularQueryBlocked;'));
+    assert.equal(fn(q, 'specularEvaluateQuery'), `fn specularEvaluateQuery() {
+  if (!specularQueryActive) { return; }
+  let ro = specularQueryOrigin;
+  let dir = specularQueryDirection;
+  let distance = specularQueryDistance;
+  let kind = specularQueryKind;
+  var blocked = false;
+  let characterPhase = select(1u, 0u, kind == 0u);
+  for (var phase = 0u; phase < 2u; phase++) {
+    if (phase == characterPhase) {
+      blocked = characterShadowBlocked(ro, dir, distance - 0.02);
+    } else if (kind != 2u) {
+      let tP = intersectGravityBody(ro, dir);
+      blocked = tP > 0.015 && tP < distance - 0.02;
+    }
+    if (blocked) { break; }
+  }
+  specularQueryBlocked = select(0.0, 1.0, blocked);
+}`);
+  }
 });
 
 test('actual generated emitter helper follows exact global/reflection/intensity thresholds and empty slot indexing', () => {
