@@ -220,5 +220,194 @@ ${solar.slice(solar.indexOf(begin), solar.indexOf(cloud))}      return sunShadow
       execution: `For each tile: ${stageOrder.join(' -> ')}; sky writes only miss radiance before solar/Beer; immutable scene snapshot.` } };
   }
 
-  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility, splitGlassSkyStage });
+  // Explicit candidate only: the owner must install the two extra ordered dispatches.
+  function splitLocalEmitterStages(graph, kind) {
+    if (!['direct', 'specular'].includes(kind)) throw new TypeError('Local emitter split requires direct or specular');
+    const specular = kind === 'specular';
+    const title = specular ? 'Specular' : 'Direct';
+    const order = ['prepare', ...(specular ? ['expand'] : []), 'lighting',
+      ...(!specular && graph?.manifest?.stageOrder?.includes('solarVisibility') ? ['solarVisibility'] : []),
+      'solarLighting', 'compose'];
+    const fileFor = phase => `${kind}-${phase.replace(/[A-Z]/g, c => '-' + c.toLowerCase())}.wgsl`;
+    const manifest = graph?.manifest;
+    if (manifest?.entryPoint !== `${kind}Main` || manifest.stageOrder?.join() !== order.join()
+      || Object.keys(graph?.files || {}).join() !== order.map(fileFor).join()
+      || manifest.stages?.join() !== Object.keys(graph.files).join()
+      || manifest.binding?.group !== 2 || manifest.binding?.binding !== 0
+      || order.some(phase => manifest.binding[phase] !== (phase === 'compose' ? 'read' : 'read_write'))) {
+      throw new Error('Expected ordered local/solar split graph and binding ABI');
+    }
+    const source = graph.files[fileFor('lighting')];
+    const { functionRange: range, selectStageModuleSource: prune } = window.EngineGlassTransportBuilder;
+    const compactDirect = !specular && manifest.recordType === 'DirectCompactPixel';
+    const recordType = compactDirect ? 'DirectCompactPixel'
+      : specular && manifest.recordType === 'SpecularCompactPixel' ? 'SpecularCompactPixel' : `${title}ContinuationPixel`;
+    const bytes = compactDirect ? 16 : recordType === 'SpecularCompactPixel' ? 384 : specular ? 1024 : 816;
+    if ((manifest.recordType && manifest.recordType !== recordType) || manifest.bytesPerPixel !== bytes
+      || manifest.layouts?.[recordType]?.stride !== bytes
+      || !source.includes(`var<storage, read_write> ${kind}StageRecords: array<${recordType}>;`)) {
+      throw new Error('Local emitter storage record ABI changed');
+    }
+    if (compactDirect && (manifest.bytesPerPixel !== 16 || manifest.primaryWater !== false
+      || manifest.layouts?.DirectCompactPixel?.stride !== 16
+      || !source.includes('var<storage, read_write> directStageRecords: array<DirectCompactPixel>;')
+      || !source.includes('struct DirectCompactPixel {\n  color: vec3f,\n  solarVisibility: f32,\n}'))) {
+      throw new Error('Local emitter compact Direct ABI changed');
+    }
+    const leafType = `${title}ContinuationLeaf`;
+    const fields = [
+      ['ro', 'vec3f', 0], ['rd', 'vec3f', 16], ['hit', 'Hit', 32],
+      ...(specular ? [['useShaded', 'f32', 128], ['useApprox', 'f32', 132],
+        ['inWater', 'f32', 136], ['waterPath', 'f32', 140], ['status', 'f32', 144]]
+        : [['inWater', 'f32', 128], ['waterPath', 'f32', 132], ['status', 'f32', 136], ['solarVisibility', 'f32', 140]]),
+      ['color', 'vec3f', specular ? 160 : 144], ['weight', 'f32', specular ? 172 : 156],
+    ];
+    const layout = manifest.layouts?.[leafType];
+    const declaration = `struct ${leafType} { ${fields.map(([name, type]) => `${name}: ${type},`).join(' ')} }`;
+    const declarations = typeof source === 'string' ? source.match(new RegExp(`struct ${leafType} \\{[^}]*\\}`, 'g')) : null;
+    const normalize = text => text.replace(/\s+/g, ' ').trim();
+    const hitLayout = manifest.layouts?.Hit;
+    const hitDeclaration = window.EngineWgslModuleSelector.maskStageComments(source).match(/struct Hit \{[^}]*\}/g);
+    if (hitLayout?.stride !== 96 || hitLayout.alignment !== 16 || !hitLayout.members?.length
+      || hitDeclaration?.length !== 1 || normalize(hitDeclaration[0]) !== normalize(
+        `struct Hit { ${hitLayout.members.map(({ name, type }) => `${name}: ${type},`).join(' ')} }`)) {
+      throw new Error('Local emitter Hit ABI changed');
+    }
+    if (layout?.stride !== (specular ? 176 : 160) || layout.alignment !== 16
+      || layout.members?.length !== fields.length
+      || fields.some(([name, type, offset], i) => layout.members[i].name !== name
+        || layout.members[i].type !== type || layout.members[i].offset !== offset)
+      || declarations?.length !== 1 || normalize(declarations[0]) !== normalize(declaration)) {
+      throw new Error('Local emitter continuation leaf ABI changed');
+    }
+    if (/\bfn (?:shadeLocalBaseInternal|shadeLocalHeadlampInternal|shadeLocalLineInternal)\b/.test(source)) {
+      throw new Error('Local emitter helper collision');
+    }
+    const shade = range(source, 'shadeLocalInternal').text;
+    const expected = `fn shadeLocalInternal(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPlayerShadows: f32) -> vec3f {
+  if (hit.emission > 0.001) { return hit.color * hit.emission; }
+  let pos = ro + rd * hit.t;
+  var groundSurface = 1.0 - smoothstep(2.0, 12.0, abs(heightAboveGravityBody(pos)));
+  if (hit.isCharacter > 0.5) {
+    groundSurface = 1.0 - smoothstep(0.5, 4.0, abs(heightAboveGravityBody(pos)));
+  }
+  var ambient = 0.0;
+  if (u.flags2.x > 1.5) {
+    ambient = 0.04 + 0.20 * max(hit.normal.y, 0.0);
+  } else if (u.flags2.x > 0.5) {
+    ambient = select(0.18, 0.10, uUseLabMaterials() > 0.5);
+  }
+  if (hit.isCharacter > 0.5 && uUseLabMaterials() > 0.5) {
+    ambient = max(ambient, 0.38);
+  }
+  var outCol = hit.color * ambient;
+  if (u.playerLightPosIntensity.w > 0.001) {
+    let pL = u.playerLightPosIntensity.xyz - pos;
+    let pDir = pL / max(length(pL), 0.05);
+    let pDiff = max(dot(hit.normal, pDir), 0.0);
+    let spot = headlampSpotFactor(pos);
+    var pShadow = 1.0;
+    if (allowPlayerShadows > 0.5 && pDiff > 0.0001 && spot > 0.0) {
+      pShadow = headlampShadow(pos, hit.normal);
+    }
+    let pLight = pDiff * pShadow * spot * u.playerLightPosIntensity.w * 2.4;
+    outCol = outCol + hit.color * u.playerLightColor.xyz * pLight;
+  }
+  if (lineLightCount() > 0) {
+    var lineLightCol = shadeLineLights(pos, hit.normal, hit.color, allowMainShadows);
+    if (hit.isCharacter > 0.5) {
+      lineLightCol = lineLightCol * 1.8;
+    }
+    outCol = outCol + lineLightCol;
+  }
+  return outCol;
+}`;
+    if (shade !== expected) throw new Error('Local emitter shading policy changed');
+    const headAt = shade.indexOf('  if (u.playerLightPosIntensity.w > 0.001) {');
+    const lineAt = shade.indexOf('  if (lineLightCount() > 0) {');
+    const tailAt = shade.lastIndexOf('  return outCol;');
+    // Exact policy above proves this position/height block has no consumers.
+    const deadGroundSurface = `  let pos = ro + rd * hit.t;
+  var groundSurface = 1.0 - smoothstep(2.0, 12.0, abs(heightAboveGravityBody(pos)));
+  if (hit.isCharacter > 0.5) {
+    groundSurface = 1.0 - smoothstep(0.5, 4.0, abs(heightAboveGravityBody(pos)));
+  }
+`;
+    const baseShade = replaceOne(shade.slice(0, headAt), deadGroundSurface, '')
+      .replace('shadeLocalInternal(', 'shadeLocalBaseInternal(') + '  return outCol;\n}';
+    if (/\b(?:pos|groundSurface|heightAboveGravityBody)\b/.test(baseShade)) {
+      throw new Error('Local emitter base must be ambient/emission only');
+    }
+    const emitterShade = (name, block) => `fn ${name}(ro: vec3f, rd: vec3f, hit: Hit, allowMainShadows: f32, allowPlayerShadows: f32, prior: vec3f) -> vec3f {
+  if (hit.emission > 0.001) { return prior; }
+  let pos = ro + rd * hit.t;
+  var outCol = prior;
+${block}  return outCol;
+}`;
+    const leafName = `${kind}LightLeaf`;
+    const leaf = compactDirect ? '' : range(source, leafName).text;
+    const flags = specular ? 'mainShadows, reflectionShadows' : '1.0, 1.0';
+    const call = `shadeLocalInternal(leaf.ro, leaf.rd, leaf.hit, ${flags})`;
+    const expectedLeaf = `fn ${leafName}(leaf: ${leafType}, waterMode: bool) -> vec3f {
+${specular ? '  var mainShadows = 1.0;\n  var reflectionShadows = 1.0;\n' : ''}  if (waterMode) {
+    if (leaf.status == f32(WATER_SEC_SKY)) {
+      return vec3f(0.0);
+    }
+    if (!(leaf.status == f32(WATER_SEC_OPAQUE))) { return vec3f(0.0); }
+  } else {
+    if (leaf.hit.t < 0.0) { return vec3f(0.0); }
+${specular ? `    if (!(leaf.useShaded > 0.5)) { return leaf.hit.color; }
+    mainShadows = select(u.flags1.z, 0.0, leaf.hit.isGravityBody > 0.5 || leaf.useApprox > 0.5);
+    reflectionShadows = u.flags1.z;
+` : ''}  }
+  var color = ${call};
+  return color;
+}`;
+    if (!compactDirect && leaf !== expectedLeaf) throw new Error('Local emitter leaf policy changed');
+    const main = range(source, `${kind}Main`).text;
+    const compactTail = `  if (hit.t < 0.0 || hit.isRing > 0.5) { return; }
+  directStageRecords[recordIndex].color = shadeLocalInternal(camPos, rd, hit, 1.0, 1.0);
+}`;
+    if (compactDirect && !main.endsWith(compactTail)) throw new Error('Local emitter compact Direct policy changed');
+    const buildModule = (helper, nextLeaf) => {
+      if (!compactDirect) return prune(replaceOne(source, leaf, nextLeaf) + '\n' + helper, manifest.entryPoint);
+      const name = helper.match(/^fn (\w+)\(/)[1];
+      const prior = name === 'shadeLocalBaseInternal' ? '' : ', directStageRecords[recordIndex].color';
+      const nextMain = replaceOne(main, 'shadeLocalInternal(camPos, rd, hit, 1.0, 1.0)',
+        `${name}(camPos, rd, hit, 1.0, 1.0${prior})`);
+      return prune(replaceOne(source, main, nextMain) + '\n' + helper, manifest.entryPoint);
+    };
+    const baseLeaf = compactDirect ? '' : replaceOne(leaf, call, call.replace('shadeLocalInternal', 'shadeLocalBaseInternal'));
+    const makeEmitter = (name, block) => {
+      if (compactDirect) return buildModule(emitterShade(name, block), '');
+      let nextLeaf = leaf.replaceAll('return vec3f(0.0);', 'return leaf.color;');
+      if (specular) nextLeaf = replaceOne(nextLeaf, 'return leaf.hit.color;', 'return leaf.color;');
+      nextLeaf = replaceOne(nextLeaf, call, `${name}(leaf.ro, leaf.rd, leaf.hit, ${flags}, leaf.color)`);
+      return buildModule(emitterShade(name, block), nextLeaf);
+    };
+    const modules = [
+      [fileFor('lighting'), buildModule(baseShade, baseLeaf)],
+      [fileFor('headlampLighting'), makeEmitter('shadeLocalHeadlampInternal', shade.slice(headAt, lineAt))],
+      [fileFor('lineLighting'), makeEmitter('shadeLocalLineInternal', shade.slice(lineAt, tailAt))],
+    ];
+    for (const [file, code] of modules) {
+      const forbidden = file === fileFor('lighting') ? ['headlampShadow', 'shadeLineLights', 'heightAboveGravityBody']
+        : file === fileFor('headlampLighting') ? ['shadeLineLights'] : ['headlampShadow'];
+      if (forbidden.some(name => new RegExp(`\\bfn ${name}\\b`).test(code))) {
+        throw new Error('Local emitter dependency closure changed');
+      }
+    }
+    const files = {};
+    for (const [file, code] of Object.entries(graph.files)) {
+      if (file === fileFor('lighting')) Object.assign(files, Object.fromEntries(modules));
+      else files[file] = code;
+    }
+    const stageOrder = order.flatMap(phase => phase === 'lighting' ? ['lighting', 'headlampLighting', 'lineLighting'] : [phase]);
+    const binding = Object.fromEntries([['group', 2], ['binding', 0],
+      ...stageOrder.map(phase => [phase, phase === 'compose' ? 'read' : 'read_write'])]);
+    return { ...graph, files, manifest: { ...manifest, binding, stages: Object.keys(files), stageOrder,
+      execution: `For each tile: ${stageOrder.join(' -> ')}; base then headlamp then line emitters update existing F32 leaf.color in-place; solar and Beer attenuation remain last. One immutable scene snapshot.` } };
+  }
+
+  window.EngineLightingStageBuilder = Object.freeze({ splitLightingStage, splitSolarVisibility, splitGlassSkyStage, splitLocalEmitterStages });
 })();
