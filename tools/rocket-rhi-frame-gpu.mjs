@@ -40,8 +40,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
-  assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && !paired && !localShadowQueries,
-    'Camera residency attribution excludes shader candidates');
+  assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && !paired,
+    'Camera residency attribution excludes unrelated shader candidates');
   assert.ok(!primaryTailTimings||primaryTail&&!primaryTailReference,'Stage timings require isolated candidate, no reference replay');
   assert.ok(!primaryTailReference||primaryTail,'Tail reference requires tail candidate');
   assert.ok(!primaryTail||viewSweep&&!primaryPaired&&!primaryParent&&!traceCounters&&!paired&&!localShadowQueries&&!headlamp&&!lightTransitions,

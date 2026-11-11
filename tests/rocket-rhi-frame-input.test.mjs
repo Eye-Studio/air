@@ -33,3 +33,65 @@ test('headless target dimensions are explicit and bounded',()=>{
   const f=rocketRhiFrameInput(fixture(),{width:1024,height:640});
   assert.equal(f.view.width,1024);assert.equal(f.frame.renderHeight,640);
 });
+
+test('explicit camera residency and schema 4 preserve all 64 actual point-frame words',()=>{
+  const f=fixture(),words=Float32Array.from({length:64},(_,i)=>(i-32)*1.25);
+  f.metadata.cameraResidency={actorKey:'actual-actor'};
+  f.scene.relief=new Float32Array([4]);
+  let calls=0;
+  f.scene.payload.relief.pointFrames=options=>{
+    calls++;
+    assert.deepEqual(options,{bodyCenter:f.scene.metadata.bodyCenter,renderOrigin:f.scene.metadata.origin});
+    return words;
+  };
+  const expected=words.slice(),v=rocketRhiFrameInput(f);
+  assert.equal(calls,1);
+  assert.strictEqual(v.packet.globalReliefPointFrame,words);
+  assert.deepEqual(v.packet.globalReliefPointFrame,expected);
+  assert.deepEqual([...v.packet.globalReliefPointFrame.slice(32)],[...expected.slice(32)]);
+  assert.strictEqual(v.packet.terrainPatch,f.scene.terrainPatch);
+});
+
+test('64 point-frame words require both camera residency and schema 4',()=>{
+  for(const [marker,schema] of [[undefined,undefined],[undefined,4],[null,4],[false,4],[{},undefined],[{},3],[{},5]]){
+    const f=fixture();
+    f.metadata.cameraResidency=marker;
+    if(schema!==undefined)f.scene.relief=new Float32Array([schema]);
+    f.scene.payload.relief.pointFrames=()=>new Float32Array(64);
+    assert.throws(()=>rocketRhiFrameInput(f),/Actual point relief view frame required/,
+      `marker=${JSON.stringify(marker)}, schema=${schema}`);
+  }
+});
+
+test('point-frame word count and type must match the explicit admission contract',()=>{
+  for(const dual of [false,true])for(const words of [0,31,32,33,63,64,65]){
+    const f=fixture();
+    if(dual){f.metadata.cameraResidency={};f.scene.relief=new Float32Array([4]);}
+    const actual=Float32Array.from({length:words},(_,i)=>i+.5);
+    f.scene.payload.relief.pointFrames=()=>actual;
+    if(words===(dual?64:32)){
+      const v=rocketRhiFrameInput(f);
+      assert.strictEqual(v.packet.globalReliefPointFrame,actual);
+      assert.strictEqual(v.packet.terrainPatch,f.scene.terrainPatch);
+    }else assert.throws(()=>rocketRhiFrameInput(f),/Actual point relief view frame required/,
+      `dual=${dual}, words=${words}`);
+  }
+  for(const dual of [false,true])for(const Type of [Array,Float64Array,Uint32Array]){
+    const f=fixture();
+    if(dual){f.metadata.cameraResidency={};f.scene.relief=new Float32Array([4]);}
+    f.scene.payload.relief.pointFrames=()=>new Type(dual?64:32);
+    assert.throws(()=>rocketRhiFrameInput(f),/Actual point relief view frame required/);
+  }
+});
+
+test('partial camera admission markers retain the legacy 32-word contract',()=>{
+  for(const [marker,schema] of [[undefined,4],[{},3],[{},undefined]]){
+    const f=fixture(),words=Float32Array.from({length:32},(_,i)=>i+.25);
+    f.metadata.cameraResidency=marker;
+    if(schema!==undefined)f.scene.relief=new Float32Array([schema]);
+    f.scene.payload.relief.pointFrames=()=>words;
+    const v=rocketRhiFrameInput(f);
+    assert.strictEqual(v.packet.globalReliefPointFrame,words);
+    assert.strictEqual(v.packet.terrainPatch,f.scene.terrainPatch);
+  }
+});
