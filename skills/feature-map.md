@@ -1,5 +1,16 @@
 # Air Feature And Implementation Map
 
+Atmosphere budget: isolated94a0c4166 shared query-budget builder, defaultOFF;
+tools/helpers/atmosphere-budget-hdr.mjs captures same-input privateHDR pairs,
+tools/atmosphere-budget-evidence.mjs independently checks rawHDR/timestamps.
+docs/atmosphere-query-budget-2026-11-11.md owns12exactHDR/finalframes and
+330->2.818ms target, but sequentialsky+5.297% gateFAIL. Not deployed;
+new pairedcomponenttiming underway, not unchanged retry or browserFPSproof.
+Stars: tools/stellar-storage-gpu.mjs + analyze-stellar-storage.mjs distinguish
+actualhalfstorage from cameraexposure. docs/stellar-storage-2026-11-11.md owns
+tracked29044B rawarchive, stageRTZ/filter classifications, originalfailedRNE
+report and remainingordinaryorbitcamera gate. No starboost/nativeparityclaim.
+
 HorizonSun: tools/helpers/rocket-sun-elevation-sweep.mjs + ordinary RHI flags,
 tools/rocket-sun-elevation-evidence.mjs + compare-rocket-sun-captures.mjs.
 docs/rocket-horizon-sun-cost-2026-11-11.md owns330ms repro (327atmosphere),

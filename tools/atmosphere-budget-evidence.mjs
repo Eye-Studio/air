@@ -5,8 +5,32 @@ import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
 import {readRocketSunElevationCapture} from './rocket-sun-elevation-evidence.mjs';
+import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+export function validateAtmospherePairTiming(report,raw){
+  assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
+  assert.equal(report.resourcesClosed,true);assert.equal(report.resourcesDestroyed,3);
+  assert.equal(report.width,512);assert.equal(report.height,320);
+  assert.equal(report.queryCount,48);assert.equal(report.bytes,384);assert.equal(raw.length,384);
+  assert.equal(report.timestampUnit,'nanoseconds');
+  const order=['A','B','B','A','A','B'];assert.deepEqual(report.order,order);
+  assert.equal(report.samples.length,24);
+  const roles={canonical:[],candidate:[]};
+  for(const [index,sample]of report.samples.entries()){
+    const cohort=Math.floor(index/4),role=order[cohort]==='A'?'canonical':'candidate';
+    assert.equal(sample.cohort,cohort);assert.equal(sample.sample,index%4);assert.equal(sample.role,role);
+    assert.equal(sample.beginQuery,index*2);assert.equal(sample.endQuery,index*2+1);
+    const begin=raw.readBigUInt64LE(index*16),end=raw.readBigUInt64LE(index*16+8);
+    assert.ok(begin!==0xffffffffffffffffn&&end>begin&&end-begin<=BigInt(Number.MAX_SAFE_INTEGER));
+    assert.equal(sample.beginNs,String(begin));assert.equal(sample.endNs,String(end));
+    assert.equal(sample.durationNs,Number(end-begin));roles[role].push(sample.durationNs);
+  }
+  for(const role of Object.keys(roles))assert.deepEqual(report[role+'Ns'],roles[role]);
+  const canonical=summarizeMs(roles.canonical.map(x=>x/1e6)),candidate=summarizeMs(roles.candidate.map(x=>x/1e6));
+  return {canonical,candidate,medianRatio:candidate.medianMs/canonical.medianMs,
+    p95Ratio:candidate.p95Ms/canonical.p95Ms};
+}
 export function validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}){
   assert.equal(report.metadata.name,name);
   assert.equal(report.metadata.mode,'same-frame-single-pass-budget-not-aerial-field');
@@ -30,7 +54,8 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
   const [current,previous]=await Promise.all([
     readRocketSunElevationCapture(root,{budgeted:true}),readRocketSunElevationCapture(reference),
   ]);
-  const settings=await json(root,'input-settings.json');delete settings.atmosphereQueryBudget;
+  const settings=await json(root,'input-settings.json'),paired=settings.atmospherePairedTiming===true;
+  delete settings.atmosphereQueryBudget;delete settings.atmospherePairedTiming;
   assert.deepEqual(settings,await json(reference,'input-settings.json'),'Same physical/render settings');
   assert.ok((await read(root,'global-relief.bin')).equals(await read(reference,'global-relief.bin')),'Same terrain bytes');
   assert.deepEqual(await json(root,'fixture.json'),await json(reference,'fixture.json'),'Same mesh/camera fixture');
@@ -39,7 +64,7 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
   ]);
   assert.ok(!canonicalSource.includes('fn integrateAtmosphereSegmentBounded('));
   assert.ok(candidateSource.includes('fn integrateAtmosphereSegmentBounded('));
-  const pairs=[],costs=[];
+  const pairs=[],costs=[],componentTimings=[];
   for(const [index,state]of [...current.baseline,...current.states].entries()){
     const prior=[...previous.baseline,...previous.states][index];
     assert.equal(state.name,prior.name);assert.equal(state.elevation,prior.elevation);
@@ -47,11 +72,12 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
     const report=await json(root,'hdr-'+name+'.json');
     const [baseline,candidate]=await Promise.all(['canonical','candidate'].map(role=>read(root,'hdr-'+name+'-'+role+'.bin')));
     pairs.push(validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}));
+    if(paired)componentTimings.push({name,...validateAtmospherePairTiming(await json(root,'pair-'+name+'.json'),await read(root,'pair-'+name+'.bin'))});
     const [before,after]=await Promise.all([read(reference,name+'.rgba'),read(root,name+'.rgba')]);
     costs.push({name,referenceMs:prior.gpu.medianMs,candidateMs:state.gpu.medianMs,
       ratio:state.gpu.medianMs/prior.gpu.medianMs,finalImageExact:before.equals(after)});
   }
-  return {pairs,costs,allHdrAccepted:true,allFinalImagesExact:costs.every(s=>s.finalImageExact),
+  return {pairs,costs,componentTimings,allHdrAccepted:true,allFinalImagesExact:costs.every(s=>s.finalImageExact),
     sequentialNonRegression:costs.every(s=>s.ratio<=1.05),
     limits:'Same-frame stored HDR; separate sequential frame costs are not paired stationarity, browser FPS, native or universal physical-error proof.'};
 }
