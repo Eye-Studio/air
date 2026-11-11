@@ -1195,7 +1195,8 @@ async function createWebGPURHI(canvas, {
           const proDispatch = {
             ...(specularLocalShadowQueries ? {specularShadowDemand:{
               headlamp:uniformData[35],lines:uniformData[90],
-              shadows:uniformData[13],reflectionShadows:uniformData[18]}} : {}),
+              shadows:uniformData[13],reflectionShadows:uniformData[18],mode:uniformData[14],
+              characterTag:uniformData[98],characterTris:uniformData[88],characterRadius:uniformData[87]}} : {}),
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
             clouds: frame.cloudLayer?.enabled === true,
             aerialFieldView: { ...aerialView, bodyCoverage },

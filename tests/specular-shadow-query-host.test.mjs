@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {realSourceSession} from './helpers/pro-real-source-session.mjs';
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
+const characterDemand={mode:0,characterTag:0,characterTris:0,characterRadius:0};
 
-test('Specular candidate compiles seven unique stages and masks only inactive emitter pairs',async()=>{
+test('real source admission requests seven unique pipeline descriptors and masks only inactive emitter pairs',async()=>{
   const f=await realSourceSession(),owners=[];
   f.window.EngineWebGPUGlassTransport={createWebGPUTransport(options){owners.push(options);return {};}};
   const api=await f.create({specularLocalShadowQueries:true,lineLighting:true});
@@ -20,7 +21,15 @@ test('Specular candidate compiles seven unique stages and masks only inactive em
       [{headlamp:1,lines:8,shadows:1,reflectionShadows:1},23],
       [{headlamp:1,lines:8,shadows:0,reflectionShadows:1},5],
       [{headlamp:Math.fround(.001),lines:0,shadows:1,reflectionShadows:1},5],
-    ])assert.equal(o.resolveDispatchMask(demand).filter(Boolean).length,count);
+    ])assert.equal(o.resolveDispatchMask({...characterDemand,...demand}).filter(Boolean).length,count);
+    for(const mode of [2.75,3])for(const headlamp of [0,25]){
+      const d={...characterDemand,lines:8,headlamp,shadows:1,reflectionShadows:1,mode};
+      assert.equal(o.resolveDispatchMask(d).filter(Boolean).length,headlamp?7:5);
+      for(const character of [{characterTag:-1},{characterTag:1},{characterRadius:.2}])
+        assert.equal(o.resolveDispatchMask({...d,...character}).filter(Boolean).length,23);
+      assert.equal(o.resolveDispatchMask({...d,characterRadius:.2,characterTris:1}).filter(Boolean).length,headlamp?7:5);
+    }
+    assert.equal(o.resolveDispatchMask({...characterDemand,mode:2.5,lines:8,headlamp:0,shadows:1,reflectionShadows:1}).filter(Boolean).length,23);
     for(const demand of [null,{}, {headlamp:1,lines:9,shadows:1,reflectionShadows:1},
       {headlamp:1,lines:.5,shadows:1,reflectionShadows:1}])assert.throws(()=>o.resolveDispatchMask(demand));
   }finally{await api.stopCompilation();}
@@ -53,7 +62,7 @@ test('real owner preserves tile-major order, z depths and per-view demand',async
   const pass={setPipeline:p=>{current=p;},setBindGroup(i,g,offsets){if(i===0)scene=g;if(i===2)offset=offsets[0];},
     dispatchWorkgroups(x,y,z){calls.push({current,offset,scene,z});},end(){}};
   const encoder={beginComputePass(){encodes++;return pass;}};
-  const idle={headlamp:0,lines:0,shadows:1,reflectionShadows:1};
+  const idle={...characterDemand,headlamp:0,lines:0,shadows:1,reflectionShadows:1};
   try{
     owner.beginFrame();const initial=allocations;
     assert.throws(()=>owner.encode(encoder,api.pipelines,{}, {},257,129,0),/demand/);
@@ -85,4 +94,38 @@ test('generic masks reject holes, nonbooleans and mandatory omissions before all
     assert.throws(()=>owner.encode({beginComputePass(){encodes++;}}, {},{}, {},16,16,0));
     assert.equal(allocations,initial);assert.equal(encodes,0);
   }}finally{owner.dispose();}
+});
+
+test('real packed uniform demand preserves character transitions and f32 analytic thresholds',async()=>{
+  const f=await realSourceSession(),owners=[];
+  f.window.EngineWebGPUGlassTransport={createWebGPUTransport(options){owners.push(options);return {};}};
+  const api=await f.create({specularLocalShadowQueries:true,lineLighting:true});
+  await api.compileReflectionPasses({skipGlossy:true,skipIndirect:true});
+  const context={window:{}};
+  vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-uniforms.js',import.meta.url),'utf8'),context);
+  const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
+  const body=source.match(/specularShadowDemand:\{([\s\S]*?)\}\} : \{\}\)/)?.[1];assert.ok(body);
+  const demand=new Function('uniformData','return {'+body+'};');
+  const uniformData=new Float32Array(128),zero={x:0,y:0,z:0},color={r:1,g:1,b:1};
+  const base={fov:70,shadowMethod:3,enableShadows:1,enableReflectionShadows:1,lineLightCount:8,
+    gravityBodyRadius:6371000,lightColor:color,playerLightColor:color,atmosphereColor:color,playerLightPos:zero,sunDir:zero};
+  try{
+    api.createSpecularTransportResources(32,24);
+    const pack=values=>{
+      const frame=new Proxy({...base,...values},{get:(target,key)=>key in target?target[key]:0});
+      context.window.EngineWebGPUUniforms.writeWebGPUUniforms({device:{queue:{writeBuffer(){}}},buffer:{},uniformData,frame,
+        terrainTileUniform:[0,0,0,0],view:{resolutionWidth:32,resolutionHeight:24,eyeOffsetX:0,camPos:zero,bodyCenter:zero},
+        viewCameraBasis:()=>({forward:{x:0,y:0,z:1},right:{x:1,y:0,z:0},up:{x:0,y:1,z:0}})});
+      return owners[0].resolveDispatchMask(demand(uniformData)).filter(Boolean).length;
+    };
+    assert.equal(pack({}),5);
+    assert.equal(pack({characterShadow:{radius:.2,center:zero}}),23);
+    assert.equal(pack({}),5,'previous character radius is cleared, not retained');
+    assert.equal(pack({characterCapsuleCount:-32,characterTriCount:7000}),23);
+    assert.equal(pack({characterCapsuleCount:1}),23);
+    assert.equal(pack({characterTriCount:7000}),5,'unindexed triangles alone do not cast canonical character shadows');
+    assert.equal(pack({shadowMethod:2.50000001}),23,'f32 rounds this mode to exactly2.5');
+    assert.equal(pack({shadowMethod:2.500001}),5);
+    assert.equal(pack({playerLightIntensity:25}),7,'headlamp body shadows remain');
+  }finally{await api.stopCompilation();}
 });

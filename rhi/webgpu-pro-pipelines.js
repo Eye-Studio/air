@@ -1075,12 +1075,18 @@
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages, label: 'specular', optionalStageIds,
           ...(specularLocalShadowQueries?{resolveDispatchMask(demand){
-            if(!demand||!['headlamp','lines','shadows','reflectionShadows'].every(k=>Number.isFinite(demand[k])))
+            if(!demand||!['headlamp','lines','shadows','reflectionShadows','mode','characterTag','characterTris','characterRadius'].every(k=>Number.isFinite(demand[k])))
               throw TypeError('Packed Specular shadow demand required');
             if(!Number.isInteger(demand.lines)||demand.lines<0||demand.lines>8)
               throw RangeError('Packed Specular line count');
+            if(demand.lines>graph.manifest.shadowQueries.emitters-1)throw Error('Specular emitter capability exceeded');
+            const capsules=Math.trunc(Math.fround(demand.characterTag+.5));
+            const triangles=Math.trunc(Math.fround(demand.characterTris+.5));
+            const character=demand.characterTag<-.5||capsules>0||capsules<=0&&triangles<=0&&demand.characterRadius>0;
+            // Analytic line shadows query characters only; planet rays remain necessary for headlamps.
+            const lines=demand.mode>2.5&&!character?0:demand.lines;
             const count=demand.shadows<.5||demand.reflectionShadows<.5?0
-              :demand.lines===0&&!(demand.headlamp>Math.fround(.001))?0:1+demand.lines;
+              :lines===0&&!(demand.headlamp>Math.fround(.001))?0:1+lines;
             if(count>graph.manifest.shadowQueries.emitters)throw Error('Specular emitter capability exceeded');
             return emitterByStage.map(index=>index===null||index<count);
           }}:{}),
