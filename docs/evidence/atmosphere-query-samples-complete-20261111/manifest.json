@@ -1,0 +1,124 @@
+{
+  "bytes": 13056368,
+  "sha256": "a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e",
+  "parents": [],
+  "result": {
+    "hdrExact": true,
+    "values": [
+      {
+        "label": "canonicalSegmentCalls",
+        "sum": 0,
+        "max": 0,
+        "nonzeroPixels": 0
+      },
+      {
+        "label": "boundedSegmentCalls",
+        "sum": 81556,
+        "max": 1,
+        "nonzeroPixels": 81556
+      },
+      {
+        "label": "unoccludedSegmentCalls",
+        "sum": 81556,
+        "max": 1,
+        "nonzeroPixels": 81556
+      },
+      {
+        "label": "opticalDepthToSunCalls",
+        "sum": 0,
+        "max": 0,
+        "nonzeroPixels": 0
+      },
+      {
+        "label": "unoccludedOpticalDepthCalls",
+        "sum": 1957344,
+        "max": 24,
+        "nonzeroPixels": 81556
+      },
+      {
+        "label": "gravityBodyCalls",
+        "sum": 174572,
+        "max": 12,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "globalReliefDistanceCalls",
+        "sum": 174572,
+        "max": 12,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "reliefTraceSampleCalls",
+        "sum": 178936300,
+        "max": 12300,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "reliefFieldCalls",
+        "sum": 178936300,
+        "max": 12300,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "reliefLoopIterations",
+        "sum": 178761728,
+        "max": 12288,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "pointLocalTraceCalls",
+        "sum": 0,
+        "max": 0,
+        "nonzeroPixels": 0
+      },
+      {
+        "label": "tangentRateBranch",
+        "sum": 178761728,
+        "max": 12288,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "supportClampedSteps",
+        "sum": 0,
+        "max": 0,
+        "nonzeroPixels": 0
+      },
+      {
+        "label": "budgetAcceptedContributions",
+        "sum": 804100,
+        "max": 12,
+        "nonzeroPixels": 78935
+      },
+      {
+        "label": "retainedVisibilityQueries",
+        "sum": 174572,
+        "max": 12,
+        "nonzeroPixels": 24748
+      },
+      {
+        "label": "canonicalTraceBodyBranches",
+        "sum": 0,
+        "max": 0,
+        "nonzeroPixels": 0
+      }
+    ],
+    "sampled": {
+      "count": 273,
+      "returnCounts": {
+        "iterationLimit": 273
+      },
+      "iterations": 279552,
+      "retries": 0,
+      "stagnations": 0,
+      "backwards": 0
+    },
+    "scope": "Delivered bounded atmosphere invocation work counts only; not GPU time, full-scene performance improvement or production activation"
+  },
+  "replayResult": {
+    "records": 273,
+    "resultsExact": true,
+    "recordsExact": true,
+    "resourcesDestroyed": 7,
+    "scope": "Actual captured terrain rays only; no full-frame performance or ground-truth root acceptance"
+  }
+}

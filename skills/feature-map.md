@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actual relief ray samples: atmosphere-query-samples.mjs QAlogger, recordABI128B
+and deterministic273actualrays; tools/atmosphere-query-replay-gpu.mjs isolates
+samequery with capturedUBO/fullv4field. docs/atmosphere-query-samples-2026-11-11.md
+archivea1f9e060: allsampledqueries unfinished1024cap, nostall; standalone exact
+allrecords notjustmisses. Next heightenvelopes/completedreference; no appFPSfix.
+
 Delivered atmosphere work: tools/helpers/atmosphere-query-counters.mjs (QA),
 atmosphere-budget-hdr.mjs owns same-input instrumented replay+fourlayerreadback.
 docs/atmosphere-query-attribution-2026-11-11.md/archive1365fe19:HDRexact,

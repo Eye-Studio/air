@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual-ray fixture: ../../docs/atmosphere-query-samples-2026-11-11.md/archivea1f9e060.
+273loggedSunqueries ALLiterationLimit, forwardprogress1..2km of275km, no
+retries/stalls. RTXstandalone20452 exactALL128Brecords/UBO/results,4.12swall,
+7buffers released. Oldunfinishedmiss is NOT groundtruth. Next composedfield
+hierarchy+completed rootreference using fastfixture, not fullscene retries.
+Fieldpadding20635844 inferred; CPUframepatch identity checked, not GPUreadback.
+WGSL cannot bitcastconstantNaNf32; rawu32poison okay, unavailablet/f=-1e30.
+
 Delivered horizon work attribution: ../../docs/atmosphere-query-attribution-2026-11-11.md.
 Actual24656 HDRexact;174572retainedSun/terrain queries ALLreach1024steps=178.76M
 iterations, pointlocal/supportclamp0. Archive1365fe19 includes fullv4field.

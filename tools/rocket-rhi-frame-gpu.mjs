@@ -66,6 +66,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const atmosphereBudget=process.env.AIR_ROCKET_ATMOSPHERE_BUDGET==='1';
   assert.ok(process.env.AIR_ATMOSPHERE_QUERY_COUNTERS===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_QUERY_COUNTERS));
   const atmosphereCounters=process.env.AIR_ATMOSPHERE_QUERY_COUNTERS==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_QUERY_SAMPLES===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_QUERY_SAMPLES));
+  const atmosphereSamples=process.env.AIR_ATMOSPHERE_QUERY_SAMPLES==='1';assert.ok(!atmosphereSamples||atmosphereCounters);
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
   assert.ok(!atmospherePair||atmosphereBudget,'Atmosphere pair requires budget capture');
@@ -147,7 +149,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters}):null;
+  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -242,6 +244,7 @@ async function run(dawn,destination,sourceRoot,origin){
             counts.writeTextureCalls++;q.writeTexture(dst,data,{bytesPerRow:w*4,rowsPerImage:h},size);
           };
           if(k==='writeBuffer')return (...args)=>{counts.writeBufferCalls++;const d=args[2],unit=ArrayBuffer.isView(d)?d.BYTES_PER_ELEMENT:1;
+            if(atmosphereSamples)budgetQa.bufferWrite(...args);
             counts.writeBufferBytes+=args[4]===undefined?d.byteLength-(args[3]??0)*unit:unit*args[4];return q.writeBuffer(...args);};
           const v=q[k];return typeof v==='function'?v.bind(q):v;
         }});
@@ -345,6 +348,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(sunSweep?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
       ...(atmosphereBudget?['tools/helpers/atmosphere-budget-hdr.mjs','tools/helpers/atmosphere-budget-pair-timing.mjs']:[]),
       ...(atmosphereCounters?['tools/helpers/atmosphere-query-counters.mjs']:[]),
+      ...(atmosphereSamples?['tools/helpers/atmosphere-query-samples.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
@@ -371,6 +375,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
+      ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),

@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Delivered v4grazing-ray proof now supersedes old noon timings:
+../../docs/atmosphere-query-samples-2026-11-11.md.273actualrays go1..2km of275km
+then return miss at1024limit; no stalls/retries. Existing miss is not completed
+visibility proof. Full128Brecord+actualUBO replay qualified onRTX in4.12s,
+archivea1f9e060. Target complete composedparent/actor/camera/blend/moat envelope
+hierarchy; do not substitute actoronlybounds or lowercaps. GPUcapacitypadding
+is auditedsource-inferred, CPUframepatch identity checked; not bufferreadback.
+
 Solar workload supersedes noon-only attribution:
 ../../docs/rocket-horizon-sun-cost-2026-11-11.md. Same real v4/1.7m camera,
 0degSun gives330ms (327atmosphere), not texture delivery. Actual actor-domain

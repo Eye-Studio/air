@@ -2,19 +2,23 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {create as createPairTiming} from './atmosphere-budget-pair-timing.mjs';
 import {buildAtmosphereQueryCounters} from './atmosphere-query-counters.mjs';
+import {buildAtmosphereQuerySamples} from './atmosphere-query-samples.mjs';
 
 /** QA-only private-output comparison at the actual atmosphere encoder boundary.
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
+  assert.equal(typeof attributeSamples,'boolean');assert.ok(!attributeSamples||attributeQueries);
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
   let timing,canonicalGroup,candidateGroup;
   let diagnostic,diagnosticGroup,counterTexture,counterRead,labels,diagnosticSource;
+  let sampleBuffer,sampleRead,sampleContract;
+  const uniformWrites=new WeakMap();let sampledUniforms;
   let frameVariant='candidate';
   const reports=[];
   const sha=s=>createHash('sha256').update(s).digest('hex');
@@ -39,6 +43,11 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       }
     },
     group(group,descriptor){groups.set(group,descriptor);},
+    bufferWrite(buffer,offset,data,dataOffset,size){
+      if(!attributeSamples||offset!==0||data.byteLength!==496)return;
+      assert.ok(dataOffset===undefined&&size===undefined,'Full frame uniform upload required');
+      uniformWrites.set(buffer,Buffer.from(new Uint8Array(data.buffer,data.byteOffset,data.byteLength)));
+    },
     async prepare(gpu,host){
       device=gpu;assert.ok(candidate&&originalCode&&candidateCode&&pipelineLayout);
       // Attribution compares instrumented delivered code with itself, not the old unbounded method.
@@ -51,12 +60,14 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           compute:{module,entryPoint:'atmosphereMain'}});
       }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       if(attributeQueries){
-        const built=buildAtmosphereQueryCounters(candidateCode,{selector:host.window.EngineWgslModuleSelector});labels=built.labels;diagnosticSource=built.source;
+        const built=(attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:host.window.EngineWgslModuleSelector});labels=built.labels;diagnosticSource=built.source;
+        if(attributeSamples){sampleContract={recordBytes:built.recordBytes,recordCount:built.recordCount,returnClasses:built.returnClasses};await save('atmosphere-query-sample-contract.json',sampleContract);}
         await save('atmosphere-query-counters.wgsl',built.source);await save('atmosphere-query-counter-labels.json',labels);
         device.pushErrorScope('validation');
         try{
           const extra=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,
-            storageTexture:{access:'write-only',format:'rgba32uint',viewDimension:'2d-array'}}]});
+            storageTexture:{access:'write-only',format:'rgba32uint',viewDimension:'2d-array'}},
+            ...(attributeSamples?[{binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:128}}]:[])]});
           const layout=device.createPipelineLayout({bindGroupLayouts:[candidate.getBindGroupLayout(0),candidate.getBindGroupLayout(1),extra]});
           const module=device.createShaderModule({label:'qa-atmosphere-query-counters',code:built.source});
           const info=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
@@ -64,7 +75,11 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           diagnostic=await device.createComputePipelineAsync({label:'qa-atmosphere-query-counters',layout,compute:{module,entryPoint:'atmosphereMain'}});
           counterTexture=device.createTexture({size:[512,320,4],format:'rgba32uint',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC});
           counterRead=device.createBuffer({size:512*320*4*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
-          diagnosticGroup=device.createBindGroup({layout:extra,entries:[{binding:0,resource:counterTexture.createView({dimension:'2d-array'})}]});
+          if(attributeSamples){const size=sampleContract.recordBytes*sampleContract.recordCount;
+            sampleBuffer=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+            sampleRead=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});}
+          diagnosticGroup=device.createBindGroup({layout:extra,entries:[{binding:0,resource:counterTexture.createView({dimension:'2d-array'})},
+            ...(attributeSamples?[{binding:1,resource:{buffer:sampleBuffer}}]:[])]});
         }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       }
       owner=host.window.EngineWebGPUAerialComparison.create({device,
@@ -83,7 +98,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           return host.window.EngineHDRPairStats.analyze(data);},
       });
     },
-    arm(name){assert.ok(owner&&!armed&&!promise);armed=name;promise=owner.request();},
+    arm(name){assert.ok(owner&&!armed&&!promise);armed=name;promise=owner.request();
+      if(attributeSamples)device.queue.writeBuffer(sampleBuffer,0,new Uint32Array(sampleContract.recordBytes*sampleContract.recordCount/4).fill(0xdeadbeef));},
     selectFrameVariant(value){assert.ok(owner&&!armed&&!promise);assert.ok(['canonical','candidate'].includes(value));frameVariant=value;},
     interceptEncoder(encoder){
       const self=this;
@@ -107,6 +123,9 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
     encode(encoder,pipeline,sceneBindGroup,bufferGroup){
       assert.strictEqual(pipeline,candidate,'Capture actual bounded atmosphere, not another pass');
       const descriptor=groups.get(bufferGroup);assert.ok(descriptor);
+      if(attributeSamples){const scene=groups.get(sceneBindGroup);assert.ok(scene);
+        const uniform=scene.entries.find(e=>e.binding===0)?.resource;assert.ok(uniform?.buffer&&(uniform.offset??0)===0);
+        sampledUniforms=uniformWrites.get(uniform.buffer);assert.ok(sampledUniforms?.length===496,'Capture actual bound frame UBO upload');}
       const byBinding=new Map(descriptor.entries.map(e=>[e.binding,e.resource]));
       assert.deepEqual([...byBinding.keys()].sort((a,b)=>a-b),[0,1,2,3,5,9]);
       const views=Object.fromEntries([0,1,2,3].map(i=>['gbufHit'+i+'View',byBinding.get(i)]));
@@ -129,6 +148,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         targetWidth:512,targetHeight:320,viewWidth:512,viewHeight:320,viewOffsetX:0,
         metadata:{name:armed,mode:'same-frame-single-pass-budget-not-aerial-field',canonicalSha256:sha(originalCode),candidateSha256:sha(candidateCode)}}),true);
       if(attributeQueries)encoder.copyTextureToBuffer({texture:counterTexture},{buffer:counterRead,bytesPerRow:512*16,rowsPerImage:320},[512,320,4]);
+      if(attributeSamples)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
       if(pairedTiming){
         timing=createPairTiming({device,constants:{GPUBufferUsage,GPUMapMode}});
         timing.encode({encoder,canonicalPipeline:canonical,candidatePipeline:candidate,sceneBindGroup,
@@ -163,6 +183,11 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         await save('query-counters-'+armed+'.json',{width:512,height:320,layers:4,values,
           scope:'Instrumented query counts only, not timing or production activation'});
       }
+      if(attributeSamples){
+        await sampleRead.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(sampleRead.getMappedRange().slice(0));sampleRead.unmap();
+        await save('query-samples-'+armed+'.bin',bytes);
+        await save('query-uniforms-'+armed+'.bin',sampledUniforms);sampledUniforms=null;
+      }
       reports.push(result);await save('hdr-'+armed+'.json',result);
       armed=promise=last=null;
       timing=null;
@@ -170,7 +195,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       if(attributeQueries)assert.ok(byteExact,'Instrumentation changed original HDR output bytes');
     },
     async close(){try{await owner?.close();await timing?.dispose({discardUnsubmitted:true});assert.ok(!armed&&!promise,'No pending HDR capture at close');}
-      finally{counterRead?.destroy();counterTexture?.destroy();}},
+      finally{sampleRead?.destroy();sampleBuffer?.destroy();counterRead?.destroy();counterTexture?.destroy();}},
     reports(){return reports;},
   };
 }
