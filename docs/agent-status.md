@@ -3,17 +3,19 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: full-RHI point-pair elision qualification,
-NOT production FPS or completed GPU traversal acceleration.
+Previous continuation made progress: [visibilityloop](local-visibility-loop-2026-11-12.md),
+shared OFFsource only. ActualDirect23964terminal0/145.313s pipeline95.398->37.689s;
+Specular10740terminal0/152.197s pipeline102.868->36.857s.18exactseedcases/family,
+archivesa28eaa0c(101373B)/84752fb4(102122B),15testsPASS/assemblyPASS.
+NOT coldstartup/FPS/BVHterrainacceptance. NEXT realfullRHI pipeline swap, all
+shadowmethods/poses HDR/displaycost/transition gates. No ownedGPUjobremains.
 
-Latest [opaque model](opaque-actor-envelope-2026-11-11.md) opt-infalse bydefault:
+[Opaque model](opaque-actor-envelope-2026-11-11.md) opt-infalse bydefault:
 821opaquecontexts/304newlybounded, retainedRTXfieldenclosed;2461defaultcontexts
 and276historicaloutcomes exact.12testsPASS;273raysstillUNKNOWN/34944queries.
 No GPUrerun/default/deploy. [Compile diagnosis](local-light-compile-closure-2026-11-11.md)
-pins Directlocal141.064s/Specularlocal153.983s pipelinewalls vs16msmodule.
-NEXT shared-source per-emitter mode-dependent countedocclusionloop, preserving
-all sample/order/threshold semantics, then changedsourceGPUcompile/image/cost.
-Repeated callsite expansion is inference, not proven compilerphase causality.
+pins prior Directlocal141.064s/Specularlocal153.983s APIwalls vs16msmodule;
+callsiteexpansion inference, notprovencompilerphase cause. Newloopgates above.
 
 [Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
 terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median

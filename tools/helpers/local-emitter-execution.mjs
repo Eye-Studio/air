@@ -2,6 +2,9 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {seedDirectLocalEmitterRecords} from './direct-local-emitter-seed.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
+export const LOCAL_VISIBILITY_BOUNDARY_METHODS=Object.freeze([
+  0.4999999701976776,0.5,1.5,1.5000001192092896,2,2.5,2.500000238418579,3,
+]);
 
 export function seedLocalEmitterRecords(manifest){
   if(manifest.entryPoint==='directMain')return seedDirectLocalEmitterRecords(manifest);
@@ -40,9 +43,11 @@ export function seedLocalEmitterRecords(manifest){
 }
 
 /** Executes actual unmodified continuation kernels; not a substitute shader. */
-export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null,method:fixedMethod=null,baselineOnly=false}){
+export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null,method:fixedMethod=null,baselineOnly=false,methodBoundaries=false}){
   assert.ok(baselineOnly?!archivedReference&&pipelines.length===1:archivedReference?pipelines.length===1:[2,4].includes(pipelines.length));
   assert.ok(fixedMethod===null||fixedMethod===3);
+  assert.equal(typeof methodBoundaries,'boolean');
+  assert.ok(!methodBoundaries||!archivedReference&&fixedMethod===null&&!baselineOnly,'Boundary cases require fresh complete pair');
   const owned=[],own=x=>(owned.push(x),x),buffer=(bytes,usage)=>own(device.createBuffer({size:bytes,usage}));
   const storage=(data)=>{
     const b=buffer(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
@@ -96,6 +101,8 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
     const cases=[['ambient',0,0,0,3,1],['headlamp-clear',2,0,0,3,1],['headlamp-blocked',2,0,1,3,1],
       ['line-clear',0,1,0,3,1],['line-blocked',0,1,1,3,1],['both-clear',2,1,0,3,1],
       ['both-blocked',2,1,1,3,1],['shadows-off',2,1,1,3,0],['sampled',2,1,1,1,1],['hard',2,1,1,0,1]];
+    if(methodBoundaries)for(const method of LOCAL_VISIBILITY_BOUNDARY_METHODS)
+      cases.push(['line-method-'+method,0,1,1,method,1]);
     const colors={};
     for(const[name,headlamp,lineCount,sphereCount,method,shadows]of cases){
       if(archivedReference&&!archivedReference.caseNames.includes(name))continue;

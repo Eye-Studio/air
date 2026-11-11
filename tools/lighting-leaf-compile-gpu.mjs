@@ -17,8 +17,11 @@ async function run(dawn,out,root){
   const wet=process.env.AIR_LOCAL_EMITTER_WET==='1';assert.ok(!wet||execute,'Wet probe requires actual execution');
   assert.ok(process.env.AIR_LOCAL_SHADOW_METHOD===undefined||process.env.AIR_LOCAL_SHADOW_METHOD==='3');
   const specialize=process.env.AIR_LOCAL_SHADOW_METHOD==='3';
+  assert.ok(process.env.AIR_LOCAL_VISIBILITY_LOOP===undefined||['0','1'].includes(process.env.AIR_LOCAL_VISIBILITY_LOOP));
+  const visibilityLoop=process.env.AIR_LOCAL_VISIBILITY_LOOP==='1';
+  assert.ok(!visibilityLoop||execute&&!specialize&&!wet,'Visibility loop requires isolated dry execution');
   const kind=process.env.AIR_LOCAL_EMITTER_KIND??'specular';assert.ok(['direct','specular'].includes(kind));
-  assert.ok(kind!=='direct'||!wet&&execute&&specialize,'Direct probe requires dry analytic execution');
+  assert.ok(kind!=='direct'||!wet&&execute&&(specialize||visibilityLoop),'Direct probe requires isolated dry execution');
   assert.ok(!specialize||execute,'Method probe requires execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
@@ -37,14 +40,22 @@ async function run(dawn,out,root){
     :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
   if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
     assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
-  const candidate=specialize?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
+  const candidate=specialize||visibilityLoop?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
   for(const [name,source]of Object.entries(canonical.files))if(name!==localFile)
     assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
   const files=Object.entries(candidate.files).filter(([name])=>name===localFile||!(name in canonical.files));
-  assert.equal(files.length,specialize?1:3,'Expected local stages');
+  assert.equal(files.length,specialize||visibilityLoop?1:3,'Expected local stages');
   let programs=[['canonical',code],...files],reference=null;
+  if(visibilityLoop){
+    const {buildLocalVisibilityLoopSource}=await import('../shaders/webgpu/local-visibility-loop-source.mjs');
+    const result=buildLocalVisibilityLoopSource(code,h.window.EngineWgslModuleSelector.functionRange);
+    assert.equal(typeof result,'string');assert.notEqual(result,code);
+    programs=[['canonical',code],['visibility-loop',result]];
+    await save('visibility-loop-builder.mjs',await readFile(new URL('../shaders/webgpu/local-visibility-loop-source.mjs',import.meta.url)));
+    await save('driver.mjs',await readFile(fileURLToPath(import.meta.url)));
+  }
   if(specialize){
     const factory=await readFile(join(root,'shaders/webgpu/local-shadow-method.js'),'utf8');
     await save('local-shadow-method.js',factory);vm.runInNewContext(factory,{window:h.window});
@@ -60,7 +71,7 @@ async function run(dawn,out,root){
   await save('parameters.json',params);await save('canonical-manifest.json',canonical.manifest);await save('candidate-manifest.json',candidate.manifest);
   const api=await import(pathToFileURL(resolve(dawn)));Object.assign(globalThis,api.globals);
   const report={scope:'Serial pipeline compilation only, not shader execution, full RHI startup, cold-cache or browser FPS',
-    records:[],errors:[],passed:false};
+    records:[],errors:[],passed:false,...(visibilityLoop?{visibilityLoop:true,defaultActivated:false}:{})};
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     const requiredLimits={maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)};
@@ -104,7 +115,7 @@ async function run(dawn,out,root){
       if(execute){
         report.scope=`Compilation and ${candidate.manifest.bytesPerPixel}B ${kind} kernel execution only; not full-RHI/FPS or cold-cache acceptance`;
         if(reference)report.reference=reference.identity;
-        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference,method:specialize?3:null});
+        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference,method:specialize?3:null,methodBoundaries:visibilityLoop});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
       assert.equal(validation,null);assert.deepEqual(report.errors,[]);

@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Local visibility loops: shaders/webgpu/local-visibility-loop-source.mjs;
+tools/lighting-leaf-compile-gpu.mjs strictAIR_LOCAL_VISIBILITY_LOOP=1 executes
+18drycases/family; methodboundaries opt-in, legacycases unchanged. ActualDirect
+95.398->37.689s andSpecular102.868->36.857s pipelineAPI; all scratchexact,
+archivesa28eaa0c/84752fb4. tools/local-visibility-loop-evidence.mjs authenticates
+savedrecipes/witnesses and family,15tests. docs/local-visibility-loop-2026-11-12.md.
+OFF; realcharacter/terrain fullRHI/FPS/startup gates remain, notdeployed.
+
 Opt-in opaque actor envelope: buildComposedReliefEnvelope(packet,
 {opaqueActorElision:true}) shares existing immutable pyramids; exact[1,1]weight
 and[0,0]mask bypass parent/camera only for the elided shader model.821contexts,

@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 101373,
+  "sha256": "a28eaa0c252fe5de0e479a6048ef5531294d5cd66fde27fb034c276c103e2491",
+  "result": {
+    "kind": "direct",
+    "cases": 18,
+    "exact": true,
+    "canonicalPipelineMs": 95398.2062,
+    "candidatePipelineMs": 37689.08750000001,
+    "pipelineRatio": 0.3950712387713639,
+    "materialCompileGain": true,
+    "defaultActivated": false,
+    "scope": "One serial explicit-layout pipeline pair and seeded local-light execution; not cold startup, real character/terrain traversal, full RHI or FPS acceptance"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Isolated pipeline/seeded execution does not qualify application activation"
+  }
+}

@@ -5,6 +5,16 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Visibilityloop actualtwofamilies: ../../docs/local-visibility-loop-2026-11-12.md.
+23964/10740 terminal0,18exactseedcases/family inclF32methodboundaries;
+Directpipeline95.398->37.689s,Specular102.868->36.857s. CASa28eaa0c/84752fb4.
+Reader verifiesfamily/source/seed/Gbuffer/scene/uniforms/noncolorwords/positive
+shadowwitnesses/26or28recordedcleanupcount; matching no-op rejects.15testsPASS.
+Shader sourcegrown757B; single serial/order/cache-sensitive APIwalls, NOTcold
+startup or FPS. Characterfixture disabled/fallback, terraininactive; CPU32mask
+mockcontrols are not actualBVH/GPUproof. NEXT realfullRHI allmethods/poses and
+strict inclusivecost/imagegates. CandidateOFF/no default/deploy.
+
 Point-pair fullRHI: ../../docs/point-pair-full-rhi-2026-11-11.md.28308 terminal0,
 820.757s,9shared-layout pipelines;144RGBA+144HDR exact,12steady median/P95
 gains inclSun0horizon89.457->41.353ms. OverallFAIL:Sun10ground canonical

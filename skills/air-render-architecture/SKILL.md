@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Local visibility loop candidate: ../../docs/local-visibility-loop-2026-11-12.md.
+Shared ESM local-visibility-loop-source.mjs OFF; two exactfunctions only, same
+sample/order/thresholds/resources. ActualD3D12 Direct95.398->37.689s,
+Specular102.868->36.857s pipelineAPIwall,18exactseedcases each. Sourcegrew757B;
+not coldstartup/FPSproof. RealanimatedBVH/terrain fullRHI and allmethod/pose
+cost/transition gates NEXT before activation. Archivesa28eaa0c/84752fb4,
+15testsPASS; oldcaptures/defaults notrelabelled. No paid Cursor retry.
+
 Local-light compile diagnosis: ../../docs/local-light-compile-closure-2026-11-11.md.
 Retained actual candidate Directlocal141.064s,Specularlocal153.983s pipelineAPI
 walls; Directmodule16.08ms. Runtime shadow-method branches multiply textual
