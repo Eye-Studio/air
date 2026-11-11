@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Rocket bootstrap rejection: ../../docs/rocket-pair-bootstrap-2026-11-11.md.
+Pair bank rendersv3/32word thenv4/64word exactly, but canonicalv3fallback
+median12.845ms vs6.619ms FAILS5%: dormantrootpreference must NOT activate.
+Only specialized ordinaryRocket progressivepreview is selected, actualfirst
+visible7.077sfromRHIcreate; adaptive source policy unchanged. Preview != full
+lighting readiness/fastindividualcompiles/browserFPS/nativeparity.
+
 QA primary-tail graph: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
 Shared16Bheader/112Brecord queue; seed->prepare->31boundedadvances->canonicalfinish
 before lighting. Count unchanged afterseed, prepare indirectargs only ONCE.

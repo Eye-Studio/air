@@ -26,6 +26,13 @@ import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs'
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_SINGLE_PREVIEW === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SINGLE_PREVIEW),'Strict single preview flag');
+  const singlePreview=process.env.AIR_ROCKET_SINGLE_PREVIEW==='1';
+  assert.ok(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL === undefined || ['0','1'].includes(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL),'Strict bootstrap actor control flag');
+  const bootstrapActorControl=process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL==='1';
+  assert.ok(process.env.AIR_ROCKET_PAIR_BOOTSTRAP === undefined || ['0','1'].includes(process.env.AIR_ROCKET_PAIR_BOOTSTRAP),'Strict pair bootstrap flag');
+  const pairBootstrap=process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1';
+  assert.ok(!bootstrapActorControl||pairBootstrap,'Actor control requires pair bootstrap');
   assert.ok(process.env.AIR_ROCKET_SOURCE_MIGRATION === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SOURCE_MIGRATION),'Strict source migration flag');
   const sourceMigration=process.env.AIR_ROCKET_SOURCE_MIGRATION==='1';
   assert.ok(process.env.AIR_ROCKET_UI_LIGHTING === undefined || ['0','1'].includes(process.env.AIR_ROCKET_UI_LIGHTING),'Strict UI lighting flag');
@@ -49,6 +56,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!singlePreview||uiLighting&&!pairBootstrap&&!sourceMigration,'Single preview uses ordinary actor source without bootstrap or migration');
+  assert.ok(!pairBootstrap || uiLighting&&!sourceMigration,'Pair bootstrap requires authored UI lighting without source-bank migration');
   assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
   assert.ok(!uiLighting || cameraResidency && viewSweep && !paired && !headlamp && !lightTransitions && !scratchPoison
     && !localShadowQueries && !primaryParent && !primaryPaired && !primaryTail && !traceCounters,
@@ -216,6 +225,9 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
+      ...(singlePreview?{singlePreview:true}:{}),
+      ...(pairBootstrap?{pairBootstrap:true}:{}),
+      ...(bootstrapActorControl?{bootstrapActorControl:true}:{}),
       ...(sourceMigration?{ordinarySourceMigration:true}:{}),
       ...(uiLighting?{authoredUiLightingSubset:true}:{}),
       ...(cameraResidency?{cameraResidency:true}:{}),
@@ -227,6 +239,8 @@ async function run(dawn,destination,sourceRoot,origin){
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
+        ...(singlePreview?{progressiveCore:true,reliefSourceCapability:'single-point-v3'}:{}),
+        ...(pairBootstrap?{progressiveCore:true,reliefSourcePolicy:'point-pair'}:{}),
         localShadowQueries,
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
@@ -234,18 +248,22 @@ async function run(dawn,destination,sourceRoot,origin){
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
     try{
+      const creationStart=performance.now();
       rhi=await host.create(canvas,rhiOptions);
-      rhi.uploadGlobalRelief(sourceMigration?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(1024,640,512,320);
-      if(sourceMigration){
+      rhi.uploadGlobalRelief(sourceMigration||pairBootstrap||singlePreview?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(1024,640,512,320);
+      if(sourceMigration||pairBootstrap||singlePreview){
         await save('actor-relief.bin',Buffer.from(actorFixture.scene.relief.buffer,actorFixture.scene.relief.byteOffset,actorFixture.scene.relief.byteLength));
         input.packet.globalReliefPointFrame=actorFixture.scene.payload.relief.pointFrames({bodyCenter:actorFixture.scene.metadata.bodyCenter,renderOrigin:actorFixture.scene.metadata.origin});
         await save('actor-point-frame.json',Array.from(input.packet.globalReliefPointFrame));
       }
-      await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
-      if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
-      await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
-        ...(cameraResidency?{reliefSource:rhi.getReliefSourceStatus()}: {})});
-      assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
+      const completePreparation=async()=>{
+        await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
+        if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
+        await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
+          ...(cameraResidency?{reliefSource:rhi.getReliefSourceStatus()}: {})});
+        assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
+      };
+      if(!pairBootstrap&&!singlePreview)await completePreparation();
       const meshPath=input.mission.render.mesh,meshBytes=await readFile(join(root,meshPath));
       await save('mesh-input.json',{path:meshPath,bytes:meshBytes.length,sha256:sha(meshBytes)});
       const mesh=await rhi.uploadRigidMesh(JSON.parse(meshBytes).meshes[0],{colorURL:input.mission.render.texture,flipY:true});
@@ -272,8 +290,6 @@ async function run(dawn,destination,sourceRoot,origin){
         if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
         if(primaryTailTimings)tailTimingSamples.push({frame:submittedFrames,...await tailHook.readTimings()});
       };
-      for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
-      await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
       const capture=async name=>{
         if(primaryTail){const header=await tailHook.readHeader();await save('tail-'+name+'.json',{header,stats:{...tailHook.stats}});
           assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);}
@@ -296,6 +312,67 @@ async function run(dawn,destination,sourceRoot,origin){
           counterReadbacks.push({name,sha256:sha(raw),...summarizePrimaryTerrainCounters(values)});
         }finally{read.destroy();}
       };
+      if(singlePreview){
+        const initial={core:rhi.getCoreCompilationStatus(),source:rhi.getReliefSourceStatus()};
+        assert.equal(initial.core.state,'preview');assert.equal(initial.source.current,'single-point-v3');
+        assert.equal(input.packet.globalReliefPointFrame.length,32);
+        await draw(true);await awaitSamples();const firstVisibleMs=performance.now()-creationStart;
+        const on=await capture('single-preview-on');await draw(false);await awaitSamples();const off=await capture('single-preview-off');
+        let changed=0;for(let i=0;i<on.length;i+=4)if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;
+        assert.ok(changed>100,'Actual Rocket preview witness');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        await save('single-preview.json',{initial,firstVisibleMs,changed,pointFrameWords:32,
+          core:rhi.getCoreCompilationStatus(),source:rhi.getReliefSourceStatus(),gpu:samples,images,errors,diagnostics,
+          scope:'Actual single-v3 progressive first frames and real Rocket draw; no canonical timing or ordinary browser FPS qualification'});
+        return;
+      }
+      if(pairBootstrap){
+        const initial={core:rhi.getCoreCompilationStatus(),source:rhi.getReliefSourceStatus()};
+        assert.equal(initial.core.state,'preview');assert.equal(initial.source.current,'point-pair-v3-v4');
+        await draw(true);await awaitSamples();
+        const firstVisibleMs=performance.now()-creationStart;
+        await capture('bootstrap-preview');
+        let beforeCommit,afterCommit;
+        const commitPair=async()=>{
+          beforeCommit=rhi.getReliefSourceStatus();
+          const transaction=await rhi.prepareGlobalRelief(fixture.scene.relief);
+          try{assert.equal(transaction.isReady(),true);transaction.commit();}finally{transaction.dispose();}
+          input.packet.globalReliefPointFrame=fixture.scene.payload.relief.pointFrames({bodyCenter:fixture.scene.metadata.bodyCenter,renderOrigin:fixture.scene.metadata.origin});
+          assert.equal(input.packet.globalReliefPointFrame.length,64);
+          await save('bootstrap-point-frame.json',Array.from(input.packet.globalReliefPointFrame));
+          afterCommit=rhi.getReliefSourceStatus();
+          assert.deepEqual(afterCommit,beforeCommit,'Packet upgrade must not request another shader bank');
+        };
+        if(!bootstrapActorControl)await commitPair();
+        const frames=[];let settled=false,failure=null,firstCoreReadyMs=null;
+        const preparation=completePreparation().then(()=>{settled=true;},error=>{failure=error;settled=true;});
+        while(!settled){
+          assert.ok(performance.now()-creationStart<420000,'Bootstrap preparation deadline');
+          assert.ok(frames.length<12000,'Bounded bootstrap frame log');
+          const before=samples.length,t=performance.now();await draw(true);await awaitSamples();
+          const core=rhi.getCoreCompilationStatus(),elapsedMs=performance.now()-creationStart;
+          if(core.state==='ready'&&firstCoreReadyMs===null)firstCoreReadyMs=elapsedMs;
+          frames.push({elapsedMs,wallMs:performance.now()-t,core,source:rhi.getReliefSourceStatus(),gpu:samples.slice(before)});
+          if(frames.length%120===0)await progress({stage:'pair-bootstrap',frames:frames.length,elapsedMs,core,source:rhi.getReliefSourceStatus(),errors});
+          await new Promise(resolve=>setTimeout(resolve,16));
+        }
+        await preparation;if(failure)throw failure;await draw(true);await awaitSamples();
+        if(firstCoreReadyMs===null)firstCoreReadyMs=performance.now()-creationStart;
+        assert.equal(rhi.getCoreCompilationStatus().state,'ready');
+        if(bootstrapActorControl){
+          const start=samples.length;
+          for(let i=0;i<40;i++)await draw(true);
+          await awaitSamples();await capture('bootstrap-actor-ready');
+          await save('bootstrap-actor-control.json',{gpu:samples.slice(start),source:rhi.getReliefSourceStatus(),
+            core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),pointFrameWords:input.packet.globalReliefPointFrame.length,
+            scope:'Canonical actor v3 in pair bank before camera packet commit; serial-fenced authored view, not browser FPS'});
+          await commitPair();
+        }
+        await save('pair-bootstrap.json',{initial,firstVisibleMs,firstCoreReadyMs,fullyReadyMs:performance.now()-creationStart,
+          beforeCommit,afterCommit,frames,final:{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),source:rhi.getReliefSourceStatus()},
+          scope:'Actual progressive pair-capable RHI, actor v3/32word preview then v4/64word packet; no ordinary browser RAF/FPS or cold-cache comparison'});
+      }
+      for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
+      await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
       await draw(true);const on=await capture('rigid-on');await draw(false);const off=await capture('rigid-off');
       if(sourceMigration){
         const initial={source:rhi.getReliefSourceStatus(),core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus()};
@@ -474,7 +551,7 @@ else{
   assert.ok(dawn&&destination&&sourceRoot&&origin,'Dawn, output, source checkout, HTTPS point origin required');
   const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const result=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),resolve(sourceRoot),origin,'child'],
-    {deadlineMs:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
+    {deadlineMs:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'||process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
   for(const[name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
   await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(!result.passed)process.exitCode=1;
 }

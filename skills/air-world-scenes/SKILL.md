@@ -3,6 +3,12 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Rocket startup: ../../docs/rocket-pair-bootstrap-2026-11-11.md. OrdinaryRocket
+nowuses existingprogressivepreview, QA/optouts and adaptivefieldpolicy unchanged.
+Actualspecializedv3/32word preview includesrealmesh beforecore; fullfeatures
+remainpending. Pair-bankfromstart candidateREJECTED bycanonicalactorcost,
+despiteexactimages. Do not re-enable it fromfirst-preview evidence alone.
+
 Denser cover: ../../docs/forest-grass-density-2026-11-10.md. Matched browser
 CPU/GPU profile36tufts/m2, taller/wider blades; same32768instance/65536triangle
 cap, one world-fixed tile/frame across all views. Shader/standard bytes unchanged;

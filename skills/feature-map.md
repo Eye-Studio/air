@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket progressive startup: app shouldUseProgressiveCore ordinaryRocket route,
+existing specialized/adaptivefieldpolicy unchanged. Pairpreference REJECTED by
+canonicalactorfallbackcost despiteexactimages; optionalAPI remainsroot-only.
+Preview/fullGPU evidence and limits: docs/rocket-pair-bootstrap-2026-11-11.md.
+
 Ordinary async Rocket bank migration: tools/rocket-rhi-frame-gpu.mjs opt-in,
 separate validateRocketSourceMigrationCapture and retainedraw8089frame test.
 docs/rocket-source-migration-2026-11-11.md records actualcommit/outputparity,

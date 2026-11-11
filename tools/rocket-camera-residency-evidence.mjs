@@ -6,7 +6,10 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false) {
+function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false) {
+  assert.notEqual(settings.singlePreview,true,'Preview-only capture cannot qualify canonical frames');
+  if(bootstrap)assert.equal(settings.pairBootstrap,true,'Explicit pair bootstrap required');
+  else assert.notEqual(settings.pairBootstrap,true,'Progressive bootstrap needs its own preview and packet acceptance');
   if(migration)assert.equal(settings.ordinarySourceMigration,true,'Explicit source migration required');
   else assert.notEqual(settings.ordinarySourceMigration,true,'Migration needs its own before/after publication acceptance');
   if(uiLighting){
@@ -102,4 +105,33 @@ export function validateRocketSourceMigrationCapture(input) {
   }
   return{...value,sourceMigration:true,transitionFrames:m.frames.length,elapsedMs:m.elapsedMs,
     limits:'Actual async RHI publication over frozen authored data and paced serial-fenced frames; not browser RAF, streaming or FPS acceptance.'};
+}
+
+export function validateRocketPairBootstrapCapture(input) {
+  const value=validateCapture(input,false,true,false,true),b=input.bootstrap;
+  assert.equal(b.initial.core.state,'preview');
+  assert.equal(b.initial.source.current,'point-pair-v3-v4');
+  assert.equal(input.actorPacket[0],3);assert.equal(input.actorPointFrame.length,32);
+  assert.equal(input.packet[0],4);assert.equal(input.bootstrapPointFrame.length,64);
+  assert.deepEqual(b.afterCommit,b.beforeCommit,'Packet commit must not change shader source demand');
+  assert.ok(Number.isFinite(b.firstVisibleMs)&&b.firstVisibleMs>0);
+  assert.ok(Number.isFinite(b.firstCoreReadyMs)&&b.firstCoreReadyMs>b.firstVisibleMs);
+  assert.ok(Number.isFinite(b.fullyReadyMs)&&b.fullyReadyMs>=b.firstCoreReadyMs);
+  assert.equal(b.final.core.state,'ready');assert.equal(b.final.reflection.base,'ready');
+  assert.ok(Array.isArray(b.frames)&&b.frames.length>0&&b.frames.length<=12000);
+  for(const status of [b.initial.source,b.beforeCommit,b.afterCommit,b.final.source,...b.frames.map(f=>f.source)]){
+    assert.equal(status.current,'point-pair-v3-v4');assert.equal(status.requested,null);
+    assert.equal(status.state,'unrequested');assert.equal(status.error,null);
+  }
+  for(const frame of b.frames){
+    assert.ok(Number.isFinite(frame.elapsedMs)&&frame.elapsedMs>=b.firstVisibleMs);
+    assert.ok(Number.isFinite(frame.wallMs)&&frame.wallMs>=0);
+    assert.equal(frame.core.error,null);assert.ok(Array.isArray(frame.gpu)&&frame.gpu.length>0);
+    for(const sample of frame.gpu){
+      assert.ok(Number.isFinite(sample.gpuFrameMs)&&sample.gpuFrameMs>=0);assert.equal(sample.gpuPassTruncated,false);
+      for(const id of ['pro-trace','pro-output','beginRenderPass'])assert.ok(Number.isFinite(sample.gpuPassMs[id])&&sample.gpuPassMs[id]>=0,id);
+    }
+  }
+  return{...value,pairBootstrap:true,firstVisibleMs:b.firstVisibleMs,firstCoreReadyMs:b.firstCoreReadyMs,fullyReadyMs:b.fullyReadyMs,
+    limits:'Actual progressive pair-capable startup, actor32word then pair64word; not ordinary browser, controlled cold-cache or FPS acceptance.'};
 }
