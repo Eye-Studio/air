@@ -7,6 +7,7 @@ const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
 function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false) {
+  assert.notEqual(settings.ordinarySourceMigration,true,'Migration needs its own before/after publication acceptance');
   if(uiLighting){
     assert.equal(settings.authoredUiLightingSubset,true,'Explicit UI lighting diagnostic required');
     assert.deepEqual(uiLightingProfile.settings,{enableShadows:1,shadowMethod:3,enableSmartReflections:1,autoExposure:true});

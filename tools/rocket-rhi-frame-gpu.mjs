@@ -26,6 +26,8 @@ import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs'
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_SOURCE_MIGRATION === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SOURCE_MIGRATION),'Strict source migration flag');
+  const sourceMigration=process.env.AIR_ROCKET_SOURCE_MIGRATION==='1';
   assert.ok(process.env.AIR_ROCKET_UI_LIGHTING === undefined || ['0','1'].includes(process.env.AIR_ROCKET_UI_LIGHTING),'Strict UI lighting flag');
   const uiLighting=process.env.AIR_ROCKET_UI_LIGHTING==='1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
@@ -47,6 +49,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
   assert.ok(!uiLighting || cameraResidency && viewSweep && !paired && !headlamp && !lightTransitions && !scratchPoison
     && !localShadowQueries && !primaryParent && !primaryPaired && !primaryTail && !traceCounters,
     'UI lighting diagnostic requires ordinary dual-point three-view RHI, no candidates');
@@ -72,6 +75,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  const actorFixture=fixture;
   if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
   if(uiLighting){
@@ -212,6 +216,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
+      ...(sourceMigration?{ordinarySourceMigration:true}:{}),
       ...(uiLighting?{authoredUiLightingSubset:true}:{}),
       ...(cameraResidency?{cameraResidency:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
@@ -221,7 +226,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
-    const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
+    const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
         localShadowQueries,
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
@@ -230,7 +235,12 @@ async function run(dawn,destination,sourceRoot,origin){
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
     try{
       rhi=await host.create(canvas,rhiOptions);
-      rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
+      rhi.uploadGlobalRelief(sourceMigration?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(1024,640,512,320);
+      if(sourceMigration){
+        await save('actor-relief.bin',Buffer.from(actorFixture.scene.relief.buffer,actorFixture.scene.relief.byteOffset,actorFixture.scene.relief.byteLength));
+        input.packet.globalReliefPointFrame=actorFixture.scene.payload.relief.pointFrames({bodyCenter:actorFixture.scene.metadata.bodyCenter,renderOrigin:actorFixture.scene.metadata.origin});
+        await save('actor-point-frame.json',Array.from(input.packet.globalReliefPointFrame));
+      }
       await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
       if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
       await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
@@ -287,6 +297,36 @@ async function run(dawn,destination,sourceRoot,origin){
         }finally{read.destroy();}
       };
       await draw(true);const on=await capture('rigid-on');await draw(false);const off=await capture('rigid-off');
+      if(sourceMigration){
+        const initial={source:rhi.getReliefSourceStatus(),core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus()};
+        assert.equal(initial.source.current,'single-point-v3');
+        const start=performance.now(),frames=[];
+        let transaction=null,failure=null,settled=false;
+        const pending=rhi.prepareGlobalRelief(fixture.scene.relief).then(value=>{transaction=value;settled=true;},error=>{failure=error;settled=true;});
+        try{
+          while(!settled || transaction&&!transaction.isReady()){
+            if(failure)throw failure;
+            assert.ok(performance.now()-start<360000,'Source migration preparation deadline');
+            assert.ok(frames.length<10000,'Bounded migration frame log');
+            const before=samples.length,t=performance.now();
+            await draw(true);await awaitSamples();
+            frames.push({elapsedMs:performance.now()-start,wallMs:performance.now()-t,
+              source:rhi.getReliefSourceStatus(),gpu:samples.slice(before)});
+            if(frames.length%120===0)await progress({stage:'source-migration',frames:frames.length,elapsedMs:performance.now()-start,source:rhi.getReliefSourceStatus(),errors});
+            await new Promise(resolve=>setTimeout(resolve,16));
+          }
+          await pending;if(failure)throw failure;
+          assert.ok(transaction&&transaction.isReady());
+          transaction.commit();
+          input.packet.globalReliefPointFrame=fixture.scene.payload.relief.pointFrames({bodyCenter:fixture.scene.metadata.bodyCenter,renderOrigin:fixture.scene.metadata.origin});
+          assert.equal(input.packet.globalReliefPointFrame.length,64);
+          const committed={source:rhi.getReliefSourceStatus(),core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus()};
+          assert.equal(committed.source.current,'point-pair-v3-v4');assert.equal(committed.source.state,'ready');
+          await save('source-migration.json',{initial,frames,committed,elapsedMs:performance.now()-start,
+            scope:'Actual RHI async v3->v4 publication with authored frozen geometry, serial GPU fences and paced host frames; not browser RAF/FPS.'});
+          await save('committed-status.json',committed);
+        }finally{transaction?.dispose();}
+      }
       if(headlamp){input.frame.playerLightIntensity=0;await draw(true);await capture('light-off');}
       if(lightTransitions){
         const m=fixture.scene.metadata,target=fixture.metadata.target;
@@ -434,7 +474,7 @@ else{
   assert.ok(dawn&&destination&&sourceRoot&&origin,'Dawn, output, source checkout, HTTPS point origin required');
   const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const result=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),resolve(sourceRoot),origin,'child'],
-    {deadlineMs:480000,onOutput(name,data){logs[name].push(data);}});
+    {deadlineMs:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
   for(const[name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
   await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(!result.passed)process.exitCode=1;
 }
