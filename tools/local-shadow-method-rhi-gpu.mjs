@@ -19,6 +19,9 @@ const sequence = ['reference', 'candidate', 'candidate', 'reference', 'reference
 assert.ok(process.env.AIR_LOCAL_SHADOW_ALL_METHODS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_ALL_METHODS));
 assert.ok(process.env.AIR_LOCAL_SHADOW_PROFILE===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PROFILE));
 const profileRun=process.env.AIR_LOCAL_SHADOW_PROFILE==='1';
+assert.ok(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS));
+const pipelineProfile=process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS==='1';
+assert.ok(!pipelineProfile||profileRun,'Pipeline labels require profile mode');
 const allMethods=profileRun||process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
 const cases = (allMethods?[3,0,2,2.5]:[3]).flatMap(mode => [0, 1].map(pose => ({ mode, pose })));
 
@@ -42,6 +45,7 @@ async function run(dawn, output, root) {
     const budget = createRetainedResourceBudget({ limitBytes: 2 * 1024 ** 3 });
     const errors = [], warnings = [], events = [], owners = [], samples = [], cohorts = [];
     const moduleHashes = new Set(), modules = [], moduleWrites = [];
+    const moduleSources=new WeakMap(),pipelineLabels=new WeakMap(),pipelineRecords=[];
     const counts = { buffers: 0, textures: 0, externalUploads: 0 };
     let rawDevice, device, descriptor, lease, cache, host, closing = false, failure;
     let physicalRequests = 0, borrowedReturns = 0, submitted = 0, activeFlags = null;
@@ -62,14 +66,22 @@ async function run(dawn, output, root) {
         device = new Proxy(rawDevice, { get(d, key) {
           if (key === 'queue') return queue;
           if (key === 'createCommandEncoder' && profileRun)
-            return descriptor=>profilePassLabels(d.createCommandEncoder(descriptor),profileRole);
+            return descriptor=>profilePassLabels(d.createCommandEncoder(descriptor),profileRole,
+              pipelineProfile?pipeline=>pipelineLabels.get(pipeline)??null:null);
+          if (key === 'createComputePipelineAsync' && pipelineProfile) return async desc=>{
+            const pipeline=await d.createComputePipelineAsync(desc),sourceSha256=moduleSources.get(desc.compute.module);
+            assert.ok(sourceSha256,'Actual compute shader provenance required');
+            const id='p'+pipelineRecords.length;
+            pipelineRecords.push({id,sourceSha256,entryPoint:desc.compute.entryPoint,constants:desc.compute.constants??{}});
+            pipelineLabels.set(pipeline,id);return pipeline;
+          };
           if (key === 'createShaderModule') return desc => {
             const hash = sha(desc.code);
             if (!moduleHashes.has(hash)) {
               moduleHashes.add(hash); const name = 'module-' + hash + '.wgsl';
               modules.push({ name, sha256: hash }); moduleWrites.push(save(name, desc.code));
             }
-            return d.createShaderModule(desc);
+            const module=d.createShaderModule(desc);moduleSources.set(module,hash);return module;
           };
           if (key === 'createTexture' || key === 'createBuffer') return desc => {
             counts[key === 'createTexture' ? 'textures' : 'buffers']++;
@@ -178,6 +190,7 @@ async function run(dawn, output, root) {
         const setting={mode:2,pose:1};
         for(const owner of owners){await prepareSetting(owner,setting);for(let i=0;i<12;i++)await draw(owner,setting);}
         await Promise.all(moduleWrites);
+        if(pipelineProfile)await save('profile-pipelines.json',pipelineRecords);
         await save('profile-ready.json',{pid:process.pid,setting,scope:'Instrumented diagnostic only; no ordinary cost acceptance'});
         const stop=performance.now()+20000,start=samples.length;
         while(performance.now()<stop)for(const owner of owners)await draw(owner,setting);

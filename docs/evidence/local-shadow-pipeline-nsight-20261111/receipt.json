@@ -1,0 +1,157 @@
+{
+  "trace": {
+    "name": "node_2026_11_11_19_34_57.ngfx-gputrace",
+    "bytes": 45081706,
+    "sha256": "e8b509e9f6824aeb25021a335eb1ddf634c6632edc70d9957be948cbb26ae1d7"
+  },
+  "result": {
+    "roles": {
+      "reference": {
+        "prepare": {
+          "id": "p8",
+          "sourceSha256": "9668b247bb1c6ff6f737ae56d948e86f9e7599012ea9f791952e963bfebd9b20",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.21598933333333334,
+          "l1texScoreboardUnweightedMean": 6.099980833333333
+        },
+        "expand": {
+          "id": "p10",
+          "sourceSha256": "37409dae73a6959dd7eeb7445c5f875ea3da9e7e6c732c81a6a3bc8536f4f93c",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.22545599999999996,
+          "l1texScoreboardUnweightedMean": 6.515225416666666
+        },
+        "local": {
+          "id": "p12",
+          "sourceSha256": "53ebd4d8b5f294a94effa02098205ab6501ae3c1e0b1d9ee9f886d4e6dcfc0d1",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.6658880000000001,
+          "l1texScoreboardUnweightedMean": 5.273331250000001
+        },
+        "solar": {
+          "id": "p14",
+          "sourceSha256": "cefc1f1d5835543173fff12b5234f2d04df4686068ca1edc0edbbd418021f3d4",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.126864,
+          "l1texScoreboardUnweightedMean": 5.878354999999999
+        },
+        "compose": {
+          "id": "p15",
+          "sourceSha256": "c409a526442e6632425ec29bd9bc896191fdba2829f3c7fbaaddedbeb111c7fc",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.18234133333333333,
+          "l1texScoreboardUnweightedMean": 6.091925833333332
+        }
+      },
+      "candidate": {
+        "prepare": {
+          "id": "p8",
+          "sourceSha256": "9668b247bb1c6ff6f737ae56d948e86f9e7599012ea9f791952e963bfebd9b20",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.21525866666666663,
+          "l1texScoreboardUnweightedMean": 6.136094166666667
+        },
+        "expand": {
+          "id": "p10",
+          "sourceSha256": "37409dae73a6959dd7eeb7445c5f875ea3da9e7e6c732c81a6a3bc8536f4f93c",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.22323733333333332,
+          "l1texScoreboardUnweightedMean": 7.243182499999999
+        },
+        "local": {
+          "id": "p23",
+          "sourceSha256": "7f789b3e8aa490ad85ea788878ad58dc3118b6c50da12da4da2f2554391cf454",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.6747039999999999,
+          "l1texScoreboardUnweightedMean": 5.499907916666667
+        },
+        "solar": {
+          "id": "p14",
+          "sourceSha256": "cefc1f1d5835543173fff12b5234f2d04df4686068ca1edc0edbbd418021f3d4",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.12921066666666664,
+          "l1texScoreboardUnweightedMean": 6.019101666666665
+        },
+        "compose": {
+          "id": "p15",
+          "sourceSha256": "c409a526442e6632425ec29bd9bc896191fdba2829f3c7fbaaddedbeb111c7fc",
+          "records": 24,
+          "instrumentedChildMsPerFrame": 0.1819733333333333,
+          "l1texScoreboardUnweightedMean": 6.281338333333333
+        }
+      }
+    },
+    "parent": {
+      "roles": {
+        "reference": {
+          "records": 6,
+          "meanInstrumentedRangeMs": 1.4165383333333335,
+          "metrics": {
+            "sm": {
+              "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+              "unweightedMean": 15.710833333333333,
+              "min": 15.3097,
+              "max": 16.0004
+            },
+            "dram": {
+              "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+              "unweightedMean": 29.687133333333335,
+              "min": 29.1412,
+              "max": 31.6784
+            },
+            "l1texScoreboard": {
+              "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed",
+              "unweightedMean": 5.708283333333334,
+              "min": 5.63996,
+              "max": 5.79315
+            },
+            "noInstruction": {
+              "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed",
+              "unweightedMean": 0.30922016666666663,
+              "min": 0.293719,
+              "max": 0.320111
+            }
+          }
+        },
+        "candidate": {
+          "records": 6,
+          "meanInstrumentedRangeMs": 1.4243833333333333,
+          "metrics": {
+            "sm": {
+              "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+              "unweightedMean": 15.355699999999999,
+              "min": 14.8204,
+              "max": 15.838
+            },
+            "dram": {
+              "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+              "unweightedMean": 29.76846666666667,
+              "min": 28.7722,
+              "max": 31.5514
+            },
+            "l1texScoreboard": {
+              "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed",
+              "unweightedMean": 5.975931666666667,
+              "min": 5.84485,
+              "max": 6.18446
+            },
+            "noInstruction": {
+              "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed",
+              "unweightedMean": 0.2586218333333333,
+              "min": 0.242242,
+              "max": 0.267488
+            }
+          }
+        }
+      },
+      "regimeRecords": 648,
+      "eventRecords": 648,
+      "scope": "Short instrumented mode2/pose1 capture only; not uninstrumented P95/FPS or causal source attribution",
+      "units": "sm/dram:percent sustained peak; scoreboard/noInstruction:sampled warps per elapsed cycle, not percent/time share",
+      "targetCompletion": "Nsight terminates its target after capture; no final RHI cleanup/frame acceptance report",
+      "performanceAccepted": false
+    },
+    "performanceAccepted": false,
+    "limits": "Instrumented per-stage attribution, not source-PC/SASS/register/occupancy causality or uninstrumented P95 acceptance; do not sum parent and child ranges"
+  }
+}

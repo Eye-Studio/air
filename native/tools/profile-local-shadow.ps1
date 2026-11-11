@@ -1,7 +1,8 @@
 param(
     [Parameter(Mandatory=$true)][string]$SourceRoot,
     [Parameter(Mandatory=$true)][string]$DawnModule,
-    [Parameter(Mandatory=$true)][string]$OutputDirectory
+    [Parameter(Mandatory=$true)][string]$OutputDirectory,
+    [switch]$PipelineLabels
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'owned-profiler-job.ps1')
@@ -20,9 +21,11 @@ $trace=Join-Path $output 'trace';$null=New-Item -ItemType Directory -Path $trace
 $node=(Get-Command node -CommandType Application | Select-Object -First 1).Source
 $ngfx=(Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Graphics 2026.3.1/host/windows-desktop-nomad-x64/ngfx.exe').ProviderPath
 $targetArgs=@((Join-Path $repo 'tools/local-shadow-method-rhi-gpu.mjs'),$dawn,(Join-Path $output 'probe'),$root,'child')
+$profileEnv='AIR_LOCAL_SHADOW_PROFILE=1'
+if($PipelineLabels){$profileEnv+='; AIR_LOCAL_SHADOW_PIPELINE_LABELS=1'}
 $arguments=@('--activity','GPU Trace Profiler','--exe',$node,'--dir',$repo,
   '--args',(($targetArgs | ForEach-Object { [AirOwnedProfilerJob]::Quote($_) }) -join ' '),
-  '--env','AIR_LOCAL_SHADOW_PROFILE=1','--output-dir',$trace,'--no-timeout',
+  '--env',$profileEnv,'--output-dir',$trace,'--no-timeout',
   '--start-after-ms','15000','--limit-to-submits','12','--max-duration-ms','100','--trace-timeout','60',
   '--architecture','Ampere GA10x','--metric-set-name','Top-Level Triage',
   '--real-time-shader-profiler','--pc-samples-per-pm-interval-per-sm','4096',
@@ -68,6 +71,7 @@ finally{
 $report=[pscustomobject]@{profilerExit=$code;failure=$failure;seconds=$timer.Elapsed.TotalSeconds;cleanupErrors=@($cleanup);
   clockPolicy='unaltered';arguments=$arguments;markerRuntime=$runtime;targetModules=$targetModules;
   outputCapPolicy='256MiB polled every500ms, not filesystem quota';performanceAccepted=$false;sourceAccepted=$false}
+$report | Add-Member -NotePropertyName pipelineLabels -NotePropertyValue ([bool]$PipelineLabels)
 $report | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $output 'guard.json') -Encoding utf8
 $report | ConvertTo-Json -Depth 6
 if($failure -or $cleanup.Count -or $code -ne 0){exit 1}

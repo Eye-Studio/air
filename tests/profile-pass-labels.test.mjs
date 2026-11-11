@@ -18,3 +18,13 @@ test('profile ranges close on begin failure and on pass end failure',()=>{
     assert.deepEqual(calls,['push','pop']);
   }
 });
+
+test('optional pipeline ranges map actual objects and close before pipeline changes and pass end',()=>{
+  const calls=[],a={},b={},pass={
+    setPipeline(p){calls.push(p===a?'set-a':'set-b');},pushDebugGroup(s){calls.push(s);},popDebugGroup(){calls.push('inner-pop');},end(){calls.push('end');}},
+    encoder={pushDebugGroup(s){calls.push(s);},popDebugGroup(){calls.push('outer-pop');},beginComputePass(){return pass;}};
+  const p=profilePassLabels(encoder,'candidate',v=>v===a?'p1':v===b?'p2':null).beginComputePass({label:'specular'});
+  p.setPipeline(a);p.setPipeline(b);p.end();
+  assert.deepEqual(calls,['AirLocalProfile/candidate/specular','set-a','AirLocalPipeline/candidate/p1','inner-pop',
+    'set-b','AirLocalPipeline/candidate/p2','inner-pop','end','outer-pop']);
+});

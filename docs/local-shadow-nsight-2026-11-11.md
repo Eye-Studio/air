@@ -61,3 +61,60 @@ Reproduce the diagnostic ONLY if a new question needs it:
 native/tools/profile-local-shadow.ps1 with SourceRoot, DawnModule and a fresh
 OutputDirectory. Do not replay this successful capture merely to seek nicer
 numbers. Candidate/default/production remain unchanged; full goal stays active.
+
+## Pipeline-Level Follow-Up Protocol
+
+Computer Use could not expose an Nsight window after one hidden launch and one
+supported launch/reselection. Both owned UI processes were closed by exact PID;
+no browser/security/desktop automation fallback or guessed handles used. This
+does not block CLI diagnostics or justify a blind shader change.
+
+New PipelineLabels diagnostic adds nested pass-encoder ranges for each ACTUAL
+compute pipeline object. Device creation records pipeline id -> exact shader
+SHA/entrypoint/constants, and saves that mapping before readiness/capture.
+The data is not inferred from an empty pipeline.label. Shader/source/dispatch
+arithmetic stays identical. This answers which constituent Specular stage
+accounts for scoreboard samples; it is a changed instrumentation question,
+not a retry of the prior aggregate or uninstrumented P95 gate. Source-PC/SASS
+association may still be absent. Same capture/clock/ownership caps retained.
+
+## Actual Pipeline-Level Result
+
+Profiler22700/target10356 terminal0/25.606s, no guard/cleanup errors. Six outer
+Specular ranges/role and24child ranges per stage/role (fourtiles x sixframes).
+648ordered event/counter records join by exact full label; no positional guess
+without label validation. Pipeline manifest authenticates exact moduleSHA,
+entrypoint and constants. Entry body identifies prepare/expand/local/solar/
+compose; it does not claim source-PC/SASS mapping.
+
+| Child Stage | Reference ms/frame | Candidate ms/frame | Pipeline Objects |
+| --- | ---: | ---: | --- |
+| Prepare | .215989 | .215259 | Same p8 |
+| Expand | .225456 | .223237 | Same p10 |
+| Local lighting | .665888 | .674704 | p12 / p23 |
+| Solar | .126864 | .129211 | Same p14 |
+| Compose | .182341 | .181973 | Same p15 |
+
+These are instrumented child-duration sums divided by six frames, not ordinary
+frame times. Do not add parent and child durations. Local lighting is the largest
+individual constituent, not proof that its source caused prior P95 tails.
+Crucially SAME expand pipeline p10 has different scoreboard unweighted means
+6.51523 vs7.24318warps/cycle. Candidate/reference use distinct RHI buffers;
+cache/resource/context effects remain possible. This is not proof of a particular
+cause, but aggregate counters cannot be attributed solely to changed shader text.
+
+Next controlled QA should reuse ONE actual RHI and SAME physical resources,
+swapping only the two affected Direct/Specular local pipelines, preserving all
+methods/poses/ABBAAB84samples and the original exact-image/medianANDP95<=1.05
+gates. Prior two-owner failures stay failed, not waived. This improves causal
+control; it must not relax thresholds or narrow the states. No more unchanged
+captures are needed for this question.
+
+Archive624476B SHAb7424e96fbaaf53026ca09b81018d9fcb720ff51b4a32b78375e8fec48b806e2
+at docs/evidence/local-shadow-pipeline-nsight-20261111; local trace45081706B
+SHAe8b509e9f6824aeb25021a335eb1ddf634c6632edc70d9957be948cbb26ae1d7.
+Verifier checks both owner witnesses, loaded PIX/pid, actual module hashes,
+entry classification, unchanged-stage identity and exact event/counter labels.
+Negative source and ordering controls reject. No source-PC/register/occupancy
+or P95 acceptance, no default activation/deployment. Target auto-terminated as
+before; final RHI resource/image report is absent by design of this capture.

@@ -6,7 +6,22 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/build/test/worker jobs. Nsight profiler8268/target2404 TERMINAL0,
+No GPU/build/test jobs. Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 is implementing
+QA-only SAME-RHI pipeline swap in root tools/helpers/local-shadow-method-rhi-pair.mjs
+and its focused test, no GPU/Cargo/network/commit. Coordinator owns driver and
+integration. Preserve all methods/poses/ABBAAB84samples/exactimages/5%cost gates;
+do not waive prior failures. Next review helper then wire one-resource A/B.
+
+Pipeline-level22700/10356 terminal0/25.606s:648events/regimes,24child records per
+stage/role. Actual pipeline->moduleSHA/entry/constants map: same p8prepare,
+p10expand,p14solar,p15compose; only local differs p12/p23. Local is largest
+individual phase~.666/.675ms. SAMEp10 scoreboard6.515/7.243warps/cycle differs,
+so two-owner resource/cache/context confounds remain; not source causality.
+Archive624476B/b7424e96, localtrace45.08MB/e8b509e9. No unchanged capture.
+ComputerUse could not expose Nsight UI; ownedUI18440/13532 closed, no fallback
+or browser actions. No source-PC/SASS/register/occupancy proof. See hardware doc.
+
+Nsight profiler8268/target2404 TERMINAL0,
 26.320s; both absent, no guard errors. Captured actual method2pose1 both roles,
 6Specular ranges each/108events+regimes. Instrumented mean1.418448/1.418073ms;
 SM~15.4%,DRAM~30%, L1/TEX scoreboard5.73749/6.06985warps/cycle (NOTtime/%).

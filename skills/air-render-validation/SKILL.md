@@ -5,6 +5,15 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Pipeline-level local attribution: ../../docs/local-shadow-nsight-2026-11-11.md.
+22700/10356 captured648records/24children per stage/role. Actual object->shaderSHA
+mapping proves unchanged prepare/expand/solar/compose objects, local differs.
+SAME expand pipeline has scoreboard6.515/7.243, so distinct RHI buffers/cache/
+context remain confounds. Do not blame changed source or waive failed gates.
+Next same-RHI SAMEphysicalresource A/B, all original states/samples/5%gates;
+no unchanged hardware capture. Archiveb7424e96, localtracee8b509e9. UI target
+unavailable after bounded supported recovery; no guessed handles/browser action.
+
 Local fullRHI hardware: ../../docs/local-shadow-nsight-2026-11-11.md. Actual
 8268/2404 capture108events/regimes,6Specularranges/role/method2pose1. L1/TEX
 scoreboard5.73749/6.06985 sampledwarps/cycle, NOT%/time/occupancy. Similar

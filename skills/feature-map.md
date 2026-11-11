@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Nested pipeline attribution now qualifies648records with actual moduleSHA/
+entry/constants map: local lighting is largest constituent, unchanged expand
+pipeline also has counter drift. docs/local-shadow-nsight-2026-11-11.md,
+archiveb7424e96. Next samephysicalresource QA, not relaxed cost gates or another
+identical capture. No production/runtime improvement claimed.
+
 Execution attribution: docs/local-shadow-nsight-2026-11-11.md. QA-only
 profilePassLabels +profile-local-shadow.ps1 reuse exact shared owned-profiler-job
 guard. Actual108records/both roles; scoreboard indicates memory-latency/scheduling
