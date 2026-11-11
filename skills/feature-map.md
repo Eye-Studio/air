@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Shared height-envelope foundation: engine/world/height-envelope.mjs immutable
+minmaxpyramid +32corner weightedcomposition; planet-height-envelope.mjs maps
+v1singlefine/v3/v4packetcomponents and polar endpoints.18tests including actual
+capturedv4grids; docs/planet-height-envelope-2026-11-11.md. gpuCertified=false,
+no runtime registration. Next WGSLrounding enclosure and geographicraydomains,
+then actual273ray GPUfixture. Do not treat F64bounds as shadercertificates.
+
 Actual relief ray samples: atmosphere-query-samples.mjs QAlogger, recordABI128B
 and deterministic273actualrays; tools/atmosphere-query-replay-gpu.mjs isolates
 samequery with capturedUBO/fullv4field. docs/atmosphere-query-samples-2026-11-11.md

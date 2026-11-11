@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Height-envelope CPU foundation: ../../docs/planet-height-envelope-2026-11-11.md.
+engine/world/height-envelope.mjs owns immutable minmaxpyramids; rectanglebounds
+wrapX/clampY explicitly and include caller-supplied bilinearneighbors. Packet
+bridge models v1singlefine/v3/v4 with v1parents; v2dualfine rejected.18tests
+include actualv4grids. Composition includes A+C-P, NOT convex minmax. Defaults
+never disable activefields. gpuCertified=false until WGSLerror+raydomains are
+enclosed. No GPU/frame/FPS acceptance or native integration follows.
+
 Delivered v4grazing-ray proof now supersedes old noon timings:
 ../../docs/atmosphere-query-samples-2026-11-11.md.273actualrays go1..2km of275km
 then return miss at1024limit; no stalls/retries. Existing miss is not completed

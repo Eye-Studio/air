@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Composed-height foundation: ../../docs/planet-height-envelope-2026-11-11.md.
+Referenceintervals include P+a(A-P)+b(C-P) all32corners, outwardF32 endpoints;
+this is NOT roundedWGSL admission. Counterexample P=2^-13,A=8192,C=-8192,
+a=b=1 has reference -2^-13 but F32can yield0. Keep gpuCertified=false until
+arithmetic/segment certificates and actualGPU/positive-hit gates. No raypruning
+registration yet; singlefine parent supported, dualfine rejected explicitly.
+
 Actual-ray fixture: ../../docs/atmosphere-query-samples-2026-11-11.md/archivea1f9e060.
 273loggedSunqueries ALLiterationLimit, forwardprogress1..2km of275km, no
 retries/stalls. RTXstandalone20452 exactALL128Brecords/UBO/results,4.12swall,

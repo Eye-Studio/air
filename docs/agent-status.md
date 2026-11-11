@@ -3,8 +3,18 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made concrete progress: actual terrain-ray capture and
-standalone GPU replay, not a production FPS fix.
+Previous continuation made concrete progress: shared CPU height-envelope
+pyramids and realv4 packet composition, NOT production FPS/GPU acceleration.
+
+Read [height foundation](planet-height-envelope-2026-11-11.md): immutable copied
+min/max pyramids, wrapped/clamped integer rectangles,32corner P+a(A-P)+b(C-P)
+composition and explicit tight weights. Actual capturedv4 grids tested.
+18focused tests PASS. v1 singlefine supported; standalone/embedded v2 dualfine
+REJECTED. All active fields default fullweights; missing rectangles reject.
+gpuCertified=false: F64reference bounds alone do NOT cover rounded WGSL.
+Next arithmetic-error enclosure + geographic segment/weight coverage, then GPU
+hierarchy using273ray fixture below. Do not activate mathematical envelopes as
+physical ray certificates or repeat fullscene startup for query-only tests.
 
 Read [actual-ray evidence](atmosphere-query-samples-2026-11-11.md) first.
 Corrected sample8268/session48272 TERMINAL0/320.590s: HDR exact;273 actual
