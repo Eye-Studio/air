@@ -1,0 +1,177 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {createLocalShadowMethodRhiPair} from '../tools/helpers/local-shadow-method-rhi-pair.mjs';
+
+function fixture({driverError = null, popError = null, validation = null, diagnostics = [], hook = false,
+  moduleError = null, infoError = null, saveError = null} = {}) {
+  const saved = new Map(), compiled = [], modules = [], events = [], calls = [], specialized = [];
+  const helper = createLocalShadowMethodRhiPair({save: async (name, value) => {
+    if (saveError && name.endsWith('-diagnostics.json')) throw saveError;
+    saved.set(name, value);
+  },
+    specialize(code, method, entry) {specialized.push({code, method, entry}); return code + `\n// method ${method}`;}});
+  const raw = {
+    pushErrorScope(kind) {events.push(['push', kind]);},
+    async popErrorScope() {events.push(['pop']); if (popError) throw popError; return validation;},
+    createShaderModule(descriptor) {
+      if (moduleError) throw moduleError;
+      const module = {descriptor, async getCompilationInfo() {if (infoError) throw infoError; return {messages: diagnostics};}};
+      modules.push(module); if (hook) helper.module(module, descriptor); return module;
+    },
+    async createComputePipelineAsync(descriptor) {
+      if (driverError) throw driverError;
+      const pipeline = {descriptor}; compiled.push(pipeline); if (hook) helper.pipeline(pipeline, descriptor); return pipeline;
+    },
+  };
+  const device = new Proxy(raw, {get(target, key) {
+    assert.ok(key in target, `Unexpected device operation/allocation: ${String(key)}`); return target[key];
+  }});
+  const pass = {sentinel: {}, get token() {assert.equal(this, pass); return this.sentinel;},
+    setPipeline(...args) {assert.equal(this, pass); calls.push(['setPipeline', ...args]); return 'pipeline-result';},
+    setBindGroup(...args) {assert.equal(this, pass); calls.push(['setBindGroup', ...args]); return 'group-result';},
+    dispatchWorkgroups(...args) {assert.equal(this, pass); calls.push(['dispatch', ...args]); return 'dispatch-result';},
+    end(...args) {assert.equal(this, pass); calls.push(['end', ...args]); return 'end-result';}};
+  const encoder = {sentinel: {}, get token() {assert.equal(this, encoder); return this.sentinel;},
+    beginComputePass(...args) {assert.equal(this, encoder); calls.push(['begin', ...args]); return pass;},
+    finish(...args) {assert.equal(this, encoder); calls.push(['finish', ...args]); return 'command-buffer';},
+    copyBufferToBuffer(...args) {assert.equal(this, encoder); calls.push(['copy', ...args]); return 'copy-result';}};
+  const add = (entry = 'directMain', code = 'fn shadeLocalInternal() {}') => {
+    const module = {}, moduleDescriptor = {code, label: 'actual module', compilationHints: []};
+    helper.module(module, moduleDescriptor);
+    const descriptor = {label: 'actual pipeline', layout: {}, compute: {module, entryPoint: entry, constants: {SAMPLES: 4}}, other: 'retained'};
+    const pipeline = {}; helper.pipeline(pipeline, descriptor); return {pipeline, descriptor, moduleDescriptor};
+  };
+  return {helper, device, saved, compiled, modules, events, calls, specialized, encoder, pass, add};
+}
+
+test('exact source/layout/constants provenance, all affected swaps and unchanged pipeline identity', async () => {
+  const f = fixture({hook: true}), direct = f.add(), specular = f.add('specularMain');
+  const trace = f.add('traceMain'), expand = f.add('specularMain', 'fn expandOnly() {}');
+  assert.throws(() => f.helper.selectFrameVariant('candidate', 3), /preparation/);
+  await f.helper.prepare(f.device);
+  assert.equal(f.compiled.length, 8); assert.equal(f.helper.getStatus().affectedPipelines, 2);
+  for (const [index, original] of [direct, specular].entries()) {
+    for (const candidate of f.compiled.slice(index * 4, index * 4 + 4)) {
+      assert.equal(candidate.descriptor.layout, original.descriptor.layout);
+      assert.deepEqual(candidate.descriptor.compute.constants, {SAMPLES: 4});
+      assert.deepEqual({...candidate.descriptor, compute: {...candidate.descriptor.compute, module: original.descriptor.compute.module}}, original.descriptor);
+      assert.equal(candidate.descriptor.compute.module.descriptor.compilationHints, original.moduleDescriptor.compilationHints);
+    }
+  }
+  const proxy = f.helper.interceptEncoder(f.encoder);
+  for (const role of ['reference', 'candidate']) {
+    f.helper.selectFrameVariant(role, 3);
+    const pass = proxy.beginComputePass({label: 'existing-pass'});
+    for (const p of [direct, specular, trace, expand]) assert.equal(pass.setPipeline(p.pipeline), 'pipeline-result');
+  }
+  assert.deepEqual(f.calls.filter(c => c[0] === 'setPipeline').map(c => c[1]),
+    [direct.pipeline, specular.pipeline, trace.pipeline, expand.pipeline, f.compiled[0], f.compiled[4], trace.pipeline, expand.pipeline]);
+  const report = f.helper.getReport();
+  assert.equal(report.defaultActivated, false); assert.match(report.scope, /QA-only/);
+  assert.equal(report.pipelines.length, 2);
+  for (const row of report.pipelines) {
+    assert.deepEqual(row.constants, {SAMPLES: 4});
+    for (const alt of row.alternatives) {
+      assert.equal(alt.sha256, createHash('sha256').update(f.saved.get(alt.sourceFile)).digest('hex'));
+      assert.deepEqual(f.saved.get(alt.diagnosticsFile), []);
+    }
+  }
+  report.pipelines.length = 0; assert.equal(f.helper.getReport().pipelines.length, 2);
+  assert.ok(f.saved.has('local-shadow-pair-pipelines.json'));
+  assert.throws(() => f.add('directMain'), /after preparation/);
+  assert.equal(f.helper.getStatus().state, 'error');
+});
+
+test('F32 buckets deduplicate compilation and exact 2.5 never selects analytic line bucket', async () => {
+  const f = fixture(), original = f.add();
+  await f.helper.prepare(f.device, [2, 2.49, 2.5, 2.5 + 1e-9, 3]);
+  assert.equal(f.compiled.length, 3);
+  const pass = f.helper.interceptEncoder(f.encoder).beginComputePass();
+  for (const [method, expected] of [[2.1, 0], [2.5, 1], [2.5 + 1e-9, 1], [2.500001, 2], [3, 2]]) {
+    f.helper.selectFrameVariant('candidate', method); pass.setPipeline(original.pipeline);
+    assert.equal(f.calls.at(-1)[1], f.compiled[expected]);
+  }
+  for (const method of [0, 1, NaN, Infinity, -1, 3.1, '3', null, undefined])
+    assert.throws(() => f.helper.selectFrameVariant('reference', method));
+  assert.throws(() => f.helper.selectFrameVariant('canonical', 3), /Unknown/);
+  const boundaries = fixture(); boundaries.add();
+  await boundaries.helper.prepare(boundaries.device, [0, .5 - 1e-9, .5, 1.5, 1.500001, 2.499999, 2.5, 2.500001]);
+  assert.equal(boundaries.compiled.length, 5);
+  assert.deepEqual(boundaries.helper.getStatus().methods, [0, .5, Math.fround(1.500001), 2.5, Math.fround(2.500001)]);
+});
+
+test('proxy changes only setPipeline: receiver, arguments, return values and dispatch count stay exact', async () => {
+  const f = fixture(), original = f.add(); await f.helper.prepare(f.device, [3]);
+  assert.deepEqual(f.calls, [], 'preparation does not encode or dispatch');
+  f.helper.selectFrameVariant('candidate', 3);
+  const encoder = f.helper.interceptEncoder(f.encoder), descriptor = {}, extra = {}, group = {}, offsets = new Uint32Array([256]);
+  assert.equal(encoder.token, f.encoder.sentinel);
+  const pass = encoder.beginComputePass(descriptor, extra); assert.equal(pass.token, f.pass.sentinel);
+  pass.setPipeline(original.pipeline, extra);
+  assert.equal(pass.setBindGroup(2, group, offsets, 0, 1), 'group-result');
+  assert.equal(pass.dispatchWorkgroups(2, 3, 4), 'dispatch-result');
+  assert.equal(pass.end(extra), 'end-result');
+  assert.equal(encoder.copyBufferToBuffer(group, 0, extra, 256, 16), 'copy-result');
+  assert.equal(encoder.finish(descriptor), 'command-buffer');
+  assert.deepEqual(f.calls, [['begin', descriptor, extra], ['setPipeline', f.compiled[0], extra],
+    ['setBindGroup', 2, group, offsets, 0, 1], ['dispatch', 2, 3, 4], ['end', extra],
+    ['copy', group, 0, extra, 256, 16], ['finish', descriptor]]);
+});
+
+test('driver, shader and error-scope failures remain explicit, scopes pop, and no retries occur', async () => {
+  for (const options of [{driverError: Error('driver failed')}, {diagnostics: [{type: 'error', message: 'bad WGSL'}]},
+    {validation: {message: 'layout invalid'}}, {popError: Error('pop failed')},
+    {moduleError: Error('module failed')}, {infoError: Error('info failed')}, {saveError: Error('save failed')},
+    {driverError: Error('driver failed'), popError: Error('pop failed')}]) {
+    const f = fixture(options), original = f.add();
+    await assert.rejects(f.helper.prepare(f.device), /driver|diagnostics|layout|pop|module|info|save/);
+    assert.deepEqual(f.events, [['push', 'validation'], ['pop']]);
+    assert.equal(f.helper.getStatus().state, 'error'); assert.ok(f.helper.getStatus().error);
+    if (options.driverError && options.popError) assert.match(f.helper.getStatus().error, /driver failed.*pop failed/);
+    const before = f.events.length;
+    await assert.rejects(f.helper.prepare(f.device), /already attempted/); assert.equal(f.events.length, before);
+    assert.throws(() => f.helper.selectFrameVariant('candidate', 3));
+    assert.throws(() => f.helper.interceptEncoder(f.encoder).beginComputePass().setPipeline(original.pipeline));
+  }
+});
+
+test('partially prepared alternatives cannot be selected, and failure never publishes a subset', async () => {
+  const f = fixture(); f.add();
+  let release;
+  const hold = new Promise(resolve => {release = resolve;});
+  let attempts = 0;
+  const device = {...f.device, async createComputePipelineAsync(descriptor) {
+    attempts++;
+    if (attempts === 2) {await hold; throw Error('second method failed');}
+    return f.device.createComputePipelineAsync(descriptor);
+  }};
+  const pending = f.helper.prepare(device);
+  const rejected = assert.rejects(pending, /second method failed/);
+  for (let i = 0; i < 30 && attempts < 2; i++) await Promise.resolve();
+  assert.equal(attempts, 2); assert.equal(f.helper.getStatus().state, 'preparing');
+  assert.throws(() => f.helper.selectFrameVariant('candidate', 3), /preparation/);
+  release(); await rejected;
+  assert.equal(f.helper.getStatus().state, 'error'); assert.equal(f.compiled.length, 1);
+  assert.deepEqual(f.helper.getReport().pipelines, []);
+  assert.equal(f.saved.has('local-shadow-pair-pipelines.json'), false);
+  assert.equal(f.events.filter(e => e[0] === 'push').length, 2);
+  assert.equal(f.events.filter(e => e[0] === 'pop').length, 2);
+});
+
+test('missing source/affected stages/invalid methods reject without driver work; descriptor snapshots survive caller mutation', async () => {
+  const empty = fixture(); await assert.rejects(empty.helper.prepare(empty.device), /No affected/);
+  assert.deepEqual(empty.events, []);
+  const missing = fixture();
+  assert.throws(() => missing.helper.pipeline({}, {compute: {module: {}, entryPoint: 'directMain'}}), /provenance/);
+  for (const methods of [[], [NaN], ['3'], [4], null]) {
+    const f = fixture(); f.add(); await assert.rejects(f.helper.prepare(f.device, methods)); assert.deepEqual(f.events, []);
+  }
+  const f = fixture(), original = f.add();
+  original.descriptor.compute.constants.SAMPLES = 999;
+  original.descriptor.compute.entryPoint = 'mutated'; original.moduleDescriptor.code = 'mutated';
+  await f.helper.prepare(f.device, [3]);
+  assert.equal(f.specialized[0].code, 'fn shadeLocalInternal() {}');
+  assert.equal(f.compiled[0].descriptor.compute.entryPoint, 'directMain');
+  assert.deepEqual(f.compiled[0].descriptor.compute.constants, {SAMPLES: 4});
+});

@@ -1,0 +1,127 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+const sha = source => createHash('sha256').update(source).digest('hex');
+const scope = 'QA-only same-RHI pipeline swap; not runtime activation or performance acceptance';
+
+// Match EngineLocalShadowMethod.classify, including its two distinct 2.5 edges.
+function classify(method) {
+  assert.ok(typeof method === 'number' && Number.isFinite(method) && method >= 0 && method <= 3,
+    'Local shadow method requires a finite number in [0, 3]');
+  const value = Math.fround(method);
+  return {value, key: `${value < .5 ? 'hard' : value < 2.5 ? 'sampled4' : 'analytic'}/${value > 2.5 ? 'analytic' : value > 1.5 ? 'sampled3' : 'single'}`};
+}
+const asError = error => error instanceof Error ? error : Error(String(error));
+
+/** Swaps ONLY affected compute pipelines on the caller's existing RHI/resources. */
+export function createLocalShadowMethodRhiPair({save, specialize}) {
+  assert.equal(typeof save, 'function'); assert.equal(typeof specialize, 'function');
+  const modules = new WeakMap(), records = new Map(), internalDescriptors = new WeakSet();
+  let state = 'collecting', failure = null, selected = null, available = new Map(), mapping = [];
+  const status = () => ({scope, defaultActivated: false, state, error: failure?.message ?? null,
+    affectedPipelines: records.size, methods: [...available.values()], selected: selected ? {...selected} : null});
+  return {
+    module(module, descriptor) {
+      assert.equal(typeof descriptor.code, 'string', 'Actual shader source required');
+      const previous = modules.get(module);
+      if (previous) assert.equal(previous.code, descriptor.code, 'Shader module source changed');
+      modules.set(module, {...descriptor});
+    },
+    pipeline(pipeline, descriptor) {
+      if (internalDescriptors.has(descriptor)) return;
+      if (!['directMain', 'specularMain'].includes(descriptor.compute?.entryPoint)) return;
+      const module = modules.get(descriptor.compute.module);
+      assert.ok(module, 'Actual affected-entry shader provenance required');
+      if (!/\bfn\s+shadeLocalInternal\s*\(/.test(module.code)) return;
+      if (records.has(pipeline)) return;
+      if (state !== 'collecting') {
+        failure = Error('Affected pipeline appeared after preparation began'); state = 'error'; throw failure;
+      }
+      const compute = {...descriptor.compute};
+      if (compute.constants) compute.constants = Object.freeze({...compute.constants});
+      records.set(pipeline, {module, descriptor: {...descriptor, compute}, alternatives: new Map()});
+    },
+    async prepare(device, methods = [3, 0, 2, 2.5]) {
+      assert.equal(state, 'collecting', 'Preparation already attempted; no automatic retry');
+      state = 'preparing';
+      try {
+        assert.ok(records.size > 0, 'No affected local-light pipelines recorded');
+        assert.ok(Array.isArray(methods) && methods.length > 0, 'Methods required');
+        available = new Map();
+        for (const method of methods) { const choice = classify(method); if (!available.has(choice.key)) available.set(choice.key, choice.value); }
+        const result = [];
+        for (const [index, record] of [...records.values()].entries()) {
+          const prefix = `local-shadow-pair-${index}`, referenceFile = `${prefix}-reference.wgsl`;
+          await save(referenceFile, record.module.code);
+          const row = {index, entryPoint: record.descriptor.compute.entryPoint,
+            constants: {...record.descriptor.compute.constants},
+            referenceFile, referenceSha256: sha(record.module.code), alternatives: []};
+          for (const [bucket, method] of available) {
+            const code = specialize(record.module.code, method, row.entryPoint);
+            assert.equal(typeof code, 'string', 'Specializer must return WGSL source');
+            const sourceFile = `${prefix}-method-${method}.wgsl`, diagnosticsFile = `${prefix}-method-${method}-diagnostics.json`;
+            await save(sourceFile, code);
+            device.pushErrorScope('validation');
+            let error = null, pipeline;
+            try {
+              const module = device.createShaderModule({...record.module, code});
+              const messages = (await module.getCompilationInfo()).messages.map(m => ({type: m.type, message: m.message, lineNum: m.lineNum}));
+              await save(diagnosticsFile, messages);
+              assert.ok(!messages.some(m => m.type === 'error'), 'Specialized shader diagnostics contain errors');
+              const descriptor = {...record.descriptor, compute: {...record.descriptor.compute, module}};
+              internalDescriptors.add(descriptor);
+              pipeline = await device.createComputePipelineAsync(descriptor);
+            } catch (cause) { error = asError(cause); }
+            finally {
+              try {
+                const validation = await device.popErrorScope();
+                if (validation) throw Error(`Local shadow validation: ${validation.message}`);
+              } catch (cause) {
+                const cleanup = asError(cause);
+                error = error ? new AggregateError([error, cleanup], `${error.message}; error scope cleanup: ${cleanup.message}`) : cleanup;
+              }
+            }
+            if (error) throw error;
+            assert.equal(state, 'preparing', 'Affected pipeline collection changed during preparation');
+            record.alternatives.set(bucket, pipeline);
+            row.alternatives.push({method, bucket, sourceFile, diagnosticsFile, sha256: sha(code)});
+          }
+          result.push(row);
+        }
+        await save('local-shadow-pair-pipelines.json', {scope, defaultActivated: false, pipelines: result});
+        assert.equal(state, 'preparing'); mapping = result; state = 'ready';
+      } catch (cause) { failure = asError(cause); state = 'error'; throw failure; }
+    },
+    selectFrameVariant(variant, method) {
+      assert.equal(state, 'ready', 'Frame selection requires successful preparation');
+      assert.ok(['reference', 'candidate'].includes(variant), 'Unknown frame variant');
+      const choice = classify(method);
+      assert.ok(available.has(choice.key), `Method bucket not prepared: ${choice.key}`);
+      selected = {variant, method: choice.value, bucket: choice.key};
+    },
+    interceptEncoder(encoder) {
+      return new Proxy(encoder, {get(target, key) {
+        if (key === 'beginComputePass') return (...args) => {
+          const pass = target.beginComputePass(...args);
+          return new Proxy(pass, {get(p, name) {
+            if (name === 'setPipeline') return (pipeline, ...rest) => {
+              const record = records.get(pipeline);
+              if (record) {
+                assert.notEqual(state, 'error', failure?.message);
+                if (selected?.variant === 'candidate') {
+                  assert.equal(state, 'ready');
+                  pipeline = record.alternatives.get(selected.bucket);
+                  assert.ok(pipeline, 'Missing prepared local-shadow pipeline');
+                }
+              }
+              return p.setPipeline(pipeline, ...rest);
+            };
+            const value = Reflect.get(p, name, p); return typeof value === 'function' ? value.bind(p) : value;
+          }});
+        };
+        const value = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
+      }});
+    },
+    getStatus() { return Object.freeze(status()); },
+    getReport() { return {...status(), pipelines: structuredClone(mapping)}; },
+  };
+}

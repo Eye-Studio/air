@@ -6,11 +6,20 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No GPU/build/test jobs. Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 is implementing
-QA-only SAME-RHI pipeline swap in root tools/helpers/local-shadow-method-rhi-pair.mjs
-and its focused test, no GPU/Cargo/network/commit. Coordinator owns driver and
-integration. Preserve all methods/poses/ABBAAB84samples/exactimages/5%cost gates;
-do not waive prior failures. Next review helper then wire one-resource A/B.
+No GPU/build/test jobs. SAME-RHI10956/session34417 TERMINAL0/29.627s: one RHI/
+canvas/device,2affected pipelines x4alternatives,48RGBAexact/117released,
+all median<=1.01852 BUT method3pose1P95+9.375% and hard0pose0+13.51% FAIL.
+OFF/no unchanged retry; resource difference alone does NOT explain old tails.
+Archive5941327B/6f720038. See local-shadow-one-rhi-2026-11-11.md. Helper JS wasn't
+snapshotted inrun; future source capture fixed, old record not relabeled.
+Next genuine local-light traversal/data-access investigation, not another timing
+retry or threshold relaxation. Character BVH already has any-hit early exit;
+do NOT reimplement it assuming a closest-hit-only bug.
+
+Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 now READ-ONLY audits feasibility of
+aligned vec4 character BVH/node reads with exact existing byte ABI, including
+alignment/prefix/dummy/native/arrayLength invariants and prior rejected attempts.
+No edits/GPU/Cargo/network/commit. Check report before choosing a candidate.
 
 Pipeline-level22700/10356 terminal0/25.606s:648events/regimes,24child records per
 stage/role. Actual pipeline->moduleSHA/entry/constants map: same p8prepare,

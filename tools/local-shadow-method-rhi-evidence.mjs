@@ -20,22 +20,37 @@ export async function verifyLocalShadowRhi(directory) {
     const bytes=await file(name);assert.equal(bytes.length,pin.bytes);assert.equal(sha(bytes),pin.sha256);
   }
   const final=await json('final.json'),r=await json('report.json'),cleanup=await json('cleanup.json');
-  const allMethods=r.candidate==='combined-local-shadow-all-methods';
+  const sameRhi=r.candidate==='same-rhi-local-shadow-all-methods';
+  const allMethods=sameRhi||r.candidate==='combined-local-shadow-all-methods';
   const cases=(allMethods?[3,0,2,2.5]:[3]).flatMap(mode=>[0,1].map(pose=>({mode,pose})));
   assert.equal(final.passed,true);assert.deepEqual(final.errors,[]);assert.deepEqual(final.warnings,[]);
   assert.ok(allMethods||r.candidate==='combined-local-shadow-method3');assert.deepEqual(r.sequence,sequence);assert.deepEqual(r.cases,cases);
   assert.deepEqual(r.errors,[]);assert.deepEqual(r.warnings,[]);assert.equal(r.cache.pending,0);
-  assert.deepEqual(r.device,{physicalRequests:1,borrowedReturns:1,storageBuffers:8});
-  assert.equal(r.lease.physicalSameDevice,true);assert.equal(r.lease.sharedPipelineCache,true);
+  assert.deepEqual(r.device,{physicalRequests:1,borrowedReturns:sameRhi?0:1,storageBuffers:8});
+  if(sameRhi){
+    assert.equal(r.lease.acquisitions,1);assert.equal(r.lease.owners.reference.acquired,true);
+    assert.equal(r.lease.owners.candidate.attempted,false);
+    const shared=r.physicalResourceSharing;assert.equal(shared.rhiIdentity,true);assert.equal(shared.canvasIdentity,true);assert.equal(shared.rhiCreations,1);
+    assert.equal(shared.pair.state,'ready');assert.equal(shared.pair.defaultActivated,false);assert.equal(shared.pair.affectedPipelines,2);
+    assert.deepEqual(shared.pair.methods,[3,0,2,2.5]);
+    assert.deepEqual(shared.pair.pipelines.map(p=>p.entryPoint),['directMain','specularMain']);
+    for(const row of shared.pair.pipelines){
+      assert.equal(sha(await file(row.referenceFile)),row.referenceSha256);
+      assert.deepEqual(row.alternatives.map(a=>a.method),[3,0,2,2.5]);
+      for(const a of row.alternatives){assert.equal(sha(await file(a.sourceFile)),a.sha256);
+        assert.ok((await json(a.diagnosticsFile)).every(m=>m.type!=='error'));}
+    }
+  }else{assert.equal(r.lease.physicalSameDevice,true);assert.equal(r.lease.sharedPipelineCache,true);}
   assert.deepEqual(cleanup.failures,[]);assert.deepEqual(cleanup.errors,[]);assert.deepEqual(cleanup.warnings,[]);
   assert.equal(cleanup.budget.liveBytes,0);assert.deepEqual(cleanup.budget.live,[]);
-  assert.equal(cleanup.budget.created,cleanup.budget.destroyed);assert.equal(cleanup.lease.releases,2);
+  assert.equal(cleanup.budget.created,cleanup.budget.destroyed);assert.equal(cleanup.lease.releases,sameRhi?1:2);
   const metadata=await json('input-metadata.json');assert.equal(metadata.triangleCount,94800);assert.equal(metadata.poseCount,2);
   assert.notEqual(metadata.poses[0].packetSha256,metadata.poses[1].packetSha256);
   assert.equal(metadata.lineLightCount,2);assert.equal(metadata.boxCount,8);
   assert.equal(r.methodStatuses.find(s=>s.name==='reference').status.state,'disabled');
   const lastMethod=cases.at(-1).mode;
-  assert.deepEqual(r.methodStatuses.find(s=>s.name==='candidate').status,{requested:lastMethod,active:lastMethod,state:'ready',error:null});
+  assert.deepEqual(r.methodStatuses.find(s=>s.name==='candidate').status,sameRhi?{requested:null,active:null,state:'disabled',error:null}
+    :{requested:lastMethod,active:lastMethod,state:'ready',error:null});
   const codes=[];
   for(const row of r.modules){const b=await file(row.name);assert.equal(sha(b),row.sha256);codes.push(b.toString());}
   assert.ok(codes.some(s=>s.includes('fn directMain(')));assert.ok(codes.some(s=>s.includes('fn specularMain(')));
@@ -64,9 +79,9 @@ export async function verifyLocalShadowRhi(directory) {
   assert.equal(actor,r.witness.actorPixels);assert.ok(actor>100);assert.equal(shadow,r.witness.shadowPixels);assert.ok(shadow>0);
   const states=cases.map((setting,i)=>{const reference=summarize(all.reference[i]),candidate=summarize(all.candidate[i]);
     return{...setting,reference,candidate,medianRatio:candidate.medianMs/reference.medianMs,p95Ratio:candidate.p95Ms/reference.p95Ms};});
-  return{allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
+  return{sameRhi,allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
     performanceAccepted:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),
-    limits:`Frozen dry Lab ${allMethods?'methods3/0/2/2.5 with real transitions':'method3'} full-RHI only; not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance`};
+    limits:`Frozen dry Lab ${allMethods?'methods3/0/2/2.5':'method3'} full-RHI only; ${sameRhi?'QA pipeline swaps, not async bank transitions; ':''}not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance`};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href)
   console.log(JSON.stringify(await verifyLocalShadowRhi(process.argv[2]),null,2));

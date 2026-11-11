@@ -13,16 +13,20 @@ import { createRetainedPairLeaseHost } from './helpers/retained-pair-lease.mjs';
 import { createRetainedResourceBudget } from './helpers/retained-resource-budget.mjs';
 import { createLabCharacterRhiInput } from './helpers/lab-character-rhi-input.mjs';
 import { profilePassLabels } from './helpers/profile-pass-labels.mjs';
+import { createLocalShadowMethodRhiPair } from './helpers/local-shadow-method-rhi-pair.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const sequence = ['reference', 'candidate', 'candidate', 'reference', 'reference', 'candidate'];
 assert.ok(process.env.AIR_LOCAL_SHADOW_ALL_METHODS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_ALL_METHODS));
 assert.ok(process.env.AIR_LOCAL_SHADOW_PROFILE===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PROFILE));
 const profileRun=process.env.AIR_LOCAL_SHADOW_PROFILE==='1';
+assert.ok(process.env.AIR_LOCAL_SHADOW_ONE_RHI===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_ONE_RHI));
+const sameRhi=process.env.AIR_LOCAL_SHADOW_ONE_RHI==='1';
+assert.ok(!sameRhi||!profileRun,'Same-RHI cost comparison must be uninstrumented');
 assert.ok(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS));
 const pipelineProfile=process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS==='1';
 assert.ok(!pipelineProfile||profileRun,'Pipeline labels require profile mode');
-const allMethods=profileRun||process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
+const allMethods=sameRhi||profileRun||process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
 const cases = (allMethods?[3,0,2,2.5]:[3]).flatMap(mode => [0, 1].map(pose => ({ mode, pose })));
 
 async function run(dawn, output, root) {
@@ -36,7 +40,8 @@ async function run(dawn, output, root) {
   const drawStates = fixture.poses.map((_, index) => fixture.drawState(index));
   await save('input-metadata.json', fixture.metadata); await save('frame.json', fixture.frame); await save('view.json', fixture.view);
   for (const path of ['tools/local-shadow-method-rhi-gpu.mjs', 'tools/helpers/lab-character-rhi-input.mjs',
-    'tools/helpers/headless-local-textures.mjs', 'tools/helpers/character-visibility-reference.mjs'])
+    'tools/helpers/headless-local-textures.mjs', 'tools/helpers/character-visibility-reference.mjs',
+    'tools/helpers/local-shadow-method-rhi-pair.mjs'])
     await save('source-' + path.replaceAll('/', '__'), await readFile(new URL('../' + path, import.meta.url)));
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   await withDawnRuntime(api.create(['backend=d3d12',...(profileRun?['enable-dawn-features=use_user_defined_labels_in_backend']:[])]), async gpu => {
@@ -47,7 +52,7 @@ async function run(dawn, output, root) {
     const moduleHashes = new Set(), modules = [], moduleWrites = [];
     const moduleSources=new WeakMap(),pipelineLabels=new WeakMap(),pipelineRecords=[];
     const counts = { buffers: 0, textures: 0, externalUploads: 0 };
-    let rawDevice, device, descriptor, lease, cache, host, closing = false, failure;
+    let rawDevice, device, descriptor, lease, cache, host, closing = false, failure, localPair=null;
     let physicalRequests = 0, borrowedReturns = 0, submitted = 0, activeFlags = null;
     let profileRole='preparation';
     const port = { getPreferredCanvasFormat: () => 'rgba8unorm', async requestAdapter() {
@@ -65,15 +70,18 @@ async function run(dawn, output, root) {
         } });
         device = new Proxy(rawDevice, { get(d, key) {
           if (key === 'queue') return queue;
-          if (key === 'createCommandEncoder' && profileRun)
-            return descriptor=>profilePassLabels(d.createCommandEncoder(descriptor),profileRole,
-              pipelineProfile?pipeline=>pipelineLabels.get(pipeline)??null:null);
-          if (key === 'createComputePipelineAsync' && pipelineProfile) return async desc=>{
+          if (key === 'createCommandEncoder' && (profileRun||sameRhi))return descriptor=>{
+            let encoder=d.createCommandEncoder(descriptor);
+            if(profileRun)encoder=profilePassLabels(encoder,profileRole,pipelineProfile?pipeline=>pipelineLabels.get(pipeline)??null:null);
+            return localPair?localPair.interceptEncoder(encoder):encoder;
+          };
+          if (key === 'createComputePipelineAsync' && (pipelineProfile||sameRhi)) return async desc=>{
             const pipeline=await d.createComputePipelineAsync(desc),sourceSha256=moduleSources.get(desc.compute.module);
             assert.ok(sourceSha256,'Actual compute shader provenance required');
-            const id='p'+pipelineRecords.length;
-            pipelineRecords.push({id,sourceSha256,entryPoint:desc.compute.entryPoint,constants:desc.compute.constants??{}});
-            pipelineLabels.set(pipeline,id);return pipeline;
+            if(pipelineProfile){const id='p'+pipelineRecords.length;
+              pipelineRecords.push({id,sourceSha256,entryPoint:desc.compute.entryPoint,constants:desc.compute.constants??{}});
+              pipelineLabels.set(pipeline,id);}
+            localPair?.pipeline(pipeline,desc);return pipeline;
           };
           if (key === 'createShaderModule') return desc => {
             const hash = sha(desc.code);
@@ -81,7 +89,7 @@ async function run(dawn, output, root) {
               moduleHashes.add(hash); const name = 'module-' + hash + '.wgsl';
               modules.push({ name, sha256: hash }); moduleWrites.push(save(name, desc.code));
             }
-            const module=d.createShaderModule(desc);moduleSources.set(module,hash);return module;
+            const module=d.createShaderModule(desc);moduleSources.set(module,hash);localPair?.module(module,desc);return module;
           };
           if (key === 'createTexture' || key === 'createBuffer') return desc => {
             counts[key === 'createTexture' ? 'textures' : 'buffers']++;
@@ -113,6 +121,7 @@ async function run(dawn, output, root) {
     };
     async function draw(owner, { mode = 3, pose = 0, actor = true, shadow = true, view = fixture.view } = {}) {
       profileRole=owner.name;
+      if(sameRhi&&localPair.getStatus().state==='ready')localPair.selectFrameVariant(owner.name,mode);
       const frame = { ...fixture.frame, shadowMethod: mode, renderWidth: view.resolutionWidth, renderHeight: view.resolutionHeight };
       const packet = { ...fixture.packet, characterShadowBvh: shadow ? fixture.poses[pose].packet : null };
       const before = { ...counts }, start = performance.now();
@@ -134,6 +143,7 @@ async function run(dawn, output, root) {
       } finally { read.destroy(); }
     }
     async function prepareSetting(owner,setting){
+      if(sameRhi)return;
       if(!allMethods||owner.name!=='candidate')return;
       await draw(owner,setting);
       const deadline=performance.now()+180000;
@@ -154,11 +164,12 @@ async function run(dawn, output, root) {
         performance, URLSearchParams, AbortController, URL, Blob, Response, setTimeout, clearTimeout,
         location: { search: '?framePerf=1&gpuPassPerf=1', hostname: 'localhost' } } });
       host.window.EngineFramePerf = { setGpuTimingCapability() {}, noteGpuSample(value) { samples.push(value); } };
+      if(sameRhi)localPair=createLocalShadowMethodRhiPair({save,specialize:(...args)=>host.window.EngineLocalShadowMethod.specialize(...args)});
       cache = host.window.EngineWebGPUPipelineCache.create();
       lease = createRetainedPairLeaseHost({ factory: host.window.EngineWebGPUDeviceSession, cache });
       host.window.EngineWebGPUDeviceSession = lease;
       await save('renderer-sources.json', host.provenance);
-      for (const name of ['reference', 'candidate']) {
+      for (const name of sameRhi?['reference']:['reference', 'candidate']) {
         lease.select(name); const surface = canvas(name);
         const rhi = await host.create(surface, { maxSpheres: 32, primaryTransmission: false, primaryWater: false,
           worldGeometry: false, orbitalGeometry: false, globalRelief: false, cloudTransport: false,
@@ -174,7 +185,7 @@ async function run(dawn, output, root) {
         owner.ready = { core: rhi.getCoreCompilationStatus(), reflection: rhi.getReflectionCompilationStatus(), timing: rhi.getFrameGpuTimingStatus() };
         assert.equal(owner.ready.core.state, 'ready'); assert.equal(owner.ready.reflection.base, 'ready'); assert.equal(owner.ready.timing.available, true);
       }
-      lease.assertSharedDevice(); assert.equal(physicalRequests, 1); assert.equal(borrowedReturns, 1);
+      if(!sameRhi)lease.assertSharedDevice();assert.equal(physicalRequests,1);assert.equal(borrowedReturns,sameRhi?0:1);
       await Promise.all(moduleWrites);
       assert.equal(cache.snapshot(device).pending, 0); assert.deepEqual(warnings, []);
       await draw(owners[0]); const on = await capture(owners[0], 'actor-on');
@@ -184,6 +195,11 @@ async function run(dawn, output, root) {
         if (a[p] !== b[p] || a[p + 1] !== b[p + 1] || a[p + 2] !== b[p + 2]) count++; return count; };
       const witness = { actorPixels: difference(on, off), shadowPixels: difference(on, noShadow) };
       assert.ok(witness.actorPixels > 100); assert.ok(witness.shadowPixels > 0);
+      if(sameRhi){
+        await localPair.prepare(device,[3,0,2,2.5]);
+        assert.equal(localPair.getStatus().affectedPipelines,2);
+        owners.push({...owners[0],name:'candidate'});
+      }
       await draw(owners[1]); await Promise.all(moduleWrites);
       assert.equal(cache.snapshot(device).pending,0,'Finish candidate warmup before paired timing');
       if(profileRun){
@@ -216,16 +232,18 @@ async function run(dawn, output, root) {
         await writeFile(join(output, 'progress.json'), JSON.stringify({ phase: 'measuring', cohorts: cohorts.length, errors, warnings }));
       }
       await save('report.json', { schema: 1, diagnosticOnly: true, sequence, cases, cohorts, witness, events, errors, warnings,
-        modules, candidate: allMethods?'combined-local-shadow-all-methods':'combined-local-shadow-method3',
+        modules, candidate: sameRhi?'same-rhi-local-shadow-all-methods':allMethods?'combined-local-shadow-all-methods':'combined-local-shadow-method3',
         device: { physicalRequests, borrowedReturns, storageBuffers: rawDevice.limits.maxStorageBuffersPerShaderStage },
         cache: cache.snapshot(device), lease: lease.snapshot(), budget: budget.snapshot(), assets: textures.snapshot(),
         methodStatuses: owners.map(owner => ({ name: owner.name, status: owner.rhi.getLocalShadowStatus() })),
+        physicalResourceSharing:sameRhi?{rhiIdentity:owners[0].rhi===owners[1].rhi,canvasIdentity:owners[0].canvas===owners[1].canvas,
+          rhiCreations:1,viewAndFrameInputs:'same fixture objects; only setting and shader variant vary',pair:localPair.getReport()}:null,
         scope: 'Frozen full Pro RHI method3 local-source specialization, actual lab assets and full raster/BVH astronaut; no browser RAF, wet, gameplay skinning/lifecycle, native or Rocket3FPS acceptance.' });
       assert.deepEqual(errors, []); assert.deepEqual(warnings, []);
     } catch (error) { failure = error; }
     finally {
       closing = true; const failures = [];
-      for (const owner of owners.reverse()) { try { await owner.rhi.dispose(); } catch (error) { failures.push(String(error)); } }
+      for (const owner of [...new Map(owners.map(o=>[o.rhi,o])).values()].reverse()) { try { await owner.rhi.dispose(); } catch (error) { failures.push(String(error)); } }
       await save('cleanup.json', { failures, lease: lease?.snapshot(), budget: budget.snapshot(), errors, warnings });
       if (budget.snapshot().liveBytes !== 0 && !failure) failure = Error('Owned RHI resources remain live after disposal');
       rawDevice?.destroy();

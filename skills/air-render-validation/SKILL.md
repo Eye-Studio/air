@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Same-RHI control: ../../docs/local-shadow-one-rhi-2026-11-11.md.10956 oneactual
+RHI/resource set,48RGBAexact/117released; method3pose1P95+9.375%,hard0pose0
++13.51% stillFAIL. OFF/no unchanged retry. Resource difference alone is not
+the cause; no more benchmark-text changes seekingpass. Archive6f720038. QA
+helper snapshot omitted inrun (compiledWGSL/mapping captured); future capture
+fixed without relabeling old evidence. Character BVH any-hit already exists.
+
 Pipeline-level local attribution: ../../docs/local-shadow-nsight-2026-11-11.md.
 22700/10356 captured648records/24children per stage/role. Actual object->shaderSHA
 mapping proves unchanged prepare/expand/solar/compose objects, local differs.

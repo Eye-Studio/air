@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Same-RHI pipeline-only QA control now executed:10956 all48RGBAexact/117released,
+twoP95gates stillFAIL. docs/local-shadow-one-rhi-2026-11-11.md/archive6f720038.
+No default promotion/retry; investigate actual traversal/data access instead.
+
 Nested pipeline attribution now qualifies648records with actual moduleSHA/
 entry/constants map: local lighting is largest constituent, unchanged expand
 pipeline also has counter drift. docs/local-shadow-nsight-2026-11-11.md,

@@ -1,0 +1,129 @@
+{
+  "sha256": "6f720038b90b3bb78e0dbd14d3e6afb20a06f8080b8f20e99cab75a9b923d644",
+  "bytes": 5941327,
+  "parents": [],
+  "result": {
+    "sameRhi": true,
+    "allMethods": true,
+    "imagesExact": true,
+    "actorPixels": 107969,
+    "shadowPixels": 135401,
+    "states": [
+      {
+        "mode": 3,
+        "pose": 0,
+        "reference": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.58752
+        },
+        "candidate": {
+          "medianMs": 4.063232,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 0.9841269841269842,
+        "p95Ratio": 0.9
+      },
+      {
+        "mode": 3,
+        "pose": 1,
+        "reference": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.194304
+        },
+        "candidate": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.58752
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.09375
+      },
+      {
+        "mode": 0,
+        "pose": 0,
+        "reference": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.424832
+        },
+        "candidate": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.752512
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.135135135135135
+      },
+      {
+        "mode": 0,
+        "pose": 1,
+        "reference": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.424832
+        },
+        "candidate": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.359296
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.972972972972973
+      },
+      {
+        "mode": 2,
+        "pose": 0,
+        "reference": {
+          "medianMs": 3.538944,
+          "p95Ms": 4.128768
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.60448
+        },
+        "medianRatio": 1.0185185185185186,
+        "p95Ratio": 0.873015873015873
+      },
+      {
+        "mode": 2,
+        "pose": 1,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.128768
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.194304
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.0158730158730158
+      },
+      {
+        "mode": 2.5,
+        "pose": 0,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.194304
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.997696
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.953125
+      },
+      {
+        "mode": 2.5,
+        "pose": 1,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.194304
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.997696
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.953125
+      }
+    ],
+    "resourcesReleased": 117,
+    "performanceAccepted": false,
+    "limits": "Frozen dry Lab methods3/0/2/2.5 full-RHI only; QA pipeline swaps, not async bank transitions; not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance"
+  }
+}
