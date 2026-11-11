@@ -8,6 +8,15 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
+- New Specular candidate REJECTED for default promotion. Purebuilder14911e1ec;
+  isolatedhostd448323 on codex/specular-local-shadow-queries. Local439ms/query
+  5.533s pipelineoperations;3idle+10activeRGBAexact, butanalytic3/2.75 fullframe
+  +28.79%/+26.97%. All3GPUowners terminal0; no unchangedretry or productionpush.
+  docs/rocket-specular-shadow-query-2026-11-11.md owns pinnedCAS/rawcomparisons.
+  Canonical sampled4line workload itself122.487ms; NOT proof ofuser3FPSsettings.
+  Candidate full3645/3566pass/79skip/0fail afterborrowedinputmounts; rootfocused19
+  pass inclNaga/evidence. Noownedjobs/workersremain. No frontend/nativebuild run.
+
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.
   No repeat deploy/tests. docs/rocket-preview-release-2026-11-11.md owns receipt.
@@ -42,9 +51,10 @@ source identities and failure. New helper centralizes parent/packet decoding.
 actual v3->v4 takes283.928s background preparation;8089oldsourceframes, no fallback,
 finalRGBAexact. [rocket-host-lifecycle-2026-11-11.md](rocket-host-lifecycle-2026-11-11.md):
 300real-data CPU steps, no reload/republication; exposurefallback6rays/no terrainscan.
-Do not repeat successful captures unchanged. Next heavy compiler decomposition/
-compatible pair fast paths or actual browser host attribution, not enabling the
-rejected preference or calling a startup preview a steady FPS fix.
+Do not repeat captures unchanged. New Specular split proves smallercompiler
+closures but failsframecost; reduceproducer/sampling/scratchcost or obtainactual
+browser host attribution. Do not enable eitherrejectedquery/pairpreference or
+call a startup preview a steady FPS fix. All original broad gates remain open.
 
 ## Operational Constraints
 

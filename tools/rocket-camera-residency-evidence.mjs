@@ -6,7 +6,9 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false) {
+function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false,specularQueries=false) {
+  if(specularQueries){assert.equal(settings.specularLocalShadowQueries,true);assert.equal(settings.diagnosticOnly,true);}
+  else assert.notEqual(settings.specularLocalShadowQueries,true,'Specular query diagnostic needs separate acceptance');
   assert.notEqual(settings.singlePreview,true,'Preview-only capture cannot qualify canonical frames');
   if(bootstrap)assert.equal(settings.pairBootstrap,true,'Explicit pair bootstrap required');
   else assert.notEqual(settings.pairBootstrap,true,'Progressive bootstrap needs its own preview and packet acceptance');
@@ -75,6 +77,10 @@ function validateCapture({fixture,settings,prepared,packet,owner,report,images,u
 export function validateRocketCameraResidency(input) { return validateCapture(input,false); }
 export function validateRocketCameraQueryCandidate(input) { return validateCapture(input,true); }
 export function validateRocketUiLightingCapture(input) { return validateCapture(input,false,true); }
+export function validateRocketSpecularShadowQueryCapture(input) {
+  return {...validateCapture(input,false,true,false,false,true),specularLocalShadowQueries:true,
+    limits:'Actual candidate RHI idle three-view result only; active emitter, browser FPS and promotion gates remain open.'};
+}
 
 /** Separate admission: never qualify a static initial pair as a migration. */
 export function validateRocketSourceMigrationCapture(input) {

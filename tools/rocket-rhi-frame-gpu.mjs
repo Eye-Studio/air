@@ -26,6 +26,10 @@ import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs'
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES),'Strict Specular query flag');
+  const specularLocalShadowQueries=process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES==='1';
+  assert.ok(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS),'Strict Specular light control flag');
+  const specularLightControls=process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS==='1';
   assert.ok(process.env.AIR_ROCKET_SINGLE_PREVIEW === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SINGLE_PREVIEW),'Strict single preview flag');
   const singlePreview=process.env.AIR_ROCKET_SINGLE_PREVIEW==='1';
   assert.ok(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL === undefined || ['0','1'].includes(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL),'Strict bootstrap actor control flag');
@@ -56,6 +60,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!specularLocalShadowQueries||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular query diagnostic requires isolated authored UI three-view workload');
+  assert.ok(!specularLightControls||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular light controls require isolated authored UI three-view workload');
   assert.ok(!singlePreview||uiLighting&&!pairBootstrap&&!sourceMigration,'Single preview uses ordinary actor source without bootstrap or migration');
   assert.ok(!pairBootstrap || uiLighting&&!sourceMigration,'Pair bootstrap requires authored UI lighting without source-bank migration');
   assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
@@ -214,6 +220,7 @@ async function run(dawn,destination,sourceRoot,origin){
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
     if(localShadowQueries)assert.equal(typeof host.window.EngineDirectShadowQueryBuilder?.createShadowQueryDirectTransport,'function');
+    if(specularLocalShadowQueries)assert.equal(typeof host.window.EngineSpecularShadowQueryBuilder?.createSpecularShadowQueryTransport,'function');
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
@@ -225,6 +232,8 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
+      ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
+      ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(singlePreview?{singlePreview:true}:{}),
       ...(pairBootstrap?{pairBootstrap:true}:{}),
       ...(bootstrapActorControl?{bootstrapActorControl:true}:{}),
@@ -242,6 +251,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(singlePreview?{progressiveCore:true,reliefSourceCapability:'single-point-v3'}:{}),
         ...(pairBootstrap?{progressiveCore:true,reliefSourcePolicy:'point-pair'}:{}),
         localShadowQueries,
+        ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
@@ -459,6 +469,32 @@ async function run(dawn,destination,sourceRoot,origin){
         if(traceCounters)await save('trace-counter-results.json',{schema:1,states:counterReadbacks,errors,diagnostics,
           scope:'Instrumented invocation counts with ordinary-image parity controls; NOT timing/FPS evidence.'});
       }
+      if(specularLightControls){
+        const m=fixture.scene.metadata,target=fixture.metadata.target;
+        const point=(e,h,n)=>target.map((v,k)=>v+m.east[k]*e+m.up[k]*h+m.north[k]*n);
+        input.packet.lineLightP0=new Float32Array(24);input.packet.lineLightP1=new Float32Array(24);
+        input.packet.lineLightMeta=new Float32Array(16);input.packet.lineLightColors=new Float32Array(24);
+        for(let i=0;i<8;i++){
+          const a=point((i%4-1.5)*30,30,Math.floor(i/4)*50-25);
+          input.packet.lineLightP0.set(a,i*3);input.packet.lineLightP1.set(a.map((v,k)=>v+m.east[k]*10),i*3);
+          input.packet.lineLightMeta.set([.2,20],i*2);input.packet.lineLightColors.set([1,.8,.55],i*3);
+        }
+        Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
+          playerLightColor:{r:1,g:.9,b:.75}});
+        const cases=[[8,0,25],[0,0,0],[4,0,25],[8,3,25],[0,3,25],[4,1,25],[8,0,25],
+          [4,2,0],[4,2.5,0],[4,2.75,0]],states=[];
+        const packet=Object.fromEntries(['lineLightP0','lineLightP1','lineLightMeta','lineLightColors'].map(k=>[k,[...input.packet[k]]]));
+        for(const [index,[lineCount,shadowMode,headlampIntensity]]of cases.entries()){
+          input.packet.lineLightCount=lineCount;input.frame.shadowMethod=shadowMode;input.frame.playerLightIntensity=headlampIntensity;
+          await awaitSamples();const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+          for(let i=0;i<40;i++)await draw(true,i>=12);
+          await awaitSamples();await capture('specular-light-'+index);
+          states.push({index,lineCount,shadowMode,headlampIntensity,view:{...input.view},gpu:samples.slice(start),
+            cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+        }
+        await save('specular-light-controls.json',{schema:1,diagnosticOnly:true,specularLocalShadowQueries,cases,packet,states,
+          errors,diagnostics,scope:'Frozen real pair-field Rocket controls, not browser FPS or all receiver acceptance.'});
+      }
       if(primaryPaired){
         const sequence=[false,true,true,false,false,true],cohorts=[];
         const [x,y,z]=input.mission.forward,cases=rocketViewSweep({...input.view},{x,y,z});
@@ -533,7 +569,7 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
       if(primaryTail){const header=await tailHook.readHeader();await save('tail-state.json',{header,stats:tailHook.stats});
         assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);assert.ok(tailHook.stats.encoded>0);}
-      await save('report.json',{passed:true,...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+      await save('report.json',{passed:true,...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));

@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Specular local-query candidate: ../../docs/rocket-specular-shadow-query-2026-11-11.md.
+DefaultOFF448B cached masks keep primitive shading arithmetic and leafflags;
+analytic line queries remain character-only. Idle3viewRGBAexact does not qualify
+active emitters. V1 localpipeline410ms still leavesquery75s; V2 sharedtailquery
+5.533s/local439ms. TenactiveimagesEXACT, butanalytic3/2.75 costs+28.79%/+26.97%:
+REJECT promotion. Canonical sampled4lines itself122ms; do not assumeuser3FPS
+uses thisworkload. No unchangedrerun or FPSclaim; reduceproducer/scratchcost next.
+
 Query write ownership: ../../docs/rocket-query-write-ownership-2026-11-11.md.
 Isolated40fbe4cbb removes full-record/sample clears; producer/reducer own all
 consumed values. Generated poison tests and actual NaN scratch preserve output.

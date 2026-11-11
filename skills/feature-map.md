@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Specular local-query decomposition: ray-specular-shadow-query-builder.js,
+isolated QA RHI448B records, optional emitter dispatchmask and separate evidence
+admission. docs/rocket-specular-shadow-query-2026-11-11.md records sharedtail
+5.533squery/439mslocal, tenEXACTactiveimages and+28.79%cost rejection. DefaultOFF;
+all3owners closed, no promotion or ordinary3FPSclaim.
+
 Rocket progressive startup: app shouldUseProgressiveCore ordinaryRocket route,
 existing specialized/adaptivefieldpolicy unchanged. Pairpreference REJECTED by
 canonicalactorfallbackcost despiteexactimages; optionalAPI remainsroot-only.

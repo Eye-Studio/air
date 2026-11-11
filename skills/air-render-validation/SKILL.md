@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Specular query evidence: ../../docs/rocket-specular-shadow-query-2026-11-11.md.
+Three completed owners, sharedtaillocal439ms/query5.533s, threeidle+tenactive
+RGBAexact. Canonical comparison still rejects+28.79%analyticframecost; sequential
+notABBAAB, not3FPSfix. SHA-pinnedparentCAS/rawsources/packets/sampledistributions
+and separatecandidateadmission retain failure; no unchangedretry/deploy.
+
 Actual source migration: ../../docs/rocket-source-migration-2026-11-11.md.
 OrdinaryRHI prepareGlobalRelief v3->v4 nowqualifies8089interimframes +commit,
 not initialpair. Oldsource remainsactive, final3viewRGBAexact vsinitialpair;

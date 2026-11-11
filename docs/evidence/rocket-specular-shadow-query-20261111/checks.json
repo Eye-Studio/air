@@ -1,0 +1,33 @@
+{
+  "candidate": "d448323",
+  "logs": [
+    {
+      "file": "full-tests-initial.log.gz",
+      "bytes": 116127,
+      "sha256": "f54cbb84ea63763d72bf4dc1b136eba98912dabd425be609c64f71b5a28ab09a",
+      "pass": 3564,
+      "fail": 2,
+      "skip": 79
+    },
+    {
+      "file": "full-tests-mounted.log.gz",
+      "bytes": 115323,
+      "sha256": "1250b02c4ba644c3c44e21d31d8f38d2ea4e9f123e8b79bb992edd54833155c4",
+      "pass": 3566,
+      "fail": 0,
+      "skip": 79
+    },
+    {
+      "file": "focused.log.gz",
+      "bytes": 1122,
+      "sha256": "e29b6027f8a30618f947bd50468887544505370044536e29aa9dc2adfb66453f",
+      "pass": 19,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "initialFailures": "Missing borrowed node_modules and existing imagery tiles in isolated checkout; connected junctions, targeted21 pass, then full rerun.",
+  "nativeBuildRun": false,
+  "frontendBuildRun": false,
+  "productionPromoted": false
+}
