@@ -1,0 +1,103 @@
+{
+  "states": [
+    {
+      "name": "view-ground",
+      "referenceMs": 6.22592,
+      "candidateMs": 7.340032,
+      "medianRatio": 1.1789473684210525,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "view-horizon",
+      "referenceMs": 11.010048,
+      "candidateMs": 10.682368,
+      "medianRatio": 0.9702380952380953,
+      "changedPixels": 4227,
+      "maxDifference": 102
+    },
+    {
+      "name": "view-sky",
+      "referenceMs": 15.40096,
+      "candidateMs": 14.942208,
+      "medianRatio": 0.9702127659574469,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun-10-ground",
+      "referenceMs": 28.377088,
+      "candidateMs": 25.23136,
+      "medianRatio": 0.8891454965357967,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun-10-horizon",
+      "referenceMs": 22.28224,
+      "candidateMs": 19.922944,
+      "medianRatio": 0.8941176470588235,
+      "changedPixels": 6304,
+      "maxDifference": 154
+    },
+    {
+      "name": "sun-10-sky",
+      "referenceMs": 5.24288,
+      "candidateMs": 5.439488,
+      "medianRatio": 1.0374999999999999,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun-0-ground",
+      "referenceMs": 330.039296,
+      "candidateMs": 376.569856,
+      "medianRatio": 1.1409849086576649,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun-0-horizon",
+      "referenceMs": 200.278016,
+      "candidateMs": 219.414528,
+      "medianRatio": 1.095549738219895,
+      "changedPixels": 7350,
+      "maxDifference": 103
+    },
+    {
+      "name": "sun-0-sky",
+      "referenceMs": 30.932992,
+      "candidateMs": 33.09568,
+      "medianRatio": 1.0699152542372883,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun--5-ground",
+      "referenceMs": 24.182784,
+      "candidateMs": 5.505024,
+      "medianRatio": 0.2276422764227642,
+      "changedPixels": 0,
+      "maxDifference": 0
+    },
+    {
+      "name": "sun--5-horizon",
+      "referenceMs": 24.90368,
+      "candidateMs": 13.631488,
+      "medianRatio": 0.5473684210526315,
+      "changedPixels": 5569,
+      "maxDifference": 69
+    },
+    {
+      "name": "sun--5-sky",
+      "referenceMs": 12.517376,
+      "candidateMs": 11.403264,
+      "medianRatio": 0.9109947643979057,
+      "changedPixels": 0,
+      "maxDifference": 0
+    }
+  ],
+  "imageAccepted": false,
+  "medianAccepted": false,
+  "limits": "Exact final RGBA and sequential workload costs only. Not same-device ABBA stationarity, raw HDR, native or ordinary-browser acceptance."
+}

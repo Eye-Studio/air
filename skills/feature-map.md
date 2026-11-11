@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+HorizonSun: tools/helpers/rocket-sun-elevation-sweep.mjs + ordinary RHI flags,
+tools/rocket-sun-elevation-evidence.mjs + compare-rocket-sun-captures.mjs.
+docs/rocket-horizon-sun-cost-2026-11-11.md owns330ms repro (327atmosphere),
+failed-progress/policy cases and rejected actor-local377ms candidate. New
+raw-archive tests authenticate fullinputs/images/costfailures. No releasefix.
+
 Near-ground Rocket: tools/helpers/rocket-near-ground-fixture.mjs moves camera
 before real residency; tools/rocket-near-ground-evidence.mjs checks marker,
 clearance, data and full-view evidence. docs/rocket-near-ground-2026-11-11.md

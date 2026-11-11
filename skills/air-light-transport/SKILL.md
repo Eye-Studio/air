@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Horizon-Sun330ms repro: ../../docs/rocket-horizon-sun-cost-2026-11-11.md.
+Real v4 near-ground noon controls missed0deg Sun: atmosphere326.959ms of330.039.
+12spatial Sun queries cannot be treated as one camera constant. Actor-local
+overlap candidate is REJECTED: target376.570ms and horizon-image changes;
+sunset gain does not waive it. Existing rigid-only Sun maps are NOT terrain
+visibility. Next qualifiedview-local lowfrequencytransport+depthawarecompose
+or terrainhierarchy, retainingDEMocclusion and expliciterror/domain/historygates.
+No unchangedretry or blindenable ofday-only skyfields fortwilight.
+
 FullRHIcharacter gate: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 Z-per-sample batching costs+52..105% despiteexactframes. Receiver-loopZ1 loads
 leaf/posonce, skipsdisabledheadlamp and unusedsamples, retainscanonicalmath;

@@ -22,6 +22,7 @@ import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-hook.mjs';
 import {withRocketCameraRelief} from './helpers/rocket-camera-relief-fixture.mjs';
 import {withRocketNearGroundCamera} from './helpers/rocket-near-ground-fixture.mjs';
+import {rocketSunElevationSweep} from './helpers/rocket-sun-elevation-sweep.mjs';
 import vm from 'node:vm';
 import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
 import {createRetainedPairLeaseHost} from './helpers/retained-pair-lease.mjs';
@@ -52,6 +53,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
   assert.ok(process.env.AIR_ROCKET_NEAR_GROUND===undefined||['0','1'].includes(process.env.AIR_ROCKET_NEAR_GROUND),'Strict near-ground camera flag');
   const nearGround=process.env.AIR_ROCKET_NEAR_GROUND==='1';
+  assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
+  const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
+  assert.ok(!sunSweep||nearGround,'Sun attribution requires near-ground ordinary RHI');
   assert.ok(!nearGround||uiLighting&&!specularLocalShadowQueries&&!specularLightControls&&!singlePreview&&!pairBootstrap&&!sourceMigration,
     'Near-ground attribution uses ordinary UI-lighting RHI without shader candidates');
   assert.ok(process.env.AIR_ROCKET_SCRATCH_POISON === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SCRATCH_POISON),'Strict scratch poison flag');
@@ -272,6 +276,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
+      ...(sunSweep?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
@@ -292,6 +297,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(uiLighting?{authoredUiLightingSubset:true}:{}),
       ...(cameraResidency?{cameraResidency:true}:{}),
       ...(nearGround?{nearGroundCamera:true,diagnosticOnly:true}:{}),
+      ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),
@@ -525,6 +531,24 @@ async function run(dawn,destination,sourceRoot,origin){
         if(traceCounters)await save('trace-counter-results.json',{schema:1,states:counterReadbacks,errors,diagnostics,
           scope:'Instrumented invocation counts with ordinary-image parity controls; NOT timing/FPS evidence.'});
       }
+      if(sunSweep){
+        const originalView={...input.view},originalSun=input.frame.sunDir,states=[];
+        const [x,y,z]=input.mission.forward;
+        for(const sun of rocketSunElevationSweep(input)){
+          input.frame.sunDir=sun.sunDir;
+          for(const c of rocketViewSweep(originalView,{x,y,z})){
+            Object.assign(input.view,c.view);await awaitSamples();
+            const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+            for(let i=0;i<20;i++)await draw(true,i>=4);
+            await awaitSamples();await capture('sun-'+sun.elevation+'-'+c.name);
+            states.push({...sun,name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
+              cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+            await save('sun-state-'+states.length+'.json',{schema:1,warmFrames:4,measuredFrames:16,state:states.at(-1),errors,diagnostics});
+          }
+        }
+        Object.assign(input.view,originalView);input.frame.sunDir=originalSun;
+        await save('sun-sweep.json',{schema:1,warmFrames:4,measuredFrames:16,states,errors,diagnostics});
+      }
       if(specularLightControls){
         const m=fixture.scene.metadata,target=fixture.metadata.target;
         const point=(e,h,n)=>target.map((v,k)=>v+m.east[k]*e+m.up[k]*h+m.north[k]*n);
@@ -690,7 +714,7 @@ else{
   assert.ok(dawn&&destination&&sourceRoot&&origin,'Dawn, output, source checkout, HTTPS point origin required');
   const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const result=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),resolve(sourceRoot),origin,'child'],
-    {deadlineMs:process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR==='1'?900000:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'||process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
+    {deadlineMs:process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR==='1'||process.env.AIR_ROCKET_SUN_SWEEP==='1'?900000:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'||process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
   for(const[name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
   await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(!result.passed)process.exitCode=1;
 }

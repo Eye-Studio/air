@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Solar repro and rejection: ../../docs/rocket-horizon-sun-cost-2026-11-11.md.
+26892canonical330ms/21748candidate377ms; same physical frame/fullfield bytes,
+12finalimages compared,4horizon mismatches. Both complete9state reports retain
+16measured after4warm; noon controls28after12. Fixed initial EEXIST progress
+writer via unique state files; failed19668/28888 source-policy owners remain
+failed. Nine focused raw-archive/input testsPASS; no ordinaryFPSfix/promotion.
+
 Near-ground receipt: ../../docs/rocket-near-ground-2026-11-11.md.
 Owner5976 actual v4/terrain-relative1.7m camera,18focused tests,28measured/view;
 6.226/11.010/14.549ms do NOT qualify browser3FPS. Preserve cold-start trust

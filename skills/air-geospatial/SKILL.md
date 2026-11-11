@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Solar workload supersedes noon-only attribution:
+../../docs/rocket-horizon-sun-cost-2026-11-11.md. Same real v4/1.7m camera,
+0degSun gives330ms (327atmosphere), not texture delivery. Actual actor-domain
+bound candidate costs377ms and changes horizon images; not promoted/retried.
+Point fields/geometry were byte-identical. Do not replace terrain with rigid
+shadow proxies or assume existing forest Sun maps include DEM geometry.
+
 Near-ground attribution: ../../docs/rocket-near-ground-2026-11-11.md.
 Camera1.7m above actual terrain (datum343m), real v4actor/camera fields,
 selected RHI ground/horizon/sky6.226/11.010/14.549ms at512x320. This does NOT

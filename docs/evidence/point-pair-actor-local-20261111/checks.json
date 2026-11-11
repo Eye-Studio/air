@@ -1,0 +1,37 @@
+{
+  "full": {
+    "total": 3633,
+    "passed": 3601,
+    "skipped": 32,
+    "failed": 0,
+    "milliseconds": 62755.2461
+  },
+  "additionalFocused": 3,
+  "note": "Current source matches executed runtime; third focused test added after full suite. Initial policy failures preserved. Naga enabled. Not GPU or performance acceptance.",
+  "files": [
+    {
+      "path": "point-pair-actor-local-tests-20261111.log.gz",
+      "bytes": 118728,
+      "sha256": "9f9a146068afcbf925fc803f647f6d785a06f4df63ea601699f9cae92a36d0ce",
+      "rawBytes": 411192
+    },
+    {
+      "path": "point-pair-actor-local-repaired-tests-20261111.log.gz",
+      "bytes": 114832,
+      "sha256": "3b90f15a3beac13b27e60a31fa4a4b59a508930db2e407fca7ca0796e9d2ed87",
+      "rawBytes": 344899
+    },
+    {
+      "path": "point-pair-actor-local-assembly-20261111.log.gz",
+      "bytes": 276,
+      "sha256": "3427e5b26a4b074022d9c31ee95577d221338bba19ce271c6a092e574afd525b",
+      "rawBytes": 655
+    },
+    {
+      "path": "point-pair-actor-local-final-focused-20261111.log.gz",
+      "bytes": 297,
+      "sha256": "87ca7075f7ff7312baed5fc3403343c5403fd08d056034c7ede9e8fa7119d6e2",
+      "rawBytes": 434
+    }
+  ]
+}

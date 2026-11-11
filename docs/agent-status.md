@@ -3,10 +3,29 @@
 ## Active Goal
 
 Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Browser Rocket/Earth ~3FPS remains UNEXPLAINED. Neither preview nor frozen GPU
+Browser Rocket/Earth ~3FPS remains UNFIXED; a0degSun/330ms GPU workload is now
+reproduced (327msatmosphere), ordinaryuser settings stillunknown. Neither preview nor frozen GPU
 timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
+
+- TOP: docs/rocket-horizon-sun-cost-2026-11-11.md. Solar sweep reveals0degSun
+  ground330.039ms/atmos326.959, horizon200.278, sky30.933. Actualv4fields/1.7m
+  camera/readyselectedRHI, owner26892 terminal0/noerrors342.927s. Noon-only
+  evidence missedthisregime. Failed19668EEXISTprogress retained; unique state
+  filesfixed. Baselinearchivefe4ce264/14080687B;9focused archive/inputPASS.
+  Actor-local-domain candidate .air-agents/point-pair-actor-local-domain-20261111
+  REJECTED: owner21748 terminal0/noerrors406.412s,0degground376.570ms and4
+  horizonimagesdiffer. Sunset24.183->5.505ms doesNOTwaive target/imagefailure.
+  Failed28888source-policy and initial51testfailures retained; reviewedexplicit
+  pins repaired,3633/3601PASS/32skip/0fail62.755s +3focusedPASS/assemblyPASS.
+  Candidatearchive1cff99eb/14067746B. No mainpromotion/unchangedretry.
+  Next qualifyview-local lowfrequency atmospherefield/froxel or reducedres
+  integration+depthawarecompose withactualDEM/error/domain/historygates; not
+  lowerdensity/directshadowquality. Existingstatic/cascadedmaps cover supplied
+  rigidgeometry, NOTglobalDEM. Or newqualifiedgrazinghierarchy. NoownedGPUjobs.
+  Separate .air-agents/sky-zero-admission-20261111 is unfinishedunqualifieddraft,
+  NOT partofdomaincandidate/noGPUacceptance; don'tspend onitbefore327mshotspot.
 
 - Latestnear-ground: docs/rocket-near-ground-2026-11-11.md. Owner5976 terminal0,
   actual1.7mterrainclearance/v4actor2880/1072+camera2880/1071; ground/horizon/sky

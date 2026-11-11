@@ -32,6 +32,7 @@ export async function readNearGroundEvidence(directory){
   const [owner,fixture,settings,report]=await Promise.all(['owner.json','probe/fixture.json',
     'probe/input-settings.json','probe/view-sweep.json'].map(json));
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
+  assert.notEqual(settings.sunElevationSweep,true,'Solar sweep needs separate attribution');
   const camera=validateNearGroundCamera(fixture,settings),images={};
   for(const s of report.states)images[s.image.name]=await readFile(resolve(root,'probe',s.image.name+'.rgba'));
   const result=validateRocketViewSweep(report,images,settings);
