@@ -214,4 +214,3 @@ Serialize GPU work, no terminal/process flood. Native Cargo generation must
 not overlap Node snapshot tests. Exact staging; preserve unrelated artifacts.
 Update canonical skills/feature-map with methods, evidence and limits.
 Older chronology: [history](agent-status-history-2026-11-11.md), not live jobs.
-
