@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+GPUcoordinates: ../../docs/point-gpu-bounds-2026-11-12.md.29564terminal0/5.681s,
+2185GPUboundcontexts/1behindUNKNOWN/10925enclosed,10930scalarrecordsexact;
+3released/noerrors,APIprepare4.084sNOTFPS. Archivee6d27cde/215420B. CoreCPU
+reasoning/sourcechecks NOTGPUproof; actualboundscomputedseparatelyonsamedevice.
+Samples doNOTcertifycontinuousinterior/compilerfamily/wholefield/ray/runtime.
+
 GPU extrema: ../../docs/height-envelope-query-2026-11-12.md.20580terminal0/.802s,
 1036queries/4released/noerrors,109msprepare(notFPS),archive6414e89/53342B.
 559complete/477globalfallback includes14invalid;41budget4096exhaustions retained.

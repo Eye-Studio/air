@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPU coordinate intervals OFF: ../../docs/point-gpu-bounds-2026-11-12.md.
+Sharedf32-interval-core.mjs usesinvalid1,-1/normalFTZoutwardsteps; point-coordinate-
+bounds.mjs follows explicitfiniteanglegraph,notrawatan2atzero. RTX29564:
+2185bounded/1behindUNKNOWN/10925enclosed;10930scalarrecords exact. Archivee6d27cde.
+ValidateBOTHaxes beforetexelconversion; no grid/field/ray/FPS/runtimeadmission yet.
+
 GPU extrema component: ../../docs/height-envelope-query-2026-11-12.md.
 AHE1sidecar builds once/gridgeneration,1u32leaf/2internal,relativewordoffsets,
 oddceilchildren,periodicX/edgeextension. SharedWGSL boundedDFS returnsGLOBAL

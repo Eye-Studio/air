@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+GPU coordinate bounds OFF: `shaders/webgpu/f32-interval-core.mjs` supplies
+normal/zero outward arithmetic; `point-coordinate-bounds.mjs` propagatesactual
+frame/ray/time through explicitfiniteanglegraph. RTX2185bounded/1UNKNOWN/
+10925enclosed,all10930scalarrecordsexact; archivee6d27cde/215420B.
+Methods/invariants/evidence/limits: `docs/point-gpu-bounds-2026-11-12.md`;
+tests `tests/point-gpu-bounds-evidence.test.mjs`. Nextgrid/height/field/traversal,
+notruntime/FPSacceptance. Validatebothintervals; UNKNOWNnevermeansmiss.
+
 GPU extrema OFF: `engine/world/height-envelope-gpu-packet.mjs` builds AHE1
 immutable-generation sidecars; `shaders/webgpu/height-envelope-query.mjs` queries
 half-open texelrects withwrap/edgeextension/globalfallback. Actual1036queries/

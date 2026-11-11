@@ -1,0 +1,12 @@
+{
+  "bytes": 215420,
+  "sha256": "e6d27cde9bb4d8bc1675ceaecdb9c0340da8700dad9153d54d03d334028ce634",
+  "parents": [],
+  "result": {
+    "contexts": 2186,
+    "bounded": 2185,
+    "unknown": 1,
+    "enclosed": 10925,
+    "maxWidth": 46.794677734375
+  }
+}

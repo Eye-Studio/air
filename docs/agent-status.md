@@ -3,7 +3,13 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation progressed: [GPU hierarchy](height-envelope-query-2026-11-12.md),
+Previous continuation progressed: [GPU coordinates](point-gpu-bounds-2026-11-12.md),
+OFF bindingfreeF32core+coordinateintervals.29564terminal0/5.681s,2185bounded/
+1behindUNKNOWN/10925enclosed;all10930scalarrecords exactvsretainedcanonical.
+3released/noerrors,APIprepare4.084sNOTFPS/coldstartup. Archivee6d27cde/215420B.
+Poppercore+coordinatorcoordinatepath andindependentreview complete/frozen.
+NEXTGPUgridbilinear/weights/composition+radialintervals beforewholepositivecover.
+[GPU hierarchy](height-envelope-query-2026-11-12.md),
 OFF sharedAHE1sidecar/query;20580terminal0/.802s,1036queries/4released/noerrors,
 559complete/477fallback(incl14invalid),21.49MB. Prep109ms NOTFPS. Archive6414e89/
 53342B retainsfailed20312reservedname;25tests+Popperreview.41queries at4096

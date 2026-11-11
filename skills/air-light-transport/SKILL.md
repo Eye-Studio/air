@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPUinterval source: ../../docs/point-gpu-bounds-2026-11-12.md. Bindingfree shared
+F32core/pointcoordinates targetexplicitguardedquotientgraph. Add/Sub/Mul4steps,
+Div/Sqrt128steps,FTZnormalfloor,invalidpropagates; declaredgraphNOTgeneralproof.
+RTX2185bounded/1unknown/10925coordinatesenclosed; independentcanonicalscalar
+recordsexact. No roundedheight/continuousvisibility/RHI/FPS activation follows.
+
 Explicit finite-angle graph: ../../docs/point-zero-angle-2026-11-12.md.
 OFF source builder preserves fallback/field/caps; guardedquotient nearzero has
 its own interval model, never relax rawatan2 admission.273CPUcompletecovers/
