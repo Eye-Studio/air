@@ -9,14 +9,15 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function validateAtmosphereFramePair(report,images){
-  assert.ok(report.schema===1||report.schema===2);
-  const warm=report.schema===2?8:1,measured=report.schema===2?32:3;
+  assert.ok([1,2,3].includes(report.schema));
+  const warm=report.schema>=2?8:1,measured=report.schema>=2?32:3;
   assert.equal(report.warmFramesPerCohort,warm);
-  if(report.schema===2)assert.equal(report.measuredFramesPerCohort,measured);
+  if(report.schema>=2)assert.equal(report.measuredFramesPerCohort,measured);
+  if(report.schema===3)assert.equal(report.transitionInclusive,true);
   const order=['canonical','candidate','candidate','canonical','canonical','candidate'];
   assert.deepEqual(report.order,order);assert.equal(report.cohorts.length,6);
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
-  const roles={canonical:[],candidate:[]};let imageSha;
+  const roles={canonical:[],candidate:[]},allRoles={canonical:[],candidate:[]},warmRoles={canonical:[],candidate:[]},cohortStats=[];let imageSha;
   for(const [index,cohort]of report.cohorts.entries()){
     assert.equal(cohort.index,index);assert.equal(cohort.role,order[index]);
     assert.equal(cohort.gpu.length,warm+measured);assert.equal(cohort.cpu.length,warm+measured);assert.equal(cohort.counters.length,warm+measured);
@@ -28,10 +29,28 @@ export function validateAtmosphereFramePair(report,images){
     assert.equal(sha(bytes),cohort.image.sha256);
     imageSha??=cohort.image.sha256;assert.equal(cohort.image.sha256,imageSha,'All six displayed frames must match');
     roles[cohort.role].push(...cohort.gpu.slice(warm).map(g=>g.gpuFrameMs));
+    allRoles[cohort.role].push(...cohort.gpu.map(g=>g.gpuFrameMs));
+    warmRoles[cohort.role].push(...cohort.gpu.slice(0,warm).map(g=>g.gpuFrameMs));
+    cohortStats.push({index,role:cohort.role,...summarizeMs(cohort.gpu.slice(warm).map(g=>g.gpuFrameMs))});
   }
   const canonical=summarizeMs(roles.canonical),candidate=summarizeMs(roles.candidate);
   const medianRatio=candidate.medianMs/canonical.medianMs,p95Ratio=candidate.p95Ms/canonical.p95Ms;
-  return {name:report.name,canonical,candidate,medianRatio,p95Ratio,accepted:medianRatio<=1.05&&p95Ratio<=1.05};
+  let extra={},accepted=medianRatio<=1.05&&p95Ratio<=1.05;
+  if(report.schema===3){
+    const allCanonical=summarizeMs(allRoles.canonical),allCandidate=summarizeMs(allRoles.candidate);
+    const allMedianRatio=allCandidate.medianMs/allCanonical.medianMs,allP95Ratio=allCandidate.p95Ms/allCanonical.p95Ms;
+    const warmCanonical=summarizeMs(warmRoles.canonical),warmCandidate=summarizeMs(warmRoles.candidate);
+    const warmMaximumRatio=Math.max(...warmRoles.candidate)/Math.max(...warmRoles.canonical);
+    const pairs=[[0,1],[3,2],[4,5]].map(([a,b])=>({canonicalCohort:a,candidateCohort:b,
+      medianRatio:cohortStats[b].medianMs/cohortStats[a].medianMs}));
+    const spreads=Object.fromEntries(['canonical','candidate'].map(role=>{
+      const values=cohortStats.filter(c=>c.role===role).map(c=>c.medianMs);return [role,Math.max(...values)/Math.min(...values)];
+    }));
+    const measurementComparable=Object.values(spreads).every(v=>v<=1.05);
+    accepted&&=allMedianRatio<=1.05&&allP95Ratio<=1.05&&warmMaximumRatio<=1.05&&pairs.every(p=>p.medianRatio<=1.05)&&measurementComparable;
+    extra={allCanonical,allCandidate,allMedianRatio,allP95Ratio,warmCanonical,warmCandidate,warmMaximumRatio,pairs,cohortStats,sameRoleMedianSpread:spreads,measurementComparable};
+  }
+  return {name:report.name,canonical,candidate,medianRatio,p95Ratio,...extra,accepted};
 }
 export function validateAtmospherePairTiming(report,raw){
   assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);

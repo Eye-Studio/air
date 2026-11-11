@@ -6,7 +6,23 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-NO owned GPU/test/build jobs remain. Session15585 TERMINAL0, owner15584,
+Remote sibling commit355e83811 (physical iOS/Android launches) fetched and
+fast-forwarded into root after48c4b975e; preserve it in all future pushes.
+Native/iOS/menu/device-loss/Android Lab shader rewrites and skills changed.
+Do not publish old selectedc458 as if it contained these mobile changes.
+Device evidence is in ios-device-first-launch/mobile-menu-frame-generation docs;
+Android Lab~2-3FPS remains unaccepted performance, not full mobile parity.
+
+Current isolated GPU capture session32907 started for exact-zero candidate
+0bf129bdd in `.air-agents/sky-zero-release-20261111` (selectedc458 base, NOT
+mobile355). Output `.air-agents/rocket-sky-zero-inclusive-rhi-gpu-20261111`.
+Poll the same session; do not restart because observation times out. Frozen
+protocol: sky-camera-zero-protocol-2026-11-11.md. Eight focused tests PASS.
+Earlier short exact-zero capture owner14844 TERMINAL0/420.229s had exact
+HDR/images but three P95 failures; preserved, not waived by longer protocol.
+Wegener completed candidate test adaptation/read-only critique; no paid retry.
+
+Earlier metadata Session15585 TERMINAL0, owner15584,
 373.658s at `.air-agents/rocket-camera-solar-cost-fullframe-rhi-gpu-20261111`.
 Metadata candidate v3defaultOFF: shared packed-frame cost policy bypasses all
 added GPU work outside grazing Sun. All72HDR/RGBAexact,18disabled/6empty/12cached
@@ -18,11 +34,10 @@ Raw249776B/6c9ccc37 and earlier v1/v2 failures retained; see
 camera-solar-metadata-2026-11-11.md. Stop metadata variants/unchangedGPU retries.
 Longschema2 is prepared NOT executed; different population cannot waive failures.
 
-Next simpler alternative: existing `.air-agents/sky-zero-admission-20261111`
-dirtydraft (base5e5feb23b) moves camera Sun OD after disk/glare coefficients,
-skipping ONLY exact F32zero. No newpass/resource/cache. Preserve its existing
-edits and historical-helper work; qualify against currentselected source in
-isolation, NOT olddraft assumedacceptance. No GPUqualification or activation yet.
+Exact-zero candidate moves camera Sun OD after disk/glare coefficients,
+skipping ONLY exact F32zero. No newpass/resource/cache. Original dirtydraft
+`.air-agents/sky-zero-admission-20261111` is preserved; clean candidate above
+is separately qualified. No production activation or native GPU acceptance yet.
 Keep actualhorizon-Sun inputs; doNOTretry rejected actor-local root patch.
 
 Latest published atmosphere admission: owner26760/terminal0, full-frame12state

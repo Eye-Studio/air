@@ -87,3 +87,29 @@ test('long schema2 keeps all96 measured samples per role and unchanged5% gates',
     v=>v.report.cohorts[1].gpu.pop(),v=>v.report.cohorts[2].counters[30].buffers=1,
   ]){const x=make();mutate(x);assert.throws(()=>validateAtmosphereFramePair(x.report,x.images));}
 });
+test('inclusive schema3 requires steady, transition-inclusive, paired and comparable-control gates',()=>{
+  const make=()=>{
+    const v=frameInput();Object.assign(v.report,{schema:3,warmFramesPerCohort:8,measuredFramesPerCohort:32,transitionInclusive:true});
+    for(const c of v.report.cohorts){
+      c.gpu=Array.from({length:40},()=>({gpuFrameMs:100,gpuPassTruncated:false}));
+      for(const key of ['cpu','counters'])c[key]=Array.from({length:40},()=>structuredClone(c[key][0]));
+    }
+    return v;
+  };
+  const good=make(),r=validateAtmosphereFramePair(good.report,good.images);
+  assert.equal(r.accepted,true);assert.equal(r.canonical.calls,96);assert.equal(r.allCanonical.calls,120);
+  assert.equal(r.measurementComparable,true);assert.equal(r.pairs.length,3);
+  const warm=make();for(const c of warm.report.cohorts)if(c.role==='candidate')for(const g of c.gpu.slice(0,8))g.gpuFrameMs=200;
+  const wr=validateAtmosphereFramePair(warm.report,warm.images);assert.equal(wr.medianRatio,1);assert.equal(wr.p95Ratio,1);
+  assert.equal(wr.allP95Ratio,2);assert.equal(wr.accepted,false,'Warm-frame tails cannot be hidden');
+  const sparse=make();for(const c of sparse.report.cohorts)if(c.role==='candidate')for(const g of c.gpu.slice(0,2))g.gpuFrameMs=10000;
+  const sr=validateAtmosphereFramePair(sparse.report,sparse.images);
+  assert.equal(sr.allP95Ratio,1);assert.equal(sr.warmMaximumRatio,100);assert.equal(sr.accepted,false,'Sparse transition stalls must fail even below pooledP95');
+  const drift=make();for(const g of drift.report.cohorts[4].gpu)g.gpuFrameMs=110;
+  const dr=validateAtmosphereFramePair(drift.report,drift.images);assert.equal(dr.measurementComparable,false);assert.equal(dr.accepted,false);
+  const slower=make();for(const c of slower.report.cohorts)if(c.role==='candidate')for(const g of c.gpu)g.gpuFrameMs=106;
+  assert.equal(validateAtmosphereFramePair(slower.report,slower.images).accepted,false,'Original5% thresholds remain unchanged');
+  for(const mutate of [v=>delete v.report.transitionInclusive,v=>v.report.cohorts[1].cpu.pop(),v=>v.report.measuredFramesPerCohort=33]){
+    const v=make();mutate(v);assert.throws(()=>validateAtmosphereFramePair(v.report,v.images));
+  }
+});
