@@ -284,12 +284,17 @@ async function createWebGPURHI(canvas, {
     cascadedSunShadows = false,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
+    localShadowMethod = null,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
     initialSpecular = true, initialGlossy = true, forceGlossy = false,
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
+    if (localShadowMethod !== null) {
+      if (!window.EngineLocalShadowMethod?.classify) throw Error('Local shadow method module required');
+      window.EngineLocalShadowMethod.classify(localShadowMethod);
+    }
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
@@ -492,6 +497,7 @@ async function createWebGPURHI(canvas, {
       primaryGlassDemand,
       progressiveCore,
       lazyPrimaryTransmission,
+      localShadowMethod,
       reliefSourceCapability,
       glassSkyStage,
       proPrimarySkyMiss,
@@ -835,6 +841,7 @@ async function createWebGPURHI(canvas, {
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
+      getLocalShadowStatus() { return proPipelines.getLocalShadowStatus(); },
       get characterGpuRefit() { return !!refitPass && refitEnabled; },
       prepareAerialField() { mutableRigidResources(); return proPipelines.prepareAerialField(); },
       getAerialFieldStatus() { return Object.freeze({ selection: lastAerialSelection, automatic: adaptiveAerialOwner.getStatus() }); },
@@ -1051,6 +1058,17 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        if (typeof localShadowMethod === 'number') {
+          frame = { ...nextFrame };
+          // Admit new reflection demand before checking target-bank completeness.
+          glossyRequested = window.EngineReflectionDemand.needsGlossy(frame, { forceGlossy });
+          indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);
+          specularRequested = glossyRequested || indirectRequested || window.EngineReflectionDemand.needsSpecular(frame, { primaryWater, forceGlossy, forceIndirect });
+          proPipelines.requestLocalShadowMethod(frame.shadowMethod ?? localShadowMethod, {
+            requiredPasses: [specularRequested && 'specular', glossyRequested && 'glossy', indirectRequested && 'indirect'].filter(Boolean),
+          });
+          ensureReflectionPasses().catch(reportReflectionFailure);
+        }
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1089,6 +1107,13 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
+        if (typeof localShadowMethod === 'number') {
+          if (proPipelines.publishLocalShadowMethod(!frame.skipSceneRender)) {
+            frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
+          }
+          const active = proPipelines.getLocalShadowStatus().active;
+          if (active !== null) frame.shadowMethod = active;
+        }
         refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;

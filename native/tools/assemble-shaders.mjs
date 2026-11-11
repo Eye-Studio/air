@@ -126,6 +126,7 @@ load('shaders/webgpu/blit.js');
 load('shaders/webgpu/mipmap.js');
 
 const rayFiles = [
+  'shaders/webgpu/local-shadow-method.js',
   'engine/water/wave-model.js',
   'shaders/webgpu/ray-header.js',
   'shaders/webgpu/ray-motion.js',

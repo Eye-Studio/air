@@ -1,4 +1,5 @@
 import './game-audio.mjs';
+import '../../shaders/webgpu/local-shadow-method.js';
 import {browserStaticAssets} from '../../engine/assets/browser-static-assets.mjs';
 window.EngineStaticAssets=browserStaticAssets;
 import './character-shadow-gpu.mjs';

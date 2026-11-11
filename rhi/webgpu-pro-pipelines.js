@@ -248,6 +248,13 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
+    const { localShadowMethod = null } = options;
+    const localShadowEnabled = localShadowMethod !== null;
+    const localShadowAPI = localShadowEnabled ? window.EngineLocalShadowMethod : null;
+    if (localShadowEnabled && (!localShadowAPI?.classify || !localShadowAPI?.specialize))
+      throw Error('Local shadow method module required');
+    const methodKey = method => method === null ? 'legacy' : localShadowAPI.classify(method).key;
+    let activeMethod = localShadowEnabled ? (methodKey(localShadowMethod), Math.fround(localShadowMethod)) : null;
     const { atmosphereQueryBudget = 0 } = options;
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
@@ -317,18 +324,20 @@
       });
     }
 
-    const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
-    const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
+    const bankKey = (capability, enabled, method) => `${capability}/${enabled ? 'clouds' : 'clear'}${localShadowEnabled ? '/' + methodKey(method) : ''}`;
+    const makeBank = (enabled, capability = reliefSourceCapability, method = activeMethod) => ({ reliefSourceCapability: capability,
+      localShadowMethod: method,
       cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(), paused: false });
     const banks = new Map();
-    const bankFor = (capability, enabled) => {
-      const key = bankKey(capability, enabled);
-      if (!banks.has(key)) banks.set(key, makeBank(enabled, capability));
+    const bankFor = (capability, enabled, method = activeMethod) => {
+      const key = bankKey(capability, enabled, method);
+      if (!banks.has(key)) banks.set(key, makeBank(enabled, capability, method));
       return banks.get(key);
     };
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
+    const localRequiredPasses = new Set();
     const foregroundPreparations = new Set();
     let transmissionObserved = !lazyPrimaryTransmission;
     const foregroundBlocked = () => !transmissionObserved || foregroundPreparations.size > 0;
@@ -375,6 +384,12 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
+      if (localShadowEnabled) {
+        const donor = [...banks.values()].find(other => other !== bank
+          && other.cloudTransport === bank.cloudTransport && other.reliefSourceCapability === bank.reliefSourceCapability
+          && other.transportGraphs[id]);
+        if (donor) return transportGraphs[id] = donor.transportGraphs[id];
+      }
       const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
@@ -440,6 +455,7 @@
     }
 
     async function compilePass(passId, options = {}, bank = activeBank) {
+      if (localShadowEnabled && bank === activeBank) localRequiredPasses.add(passId);
       options.assertWanted?.();
       requireBankOpen(bank);
       const { pipelines, compilePromises } = bank;
@@ -451,6 +467,19 @@
       }
       const { quiet = false } = options;
       if (pipelines[passId]) return pipelines[passId];
+      // Method banks differ only in these two leaves and their family aliases.
+      // Borrow completed/in-flight unchanged work through the same admission owner.
+      if (localShadowEnabled && !['direct', 'specular', 'directLighting', 'specularLighting'].includes(passId)) {
+        const donor = [...banks.values()].find(other => other !== bank
+          && other.cloudTransport === bank.cloudTransport && other.reliefSourceCapability === bank.reliefSourceCapability
+          && (other.pipelines[passId] || other.compilePromises[passId]));
+        if (donor) {
+          const result = donor.pipelines[passId] || await donor.compilePromises[passId];
+          options.assertWanted?.(); requireBankOpen(bank);
+          if (donor.transportGraphs[passId]) bank.transportGraphs[passId] = donor.transportGraphs[passId];
+          return pipelines[passId] = result;
+        }
+      }
       let priority = bank.compilePriorities.get(passId);
       if (!priority) {
         priority = { foreground: false, parents: new Set() };
@@ -533,6 +562,10 @@
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        if (localShadowEnabled && bank.localShadowMethod !== null
+            && (passId === 'directLighting' || passId === 'specularLighting')) {
+          code = localShadowAPI.specialize(code, bank.localShadowMethod, entryPoint);
+        }
         let pipeline;
         if (pipelineCache) {
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
@@ -626,11 +659,76 @@
       primaryGlassDemandRuntime = await reportStage('Pro Render · primary Glass tile demand', () => job);
     }
 
-    const requiredCloudPasses = () => [...new Set([...corePassOrder,
+    const requiredCloudPasses = () => [...new Set([...corePassOrder, ...localRequiredPasses,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
       ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
       .filter(id => !AERIAL_FIELD_ENTRIES[id]);
+
+    let requestedMethod = activeMethod, localUpgrade = null;
+    const localFailures = new Map();
+    const localTarget = () => bankFor(activeBank.reliefSourceCapability, activeBank.cloudTransport, requestedMethod);
+    const localReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
+    function prepareLocalShadowMethod() {
+      if (!localShadowEnabled || compilationStopped || signal?.aborted || localUpgrade) return;
+      const target = localTarget();
+      if (target === activeBank || localReady(target) || localFailures.has(target)) return;
+      const wanted = () => {
+        if (target !== localTarget()) {
+          const error = Error('Local shadow request superseded'); error.code = 'AIR_LOCAL_SHADOW_CANCELLED'; throw error;
+        }
+      };
+      const job = (async () => {
+        if (corePreparation) await corePreparation.whenPrepared();
+        do {
+          wanted();
+          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true, assertWanted: wanted }, target);
+          wanted(); requireBankOpen(target);
+        } while (!localReady(target));
+      })().catch(error => {
+        if (!compilationStopped && !signal?.aborted && error?.code !== 'AIR_LOCAL_SHADOW_CANCELLED')
+          localFailures.set(target, error);
+      }).finally(() => {
+        if (localUpgrade === job) localUpgrade = null;
+        prepareLocalShadowMethod();
+      });
+      localUpgrade = job;
+      retainForeground(job);
+    }
+    function requestLocalShadowMethod(method, { requiredPasses = [] } = {}) {
+      if (!localShadowEnabled) throw Error('Local shadow specialization not enabled');
+      signal?.throwIfAborted();
+      if (compilationStopped) throw Error('Pro renderer disposed');
+      if (method !== null) methodKey(method);
+      for (const id of requiredPasses) {
+        if (!reflectionPassOrder.includes(id)) throw TypeError('Local shadow reflection pass');
+        localRequiredPasses.add(id);
+      }
+      requestedMethod = method === null ? null : Math.fround(method);
+      prepareLocalShadowMethod();
+    }
+    function publishLocalShadowMethod(realFrame) {
+      if (typeof realFrame !== 'boolean') throw TypeError('Local shadow publication requires real-frame status');
+      if (!localShadowEnabled || compilationStopped || signal?.aborted || !realFrame) return false;
+      const target = localTarget();
+      if (target === activeBank) return false;
+      if (localFailures.has(target) || !localReady(target)) { prepareLocalShadowMethod(); return false; }
+      if (localUpgrade) return false;
+      activeBank = target; activeMethod = target.localShadowMethod;
+      ({ pipelines, transportGraphs } = activeBank);
+      cloudReady = false;
+      return true;
+    }
+    function getLocalShadowStatus() {
+      const target = localShadowEnabled ? localTarget() : activeBank;
+      const error = localFailures.get(target);
+      const failed = localFailures.has(target);
+      return Object.freeze({ requested: requestedMethod, active: activeMethod,
+        state: compilationStopped || signal?.aborted ? 'disposed' : !localShadowEnabled ? 'disabled'
+          : failed ? 'error' : target === activeBank ? (activeMethod === null ? 'disabled' : 'ready')
+          : !localUpgrade && localReady(target) ? 'prepared' : 'compiling',
+        error: failed ? String(error?.message ?? error) : null });
+    }
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
@@ -639,7 +737,7 @@
       cloudDemand = enabled;
       if (enabled && !previousDemand) cloudFailure = null;
       if (activeBank.cloudTransport) return;
-      const target = bankFor(activeBank.reliefSourceCapability, true);
+      let target = bankFor(activeBank.reliefSourceCapability, true);
       target.paused = !enabled;
       if (!enabled) { cloudReady = false; return; }
       if (cloudUpgrade || cloudReady || cloudFailure) return;
@@ -648,9 +746,14 @@
         // Demand can grow while optional clear passes finish. Catch up before
         // publication; never expose a half-prepared cross-variant render graph.
         do {
+          if (localShadowEnabled) {
+            target = bankFor(activeBank.reliefSourceCapability, true);
+            target.paused = !cloudDemand;
+          }
           for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true }, target);
           requireBankOpen(target);
-        } while (requiredCloudPasses().some(id => !target.pipelines[id]));
+        } while (localShadowEnabled && target !== bankFor(activeBank.reliefSourceCapability, true)
+          || requiredCloudPasses().some(id => !target.pipelines[id]));
         cloudReady = true;
       })().catch(error => {
         if (error?.name !== 'AbortError' && !compilationStopped && !signal?.aborted) cloudFailure = { error };
@@ -775,6 +878,8 @@
           checkOpen();
           if (!committed || !previous) return;
           if (reliefPublication !== generation || activeBank !== published) throw Error('Stale relief source rollback');
+          if (localShadowEnabled && methodKey(previous.localShadowMethod) !== methodKey(activeMethod))
+            throw Error('Stale relief source rollback method');
           activeBank = previous;
           ({ pipelines, transportGraphs } = activeBank);
           reliefPublication++;
@@ -788,6 +893,11 @@
     async function compileReflectionPasses({ skipGlossy = false, skipIndirect = false, skipSpecular = false } = {}) {
       if (typeof skipGlossy !== 'boolean' || typeof skipIndirect !== 'boolean') throw new TypeError('Reflection demand must be boolean');
       validateSpecularBypass({ skipGlossy, skipIndirect, skipSpecular });
+      if (localShadowEnabled) for (const id of reflectionPassOrder) {
+        if (id === 'glass' && lazyPrimaryTransmission || id === 'specular' && skipSpecular
+            || id === 'glossy' && skipGlossy || id === 'indirect' && skipIndirect) continue;
+        localRequiredPasses.add(id);
+      }
       return foregroundScope(async () => {
         if (corePreparation) await corePreparation.whenPrepared();
         const result = [];
@@ -991,6 +1101,9 @@
           error: failure ? String(failure.error?.message ?? failure.error) : null });
       },
       setCloudTransportDemand,
+      requestLocalShadowMethod,
+      publishLocalShadowMethod,
+      getLocalShadowStatus,
       publishCloudTransport,
       getCloudTransportStatus() {
         return Object.freeze({ capable: activeBank.cloudTransport, requested: cloudDemand,
@@ -1004,7 +1117,7 @@
         compilerAdmission.stop();
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          localUpgrade, cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();
