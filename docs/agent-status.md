@@ -6,13 +6,28 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/test/build jobs. Popper completed optional RHI integration in
+LIVE wet combined owner child25264/session4140, started19:01 local:
+`.air-agents/local-shadow-method-wet-gpu-20261111`,600s deadline. Canonical
+compile pending at last process/file check; do not launch another GPU job or
+restart because an observation expires. This changed protocol captures the
+canonical baseline BEFORE specialized compilation. No successful wet result yet.
+
+Full-RHI dry Lab owner29324 TERMINAL0/17.108s now PASS:12completeRGBA images
+byte-exact,94800tri astronaut/two poses, actor107969/shadow135401 positive pixels.
+ABBAAB84measured/role/pose: medians4.063/4.129ms match canonical; P95 no worse,
+both<=1.05 gatesPASS.147resources released/no GPUerrors/warnings, no recurring
+timed allocations/uploads. Visually inspected fixed image. Archive3291354B/
+35f8ef10; independent verifier/negative controls PASS. See local-shadow-full-rhi-
+2026-11-11.md. This is Labmethod3no-regression, not browser/Rocket/wet/native/
+startup acceptance.13focused host/kernel/RHI archive testsPASS.
+
+Popper completed optional RHI integration in
 `.air-agents/local-shadow-runtime-20261111`, pushed ce72912ec (de60 parent).
 17focused lifecycle tests coordinator-rerun PASS: method-bank keys, cache source
 selection, atomic real-frame publication, pending UBO holds/stereo, reflection/
 cloud/relief demand catchup, cancellation/errors/draining; default remains OFF.
-CPU/mock evidence only; NOT full-RHI GPU/native runtime activation. Review done;
-next actual full-RHI image/cost validation and wet kernel proof before enabling.
+Lifecycle transitions still CPU/mock evidence; initial dry Lab GPU gate above.
+Native runtime/default activation still OFF; next wet and Earth/Rocket gates.
 
 Latest Direct owner29068 TERMINAL0/105.547s:
 `.air-agents/local-shadow-method-direct-gpu-20261111`. Fresh canonical96.899s,

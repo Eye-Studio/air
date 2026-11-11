@@ -19,7 +19,7 @@ async function run(dawn,out,root){
   const specialize=process.env.AIR_LOCAL_SHADOW_METHOD==='3';
   const kind=process.env.AIR_LOCAL_EMITTER_KIND??'specular';assert.ok(['direct','specular'].includes(kind));
   assert.ok(kind!=='direct'||!wet&&execute&&specialize,'Direct probe requires dry analytic execution');
-  assert.ok(!specialize||execute&&!wet,'Archived method probe requires dry execution');
+  assert.ok(!specialize||execute,'Method probe requires execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
   if(execute)await save('execution-helper.mjs',await readFile(new URL('./helpers/local-emitter-execution.mjs',import.meta.url)));
@@ -49,8 +49,8 @@ async function run(dawn,out,root){
     const factory=await readFile(join(root,'shaders/webgpu/local-shadow-method.js'),'utf8');
     await save('local-shadow-method.js',factory);vm.runInNewContext(factory,{window:h.window});
     const specialized=h.window.EngineLocalShadowMethod.specialize(code,3,entryPoint);
-    programs=kind==='direct'?[['canonical',code],['analytic-combined',specialized]]:[['analytic-combined',specialized]];
-    if(kind==='specular'){
+    programs=kind==='direct'||wet?[['canonical',code],['analytic-combined',specialized]]:[['analytic-combined',specialized]];
+    if(kind==='specular'&&!wet){
       reference=archivedLocalEmitterReference();reference.assertSource(code);
       await save('reference-identity.json',reference.identity);
     }
@@ -96,7 +96,7 @@ async function run(dawn,out,root){
         pipelines.push(await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint}}));
         const record={label,sha256:sha(source),bytes:Buffer.byteLength(source),moduleMs,pipelineMs:performance.now()-pipelineStart};
         report.records.push(record);await save(label+'-timing.json',record);
-        if(kind==='direct'&&index===0){
+        if((kind==='direct'||wet&&specialize)&&index===0){
           await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,
             save:(name,value)=>save('baseline-'+name,value),method:3,baselineOnly:true});
         }

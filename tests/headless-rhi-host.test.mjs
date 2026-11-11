@@ -21,6 +21,13 @@ test('validates explicit GPU, globals and source root', async () => {
   await assert.rejects(loadHeadlessRhiHost({ gpu: noGpu(), sourceRoot: new URL('.', import.meta.url).pathname + '/missing-checkout' }));
 });
 
+test('explicit extra shader loading is provenance-tracked and rejects non-shader paths', async () => {
+  const host=await loadHeadlessRhiHost({gpu:noGpu(),sourceRoot:root,
+    extraIifeFiles:['shaders/webgpu/wgsl-module-selector.js']});
+  assert.ok(host.provenance.files.some(row=>row.relativePath==='shaders/webgpu/wgsl-module-selector.js'));
+  await assert.rejects(loadHeadlessRhiHost({gpu:noGpu(),sourceRoot:root,extraIifeFiles:['rhi/webgpu.js']}),/explicit shader/);
+});
+
 test('registers actual production factories without requesting an adapter or importing the app', async () => {
   const gpu = noGpu();
   const fetch = () => { throw Error('Unexpected fetch'); };

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Initial combined method3 fullRHI: ../../docs/local-shadow-full-rhi-2026-11-11.md.
+Owner29324 dry Lab,12RGBA byte-exact,94800tri/two poses; positive actor/shadow
+witnesses, ABBAAB84measured/role/pose medianANDP95<=1.05 PASS,147released. Not
+wholeFPS/startup/wet/Earth/Rocket/native or GPU setting-transition acceptance.
+Do not repeat this completed Lab gate unchanged. Archive35f8ef10; corruption
+and synthetic cost-regression controls keep image and cost acceptance separate.
+
 Direct method probe: ../../docs/local-shadow-method-2026-11-11.md. Owner29068
 fresh same-device canonical96.899s/analytic6.044s; eight complete16B outputs
 byte-exact, fixed G-buffer/496B uniforms, positive sphere shadows and untouched

@@ -1,0 +1,43 @@
+{
+  "sha256": "35f8ef10160e04a20015ab89f2729aa5dbb3805d8d5626853d92e6e04cfa07ed",
+  "bytes": 3291354,
+  "parents": [],
+  "result": {
+    "imagesExact": true,
+    "actorPixels": 107969,
+    "shadowPixels": 135401,
+    "states": [
+      {
+        "mode": 3,
+        "pose": 0,
+        "reference": {
+          "medianMs": 4.063232,
+          "p95Ms": 4.653056
+        },
+        "candidate": {
+          "medianMs": 4.063232,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.8873239436619718
+      },
+      {
+        "mode": 3,
+        "pose": 1,
+        "reference": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056
+        },
+        "candidate": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.653056
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1
+      }
+    ],
+    "resourcesReleased": 147,
+    "performanceAccepted": true,
+    "limits": "Frozen dry Lab method3 full-RHI only; not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance"
+  }
+}

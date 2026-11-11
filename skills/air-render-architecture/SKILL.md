@@ -18,6 +18,9 @@ method bucket in bank identity. Pending setting changes must hold active UBO
 method; publish only at real beginFrame, same for both eyes. Recheck cloud/
 relief context and new reflection demand; drain jobs and expose errors, no
 automatic retries.17mock lifecycle tests PASS, not full-RHI GPU acceptance.
+Initial dry Labmethod3 now fullRHI verified separately:12exact images/full actor,
+both pose cost gatesPASS/147released. Runtime transitions remain mock-only;
+wet/Earth/Rocket/native still open. ../../docs/local-shadow-full-rhi-2026-11-11.md.
 
 Per-view solar candidate: ../../docs/camera-solar-metadata-2026-11-11.md.
 Exact camera OD once/view, separate16B uniform/storage, scene0:20 and pruned

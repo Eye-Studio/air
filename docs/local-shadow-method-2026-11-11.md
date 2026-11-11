@@ -150,3 +150,15 @@ stereo views stable. Cloud/relief context and new reflection demand are checked
 again before publication. Cancellation drains started jobs, errors are explicit
 and never automatically retried.17focused tests rerun PASS by coordinator;
 mock lifecycle/source proof only, not full-RHI GPU image/cost or mobile proof.
+
+## Wet Combined Probe Protocol
+
+Use the unchanged full wet canonical93ef9d0c source,1024B records,64parents and
+four leaves, status constants0..4. Compile canonical, immediately save all eight
+analytic baseline controls, then compile only the combined method3 source.
+No dry conversion/emitter splitting/extra passes. Require complete65536B output
+equality, all inactive/non-color/leaf-status/path/weight fields preserved,
+positive local light/shadow witnesses and no GPU errors. The dry archive cannot
+serve as a wet reference.600s owner deadline remains; preserve any completed
+baseline on timeout. Local-stage equality does not execute downstream Beer/sky
+optics or qualify the complete lake scene.

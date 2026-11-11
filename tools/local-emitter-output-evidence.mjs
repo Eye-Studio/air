@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {archivedLocalEmitterReference,ANALYTIC_REFERENCE_CASES} from './helpers/archived-local-emitter-reference.mjs';
+import {seedLocalEmitterRecords} from './helpers/local-emitter-execution.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const names=['ambient','headlamp-clear','headlamp-blocked','line-clear','line-blocked',
   'both-clear','both-blocked','shadows-off','sampled','hard'];
@@ -98,7 +99,38 @@ export async function readLocalShadowMethodExecution(directory){
   return {...result,canonicalExecution:'Archived owner16016 only; not executed now',moduleMs:record.moduleMs,pipelineMs:record.pipelineMs,
     sourceSha256:record.sha256,limits:result.limits+'; no matched compilation baseline/cold-cache/population timing proof'};
 }
+export async function readWetLocalShadowMethodExecution(directory){
+  const c=await readCapture(directory,ANALYTIC_REFERENCE_CASES);
+  assert.equal(c.manifest.primaryWater,true);assert.equal(c.top.reference,undefined);
+  assert.deepEqual(c.top.records.map(r=>r.label),['canonical','analytic-combined']);
+  const original=await c.read('canonical.wgsl');
+  assert.equal(sha(original),'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1');
+  assert.ok(original.equals(await c.read('reference-original.wgsl')));
+  const window={};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
+  window.EngineShaderChunks={webgpuRay:{createRayShadowLocalWGSL:()=>original.toString(),createRayLineLightShadingWGSL:()=>original.toString()}};
+  vm.runInNewContext((await c.read('local-shadow-method.js')).toString(),{window});
+  assert.equal((await c.read('analytic-combined.wgsl')).toString(),window.EngineLocalShadowMethod.specialize(original.toString(),3,'specularMain'));
+  assert.ok(c.seed.equals(Buffer.from(seedLocalEmitterRecords(c.manifest).data.buffer)));
+  assert.ok(c.seed.equals(await c.read('baseline-execution-seed.f32.bin')));
+  const baseline=await c.json('baseline-execution-report.json');assert.equal(baseline.baselineOnly,true);
+  assert.equal(baseline.completed,true);assert.equal(baseline.passed,false);assert.equal(baseline.resourcesDestroyed,28);
+  for(const [n,name]of ANALYTIC_REFERENCE_CASES.entries()){
+    assert.ok(c.outputs[name].canonical.equals(await c.read('baseline-execution-'+name+'-canonical.bin')));
+    const u=await c.read('execution-'+name+'-uniform.bin');assert.equal(u.length,496);
+    assert.ok(u.equals(await c.read('baseline-execution-'+name+'-uniform.bin')));
+    const [headlamp,lineCount,sphereCount,shadows]=[
+      [0,0,0,1],[2,0,0,1],[2,0,1,1],[0,1,0,1],[0,1,1,1],[2,1,0,1],[2,1,1,1],[2,1,1,0]][n];
+    const expected=new Float32Array(124);expected.set([8,8,0,0]);expected.set([0,1,4,60],4);
+    expected[13]=shadows;expected[14]=3;expected[18]=1;expected[20]=1;expected[24]=100;expected[27]=sphereCount;
+    expected.set([0,10,0,headlamp],32);expected.set([1,.8,.6,0],36);expected.set([0,1,0,0],40);
+    expected.set([0,-100,0,1],56);expected.set([0,100,lineCount,.15],88);expected.set([0,-1,0,.5],92);expected[96]=1;
+    assert.ok(u.equals(Buffer.from(expected.buffer)),'Fixed wet uniform recipe '+name);
+  }
+  return {...verifyLocalEmitterOutputs({...c,expectedNames:ANALYTIC_REFERENCE_CASES}),records:c.top.records,
+    limits:'Wet local-stage complete1024B scratch only; downstream Beer/sky/water optics/full-scene/native/FPS unqualified'};
+}
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  assert.ok(process.argv.length===3||process.argv.length===4&&process.argv[3]==='--analytic-reference');
-  console.log(JSON.stringify(await (process.argv[3]?readLocalShadowMethodExecution:readLocalEmitterExecution)(process.argv[2]),null,2));
+  const mode=process.argv[3];assert.ok(process.argv.length===3||process.argv.length===4&&['--analytic-reference','--wet-analytic'].includes(mode));
+  const verify=mode==='--wet-analytic'?readWetLocalShadowMethodExecution:mode?readLocalShadowMethodExecution:readLocalEmitterExecution;
+  console.log(JSON.stringify(await verify(process.argv[2]),null,2));
 }

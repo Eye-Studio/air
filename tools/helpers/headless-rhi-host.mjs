@@ -42,7 +42,7 @@ function object(value, name) {
  * globals supplies Dawn constants and host services to BOTH ESM and IIFE code.
  * sourceRoot is a complete checkout; no missing source falls back to this checkout.
  */
-export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot } = {}) {
+export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot, extraIifeFiles = [] } = {}) {
   object(gpu, 'gpu');
   if (typeof gpu.requestAdapter !== 'function' || typeof gpu.getPreferredCanvasFormat !== 'function') {
     throw TypeError('gpu requires requestAdapter and getPreferredCanvasFormat');
@@ -129,6 +129,9 @@ export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defa
   const shaders = readdirSync(shaderDirectory).filter(name => name.startsWith('ray-') && name.endsWith('.js')
     && name !== 'ray-pass-manifest.js').sort();
   for (const file of [...shaders, 'ray-pass-manifest.js']) iife(`shaders/webgpu/${file}`);
+  if (!Array.isArray(extraIifeFiles) || extraIifeFiles.some(file => typeof file !== 'string' || !file.startsWith('shaders/webgpu/')))
+    throw TypeError('Extra IIFE files must be explicit shader modules');
+  for (const file of extraIifeFiles) iife(file);
   for (const file of rhiFiles) iife(file);
   if (typeof window.EngineWebGPURHI?.createWebGPURHI !== 'function') throw Error('Production WebGPU RHI factory missing');
   const provenance = Object.freeze({ sourceRoot: root,
