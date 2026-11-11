@@ -7,9 +7,9 @@ const LOOPBACK = ['localhost', '127.0.0.1', '[::1]'];
  * Missing/unsupported startup data stays full, never an automatic overview.
  * The RHI owns atomic packet/source publication after schema selection.
  */
-export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location, ordinaryAdaptive = false, preferPointPair = false } = {}) {
+export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, location, ordinaryAdaptive = false } = {}) {
   if (typeof precisionQA !== 'boolean' || typeof globalRelief !== 'boolean'
-      || typeof ordinaryAdaptive !== 'boolean' || typeof preferPointPair !== 'boolean'
+      || typeof ordinaryAdaptive !== 'boolean'
       || !location || typeof location !== 'object' || typeof location.hostname !== 'string'
       || !location.hostname || /[\s/?#]/.test(location.hostname)
       || typeof location.search !== 'string' || location.search !== '' && !location.search.startsWith('?')) {
@@ -31,12 +31,11 @@ export function chooseReliefSourcePolicy({ precisionQA, globalRelief, packet, lo
     return Object.freeze({ capability: packet ? selectReliefSourceCapability(packet, options) : 'overview-v1', mode });
   }
   if (!precisionQA && ordinaryAdaptive && !params.getAll('reliefSourceCohorts').includes('0') && packet) {
-    const pointPair = preferPointPair && (packet[0] === 3 || packet[0] === 4);
-    const selected = selectReliefSourceCapability(packet, { pointPair, adaptive: !pointPair });
+    const selected = selectReliefSourceCapability(packet, { adaptive: true });
     // One v1 source accepts both coarse startup and later primary fine data.
     const capability = selected === 'overview-v1' ? 'regional-v1' : selected;
     if (capability === 'regional-v1' || capability === 'single-point-v3' || capability === 'point-pair-v3-v4') {
-      return Object.freeze({ capability, mode: pointPair ? 'point-pair' : 'adaptive' });
+      return Object.freeze({ capability, mode: 'adaptive' });
     }
   }
   return FULL;
