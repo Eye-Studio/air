@@ -1,0 +1,10 @@
+{
+  "bytes": 879494,
+  "sha256": "52255531bf70fb6dee4f29e82604639266e8c22e2512678ea35735f2615e4463",
+  "parents": [],
+  "result": {
+    "clear": 0,
+    "blocked": 0,
+    "unknown": 273
+  }
+}

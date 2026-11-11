@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Adaptive model classifier: engine/world/envelope-ray-classifier.mjs and tools/
+relief-classifier-cpu.mjs; archive52255531:273real clippedintervals ALLunknown at
+128queries, early parent-sign-domain gap. Fulltrace CPU replaytests and controls;
+docs/relief-ray-classifier-2026-11-11.md. No completedGPU/FPSfix. Unintegrated
+height-polynomial-envelope.mjs admits signed weights with unweightedFTZ reserve;
+docs/height-polynomial-envelope-2026-11-11.md;7CPUtests, noGPUqualification.
+
 Composed relief: parent-grid-height-envelope.mjs + composed-relief-envelope.mjs
 join all candidate numeric models over one immutable packet. Planet getGrid API
 reuses readonlypyramids. tools/composed-relief-{probe,gpu,evidence}.mjs compares

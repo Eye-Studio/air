@@ -4,6 +4,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive CPU baseline: ../../docs/relief-ray-classifier-2026-11-11.md.
+envelope-ray-classifier.mjs requires fullpositive cover; negative occupancy is
+NOTfirstroot; allbudget/contact/domain gaps stayunknown. Actual26704:273rays ALL
+unknown at128queries (34944); early longitude-sign failures near100..125m.
+Archive52255531 authenticates clipped row2 vs requested maxT1e12, all leaves and
+three controls. Not GPU/FPSacceptance; do NOT activate/increasecaps unchanged.
+Unintegrated signedweight candidate: ../../docs/height-polynomial-envelope-2026-11-11.md.
+Separate unweightedFTZ reserve fixes proposedtinyproduct witness;7CPUtests only.
+
 Full composed-field model: ../../docs/composed-relief-envelope-2026-11-11.md.
 parent-grid-height-envelope.mjs handles nonpolar certified v1coarse/fine branches;
 composed-relief-envelope.mjs joins coordinates/grids/weights/mask/radial/subtract.
