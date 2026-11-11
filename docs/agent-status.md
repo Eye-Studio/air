@@ -35,6 +35,11 @@ Parent diagnostic27252terminal0/21.859s:160segments,48invalid/112cellcrossings,
 zero hierarchy budget fallbacks.67m witness latitudewidth.558degrees before
 heightquery. NEXT derive endpoint asin/atan error bounds, notnewqueue/hierarchy.
 Archive evidence/relief-parent-diagnostic-20261112.zip;7replaytestsPASS.
+Angle experiments: relief-angle-reserves-2026-11-12.md. Atan-only24416terminal0
+178clear/95UNKNOWN/22884queries/133.235msGPU: improvement,stillnotruntime.
+Asin+atan273clear/12077queries is UNQUALIFIED: independentreview found missing
+symmetric inherited asin error proof. Do NOT promote asinUnion. NEXTderive that
+uniform symmetric error, retain guards/FTZ; default unchanged.8focusedtestsPASS.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.

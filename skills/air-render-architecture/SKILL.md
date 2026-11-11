@@ -26,6 +26,10 @@ Instrument intermediate reasons before altering error reserves or queue policy.
 Parent diagnostic capture now localizes67m witness to.558degree latitude range;
 zero hierarchy fallback in160segments. QA DIAG-tagged outputs are NOT field
 bounds. Preserve this distinction when decoding; see same diagnosis document.
+Angle candidates remain OFF: docs/relief-angle-reserves-2026-11-12.md.
+Atan-only improves query counts but not accepted runtime cost; asinUnion has
+a symmetric inherited-error proof gap despite273clear samples. Never use that
+all-clear count as certification or remove the default reserve without proof.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

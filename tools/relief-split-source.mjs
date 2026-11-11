@@ -4,9 +4,24 @@ import {reliefQueryStagesWgsl} from '../shaders/webgpu/relief-query-stages.mjs';
 import {reliefCellBoundsWgsl} from '../shaders/webgpu/relief-cell-bounds.mjs';
 import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagnostic.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false}={}){
   const window={};vm.runInNewContext(selector,{window});
   let source=reliefFieldGpuLibrary(canonical,selector)+'\n'+reliefQueryStagesWgsl;
+  if(asinUnion){
+    const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';
+    if(!source.includes(from))throw new Error('Missing asin union anchor');
+    // UNQUALIFIED experiment: containment of inherited outcomes alone does NOT
+    // establish a symmetric inherited error allowance around every exact value.
+    // Never promote without that additional proof; default retains width.
+    source=source.replace(from,'airIvPoint(0.0000681)');
+  }
+  if(atanReserve){
+    const from='airIvPoint(0.00390625)';
+    if(!source.includes(from))throw new Error('Missing atan reserve anchor');
+    // delta=4096*2^-23. Two endpoint/source allowances expressed against
+    // computed angle need 2*delta/(1-delta)<.001; FTZ floor stays unchanged.
+    source=source.replace(from,'airIvPoint(0.001)');
+  }
   if(cellTightening){
     const replace=(from,to)=>{if(!source.includes(from))throw new Error('Missing cell source anchor');source=source.replace(from,to);};
     replace('var height=airIvMixRawRange(airIvMixRawRange(raw));','var height=airReliefCellBounds(base,ix,iy,airIvMixRawRange(airIvMixRawRange(raw)));');
