@@ -32,10 +32,7 @@ test('Rocket previews on ordinary hosts, while explicit opt-out and precision re
     assert.equal(choose({ rocketMission: true, hostname, search: '?progressiveCore=0' }), false);
     assert.equal(choose({ rocketMission: true, hostname, precisionQA: true }), false);
   }
-  const expression=app.match(/preferPointPair: ([^\n]+),/)[1];
-  const prefer=new Function('rocketMission','progressiveCore',`return (${expression});`);
-  for(const rocketMission of [false,true,null,{},'rocket'])for(const progressiveCore of [false,true])
-    assert.equal(prefer(rocketMission,progressiveCore),Boolean(rocketMission)&&progressiveCore);
+  assert.doesNotMatch(app,/preferPointPair:/,'Unqualified canonical actor cost must not alter ordinary source admission');
 });
 
 test('other scenes retain explicit loopback diagnostic opt-in only', () => {
