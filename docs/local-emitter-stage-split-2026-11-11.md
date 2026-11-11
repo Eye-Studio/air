@@ -124,3 +124,20 @@ Direct, complete scene image, additional-dispatch GPU cost, browser/NVIDIA
 startup, native/Metal/mobile or production activation acceptance. Next cover
 wet and Direct kernel paths, then real host stage wiring and matched frame cost;
 do not repeat this completed dry kernel capture unchanged.
+
+## Frozen Wet Probe
+
+AIR_LOCAL_EMITTER_WET=1 requires execution mode and builds actual primaryWater
+full-source1024B SpecularContinuationPixel modules. Canonical SHA-256
+`93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1`.
+Water status declarations0..4 are checked before seeding. Same ten positive
+lamp/shadow controls,64records with1/2ray parents, up to4leaves and mixed
+waterMode=false parents. Include sky, exhausted, unsupported and inactive
+statuses; preserve nonzero waterPath and weight fields. Dispatch Z=4, compare
+COMPLETE scratch bytes and finite values, require positive clear/blocked light
+witnesses. No looser image/float thresholds or fewer shadow samples.
+
+This exercises water continuation LOCAL lighting, not surface waves, Beer
+attenuation/solar/compose images or transparency. Those source files stay exact
+but runtime acceptance remains open. Dry tests remain completed and are not
+rerun on GPU. Three seed/archived-dry tests PASS before this new wet execution.

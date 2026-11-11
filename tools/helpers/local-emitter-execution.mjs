@@ -3,27 +3,41 @@ import {createHash} from 'node:crypto';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
 export function seedLocalEmitterRecords(manifest){
-  const layouts=manifest.layouts,pixel=layouts.SpecularCompactPixel,leaf=layouts.SpecularContinuationLeaf;
-  assert.equal(manifest.bytesPerPixel,384);assert.equal(pixel.stride,384);
+  const wet=manifest.primaryWater===true,stride=wet?1024:384;
+  const layouts=manifest.layouts,pixel=layouts[wet?'SpecularContinuationPixel':'SpecularCompactPixel'],leaf=layouts.SpecularContinuationLeaf;
+  assert.equal(manifest.bytesPerPixel,stride);assert.equal(pixel.stride,stride);
   const offset=(layout,name)=>{const m=layout.members.find(m=>m.name===name);assert.ok(m);return m.offset;};
-  const data=new Float32Array(64*384/4),leafOffset=offset(pixel,'leaf'),hitOffset=offset(leaf,'hit');
+  const parent=wet?layouts.SpecularContinuationParent:null,parentOffset=wet?offset(pixel,'parent'):0;
+  const leafOffset=wet?parentOffset+offset(parent,'leaves'):offset(pixel,'leaf'),hitOffset=offset(leaf,'hit');
+  const data=new Float32Array(64*stride/4),leafCapacity=wet?4:1,activeLeaves=[];
   const set=(base,layout,name,values)=>data.set(Array.isArray(values)?values:[values],(base+offset(layout,name))/4);
   for(let i=0;i<64;i++){
-    const base=i*384,l=base+leafOffset,h=l+hitOffset,kind=i%16;
+    const base=i*stride,kind=i%16,waterMode=wet&&![3,4,6].includes(kind),rays=i%2?1:2;
     set(base,pixel,'isSpecular',kind===7?0:1);
     set(base+offset(pixel,'base'),layouts.SpecularStageBase,'applyReflection',kind===8?0:1);
+    if(wet){set(base+parentOffset,parent,'waterMode',waterMode?1:0);set(base+parentOffset,parent,'rayCount',rays);}
+    activeLeaves.push(kind===7||kind===8?0:waterMode?rays*2:1);
+    for(let j=0;j<leafCapacity;j++){
+    const l=base+leafOffset+j*leaf.stride,h=l+hitOffset;
     set(l,leaf,'ro',[kind===14?3:0,1,4]);set(l,leaf,'rd',[0,0,-1]);
     set(h,layouts.Hit,'t',kind===2?-1:4);set(h,layouts.Hit,'normal',kind===9?[0,-1,0]:[0,1,0]);
     set(h,layouts.Hit,'color',kind===12?[.0001,5,.7]:[.3,.5,.7]);
     set(h,layouts.Hit,'emission',kind===1?2:0);set(h,layouts.Hit,'isCharacter',kind===5?1:0);
     set(h,layouts.Hit,'isGravityBody',kind===6?1:0);set(h,layouts.Hit,'isRing',kind===11?1:0);
     set(l,leaf,'useShaded',kind===3?0:1);set(l,leaf,'useApprox',kind===4?1:0);
-    set(l,leaf,'color',[91+i,92+i,93+i]);set(l,leaf,'weight',.7);
+    if(wet){
+      // Match the actual WATER_SEC_* constants; the probe checks their declarations.
+      set(l,leaf,'status',kind===2?2:kind===10?3:kind===15?4:kind===13?0:1);
+      set(l,leaf,'waterPath',2+j*1.25);set(l,leaf,'inWater',1);
+    }
+    set(l,leaf,'color',[91+i+j,92+i+j,93+i+j]);set(l,leaf,'weight',.7);
+    }
   }
-  return {data,colorOffset:leafOffset+offset(leaf,'color'),stride:384};
+  const colorOffsets=Array.from({length:leafCapacity},(_,j)=>leafOffset+j*leaf.stride+offset(leaf,'color'));
+  return {data,colorOffset:colorOffsets[0],colorOffsets,stride,wet,leafCapacity,activeLeaves};
 }
 
-/** Executes actual unmodified dry compact kernels; not a substitute shader. */
+/** Executes actual unmodified continuation kernels; not a substitute shader. */
 export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save}){
   assert.equal(pipelines.length,4);
   const owned=[],own=x=>(owned.push(x),x),buffer=(bytes,usage)=>own(device.createBuffer({size:bytes,usage}));
@@ -31,9 +45,12 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
     const b=buffer(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
     device.queue.writeBuffer(b,0,data);return b;
   };
-  const report={scope:'Dry384B actual specular local-light kernel execution, not wet/direct/full-frame/FPS acceptance',cases:[],passed:false};
+  const wet=manifest.primaryWater===true;
+  const report={scope:wet?'Wet1024B actual specular local-light kernel execution, not water optics/direct/full-frame/FPS acceptance'
+    :'Dry384B actual specular local-light kernel execution, not wet/direct/full-frame/FPS acceptance',cases:[],passed:false};
   try{
     const seed=seedLocalEmitterRecords(manifest);await save('execution-seed.f32.bin',Buffer.from(seed.data.buffer));
+    if(wet)await save('execution-layout.json',{stride:seed.stride,colorOffsets:seed.colorOffsets,activeLeaves:seed.activeLeaves,leafCapacity:seed.leafCapacity});
     const uniform=buffer(496,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
     const spheres=new Float32Array(32*16);spheres.set([0,5,0,1]);
     const line=new Float32Array([-4,10,0,.15,4,10,0,3,1,.8,.6,0]);
@@ -72,7 +89,7 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
         device.queue.writeBuffer(scratch,0,seed.data);const encoder=device.createCommandEncoder();
         for(const pipeline of role==='canonical'?[pipelines[0]]:pipelines.slice(1)){
           const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,scene);pass.setBindGroup(1,target);
-          pass.setBindGroup(2,scratchGroup,[0]);pass.dispatchWorkgroups(1,1);pass.end();
+          pass.setBindGroup(2,scratchGroup,[0]);pass.dispatchWorkgroups(1,1,seed.leafCapacity);pass.end();
         }
         encoder.copyBufferToBuffer(scratch,0,read,0,seed.data.byteLength);device.queue.submit([encoder.finish()]);
         await read.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();
@@ -80,7 +97,7 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
         const values=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4);assert.ok(values.every(Number.isFinite));
         if(role==='canonical'){
           reference=bytes;colors[name]=Array.from(values.slice(seed.colorOffset/4,seed.colorOffset/4+3));
-          for(const i of [7,8])assert.ok(bytes.subarray(i*384,(i+1)*384).equals(Buffer.from(seed.data.buffer,i*384,384)),'Inactive record unchanged');
+          for(const i of [7,8])assert.ok(bytes.subarray(i*seed.stride,(i+1)*seed.stride).equals(Buffer.from(seed.data.buffer,i*seed.stride,seed.stride)),'Inactive record unchanged');
         }else assert.ok(bytes.equals(reference),'Exact complete scratch '+name);
       }
       report.cases.push({name,exact:true,canonicalSha256:sha(reference),firstColor:colors[name]});

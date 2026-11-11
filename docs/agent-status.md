@@ -6,7 +6,11 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/test/build/worker jobs remain. Last execution session4080,
+Owned GPU session88073 is currently running at
+`.air-agents/local-emitter-wet-execution-gpu-20261111`: primaryWater full-source
+1024B,64parents/up to4leaves,10positive controls. Poll same handle; no duplicate
+job. Three preflight seed/archived-dry tests PASS. No other owned jobs.
+Prior dry execution session4080,
 owner16016 TERMINAL0/161.792s at
 `.air-agents/local-emitter-execution-gpu-20261111`.
 

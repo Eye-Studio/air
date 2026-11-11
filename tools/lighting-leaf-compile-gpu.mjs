@@ -12,18 +12,23 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,out,root){
   assert.ok(process.env.AIR_LOCAL_EMITTER_EXECUTION===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_EXECUTION));
   const execute=process.env.AIR_LOCAL_EMITTER_EXECUTION==='1';
+  assert.ok(process.env.AIR_LOCAL_EMITTER_WET===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_WET));
+  const wet=process.env.AIR_LOCAL_EMITTER_WET==='1';assert.ok(!wet||execute,'Wet probe requires actual execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
   if(execute)await save('execution-helper.mjs',await readFile(new URL('./helpers/local-emitter-execution.mjs',import.meta.url)));
   const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')));
   const h=await loadRayTransport('specular');
-  const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:true,
-    globalRelief:true,cloudTransport:false,proPrimarySkyMiss:true,reliefDirectionalBounds:true,
-    solarParentDirectionalBounds:true,reliefSourceCapability:'point-pair-v3-v4',cooperativeAtmosphere:false};
+  const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:wet,lineLighting:true,
+    globalRelief:true,cloudTransport:false,proPrimarySkyMiss:true,reliefDirectionalBounds:!wet,
+    solarParentDirectionalBounds:!wet,reliefSourceCapability:wet?'full':'point-pair-v3-v4',cooperativeAtmosphere:false};
   const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   const canonical=h.manifest.buildSpecularTransportWGSL(ray,params);
   const code=canonical.files['specular-lighting.wgsl'];
-  assert.equal(sha(code),'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce the actual102s source');
+  assert.equal(sha(code),wet?'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1'
+    :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
+  if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
+    assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
   const candidate=h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,'specular');
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
@@ -71,7 +76,7 @@ async function run(dawn,out,root){
         report.records.push(record);await save(label+'-timing.json',record);
       }
       if(execute){
-        report.scope='Compilation and dry compact specular kernel execution only; not wet/direct/full-RHI/FPS or cold-cache acceptance';
+        report.scope=`Compilation and ${wet?'wet1024B':'dry384B'} specular kernel execution only; not direct/full-RHI/FPS or cold-cache acceptance`;
         report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
