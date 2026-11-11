@@ -17,7 +17,11 @@ no startup/render acceptance yet. GPU session54857 TERMINAL0/owner27356/204.977s
 Canonical100.624s, new total86.976s (base.059/headlamp18.56/line68.36s):13.6%
 serial compile improvement only. Still NOT second-scale startup or GPU output
 acceptance; no activation/retry. Archive143838B/b30d4b32 retains both runs.
-Next actual continuation GPU parity/host cost before shipping. No owned jobs.
+Current continuation execution session4080 at
+`.air-agents/local-emitter-execution-gpu-20261111`: dry384B,64seedrecords,
+10positive lamp/shadow/branch controls; exact complete-scratch comparison.
+Recompilation is needed for actual execution, not a timing retry. Poll same
+handle. No other owned GPU/worker jobs. Wet/direct/host cost still OPEN.
 Initial owner29156 TERMINAL1/790ms failed
 fixturelayout before any canonical pipeline; omitted production8storageTexture
 request. Fresh owner uses SAMEproduction request, keeps8storageBuffers; do not

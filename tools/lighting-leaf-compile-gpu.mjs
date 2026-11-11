@@ -6,11 +6,15 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {executeLocalEmitterPair} from './helpers/local-emitter-execution.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,out,root){
+  assert.ok(process.env.AIR_LOCAL_EMITTER_EXECUTION===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_EXECUTION));
+  const execute=process.env.AIR_LOCAL_EMITTER_EXECUTION==='1';
   await mkdir(out);
-  const save=(name,value)=>writeFile(join(out,name),typeof value==='string'?value:JSON.stringify(value,null,2),{flag:'wx'});
+  const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
+  if(execute)await save('execution-helper.mjs',await readFile(new URL('./helpers/local-emitter-execution.mjs',import.meta.url)));
   const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')));
   const h=await loadRayTransport('specular');
   const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,lineLighting:true,
@@ -46,14 +50,15 @@ async function run(dawn,out,root){
       vm.runInNewContext(await readFile(join(root,'rhi/webgpu-pro-pipelines.js'),'utf8'),{window:h.window});
       const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();
       await save('contracts.json',contracts);
-      const layout=device.createPipelineLayout({bindGroupLayouts:[
+      const bindGroupLayouts=[
         device.createBindGroupLayout({entries:contracts.sceneLayout}),
         device.createBindGroupLayout({entries:contracts.layouts[contracts.passLayouts.specular]}),
         device.createBindGroupLayout({entries:[
           {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
           {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}},
         ]}),
-      ]});
+      ];
+      const layout=device.createPipelineLayout({bindGroupLayouts:bindGroupLayouts}),pipelines=[];
       for(const [index,[name,source]]of [['canonical',code],...files].entries()){
         const label=index===0?'canonical':name;
         await save(label+'.wgsl',source);const before=performance.now();
@@ -61,9 +66,13 @@ async function run(dawn,out,root){
         const messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
         await save(label+'-diagnostics.json',messages);assert.ok(messages.every(m=>m.type!=='error'));
         const moduleMs=performance.now()-before,pipelineStart=performance.now();
-        await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint:'specularMain'}});
+        pipelines.push(await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint:'specularMain'}}));
         const record={label,sha256:sha(source),bytes:Buffer.byteLength(source),moduleMs,pipelineMs:performance.now()-pipelineStart};
         report.records.push(record);await save(label+'-timing.json',record);
+      }
+      if(execute){
+        report.scope='Compilation and dry compact specular kernel execution only; not wet/direct/full-RHI/FPS or cold-cache acceptance';
+        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
       assert.equal(validation,null);assert.deepEqual(report.errors,[]);

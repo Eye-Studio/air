@@ -79,3 +79,21 @@ line/headlamp subdivision should target their visibility-query closures rather
 than reducing shadow counts or replacing silhouettes with primitives. Preserve
 the existing scratch layout and original summation order. Both workers and
 the owned GPU job are now terminal; no duplicate browser session was opened.
+
+## Frozen Dry Execution Probe
+
+AIR_LOCAL_EMITTER_EXECUTION=1 additionally executes the exact four compiled
+kernels over identical seeded64record384B scratch buffers. Ten physical controls:
+ambient, headlamp clear/blocked, line clear/blocked, both clear/blocked,
+shadows off, sampled and hard shadows. Each seed includes opaque, emissive,
+miss, unshaded, approximate, character, gravity-body, inactive and reversed-normal
+records. Compare COMPLETE scratch bytes, not only colors. Require finite output,
+untouched inactive records, positive lamp contributions and sphere-shadow
+reductions separately for headlamp and line. Retain all seeds/uniforms/raw outputs.
+Same actual production layouts/device limits. No shadow sample reduction.
+
+This is dry compact specular local lighting only: no direct/wet/full-scene,
+image/texture appearance or FPS claim. Those gates remain required before
+activation. No loop/frame-count retuning after outcome. Compilation repeated
+only because this new execution gate needs live pipelines, not to seek faster
+compilation timings. One bounded owner; no browser or other GPU process spawned.
