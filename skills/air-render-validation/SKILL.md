@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+All-method local specialization14056:48RGBAexact/183released, all mediansPASS
+but hard0pose0P95+13.51% and method2pose1+7.14% FAIL. Keep candidate OFF, no
+unchanged retry. Hard SpecularP95 grows while unchanged Trace/Direct/Output do
+not; investigate that variant, not blanket "noise" waiver. Archive94610a64 and
+explicit failed-cost test. ../../docs/local-shadow-full-rhi-2026-11-11.md.
+
 Initial combined method3 fullRHI: ../../docs/local-shadow-full-rhi-2026-11-11.md.
 Owner29324 dry Lab,12RGBA byte-exact,94800tri/two poses; positive actor/shadow
 witnesses, ABBAAB84measured/role/pose medianANDP95<=1.05 PASS,147released. Not

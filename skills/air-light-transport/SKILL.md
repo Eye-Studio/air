@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Wet combined method3 owner25264 now PASS: original full84883B canonical304.195s,
+combined81125B12.669s; all8complete64x1024B outputs exact including fourleaf/status/
+path/weight fields, positive lamp/sphere-shadow witnesses.28resources/execution.
+Archive dc60ff16; see ../../docs/local-shadow-method-2026-11-11.md. Not downstream
+Beer/sky/full-water RHI/Metal/FPS. Prior generic wet split timeout stays failed;
+do not rerun either completed proof unchanged. Default still OFF.
+
 Direct dry method3 now GPU-qualified at kernel scope: owner29068 canonical
 96.899s vs combined6.044s,8complete64record16B pairs byte-exact with positive
 headlamp/line shadows. Fixed G-buffer, guard/solarVisibility preservation and

@@ -162,3 +162,27 @@ positive local light/shadow witnesses and no GPU errors. The dry archive cannot
 serve as a wet reference.600s owner deadline remains; preserve any completed
 baseline on timeout. Local-stage equality does not execute downstream Beer/sky
 optics or qualify the complete lake scene.
+
+## Wet Combined GPU Result
+
+Owner25264 TERMINAL0/321471.2554ms. Fresh unchanged wet canonical84883B,
+SHA93ef9d0c, module19.3547ms/pipeline304195.3832ms. Specialized combined81125B,
+SHA4196f547f43fbcf8ce8511c8e9ade9d9c89347d6ec9fa28e2a655ff3e9e5dc4f,
+module20.9826ms/pipeline12669.3368ms. Same-device serial observation, not cold
+cache/population or whole-game startup acceptance. Prior600s generic split
+failure remains retained; this run did NOT repeat that split graph.
+
+All eight complete65536B outputs byte-exact. Four leaves,1/2parent ray counts,
+inactive/miss/unshaded/emissive/status0..4 cases, path/weight/non-color bytes
+and both positive light/sphere-shadow witnesses independently verified.
+Canonical outputs retained before candidate compilation match later canonical
+execution.28resources destroyed per execution, no validation/device errors.
+Local-light stage only: downstream Beer/sky optics and full-water scene still
+unqualified. Archive112071B SHAdc60ff1646280ad0197fe51bdbe15dbc4f51723374159979a1a8ffb24456ae9d
+at docs/evidence/local-shadow-method-wet-20261111. No unchanged wet rerun.
+
+Release preflight: selected c458 files match runtime parent, seven-file promotion
+has no emitter-split dependency. Mobile355 is NOT in selected ancestry. Initial
+method3 opt-in follows later requested settings, so a release must also qualify
+other method buckets/runtime transitions or explicitly recreate legacy on exit;
+do not pretend an initial value restricts the API. No production activation yet.

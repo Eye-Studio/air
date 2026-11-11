@@ -5,6 +5,13 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Local method3 source specialization: ../../docs/local-shadow-method-2026-11-11.md.
+Actual wet1024B/fourleaf kernel owner25264:8complete outputs exact vs fresh
+canonical saved before specialized compile; preserved status0..4/path/weight/
+inactive/noncolor bytes, positive local lamp/shadow witnesses,28released. Compiler
+304.195->12.669s serial observation, NOT fullwater startup/optics/FPS. Downstream
+Beer/sky stage was not executed; don't infer water transparency/caustics acceptance.
+
 Wet continuation media: ../../docs/secondary-water-air-2026-11-10.md.
 Candidate finiteair must reject canonical waterContains(origin); wetGlass could
 otherwise apply both water and air to one parent segment. TenGPU numeric cases

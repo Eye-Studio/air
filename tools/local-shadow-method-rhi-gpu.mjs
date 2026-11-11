@@ -15,7 +15,9 @@ import { createLabCharacterRhiInput } from './helpers/lab-character-rhi-input.mj
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const sequence = ['reference', 'candidate', 'candidate', 'reference', 'reference', 'candidate'];
-const cases = [3].flatMap(mode => [0, 1].map(pose => ({ mode, pose })));
+assert.ok(process.env.AIR_LOCAL_SHADOW_ALL_METHODS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_ALL_METHODS));
+const allMethods=process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
+const cases = (allMethods?[3,0,2,2.5]:[3]).flatMap(mode => [0, 1].map(pose => ({ mode, pose })));
 
 async function run(dawn, output, root) {
   await mkdir(output); const pins = {};
@@ -112,6 +114,21 @@ async function run(dawn, output, root) {
         await save(name + '.rgba', data); await save(name + '.png', PNG.sync.write({ width: 1024, height: 640, data })); return data;
       } finally { read.destroy(); }
     }
+    async function prepareSetting(owner,setting){
+      if(!allMethods||owner.name!=='candidate')return;
+      await draw(owner,setting);
+      const deadline=performance.now()+180000;
+      for(;;){
+        const status=owner.rhi.getLocalShadowStatus();
+        if(status.state==='error'||status.state==='disposed')throw Error(JSON.stringify(status));
+        if(status.state==='prepared'||status.state==='ready'&&status.active===setting.mode)break;
+        assert.ok(performance.now()<deadline,'Method preparation deadline');
+        await new Promise(resolve=>setTimeout(resolve,10));
+      }
+      await draw(owner,setting);
+      assert.equal(owner.rhi.getLocalShadowStatus().active,setting.mode);
+      assert.equal(owner.rhi.getLocalShadowStatus().state,'ready');
+    }
     try {
       host = await loadHeadlessRhiHost({ gpu: port, sourceRoot: root, extraIifeFiles: ['shaders/webgpu/local-shadow-method.js'], globals: { ...api.globals, ...textures,
         console: { ...console, warn(...args) { warnings.push(args.map(String).join(' ')); } },
@@ -153,6 +170,7 @@ async function run(dawn, output, root) {
       for (const [index, name] of sequence.entries()) {
         const owner = owners.find(o => o.name === name), states = [];
         for (const [stateIndex, setting] of cases.entries()) {
+          await prepareSetting(owner,setting);
           const start = samples.length, cpu = [];
           for (let frame = 0; frame < 40; frame++) { const timing = await draw(owner, setting); if (frame >= 12) cpu.push(timing); }
           const image = `cohort${index}-state${stateIndex}`; await capture(owner, image);
@@ -163,7 +181,7 @@ async function run(dawn, output, root) {
         await writeFile(join(output, 'progress.json'), JSON.stringify({ phase: 'measuring', cohorts: cohorts.length, errors, warnings }));
       }
       await save('report.json', { schema: 1, diagnosticOnly: true, sequence, cases, cohorts, witness, events, errors, warnings,
-        modules, candidate: 'combined-local-shadow-method3',
+        modules, candidate: allMethods?'combined-local-shadow-all-methods':'combined-local-shadow-method3',
         device: { physicalRequests, borrowedReturns, storageBuffers: rawDevice.limits.maxStorageBuffersPerShaderStage },
         cache: cache.snapshot(device), lease: lease.snapshot(), budget: budget.snapshot(), assets: textures.snapshot(),
         methodStatuses: owners.map(owner => ({ name: owner.name, status: owner.rhi.getLocalShadowStatus() })),

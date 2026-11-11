@@ -6,11 +6,22 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-LIVE wet combined owner child25264/session4140, started19:01 local:
-`.air-agents/local-shadow-method-wet-gpu-20261111`,600s deadline. Canonical
-compile pending at last process/file check; do not launch another GPU job or
-restart because an observation expires. This changed protocol captures the
-canonical baseline BEFORE specialized compilation. No successful wet result yet.
+No owned GPU/build/test jobs. Wet combined25264/session4140 TERMINAL0/321.471s:
+`.air-agents/local-shadow-method-wet-gpu-20261111`. Fresh canonical304.195s,
+combined analytic12.669s.8complete65536B outputs byte-exact, four1024B leaves,
+status0..4/path/weight/noncolor preserved, positive lamp/shadow witnesses.
+Baseline saved before candidate compile;28resources released/execution, no GPU
+errors. Independent raw/source/input verifier PASS, archive112071B/dc60ff16.
+Not downstreamBeer/sky/full-water/RHI/FPS/native proof; no unchanged wet retry.
+All-method fullRHI14056/session40181 TERMINAL0/31.397s:48RGBAexact/183released,
+actual transitions3/0/2/2.5. All median<=1.05, BUT hard0pose0 P95+13.51% and
+method2pose1+7.14% FAIL. OFF/no unchanged retry; Specular tail/median attribution
+in docs/local-shadow-full-rhi-2026-11-11.md. Archive5936760B/94610a64 retained.
+Next inspect Specular variant work/scheduling; no default promotion based only
+on initial analytic pass. Initial3 does not restrict later requests to3.
+Release preflight seven files
+clean against selectedc458; no emitter-split dependency. Selected lacks mobile355;
+do not mislabel parity or merge research wholesale. Popper review completed.
 
 Full-RHI dry Lab owner29324 TERMINAL0/17.108s now PASS:12completeRGBA images
 byte-exact,94800tri astronaut/two poses, actor107969/shadow135401 positive pixels.

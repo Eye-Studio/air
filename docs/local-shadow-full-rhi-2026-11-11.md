@@ -40,3 +40,36 @@ images, per-frame uniforms, actual resource cleanup, all-state median/P95 and
 positive image witnesses. Negative tests reject corrupted images and retain
 performance failure even when images match. No ordinary browser/wet/native/
 mobile or runtime-setting GPU acceptance. Candidate remains opt-in/off.
+
+## All-Method Transition Protocol
+
+AIR_LOCAL_SHADOW_ALL_METHODS=1 uses methods3,0,2,2.5 and both poses:8states,
+48complete cohort images,84measured samples per role/state. Every candidate
+setting is requested through actual beginFrame. Wait outside timed frames until
+the target is prepared, then publish via another real frame and assert active
+method before starting warmup/timing. No active-frame busy rendering during CPU
+driver compilation. Reference retains generic source. Complete-image byte
+equality and per-state median ANDP95 <=1.05 remain mandatory; no post-run tuning.
+This extends GPU setting-transition coverage, not water/Earth/Rocket acceptance.
+
+## All-Method Result: Cost Gate Failed
+
+Owner14056 TERMINAL0/31.397s. All48finalRGBA images byte-exact across methods
+3,0,2,2.5/two poses, actual requested/prepared/published setting changes.
+183resources destroyed/no live resources, no GPU errors/warnings, no recurring
+timed allocation/upload. Median ratios are1 except2.5pose0=1.01852, all<=1.05.
+However hard0pose0 P95 2.424832->2.752512ms (+13.5135%) and method2pose1
+3.670016->3.932160ms (+7.14286%) FAIL the frozen5% gate. Candidate remains OFF;
+exact images and unchanged medians do not waive tails. No unchanged rerun.
+
+Pass attribution: hard0pose0 Specular P95 1.114112->1.376256ms, while Trace,
+Direct and Output P95 unchanged. Method2pose1 Specular median1.376256->1.441792,
+P95 same1.441792; Direct median improves1.703936->1.638400/P95 unchanged.
+This localizes investigation but does not prove the cause of tails or qualify
+promotion. Next inspect Specular compiled variant work/scheduling, not more
+identical timing runs. Ordinary browser/Earth/Rocket/native gates remain open.
+
+Archive5936760B SHA94610a64a424ffffb7d1f881919755df501c88123151bfc2ef9a8d6f6b2d833e
+at docs/evidence/local-shadow-all-methods-rhi-20261111. Independent raw verifier
+recomputes all48images, uniforms,84samples/role/state, sources/pins, cleanup and
+both failures. Tracked test explicitly expects performanceAccepted=false.

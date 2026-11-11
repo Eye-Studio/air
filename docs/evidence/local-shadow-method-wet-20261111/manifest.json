@@ -1,0 +1,95 @@
+{
+  "sha256": "dc60ff1646280ad0197fe51bdbe15dbc4f51723374159979a1a8ffb24456ae9d",
+  "bytes": 112071,
+  "parents": [],
+  "result": {
+    "wet": true,
+    "stride": 1024,
+    "capacity": 4,
+    "states": [
+      {
+        "name": "ambient",
+        "color": [
+          0.030000001192092896,
+          0.05000000074505806,
+          0.07000000029802322
+        ]
+      },
+      {
+        "name": "headlamp-clear",
+        "color": [
+          0.37094709277153015,
+          0.5045961141586304,
+          0.5473259091377258
+        ]
+      },
+      {
+        "name": "headlamp-blocked",
+        "color": [
+          0.030000001192092896,
+          0.05000000074505806,
+          0.07000000029802322
+        ]
+      },
+      {
+        "name": "line-clear",
+        "color": [
+          0.03798750042915344,
+          0.06064999848604202,
+          0.08118249475955963
+        ]
+      },
+      {
+        "name": "line-blocked",
+        "color": [
+          0.030000001192092896,
+          0.05000000074505806,
+          0.07000000029802322
+        ]
+      },
+      {
+        "name": "both-clear",
+        "color": [
+          0.3789345920085907,
+          0.5152460932731628,
+          0.5585083961486816
+        ]
+      },
+      {
+        "name": "both-blocked",
+        "color": [
+          0.030000001192092896,
+          0.05000000074505806,
+          0.07000000029802322
+        ]
+      },
+      {
+        "name": "shadows-off",
+        "color": [
+          0.3789345920085907,
+          0.5152460932731628,
+          0.5585083961486816
+        ]
+      }
+    ],
+    "completeScratchExact": true,
+    "positiveLightAndShadow": true,
+    "limits": "Wet local-stage complete1024B scratch only; downstream Beer/sky/water optics/full-scene/native/FPS unqualified",
+    "records": [
+      {
+        "label": "canonical",
+        "sha256": "93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1",
+        "bytes": 84883,
+        "moduleMs": 19.354700000000093,
+        "pipelineMs": 304195.38320000004
+      },
+      {
+        "label": "analytic-combined",
+        "sha256": "4196f547f43fbcf8ce8511c8e9ade9d9c89347d6ec9fa28e2a655ff3e9e5dc4f",
+        "bytes": 81125,
+        "moduleMs": 20.98260000004666,
+        "pipelineMs": 12669.33679999999
+      }
+    ]
+  }
+}

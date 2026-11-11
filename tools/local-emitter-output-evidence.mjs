@@ -61,8 +61,9 @@ export function verifyLocalEmitterOutputs({manifest,seed,report,outputs,expected
     limits:'Synthetic local-kernel scratch only, not full water optics/direct/scene/native/Metal/FPS acceptance'};
 }
 async function readCapture(directory,caseNames){
-  const read=name=>readFile(resolve(directory,'probe',name)),json=async name=>JSON.parse(await read(name));
-  const owner=JSON.parse(await readFile(resolve(directory,'owner.json')));assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
+  const file=typeof directory==='function'?directory:name=>readFile(resolve(directory,name));
+  const read=name=>file('probe/'+name),json=async name=>JSON.parse(await read(name));
+  const owner=JSON.parse(await file('owner.json'));assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   const report=await json('report.json');assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
   assert.equal(report.enabledLimits.maxStorageBuffersPerShaderStage,8);
   const execution=await json('execution-report.json');assert.deepEqual(execution,report.execution);
@@ -102,7 +103,11 @@ export async function readLocalShadowMethodExecution(directory){
 export async function readWetLocalShadowMethodExecution(directory){
   const c=await readCapture(directory,ANALYTIC_REFERENCE_CASES);
   assert.equal(c.manifest.primaryWater,true);assert.equal(c.top.reference,undefined);
+  assert.deepEqual(c.manifest,await c.json('canonical-manifest.json'));
   assert.deepEqual(c.top.records.map(r=>r.label),['canonical','analytic-combined']);
+  const spheres=new Float32Array(32*16);spheres.set([0,5,0,1]);
+  assert.ok((await c.read('execution-spheres.bin')).equals(Buffer.from(spheres.buffer)));
+  assert.ok((await c.read('execution-lines.bin')).equals(Buffer.from(new Float32Array([-4,10,0,.15,4,10,0,3,1,.8,.6,0]).buffer)));
   const original=await c.read('canonical.wgsl');
   assert.equal(sha(original),'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1');
   assert.ok(original.equals(await c.read('reference-original.wgsl')));
