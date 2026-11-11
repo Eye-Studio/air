@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Real-RHI primary tails: docs/relief-primary-tail-rhi-2026-11-11.md.
+shaders/webgpu/relief-primary-tail.mjs: seed/prepare/advance/finish, compact queue,
+canonical scene/material reconstruction. QA hook executes full RHI;3finalframes
+exactreference/repeat, but horizon9.568vs8.061ms slower. Singleprepare no gain;
+no ordinary/native activation.27tests/raw-source+image archives retain rejection.
+
 Seed arithmetic repair: docs/relief-root-seed-context-2026-11-11.md.
 Shared seedReliefRoot keeps initialization+first canonical loop together;
 GPU originalfield finalroots exactlymatch extendedscalar, realretry at45/46.

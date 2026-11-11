@@ -1,5 +1,21 @@
 # Current Agent Handoff
 
+## Latest Real-RHI Tail Integration
+
+PROGRESS. docs/relief-primary-tail-rhi-2026-11-11.md. Shared4stage WGSL candidate
+now inserted into ACTUAL selected RHI by QA hook only. Compact16Bheader/112Brecord,
+930horizon pending rays finish with0overflow/pending/invalid. All3final fullframes
+EXACT against completed scalar reference +repeat. Ordinary/native NOT activated.
+Measured candidate horizon9.568256ms vs correct-reference8.060928ms: NO FPS gain.
+One-time indirectprepare removes31redundant prepares but horizoncostunchanged;
+do NOT rerun unchanged. Need diagnostic advance-vs-finish timing next. Primary
+timer excludes tail; fullframe includes it. Valid fixedview resources borrowed
+through serialfenced QA only; ordinary immutable/multiview admission stillOPEN.
+27newtestsPASS incl8actualNaga; authenticated archives retain failed old-selector
+attempt and3successful owners. All4GPUowners/reviewer terminal, no activejobs.
+NoBrowserUse/Tabtouch/ordinarybrowser3FPS acceptance. No deploy; lastverified
+public/LAN9d1f8d7a0. Cursorbreaker unchanged. Next cost attribution beforepromotion.
+
 ## Latest Seed Arithmetic Repair
 
 PROGRESS. docs/relief-root-seed-context-2026-11-11.md. Root-only scalar matches

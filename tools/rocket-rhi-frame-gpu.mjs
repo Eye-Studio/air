@@ -19,10 +19,12 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 import {rocketViewSweep} from './helpers/rocket-view-sweep.mjs';
 import {instrumentPrimaryTerrainCounters,summarizePrimaryTerrainCounters} from './helpers/primary-terrain-counters.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
+import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-hook.mjs';
+import vm from 'node:vm';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
-  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED'])
+  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
   const headlamp=process.env.AIR_ROCKET_HEADLAMP==='1';
@@ -32,6 +34,11 @@ async function run(dawn,destination,sourceRoot,origin){
   const traceCounters=process.env.AIR_ROCKET_TRACE_COUNTERS==='1';
   const primaryParent=process.env.AIR_ROCKET_PRIMARY_PARENT==='1';
   const primaryPaired=process.env.AIR_ROCKET_PRIMARY_PAIRED==='1';
+  const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
+  const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
+  assert.ok(!primaryTailReference||primaryTail,'Tail reference requires tail candidate');
+  assert.ok(!primaryTail||viewSweep&&!primaryPaired&&!primaryParent&&!traceCounters&&!paired&&!localShadowQueries&&!headlamp&&!lightTransitions,
+    'Primary tail qualification requires isolated dry baseline view sweep');
   assert.ok(!primaryPaired||viewSweep&&!paired&&!traceCounters&&!headlamp&&!localShadowQueries&&!lightTransitions&&!primaryParent,
     'Primary paired attribution requires isolated baseline view sweep');
   assert.ok(!traceCounters||viewSweep&&!paired&&!headlamp&&!localShadowQueries&&!lightTransitions,
@@ -48,7 +55,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
-  let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget;
+  let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector;
+  if(primaryTail){const context={window:{}};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),context);tailSelector=context.window.EngineWgslModuleSelector;}
   const textureViews=new WeakMap(),instrumentedModules=[],shaderWrites=[],counterReadbacks=[];
   const primaryModuleRecords=[],primaryModuleHashes=new Set();let activePrimary=primaryParent;
   const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
@@ -96,6 +104,8 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice=await adapter.requestDevice(desc);
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
+        if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
+          contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference});
         const queue=new Proxy(rawDevice.queue,{get(q,k){
           if(k==='copyExternalImageToTexture')return (src,dst,size)=>{
             let data=src.source.data;assert.ok(data,'Decoded RGBA image required');
@@ -108,6 +118,7 @@ async function run(dawn,destination,sourceRoot,origin){
           const v=q[k];return typeof v==='function'?v.bind(q):v;
         }});
         device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
+          if(primaryTail){const method=tailHook.intercept(k);if(method)return method;}
           if(primaryPaired&&k==='createShaderModule')return desc=>{
             const code=desc.code,key=sha(code),trace=/\bfn traceMain\(/.test(code);
             primaryModuleRecords.push({primaryParentDirectionalBounds:activePrimary,trace,sha256:key,bytes:Buffer.byteLength(code),utf16Length:code.length});
@@ -155,13 +166,14 @@ async function run(dawn,destination,sourceRoot,origin){
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
-      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs'])
+      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
+      ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
       await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
       ...(traceCounters?{traceCounters:true}:{}),
-      ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),
+      ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailReference?{primaryTailReference:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
@@ -206,6 +218,8 @@ async function run(dawn,destination,sourceRoot,origin){
       for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
       await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
       const capture=async name=>{
+        if(primaryTail){const header=await tailHook.readHeader();await save('tail-'+name+'.json',{header,stats:{...tailHook.stats}});
+          assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);}
         const bytesPerRow=canvas.width*4,read=device.createBuffer({size:bytesPerRow*canvas.height,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
         try{const encoder=device.createCommandEncoder();encoder.copyTextureToBuffer({texture:canvasTexture},{buffer:read,bytesPerRow},[canvas.width,canvas.height]);device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
           const b=Buffer.from(read.getMappedRange()).subarray(0);const image=Buffer.from(b);read.unmap();await save(name+'.rgba',image);
@@ -256,10 +270,23 @@ async function run(dawn,destination,sourceRoot,origin){
           await awaitSamples();Object.assign(input.view,c.view);
           const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
           for(let i=0;i<40;i++)await draw(true,i>=12);
-          await awaitSamples();await capture('view-'+c.name);
+          await awaitSamples();const candidate=await capture('view-'+c.name);
             if(traceCounters)await captureCounters(c.name);
           states.push({name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
             cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+          if(primaryTailReference){
+            tailHook.setReference(true);const refStart=samples.length;
+            for(let i=0;i<40;i++)await draw(true);
+            await awaitSamples();const ref=await capture('reference-'+c.name);
+            tailHook.setReference(false);for(let i=0;i<40;i++)await draw(true);
+            const repeat=await capture('repeat-'+c.name);
+            const comparison={name:c.name,referenceGpu:samples.slice(refStart,refStart+40),
+              candidateSha256:sha(candidate),referenceSha256:sha(ref),repeatSha256:sha(repeat),
+              exactReference:candidate.equals(ref),stableCandidate:candidate.equals(repeat)};
+            await save('tail-comparison-'+c.name+'.json',comparison);
+            assert.ok(comparison.stableCandidate,'Same-variant primary-tail image must be stable');
+            assert.ok(comparison.exactReference,'Primary tail must match completed full-frame scalar reference');
+          }
           await progress({stage:'view-sweep',states:states.length,errors,diagnostics});
         }
         Object.assign(input.view,original);
@@ -328,13 +355,15 @@ async function run(dawn,destination,sourceRoot,origin){
       }
       let changed=0,energy=0;for(let i=0;i<on.length;i+=4){energy+=on[i]+on[i+1]+on[i+2];if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;}
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
-      await save('report.json',{passed:true,...(traceCounters?{traceCounters:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+      if(primaryTail){const header=await tailHook.readHeader();await save('tail-state.json',{header,stats:tailHook.stats});
+        assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);assert.ok(tailHook.stats.encoded>0);}
+      await save('report.json',{passed:true,...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
     }finally{
       await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu});
-      layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{rawDevice?.destroy();}
+      layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{tailHook?.dispose();rawDevice?.destroy();}
     }
   });
 }

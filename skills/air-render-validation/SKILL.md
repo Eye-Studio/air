@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full-RHI tail acceptance: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
+Validate completed reference AND repeated candidate RGBA, nonblack distinctviews,
+real nonemptyqueue, readiness/errors and original timings/resources. Current
+3view fidelityPASS but costslower; independent verifier never claims perf/browser
+qualification. One-timeprepare identicalWGSL/images, horizon unchanged. Do not
+rerun unchanged or use per-primary timer (excludes tail) as totalframe cost.
+
 Arithmetic boundary control: ../../docs/relief-root-seed-context-2026-11-11.md.
 Root-only scalar excludes diagnostic-counter cause; inline split excludes storage
 as necessary cause. Monolithic seed restores original successful bits and final

@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-11 full-RHI tail progress: shared compact continuation now executes in
+the actual selected renderer through a QA-only hook. Full final images in3views
+match completed scalar references exactly. Candidate remains slower at horizon
+(9.568vs8.061ms); no ordinary/native activation or FPS acceptance. Removing
+repeated indirect preparation did not close that cost gap. See
+docs/relief-primary-tail-rhi-2026-11-11.md; all original broad gates remain OPEN.
+
 2026-11-11 continuation progress, not goal closure: shared canonical seed plus
 bounded tail restores exact extended-scalar roots on the recorded original-field
 horizon strip. Parent candidate still fails a cross-variant distance gate. Real

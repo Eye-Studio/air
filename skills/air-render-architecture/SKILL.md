@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+QA primary-tail graph: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
+Shared16Bheader/112Brecord queue; seed->prepare->31boundedadvances->canonicalfinish
+before lighting. Count unchanged afterseed, prepare indirectargs only ONCE.
+Cache bindings by pipelinebank +scene/target identities; clear header before
+primary, not arbitrary encoder creation. Serial QA borrows fenced resources,
+NOT ordinary multiview immutable admission. Correct pixels but cost regression;
+no game/native activation or full-platform claim.
+
 Production headless RHI host: ../../docs/rocket-full-rhi-profile-2026-11-11.md.
 tools/helpers/headless-rhi-host.mjs loads real factories/registrations from one
 explicit source root and retains hashes, without app/DOM imports or GPU mocks.

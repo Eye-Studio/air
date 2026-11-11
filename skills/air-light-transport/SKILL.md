@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Real-RHI tails: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
+Compact pending-only primary queue repairs through canonical traceScene/store,
+not terrain-only material writes. Actual fullimages EXACT completedreference
+and repeat in3views. Still slower; notordinary/native activated. Do not substitute
+residual checks for final image/nearest-object validation or hide pending asmiss.
+
 Seed context repair: ../../docs/relief-root-seed-context-2026-11-11.md.
 Keep canonical initialization and first loop in seedReliefRoot; splitting alone
 changes hit bits on this GPU, even without storage roundtrip. Originalfield
