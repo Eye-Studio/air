@@ -2085,11 +2085,14 @@ function render(timeMs) {
   }
 
   const cpuT0 = framePerf ? performance.now() : 0;
+  const cpuWorldPhases = framePerf ? {} : null;
   const g = gravityBody.g * gravityK;
   const player = playerSphere;
 
   const time = precisionQA ? 12.5 : timeMs * 0.001;
+  const cpuRocketStart = framePerf && rocketWorld ? performance.now() : 0;
   rocketWorld?.advance(timeMs);
+  if (cpuWorldPhases && rocketWorld) cpuWorldPhases.rocket = performance.now() - cpuRocketStart;
   let dt = 0;
   if (lastTimeMs) dt = (timeMs - lastTimeMs) * 0.001;
   lastTimeMs = timeMs;
@@ -2262,6 +2265,7 @@ function render(timeMs) {
     terrainPatch,
     terrainExteriorPlanetGround: ACTIVE_SCENE === 'forest',
   };
+  const cpuTerrainStart = framePerf ? performance.now() : 0;
   if(ACTIVE_SCENE === 'forest'){
     // Authored trees/ground are immutable for this scene lifetime. Avoid hashing
     // thousands of unchanged box matrices and instantiate only nearby statics.
@@ -2325,6 +2329,8 @@ function render(timeMs) {
       terrainHudNextTime = timeMs + 250;
     }
   }
+  if (cpuWorldPhases && (terrainStream || terrainPatch || ACTIVE_SCENE === 'forest')) cpuWorldPhases.terrain = performance.now() - cpuTerrainStart;
+  const cpuPhysicsStart = framePerf ? performance.now() : 0;
   const terrainMotion = ACTIVE_SCENE === 'earth' && terrainPatch
     ? spheres.map(sphere => ({ ...sphere.pos })) : null;
   const physicsResult = physicsEngine.stepPlayer(physicsArgs);
@@ -2335,6 +2341,7 @@ function render(timeMs) {
       terrainActivation.boundaryWaits = (terrainActivation.boundaryWaits || 0) + blocked;
     }
   }
+  if (cpuWorldPhases) cpuWorldPhases.physics = performance.now() - cpuPhysicsStart;
   if (terrainPatch && terrainActivation.colliderOwnership !== 'jolt-geographic-terrain-mesh') {
     if (physicsResult.terrainCollisionOwner !== 'jolt') {
       throw new Error('DEM collider ownership missing after physics step');
@@ -2428,6 +2435,7 @@ function render(timeMs) {
     Object.assign(freeCamPos, rocketFollowView.position);
   }
   const headlamp = playerCtrl.getHeadlampState(player.pos, playerUp, renderBasis, playerLightEnabled);
+  const cpuCameraReliefStart = framePerf ? performance.now() : 0;
   const viewSurface = planetCameraRelief?.viewSurface() ?? globalReliefPayload;
   if (viewSurface !== planetViewSurface) {
     planetViewSurface = viewSurface;
@@ -2448,6 +2456,7 @@ function render(timeMs) {
     }
   }
 
+  if (cpuWorldPhases && (planetCameraRelief || planetImagery)) cpuWorldPhases['camera-relief'] = performance.now() - cpuCameraReliefStart;
   const framePacket = window.EngineFramePacket.createFramePacket();
   window.EngineFramePacket.applyAudioFromPhysics(framePacket, physicsResult);
   for (const event of collisionAudioEvents.splice(0)) {
@@ -2691,6 +2700,7 @@ function render(timeMs) {
     if (terrainProviderStatus) terrainProviderStatus.textContent = terrainProviderLayer.status;
   }
   if (planetImagery) {
+    const cpuImageryStart = framePerf ? performance.now() : 0;
     const detailView = planetImageryViewSampler.sample(viewCamPos, renderBasis, gravityBody,
       { fovDegrees: fov, aspect: canvas.width / Math.max(1, canvas.height),
         surfaceRayQuery: planetViewRayQuery, timeMs });
@@ -2699,6 +2709,7 @@ function render(timeMs) {
     planetImagery.update({ latitude: imageryInterest.lat, longitude: imageryInterest.lon,
       height: imageryInterest.distance, footprintBounds, allowDetail: footprintBounds !== null,
       metresPerPixel: Math.max(imageryInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) });
+    if (cpuWorldPhases) cpuWorldPhases.imagery = performance.now() - cpuImageryStart;
   }
   updateTerrainRetryButton();
   const terrainSample = terrainProviderLayer.lastSample;
@@ -3661,7 +3672,17 @@ function render(timeMs) {
   }
   if (framePerf) {
     const cpuEnd = performance.now();
+    const reliefStatus = rhi.getReliefSourceStatus?.();
     framePerf.noteCpuFrame({
+      context: {
+        scene: rocketMission ? 'rocket' : ACTIVE_SCENE, backend: rhi.backend,
+        solver: pathTracingActive ? 'path' : 'ray', cameraMode,
+        renderWidth, renderHeight, displayWidth: canvas.width, displayHeight: canvas.height,
+        pixelScale: Math.max(1, Math.min(4, pixelScale)), stereo: presentedViews.length > 1, fov: effectiveFov, cameraHeight,
+        reliefCurrent: reliefStatus?.current, reliefRequested: reliefStatus?.requested, reliefState: reliefStatus?.state,
+        viewReliefSchema: (planetCameraRelief?.viewSurface() ?? globalReliefPayload)?.packet?.[0],
+      },
+      worldPhases: cpuWorldPhases,
       totalMs: cpuEnd - cpuT0,
       simMs: cpuAfterSim - cpuT0,
       characterMs: cpuAfterSim - cpuBeforeCharacter,

@@ -103,6 +103,14 @@
         ? 'GPU: full-encoder timestamp-query async (not RAF/host scheduling)'
         : 'CPU/RAF wall times; GPU timestamps unavailable or pending',
     ];
+    const context = snapshot.context;
+    if (context) lines.splice(1, 0,
+      `scene=${context.scene ?? '?'} backend=${context.backend ?? '?'} solver=${context.solver ?? '?'} camera=${context.cameraMode ?? '?'}`,
+      `render=${context.renderWidth ?? '?'}x${context.renderHeight ?? '?'} display=${context.displayWidth ?? '?'}x${context.displayHeight ?? '?'} scale=${context.pixelScale ?? '?'} stereo=${context.stereo ?? '?'}`,
+      `relief=${context.reliefCurrent ?? '?'} requested=${context.reliefRequested ?? '-'} state=${context.reliefState ?? '?'} viewSchema=${context.viewReliefSchema ?? '-'}`);
+    for (const [label, stat] of Object.entries(snapshot.cpuWorldPhases || {})) {
+      lines.push(formatMsStat(`CPU world ${label} subset ms`, stat));
+    }
     if (snapshot.cpuUploadDeferred?.count) lines.push(formatMsStat('CPU upload-deferred tick ms', snapshot.cpuUploadDeferred));
     if (snapshot.cpuShadowBvh?.count) lines.push(formatMsStat('CPU shadow BVH subset ms', snapshot.cpuShadowBvh));
     if (snapshot.cpuShadowGpuInput?.count) lines.push(formatMsStat('CPU shadow GPU input subset ms', snapshot.cpuShadowGpuInput));
@@ -122,6 +130,20 @@
 
   let activeFramePerfSession = null;
   let lastGpuCapability = null;
+  const WORLD_PHASES = ['rocket', 'terrain', 'physics', 'camera-relief', 'imagery'];
+
+  function ownFrameContext(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) throw TypeError('Frame context object required');
+    const context = {};
+    for (const key of ['scene', 'backend', 'solver', 'cameraMode', 'reliefCurrent', 'reliefRequested', 'reliefState']) {
+      context[key] = typeof input[key] === 'string' ? input[key].replace(/[\r\n\t]/g, ' ').slice(0, 64) : null;
+    }
+    for (const key of ['renderWidth', 'renderHeight', 'displayWidth', 'displayHeight', 'pixelScale', 'viewReliefSchema', 'cameraHeight', 'fov']) {
+      context[key] = Number.isFinite(input[key]) ? input[key] : null;
+    }
+    context.stereo = typeof input.stereo === 'boolean' ? input.stereo : null;
+    return Object.freeze(context);
+  }
 
   function freezeGpuCapability(capability) {
     return Object.freeze({
@@ -158,6 +180,8 @@
     const cpuUploadDeferred = createSampleRing(capacity);
     const cpuPresentPhases = new Map();
     const cpuCharacterPresent = new Map();
+    const cpuWorldPhases = new Map();
+    let frameContext = null;
     const gpuFrame = createSampleRing(capacity);
     const gpuPasses = new Map();
     let gpuPassTruncated = false;
@@ -194,13 +218,17 @@
         'margin:0',
         'padding:8px 10px',
         'max-width:min(42rem,92vw)',
+        'max-height:60vh',
+        'overflow:auto',
+        'overscroll-behavior:contain',
         'font:12px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',
         'color:#d7ffe4',
         'background:rgba(6,14,12,0.82)',
         'border:1px solid rgba(120,200,160,0.35)',
-        'pointer-events:none',
+        'pointer-events:auto',
         'white-space:pre-wrap',
       ].join(';');
+      el.addEventListener?.('wheel', event => event.stopPropagation(), { passive: true });
       doc.body.appendChild(el);
       panelEl = el;
       return el;
@@ -227,6 +255,8 @@
         cpuPresent: cpuPresent.summarize(),
         cpuPresentPhases: Object.fromEntries(Array.from(cpuPresentPhases, ([label, ring]) => [label, ring.summarize()])),
         cpuCharacterPresent: Object.fromEntries(Array.from(cpuCharacterPresent, ([label, ring]) => [label, ring.summarize()])),
+        cpuWorldPhases: Object.fromEntries(Array.from(cpuWorldPhases, ([label, ring]) => [label, ring.summarize()])),
+        context: frameContext,
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
         gpuPassTruncated,
@@ -284,6 +314,13 @@
       },
       noteCpuFrame(sample, nowMs, doc) {
         if (disposed) return;
+        if (sample.context !== undefined) frameContext = ownFrameContext(sample.context);
+        for (const label of WORLD_PHASES) {
+          const value = sample.worldPhases?.[label];
+          if (!Number.isFinite(value) || value < 0) { cpuWorldPhases.delete(label); continue; }
+          if (!cpuWorldPhases.has(label)) cpuWorldPhases.set(label, createSampleRing(capacity));
+          cpuWorldPhases.get(label).push(value);
+        }
         cpuFrameCount += 1;
         const raster = sample.characterPresent?.rasterViews;
         const culled = sample.characterPresent?.culledViews;
@@ -389,6 +426,7 @@
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
+        cpuWorldPhases.clear();frameContext=null;
         rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
         characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;
       },
@@ -633,6 +671,7 @@
     createFramePerfSession,
     setGpuTimingCapability,
     noteGpuSample,
+    snapshotActive(doc) { return activeFramePerfSession?.snapshot(doc) ?? null; },
   };
 
   window.EnginePresenter = {
