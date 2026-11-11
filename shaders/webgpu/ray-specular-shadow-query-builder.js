@@ -117,8 +117,8 @@ ${activeEmitters ? `  if (u.flags0.y < 0.5 || u.flags1.z < 0.5) { return 0u; }
   if (!(cursor >= 0.0 && cursor < f32(emitterCount))) { return; }
   let emitter = u32(cursor);
 `;
-    // Replay canonical sampling with neutral primitives. Each lane evaluates only its own ray;
-    // returning clear avoids query-result-dependent changes to subsequent sample numbering.
+    // Plan canonical sampling with neutral primitives, then evaluate the selected ray once.
+    // Returning clear avoids query-result-dependent changes to subsequent sample numbering.
     let query = files['specular-lighting.wgsl'];
     const replaceFn = (code, name, replacement) => once(code, range(code, name).text, replacement);
     for (const name of ['headlampSphereVisibilityAnalytic', 'headlampBoxVisibilityAnalytic',
@@ -152,10 +152,28 @@ ${activeEmitters ? `  if (u.flags0.y < 0.5 || u.flags1.z < 0.5) { return 0u; }
 var<private> specularQueryLane: u32;
 var<private> specularQuerySample: u32;
 var<private> specularQueryBlocked: f32;
+var<private> specularQueryOrigin: vec3f;
+var<private> specularQueryDirection: vec3f;
+var<private> specularQueryDistance: f32;
+var<private> specularQueryKind: u32;
+var<private> specularQueryActive: bool;
 fn specularQueryRay(ro:vec3f, dir:vec3f, distance:f32, kind:u32)->bool {
   let sample = specularQuerySample;
   specularQuerySample += 1u;
   if (sample != specularQueryLane) { return false; }
+  specularQueryOrigin = ro;
+  specularQueryDirection = dir;
+  specularQueryDistance = distance;
+  specularQueryKind = kind;
+  specularQueryActive = true;
+  return false;
+}
+fn specularEvaluateQuery() {
+  if (!specularQueryActive) { return; }
+  let ro = specularQueryOrigin;
+  let dir = specularQueryDirection;
+  let distance = specularQueryDistance;
+  let kind = specularQueryKind;
   var blocked = false;
   let characterPhase = select(1u, 0u, kind == 0u);
   for (var phase = 0u; phase < 2u; phase++) {
@@ -168,11 +186,12 @@ fn specularQueryRay(ro:vec3f, dir:vec3f, distance:f32, kind:u32)->bool {
     if (blocked) { break; }
   }
   specularQueryBlocked = select(0.0, 1.0, blocked);
-  return false;
 }
 `;
     const queryMain = guard + `  if (gid.z >= 5u) { return; }
-${emitterGuard}  specularStageRecords[recordIndex].queryLanes[gid.z] = 0.0;
+  specularQueryActive = false;
+  specularStageRecords[recordIndex].queryLanes[gid.z] = 0.0;
+${emitterGuard}
 ${eligibility}
   let leaf = specularStageRecords[recordIndex].leaf;
   if (leaf.hit.t < 0.0 || !(leaf.useShaded > 0.5) || leaf.hit.emission > 0.001 || u.flags0.y < 0.5) { return; }
@@ -196,6 +215,7 @@ ${eligibility}
         light.colorPad.xyz, light.p0Radius.w, mainShadows);
     }
   }` : ''}
+  specularEvaluateQuery();
   specularStageRecords[recordIndex].queryLanes[gid.z] = specularQueryBlocked;
 }`;
     files['specular-shadow-query.wgsl'] = selector.selectStageModuleSource(once(query, main, queryMain) + queryHelpers, 'specularMain');
