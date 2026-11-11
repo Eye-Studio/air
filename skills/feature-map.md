@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Point coordinate bounds: engine/world/f32-coordinate-interval.mjs and
+point-ray-coordinate-envelope.mjs; actual tools/point-coordinate-envelope-gpu.mjs
+preserves capturedWGSL/frame/rays. Archivea8c7760f has10920enclosedsamples+
+10unknowns, raw verifier/corruption tests. docs/point-coordinate-envelope-
+2026-11-11.md. Sampled arithmetic only, no continuousray/FPS/production claim.
+
 Rounded scalar height: engine/world/height-f32-envelope.mjs, narrow gamma64/S/
 FTZmodel, gpuCertified=false. Actual tools/height-f32-envelope-gpu.mjs evaluates
 518x4variants onRTX; archive4648ca9a rawoutputs+inputs+builder and independent

@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point segment arithmetic: ../../docs/point-coordinate-envelope-2026-11-11.md.
+f32-coordinate-interval.mjs + point-ray-coordinate-envelope.mjs preserve
+actualF32frame/ray inputs and explicitbilinearneighbor rects. Unsupportednorm/
+angle domains returnunknown NEVERempty. RTX14424 10920samples enclosed,
+archivea8c7760f/15tests. Not continuousdomain/compilerproof or parentERP/weights/
+altitude/visibility. Couple hierarchy only after those gates; no defaultchange.
+
 Scalar F32 closure candidate: ../../docs/height-f32-envelope-2026-11-11.md,
 engine/world/height-f32-envelope.mjs. Bounded mix/camera polynomial only;
 actualRTX518x4outputs enclosed with discriminatingcancellation controls.

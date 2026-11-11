@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Point-coordinate model: ../../docs/point-coordinate-envelope-2026-11-11.md.
+Actual capturedWGSL copied exactly, actor/camera frames+273rays xsegments x5
+samples qualify10920boundedoutputs onRTX;10unsupported toyoutputs unknown.
+Arithmeticbounds use FTZ/dotabsolute reserves and admittedatan2error, never
+clip expandedangles to exactrange. gpuCertified=false; no scalar/raypruning
+claim. ParentERP/support/roundedweights/interpolation/altitude still open.
+
 Rounded scalar model: ../../docs/height-f32-envelope-2026-11-11.md.
 height-f32-envelope.mjs gamma64/S+FTZreserve for declared bounded lineargraphs;
 RTX25764 518x4outputs enclosed/418reference-onlymisses,3buffers/noerrors,

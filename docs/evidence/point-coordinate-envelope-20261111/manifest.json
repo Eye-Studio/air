@@ -1,0 +1,11 @@
+{
+  "bytes": 405979,
+  "sha256": "a8c7760f60ec15a672e6c0545af0a3021025de7f7553a95c3736320b48ca4c41",
+  "parents": [],
+  "result": {
+    "contexts": 2186,
+    "boundedSamples": 10920,
+    "unknownSamples": 10,
+    "scope": "Point-coordinate arithmetic model/sample coverage only; no parent ERP, weights, altitude, ray pruning or FPS acceptance"
+  }
+}
