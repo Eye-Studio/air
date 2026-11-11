@@ -5,11 +5,14 @@ import {createHash} from 'node:crypto';
 import {gzipSync,gunzipSync} from 'node:zlib';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
-const out='docs/evidence/camera-solar-metadata-20261111';
+assert.ok(process.argv.length===2||process.argv.length===3&&process.argv[2]==='--demand');
+const demand=process.argv[2]==='--demand';
+const out='docs/evidence/'+(demand?'camera-solar-demand-20261111':'camera-solar-metadata-20261111');
 const parentRefs=[
   ['rocket-camera-residency-20261111/captures-v2.json.gz','7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c'],
   ['rocket-ui-lighting-20261111/capture-v2.json.gz','7f04ea1134267f1b82f04247f7e70070a9904ea2f93cce639328cbd77cb4e4d7'],
   ['atmosphere-query-budget-20261111/capture.json.gz','1978f1cc8096e6833d1b2933e9f0efa7c2022135275cd2c6a4c080b6ba9964fb'],
+  ...(demand?[['camera-solar-metadata-20261111/capture.json.gz','4d53e5159e0401a9f75978a2ff2f46384e6ef3606d66a3cefb81595ffbc56751']]:[]),
 ];
 const known=new Set(),parents=[];
 for(const [path,hash]of parentRefs){
@@ -27,7 +30,9 @@ function walk(root,prefix=''){
     const path=prefix?prefix+'/'+e.name:e.name;return e.isDirectory()?walk(root,path):[path];
   });
 }
-for(const [name,folder]of [
+for(const [name,folder]of demand?[
+  ['full-frame-primary-demand','rocket-camera-solar-demand-fullframe-rhi-gpu-20261111'],
+]:[
   ['setup-localhost-failed','rocket-camera-solar-fullframe-rhi-gpu-20261111'],
   ['setup-vm-failed','rocket-camera-solar-lan-fullframe-rhi-gpu-20261111'],
   ['full-frame-abbaab','rocket-camera-solar-host-fixed-fullframe-rhi-gpu-20261111'],

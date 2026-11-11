@@ -72,3 +72,18 @@ test('whole-frame ABBAAB recomputes nine measured samples per role and rejects c
   const slower=frameInput();for(const c of slower.report.cohorts)if(c.role==='candidate')for(const g of c.gpu)g.gpuFrameMs=106;
   assert.equal(validateAtmosphereFramePair(slower.report,slower.images).accepted,false,'Do not relax existing5% gate');
 });
+test('long schema2 keeps all96 measured samples per role and unchanged5% gates',()=>{
+  const make=()=>{
+    const v=frameInput();Object.assign(v.report,{schema:2,warmFramesPerCohort:8,measuredFramesPerCohort:32});
+    for(const c of v.report.cohorts)for(const key of ['gpu','cpu','counters'])
+      c[key]=Array.from({length:40},(_,i)=>structuredClone(c[key][i%4]));
+    return v;
+  };
+  const v=make(),r=validateAtmosphereFramePair(v.report,v.images);assert.equal(r.candidate.calls,96);assert.equal(r.accepted,true);
+  for(const c of v.report.cohorts)if(c.role==='candidate')for(const g of c.gpu)g.gpuFrameMs=106;
+  assert.equal(validateAtmosphereFramePair(v.report,v.images).accepted,false);
+  for(const mutate of [
+    v=>v.report.warmFramesPerCohort=9,v=>v.report.measuredFramesPerCohort=31,
+    v=>v.report.cohorts[1].gpu.pop(),v=>v.report.cohorts[2].counters[30].buffers=1,
+  ]){const x=make();mutate(x);assert.throws(()=>validateAtmosphereFramePair(x.report,x.images));}
+});

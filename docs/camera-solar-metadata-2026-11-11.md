@@ -26,7 +26,78 @@ unready producer leaves the original inline query active. Ready producer writes
 vec4(OD,0,0,1) using the current view/generation. Bank-local WeakMaps retain exact
 input ownership and cannot borrow a producer from another bank.
 
-## Qualification
+## Primary-Miss V2 Candidate
+
+Implementation commit1dce27f86 on codex/camera-solar-metadata, defaultOFF.
+
+Shared API version2 adds `program.demand` without changing16B allocation or
+FrameUniforms. Storage fields are OD:f32, demand:atomic<u32>, reserved:f32,
+valid:f32; later uniform reads the same allocation only in separate passes.
+`cameraSolarDemandMain` reads current primary `gbufHit0.w < 0`, exactly matching
+Direct's loadPrimaryHit().t predicate. Current proPixelCoord applies view bounds
+and eye offset. Both barriers are unconditional, including partial workgroups;
+8x8 workgroup-local OR emits at most one global atomic per sky tile.
+
+Frame-targets now encodes demand and producer in the Direct branch, after Trace
+and before Direct transport. Per-view metadata is still zeroed first. Producer
+returns before any optical-depth query on demand0, writes OD0/valid2; positive
+demand uses the unchanged camera query, clears reserved demand and writes valid1.
+Consumer accepts only valid1; valid0/2 always falls back to original math. Thus
+an unforeseen camera-sky call on a hit surface remains correct, not stale-cache
+admitted. Groups rebuild on hit0 replacement as well as bank/generation changes.
+
+33focused shader/mock/Naga tests PASS, plus actual recorded v4 Direct consumer,
+producer and demand Naga validation. Selector now admits only three additional
+standard atomic builtins and still rejects misspelled/unresolved calls. Independent
+read-only review found no GPU correctness defect; this is not execution acceptance.
+
+Root QA requires explicit AIR_ROCKET_CAMERA_SOLAR_DEMAND=1 with the prior full
+solar/frame-pair flags. It records a distinct cameraSolarPrimaryDemand marker;
+valid2 cannot be accepted as legacy v1 evidence. Canonical omits BOTH added GPU
+passes, avoiding an artificially slowed control. Corresponding canonical pass
+timestamps are unwritten/inadmissible and explicitly tagged; whole-frame
+timestamps remain the cost gate. Verifier requires actual cached and skipped
+candidate paths, finite raw HDR/images, no stale reserved fields and unchanged
+delivered settings/field. No previous-frame flag or camera-angle heuristic.
+
+Initial full-suite run3672total/3572PASS/18FAIL/82skip:17extracted VM fixtures
+omitted cameraSolarBuffers, and one BMNG fixture lacked the permanent tile
+junction. Existing tile assets were mounted without download; BMNG5/5PASS.
+Four fixture files now include the missing contexts and assert actual16B
+retirement/retry and per-view relief commit/rollback ownership;29/29PASS.
+Fresh full suite3675total/3593PASS/82skip/0fail54.198s. No cleanup assertion
+removed; mounted BMNG remains a local asset junction, not new downloaded data.
+Initial and repaired full-suite logs are retained as gzip files beside the v2
+capture archive; the initial18failures are not erased by the repaired run.
+
+GPU session22294 is TERMINAL0, owner19492,377.821s. Independent verifier:
+all72HDR/final cohorts exact, all12delivered state images exact,12actual empty
+candidate paths(valid2),24actual cached paths(valid1), no errors. Sun0ground
+2.818048->2.818048ms and Sun-5ground likewise: eager regression is eliminated.
+Sun0sky31.260672->7.208960ms; Sun0horizon88.342528->78.053376ms.
+
+NOT admitted: view-horizon noon median11.075584->11.468800ms remains within5%,
+but P95ratio1.224719FAIL. Candidate cohort2 measured frame1 has unchanged Trace
+8.650752ms vsusual~5.18; canonical cohort4 warm frame0 has Trace9.043968ms.
+These do NOT prove noise, an unrelated cause, or harmless transition cost.
+Do not waive this failure, promote or repeat the same9sample fixture unchanged.
+
+Raw v2 archive `docs/evidence/camera-solar-demand-20261111/capture.json.gz`,
+256,340B SHA2560f3603d414f26d3873edc77e8fad3db4141fa90660a5f438a9d62270585faf49,
+pins four prior CAS parents and exact loaded renderer/helper sources. The
+independent-analysis.json result is retained with original execution reports.
+
+An explicit QA-only schema2 is prepared, NOT executed: every one of all12states
+uses the same ABBAAB order,8warm+32measured per cohort,96measured per role. Same5%
+median/P95 and image/HDR gates; all warm and measured timings retained. Reviewer
+warns this is a DIFFERENT steady-state population (P95 now fifth-largest vs
+maximum), cannot overturn schema1 or qualify transition/worst-frame behavior.
+Correlated cohorts preclude independent-frame confidence claims. No further
+posthoc warmup/sample adjustment, individual-frame dropping or automatic retries.
+Any use needs a predeclared stationarity/transition criterion; passing longer
+steady-state diagnostics alone is NOT permission to publish the failed candidate.
+
+## Eager V1 Qualification
 
 Actual owner6756 finished terminal0 in509.390s. Independent raw verifier and
 archive test confirm all72stored HDR/final-image cohorts exact; all12ordinary

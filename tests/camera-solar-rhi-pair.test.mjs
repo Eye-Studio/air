@@ -10,12 +10,12 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uniform='@group(0) @binding(20) var<uniform> cameraSolarMetadata: vec4f;';
 function fixture(options={}) {
   const saved=new Map(),resources=[],passes=[],copies=[],submissions=[],scopes=[];
-  const helper=createCameraSolarRhiPair({save:async(name,value)=>{
+  const helper=createCameraSolarRhiPair({primaryDemand:options.primaryDemand??false,save:async(name,value)=>{
     if(options.saveFailure&&name.endsWith('.hdr.bin'))throw Error('save failed');
     assert.ok(!saved.has(name),name);saved.set(name,value);
   }});
   const candidate={name:'cached-direct'},canonical={name:'inline-direct'},layout={name:'shared-layout'},selector={};
-  const host={window:{EngineCameraSolarMetadata:{producer(){},consumer(source,value){assert.strictEqual(value,selector);return source+'\n'+uniform;}}}};
+  const host={window:{EngineCameraSolarMetadata:{...(options.primaryDemand?{version:2}:{}),producer(){},consumer(source,value){assert.strictEqual(value,selector);return source+'\n'+uniform;}}}};
   const original='fn directMain() {}';
   function install(){helper.install(host);return host.window.EngineCameraSolarMetadata.consumer(original,selector);}
   function track(){const code=install(),module={};helper.module(module,{code});helper.pipeline(candidate,{layout,compute:{module}});}
@@ -109,4 +109,20 @@ test('later unrelated scene bindings must not change metadata paired with the ac
   const proxy=f.frame(f.scene(expected),target.group),other=proxy.beginComputePass({label:'other-view-output'});
   other.setBindGroup(0,f.scene(unrelated));other.end();await f.helper.capture('paired-view');
   assert.deepEqual(f.saved.get('paired-view.metadata.bin'),expected.data,'Capture must retain atmosphere-scene metadata, not an unrelated later pass');
+});
+
+test('v2 demand contract is explicit and canonical graph omits both added GPU passes',async()=>{
+  const legacy=fixture();legacy.host.window.EngineCameraSolarMetadata.version=2;assert.throws(()=>legacy.install(),/Explicit primary demand/);
+  const f=fixture({primaryDemand:true});await f.ready();f.helper.selectFrameVariant('canonical');
+  const proxy=f.helper.interceptEncoder(f.encoder);
+  for(const label of ['camera-solar-demand','camera-solar-metadata']){
+    const p=proxy.beginComputePass({label,timestampWrites:{beginningOfPassWriteIndex:1}});
+    p.setPipeline({});p.dispatchWorkgroups(4,5);p.end();
+  }
+  assert.equal(f.passes.length,0,'Canonical frame must not pay added empty-pass GPU cost');
+  f.helper.selectFrameVariant('candidate');f.frame(f.scene(f.metadata(0,2)),f.target().group);
+  const report=await f.helper.capture('no-primary-miss');assert.equal(report.primaryDemand,true);
+  const invalid=fixture({primaryDemand:true});await invalid.ready();invalid.frame(invalid.scene(invalid.metadata(12,2)),invalid.target().group);
+  await assert.rejects(invalid.helper.capture('stale-no-miss'),/Skipped camera query/);
+  assert.ok(invalid.resources.every(r=>r.destroyed===1));
 });

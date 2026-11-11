@@ -14,3 +14,10 @@ test('metadata rejects stale, invalid, partial and nonfinite captures',()=>{
   assert.throws(()=>validateCameraSolarMetadata(Buffer.alloc(12),'candidate'));
   assert.throws(()=>validateCameraSolarMetadata(Buffer.alloc(16),'other'));
 });
+test('primary-miss v2 explicitly admits zero skipped query, never stale data or legacy flag2',()=>{
+  const skipped=packet([0,0,0,2]);assert.throws(()=>validateCameraSolarMetadata(skipped,'candidate'));
+  assert.equal(validateCameraSolarMetadata(skipped,'candidate',{primaryDemand:true}),0);
+  assert.throws(()=>validateCameraSolarMetadata(packet([2,0,0,2]),'candidate',{primaryDemand:true}));
+  assert.throws(()=>validateCameraSolarMetadata(packet([0,1,0,2]),'candidate',{primaryDemand:true}));
+  assert.throws(()=>validateCameraSolarMetadata(skipped,'canonical',{primaryDemand:true}));
+});

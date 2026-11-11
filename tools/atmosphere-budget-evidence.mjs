@@ -9,14 +9,17 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export function validateAtmosphereFramePair(report,images){
-  assert.equal(report.schema,1);assert.equal(report.warmFramesPerCohort,1);
+  assert.ok(report.schema===1||report.schema===2);
+  const warm=report.schema===2?8:1,measured=report.schema===2?32:3;
+  assert.equal(report.warmFramesPerCohort,warm);
+  if(report.schema===2)assert.equal(report.measuredFramesPerCohort,measured);
   const order=['canonical','candidate','candidate','canonical','canonical','candidate'];
   assert.deepEqual(report.order,order);assert.equal(report.cohorts.length,6);
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
   const roles={canonical:[],candidate:[]};let imageSha;
   for(const [index,cohort]of report.cohorts.entries()){
     assert.equal(cohort.index,index);assert.equal(cohort.role,order[index]);
-    assert.equal(cohort.gpu.length,4);assert.equal(cohort.cpu.length,4);assert.equal(cohort.counters.length,4);
+    assert.equal(cohort.gpu.length,warm+measured);assert.equal(cohort.cpu.length,warm+measured);assert.equal(cohort.counters.length,warm+measured);
     for(const g of cohort.gpu){assert.ok(Number.isFinite(g.gpuFrameMs)&&g.gpuFrameMs>0);assert.equal(g.gpuPassTruncated,false);}
     for(const c of cohort.cpu)for(const key of ['submitMs','fencedMs'])assert.ok(Number.isFinite(c[key])&&c[key]>=0);
     for(const c of cohort.counters){assert.equal(c.buffers,0);assert.equal(c.textures,0);assert.equal(c.writeTextureCalls,0);}
@@ -24,7 +27,7 @@ export function validateAtmosphereFramePair(report,images){
     const bytes=images[cohort.image.name];assert.equal(bytes.length,1024*640*4);
     assert.equal(sha(bytes),cohort.image.sha256);
     imageSha??=cohort.image.sha256;assert.equal(cohort.image.sha256,imageSha,'All six displayed frames must match');
-    roles[cohort.role].push(...cohort.gpu.slice(1).map(g=>g.gpuFrameMs));
+    roles[cohort.role].push(...cohort.gpu.slice(warm).map(g=>g.gpuFrameMs));
   }
   const canonical=summarizeMs(roles.canonical),candidate=summarizeMs(roles.candidate);
   const medianRatio=candidate.medianMs/canonical.medianMs,p95Ratio=candidate.p95Ms/canonical.p95Ms;

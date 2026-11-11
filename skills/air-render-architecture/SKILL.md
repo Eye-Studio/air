@@ -15,9 +15,11 @@ Per-view solar candidate: ../../docs/camera-solar-metadata-2026-11-11.md.
 Exact camera OD once/view, separate16B uniform/storage, scene0:20 and pruned
 producer0:0/16/18 +3:0. Never alias496B FrameUBO or scene inputs. Clear validity
 before every view; current-bank publication and unready inline fallback required.
-DefaultOFF; actual72HDR/RGBAcohorts exact but3ground costgatesFAIL. Eager query
-costs~3.34ms even without primary misses. Next same-frame GPU demand afterTrace
-beforeDirect, never camera-angle culling/stale flags. No native/runtime promotion.
+V1eager query costs~3.34ms without primary misses and FAILS3ground gates.
+V2 implements exact8x8primary-miss demand afterTrace/beforeDirect; same16B/view,
+valid2 means skipped and NEVERcached. All72HDR/RGBAexact, ground regressionfixed,
+but noonhorizonP95FAIL1.2247; OFF. Fullsuite3593PASS/82skip. Longer prepared QA
+schema changes sample population, cannot waive original failure/transition costs.
 
 Latestreceiver-loopv3: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 Isolated5d244e5f5 keeps384B+180B flags, queryZ1/canonicalsampleloops and4cached

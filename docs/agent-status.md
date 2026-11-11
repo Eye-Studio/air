@@ -6,7 +6,17 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-NO owned GPU/build/test jobs remain. Session66264 TERMINAL0, owner6756,
+NO owned GPU/test/build jobs remain. GPU session22294 TERMINAL0, owner19492,
+377.821s primary-miss v2 full-RHI at
+`.air-agents/rocket-camera-solar-demand-fullframe-rhi-gpu-20261111`.
+33focused/NagaPASS; all72HDR/RGBAexact,12skipped/24cached pathsverified. Ground
+regressionfixed2.818->2.818; sky31.261->7.209/horizon88.343->78.053ms. OFF: noon
+view-horizonP95FAIL1.2247 (Trace spike both roles, not provennoise). Fresh fullsuite
+3675total/3593PASS/82skip/0fail54.198s after17VMfixture repairs+BMNGmount.
+Raw256340B archive0f3603d4; see camera-solar-metadata-2026-11-11.md. Do NOT
+repeat unchanged9sample run/promote. QA longschema2 prepared, NOT run and NOT
+a waiver: different steady-state population, unresolved transition/stationarity.
+Session66264 TERMINAL0, owner6756,
 509.390s, host-fixed full-frame camera-solar capture at
 `.air-agents/rocket-camera-solar-host-fixed-fullframe-rhi-gpu-20261111`.
 Candidate `.air-agents/camera-solar-metadata-20261111` defaultOFF;20focused
@@ -28,8 +38,8 @@ atmosphere-admission-delivery-2026-11-11.md. No duplicatepush/rerun/Telegramtest
 Next remaininghorizon atmosphere55.837ms/Direct30.671ms fromretained paired
 frames; not unchangedGPUretry. BrowserFPS/orbitimage/nativewindowremainOPEN.
 
-Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after independent camera-solar
-owner/QAhelper tests and two helper ownership repairs; no GPU. Prior metering branch
+Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after source review, tests-only
+fixture repair and measurement-contract critique; no GPU. Prior metering branch
 codex/empty-sky-meter bec372bf2 committed/pushed, selected b0d48d48c. Cursor paid provider
 breaker remains closed after paid empty timeouts; no automatic retry.
 

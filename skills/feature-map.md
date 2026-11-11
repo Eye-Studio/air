@@ -2,11 +2,14 @@
 
 Per-view solar candidate: docs/camera-solar-metadata-2026-11-11.md. Isolated
 camera-solar-metadata checkout keeps exact OD math, separate16B/view and unchanged
-496B FrameUBO. DefaultOFF,20source/mock/Naga checks; full-frame72HDR/RGBAexact
-but3groundcostgatesFAIL. Next primary-miss GPU demand afterTrace, beforeDirect.
+496B FrameUBO. HistoricaleagerV1 has72HDR/RGBAexact but3groundcostgatesFAIL.
 Root camera-solar-rhi-pair helper changes only directPrepare/producer, preserving
 delivered atmosphere budget. Solar-witness audit35,759rays/zero useful witnesses
 is rejected; tracked raw21file archive retains that result. No promotion/FPSclaim.
+Primary-miss v2 now fixes eager ground regression with exact72HDR/RGBAcohorts;
+31.261->7.209ms sky/2.818->2.818ground,12skip+24cached paths. NoonhorizonP95
+FAIL1.2247, OFF. Raw256340B/0f3603d4, fullsuite3593PASS82skip. Do not use longer
+QA population to overwrite failed transient evidence; no browser/native claim.
 
 Atmosphere budget: isolated94a0c4166 shared query-budget builder, RHIdefaultOFF;
 tools/helpers/atmosphere-budget-hdr.mjs captures same-input privateHDR pairs,

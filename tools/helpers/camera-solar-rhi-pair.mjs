@@ -3,12 +3,15 @@ import {createHash} from 'node:crypto';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 /** QA-only true inline/cached pipeline swap. No user browser or RHI default change. */
-export function createCameraSolarRhiPair({save}){
+export function createCameraSolarRhiPair({save,primaryDemand=false}){
+  assert.equal(typeof primaryDemand,'boolean');
   const modules=new WeakMap(),groups=new WeakMap(),textures=new WeakMap();
   let originalCode,candidateCode,candidate,layout,canonical,device,variant='candidate',hdrTarget,metadataBuffer;
   return {
     install(host){
       const api=host.window.EngineCameraSolarMetadata;assert.equal(typeof api?.consumer,'function');
+      if(primaryDemand)assert.equal(api.version,2,'Primary-miss demand shader contract required');
+      else assert.notEqual(api.version,2,'Explicit primary demand QA flag required');
       host.window.EngineCameraSolarMetadata={...api,consumer(source,selector){
         assert.ok(!originalCode||originalCode===source,'One immutable current direct prepare source');
         originalCode=source;return api.consumer(source,selector);
@@ -41,7 +44,10 @@ export function createCameraSolarRhiPair({save}){
     interceptEncoder(encoder){
       return new Proxy(encoder,{get(target,key){
         if(key==='beginComputePass')return descriptor=>{
-          if(descriptor?.label==='camera-solar-metadata'&&variant==='canonical'){
+          if((descriptor?.label==='camera-solar-metadata'||primaryDemand&&descriptor?.label==='camera-solar-demand')&&variant==='canonical'){
+            // V2 measures the original graph without extra empty GPU passes.
+            // Their unwritten pass timestamps are explicitly inadmissible.
+            if(primaryDemand)return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){}};
             // Retain timestamp writes; only suppress the producer's GPU work.
             const empty=target.beginComputePass(descriptor);
             return {setPipeline(){},setBindGroup(){},dispatchWorkgroups(){},end(){empty.end();}};
@@ -86,9 +92,10 @@ export function createCameraSolarRhiPair({save}){
         await Promise.all([read.mapAsync(GPUMapMode.READ),meta.mapAsync(GPUMapMode.READ)]);
         const hdr=Buffer.from(read.getMappedRange().slice(0)),values=Buffer.from(meta.getMappedRange().slice(0));
         const f=new Float32Array(values.buffer,values.byteOffset,4);assert.ok(f.every(Number.isFinite));
-        assert.equal(f[3],variant==='candidate'?1:0,'Current cached view vs explicit uncached control');
+        assert.ok(variant==='candidate'?(f[3]===1||primaryDemand&&f[3]===2):f[3]===0,'Current cached view vs explicit uncached control');
+        if(f[3]===2)assert.deepEqual(Array.from(f.slice(0,3)),[0,0,0],'Skipped camera query has no stale OD or demand');
         await save(name+'.hdr.bin',hdr);await save(name+'.metadata.bin',values);
-        return {name,width,height,bytesPerRow,sha256:sha(hdr),metadataSha256:sha(values),variant};
+        return {name,width,height,bytesPerRow,sha256:sha(hdr),metadataSha256:sha(values),variant,...(primaryDemand?{primaryDemand:true}:{})};
       }finally{for(const buffer of [read,meta])if(buffer){if(buffer.mapState!=='unmapped')buffer.unmap();buffer.destroy();}}
     },
   };
