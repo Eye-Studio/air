@@ -9,7 +9,9 @@ import {rocketSunElevationSweep} from './helpers/rocket-sun-elevation-sweep.mjs'
 import {rocketViewSweep} from './helpers/rocket-view-sweep.mjs';
 import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
-export function validateRocketSunElevationCapture({owner,fixture,settings,prepared,baseline,report,images}){
+export function validateRocketSunElevationCapture({owner,fixture,settings,prepared,baseline,report,images},{budgeted=false}={}){
+  if(budgeted)assert.equal(settings.atmosphereQueryBudget,1e-4);
+  else assert.equal(settings.atmosphereQueryBudget,undefined,'Bounded-query source needs separate HDR/cost acceptance');
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   assert.equal(settings.sunElevationSweep,true);
   validateNearGroundCamera(fixture,settings);
@@ -48,14 +50,14 @@ export function validateRocketSunElevationCapture({owner,fixture,settings,prepar
     limits:'Sequential frozen real-data RHI solar attribution at512x320. No candidate speedup, browser FPS, streaming, dynamic exposure or astronaut qualification.'};
 }
 
-export async function readRocketSunElevationCapture(directory){
+export async function readRocketSunElevationCapture(directory,options){
   const root=resolve(directory),json=async p=>JSON.parse(await readFile(resolve(root,p),'utf8'));
   const [owner,fixture,settings,prepared,baseline,report]=await Promise.all(['owner.json','probe/fixture.json',
     'probe/input-settings.json','probe/prepared-status.json','probe/view-sweep.json','probe/sun-sweep.json'].map(json)),images={};
   assert.equal((await readFile(resolve(root,'probe/global-relief.bin'))).readFloatLE(0),4);
   const final=await json('probe/final-progress.json');assert.deepEqual(final.errors,[]);assert.deepEqual(final.diagnostics,[]);
   for(const s of [...baseline.states,...report.states])images[s.image.name]=await readFile(resolve(root,'probe',s.image.name+'.rgba'));
-  return validateRocketSunElevationCapture({owner,fixture,settings,prepared,baseline,report,images});
+  return validateRocketSunElevationCapture({owner,fixture,settings,prepared,baseline,report,images},options);
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   assert.equal(process.argv.length,3);console.log(JSON.stringify(await readRocketSunElevationCapture(process.argv[2]),null,2));

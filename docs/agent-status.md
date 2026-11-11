@@ -9,6 +9,23 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
+- CURRENT GPU session22060 TERMINAL0, owner29100/368.742s/no errors:
+  .air-agents/rocket-atmosphere-budget-hdr-rhi-gpu-20261111. NoownedGPUjobs.
+  All12sameframeHDR/finalRGBA exact;0degground330->2.818ms,horizon200->85.918.
+  Sequentialsky+5.297% stillFAIL5%allframe gate; doNOTblindretry/waive.
+  docs/atmosphere-query-budget-2026-11-11.md ownsarchive5652063c/17532286B.
+  Wegener now builds separateQA pairedtimestamp helper offline, no GPUallowed.
+  Candidate isolated checkout
+  .air-agents/atmosphere-bounded-queries-20261111 remains opt-in/default0,
+  not promoted. Full candidate suite3635/3603PASS/32skip/0fail68.016s;
+  assembly and144case numeric GPU admission passed. Pairedcost/browser pending.
+  New user space-stars report OPEN: docs/stellar-storage-2026-11-11.md.
+  Actual3060Ti half storage preserves stars; display max2/255 exposure1,
+  17/255 exposure160. Offline RTZ/filter authentication passes without changing
+  original failed RNE-only receipt. Vacuum fallback metering retains daylight
+  and can target exposure.244 looking awaySun; actualscene settings/image not
+  authenticated. No brightness boost or productionfix yet; Chrome tabs untouched.
+
 - TOP: docs/rocket-horizon-sun-cost-2026-11-11.md. Solar sweep reveals0degSun
   ground330.039ms/atmos326.959, horizon200.278, sky30.933. Actualv4fields/1.7m
   camera/readyselectedRHI, owner26892 terminal0/noerrors342.927s. Noon-only

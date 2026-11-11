@@ -28,7 +28,7 @@ const rhiFiles = [
   'rhi/webgpu-textures.js', 'rhi/webgpu-scene-buffers.js', 'rhi/webgpu-pipelines.js',
   'engine/render/reflection-demand.js', 'engine/render/character-shadow-backend.js',
   'rhi/webgpu-pipeline-cache.js', 'rhi/webgpu-device-session.js',
-  'rhi/webgpu-pro-pipelines.js', 'rhi/webgpu-aerial-field.js', 'rhi/glass-transport-plan.js',
+  'rhi/webgpu-pro-pipelines.js', 'rhi/webgpu-aerial-field.js', 'rhi/webgpu-aerial-comparison.js', 'rhi/glass-transport-plan.js',
   'rhi/webgpu-glass-transport.js', 'rhi/webgpu-uniforms.js', 'rhi/webgpu-frame-targets.js',
   'rhi/frame-demand.js', 'engine/render/primary-hit-stats.js',
   'rhi/webgpu-primary-readback.js', 'rhi/webgpu.js',

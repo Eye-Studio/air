@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
+import {readRocketSunElevationCapture} from './rocket-sun-elevation-evidence.mjs';
+
+const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+export function validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}){
+  assert.equal(report.metadata.name,name);
+  assert.equal(report.metadata.mode,'same-frame-single-pass-budget-not-aerial-field');
+  assert.equal(report.metadata.canonicalSha256,sha(canonicalSource));
+  assert.equal(report.metadata.candidateSha256,sha(candidateSource));
+  assert.notEqual(sha(canonicalSource),sha(candidateSource));
+  assert.equal(report.width,512);assert.equal(report.height,320);assert.equal(report.bytesPerRow,4096);
+  for(const [key,bytes]of [['canonical',baseline],['candidate',candidate]]){
+    assert.equal(bytes.length,4096*320);assert.equal(report.raw[key+'Sha256'],sha(bytes));
+  }
+  const actual=analyzeHdrPair({width:512,height:320,bytesPerRow:4096,baseline,candidate});
+  assert.deepEqual(report.analysis,actual,'Recompute raw HDR, never trust summary PASS');
+  assert.equal(actual.status,'PASS');
+  return {name,exact:baseline.equals(candidate),analysis:actual};
+}
+
+export async function readAtmosphereBudgetEvidence(directory,referenceDirectory){
+  const root=resolve(directory),reference=resolve(referenceDirectory);
+  const read=(base,file)=>readFile(resolve(base,'probe',file));
+  const json=async(base,file)=>JSON.parse(await read(base,file));
+  const [current,previous]=await Promise.all([
+    readRocketSunElevationCapture(root,{budgeted:true}),readRocketSunElevationCapture(reference),
+  ]);
+  const settings=await json(root,'input-settings.json');delete settings.atmosphereQueryBudget;
+  assert.deepEqual(settings,await json(reference,'input-settings.json'),'Same physical/render settings');
+  assert.ok((await read(root,'global-relief.bin')).equals(await read(reference,'global-relief.bin')),'Same terrain bytes');
+  assert.deepEqual(await json(root,'fixture.json'),await json(reference,'fixture.json'),'Same mesh/camera fixture');
+  const [canonicalSource,candidateSource]=await Promise.all([
+    read(root,'budget-canonical-atmosphere.wgsl'),read(root,'budget-candidate-atmosphere.wgsl'),
+  ]);
+  assert.ok(!canonicalSource.includes('fn integrateAtmosphereSegmentBounded('));
+  assert.ok(candidateSource.includes('fn integrateAtmosphereSegmentBounded('));
+  const pairs=[],costs=[];
+  for(const [index,state]of [...current.baseline,...current.states].entries()){
+    const prior=[...previous.baseline,...previous.states][index];
+    assert.equal(state.name,prior.name);assert.equal(state.elevation,prior.elevation);
+    const name=state.elevation===undefined?'view-'+state.name:'sun-'+state.elevation+'-'+state.name;
+    const report=await json(root,'hdr-'+name+'.json');
+    const [baseline,candidate]=await Promise.all(['canonical','candidate'].map(role=>read(root,'hdr-'+name+'-'+role+'.bin')));
+    pairs.push(validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}));
+    const [before,after]=await Promise.all([read(reference,name+'.rgba'),read(root,name+'.rgba')]);
+    costs.push({name,referenceMs:prior.gpu.medianMs,candidateMs:state.gpu.medianMs,
+      ratio:state.gpu.medianMs/prior.gpu.medianMs,finalImageExact:before.equals(after)});
+  }
+  return {pairs,costs,allHdrAccepted:true,allFinalImagesExact:costs.every(s=>s.finalImageExact),
+    sequentialNonRegression:costs.every(s=>s.ratio<=1.05),
+    limits:'Same-frame stored HDR; separate sequential frame costs are not paired stationarity, browser FPS, native or universal physical-error proof.'};
+}
+if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
+  assert.equal(process.argv.length,4);
+  console.log(JSON.stringify(await readAtmosphereBudgetEvidence(...process.argv.slice(2)),null,2));
+}

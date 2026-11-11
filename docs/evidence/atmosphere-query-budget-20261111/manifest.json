@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "bytes": 17532286,
+  "sha256": "5652063ca2d35dfcabff40a4915fc95709dede590f76463248cb4ddf109139fa",
+  "parents": [
+    {
+      "archive": "../rocket-camera-residency-20261111/captures-v2.json.gz",
+      "sha256": "7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c",
+      "bytes": 13310801
+    },
+    {
+      "archive": "../rocket-ui-lighting-20261111/capture-v2.json.gz",
+      "sha256": "7f04ea1134267f1b82f04247f7e70070a9904ea2f93cce639328cbd77cb4e4d7",
+      "bytes": 254857
+    }
+  ]
+}

@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Opt-in budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
+Same-input fullRHI12HDR/finalRGBA pairs exact;0degground330->2.818ms,
+horizon200->85.918ms. Still NOT released: sequentialsky+5.297% fails5%gate.
+Finite primary only, twelve extinction steps, integer positive-error ledger;
+conditional F32 reserve is NOT a universal error proof. Default0 exactsource,
+no nativeactivation. Next paired pass attribution, not unchanged GPUretry.
+Stars: ../../docs/stellar-storage-2026-11-11.md. RTX3060Ti preserveshalf
+subnormals; low exposure hidesstars, vacuumfallback retainsdaylight. Do not
+booststarenergy or claimactualorbitcamera validated fromisolatedstoragefixture.
+
 Horizon-Sun330ms repro: ../../docs/rocket-horizon-sun-cost-2026-11-11.md.
 Real v4 near-ground noon controls missed0deg Sun: atmosphere326.959ms of330.039.
 12spatial Sun queries cannot be treated as one camera constant. Actor-local
