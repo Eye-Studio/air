@@ -15,6 +15,11 @@ queues andUNKNOWNfallback. ProfileREALadaptiveworkload+sustainedtelemetry,not
 mixedspancohortextrapolation. Ifcostdominates,usequalifiedfieldoracle forcheaper
 conservativedata-space/cellhierarchy,notcapcut/DEMskip/gaterelaxation. ThenfullRHI
 andordinaryRocketFPS. No runtimepromotion: longcompile andthroughputstillOPEN.
+Host reference scheduler now tools/relief-wavefront.mjs,4 CPU tests PASS:
+bounded per-ray queries, exact split coverage, atomic result validation,
+epoch/ticket identity and cancellation; zero/exhaustion remain UNKNOWN.
+NOT GPU-integrated: F32 interval upload/rounding, changing-input GPU lifecycle,
+real273ray workload and sustained throughput are still required.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.

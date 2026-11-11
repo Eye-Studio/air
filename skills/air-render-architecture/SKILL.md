@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+OFF host wavefront reference: tools/relief-wavefront.mjs; tests/relief-wavefront.test.mjs.
+Per-ray budgets and complete interval coverage; only strictly positive complete
+field bounds prove clear. Atomic epoch/ticket checks reject stale/reordered
+results; cancellation invalidates in-flight work. Four CPU tests only, no GPU
+queue/F32 interval upload or runtime acceptance yet. Never treat exhaustion as clear.
+
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.
 Work96B(bound80+state16), separatepasses orderstorage, explicitcommonBGLs;
