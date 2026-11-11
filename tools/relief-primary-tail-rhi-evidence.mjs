@@ -9,6 +9,7 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 export function verifyPrimaryTailRhiEvidence(file,json){
   const settings=json('probe/input-settings.json'),report=json('probe/report.json'),owner=json('owner.json');
   assert.equal(settings.primaryTail,true);assert.equal(settings.primaryTailReference,true);
+  assert.notEqual(settings.primaryTailTimings,true,'Split diagnostic stages do not qualify ordinary performance');
   assert.equal(report.passed,true);assert.equal(report.primaryTail,true);
   assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);
   for(const path of ['probe/final-progress.json','probe/witness.json']){

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Tail cost attribution: docs/relief-primary-tail-diagnostics-2026-11-11.md.
+Rawtimestamp decoder +3phase RHI diagnostic isolates advance2.228ms vsfinish.066.
+Camera continuation isolated/defaultOFF: onequantum gain,3xcompile; notpromoted.
+Browser equivalence audit docs/rocket-browser-attribution-gaps-2026-11-11.md:
+actualcohort/viewport/settings/worldcost unknown, no browser3FPS acceptance.
+
 Real-RHI primary tails: docs/relief-primary-tail-rhi-2026-11-11.md.
 shaders/webgpu/relief-primary-tail.mjs: seed/prepare/advance/finish, compact queue,
 canonical scene/material reconstruction. QA hook executes full RHI;3finalframes

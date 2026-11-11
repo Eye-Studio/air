@@ -8,6 +8,7 @@ const passes=['pro-trace','direct-tiled-light-transport','specular-tiled-light-t
 const finite=v=>assert.ok(Number.isFinite(v)&&v>=0,'Finite nonnegative timing');
 export function validateRocketViewSweep(report,images,settings){
   assert.notEqual(settings.traceCounters,true,'Instrumented counters do not qualify view performance');
+  assert.notEqual(settings.primaryTailTimings,true,'Split tail diagnostics do not qualify ordinary view performance');
   assert.equal(report.schema,1);assert.equal(report.states.length,3);
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
   const [x,y,z]=settings.mission.forward,expected=rocketViewSweep(settings.view,{x,y,z});

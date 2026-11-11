@@ -24,7 +24,7 @@ import vm from 'node:vm';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
-  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE'])
+  for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE','AIR_ROCKET_PRIMARY_TAIL_TIMINGS'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
   const headlamp=process.env.AIR_ROCKET_HEADLAMP==='1';
@@ -36,6 +36,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryPaired=process.env.AIR_ROCKET_PRIMARY_PAIRED==='1';
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
+  const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!primaryTailTimings||primaryTail&&!primaryTailReference,'Stage timings require isolated candidate, no reference replay');
   assert.ok(!primaryTailReference||primaryTail,'Tail reference requires tail candidate');
   assert.ok(!primaryTail||viewSweep&&!primaryPaired&&!primaryParent&&!traceCounters&&!paired&&!localShadowQueries&&!headlamp&&!lightTransitions,
     'Primary tail qualification requires isolated dry baseline view sweep');
@@ -53,6 +55,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   const fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  const tailTimingSamples=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector;
@@ -105,7 +108,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
-          contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference});
+          contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference,timings:primaryTailTimings});
         const queue=new Proxy(rawDevice.queue,{get(q,k){
           if(k==='copyExternalImageToTexture')return (src,dst,size)=>{
             let data=src.source.data;assert.ok(data,'Decoded RGBA image required');
@@ -167,13 +170,14 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
-      ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
+      ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','tools/relief-primary-tail-timings-evidence.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
       await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
       ...(traceCounters?{traceCounters:true}:{}),
       ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailReference?{primaryTailReference:true}:{}),
+      ...(primaryTailTimings?{primaryTailTimings:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
@@ -214,6 +218,7 @@ async function run(dawn,destination,sourceRoot,origin){
         }catch(e){await save('frame-failure.json',{message:e.message,stack:e.stack});snapshot.discard();rhi.abortFrame?.();throw e;}
         const submitMs=performance.now()-t;await rhi.waitForGpu();await tick();
         if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
+        if(primaryTailTimings)tailTimingSamples.push({frame:submittedFrames,...await tailHook.readTimings()});
       };
       for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
       await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
@@ -268,12 +273,13 @@ async function run(dawn,destination,sourceRoot,origin){
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
           await awaitSamples();Object.assign(input.view,c.view);
-          const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+          const start=samples.length,cpuStart=cpu.length,counterStart=counters.length,timingStart=tailTimingSamples.length;
           for(let i=0;i<40;i++)await draw(true,i>=12);
           await awaitSamples();const candidate=await capture('view-'+c.name);
             if(traceCounters)await captureCounters(c.name);
           states.push({name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
             cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+          if(primaryTailTimings)await save('tail-timings-'+c.name+'.json',{samples:tailTimingSamples.slice(timingStart),diagnosticOnly:true});
           if(primaryTailReference){
             tailHook.setReference(true);const refStart=samples.length;
             for(let i=0;i<40;i++)await draw(true);
@@ -357,12 +363,12 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
       if(primaryTail){const header=await tailHook.readHeader();await save('tail-state.json',{header,stats:tailHook.stats});
         assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);assert.ok(tailHook.stats.encoded>0);}
-      await save('report.json',{passed:true,...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+      await save('report.json',{passed:true,...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
     }finally{
-      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu});
+      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,...(primaryTailTimings?{tailTimingSamples}: {})});
       layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{tailHook?.dispose();rawDevice?.destroy();}
     }
   });

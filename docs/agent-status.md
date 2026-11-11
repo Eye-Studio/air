@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest Tail Attribution And Browser Gap Audit
+
+PROGRESS. docs/relief-primary-tail-diagnostics-2026-11-11.md. ActualRHI diagnostic
+owner17952 terminal0: horizon prepare~0, advance2.228224ms, finish.065536ms;
+raw6u64queries/40samples12warm retained; sameWGSL/all3images EXACT ordinaryref.
+Split diagnostic rejected by ordinary perfverifiers. Cheap synthetic ordered
+930queue ABBAAB84/variant: camera reconstruction2.228->2.163ms, compile333->935ms,
+allstate/refexact +bad-origin invalid. NOT enough forRHIintegration. Samepipeline
+31vs2advances2.228->2.032ms exactthisfixture, NOT production2round cap. Owners24488/
+10324 terminal0, bothCodexworkersclosed; Cursorbreaker unchanged. Immutablearchive
+mode table replaces flagternaries, preserves11oldmodes. No ordinary/native/deploy.
+Browser source audit docs/rocket-browser-attribution-gaps-2026-11-11.md confirms
+unknown actualcohort/viewport/settings and omittedworld/residency: do NOT equate
+512x320/v3frozen milliseconds with reported3FPS. NoBrowserUse/tools/tabs touched.
+NEXT actualbrowser packet/cohort/CPU+GPU attribution; iftailwork, activequerymath/
+memory/register profile, NOT finish or unchangedprepare experiments. GoalOPEN.
+
 ## Latest Real-RHI Tail Integration
 
 PROGRESS. docs/relief-primary-tail-rhi-2026-11-11.md. Shared4stage WGSL candidate

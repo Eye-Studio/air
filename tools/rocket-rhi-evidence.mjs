@@ -5,6 +5,7 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 /** Independent acceptance of raw RHI output, not the harness's passed flag. */
 export function verifyRocketRhiEvidence({owner,report,prepared,timings,witness,stderr},images){
   assert.notEqual(report.traceCounters,true,'Instrumented terrain counters do not qualify performance');
+  assert.notEqual(report.primaryTailTimings,true,'Split tail diagnostics do not qualify ordinary performance');
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   assert.equal(prepared.core.state,'ready');assert.equal(prepared.reflection.base,'ready');
   assert.equal(prepared.gpuTiming.available,true);assert.deepEqual(timings.errors,[]);

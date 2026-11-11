@@ -1,5 +1,12 @@
 # Active goal: one engine, browser-quality native game
 
+2026-11-11 diagnostic follow-up: actual horizon tail advance2.228ms dominates
+finish.066ms. Camera reconstruction preserves results but gains only one timing
+quantum and costs more to compile; no RHI promotion. Browser-vs-QA audit confirms
+unknown actual cohort/dimensions/settings and excluded world/residency lifecycle.
+Do not redefine the3FPS goal as passing a frozen microbenchmark. See
+docs/relief-primary-tail-diagnostics-2026-11-11.md and browser-attribution gaps.
+
 2026-11-11 full-RHI tail progress: shared compact continuation now executes in
 the actual selected renderer through a QA-only hook. Full final images in3views
 match completed scalar references exactly. Candidate remains slower at horizon

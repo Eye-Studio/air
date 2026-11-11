@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Active-query attribution: ../../docs/relief-primary-tail-diagnostics-2026-11-11.md.
+Finish ~.066ms, advance~2.228ms in retained diagnostic; don't optimize material
+finish as assumed bottleneck. Default-OFF cameraContinuation reconstructs exact
+canonical primary ray and INVALIDates mismatch; syntheticstateexact but onlyone
+quantum gain and slowercompile, NOT selected by ordinary/RHI hosts. Never cap all
+terrain at2rounds based on this fixture's completed state control.
+
 Real-RHI tails: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
 Compact pending-only primary queue repairs through canonical traceScene/store,
 not terrain-only material writes. Actual fullimages EXACT completedreference

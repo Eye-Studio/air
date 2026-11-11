@@ -66,11 +66,32 @@ test('primary-tail rejects malformed inputs, namespace reuse, changed root ceili
   }
 });
 
+test('experimental camera continuation is strict opt-in and rejects unknown options',()=>{
+  for(const options of [null,[],{cameraContinuation:1},{other:true}])assert.throws(()=>createReliefPrimaryTailModules(fixtures[0].source,selector,groups,options),/Strict cameraContinuation/);
+  assert.equal(createReliefPrimaryTailModules(fixtures[0].source,selector,groups,{cameraContinuation:false}).advance.code,build(fixtures[0].source).advance.code);
+});
+
 for (const { record, source } of fixtures) {
   const label = record.primaryParentDirectionalBounds ? 'parent' : 'original-field';
   // Assembly failures remain test failures, not skips or replacement shader inputs.
   let assembled;
   const modules = () => (assembled ??= build(source));
+
+  test(`${label}: camera continuation changes only advance and requires exact regenerated ray identity`,()=>{
+    const camera=createReliefPrimaryTailModules(source,selector,groups,{cameraContinuation:true});
+    for(const kind of ['seed','prepare','finish'])assert.equal(camera[kind].code,modules()[kind].code);
+    const advance=body(camera.advance,'advanceReliefRoot');
+    assert.ok(advance.includes('letro=uCamPos();'));
+    assert.ok(advance.includes('letrd=proCameraRay(proScreenUv(pixel,vec2u(uResolution())),vec2f(0.0),0.0);'));
+    assert.ok(advance.includes('if(any(ro!=state.rayOrigin.xyz)||any(rd!=state.rayDirection.xyz))'));
+    assert.ok(advance.includes('mismatch.control.x=3u;returnmismatch;'));
+    assert.deepEqual(camera.advance.bindGroups,modules().advance.bindGroups);
+  });
+  test(`${label}: camera continuation Naga validates without qualifying GPU cost`,{skip:!existsSync(validator)},()=>{
+    const code=createReliefPrimaryTailModules(source,selector,groups,{cameraContinuation:true}).advance.code;
+    const checked=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000,maxBuffer:4*1024*1024});
+    assert.ifError(checked.error);assert.equal(checked.status,0,checked.stderr);assert.match(checked.stdout,/PASS Naga/);
+  });
 
   test(`${label}: all four actual stages expose exact dependency-pruned resource layouts and ABI`, () => {
     const stages = modules();

@@ -6,7 +6,9 @@ export const RELIEF_PRIMARY_TAIL_ABI=Object.freeze({headerBytes:16,recordBytes:1
 /** Inactive dry-world primary candidate. Caller must retain immutable scene/view
  * resources and reject a frame with overflow, invalid or unfinished records.
  */
-export function createReliefPrimaryTailModules(source,selector,groups){
+export function createReliefPrimaryTailModules(source,selector,groups,options={}){
+  if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>k!=='cameraContinuation')
+    ||options.cameraContinuation!==undefined&&typeof options.cameraContinuation!=='boolean')throw TypeError('Strict cameraContinuation option required');
   if(typeof source!=='string'||!selector?.functionRange||!Array.isArray(groups)||groups.length!==3
     ||/\breliefTail\w*\b/.test(source))throw TypeError('Fresh primary source, selector and three layouts required');
   const root=selector.functionRange(source,'intersectGlobalReliefDistance');
@@ -21,6 +23,19 @@ export function createReliefPrimaryTailModules(source,selector,groups){
   reliefTailRoot=seedReliefRoot(ro,rd,minT,maxT,reliefTailParams.x,reliefTailParams.y);
   reliefTailMode=1u;return reliefTailRoot.cursor.z;
 }`+shared.slice(range.end);
+  if(options.cameraContinuation===true){
+    const advance=selector.functionRange(shared,'advanceReliefRoot');
+    const signature='expectedView:u32)->ReliefRootState';
+    const origin='  let ro=state.rayOrigin.xyz;let rd=state.rayDirection.xyz;';
+    if(advance.text.split(signature).length!==2||advance.text.split(origin).length!==2)throw Error('Canonical advance camera anchors changed');
+    const code=advance.text.replace(signature,'expectedView:u32,pixel:vec2i)->ReliefRootState').replace(origin,`
+  let ro=uCamPos();
+  let rd=proCameraRay(proScreenUv(pixel,vec2u(uResolution())),vec2f(0.0),0.0);
+  if(any(ro!=state.rayOrigin.xyz)||any(rd!=state.rayDirection.xyz)){
+    var mismatch=state;mismatch.control.x=3u;return mismatch;
+  }`);
+    shared=shared.slice(0,advance.start)+code+shared.slice(advance.end);
+  }
   const declarations=`
 struct ReliefTailRecord { pixel:vec4u, root:ReliefRootState, }
 struct ReliefTailQueue {
@@ -54,7 +69,7 @@ var<private> reliefTailRoot:ReliefRootState;
   let count=min(atomicLoad(&reliefTailQueue.count),arrayLength(&reliefTailQueue.records));
   if(gid.x>=count){return;}
   let record=reliefTailQueue.records[gid.x];if(record.root.control.x!=0u){return;}
-  let next=advanceReliefRoot(record.root,1024u,reliefTailParams.x,reliefTailParams.y);
+  let next=advanceReliefRoot(record.root,1024u,reliefTailParams.x,reliefTailParams.y${options.cameraContinuation===true?',vec2i(record.pixel.xy)':''});
   reliefTailQueue.records[gid.x].root=next;
   // Unsigned modular decrement; each previously-pending record completes once.
   if(next.control.x!=0u){atomicAdd(&reliefTailQueue.pending,0xffffffffu);}

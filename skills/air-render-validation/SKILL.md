@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Tail diagnostics: ../../docs/relief-primary-tail-diagnostics-2026-11-11.md.
+Split3phases use6rawu64 timestamps, subtract beforeNumber,12warm excluded from40.
+Ordinary perfverifiers explicitlyreject splitdiagnostic. Actualimages/WGSLexact,
+advance2.228ms dominatesfinish.066. Synthetic orderedqueues != capturedRHIorder;
+31vs2control is not permission to truncate. Browser packet/cohort/dimensions remain
+unknown: ../../docs/rocket-browser-attribution-gaps-2026-11-11.md.
+
 Full-RHI tail acceptance: ../../docs/relief-primary-tail-rhi-2026-11-11.md.
 Validate completed reference AND repeated candidate RGBA, nonblack distinctviews,
 real nonemptyqueue, readiness/errors and original timings/resources. Current

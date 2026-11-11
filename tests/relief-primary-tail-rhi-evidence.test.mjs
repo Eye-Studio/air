@@ -18,6 +18,7 @@ test('full real-RHI tail output matches completed reference and repeat, with bou
 });
 test('claimed success cannot hide invalid pending/overflow queue, GPU error, missing samples or missing continuation witness',()=>{
   for(const mutate of [
+    (p,v)=>{if(p==='probe/input-settings.json')v.primaryTailTimings=true;},
     (p,v)=>{if(p==='probe/tail-view-horizon.json')v.header.pending=1;},
     (p,v)=>{if(p==='probe/tail-view-horizon.json')v.header.overflow=1;},
     (p,v)=>{if(p==='probe/tail-view-horizon.json')v.header.count=0;},
