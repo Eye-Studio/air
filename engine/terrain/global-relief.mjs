@@ -45,8 +45,9 @@ export function decodeGlobalRelief(bytes) {
     if (rawY > height - 1) return southPole + (row(height - 1) - southPole) * (height - .5 - rawY) * 2;
     return row(iy) * (1 - fy) + row(Math.min(height - 1, iy + 1)) * fy;
   }
-  function gpuPacket(radius) {
-    if (!Number.isFinite(radius) || radius < contract.MIN_BODY_RADIUS_M) throw new RangeError('global relief body radius');
+  let packetBounds;
+  function preparePacketBounds() {
+    if (packetBounds) return packetBounds;
     let minimum = Infinity, maximum = -Infinity, northDerivative = 0, eastDerivative = 0;
     const dAngle = Math.PI / height;
     for (let y = 0; y < height; y++) {
@@ -66,6 +67,14 @@ export function decodeGlobalRelief(bytes) {
       const edge = Math.max(0.5, Math.min(y - 0.5, height - y - 1.5));
       eastDerivative = Math.max(eastDerivative, rowEast / (dAngle * Math.sin(edge * dAngle)));
     }
+    // Decoded elevations are privately owned and immutable. Angular derivatives
+    // do not depend on body radius and must not be rescanned for each residency.
+    packetBounds = { minimum, maximum, northDerivative, eastDerivative };
+    return packetBounds;
+  }
+  function gpuPacket(radius) {
+    if (!Number.isFinite(radius) || radius < contract.MIN_BODY_RADIUS_M) throw new RangeError('global relief body radius');
+    const { minimum, maximum, northDerivative, eastDerivative } = preparePacketBounds();
     const innerRadius = radius + minimum;
     if (innerRadius <= radius * 0.5) throw new RangeError('global relief radial domain');
     const lipschitz = Math.sqrt(1 + (northDerivative ** 2 + eastDerivative ** 2) / innerRadius ** 2) * 1.0001;
