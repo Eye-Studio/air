@@ -33,10 +33,18 @@ git diff --check
 Final focused run: 54 pass, 0 fail, 2 optional Naga checks skipped (validator
 unavailable), 4.276 seconds. Diff whitespace check passed.
 
-Native files and activation remain unchanged; no primary native parity claimed.
-Primary first-root/numeric controls, full-frame image/console/GPU validation,
-matched actual Rocket horizon/down costs, compile cost and Metal remain open.
-Coordinator owns instrumentation/GPU qualification. No browser, GPU, full build,
-commit or push was performed for this candidate. Historical Expand/Solar evidence
-does not qualify this new primary caller. This is not point/fine-domain routing
-or the parent-height reuse suggestion from the preceding read-only audit.
+The source-worker checks above preceded coordinator GPU execution. Source0fe1cc2d2
+then passed8actual Naga modules. Same-device actual RHI ABBAAB84measuredframes per
+variant/view gives horizon7.274496->6.160384ms; down/sky nonregress. However5593
+displaypixels differ/max70, so the original image gate FAILS and is not relaxed.
+Actual scalar32768 QA control on10240sameGPU-generated rays finds7168hits versus
+old6652 and candidate7164. Old truncation accounts for516misses; candidate fixes
+512 but still misses4 at1024steps. New physical gate also FAILS; no promotion.
+All candidate field residuals <=canonical band; this is not analytic first-zero
+or all-terrain proof. Incompatible cloud/source transitions still reject when
+opted in. Before activation, implement explicit completion/rare continuation,
+not a blanket step-limit increase or quality reduction. Native unchanged.
+
+Raw archives and detailed coordinator evidence are tracked on research branch
+codex/packed-light-shadow-release under docs/rocket-primary-budget-2026-11-11.md.
+No ordinary browser/FPS/Metal acceptance; all owned GPU jobs terminal.

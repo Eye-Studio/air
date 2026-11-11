@@ -7,8 +7,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Primary parent candidate (isolated, default OFF):
 references/primary-parent-candidate-20261111.md. Reuses the exact existing parent
-ERP transform for trace before specialization/pruning/fusion; source tests only.
-No primary GPU/visual/cost acceptance, native activation or production release.
+ERP transform for trace before specialization/pruning/fusion. Paired actual GPU
+gains15%horizon but changes5593pixels; extended scalar control diagnoses old
+truncation, yet4candidate misses remain. Image/physical gates FAIL. No default
+activation, native parity or production release; explicit continuation next.
 
 Detailed terrain runtime: ../../docs/global-support-runtime-release-2026-11-11.md.
 Single shared global-support-step ESM, positive-exterior mixedfield bound only;
