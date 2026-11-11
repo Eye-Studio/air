@@ -277,7 +277,7 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
-    primaryHitDiagnostics = false, primaryGlassDemand = false,
+    primaryHitDiagnostics = false, primaryGlassDemand = false, cameraSolarMetadata = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -291,6 +291,9 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if(typeof cameraSolarMetadata!=='boolean')throw TypeError('Camera solar metadata must be boolean');
+    if(cameraSolarMetadata&&(!worldGeometry||!globalRelief||primaryWater||cooperativeAtmosphere))
+      throw TypeError('Camera solar metadata requires a dry non-cooperative relief world');
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
@@ -379,6 +382,7 @@ async function createWebGPURHI(canvas, {
       return{view:staticSunSnapshot.view,nearView:staticSunSnapshot.near?.view,receiver};
     }
     const rigidTextures=new Set();
+    const cameraSolarBuffers=[];
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
     if(signal?.aborted)rigidLifetime.abort();
     else signal?.addEventListener('abort',()=>rigidLifetime.abort(),{once:true,signal:rigidLifetime.signal});
@@ -443,6 +447,8 @@ async function createWebGPURHI(canvas, {
       size: uniformBufferSize,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     }));
+    if(cameraSolarMetadata)for(let i=0;i<uniformBuffers.length;i++)cameraSolarBuffers.push(device.createBuffer({
+      label:'camera-solar-view-'+i,size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC}));
     // 52 f32: legacy 48 + viewRect (minXY, maxExclusiveXY). Dual snapshot buffers
     // so stereo/compare can write each view once before submit (no overwrite bug).
     const POST_UNIFORM_FLOATS = 52;
@@ -501,11 +507,11 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
-      sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
+      sunLensTransmission: staticSunShadows, atmosphereQueryBudget, cameraSolarMetadata,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
-    let proSceneBindGroups = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer));
+    let proSceneBindGroups = uniformBuffers.map((buffer,index) => proPipelines.createSceneBindGroup(buffer,undefined,cameraSolarBuffers[index]));
     adaptiveAerialOwner = window.EngineAdaptiveAerial.create({ enabled: adaptiveAerialField,
       prepare: () => proPipelines.prepareAerialField(),
       publish: enabled => proPipelines.setAerialFieldEnabled(enabled),
@@ -774,7 +780,7 @@ async function createWebGPURHI(canvas, {
           };
           const allocate = () => {
             transaction = sceneBuffers.prepareGlobalRelief(owned); previous = proSceneBindGroups;
-            try { candidate = uniformBuffers.map(buffer => proPipelines.createSceneBindGroup(buffer, transaction.buffer)); }
+            try { candidate = uniformBuffers.map((buffer,index) => proPipelines.createSceneBindGroup(buffer, transaction.buffer,cameraSolarBuffers[index])); }
             catch (error) { transaction.dispose(); transaction = null; throw error; }
           };
           if (!deferred) allocate();
@@ -928,6 +934,7 @@ async function createWebGPURHI(canvas, {
             gpuTimer = null;
           }
           for (const buffer of uniformBuffers) buffer.destroy();
+          for (const buffer of cameraSolarBuffers) buffer.destroy();
           for (const buffer of postUniformBuffers) buffer.destroy();
           blitUniformBuffer.destroy();
           try { await sceneBuffers.dispose(); }
@@ -1221,6 +1228,7 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
+          proPipelines.encodeCameraSolar?.(encoder,proSceneBindGroups[viewSlot]);
           targets.dispatchProRender(
             encoder,
             proPipelines,
@@ -1630,6 +1638,7 @@ async function createWebGPURHI(canvas, {
         emptyStatus?.destroy();
         gpuTimer?.dispose();
         await sceneBuffers?.dispose();
+        for(const buffer of cameraSolarBuffers)buffer.destroy();
         sceneTextures?.dispose();
         targets?.dispose();
         sunLensOwner?.dispose();

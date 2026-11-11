@@ -248,7 +248,8 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
-    const { atmosphereQueryBudget = 0 } = options;
+    const { atmosphereQueryBudget = 0, cameraSolarMetadata = false } = options;
+    if (typeof cameraSolarMetadata !== 'boolean') throw TypeError('Camera solar metadata must be boolean');
     if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
       throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
@@ -293,6 +294,11 @@
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    if (cameraSolarMetadata && (!worldGeometry || !globalRelief || primaryWater || cooperativeAtmosphere))
+      throw TypeError('Camera solar metadata requires a dry non-cooperative relief world');
+    const cameraSolarAPI=cameraSolarMetadata?window.EngineCameraSolarMetadata:null;
+    if(cameraSolarMetadata&&(!cameraSolarAPI?.consumer||!cameraSolarAPI?.producer))throw Error('Shared camera solar builder required');
+    const cameraSolarResources=new WeakMap();
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     const specularStages = getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
@@ -305,7 +311,8 @@
     const computeStage = GPUShaderStage.COMPUTE;
 
     const sceneLayoutDescriptor = {
-      entries: sceneBindGroupLayoutEntries(computeStage),
+      entries: [...sceneBindGroupLayoutEntries(computeStage),
+        ...(cameraSolarMetadata?[{binding:20,visibility:computeStage,buffer:{type:'uniform',minBindingSize:16}}]:[])],
     };
     const sceneBindGroupLayout = device.createBindGroupLayout(sceneLayoutDescriptor);
 
@@ -530,6 +537,24 @@
           code = window.EngineWgslModuleSelector.selectStageModuleSource(code, PASSES.atmosphere.entryPoints.compute);
         }
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
+        if(cameraSolarMetadata&&passId==='directPrepare'){
+          const program=cameraSolarAPI.producer(code,window.EngineWgslModuleSelector,sceneLayoutDescriptor.entries);
+          let metadataPipeline;
+          if(pipelineCache){
+            metadataPipeline=await report('Camera solar metadata · pipeline',()=>pipelineCache.getCompute(device,{
+              code:program.code,entryPoint:program.entryPoint,bindGroups:program.bindGroups,assertOpen:()=>requireBankOpen(bank)}));
+          }else{
+            const module=device.createShaderModule({label:'camera-solar-metadata',code:program.code});
+            await assertShaderClean(module);requireBankOpen(bank);
+            const layouts=program.bindGroups.map(d=>device.createBindGroupLayout(d));
+            metadataPipeline=await report('Camera solar metadata · pipeline',()=>device.createComputePipelineAsync({
+              label:'camera-solar-metadata',layout:device.createPipelineLayout({bindGroupLayouts:layouts}),
+              compute:{module,entryPoint:program.entryPoint}}));
+          }
+          requireBankOpen(bank);
+          bank.cameraSolar={program,pipeline:metadataPipeline,groups:new WeakMap()};
+          code=cameraSolarAPI.consumer(code,window.EngineWgslModuleSelector);
+        }
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -802,8 +827,11 @@
       });
     }
 
-    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
-      return device.createBindGroup({
+    function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer, cameraSolarBuffer) {
+      if(cameraSolarMetadata&&!cameraSolarBuffer)throw TypeError('Per-view camera solar buffer required');
+      if(cameraSolarMetadata&&[buffer,sceneBuffers.terrainBuffer,reliefBuffer].includes(cameraSolarBuffer))
+        throw TypeError('Camera solar output must not alias scene inputs');
+      const group=device.createBindGroup({
         layout: sceneBindGroupLayout,
         entries: [
           { binding: 0, resource: { buffer } },
@@ -825,8 +853,37 @@
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
           { binding: 18, resource: { buffer: reliefBuffer } },
+          ...(cameraSolarMetadata?[{binding:20,resource:{buffer:cameraSolarBuffer}}]:[]),
         ],
       });
+      if(cameraSolarMetadata)cameraSolarResources.set(group,new Map([
+        ['0:0',buffer],['0:16',sceneBuffers.terrainBuffer],['0:18',reliefBuffer],['3:0',cameraSolarBuffer],
+      ]));
+      return group;
+    }
+
+    function encodeCameraSolar(encoder,sceneGroup){
+      if(!cameraSolarMetadata)return false;
+      const resources=cameraSolarResources.get(sceneGroup);
+      if(!resources)throw Error('Camera solar view ownership missing');
+      device.queue.writeBuffer(resources.get('3:0'),0,new Float32Array(4));
+      const runtime=activeBank.cameraSolar;
+      if(!runtime||!activeBank.pipelines.directPrepare)return false;
+      requireBankOpen(activeBank);
+      let groups=runtime.groups.get(sceneGroup);
+      if(!groups){
+        groups=runtime.program.bindGroups.map((descriptor,index)=>device.createBindGroup({
+          layout:runtime.pipeline.getBindGroupLayout(index),entries:descriptor.entries.map(entry=>{
+            const buffer=resources.get(index+':'+entry.binding);
+            if(!buffer||!entry.buffer)throw Error('Unexpected camera solar dependency');
+            return {binding:entry.binding,resource:{buffer}};
+          })}));
+        runtime.groups.set(sceneGroup,groups);
+      }
+      const pass=encoder.beginComputePass({label:'camera-solar-metadata'});
+      try{pass.setPipeline(runtime.pipeline);groups.forEach((group,index)=>pass.setBindGroup(index,group));pass.dispatchWorkgroups(1);}
+      finally{pass.end();}
+      return true;
     }
 
     function createProBufferBindGroups(proViews) {
@@ -1050,6 +1107,7 @@
         return Boolean(pipelines.outputDof);
       },
       createSceneBindGroup,
+      encodeCameraSolar,
       createProBufferBindGroups,
       createDirectTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');

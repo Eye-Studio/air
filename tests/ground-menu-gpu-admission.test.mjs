@@ -38,7 +38,7 @@ test('closing shader admission prevents pipeline submission after shader validat
     compilePromises: {}, pipelines: {}, transports: {},
     AERIAL_FIELD_ENTRIES: {},hasSunLens:()=>false,
     createCompilerAdmission, compilerPriorityIsForeground, retainForeground: promise => promise,
-    pipelineCache: null, proPrimarySkyMiss: false, pointSampleFusion: true, globalSupportStep: true, atmosphereQueryBudget: 0,
+    pipelineCache: null, proPrimarySkyMiss: false, pointSampleFusion: true, globalSupportStep: true, atmosphereQueryBudget: 0, cameraSolarMetadata: false,
     signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, orbitalGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, spatialAtmosphere: false, cloudTransport: true, skyFrame: false, skyViewLut: false, reliefFrame: false,
     performance: { now: () => 0 }, console: { info() {} },
     stageOwner: () => null, buildRayPassWGSL: () => 'shader', ray: {}, maxSpheres: 1,
