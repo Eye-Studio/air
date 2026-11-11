@@ -1,0 +1,37 @@
+{
+  "candidateRevision": "5d244e5f5",
+  "focused": {
+    "pass": 82,
+    "skip": 0,
+    "fail": 0
+  },
+  "full": {
+    "total": 3668,
+    "pass": 3588,
+    "skip": 80,
+    "fail": 0
+  },
+  "all24BatchModulesNaga": true,
+  "gpu": {
+    "initialRejected": 10392,
+    "repairedZBatch": 21492,
+    "receiverLoop": 12800,
+    "imagesExact": true,
+    "performanceAccepted": false,
+    "resourcesReleased": 212
+  },
+  "logs": {
+    "focused.log.gz": {
+      "bytes": 3832,
+      "sha256": "7a735a6d3c6b6b9ed77b670deb3a3a450ff7cdcdec84fc6c940d09ecdf87b131"
+    },
+    "full.log.gz": {
+      "bytes": 116127,
+      "sha256": "a8b145effc4c86c55012cc25362079426303f5fe386693b15eb020376a22f4b1"
+    },
+    "initial-mock-failure.log.gz": {
+      "bytes": 116863,
+      "sha256": "da27283b1ca76dd41ca27b686b3a90b718f8db1486c8b57bbdae77edec994148"
+    }
+  }
+}

@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Latestreceiver-loopv3: ../../docs/lab-character-specular-rhi-2026-11-11.md.
+Isolated5d244e5f5 keeps384B+180B flags, queryZ1/canonicalsampleloops and4cached
+canonicalstages. FullcharacterRHI48imagesexact/212released, butall8median
+5.45..8.33% FAIL5%; OFF. Earlierportable-v2 nocharacter timing doesNOT qualify
+thisnewgraph. Fallback-texture ownership repair is independent and selected.
+
 Portable external flags: ../../docs/rocket-specular-portable-flags-2026-11-11.md.
 Dry Query/Local remove guarded UNUSED waterSurface binding17 and use owner-local
 per-view reduced scene groups:6scene+2transport buffers=standard8. Four canonical

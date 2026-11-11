@@ -38,7 +38,7 @@ export async function loadCharacterVisibilityPose(seconds = 0) {
   for (let i = 0; i < positions.length; i += 3) {
     world[i] = positions[i]; world[i + 1] = Math.fround(positions[i + 1] + model[13]); world[i + 2] = Math.fround(positions[i + 2] + model[14]);
   }
-  return { positions: world, indices, uvs, packet, seconds, sourceAsset, vertexCount: skin.vertexCount, triangleCount: indices.length / 3 };
+  return { positions: world, normals, indices, uvs, packet, seconds, sourceAsset, vertexCount: skin.vertexCount, triangleCount: indices.length / 3 };
 }
 
 /** Independent F64 brute oracle over original indexed topology, not BVH bounds/order. */

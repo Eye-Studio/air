@@ -46,7 +46,7 @@ async function fixture(pool = null) {
       buffers.push(buffer);
       return buffer;
     },
-    createTexture: () => ({ createView: () => ({}) }),
+    createTexture: () => ({ createView: () => ({}), destroy() {} }),
     createShaderModule: () => ({ getCompilationInfo: async () => ({ messages: [] }) }),
     createRenderPipelineAsync: async descriptor => { pipelines.push(descriptor); return descriptor; },
     queue: { writeBuffer(buffer, offset, data, dataOffset = 0, size) {

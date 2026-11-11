@@ -31,7 +31,8 @@ async function run(dawn, output, sourceRoot) {
   const candidate = h.window.EngineSpecularShadowBatchBuilder.createSpecularShadowBatchTransport(
     h.window.EngineSpecularShadowQueryBuilder.createSpecularShadowQueryTransport(canonical, { activeEmitters: true }));
   const contract = candidate.manifest.resourceContract;
-  assert.equal(candidate.manifest.storageMarker, 'external-f32-v2/384+180/scene-no-water');
+  const receiverLoop = contract.queryScheduling === 'receiver-loop';
+  assert.equal(candidate.manifest.storageMarker, receiverLoop ? 'external-f32-v3/384+180/receiver-loop' : 'external-f32-v2/384+180/scene-no-water');
   vm.runInNewContext(await readFile(join(sourceRoot, 'rhi/webgpu-pro-pipelines.js'), 'utf8'),
     { window: h.window, GPUShaderStage: { COMPUTE: 4 } });
   const layouts = h.window.EngineWebGPUProPipelines.getProResourceContracts();
@@ -139,7 +140,7 @@ async function run(dawn, output, sourceRoot) {
           for (const stage of ['reference', ...(emitterCount ? ['query'] : []), 'candidate']) {
             pass.setPipeline(pipelines[stage]); pass.setBindGroup(0, stage === 'reference' ? originalSceneGroup : drySceneGroup);
             pass.setBindGroup(1, targetGroup); pass.setBindGroup(2, groups[stage], [0]);
-            pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8), stage === 'query' ? emitterCount * 5 : 1);
+            pass.dispatchWorkgroups(Math.ceil(width / 8), Math.ceil(height / 8), stage === 'query' && !receiverLoop ? emitterCount * 5 : 1);
           }
           pass.end();
           for (const [i, source] of [records.reference, records.candidate, flags].entries()) encoder.copyBufferToBuffer(source, 0, reads[i], 0, i === 2 ? poison.byteLength : input.records.byteLength);
@@ -164,7 +165,10 @@ async function run(dawn, output, sourceRoot) {
           let blocked = 0, visible = 0, untouched = 0;
           for (let record = 0; record < capacity; record++) for (let lane = 0; lane < 45; lane++) {
             const value = raw[2].readFloatLE((record * 45 + lane) * 4);
-            if (lane >= emitterCount * 5) { assert.ok(Number.isNaN(value)); untouched++; }
+            const emitter = Math.floor(lane / 5), sample = lane % 5;
+            const samples = emitter === 0 ? (mode < .5 ? 1 : mode < 2.5 ? 4 : 1) : mode > 2.5 ? 5 : mode > 1.5 ? 3 : 1;
+            const written = emitter < emitterCount && (!receiverLoop || sample < samples && (emitter !== 0 || headlampIntensity > .001));
+            if (!written) { assert.ok(Number.isNaN(value)); untouched++; }
             else { assert.ok(value === 0 || value === 1); blocked += value; visible += 1 - value; }
           }
           states.push({ name, poseIndex, caseIndex, character, lineCount, mode, headlampIntensity, emitterCount, blocked, visible, untouched,

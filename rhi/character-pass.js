@@ -102,6 +102,8 @@
     let roughnessTexture = null;
     let sceneTextureView = null;
     let focusTextureView = null;
+    let fallbackSceneTexture = null;
+    let fallbackFocusTexture = null;
     let externalColorView = null;
     let externalNormalView = null;
     let externalMetallicView = null;
@@ -351,20 +353,22 @@
           roughnessTexture = await loadGPUTexture(device, t.roughness, false, true);
         }
         if (!sceneTextureView) {
-          const dummyScene = device.createTexture({
+          fallbackSceneTexture ||= device.createTexture({
+            label: 'character-fallback-scene',
             size: [1, 1],
             format: 'rgba16float',
             usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
           });
-          sceneTextureView = dummyScene.createView();
+          sceneTextureView = fallbackSceneTexture.createView();
         }
         if (!focusTextureView) {
-          const dummyFocus = device.createTexture({
+          fallbackFocusTexture ||= device.createTexture({
+            label: 'character-fallback-focus',
             size: [1, 1],
             format: 'rgba16float',
             usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT,
           });
-          focusTextureView = dummyFocus.createView();
+          focusTextureView = fallbackFocusTexture.createView();
         }
         ready = true;
       },
@@ -553,6 +557,12 @@
         pass.end();
       },
       dispose() {
+        fallbackSceneTexture?.destroy();
+        fallbackFocusTexture?.destroy();
+        fallbackSceneTexture = null;
+        fallbackFocusTexture = null;
+        sceneTextureView = null;
+        focusTextureView = null;
         forestClosed=true;
         forestDummy?.destroy();
         for(const buffer of forestUniformPool)buffer.destroy();

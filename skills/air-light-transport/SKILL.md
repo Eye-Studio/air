@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+FullRHIcharacter gate: ../../docs/lab-character-specular-rhi-2026-11-11.md.
+Z-per-sample batching costs+52..105% despiteexactframes. Receiver-loopZ1 loads
+leaf/posonce, skipsdisabledheadlamp and unusedsamples, retainscanonicalmath;
+48framesexact butall8median+5.45..8.33% stillFAIL5%. Explicitv3marker prevents
+reusingv2costreceipt. NextWorldnear-ground attribution, not unchangedlabretry.
+
 Full-character cached queries: ../../docs/specular-character-shadow-2026-11-11.md.
 Actual94800tri/189599node BVH,2poses/23continuation states are rawbyteexact versus
 canonicalLocal. Positiveflags disappear withcharacterOFF and change527/984/737

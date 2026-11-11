@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+FullRHIcharacter: tools/lab-character-specular-rhi-gpu.mjs plusactual lab/pose
+input and boundedlocaltexture adapter. rhi/character-pass.js nowowns fallback
+textures;4x8Bleak fixed. docs/lab-character-specular-rhi-2026-11-11.md ownspinned
+3runs/48exactframes/212released/failedcharcostgate. Receiver-loopqueryZ1defaultOFF;
+nextnear-groundWorld attribution, not rerunninglab unchanged. No3FPSclaim.
+
 Fullcharacter Specularquery witness: tools/specular-character-shadow-gpu.mjs,
 manifest-derived tools/helpers/specular-character-shadow-input.mjs and separate
 specular-character-shadow-evidence.mjs verifier. docs/specular-character-shadow-2026-11-11.md

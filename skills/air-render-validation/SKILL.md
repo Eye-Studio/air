@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+FullRHI labgate: ../../docs/lab-character-specular-rhi-2026-11-11.md.
+Recordcompleteframe/cohortcost separatelyfromimage/correctness acceptance.
+212resourcesdestroyed/48exactimages doesnotwaive all8medianFAIL5%. Reusedtile
+scratch afterlasttile isNOT a fullframequerywitness: separateuntimed256x160
+single-tile frame proves671positiveflags; neverfeedthatviewintoperformance.
+Eightinitialfull-suite failures were incompleteGPUTexture mocks, notwaivedtests.
+
 Characterquery receipt: ../../docs/specular-character-shadow-2026-11-11.md.
 23rawbuffer comparisons usefull94800tri/2poses. Independently recompute positive
 flags, untouched0x7fc00000 lanes, deadfields and consumedcontrol/animationchanges;

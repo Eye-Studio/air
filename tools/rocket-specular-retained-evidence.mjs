@@ -19,7 +19,8 @@ function checkBudget(budget){
 export function validateRocketSpecularRetainedPair({report,cleanup,settings,images}){
   const cases=getRocketSpecularLightCases();
   const batch=settings.specularShadowBatch===true;
-  const portable=settings.specularShadowStorage==='external-f32-v2/384+180/scene-no-water';
+  const receiverLoop=settings.specularShadowStorage==='external-f32-v3/384+180/receiver-loop';
+  const portable=receiverLoop||settings.specularShadowStorage==='external-f32-v2/384+180/scene-no-water';
   const external=portable||settings.specularShadowStorage==='external-f32-v1/384+180';
   if(settings.specularShadowStorage!==undefined){
     assert.equal(external,true,'Known external flag ABI required');assert.equal(batch,true);
@@ -32,6 +33,8 @@ export function validateRocketSpecularRetainedPair({report,cleanup,settings,imag
     assert.deepEqual(contract.stages,['specularShadowQuery','specularLighting']);
     if(portable){
       assert.deepEqual(contract.excludedSceneBindings,[17]);
+      if(receiverLoop)assert.equal(contract.queryScheduling,'receiver-loop');
+      else assert.equal(contract.queryScheduling,undefined,'Receiver loop requires its own capture marker');
       assert.equal(report.specularStorageLimits.device,8,'Actual enabled standard device limit required');
       assert.ok(Number.isInteger(report.specularStorageLimits.adapter)&&report.specularStorageLimits.adapter>=8);
     }

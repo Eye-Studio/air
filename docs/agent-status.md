@@ -8,6 +8,17 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
+- FullRHIchar gateFAIL nowmeasured: docs/lab-character-specular-rhi-2026-11-11.md.
+  Initialowner10392 found4x8Bfallbackleak +invalidlasttilepositivewitness; both
+  repaired. Owner21492 Zbatch48imagesexact/212released but+52..105% median.
+  Receiver-loopowner12800 likewise48exact/212released, all8medians+5.45..8.33%
+  stillFAIL5%. No unchangedretry/promotion. Newv3marker/QueryZ1 loadsleafonce,
+  skipsemptyheadlamp/unusedsamples;4canonicalstagesretained. Separateuntimed
+  256x160single-tile proves671positiveflags; not mixed into512x320 timings.
+  NextWORLDnear-ground/actor attribution, not moreunchangedlabexperiments.
+  Ownershipfix independentlyselected:3631/3574PASS/57skip/0fail, build151.5sPASS,
+  exactexecutedcharacter-pass SHA verified. Publication pending separate receipt.
+
 - New local-character query gatePASS, no product/runtime change. Owner24476
   terminal0/no deadline6.156s. Actual94800tri/189599nodeBVH,2poses/23states,
   completecanonical/cachedrecords exact; positiveflags and consumedcontrols
@@ -30,23 +41,9 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   No unchangedretry/limit escalation/promotion. Localfullcharacter/positivequery
   witnesses nowabove; full-RHI/browserhost attribution/native remainOPEN.
 
-- Previous inline Specular candidate OFF/not promoted. Rootbatchbuilder332a2a94c and
-  isolatedhosta3bb19328 on codex/specular-local-shadow-queries:6stages/576B/
-  direct45flags, one query+noReduce, bounded dynamicZ and explicit256tile36MiB.
-  Same-device retained-batch-v5 owner26256 terminal0,524.534s, ABBAAB84samples
-  pervariant/state,60canonicalRGBAexact. ALL10medians<=+2.35%,9P95pass5%, but
-  state9P95+9.21% FAILS. Its queryomitted; SpecularP95 .721->.655ms butPrimary/
-  Directtailsrise. Do NOT dismiss asnoise/cache effects or waivefullframegate.
-  Oneactualdevice/2QAexclusivefactories,195resourcesdestroyed/0live, logicalpeak
-  1062853504B != VRAMmeasurement. No unchangedretry or productionpush.
-  docs/rocket-specular-shadow-query-2026-11-11.md owns pinnedCAS/rawcomparisons.
-  Canonical sampled4line workload itself122.487ms; NOT proof ofuser3FPSsettings.
-  Latest rendererfull3660/3580pass/80skip/0fail, newhost+builder14pass, rootfocused
-  58pass inclNaga/rawcapture. Noownedjobs/workersremain; nofrontend/nativebuild.
-  docs/rocket-specular-shadow-batch-2026-11-11.md owns latestreceipt. Old V4
-  streamedhard8+9.82% is history, not nexttarget. ActualframeABI124words.
-  Itmotivatedexternalarenav1; portablev2above nowclosesitsbindingbudgetfailure.
-  Keepallstate5% and character/positiveocclusion/browser/native gates open.
+- Historicalinline576B v5: docs/rocket-specular-shadow-batch-2026-11-11.md.
+  All10medianpass butoneP95+9.21% FAIL; original pinnedCAS retained, no rerun.
+  ActualframeABI124words. Neitherthis nor laterlocal/gpu gates fixbrowser3FPS.
 
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.

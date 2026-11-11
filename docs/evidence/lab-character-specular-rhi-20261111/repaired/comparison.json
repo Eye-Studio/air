@@ -1,0 +1,253 @@
+{
+  "receiverLoop": false,
+  "states": [
+    {
+      "mode": 3,
+      "pose": 0,
+      "reference": {
+        "calls": 84,
+        "medianMs": 4.128768,
+        "p95Ms": 4.58752,
+        "totalMs": 354.02547200000015
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 6.291456,
+        "p95Ms": 6.5536,
+        "totalMs": 530.4483839999997
+      },
+      "medianRatio": 1.523809523809524,
+      "p95Ratio": 1.4285714285714288,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.441792,
+        "p95Ms": 1.572864,
+        "totalMs": 124.64947200000022
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 3.670016,
+        "totalMs": 306.97062399999993
+      }
+    },
+    {
+      "mode": 3,
+      "pose": 1,
+      "reference": {
+        "calls": 84,
+        "medianMs": 4.128768,
+        "p95Ms": 4.456448,
+        "totalMs": 350.0933119999998
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 6.356992,
+        "p95Ms": 7.012352,
+        "totalMs": 543.2279039999999
+      },
+      "medianRatio": 1.5396825396825398,
+      "p95Ratio": 1.5735294117647058,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.441792,
+        "p95Ms": 1.441792,
+        "totalMs": 120.84838400000012
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.670016,
+        "p95Ms": 4.25984,
+        "totalMs": 314.1140479999999
+      }
+    },
+    {
+      "mode": 0,
+      "pose": 0,
+      "reference": {
+        "calls": 84,
+        "medianMs": 2.359296,
+        "p95Ms": 2.424832,
+        "totalMs": 200.73676800000004
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 4.849664,
+        "p95Ms": 4.980736,
+        "totalMs": 409.7310720000002
+      },
+      "medianRatio": 2.0555555555555554,
+      "p95Ratio": 2.0540540540540544,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.114112,
+        "p95Ms": 1.114112,
+        "totalMs": 93.3888
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 3.670016,
+        "totalMs": 302.77631999999994
+      }
+    },
+    {
+      "mode": 0,
+      "pose": 1,
+      "reference": {
+        "calls": 84,
+        "medianMs": 2.359296,
+        "p95Ms": 2.752512,
+        "totalMs": 201.26105600000002
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 4.849664,
+        "p95Ms": 4.9152,
+        "totalMs": 410.3208960000004
+      },
+      "medianRatio": 2.0555555555555554,
+      "p95Ratio": 1.7857142857142856,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.114112,
+        "p95Ms": 1.114112,
+        "totalMs": 93.38880000000007
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 3.670016,
+        "totalMs": 304.02150400000005
+      }
+    },
+    {
+      "mode": 2,
+      "pose": 0,
+      "reference": {
+        "calls": 84,
+        "medianMs": 3.538944,
+        "p95Ms": 3.60448,
+        "totalMs": 300.8102399999999
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 6.029312,
+        "p95Ms": 6.422528,
+        "totalMs": 508.36275200000006
+      },
+      "medianRatio": 1.7037037037037037,
+      "p95Ratio": 1.7818181818181817,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.376256,
+        "p95Ms": 1.441792,
+        "totalMs": 115.99871999999995
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.801088,
+        "p95Ms": 3.866624,
+        "totalMs": 322.8303359999997
+      }
+    },
+    {
+      "mode": 2,
+      "pose": 1,
+      "reference": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 3.670016,
+        "totalMs": 303.497216
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 5.963776,
+        "p95Ms": 6.619136,
+        "totalMs": 513.6711679999999
+      },
+      "medianRatio": 1.6545454545454545,
+      "p95Ratio": 1.8035714285714286,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.376256,
+        "p95Ms": 1.441792,
+        "totalMs": 117.50604799999999
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.801088,
+        "p95Ms": 4.390912,
+        "totalMs": 324.206592
+      }
+    },
+    {
+      "mode": 2.5,
+      "pose": 0,
+      "reference": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 3.60448,
+        "totalMs": 301.20345599999996
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 6.029312,
+        "p95Ms": 6.094848,
+        "totalMs": 506.78988800000013
+      },
+      "medianRatio": 1.6727272727272726,
+      "p95Ratio": 1.6909090909090907,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.376256,
+        "p95Ms": 1.441792,
+        "totalMs": 116.45747199999994
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.801088,
+        "p95Ms": 3.866624,
+        "totalMs": 321.51961599999964
+      }
+    },
+    {
+      "mode": 2.5,
+      "pose": 1,
+      "reference": {
+        "calls": 84,
+        "medianMs": 3.60448,
+        "p95Ms": 4.128768,
+        "totalMs": 307.49491200000006
+      },
+      "candidate": {
+        "calls": 84,
+        "medianMs": 5.963776,
+        "p95Ms": 6.029312,
+        "totalMs": 503.2509439999998
+      },
+      "medianRatio": 1.6545454545454545,
+      "p95Ratio": 1.4603174603174602,
+      "specularReference": {
+        "calls": 84,
+        "medianMs": 1.376256,
+        "p95Ms": 1.441792,
+        "totalMs": 119.60320000000002
+      },
+      "specularCandidate": {
+        "calls": 84,
+        "medianMs": 3.735552,
+        "p95Ms": 3.801088,
+        "totalMs": 316.66995199999997
+      }
+    }
+  ],
+  "actorChanged": 107969,
+  "shadowChanged": 135401,
+  "positiveFlags": 671,
+  "imagesExact": true,
+  "resourcesReleased": true,
+  "performanceAccepted": false,
+  "promotionAccepted": false,
+  "scope": "Frozen full-RHI lab plus QA mirror/full astronaut; not ordinary browser, Rocket3FPS, native or gameplay performance acceptance."
+}

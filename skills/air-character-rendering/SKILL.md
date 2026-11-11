@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Fallback ownership: ../../docs/lab-character-specular-rhi-2026-11-11.md.
+character-pass.js owns/reuses fallbackscene/focus textures until disposal, never
+destroys borrowedviews. Actual twoRHIowners previouslyleaked4x8B; now212/212
+resourcesdestroyed, originalcanonicalframesexact. Not a severeFPS explanation.
+Fullraster/fullBVH lab querycost stillfails5%; do not promote local-only proof.
+
 Cachedshadow correctness: ../../docs/specular-character-shadow-2026-11-11.md.
 RealFBX/skin/fullBVH packets at0/.4s, independentlyregenerated hashes,23GPU
 canonical-vs-cached continuationbuffers exact. Positiveocclusion and57animated

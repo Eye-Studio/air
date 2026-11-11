@@ -12,6 +12,8 @@ export function validateSpecularCharacterShadowCapture({ result, input, seed, re
   assert.deepEqual(input.contract.excludedSceneBindings, [17]);
   assert.equal(input.contract.recordStride, 384); assert.equal(input.contract.flagStride, 180);
   assert.equal(input.contract.flagLanesPerRecord, 45); assert.equal(input.poses.length, 2);
+  const receiverLoop = input.contract.queryScheduling === 'receiver-loop';
+  assert.ok(receiverLoop || input.contract.queryScheduling === undefined, 'Explicit supported query schedule');
   assert.deepEqual(input.poses.map(p => p.seconds), [0, .4]);
   assert.notEqual(input.poses[0].packetHash, input.poses[1].packetHash);
   for (const pose of input.poses) {
@@ -54,7 +56,12 @@ export function validateSpecularCharacterShadowCapture({ result, input, seed, re
       for (let c = 0; c < 3; c++) assert.ok(Number.isFinite(reference.readFloatLE(at + 368 + c * 4)));
       for (let lane = 0; lane < 45; lane++) {
         const offset = (record * 45 + lane) * 4, value = flags.readFloatLE(offset);
-        if (lane >= emitterCount * 5) { assert.equal(flags.readUInt32LE(offset), 0x7fc00000); untouched++; }
+        const emitter = Math.floor(lane / 5), sample = lane % 5;
+        const headlampSamples = mode < .5 ? 1 : mode < 2.5 ? 4 : 1;
+        const lineSamples = mode > 2.5 ? 5 : mode > 1.5 ? 3 : 1;
+        const written = emitter < emitterCount && (!receiverLoop || (emitter !== 0 || headlampIntensity > .001)
+          && sample < (emitter === 0 ? headlampSamples : lineSamples));
+        if (!written) { assert.equal(flags.readUInt32LE(offset), 0x7fc00000); untouched++; }
         else { assert.ok(value === 0 || value === 1); blocked += value; visible += 1 - value; }
       }
     }

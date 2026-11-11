@@ -245,7 +245,9 @@ async function run(dawn,destination,sourceRoot,origin){
     selector=host.window.EngineWgslModuleSelector;
     const specularShadowResourceContract=specularShadowBatch
       ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
-    const specularShadowStorage=specularShadowBatch?'external-f32-v2/384+180/scene-no-water':null;
+    const specularShadowStorage=specularShadowBatch
+      ? specularShadowResourceContract.queryScheduling==='receiver-loop'
+        ? 'external-f32-v3/384+180/receiver-loop' : 'external-f32-v2/384+180/scene-no-water' : null;
     if(specularShadowBatch){
       assert.equal(specularShadowResourceContract.storage,'external-f32');
       assert.equal(specularShadowResourceContract.recordStride,384);
