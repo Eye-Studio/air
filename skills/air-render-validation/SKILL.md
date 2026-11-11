@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
+Settings/System/Backend download is click-only, no network/profiling startup.
+Unsigned CPU view words preserve exact staging bits, NOT GPU completion or
+multi-view history. Keep UI controls separate from effective uniforms; null
+profiling is unknown, not zero cost. Frozen shadow0/exposure-off Rocket probes
+do not represent UI shadow3/auto-exposure defaults. Browser3FPS remains OPEN.
+
 Poison/paired evidence: ../../docs/rocket-query-write-ownership-2026-11-11.md.
 Fill actual scratch atcreation with0x7fc00000 only in isolatedQA; retain descriptor
 and distinguish output conformance from numeric/no-load proof. Schema2 requires

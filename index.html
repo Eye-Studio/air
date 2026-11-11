@@ -110,6 +110,9 @@
         <legend>Backend</legend>
         <p class="hint">RHI: WebGPU · Pro Render multi-pass pipeline</p>
         <p id="rhiBackendStatus">WebGPU</p>
+        <button type="button" id="downloadSceneDiagnostics" disabled></button>
+        <p id="sceneDiagnosticsStatus" role="status" aria-live="polite"></p>
+        <p id="sceneDiagnosticsPrivacy" class="hint"></p>
         <label class="inline">
           Target FPS
           <select id="targetFps">
@@ -788,6 +791,7 @@
   <script src="env/browser/presenter.js?v=20260709a" defer></script>
   <script src="env/browser/scene-menu.js" defer></script>
   <script src="engine/character/ray-lod.js?v=20260709ab" defer></script>
+  <script src="env/browser/scene-diagnostics.js" defer></script>
   <script src="env/browser/app.js?v=20260801a" defer></script>
 </body>
 </html>

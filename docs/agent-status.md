@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Explicit Local Diagnostics
+
+New click-only JSON report in Settings/System/Backend; implementation/limits in
+docs/scene-diagnostics-export-2026-11-11.md. CPU u32 words preserve real last-view
+staging, not GPU completion. UI defaults differ from frozen QA (shadow3 vs0,
+autoISO vs disabled); actual browser3FPS still OPEN. Existing perf session only,
+no network/automatic export/profiling startup. Carver helper/UI8testsPASS, closed;
+coordinator getter/host5testsPASS, combined13PASS. Source changes only, no shader
+candidate activation. Release acceptance recorded below after selected checks.
+
 ## Query Write Ownership Verified, Performance Rejected
 
 PROGRESS. docs/rocket-query-write-ownership-2026-11-11.md. Isolatedcandidate

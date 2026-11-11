@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+const source=readFileSync(new URL('../env/browser/app.js',import.meta.url),'utf8');
+const start=source.indexOf('function captureSceneDiagnostics() {'),end=source.indexOf('\nconst diagnosticsButton',start);
+assert.ok(start>=0&&end>start);
+function context(rhi){
+  const calls=[],doc={baseURI:'https://example.invalid/ground/?secret=do-not-export',visibilityState:'visible',hasFocus:()=>true,
+    scripts:[{src:'https://example.invalid/app.ab12cd34ef.js?token=hidden'},
+      {src:'https://example.invalid/character.aa55bb66cc.js'},
+      {src:'https://foreign.invalid/app.99999.js'}, {src:'chrome-extension://private/installHook.js'}]};
+  const value={rhi,rhiCreationPromise:null,rocketMission:true,ACTIVE_SCENE:'earth',document:doc,URL,
+    window:{EngineSettingsRegistry:{readInitialState(){calls.push('controls');return{fov:120,shadowMethod:3};}},
+      EngineFramePerf:{snapshotActive(document){assert.strictEqual(document,doc);calls.push('existing-session');return null;}}}};
+  vm.createContext(value);vm.runInContext(source.slice(start,end),value);return{value,calls};
+}
+test('report host reads encoded values separately from UI and never creates a profiling session or exports page URLs',()=>{
+  const packed={format:'cpu-f32-u32/v1',wordCount:128,words:[123]};
+  const {value,calls}=context({getEncodedViewUniforms:()=>packed,getReliefSourceStatus:()=>({current:'point-pair-v3-v4',state:'ready'})});
+  const report=value.captureSceneDiagnostics();assert.strictEqual(report.encodedView,packed);
+  assert.equal(report.uiControls.fov,120);assert.equal(report.scene,'rocket');assert.equal(report.framePerformance,null);
+  assert.deepEqual(Array.from(report.assets),['/app.ab12cd34ef.js','/character.aa55bb66cc.js']);
+  assert.deepEqual(calls,['controls','existing-session']);
+  assert.ok(!JSON.stringify(report).includes('do-not-export'));assert.ok(!JSON.stringify(report).includes('hidden'));
+});
+test('pending renderer is explicit rather than invented zero timing or GPU data',()=>{
+  const {value}=context(null);value.rhiCreationPromise={pending:true};
+  const report=value.captureSceneDiagnostics();assert.equal(report.rendererPending,true);assert.equal(report.encodedView,null);
+  assert.equal(report.renderer.core,null);assert.equal(report.renderer.gpuTiming,null);
+});

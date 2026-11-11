@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Explicit local scene report: `env/browser/scene-diagnostics.js`, app capture and
+`rhi/webgpu.js::getEncodedViewUniforms`. Last CPU staging bits, existing statuses
+and perf only; no automatic export/GPU readback/profiling. Three focused test
+files and limits: docs/scene-diagnostics-export-2026-11-11.md. Not a 3FPS fix.
+
 Local query write ownership: isolated40fbe4cbb shader producer/reducer writes,
 `tools/rocket-camera-paired-evidence.mjs` six-state ABBAAB; actual poison and
 paired captures in `docs/rocket-query-write-ownership-2026-11-11.md`. CPU lifecycle
