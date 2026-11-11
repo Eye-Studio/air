@@ -1,0 +1,218 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
+
+const h = await loadRayTransport('specular');
+const api = h.window.EngineSpecularShadowBatchBuilder;
+const oldApi = h.window.EngineSpecularShadowQueryBuilder;
+const build = options => h.manifest.buildSpecularTransportWGSL(h.ray,
+  { maxSpheres: 32, primaryWater: false, ...options });
+const base = build(), input = oldApi.createSpecularShadowQueryTransport(base, { activeEmitters: true });
+const snapshot = JSON.stringify(input), ordinary = JSON.stringify(base);
+const batch = api.createSpecularShadowBatchTransport(input), files = batch.files;
+const fn = (code, name) => h.builder.functionRange(code, name).text;
+const copy = value => JSON.parse(JSON.stringify(value));
+const stripRecord = code => code.replace(/struct SpecularCompactPixel\s*\{[^}]*\}/, 'RECORD');
+const validator = process.env.AIR_WGSL_VALIDATOR;
+
+test('actual lexical ray loader autoloads a pure, explicitly default-off transform', () => {
+  assert.ok(api);
+  assert.deepEqual(Object.keys(api), ['createSpecularShadowBatchTransport', 'getStageCatalog', 'executionStages']);
+  assert.equal(JSON.stringify(input), snapshot);
+  assert.equal(JSON.stringify(build()), ordinary);
+  assert.equal(batch.manifest.diagnosticOnly, true);
+  assert.equal(batch.manifest.defaultEnabled, false);
+  assert.equal(batch.manifest.shadowQueries.defaultEnabled, false);
+  assert.equal(batch.manifest.shadowQueries.activeEmitters, true);
+  assert.equal(batch.manifest.shadowQueries.directLanes, true);
+  assert.equal(batch.manifest.shadowQueries.counter, undefined);
+  assert.equal(batch.manifest.shadowQueries.maskEncoding, undefined);
+  assert.equal(base.manifest.bytesPerPixel, 384);
+});
+
+test('576B layout preserves the first 384 bytes and appends 45 direct f32 lanes', () => {
+  const m = batch.manifest, layout = m.layouts.SpecularCompactPixel;
+  assert.equal(m.bytesPerPixel, 576);
+  assert.equal(layout.stride, 576);
+  assert.equal(layout.alignment, 16);
+  assert.deepEqual(copy(layout.members.slice(0, 6)), copy(base.manifest.layouts.SpecularCompactPixel.members));
+  assert.deepEqual(copy(layout.members.slice(6).map(({ name, offset, size, type }) => ({ name, offset, size, type }))),
+    [{ name: 'queryLanes', offset: 384, size: 180, type: 'array<f32, 45>' }]);
+  for (const name of ['Hit', 'SpecularStageBase', 'SpecularContinuationLeaf']) {
+    assert.deepEqual(copy(m.layouts[name]), copy(input.manifest.layouts[name]));
+  }
+  for (const code of Object.values(files)) {
+    assert.match(code, /queryLanes: array<f32, 45>/);
+    assert.doesNotMatch(code, /blockedMasks|@group\([3-9]\)/);
+  }
+  for (const row of m.memoryExamples) {
+    assert.equal(row.bytes, row.width * row.height * 576);
+    assert.equal(row.MiB, row.bytes / 1048576);
+  }
+});
+
+test('six unique/executed stages have one query with maximum Z45 or Z5 without lines', () => {
+  for (const lineLighting of [true, false]) {
+    const q = oldApi.createSpecularShadowQueryTransport(build({ lineLighting }));
+    const b = api.createSpecularShadowBatchTransport(q), emitters = lineLighting ? 9 : 1;
+    const stages = api.executionStages(b);
+    assert.equal(stages.length, 6);
+    assert.equal(b.manifest.shadowQueries.emitters, emitters);
+    assert.deepEqual(copy(stages), copy(api.getStageCatalog(emitters)));
+    assert.deepEqual(copy(b.manifest.executionStageIds), copy(stages.map(s => s.id)));
+    assert.deepEqual(Object.keys(b.files), copy(stages.map(s => s.file)));
+    assert.equal(stages.find(s => s.id === 'specularShadowQuery').workgroupsZ, emitters * 5);
+    assert.equal(b.manifest.layouts.SpecularCompactPixel.stride, 576);
+    assert.doesNotMatch(JSON.stringify(b), /shadow-reduce|shadowReduce|specularShadowReduce/);
+    assert.equal(b.manifest.binding.shadowReduce, undefined);
+    const main = fn(b.files['specular-shadow-query.wgsl'], 'specularMain');
+    assert.ok(main.includes(`if (gid.z >= ${emitters * 5}u) { return; }`));
+    assert.match(main, /let emitter = gid.z \/ 5u;/);
+    assert.match(main, /if \(emitter >= emitterCount\) \{ return; \}/);
+    assert.match(main, /specularQueryLane = gid.z % 5u;/);
+    assert.doesNotMatch(main, /cursor|\.pad/);
+  }
+  for (const mutate of [m => { m.executionStageIds.reverse(); }, m => { m.stageCatalog[2].workgroupsZ = 5; },
+    m => { m.shadowQueries.activeEmitters = false; }, m => { delete m.shadowQueries.emitters; }]) {
+    const bad = copy(batch); mutate(bad.manifest);
+    assert.throws(() => api.executionStages(bad));
+  }
+});
+
+test('negative canonical eligibility precedes every lane write, including NaN controls', () => {
+  const main = fn(files['specular-shadow-query.wgsl'], 'specularMain');
+  const recordGuard = 'if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }';
+  const leafGuard = 'if (leaf.hit.t < 0.0 || !(leaf.useShaded > 0.5) || leaf.hit.emission > 0.001 || u.flags0.y < 0.5) { return; }';
+  const firstWrite = main.indexOf('queryLanes[gid.z] = 0.0;');
+  assert.ok(main.includes(recordGuard));
+  assert.ok(main.includes(leafGuard));
+  for (const marker of ['arrayLength(&specularStageRecords)', 'emitter >= emitterCount', recordGuard, leafGuard]) {
+    assert.ok(main.indexOf(marker) >= 0 && main.indexOf(marker) < firstWrite, marker);
+  }
+  assert.equal((main.match(/queryLanes\[gid.z\] =/g) || []).length, 2);
+  assert.match(main, /queryLanes\[gid.z\] = specularQueryBlocked;/);
+  assert.doesNotMatch(main, /\.pad =|\.leaf\.color =/);
+  const expr = main.slice(main.indexOf(recordGuard), main.indexOf(recordGuard) + recordGuard.length)
+    .match(/^if \((.*)\) \{ return; \}$/)[1]
+    .replaceAll('specularStageRecords[recordIndex].isSpecular', 'specular')
+    .replaceAll('specularStageRecords[recordIndex].base.applyReflection', 'reflection');
+  const rejectRecord = new Function('specular', 'reflection', `return ${expr};`);
+  const rejectLeaf = new Function('leaf', 'u', `return ${leafGuard.match(/^if \((.*)\) \{ return; \}$/)[1]};`);
+  assert.equal(rejectRecord(NaN, NaN), false);
+  assert.equal(rejectRecord(0, NaN), true);
+  assert.equal(rejectLeaf({ hit: { t: NaN, emission: NaN }, useShaded: 1 }, { flags0: { y: NaN } }), false);
+  assert.equal(rejectLeaf({ hit: { t: 1, emission: 0 }, useShaded: NaN }, { flags0: { y: 1 } }), true);
+});
+
+test('geometry, phase, samples and leaf/local arithmetic remain byte-identical to V3', () => {
+  const q = files['specular-shadow-query.wgsl'], oldQ = input.files['specular-shadow-query.wgsl'];
+  for (const name of ['specularQueryRay', 'specularEvaluateQuery', 'headlampShadow', 'headlampShadowBlocked',
+    'shadowRayOrigin', 'headlampSpotFactor', 'lineLightIrradiance', 'lineLightSampleVisibility',
+    'characterBlocksLineLight', 'characterShadowBlocked', 'intersectGravityBody', 'specularShadowEmitterCount',
+    'specularLineQueriesNeeded']) assert.equal(fn(q, name), fn(oldQ, name), name);
+  const local = files['specular-lighting.wgsl'], oldLocal = input.files['specular-lighting.wgsl'];
+  for (const name of ['specularLightLeaf', 'shadeLocalInternal', 'headlampShadow', 'headlampShadowBlocked',
+    'lineLightIrradiance', 'shadeLineLights', 'lineLightSampleVisibility', 'characterBlocksLineLight',
+    'specularShadowEmitterCount', 'specularLineQueriesNeeded']) assert.equal(fn(local, name), fn(oldLocal, name), name);
+  for (const name of ['headlampShadowBlocked', 'lineLightSampleVisibility', 'characterBlocksLineLight']) {
+    assert.match(fn(local, name), /specularCachedSample \+= 1u;/);
+  }
+  const line = fn(local, 'shadeLineLights');
+  assert.match(line, /specularCachedEmitter = u32\(i\) \+ 1u;\s*specularCachedSample = 0u;/);
+  assert.match(fn(q, 'specularMain'), /let light = lineLights\[emitter - 1u\];/);
+  assert.equal(fn(local, 'specularMain'), fn(oldLocal, 'specularMain')
+    .replace('  if (specularStageRecords[recordIndex].pad != f32(specularShadowEmitterCount())) { return; }\n', ''));
+  assert.doesNotMatch(local, /\.pad !=|let cursor|blockedMasks/);
+});
+
+test('analytic absent-character bypass precedes direct reads; sample slots are emitter-prefixed', () => {
+  const cached = fn(files['specular-lighting.wgsl'], 'specularCachedBlocked');
+  assert.ok(cached.indexOf('!specularLineQueriesNeeded()') < cached.indexOf('.queryLanes['));
+  assert.match(cached, /queryLanes\[specularCachedEmitter \* 5u \+ sample\] > 0.5/);
+  const body = cached.slice(cached.indexOf('{') + 1, -1).replace(/(\d+)u\b/g, '$1');
+  const evaluate = new Function('sample', 'specularCachedEmitter', 'specularLineQueriesNeeded',
+    'specularStageRecords', 'specularCachedRecord', body);
+  const unreadable = new Proxy([], { get() { throw Error('stale read'); } });
+  assert.equal(evaluate(4, 8, () => false, unreadable, 0), false);
+  assert.throws(() => evaluate(0, 0, () => false, unreadable, 0), /stale read/);
+  assert.throws(() => evaluate(0, 1, () => true, unreadable, 0), /stale read/);
+  for (let selected = 0; selected < 45; selected++) {
+    const lanes = Array(45).fill(0); lanes[selected] = 1;
+    for (let slot = 0; slot < 45; slot++) {
+      assert.equal(evaluate(slot % 5, Math.floor(slot / 5), () => true, [{ queryLanes: lanes }], 0), slot === selected);
+    }
+  }
+  const absent = new Proxy(Array(45).fill(NaN), { get(target, key) {
+    if (Number(key) >= 5) throw Error('unwritten line read');
+    return target[key];
+  } });
+  for (const needed of [false, true, false]) {
+    assert.equal(evaluate(0, 1, () => needed, [{ queryLanes: Array(45).fill(1) }], 0), needed);
+  }
+  assert.equal(evaluate(0, 1, () => false, [{ queryLanes: absent }], 0), false);
+});
+
+test('Prepare/Expand/Solar/Compose change only their storage declaration', () => {
+  for (const file of ['specular-prepare.wgsl', 'specular-expand.wgsl', 'specular-solar-lighting.wgsl', 'specular-compose.wgsl']) {
+    assert.equal(stripRecord(files[file]), stripRecord(input.files[file]), file);
+  }
+  const prep = fn(files['specular-prepare.wgsl'], 'specularMain');
+  assert.match(prep, /\.pad = 0.0;/);
+  assert.doesNotMatch(prep, /queryLanes|blockedMasks/);
+});
+
+test('malformed inputs, water, repeated transform, static emitters and all options fail closed', () => {
+  for (const bad of [undefined, {}, base, batch, build({ primaryWater: true }),
+    oldApi.createSpecularShadowQueryTransport(base, { activeEmitters: false })]) {
+    assert.throws(() => api.createSpecularShadowBatchTransport(bad));
+  }
+  for (const options of [null, 1, true, [], 'x', { activeEmitters: true }, { defaultEnabled: true }]) {
+    assert.throws(() => api.createSpecularShadowBatchTransport(input, options), /options/);
+  }
+  for (const mutate of [m => { m.bytesPerPixel = 576; }, m => { m.shadowQueries.counter = 'other'; },
+    m => { m.executionStageIds.pop(); }, m => { m.stageCatalog[2].workgroupsZ = 45; },
+    m => { m.stageOrder.reverse(); }, m => { m.layouts.SpecularCompactPixel.members[6].offset = 400; },
+    m => { m.layouts.SpecularContinuationLeaf.members[2].offset = 48; },
+    m => { m.binding.shadowReduce = 'read'; }]) {
+    const bad = copy(input); mutate(bad.manifest);
+    assert.throws(() => api.createSpecularShadowBatchTransport(bad));
+  }
+});
+
+test('V3 struct, lane, cached policy, emitter policy and arithmetic drift reject', () => {
+  for (const [file, before, after] of [
+    ['specular-expand.wgsl', 'queryLanes: array<f32, 5>', 'queryLanes: array<f32, 6>'],
+    ['specular-shadow-query.wgsl', 'specularQueryLane = gid.z;', 'specularQueryLane = 0u;'],
+    ['specular-shadow-query.wgsl', 'leaf.hit.emission > 0.001', 'leaf.hit.emission > 0.01'],
+    ['specular-shadow-query.wgsl', 'let sample = specularQuerySample;', 'let sample = 0u;'],
+    ['specular-shadow-query.wgsl', 'phase < 2u', 'phase < 1u'],
+    ['specular-shadow-query.wgsl', 'lineLights[emitter - 1u]', 'lineLights[emitter]'],
+    ['specular-shadow-query.wgsl', 'let sampleCount = 4;', 'let sampleCount = 3;'],
+    ['specular-shadow-query.wgsl', 'specularQuerySample += 1u; return 1.0;', 'return 1.0;'],
+    ['specular-shadow-reduce.wgsl', 'lane < 5u', 'lane < 4u'],
+    ['specular-lighting.wgsl', '1u << sample', '1u << 0u'],
+    ['specular-lighting.wgsl', 'u.flags0.z > 2.5', 'u.flags0.z > 2.75'],
+    ['specular-lighting.wgsl', 'count == 0u', 'count == 1u'],
+    ['specular-lighting.wgsl', 'let sampleCount = 4;', 'let sampleCount = 3;'],
+    ['specular-lighting.wgsl', 'let pLight = pDiff', 'let pLight = 2.0 * pDiff'],
+    ['specular-lighting.wgsl', 'if (leaf.hit.t < 0.0)', 'if (!(leaf.hit.t >= 0.0))'],
+    ['specular-lighting.wgsl', 'specularCachedSample += 1u;', 'specularCachedSample += 2u;'],
+  ]) {
+    const bad = copy(input);
+    assert.ok(bad.files[file].includes(before), before);
+    bad.files[file] = bad.files[file].replace(before, after);
+    assert.throws(() => api.createSpecularShadowBatchTransport(bad), /drift/, before);
+  }
+});
+
+test('Naga validates all six modules with and without line lighting', { skip: !validator || !existsSync(validator) }, () => {
+  for (const graph of [batch, api.createSpecularShadowBatchTransport(
+    oldApi.createSpecularShadowQueryTransport(build({ lineLighting: false })))]) {
+    for (const [file, code] of Object.entries(graph.files)) {
+      const result = spawnSync(validator, [], { input: code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
+      assert.equal(result.status, 0, file + '\n' + result.stdout + result.stderr);
+    }
+  }
+});
