@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+GPU point sampler OFF: `shaders/webgpu/point-grid-bounds.mjs` connects GPU
+coordinateintervals/AHE1/extrema to roundedbilinearheight andsmoothstepweight.
+Two sequentialsignedreserves withphysicaldomainreject, crossingunion(height,weight)
+withoutside0, nooutputclamp. RTX3279bounds/16395enclosed/16400scalarrecordsexact,
+5released. Archive749e9850/713084B; `tests/point-grid-gpu-evidence.test.mjs`.
+Method/invariants/evidence/limits: `docs/point-grid-gpu-2026-11-12.md`.
+Stillneed moat/parent/field/radial/traversal/fullRHI/FPS; no runtimeactivation.
+
 GPU coordinate bounds OFF: `shaders/webgpu/f32-interval-core.mjs` supplies
 normal/zero outward arithmetic; `point-coordinate-bounds.mjs` propagatesactual
 frame/ray/time through explicitfiniteanglegraph. RTX2185bounded/1UNKNOWN/

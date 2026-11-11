@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPU point sampler: ../../docs/point-grid-gpu-2026-11-12.md. OFF sharedbounds
+useconvexrealmix+2^-14B/1024normalreserve twice,validatingeachphysicaldomain.
+Neverreuseoriginalraw/clampintermediate; smoothstepinputclamp NOToutputclamp.
+Outside0unions boundheightANDweight,notfinalfieldvisibility. RTX16395enclosed/
+16400scalarrecordsexact,5released; fullterraincomposition/traversal/FPS open.
+
 GPUinterval source: ../../docs/point-gpu-bounds-2026-11-12.md. Bindingfree shared
 F32core/pointcoordinates targetexplicitguardedquotientgraph. Add/Sub/Mul4steps,
 Div/Sqrt128steps,FTZnormalfloor,invalidpropagates; declaredgraphNOTgeneralproof.

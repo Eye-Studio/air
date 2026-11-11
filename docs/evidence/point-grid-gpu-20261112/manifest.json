@@ -1,0 +1,15 @@
+{
+  "bytes": 713084,
+  "sha256": "749e985075e2ad32b00056af8d958e1a5032800358301d1be7c03f111bcf6337",
+  "parents": [],
+  "result": {
+    "contexts": 3280,
+    "bounded": 3279,
+    "unknown": 1,
+    "enclosed": 16395,
+    "transition": 5,
+    "outside": 6006,
+    "crossing": 5,
+    "packetBytes": 3520448
+  }
+}
