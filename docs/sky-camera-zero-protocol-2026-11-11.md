@@ -40,3 +40,34 @@ full suite previously passed3653 total/3571 pass/82 skip/0 fail; no persistent
 full-suite log was retained. Assembly had passed. These are not GPU or browser
 performance acceptance. Ordinary browser, native/mobile GPU and startup remain
 open. No user Chrome tab is modified by the isolated Node WebGPU capture.
+
+## Result: Not Admitted
+
+Inclusive owner26008/session32907 completed code0 in451379.675ms, no deadline
+or GPU errors. Independent verification authenticated all affected pipeline
+sources and physical inputs. All72 final cohort HDR and72 first-replay HDR
+comparisons passed; role images and12 delivered baseline images were exact.
+The candidate remains inactive: view-ground warm maximum ratio1.1354;
+Sun10ground warm maximum1.1241 and canonical cohort spread1.0514;
+Sun10horizon canonical spread1.0972; Sun0ground steady/all P95 ratio1.1818.
+No threshold waiver, noise attribution, or unchanged retry is justified.
+
+Useful but insufficient gains: Sun0sky median31.129600->3.866624ms;
+Sun10sky5.308416->3.538944ms. Critical Sun0horizon88.670208->89.194496ms
+is essentially unchanged. This query optimization does not solve the dominant
+horizon transport work. Stop this candidate family and investigate the actual
+remaining pass or startup leaf, rather than repeating qualification variants.
+
+Archive `docs/evidence/sky-camera-zero-20261111/capture.json.gz` retains BOTH
+short failure and inclusive capture, sources, raw timestamps, HDR/RGBA and
+independent analyses:2410809 bytes, SHA-256
+`11c5f50096299b5c1bce4aa834ea902678961cb1788bfd850f4f4e7769d4db59`.
+Nine focused/archive tests pass. Candidate commit0bf129bdd is pushed separately;
+research parent preserves mobile355e83811. Nothing new deployed from this trial.
+
+Startup stage boundaries also expose work to investigate: core passes at7000.6534ms
+to Post compile151322.8507ms; tile-neighbor pipeline156891.2939ms to Blit
+compile260601.2818ms. These are asynchronous stage boundary intervals, NOT
+isolated compiler CPU attribution or shader-specific proof. Record per-pipeline
+start/end before selecting an implementation fix. Ordinary Chrome compilation
+may differ from this Node/Dawn capture; do not claim browser startup fixed.

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Exact-zero camera qualification: `../../docs/sky-camera-zero-protocol-2026-11-11.md`.
+Inclusive owner26008 retained all transition frames and phase-matched first HDR
+replays; images exact but warm maxima/P95/comparability failed. Candidate OFF.
+Do not rerun or waive failures based on sky-only speedup. Stage boundaries show
+startup gaps, not isolated compiler attribution; measure pipeline start/end.
+
 iOS pacing/Release diagnostics: `../../docs/ios-frame-pacing-2026-11-11.md`.
 UIKit event-loop FPS was not frame FPS. Update once per redraw and never pass
 expired deadlines to the iOS timer. Actual Air timestamp arrays allzero mean

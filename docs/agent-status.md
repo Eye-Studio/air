@@ -13,14 +13,20 @@ Do not publish old selectedc458 as if it contained these mobile changes.
 Device evidence is in ios-device-first-launch/mobile-menu-frame-generation docs;
 Android Lab~2-3FPS remains unaccepted performance, not full mobile parity.
 
-Current isolated GPU capture session32907 started for exact-zero candidate
+Isolated GPU capture session32907 TERMINAL0/owner26008/451.380s for exact-zero candidate
 0bf129bdd in `.air-agents/sky-zero-release-20261111` (selectedc458 base, NOT
 mobile355). Output `.air-agents/rocket-sky-zero-inclusive-rhi-gpu-20261111`.
-Poll the same session; do not restart because observation times out. Frozen
-protocol: sky-camera-zero-protocol-2026-11-11.md. Eight focused tests PASS.
+No owned GPU jobs remain. Frozen protocol/results:
+sky-camera-zero-protocol-2026-11-11.md. Nine focused/archive tests PASS.
+All HDR/images exact but NOT admitted: warm maxima1.1354/1.1241, canonical
+spreads1.0514/1.0972, Sun0groundP95 1.1818. Sun0sky31.13->3.87ms yet critical
+horizon88.67->89.19ms. Archive2410809B/11c5f500 retains both captures. No deploy.
+Stop exact-zero/metadata qualification variants; target remaining horizon pass
+or instrument per-pipeline startup (large core/post boundary gaps observed).
 Earlier short exact-zero capture owner14844 TERMINAL0/420.229s had exact
 HDR/images but three P95 failures; preserved, not waived by longer protocol.
-Wegener completed candidate test adaptation/read-only critique; no paid retry.
+Wegener completed candidate test adaptation/read-only critique and CLOSED;
+no paid retry. Researchc2ee5c914/candidate0bf129bdd both pushed.
 
 Earlier metadata Session15585 TERMINAL0, owner15584,
 373.658s at `.air-agents/rocket-camera-solar-cost-fullframe-rhi-gpu-20261111`.
