@@ -144,6 +144,13 @@ no production exposure or stellar changes are proposed here.
 
 ## Limits
 
+Tracked archive `docs/evidence/stellar-storage-20261111/captures.zip` retains
+the failed seed run, source-fixed GPU run with its original failed RNE-only
+summary, all raw stage bytes/WGSL and separate offline authentication report.
+29044bytes, SHA2561611d97f17285c4493cb69ba66c1dbd53f52d0462be1a58d75b364590b510e1e.
+Extract it to a fresh directory and pass its `stellar-storage-fixed-20261111`
+child to the offline analyzer above; do not overwrite existing captures.
+
 This tests the relevant storage formats and operations, not the whole production
 frame graph: no real orbit geometry, atmospheric transmission, glass, temporal
 history, metering feedback, UI, viewport PSF or native window. It cannot establish

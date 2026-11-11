@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "archive": "captures.zip",
+  "bytes": 29044,
+  "sha256": "1611d97f17285c4493cb69ba66c1dbd53f52d0462be1a58d75b364590b510e1e",
+  "cases": ["stellar-storage-20261111", "stellar-storage-fixed-20261111", "stellar-storage-analysis-final-20261111"],
+  "scope": "Isolated GPU storage/filtering and offline quantization authentication; no ordinary camera or scene acceptance. Original failed reports preserved."
+}
