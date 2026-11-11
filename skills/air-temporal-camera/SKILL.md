@@ -30,6 +30,13 @@ meter. Actual GPU preserves uniformly dim signals and stops black-background
 gain; NOT reloaded-user-image, percentile-histogram, native or whole-frame FPS
 acceptance. Do not darken object albedo to compensate for an exposure error.
 
+Dark-empty candidate: ../../docs/exposure-dark-empty-2026-11-11.md. Opt-in
+32B negative .x zero-count markers separate all256valid dark from invalid;
+real samples ignore markers, partial-invalid dark remains absent. Actual25264
+D3D12 owner24raw reductions pass; .3lit-quarter stays .3, invalid remains null,
+3resources closed. Historical defaults unchanged; NOT orbital/browser/native
+image/adaptation, full-suite or main-release acceptance.
+
 DOF radius repair: `../../docs/dof-coc-release-2026-11-07.md`. Shared staged
 gather/focus metadata use inverse-depth radius with actual projection scale and
 radial-ray off-axis correction, not the3200 heuristic. Sky taps/center normalize

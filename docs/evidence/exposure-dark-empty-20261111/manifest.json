@@ -1,0 +1,178 @@
+{
+  "schema": 1,
+  "captureFolder": "exposure-dark-empty-gpu-20261111",
+  "ownerPid": 25264,
+  "sourceIdentity": {
+    "capturedSha256": "b7da906b36ba59e9137c65d60498a40c4d789918de15a5bdc98e852740faf994",
+    "normalizedLFSha256": "35881b86a133ec4018bcf8100be015d2f6ec2792f8fdc9fd155d6418757c26ed",
+    "normalization": "CRLF to LF only for Git checkout portability; archived WGSL remains byte-exact"
+  },
+  "scope": "Actual32B meter/decoder only, not browser orbital adaptation or image acceptance",
+  "archive": {
+    "file": "gpu.zip",
+    "bytes": 12569,
+    "sha256": "52bbfbfbaef8c05243061f56a8fc460c6f6ca5efc2566cb1694ccb8bd7a0e1df"
+  },
+  "files": {
+    "darkEmpty-allblack.bin": {
+      "bytes": 32,
+      "sha256": "1d50fc1b9467213fd735438c20055ffb22fb50442542dea711a1d574bf115e44"
+    },
+    "darkEmpty-allNaN.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "darkEmpty-compilation.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "darkEmpty-halfblack.bin": {
+      "bytes": 32,
+      "sha256": "69013e593310052a8f9f54e80b2e7aee9690824069ec0e25314dec8489124ed4"
+    },
+    "darkEmpty-mixedinvalidblack.bin": {
+      "bytes": 32,
+      "sha256": "a9f5d042dc3d50fada72f7f734819db976e6b96278ae4fbb3dd94366a25fc223"
+    },
+    "darkEmpty-onewholelitquarter.bin": {
+      "bytes": 32,
+      "sha256": "c38521bbaa9bd99f2d092aa205bee70b646936cb4fa593bd0d87808a605ee1b5"
+    },
+    "darkEmpty-subthreshold.bin": {
+      "bytes": 32,
+      "sha256": "1d50fc1b9467213fd735438c20055ffb22fb50442542dea711a1d574bf115e44"
+    },
+    "darkEmpty-threshold.bin": {
+      "bytes": 32,
+      "sha256": "2631c2e4545448f81c81f4893cb159ca657135dbbd57ec4943a5e1c8f5ca32c0"
+    },
+    "darkEmpty-uniformnight.bin": {
+      "bytes": 32,
+      "sha256": "c1e9209eeb78800ec53090eac56bf623b91b05bc7845a1f57e85e610be01ffd3"
+    },
+    "darkEmpty.wgsl": {
+      "bytes": 1628,
+      "sha256": "afd0ab95aa3b59c2be6b66806087d0b1d8fa0509b26d3848095f651af8e6cab3"
+    },
+    "input-allblack.f32.bin": {
+      "bytes": 4096,
+      "sha256": "10577f97f825c1ff7e2df472b5cbc371bd845a11d7abcedc76e7bd301110f8da"
+    },
+    "input-allNaN.f32.bin": {
+      "bytes": 4096,
+      "sha256": "5b3d36d69f7fca660ecc58099ad72001ef128d894fdb99e0a0f6b8be0675d91a"
+    },
+    "input-halfblack.f32.bin": {
+      "bytes": 4096,
+      "sha256": "83b2a5258286f85cf88028cadee33b742afbe2e48a283ef344cdca4d19d473a2"
+    },
+    "input-mixedinvalidblack.f32.bin": {
+      "bytes": 4096,
+      "sha256": "21fb2aa60781f28db7d056fd8770166b14bf510fb3f3a254265a78a622122a74"
+    },
+    "input-onewholelitquarter.f32.bin": {
+      "bytes": 4096,
+      "sha256": "b0d8e6601367fd14ac7966b3bc901bd23ab9ba3c7c67864e4ce91d9508e4fc8e"
+    },
+    "input-subthreshold.f32.bin": {
+      "bytes": 4096,
+      "sha256": "fd4edb120bbf30d2fefe256f5cbf369f824040f4a6ca343a17b64af0454a6659"
+    },
+    "input-threshold.f32.bin": {
+      "bytes": 4096,
+      "sha256": "4f7cfec4d0b1586a9c9b6b876116f95ced586c28bdc6778838401343c793243a"
+    },
+    "input-uniformnight.f32.bin": {
+      "bytes": 4096,
+      "sha256": "92566c865593852faf99cef8abf2379dd50f7286944939f0886d665d1916b83e"
+    },
+    "legacy-allblack.bin": {
+      "bytes": 32,
+      "sha256": "2631c2e4545448f81c81f4893cb159ca657135dbbd57ec4943a5e1c8f5ca32c0"
+    },
+    "legacy-allNaN.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "legacy-compilation.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "legacy-halfblack.bin": {
+      "bytes": 32,
+      "sha256": "af5d03eddab3b2c209fcf7e22a8821477d046f59e83474de31545a6b1e8665e9"
+    },
+    "legacy-mixedinvalidblack.bin": {
+      "bytes": 32,
+      "sha256": "a48e617ca44990b2a05fd3d9f5c225ebefe8f0aedfbfa3a0652a7d3c9c49524b"
+    },
+    "legacy-onewholelitquarter.bin": {
+      "bytes": 32,
+      "sha256": "8294a74300754fee3178f50e0870d39caa9354fa027d0fbbdad85b8933baebbd"
+    },
+    "legacy-subthreshold.bin": {
+      "bytes": 32,
+      "sha256": "2631c2e4545448f81c81f4893cb159ca657135dbbd57ec4943a5e1c8f5ca32c0"
+    },
+    "legacy-threshold.bin": {
+      "bytes": 32,
+      "sha256": "2631c2e4545448f81c81f4893cb159ca657135dbbd57ec4943a5e1c8f5ca32c0"
+    },
+    "legacy-uniformnight.bin": {
+      "bytes": 32,
+      "sha256": "c1e9209eeb78800ec53090eac56bf623b91b05bc7845a1f57e85e610be01ffd3"
+    },
+    "legacy.wgsl": {
+      "bytes": 1028,
+      "sha256": "5f4f747523313f1952c32b498b52f2d704e919c7e8fd20e48c93c629a2b94c6b"
+    },
+    "owner-start.json": {
+      "bytes": 105,
+      "sha256": "cc17be5d7d837729e7ca524ad598c7f026dbd1a665e36b8f8540396aab8d6cf2"
+    },
+    "protected-allblack.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "protected-allNaN.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "protected-compilation.json": {
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    "protected-halfblack.bin": {
+      "bytes": 32,
+      "sha256": "4f846a86fe21203eded660d603cb6cb0b04163e7dcc1aa5a26a28171e154361e"
+    },
+    "protected-mixedinvalidblack.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "protected-onewholelitquarter.bin": {
+      "bytes": 32,
+      "sha256": "752fb784ec205f12f2a1d5edeac7b5ac72cbd9756348eea3d9c5cb0f610f557f"
+    },
+    "protected-subthreshold.bin": {
+      "bytes": 32,
+      "sha256": "66687aadf862bd776c8fc18b8e9f8e20089714856ee233b3902a591d0d5f2925"
+    },
+    "protected-threshold.bin": {
+      "bytes": 32,
+      "sha256": "2631c2e4545448f81c81f4893cb159ca657135dbbd57ec4943a5e1c8f5ca32c0"
+    },
+    "protected-uniformnight.bin": {
+      "bytes": 32,
+      "sha256": "c1e9209eeb78800ec53090eac56bf623b91b05bc7845a1f57e85e610be01ffd3"
+    },
+    "protected.wgsl": {
+      "bytes": 1473,
+      "sha256": "c1c62039b626815e9f81fe550bd17e38aa9ffbef07c6511cee69d9e50e7f951a"
+    },
+    "report.json": {
+      "bytes": 13462,
+      "sha256": "a76dbb8eb16dd721e547042a2b4414f9c7353d9042903e4767644961a65d286a"
+    }
+  }
+}

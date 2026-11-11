@@ -19,9 +19,9 @@ test('meter reduction uses geometric mean and rejects malformed or invalid GPU d
   assert.throws(()=>createExposureMeterWGSL({rejectBlackTail:1}),/policy/);
 });
 
-function fakeDevice() {
+function fakeDevice(input) {
   const events=[], buffers=[], shaderCodes=[]; let finishPipeline, finishMap;
-  const value=new Float32Array([64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64]);
+  const value=input??new Float32Array([64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64,64*Math.log(.18),64]);
   const device={
     createBindGroupLayout:()=>({}),createPipelineLayout:()=>({}),createShaderModule:options=>{shaderCodes.push(options.code);return {};},
     createComputePipelineAsync:()=>new Promise(resolve=>{finishPipeline=()=>resolve({getBindGroupLayout:()=>({})});}),
@@ -42,7 +42,7 @@ test('one lazy compile, one readback, submission ownership, low-rate scheduling 
     const view={},a=f.encoder(),b=f.encoder();
     assert.equal(meter.encode(a,view,false),false);assert.equal(f.buffers.length,0);
     assert.equal(meter.encode(a,view,true),false);f.pipeline();await Promise.resolve();await Promise.resolve();
-    assert.deepEqual(f.shaderCodes,[createExposureMeterWGSL({rejectBlackTail:true})]);
+    assert.deepEqual(f.shaderCodes,[createExposureMeterWGSL({rejectBlackTail:true,classifyDarkEmpty:true})]);
     assert.equal(meter.encode(a,view,true),true);
     assert.equal(meter.encode(b,view,true),false);
     meter.afterSubmit(b);assert.equal(f.events.includes('map'),false);
@@ -90,5 +90,34 @@ test('invalidating an encoded or mapping generation rejects stale exposure witho
     assert.equal(meter.getSnapshot().sequence,1);
     meter.invalidate();assert.equal(meter.getSnapshot(),null);
     await meter.dispose();
+  } finally {Object.assign(globalThis,before);}
+});
+
+test('RHI publishes valid dark-empty readback, ignores invalid data and does not bias mixed quarters',async()=>{
+  const before={GPUShaderStage:globalThis.GPUShaderStage,GPUBufferUsage:globalThis.GPUBufferUsage,GPUMapMode:globalThis.GPUMapMode};
+  Object.assign(globalThis,{GPUShaderStage:{COMPUTE:1},GPUBufferUsage:{STORAGE:1,COPY_SRC:2,COPY_DST:4,MAP_READ:8},GPUMapMode:{READ:1}});
+  try {
+    const raw=new Float32Array(8),f=fakeDevice(raw),errors=[];let clock=0;
+    const meter=createExposureMeter(f.device,{now:()=>clock,onError:error=>errors.push(error)}),view={};
+    meter.encode(f.encoder(),view,true);f.pipeline();await Promise.resolve();await Promise.resolve();
+    assert.match(f.shaderCodes[0],/else if \(valid && peaks\[0\] < 1.0e-8\)/);
+    async function submit(values) {
+      raw.set(values);const encoder=f.encoder();assert.equal(meter.encode(encoder,view,true),true);
+      meter.afterSubmit(encoder);f.mapped();await new Promise(resolve=>setImmediate(resolve));clock+=201;
+    }
+    await submit([-64,0,-64,0,-64,0,-64,0]);
+    assert.deepEqual(meter.getSnapshot(),{luminance:1e-4,samples:0,darkSamples:256,darkEmpty:true,measuredAt:0,sequence:1});
+    await submit([0,0,0,0,0,0,0,0]);
+    assert.equal(meter.getSnapshot().sequence,1);assert.equal(meter.getSnapshot().measuredAt,0,'Invalid readback cannot renew freshness');
+    await submit([-64,0,0,0,-64,0,0,0]);
+    assert.equal(meter.getSnapshot().sequence,1,'Partial-valid dark frame cannot renew freshness');
+    await submit([-64,0,64*Math.log(.3),64,-64,0,-64,0]);
+    assert.equal(meter.getSnapshot().sequence,2);assert.equal(meter.getSnapshot().darkEmpty,false);
+    assert.equal(meter.getSnapshot().darkSamples,192);assert.ok(Math.abs(meter.getSnapshot().luminance-.3)<1e-7);
+    meter.invalidate();assert.equal(meter.getSnapshot(),null);
+    await submit([-1.5,0,0,0,0,0,0,0]);
+    assert.equal(errors.length,1);assert.match(errors[0].message,/marker/);assert.equal(meter.getSnapshot(),null);
+    assert.equal(meter.encode(f.encoder(),view,true),false,'Malformed readback follows existing fail-closed owner policy');
+    await meter.dispose();assert.equal(f.events.filter(e=>e==='destroy').length,2);
   } finally {Object.assign(globalThis,before);}
 });
