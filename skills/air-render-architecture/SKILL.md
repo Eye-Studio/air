@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Optional local-shadow banks: ../../docs/local-shadow-method-2026-11-11.md.
+Isolated ce72912ec/de60 source candidate, NOT default/root integration. Same
+combined Direct/Specular dispatches, specialize before shader-cache key; F32
+method bucket in bank identity. Pending setting changes must hold active UBO
+method; publish only at real beginFrame, same for both eyes. Recheck cloud/
+relief context and new reflection demand; drain jobs and expose errors, no
+automatic retries.17mock lifecycle tests PASS, not full-RHI GPU acceptance.
+
 Per-view solar candidate: ../../docs/camera-solar-metadata-2026-11-11.md.
 Exact camera OD once/view, separate16B uniform/storage, scene0:20 and pruned
 producer0:0/16/18 +3:0. Never alias496B FrameUBO or scene inputs. Clear validity

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Direct dry method3 now GPU-qualified at kernel scope: owner29068 canonical
+96.899s vs combined6.044s,8complete64record16B pairs byte-exact with positive
+headlamp/line shadows. Fixed G-buffer, guard/solarVisibility preservation and
+retained pre-candidate baseline independently verified.26resources per execution.
+Optional RHI banks ce72912ec have17mock lifecycle tests; not actual full-RHI GPU
+or default activation. Wet/full-frame gates remain; don't repeat Direct proof.
+
 Method specialization: `../../docs/local-shadow-method-2026-11-11.md`.
 Explicit de60e1674 candidate only, no registration. Fold selected canonical
 headlamp/line method branches and prune; F32 bucket matching is mandatory at

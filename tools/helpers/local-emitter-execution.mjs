@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
+import {seedDirectLocalEmitterRecords} from './direct-local-emitter-seed.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
 export function seedLocalEmitterRecords(manifest){
+  if(manifest.entryPoint==='directMain')return seedDirectLocalEmitterRecords(manifest);
   const wet=manifest.primaryWater===true,stride=wet?1024:384;
   const layouts=manifest.layouts,pixel=layouts[wet?'SpecularContinuationPixel':'SpecularCompactPixel'],leaf=layouts.SpecularContinuationLeaf;
   assert.equal(manifest.bytesPerPixel,stride);assert.equal(pixel.stride,stride);
@@ -38,20 +40,23 @@ export function seedLocalEmitterRecords(manifest){
 }
 
 /** Executes actual unmodified continuation kernels; not a substitute shader. */
-export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null}){
-  assert.equal(pipelines.length,archivedReference?1:4);
+export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null,method:fixedMethod=null,baselineOnly=false}){
+  assert.ok(baselineOnly?!archivedReference&&pipelines.length===1:archivedReference?pipelines.length===1:[2,4].includes(pipelines.length));
+  assert.ok(fixedMethod===null||fixedMethod===3);
   const owned=[],own=x=>(owned.push(x),x),buffer=(bytes,usage)=>own(device.createBuffer({size:bytes,usage}));
   const storage=(data)=>{
     const b=buffer(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
     device.queue.writeBuffer(b,0,data);return b;
   };
   const wet=manifest.primaryWater===true;
+  const direct=manifest.entryPoint==='directMain';
   assert.ok(!archivedReference||!wet,'Archived reference covers dry only');
   const report={scope:wet?'Wet1024B actual specular local-light kernel execution, not water optics/direct/full-frame/FPS acceptance'
     :'Dry384B actual specular local-light kernel execution, not wet/direct/full-frame/FPS acceptance',cases:[],passed:false};
+  if(direct)report.scope='Direct16B local-light kernel execution with seeded G-buffer, not full-scene/native/FPS acceptance';
   try{
     const seed=seedLocalEmitterRecords(manifest);await save('execution-seed.f32.bin',Buffer.from(seed.data.buffer));
-    if(wet)await save('execution-layout.json',{stride:seed.stride,colorOffsets:seed.colorOffsets,activeLeaves:seed.activeLeaves,leafCapacity:seed.leafCapacity});
+    if(wet||direct)await save('execution-layout.json',{stride:seed.stride,colorOffsets:seed.colorOffsets,activeLeaves:seed.activeLeaves,leafCapacity:seed.leafCapacity});
     const uniform=buffer(496,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
     const spheres=new Float32Array(32*16);spheres.set([0,5,0,1]);
     const line=new Float32Array([-4,10,0,.15,4,10,0,3,1,.8,.6,0]);
@@ -71,11 +76,18 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
       usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC}));
     for(const entry of contracts.sceneLayout)if(entry.texture)resources.set(entry.binding,texture({format:'rgba16float'}).createView());
     const scene=device.createBindGroup({layout:layouts[0],entries:contracts.sceneLayout.map(e=>({binding:e.binding,resource:resources.get(e.binding)}))});
-    const target=device.createBindGroup({layout:layouts[1],entries:contracts.layouts[contracts.passLayouts.specular].map(e=>{
+    const targetEntries=[];
+    for(const e of contracts.layouts[contracts.passLayouts[direct?'direct':'specular']]){
       assert.ok(e.texture||e.storageTexture);
       const format=e.storageTexture?.format??(e.texture.sampleType==='unfilterable-float'?'rgba32float':'rgba16float');
-      return {binding:e.binding,resource:texture({format}).createView()};
-    })});
+      const t=texture({format}),input=seed.gbuffer?.[e.binding];
+      if(input){
+        assert.equal(input.format,format);device.queue.writeTexture({texture:t},input.data,{bytesPerRow:8*4*input.data.BYTES_PER_ELEMENT},[8,8]);
+        await save('execution-gbuffer-'+e.binding+'.bin',Buffer.from(input.data.buffer));
+      }
+      targetEntries.push({binding:e.binding,resource:t.createView()});
+    }
+    const target=device.createBindGroup({layout:layouts[1],entries:targetEntries});
     const tile=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(tile,0,new Uint32Array([0,0,8,8]));
     const scratch=storage(seed.data),scratchGroup=device.createBindGroup({layout:layouts[2],entries:[
       {binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:tile}},
@@ -87,13 +99,15 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
     const colors={};
     for(const[name,headlamp,lineCount,sphereCount,method,shadows]of cases){
       if(archivedReference&&!archivedReference.caseNames.includes(name))continue;
+      if(fixedMethod!==null&&method!==fixedMethod)continue;
       const u=new Float32Array(124);u.set([8,8,0,0]);u.set([0,1,4,60],4);
       u[13]=shadows;u[14]=method;u[18]=1;u[20]=1;u[24]=100;u[27]=sphereCount;
       u.set([0,10,0,headlamp],32);u.set([1,.8,.6,0],36);u.set([0,1,0,0],40);
       u.set([0,-100,0,1],56);u.set([0,100,lineCount,.15],88);u.set([0,-1,0,.5],92);u[96]=1;
+      if(direct){u.set([0,0,-1],72);u.set([1,0,0],76);u.set([0,1,0],80);}
       await save('execution-'+name+'-uniform.bin',Buffer.from(u.buffer));device.queue.writeBuffer(uniform,0,u);
       let reference;
-      for(const role of ['canonical','candidate']){
+      for(const role of baselineOnly?['canonical']:['canonical','candidate']){
         let bytes;
         if(archivedReference&&role==='canonical')bytes=archivedReference.read(name,u);
         else{
@@ -112,13 +126,13 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
           for(const i of [7,8])assert.ok(bytes.subarray(i*seed.stride,(i+1)*seed.stride).equals(Buffer.from(seed.data.buffer,i*seed.stride,seed.stride)),'Inactive record unchanged');
         }else assert.ok(bytes.equals(reference),'Exact complete scratch '+name);
       }
-      report.cases.push({name,exact:true,canonicalSha256:sha(reference),firstColor:colors[name]});
+      report.cases.push({name,exact:!baselineOnly,canonicalSha256:sha(reference),firstColor:colors[name]});
     }
     const energy=a=>a.reduce((sum,v)=>sum+v,0);
     for(const lamp of ['headlamp','line']){
       assert.ok(energy(colors[lamp+'-clear'])>energy(colors.ambient),'Positive '+lamp+' witness');
       assert.ok(energy(colors[lamp+'-blocked'])<energy(colors[lamp+'-clear']),'Shadowed '+lamp+' witness');
     }
-    report.passed=true;return report;
+    report.baselineOnly=baselineOnly;report.passed=!baselineOnly;report.completed=true;return report;
   }finally{for(const resource of owned.reverse())resource.destroy();report.resourcesDestroyed=owned.length;await save('execution-report.json',report);}
 }

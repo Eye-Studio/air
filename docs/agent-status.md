@@ -6,7 +6,24 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/test/build/worker jobs. Latest owner13276 TERMINAL0/8.424s at
+No owned GPU/test/build jobs. Popper completed optional RHI integration in
+`.air-agents/local-shadow-runtime-20261111`, pushed ce72912ec (de60 parent).
+17focused lifecycle tests coordinator-rerun PASS: method-bank keys, cache source
+selection, atomic real-frame publication, pending UBO holds/stereo, reflection/
+cloud/relief demand catchup, cancellation/errors/draining; default remains OFF.
+CPU/mock evidence only; NOT full-RHI GPU/native runtime activation. Review done;
+next actual full-RHI image/cost validation and wet kernel proof before enabling.
+
+Latest Direct owner29068 TERMINAL0/105.547s:
+`.air-agents/local-shadow-method-direct-gpu-20261111`. Fresh canonical96.899s,
+combined analytic6.044s, all8complete64record16B scratch outputs byte-exact.
+Positive lamp/sphere-shadow witnesses, solarVisibility/miss/ring preserved;
+baseline retained before candidate compile;26resources released per execution.
+Independent source/input/raw verifier PASS; archive92375B/70a897d9. Eight focused
+archive/seed/auth tests PASS incl negative controls. Serial observation, NOT
+cold-cache/whole startup/FPS/native/wet acceptance. No unchanged Direct rerun.
+
+Previous owner13276 TERMINAL0/8.424s at
 `.air-agents/local-shadow-method-analytic-gpu-20261111`: exactly ONE combined
 analytic shader compiled in6.013s (+.018s module). All8complete64record outputs
 byte-exact vs authenticated archived16016 reference; no new generic execution

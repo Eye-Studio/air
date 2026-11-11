@@ -105,3 +105,48 @@ with mandatory per-frame F32 bucket matching and safe asynchronous setting
 changes, then verify Direct/wet and full-RHI scene cost/images before activation.
 Prefer combined specialization here over extra emitter dispatches: the accepted
 probe demonstrates a same-dispatch source alternative, not need for more passes.
+
+## Direct Probe Protocol
+
+The next dry Direct probe uses freshly compiled canonical and combined method3
+sources on the same device, bindings and sixteen-byte scratch. Four seeded
+G-buffer textures cover miss/ring guards, emission, character/gravity flags,
+normals and material variations. All eight analytic controls require complete
+scratch byte equality, finite values, untouched solarVisibility and guarded
+records, plus positive clear/blocked headlamp and line witnesses. No threshold
+retuning. Canonical outputs are saved before compiling the candidate so a later
+driver stall cannot discard the baseline. This is kernel correctness and a
+serial compilation observation, not whole-frame or cold-cache acceptance.
+
+## Direct GPU Result
+
+Owner29068 TERMINAL0/105546.809ms, RTX3060Ti/D3D12, no deadline or GPU errors.
+Fresh canonical Direct83770B (2ed0bde5) pipeline96898.7162ms, specialized combined
+80012B (e34c6936) pipeline6044.1419ms. Module19.3557/22.9152ms respectively.
+Same device serial observation, not a cold-cache/population performance claim.
+All8 complete64record Direct16B outputs byte-exact; solarVisibility and all
+miss/ring guarded records untouched, positive headlamp/line shadow witnesses.
+Canonical outputs retained before candidate compilation and match the later
+canonical execution. Each execution released26resources (8scene buffers incl
+UBO,10scene textures,5target textures,3tile/scratch/readback buffers).
+
+Independent verifier checks source reconstruction, complete scratch, fixed
+G-buffer/geometry/496B uniform recipes and retained baseline. Archive92375B
+SHA70a897d903b52ef3373f094426b8530766e4e5f01b834e59f67da6c41aa2ba4a
+at docs/evidence/local-shadow-method-direct-20261111. Raw archive tests include
+negative candidate/uniform mutations. Still no wet/full-frame/native/browser
+acceptance or app activation; do not rerun this completed Direct proof unchanged.
+
+## Optional Host Integration Candidate
+
+Pushed ce72912ec on codex/local-shadow-runtime (de60e1674 parent) registers the
+same specializer in browser and native assembly loading, but keeps app/native
+runtime defaults unchanged. Only combined Direct/Specular source changes before
+cache lookup; unchanged passes and transport graphs are shared between method
+banks. F32 method bucket joins cloud/relief bank identity. Requests prepare in
+background; real beginFrame publishes complete target banks, holds active
+uniform method while pending, resets optical history on publication, and keeps
+stereo views stable. Cloud/relief context and new reflection demand are checked
+again before publication. Cancellation drains started jobs, errors are explicit
+and never automatically retried.17focused tests rerun PASS by coordinator;
+mock lifecycle/source proof only, not full-RHI GPU image/cost or mobile proof.

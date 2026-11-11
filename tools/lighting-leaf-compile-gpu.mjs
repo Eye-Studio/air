@@ -17,36 +17,43 @@ async function run(dawn,out,root){
   const wet=process.env.AIR_LOCAL_EMITTER_WET==='1';assert.ok(!wet||execute,'Wet probe requires actual execution');
   assert.ok(process.env.AIR_LOCAL_SHADOW_METHOD===undefined||process.env.AIR_LOCAL_SHADOW_METHOD==='3');
   const specialize=process.env.AIR_LOCAL_SHADOW_METHOD==='3';
+  const kind=process.env.AIR_LOCAL_EMITTER_KIND??'specular';assert.ok(['direct','specular'].includes(kind));
+  assert.ok(kind!=='direct'||!wet&&execute&&specialize,'Direct probe requires dry analytic execution');
   assert.ok(!specialize||execute&&!wet,'Archived method probe requires dry execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
   if(execute)await save('execution-helper.mjs',await readFile(new URL('./helpers/local-emitter-execution.mjs',import.meta.url)));
+  if(kind==='direct')await save('direct-seed-helper.mjs',await readFile(new URL('./helpers/direct-local-emitter-seed.mjs',import.meta.url)));
   const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')));
-  const h=await loadRayTransport('specular');
+  const h=await loadRayTransport(kind);
   const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:wet,lineLighting:true,
     globalRelief:true,cloudTransport:false,proPrimarySkyMiss:true,reliefDirectionalBounds:!wet,
     solarParentDirectionalBounds:!wet,reliefSourceCapability:wet?'full':'point-pair-v3-v4',cooperativeAtmosphere:false};
   const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
-  const canonical=h.manifest.buildSpecularTransportWGSL(ray,params);
-  const code=canonical.files['specular-lighting.wgsl'];
-  assert.equal(sha(code),wet?'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1'
+  const canonical=h.manifest[kind==='direct'?'buildDirectTransportWGSL':'buildSpecularTransportWGSL'](ray,params);
+  const localFile=kind+'-lighting.wgsl',entryPoint=kind+'Main',code=canonical.files[localFile];
+  assert.equal(sha(code),kind==='direct'?'2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd'
+    :wet?'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1'
     :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
   if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
     assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
-  const candidate=specialize?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,'specular');
+  const candidate=specialize?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
-  for(const [name,source]of Object.entries(canonical.files))if(name!=='specular-lighting.wgsl')
+  for(const [name,source]of Object.entries(canonical.files))if(name!==localFile)
     assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
-  const files=Object.entries(candidate.files).filter(([name])=>name==='specular-lighting.wgsl'||!(name in canonical.files));
+  const files=Object.entries(candidate.files).filter(([name])=>name===localFile||!(name in canonical.files));
   assert.equal(files.length,specialize?1:3,'Expected local stages');
   let programs=[['canonical',code],...files],reference=null;
   if(specialize){
     const factory=await readFile(join(root,'shaders/webgpu/local-shadow-method.js'),'utf8');
     await save('local-shadow-method.js',factory);vm.runInNewContext(factory,{window:h.window});
-    programs=[['analytic-combined',h.window.EngineLocalShadowMethod.specialize(code,3,'specularMain')]];
-    reference=archivedLocalEmitterReference();reference.assertSource(code);
-    await save('reference-identity.json',reference.identity);
+    const specialized=h.window.EngineLocalShadowMethod.specialize(code,3,entryPoint);
+    programs=kind==='direct'?[['canonical',code],['analytic-combined',specialized]]:[['analytic-combined',specialized]];
+    if(kind==='specular'){
+      reference=archivedLocalEmitterReference();reference.assertSource(code);
+      await save('reference-identity.json',reference.identity);
+    }
     await save('reference-original.wgsl',code);
     await save('method-choice.json',{method:3,...h.window.EngineLocalShadowMethod.classify(3)});
   }
@@ -72,7 +79,7 @@ async function run(dawn,out,root){
       await save('contracts.json',contracts);
       const bindGroupLayouts=[
         device.createBindGroupLayout({entries:contracts.sceneLayout}),
-        device.createBindGroupLayout({entries:contracts.layouts[contracts.passLayouts.specular]}),
+        device.createBindGroupLayout({entries:contracts.layouts[contracts.passLayouts[kind]]}),
         device.createBindGroupLayout({entries:[
           {binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage'}},
           {binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',hasDynamicOffset:true,minBindingSize:16}},
@@ -86,14 +93,18 @@ async function run(dawn,out,root){
         const messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
         await save(label+'-diagnostics.json',messages);assert.ok(messages.every(m=>m.type!=='error'));
         const moduleMs=performance.now()-before,pipelineStart=performance.now();
-        pipelines.push(await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint:'specularMain'}}));
+        pipelines.push(await device.createComputePipelineAsync({label,layout,compute:{module,entryPoint}}));
         const record={label,sha256:sha(source),bytes:Buffer.byteLength(source),moduleMs,pipelineMs:performance.now()-pipelineStart};
         report.records.push(record);await save(label+'-timing.json',record);
+        if(kind==='direct'&&index===0){
+          await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,
+            save:(name,value)=>save('baseline-'+name,value),method:3,baselineOnly:true});
+        }
       }
       if(execute){
-        report.scope=`Compilation and ${wet?'wet1024B':'dry384B'} specular kernel execution only; not direct/full-RHI/FPS or cold-cache acceptance`;
+        report.scope=`Compilation and ${candidate.manifest.bytesPerPixel}B ${kind} kernel execution only; not full-RHI/FPS or cold-cache acceptance`;
         if(reference)report.reference=reference.identity;
-        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference});
+        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference,method:specialize?3:null});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
       assert.equal(validation,null);assert.deepEqual(report.errors,[]);

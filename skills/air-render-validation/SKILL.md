@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Direct method probe: ../../docs/local-shadow-method-2026-11-11.md. Owner29068
+fresh same-device canonical96.899s/analytic6.044s; eight complete16B outputs
+byte-exact, fixed G-buffer/496B uniforms, positive sphere shadows and untouched
+solarVisibility/miss/ring records.26owned resources per execution; count UBO
+once, not twice. Baseline saved before candidate compilation. Archive70a897d9
+and independent negative-control verifier, not whole-frame/native/wet/FPS proof.
+
 Archived-reference method probe: ../../docs/local-shadow-method-2026-11-11.md.
 Owner13276 actual one-pipeline6.013s plus8exact64record outputs; prior canonical
 reference owner16016, NOT newly submitted or a matched cost baseline. Authenticate

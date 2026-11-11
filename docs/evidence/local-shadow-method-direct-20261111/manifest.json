@@ -1,0 +1,28 @@
+{
+  "sha256": "70a897d903b52ef3373f094426b8530766e4e5f01b834e59f67da6c41aa2ba4a",
+  "bytes": 92375,
+  "parents": [],
+  "result": {
+    "passed": true,
+    "cases": 8,
+    "completeScratchExact": true,
+    "positiveLightAndShadow": true,
+    "records": [
+      {
+        "label": "canonical",
+        "sha256": "2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd",
+        "bytes": 83770,
+        "moduleMs": 19.355699999999956,
+        "pipelineMs": 96898.7162
+      },
+      {
+        "label": "analytic-combined",
+        "sha256": "e34c69367340669b34dbef01c036fe71cb23b15942069472a6de11dd98a0cc58",
+        "bytes": 80012,
+        "moduleMs": 22.915200000003097,
+        "pipelineMs": 6044.141900000002
+      }
+    ],
+    "limits": "Direct16B synthetic G-buffer kernel only, not whole-frame/browser/native/mobile/FPS acceptance"
+  }
+}
