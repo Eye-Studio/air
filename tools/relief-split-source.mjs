@@ -2,8 +2,9 @@ import vm from 'node:vm';
 import {reliefFieldGpuLibrary} from './relief-field-gpu-probe.mjs';
 import {reliefQueryStagesWgsl} from '../shaders/webgpu/relief-query-stages.mjs';
 import {reliefCellBoundsWgsl} from '../shaders/webgpu/relief-cell-bounds.mjs';
+import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagnostic.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false}={}){
   const window={};vm.runInNewContext(selector,{window});
   let source=reliefFieldGpuLibrary(canonical,selector)+'\n'+reliefQueryStagesWgsl;
   if(cellTightening){
@@ -13,5 +14,7 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false}={})
     replace('let fine=airParentGridBilinear(fineBase,fineRect,budget);','let fine=airReliefCellBounds(fineBase,cx,cy,airParentGridBilinear(fineBase,fineRect,budget));');
     source+='\n'+reliefCellBoundsWgsl;
   }
-  return Object.fromEntries(Object.entries(reliefSplitEntries).map(([k,entry])=>[k,window.EngineWgslModuleSelector.selectStageModuleSource(source,entry)]));
+  const entries={...reliefSplitEntries};
+  if(diagnostics){source+='\n'+reliefParentDiagnosticWgsl;entries.diagnostic='airReliefParentDiagnostic';}
+  return Object.fromEntries(Object.entries(entries).map(([k,entry])=>[k,window.EngineWgslModuleSelector.selectStageModuleSource(source,entry)]));
 }

@@ -16,7 +16,7 @@ async function run(dawn,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
-  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',sources=reliefSplitSources(canonical,selector,{cellTightening});
+  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics});
   const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
@@ -32,7 +32,7 @@ async function run(dawn,out){
       const layout=device.createPipelineLayout({bindGroupLayouts:[b0,b1]}),pipelines={};
       for(const[k,code]of Object.entries(sources)){
         const start=performance.now(),module=device.createShaderModule({code}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));await save(k+'-diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));const moduleMs=performance.now()-start;
-        pipelines[k]=await device.createComputePipelineAsync({layout,compute:{module,entryPoint:reliefSplitEntries[k]}});report.pipelines[k]={moduleMs,prepareMs:performance.now()-start,sourceBytes:Buffer.byteLength(code)};
+        pipelines[k]=await device.createComputePipelineAsync({layout,compute:{module,entryPoint:k==='diagnostic'?'airReliefParentDiagnostic':reliefSplitEntries[k]}});report.pipelines[k]={moduleMs,prepareMs:performance.now()-start,sourceBytes:Buffer.byteLength(code)};
       }
       assert.ok(Math.max(field.length,fixture.packet.length,fixture.input.length,fixture.rows.length*96)<=device.limits.maxStorageBufferBindingSize);
       const upload=(b,usage=GPUBufferUsage.STORAGE)=>{const r=own(device.createBuffer({size:b.length,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(r,0,b);return r;};
@@ -73,6 +73,19 @@ async function run(dawn,out){
       if(!cellTightening){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
       report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);}
       report.cellTightening=cellTightening;
+      if(diagnostics){
+        const root=resolve('.air-agents/relief-wavefront-gpu-20261112/probe'),records=[],tickets=[];
+        for(const n of [0,6,12,17,18]){
+          const input=await readFile(join(root,'adaptive-input-'+n+'.bin')),old=await readFile(join(root,'adaptive-work-'+n+'.bin')),ticket=JSON.parse(await readFile(join(root,'adaptive-ticket-'+n+'.json')));
+          let chosen=0;for(let row=0;row<ticket.length&&chosen<32;row++)if(old.readUInt32LE(row*96+64)===0||old.readFloatLE(row*96)<=0){records.push(input.subarray(row*96,row*96+96));tickets.push({batch:n,row,...ticket[row]});chosen++;}
+        }
+        const input=Buffer.concat(records),size=input.length;assert.ok(size>0&&size<=fixture.input.length);device.queue.writeBuffer(ib,0,input);
+        const dg=device.createBindGroup({layout:b1,entries:[[0,hb,fixture.packet.length],[1,ib,size],[2,work,size],[3,role0,16]].map(([binding,buffer,size])=>({binding,resource:{buffer,size}}))});
+        const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipelines.diagnostic);pass.setBindGroup(0,g0);pass.setBindGroup(1,dg);pass.dispatchWorkgroups(Math.ceil(records.length/64));pass.end();encoder.copyBufferToBuffer(work,0,rb,0,size);device.queue.submit([encoder.finish()]);
+        await rb.mapAsync(GPUMapMode.READ);const output=Buffer.from(rb.getMappedRange(0,size).slice(0));rb.unmap();
+        for(let i=0;i<records.length;i++)assert.equal(output.readUInt32LE(i*96+80),0x44494147);
+        await save('diagnostic-input.bin',input);await save('diagnostic-work.bin',output);await save('diagnostic-tickets.json',tickets);report.diagnosticRecords=records.length;
+      }
       // Optional real-ray adaptive workload; never changes the retained fixed
       // cohort qualification or interprets an exhausted ray as a clear miss.
       if(process.env.AIR_RELIEF_WAVEFRONT==='1'){

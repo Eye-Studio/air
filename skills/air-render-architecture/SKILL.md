@@ -23,6 +23,9 @@ RTX3060Ti, therefore REJECTED, not runtime integration. See handoff/evidence ZIP
 Cell tightening also rejected: docs/relief-wavefront-diagnosis-2026-11-12.md.
 Same FIFO CPU replay succeeds; GPU coordinate/enclosure inflation remains.
 Instrument intermediate reasons before altering error reserves or queue policy.
+Parent diagnostic capture now localizes67m witness to.558degree latitude range;
+zero hierarchy fallback in160segments. QA DIAG-tagged outputs are NOT field
+bounds. Preserve this distinction when decoding; see same diagnosis document.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

@@ -31,6 +31,10 @@ Popper read-only replay SAMEFIFO CPU273clear/12237queries: scheduling notcause.
 Parent bounds inflate e.g.14.29mGPU vs3.43mCPU. NEXTinstrument savedwitness
 coordinates/rectangles/fineweights/compose reasons before changing reserves.
 See relief-wavefront-diagnosis-2026-11-12.md; do not rerun unchanged candidates.
+Parent diagnostic27252terminal0/21.859s:160segments,48invalid/112cellcrossings,
+zero hierarchy budget fallbacks.67m witness latitudewidth.558degrees before
+heightquery. NEXT derive endpoint asin/atan error bounds, notnewqueue/hierarchy.
+Archive evidence/relief-parent-diagnostic-20261112.zip;7replaytestsPASS.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.

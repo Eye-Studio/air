@@ -46,3 +46,25 @@ fine blend weights, hierarchy visits and explicit compose rejection reasons.
 Separate coordinate uncertainty from sampler/weight inflation. Do not repeat
 the unchanged cell candidate, raise budgets, weaken reserves, omit DEM or ship
 this workload. Full original goal and actual Rocket FPS regression remain open.
+
+## Parent Diagnostic GPU Capture
+
+Actual RTX3060Ti PID27252 terminal0/21.859s, no device/validation errors.
+`AIR_RELIEF_DIAG=1` emits a separately tagged DIAG record, never a usable field.
+160 saved problematic baseline segments across batches0/6/12/17/18; archive
+`evidence/relief-parent-diagnostic-20261112.zip` preserves input/raw output/WGSL.
+48 have invalid parent coordinates;112 span multiple cells; zero hierarchy
+global fallbacks. None qualifies for the single-cell shortcut.
+
+Baseline batch17,row0/ray105 (67.075m interval): x1079.2766..1079.3007,
+rawY400.0712..403.4292, latitude22.6792..23.2374degrees,
+longitude-0.03558..-0.03489degrees. Raw parent extrema333.0695..355.4004,
+coarse333.0259..355.4440, final parent336.2267..350.5133.
+Hierarchy reports complete1/83visits: not a traversal-budget fallback.
+
+This localizes inflation to latitude/normalization/asin propagation before
+height reduction. `airIvPointAtan` uses relative2^-8 to cover source AND bound
+atan error; `airParentAsin` expands by the whole inherited width, including
+input variation. Next derive a safe endpoint error estimate with explicit
+WGSL ULP/FTZ assumptions, then replay these exact witnesses. Do not simply
+copy the narrower CPU constant or remove the inherited reserve.
