@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Per-view solar candidate: docs/camera-solar-metadata-2026-11-11.md. Isolated
+camera-solar-metadata checkout keeps exact OD math, separate16B/view and unchanged
+496B FrameUBO. DefaultOFF,20source/mock/Naga checks; full-frame gates pending.
+Root camera-solar-rhi-pair helper changes only directPrepare/producer, preserving
+delivered atmosphere budget. Solar-witness audit35,759rays/zero useful witnesses
+is rejected; tracked raw21file archive retains that result. No promotion/FPSclaim.
+
 Atmosphere budget: isolated94a0c4166 shared query-budget builder, RHIdefaultOFF;
 tools/helpers/atmosphere-budget-hdr.mjs captures same-input privateHDR pairs,
 tools/atmosphere-budget-evidence.mjs independently checks rawHDR/timestamps.

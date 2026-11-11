@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Per-view solar candidate: ../../docs/camera-solar-metadata-2026-11-11.md.
+Exact camera OD once/view, separate16B uniform/storage, scene0:20 and pruned
+producer0:0/16/18 +3:0. Never alias496B FrameUBO or scene inputs. Clear validity
+before every view; current-bank publication and unready inline fallback required.
+DefaultOFF; source/mock/Naga tests do not qualify runtime or native parity.
+
 Latestreceiver-loopv3: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 Isolated5d244e5f5 keeps384B+180B flags, queryZ1/canonicalsampleloops and4cached
 canonicalstages. FullcharacterRHI48imagesexact/212released, butall8median

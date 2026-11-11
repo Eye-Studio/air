@@ -6,7 +6,13 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-NO owned GPU/test/build/Cargo jobs remain. Session46461 TERMINAL0, owner26760,
+Current GPU owner: session66264, host-fixed full-frame camera-solar capture at
+`.air-agents/rocket-camera-solar-host-fixed-fullframe-rhi-gpu-20261111`.
+Candidate `.air-agents/camera-solar-metadata-20261111` defaultOFF;20focused
+source/mock/NagaPASS. Read camera-solar-metadata-2026-11-11.md for exact16B/view
+contract, failed setup owners10108/28676 and rejected solar-witness audit.
+Do not start another GPU job until this handle is confirmed terminal.
+Session46461 TERMINAL0, owner26760,
 335.659423s, full-frame atmosphere ABBAAB capture in
 `.air-agents/rocket-atmosphere-budget-fullframe-pair-rhi-gpu-20261111`.
 Single RHI/device/input, only atmosphere pipeline swapped;
@@ -19,8 +25,8 @@ atmosphere-admission-delivery-2026-11-11.md. No duplicatepush/rerun/Telegramtest
 Next remaininghorizon atmosphere55.837ms/Direct30.671ms fromretained paired
 frames; not unchangedGPUretry. BrowserFPS/orbitimage/nativewindowremainOPEN.
 
-Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after independent
-metering implementation/rawarchive checks and read-onlyframepairreview. Branch
+Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` reused for independent camera-solar
+owner and QAhelper tests; test-only files, no GPU. Prior metering branch
 codex/empty-sky-meter bec372bf2 committed/pushed, selected b0d48d48c. Cursor paid provider
 breaker remains closed after paid empty timeouts; no automatic retry.
 

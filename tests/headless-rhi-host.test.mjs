@@ -34,6 +34,11 @@ test('registers actual production factories without requesting an adapter or imp
   assert.equal(host.window.document, undefined);
   assert.equal(host.window.Float32Array, Float32Array);
   assert.equal(host.window.ArrayBuffer, ArrayBuffer);
+  assert.equal(host.window.structuredClone, structuredClone);
+  const source={buffer:{type:'uniform',minBindingSize:16}};
+  const cloned=host.window.structuredClone(source);
+  assert.deepEqual(cloned,source);
+  assert.notEqual(cloned.buffer,source.buffer,'Pruned GPU layouts must not mutate the scene descriptor');
   for (const [namespace, method] of [
     ['EngineWebGPURHI', 'createWebGPURHI'], ['EngineRigidPro', 'create'],
     ['EngineWebGPUTextures', 'createWebGPUSceneTextures'], ['EngineWebGPUPipelines', 'createWebGPUPostPipelines'],

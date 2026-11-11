@@ -10,7 +10,7 @@ const registrations = new Set(`EngineRigidPro EngineLocalFog EngineLateRasterAtm
 EngineStaticSunShadow EngineForestCharacterLighting EngineForestGrass EngineSunLensTransmission
 EngineSkyIndirect EnginePointSkyIndirect EngineIndirectContinuation EngineReliefPreparationLease
 EngineReliefSourceCapability EngineInitialReliefPublication EngineAerialFieldPolicy EngineAdaptiveAerial
-EngineIndirectTechniqueDemand EngineHDRPairStats EngineRocketPlume EngineExposureMeter EngineWebGPUDof
+EngineIndirectTechniqueDemand EngineHDRPairStats EngineRocketPlume EngineExposureMeter EngineWebGPUDof EngineCameraSolarMetadata
 EngineOpticalCharacterInputs EngineOpticalView EngineOpticalFrameInput EngineWebGPUApertureIntegration
 EngineApertureSamples EngineDofHistory EnginePrimaryGlassDemand EngineProgressiveCore
 EngineTransmissionPreparation EngineTransmissionDemandObserver EngineAtmosphereSkyBoundary`.split(/\s+/));
@@ -77,7 +77,7 @@ export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defa
   const context = vm.createContext({ ArrayBuffer, SharedArrayBuffer, DataView,
     Float32Array, Float64Array, Int8Array, Uint8Array, Uint8ClampedArray,
     Int16Array, Uint16Array, Int32Array, Uint32Array, BigInt64Array, BigUint64Array,
-    console, performance, setTimeout, clearTimeout,
+    console, performance, structuredClone, setTimeout, clearTimeout,
     setInterval, clearInterval, queueMicrotask, URL, URLSearchParams, AbortController,
     AbortSignal, TextEncoder, TextDecoder, ...globals, navigator: { gpu } });
   // A single global object preserves browser global/window identity without a DOM.
