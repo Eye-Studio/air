@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Six-stagebatch: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
+Same rays/samples/math, emitter*5+sample directflags, exactnegativeeligibility
+(NaN included), no streamedcounter/reduce. All60RGBAexact; maximummedian+2.35%
+butoneP95+9.21% stillFAIL5%. No promotion/retry; nextstable384B+separateflags.
+
 Specular local-query candidate: ../../docs/rocket-specular-shadow-query-2026-11-11.md.
 DefaultOFF448B cached masks keep primitive shading arithmetic and leafflags;
 analytic line queries remain character-only. Idle3viewRGBAexact does not qualify

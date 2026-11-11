@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Single-dispatch Specularbatch: ray-specular-shadow-batch-builder.js produces
+6stages/576B/direct45lanes; isolatedRHI dynamicZ API validates beforeGPUmutation.
+docs/rocket-specular-shadow-batch-2026-11-11.md owns actualretained-v5/60exact
+images/10medianpasses/oneP95failure. OFF; nextstablecontinuation/optionalarena.
+
 Same-device Specular ABBAAB: tools/helpers/retained-pair-lease.mjs keeps official
 exclusive sessions through QA-only2factory/1device/sharedcache adapter; logical
 budget and actual release checked. tools/rocket-specular-retained-evidence.mjs

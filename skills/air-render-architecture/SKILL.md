@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Batch shadowcontract: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
+Opt-in6stages/576B/direct45f32lanes, bounded per-view Z and noReduce. All10median
+gatespass butstate9P95+9.21%FAIL; OFF. Nextseparateoptionalflagsarena fromstable
+384Bcontinuation to avoid recompiling/coupling unrelatedSolar/Expand/Compose.
+36MiB explicitbatchtilepreference is not a changedglobaldefault or VRAMmeasure.
+
 PairedQA ownership: ../../docs/rocket-specular-retained-pair-2026-11-11.md.
 Keep productiondocumentexclusive. Testadapter uses2officialfactories/oneactual
 device/sharedimmutablecache; separatecanvas/scene resources, boundedlogical

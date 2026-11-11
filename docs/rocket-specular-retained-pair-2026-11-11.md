@@ -2,6 +2,10 @@
 
 **GPU cost gate FAILS. Candidate remains OFF; browser3FPS is not fixed.**
 
+Later [six-stage batch](rocket-specular-shadow-batch-2026-11-11.md) reduces the
+median gap to at most2.35%, with exact60images, but still fails state9P95. V4 is
+retained history, not the current implementation target; no unchanged rerun.
+
 ## Actual Workload And Ownership
 
 `tools/rocket-rhi-frame-gpu.mjs` adds the strict opt-in

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Latest batchcapture: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
+Retained-v5 layout576B vsold448B is explicitlytagged,60canonicalRGBAexact,
+84samples/role/state. Allmedianspass5%, state9P95+9.21% fails. UnchangedPrimary/
+Direct have tails too; do NOT waivefullframegate as noise. Case-specificABI
+and rawfield/source/lifetime assertions preventoldrecords qualifyingnewgraph.
+
 Retainedpair: ../../docs/rocket-specular-retained-pair-2026-11-11.md.
 ActualoneDevice/twoQAowners ABBAAB84samples/state/variant,60RGBAexact, buthard8
 9.82%/hard4 8.30% GPUmedian stillFAIL5%. RealABI124words, not128testoveralloc.

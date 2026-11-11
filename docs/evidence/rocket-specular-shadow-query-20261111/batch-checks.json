@@ -1,0 +1,27 @@
+{
+  "candidate": "a3bb19328",
+  "builder": "332a2a94c",
+  "logs": [
+    {
+      "file": "batch-full-tests.log.gz",
+      "bytes": 115852,
+      "sha256": "ad6683cef4afd394d3d896d831fe624109cc08364aca257cb4dbf308b92dbffa",
+      "tests": 3660,
+      "pass": 3580,
+      "fail": 0,
+      "skip": 80
+    },
+    {
+      "file": "batch-focused.log.gz",
+      "bytes": 2678,
+      "sha256": "ffd523d4a838532771a458a1c349536f28d98a62c568035ec66b3fffd8e5a5e2",
+      "tests": 58,
+      "pass": 58,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "productionPromoted": false,
+  "frontendBuildRun": false,
+  "nativeBuildRun": false
+}

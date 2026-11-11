@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "bytes": 1849347,
-  "sha256": "4ed21575f510d755fcf79d7a70987432f1f28ad76267daef1973455bb9e70870",
+  "bytes": 2451853,
+  "sha256": "1aebea65ad827516fc6a81f213d8a8c2b82b14d0469022af3a1e32a6ddfa6c7e",
   "parents": [
     {
       "archive": "../rocket-camera-residency-20261111/captures-v2.json.gz",

@@ -68,3 +68,35 @@ test('retained acceptance rejects changed devices, schedule, staging ABI, readin
     const value=input();change(value);assert.throws(()=>validateRocketSpecularRetainedPair(value));
   }
 });
+
+test('actual six-stage batch keeps all60canonical frames and closes median gaps without waiving one tail failure',()=>{
+  const own=evidence.archive.cases['retained-batch-v5'].files,read=path=>evidence.blob(own[path]);
+  const json=path=>JSON.parse(read(path)),owner=json('owner.json');
+  assert.equal(owner.pid,26256);assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
+  assert.equal(owner.elapsedMs,524533.7813);
+  const report=json('probe/specular-retained-pair.json');
+  const packet=read('probe/global-relief.bin'),initialImages={};
+  for(const name of ['ground','horizon','sky'])initialImages['view-'+name]=read('probe/view-'+name+'.rgba');
+  const initial={fixture:json('probe/fixture.json'),settings:json('probe/input-settings.json'),owner,
+    prepared:json('probe/prepared-status.json'),packet:new Float32Array(packet.buffer.slice(packet.byteOffset,packet.byteOffset+packet.byteLength)),
+    report:json('probe/view-sweep.json'),images:initialImages,uiLightingProfile:json('probe/authored-ui-lighting.json')};
+  assert.equal(validateRocketRetainedPairInitialCapture(initial).initialOwner,'reference');
+  assert.ok(packet.equals(bytes('probe/global-relief.bin')),'Same actual pair field as previous retained qualification');
+  const images=Object.fromEntries(report.cohorts.flatMap(cohort=>cohort.states.map(state=>[state.image.name,read('probe/'+state.image.name+'.rgba')])));
+  const result=validateRocketSpecularRetainedPair({report,images,settings:json('probe/input-settings.json'),cleanup:json('probe/retained-cleanup.json')});
+  assert.deepEqual(result,JSON.parse(readFileSync(new URL('../docs/evidence/rocket-specular-shadow-query-20261111/batch-comparison.json',import.meta.url))));
+  assert.equal(result.specularShadowBatch,true);assert.equal(result.gpuWithinFivePercent,false);assert.equal(result.promotionAccepted,false);
+  assert.ok(result.states.every(state=>state.medianRatio<=1.05));
+  assert.deepEqual(result.states.filter(state=>state.p95Ratio>1.05).map(state=>state.index),[9]);
+  assert.equal(result.states[9].p95Ratio,1.0921052631578947);
+  assert.equal(result.logicalPeakBytes,1062853504);
+  assert.equal(result.states[0].passes['specular-tiled-light-transport'].candidate.medianMs,1.96608);
+  const canonical=evidence.archive.cases['canonical-light-reference'].files;
+  for(const cohort of report.cohorts)for(const state of cohort.states){
+    assert.ok(images[state.image.name].equals(PNG.sync.read(read('probe/'+state.image.name+'.png')).data));
+    assert.ok(images[state.image.name].equals(evidence.blob(canonical['probe/specular-light-'+state.index+'.rgba'])));
+  }
+  for(const row of json('probe/source-provenance.json').files)evidence.blob(evidence.archive.sources[row.sha256]);
+  const wrong=structuredClone(report);delete wrong.specularShadowBatch;
+  assert.throws(()=>validateRocketSpecularRetainedPair({report:wrong,images,settings:json('probe/input-settings.json'),cleanup:json('probe/retained-cleanup.json')}));
+});

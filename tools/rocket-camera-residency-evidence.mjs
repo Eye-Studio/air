@@ -85,6 +85,7 @@ export function validateRocketSpecularShadowQueryCapture(input) {
 }
 export function validateRocketRetainedPairInitialCapture(input){
   assert.equal(input.prepared.retainedOwner,'reference');assert.equal(input.prepared.specularLocalShadowQueries,false);
+  if(input.settings.specularShadowBatch===true)assert.equal(input.prepared.specularShadowBatch,false);
   return{...validateCapture(input,false,true,false,false,true,true),initialOwner:'reference',specularRetainedPair:true};
 }
 

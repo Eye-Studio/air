@@ -34,6 +34,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const specularLightControls=process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS==='1';
   assert.ok(process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR),'Strict retained Specular pair flag');
   const specularRetainedPair=process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR==='1';
+  assert.ok(process.env.AIR_ROCKET_SPECULAR_SHADOW_BATCH===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_SHADOW_BATCH),'Strict Specular batch flag');
+  const specularShadowBatch=process.env.AIR_ROCKET_SPECULAR_SHADOW_BATCH==='1';
   assert.ok(process.env.AIR_ROCKET_SINGLE_PREVIEW === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SINGLE_PREVIEW),'Strict single preview flag');
   const singlePreview=process.env.AIR_ROCKET_SINGLE_PREVIEW==='1';
   assert.ok(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL === undefined || ['0','1'].includes(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL),'Strict bootstrap actor control flag');
@@ -67,6 +69,7 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!specularLocalShadowQueries||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular query diagnostic requires isolated authored UI three-view workload');
   assert.ok(!specularLightControls||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular light controls require isolated authored UI three-view workload');
   assert.ok(!specularRetainedPair||specularLocalShadowQueries&&specularLightControls,'Retained pair requires isolated Specular candidate and light controls');
+  assert.ok(!specularShadowBatch||specularRetainedPair,'Batch query qualification requires retained pair');
   assert.ok(!singlePreview||uiLighting&&!pairBootstrap&&!sourceMigration,'Single preview uses ordinary actor source without bootstrap or migration');
   assert.ok(!pairBootstrap || uiLighting&&!sourceMigration,'Pair bootstrap requires authored UI lighting without source-bank migration');
   assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
@@ -261,6 +264,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
+      ...(specularShadowBatch?{specularShadowBatch:true,diagnosticOnly:true}:{}),
       ...(singlePreview?{singlePreview:true}:{}),
       ...(pairBootstrap?{pairBootstrap:true}:{}),
       ...(bootstrapActorControl?{bootstrapActorControl:true}:{}),
@@ -279,6 +283,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(pairBootstrap?{progressiveCore:true,reliefSourcePolicy:'point-pair'}:{}),
         localShadowQueries,
         ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
+        ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
@@ -286,7 +291,7 @@ async function run(dawn,destination,sourceRoot,origin){
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
     try{
       const creationStart=performance.now();
-      rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false}:{})});
+      rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false,specularShadowBatch:false}:{})});
       if(specularRetainedPair)retainedOwners.push({name:'reference',rhi,layer:null});
       rhi.uploadGlobalRelief(sourceMigration||pairBootstrap||singlePreview?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(1024,640,512,320);
       if(sourceMigration||pairBootstrap||singlePreview){
@@ -298,7 +303,7 @@ async function run(dawn,destination,sourceRoot,origin){
         await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
         if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
         await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
-          ...(specularRetainedPair?{retainedOwner:'reference',specularLocalShadowQueries:false}:{}),
+          ...(specularRetainedPair?{retainedOwner:'reference',specularLocalShadowQueries:false,specularShadowBatch:false}:{}),
           ...(cameraResidency?{reliefSource:rhi.getReliefSourceStatus()}: {})});
         assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
       };
@@ -545,12 +550,14 @@ async function run(dawn,destination,sourceRoot,origin){
           if(specularRetainedPair){
             assert.equal(retainedPipelineCache.snapshot(device).pending,0);
             const owner=retainedOwners.find(owner=>owner.name===name);
-            const cohort={index:cohortIndex,owner:name,specularLocalShadowQueries:name==='candidate',ready:owner.ready,states:cohortStates};
+            const cohort={index:cohortIndex,owner:name,specularLocalShadowQueries:name==='candidate',
+              ...(specularShadowBatch?{specularShadowBatch:name==='candidate'}:{}),ready:owner.ready,states:cohortStates};
             cohorts.push(cohort);await save(`retained-cohort-${cohortIndex}.json`,cohort);
             await progress({stage:'retained-pair',cohorts:cohorts.length,errors,diagnostics});
           }
         }
         if(specularRetainedPair)await save('specular-retained-pair.json',{schema:1,diagnosticOnly:true,sequence,cases,packet,cohorts,
+          ...(specularShadowBatch?{specularShadowBatch:true}:{}),
           device:{physicalDeviceRequests,borrowedDeviceReturns},lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),
           cache:retainedPipelineCache.snapshot(device),errors,diagnostics,
           scope:'Same-device retained QA owners, ABBAAB ten-state frozen pair-field RHI; not ordinary browser FPS or character validation.'});
