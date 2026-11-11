@@ -12,6 +12,7 @@ test('QA compilation timeline preserves real objects, labels, stages and async i
   await module.getCompilationInfo();
   const descriptor={layout:{},compute:{module,entryPoint:'tileNeighborMaxMain',constants:{TEST:1}}};
   assert.equal(await device.createComputePipelineAsync(descriptor),pipeline);assert.equal(sent[1],descriptor);
+  descriptor.compute.constants.TEST=2;
   assert.equal(events.length,6);assert.equal(events[4].stages[0].module.label,'tile');
   assert.equal(events[4].stages[0].entryPoint,'tileNeighborMaxMain');assert.equal(events[4].stages[0].constants.TEST,1);
   for(let i=0;i<6;i+=2){assert.equal(events[i].id,events[i+1].id);assert.ok(events[i+1].endMs>events[i].startMs);}

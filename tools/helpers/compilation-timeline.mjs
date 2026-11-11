@@ -9,7 +9,7 @@ export function compilationTimeline(device,{record,now=()=>performance.now()}){
   };
   const stage=(descriptor,name)=>{
     const s=descriptor[name];return s?{stage:name,entryPoint:s.entryPoint??null,
-      module:modules.get(s.module)??null,constants:s.constants??{}}:null;
+      module:modules.get(s.module)??null,constants:{...s.constants}}:null;
   };
   return new Proxy(device,{get(target,key){
     if(key==='createShaderModule')return descriptor=>{
@@ -17,14 +17,14 @@ export function compilationTimeline(device,{record,now=()=>performance.now()}){
         sha256:createHash('sha256').update(code).digest('hex')};
       const end=begin(key,details);
       try{
-        const module=target.createShaderModule(descriptor);modules.set(module,details);end('resolved');
+        const module=target.createShaderModule(descriptor);modules.set(module,details);
         const info=module.getCompilationInfo.bind(module);
         Object.defineProperty(module,'getCompilationInfo',{value:async()=>{
           const finish=begin('getCompilationInfo',details);
           try{const result=await info();finish('resolved');return result;}
           catch(error){finish('rejected',error);throw error;}
         }});
-        return module;
+        end('resolved');return module;
       }catch(error){end('rejected',error);throw error;}
     };
     if(['createComputePipelineAsync','createRenderPipelineAsync','createComputePipeline','createRenderPipeline'].includes(key)){
