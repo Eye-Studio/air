@@ -1,0 +1,24 @@
+{
+  "revision": "263b314868ca3c479c08717c9ba745ed41fa9e03",
+  "tests": {
+    "total": 3629,
+    "pass": 3572,
+    "skip": 57,
+    "fail": 0
+  },
+  "build": {
+    "passed": true,
+    "seconds": 155.4
+  },
+  "scope": "CPU/DOM tests and web packaging; not live browser or GPU/FPS acceptance",
+  "files": {
+    "tests.log.gz": {
+      "bytes": 114847,
+      "sha256": "d253476a091afa208b89659359b7a43ed3ecbed7e8cab043c75b418cf8080aed"
+    },
+    "build.log.gz": {
+      "bytes": 1492,
+      "sha256": "8bc7e4c21679ded142c47637ca66f84590d67b925707038104a7cd4178d19368"
+    }
+  }
+}

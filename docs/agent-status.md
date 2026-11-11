@@ -7,7 +7,11 @@ docs/scene-diagnostics-export-2026-11-11.md. CPU u32 words preserve real last-vi
 staging, not GPU completion. UI defaults differ from frozen QA (shadow3 vs0,
 autoISO vs disabled); actual browser3FPS still OPEN. Existing perf session only,
 no network/automatic export/profiling startup. Focused37PASS; no shader candidate
-activation. Selected suite/build/delivery acceptance pending.
+activation. Selected3629total/3572pass/57skip/0fail, build155.4sPASS. Runtime
+263b31486/Deploy42954172093 SUCCESS; public/LAN trustedHTTPS exactrevision and
+13mirroredfiles verified. Receipts in featuredoc; no duplicate deploy/Telegram
+tests. Browser3FPS and broad goal remain OPEN. Root authoredUIlighting GPU
+diagnostic is not included in this release.
 
 
 ## Global Relief CPU Preparation Release
