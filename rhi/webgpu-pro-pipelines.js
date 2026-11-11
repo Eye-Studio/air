@@ -300,6 +300,8 @@
     const specularBaseQueryBuilder=window.EngineSpecularShadowQueryBuilder;
     const specularQueryBuilder=specularShadowBatch?window.EngineSpecularShadowBatchBuilder:specularBaseQueryBuilder;
     if(specularLocalShadowQueries&&!specularQueryBuilder)throw Error('Specular query builder required');
+    const specularAuxiliary = specularShadowBatch ? specularQueryBuilder.getResourceContract() : null;
+    const specularAuxiliaryLayouts = { specularShadowQuery: 'shadowWrite', specularLighting: 'shadowRead' };
     const specularStages = specularLocalShadowQueries ? specularQueryBuilder.getStageCatalog()
       : getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
@@ -314,14 +316,29 @@
     const sceneLayoutDescriptor = {
       entries: sceneBindGroupLayoutEntries(computeStage),
     };
+    const specularSceneDescriptor = specularAuxiliary ? { entries: sceneLayoutDescriptor.entries.filter(entry =>
+      !specularAuxiliary.excludedSceneBindings.includes(entry.binding)) } : null;
     if (specularShadowBatch) {
-      const requiredStorage = sceneLayoutDescriptor.entries.filter(entry =>
+      const requiredStorage = specularSceneDescriptor.entries.filter(entry =>
         entry.buffer?.type === 'storage' || entry.buffer?.type === 'read-only-storage').length + 2;
       const availableStorage = device.limits?.maxStorageBuffersPerShaderStage ?? 8;
       if (requiredStorage > availableStorage) throw new Error(
         `Specular external flags require ${requiredStorage} storage buffers per stage; device enables ${availableStorage}`);
     }
     const sceneBindGroupLayout = device.createBindGroupLayout(sceneLayoutDescriptor);
+    const specularSceneLayout = specularSceneDescriptor ? device.createBindGroupLayout(specularSceneDescriptor) : null;
+    const specularSceneGroups = specularAuxiliary ? new WeakMap() : null;
+    const usesSpecularScene = passId => specularAuxiliary && Object.hasOwn(specularAuxiliaryLayouts, passId);
+    function sceneLayoutForPass(passId) {
+      return usesSpecularScene(passId) ? specularSceneLayout : sceneBindGroupLayout;
+    }
+    function resolveSpecularSceneGroup(scene, passId) {
+      if (!usesSpecularScene(passId)) return scene;
+      const record = specularSceneGroups.get(scene);
+      if (!record) throw new Error('Specular query scene group does not belong to this pipeline owner');
+      return record.group ||= device.createBindGroup({ layout: specularSceneLayout,
+        entries: record.entries.filter(entry => !specularAuxiliary.excludedSceneBindings.includes(entry.binding)) });
+    }
 
     const proBufferLayouts = {};
     const pipelineLayouts = {};
@@ -413,8 +430,6 @@
       { binding: 0, visibility: COMPUTE, buffer: { type: key === 'read' ? 'read-only-storage' : 'storage' } },
       { binding: 1, visibility: COMPUTE, buffer: { type: 'uniform', hasDynamicOffset: true, minBindingSize: 16 } },
     ] }]));
-    const specularAuxiliary = specularShadowBatch ? specularQueryBuilder.getResourceContract() : null;
-    const specularAuxiliaryLayouts = { specularShadowQuery: 'shadowWrite', specularLighting: 'shadowRead' };
     if (specularAuxiliary) for (const key of ['shadowWrite', 'shadowRead']) {
       transportLayoutDescriptors[key] = { entries: [
         ...transportLayoutDescriptors.write.entries,
@@ -446,7 +461,7 @@
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
-          bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
+          bindGroupLayouts: [sceneLayoutForPass(passId), layoutForPass(passId), ...(
             stage ? [transportLayouts[transportLayoutKey(stage)]] : hasSunLens(passId)?[sunLensLayout]:[])],
         });
       }
@@ -463,7 +478,7 @@
       const owner = stageOwner(passId);
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
-      return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
+      return [usesSpecularScene(passId) ? specularSceneDescriptor : sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
         ...(stage ? [transportLayoutDescriptors[transportLayoutKey(stage)]] : hasSunLens(passId)?[sunLensDescriptor]:[])];
     }
 
@@ -825,9 +840,7 @@
     }
 
     function createSceneBindGroup(buffer, reliefBuffer = sceneBuffers.globalReliefBuffer) {
-      return device.createBindGroup({
-        layout: sceneBindGroupLayout,
-        entries: [
+      const entries = [
           { binding: 0, resource: { buffer } },
           { binding: 1, resource: { buffer: sceneBuffers.sphereBuffer } },
           { binding: 2, resource: sceneTextures.sampler },
@@ -847,8 +860,10 @@
           { binding: 16, resource: { buffer: sceneBuffers.terrainBuffer } },
           { binding: 17, resource: { buffer: sceneBuffers.waterBuffer } },
           { binding: 18, resource: { buffer: reliefBuffer } },
-        ],
-      });
+        ];
+      const group = device.createBindGroup({ layout: sceneBindGroupLayout, entries });
+      if (specularSceneGroups) specularSceneGroups.set(group, { entries, group: null });
+      return group;
     }
 
     function createProBufferBindGroups(proViews) {
@@ -1114,6 +1129,7 @@
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages, label: 'specular', optionalStageIds,
           ...(specularShadowBatch?{preferredTileEdge:256,
+            resolveSceneBindGroup:resolveSpecularSceneGroup,
             auxiliaryStorage:{binding:specularAuxiliary.binding,bytesPerRecord:specularAuxiliary.flagStride,
               stageLayoutKeys:specularAuxiliaryLayouts},resolveDispatchDepths(demand){
             const count=activeEmitters(demand);

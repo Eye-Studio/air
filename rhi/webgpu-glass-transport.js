@@ -23,9 +23,10 @@
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
     preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask,resolveDispatchDepths,
-    auxiliaryStorage }) {
+    auxiliaryStorage, resolveSceneBindGroup }) {
     if(resolveDispatchMask!==undefined&&typeof resolveDispatchMask!=='function')throw TypeError('Transport dispatch mask resolver');
     if(resolveDispatchDepths!==undefined&&typeof resolveDispatchDepths!=='function')throw TypeError('Transport dispatch depth resolver');
+    if(resolveSceneBindGroup!==undefined&&typeof resolveSceneBindGroup!=='function')throw TypeError('Transport scene group resolver');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -140,6 +141,7 @@
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
         let sharedBindingsSet = false;
+        let boundScene;
         let boundGroup2;
         let boundOffset;
         try {
@@ -150,15 +152,18 @@
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {
             sharedBindingsSet = false;
+            boundScene = undefined;
             boundGroup2 = undefined;
             boundOffset = undefined;
           }
           try {
           pass.setPipeline(pipelines[stage.id]);
-          if (!sharedBindingsSet) {
-            pass.setBindGroup(0, scene);
+          const stageScene = resolveSceneBindGroup ? resolveSceneBindGroup(scene, stage.id) : scene;
+          if (!sharedBindingsSet || boundScene !== stageScene) {
+            pass.setBindGroup(0, stageScene);
             pass.setBindGroup(1, effects);
             sharedBindingsSet = true;
+            boundScene = stageScene;
           }
           const group2 = view.groups[auxiliaryKeys.get(stage.id) ?? (stage.readonly ? 'read' : 'write')];
           const offset = tile.dynamicOffset;

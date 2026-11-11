@@ -5,10 +5,10 @@ import vm from 'node:vm';
 import {realSourceSession} from './helpers/pro-real-source-session.mjs';
 
 const base={mode:0,characterTag:0,characterTris:0,characterRadius:0,headlamp:0,lines:0,shadows:1,reflectionShadows:1};
-test('default-eight-buffer devices reject external flags before layouts or shader compilation',async()=>{
-  const f=await realSourceSession();f.device.limits.maxStorageBuffersPerShaderStage=8;
+test('insufficient-seven-buffer devices reject external flags before layouts or shader compilation',async()=>{
+  const f=await realSourceSession();f.device.limits.maxStorageBuffersPerShaderStage=7;
   let layouts=0;f.device.createBindGroupLayout=()=>{layouts++;};
-  await assert.rejects(f.create({specularLocalShadowQueries:true,specularShadowBatch:true}),/require 9 storage buffers.*enables 8/);
+  await assert.rejects(f.create({specularLocalShadowQueries:true,specularShadowBatch:true}),/require 8 storage buffers.*enables 7/);
   assert.equal(layouts,0);assert.equal(f.modules,0);assert.equal(f.pipelines,0);
 });
 test('external shadow storage reuses all four unchanged canonical pipelines',async()=>{
@@ -25,7 +25,13 @@ test('external shadow storage reuses all four unchanged canonical pipelines',asy
       assert.equal(candidate.pipelines[id],reference.pipelines[id],id+' must reuse canonical source and layout');
     assert.notEqual(candidate.pipelines.specularLighting,reference.pipelines.specularLighting);
     for(const id of ['specularShadowQuery','specularLighting']){
-      const entries=candidate.pipelines[id].descriptor.layout.bindGroupLayouts[2].descriptor.entries;
+      const layouts=candidate.pipelines[id].descriptor.layout.bindGroupLayouts;
+      const scene=layouts[0].descriptor.entries;
+      assert.ok(!scene.some(entry=>entry.binding===17),'Dry query scene omits unused water buffer');
+      const storage=layouts.flatMap(layout=>layout.descriptor.entries).filter(entry=>
+        entry.buffer?.type==='storage'||entry.buffer?.type==='read-only-storage');
+      assert.equal(storage.length,8,'Actual declared stage budget fits standard WebGPU');
+      const entries=layouts[2].descriptor.entries;
       assert.equal(entries.length,3);assert.equal(entries[2].binding,2);
       assert.equal(entries[2].buffer.type,id==='specularShadowQuery'?'storage':'read-only-storage');
     }
@@ -50,6 +56,29 @@ test('batch admission requests six unique pipeline descriptors and bounded per-v
       assert.equal(o.resolveDispatchMask({...base,...demand})[query],enabled);
       assert.equal(o.resolveDispatchDepths({...base,...demand})[query],depth);
     }
+  }finally{await api.stopCompilation();}
+});
+
+test('dry scene remapping borrows exact view and relief resources without crossing owner or eye',async()=>{
+  const f=await realSourceSession(),owners=[];f.device.createBindGroup=d=>d;
+  f.window.EngineWebGPUGlassTransport={createWebGPUTransport(options){owners.push(options);return {};}};
+  const api=await f.create({specularLocalShadowQueries:true,specularShadowBatch:true,lineLighting:true});
+  try{
+    await api.compileReflectionPasses({skipGlossy:true,skipIndirect:true});api.createSpecularTransportResources(512,320);
+    const resolve=owners[0].resolveSceneBindGroup;
+    assert.throws(()=>resolve({},'specularLighting'),/does not belong/);
+    const unrelated={};assert.equal(resolve(unrelated,'specularExpand'),unrelated);
+    const groups=[];
+    for(const eye of [0,1]){
+      const view={eye},relief={eye,kind:'relief'},scene=api.createSceneBindGroup(view,relief);
+      const dry=resolve(scene,'specularShadowQuery');groups.push(dry);
+      assert.equal(resolve(scene,'specularLighting'),dry);
+      assert.equal(dry.entries.find(e=>e.binding===0).resource.buffer,view);
+      assert.equal(dry.entries.find(e=>e.binding===18).resource.buffer,relief);
+      assert.ok(!dry.entries.some(e=>e.binding===17));assert.ok(scene.entries.some(e=>e.binding===17));
+      assert.equal(resolve(scene,'specularCompose'),scene);
+    }
+    assert.notEqual(groups[0],groups[1]);
   }finally{await api.stopCompilation();}
 });
 
@@ -92,15 +121,17 @@ test('real batch owner preserves tile/view offsets while query depth changes45->
     dispatchWorkgroups(x,y,z){calls.push({current,offset,scene,z});},end(){}};
   const encoder={beginComputePass:()=>pass};
   try{
-    owner.beginFrame();const first={eye:0};
+    owner.beginFrame();const firstBuffer={eye:0},first=api.createSceneBindGroup(firstBuffer);
     owner.encode(encoder,api.pipelines,first,{},257,129,0,{dispatchDemand:{...base,lines:8,headlamp:25}});
     assert.equal(calls.length,12);assert.equal(calls[2].z,45);assert.equal(calls[8].z,45);
-    assert.ok(calls.slice(0,6).every(c=>c.offset===0&&c.scene===first));
-    assert.ok(calls.slice(6).every(c=>c.offset===256&&c.scene===first));
+    assert.ok(calls.slice(0,6).every(c=>c.offset===0&&c.scene.entries[0].resource.buffer===firstBuffer));
+    assert.ok(calls.slice(6).every(c=>c.offset===256&&c.scene.entries[0].resource.buffer===firstBuffer));
+    assert.deepEqual(calls.slice(0,6).map(c=>c.scene.entries.some(e=>e.binding===17)),[true,true,false,false,true,true]);
+    assert.equal(calls[2].scene,calls[3].scene,'Query and local share one cached dry scene group');
     for(const [slot,demand,depth,count]of [[1,{headlamp:25},5,6],[2,{lines:4,mode:2.5},25,6],[3,{lines:8,mode:3},null,5]]){
-      const start=calls.length,scene={eye:slot};
+      const start=calls.length,buffer={eye:slot},scene=api.createSceneBindGroup(buffer);
       owner.encode(encoder,api.pipelines,scene,{},128,64,slot,{dispatchDemand:{...base,...demand}});
-      const rows=calls.slice(start);assert.equal(rows.length,count);assert.ok(rows.every(c=>c.offset===0&&c.scene===scene));
+      const rows=calls.slice(start);assert.equal(rows.length,count);assert.ok(rows.every(c=>c.offset===0&&c.scene.entries[0].resource.buffer===buffer));
       const query=rows.filter(c=>c.current===api.pipelines.specularShadowQuery);
       assert.equal(query.length,depth===null?0:1);if(depth!==null)assert.equal(query[0].z,depth);
     }

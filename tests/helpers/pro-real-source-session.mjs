@@ -22,7 +22,7 @@ export async function realSourceSession({legacyPostRelief=false,sunLensAPI=null}
     vm.runInContext(readFileSync(new URL('../../rhi/'+file,import.meta.url),'utf8'),context);
   }
   let modules=0,pipelines=0;const codes=[];
-  const device={lost:new Promise(()=>{}),limits:{maxBindGroups:4,maxStorageTexturesPerShaderStage:8,maxStorageBuffersPerShaderStage:9},
+  const device={lost:new Promise(()=>{}),limits:{maxBindGroups:4,maxStorageTexturesPerShaderStage:8,maxStorageBuffersPerShaderStage:8},
     createBindGroupLayout:descriptor=>({descriptor}),createPipelineLayout:descriptor=>descriptor,
     createShaderModule(descriptor){modules++;codes.push(descriptor.code);return{getCompilationInfo:async()=>({messages:[]})};},
     async createComputePipelineAsync(descriptor){pipelines++;return{descriptor};}};

@@ -37,11 +37,14 @@ test('canonical 384B records use an immutable external 45-f32 resource contract'
   assert.equal(api.getResourceContract(), contract);
   assert.ok(Object.isFrozen(contract));
   assert.ok(Object.isFrozen(contract.stages));
+  assert.ok(Object.isFrozen(contract.excludedSceneBindings));
+  assert.throws(() => contract.excludedSceneBindings.push(18), { name: 'TypeError' });
   assert.deepEqual(copy(contract), { storage: 'external-f32', recordStride: 384,
     flagLanesPerRecord: 45, flagStride: 180, group: 2, binding: 2,
+    excludedSceneBindings: [17],
     stages: ['specularShadowQuery', 'specularLighting'], defaultEnabled: false });
   assert.deepEqual(copy(m.resourceContract), copy(contract));
-  assert.equal(m.storageMarker, 'external-f32-v1/384+180');
+  assert.equal(m.storageMarker, 'external-f32-v2/384+180/scene-no-water');
   assert.equal(m.shadowQueries.storage, 'external-f32');
   assert.equal(m.bytesPerPixel, 384);
   assert.equal(layout.stride, 384);
@@ -56,6 +59,7 @@ test('canonical 384B records use an immutable external 45-f32 resource contract'
       const access = file === 'specular-shadow-query.wgsl' ? 'read_write' : 'read';
       assert.ok(code.includes(`@group(2) @binding(2) var<storage, ${access}> specularShadowFlags: array<f32>;`));
       assert.equal((code.match(/@group\(2\) @binding\(2\)/g) || []).length, 1);
+      assert.doesNotMatch(code, /\bwaterSurface\b|@group\(0\) @binding\(17\)/);
     } else {
       assert.doesNotMatch(code, /specularShadowFlags|@group\(2\) @binding\(2\)/);
     }
@@ -91,6 +95,10 @@ test('six unique/executed stages have one query with maximum Z45 or Z5 without l
     m => { m.shadowQueries.activeEmitters = false; }, m => { delete m.shadowQueries.emitters; },
     m => { m.bytesPerPixel = 576; }, m => { m.shadowQueries.storage = 'inline'; },
     m => { m.storageMarker = 'inline576'; },
+    m => { m.storageMarker = 'external-f32-v1/384+180'; },
+    m => { delete m.resourceContract.excludedSceneBindings; },
+    m => { m.resourceContract.excludedSceneBindings = []; },
+    m => { m.resourceContract.excludedSceneBindings = [17, 18]; },
     m => { m.resourceContract.binding = 1; }]) {
     const bad = copy(batch); mutate(bad.manifest);
     assert.throws(() => api.executionStages(bad));
@@ -175,17 +183,50 @@ test('analytic absent-character bypass precedes direct reads; sample slots are e
 });
 
 test('Prepare/Expand/Solar/Compose are byte-equal to the original canonical compact graph', () => {
-  for (const lineLighting of [true, false]) {
-    const canonical = build({ lineLighting });
+  for (const worldGeometry of [false, true]) for (const lineLighting of [true, false]) {
+    const canonical = build({ worldGeometry, globalRelief: worldGeometry, lineLighting });
     const candidate = api.createSpecularShadowBatchTransport(
       oldApi.createSpecularShadowQueryTransport(canonical, { activeEmitters: true }));
     for (const file of ['specular-prepare.wgsl', 'specular-expand.wgsl', 'specular-solar-lighting.wgsl', 'specular-compose.wgsl']) {
       assert.equal(candidate.files[file], canonical.files[file], file);
     }
+    for (const file of ['specular-shadow-query.wgsl', 'specular-lighting.wgsl']) {
+      assert.doesNotMatch(candidate.files[file], /\bwaterSurface\b|@group\(0\) @binding\(17\)/);
+    }
   }
   const prep = fn(files['specular-prepare.wgsl'], 'specularMain');
   assert.match(prep, /\.pad = continuation.pad;/);
   assert.doesNotMatch(prep, /queryLanes|blockedMasks/);
+});
+
+test('water exclusion rejects residual uses in reachable and unused functions in either stage', () => {
+  for (const file of ['specular-shadow-query.wgsl', 'specular-lighting.wgsl']) {
+    for (const reachable of [false, true]) {
+      const bad = copy(input);
+      bad.files[file] += '\nfn waterProbe() -> f32 { return waterSurface[0u]; }\n';
+      if (reachable) {
+        const main = fn(bad.files[file], 'specularMain');
+        bad.files[file] = bad.files[file].replace(main, main.replace(/}$/, '  let waterProbeValue = waterProbe();\n}'));
+      }
+      assert.throws(() => api.createSpecularShadowBatchTransport(bad), /waterSurface use drift/);
+    }
+  }
+});
+
+test('water exclusion rejects declaration drift, missing declarations and duplicates', () => {
+  const declaration = '@group(0) @binding(17) var<storage, read> waterSurface: array<f32>;';
+  for (const file of ['specular-shadow-query.wgsl', 'specular-lighting.wgsl']) {
+    for (const replacement of ['', declaration + '\n' + declaration,
+      declaration.replace('binding(17)', 'binding(18)'),
+      declaration.replace('storage, read', 'storage, read_write'),
+      declaration.replace('array<f32>', 'array<u32>'),
+      declaration.replace('waterSurface:', 'waterSurface :')]) {
+      const bad = copy(input);
+      assert.ok(bad.files[file].includes(declaration));
+      bad.files[file] = bad.files[file].replace(declaration, replacement);
+      assert.throws(() => api.createSpecularShadowBatchTransport(bad), /source drift/);
+    }
+  }
 });
 
 test('malformed inputs, water, repeated transform, static emitters and all options fail closed', () => {
@@ -233,9 +274,10 @@ test('V3 struct, lane, cached policy, emitter policy and arithmetic drift reject
   }
 });
 
-test('Naga validates all six modules with and without line lighting', { skip: !validator || !existsSync(validator) }, () => {
-  for (const graph of [batch, api.createSpecularShadowBatchTransport(
-    oldApi.createSpecularShadowQueryTransport(build({ lineLighting: false })))]) {
+test('Naga validates all six modules with world relief and line lighting variants', { skip: !validator || !existsSync(validator) }, () => {
+  for (const worldGeometry of [false, true]) for (const lineLighting of [true, false]) {
+    const graph = api.createSpecularShadowBatchTransport(
+      oldApi.createSpecularShadowQueryTransport(build({ worldGeometry, globalRelief: worldGeometry, lineLighting })));
     for (const [file, code] of Object.entries(graph.files)) {
       const result = spawnSync(validator, [], { input: code, encoding: 'utf8', windowsHide: true, timeout: 30000 });
       assert.equal(result.status, 0, file + '\n' + result.stdout + result.stderr);

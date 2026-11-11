@@ -4,6 +4,7 @@
   const ids = names.map(name => ('specular-' + name).replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
   const resourceContract = Object.freeze({ storage: 'external-f32', recordStride: 384,
     flagLanesPerRecord: 45, flagStride: 180, group: 2, binding: 2,
+    excludedSceneBindings: Object.freeze([17]),
     stages: Object.freeze(['specularShadowQuery', 'specularLighting']), defaultEnabled: false });
   function getResourceContract() { return resourceContract; }
   function getStageCatalog(emitters = 9) {
@@ -19,7 +20,7 @@
     const catalog = getStageCatalog(emitters);
     if (!equal(graph?.manifest?.stageCatalog, catalog) || !equal(graph?.manifest?.executionStageIds, ids)
       || graph.manifest.bytesPerPixel !== 384 || graph.manifest.shadowQueries.storage !== 'external-f32'
-      || graph.manifest.storageMarker !== 'external-f32-v1/384+180'
+      || graph.manifest.storageMarker !== 'external-f32-v2/384+180/scene-no-water'
       || !equal(graph.manifest.resourceContract, resourceContract) || graph.manifest.shadowQueries.activeEmitters !== true
       || graph.manifest.shadowQueries.defaultEnabled !== false) throw Error('Invalid Specular batch schedule');
     return catalog;
@@ -106,6 +107,11 @@
       '  specularStageRecords[recordIndex].pad = 0.0;',
       '  specularStageRecords[recordIndex].pad = continuation.pad;');
     const localFile = 'specular-lighting.wgsl', queryFile = 'specular-shadow-query.wgsl';
+    for (const file of [queryFile, localFile]) {
+      // Dry query/local stages may exclude water only while its exact declaration is unused.
+      files[file] = once(files[file], '@group(0) @binding(17) var<storage, read> waterSurface: array<f32>;', '');
+      if (/\bwaterSurface\b/.test(files[file])) throw Error('Specular batch waterSurface use drift');
+    }
     const localMain = range(files[localFile], 'specularMain').text;
     const boundary = '  if (gid.z >= 1u) { return; }';
     const guard = localMain.slice(0, localMain.indexOf(boundary));
@@ -328,7 +334,7 @@ ${bypass}  return specularShadowFlags[specularCachedRecord * 45u + specularCache
     const catalog = getStageCatalog(emitters), binding = { ...m.binding };
     delete binding.shadowReduce;
     return { ...graph, files, manifest: { ...m, bytesPerPixel: 384, diagnosticOnly: true,
-      resourceContract, storageMarker: 'external-f32-v1/384+180',
+      resourceContract, storageMarker: 'external-f32-v2/384+180/scene-no-water',
       defaultEnabled: false, binding, stageCatalog: catalog, stages: catalog.map(s => s.file),
       stageOrder: ['prepare', 'expand', 'shadowQuery', 'lighting', 'solarLighting', 'compose'],
       executionStageIds: [...ids],
