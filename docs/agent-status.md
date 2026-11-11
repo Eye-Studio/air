@@ -6,12 +6,22 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-Current work: Codex Mill `01a1cb0c-6367-70a1-ae1f-cd1afecd56d7` owns builder
-and newtests ONLY in `.air-agents/local-emitter-split-20261111` (selectedc458).
+Current work: candidateee4672b6a in `.air-agents/local-emitter-split-20261111`
+(selectedc458); Codex Mill completed builder/newtests and CLOSED.
 Explicit splitLocalEmitterStages for direct/specular: base -> headlamp -> line,
 sameF32scratch, no ABI/bindings/quality reduction/default activation. Coordinator
-compile harness/protocol: local-emitter-stage-split-2026-11-11.md. No owned GPU
-yet. Must prune independent emitter closures and preserve misses/unshaded/wet.
+compile harness/protocol: local-emitter-stage-split-2026-11-11.md.12CPUtests and
+12actual WGSL Naga modules PASS. Base is now16..18KB vsold82KB, emitter72..75KB;
+no startup/render acceptance yet. GPU session54857 TERMINAL0/owner27356/204.977s at
+`.air-agents/local-emitter-compile-layout-fixed-gpu-20261111`, serial compile.
+Canonical100.624s, new total86.976s (base.059/headlamp18.56/line68.36s):13.6%
+serial compile improvement only. Still NOT second-scale startup or GPU output
+acceptance; no activation/retry. Archive143838B/b30d4b32 retains both runs.
+Next actual continuation GPU parity/host cost before shipping. No owned jobs.
+Initial owner29156 TERMINAL1/790ms failed
+fixturelayout before any canonical pipeline; omitted production8storageTexture
+request. Fresh owner uses SAMEproduction request, keeps8storageBuffers; do not
+mistake setupfailure for shader failure or waiver. No browser mutation.
 No Cursor paid retry. Previous quadrature candidatec42d1382e remains OFF in
 `.air-agents/atmosphere-quadrature-reuse-20261111` (selectedc458 base).
 Reuse12sample potentials for upperreserve and ledger; explicit build option,

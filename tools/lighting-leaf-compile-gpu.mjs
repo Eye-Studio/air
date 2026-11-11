@@ -33,12 +33,15 @@ async function run(dawn,out,root){
     records:[],errors:[],passed:false};
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
-    const device=await adapter.requestDevice();
+    const requiredLimits={maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)};
+    const device=await adapter.requestDevice({requiredLimits});
     report.adapter=Object.fromEntries(['vendor','device','description','architecture'].map(k=>[k,adapter.info[k]]));
-    report.enabledLimits={maxStorageBuffersPerShaderStage:device.limits.maxStorageBuffersPerShaderStage};
+    report.requiredLimits=requiredLimits;
+    report.enabledLimits={maxStorageBuffersPerShaderStage:device.limits.maxStorageBuffersPerShaderStage,
+      maxStorageTexturesPerShaderStage:device.limits.maxStorageTexturesPerShaderStage};
     device.addEventListener('uncapturederror',event=>report.errors.push(event.error.message));
     let closing=false;const lost=device.lost.then(info=>{if(!closing)report.errors.push(info.message);});
-    device.pushErrorScope('validation');
+    device.pushErrorScope('validation');let scopeOpen=true;
     try{
       vm.runInNewContext(await readFile(join(root,'rhi/webgpu-pro-pipelines.js'),'utf8'),{window:h.window});
       const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();
@@ -62,11 +65,15 @@ async function run(dawn,out,root){
         const record={label,sha256:sha(source),bytes:Buffer.byteLength(source),moduleMs,pipelineMs:performance.now()-pipelineStart};
         report.records.push(record);await save(label+'-timing.json',record);
       }
-      assert.equal(await device.popErrorScope(),null);assert.deepEqual(report.errors,[]);
+      const validation=await device.popErrorScope();scopeOpen=false;
+      assert.equal(validation,null);assert.deepEqual(report.errors,[]);
       report.canonicalMs=report.records[0].moduleMs+report.records[0].pipelineMs;
       report.candidateTotalMs=report.records.slice(1).reduce((sum,r)=>sum+r.moduleMs+r.pipelineMs,0);
       report.passed=true;
-    }finally{closing=true;device.destroy();await lost;await save('report.json',report);}
+    }finally{
+      if(scopeOpen){const error=await device.popErrorScope();report.validationError=error?.message??null;}
+      closing=true;device.destroy();await lost;await save('report.json',report);
+    }
   });
 }
 const [dawn,out,root,child]=process.argv.slice(2);assert.ok(dawn&&out&&root);

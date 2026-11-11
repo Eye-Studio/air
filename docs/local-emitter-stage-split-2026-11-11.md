@@ -32,3 +32,50 @@ next execute same frozen continuation inputs including positive headlamp/line
 shadows, emission, misses, unshaded and wet paths before full-RHI cost admission.
 
 No pipeline compilation has been run for this candidate at this checkpoint.
+
+## Preflight And Setup
+
+Candidateee4672b6a:12candidate CPU tests PASS; coordinator validated12 generated
+modules through Naga (Direct/Specular, dry/wet,3new modules each). Base modules
+16..18KB, emitter modules72..76KB. Pruning removes unused ground-height work
+from the new ambient/emission helper, not from default historical functions.
+No quality, runtime or FPS acceptance follows from these checks.
+
+Initial owner29156 TERMINAL1/790ms at local-emitter-compile-gpu-20261111:
+fixture used default storage-texture limit instead of production's explicit
+min(8,adapter limit), yielding invalid pipeline layout before any timing sample.
+Its scope was not popped on exception, so exact original layout message was
+not retained; preserve that diagnostic limitation. Source/CPU/Naga tests do
+not waive this GPU failure. Corrected fixture uses the production texture-limit
+request verbatim and preserves standard8storage-buffer device limit; validation
+scope now always drains on failure. Fresh capture is
+`.air-agents/local-emitter-compile-layout-fixed-gpu-20261111`, session54857.
+This corrects setup, not an unchanged attempt to obtain better timing.
+
+## Compile Result (Not Runtime Acceptance)
+
+Corrected owner27356/session54857 TERMINAL0,204977.3274ms, no deadline,
+validation or device errors. Actual3060Ti/D3D12 standard8storageBuffers and
+requested8storageTextures. Same reproduced81792B canonical source compiled in
+100623.9326ms including module diagnostics. Three new sources together took
+86975.9331ms: base59.1654ms (pipeline56.9677), headlamp18559.6919ms,
+line68357.0758ms. About13.6% lower serial total in this observation, NOT cold
+cache statistics or end-to-end startup improvement. Headlamp and line closures
+are still far from second-scale compilation. No GPU execution/image/frame-cost
+acceptance or production activation. Do not rerun these exact compiles unchanged.
+
+Archive143838B SHA-256
+`b30d4b32a9053311c0f7d8048e3f255300ee457364c6f2fc9ada6fb27a91e8c0`
+retains initial setup failure, corrected owner, all module/diagnostic/timing
+records, actual layout contracts, factory/test sources and corrected harness.
+It does not retrospectively provide the initial failed harness's original
+source or missing validation-scope message. Compile archive test authenticates
+raw modules and recomputes ALL three costs rather than selecting fastest stage.
+
+Default historical output and unrelated source modules remain unchanged.
+Next gate is actual continuation GPU output parity (positive lamps/shadows,
+misses/unshaded/emissive and wet cases) and real host stage wiring/cost. Further
+line/headlamp subdivision should target their visibility-query closures rather
+than reducing shadow counts or replacing silhouettes with primitives. Preserve
+the existing scratch layout and original summation order. Both workers and
+the owned GPU job are now terminal; no duplicate browser session was opened.

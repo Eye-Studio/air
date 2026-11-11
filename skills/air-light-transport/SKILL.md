@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Local emitter split: `../../docs/local-emitter-stage-split-2026-11-11.md`.
+Explicit pure builder only; ambient/emission -> headlamp -> line preserves
+F32scratch/ABI/addition and solar/Beer order.12CPUtests/12Nagamodules PASS.
+Actual3060Ti serial compile100.62->86.98s, not end-to-end startup or GPU output
+acceptance. Base.059s; headlamp18.56/line68.36s still too slow. Do not rerun
+unchanged or enable without positive-light/miss/emissive/wet GPU and host gates.
+
 Quadrature reuse candidate: `../../docs/atmosphere-quadrature-reuse-2026-11-11.md`.
 Explicit option only; default historical source remains exact. Reuse12 finite
 segment potentials/eligibility without fewer steps/terrain queries. Preserve
