@@ -6,7 +6,7 @@ use crate::gfx::{
 };
 
 #[test]
-#[ignore = "Explicit post/tile pipeline execution on actual Vulkan or DX12"]
+#[ignore = "Explicit post/tile pipeline execution on actual Vulkan, DX12 or Metal"]
 fn native_post_gpu() {
     let artifact_root = std::env::var_os("AIR_GPU_TEST_OUTPUT").map(std::path::PathBuf::from);
     if let Some(path) = &artifact_root {
@@ -23,6 +23,7 @@ fn native_post_gpu() {
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
         Ok("vulkan") => wgpu::Backends::VULKAN,
         Ok("dx12") => wgpu::Backends::DX12,
+        Ok("metal") => wgpu::Backends::METAL,
         _ => panic!("Set AIR_GPU_BACKEND"),
     };
     let instance = wgpu::Instance::new(&wgpu::InstanceDescriptor {
@@ -263,6 +264,46 @@ fn native_post_gpu() {
     }
     assert!(changed[0] > 0, "Sharp Smooth control must exercise the post filter");
     assert_eq!(changed[1], 0);
+    // Actual shared generation branch: translate a known real-frame pattern,
+    // then verify both output and unchanged canonical history, including edges.
+    queue.write_texture(wgpu::TexelCopyTextureInfo { texture: &targets.prev_post_texture,
+        mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+        bytemuck::cast_slice(&scene_words), wgpu::TexelCopyBufferLayout {
+            offset: 0, bytes_per_row: Some(width * 8), rows_per_image: Some(height) },
+        wgpu::Extent3d { width, height, depth_or_array_layers: 1 });
+    let mut generated_words = vec![0.; post_abi::FLOATS];
+    write_post_uniforms(&mut generated_words, width as f32, height as f32,
+        &optical_frame, &camera, &camera, false, PostDofInput::Sharp);
+    generated_words[post_abi::FG_MODE] = 2.;
+    generated_words[post_abi::SKIP_SCENE] = 1.;
+    generated_words[post_abi::MOTION] = 1.;
+    queue.write_buffer(&buffer, 0, bytemuck::cast_slice(&generated_words));
+    let mut encoder = device.create_command_encoder(&Default::default());
+    { let mut pass = encoder.begin_compute_pass(&Default::default());
+      pass.set_pipeline(&pipelines.post_pipeline);
+      pass.set_bind_group(0, &targets.post_bind_group, &[]);
+      pass.dispatch_workgroups(width.div_ceil(8), height.div_ceil(8), 1); }
+    queue.submit([encoder.finish()]);
+    for (texture, shifted) in [(&targets.post_texture, true), (&targets.prev_post_texture, false)] {
+        let mut encoder = device.create_command_encoder(&Default::default());
+        encoder.copy_texture_to_buffer(wgpu::TexelCopyTextureInfo { texture,
+            mip_level: 0, origin: wgpu::Origin3d::ZERO, aspect: wgpu::TextureAspect::All },
+            wgpu::TexelCopyBufferInfo { buffer: &read, layout: wgpu::TexelCopyBufferLayout {
+                offset: 0, bytes_per_row: Some(row), rows_per_image: Some(height) } }, texture.size());
+        queue.submit([encoder.finish()]);
+        let (tx, rx) = std::sync::mpsc::channel();
+        read.slice(..).map_async(wgpu::MapMode::Read, move |r| { let _ = tx.send(r); });
+        device.poll(wgpu::Maintain::Wait); rx.recv().unwrap().unwrap();
+        let mapped = read.slice(..).get_mapped_range();
+        for y in 0..height { for x in 0..width { for c in 0..4u32 {
+            let offset = (y * row + x * 8 + c * 2) as usize;
+            let actual = u16::from_le_bytes([mapped[offset], mapped[offset + 1]]);
+            let sx = if shifted { x.saturating_sub(1) } else { x };
+            assert_eq!(actual, scene_words[((y * width + sx) * 4 + c) as usize],
+                "Generated/history {shifted} at {x},{y}/{c}");
+        } } }
+        drop(mapped); read.unmap();
+    }
     device.poll(wgpu::Maintain::Wait);
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
     save("report.json", &serde_json::to_vec_pretty(&serde_json::json!({

@@ -27,7 +27,7 @@ test('library owns one App and one shared event loop, not platform game copies',
   assert.ok(sharedLoop, 'shared event loop body must exist');
   assert.equal(count(sharedLoop, /\bApp::new\(\)/g), 1);
   assert.equal(count(library, /\.run_app\(/g), 1);
-  assert.match(library, /fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{[^}]*App::new\(\);\s*event_loop\.run_app\(&mut app\)/);
+  assert.match(library, /fn run_event_loop\(event_loop: EventLoop<\(\)>\)\s*\{[\s\S]*?App::new\(\);[\s\S]*?event_loop\.run_app\(&mut app\)/);
   for (const module of ['gfx', 'scene', 'physics', 'character', 'rocket']) {
     assert.equal(count(library, new RegExp(`^(?:pub )?mod ${module};`, 'gm')), 1);
   }
@@ -36,18 +36,19 @@ test('library owns one App and one shared event loop, not platform game copies',
   assert.doesNotMatch(library, /^mod\s+(?:android|desktop)_(?:scene|shaders?|game)\b/m);
 });
 
-test('desktop and Android entrypoints feed the same event loop implementation', () => {
+test('desktop, Android and iOS entrypoints feed the same event loop implementation', () => {
   assert.match(library, /#\[cfg\(not\(target_os = "android"\)\)\]\s*pub fn run\(\)\s*\{\s*run_event_loop\(EventLoop::new\(\)\.expect\("[^"]*"\)\);\s*\}/);
   assert.match(library, /#\[cfg\(target_os = "android"\)\]\s*#\[no_mangle\]\s*pub fn android_main\(app: winit::platform::android::activity::AndroidApp\)\s*\{\s*use winit::platform::android::EventLoopBuilderExtAndroid;\s*platform::android_assets::prepare\(&app\)\.expect\("[^"]*"\);\s*let event_loop = EventLoop::builder\(\)\s*\.with_android_app\(app\)\s*\.build\(\)\s*\.expect\("[^"]*"\);\s*run_event_loop\(event_loop\);\s*\}/);
   assert.equal(count(library, /\bfn android_main\s*\(/g), 1);
-  assert.equal(count(library, /\brun_event_loop\(/g), 3);
+  assert.match(library, /pub unsafe extern "C" fn air_ios_main\(/);
+  assert.equal(count(library, /\brun_event_loop\(/g), 4);
   assert.doesNotMatch(library, /\bandroid_activity::/);
 });
 
 test('Cargo exposes the shared library and enables matching winit activity only on Android', () => {
   const lib = section('lib');
   assert.match(lib, /^name\s*=\s*"air_native"\s*$/m);
-  assert.match(lib, /^crate-type\s*=\s*\["rlib",\s*"cdylib"\]\s*$/m);
+  assert.match(lib, /^crate-type\s*=\s*\["rlib",\s*"cdylib",\s*"staticlib"\]\s*$/m);
   const dependencies = section('dependencies');
   const version = dependencies.match(/^winit\s*=\s*"([^"]+)"\s*$/m)?.[1];
   assert.ok(version, 'shared winit version must be explicit');

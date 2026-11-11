@@ -240,6 +240,7 @@ mod scene_settings_tests {
 
     fn custom_settings() -> Settings {
         Settings {
+            frame_generation: true,
             render_solver: RenderSolver::Path,
             fov: 83.0,
             aperture: 0.17,

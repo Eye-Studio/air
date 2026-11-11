@@ -2144,7 +2144,10 @@ impl crate::Device for super::Device {
                 self.shared
                     .raw
                     .create_compute_pipelines(pipeline_cache, &vk_infos, None)
-                    .map_err(|(_, e)| super::map_pipeline_err(e))
+                    .map_err(|(_, e)| {
+                        log::error!("Vulkan compute pipeline {:?} failed: {e:?}", desc.label);
+                        super::map_pipeline_err(e)
+                    })
             }?
         };
 

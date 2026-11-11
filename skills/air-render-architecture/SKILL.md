@@ -1306,6 +1306,12 @@ per-bank attribution or disk persistence. Check device identity before comparing
 
 ## Native Direction
 
+Local iOS first launch: `../../docs/ios-device-first-launch-2026-11-11.md`.
+Thin staticlib host shares App/wgpu/Jolt/assets. SDK27 requires one UIWindowScene;
+attach the winit window before GPU init, keep winit UIApplicationMain ownership.
+Air/A19Pro Lab image and A16 menu witnessed; other scenes/lifecycle/FPS remain
+open. Do not infer full native/browser parity or simulator/store acceptance.
+
 Preserve WGSL/wgpu portability where practical. Vulkan and Metal are graphics
 backends; MetalFX is an optional native reconstruction integration. A Metal
 backend does not provide MetalFX automatically. Inspect the repository's pinned
@@ -1315,3 +1321,15 @@ Require a shared color/depth/motion/jitter/exposure/history-reset contract
 before adding a temporal upscaler. Keep a working portable path when native
 features are unavailable. Do not advertise hardware ray tracing or WebGL until
 an implemented, tested path exists.
+
+
+Physical Android Adreno810 Lab compatibility (2026-11-11): see
+[mobile receipts](../../docs/mobile-menu-frame-generation-2026-11-11.md).
+Vulkan ERROR_UNKNOWN pipeline-link failure lost the device; subsequent buffer
+writes were secondary failures. Per-device callbacks now stop work and permit
+one bounded menu recovery. Compact Lab Local/Solar whole-leaf stores and Compose
+aggregate materialization/inlining linked on the phone with canonical384B graph;
+no quality/model reduction. Canonical-vs-rewrite authored Metal128x96 full-BVH
+frame was bit-exact. Do not generalize this fixture to all views/devices or call
+Android performance fixed: observed HUD about2FPS. Query split/workgroup/no-opt
+experiments were rejected and removed. Native driver SIGSEGV is not intercepted.

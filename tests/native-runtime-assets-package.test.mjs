@@ -57,7 +57,7 @@ test('generic and Android produce identical manifests and payloads without gener
   assert.deepEqual(wrapped, { ...generic, apkBuilt: false });
   assert.equal(Object.hasOwn(generic, 'apkBuilt'), false);
   assert.equal(generic.publicationReady, false);
-  assert.equal(generic.manifest.files.length, 16);
+  assert.equal(generic.manifest.files.length, 21);
   const manifest = await readFile(path.join(setup.destination, 'air-runtime/manifest.json'));
   assert.deepEqual(manifest, await readFile(path.join(destination, 'air-runtime/manifest.json')));
   assert.deepEqual(JSON.parse(manifest), generic.manifest);

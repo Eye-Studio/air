@@ -5,6 +5,17 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+iOS pacing/Release diagnostics: `../../docs/ios-frame-pacing-2026-11-11.md`.
+UIKit event-loop FPS was not frame FPS. Update once per redraw and never pass
+expired deadlines to the iOS timer. Actual Air timestamp arrays allzero mean
+GPU timing unavailable. Lower CPU encoding cost is not whole-frame acceptance;
+foreground/lock/thermal drift must remain explicit. Quality unchanged.
+Controlled Air fixed-view exclusions now witness21FPS normal/31no-reflection/
+25no-character/43neither/21normal-return (redraw HUD, not external display FPS).
+Actor prep~12ms and14.5MB/frame full upload are concrete CPU work; whole actor
+exclusion also removes GPU shadows/raster. Do not label it isolated skinning.
+All effects/control restored afterward; diagnosis is not an optimization win.
+
 Solar repro and rejection: ../../docs/rocket-horizon-sun-cost-2026-11-11.md.
 26892canonical330ms/21748candidate377ms; same physical frame/fullfield bytes,
 12finalimages compared,4horizon mismatches. Both complete9state reports retain
@@ -258,3 +269,15 @@ GPU or deployment jobs simply because an older paragraph requests a next step.
 Report reproduced cause/change, revision, tested scenes/modes, console status,
 image evidence and matched before/after timings with limitations. Label results
 source-, build-, or runtime-verified and leave unmet acceptance gates explicit.
+
+
+Physical Android Adreno810 Lab compatibility (2026-11-11): see
+[mobile receipts](../../docs/mobile-menu-frame-generation-2026-11-11.md).
+Vulkan ERROR_UNKNOWN pipeline-link failure lost the device; subsequent buffer
+writes were secondary failures. Per-device callbacks now stop work and permit
+one bounded menu recovery. Compact Lab Local/Solar whole-leaf stores and Compose
+aggregate materialization/inlining linked on the phone with canonical384B graph;
+no quality/model reduction. Canonical-vs-rewrite authored Metal128x96 full-BVH
+frame was bit-exact. Do not generalize this fixture to all views/devices or call
+Android performance fixed: observed HUD about2FPS. Query split/workgroup/no-opt
+experiments were rejected and removed. Native driver SIGSEGV is not intercepted.

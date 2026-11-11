@@ -14,7 +14,10 @@ test('package closure follows only actual cooked buffers and authored materials,
   const args = sources();
   args[0].unrelated = { uri: '../../secret.txt' };
   const files = nativeRuntimeAssets(...args);
-  assert.equal(files.length, 16);
+  assert.equal(files.length, 21);
+  for (const name of ['ground-background.jpg', 'oswald.ttf', 'inter.ttf', 'oswald-license.txt', 'inter-license.txt']) {
+    assert.ok(files.includes(`assets/ui/ground/${name}`), `Packaged menu resource: ${name}`);
+  }
   assert.deepEqual(files, [...new Set(files)].sort());
   assert.ok(files.includes('assets/character/textures/Normal.png'));
   assert.ok(!files.some(file => /reference-poses|Color.png|secret|fbx/i.test(file)));

@@ -5,6 +5,14 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Local native iPhone intermediate presentation:
+`../../docs/mobile-menu-frame-generation-2026-11-11.md`. iOS defaults on/Ray only;
+unchanged shared post fgMode2 globally shifts last real image, NOT optical flow
+or actor interpolation. Generated frames must not commit real history/poses;
+settings/cuts/resize invalidate. Keep real/generated profiles separate. Air
+submissions and Mac Metal pattern/history test witnessed; motion artifacts and
+latency remain open. Modern shared menu is separately documented there.
+
 Sharpen source rims: ../../docs/sharpen-local-range-2026-11-10.md. Separate
 postMain unsharp defaults35% and could make finite bright-source neighbors
 black BEFORE blit. LocalHDRbounds reuse4taps, no [0,1] cap;16actualGPU chain

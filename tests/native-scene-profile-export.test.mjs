@@ -177,7 +177,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(catalog.profiles.map((p) => p.id), EXPECTED_PROFILES.map((p) => p.id));
     assert.deepEqual(
       catalog.profiles.map((p) => p.params),
-      EXPECTED_PROFILES.map((p) => ({ ...p.params })),
+      EXPECTED_PROFILES.map((p) => ({ ...p.params, globalSupportStep: false })),
     );
     assert.deepEqual(
       catalog.profiles.map((p) => p.graphs.find((g) => g.id === 'direct').bytesPerPixel),
@@ -299,7 +299,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     // Default generic staged catalog remains original full capability set.
     const staged = JSON.parse(readFileSync(join(outDir, 'ray-staged-manifest.json'), 'utf8'));
     assert.equal(staged.schemaVersion, 1);
-    assert.deepEqual(staged.params, { ...DEFAULT_STAGED_PARAMS });
+    assert.deepEqual(staged.params, { ...DEFAULT_STAGED_PARAMS, globalSupportStep: false });
     assert.equal(staged.subdirectory, 'ray-staged');
     assert.deepEqual(staged.graphs.map((g) => g.id), ['direct', 'glass', 'specular', 'glossy']);
     assert.equal(staged.graphs.find((g) => g.id === 'direct').bytesPerPixel, 816);

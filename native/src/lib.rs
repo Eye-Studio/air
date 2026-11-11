@@ -2,6 +2,7 @@ mod camera;
 mod character;
 mod constants;
 mod gfx;
+mod gpu_health;
 mod input;
 mod math;
 pub mod physics;
@@ -27,6 +28,9 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
+#[cfg(target_os = "ios")]
+static IOS_ATTACH_VIEW: std::sync::OnceLock<unsafe extern "C" fn(*mut std::ffi::c_void)> = std::sync::OnceLock::new();
+
 use camera::Camera;
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
@@ -43,6 +47,7 @@ enum AppMode {
 }
 
 struct App {
+    diagnostic_fixed_view: bool,
     window: Option<Arc<Window>>,
     gpu: Option<gfx::GpuRenderer>,
     ui: Option<ui::UiLayer>,
@@ -62,6 +67,7 @@ struct App {
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
+    gpu_recovery: gpu_health::RecoveryBudget,
 }
 
 impl App {
@@ -76,6 +82,7 @@ impl App {
     fn new() -> Self {
         let now = Instant::now();
         Self {
+            diagnostic_fixed_view: std::env::var("AIR_DIAG_FIXED_VIEW").as_deref() == Ok("1"),
             window: None,
             gpu: None,
             ui: None,
@@ -95,6 +102,7 @@ impl App {
             player: None,
             rocket: None,
             gameplay_error: None,
+            gpu_recovery: gpu_health::RecoveryBudget::default(),
         }
     }
 
@@ -256,7 +264,41 @@ impl App {
         }
     }
 
+    fn retire_failed_gpu(&mut self, error: String) -> bool {
+        self.return_to_menu();
+        self.scene = None;
+        self.ui = None;
+        self.gpu = None;
+        self.gameplay_error = Some(error);
+        self.gpu_recovery.claim()
+    }
+
+    fn recover_failed_gpu(&mut self) {
+        let Some(error) = self.gpu.as_ref().and_then(|gpu| gpu.gpu_failure()) else { return; };
+        log::error!("Returning to menu after {error}");
+        // Never restart the failed scene or loop automatic device creation.
+        if self.retire_failed_gpu(error.clone()) {
+            if let Some(window) = self.window.clone() {
+                match pollster::block_on(gfx::GpuRenderer::new(window)) {
+                    Ok((gpu, ui)) => { self.gpu = Some(gpu); self.ui = Some(ui); }
+                    Err(recovery) => {
+                        self.gameplay_error = Some(format!("{error}; GPU recovery failed: {recovery}"));
+                    }
+                }
+            }
+        }
+        if self.gpu.is_none() {
+            if let Some(window) = &self.window {
+                window.set_title(self.gameplay_error.as_deref().unwrap_or("GPU unavailable"));
+            }
+        }
+    }
+
     fn update_frame(&mut self, event_loop: &ActiveEventLoop) {
+        self.recover_failed_gpu();
+        if self.diagnostic_fixed_view {
+            self.input = InputState::default();
+        }
         let touch_look = self.input.take_touch_look_delta();
         if self.mode == AppMode::Playing && !self.settings_open {
             self.camera.apply_mouse_look(touch_look[0], touch_look[1]);
@@ -412,10 +454,12 @@ impl App {
         }
 
         // Keep event loop alive during compile — main thread never blocks.
+        #[cfg(not(target_os = "ios"))]
         event_loop.set_control_flow(ControlFlow::Poll);
     }
 
     fn render_frame(&mut self, event_loop: &ActiveEventLoop) {
+        self.recover_failed_gpu();
         self.apply_mouse_from_input();
         let elapsed = self.start.elapsed().as_secs_f32();
         let draw_scene = self.mode == AppMode::Playing;
@@ -471,6 +515,7 @@ impl App {
             lake_weather: None,
             pick_scene: None,
             back_to_menu: false,
+            show_settings: false,
             quit: false,
         };
 
@@ -513,7 +558,16 @@ impl App {
                 |ctx| {
                     match mode {
                         AppMode::SceneMenu => {
-                            draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming)
+                            draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming);
+                            if let Some(error) = shader_error.as_deref() {
+                                egui::Window::new("Ошибка GPU / сцены").collapsible(false).show(ctx, |ui| {
+                                    ui.colored_label(egui::Color32::LIGHT_RED, error);
+                                    ui.label("Сцена остановлена. Выберите сцену вручную для повторной попытки.");
+                                });
+                            }
+                            if settings_open {
+                                draw_settings(ctx, &mut settings_mut, &mut actions, &mut settings_visible);
+                            }
                         }
                         AppMode::Loading => {
                             draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
@@ -590,7 +644,9 @@ impl App {
                             }
                         }
                     };
-                    ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
+                    if mode != AppMode::SceneMenu {
+                        ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
+                    }
                 },
                 scene_label,
             ) {
@@ -614,9 +670,22 @@ impl App {
                         AppMode::Loading => {
                             draw_loading(ctx, warmup_elapsed, loading_failed.as_deref(), &mut actions)
                         }
-                        _ => draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming),
+                        _ => {
+                            draw_scene_menu(ctx, &mut actions, ray_ready, ray_warming);
+                            if let Some(error) = shader_error.as_deref() {
+                                egui::Window::new("Ошибка GPU / сцены").collapsible(false).show(ctx, |ui| {
+                                    ui.colored_label(egui::Color32::LIGHT_RED, error);
+                                    ui.label("Сцена остановлена. Выберите сцену вручную для повторной попытки.");
+                                });
+                            }
+                            if settings_open {
+                                draw_settings(ctx, &mut settings_mut, &mut actions, &mut settings_visible);
+                            }
+                        }
                     };
-                    ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
+                    if mode != AppMode::SceneMenu {
+                        ui::draw_shader_checklist(ctx, &shader_rows, shader_error.as_deref());
+                    }
                 },
                 if mode == AppMode::Loading {
                     "Загрузка"
@@ -680,6 +749,10 @@ impl App {
         if actions.back_to_menu {
             self.return_to_menu();
         }
+        if actions.show_settings {
+            self.settings_open = true;
+            self.input.reset_touch();
+        }
         if actions.quit {
             event_loop.exit();
         }
@@ -712,6 +785,8 @@ impl App {
 
 impl ApplicationHandler for App {
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
+        #[cfg(target_os = "ios")]
+        eprintln!("Ground iOS: resumed");
         if self.window.is_some() {
             return;
         }
@@ -727,8 +802,24 @@ impl ApplicationHandler for App {
                 .expect("failed to create window"),
         );
 
-        let (gpu, ui) = pollster::block_on(gfx::GpuRenderer::new(window.clone()))
-            .expect("failed to initialize GPU");
+        #[cfg(target_os = "ios")]
+        {
+            use winit::raw_window_handle::{HasWindowHandle, RawWindowHandle};
+            if let RawWindowHandle::UiKit(handle) = window.window_handle().expect("iOS view").as_raw() {
+                unsafe { IOS_ATTACH_VIEW.get().expect("iOS host attachment")(handle.ui_view.as_ptr()) };
+            }
+        }
+        let (gpu, ui) = match pollster::block_on(gfx::GpuRenderer::new(window.clone())) {
+            Ok(value) => value,
+            Err(error) => {
+                log::error!("GPU initialization failed: {error}");
+                window.set_title(&format!("GPU initialization failed: {error}"));
+                self.gameplay_error = Some(error);
+                self.window = Some(window);
+                self.return_to_menu();
+                return;
+            }
+        };
 
         self.window = Some(window);
         self.gpu = Some(gpu);
@@ -838,6 +929,8 @@ impl ApplicationHandler for App {
                 self.input.reset_touch();
             }
             WindowEvent::RedrawRequested => {
+                #[cfg(target_os = "ios")]
+                self.update_frame(event_loop);
                 self.render_frame(event_loop);
             }
             _ => {}
@@ -849,7 +942,28 @@ impl ApplicationHandler for App {
             event_loop.set_control_flow(ControlFlow::Wait);
             return;
         }
+        #[cfg(target_os = "ios")]
+        {
+            // UIKit can pump many events between presented frames. Advance the
+            // simulation only at redraw and use a bounded wake-up for animation.
+            let deadline = self.last_frame + std::time::Duration::from_nanos(16_666_667);
+            let now = Instant::now();
+            let wake = if now >= deadline {
+                if let Some(window) = &self.window {
+                    window.request_redraw();
+                }
+                // Metal redraws are queued for the next UIKit turn. An expired
+                // WaitUntil would restart winit's polling timer until delivery.
+                now + std::time::Duration::from_millis(1)
+            } else {
+                deadline
+            };
+            event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
+            return;
+        }
+        #[cfg(not(target_os = "ios"))]
         self.update_frame(event_loop);
+        #[cfg(not(target_os = "ios"))]
         if let Some(window) = &self.window {
             window.request_redraw();
         }
@@ -872,6 +986,16 @@ fn run_event_loop(event_loop: EventLoop<()>) {
     let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).try_init();
     event_loop.listen_device_events(DeviceEvents::Always);
     let mut app = App::new();
+    // Opt-in device diagnostics; ordinary launches retain the scene menu.
+    if let Ok(scene) = std::env::var("AIR_NATIVE_START_SCENE") {
+        let kind = match scene.as_str() {
+            "lab" => Some(GameSceneKind::LabRoom),
+            _ => None,
+        };
+        if let Some(kind) = kind {
+            app.begin_scene_load(kind);
+        }
+    }
     event_loop.run_app(&mut app).expect("event loop failed");
 }
 
@@ -879,6 +1003,34 @@ fn run_event_loop(event_loop: EventLoop<()>) {
 #[cfg(not(target_os = "android"))]
 pub fn run() {
     run_event_loop(EventLoop::new().expect("failed to create event loop"));
+}
+
+/// Called by the iOS executable on the main thread before winit enters UIKit.
+/// The host passes its signed bundle's air-runtime directory, never a checkout.
+#[cfg(target_os = "ios")]
+#[no_mangle]
+pub unsafe extern "C" fn air_ios_main(
+    resource_root: *const std::ffi::c_char,
+    attach_view: unsafe extern "C" fn(*mut std::ffi::c_void),
+) -> i32 {
+    if resource_root.is_null() {
+        return 1;
+    }
+    if IOS_ATTACH_VIEW.set(attach_view).is_err() {
+        return 4;
+    }
+    let Ok(root) = std::ffi::CStr::from_ptr(resource_root).to_str() else {
+        return 2;
+    };
+    if let Err(error) = platform::assets::install_packaged_root(std::path::PathBuf::from(root)) {
+        eprintln!("iOS packaged assets: {error}");
+        return 3;
+    }
+    eprintln!("Ground iOS: resources mounted, creating event loop");
+    let event_loop = EventLoop::new().expect("failed to create iOS event loop");
+    eprintln!("Ground iOS: entering UIKit event loop");
+    run_event_loop(event_loop);
+    0
 }
 
 #[cfg(target_os = "android")]
@@ -923,6 +1075,24 @@ mod host_lifecycle_tests {
         assert!(app.input.keys.is_empty());
         assert!(!app.input.pointer_locked);
         assert_eq!(app.input.mouse_delta, (0.0, 0.0));
+    }
+
+    #[test]
+    fn gpu_failure_retires_scene_without_replay_or_quality_changes() {
+        let mut app = App::new();
+        app.mode = AppMode::Loading;
+        app.scene = Some(ActiveScene::new(GameSceneKind::LabRoom));
+        app.pending_scene = Some(GameSceneKind::LabRoom);
+        app.loading_started = Some(Instant::now());
+        let settings = app.settings.clone();
+        assert!(app.retire_failed_gpu("device lost during compile".into()));
+        assert!(app.mode == AppMode::SceneMenu);
+        assert!(app.pending_scene.is_none() && app.scene.is_none());
+        assert!(app.loading_started.is_none() && app.gpu.is_none() && app.ui.is_none());
+        assert_eq!(app.settings, settings);
+        assert_eq!(app.gameplay_error.as_deref(), Some("device lost during compile"));
+        assert!(!app.retire_failed_gpu("replacement failed".into()));
+        assert_eq!(app.gameplay_error.as_deref(), Some("replacement failed"));
     }
 
     #[test]

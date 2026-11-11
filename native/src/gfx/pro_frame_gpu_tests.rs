@@ -98,7 +98,8 @@ fn native_pro_frame_gpu() {
     let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
         Ok("vulkan") => wgpu::Backends::VULKAN,
         Ok("dx12") => wgpu::Backends::DX12,
-        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+        Ok("metal") => wgpu::Backends::METAL,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan, dx12 or metal"),
     };
     let mut descriptor = wgpu::InstanceDescriptor {
         backends: backend,
@@ -573,6 +574,30 @@ fn native_pro_frame_gpu() {
         );
     }
     println!("Native scene composition: {char_pixels} actor pixels / {silhouette_changes} silhouette changes / {shadow_changes} full-BVH floor shadow changes; final Output/log focus finite");
+    // Compile the exact embedded Android rewrite beside canonical on the same
+    // device, then compare an authored full-BVH frame with active Lab emitters.
+    let canonical = read_bytes(&device, &queue, &actor_scene, 8);
+    let mut candidate_graph = ShaderProfile::Lab.graph("specular").unwrap();
+    candidate_graph["compactLeafWorkaround"] = true.into();
+    let candidate = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::compile_graph(
+        &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
+        &progress, candidate_graph,
+    )).expect("Android Lab aggregate rewrite compilation");
+    graph.attach(OptionalPasses::Reflections { glass: None, specular: candidate });
+    actor_targets = graph.create_targets(&device, &actor_scene, &actor_focus).unwrap();
+    let query_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode_with_character(&device, &mut encoder, &query_view, &mut actor_targets,
+        FrameOptions::default(), Some(CharacterComposition {
+            pass: &actor.pass, uniforms: &actor_uniforms, materials: &authored_textures,
+        })).unwrap();
+    queue.submit([encoder.finish()]);
+    let query_bytes = read_bytes(&device, &queue, &actor_scene, 8);
+    assert_eq!(canonical, query_bytes, "Android Lab aggregate rewrite must preserve authored full-BVH pixels");
+    assert!(pollster::block_on(device.pop_error_scope()).is_none());
+    println!("Android Lab aggregate rewrite: bit-exact authored 128x96 full-BVH frame");
+
     // The final Output pass must retain character velocity, not zero it via an
     // invalid shared previous-camera flag. Rebase the presented eye in f64.
     actor.commit(actor_uniforms);

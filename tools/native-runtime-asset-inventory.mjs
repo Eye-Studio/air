@@ -12,6 +12,8 @@ export function nativeRuntimeAssets(character, materials, rocket) {
     return assetId(base + value);
   };
   const files = [
+    'assets/ui/ground/ground-background.jpg', 'assets/ui/ground/oswald.ttf', 'assets/ui/ground/inter.ttf',
+    'assets/ui/ground/oswald-license.txt', 'assets/ui/ground/inter-license.txt',
     'assets/earth_bmng_august_16384.jpg', 'assets/earth_black_marble_8192.jpg',
     'assets/lab/floor_smoked_oak.png', 'assets/lab/wall_plaster.jpg', base + 'manifest.json',
     ...['position', 'normal', 'uv', 'skinIndex', 'skinWeight'].map(key => blob(character.mesh?.attributes?.[key]?.file)),

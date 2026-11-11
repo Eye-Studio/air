@@ -22,9 +22,13 @@ use crate::gfx::textures::SceneTextures;
 use crate::gfx::uniforms::{write_post_uniforms, FrameState, PostCameraState, PostDofInput, ViewState};
 use crate::scene::{ActiveScene, SceneGpuData};
 use crate::settings::Settings;
+use crate::math::Vec3;
 use crate::ui::UiLayer;
 
 pub struct GpuRenderer {
+    health: crate::gpu_health::GpuHealth,
+    diagnostic_no_character: bool,
+    diagnostic_no_reflections: bool,
     window: Arc<Window>,
     surface: wgpu::Surface<'static>,
     device: wgpu::Device,
@@ -66,12 +70,24 @@ pub struct GpuRenderer {
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
+    generate_next: bool,
+    real_frame_settings: Option<Settings>,
+    real_frame_count: u64,
+    generated_frame_count: u64,
 }
 
 impl GpuRenderer {
     pub async fn new(window: Arc<Window>) -> Result<(Self, UiLayer), String> {
         let size = window.inner_size();
         let setup = super::instance::descriptor()?;
+        #[cfg(target_os = "android")]
+        let setup = {
+            let mut setup = setup;
+            // This renderer requires compute/storage resources. GLES adapters
+            // can win HighPerformance selection while exposing zero compute.
+            setup.descriptor.backends = wgpu::Backends::VULKAN;
+            setup
+        };
         let instance = wgpu::Instance::new(&setup.descriptor);
 
         let surface = instance
@@ -111,6 +127,24 @@ impl GpuRenderer {
             )
             .await
             .map_err(|e| format!("request_device: {e}"))?;
+
+        let health = crate::gpu_health::GpuHealth::default();
+        let errors = health.clone();
+        let wake = Arc::downgrade(&window);
+        device.on_uncaptured_error(Box::new(move |error| {
+            let message = format!("GPU error: {error}");
+            log::error!("{message}");
+            errors.fail(message);
+            if let Some(window) = wake.upgrade() { window.request_redraw(); }
+        }));
+        let lost = health.clone();
+        let wake = Arc::downgrade(&window);
+        device.set_device_lost_callback(move |reason, message| {
+            let error = format!("GPU device lost ({reason:?}): {message}");
+            log::error!("{error}");
+            lost.fail(error);
+            if let Some(window) = wake.upgrade() { window.request_redraw(); }
+        });
 
         let max_texture_dim = device
             .limits()
@@ -175,7 +209,9 @@ impl GpuRenderer {
         if super::frame_profile::requested() {
             log::info!("frame-profile enabled={}", frame_profile.is_some());
         }
+        if let Some(error) = health.error() { return Err(error); }
         let renderer = Self {
+            health,
             window,
             surface,
             device,
@@ -229,12 +265,21 @@ impl GpuRenderer {
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
+            generate_next: false,
+            real_frame_settings: None,
+            real_frame_count: 0,
+            generated_frame_count: 0,
+            diagnostic_no_character: std::env::var("AIR_DIAG_NO_CHARACTER").as_deref() == Ok("1"),
+            diagnostic_no_reflections: std::env::var("AIR_DIAG_NO_REFLECTIONS").as_deref() == Ok("1"),
         };
 
         Ok((renderer, ui))
     }
 
+    pub fn gpu_failure(&self) -> Option<String> { self.health.error() }
+
     pub fn start_ray_warmup(&mut self) {
+        if self.health.error().is_some() { return; }
         if self.is_ray_ready() {
             return;
         }
@@ -262,6 +307,7 @@ impl GpuRenderer {
     }
 
     pub fn poll_ray_warmup(&mut self) -> bool {
+        if self.health.error().is_some() { return false; }
         let mut became_ready = false;
         if let Some(result) = poll_ray_warmup(&mut self.ray_warmup) {
             if let Ok(ready) = result {
@@ -458,6 +504,7 @@ impl GpuRenderer {
         settings: &Settings,
         actors: SceneActors,
     ) -> Result<(), String> {
+        if let Some(error) = self.health.error() { return Err(error); }
         let scene_gpu_base = scene.to_gpu();
         let lake = match scene {
             ActiveScene::Planet(p) => p.lake.as_ref(),
@@ -517,11 +564,13 @@ impl GpuRenderer {
     }
 
     pub fn apply_settings(&mut self, scene: &ActiveScene, settings: &Settings) {
+        if self.health.error().is_some() { return; }
         self.frame_state.apply_scene_settings(scene, settings);
         self.ensure_render_size(settings);
     }
 
     pub fn update_lake_weather(&mut self, scene: &ActiveScene) -> Result<(), String> {
+        if let Some(error) = self.health.error() { return Err(error); }
         if let ActiveScene::Planet(p) = scene {
             if let Some(lake) = &p.lake {
                 self.scene_buffers.upload_water(&self.queue, &lake.water)?;
@@ -532,7 +581,7 @@ impl GpuRenderer {
     }
 
     pub fn resize(&mut self, width: u32, height: u32, settings: &Settings) {
-        if width == 0 || height == 0 {
+        if self.health.error().is_some() || width == 0 || height == 0 {
             return;
         }
         self.config.width = width;
@@ -557,12 +606,32 @@ impl GpuRenderer {
         build_ui: impl FnMut(&egui::Context),
         hud_label: &str,
     ) -> Result<(), wgpu::SurfaceError> {
+        if self.health.error().is_some() { return Err(wgpu::SurfaceError::Other); }
         let profile_start = std::time::Instant::now();
+        let diagnostic_settings = self.diagnostic_no_reflections.then(|| {
+            let mut value = settings.clone();
+            value.enable_reflections = false;
+            value
+        });
+        let settings = diagnostic_settings.as_ref().unwrap_or(settings);
         self.apply_settings(scene, settings);
 
         let (render_w, render_h) = self.render_size(settings);
         let basis = camera.basis_for_scene(scene);
         let camera_pos = camera.pos;
+        let framegen_enabled = settings.frame_generation
+            && matches!(settings.render_solver, crate::settings::RenderSolver::Ray);
+        let camera_continuous = self.previous_ray_eye.is_some_and(|previous| {
+            let forward = Vec3::new(self.prev_post_camera.cam_forward[0] as f64,
+                self.prev_post_camera.cam_forward[1] as f64, self.prev_post_camera.cam_forward[2] as f64);
+            let up = Vec3::new(self.prev_post_camera.cam_up[0] as f64,
+                self.prev_post_camera.cam_up[1] as f64, self.prev_post_camera.cam_up[2] as f64);
+            camera_pos.sub(previous).length() < 3.0 && basis.forward.dot(forward) > 0.95
+                && basis.up.dot(up) > 0.95
+        });
+        let generated_frame = draw_scene && self.is_ray_ready() && framegen_enabled
+            && self.generate_next && self.post_camera_valid && camera_continuous
+            && self.real_frame_settings.as_ref() == Some(settings);
 
         let anchor = scene.render_origin();
         let shift = anchor.sub(camera_pos).as_f32();
@@ -604,7 +673,7 @@ impl GpuRenderer {
         self.frame_state.render_width = render_w as f32;
         self.frame_state.render_height = render_h as f32;
 
-        if draw_scene {
+        if draw_scene && !generated_frame {
             self.scene_buffers.upload(&self.queue, &scene_gpu);
         }
 
@@ -662,11 +731,11 @@ impl GpuRenderer {
         };
 
         let prepared_at = std::time::Instant::now();
-        if self.character.is_none() {
+        if self.character.is_none() || self.diagnostic_no_character {
             self.frame_state.character_bvh_nodes = 0;
             self.frame_state.character_tri_count = 0.;
         }
-        let character_uniforms = if draw_scene && ray_ready {
+        let character_uniforms = if draw_scene && ray_ready && !generated_frame && !self.diagnostic_no_character {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
                     character.reset_scene(scene);
@@ -708,7 +777,7 @@ impl GpuRenderer {
         };
 
         let character_at = std::time::Instant::now();
-        let rigid_frame = if draw_scene && ray_ready {
+        let rigid_frame = if draw_scene && ray_ready && !generated_frame {
             self.rigid
                 .as_ref()
                 .map(|rigid| {
@@ -740,7 +809,7 @@ impl GpuRenderer {
             .transpose().map_err(|error| {
                 log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
             })?;
-        let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready {
+        let fog_frame = if self.frame_state.enable_atmosphere > 0.5 && draw_scene && ray_ready && !generated_frame {
             match scene {
                 ActiveScene::Planet(p)=>p.forest.as_ref().map(|forest|
                     super::local_fog::pack_forest_frame(forest,camera,scene,&self.frame_state,render_w,render_h)
@@ -760,7 +829,7 @@ impl GpuRenderer {
                 label: Some("frame"),
             });
 
-        let profile_slot = if draw_scene && ray_ready {
+        let profile_slot = if draw_scene && ray_ready && !generated_frame {
             self.frame_profile
                 .as_mut()
                 .and_then(|p| p.begin(&self.device))
@@ -772,6 +841,14 @@ impl GpuRenderer {
         }
 
         if draw_scene && ray_ready {
+            let graph = self.graph.as_ref().expect("ready Pro graph");
+            let options = FrameOptions::from_frame(&self.frame_state);
+            let post_dof_input = if graph.uses_dof_output(options) {
+                PostDofInput::Defocused
+            } else {
+                PostDofInput::Sharp
+            };
+            if !generated_frame {
             // Advance once before view capture, never on menu/preparation frames.
             self.stochastic_sample_tick = if self.stochastic_sample_tick < 0x00ff_ffff {
                 self.stochastic_sample_tick + 1
@@ -783,13 +860,6 @@ impl GpuRenderer {
             self.frame_targets
                 .write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
 
-            let graph = self.graph.as_ref().expect("ready Pro graph");
-            let options = FrameOptions::from_frame(&self.frame_state);
-            let post_dof_input = if graph.uses_dof_output(options) {
-                PostDofInput::Defocused
-            } else {
-                PostDofInput::Sharp
-            };
             let encode_result = (|| -> Result<(), String> {
                 let surface_shift = anchor.sub(camera_pos);
                 self.scene_buffers.encode_surface_rebase(
@@ -848,6 +918,8 @@ impl GpuRenderer {
                 return Err(wgpu::SurfaceError::Other);
             }
             self.frame_targets.mark_view_drawn();
+            }
+            self.frame_targets.write_blit(&self.queue, settings.show_crosshair, settings.enable_aa);
 
             write_post_uniforms(
                 &mut self.post_uniform_data,
@@ -859,6 +931,25 @@ impl GpuRenderer {
                 reset_motion,
                 post_dof_input,
             );
+            if generated_frame {
+                use crate::constants::post_abi as abi;
+                // Same approximate image-translation generator used by the web
+                // post shader; source/history remain the last REAL scene frame.
+                let old_forward = Vec3::new(self.prev_post_camera.cam_forward[0] as f64,
+                    self.prev_post_camera.cam_forward[1] as f64, self.prev_post_camera.cam_forward[2] as f64);
+                let depth = f64::from(settings.focus_dist).max(1.0);
+                let point = self.previous_ray_eye.unwrap().add(old_forward.scale(depth));
+                let relative = point.sub(camera_pos);
+                let denominator = relative.dot(basis.forward).max(0.05)
+                    * (f64::from(settings.fov).to_radians() * 0.5).tan();
+                self.post_uniform_data[abi::FG_MODE] = 2.0;
+                self.post_uniform_data[abi::SKIP_SCENE] = 1.0;
+                self.post_uniform_data[abi::MOTION] = (relative.dot(basis.right) / denominator
+                    * f64::from(render_h)).clamp(-72.0, 72.0) as f32;
+                self.post_uniform_data[abi::MOTION + 1] = (-relative.dot(basis.up) / denominator
+                    * f64::from(render_h)).clamp(-72.0, 72.0) as f32;
+                self.post_uniform_data[abi::FRAME_ALPHA] = 1.0;
+            }
             self.queue.write_buffer(
                 &self.post_uniform_buffer,
                 0,
@@ -908,7 +999,9 @@ impl GpuRenderer {
                 pass.draw(0..6, 0..1);
             }
 
-            self.frame_targets.copy_post_to_history(&mut encoder);
+            if !generated_frame {
+                self.frame_targets.copy_post_to_history(&mut encoder);
+            }
         } else {
             {
                 let pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
@@ -954,18 +1047,20 @@ impl GpuRenderer {
             p.resolve(&mut encoder, slot);
         }
         let encoded_at = std::time::Instant::now();
+        if self.health.error().is_some() { return Err(wgpu::SurfaceError::Other); }
         self.queue.submit(Some(encoder.finish()));
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
                 self.is_ray_warming_up(),
                 settings.enable_reflections,
                 settings.render_solver,
-                self.graph.as_ref().map_or(0, |g| g.revision())
+                self.graph.as_ref().map_or(0, |g| g.revision()),
+                self.diagnostic_no_character
             )
         } else {
             String::new()
@@ -976,10 +1071,11 @@ impl GpuRenderer {
                 .unwrap()
                 .submitted(slot, &profile_label);
         }
-        if draw_scene && ray_ready {
+        if draw_scene && ray_ready && !generated_frame {
             self.prev_post_camera = post_cam;
             self.previous_ray_eye = Some(camera_pos);
             self.post_camera_valid = true;
+            self.real_frame_settings = Some(settings.clone());
         }
         if let (Some(rigid), Some(frame)) = (&mut self.rigid, rigid_frame) {
             rigid.commit(frame);
@@ -989,6 +1085,18 @@ impl GpuRenderer {
         }
         output.present();
         if draw_scene && ray_ready {
+            self.generate_next = framegen_enabled && !generated_frame;
+            if generated_frame { self.generated_frame_count += 1; }
+            else { self.real_frame_count += 1; }
+            let total = self.real_frame_count + self.generated_frame_count;
+            if framegen_enabled && total % 120 == 0 {
+                log::info!("native frame generation: real={} generated={} post=reprojection",
+                    self.real_frame_count, self.generated_frame_count);
+            }
+        } else {
+            self.generate_next = false;
+        }
+        if draw_scene && ray_ready && !generated_frame {
             if let Some(p) = &mut self.frame_profile {
                 let ms = |d: std::time::Duration| d.as_secs_f64() * 1000.;
                 p.cpu(

@@ -101,6 +101,7 @@ impl UiLayer {
         surface_format: wgpu::TextureFormat,
     ) -> Self {
         let ctx = egui::Context::default();
+        install_ground_menu_assets(&ctx);
         let viewport_id = egui::ViewportId::ROOT;
         let winit_state = egui_winit::State::new(
             ctx.clone(),
@@ -187,6 +188,7 @@ pub struct UiActions {
     pub lake_weather: Option<[f32; 2]>,
     pub pick_scene: Option<crate::scene::GameSceneKind>,
     pub back_to_menu: bool,
+    pub show_settings: bool,
     pub quit: bool,
 }
 
@@ -212,61 +214,168 @@ pub struct HudStats {
     pub height_m: f32,
 }
 
+// Retained by the UI context, so decoding/uploading the menu art is not frame work.
+#[derive(Clone)]
+struct GroundMenuArt {
+    texture: egui::TextureHandle,
+    size: egui::Vec2,
+}
+
+fn install_ground_menu_assets(ctx: &egui::Context) {
+    let mut fonts = egui::FontDefinitions::default();
+    let fallback = fonts.families[&egui::FontFamily::Proportional].clone();
+    let assets = crate::platform::assets::discover();
+    for (name, file) in [("ground-heading", "oswald.ttf"), ("ground-body", "inter.ttf")] {
+        let mut family = fallback.clone();
+        match assets.as_ref().map_err(|error| error.clone())
+            .and_then(|root| root.read(&format!("assets/ui/ground/{file}"))) {
+            Ok(bytes) => {
+                fonts.font_data.insert(name.into(), egui::FontData::from_owned(bytes).into());
+                family.insert(0, name.into());
+            }
+            Err(error) => log::error!("Ground menu font: {error}"),
+        }
+        fonts.families.insert(egui::FontFamily::Name(name.into()), family);
+    }
+    ctx.set_fonts(fonts);
+    let art = (|| -> Result<GroundMenuArt, String> {
+        let bytes = assets.as_ref().map_err(|error| error.clone())?
+            .read("assets/ui/ground/ground-background.jpg")?;
+        let image = image::load_from_memory(&bytes)
+            .map_err(|error| format!("Ground menu image: {error}"))?.to_rgba8();
+        let size = [image.width() as usize, image.height() as usize];
+        let pixels = egui::ColorImage::from_rgba_unmultiplied(size, image.as_raw());
+        Ok(GroundMenuArt {
+            texture: ctx.load_texture("ground-menu-background", pixels, egui::TextureOptions::LINEAR),
+            size: egui::vec2(size[0] as f32, size[1] as f32),
+        })
+    })();
+    match art {
+        Ok(art) => ctx.data_mut(|data| data.insert_temp(egui::Id::new("ground-menu-art"), art)),
+        Err(error) => log::error!("Ground menu background: {error}"),
+    }
+}
+
+fn ground_font(size: f32, heading: bool) -> egui::FontId {
+    egui::FontId::new(size, egui::FontFamily::Name(
+        if heading { "ground-heading" } else { "ground-body" }.into(),
+    ))
+}
+
+fn ground_menu_item(
+    ui: &mut egui::Ui,
+    title: &str,
+    description: &str,
+    width: f32,
+    compact: bool,
+) -> egui::Response {
+    let title_size = if compact { 18.0 } else { 24.0 };
+    let text_width = (width - 30.0).max(40.0);
+    let title_galley = ui.painter().layout(title.to_uppercase(), ground_font(title_size, true),
+        egui::Color32::WHITE, text_width);
+    let description_galley = ui.painter().layout(description.into(), ground_font(10.0, false),
+        egui::Color32::from_rgb(170, 170, 158), text_width);
+    let gap = if description.is_empty() { 0.0 } else { 4.0 };
+    let height = (title_galley.size().y + gap + description_galley.size().y + 12.0).max(44.0);
+    let (rect, response) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::click());
+    let active = response.hovered() || response.has_focus() || response.is_pointer_button_down_on();
+    let color = if active { egui::Color32::from_rgb(188, 150, 76) }
+        else { egui::Color32::from_rgb(214, 213, 203) };
+    let text_origin = rect.min + egui::vec2(30.0, 6.0);
+    if active {
+        ui.painter().line_segment([
+            rect.min + egui::vec2(0.0, 6.0 + title_size * 0.65),
+            rect.min + egui::vec2(16.0, 6.0 + title_size * 0.65),
+        ], egui::Stroke::new(1.0, color));
+    }
+    let description_origin = text_origin + egui::vec2(0.0, title_galley.size().y + gap);
+    ui.painter().galley_with_override_text_color(text_origin, title_galley, color);
+    if !description.is_empty() {
+        ui.painter().galley(description_origin, description_galley, egui::Color32::WHITE);
+    }
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::WidgetType::Button, true, title));
+    response.on_hover_cursor(egui::CursorIcon::PointingHand)
+}
+
 pub fn draw_scene_menu(
     ctx: &egui::Context,
     actions: &mut UiActions,
-    ray_ready: bool,
-    ray_warming: bool,
+    _ray_ready: bool,
+    _ray_warming: bool,
 ) {
-    egui::CentralPanel::default().show(ctx, |ui| {
-        ui.vertical_centered(|ui| {
-            ui.add_space(40.0);
-            ui.heading("gl — native");
-            ui.label("Выбор сцены");
-            ui.add_space(16.0);
-            ui.label("Куда отправиться?");
-            ui.add_space(8.0);
-            ui.label("Базовая сцена появляется первой; дополнительные эффекты готовятся в фоне.");
-            if ray_ready {
-                ui.colored_label(egui::Color32::LIGHT_GREEN, "Базовый граф: готов");
-            } else if ray_warming {
-                ui.label("Подготовка графа — стадии и время показаны справа");
+    let screen = ctx.screen_rect();
+    let compact = screen.height() <= 650.0 || screen.width() <= 640.0;
+    egui::CentralPanel::default()
+        .frame(egui::Frame::NONE.fill(egui::Color32::from_rgb(10, 13, 16)))
+        .show(ctx, |ui| {
+            let painter = ui.painter();
+            if let Some(art) = ctx.data_mut(|data| data.get_temp::<GroundMenuArt>(egui::Id::new("ground-menu-art"))) {
+                let scale = (screen.width() / art.size.x).max(screen.height() / art.size.y);
+                let visible = screen.size() / (art.size * scale);
+                let uv = egui::Rect::from_center_size(egui::pos2(0.5, 0.5), visible);
+                painter.image(art.texture.id(), screen, uv, egui::Color32::WHITE);
             }
-            ui.add_space(16.0);
-
-            let scenes = [
-                crate::scene::GameSceneKind::LabRoom,
-                crate::scene::GameSceneKind::Orbit,
-                crate::scene::GameSceneKind::Planet,
-                crate::scene::GameSceneKind::Lake,
-                crate::scene::GameSceneKind::Rocket,
-                crate::scene::GameSceneKind::Forest,
-            ];
-            let columns = ((ui.available_width() / 290.).floor() as usize).clamp(1, 3);
-            for row in scenes.chunks(columns) {
-                ui.horizontal(|ui| {
-                    for kind in row {
-                        ui.group(|ui| {
-                            ui.vertical(|ui| {
-                                ui.set_width(260.);
-                                ui.heading(kind.label());
-                                ui.label(kind.description());
-                                if ui.button("Играть →").clicked() {
-                                    actions.pick_scene = Some(*kind);
-                                }
-                            });
-                        });
-                        ui.add_space(16.);
+            // Same left-to-right dark veil as the web menu, preserving the art on the right.
+            let mut veil = egui::Mesh::default();
+            let left = egui::Color32::from_rgba_unmultiplied(10, 13, 16, 224);
+            let right = egui::Color32::from_rgba_unmultiplied(10, 13, 16, 64);
+            veil.colored_vertex(screen.left_top(), left);
+            veil.colored_vertex(screen.right_top(), right);
+            veil.colored_vertex(screen.right_bottom(), right);
+            veil.colored_vertex(screen.left_bottom(), left);
+            veil.add_triangle(0, 1, 2);
+            veil.add_triangle(0, 2, 3);
+            painter.add(egui::Shape::mesh(veil));
+            let inset = (screen.width() * 0.075).clamp(24.0, 120.0);
+            painter.text(screen.right_top() + egui::vec2(-inset, 18.0), egui::Align2::RIGHT_TOP,
+                "GROUND / AIR ENGINE", ground_font(10.0, false), egui::Color32::from_rgb(199, 199, 187));
+            painter.rect_filled(egui::Rect::from_min_size(
+                screen.left_bottom() + egui::vec2(0.0, -36.0), egui::vec2(screen.width(), 36.0)),
+                0.0, egui::Color32::from_rgba_unmultiplied(10, 13, 16, 180));
+            painter.text(screen.left_bottom() + egui::vec2(inset, -12.0), egui::Align2::LEFT_BOTTOM,
+                "Держись за поверхность.", ground_font(12.0, false), egui::Color32::from_rgb(215, 214, 203));
+            let content = egui::Rect::from_min_max(
+                screen.min + egui::vec2(inset, if compact { 42.0 } else { screen.height() * 0.06 }),
+                screen.max - egui::vec2(inset, 44.0),
+            );
+            ui.scope_builder(egui::UiBuilder::new().max_rect(content), |ui| {
+                egui::ScrollArea::vertical().id_salt("ground-scene-list").show(ui, |ui| {
+                    let width = ui.available_width().min(620.0);
+                    ui.set_max_width(width);
+                    ui.spacing_mut().item_spacing.y = if compact { 4.0 } else { 8.0 };
+                    ui.label(egui::RichText::new("GROUND").font(ground_font(
+                        if compact { 48.0 } else { (screen.width() * 0.065).clamp(50.0, 100.0) }, true))
+                        .color(egui::Color32::from_rgb(233, 230, 220)));
+                    ui.add_space(if compact { 4.0 } else { 12.0 });
+                    ui.add(egui::Label::new(egui::RichText::new(
+                        "Выберите место, с которого начнётся ваша история")
+                        .font(ground_font(12.0, false)).color(egui::Color32::from_rgb(170, 169, 159)))
+                        .wrap());
+                    ui.add_space(if compact { 8.0 } else { 20.0 });
+                    use crate::scene::GameSceneKind;
+                    for (kind, title, description) in [
+                        (GameSceneKind::Planet, "Земля", "Домик, шарики и локальный рельеф; снимки планеты NASA 500 м"),
+                        (GameSceneKind::Rocket, "Ракета (экспериментальный запуск)", "Запуск с Земли; разделение ступеней ещё в разработке"),
+                        (GameSceneKind::Orbit, "Орбита", "Старт внутри стеклянного тора на высоте 200 км"),
+                        (GameSceneKind::Lake, "Озеро (в разработке)", "Остров, волны и преломление; каустика и шторм ещё в работе"),
+                        (GameSceneKind::LabRoom, "Лабораторный зал", "Помещение с паркетом, штукатуркой и потолочными лампами"),
+                        (GameSceneKind::Forest, "Лес (прототип)", "Хвойный лес, прогулка и локальный туман с плавной границей"),
+                    ] {
+                        if ground_menu_item(ui, title, description, width, compact).clicked() {
+                            actions.pick_scene = Some(kind);
+                        }
+                    }
+                    ui.add_space(12.0);
+                    if ground_menu_item(ui, "Настройки", "", width, compact).clicked() {
+                        actions.show_settings = true;
+                    }
+                    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+                    if ground_menu_item(ui, "Выход", "", width, compact).clicked() {
+                        actions.quit = true;
                     }
                 });
-            }
-
-            ui.add_space(32.0);
-            if ui.button("Выход").clicked() {
-                actions.quit = true;
-            }
+            });
         });
-    });
 }
 
 pub fn draw_hud(
@@ -344,6 +453,15 @@ pub fn draw_settings(
 
                 ui.separator();
                 ui.heading("FX / Post");
+                ui.add_enabled(
+                    settings.render_solver != crate::settings::RenderSolver::Path,
+                    egui::Checkbox::new(
+                        &mut settings.frame_generation,
+                        "Промежуточные кадры (репроекция)",
+                    ),
+                )
+                .on_hover_text("Приближённо сдвигает всё изображение по движению камеры. Возможны артефакты на краях и при движении объектов.")
+                .on_disabled_hover_text("Недоступно для Path. Репроекция приближённо сдвигает всё изображение по движению камеры; возможны артефакты на краях и при движении объектов.");
                 ui.add(
                     egui::Slider::new(&mut settings.temporal_blend, 0.0..=0.9)
                         .text("Temporal blend")
