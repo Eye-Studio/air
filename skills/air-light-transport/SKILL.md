@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Inactive continuation: ../../docs/relief-root-continuation-2026-11-11.md.
+Shared96B root state separates pending from miss, retains retry/cursor and tags;
+GPU restores7168hits for both variants, unchanged residual tolerancePASS. Exact
+distance gateFAIL; residual is NOT earliest-root proof. No ordinary activation.
+Pin actual fields/uniforms/view/origin, not just tags, before host integration.
+
 Primary budget discovery: ../../docs/rocket-primary-budget-2026-11-11.md.
 Actual horizon931rays hit1024steps. Existing-parent-transform primary candidate
 is15.3%faster in paired fullRHI, but5593display pixels differ. Larger-budget SAME

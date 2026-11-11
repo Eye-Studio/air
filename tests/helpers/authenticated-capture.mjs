@@ -12,6 +12,11 @@ export function loadAuthenticatedCapture(path){
   for(const [key,value]of Object.entries(archive.blobs))assert.equal(sha(Buffer.from(value,'base64')),key);
   for(const run of Object.values(archive.runs)){
     for(const key of [...Object.values(run.files),...Object.values(run.sources)])assert.equal(sha(blob(key)),key);
+    if(run.setupFailure){
+      assert.equal(run.revision,null);assert.deepEqual(run.sources,{});
+      const owner=JSON.parse(blob(run.files['owner.json']));assert.equal(owner.passed,false);assert.equal(owner.code,1);
+      assert.equal(run.files['probe/source-provenance.json'],undefined);continue;
+    }
     const provenance=JSON.parse(blob(run.files['probe/source-provenance.json']));
     for(const s of provenance.files)assert.equal(run.sources[s.relativePath],s.sha256);
   }

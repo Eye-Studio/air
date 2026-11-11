@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Inactive root continuation: docs/relief-root-continuation-2026-11-11.md.
+shaders/webgpu/relief-root-continuation.mjs appends96B explicit pending state;
+actualGPU restores7168hits in both variants, residual gatePASS but distance gate
+FAIL. No production tail queue/resource pinning/full-frame or FPS acceptance.
+Retained failed attempts and authenticated readbacks; no runtime activation.
+
 Primary terrain completion bug: docs/rocket-primary-budget-2026-11-11.md.
 Counters isolate931horizon rays at1024. Default-OFF shared-parent candidate0fe1
 passes paired cost but fails image and final4root misses. Actual larger-budget

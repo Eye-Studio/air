@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "bytes": 4951915,
+  "sha256": "f3cf03354446ac78fab9bde4c4d1c9d52e47e37c7e3f832585ee1c16ca4522bd",
+  "parent": {
+    "path": "docs/evidence/rocket-local-query-20261111/captures.json.gz",
+    "sha256": "1ffe0a08e0e35172d1ff26f43887906e230f7bb145cb4e42e8aa4bf4cf813cfd"
+  },
+  "runs": {
+    "layoutFailure": null,
+    "firstBitFailure": "ab2e714846157bf9f03fe754276d90c57b1d9ceb",
+    "complete": "ab2e714846157bf9f03fe754276d90c57b1d9ceb",
+    "residual": "ab2e714846157bf9f03fe754276d90c57b1d9ceb"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Attribution/candidate qualification only; browser 3 FPS unresolved"
+  }
+}

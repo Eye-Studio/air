@@ -11,10 +11,10 @@ const parentHash = '1ffe0a08e0e35172d1ff26f43887906e230f7bb145cb4e42e8aa4bf4cf81
 if (hash(parentBytes) !== parentHash) throw Error('Parent evidence identity changed');
 const parent = JSON.parse(gunzipSync(parentBytes));
 const mode=process.argv[2];
-if(process.argv.length>3||![undefined,'--view-sweep','--terrain-counters','--primary-parent','--primary-root-audit'].includes(mode))throw Error('Unknown Rocket evidence mode');
-const viewSweep=mode==='--view-sweep',counters=mode==='--terrain-counters',primary=mode==='--primary-parent',rootAudit=mode==='--primary-root-audit';
+if(process.argv.length>3||![undefined,'--view-sweep','--terrain-counters','--primary-parent','--primary-root-audit','--root-continuation','--root-residual'].includes(mode))throw Error('Unknown Rocket evidence mode');
+const viewSweep=mode==='--view-sweep',counters=mode==='--terrain-counters',primary=mode==='--primary-parent',rootAudit=mode==='--primary-root-audit',continuation=mode==='--root-continuation',residual=mode==='--root-residual';
 const archive = {schema: 1, parent: {path: parentPath, sha256: parentHash}, runs: {}, blobs: {},
-  promotion: {approved: false, reason: viewSweep||counters||primary||rootAudit?'Attribution/candidate qualification only; browser 3 FPS unresolved'
+  promotion: {approved: false, reason: viewSweep||counters||primary||rootAudit||continuation||residual?'Attribution/candidate qualification only; browser 3 FPS unresolved'
     :'Both paired candidates fail a full-frame P95 gate; browser 3 FPS unresolved'}};
 function retain(bytes) {
   const key = hash(bytes);
@@ -28,7 +28,12 @@ function walk(root, prefix = '') {
   });
 }
 const reference=['reference','rocket-view-sweep-20261111','77463a9be'];
-const runs = rootAudit ? [['initial','rocket-primary-root-audit-owned-20261111','0fe1cc2d2'],['reference','rocket-primary-root-reference-20261111','0fe1cc2d2']]
+const runs = residual ? [['authenticated','relief-root-continuation-residual-authenticated-20261111','ab2e71484']] : continuation ? [
+  ['layoutFailure','relief-root-continuation-20261111',null],
+  ['firstBitFailure','relief-root-continuation-bound-20261111','ab2e71484'],
+  ['complete','relief-root-continuation-complete-evidence-20261111','ab2e71484'],
+  ['residual','relief-root-continuation-residual-20261111','ab2e71484'],
+] : rootAudit ? [['initial','rocket-primary-root-audit-owned-20261111','0fe1cc2d2'],['reference','rocket-primary-root-reference-20261111','0fe1cc2d2']]
   : counters ? [reference,['instrumented','rocket-terrain-counters-20261111','a6a4c2c6e']]
   : primary ? [reference,['paired','rocket-primary-parent-paired-20261111','0fe1cc2d2']]
   : viewSweep ? [reference] : [
@@ -38,13 +43,18 @@ const runs = rootAudit ? [['initial','rocket-primary-root-audit-owned-20261111',
 ];
 for (const [name, folder, revision] of runs) {
   const root = resolve('.air-agents', folder);
-  const provenance = JSON.parse(readFileSync(join(root, 'probe/source-provenance.json')));
-  const fullRevision = execFileSync('git', ['-C', provenance.sourceRoot, 'rev-parse', revision], {encoding: 'utf8'}).trim();
+  const provenance = revision===null ? null : JSON.parse(readFileSync(join(root, 'probe/source-provenance.json')));
+  const fullRevision = provenance ? execFileSync('git', ['-C', provenance.sourceRoot, 'rev-parse', revision], {encoding: 'utf8'}).trim() : null;
   const run = {revision: fullRevision, files: {}, sources: {}};
   for (const file of walk(root).filter(path => !path.endsWith('.rgba'))) {
     run.files[file] = retain(readFileSync(join(root, file)));
   }
-  for (const source of provenance.files) {
+  if (!provenance) {
+    const owner=JSON.parse(readFileSync(join(root,'owner.json')));
+    if(owner.passed!==false||owner.code!==1)throw Error('Only the retained pre-provenance setup failure may omit sources');
+    run.setupFailure=true;
+  }
+  for (const source of provenance?.files??[]) {
     let bytes = readFileSync(source.path);
     if (hash(bytes) !== source.sha256) {
       const historical = execFileSync('git', ['-C', provenance.sourceRoot, 'show', `${fullRevision}:${source.relativePath}`], {maxBuffer: 16 * 1024 * 1024});
@@ -56,7 +66,7 @@ for (const [name, folder, revision] of runs) {
   }
   archive.runs[name] = run;
 }
-const out = resolve('docs/evidence',rootAudit?'rocket-primary-root-audit-20261111':counters?'rocket-terrain-counters-20261111':primary?'rocket-primary-parent-paired-20261111':viewSweep?'rocket-view-sweep-20261111':'rocket-paired-query-20261111');
+const out = resolve('docs/evidence',residual?'relief-root-residual-authenticated-20261111':continuation?'relief-root-continuation-20261111':rootAudit?'rocket-primary-root-audit-20261111':counters?'rocket-terrain-counters-20261111':primary?'rocket-primary-parent-paired-20261111':viewSweep?'rocket-view-sweep-20261111':'rocket-paired-query-20261111');
 mkdirSync(out, {recursive: true});
 const packed = gzipSync(Buffer.from(JSON.stringify(archive)), {level: 9});
 writeFileSync(join(out, 'captures.json.gz'), packed, {flag:'wx'});

@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Root continuation QA: ../../docs/relief-root-continuation-2026-11-11.md.
+Authenticated raw state/residual checks include t==0, require hit witnesses and
+reject unwritten outputs. ResidualPASS does not erase failed distance/image gate.
+Keep old uncomputed parent-reference count separate from actual equality; future
+harness checks both variants.11testsPASS inclNaga; browser3FPS stillOPEN.
+
 Primary counter/reference evidence: ../../docs/rocket-primary-budget-2026-11-11.md.
 UV.zw diagnostic counts preserve actual images but change shader cost; normal
 RHI/view performance verifiers reject them. Fixed ABBAAB primary candidate gains

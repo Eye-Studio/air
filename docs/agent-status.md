@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Latest Root Continuation Candidate
+
+PROGRESS, not released. See docs/relief-root-continuation-2026-11-11.md.
+Shared96B begin/advance/save WGSL preserves canonical root source, explicit
+PENDING != MISS, bounded1024steps/call and epoch/view/retry state. Actual GPU
+strip10240rays: both variants finish7168hits/3072misses, including4oldcandidate
+misses; mixed chunks byte-identical. Exact-distance gate still FAILS (1419old
+roots differ); cause/earliest root OPEN. Independent authenticated residual GPU
+owner9156 terminal0: all7168hits/variant within unchanged tolerance. NOT image,
+performance or production queue acceptance. Historical parent referenceBitDiff0
+was uncomputed; successor harness checks both.11tests/NagaPASS, zero skips.
+Independent reviewer closed; fixes zero-distance/no-hit and origin authentication
+in residual QA. All5ownedGPUjobs terminal; failed attempts archived unchanged.
+No ordinary RHI/native activation/deployment. Public/LAN stays9d1f8d7a0, goal
+3FPS OPEN. NEXT root semantics/retry witness then pinned-resource tail integration,
+actual image/cost gates. Do not repeat unchanged profiling or touch user tabs.
+
 ## Latest Primary Root Discovery
 
 PROGRESS. See docs/rocket-primary-budget-2026-11-11.md. Mainfd0506c44 is docs-only;
