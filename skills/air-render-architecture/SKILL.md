@@ -20,6 +20,9 @@ Follow-up GPU workload (AIR_RELIEF_WAVEFRONT=1 tools/relief-split-gpu.mjs):
 packReliefWavefront encloses endpoints in F32; bind ranges limit runtime arrays
 to active count. Actual273rays exhaust34944queries/19batches, allUNKNOWN on
 RTX3060Ti, therefore REJECTED, not runtime integration. See handoff/evidence ZIP.
+Cell tightening also rejected: docs/relief-wavefront-diagnosis-2026-11-12.md.
+Same FIFO CPU replay succeeds; GPU coordinate/enclosure inflation remains.
+Instrument intermediate reasons before altering error reserves or queue policy.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

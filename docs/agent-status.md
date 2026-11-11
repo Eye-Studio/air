@@ -25,6 +25,12 @@ Report/rays/final/owner: evidence/relief-wavefront-gpu-20261112.zip. Raw GPU
 inputs/work/timestamps retained .air-agents/relief-wavefront-gpu-20261112/probe.
 Next diagnose interval UNKNOWN/repeated work and use cheaper spatial hierarchy;
 do not promote naive breadth-first split or repeat this unchanged workload.
+Cell-tightening GPU17984 terminal0 alsoREJECTED: same34944queries/all273UNKNOWN,
+162.071ms summedGPU;9575reference samples enclosed,notcontinuousproof.25tests.
+Popper read-only replay SAMEFIFO CPU273clear/12237queries: scheduling notcause.
+Parent bounds inflate e.g.14.29mGPU vs3.43mCPU. NEXTinstrument savedwitness
+coordinates/rectangles/fineweights/compose reasons before changing reserves.
+See relief-wavefront-diagnosis-2026-11-12.md; do not rerun unchanged candidates.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.
