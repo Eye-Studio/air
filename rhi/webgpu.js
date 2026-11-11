@@ -1210,6 +1210,14 @@ async function createWebGPURHI(canvas, {
           reason: gpuTimer ? null : gpuTimingReason,
         });
       },
+      getEncodedViewUniforms() {
+        if (disposed || !(uniformData[0] > 0 && uniformData[1] > 0)) return null;
+        // An explicit diagnostic read only: no per-frame capture or GPU readback.
+        // Integer bit patterns retain NaNs and signed zero in a JSON report.
+        return { format: 'cpu-f32-u32/v1', scope: 'last view CPU staging, not GPU completion',
+          wordCount: uniformData.length,
+          words: Array.from(new Uint32Array(uniformData.buffer, uniformData.byteOffset, uniformData.length)) };
+      },
       getPrimaryHitSnapshot() {
         if (disposed || encoder) return Promise.reject(Error('Primary snapshot requires an open idle renderer'));
         if (!primaryReadback) return Promise.reject(Error('Primary hit diagnostics are disabled'));

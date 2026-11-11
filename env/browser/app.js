@@ -143,6 +143,31 @@ let rhiCreationPromise = null;
 let sceneClosed = false;
 let bootPromise = null;
 const sceneLifetime = new AbortController();
+const diagnosticsButton = document.getElementById('downloadSceneDiagnostics');
+if (diagnosticsButton && window.EngineSceneDiagnostics?.bind) {
+  window.EngineSceneDiagnostics.bind({
+    button: diagnosticsButton,
+    status: document.getElementById('sceneDiagnosticsStatus'),
+    signal: sceneLifetime.signal,
+    capture: () => ({
+      scene: rocketMission ? 'rocket' : ACTIVE_SCENE,
+      rendererPending: !!rhiCreationPromise,
+      encodedView: rhi?.getEncodedViewUniforms?.() ?? null,
+      renderer: {
+        core: rhi?.getCoreCompilationStatus?.() ?? null,
+        reflections: rhi?.getReflectionCompilationStatus?.() ?? null,
+        reliefSource: rhi?.getReliefSourceStatus?.() ?? null,
+        gpuTiming: rhi?.getFrameGpuTimingStatus?.() ?? null,
+      },
+      uiControls: window.EngineSettingsRegistry.readInitialState({}),
+      framePerformance: window.EngineFramePerf?.snapshotActive(document) ?? null,
+      assets: Array.from(document.scripts).map(script => {
+        const path = new URL(script.src || document.baseURI, document.baseURI).pathname;
+        return /\/(?:app\.[a-f0-9]+|character\.[a-f0-9]+)\.js$/.test(path) ? path : null;
+      }).filter(Boolean),
+    }),
+  });
+}
 function listenScene(target, type, listener, options) {
   if (sceneClosed) return;
   const flags = typeof options === 'boolean' ? { capture: options } : options;
