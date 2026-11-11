@@ -3,29 +3,29 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: [loopfullRHI](local-visibility-loop-rhi-2026-11-12.md)
-17580terminal0/29.912s,48RGBA+48finiteHDRexact/94800tri/twoposes/168released.
-CostFAIL4states:0pose1 steadyP95+8.11%,2pose0/1 inclusive/warmmax,
-2.5pose0 steadyP95+6.78%+inclusive/warmmax. Allmedianspass. OFF/no unchanged
-retry or deploy. Archived088f615/13794678B includes setup5068missingIIFE.
-NEXT discriminate local Direct/Specular substage vsunchangedtransport/queuepeaks.
-No ownedGPUjobremains. [Seedcompile](local-visibility-loop-2026-11-12.md):
-Direct95.398->37.689s,Specular102.868->36.857s APIwalls,18exactcases/family;
-archivesa28eaa0c/84752fb4. NOT coldstartup/FPS/terrainacceptance.
+Previous continuation made progress: [support boundary](point-support-boundary-2026-11-12.md)
+OFF:9460terminal0/.608s, no ownedGPUjobremains.
+975actualGPUsamples/39contexts/4released; archived69cf5e9/46301B,23tests.
+CPUqueries34944->18803at128cap; all273UNKNOWN,only283atan2zero-domain leaves,
+NO budgetexhaustion. NEXT explicit portable zero/subnormal-angle shader graph;
+WGSL20261106normal-y limit means do NOT justdropguard/declareclear.
 
-[Affine model](affine-relief-envelope-2026-11-12.md) OFF:12305retainedRTXaltitudes
-enclosed/2457narrower; signedheightcomposition9575fields/577newcontexts.35tests,
-defaults exact;273raysstillUNKNOWN/34944queries. NEXTcamera supportcrossing and
-atan2zero domains, notcapincrease. Common-t/error cross term+explicitFTZ retained.
+[LoopfullRHI](local-visibility-loop-rhi-2026-11-12.md):17580terminal0/29.912s,
+48RGBA+48finiteHDRexact/94800tri/twoposes/168released. CostFAIL4states,allmedians
+pass. OFF/no unchangedretry/deploy. Archived088f615/13794678B includes setup5068.
+Secondarynext: discriminate localstage vsunchangedtransport/queuepeaks.
+[Seedcompile](local-visibility-loop-2026-11-12.md):Direct95.398->37.689s,
+Specular102.868->36.857s APIwalls,18exactcases/family,archivesa28eaa0c/84752fb4.
+NOT coldstartup/FPS/terrainacceptance.
+[Affine model](affine-relief-envelope-2026-11-12.md):12305RTXaltitudes enclosed/
+2457narrower; combined9575fields/577newcontexts; defaultsunchanged,CPUopt-in only.
 [Opaque model](opaque-actor-envelope-2026-11-11.md):821opaque/304newbounds,OFF.
 [Compile diagnosis](local-light-compile-closure-2026-11-11.md):priorDirect141s/
 Specular154s vs16msmodule; callsiteexpansion inference, not compilerphaseproof.
 
 [Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
-terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median
-2.654208->1.720320ms, P95 3.153920->1.761280ms; all273results/128Brecords exact.
-Archive600344B/4814f8fb pins both outcomes. Query input hashes absent inrun;
-future metadata fixed, historical driver5687a798 retained. No unchanged retries.
+costFAIL; query12152 median2.654->1.720ms/P953.154->1.761ms,273records exact.
+Archive4814f8fb; missinginruninputhashes/futurefix/historical5687driver documented.
 [FullRHI](point-pair-full-rhi-2026-11-11.md):28308 terminal0/820.757s,9pipelines,
 144RGBA+144HDRexact;12steady median/P95 gains,horizon89.457->41.353ms.
 OverallFAIL:Sun10ground canonicalspread6.63%,Sun0sky13.03/7.59%,Sun0ground

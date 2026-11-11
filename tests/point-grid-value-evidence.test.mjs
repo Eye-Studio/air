@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {verifyPointGridValues} from '../tools/point-grid-value-evidence.mjs';
 import {boundPointRayCoordinates} from '../engine/world/point-ray-coordinate-envelope.mjs';
@@ -17,7 +18,10 @@ test('archived RTX point-grid samples enclose actual bilinear heights and smooth
   assert.equal(evidence.manifest.sha256,'b3caaebc920f8c165d35c4914ba5ecc841f6f69ee99fcb70786ca3ae9af70347');
   assert.equal(source.manifest.sha256,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');
   assert.deepEqual(verifyPointGridValues(read,options),evidence.manifest.result);
-  for(const name of ['point-grid-value-envelope.mjs','point-ray-coordinate-envelope.mjs',
+  // Original GPU capture predates the explicit support-crossing option.
+  assert.equal(createHash('sha256').update(read('probe/point-grid-value-envelope.mjs')).digest('hex'),
+    'b436a491f72e551a79b8a346deecb978b55ab1401c11ec7c0e170ef9887e18b3');
+  for(const name of ['point-ray-coordinate-envelope.mjs',
     'f32-coordinate-interval.mjs','height-envelope.mjs','height-f32-envelope.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
 });

@@ -29,13 +29,16 @@ function axisWeight(coordinate, last, blendCells) {
  * Requires dimensions 3..1025, clamped nonperiodic grids, and blendCells <=
  * min(width-1,height-1)/2, matching point-field producer policy. Rectangle
  * certification is checked against coordinate floors plus bilinear neighbors.
- * Support crossings remain UNKNOWN: do not mix absent height zero into a
- * naive height union. Weight output is never clamped after its polynomial.
+ * Support crossings default to UNKNOWN. Explicit supportCrossings unions the
+ * sampler's outside (height=weight=0) with clipped inside sampler outputs only;
+ * this is not a bound on the final blended height or a ray miss. Weight output
+ * is never clamped after its polynomial.
  * Two conservative 64-event mix bounds enclose row and row-mix arithmetic;
  * if either intermediate leaves the scalar model's physical domain, fail closed.
  * This is not a geographic, whole-WGSL, visibility or runtime certificate.
  */
-export function boundPointGridValues({grid, coordinates, blendCells} = {}) {
+export function boundPointGridValues({grid, coordinates, blendCells, supportCrossings = false} = {}) {
+  if (typeof supportCrossings !== 'boolean') throw TypeError('Support crossing policy must be boolean');
   if (!grid || !Object.isFrozen(grid) || typeof grid.query !== 'function'
     || ![grid.width, grid.height].every(n => Number.isSafeInteger(n) && n >= 3 && n <= 1025)
     || grid.periodicX !== false || !Object.isFrozen(grid.global) || !finiteBounds(grid.global)
@@ -55,17 +58,29 @@ export function boundPointGridValues({grid, coordinates, blendCells} = {}) {
     if (x.max < 0 || x.min > lastX || y.max < 0 || y.min > lastY)
       return Object.freeze({status: 'bounded', height: zero, weight: zero,
         compositionAdmissible: true, nodesVisited: 0, gpuCertified: false});
-    if (x.min < 0 || x.max > lastX || y.min < 0 || y.max > lastY)
+    const crossing = x.min < 0 || x.max > lastX || y.min < 0 || y.max > lastY;
+    if (crossing && !supportCrossings)
       return unknown('Coordinate envelope crosses point-grid support boundary');
-    const raw = grid.query(expected);
+    const insideX = crossing ? f.interval(Math.max(0, x.min), Math.min(lastX, x.max)) : x;
+    const insideY = crossing ? f.interval(Math.max(0, y.min), Math.min(lastY, y.max)) : y;
+    const rectangle = crossing ? {
+      x0: Math.floor(insideX.min), y0: Math.floor(insideY.min),
+      x1: Math.min(grid.width, Math.floor(insideX.max) + 2),
+      y1: Math.min(grid.height, Math.floor(insideY.max) + 2),
+    } : expected;
+    const raw = grid.query(rectangle);
     if (!physical(raw) || !Number.isSafeInteger(raw.nodesVisited) || raw.nodesVisited < 1
       || raw.min < grid.global.min || raw.max > grid.global.max)
       return unknown('Unsupported queried height domain or grid result');
-    const row = mixBounds(raw), height = mixBounds(row);
+    const row = mixBounds(raw); let height = mixBounds(row);
     if (!physical(height)) return unknown('Bilinear arithmetic envelope exceeds physical height model');
-    const wx = axisWeight(x, lastX, blendCells), wy = axisWeight(y, lastY, blendCells);
+    const wx = axisWeight(insideX, lastX, blendCells), wy = axisWeight(insideY, lastY, blendCells);
     // Constant endpoint products are exact in the captured polynomial graph.
-    const weight = wx === zero || wy === zero ? zero : wx === one && wy === one ? one : f.mul(wx, wy);
+    let weight = wx === zero || wy === zero ? zero : wx === one && wy === one ? one : f.mul(wx, wy);
+    if (crossing) {
+      height = f.interval(Math.min(0, height.min), Math.max(0, height.max));
+      weight = f.interval(Math.min(0, weight.min), Math.max(0, weight.max));
+    }
     return Object.freeze({status: 'bounded', height, weight,
       compositionAdmissible: weight.min >= 0 && weight.max <= 1,
       nodesVisited: raw.nodesVisited, gpuCertified: false});

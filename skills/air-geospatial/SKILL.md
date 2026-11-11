@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point sampling support: ../../docs/point-support-boundary-2026-11-12.md.
+Opt-in supportCrossings models actual outside0 AND insidebilinear outputs, not
+clamped geographic coordinates or emptyterrain. Originalrectcert must precede
+clipping; exactedgeheight nonzero/weight0. Actual975GPUcontrols; CPUqueries down
+to18803with283atan2zero-domain leaves/all273UNKNOWN. No dataLOD/capcut/missclaim.
+
 Opaque point-pair candidate: ../../docs/point-pair-parent-elision-2026-11-11.md.
 The new opt-in builder skips finite parent/camera work only at exact actor weight
 one, where the camera mask is zero. RTX query replay: 35.19% median reduction,

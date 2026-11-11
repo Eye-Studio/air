@@ -85,3 +85,73 @@ test('copied grid and frozen results cannot be altered by caller mutation or lat
   assert.equal(JSON.stringify(r),snapshot);assert.ok(Object.isFrozen(r));assert.ok(Object.isFrozen(r.height));assert.ok(Object.isFrozen(r.weight));
   assert.throws(()=>{r.height.min=-9999;},TypeError);
 });
+
+test('opt-in all four edge and corner crossings enclose inside F32 samples and outside zero',()=>{
+  const rects=[[-1,2,2,4],[6,2,9,4],[2,-1,6,2],[2,4,6,7],
+    [-1,-1,2,2],[6,-1,9,2],[-1,4,2,7],[6,4,9,7]];
+  for(const sign of [-1,1]) {
+    const data=Float32Array.from({length:9*7},(_,i)=>sign*(100+i*3));
+    const grid=buildHeightEnvelope({data,width:9,height:7});
+    for(const rect of rects) {
+      const c=coordinates(...rect),args={grid,coordinates:c,blendCells:2};
+      const legacy=bound(args);
+      assert.equal(legacy.status,'unknown');assert.deepEqual(bound({...args,supportCrossings:false}),legacy);
+      const r=bound({...args,supportCrossings:true});assert.equal(r.status,'bounded');
+      inside(r.height,0);inside(r.weight,0);assert.ok(r.nodesVisited>0);
+      for(let ix=0;ix<=12;ix++)for(let iy=0;iy<=12;iy++) {
+        const x=R(rect[0]+(rect[2]-rect[0])*ix/12),y=R(rect[1]+(rect[3]-rect[1])*iy/12);
+        const [h,w]=sample(data,9,7,x,y,2);inside(r.height,h);inside(r.weight,w);
+      }
+      assert.equal(r.compositionAdmissible,r.weight.min>=0&&r.weight.max<=1);
+      assert.equal(r.gpuCertified,false);
+      assert.ok(sign>0?r.height.max>100:r.height.min<-100);
+    }
+  }
+});
+
+test('crossing queries only clipped in-support neighbors after original rectangle certification',()=>{
+  const {grid}=fixture(),queries=[];
+  const observed=Object.freeze({...grid,query(rect){queries.push({...rect});return grid.query(rect);}});
+  for(const [c,expected] of [
+    [coordinates(-1,2,1,4),{x0:0,y0:2,x1:3,y1:6}],
+    [coordinates(7,5,9,7),{x0:7,y0:5,x1:9,y1:7}],
+    [coordinates(-1,-1,0,0),{x0:0,y0:0,x1:2,y1:2}],
+    [coordinates(8,6,9,7),{x0:8,y0:6,x1:9,y1:7}],
+  ]) {
+    assert.equal(bound({grid:observed,coordinates:c,blendCells:2,supportCrossings:true}).status,'bounded');
+    assert.deepEqual(queries.at(-1),expected);
+  }
+  const count=queries.length;
+  for(const key of ['x0','x1','y0','y1']) {
+    const c=coordinates(-1,2,1,4);c.texels[key]++;
+    const r=bound({grid:observed,coordinates:c,blendCells:2,supportCrossings:true});
+    assert.equal(r.status,'unknown');assert.equal(r.height,undefined);assert.equal(r.weight,undefined);
+  }
+  assert.equal(queries.length,count);
+});
+
+test('opt-in preserves plateau/default results, wide signed weights and immutable snapshots',()=>{
+  const {grid,data}=fixture();
+  for(const c of [coordinates(3,3),coordinates(1.9,3,2,3),coordinates(-3,1,-1,2),{status:'unknown'}])
+    assert.deepEqual(bound({grid,coordinates:c,blendCells:2,supportCrossings:true}),bound({grid,coordinates:c,blendCells:2}));
+  const c=coordinates(-1,2,3,4),r=bound({grid,coordinates:c,blendCells:2,supportCrossings:true});
+  assert.equal(r.status,'bounded');inside(r.weight,1);
+  assert.ok(r.weight.min<0);assert.ok(r.weight.max>1);assert.equal(r.compositionAdmissible,false);
+  const saved=JSON.stringify(r);data.fill(9999);c.x.max=0;c.texels.x1=2;
+  bound({grid,coordinates:coordinates(3,3),blendCells:2,supportCrossings:true});
+  assert.equal(JSON.stringify(r),saved);
+  assert.ok(Object.isFrozen(r)&&Object.isFrozen(r.height)&&Object.isFrozen(r.weight));
+  assert.throws(()=>{r.weight.max=1;},TypeError);
+});
+
+test('crossing policy rejects invalid options and fails closed for invalid sampled domains',()=>{
+  const {grid}=fixture(),c=coordinates(-1,0,1,2);
+  for(const supportCrossings of [0,1,null,'true',{},[]])
+    assert.throws(()=>bound({grid,coordinates:c,blendCells:2,supportCrossings}),TypeError);
+  for(const value of [13000,12000,-12000]) {
+    const g=buildHeightEnvelope({data:new Float32Array(9).fill(value),width:3,height:3});
+    const r=bound({grid:g,coordinates:c,blendCells:1,supportCrossings:true});
+    assert.equal(r.status,'unknown');assert.equal(r.height,undefined);assert.equal(r.weight,undefined);
+  }
+  assert.equal(bound({grid,coordinates:c,blendCells:2**-149,supportCrossings:true}).status,'unknown');
+});

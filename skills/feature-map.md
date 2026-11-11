@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Point supportcrossing: boundPointGridValues option supportCrossings=true opt-in
+clips only after originalrectcertificate; unions insideheight/weight withoutside0,
+no clamp/naivefinalheight shortcut. ComposedpointSupportPolicy preservesfalse
+default. docs/point-support-boundary-2026-11-12.md. ActualGPU9460:975samples,
+39contexts/realactorcamera+negativegrid,4buffers/0errors. Archived69cf5e9/46301B.
+23tests; CPU273raysUNKNOWN but34944->18803queries/no budgetexhaustion.283atan2
+zero-domain leaves remain; WGSL normal-y limitation forbids silently removing
+guard. Next explicit portable zero-angle shader graph. No frame/FPS/defaultclaim.
+
 Affine segment model: engine/world/affine-ray-vertical-envelope.mjs;
 radial/composed affineVertical optionfalse bydefault, sharedt retained with
 16/32event+explicitFTZ/cross-term reserves. ComposedheightPolynomial also opt-in,

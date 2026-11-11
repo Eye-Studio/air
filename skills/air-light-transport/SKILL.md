@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Supportcrossing model: ../../docs/point-support-boundary-2026-11-12.md.
+point-grid-value-envelope supportCrossings=false default; certifyoriginalrect,
+clipinsidebilinearneighbors, unionBOTHheight/weight withoutside0; negativeheight/
+overshoot retained. Exactedgeheight is NONzero evenweight0. Composed opt-in only.
+ActualGPU975samples/39contexts/4released; archived69cf5e9/46301B,23tests.
+273CPU raysstillUNKNOWN; query34944->18803,no budgetexhaustion,283atan2zero gaps.
+WGSL20261106 finiteULPatan2 requires normalfinitey; do NOTdropguard to claimclear.
+Next explicitly bounded zero/subnormal-angle sourcepolicy+GPUcontrols. NotFPSfix.
+
 Affine ray bounds: ../../docs/affine-relief-envelope-2026-11-12.md. New CPU
 affine-ray-vertical-envelope retains common t before boxification. Include
 rho*(D+E), notrho*D; construction16/dot32events, explicitdirection*time and

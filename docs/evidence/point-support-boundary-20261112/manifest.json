@@ -1,0 +1,15 @@
+{
+  "bytes": 46301,
+  "sha256": "d69cf5e98b1d05ab8e0a53590f396946f52c96a49ec180f89e0f8461f2f10e9b",
+  "parents": [],
+  "result": {
+    "samples": 975,
+    "contexts": 39,
+    "outside": 435,
+    "inside": 540,
+    "edge": 270,
+    "negative": 180,
+    "resourcesDestroyed": 4,
+    "scope": "Actual sampler-boundary coverage only; no coordinate projection, complete field/ray, frame performance or application activation"
+  }
+}

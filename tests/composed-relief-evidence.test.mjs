@@ -22,8 +22,10 @@ test('actual RTX full field and all sampled components satisfy the composed segm
     '7dada059d85e093aa2cfb674f317162da689f2bcfa2e960fa6a77d7f4bbbf253');
   assert.equal(createHash('sha256').update(read('probe/radial-altitude-envelope.mjs')).digest('hex'),
     'dd1ca24359e49486655c29dcf021ebb8f4e92649701b1ec9e347fe9d7415ad15');
+  assert.equal(createHash('sha256').update(read('probe/point-grid-value-envelope.mjs')).digest('hex'),
+    'b436a491f72e551a79b8a346deecb978b55ab1401c11ec7c0e170ef9887e18b3');
   for(const name of ['planet-height-envelope.mjs','parent-grid-height-envelope.mjs','parent-ray-coordinate-envelope.mjs',
-    'point-grid-value-envelope.mjs','point-ray-coordinate-envelope.mjs','point-actor-mask-envelope.mjs','height-f32-envelope.mjs','height-envelope.mjs','f32-coordinate-interval.mjs'])
+    'point-ray-coordinate-envelope.mjs','point-actor-mask-envelope.mjs','height-f32-envelope.mjs','height-envelope.mjs','f32-coordinate-interval.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
   for(const name of ['composed-relief-probe.mjs','composed-relief-gpu.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../tools/'+name,import.meta.url))));
