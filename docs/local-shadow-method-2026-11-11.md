@@ -58,3 +58,50 @@ by archived correctness data. Water has NO successful canonical execution
 capture yet. For any necessary fresh baseline, retain its outputs immediately
 after canonical compilation instead of losing them if a later variant stalls.
 Actual source/profile/render/host/native gates remain required before shipping.
+
+## Frozen Archived-Reference Probe
+
+AIR_LOCAL_SHADOW_METHOD=3 in the existing compilation owner requires dry
+execution. It compiles exactly ONE specialized COMBINED specularLighting shader,
+without extra dispatches or compiling the old generic shader again. Reference
+is immutable actual GPU owner16016 archivef312ec65 with pinnedb30d4b32 parent.
+It is explicitly marked ARCHIVED, not newly executed or a matched cost baseline.
+
+Reference adapter authenticates exact original WGSL, production contracts,
+384B scratch layouts and seed, sphere/line bytes, zero-packet lengths/bits and
+all496uniform bytes. Only the eight existing method3 controls are supported;
+sampled/hard/2.5 cannot reuse them. Candidate/reference COMPLETE scratch must
+be byte-exact and finite, inactive records untouched, positive clear/blocked
+headlamp+line witnesses retained. No threshold or sample retuning. Actual live
+candidate compilation time is an observation, not cold-cache/population FPS.
+Six fixture/authentication/negative-control tests passed before the run;
+complete combined analytic WGSL also passed Naga. No user browser mutation.
+
+## Analytic Combined GPU Result
+
+Owner13276 TERMINAL0/8423.6532ms, no deadline/validation/device errors.
+Exactly one78034B shader0b1d1136e4bc22297caf76e30333d645e0df1a6f2db76d991352d4744ccba65b
+compiled: module17.5679ms, pipeline6013.3946ms. No extra render dispatch and
+NO generic canonical pipeline was compiled/submitted in this run. Earlier
+generic100.624s is historical context, not a paired/cold-cache speedup estimate.
+
+All8 analytic complete64record scratch outputs were byte-exact against the
+authenticated previous GPU reference. Independent verifier reconstructs the
+specialized source from authenticated original WGSL plus captured specializer,
+checks inputs/layouts/uniforms and both light/shadow witnesses, and verifies
+inactive/non-color/emissive/miss/unshaded behavior. All28 resources destroyed.
+No sampled/hard/2.5, wet/Direct, real mesh/terrain occlusion, full-scene image,
+whole-frame cost, native/Metal/mobile or end-to-end startup acceptance follows.
+
+Archive56257B SHA-256
+`9e3826abc0be5c49d0ec2cc884b6e0a3d11ad3d0f32f9209fcafb1bc7740fc09`
+retains actual output/source/module/timing records and explicit archived-reference
+identity through pinned b30d4b32/f312ec65 parents. Five focused authentication/
+negative-control/raw-evidence tests PASS. Do not rerun this completed dry proof
+unchanged. Default engine/runtime behavior is STILL unchanged, no deployment.
+
+Next integrate the source choice into actual shared shader/pipeline ownership
+with mandatory per-frame F32 bucket matching and safe asynchronous setting
+changes, then verify Direct/wet and full-RHI scene cost/images before activation.
+Prefer combined specialization here over extra emitter dispatches: the accepted
+probe demonstrates a same-dispatch source alternative, not need for more passes.

@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "parents": [
+    {
+      "archive": "../local-emitter-compile-20261111/capture.json.gz",
+      "sha256": "b30d4b32a9053311c0f7d8048e3f255300ee457364c6f2fc9ada6fb27a91e8c0",
+      "bytes": 143838
+    },
+    {
+      "archive": "../local-emitter-execution-20261111/capture.json.gz",
+      "sha256": "f312ec6544eb02944db3b914a84825f49d83c8315b183ac78c0ee4be41c5a680",
+      "bytes": 22068
+    }
+  ],
+  "bytes": 56257,
+  "sha256": "9e3826abc0be5c49d0ec2cc884b6e0a3d11ad3d0f32f9209fcafb1bc7740fc09"
+}

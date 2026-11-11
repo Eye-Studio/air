@@ -8,8 +8,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Method specialization: `../../docs/local-shadow-method-2026-11-11.md`.
 Explicit de60e1674 candidate only, no registration. Fold selected canonical
 headlamp/line method branches and prune; F32 bucket matching is mandatory at
-host activation (exact2.5 differs between headlamp and line).11CPU/20Naga PASS,
-GPU unqualified. Generic wet split owner6444 timed out600s, NO wet execution;
+host activation (exact2.5 differs between headlamp and line).11CPU/20Naga PASS.
+Actual dry combined analytic owner13276 compiled one source in6.013s,8complete
+64record outputs byte-exact vs authenticated archived GPU reference;28resources
+destroyed. Not paired/cold-cache timing or full-frame/default activation proof.
+Generic wet split owner6444 timed out600s, NO wet execution;
 canonical425.8s/headlamp54s, lineunfinished. Preserve failure/no unchanged retry.
 
 Local emitter split: `../../docs/local-emitter-stage-split-2026-11-11.md`.

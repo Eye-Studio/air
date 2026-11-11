@@ -2,7 +2,10 @@
 
 Latest method specialization: docs/local-shadow-method-2026-11-11.md.
 Isolatedde60e1674 local-shadow-method.js folds only selected method branches,
-F32 cache buckets preserve exact2.5 asymmetry.11newCPU/20Naga PASS, GPU pending.
+F32 cache buckets preserve exact2.5 asymmetry.11newCPU/20Naga PASS. GPU13276
+one COMBINED source6.013s/8exact64record dry analytic outputs vs authenticated
+archived reference, archive56257B/9e3826ab. No extra passes/default activation;
+Direct/wet/host setting lifecycle/fullRHI/native gates OPEN.
 Generic wet local-split owner6444 FAILED600second deadline before execution;
 docs/evidence/local-emitter-wet-timeout-20261111 pins raw failure3209c209.
 Do not repeat unchanged or mistake dry kernel parity for wet acceptance.

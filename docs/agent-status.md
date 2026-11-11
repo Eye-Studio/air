@@ -6,7 +6,14 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-GPU session88073 TERMINAL1/owner6444 at600.341s at
+No owned GPU/test/build/worker jobs. Latest owner13276 TERMINAL0/8.424s at
+`.air-agents/local-shadow-method-analytic-gpu-20261111`: exactly ONE combined
+analytic shader compiled in6.013s (+.018s module). All8complete64record outputs
+byte-exact vs authenticated archived16016 reference; no new generic execution
+or matched timing baseline.28resources destroyed. Independent raw/source/input
+verification PASS; archive56257B/9e3826ab. No extra dispatches/default activation.
+
+Prior GPU session88073 TERMINAL1/owner6444 at600.341s at
 `.air-agents/local-emitter-wet-execution-gpu-20261111`: primaryWater full-source
 1024B,64parents/up to4leaves. Canonical425.826s, base completed, headlamp53.958s,
 line unfinished when600s deadline expired. NO execution outputs/wet parity.
@@ -40,12 +47,13 @@ cost. Do not repeat completed dry capture unchanged. Details:
 New source candidate de60e1674 in `.air-agents/local-shadow-method-20261111`:
 explicit EngineLocalShadowMethod folds exact selected local method branches,
 Math.fround buckets (exact2.5 headlampanalytic/line3sample). No registration or
-default change. Kuhn completed/CLOSED.11newCPUtests/20Nagamodules PASS; NO GPU
-yet. Analytic line73..76KB ->32KB. See local-shadow-method-2026-11-11.md.
-Next probe specialize COMBINED local shader too (no additional dispatches),
-using strict immutable dry archived reference for correctness only, not claiming
-new canonical execution/performance. Wet reference nonexistent. Retain any
-fresh baseline outputs immediately before compiling later alternatives.
+default change. Kuhn completed/CLOSED.11newCPUtests/20Nagamodules PASS; combined
+GPU proof above now PASS for dry method3 only. Analytic line73..76KB ->32KB;
+combined78KB. See local-shadow-method-2026-11-11.md. Next actual shared pipeline
+ownership/source selection with mandatory F32 bucket match and safe setting
+changes, then Direct/wet/fullRHI images/cost before activation. No extra passes
+needed for this candidate. Wet reference nonexistent. Retain fresh baseline
+outputs immediately before later alternatives; no unchanged dry GPU retry.
 
 ## Startup Diagnosis
 

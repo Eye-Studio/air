@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Archived-reference method probe: ../../docs/local-shadow-method-2026-11-11.md.
+Owner13276 actual one-pipeline6.013s plus8exact64record outputs; prior canonical
+reference owner16016, NOT newly submitted or a matched cost baseline. Authenticate
+source/layout/seed/geometry/ALLuniform bytes; reject method/packet changes. Scope
+dry analytic only; do not infer wholeFPS/native/wet or rerun completed proof.
+
 Exact-zero camera qualification: `../../docs/sky-camera-zero-protocol-2026-11-11.md`.
 Inclusive owner26008 retained all transition frames and phase-matched first HDR
 replays; images exact but warm maxima/P95/comparability failed. Candidate OFF.

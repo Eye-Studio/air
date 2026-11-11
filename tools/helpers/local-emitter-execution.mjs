@@ -38,14 +38,15 @@ export function seedLocalEmitterRecords(manifest){
 }
 
 /** Executes actual unmodified continuation kernels; not a substitute shader. */
-export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save}){
-  assert.equal(pipelines.length,4);
+export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null}){
+  assert.equal(pipelines.length,archivedReference?1:4);
   const owned=[],own=x=>(owned.push(x),x),buffer=(bytes,usage)=>own(device.createBuffer({size:bytes,usage}));
   const storage=(data)=>{
     const b=buffer(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
     device.queue.writeBuffer(b,0,data);return b;
   };
   const wet=manifest.primaryWater===true;
+  assert.ok(!archivedReference||!wet,'Archived reference covers dry only');
   const report={scope:wet?'Wet1024B actual specular local-light kernel execution, not water optics/direct/full-frame/FPS acceptance'
     :'Dry384B actual specular local-light kernel execution, not wet/direct/full-frame/FPS acceptance',cases:[],passed:false};
   try{
@@ -54,12 +55,18 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
     const uniform=buffer(496,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
     const spheres=new Float32Array(32*16);spheres.set([0,5,0,1]);
     const line=new Float32Array([-4,10,0,.15,4,10,0,3,1,.8,.6,0]);
+    const packets={boxes:new Float32Array(24),character:new Float32Array(32),terrain:new Float32Array(32),
+      water:new Float32Array(32),relief:new Float32Array(256)};
+    if(archivedReference){
+      archivedReference.assertContracts(contracts);archivedReference.assertScene({manifest,seed,spheres,line,packets});
+      report.reference=archivedReference.identity;
+    }
     await save('execution-spheres.bin',Buffer.from(spheres.buffer));await save('execution-lines.bin',Buffer.from(line.buffer));
     const resources=new Map([[0,{buffer:uniform}],[1,{buffer:storage(spheres)}],
       [2,device.createSampler({minFilter:'linear',magFilter:'linear'})],
-      [6,{buffer:storage(new Float32Array(24))}],[7,{buffer:storage(new Float32Array(32))}],
-      [12,{buffer:storage(line)}],[16,{buffer:storage(new Float32Array(32))}],
-      [17,{buffer:storage(new Float32Array(32))}],[18,{buffer:storage(new Float32Array(256))}]]);
+      [6,{buffer:storage(packets.boxes)}],[7,{buffer:storage(packets.character)}],
+      [12,{buffer:storage(line)}],[16,{buffer:storage(packets.terrain)}],
+      [17,{buffer:storage(packets.water)}],[18,{buffer:storage(packets.relief)}]]);
     const texture=descriptor=>own(device.createTexture({...descriptor,size:[8,8],
       usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_DST|GPUTextureUsage.COPY_SRC}));
     for(const entry of contracts.sceneLayout)if(entry.texture)resources.set(entry.binding,texture({format:'rgba16float'}).createView());
@@ -79,6 +86,7 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
       ['both-blocked',2,1,1,3,1],['shadows-off',2,1,1,3,0],['sampled',2,1,1,1,1],['hard',2,1,1,0,1]];
     const colors={};
     for(const[name,headlamp,lineCount,sphereCount,method,shadows]of cases){
+      if(archivedReference&&!archivedReference.caseNames.includes(name))continue;
       const u=new Float32Array(124);u.set([8,8,0,0]);u.set([0,1,4,60],4);
       u[13]=shadows;u[14]=method;u[18]=1;u[20]=1;u[24]=100;u[27]=sphereCount;
       u.set([0,10,0,headlamp],32);u.set([1,.8,.6,0],36);u.set([0,1,0,0],40);
@@ -86,13 +94,17 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
       await save('execution-'+name+'-uniform.bin',Buffer.from(u.buffer));device.queue.writeBuffer(uniform,0,u);
       let reference;
       for(const role of ['canonical','candidate']){
+        let bytes;
+        if(archivedReference&&role==='canonical')bytes=archivedReference.read(name,u);
+        else{
         device.queue.writeBuffer(scratch,0,seed.data);const encoder=device.createCommandEncoder();
-        for(const pipeline of role==='canonical'?[pipelines[0]]:pipelines.slice(1)){
+        for(const pipeline of archivedReference?pipelines:role==='canonical'?[pipelines[0]]:pipelines.slice(1)){
           const pass=encoder.beginComputePass();pass.setPipeline(pipeline);pass.setBindGroup(0,scene);pass.setBindGroup(1,target);
           pass.setBindGroup(2,scratchGroup,[0]);pass.dispatchWorkgroups(1,1,seed.leafCapacity);pass.end();
         }
         encoder.copyBufferToBuffer(scratch,0,read,0,seed.data.byteLength);device.queue.submit([encoder.finish()]);
-        await read.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();
+        await read.mapAsync(GPUMapMode.READ);bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();
+        }
         await save('execution-'+name+'-'+role+'.bin',bytes);
         const values=new Float32Array(bytes.buffer,bytes.byteOffset,bytes.length/4);assert.ok(values.every(Number.isFinite));
         if(role==='canonical'){

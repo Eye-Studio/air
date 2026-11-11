@@ -7,6 +7,7 @@ import vm from 'node:vm';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {executeLocalEmitterPair} from './helpers/local-emitter-execution.mjs';
+import {archivedLocalEmitterReference} from './helpers/archived-local-emitter-reference.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,out,root){
@@ -14,6 +15,9 @@ async function run(dawn,out,root){
   const execute=process.env.AIR_LOCAL_EMITTER_EXECUTION==='1';
   assert.ok(process.env.AIR_LOCAL_EMITTER_WET===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_WET));
   const wet=process.env.AIR_LOCAL_EMITTER_WET==='1';assert.ok(!wet||execute,'Wet probe requires actual execution');
+  assert.ok(process.env.AIR_LOCAL_SHADOW_METHOD===undefined||process.env.AIR_LOCAL_SHADOW_METHOD==='3');
+  const specialize=process.env.AIR_LOCAL_SHADOW_METHOD==='3';
+  assert.ok(!specialize||execute&&!wet,'Archived method probe requires dry execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
   if(execute)await save('execution-helper.mjs',await readFile(new URL('./helpers/local-emitter-execution.mjs',import.meta.url)));
@@ -29,13 +33,23 @@ async function run(dawn,out,root){
     :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
   if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
     assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
-  const candidate=h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,'specular');
+  const candidate=specialize?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,'specular');
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
   for(const [name,source]of Object.entries(canonical.files))if(name!=='specular-lighting.wgsl')
     assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
   const files=Object.entries(candidate.files).filter(([name])=>name==='specular-lighting.wgsl'||!(name in canonical.files));
-  assert.equal(files.length,3,'Base, headlamp and line stages only');
+  assert.equal(files.length,specialize?1:3,'Expected local stages');
+  let programs=[['canonical',code],...files],reference=null;
+  if(specialize){
+    const factory=await readFile(join(root,'shaders/webgpu/local-shadow-method.js'),'utf8');
+    await save('local-shadow-method.js',factory);vm.runInNewContext(factory,{window:h.window});
+    programs=[['analytic-combined',h.window.EngineLocalShadowMethod.specialize(code,3,'specularMain')]];
+    reference=archivedLocalEmitterReference();reference.assertSource(code);
+    await save('reference-identity.json',reference.identity);
+    await save('reference-original.wgsl',code);
+    await save('method-choice.json',{method:3,...h.window.EngineLocalShadowMethod.classify(3)});
+  }
   await save('parameters.json',params);await save('canonical-manifest.json',canonical.manifest);await save('candidate-manifest.json',candidate.manifest);
   const api=await import(pathToFileURL(resolve(dawn)));Object.assign(globalThis,api.globals);
   const report={scope:'Serial pipeline compilation only, not shader execution, full RHI startup, cold-cache or browser FPS',
@@ -54,6 +68,7 @@ async function run(dawn,out,root){
     try{
       vm.runInNewContext(await readFile(join(root,'rhi/webgpu-pro-pipelines.js'),'utf8'),{window:h.window});
       const contracts=h.window.EngineWebGPUProPipelines.getProResourceContracts();
+      reference?.assertContracts(contracts);
       await save('contracts.json',contracts);
       const bindGroupLayouts=[
         device.createBindGroupLayout({entries:contracts.sceneLayout}),
@@ -64,8 +79,8 @@ async function run(dawn,out,root){
         ]}),
       ];
       const layout=device.createPipelineLayout({bindGroupLayouts:bindGroupLayouts}),pipelines=[];
-      for(const [index,[name,source]]of [['canonical',code],...files].entries()){
-        const label=index===0?'canonical':name;
+      for(const [index,[name,source]]of programs.entries()){
+        const label=index===0&&!specialize?'canonical':name;
         await save(label+'.wgsl',source);const before=performance.now();
         const module=device.createShaderModule({label,code:source});
         const messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
@@ -77,12 +92,13 @@ async function run(dawn,out,root){
       }
       if(execute){
         report.scope=`Compilation and ${wet?'wet1024B':'dry384B'} specular kernel execution only; not direct/full-RHI/FPS or cold-cache acceptance`;
-        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save});
+        if(reference)report.reference=reference.identity;
+        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
       assert.equal(validation,null);assert.deepEqual(report.errors,[]);
-      report.canonicalMs=report.records[0].moduleMs+report.records[0].pipelineMs;
-      report.candidateTotalMs=report.records.slice(1).reduce((sum,r)=>sum+r.moduleMs+r.pipelineMs,0);
+      if(!reference)report.canonicalMs=report.records[0].moduleMs+report.records[0].pipelineMs;
+      report.candidateTotalMs=report.records.slice(reference?0:1).reduce((sum,r)=>sum+r.moduleMs+r.pipelineMs,0);
       report.passed=true;
     }finally{
       if(scopeOpen){const error=await device.popErrorScope();report.validationError=error?.message??null;}

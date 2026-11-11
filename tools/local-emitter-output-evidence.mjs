@@ -3,11 +3,13 @@ import {readFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
+import vm from 'node:vm';
+import {archivedLocalEmitterReference,ANALYTIC_REFERENCE_CASES} from './helpers/archived-local-emitter-reference.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const names=['ambient','headlamp-clear','headlamp-blocked','line-clear','line-blocked',
   'both-clear','both-blocked','shadows-off','sampled','hard'];
 
-export function verifyLocalEmitterOutputs({manifest,seed,report,outputs}){
+export function verifyLocalEmitterOutputs({manifest,seed,report,outputs,expectedNames=names}){
   const wet=manifest.primaryWater===true,stride=wet?1024:384,capacity=wet?4:1;
   const ls=manifest.layouts,pixel=ls[wet?'SpecularContinuationPixel':'SpecularCompactPixel'];
   const at=(layout,name)=>{const m=layout.members.find(m=>m.name===name);assert.ok(m);return m.offset;};
@@ -16,7 +18,8 @@ export function verifyLocalEmitterOutputs({manifest,seed,report,outputs}){
   const first=wet?parent+at(pl,'leaves'):at(pixel,'leaf'),hit=at(leaf,'hit');
   const colors=Array.from({length:capacity},(_,i)=>first+i*leaf.stride+at(leaf,'color'));
   assert.equal(report.passed,true);assert.equal(report.resourcesDestroyed,28);
-  assert.deepEqual(report.cases.map(c=>c.name),names);const states=[];
+  assert.ok(expectedNames.every(name=>names.includes(name)));
+  assert.deepEqual(report.cases.map(c=>c.name),expectedNames);const states=[];
   const energy=c=>c.reduce((a,b)=>a+b,0);
   for(const row of report.cases){
     const a=outputs[row.name].canonical,b=outputs[row.name].candidate;
@@ -56,17 +59,46 @@ export function verifyLocalEmitterOutputs({manifest,seed,report,outputs}){
   return {wet,stride,capacity,states,completeScratchExact:true,positiveLightAndShadow:true,
     limits:'Synthetic local-kernel scratch only, not full water optics/direct/scene/native/Metal/FPS acceptance'};
 }
-export async function readLocalEmitterExecution(directory){
+async function readCapture(directory,caseNames){
   const read=name=>readFile(resolve(directory,'probe',name)),json=async name=>JSON.parse(await read(name));
   const owner=JSON.parse(await readFile(resolve(directory,'owner.json')));assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   const report=await json('report.json');assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
   assert.equal(report.enabledLimits.maxStorageBuffersPerShaderStage,8);
   const execution=await json('execution-report.json');assert.deepEqual(execution,report.execution);
   for(const record of report.records)assert.equal(sha(await read(record.label+'.wgsl')),record.sha256);
-  const outputs={};for(const name of names)outputs[name]=Object.fromEntries(await Promise.all(
+  const outputs={};for(const name of caseNames)outputs[name]=Object.fromEntries(await Promise.all(
     ['canonical','candidate'].map(async role=>[role,await read('execution-'+name+'-'+role+'.bin')])));
-  return verifyLocalEmitterOutputs({manifest:await json('candidate-manifest.json'),seed:await read('execution-seed.f32.bin'),report:execution,outputs});
+  return {read,json,top:report,manifest:await json('candidate-manifest.json'),seed:await read('execution-seed.f32.bin'),report:execution,outputs};
+}
+export async function readLocalEmitterExecution(directory){
+  const capture=await readCapture(directory,names);assert.equal(capture.top.reference,undefined);
+  return verifyLocalEmitterOutputs(capture);
+}
+export async function readLocalShadowMethodExecution(directory){
+  const c=await readCapture(directory,ANALYTIC_REFERENCE_CASES),reference=archivedLocalEmitterReference();
+  assert.deepEqual(c.top.reference,reference.identity);assert.deepEqual(c.report.reference,reference.identity);
+  assert.equal(c.top.canonicalMs,undefined,'No newly executed canonical timing');assert.equal(c.top.records.length,1);
+  reference.assertSource(await c.read('reference-original.wgsl'));reference.assertContracts(await c.json('contracts.json'));
+  const array=bytes=>new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+  reference.assertScene({manifest:c.manifest,seed:{data:array(c.seed)},spheres:array(await c.read('execution-spheres.bin')),
+    line:array(await c.read('execution-lines.bin')),packets:{boxes:new Float32Array(24),character:new Float32Array(32),
+      terrain:new Float32Array(32),water:new Float32Array(32),relief:new Float32Array(256)}});
+  for(const name of ANALYTIC_REFERENCE_CASES){
+    const u=array(await c.read('execution-'+name+'-uniform.bin'));
+    assert.ok(reference.read(name,u).equals(c.outputs[name].canonical));
+  }
+  const original=(await c.read('reference-original.wgsl')).toString(),window={};
+  vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
+  window.EngineShaderChunks={webgpuRay:{createRayShadowLocalWGSL:()=>original,createRayLineLightShadingWGSL:()=>original}};
+  vm.runInNewContext((await c.read('local-shadow-method.js')).toString(),{window});
+  assert.equal(window.EngineLocalShadowMethod.classify(3).key,'analytic/analytic');
+  const record=c.top.records[0];assert.equal(record.label,'analytic-combined');
+  assert.equal((await c.read(record.label+'.wgsl')).toString(),window.EngineLocalShadowMethod.specialize(original,3,'specularMain'));
+  const result=verifyLocalEmitterOutputs({...c,expectedNames:ANALYTIC_REFERENCE_CASES});
+  return {...result,canonicalExecution:'Archived owner16016 only; not executed now',moduleMs:record.moduleMs,pipelineMs:record.pipelineMs,
+    sourceSha256:record.sha256,limits:result.limits+'; no matched compilation baseline/cold-cache/population timing proof'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  assert.equal(process.argv.length,3);console.log(JSON.stringify(await readLocalEmitterExecution(process.argv[2]),null,2));
+  assert.ok(process.argv.length===3||process.argv.length===4&&process.argv[3]==='--analytic-reference');
+  console.log(JSON.stringify(await (process.argv[3]?readLocalShadowMethodExecution:readLocalEmitterExecution)(process.argv[2]),null,2));
 }
