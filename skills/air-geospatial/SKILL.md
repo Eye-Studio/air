@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent coordinates: ../../docs/parent-coordinate-envelope-2026-11-11.md.
+parent-ray-coordinate-envelope.mjs encloses canonical direction/latlon/ERP,
+asin WORSE(abs6.81e-5,inheritedatan2sqrt), degrees and roundedwrap. PositiveZ/
+fixednormalsigns/nonpolar only; unsupported isunknown NEVERempty. RTX20452:
+9415enclosed/2895unknown,9buffers/noerrors; archivee6b7ce81 pins fullshader/
+cohort/input/header/UBO and corruption controls. Heightinterpolation/composition/
+traversal/FPS remain OPEN; no application/default changes.
+
 Radial altitude: ../../docs/radial-altitude-envelope-2026-11-11.md.
 radial-altitude-envelope.mjs follows canonical camera-relative rational graph,
 never replaces with length-minus-radius. DenseF32 inputs, boundedroot/divdomain;

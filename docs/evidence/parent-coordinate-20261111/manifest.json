@@ -1,0 +1,10 @@
+{
+  "bytes": 526400,
+  "sha256": "e6b7ce81c1f892f68cb3b861f94d372f732fad872f3e059a33dc1c4a2aa2826e",
+  "parents": [],
+  "result": {
+    "bounded": 9415,
+    "unknown": 2895,
+    "scope": "Sampled supported parent coordinate arithmetic only; no polar/quadrant coverage, parent heights, ray traversal, FPS or production acceptance"
+  }
+}

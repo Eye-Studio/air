@@ -3,13 +3,18 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: radial-altitude bounds and actual RTX,
+Previous continuation made progress: parent-coordinate bounds and actual RTX,
 NOT production FPS/GPU traversal acceleration.
+
+[Parent coordinates](parent-coordinate-envelope-2026-11-11.md):20452terminal0/
+.634s,9415enclosed/2895unknown,9buffers/noerrors; archive526400B/e6b7ce81.
+PositiveZ/nonpolar only; unknowns require split/fallback NEVERpruning. Fullshader/
+header/UBO/fixture pinned. Next parentheight+roundedcomposition/completedquery.
 
 [Radial altitude](radial-altitude-envelope-2026-11-11.md):10248terminal0/.607s,
 12305enclosed/5unknown including275km/fullrange,12buffers/noerrors. Archive
 281058B/9bc4b206 pins actual496BUBO/whole shader/fixture+corruption controls.
-Next parentERP/roundedcomposition/completedquery then GPUtraversal; no defaults.
+Next parentheight/roundedcomposition/completedquery then GPUtraversal; no defaults.
 
 [Actor mask](point-actor-mask-2026-11-11.md):27680terminal0/.639s,8215enclosed/
 5unknown,8buffers/noerrors; archive332238B/aa65126a. Exactzero inside, active
@@ -19,24 +24,18 @@ Read [point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
 15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
 Support-crossings stayunknown;1365bounded samples compositionInadmissible.
 Offline raw/control/source/schedule/corruption checks; inrun driver predates
-stronger named-control assertions. ParentERP/completed root-miss remain open.
+stronger named-control assertions. Parentheight/completed root-miss remain open.
 Do not activate point envelopes as raycertificates.
 
-Read [point coordinates](point-coordinate-envelope-2026-11-11.md):14424 terminal0/
-.629s,10920actual-ray samples enclosed across2184bounded contexts;2unknown toys
-(10samples) stay failclosed.3buffers/noerrors. Archive405979B/a8c7760f,15tests.
-ActualpointHeightCoordinate source/frame/ray/inputbytes authenticated. Samples
-do NOT prove continuousbounds or arbitrarycompilerfusion; gpuCertified=false.
-Point rectangles now connect to hierarchy/bilinear/weights/mask/altitude models;
-parentERP and fullcomposed certificate still missing before skipping rayintervals.
+[Point coordinates](point-coordinate-envelope-2026-11-11.md):14424terminal0/
+.629s,10920enclosed/10unknown,3buffers/noerrors; archive405979B/a8c7760f.
+Actualframe/ray/WGSL pinned, not continuous/compiler/raycertificate. Models now
+connect grids/weights/mask/altitude/partialparentcoords; fullcomposition stillopen.
 
-Read [rounded scalar model](height-f32-envelope-2026-11-11.md):25764TERMINAL0/
-.564s,518cases x4variants all2072enclosed;418escape reference-onlybounds.
-3buffers released/noerrors. Archive92588B/4648ca9a; fiveCPUmodeltests and three
-raw/source/corruption tests. Model ONLY declared bounded mix/camera graphs,
-gamma64/S/flush, incomingactualF32height/weights must alreadybe enclosed.
-No coordinate/bilinear/smoothstep/altitude/raycertificate. gpuCertified=false.
-Reference import/driver not captured inrun; future capture fixed/no rerun.
+[Rounded scalar](height-f32-envelope-2026-11-11.md):25764terminal0/.564s,
+2072enclosed/418oldboundsmisses,3buffers/noerrors; archive92588B/4648ca9a.
+Only boundedmix/cameragraph,gamma64/S/FTZ;actualinputbounds required. Not a
+whole-raycertificate. Reference/driver not capturedinrun; futurefixed/no rerun.
 
 [Height foundation](planet-height-envelope-2026-11-11.md): immutableminmax,
 wrapped/clamped rectangles/32corner additivecomposition;actualv4grids/18tests.

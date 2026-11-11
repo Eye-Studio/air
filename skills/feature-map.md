@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Parent geographic coordinates: engine/world/parent-ray-coordinate-envelope.mjs
+follows canonical direction/latlon/ERP with worse-of asin and explicit supported
+quadrants. tools/parent-coordinate-{probe,gpu,evidence}.mjs/archivee6b7ce81:
+9415enclosed/2895unknown; fullsource/fixture/raw corruption tests. See docs/
+parent-coordinate-envelope-2026-11-11.md. Unknown is notempty; no heights/FPSfix.
+
 Radial altitude: engine/world/radial-altitude-envelope.mjs follows captured
 camera-relative rational formula with F32 operation bounds. tools/radial-altitude-
 {probe,gpu,evidence}.mjs retain real496BUBO and fullcanonicalshader. Archive
