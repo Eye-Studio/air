@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actor mask model: ../../docs/point-actor-mask-2026-11-11.md. Actual fivecanonical
+coordinate/frame-load/mask functions tested as one pipeline with capturedfield
+and explicitcontrols;8215enclosed/5unknown onRTX/archiveaa65126a. Output mask
+must retain overshoot intervals;compositionAdmissible required before scalar
+composition. Model is not visibilitycertificate or FPSfix. ParentERP/altitude
+and completedquery gates still OPEN. Existing application WGSL unchanged.
+
 Point-coordinate model: ../../docs/point-coordinate-envelope-2026-11-11.md.
 Actual capturedWGSL copied exactly, actor/camera frames+273rays xsegments x5
 samples qualify10920boundedoutputs onRTX;10unsupported toyoutputs unknown.

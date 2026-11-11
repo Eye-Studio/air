@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Actor moat mask: engine/world/point-actor-mask-envelope.mjs with outside-clamp/
+length/smoothstep bounds; tools/point-actor-mask-{probe,gpu,evidence}.mjs use
+exactcanonical coordinate/frame/mask functions. Archiveaa65126a:8215enclosed/
+5unknown; control/source/fixture/corruption tests. docs/point-actor-mask-
+2026-11-11.md. compositionAdmissible mandatory; no ray/FPS/runtime acceptance.
+
 Point-grid values: engine/world/point-grid-value-envelope.mjs connects coordinate
 rectangles to immutable height pyramids, two rounded mixes and smoothstep weights.
 tools/point-coordinate-envelope-gpu.mjs opt-in AIR_POINT_SAMPLE_VALUES=1 retains

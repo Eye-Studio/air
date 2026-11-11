@@ -3,8 +3,13 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made concrete progress: point-grid height/weight models
-and actual RTX checks, NOT production FPS/GPU traversal acceleration.
+Previous continuation made concrete progress: actor-mask bounds and actual RTX
+checks, NOT production FPS/GPU traversal acceleration.
+
+[Actor mask](point-actor-mask-2026-11-11.md):27680terminal0/.639s,8215enclosed/
+5unknown,8buffers/noerrors; archive332238B/aa65126a. Exactzero inside, active
+side/cornercontrols,1370compositionInadmissible. Fullfixture+shader/raw checks.
+Next parentERP/radialaltitude/completedquery then GPUtraversal; no runtimechange.
 
 Read [point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
 15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
@@ -49,14 +54,10 @@ Standalone20452 TERMINAL0/4.120s reproduces ALL128Brecords, results and actual
 from selected source, not GPU-readback; CPU descriptor reconstruction matched64
 floats. Archive13056368B/a1f9e060 preserves failures and actual successful runs.
 
-Next: use this273ray fixture for composed-field height-envelope hierarchy and
-a completed first-root/miss reference. Avoid full Rocket startup for unchanged
-query-only work. No loop-cap reduction, DEM bypass or actor-only overlap bounds.
-Original delivered work capture24656 showed174572queries reaching1024steps =
-178761728iterations; archive1365fe19 includes fullv4field and counters.
-Actor/camera overlap6949.68m vs52797.22m selects combined bound2.3179 and
-support1e30; this is NOT the earlier support-clamp bottleneck.
-See [attribution](atmosphere-query-attribution-2026-11-11.md).
+Use273ray fixture, not fullRocketstartup; no capreduction/DEM bypass/actoronly
+bounds. Capture24656:174572queries x1024steps=178761728iterations; overlap
+6949.68m vs52797.22m selects combined2.3179/support1e30. Not supportclamp.
+[Attribution](atmosphere-query-attribution-2026-11-11.md), archive1365fe19.
 
 ## Production And Source Boundaries
 

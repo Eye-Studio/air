@@ -1,0 +1,14 @@
+{
+  "bytes": 332238,
+  "sha256": "aa65126aabc13836a61c9acc214c561453c29cd9598d5aac68caa1295582b7c7",
+  "parents": [],
+  "result": {
+    "bounded": 8215,
+    "unknown": 5,
+    "zero": 5465,
+    "one": 1370,
+    "transition": 1380,
+    "inadmissible": 1370,
+    "scope": "Sampled actor-mask arithmetic only; no parent ERP, altitude, ray traversal, FPS or production acceptance"
+  }
+}

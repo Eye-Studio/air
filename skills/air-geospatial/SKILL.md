@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actor moat mask: ../../docs/point-actor-mask-2026-11-11.md.
+point-actor-mask-envelope.mjs encloses canonical outside-clamp/length/smoothstep,
+exactzero inside actor support. Integer moat1..64 independent of half-grid.
+Neverclip finalmask;1370sample bounds compositionInadmissible. RTX27680:
+8215enclosed/5unknown,8buffers/noerrors; archiveaa65126a reconstructs full
+fixture+shader/callpath with rawcorruption tests. ParentERP/altitude/ray/FPS
+remain OPEN; no application registration/default change.
+
 Point-grid values: ../../docs/point-grid-values-2026-11-11.md.
 point-grid-value-envelope.mjs queries immutable texel minmax and encloses two
 rounded bilinear mixes plus smoothstep weights. Outside support is exactzero;
