@@ -43,7 +43,31 @@
       output = output.slice(0, range.start) + replacement + output.slice(range.end);
       changed = true;
     }
+    const cleaned = removeDeadLocalGround(output, selector);
+    changed ||= cleaned !== output;
+    output = cleaned;
     return changed ? selectStageModuleSource(output, entryPoint) : source;
+  }
+
+  function removeDeadLocalGround(source, { functionRange, maskStageComments }) {
+    if (!/\bfn\s+shadeLocalInternal\s*\(/.test(maskStageComments(source))) return source;
+    const range = functionRange(source, 'shadeLocalInternal');
+    const syntax = maskStageComments(range.text);
+    if (!/\b(?:groundSurface|heightAboveGravityBody)\b/.test(syntax)) return source;
+    // The local/solar split leaves this exact pure computation without a reader.
+    // Retain pos and every live lighting operation in their original order.
+    const dead = `  var groundSurface = 1.0 - smoothstep(2.0, 12.0, abs(heightAboveGravityBody(pos)));
+  if (hit.isCharacter > 0.5) {
+    groundSurface = 1.0 - smoothstep(0.5, 4.0, abs(heightAboveGravityBody(pos)));
+  }
+`;
+    const at = syntax.indexOf(dead);
+    if (at < 0 || syntax.indexOf(dead, at + 1) >= 0 || range.text.slice(at, at + dead.length) !== dead)
+      throw new Error('Local shadow dead groundSurface block drift');
+    const replacement = range.text.slice(0, at) + range.text.slice(at + dead.length);
+    if (/\bgroundSurface\b/.test(maskStageComments(replacement)))
+      throw new Error('Local shadow groundSurface has live references');
+    return source.slice(0, range.start) + replacement + source.slice(range.end);
   }
 
   // Only recognize these exact guards. Balanced blocks retain the chosen source
