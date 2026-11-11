@@ -41,10 +41,10 @@ test('canonical 384B records use an immutable external 45-f32 resource contract'
   assert.throws(() => contract.excludedSceneBindings.push(18), { name: 'TypeError' });
   assert.deepEqual(copy(contract), { storage: 'external-f32', recordStride: 384,
     flagLanesPerRecord: 45, flagStride: 180, group: 2, binding: 2,
-    excludedSceneBindings: [17],
+    excludedSceneBindings: [17], queryScheduling: 'receiver-loop',
     stages: ['specularShadowQuery', 'specularLighting'], defaultEnabled: false });
   assert.deepEqual(copy(m.resourceContract), copy(contract));
-  assert.equal(m.storageMarker, 'external-f32-v2/384+180/scene-no-water');
+  assert.equal(m.storageMarker, 'external-f32-v3/384+180/receiver-loop');
   assert.equal(m.shadowQueries.storage, 'external-f32');
   assert.equal(m.bytesPerPixel, 384);
   assert.equal(layout.stride, 384);
@@ -70,7 +70,7 @@ test('canonical 384B records use an immutable external 45-f32 resource contract'
   }
 });
 
-test('six unique/executed stages have one query with maximum Z45 or Z5 without lines', () => {
+test('six unique/executed stages have one receiver query with Z1 with or without lines', () => {
   for (const lineLighting of [true, false]) {
     const q = oldApi.createSpecularShadowQueryTransport(build({ lineLighting }));
     const b = api.createSpecularShadowBatchTransport(q), emitters = lineLighting ? 9 : 1;
@@ -80,15 +80,18 @@ test('six unique/executed stages have one query with maximum Z45 or Z5 without l
     assert.deepEqual(copy(stages), copy(api.getStageCatalog(emitters)));
     assert.deepEqual(copy(b.manifest.executionStageIds), copy(stages.map(s => s.id)));
     assert.deepEqual(Object.keys(b.files), copy(stages.map(s => s.file)));
-    assert.equal(stages.find(s => s.id === 'specularShadowQuery').workgroupsZ, emitters * 5);
+    assert.equal(stages.find(s => s.id === 'specularShadowQuery').workgroupsZ, 1);
     assert.equal(b.manifest.layouts.SpecularCompactPixel.stride, 384);
     assert.doesNotMatch(JSON.stringify(b), /shadow-reduce|shadowReduce|specularShadowReduce/);
     assert.equal(b.manifest.binding.shadowReduce, undefined);
     const main = fn(b.files['specular-shadow-query.wgsl'], 'specularMain');
-    assert.ok(main.includes(`if (gid.z >= ${emitters * 5}u) { return; }`));
-    assert.match(main, /let emitter = gid.z \/ 5u;/);
-    assert.match(main, /if \(emitter >= emitterCount\) \{ return; \}/);
-    assert.match(main, /specularQueryLane = gid.z % 5u;/);
+    assert.ok(main.includes('if (gid.z >= 1u) { return; }'));
+    assert.match(main, /for \(var emitter = 0u; emitter < emitterCount; emitter\+\+\)/);
+    assert.match(main, /for \(var sample = 0u; sample < sampleCount; sample\+\+\)/);
+    assert.match(main, /specularQueryLane = sample;/);
+    assert.equal((main.match(/let leaf =/g) || []).length, 1);
+    assert.equal((main.match(/let pos =/g) || []).length, 1);
+    assert.equal((main.match(/specularEvaluateQuery\(\);/g) || []).length, 1);
     assert.doesNotMatch(main, /cursor|\.pad/);
   }
   for (const mutate of [m => { m.executionStageIds.reverse(); }, m => { m.stageCatalog[2].workgroupsZ = 5; },
@@ -99,6 +102,9 @@ test('six unique/executed stages have one query with maximum Z45 or Z5 without l
     m => { delete m.resourceContract.excludedSceneBindings; },
     m => { m.resourceContract.excludedSceneBindings = []; },
     m => { m.resourceContract.excludedSceneBindings = [17, 18]; },
+    m => { m.resourceContract.queryScheduling = 'z-lanes'; },
+    m => { m.execution = 'old schedule'; },
+    m => { m.shadowQueries.execution = 'old schedule'; },
     m => { m.resourceContract.binding = 1; }]) {
     const bad = copy(batch); mutate(bad.manifest);
     assert.throws(() => api.executionStages(bad));
@@ -109,14 +115,14 @@ test('negative canonical eligibility precedes every lane write, including NaN co
   const main = fn(files['specular-shadow-query.wgsl'], 'specularMain');
   const recordGuard = 'if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }';
   const leafGuard = 'if (leaf.hit.t < 0.0 || !(leaf.useShaded > 0.5) || leaf.hit.emission > 0.001 || u.flags0.y < 0.5) { return; }';
-  const firstWrite = main.indexOf('specularShadowFlags[recordIndex * 45u + gid.z] = 0.0;');
+  const firstWrite = main.indexOf('specularShadowFlags[recordIndex * 45u + emitter * 5u + sample] =');
   assert.ok(main.includes(recordGuard));
   assert.ok(main.includes(leafGuard));
-  for (const marker of ['arrayLength(&specularStageRecords)', 'emitter >= emitterCount', recordGuard, leafGuard]) {
+  for (const marker of ['arrayLength(&specularStageRecords)', 'emitter < emitterCount', recordGuard, leafGuard]) {
     assert.ok(main.indexOf(marker) >= 0 && main.indexOf(marker) < firstWrite, marker);
   }
-  assert.equal((main.match(/specularShadowFlags\[recordIndex \* 45u \+ gid.z\] =/g) || []).length, 2);
-  assert.match(main, /specularShadowFlags\[recordIndex \* 45u \+ gid.z\] = specularQueryBlocked;/);
+  assert.equal((main.match(/specularShadowFlags\[/g) || []).length, 1);
+  assert.match(main, /specularShadowFlags\[recordIndex \* 45u \+ emitter \* 5u \+ sample\] = specularQueryBlocked;/);
   assert.doesNotMatch(main, /\.pad =|\.leaf\.color =/);
   const expr = main.slice(main.indexOf(recordGuard), main.indexOf(recordGuard) + recordGuard.length)
     .match(/^if \((.*)\) \{ return; \}$/)[1]
@@ -128,6 +134,59 @@ test('negative canonical eligibility precedes every lane write, including NaN co
   assert.equal(rejectRecord(0, NaN), true);
   assert.equal(rejectLeaf({ hit: { t: NaN, emission: NaN }, useShaded: 1 }, { flags0: { y: NaN } }), false);
   assert.equal(rejectLeaf({ hit: { t: 1, emission: 0 }, useShaded: NaN }, { flags0: { y: 1 } }), true);
+});
+
+test('extracted receiver loops plan exact canonical sample bounds and leave unused flags untouched', () => {
+  const modes = [-Infinity, 0, 0.4999, 0.5, 1.5, 1.5001, 2.4999, 2.5, 2.5001, 3, Infinity, NaN];
+  const headlampCounts = [1, 1, 1, 4, 4, 4, 4, 1, 1, 1, 1, 1];
+  const lineCounts = [1, 1, 1, 1, 1, 3, 3, 3, 5, 5, 5, 1];
+  for (const lineLighting of [true, false]) {
+    const graph = api.createSpecularShadowBatchTransport(oldApi.createSpecularShadowQueryTransport(build({ lineLighting })));
+    const main = fn(graph.files['specular-shadow-query.wgsl'], 'specularMain');
+    assert.doesNotMatch(main, /specularLineQueriesNeeded|mode > 2.5.*return/);
+    const counts = main.slice(main.indexOf('  let mode ='), main.indexOf('  for (var emitter'));
+    const countSamples = new Function('u', counts.replace(/(\d+)u\b/g, '$1') + '\nreturn [headlampSamples, lineSamples];');
+    // Execute the generated loop/index expressions with the unchanged planner stubbed out.
+    let loops = main.slice(main.indexOf('  for (var emitter'), main.lastIndexOf('}'));
+    const plannerStart = loops.indexOf('  if (emitter == 0u)');
+    const plannerEnd = loops.indexOf('      specularEvaluateQuery();');
+    assert.ok(plannerStart >= 0 && plannerEnd > plannerStart);
+    loops = loops.slice(0, plannerStart) + loops.slice(plannerEnd);
+    const run = new Function('u', 'emitterCount', 'headlampSamples', 'lineSamples', 'recordIndex', 'specularShadowFlags', `
+      let specularQueryLane, specularQueryActive, specularQuerySample, specularQueryBlocked;
+      const select = (a, b, c) => c ? b : a;
+      const specularEvaluateQuery = () => { specularQueryBlocked = 1; };
+      ${loops.replace(/(\d+)u\b/g, '$1')}
+    `);
+    for (const [i, mode] of modes.entries()) {
+      const u = { flags0: { z: mode }, playerLightPosIntensity: { w: 1 } };
+      assert.deepEqual(countSamples(u), [headlampCounts[i], lineCounts[i]], String(mode));
+      for (const intensity of [0, 0.001, 0.001001, 1, NaN]) for (const emitterCount of (lineLighting ? [0, 1, 2, 9] : [0, 1])) {
+        u.playerLightPosIntensity.w = intensity;
+        for (const record of [0, 1, 3]) {
+          const flags = Array(180).fill(NaN), written = [];
+          const target = new Proxy(flags, { set(array, key, value) {
+            const index = Number(key);
+            assert.ok(Number.isInteger(index) && index >= record * 45 && index < (record + 1) * 45);
+            assert.ok(!written.includes(index), 'no duplicate writes');
+            written.push(index); array[index] = value; return true;
+          } });
+          run(u, emitterCount, ...countSamples(u), record, target);
+          const expected = [];
+          for (let emitter = 0; emitter < emitterCount; emitter++) {
+            if (emitter === 0 && intensity <= 0.001) continue;
+            for (let sample = 0; sample < (emitter === 0 ? headlampCounts[i] : lineCounts[i]); sample++) {
+              expected.push(record * 45 + emitter * 5 + sample);
+            }
+          }
+          assert.deepEqual(written, expected);
+          for (let index = 0; index < flags.length; index++) {
+            assert.ok(expected.includes(index) ? flags[index] === 1 : Number.isNaN(flags[index]));
+          }
+        }
+      }
+    }
+  }
 });
 
 test('geometry, phase, samples and leaf/local arithmetic remain byte-identical to V3', () => {

@@ -1131,10 +1131,7 @@
           ...(specularShadowBatch?{preferredTileEdge:256,
             resolveSceneBindGroup:resolveSpecularSceneGroup,
             auxiliaryStorage:{binding:specularAuxiliary.binding,bytesPerRecord:specularAuxiliary.flagStride,
-              stageLayoutKeys:specularAuxiliaryLayouts},resolveDispatchDepths(demand){
-            const count=activeEmitters(demand);
-            return stages.map(stage=>stage.id==='specularShadowQuery'?Math.max(1,count)*5:1);
-          }}:{}),
+              stageLayoutKeys:specularAuxiliaryLayouts}}:{}),
           ...(specularLocalShadowQueries?{resolveDispatchMask(demand){
             const count=activeEmitters(demand);
             return specularShadowBatch?stages.map(stage=>stage.id!=='specularShadowQuery'||count>0)
