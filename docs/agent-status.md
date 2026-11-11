@@ -8,6 +8,15 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
+- Latestnear-ground: docs/rocket-near-ground-2026-11-11.md. Owner5976 terminal0,
+  actual1.7mterrainclearance/v4actor2880/1072+camera2880/1071; ground/horizon/sky
+  6.226/11.010/14.549ms at512x320,18focusedPASS. DoesNOTreproducebrowser3FPS.
+  SkyDirect12.386ms, camera-constant Sunqueries potential A/B, notproven cause.
+  Rawarchive12599528B/f23aea5f retained; no unchangedretry. Firstowner26348
+  failedbeforeGPU dueNodeCA; trustedCA enabled, noTLSbypass/usertabchanges.
+  Resource-only52cc1c2e5 deployed42992128351SUCCESS/exactpublic+LAN13files;
+  receipts character-fallback-release-20261111. NoownedGPUjobs. BrowserUse absent.
+
 - FullRHIchar gateFAIL nowmeasured: docs/lab-character-specular-rhi-2026-11-11.md.
   Initialowner10392 found4x8Bfallbackleak +invalidlasttilepositivewitness; both
   repaired. Owner21492 Zbatch48imagesexact/212released but+52..105% median.
@@ -17,7 +26,7 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   256x160single-tile proves671positiveflags; not mixed into512x320 timings.
   NextWORLDnear-ground/actor attribution, not moreunchangedlabexperiments.
   Ownershipfix independentlyselected:3631/3574PASS/57skip/0fail, build151.5sPASS,
-  exactexecutedcharacter-pass SHA verified. Publication pending separate receipt.
+  exactexecutedcharacter-pass SHA verified. Publication confirmed above.
 
 - New local-character query gatePASS, no product/runtime change. Owner24476
   terminal0/no deadline6.156s. Actual94800tri/189599nodeBVH,2poses/23states,
@@ -45,7 +54,7 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   All10medianpass butoneP95+9.21% FAIL; original pinnedCAS retained, no rerun.
   ActualframeABI124words. Neitherthis nor laterlocal/gpu gates fixbrowser3FPS.
 
-- Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
+- Historical public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.
   No repeat deploy/tests. docs/rocket-preview-release-2026-11-11.md owns receipt.
 - Root branch codex/packed-light-shadow-release. Selected production checkout

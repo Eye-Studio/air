@@ -21,6 +21,7 @@ import {instrumentPrimaryTerrainCounters,summarizePrimaryTerrainCounters} from '
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-hook.mjs';
 import {withRocketCameraRelief} from './helpers/rocket-camera-relief-fixture.mjs';
+import {withRocketNearGroundCamera} from './helpers/rocket-near-ground-fixture.mjs';
 import vm from 'node:vm';
 import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
 import {createRetainedPairLeaseHost} from './helpers/retained-pair-lease.mjs';
@@ -49,6 +50,10 @@ async function run(dawn,destination,sourceRoot,origin){
   const uiLighting=process.env.AIR_ROCKET_UI_LIGHTING==='1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
+  assert.ok(process.env.AIR_ROCKET_NEAR_GROUND===undefined||['0','1'].includes(process.env.AIR_ROCKET_NEAR_GROUND),'Strict near-ground camera flag');
+  const nearGround=process.env.AIR_ROCKET_NEAR_GROUND==='1';
+  assert.ok(!nearGround||uiLighting&&!specularLocalShadowQueries&&!specularLightControls&&!singlePreview&&!pairBootstrap&&!sourceMigration,
+    'Near-ground attribution uses ordinary UI-lighting RHI without shader candidates');
   assert.ok(process.env.AIR_ROCKET_SCRATCH_POISON === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SCRATCH_POISON),'Strict scratch poison flag');
   const scratchPoison = process.env.AIR_ROCKET_SCRATCH_POISON === '1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_PAIRED === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_PAIRED),'Strict camera paired flag');
@@ -98,6 +103,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  if(nearGround)fixture=withRocketNearGroundCamera(fixture);
   const actorFixture=fixture;
   if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
@@ -265,6 +271,7 @@ async function run(dawn,destination,sourceRoot,origin){
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
+      ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
@@ -284,6 +291,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(sourceMigration?{ordinarySourceMigration:true}:{}),
       ...(uiLighting?{authoredUiLightingSubset:true}:{}),
       ...(cameraResidency?{cameraResidency:true}:{}),
+      ...(nearGround?{nearGroundCamera:true,diagnosticOnly:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),

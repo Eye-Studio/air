@@ -69,6 +69,7 @@ test('diagnostic cannot masquerade as old control or qualify with inconsistent s
   assert.throws(()=>validateRocketUiLightingCapture(specular),/Specular query diagnostic/);
   assert.throws(()=>validateRocketCameraResidency(input()),/not the ordinary control/);
   for(const mutate of [
+    v=>{v.settings.nearGroundCamera=true;},
     v=>{v.settings.authoredUiLightingSubset=false;},
     v=>{v.settings.frame.shadowMethod=0;},
     v=>{v.settings.frame.autoExposure=false;},

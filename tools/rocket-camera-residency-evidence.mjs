@@ -7,6 +7,7 @@ const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
 function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false,specularQueries=false,retainedPair=false) {
+  assert.notEqual(settings.nearGroundCamera,true,'Near-ground camera requires separate workload acceptance');
   if(retainedPair)assert.equal(settings.specularRetainedPair,true,'Explicit retained pair required');
   else assert.notEqual(settings.specularRetainedPair,true,'Retained pair requires separate acceptance');
   if(specularQueries){assert.equal(settings.specularLocalShadowQueries,true);assert.equal(settings.diagnosticOnly,true);}

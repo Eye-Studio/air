@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Near-ground receipt: ../../docs/rocket-near-ground-2026-11-11.md.
+Owner5976 actual v4/terrain-relative1.7m camera,18focused tests,28measured/view;
+6.226/11.010/14.549ms do NOT qualify browser3FPS. Preserve cold-start trust
+failure separately; NODE_USE_SYSTEM_CA=1 uses existing trust, not TLS bypass.
+Older residency acceptance rejects new camera marker; no unchanged GPU retry.
+
 FullRHI labgate: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 Recordcompleteframe/cohortcost separatelyfromimage/correctness acceptance.
 212resourcesdestroyed/48exactimages doesnotwaive all8medianFAIL5%. Reusedtile

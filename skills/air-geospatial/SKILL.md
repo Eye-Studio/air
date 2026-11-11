@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Near-ground attribution: ../../docs/rocket-near-ground-2026-11-11.md.
+Camera1.7m above actual terrain (datum343m), real v4actor/camera fields,
+selected RHI ground/horizon/sky6.226/11.010/14.549ms at512x320. This does NOT
+reproduce ordinary browser3FPS. No roots/detail disabled; no unchanged retry.
+Sky Direct12.386ms warrants separate constant-camera-light A/B, not assumed
+terrain/imagery blame. Node uses Windows system CAs with TLS checks enabled.
+
 Ordinary GPUmigration evidence: ../../docs/rocket-source-migration-2026-11-11.md.
 ActualprepareGlobalRelief retainsv3during8089frames and atomicallycommitsv4;
 finalRGBAequalsinitialpair. 284sbackground bankpreparation, NOT333mssteadyframe.

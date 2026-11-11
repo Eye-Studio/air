@@ -1,0 +1,205 @@
+{
+  "camera": {
+    "clearance": 1.7,
+    "cameraHeight": 343.08905603177845,
+    "cameraKey": "actor|terrain/16/2880/1071"
+  },
+  "states": [
+    {
+      "name": "ground",
+      "gpu": {
+        "calls": 28,
+        "medianMs": 6.22592,
+        "p95Ms": 6.291456,
+        "totalMs": 174.45683200000005
+      },
+      "passes": {
+        "pro-trace": {
+          "calls": 28,
+          "medianMs": 0.65536,
+          "p95Ms": 0.65536,
+          "totalMs": 18.087936000000003
+        },
+        "direct-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 1.441792,
+          "p95Ms": 1.441792,
+          "totalMs": 39.911424
+        },
+        "specular-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 0.720896,
+          "p95Ms": 0.786432,
+          "totalMs": 20.316159999999996
+        },
+        "pro-atmosphere": {
+          "calls": 28,
+          "medianMs": 3.080192,
+          "p95Ms": 3.145728,
+          "totalMs": 86.76966399999996
+        },
+        "rigid-pro-surface": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0,
+          "totalMs": 0.065536
+        },
+        "pro-output": {
+          "calls": 28,
+          "medianMs": 0.196608,
+          "p95Ms": 0.196608,
+          "totalMs": 5.5050240000000015
+        },
+        "post-pass-0": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0.065536,
+          "totalMs": 0.45875199999999994
+        },
+        "beginRenderPass": {
+          "calls": 28,
+          "medianMs": 0.065536,
+          "p95Ms": 0.131072,
+          "totalMs": 2.6214399999999998
+        }
+      },
+      "cpuSubmit": {
+        "calls": 28,
+        "medianMs": 0.9462000000057742,
+        "p95Ms": 1.356499999994412,
+        "totalMs": 28.334200000099372
+      }
+    },
+    {
+      "name": "horizon",
+      "gpu": {
+        "calls": 28,
+        "medianMs": 11.010048,
+        "p95Ms": 11.599872,
+        "totalMs": 309.592064
+      },
+      "passes": {
+        "pro-trace": {
+          "calls": 28,
+          "medianMs": 5.177344,
+          "p95Ms": 5.24288,
+          "totalMs": 145.29331200000004
+        },
+        "direct-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 3.211264,
+          "p95Ms": 3.538944,
+          "totalMs": 90.505216
+        },
+        "specular-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 0.65536,
+          "p95Ms": 0.65536,
+          "totalMs": 18.350080000000005
+        },
+        "pro-atmosphere": {
+          "calls": 28,
+          "medianMs": 1.6384,
+          "p95Ms": 1.6384,
+          "totalMs": 45.94073599999999
+        },
+        "rigid-pro-surface": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0.065536,
+          "totalMs": 0.262144
+        },
+        "pro-output": {
+          "calls": 28,
+          "medianMs": 0.196608,
+          "p95Ms": 0.262144,
+          "totalMs": 5.898240000000001
+        },
+        "post-pass-0": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0.065536,
+          "totalMs": 0.45875199999999994
+        },
+        "beginRenderPass": {
+          "calls": 28,
+          "medianMs": 0.065536,
+          "p95Ms": 0.131072,
+          "totalMs": 2.0971520000000003
+        }
+      },
+      "cpuSubmit": {
+        "calls": 28,
+        "medianMs": 1.0649999999441206,
+        "p95Ms": 1.52990000002319,
+        "totalMs": 31.345700000121724
+      }
+    },
+    {
+      "name": "sky",
+      "gpu": {
+        "calls": 28,
+        "medianMs": 14.548992,
+        "p95Ms": 15.204352,
+        "totalMs": 410.25535999999994
+      },
+      "passes": {
+        "pro-trace": {
+          "calls": 28,
+          "medianMs": 0.851968,
+          "p95Ms": 0.917504,
+          "totalMs": 24.772607999999995
+        },
+        "direct-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 12.386304,
+          "p95Ms": 12.910592,
+          "totalMs": 349.50348799999995
+        },
+        "specular-tiled-light-transport": {
+          "calls": 28,
+          "medianMs": 0.589824,
+          "p95Ms": 0.65536,
+          "totalMs": 17.170431999999998
+        },
+        "pro-atmosphere": {
+          "calls": 28,
+          "medianMs": 0.065536,
+          "p95Ms": 0.065536,
+          "totalMs": 1.1141120000000002
+        },
+        "rigid-pro-surface": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0.065536,
+          "totalMs": 0.131072
+        },
+        "pro-output": {
+          "calls": 28,
+          "medianMs": 0.524288,
+          "p95Ms": 0.524288,
+          "totalMs": 14.221312000000006
+        },
+        "post-pass-0": {
+          "calls": 28,
+          "medianMs": 0,
+          "p95Ms": 0.065536,
+          "totalMs": 0.131072
+        },
+        "beginRenderPass": {
+          "calls": 28,
+          "medianMs": 0.065536,
+          "p95Ms": 0.131072,
+          "totalMs": 2.3592959999999996
+        }
+      },
+      "cpuSubmit": {
+        "calls": 28,
+        "medianMs": 1.0499999999883585,
+        "p95Ms": 1.5750000000116415,
+        "totalMs": 31.799000000057276
+      }
+    }
+  ],
+  "limits": "Three sequential frozen production-RHI views at512x320/display1024x640; no live streaming, ordinary browser FPS, cold-cache or other settings acceptance. Near-ground authored camera; no astronaut or browser FPS qualification."
+}

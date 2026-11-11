@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Near-ground Rocket: tools/helpers/rocket-near-ground-fixture.mjs moves camera
+before real residency; tools/rocket-near-ground-evidence.mjs checks marker,
+clearance, data and full-view evidence. docs/rocket-near-ground-2026-11-11.md
+owns source/raw capture,18focused tests and limits.6.226..14.549ms at512x320
+does not reproduce user3FPS. Ownership-only52cc1c2e5 deployed42992128351;
+exact public/LAN delivery receipts in character-fallback-release-20261111.
+
 FullRHIcharacter: tools/lab-character-specular-rhi-gpu.mjs plusactual lab/pose
 input and boundedlocaltexture adapter. rhi/character-pass.js nowowns fallback
 textures;4x8Bleak fixed. docs/lab-character-specular-rhi-2026-11-11.md ownspinned

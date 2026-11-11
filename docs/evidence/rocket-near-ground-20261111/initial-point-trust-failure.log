@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Requested real point service must supply point detail, not silent fallback
+    at buildCurrentEarthSurfaceFixture (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/helpers/current-earth-surface-fixture.mjs:45:26)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async buildIndirectPrimaryFrameFixture (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/helpers/indirect-primary-frame-fixture.mjs:17:17)
+    at async buildRocketPadProfileFixture (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/helpers/rocket-pad-profile-fixture.mjs:12:13)
+    at async run (file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/rocket-rhi-frame-gpu.mjs:105:15)
+    at async file:///C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/rocket-rhi-frame-gpu.mjs:687:20 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.14.1
