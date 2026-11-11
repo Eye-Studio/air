@@ -251,6 +251,9 @@
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
     const { specularLocalShadowQueries = false } = options;
+    const { specularShadowBatch = false } = options;
+    if(typeof specularShadowBatch!=='boolean'||specularShadowBatch&&!specularLocalShadowQueries)
+      throw TypeError('Batched Specular queries require local query capability');
     if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
@@ -294,7 +297,8 @@
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     if(typeof specularLocalShadowQueries!=='boolean'||specularLocalShadowQueries&&primaryWater)
       throw TypeError('Local Specular queries require a boolean and dry topology');
-    const specularQueryBuilder=window.EngineSpecularShadowQueryBuilder;
+    const specularBaseQueryBuilder=window.EngineSpecularShadowQueryBuilder;
+    const specularQueryBuilder=specularShadowBatch?window.EngineSpecularShadowBatchBuilder:specularBaseQueryBuilder;
     if(specularLocalShadowQueries&&!specularQueryBuilder)throw Error('Specular query builder required');
     const specularStages = specularLocalShadowQueries ? specularQueryBuilder.getStageCatalog()
       : getSpecularTransportStages({primaryWater});
@@ -386,7 +390,8 @@
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
       if(id==='specular'&&specularLocalShadowQueries)
-        graph=specularQueryBuilder.createSpecularShadowQueryTransport(graph,{activeEmitters:true});
+        graph=specularBaseQueryBuilder.createSpecularShadowQueryTransport(graph,{activeEmitters:true});
+      if(id==='specular'&&specularShadowBatch)graph=specularQueryBuilder.createSpecularShadowBatchTransport(graph);
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -1066,15 +1071,13 @@
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
         const graph=transportGraphs.specular;
         const stages=specularLocalShadowQueries?specularQueryBuilder.executionStages(graph):specularStages;
-        const optionalStageIds=specularLocalShadowQueries?['specularShadowQuery','specularShadowReduce']:[];
+        const optionalStageIds=specularLocalShadowQueries?(specularShadowBatch?['specularShadowQuery']:['specularShadowQuery','specularShadowReduce']):[];
         const emitterByStage=[];let emitter=-1;
         if(specularLocalShadowQueries)for(const stage of stages){
           if(stage.id==='specularShadowQuery')emitter++;
           emitterByStage.push(optionalStageIds.includes(stage.id)?emitter:null);
         }
-        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages, label: 'specular', optionalStageIds,
-          ...(specularLocalShadowQueries?{resolveDispatchMask(demand){
+        const activeEmitters=demand=>{
             if(!demand||!['headlamp','lines','shadows','reflectionShadows','mode','characterTag','characterTris','characterRadius'].every(k=>Number.isFinite(demand[k])))
               throw TypeError('Packed Specular shadow demand required');
             if(!Number.isInteger(demand.lines)||demand.lines<0||demand.lines>8)
@@ -1088,7 +1091,18 @@
             const count=demand.shadows<.5||demand.reflectionShadows<.5?0
               :lines===0&&!(demand.headlamp>Math.fround(.001))?0:1+lines;
             if(count>graph.manifest.shadowQueries.emitters)throw Error('Specular emitter capability exceeded');
-            return emitterByStage.map(index=>index===null||index<count);
+            return count;
+        };
+        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
+          stages, label: 'specular', optionalStageIds,
+          ...(specularShadowBatch?{preferredTileEdge:256,resolveDispatchDepths(demand){
+            const count=activeEmitters(demand);
+            return stages.map(stage=>stage.id==='specularShadowQuery'?Math.max(1,count)*5:1);
+          }}:{}),
+          ...(specularLocalShadowQueries?{resolveDispatchMask(demand){
+            const count=activeEmitters(demand);
+            return specularShadowBatch?stages.map(stage=>stage.id!=='specularShadowQuery'||count>0)
+              :emitterByStage.map(index=>index===null||index<count);
           }}:{}),
           recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
       },

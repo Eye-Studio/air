@@ -278,6 +278,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     specularLocalShadowQueries = false,
+    specularShadowBatch = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -315,6 +316,8 @@ async function createWebGPURHI(canvas, {
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     if (typeof specularLocalShadowQueries !== 'boolean' || specularLocalShadowQueries && primaryWater)
       throw TypeError('Local Specular queries require a boolean and dry topology');
+    if(typeof specularShadowBatch!=='boolean'||specularShadowBatch&&!specularLocalShadowQueries)
+      throw TypeError('Batched Specular queries require local query capability');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
@@ -493,6 +496,7 @@ async function createWebGPURHI(canvas, {
       primaryGlassDemand,
       progressiveCore,
       specularLocalShadowQueries,
+      specularShadowBatch,
       lazyPrimaryTransmission,
       reliefSourceCapability,
       glassSkyStage,

@@ -22,8 +22,9 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask,resolveDispatchDepths }) {
     if(resolveDispatchMask!==undefined&&typeof resolveDispatchMask!=='function')throw TypeError('Transport dispatch mask resolver');
+    if(resolveDispatchDepths!==undefined&&typeof resolveDispatchDepths!=='function')throw TypeError('Transport dispatch depth resolver');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -86,6 +87,17 @@
             return proposed[index];
           });
         }
+        let dispatchDepths=null;
+        if(resolveDispatchDepths){
+          const proposed=resolveDispatchDepths(options.dispatchDemand);
+          if(!Array.isArray(proposed)||proposed.length!==schedule.length)throw TypeError('Complete transport dispatch depths required');
+          dispatchDepths=Array.from({length:schedule.length},(_,index)=>{
+            const depth=proposed[index];
+            if(!Object.prototype.hasOwnProperty.call(proposed,index)||!Number.isSafeInteger(depth)||depth<1||depth>schedule[index].depth)
+              throw TypeError('Transport dispatch depth exceeds declared stage bound');
+            return depth;
+          });
+        }
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -95,7 +107,7 @@
             || Array.from(depths).some(depth => !Number.isSafeInteger(depth) || depth < 1 || depth > maxDepth))
             throw TypeError('Invalid transport indirect depth banks');
           // Each stage retains its real Z depth. Unprepared banks fall back.
-          if (schedule.every(stage => depths.includes(stage.depth))) admission = options.prepareIndirect(view.plan);
+          if (schedule.every((stage,index) => depths.includes(dispatchDepths?.[index]??stage.depth))) admission = options.prepareIndirect(view.plan);
         }
         let groupedPass = null;
         // All stages share scene/effects layouts; state lasts only for this pass.
@@ -127,8 +139,9 @@
             boundGroup2 = group2;
             boundOffset = offset;
           }
-          if (admission) admission.dispatch(pass, tileIndex, stage.depth);
-          else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, stage.depth);
+          const depth=dispatchDepths?.[stageIndex]??stage.depth;
+          if (admission) admission.dispatch(pass, tileIndex, depth);
+          else pass.dispatchWorkgroups(tile.workgroupsX, tile.workgroupsY, depth);
           } finally { if (profileStages) pass.end(); }
         }
         } finally { try { groupedPass?.end(); } finally { admission?.finish(); } }
