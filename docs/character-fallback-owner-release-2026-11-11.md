@@ -28,6 +28,10 @@ vertex/upload assertions. Dedicated tests cover owned/borrowed/reupload/dispose.
 Raw logs/hashes live in `docs/evidence/character-fallback-release-20261111/`.
 No Cargo/native build was run for this JS-only ownership repair.
 
-Publication remains pending until the new main revision is deployed and its
-exact public/LAN bytes verified. Do not reuse the older runtime's delivery
-receipt, repeatedly deploy, or send Telegram network-test messages.
+Runtime52cc1c2e58c4a8e8ad183100260cc6cade1cc8b5 is published. Deploy42992128351
+SUCCESS (build-push130427306218/deploy130428929289; data check skipped).
+Independent trusted HTTPS verifies exact public/LAN manifests and bundles;
+13verified web files mirrored dependencies-first to local4173. Delivery receipts
+are retained separately from the precommit build. No user tabs were touched,
+no TLS checks disabled, and no extra Telegram/network-test messages sent.
+The severe Rocket/Earth FPS report remains OPEN.
