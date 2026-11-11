@@ -5,13 +5,41 @@ import vm from 'node:vm';
 import {realSourceSession} from './helpers/pro-real-source-session.mjs';
 
 const base={mode:0,characterTag:0,characterTris:0,characterRadius:0,headlamp:0,lines:0,shadows:1,reflectionShadows:1};
+test('default-eight-buffer devices reject external flags before layouts or shader compilation',async()=>{
+  const f=await realSourceSession();f.device.limits.maxStorageBuffersPerShaderStage=8;
+  let layouts=0;f.device.createBindGroupLayout=()=>{layouts++;};
+  await assert.rejects(f.create({specularLocalShadowQueries:true,specularShadowBatch:true}),/require 9 storage buffers.*enables 8/);
+  assert.equal(layouts,0);assert.equal(f.modules,0);assert.equal(f.pipelines,0);
+});
+test('external shadow storage reuses all four unchanged canonical pipelines',async()=>{
+  const f=await realSourceSession();
+  const reference=await f.create({lineLighting:true});
+  const candidate=await f.create({specularLocalShadowQueries:true,specularShadowBatch:true,lineLighting:true});
+  try{
+    await reference.compileReflectionPasses({skipGlossy:true,skipIndirect:true});
+    const before=f.snapshot();
+    await candidate.compileReflectionPasses({skipGlossy:true,skipIndirect:true});
+    const after=f.snapshot();
+    assert.equal(after.observedPipelineCalls-before.observedPipelineCalls,2,'Only query and local lighting need new pipelines');
+    for(const id of ['specularPrepare','specularExpand','specularSolarLighting','specularCompose'])
+      assert.equal(candidate.pipelines[id],reference.pipelines[id],id+' must reuse canonical source and layout');
+    assert.notEqual(candidate.pipelines.specularLighting,reference.pipelines.specularLighting);
+    for(const id of ['specularShadowQuery','specularLighting']){
+      const entries=candidate.pipelines[id].descriptor.layout.bindGroupLayouts[2].descriptor.entries;
+      assert.equal(entries.length,3);assert.equal(entries[2].binding,2);
+      assert.equal(entries[2].buffer.type,id==='specularShadowQuery'?'storage':'read-only-storage');
+    }
+  }finally{await candidate.stopCompilation();await reference.stopCompilation();}
+});
 test('batch admission requests six unique pipeline descriptors and bounded per-view query depth',async()=>{
   const f=await realSourceSession(),owners=[];
   f.window.EngineWebGPUGlassTransport={createWebGPUTransport(options){owners.push(options);return {};}};
   const api=await f.create({specularLocalShadowQueries:true,specularShadowBatch:true,lineLighting:true});
   try{
     await api.compileReflectionPasses({skipGlossy:true,skipIndirect:true});api.createSpecularTransportResources(512,320);
-    const o=owners[0];assert.equal(o.recordStride,576);assert.equal(o.preferredTileEdge,256);
+    const o=owners[0];assert.equal(o.recordStride,384);assert.equal(o.preferredTileEdge,256);
+    assert.deepEqual(JSON.parse(JSON.stringify(o.auxiliaryStorage)),{binding:2,bytesPerRecord:180,
+      stageLayoutKeys:{specularShadowQuery:'shadowWrite',specularLighting:'shadowRead'}});
     assert.equal(o.stages.length,6);assert.equal(new Set(o.stages.map(s=>s.id)).size,6);
     assert.equal(o.stages.find(s=>s.id==='specularShadowQuery').workgroupsZ,45);
     assert.ok(!o.stages.some(s=>s.id==='specularShadowReduce'));
@@ -23,6 +51,32 @@ test('batch admission requests six unique pipeline descriptors and bounded per-v
       assert.equal(o.resolveDispatchDepths({...base,...demand})[query],depth);
     }
   }finally{await api.stopCompilation();}
+});
+
+test('external flags bind only query/local stages and are owned and retired with the transport',()=>{
+  const context={window:{},URLSearchParams,GPUBufferUsage:{STORAGE:128,UNIFORM:64}};
+  for(const file of ['glass-transport-plan.js','webgpu-glass-transport.js'])
+    vm.runInNewContext(readFileSync(new URL('../rhi/'+file,import.meta.url),'utf8'),context);
+  const buffers=[],groups=[],bound=[];
+  const device={limits:{},createBuffer(d){const buffer={...d,destroyed:0,getMappedRange:()=>new ArrayBuffer(d.size),
+    unmap(){},destroy(){this.destroyed++;}};buffers.push(buffer);return buffer;},
+    createBindGroup(d){groups.push(d);return d;}};
+  const auxiliaryStorage={binding:2,bytesPerRecord:180,stageLayoutKeys:{query:'flagsWrite',lighting:'flagsRead'}};
+  const owner=context.window.EngineWebGPUGlassTransport.createWebGPUTransport({device,
+    layouts:{write:'plainWrite',read:'plainRead',flagsWrite:'flagsWrite',flagsRead:'flagsRead'},recordStride:384,
+    targetWidth:32,targetHeight:24,label:'flags',stages:[{id:'prepare'},{id:'query'},{id:'lighting'},{id:'compose',readonly:true}],auxiliaryStorage});
+  auxiliaryStorage.binding=9;auxiliaryStorage.stageLayoutKeys.query='write';
+  const pass={setPipeline(){},setBindGroup(i,g){if(i===2)bound.push(g);},dispatchWorkgroups(){},end(){}};
+  owner.encode({beginComputePass:()=>pass},{},{},{},32,24,0);
+  assert.deepEqual(bound.map(g=>g.layout),['plainWrite','flagsWrite','flagsRead','plainRead']);
+  assert.equal(buffers[0].size,32*24*384);assert.equal(buffers[1].size,32*24*180);
+  assert.ok(groups.filter(g=>g.entries.length===3).every(g=>g.entries[2].binding===2&&g.entries[2].resource.buffer===buffers[1]));
+  owner.dispose();owner.dispose();assert.ok(buffers.every(b=>b.destroyed===1));
+  const before=buffers.length;
+  assert.throws(()=>context.window.EngineWebGPUGlassTransport.createWebGPUTransport({device,layouts:{write:{},read:{}},
+    recordStride:384,targetWidth:32,targetHeight:24,label:'invalid',stages:[{id:'prepare'}],
+    auxiliaryStorage:{binding:2,bytesPerRecord:180,stageLayoutKeys:{query:'missing'}}}));
+  assert.equal(buffers.length,before);
 });
 
 test('real batch owner preserves tile/view offsets while query depth changes45->5->25->disabled',async()=>{

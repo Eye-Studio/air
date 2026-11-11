@@ -2,6 +2,10 @@
 (function () {
   const names = ['prepare', 'expand', 'shadow-query', 'lighting', 'solar-lighting', 'compose'];
   const ids = names.map(name => ('specular-' + name).replace(/-([a-z])/g, (_, c) => c.toUpperCase()));
+  const resourceContract = Object.freeze({ storage: 'external-f32', recordStride: 384,
+    flagLanesPerRecord: 45, flagStride: 180, group: 2, binding: 2,
+    stages: Object.freeze(['specularShadowQuery', 'specularLighting']), defaultEnabled: false });
+  function getResourceContract() { return resourceContract; }
   function getStageCatalog(emitters = 9) {
     if (emitters !== 1 && emitters !== 9) throw Error('Invalid Specular batch emitter bound');
     return names.map((name, i) => ({ id: ids[i], file: `specular-${name}.wgsl`,
@@ -14,7 +18,9 @@
     if (emitters !== 1 && emitters !== 9) throw Error('Invalid Specular batch emitter bound');
     const catalog = getStageCatalog(emitters);
     if (!equal(graph?.manifest?.stageCatalog, catalog) || !equal(graph?.manifest?.executionStageIds, ids)
-      || graph.manifest.bytesPerPixel !== 576 || graph.manifest.shadowQueries.activeEmitters !== true
+      || graph.manifest.bytesPerPixel !== 384 || graph.manifest.shadowQueries.storage !== 'external-f32'
+      || graph.manifest.storageMarker !== 'external-f32-v1/384+180'
+      || !equal(graph.manifest.resourceContract, resourceContract) || graph.manifest.shadowQueries.activeEmitters !== true
       || graph.manifest.shadowQueries.defaultEnabled !== false) throw Error('Invalid Specular batch schedule');
     return catalog;
   }
@@ -71,14 +77,13 @@
     }
     const types = { f32: { size: 4, alignment: 4 }, SpecularStageBase: m.layouts.SpecularStageBase,
       SpecularContinuationLeaf: m.layouts.SpecularContinuationLeaf,
-      'array<f32, 9>': { size: 36, alignment: 4 }, 'array<f32, 5>': { size: 20, alignment: 4 },
-      'array<f32, 45>': { size: 180, alignment: 4 } };
+      'array<f32, 9>': { size: 36, alignment: 4 }, 'array<f32, 5>': { size: 20, alignment: 4 } };
     const oldFields = [...first, { name: 'blockedMasks', type: 'array<f32, 9>' }, { name: 'queryLanes', type: 'array<f32, 5>' }];
     if (types.SpecularStageBase.stride !== 192 || types.SpecularContinuationLeaf.stride !== 176
       || !equal(m.layouts.SpecularCompactPixel, builder.layout(oldFields, types))) throw Error('Specular batch layout drift');
-    const fields = [...first, { name: 'queryLanes', type: 'array<f32, 45>' }];
+    const fields = first;
     const layout = builder.layout(fields, types);
-    if (layout.stride !== 576) throw Error('Specular batch layout drift');
+    if (layout.stride !== 384) throw Error('Specular batch layout drift');
     const oldDeclaration = builder.declaration('SpecularCompactPixel', oldFields);
     const newDeclaration = builder.declaration('SpecularCompactPixel', fields);
     const files = {};
@@ -90,8 +95,16 @@
         if (!actual || normalize(actual) !== normalize(expected)) throw Error(`Specular batch layout source drift: ${name}`);
       }
       code = once(code, oldDeclaration, newDeclaration);
+      // V3 inserted a declaration trailing newline before the canonical separator.
+      if (['specularPrepare', 'specularExpand', 'specularSolarLighting', 'specularCompose'].includes(stage.id)) {
+        code = once(code, newDeclaration + '\n@group(2) @binding(0)',
+          newDeclaration + '@group(2) @binding(0)');
+      }
       if (stage.id !== 'specularShadowReduce') files[stage.file] = code;
     }
+    files['specular-prepare.wgsl'] = once(files['specular-prepare.wgsl'],
+      '  specularStageRecords[recordIndex].pad = 0.0;',
+      '  specularStageRecords[recordIndex].pad = continuation.pad;');
     const localFile = 'specular-lighting.wgsl', queryFile = 'specular-shadow-query.wgsl';
     const localMain = range(files[localFile], 'specularMain').text;
     const boundary = '  if (gid.z >= 1u) { return; }';
@@ -292,10 +305,13 @@ ${eligibility}
   let leaf = specularStageRecords[recordIndex].leaf;
 ${leafGuard}
   specularQueryActive = false;
-  specularStageRecords[recordIndex].queryLanes[gid.z] = 0.0;
+  specularShadowFlags[recordIndex * 45u + gid.z] = 0.0;
   let pos = leaf.ro + leaf.rd * leaf.hit.t;
   specularQueryLane = gid.z % 5u;`;
     files[queryFile] = once(files[queryFile], oldPrefix, newPrefix);
+    files[queryFile] = once(files[queryFile],
+      '  specularStageRecords[recordIndex].queryLanes[gid.z] = specularQueryBlocked;',
+      '  specularShadowFlags[recordIndex * 45u + gid.z] = specularQueryBlocked;');
     const oldRead = `  let mask = u32(specularStageRecords[specularCachedRecord].blockedMasks[specularCachedEmitter]);
   return (mask & (1u << sample)) != 0u;`;
     const bypass = emitters === 9 ? '  if (specularCachedEmitter > 0u && !specularLineQueriesNeeded()) { return false; }\n' : '';
@@ -304,22 +320,26 @@ ${bypass}${oldRead}
 }`;
     if (range(files[localFile], 'specularCachedBlocked').text !== cached) throw Error('Specular batch cached lane policy drift');
     files[localFile] = once(once(files[localFile], completion, ''), cached, `fn specularCachedBlocked(sample:u32)->bool {
-${bypass}  return specularStageRecords[specularCachedRecord].queryLanes[specularCachedEmitter * 5u + sample] > 0.5;
+${bypass}  return specularShadowFlags[specularCachedRecord * 45u + specularCachedEmitter * 5u + sample] > 0.5;
 }`);
+    for (const [file, access] of [[queryFile, 'read_write'], [localFile, 'read']]) {
+      files[file] += `\n@group(2) @binding(2) var<storage, ${access}> specularShadowFlags: array<f32>;\n`;
+    }
     const catalog = getStageCatalog(emitters), binding = { ...m.binding };
     delete binding.shadowReduce;
-    return { ...graph, files, manifest: { ...m, bytesPerPixel: 576, diagnosticOnly: true,
+    return { ...graph, files, manifest: { ...m, bytesPerPixel: 384, diagnosticOnly: true,
+      resourceContract, storageMarker: 'external-f32-v1/384+180',
       defaultEnabled: false, binding, stageCatalog: catalog, stages: catalog.map(s => s.file),
       stageOrder: ['prepare', 'expand', 'shadowQuery', 'lighting', 'solarLighting', 'compose'],
       executionStageIds: [...ids],
       execution: 'prepare -> expand -> shadowQuery(z=emitterCount*5) -> lighting -> solarLighting -> compose; immutable tile inputs; host omits query when emitterCount=0',
-      shadowQueries: { emitters, activeEmitters: true, samples: 5, defaultEnabled: false,
+      shadowQueries: { emitters, activeEmitters: true, samples: 5, defaultEnabled: false, storage: 'external-f32',
         emitterCountFunction: 'specularShadowEmitterCount', directLanes: true,
-        ownership: 'eligible query invocation owns queryLanes[emitter*5+sample]; lighting owns leaf.color; no completion counter',
+        ownership: 'eligible query invocation owns external flags[record*45+emitter*5+sample]; lighting owns leaf.color; no completion counter',
         execution: 'one query dispatch before lighting; host dispatches emitterCount*5 Z and omits query when count is zero; identical immutable tile inputs' },
       layouts: { ...m.layouts, SpecularCompactPixel: layout },
       memoryExamples: m.memoryExamples.map(({ width, height }) => ({ width, height,
-        bytes: width * height * 576, MiB: width * height * 576 / 1048576 })) } };
+        bytes: width * height * 384, MiB: width * height * 384 / 1048576 })) } };
   }
-  window.EngineSpecularShadowBatchBuilder = Object.freeze({ createSpecularShadowBatchTransport, getStageCatalog, executionStages });
+  window.EngineSpecularShadowBatchBuilder = Object.freeze({ createSpecularShadowBatchTransport, getStageCatalog, executionStages, getResourceContract });
 })();

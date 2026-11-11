@@ -22,7 +22,8 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask,resolveDispatchDepths }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask,resolveDispatchDepths,
+    auxiliaryStorage }) {
     if(resolveDispatchMask!==undefined&&typeof resolveDispatchMask!=='function')throw TypeError('Transport dispatch mask resolver');
     if(resolveDispatchDepths!==undefined&&typeof resolveDispatchDepths!=='function')throw TypeError('Transport dispatch depth resolver');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
@@ -42,7 +43,33 @@
     }
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
+    const auxiliaryKeys = new Map();
+    let auxiliaryBytes = 0;
+    let auxiliaryBinding;
+    if (auxiliaryStorage !== undefined) {
+      const { binding, bytesPerRecord, stageLayoutKeys } = auxiliaryStorage || {};
+      if (!Number.isSafeInteger(binding) || binding < 2 || !Number.isSafeInteger(bytesPerRecord)
+        || bytesPerRecord < 4 || bytesPerRecord % 4 || !stageLayoutKeys
+        || typeof stageLayoutKeys !== 'object' || Array.isArray(stageLayoutKeys)
+        || !Object.keys(stageLayoutKeys).length) throw TypeError('Invalid transport auxiliary storage');
+      for (const [id, key] of Object.entries(stageLayoutKeys)) {
+        if (!schedule.some(stage => stage.id === id) || typeof key !== 'string'
+          || key === 'write' || key === 'read' || !Object.hasOwn(layouts, key))
+          throw TypeError('Invalid transport auxiliary stage layout');
+        auxiliaryKeys.set(id, key);
+      }
+      auxiliaryBytes = base.scratchBytes / recordStride * bytesPerRecord;
+      auxiliaryBinding = binding;
+      const limit = Math.min(device.limits?.maxStorageBufferBindingSize ?? 134217728,
+        device.limits?.maxBufferSize ?? 268435456);
+      if (!Number.isSafeInteger(auxiliaryBytes) || auxiliaryBytes < 4 || auxiliaryBytes > limit)
+        throw RangeError('Transport auxiliary storage exceeds device limits');
+    }
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
+    let auxiliary;
+    try {
+      if (auxiliaryBytes) auxiliary = device.createBuffer({ label: `${label}-query-flags`, size: auxiliaryBytes, usage: GPUBufferUsage.STORAGE });
+    } catch (error) { scratch.destroy(); throw error; }
     const snapshots = new Map();
     const retired = [];
     const profileStages = stageProfilingRequested(label);
@@ -58,9 +85,10 @@
       parameters.unmap();
       const groups = {};
       try {
-        for (const key of ['write', 'read']) groups[key] = device.createBindGroup({ layout: layouts[key], entries: [
+        for (const key of new Set(['write', 'read', ...auxiliaryKeys.values()])) groups[key] = device.createBindGroup({ layout: layouts[key], entries: [
           { binding: 0, resource: { buffer: scratch } },
           { binding: 1, resource: { buffer: parameters, size: 16 } },
+          ...(key === 'write' || key === 'read' ? [] : [{ binding: auxiliaryBinding, resource: { buffer: auxiliary } }]),
         ] });
       } catch (error) { parameters.destroy(); throw error; }
       const next = { plan, parameters, groups };
@@ -132,7 +160,7 @@
             pass.setBindGroup(1, effects);
             sharedBindingsSet = true;
           }
-          const group2 = view.groups[stage.readonly ? 'read' : 'write'];
+          const group2 = view.groups[auxiliaryKeys.get(stage.id) ?? (stage.readonly ? 'read' : 'write')];
           const offset = tile.dynamicOffset;
           if (boundGroup2 !== group2 || boundOffset !== offset) {
             pass.setBindGroup(2, group2, [offset]);
@@ -148,7 +176,7 @@
       },
       dispose() {
         if (disposed) return;
-        disposed = true; scratch.destroy();
+        disposed = true; scratch.destroy(); auxiliary?.destroy();
         for (const view of snapshots.values()) view.parameters.destroy();
         for (const buffer of retired) buffer.destroy();
         snapshots.clear(); retired.length = 0;
