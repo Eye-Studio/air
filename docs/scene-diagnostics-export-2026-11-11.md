@@ -38,3 +38,15 @@ ordinary HTML defaults use method 3 and automatic exposure. Rocket also override
 FOV. Thus the existing 512x320 benchmark is not proof of the user's workload.
 The reported roughly 3 FPS is still OPEN. No rejected shader candidate is enabled
 by this change, and this feature must not be described as a performance fix.
+
+## Delivery
+
+Selected runtime `263b314868ca3c479c08717c9ba745ed41fa9e03` passed the full suite:
+3629 total, 3572 pass, 57 environment skips, zero failures (62.297 s).
+Web build passed in 155.4 s from the clean selected checkout. Compressed raw
+logs and hashes are in `docs/evidence/scene-diagnostics-export-20261111/`.
+Deploy 42954172093 succeeded (build-push 130305215758, deploy 130306339080).
+Independent trusted HTTPS checks confirmed the exact public revision and all
+13 mirrored files at the LAN server. Receipts are in
+`docs/evidence/scene-diagnostics-delivery-20261111/`. No browser tab was touched;
+ordinary browser image/FPS acceptance remains unavailable.

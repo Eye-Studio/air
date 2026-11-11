@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Authored UI subset: ../../docs/rocket-ui-lighting-profile-2026-11-11.md.
+Real HTML/registry parser supplies analytic3/Smart/meterrequest, not full browser
+parity. Old ordinary-control verifier rejects this tagged workload; separate
+admission checks actual source hashes/readiness/timings. GPU5.767/11.403/2.884ms
+still fails to reproduce333ms browserframe. No unchanged retry/deploy. Preserve
+missing browser host/streaming/viewport/exposurefeedback limits explicitly.
+
 Explicit local report: ../../docs/scene-diagnostics-export-2026-11-11.md.
 Settings/System/Backend download is click-only, no network/profiling startup.
 Unsigned CPU view words preserve exact staging bits, NOT GPU completion or

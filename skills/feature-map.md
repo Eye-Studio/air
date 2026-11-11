@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rocket UI lighting subset: tools/helpers/rocket-ui-lighting-profile.mjs parses
+actual HTML/registry; isolated RHI flag +separate verifier/raw GPUcapture tests.
+docs/rocket-ui-lighting-profile-2026-11-11.md:3views,169source identities,
+parentCAS, no browser3FPS reproduction/fullsettings/streaming acceptance.
+
 Explicit local scene report: `env/browser/scene-diagnostics.js`, app capture and
 `rhi/webgpu.js::getEncodedViewUniforms`. Last CPU staging bits, existing statuses
 and perf only; no automatic export/GPU readback/profiling. Three focused test

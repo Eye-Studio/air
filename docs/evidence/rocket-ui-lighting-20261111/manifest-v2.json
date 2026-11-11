@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "bytes": 254857,
+  "sha256": "7f04ea1134267f1b82f04247f7e70070a9904ea2f93cce639328cbd77cb4e4d7",
+  "sourceRevision": "263b314868ca3c479c08717c9ba745ed41fa9e03",
+  "qaRevision": "c5c8c5dc8",
+  "files": 36,
+  "sources": 169,
+  "scope": "Authored UI lighting subset only; not live browser settings, resolution, streaming or FPS",
+  "newBlobs": 18,
+  "parent": {
+    "archive": "../rocket-camera-residency-20261111/captures-v2.json.gz",
+    "bytes": 13310801,
+    "sha256": "7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c"
+  }
+}

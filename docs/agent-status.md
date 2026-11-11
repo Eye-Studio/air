@@ -7,8 +7,20 @@ docs/scene-diagnostics-export-2026-11-11.md. CPU u32 words preserve real last-vi
 staging, not GPU completion. UI defaults differ from frozen QA (shadow3 vs0,
 autoISO vs disabled); actual browser3FPS still OPEN. Existing perf session only,
 no network/automatic export/profiling startup. Carver helper/UI8testsPASS, closed;
-coordinator getter/host5testsPASS, combined13PASS. Source changes only, no shader
-candidate activation. Release acceptance recorded below after selected checks.
+coordinator getter/host5testsPASS, combined13PASS, related37PASS. No shader
+candidate activation. Selected3629total/3572pass/57skip/0fail, build155.4sPASS.
+Runtime263b31486/Deploy42954172093 SUCCESS; independent public/LAN exacttrusted
+HTTPS verified,13files mirrored. Selected main docs480d35e5b, runtime263b31486.
+Receipts linked in feature doc. Do not repeat deployment/Telegram/network tests.
+AuthoredUI lighting subset (analytic3/Smart/meterrequest) actualGPU completed:
+owner16892 terminal0/298.057s. Ground5.767ms,horizon11.403ms,sky2.884ms; no333ms
+reproduction, zero measuredresourcechurn/errors. Direct98.824s/Specular107.139s/
+Solar37.669s pipelineoperations remainheavy. docs/rocket-ui-lighting-profile-
+2026-11-11.md retains36files/169sources in authenticatedparentCAS254857B.
+Newprofile+capture+retainedcontrol tests6PASS, combined19PASS. Initialbank, no
+browser migration/fullsettings/streaming/exposurefeedback parity claim. No
+unchanged retry or QA deployment. NEXT actual host/viewport/demand/streaming
+attribution. BrowserUse unavailable, usertabs untouched. GoalACTIVE/incomplete.
 
 ## Query Write Ownership Verified, Performance Rejected
 
