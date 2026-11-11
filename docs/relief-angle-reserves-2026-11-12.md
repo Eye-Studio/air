@@ -59,3 +59,22 @@ evidence/relief-asin-partition-20261112.zip retains raw shader/input/work/timing
 Nine focused tests pass; tests/sample agreement do not certify full transport.
 Still OFF and unsuitable for real-time use at this cost. Next examine remaining
 28rays and recurring batch costs; no unchanged rerun or budget increase.
+
+## Residual Frontier Audit And Next Candidate
+
+Read-only Popper audit: all28UNKNOWN rays exhausted128queries;1790final leaves
+were never evaluated. Their909distinct saved parents are valid policy2,
+state[4,31,3,0], zero-straddling. Do not call those children GPU stage failures.
+759parents retain the same parent-height range339.107..346.578m, including
+ray159/batch17,row1 over6616.708..6618.803m (only2.10m wide in time).
+All909have zero camera height/weight. Persistent parent span dominates residual.
+Per-pass summed GPU: radial16.777/actor40.108/parent37.880/camera16.712/
+compose9.699ms. Timestamp sums alone do not establish instruction causality.
+
+New source-only prototype `parent-explicit-latitude.mjs` deliberately changes
+the nonpolar normal source graph to atan2(y,sqrt(1-y*y)), with original asin
+fallback elsewhere. Its bound targets explicit inherited graph, not asin's
+worse-of symmetric contract. Two CPU/source tests pass, but NO generated GPU
+pipeline, new scalar/reference comparison, image or cost validation yet.
+Next qualify actual scalar results of NEW graph before using narrower bounds;
+do not reinterpret old asin captures as execution of this source.

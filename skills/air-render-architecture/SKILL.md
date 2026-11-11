@@ -33,6 +33,9 @@ all-clear count as certification or remove the default reserve without proof.
 Safe asin partition option preserves unchanged symmetric source-error bounds
 on closed gap-free F32 partitions.245/273clear,15465queries but121msGPU: still
 OFF/costFAIL. Reviewer accepted coverage, not full RHI/transport certification.
+Explicit parent latitude is a NEW arithmetic graph, not an asin bound fix;
+source-only prototype must obtain its own scalar/GPU/cost evidence. Residual
+28ray frontier has valid straddling parents, not failed GPU stages.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

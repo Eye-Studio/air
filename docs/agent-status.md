@@ -45,6 +45,10 @@ Safe partition25072terminal0 now245clear/28UNKNOWN/15465queries/121.176msGPU,
 confirmed arbitrary monotoneF32 pivot coverage.9testsPASS. StillOFF/costFAIL.
 NEXT remaining28ray failures and perbatch overhead, notasinUnion/budgetincrease.
 Details/archive in relief-angle-reserves-2026-11-12.md. No ownedGPUjoblive.
+Residual audit:1790unvisited leaves,909savedparents allvalidpolicy2/straddle;
+759share339.107..346.578m parentrange even2.1m span. Notstagefailure.
+New OFFsource-onlyparent-explicit-latitude.mjs prototype has2CPUtests,NO GPU.
+NEXT actualNEWgraph scalarqualification before narrowerbounds,thenresidual/cost.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.
