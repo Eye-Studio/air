@@ -5,6 +5,16 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Delivered horizon work attribution: ../../docs/atmosphere-query-attribution-2026-11-11.md.
+Actual24656 HDRexact;174572retainedSun/terrain queries ALLreach1024steps=178.76M
+iterations, pointlocal/supportclamp0. Archive1365fe19 includes fullv4field.
+Private counters+rgba32uint replay measure work NOT time; no default changes.
+Next inspect overlap fallback/hierarchy, not loopcap reduction/DEM bypass or
+repeated local-character experiments. Direct/sky elsewhere not counted here.
+Overlap6949.68m<52797.22m selects combinedbound2.3179/support1e30, not actoronly.
+Capcount alone doesn't prove finalmiss/progress. Next returnclass/retry/t-f
+sample and composedfield conservativeenvelopes. Keep unfinished-ray risk explicit.
+
 Exact root-uniform candidate remains OFF: ../../docs/character-root-query-2026-11-11.md.
 FullRHI11544 all48RGBAexact/117released but threeP95 gatesFAIL up14.55%, no
 material medianwin. Archivecded1720; no unchanged retry/defaultpromotion.

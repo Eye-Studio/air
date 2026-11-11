@@ -3,6 +3,17 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
+Delivered atmosphere attribution24656/session46881 TERMINAL0/322.12s:
+HDRbyteexact/noGPUerrors. Horizon81556boundedpixels;174572retainedSunqueries
+ALL reach1024terrainsteps=178761728iterations; pointLocalTrace0/supportClamp0.
+Archive12924380B/1365fe19 has fullv4field/counters/HDR/sources. Ordinaryframe
+~86ms; no speedup claimed. docs/atmosphere-query-attribution-2026-11-11.md.
+Popper: actor/camera6949.68m vs separation52797.22m -> overlap globalfallback
+bound2.3179/support1e30. Not previoussupportclamp case. Counts do NOT prove
+finalmiss vs finaliterationhit or forwardprogress. Next returnclass/retry/t-f
+sample, then composedfield envelopehierarchy; NOT actoronlybounds/capcuts.
+Direct remains unprofiled by these counters; canonical sky/secondary counts0
+only in this finiteprimary replay. No unchanged capture needed.
 Root-RHI11544/session10128 TERMINAL0/31.465s:48RGBAexact/117released/noerrors,
 same17302272Bbuffer actualroot525056/layout3 uniform. BUT no material median
 win; P95FAIL mode2pose0+14.55%,2pose1+6.67%,2.5pose0+14.55%. OFF/no unchanged

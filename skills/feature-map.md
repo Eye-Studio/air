@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Delivered atmosphere work: tools/helpers/atmosphere-query-counters.mjs (QA),
+atmosphere-budget-hdr.mjs owns same-input instrumented replay+fourlayerreadback.
+docs/atmosphere-query-attribution-2026-11-11.md/archive1365fe19:HDRexact,
+174572terrainSunqueries each1024steps=178.76Miterations; localcert0. Raw
+counter/source/HDR verifier with corruption tests. Not time/exclusivecausality/
+FPSfix. Next overlap-domain/hierarchy investigation, no DEM/loopcap shortcuts.
+
 Root query source/GPU proof: character-root-uniform.mjs (OFF), guarded canonical
 slab and untouched traversal; docs/character-root-query-2026-11-11.md. Actual
 RTX/Dawn13956 eightstates/7608records exact/full94800tri/twoCPUrefitposes,

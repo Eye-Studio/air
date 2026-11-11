@@ -64,6 +64,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
   const atmosphereBudget=process.env.AIR_ROCKET_ATMOSPHERE_BUDGET==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_QUERY_COUNTERS===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_QUERY_COUNTERS));
+  const atmosphereCounters=process.env.AIR_ATMOSPHERE_QUERY_COUNTERS==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
   assert.ok(!atmospherePair||atmosphereBudget,'Atmosphere pair requires budget capture');
@@ -92,6 +94,8 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!skyZeroLong||skyZero,'Inclusive sky protocol requires isolated exact-zero source');
   assert.ok(!reuseQuadrature||atmosphereFramePair&&!skyZero&&!cameraSolar&&!longFramePair,'Quadrature reuse must be isolated from other candidates');
   const inclusiveFramePair=skyZeroLong||reuseQuadrature;
+  assert.ok(!atmosphereCounters||atmosphereBudget&&!atmosphereFramePair&&!atmospherePair&&!reuseQuadrature&&!cameraSolar&&!skyZero,
+    'Query attribution uses only the delivered bounded atmosphere, no other shader candidate');
   assert.ok(!atmosphereFramePair||atmosphereBudget&&!atmospherePair,'Frame pairing excludes component timestamp fixture');
   assert.ok(!atmosphereBudget||sunSweep,'Bounded atmosphere requires complete near-ground solar attribution');
   assert.ok(!sunSweep||nearGround,'Sun attribution requires near-ground ordinary RHI');
@@ -143,7 +147,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature}):null;
+  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -340,6 +344,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
       ...(sunSweep?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
       ...(atmosphereBudget?['tools/helpers/atmosphere-budget-hdr.mjs','tools/helpers/atmosphere-budget-pair-timing.mjs']:[]),
+      ...(atmosphereCounters?['tools/helpers/atmosphere-query-counters.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
@@ -365,6 +370,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(nearGround?{nearGroundCamera:true,diagnosticOnly:true}:{}),
       ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
+      ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),
@@ -638,7 +644,7 @@ async function run(dawn,destination,sourceRoot,origin){
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
       }
-      if(viewSweep){
+      if(viewSweep&&!atmosphereCounters){
         const original={...input.view},states=[];
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
@@ -675,8 +681,10 @@ async function run(dawn,destination,sourceRoot,origin){
         const originalView={...input.view},originalSun=input.frame.sunDir,states=[];
         const [x,y,z]=input.mission.forward;
         for(const sun of rocketSunElevationSweep(input)){
+          if(atmosphereCounters&&sun.elevation!==0)continue;
           input.frame.sunDir=sun.sunDir;
           for(const c of rocketViewSweep(originalView,{x,y,z})){
+            if(atmosphereCounters&&c.name!=='horizon')continue;
             Object.assign(input.view,c.view);await awaitSamples();
             await captureAtmosphereFramePair('sun-'+sun.elevation+'-'+c.name);
             const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
