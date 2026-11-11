@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Finite atmosphere: shaders/webgpu/ray-atmosphere-query-budget.js, browser
+initRHI capability admission and native/tools/assemble-shaders.mjs share source
+and DEFAULT_ERROR. docs/atmosphere-admission-release-2026-11-11.md owns exact
+method/invariants/rawGPU identities, fullframe gate and remainingbrowser/native
+limits. Exposure classification stays separate in exposure-dark-empty docs.
+
 Character fallback textures: rhi/character-pass.js retains/disposes its owned
 scene/focus textures, preserves borrowed views and reuses fallback allocations.
 docs/character-fallback-owner-release-2026-11-11.md owns verification/delivery

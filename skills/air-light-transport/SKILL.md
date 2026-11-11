@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Finite-atmosphere admission: ../../docs/atmosphere-admission-release-2026-11-11.md.
+Shared query-budget builder/default1e-4 used by ordinary dryrelief Earth/Rocket
+and native world-dry-relief export; RHIAPI remainsdefault0. Twelve extinction
+steps/terrain/directshadows unchanged. Conditional F32 reserve is NOT universal
+proof. Actual12state fullframeABBAAB median/P95PASS, rawHDR/finalframesexact;
+0degground336.658->2.818ms, horizon200.933->93.979ms. Notbrowser100FPS/nativeGPU.
+Use app optout atmosphereQueryBudget=0; preserve cloud/water/orbit/QA admission.
+
 Primary budget bug: ../../docs/primary-terrain-budget-discovery-2026-11-11.md.
 Budget exhaustion is incomplete work, not a proven miss. Actual larger scalar
 control diagnoses516old misses; defaultOFF directional candidate restores512,

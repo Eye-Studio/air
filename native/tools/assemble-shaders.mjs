@@ -189,6 +189,7 @@ load('rhi/webgpu-pro-pipelines.js');
 
 load('shaders/webgpu/ray-atmosphere-cooperative.js');
 load('shaders/webgpu/ray-atmosphere-transport.js');
+load('shaders/webgpu/ray-atmosphere-query-budget.js');
 const rawRay = ctx.window.EngineShaderChunks.webgpuRay;
 const manifest = ctx.window.EngineRayPassManifest;
 if (!rawRay?.createRayHeaderWGSL || !manifest?.buildRayPassWGSL) {
@@ -440,7 +441,13 @@ for (const profile of NATIVE_PROFILES) {
   const passes = PROFILE_ATOMIC_PASS_IDS.map((passId) => {
     const entryPoint = atomicPassEntryPoint(passId);
     const file = `${filePrefix}/ray-${passId}.wgsl`;
-    writeWgsl(join(outDir, file), manifest.buildRayPassWGSL(ray, passId, params));
+    let code = manifest.buildRayPassWGSL(ray, passId, params);
+    if (passId === 'atmosphere' && params.worldGeometry === true && params.globalRelief === true
+        && params.primaryWater === false && params.cloudTransport !== true && params.cooperativeAtmosphere !== true) {
+      code = ctx.window.EngineAtmosphereQueryBudget.build(code, ctx.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+      code = ctx.window.EngineWgslModuleSelector.selectStageModuleSource(code, entryPoint);
+    }
+    writeWgsl(join(outDir, file), code);
     profileSourceFiles.push(file);
     return { id: passId, file, entryPoint };
   });

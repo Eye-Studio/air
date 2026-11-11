@@ -14,7 +14,7 @@ vm.createContext(policy);
 vm.runInContext(readFileSync(new URL('../engine/render/character-shadow-backend.js', import.meta.url), 'utf8'), policy);
 
 async function start({ requested = 'cpu', rocketMission = false, search = '', sceneMode = 'lab-room',
-  precisionQA = false, framePerfEnabled = false, adaptive = false } = {}) {
+  precisionQA = false, framePerfEnabled = false, adaptive = false, reliefGlobal, water = false, transmission = false } = {}) {
   const requests = [], status = { textContent: '' }, diagnosticToggle = {};
   const context = { URLSearchParams, location: { search, hostname:'localhost' }, sceneClosed: false, rhiCreationPromise: null, rhi: null,
     primaryHitDiagnostics: false, precisionQA, framePerfEnabled, ACTIVE_SCENE: sceneMode, updateCorePreparation: null,
@@ -23,16 +23,18 @@ async function start({ requested = 'cpu', rocketMission = false, search = '', sc
     globalReliefPayload: null,
     document: { getElementById: () => diagnosticToggle, documentElement: { lang: 'en' } },
     MAX_SPHERES: 32, MAX_BOXES: 32, MAX_LINE_LIGHTS: 8, groundTextureURL: null, nightTextureURL: null,
-    labTextureURLs: [], orbitalRing: null, waterBodies: [], sceneObjects: [], forcePrimaryTransmission: false,
-    sceneMode, cloudLayer: { enabled: false }, planetReliefPolicy: { global: sceneMode === 'earth' && !rocketMission },
+    labTextureURLs: [], orbitalRing: null, waterBodies: water?[{}]:[], sceneObjects: [], forcePrimaryTransmission: transmission,
+    sceneMode, cloudLayer: { enabled: false }, planetReliefPolicy: { global: reliefGlobal??(sceneMode === 'earth' && !rocketMission) },
     forceWorldGeometry: false, forceGlossyPass: false, enableReflections: true,
     reflectionBlurMethod: 0, forceIndirectPass: false, sceneLifetime: new AbortController(),
     characterShadowBackendSelect: { value: requested }, characterShadowBackendStatus: status, rocketMission,
     bootRunStep() {}, updateRHIStatus() {}, resize() {}, syncCharacterMeshToRHI() {},
     framePerf: null, forceResetAccumulation: false, lastRhiTerrainTileKey: '', window: {
       EngineCharacterShadowBackend: policy.window.EngineCharacterShadowBackend,
+      EngineAtmosphereQueryBudget: {DEFAULT_ERROR:1e-4},
       EngineReliefSourcePolicy: {choose:chooseReliefSourcePolicy},
       EngineProgressiveCoreStatus: { attach: () => () => {} },
+      EngineTransmissionStatus: { attach: () => () => {} },
       EngineSettingsLocale: { translate: key => key, getLanguage: () => 'en' },
       async createRHI(_canvas, options) { requests.push(options); return { backend: 'webgpu', characterGpuRefit: options.characterGpuRefit }; },
     }, canvas: {},
@@ -57,6 +59,14 @@ test('adaptive atmosphere remains explicit and scoped to ordinary Earth',async()
   for(const patch of [{sceneMode:'earth',adaptive:false},{sceneMode:'earth',adaptive:true,rocketMission:true},
     {sceneMode:'earth',adaptive:true,precisionQA:true}])assert.equal((await start(patch)).options.adaptiveAerialField,false);
   assert.equal((await start({sceneMode:'earth',framePerfEnabled:true,search:'?framePerf=1&aerialAuto=1'})).options.adaptiveAerialField,true);
+});
+test('bounded atmosphere is enabled for dry terrain Earth/Rocket, not unrelated or explicit opt-out entries',async()=>{
+  for(const rocketMission of [false,true])assert.equal((await start({sceneMode:'earth',reliefGlobal:true,rocketMission})).options.atmosphereQueryBudget,1e-4);
+  for(const patch of [
+    {sceneMode:'earth',reliefGlobal:false},{sceneMode:'earth',water:true},{sceneMode:'earth',transmission:true},
+    {sceneMode:'earth',precisionQA:true},{sceneMode:'earth',search:'?atmosphereQueryBudget=0'},
+    ...['orbit','forest','lab-room','lake'].map(sceneMode=>({sceneMode,reliefGlobal:true})),
+  ])assert.equal((await start(patch)).options.atmosphereQueryBudget,0);
 });
 
 test('only explicit local profiled QA values override the renderer primary sky policy', async () => {

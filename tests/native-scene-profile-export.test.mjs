@@ -185,7 +185,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(sourceIndex.map((m) => m[1]), expectedSourcePaths);
     assert.ok(sourceIndex.every((m) => m[1] === m[2]), 'Rust source and include path must agree');
 
-    const { ray: rawRay, manifest } = await loadRayTransport('direct');
+    const { ray: rawRay, manifest, window: shaderWindow } = await loadRayTransport('direct');
     const ray = manifest.createRuntimeRaySourceProvider(rawRay);
     const profileRoot = join(outDir, 'ray-profiles');
     const onDisk = listFilesRecursive(profileRoot).sort();
@@ -249,10 +249,18 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       for (const pass of profile.passes) {
         assert.equal(pass.file, `ray-profiles/${profile.id}/ray-${pass.id}.wgsl`);
         assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
-        assert.equal(
-          readFileSync(join(outDir, pass.file), 'utf8'),
-          manifest.buildRayPassWGSL(ray, pass.id, profile.params),
-        );
+        let shared=manifest.buildRayPassWGSL(ray, pass.id, profile.params);
+        const budgeted=pass.id==='atmosphere'&&profile.id==='world-dry-relief';
+        if(budgeted){
+          shared=shaderWindow.EngineAtmosphereQueryBudget.build(shared,shaderWindow.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+          shared=shaderWindow.EngineWgslModuleSelector.selectStageModuleSource(shared,pass.entryPoint);
+        }
+        const actual=readFileSync(join(outDir, pass.file),'utf8');assert.equal(actual,shared);
+        if(pass.id==='atmosphere')assert.equal(actual.includes('fn integrateAtmosphereSegmentBounded('),budgeted);
+        if(budgeted&&process.env.AIR_WGSL_VALIDATOR){
+          const result=spawnSync(process.env.AIR_WGSL_VALIDATOR,[],{input:actual,encoding:'utf8',timeout:30000});
+          assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));
+        }
       }
     }
 

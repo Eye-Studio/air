@@ -74,5 +74,5 @@
       }`);
     return source.slice(0, apply.start) + text + source.slice(apply.end) + '\n' + optical + '\n' + unoccluded + '\n' + segment;
   }
-  window.EngineAtmosphereQueryBudget = Object.freeze({ build });
+  window.EngineAtmosphereQueryBudget = Object.freeze({ build, DEFAULT_ERROR: 1e-4 });
 })();
