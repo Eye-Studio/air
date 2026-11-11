@@ -6,8 +6,9 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false) {
-  assert.notEqual(settings.ordinarySourceMigration,true,'Migration needs its own before/after publication acceptance');
+function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false) {
+  if(migration)assert.equal(settings.ordinarySourceMigration,true,'Explicit source migration required');
+  else assert.notEqual(settings.ordinarySourceMigration,true,'Migration needs its own before/after publication acceptance');
   if(uiLighting){
     assert.equal(settings.authoredUiLightingSubset,true,'Explicit UI lighting diagnostic required');
     assert.deepEqual(uiLightingProfile.settings,{enableShadows:1,shadowMethod:3,enableSmartReflections:1,autoExposure:true});
@@ -71,3 +72,34 @@ function validateCapture({fixture,settings,prepared,packet,owner,report,images,u
 export function validateRocketCameraResidency(input) { return validateCapture(input,false); }
 export function validateRocketCameraQueryCandidate(input) { return validateCapture(input,true); }
 export function validateRocketUiLightingCapture(input) { return validateCapture(input,false,true); }
+
+/** Separate admission: never qualify a static initial pair as a migration. */
+export function validateRocketSourceMigrationCapture(input) {
+  const value=validateCapture(input,false,true,true),m=input.migration;
+  assert.equal(m.initial.source.current,'single-point-v3');
+  assert.equal(m.initial.core.state,'ready');assert.equal(m.initial.reflection.base,'ready');
+  assert.equal(m.committed.source.current,'point-pair-v3-v4');
+  assert.equal(m.committed.source.requested,'point-pair-v3-v4');
+  assert.equal(m.committed.source.state,'ready');
+  assert.deepEqual(m.committed.source,input.prepared.reliefSource);
+  assert.ok(Number.isFinite(m.elapsedMs)&&m.elapsedMs>0);
+  assert.ok(Array.isArray(m.frames)&&m.frames.length>0&&m.frames.length<=10000);
+  assert.equal(input.actorPacket[0],3);assert.equal(input.packet[0],4);
+  assert.equal(input.actorPointFrame.length,32);
+  let previous=0;
+  for(const frame of m.frames){
+    assert.ok(Number.isFinite(frame.elapsedMs)&&frame.elapsedMs>=previous);previous=frame.elapsedMs;
+    assert.ok(Number.isFinite(frame.wallMs)&&frame.wallMs>=0);
+    assert.equal(frame.source.current,'single-point-v3','Old source remains active until atomic commit');
+    assert.equal(frame.source.requested,'point-pair-v3-v4');assert.equal(frame.source.error,null);
+    assert.ok(Array.isArray(frame.gpu)&&frame.gpu.length>0);
+    for(const sample of frame.gpu){
+      assert.ok(Number.isFinite(sample.gpuFrameMs)&&sample.gpuFrameMs>=0);
+      assert.equal(sample.gpuPassTruncated,false);
+      for(const pass of ['pro-trace','direct-tiled-light-transport','specular-tiled-light-transport','pro-atmosphere','pro-output','post-pass-0','beginRenderPass'])
+        assert.ok(Number.isFinite(sample.gpuPassMs[pass])&&sample.gpuPassMs[pass]>=0,pass);
+    }
+  }
+  return{...value,sourceMigration:true,transitionFrames:m.frames.length,elapsedMs:m.elapsedMs,
+    limits:'Actual async RHI publication over frozen authored data and paced serial-fenced frames; not browser RAF, streaming or FPS acceptance.'};
+}

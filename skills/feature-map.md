@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary async Rocket bank migration: tools/rocket-rhi-frame-gpu.mjs opt-in,
+separate validateRocketSourceMigrationCapture and retainedraw8089frame test.
+docs/rocket-source-migration-2026-11-11.md records actualcommit/outputparity,
+two costlysourcebanks, evidencecodec and unactivated narrowbootstrap nextgate.
+
 Rocket host lifecycle: tools/rocket-camera-lifecycle-profile.mjs runs actualLAN
 camera source feedback, paired with retainedreceipt test. Independent exposure
 host call-count tests execute realapp snippets. Scope/limits/next migration gate:

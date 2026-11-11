@@ -1,5 +1,23 @@
 # Current Agent Handoff
 
+## Actual GPU Source Migration Completed
+
+PROGRESS. docs/rocket-source-migration-2026-11-11.md. Owner28440 terminal0 in
+435.239s; handle23984closed. Actualordinary RHI v3->v4 prepare/commit measured:
+8089oldsourceframes,283.928spreparation, nofullfallback. InterimGPUmedian10.420ms
+/P9511.796ms; hostfencedP9517.782ms/max253.648ms, no sustained333msreproduction.
+Finalpair/core/baseREADY,3viewRGBAexact vsseparateinitialpairUIrun, zero measured
+resourcechurn/errors. InitialDirect/Specular/Solar44.820/44.396/24.367s, target
+98.486/103.059/37.628s, cache23entries/5hits/23misses/pending0. Sourcepolicy NOT
+changed. 608083BparentCAS archive retains40files/169sources, actorpacket rebuilt
+fromtargetprefix+5u32patches thenoriginalSHAverified. Newseparateverifier admits
+actualmigration; staticpairverifiers rejecttag. Combined13focusedPASS. No new
+native/browser/fullFPS acceptance. NEXT narrowRocket initialpair-capable source
+candidate: actualv3actor32word draw+v4commit64word parity/startup/perfgates first,
+do NOT globallyenable forEarth/Lake/VR. No unchangedrerun or QAonly redeploy.
+Production/LAN263b31486 and main480d35e5b unchanged. Fullgoal/3FPS OPEN.
+No ownedGPU/build jobs, allworkersclosed; usertabs untouched/BrowserUse absent.
+
 ## CPU Host Lifecycle Follow-up
 
 PROGRESS via newreal-data evidence, not productFPSfix. Read

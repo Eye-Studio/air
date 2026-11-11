@@ -5,6 +5,15 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual source migration: ../../docs/rocket-source-migration-2026-11-11.md.
+OrdinaryRHI prepareGlobalRelief v3->v4 nowqualifies8089interimframes +commit,
+not initialpair. Oldsource remainsactive, final3viewRGBAexact vsinitialpair;
+283.928spreparation/10.42msmedianGPU does NOT reproduce333msbrowserframe.
+Separate verifier rejects static/mismatched readiness/fields/timings. Actorbinary
+uses5word authenticatedprefixpatch, verify originalSHA afterreconstruction.
+No unchangedretry/deploy; next narrowly qualify pair-capable Rocketbootstrap,
+not unmeasured global source-policy activation or wholeFPS declaration.
+
 Authored UI subset: ../../docs/rocket-ui-lighting-profile-2026-11-11.md.
 Real HTML/registry parser supplies analytic3/Smart/meterrequest, not full browser
 parity. Old ordinary-control verifier rejects this tagged workload; separate

@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Ordinary GPUmigration evidence: ../../docs/rocket-source-migration-2026-11-11.md.
+ActualprepareGlobalRelief retainsv3during8089frames and atomicallycommitsv4;
+finalRGBAequalsinitialpair. 284sbackground bankpreparation, NOT333mssteadyframe.
+Do not rerun unchanged or assume initialpairtests cover actorv3pairbootstrap.
+Potential narrowRocket sourceadmission must retain actualfield/physics and
+qualify32/64word rendering before activation; no globalEarth/Lakepolicy switch.
+
 CPU camera feedback: ../../docs/rocket-host-lifecycle-2026-11-11.md. ActualLAN
 actor/camera data publishv4once,300stationary/drift/turnsteps retainresidentkey,
 no repeatedrequest/prepare/commit. MedianCPU.088-.533ms, NOT browser3FPS proof.
