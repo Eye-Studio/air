@@ -60,6 +60,18 @@ function triangleDistance(ro,rd,a,b,c) {
   return t>.001 ? t : -1;
 }
 
+export async function buildCharacterAnyHitPacket(root) {
+  const { createCharacterShadowBvh }=await import(pathToFileURL(resolve(root,'engine/character/shadow-bvh.mjs')));
+  const positions=[];
+  for (const z of [1,2,4]) for (const x of [-2,0,2]) {
+    positions.push(x,0,z,x+1,0,z,x,1,z, x+1,0,z,x+1,1,z,x,1,z);
+  }
+  const xyz=new Float32Array(positions), indices=Uint32Array.from({length:xyz.length/3},(_,i)=>i);
+  const packet=createCharacterShadowBvh(xyz,indices);
+  packet.refit(xyz,new Float32Array(indices.length*2),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
+  return {packet,positions:xyz};
+}
+
 export async function buildCharacterAnyHitFixture(root, { missControl=false, nearestControl=false }={}) {
   root=resolve(root);
   const helpers={window:{}};
@@ -79,15 +91,7 @@ export async function buildCharacterAnyHitFixture(root, { missControl=false, nea
   validateCharacterAnyHitTraversal(query, nearest, originalQuery);
   const triangle=functionRange(selected,'intersectTriangle').text;
   if (triangle!==functionRange(original,'intersectTriangle').text) throw new Error('Triangle predicate changed');
-  const { createCharacterShadowBvh }=await import(pathToFileURL(resolve(root,'engine/character/shadow-bvh.mjs')));
-  // Three depth layers of separated squares, each split at a shared diagonal.
-  const positions=[];
-  for (const z of [1,2,4]) for (const x of [-2,0,2]) {
-    positions.push(x,0,z,x+1,0,z,x,1,z, x+1,0,z,x+1,1,z,x,1,z);
-  }
-  const xyz=new Float32Array(positions), indices=Uint32Array.from({length:xyz.length/3},(_,i)=>i);
-  const packet=createCharacterShadowBvh(xyz,indices);
-  packet.refit(xyz,new Float32Array(indices.length*2),new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]));
+  const {packet,positions:xyz}=await buildCharacterAnyHitPacket(root);
   const cases=[];
   for (const x of [-3,-2,-1.75,-1,0,.25,1,2,2.25,3])
     for (const y of [0,.25,.5,1,1.5]) for (const max of [.001,1,1.0001,2,8]) {

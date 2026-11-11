@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Root query source/GPU proof: character-root-uniform.mjs (OFF), guarded canonical
+slab and untouched traversal; docs/character-root-query-2026-11-11.md. Actual
+RTX/Dawn13956 eightstates/7608records exact/full94800tri/twoCPUrefitposes,
+archive3806106a. Raw source/input/output verifier and negative corruption tests.
+Independent review: base/escape cases do not discriminate guard execution;
+empty metadata is not empty binding. No RHI/cost/native/actualGPUrefit claim.
+
 Exact root uniform-view preflight: docs/character-root-uniform-preflight-2026-11-11.md.
 Dawn/D3D12 samebuffer storageRO+uniform32B at0/525056 withGPUwrite->read passes
 four rawword cases. Archivefbf95918; only alias/coherence legality, not float

@@ -3,6 +3,17 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
+Root-query13956 TERMINAL0/3.113s: actualRTX/Dawn all8states/7608records exact,
+full94800tri/twoCPUrefitposes, syntheticcorner/base/escape/absent controls.
+Fivebuffers destroyed/noerrors. Archive16148923B/3806106a; raw/source/input
+verifier with corruption controls. OFF; NOT perf/fullRHI/images/actualGPUrefit/
+Metal/Vulkan proof. Next RHI feature/layout admission and actualrefit lifecycle
+before any image/cost acceptance. docs/character-root-query-2026-11-11.md.
+Independent Popper review confirmed raw equivalence but base/escape controls
+are not discriminating guard witnesses (identical bounds); zero nodes is not
+dummy buffer admission. Add different-bounds base control before integration.
+Mobile355e83811 ancestry rechecked after fetch: already in thisresearchHEAD,
+not origin/mainc458. Do not drop/reapply or claim mobilehardware revalidated.
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 

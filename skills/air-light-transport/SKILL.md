@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Exact root-uniform candidate remains OFF: ../../docs/character-root-query-2026-11-11.md.
+Same-buffer 32B root alias, canonical slab then untouched traversal on hit or
+failed guard; no proxy silhouette. Actual RTX/Dawn eight states/7608 records
+byte-exact for synthetic and full94800tri/two poses, native/browser offsets,
+base/escape/absent controls. Raw archive3806106a. Not fullRHI/images/cost or
+actual GPU-refit/Metal/Vulkan acceptance; group3 is not universally available.
+
 Wet combined method3 owner25264 now PASS: original full84883B canonical304.195s,
 combined81125B12.669s; all8complete64x1024B outputs exact including fourleaf/status/
 path/weight fields, positive lamp/sphere-shadow witnesses.28resources/execution.
