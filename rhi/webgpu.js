@@ -276,7 +276,7 @@ async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
-    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
+    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -291,6 +291,8 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
+      throw TypeError('Atmosphere query budget must be in 0..1e-4');
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
     if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(reliefSourceCapability)
@@ -499,7 +501,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
-      sunLensTransmission: staticSunShadows,
+      sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
