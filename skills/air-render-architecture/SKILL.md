@@ -11,6 +11,11 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Rocket preview release: ../../docs/rocket-preview-release-2026-11-11.md.
+Existing progressivecore nowadmits ordinaryRocket; adaptive source unchanged.
+Pair-capable startup candidate REJECTED bycanonicalactorcost despiteexactRGBA.
+Actual firstpreview is NOT fullcore readiness, browserFPS or nativeparity.
+
 Regional source: ../../docs/regional-selected-admission-2026-11-10.md.
 Strict regional-v1 retains primary602 fine data; ordinary dry-Earth admission
 does not enable overview-only startup. RHI banks retain atomic upgrade/rollback

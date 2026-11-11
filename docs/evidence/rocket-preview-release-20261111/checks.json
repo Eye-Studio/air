@@ -1,0 +1,25 @@
+{
+  "revision": "e0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc",
+  "tests": {
+    "total": 3630,
+    "pass": 3573,
+    "skip": 57,
+    "fail": 0,
+    "seconds": 57.534
+  },
+  "build": {
+    "passed": true,
+    "seconds": 154.6
+  },
+  "scope": "Production policy tests and packaging, not a browser FPS fix",
+  "files": {
+    "tests.log.gz": {
+      "bytes": 114887,
+      "sha256": "4135cc540ba2278c7206f8e5c49887c6b49fa6655cadc0eeda10b1610e751923"
+    },
+    "build.log.gz": {
+      "bytes": 1493,
+      "sha256": "ffdd6b118c8ee3bb4bb33cabed941b8d0531e3674e4a234520148f8d6421dba9"
+    }
+  }
+}
