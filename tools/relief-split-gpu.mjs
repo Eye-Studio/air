@@ -16,7 +16,7 @@ async function run(dawn,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
-  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition});
+  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',explicitLatitude=process.env.AIR_RELIEF_EXPLICIT_LATITUDE==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude});
   const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
@@ -32,7 +32,7 @@ async function run(dawn,out){
       const layout=device.createPipelineLayout({bindGroupLayouts:[b0,b1]}),pipelines={};
       for(const[k,code]of Object.entries(sources)){
         const start=performance.now(),module=device.createShaderModule({code}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));await save(k+'-diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));const moduleMs=performance.now()-start;
-        pipelines[k]=await device.createComputePipelineAsync({layout,compute:{module,entryPoint:k==='diagnostic'?'airReliefParentDiagnostic':reliefSplitEntries[k]}});report.pipelines[k]={moduleMs,prepareMs:performance.now()-start,sourceBytes:Buffer.byteLength(code)};
+        pipelines[k]=await device.createComputePipelineAsync({layout,compute:{module,entryPoint:k==='diagnostic'?'airReliefParentDiagnostic':k==='scalar'?'airReliefExplicitScalar':reliefSplitEntries[k]}});report.pipelines[k]={moduleMs,prepareMs:performance.now()-start,sourceBytes:Buffer.byteLength(code)};
       }
       assert.ok(Math.max(field.length,fixture.packet.length,fixture.input.length,fixture.rows.length*96)<=device.limits.maxStorageBufferBindingSize);
       const upload=(b,usage=GPUBufferUsage.STORAGE)=>{const r=own(device.createBuffer({size:b.length,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(r,0,b);return r;};
@@ -60,7 +60,7 @@ async function run(dawn,out){
       for(let i=0;i<5;i++){
         const result=await dispatch();await save('work-'+i+'.bin',result.actual);if(result.timestamps)await save('timestamps-'+i+'.bin',result.timestamps);
         let checked;
-        if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition)checked=checkReliefSplit(result.actual,reference);
+        if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition&&!explicitLatitude)checked=checkReliefSplit(result.actual,reference);
         else{
           let enclosed=0;for(let row=0;row<fixture.rows.length;row++){
             const at=row*96,policy=result.actual.readUInt32LE(at+64);assert.ok(policy<=2);
@@ -70,12 +70,27 @@ async function run(dawn,out){
         }
         report.samples.push({phase:i===0?'first':'steady',gpuMs:result.gpuMs,submitReadbackWallMs:result.submitReadbackWallMs,checked});
       }
-      if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
+      if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition&&!explicitLatitude){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
       report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);}
       report.cellTightening=cellTightening;
       report.asinUnion=asinUnion;
       report.atanReserve=atanReserve;
       report.asinPartition=asinPartition;
+      report.explicitLatitude=explicitLatitude;
+      if(explicitLatitude){
+        const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipelines.scalar);pass.setBindGroup(0,g0);pass.setBindGroup(1,actorGroup);pass.dispatchWorkgroups(Math.ceil(fixture.rows.length/64));pass.end();encoder.copyBufferToBuffer(work,0,rb,0,size);device.queue.submit([encoder.finish()]);
+        await rb.mapAsync(GPUMapMode.READ);const scalar=Buffer.from(rb.getMappedRange().slice(0));rb.unmap();await save('explicit-scalar.bin',scalar);
+        const bounds=await readFile(join(out,'work-0.bin'));let changed=0,maxAbsDelta=0,enclosed=0;
+        for(let i=0;i<fixture.rows.length;i++){
+          assert.equal(scalar.readUInt32LE(i*96+80),0x5343414c);
+          for(let k=0;k<5;k++){
+            const value=scalar.readFloatLE(i*96+k*4),old=reference.readFloatLE(i*240+80+k*32);assert.ok(Number.isFinite(value));
+            if(value!==old)changed++;maxAbsDelta=Math.max(maxAbsDelta,Math.abs(value-old));
+            if(bounds.readUInt32LE(i*96+64)>0){assert.ok(value>=bounds.readFloatLE(i*96)&&value<=bounds.readFloatLE(i*96+4),'New graph scalar outside its enclosure');enclosed++;}
+          }
+        }
+        report.explicitScalar={samples:fixture.rows.length*5,changed,maxAbsDelta,enclosed};
+      }
       if(diagnostics){
         const root=resolve('.air-agents/relief-wavefront-gpu-20261112/probe'),records=[],tickets=[];
         for(const n of [0,6,12,17,18]){

@@ -1,0 +1,10 @@
+import {readFile,readdir,writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {gzipSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {checkReliefExplicit} from './check-relief-explicit.mjs';
+const root=process.argv[2],output=process.argv[3];if(!root||!output)throw new Error('Expected probe directory and output');
+const files={};for(const name of await readdir(root))files[name]=(await readFile(join(root,name))).toString('base64');
+const result=checkReliefExplicit(n=>Buffer.from(files[n],'base64'));
+const capture=gzipSync(JSON.stringify({files,result}));await writeFile(output,capture,{flag:'wx'});
+console.log(JSON.stringify({result,bytes:capture.length,sha256:createHash('sha256').update(capture).digest('hex')}));

@@ -4,11 +4,14 @@ import {reliefQueryStagesWgsl} from '../shaders/webgpu/relief-query-stages.mjs';
 import {reliefCellBoundsWgsl} from '../shaders/webgpu/relief-cell-bounds.mjs';
 import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagnostic.mjs';
 import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
+import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false}={}){
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
+  if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
-  let source=reliefFieldGpuLibrary(canonical,selector)+'\n'+reliefQueryStagesWgsl;
+  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical):canonical,selector)+'\n'+reliefQueryStagesWgsl;
+  if(explicitLatitude)source=explicitParentLatitudeBounds(source);
   if(asinUnion){
     const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';
     if(!source.includes(from))throw new Error('Missing asin union anchor');
@@ -37,6 +40,16 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
     source+='\n'+reliefCellBoundsWgsl;
   }
   const entries={...reliefSplitEntries};
+  if(explicitLatitude){
+    entries.scalar='airReliefExplicitScalar';
+    source+=`\n@compute @workgroup_size(64) fn airReliefExplicitScalar(@builtin(global_invocation_id) gid:vec3u){
+      let i=gid.x;if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)){return;}let c=splitCases[i];
+      let times=array<f32,5>(c.samples0.x,c.samples0.y,c.samples0.z,c.samples0.w,c.samples1.x);
+      var values:array<f32,5>;for(var k=0u;k<5u;k++){values[k]=globalReliefField(c.ro.xyz+c.rd.xyz*times[k]);}
+      var b=airReliefUnknown();b.field=vec2f(values[0],values[1]);b.parent=vec2f(values[2],values[3]);b.altitude=vec2f(values[4],0.0);
+      splitWork[i]=AirReliefQueryWork(b,vec4u(0x5343414cu,0u,0u,0u));
+    }`;
+  }
   if(diagnostics){source+='\n'+reliefParentDiagnosticWgsl;entries.diagnostic='airReliefParentDiagnostic';}
   return Object.fromEntries(Object.entries(entries).map(([k,entry])=>[k,window.EngineWgslModuleSelector.selectStageModuleSource(source,entry)]));
 }

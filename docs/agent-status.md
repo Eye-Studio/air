@@ -49,6 +49,12 @@ Residual audit:1790unvisited leaves,909savedparents allvalidpolicy2/straddle;
 759share339.107..346.578m parentrange even2.1m span. Notstagefailure.
 New OFFsource-onlyparent-explicit-latitude.mjs prototype has2CPUtests,NO GPU.
 NEXT actualNEWgraph scalarqualification before narrowerbounds,thenresidual/cost.
+NOW GPU8924terminal0/23.484s explicit NEWgraph:12305scalars/2064changed/max2.08mm,
+9575enclosed;273clear/12077queries/98.894msGPU stillcostFAIL. Archive62a9f1e.
+4artifact/source testsPASS,independent scheduler replay coversfullclippedranges.
+See relief-explicit-latitude-2026-11-12.md. Popper review agreesdomain/counts;
+NEXT harden scopedtransforms/allbatch state+NEWscalar checks, then consumers/
+transitions and repeatedcoordinate/hierarchy cost,not defaultactivation.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.

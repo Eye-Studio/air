@@ -36,6 +36,9 @@ OFF/costFAIL. Reviewer accepted coverage, not full RHI/transport certification.
 Explicit parent latitude is a NEW arithmetic graph, not an asin bound fix;
 source-only prototype must obtain its own scalar/GPU/cost evidence. Residual
 28ray frontier has valid straddling parents, not failed GPU stages.
+Explicit latitude NEWgraph GPU evidence now docs/relief-explicit-latitude-2026-11-12.md:
+actual scalar execution2064/12305 changed,max2.08mm,9575enclosed;273clear but
+98.894msGPU costFAIL. Own archive/scheduler replay, not old asin relabeling.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.
