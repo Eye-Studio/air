@@ -1,0 +1,24 @@
+{
+  "bytes": 600344,
+  "sha256": "4814f8fb297a480a30fae413b78cebfe5214af48684c7e79b70019ba15c8fd45",
+  "parents": [],
+  "result": {
+    "scalar": {
+      "baselineMedianMs": 0.008192,
+      "candidateMedianMs": 0.008192,
+      "baselineP95Ms": 0.008192,
+      "candidateP95Ms": 0.008192,
+      "costPass": false
+    },
+    "query": {
+      "baselineMedianMs": 2.6542079999999997,
+      "candidateMedianMs": 1.72032,
+      "baselineP95Ms": 3.15392,
+      "candidateP95Ms": 1.76128,
+      "costPass": true
+    },
+    "records": 273,
+    "fieldRecords": 12305,
+    "scope": "Exact scalar/query component evidence only; all captured queries capped, no full RHI/FPS/production acceptance"
+  }
+}

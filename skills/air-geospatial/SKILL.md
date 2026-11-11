@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Opaque point-pair candidate: ../../docs/point-pair-parent-elision-2026-11-11.md.
+The new opt-in builder skips finite parent/camera work only at exact actor weight
+one, where the camera mask is zero. RTX query replay: 35.19% median reduction,
+all 273 results and full records exact. Archive 4814f8fb also retains the FAILED
+tiny scalar cost gate. No default change: full-RHI HDR, multi-state cost and
+ordinary FPS still require acceptance. Do not rerun completed component checks.
+
 Adaptive CPU baseline: ../../docs/relief-ray-classifier-2026-11-11.md.
 envelope-ray-classifier.mjs requires fullpositive cover; negative occupancy is
 NOTfirstroot; allbudget/contact/domain gaps stayunknown. Actual26704:273rays ALL

@@ -3,8 +3,15 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: actual adaptive CPU coverage diagnostics,
+Previous continuation made progress: measured opaque point-pair elision,
 NOT production FPS/GPU traversal acceleration.
+
+[Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
+terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median
+2.654208->1.720320ms, P95 3.153920->1.761280ms; all273results/128Brecords exact.
+Archive600344B/4814f8fb pins both outcomes. Query input hashes absent inrun;
+future metadata fixed, historical driver5687a798 retained. No unchanged retries.
+NEXT full-RHI/atmosphere HDR +multi-view/Sun cost gates, then selective release.
 
 [CPU classifier](relief-ray-classifier-2026-11-11.md):26704terminal0/2.584s,
 ALL273rays UNKNOWN at128queries (34944); archive879494B/52255531 fullleafreplay.
@@ -16,24 +23,17 @@ in opaque domains + signedweightmodel, requalifyGPU then retrychangedtraversal.
 [-.25,1.25]weights, strengthenedUNWEIGHTED FTZreserve afternewcounterexample,
 7CPUtests only. Old scalar/helper/source/GPUdefaults unchanged.
 
-[Full composition](composed-relief-envelope-2026-11-11.md):7068terminal0/1.124s,
-6690enclosed all8components/5615unknown,5buffers/noerrors; archive550424B/cd6938b8.
-Activeactor/camera controls now required; initial35d28110 lackedbothblends.
-Unknowncontexts577parentcoord+273actorweight+273mask. Signedinside/outsidebound.
-Plainbudget-candidate source NOT counterinstrumentedvariant. Next adaptive
-subdivision/completedquery controls, then GPUtraversal/fullframecost; no defaults.
+[Composition](composed-relief-envelope-2026-11-11.md):6690enclosed/5615unknown,
+archivecd6938b8 with activeblendcontrols. Unknown577parent+273weight+273mask.
+Plain budget-candidate source, not counterinstrumented variant; no raycertificate.
 
 [Parent](parent-coordinate-envelope-2026-11-11.md):9415enclosed/2895unknown,
 archivee6b7ce81;positiveZ/nonpolar only. [Altitude](radial-altitude-envelope-2026-11-11.md):
 12305enclosed/5unknown,archive9bc4b206. ActualUBO/source pinned, no raycertificate.
 
-[Actor mask](point-actor-mask-2026-11-11.md):27680terminal0/.639s,8215enclosed/
-5unknown,8buffers/noerrors; archive332238B/aa65126a. Exactzero inside, active
-side/cornercontrols,1370compositionInadmissible. Fullfixture+shader/raw checks.
-
-[Point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
-15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
-Support-crossings unknown;1365inadmissible. Stronger controlassertions postrun.
+[Mask](point-actor-mask-2026-11-11.md):8215enclosed/5unknown,archiveaa65126a.
+[Point values](point-grid-values-2026-11-11.md):15020enclosed/1380unknown,
+archiveb3caaebc. Inadmissible weights/support crossings cannot become clear.
 
 [Point coordinates](point-coordinate-envelope-2026-11-11.md):10920enclosed/
 10unknown,archivea8c7760f. Actualinputs pinned; not whole-raycertificate.

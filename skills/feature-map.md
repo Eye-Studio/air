@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Opaque point-pair parent elision: shaders/webgpu/point-pair-parent-elision.mjs
+is opt-in only. Tools point-pair-{elision,query}-gpu.mjs qualify scalar equality
+and actual captured query replay. Archive 4814f8fb retains both scalar cost FAIL
+and query cost PASS (-35.19% median); all field/128B records exact. See
+docs/point-pair-parent-elision-2026-11-11.md. Next full-RHI image/cost gates.
+
 Adaptive model classifier: engine/world/envelope-ray-classifier.mjs and tools/
 relief-classifier-cpu.mjs; archive52255531:273real clippedintervals ALLunknown at
 128queries, early parent-sign-domain gap. Fulltrace CPU replaytests and controls;

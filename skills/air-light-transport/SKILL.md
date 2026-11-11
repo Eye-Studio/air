@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Point-pair parent elision is OFF: ../../docs/point-pair-parent-elision-2026-11-11.md.
+Exact actor weight one admits early altitude-minus-actor return for validated
+finite v3/v4 parent1 packets; camera correction is masked inside actor support.
+All fallback expressions remain pinned. Actual RTX fields/records are exact;
+query median improves 35.19%, but scalar timing fails its cost gate. Archive
+4814f8fb; no full-RHI/visibility/FPS or production acceptance follows.
+
 Actor mask model: ../../docs/point-actor-mask-2026-11-11.md. Actual fivecanonical
 coordinate/frame-load/mask functions tested as one pipeline with capturedfield
 and explicitcontrols;8215enclosed/5unknown onRTX/archiveaa65126a. Output mask
