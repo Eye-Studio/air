@@ -22,9 +22,12 @@ import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-hook.mjs';
 import {withRocketCameraRelief} from './helpers/rocket-camera-relief-fixture.mjs';
 import vm from 'node:vm';
+import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_UI_LIGHTING === undefined || ['0','1'].includes(process.env.AIR_ROCKET_UI_LIGHTING),'Strict UI lighting flag');
+  const uiLighting=process.env.AIR_ROCKET_UI_LIGHTING==='1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
   assert.ok(process.env.AIR_ROCKET_SCRATCH_POISON === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SCRATCH_POISON),'Strict scratch poison flag');
@@ -44,6 +47,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!uiLighting || cameraResidency && viewSweep && !paired && !headlamp && !lightTransitions && !scratchPoison
+    && !localShadowQueries && !primaryParent && !primaryPaired && !primaryTail && !traceCounters,
+    'UI lighting diagnostic requires ordinary dual-point three-view RHI, no candidates');
   assert.ok(!cameraPaired || cameraResidency&&paired&&headlamp&&localShadowQueries&&!viewSweep&&!lightTransitions&&!scratchPoison,
     'Camera paired qualification requires isolated lit/idle query ABBAAB across three views');
   assert.ok(!scratchPoison || cameraResidency && localShadowQueries && !paired,'Scratch poison requires isolated dual-point local query validation');
@@ -68,6 +74,11 @@ async function run(dawn,destination,sourceRoot,origin){
   let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
   if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  if(uiLighting){
+    const profile=await rocketUiLightingProfile(sourceRoot);
+    Object.assign(input.frame,profile.settings);
+    await save('authored-ui-lighting.json',profile);
+  }
   const tailTimingSamples=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
@@ -193,6 +204,7 @@ async function run(dawn,destination,sourceRoot,origin){
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
+      ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
       'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
       ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','tools/relief-primary-tail-timings-evidence.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
@@ -200,6 +212,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
+      ...(uiLighting?{authoredUiLightingSubset:true}:{}),
       ...(cameraResidency?{cameraResidency:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),

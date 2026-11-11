@@ -6,7 +6,14 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-function validateCapture({fixture,settings,prepared,packet,owner,report,images},candidate) {
+function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false) {
+  if(uiLighting){
+    assert.equal(settings.authoredUiLightingSubset,true,'Explicit UI lighting diagnostic required');
+    assert.deepEqual(uiLightingProfile.settings,{enableShadows:1,shadowMethod:3,enableSmartReflections:1,autoExposure:true});
+    assert.deepEqual(uiLightingProfile.sources.map(row=>row.path),['index.html','engine/settings-registry.js']);
+    for(const row of uiLightingProfile.sources)assert.match(row.sha256,/^[a-f0-9]{64}$/);
+    for(const [key,value]of Object.entries(uiLightingProfile.settings))assert.equal(settings.frame[key],value,key);
+  }else assert.notEqual(settings.authoredUiLightingSubset,true,'UI lighting diagnostic is not the ordinary control');
   assert.equal(owner.passed,true); assert.equal(owner.code,0);
   assert.equal(owner.deadlineExpired,false);
   assert.equal(settings.cameraResidency,true);
@@ -56,9 +63,10 @@ function validateCapture({fixture,settings,prepared,packet,owner,report,images},
     assert.equal(binary[0].sha256,sha(bytes),'Actual source bytes must be the uploaded point window');
   }
   const views = validateRocketViewSweep(report,images,settings);
-  return {actorKey:camera.actorKey,cameraKey,shape,views,candidate,admission:initialBank?'initial-bank-unrequested':'committed-request',
+  return {actorKey:camera.actorKey,cameraKey,shape,views,candidate,...(uiLighting?{authoredUiLightingSubset:true}:{}),admission:initialBank?'initial-bank-unrequested':'committed-request',
     limits:'Actual CPU camera residency and frozen production-RHI v4 at authored resolution; not a user browser capture or 3FPS acceptance.'};
 }
 
 export function validateRocketCameraResidency(input) { return validateCapture(input,false); }
 export function validateRocketCameraQueryCandidate(input) { return validateCapture(input,true); }
+export function validateRocketUiLightingCapture(input) { return validateCapture(input,false,true); }

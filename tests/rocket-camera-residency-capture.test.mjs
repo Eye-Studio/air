@@ -37,6 +37,8 @@ function input(name) {
 }
 
 test('retained full-RHI camera run has actual two source windows and explicit initial-bank admission',()=>{
+  const wrongProfile=input('baseline');wrongProfile.settings.authoredUiLightingSubset=true;
+  assert.throws(()=>validateRocketCameraResidency(wrongProfile),/not the ordinary control/);
   const value = validateRocketCameraResidency(input('baseline'));
   assert.equal(value.actorKey,'terrain/16/2880/1072'); assert.equal(value.cameraKey,'terrain/16/2879/1072');
   assert.equal(value.admission,'initial-bank-unrequested');
