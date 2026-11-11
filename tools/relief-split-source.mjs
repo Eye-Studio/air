@@ -3,8 +3,10 @@ import {reliefFieldGpuLibrary} from './relief-field-gpu-probe.mjs';
 import {reliefQueryStagesWgsl} from '../shaders/webgpu/relief-query-stages.mjs';
 import {reliefCellBoundsWgsl} from '../shaders/webgpu/relief-cell-bounds.mjs';
 import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagnostic.mjs';
+import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false}={}){
+  if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   const window={};vm.runInNewContext(selector,{window});
   let source=reliefFieldGpuLibrary(canonical,selector)+'\n'+reliefQueryStagesWgsl;
   if(asinUnion){
@@ -21,6 +23,11 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
     // delta=4096*2^-23. Two endpoint/source allowances expressed against
     // computed angle need 2*delta/(1-delta)<.001; FTZ floor stays unchanged.
     source=source.replace(from,'airIvPoint(0.001)');
+  }
+  if(asinPartition){
+    const from='fn airParentAsin(value:vec2f)->vec2f';
+    if(!source.includes(from))throw new Error('Missing asin partition anchor');
+    source=source.replace(from,'fn airParentAsinUnpartitioned(value:vec2f)->vec2f')+'\n'+parentAsinPartitionWgsl;
   }
   if(cellTightening){
     const replace=(from,to)=>{if(!source.includes(from))throw new Error('Missing cell source anchor');source=source.replace(from,to);};

@@ -40,6 +40,11 @@ Angle experiments: relief-angle-reserves-2026-11-12.md. Atan-only24416terminal0
 Asin+atan273clear/12077queries is UNQUALIFIED: independentreview found missing
 symmetric inherited asin error proof. Do NOT promote asinUnion. NEXTderive that
 uniform symmetric error, retain guards/FTZ; default unchanged.8focusedtestsPASS.
+Safe partition25072terminal0 now245clear/28UNKNOWN/15465queries/121.176msGPU,
+18batches. Reuses ORIGINAL symmetric reserve per closed partition; Popper
+confirmed arbitrary monotoneF32 pivot coverage.9testsPASS. StillOFF/costFAIL.
+NEXT remaining28ray failures and perbatch overhead, notasinUnion/budgetincrease.
+Details/archive in relief-angle-reserves-2026-11-12.md. No ownedGPUjoblive.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.

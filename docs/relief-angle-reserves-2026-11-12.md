@@ -39,3 +39,23 @@ operation bounds, or use the unchanged safe width expansion. Do not remove
 guards/reserves to obtain green counts. Even qualified clear coverage needs
 lower workload cost and actual full-RHI/image/performance acceptance.
 Eight focused tests pass; production/default source stays unchanged.
+
+## Safe Partition Follow-up
+
+`parent-asin-partition.mjs` divides the input at arbitrary finite monotone F32
+pivots, preserving original endpoints and sharing every internal boundary.
+Each closed subinterval uses UNCHANGED inherited-width/symmetric reserve.
+Hull covers the original interval, irrespective of spacing/repeated pivots;
+invalid partitions fall back to the unchanged whole-interval bound. No new
+asin accuracy assumption. Independent Popper review confirmed this argument.
+Unlike ideal arithmetic subdivision, arbitrary pivot coverage does not require
+each pivot to enclose an ideal k/8 boundary.
+
+Actual RTX3060Ti PID25072 terminal0/34.937s, atanReserve+asinPartition (not
+asinUnion):15465queries,245clear/28UNKNOWN,18batches,121.176ms summed GPU.
+Parent API preparation10.517s. Five fixed batches enclose9575 reference samples
+each; no errors/11resources released. Archive
+evidence/relief-asin-partition-20261112.zip retains raw shader/input/work/timing.
+Nine focused tests pass; tests/sample agreement do not certify full transport.
+Still OFF and unsuitable for real-time use at this cost. Next examine remaining
+28rays and recurring batch costs; no unchanged rerun or budget increase.

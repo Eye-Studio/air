@@ -29,3 +29,14 @@ test('atan combined source/endpoint relative reserve exceeds worst-case conversi
     assert.ok(Math.abs(source-endpoint)<=coefficient*Math.abs(endpoint));
   }
 });
+test('partition pivots preserve closed coverage even when intermediate F32 pivots coincide',()=>{
+  for(const [lo,hi] of [[-.99,.99],[.4,Math.fround(.40000003)],[-.8,-.1],[0,2**-126]]){
+    let previous=lo;const pieces=[];
+    for(let k=1;k<=8;k++){
+      const pivot=k===8?hi:Math.max(previous,Math.min(hi,Math.fround(lo+Math.fround(Math.fround(hi-lo)*Math.fround(k*.125)))));
+      assert.ok(pivot>=previous&&pivot<=hi);pieces.push([previous,pivot]);previous=pivot;
+    }
+    assert.equal(pieces[0][0],lo);assert.equal(pieces.at(-1)[1],hi);
+    for(let k=1;k<pieces.length;k++)assert.equal(pieces[k-1][1],pieces[k][0]);
+  }
+});

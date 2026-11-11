@@ -30,6 +30,9 @@ Angle candidates remain OFF: docs/relief-angle-reserves-2026-11-12.md.
 Atan-only improves query counts but not accepted runtime cost; asinUnion has
 a symmetric inherited-error proof gap despite273clear samples. Never use that
 all-clear count as certification or remove the default reserve without proof.
+Safe asin partition option preserves unchanged symmetric source-error bounds
+on closed gap-free F32 partitions.245/273clear,15465queries but121msGPU: still
+OFF/costFAIL. Reviewer accepted coverage, not full RHI/transport certification.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

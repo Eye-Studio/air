@@ -16,7 +16,7 @@ async function run(dawn,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
-  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve});
+  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition});
   const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
@@ -60,7 +60,7 @@ async function run(dawn,out){
       for(let i=0;i<5;i++){
         const result=await dispatch();await save('work-'+i+'.bin',result.actual);if(result.timestamps)await save('timestamps-'+i+'.bin',result.timestamps);
         let checked;
-        if(!cellTightening&&!asinUnion&&!atanReserve)checked=checkReliefSplit(result.actual,reference);
+        if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition)checked=checkReliefSplit(result.actual,reference);
         else{
           let enclosed=0;for(let row=0;row<fixture.rows.length;row++){
             const at=row*96,policy=result.actual.readUInt32LE(at+64);assert.ok(policy<=2);
@@ -70,11 +70,12 @@ async function run(dawn,out){
         }
         report.samples.push({phase:i===0?'first':'steady',gpuMs:result.gpuMs,submitReadbackWallMs:result.submitReadbackWallMs,checked});
       }
-      if(!cellTightening&&!asinUnion&&!atanReserve){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
+      if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
       report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);}
       report.cellTightening=cellTightening;
       report.asinUnion=asinUnion;
       report.atanReserve=atanReserve;
+      report.asinPartition=asinPartition;
       if(diagnostics){
         const root=resolve('.air-agents/relief-wavefront-gpu-20261112/probe'),records=[],tickets=[];
         for(const n of [0,6,12,17,18]){
