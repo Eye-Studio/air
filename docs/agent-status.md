@@ -6,6 +6,15 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Previous continuation made progress: full-RHI point-pair elision qualification,
 NOT production FPS or completed GPU traversal acceleration.
 
+Latest [opaque model](opaque-actor-envelope-2026-11-11.md) opt-infalse bydefault:
+821opaquecontexts/304newlybounded, retainedRTXfieldenclosed;2461defaultcontexts
+and276historicaloutcomes exact.12testsPASS;273raysstillUNKNOWN/34944queries.
+No GPUrerun/default/deploy. [Compile diagnosis](local-light-compile-closure-2026-11-11.md)
+pins Directlocal141.064s/Specularlocal153.983s pipelinewalls vs16msmodule.
+NEXT shared-source per-emitter mode-dependent countedocclusionloop, preserving
+all sample/order/threshold semantics, then changedsourceGPUcompile/image/cost.
+Repeated callsite expansion is inference, not proven compilerphase causality.
+
 [Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
 terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median
 2.654208->1.720320ms, P95 3.153920->1.761280ms; all273results/128Brecords exact.

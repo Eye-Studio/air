@@ -16,8 +16,11 @@ const range=b=>[b.min,b.max];
 /** CPU operation-model composition only. Unknowns and out-of-contract weight
  * bounds cannot become ray misses; no runtime traversal registration exists.
  * Height pyramids and frame metadata are immutable snapshots of one packet.
+ * opaqueActorElision explicitly models the OFF-by-default elided shader,
+ * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false}={}){
+  if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
   const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
   const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
   const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
@@ -27,8 +30,23 @@ export function buildComposedReliefEnvelope(packet){
   const frames=Object.fromEntries(pointNames.map(n=>[n,new Float32Array(planet.frames[n])]));
   const grids=Object.fromEntries(pointNames.map(n=>[n,planet.getGrid(n)]));
   return Object.freeze({version:planet.version,gpuCertified:false,
+    fieldPolicy:opaqueActorElision?'point-pair-exact-one-elision':'canonical-height-polynomial',
     querySegment(args){
       const altitude=boundRadialAltitude(args);if(altitude.status==='unknown')return unknown(altitude.reason);
+      if(opaqueActorElision&&frames.actor){
+        const frame=frames.actor,coordinate=boundPointRayCoordinates({...args,frame});
+        const actor=boundPointGridValues({grid:grids.actor,coordinates:coordinate,blendCells:frame[15]});
+        if(actor.status==='bounded'&&actor.weight.min===1&&actor.weight.max===1){
+          const mask=planet.version===4?boundPointActorMask({coordinates:coordinate,width:frame[7],height:frame[11],moatCells}):{mask:zero};
+          // Model the opt-in shader's early return, not a reassociation of the
+          // canonical polynomial. No parent/camera sample is evaluated here.
+          if(mask.mask?.min===0&&mask.mask.max===0){
+            return Object.freeze({status:'bounded',field:sub(altitude.altitude,actor.height),
+              height:actor.height,altitude:altitude.altitude,actor,mask:zero,
+              nodesVisited:actor.nodesVisited,heightPolicy:'opaque-actor',gpuCertified:false});
+          }
+        }
+      }
       const coordinates=boundParentRayCoordinates({...args,width:parentGrid.width,height:parentGrid.height});
       const parent=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});
       if(parent.status==='unknown')return unknown(parent.reason);

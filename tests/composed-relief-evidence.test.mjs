@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {verifyComposedRelief} from '../tools/composed-relief-evidence.mjs';
 
@@ -15,7 +16,11 @@ test('actual RTX full field and all sampled components satisfy the composed segm
   assert.equal(evidence.manifest.sha256,'cd6938b8269b5836c87440e9eab6de60abb1a75b3a14f5a3bac9e8b7a7152c19');
   assert.equal(upstream.manifest.sha256,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');
   assert.deepEqual(verifyComposedRelief(read,options),evidence.manifest.result);
-  for(const name of ['composed-relief-envelope.mjs','planet-height-envelope.mjs','parent-grid-height-envelope.mjs','parent-ray-coordinate-envelope.mjs',
+  // Historical source predates the OFF-by-default opaque actor branch. Keep
+  // its immutable identity; verifyComposedRelief still replays the default model.
+  assert.equal(createHash('sha256').update(read('probe/composed-relief-envelope.mjs')).digest('hex'),
+    '7dada059d85e093aa2cfb674f317162da689f2bcfa2e960fa6a77d7f4bbbf253');
+  for(const name of ['planet-height-envelope.mjs','parent-grid-height-envelope.mjs','parent-ray-coordinate-envelope.mjs',
     'point-grid-value-envelope.mjs','point-ray-coordinate-envelope.mjs','point-actor-mask-envelope.mjs','radial-altitude-envelope.mjs','height-f32-envelope.mjs','height-envelope.mjs','f32-coordinate-interval.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
   for(const name of ['composed-relief-probe.mjs','composed-relief-gpu.mjs'])

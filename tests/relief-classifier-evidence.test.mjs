@@ -27,7 +27,11 @@ test('CPU traversal archive authenticates actual requested and clipped domains, 
     assert.equal(v.bodyRadius,u.readFloatLE(356));assert.equal(v.cameraHeight,u.readFloatLE(236));assert.ok(v.t1<v.requestedMaxT);
   }
   assert.equal(next,273);assert.equal(inputs.length,276);assert.equal(results.length,276);
-  for(const name of ['envelope-ray-classifier.mjs','composed-relief-envelope.mjs','parent-grid-height-envelope.mjs','planet-height-envelope.mjs','height-f32-envelope.mjs'])
+  // This retained capture used the pre-elision model; do not relabel it as a
+  // run of the new optional branch. Exact default outcomes are replayed below.
+  assert.equal(createHash('sha256').update(read('probe/composed-relief-envelope.mjs')).digest('hex'),
+    '7dada059d85e093aa2cfb674f317162da689f2bcfa2e960fa6a77d7f4bbbf253');
+  for(const name of ['envelope-ray-classifier.mjs','parent-grid-height-envelope.mjs','planet-height-envelope.mjs','height-f32-envelope.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
 });
 

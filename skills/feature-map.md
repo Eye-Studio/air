@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Opt-in opaque actor envelope: buildComposedReliefEnvelope(packet,
+{opaqueActorElision:true}) shares existing immutable pyramids; exact[1,1]weight
+and[0,0]mask bypass parent/camera only for the elided shader model.821contexts,
+304newlybounded, retainedRTX scalarfield enclosed; all273raysstillUNKNOWN.
+Default2461contexts/276outcomes unchanged. docs/opaque-actor-envelope-2026-11-11.md.
+Compile diagnosis: docs/local-light-compile-closure-2026-11-11.md; actual
+Directlocal141s/Specularlocal154s APIwalls, repeated visibility closures suspected,
+not provedcompilerexpansion. Next loop candidate, no shader/defaultchange yet.
+
 Opaque point-pair parent elision: shaders/webgpu/point-pair-parent-elision.mjs
 is opt-in only. Tools point-pair-{elision,query}-gpu.mjs qualify scalar equality
 and actual captured query replay. Archive 4814f8fb retains both scalar cost FAIL

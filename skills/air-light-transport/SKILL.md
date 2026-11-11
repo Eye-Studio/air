@@ -5,6 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Opaque actor CPU policy: ../../docs/opaque-actor-envelope-2026-11-11.md. Existing
+composed builder option opaqueActorElision defaultsfalse. Model ONLY elided
+shader's earlyreturn when entiresegment actorweight[1,1] and mask[0,0]; same
+pyramids, no parent/camera evaluation, F32sub altitude-actor.304newlybounded
+contexts/retainedRTXfieldchecks, but273fullraysstillUNKNOWN.12tests/default
+historyexact. Not canonicalmixproof, GPUtraversal, FPS or defaultactivation.
+Model fieldPolicy identifies the graph; crossarchivecontexts/outputlength and
+opaquev3/snapshotmutation are explicitly tested, not assumed correspondence.
+
 Point-pair parent elision is OFF: ../../docs/point-pair-parent-elision-2026-11-11.md.
 Exact actor weight one admits early altitude-minus-actor return for validated
 finite v3/v4 parent1 packets; camera correction is masked inside actor support.

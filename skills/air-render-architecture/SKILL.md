@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Local-light compile diagnosis: ../../docs/local-light-compile-closure-2026-11-11.md.
+Retained actual candidate Directlocal141.064s,Specularlocal153.983s pipelineAPI
+walls; Directmodule16.08ms. Runtime shadow-method branches multiply textual
+terrain/BVH callsites; no measured inlining count. Next bounded shared-source
+mode-dependent emitter sample loop preserving positions/counts/order/exact2.5
+thresholds, then changed-source GPUcompile/image/cost. No blind resplit/capcut,
+unchanged retry, or claim that smaller WGSL guarantees faster compilation.
+
 Exact root uniform-view preflight: ../../docs/character-root-uniform-preflight-2026-11-11.md.
 ActualDawn/D3D12 13060 samebuffer storageRO+32Buniform at0/525056, twoGPUwrites
 thenread-only pass produce exact rawwords;8released/no errors. Alias legality
