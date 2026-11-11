@@ -16,6 +16,10 @@ Per-ray budgets and complete interval coverage; only strictly positive complete
 field bounds prove clear. Atomic epoch/ticket checks reject stale/reordered
 results; cancellation invalidates in-flight work. Four CPU tests only, no GPU
 queue/F32 interval upload or runtime acceptance yet. Never treat exhaustion as clear.
+Follow-up GPU workload (AIR_RELIEF_WAVEFRONT=1 tools/relief-split-gpu.mjs):
+packReliefWavefront encloses endpoints in F32; bind ranges limit runtime arrays
+to active count. Actual273rays exhaust34944queries/19batches, allUNKNOWN on
+RTX3060Ti, therefore REJECTED, not runtime integration. See handoff/evidence ZIP.
 
 Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
 fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.

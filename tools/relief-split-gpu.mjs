@@ -10,6 +10,8 @@ import {checkReliefSplit} from './relief-split-check.mjs';
 import {decodeReliefSplitTimestamps,checkReliefMissingCamera} from './relief-split-profile.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {createReliefWavefront} from './relief-wavefront.mjs';
+import {packReliefWavefront,decodeReliefWavefront} from './relief-wavefront-packet.mjs';
 async function run(dawn,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
@@ -61,6 +63,35 @@ async function run(dawn,out){
       }
       const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
       report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);
+      // Optional real-ray adaptive workload; never changes the retained fixed
+      // cohort qualification or interprets an exhausted ray as a clear miss.
+      if(process.env.AIR_RELIEF_WAVEFRONT==='1'){
+        const raw=parent('query-samples-sun-0-horizon.bin'),rays=[];
+        for(let at=0;at<raw.length;at+=128)if(raw.readUInt32LE(at+124)===0x41515259)
+          rays.push({origin:[0,4,8].map(k=>raw.readFloatLE(at+k)),direction:[16,20,24].map(k=>raw.readFloatLE(at+k)),lo:raw.readFloatLE(at+32),hi:raw.readFloatLE(at+36)});
+        assert.equal(rays.length,273);const scheduler=createReliefWavefront(rays,{epoch:1}),batches=[];
+        for(let n=0;;n++){
+          const batch=scheduler.take(fixture.rows.length);if(!batch.length)break;
+          const input=packReliefWavefront(batch,rays,fixture.bases),byteSize=input.length;
+          device.queue.writeBuffer(ib,0,input);
+          const make=role=>device.createBindGroup({layout:b1,entries:[[0,hb,fixture.packet.length],[1,ib,byteSize],[2,work,byteSize],[3,role,16]].map(([binding,buffer,size])=>({binding,resource:{buffer,size}}))});
+          const ag=make(role0),cg=make(role1),encoder=device.createCommandEncoder();
+          for(let k=0;k<stages.length;k++){
+            const [name,key]=stages[k],pass=encoder.beginComputePass(query?{timestampWrites:{querySet:query,beginningOfPassWriteIndex:k*2,endOfPassWriteIndex:k*2+1}}:{});
+            pass.setPipeline(pipelines[key]);pass.setBindGroup(0,g0);pass.setBindGroup(1,name==='camera'?cg:ag);pass.dispatchWorkgroups(Math.ceil(batch.length/64));pass.end();
+          }
+          encoder.copyBufferToBuffer(work,0,rb,0,byteSize);
+          if(query){encoder.resolveQuerySet(query,0,10,resolveBuffer,0);encoder.copyBufferToBuffer(resolveBuffer,0,queryRead,0,80);}
+          device.queue.submit([encoder.finish()]);await rb.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(rb.getMappedRange(0,byteSize).slice(0));rb.unmap();
+          let gpuMs=null;if(query){await queryRead.mapAsync(GPUMapMode.READ);const ticks=Buffer.from(queryRead.getMappedRange().slice(0));queryRead.unmap();gpuMs=decodeReliefSplitTimestamps(ticks);await save('adaptive-timestamps-'+n+'.bin',ticks);}
+          await save('adaptive-input-'+n+'.bin',input);await save('adaptive-work-'+n+'.bin',bytes);await save('adaptive-ticket-'+n+'.json',batch);
+          scheduler.complete(batch,decodeReliefWavefront(batch,bytes));batches.push({queries:batch.length,gpuMs});
+        }
+        const final=scheduler.snapshot();assert.ok(final.every(s=>s.status!=='pending'&&s.queries<=128));
+        for(const s of final){const leaves=s.leaves.sort((a,b)=>a.lo-b.lo);assert.equal(leaves[0].lo,s.lo);assert.equal(leaves.at(-1).hi,s.hi);for(let i=1;i<leaves.length;i++)assert.equal(leaves[i-1].hi,leaves[i].lo);}
+        report.adaptive={rays:rays.length,batches,queries:final.reduce((v,s)=>v+s.queries,0),clear:final.filter(s=>s.status==='clear').length,unknown:final.filter(s=>s.status==='unknown').length};
+        await save('adaptive-rays.json',rays);await save('adaptive-final.json',final);
+      }
       const error=await device.popErrorScope();scope=false;assert.equal(error,null);assert.deepEqual(report.errors,[]);report.passed=true;
     }finally{if(scope)report.validationError=(await device.popErrorScope())?.message??null;for(const r of owned.reverse())r.destroy();report.resourcesDestroyed=owned.length;closing=true;device.destroy();await lost;await save('report.json',report);}
   });

@@ -18,8 +18,13 @@ andordinaryRocketFPS. No runtimepromotion: longcompile andthroughputstillOPEN.
 Host reference scheduler now tools/relief-wavefront.mjs,4 CPU tests PASS:
 bounded per-ray queries, exact split coverage, atomic result validation,
 epoch/ticket identity and cancellation; zero/exhaustion remain UNKNOWN.
-NOT GPU-integrated: F32 interval upload/rounding, changing-input GPU lifecycle,
-real273ray workload and sustained throughput are still required.
+GPU QA workload now executed: owner19024 terminal0/14.366s RTX3060Ti;
+34944queries/19batches,0clear/273UNKNOWN at128queries/ray. REJECT for runtime.
+F32 endpoints enclosed on upload, exact active binding sizes prevent tail use.
+Report/rays/final/owner: evidence/relief-wavefront-gpu-20261112.zip. Raw GPU
+inputs/work/timestamps retained .air-agents/relief-wavefront-gpu-20261112/probe.
+Next diagnose interval UNKNOWN/repeated work and use cheaper spatial hierarchy;
+do not promote naive breadth-first split or repeat this unchanged workload.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
 Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
 monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.
