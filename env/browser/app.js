@@ -6,7 +6,7 @@
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (precisionQA || params.get('progressiveCore') === '0') return false;
-  if (scene === 'earth' && !rocketMission) return true;
+  if (scene === 'earth') return true;
   return params.get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
     && params.get('progressiveCore') === '1';
@@ -1771,6 +1771,7 @@ async function initRHI() {
     precisionQA, globalRelief: planetReliefPolicy.global,
     packet: globalReliefPayload?.packet, location,
     ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
+    preferPointPair: Boolean(rocketMission) && progressiveCore,
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {

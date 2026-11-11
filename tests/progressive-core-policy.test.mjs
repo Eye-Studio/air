@@ -19,12 +19,23 @@ test('ordinary Earth previews without diagnostic flags on local and public hosts
   }
 });
 
-test('precision controls never preview; other scenes and rocket keep existing defaults', () => {
+test('precision controls never preview; other scenes keep existing defaults', () => {
   for (const search of ['', '?progressiveCore=1&framePerf=1', '?progressiveCore=0']) {
     assert.equal(choose({ precisionQA: true, hostname: 'localhost', search }), false);
   }
   for (const scene of ['lab-room', 'orbit', 'lake', 'glass-liquid']) assert.equal(choose({ scene }), false);
-  assert.equal(choose({ rocketMission: true }), false);
+});
+
+test('Rocket previews on ordinary hosts, while explicit opt-out and precision retain control behavior', () => {
+  for (const hostname of ['airengine.tech', '192.168.2.80', 'localhost']) {
+    assert.equal(choose({ rocketMission: true, hostname }), true);
+    assert.equal(choose({ rocketMission: true, hostname, search: '?progressiveCore=0' }), false);
+    assert.equal(choose({ rocketMission: true, hostname, precisionQA: true }), false);
+  }
+  const expression=app.match(/preferPointPair: ([^\n]+),/)[1];
+  const prefer=new Function('rocketMission','progressiveCore',`return (${expression});`);
+  for(const rocketMission of [false,true,null,{},'rocket'])for(const progressiveCore of [false,true])
+    assert.equal(prefer(rocketMission,progressiveCore),Boolean(rocketMission)&&progressiveCore);
 });
 
 test('other scenes retain explicit loopback diagnostic opt-in only', () => {
