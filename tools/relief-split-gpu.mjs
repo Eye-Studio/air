@@ -1,0 +1,70 @@
+import assert from 'node:assert/strict';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
+import {reliefFieldGpuFixture} from './relief-field-gpu-probe.mjs';
+import {reliefSplitEntries,reliefSplitSources} from './relief-split-source.mjs';
+import {checkReliefSplit} from './relief-split-check.mjs';
+import {decodeReliefSplitTimestamps,checkReliefMissingCamera} from './relief-split-profile.mjs';
+import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+async function run(dawn,out){
+  await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
+  const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
+  const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
+  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),sources=reliefSplitSources(canonical,selector);
+  const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
+  for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
+  const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
+  const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
+  await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
+    const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
+    report.adapter={vendor:adapter.info.vendor,device:adapter.info.device};report.timestampSupported=adapter.features.has('timestamp-query');report.correctnessOnly=!report.timestampSupported;
+    const device=await adapter.requestDevice({requiredFeatures:report.timestampSupported?['timestamp-query']:[]}),owned=[],own=r=>(owned.push(r),r);let closing=false,scope=true;
+    const lost=device.lost.then(i=>{if(!closing)report.errors.push(i.message);});device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));device.pushErrorScope('validation');
+    try{
+      const visibility=GPUShaderStage.COMPUTE,entry=(binding,type,minBindingSize)=>({binding,visibility,buffer:{type,minBindingSize}});
+      const b0=device.createBindGroupLayout({entries:[entry(0,'uniform',496),entry(18,'read-only-storage',64)]}),b1=device.createBindGroupLayout({entries:[entry(0,'read-only-storage',64),entry(1,'read-only-storage',96),entry(2,'storage',96),entry(3,'uniform',16)]});
+      const layout=device.createPipelineLayout({bindGroupLayouts:[b0,b1]}),pipelines={};
+      for(const[k,code]of Object.entries(sources)){
+        const start=performance.now(),module=device.createShaderModule({code}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));await save(k+'-diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));const moduleMs=performance.now()-start;
+        pipelines[k]=await device.createComputePipelineAsync({layout,compute:{module,entryPoint:reliefSplitEntries[k]}});report.pipelines[k]={moduleMs,prepareMs:performance.now()-start,sourceBytes:Buffer.byteLength(code)};
+      }
+      assert.ok(Math.max(field.length,fixture.packet.length,fixture.input.length,fixture.rows.length*96)<=device.limits.maxStorageBufferBindingSize);
+      const upload=(b,usage=GPUBufferUsage.STORAGE)=>{const r=own(device.createBuffer({size:b.length,usage:usage|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(r,0,b);return r;};
+      const ub=upload(uniform,GPUBufferUsage.UNIFORM),fb=upload(field),hb=upload(fixture.packet),ib=upload(fixture.input),size=fixture.rows.length*96;
+      const work=own(device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST}));device.queue.writeBuffer(work,0,new Uint32Array(size/4).fill(0x7fc00000));
+      const role0=upload(Buffer.from(new Uint32Array([0,0,0,0]).buffer),GPUBufferUsage.UNIFORM),role1=upload(Buffer.from(new Uint32Array([1,0,0,0]).buffer),GPUBufferUsage.UNIFORM);
+      const rb=own(device.createBuffer({size,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST}));
+      const group=(layout,entries)=>device.createBindGroup({layout,entries:entries.map(([binding,buffer])=>({binding,resource:{buffer}}))});
+      const g0=group(b0,[[0,ub],[18,fb]]),actorGroup=group(b1,[[0,hb],[1,ib],[2,work],[3,role0]]),cameraGroup=group(b1,[[0,hb],[1,ib],[2,work],[3,role1]]);
+      let query,resolveBuffer,queryRead;
+      if(report.timestampSupported){query=own(device.createQuerySet({type:'timestamp',count:10}));resolveBuffer=own(device.createBuffer({size:80,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC}));queryRead=own(device.createBuffer({size:80,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));}
+      const stages=[['radial','radial',actorGroup],['actor','point',actorGroup],['parent','parent',actorGroup],['camera','point',cameraGroup],['compose','compose',actorGroup]];
+      async function dispatch(negative=false){
+        const start=performance.now(),encoder=device.createCommandEncoder();let index=0;
+        for(const[name,key,g1]of stages){
+          if(negative&&name==='camera')continue;
+          const descriptor=!negative&&query?{timestampWrites:{querySet:query,beginningOfPassWriteIndex:index*2,endOfPassWriteIndex:index*2+1}}:{};
+          const pass=encoder.beginComputePass(descriptor);pass.setPipeline(pipelines[key]);pass.setBindGroup(0,g0);pass.setBindGroup(1,g1);pass.dispatchWorkgroups(Math.ceil(fixture.rows.length/64));pass.end();index++;
+        }
+        encoder.copyBufferToBuffer(work,0,rb,0,size);if(!negative&&query){encoder.resolveQuerySet(query,0,10,resolveBuffer,0);encoder.copyBufferToBuffer(resolveBuffer,0,queryRead,0,80);}device.queue.submit([encoder.finish()]);
+        await rb.mapAsync(GPUMapMode.READ);const actual=Buffer.from(rb.getMappedRange().slice(0));rb.unmap();let timestamps=null,gpuMs=null;
+        if(!negative&&query){await queryRead.mapAsync(GPUMapMode.READ);timestamps=Buffer.from(queryRead.getMappedRange().slice(0));queryRead.unmap();gpuMs=decodeReliefSplitTimestamps(timestamps);}
+        return{actual,timestamps,gpuMs,submitReadbackWallMs:performance.now()-start};
+      }
+      for(let i=0;i<5;i++){
+        const result=await dispatch();await save('work-'+i+'.bin',result.actual);if(result.timestamps)await save('timestamps-'+i+'.bin',result.timestamps);
+        const checked=checkReliefSplit(result.actual,reference);report.samples.push({phase:i===0?'first':'steady',gpuMs:result.gpuMs,submitReadbackWallMs:result.submitReadbackWallMs,checked});
+      }
+      const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
+      report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);
+      const error=await device.popErrorScope();scope=false;assert.equal(error,null);assert.deepEqual(report.errors,[]);report.passed=true;
+    }finally{if(scope)report.validationError=(await device.popErrorScope())?.message??null;for(const r of owned.reverse())r.destroy();report.resourcesDestroyed=owned.length;closing=true;device.destroy();await lost;await save('report.json',report);}
+  });
+}
+const[dawn,out,child]=process.argv.slice(2);assert.ok(dawn&&out);
+if(child==='child')await run(resolve(dawn),resolve(out));
+else{await mkdir(resolve(out));const logs={stdout:[],stderr:[]};const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(resolve(out),'probe'),'child'],{deadlineMs:180000,onOutput:(k,b)=>logs[k].push(b)});for(const[k,v]of Object.entries(logs))await writeFile(join(out,k+'.log'),Buffer.concat(v));await writeFile(join(out,'owner.json'),JSON.stringify(owner,null,2));console.log(JSON.stringify(owner));if(!owner.passed)process.exitCode=1;}

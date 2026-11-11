@@ -3,20 +3,22 @@
 ## Goal And Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation progressed: [WHOLE GPU field](relief-field-gpu-2026-11-12.md).
-26672terminal0/64.817s;821opaque/1094poly/546UNKNOWN,9575fields/64285components
-enclosed;12305scalarrecordsexact/6released. Archive46b87268/580944B. COMPILEFAIL:
-APIprepare50.064s. Changed bounds-only6796terminal0/61.231s still48.333s,2461
-bounds exact/6released,archive34d6c930/70013B. NOstartup/FPSacceptance/default.
+Previous continuation progressed: [SPLIT GPU field](relief-split-2026-11-12.md).
+15620terminal0/18.933s;4pipelines/5passes,all2461bounds/statesexactin5batches,
+821opaque/1094poly/546UNKNOWN;11released/noerrors. MissingcameraGPUnegative
+suppresses1094toALL-invalid. Archivebc48fb1f/114938B;19tests. Prepmax8.288s/
+sum17.603s vsprior48smonolith,NOTcoldcache/startupacceptance. GPUtimestamp4steady
+totals11.469..12.845ms/2461mixedspanqueries,NOTFPS orrobustP95/warmclocksproof.
 
-NEXT do NOT wrap monolith in rayloop unchanged. Split GPU query phases and/or
-prepare shared framebounds once; qualify exact field/policy against this cohort,
-pipeline preparation ANDactualGPUtimestampcost. Then positive-cover wavefront
-traversal original273clippedrays/UNKNOWNfallback, completed-query negatives,
-fullRHI images/cost andordinaryRocketFPS. No tolerance/gate weakening.
+NEXTboundedGPUwavefront/coverage original273clippedrays, explicitcounts/epochs/
+queues andUNKNOWNfallback. ProfileREALadaptiveworkload+sustainedtelemetry,not
+mixedspancohortextrapolation. Ifcostdominates,usequalifiedfieldoracle forcheaper
+conservativedata-space/cellhierarchy,notcapcut/DEMskip/gaterelaxation. ThenfullRHI
+andordinaryRocketFPS. No runtimepromotion: longcompile andthroughputstillOPEN.
 Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
-18tests+independentreview. Active actor/camera finalfield OFFLINEmuted-witnesses
-pass; not separatelymutedGPUimages. First16620preGPUmissinghelper retained.
+Wholefieldoracle46b87268/580944B retains9575fieldsenclosed/12305recordsexact;
+monolithcompileFAIL50s,bounds-only34d6c930still48s. No unchangedretry.
+IdenticalQAinputs donotproveeverybatchfresh; needepoch/view+changed-input gate.
 
 ## Qualified Components, Still OFF
 

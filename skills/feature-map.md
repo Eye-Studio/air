@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Split GPU query OFF: `shaders/webgpu/relief-query-stages.mjs`, sharedlibrary
+export in `tools/relief-field-gpu-probe.mjs`;4pipelinefamilies/5orderedpasses,
+pointroleuniforms immutable,Work96B bound/statecontract. Actual5×2461exact,
+missingcamera1094failclosed,11released;archivebc48fb1f/114938B. Timestampchecks
+andlimits: `docs/relief-split-2026-11-12.md`, `tests/relief-split-evidence.test.mjs`.
+Prepmax8.288s;4GPUtotals11.469..12.845ms/2461queriesNOTFPS. Nextadaptivewavefront
+andthroughputgate, thenRHI/platformregistration; no runtime/defaultpromotion.
+
 WholeGPUfield OFF: `shaders/webgpu/height-polynomial-bounds.mjs` +
 `relief-field-bounds.mjs`; explicitfinite-angle/opaque-elision graph, allterms
 and signeduniformerrorreserve, unknown/policychannels preserved. Actual9575

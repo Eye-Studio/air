@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Split query candidate OFF: ../../docs/relief-split-2026-11-12.md. Fivepasses/
+fourpipelines shareonepointpipeline, distinctimmutableactor/cameraroleuniforms.
+Work96B(bound80+state16), separatepasses orderstorage, explicitcommonBGLs;
+pinfield/hierarchy/cases/work/roles tillfence. Exact2461records in5batches,
+missingcamerafailsclosed. Epoch/view+changed-input lifecycle stillrequired;
+theseareQA bindings,NOTnative/browserregistration orproductionacceptance.
+
 Terrain hierarchy sidecar OFF: ../../docs/height-envelope-query-2026-11-12.md.
 SeparateAHE1u32packet,not silentexistingreliefABI extension. QA0:0binding is NOT
 production slot. Publishcanonicalfield+hierarchy revisionatomically,checkactual

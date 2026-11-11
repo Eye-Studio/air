@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Splitfield OFF: ../../docs/relief-split-2026-11-12.md. Samearithmeticmodules,
+radial->actor->parent->camera->compose, sharedpointfamily/distinctrolebuffers.
+Exact80Bboundprefix+stageaudit; missingcamera->all-invalid for1094polyrows,
+opaque821unaffected. Prepmax8.3s/sum17.6sobserved; GPU2461queries11.5..12.8ms,
+NOTwholeframeFPS/warmperformanceacceptance. Nextadaptivecoverage/cost gate.
+
 Wholefield/signedpoly OFF: ../../docs/relief-field-gpu-2026-11-12.md. Real
 distinctcorners1..64 plusUNIFORM128u*S/128normal*UNWEIGHTEDB*K reserve; signed
 weightsnotclipped. Opaqueparent/cameraelision onlyforexplicittransformedgraph.

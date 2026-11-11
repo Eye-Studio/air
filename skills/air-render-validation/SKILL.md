@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Splitfield: ../../docs/relief-split-2026-11-12.md.15620terminal0/18.933s,
+5batches×2461exactbounds/states/11released,archivebc48fb1f/114938B,19tests.
+Actual10timestampwords/batch: checkinter-stage ANDcross-batchordering; ns/1e6
+isGPUms,totalincludespassgaps/excludescopies.4steady11.469..12.845msNOTFPS/P95/
+sustainedclockproof. Missingcameranegative mustclearALLchannels/state,notonlypolicy.
+
 Wholefield: ../../docs/relief-field-gpu-2026-11-12.md.26672terminal0/64.817s,
 821opaque/1094poly/546UNKNOWN,9575fieldsenclosed/all12305recordsexact/6released.
 Archive46b87268;COMPILEFAIL50.064s. Changedbounds-only6796terminal0/61.231s,
