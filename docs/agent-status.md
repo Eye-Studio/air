@@ -13,9 +13,11 @@ Single RHI/device/input, only atmosphere pipeline swapped;
 6cohorts x4frames/state, first frame/cohort warm. Normal12state sweeps/HDR
 remain separate. ALL12median/P95<=1.05PASS, allHDR/finalimagesexact; independent
 rawverifierPASS. Rootarchive1978f1cc/17765054B includes2failedcomponentowners.
-LIVE deploy43010008247 for de51440cd276b127984fb0a6c39c5a4c16b52df7 inprogress;
-poll tools/read-deploy-run.mjs exactSHA, no duplicatepush/rerun. Then mirror
-verifiedpublicbytes usingtools/mirror-web-release.mjs and trustedCA.
+Deploy43010008247 SUCCESS for de51440cd276b127984fb0a6c39c5a4c16b52df7;
+public/LAN exact13files mirrored/verified, cleanCIapp.c733108ead.js. See
+atmosphere-admission-delivery-2026-11-11.md. No duplicatepush/rerun/Telegramtest.
+Next remaininghorizon atmosphere55.837ms/Direct30.671ms fromretained paired
+frames; not unchangedGPUretry. BrowserFPS/orbitimage/nativewindowremainOPEN.
 
 Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after independent
 metering implementation/rawarchive checks and read-onlyframepairreview. Branch
@@ -53,7 +55,7 @@ validation/device closed. Output `.air-agents/exposure-dark-empty-gpu-20261111`.
 18focused/rawarchive/NagaPASS. Selected final integration suite3649/3638PASS/
 11skip/0fail67.130s; assemblyPASS/CargoPASS24.44s(58existingwarnings). BuildPASS
 159.3s with dirty50f712 provenance (QA only, NOT mirrored). CI rebuild must
-useclean de51440cd. Ordinary orbital image/exposure and publication remainOPEN.
+useclean de51440cd (nowverifiedpublished). Ordinary orbital image/exposure OPEN.
 
 [Stellar storage](stellar-storage-2026-11-11.md):3060Ti preserves half subnormals;
 display max2/255 exposure1 vs17/255 exposure160. Initial stores RTZ/filter nearest
@@ -67,10 +69,10 @@ proof. No starboost. Fresh metering can still be dominated by bright Earth.
 Root research branchcodex/packed-light-shadow-release. NEVER merge whole root
 RHI/optics/native experiments into production. Selected checkout
 `.air-agents/indirect-release-20261109`, branchcodex/forest-shadow-release-20261109,
-HEAD/main de51440cd (deploypending). Public/LAN lastverifiedruntime52cc1c2e58c4a8e8ad183100260cc6cade1cc8b5,
-Deploy42992128351SUCCESS; exact public/LAN13files verified. Narrow fallback
-texture ownership fix, NOT3FPS. Do not redeploy unchanged or send network/
-Telegram test duplicates. Prior previewe0dab0cef is historical/superseded.
+Runtime de51440cd nowpublic/LAN; selectedHEAD mayhave docs-only deliverysuccessor.
+Prior52cc1c2e5/Deploy42992128351 ownership-only release is superseded, notlost.
+Do not redeploy unchanged or send network/Telegram test duplicates. Prior
+previewe0dab0cef likewise historical/superseded. Fullgoal remainsACTIVE.
 
 [Horizon-Sun baseline](rocket-horizon-sun-cost-2026-11-11.md): real1.7mterrain
 clearance/v4fields,0degSun330.039ms/atmos326.959. Noon controls missed it.

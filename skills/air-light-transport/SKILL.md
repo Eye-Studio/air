@@ -9,7 +9,8 @@ Budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
 Final12state ONE-RHI fullframeABBAAB median/P95<=1.05 PASS, allHDR/RGBAexact;
 0degground336.658->2.818ms, horizon200.933->93.979ms. Selectedde51440cd enables
 dryrelief Earth/Rocket, samebuilder in native dryreliefexport/NagaPASS; RHIAPI0
-and other scene/cloud/water/QA defaults staycanonical. Deploy43010008247pending.
+and other scene/cloud/water/QA defaults staycanonical. Deploy43010008247SUCCESS,
+exact public/LAN13files verified: ../../docs/atmosphere-admission-delivery-2026-11-11.md.
 Twelve extinction steps/terrain retained, integer positive-error ledger;
 conditional F32 reserve NOTuniversal proof. No browser/nativeGPU FPSclaim.
 HistoricalsequentialskyFAIL and2subquantum timestamp failures remain retained;

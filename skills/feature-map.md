@@ -6,7 +6,8 @@ tools/atmosphere-budget-evidence.mjs independently checks rawHDR/timestamps.
 docs/atmosphere-query-budget-2026-11-11.md owns12exactHDR/finalframes and
 336.658->2.818ms target/all12fullframeABBAAB medianP95PASS. Historicalsequential
 skyFAIL/2componenttimestampfailures retained. Selectedde51440cd opts ordinary
-dryrelief Earth/Rocket in, nativeexportsharesbuilder; deploy43010008247pending.
+dryrelief Earth/Rocket in, nativeexportsharesbuilder; deploy43010008247SUCCESS,
+public/LAN exact13files verified. atmosphere-admission-delivery-2026-11-11.md.
 No ordinary-browser/nativeGPU acceptance or100FPSclaim.
 Stars: tools/stellar-storage-gpu.mjs + analyze-stellar-storage.mjs distinguish
 actualhalfstorage from cameraexposure. docs/stellar-storage-2026-11-11.md owns

@@ -1,8 +1,9 @@
 # Atmosphere Query Admission
 
 Full-frame paired acceptance now PASSES; selected runtime changes are pushed
-as de51440cd276b127984fb0a6c39c5a4c16b52df7. Deploy43010008247 is pending at
-this receipt update, not yet public delivery. The original candidate checkout
+as de51440cd276b127984fb0a6c39c5a4c16b52df7. Deploy43010008247 SUCCESS; public
+and LAN exact bytes verified: atmosphere-admission-delivery-2026-11-11.md.
+The original candidate checkout
 `.air-agents/atmosphere-bounded-queries-20261111` remains defaultOFF at94a0c4166.
 The original goal and ordinary browser FPS/visual acceptance remain incomplete.
 
