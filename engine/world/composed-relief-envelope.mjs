@@ -1,0 +1,55 @@
+import {buildPlanetHeightEnvelopes} from './planet-height-envelope.mjs';
+import {boundParentRayCoordinates} from './parent-ray-coordinate-envelope.mjs';
+import {boundParentGridHeight} from './parent-grid-height-envelope.mjs';
+import {boundPointRayCoordinates} from './point-ray-coordinate-envelope.mjs';
+import {boundPointGridValues} from './point-grid-value-envelope.mjs';
+import {boundPointActorMask} from './point-actor-mask-envelope.mjs';
+import {boundRadialAltitude} from './radial-altitude-envelope.mjs';
+import {boundHeightF32Envelope} from './height-f32-envelope.mjs';
+import {sub} from './f32-coordinate-interval.mjs';
+
+const unknown=reason=>Object.freeze({status:'unknown',reason,gpuCertified:false});
+const zero=Object.freeze({min:0,max:0});
+const absent=Object.freeze({status:'bounded',height:zero,weight:zero,compositionAdmissible:true,nodesVisited:0,gpuCertified:false});
+const range=b=>[b.min,b.max];
+
+/** CPU operation-model composition only. Unknowns and out-of-contract weight
+ * bounds cannot become ray misses; no runtime traversal registration exists.
+ * Height pyramids and frame metadata are immutable snapshots of one packet.
+ */
+export function buildComposedReliefEnvelope(packet){
+  const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
+  const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
+  const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
+  const moatCells=planet.version===4?packet[packet[15]+38]:null;
+  if(planet.version===4&&(!Number.isInteger(moatCells)||moatCells<1||moatCells>64))throw RangeError('Producer actor moat required');
+  const pointNames=['actor','camera'].filter(n=>planet.components[n]);
+  const frames=Object.fromEntries(pointNames.map(n=>[n,new Float32Array(planet.frames[n])]));
+  const grids=Object.fromEntries(pointNames.map(n=>[n,planet.getGrid(n)]));
+  return Object.freeze({version:planet.version,gpuCertified:false,
+    querySegment(args){
+      const altitude=boundRadialAltitude(args);if(altitude.status==='unknown')return unknown(altitude.reason);
+      const coordinates=boundParentRayCoordinates({...args,width:parentGrid.width,height:parentGrid.height});
+      const parent=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});
+      if(parent.status==='unknown')return unknown(parent.reason);
+      const points={};let nodesVisited=parent.nodesVisited;
+      for(const name of pointNames){
+        const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame});
+        const value=boundPointGridValues({grid:grids[name],coordinates:coordinate,blendCells:frame[15]});
+        if(value.status==='unknown'||!value.compositionAdmissible)return unknown(`${name}: ${value.reason??'weight outside composition domain'}`);
+        points[name]={coordinate,value};nodesVisited+=value.nodesVisited;
+      }
+      const actor=points.actor?.value??absent,camera=points.camera?.value??absent;
+      const mask=planet.version===4?boundPointActorMask({coordinates:points.actor.coordinate,width:frames.actor[7],height:frames.actor[11],moatCells})
+        :Object.freeze({status:'bounded',mask:zero,compositionAdmissible:true,gpuCertified:false});
+      if(mask.status==='unknown'||!mask.compositionAdmissible)return unknown(mask.reason??'mask outside composition domain');
+      try{
+        const height=boundHeightF32Envelope({parent:parent.height,actor:actor.height,camera:camera.height,
+          actorWeight:range(actor.weight),cameraWeight:range(camera.weight),actorMask:range(mask.mask)});
+        const field=sub(altitude.altitude,height);
+        return Object.freeze({status:'bounded',field,height,parent:parent.height,altitude:altitude.altitude,
+          actor,camera,mask:mask.mask,nodesVisited,gpuCertified:false});
+      }catch(error){if(error instanceof RangeError)return unknown(error.message);throw error;}
+    },
+  });
+}

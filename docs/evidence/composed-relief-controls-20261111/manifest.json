@@ -1,0 +1,12 @@
+{
+  "bytes": 550424,
+  "sha256": "cd6938b8269b5836c87440e9eab6de60abb1a75b3a14f5a3bac9e8b7a7152c19",
+  "parents": [],
+  "result": {
+    "bounded": 6690,
+    "unknown": 5615,
+    "negative": 15,
+    "positive": 6675,
+    "scope": "Sampled full composed-relief field enclosure only; no GPU traversal, continuous compiler proof, completed visibility, FPS or production acceptance"
+  }
+}

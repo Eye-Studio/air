@@ -3,34 +3,36 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: parent-coordinate bounds and actual RTX,
+Previous continuation made progress: full composed-field bounds and actual RTX,
 NOT production FPS/GPU traversal acceleration.
+
+[Full composition](composed-relief-envelope-2026-11-11.md):7068terminal0/1.124s,
+6690enclosed all8components/5615unknown,5buffers/noerrors; archive550424B/cd6938b8.
+Activeactor/camera controls now required; initial35d28110 lackedbothblends.
+Unknowncontexts577parentcoord+273actorweight+273mask. Signedinside/outsidebound.
+Plainbudget-candidate source NOT counterinstrumentedvariant. Next adaptive
+subdivision/completedquery controls, then GPUtraversal/fullframecost; no defaults.
 
 [Parent coordinates](parent-coordinate-envelope-2026-11-11.md):20452terminal0/
 .634s,9415enclosed/2895unknown,9buffers/noerrors; archive526400B/e6b7ce81.
 PositiveZ/nonpolar only; unknowns require split/fallback NEVERpruning. Fullshader/
-header/UBO/fixture pinned. Next parentheight+roundedcomposition/completedquery.
+header/UBO/fixture pinned. Parentheight/composition now connected; queryopen.
 
 [Radial altitude](radial-altitude-envelope-2026-11-11.md):10248terminal0/.607s,
 12305enclosed/5unknown including275km/fullrange,12buffers/noerrors. Archive
 281058B/9bc4b206 pins actual496BUBO/whole shader/fixture+corruption controls.
-Next parentheight/roundedcomposition/completedquery then GPUtraversal; no defaults.
 
 [Actor mask](point-actor-mask-2026-11-11.md):27680terminal0/.639s,8215enclosed/
 5unknown,8buffers/noerrors; archive332238B/aa65126a. Exactzero inside, active
 side/cornercontrols,1370compositionInadmissible. Fullfixture+shader/raw checks.
 
-Read [point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
+[Point values](point-grid-values-2026-11-11.md):17852terminal0/.720s,
 15020enclosed/1380unknown,4buffers/noerrors; archive719432B/b3caaebc.
-Support-crossings stayunknown;1365bounded samples compositionInadmissible.
-Offline raw/control/source/schedule/corruption checks; inrun driver predates
-stronger named-control assertions. Parentheight/completed root-miss remain open.
-Do not activate point envelopes as raycertificates.
+Support-crossings unknown;1365inadmissible. Stronger controlassertions postrun.
 
 [Point coordinates](point-coordinate-envelope-2026-11-11.md):14424terminal0/
 .629s,10920enclosed/10unknown,3buffers/noerrors; archive405979B/a8c7760f.
-Actualframe/ray/WGSL pinned, not continuous/compiler/raycertificate. Models now
-connect grids/weights/mask/altitude/partialparentcoords; fullcomposition stillopen.
+Actualframe/ray/WGSL pinned, not continuous/compiler/raycertificate.
 
 [Rounded scalar](height-f32-envelope-2026-11-11.md):25764terminal0/.564s,
 2072enclosed/418oldboundsmisses,3buffers/noerrors; archive92588B/4648ca9a.

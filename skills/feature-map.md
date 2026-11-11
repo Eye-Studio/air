@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Composed relief: parent-grid-height-envelope.mjs + composed-relief-envelope.mjs
+join all candidate numeric models over one immutable packet. Planet getGrid API
+reuses readonlypyramids. tools/composed-relief-{probe,gpu,evidence}.mjs compares
+actualplain globalReliefField and7components. Archivecd6938b8:6690enclosed/
+5615unknown; signed/activeblend/source/raw controls (initial35d28110 lacksactiveblends). docs/composed-relief-
+envelope-2026-11-11.md. No completedquery/GPUtraversal/FPS/production acceptance.
+
 Parent geographic coordinates: engine/world/parent-ray-coordinate-envelope.mjs
 follows canonical direction/latlon/ERP with worse-of asin and explicit supported
 quadrants. tools/parent-coordinate-{probe,gpu,evidence}.mjs/archivee6b7ce81:

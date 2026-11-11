@@ -25,6 +25,9 @@ test('absent details do not load data; snapshots and frame metadata cannot be mu
   assert.throws(()=>{e.frames.actor[0]=10;});assert.throws(()=>{e.components.parent.width=10;});
   assert.throws(()=>e.query({...all,actorMask:[-1,1]}));assert.throws(()=>e.query({...all,actorWeight:[1,0]}));
   assert.throws(()=>e.query({parentRect:rect(2,2),actorWeight:[0,1]}),/rectangle/);
+  const grid=e.getGrid('parent');assert.ok(Object.isFrozen(grid));assert.ok(Object.isFrozen(grid.global));
+  assert.equal(grid.query(rect(2,2)).min,100);assert.equal(e.getGrid('parent'),grid);
+  for(const name of ['missing','__proto__','toString'])assert.throws(()=>e.getGrid(name),/known grid/);
 });
 test('coarse polar endpoints and fine smooth-blend envelopes stay inside conservative unions',()=>{
   const p=new Float32Array(20+602*602);p.set([1,1,2,2,0,100,2,-50,150,20,602,0,1,.5,10800,0]);p.fill(100,16,20);p.fill(50,20);

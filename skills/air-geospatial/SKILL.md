@@ -4,6 +4,16 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Full composed-field model: ../../docs/composed-relief-envelope-2026-11-11.md.
+parent-grid-height-envelope.mjs handles nonpolar certified v1coarse/fine branches;
+composed-relief-envelope.mjs joins coordinates/grids/weights/mask/radial/subtract.
+planet.getGrid exposes existing immutablequeries, not arrays/duplicatedpyramids.
+RTX7068:6690records enclose all8components,5615unknown;5buffers/noerrors,
+archivecd6938b8 adds active actor/camera controls missing from initial35d28110.
+Plain budget-candidate source, NOT counter-instrumented variant.
+Unknowncoordinate/support/weight/mask domains must split/fallback NEVERclear.
+Completedqueries/GPUtraversal/framecost remain OPEN; no runtime/default changes.
+
 Parent coordinates: ../../docs/parent-coordinate-envelope-2026-11-11.md.
 parent-ray-coordinate-envelope.mjs encloses canonical direction/latlon/ERP,
 asin WORSE(abs6.81e-5,inheritedatan2sqrt), degrees and roundedwrap. PositiveZ/

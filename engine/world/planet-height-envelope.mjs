@@ -47,6 +47,9 @@ export function buildPlanetHeightEnvelopes(packet){
   const zero=Object.freeze({min:0,max:0});
   return Object.freeze({version,components,frames:Object.freeze(frames),gpuCertified:false,
     arithmeticModel:'F64 multilinear reference; no WGSL rounding or ray coverage certificate',
+    getGrid(name){
+      require(Object.hasOwn(grids,name),'known grid required');return grids[name];
+    },
     query({parentRect,fineRect,actorRect,cameraRect,
       fineWeight=grids.fine?[0,1]:[0,0],actorWeight=grids.actor?[0,1]:[0,0],
       cameraWeight=grids.camera?[0,1]:[0,0],actorMask=[0,1]}={}){
