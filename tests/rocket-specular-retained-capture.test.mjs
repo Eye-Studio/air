@@ -64,6 +64,9 @@ test('retained acceptance rejects changed devices, schedule, staging ABI, readin
     x=>{x.report.cohorts[0].states[3].uniforms.words[14]=0;},x=>{x.report.cohorts[0].states[0].counters[0].buffers=1;},
     x=>{x.cleanup.lease.releases=1;},x=>{x.cleanup.budget.liveBytes=1;},
     x=>{x.report.budget.peakBytes=3*1024**3;},x=>{x.report.cache.pending=1;},
+    x=>{x.report.specularShadowStorage='external-f32-v1/384+180';},
+    x=>{x.settings.specularShadowStorage='external-f32-v1/384+180';},
+    x=>{x.settings.specularShadowStorage='unknown';},
   ]){
     const value=input();change(value);assert.throws(()=>validateRocketSpecularRetainedPair(value));
   }
@@ -99,4 +102,27 @@ test('actual six-stage batch keeps all60canonical frames and closes median gaps 
   for(const row of json('probe/source-provenance.json').files)evidence.blob(evidence.archive.sources[row.sha256]);
   const wrong=structuredClone(report);delete wrong.specularShadowBatch;
   assert.throws(()=>validateRocketSpecularRetainedPair({report:wrong,images,settings:json('probe/input-settings.json'),cleanup:json('probe/retained-cleanup.json')}));
+});
+
+test('external flags retain the real nine-versus-eight layout rejection, not a fabricated timing cohort',()=>{
+  const own=evidence.archive.cases['external-v6-layout-rejected'].files,read=path=>evidence.blob(own[path]);
+  const json=path=>JSON.parse(read(path)),owner=json('owner.json');
+  assert.equal(owner.pid,25992);assert.equal(owner.passed,false);assert.equal(owner.code,1);
+  assert.equal(owner.deadlineExpired,false);assert.equal(owner.elapsedMs,293671.30059999996);
+  assert.equal(own['probe/specular-retained-pair.json'],undefined);
+  const settings=json('probe/input-settings.json');
+  assert.equal(settings.specularShadowStorage,'external-f32-v1/384+180');
+  assert.equal(settings.specularShadowResourceContract.recordStride,384);
+  assert.equal(settings.specularShadowResourceContract.flagStride,180);
+  assert.match(json('probe/final-progress.json').errors.join('\n'),/storage buffers \(9\).*limit \(8\)/);
+  const cleanup=json('probe/retained-cleanup.json');
+  assert.deepEqual(cleanup.failures,[]);assert.equal(cleanup.lease.releases,2);
+  assert.equal(cleanup.budget.created,124);assert.equal(cleanup.budget.destroyed,124);
+  assert.equal(cleanup.budget.liveBytes,0);assert.deepEqual(cleanup.budget.live,[]);
+  for(const name of ['ground','horizon','sky']){
+    const raw=read('probe/view-'+name+'.rgba');
+    assert.ok(raw.equals(PNG.sync.read(read('probe/view-'+name+'.png')).data));
+    assert.ok(raw.equals(bytes('probe/view-'+name+'.rgba')),'Canonical reference remains exact');
+  }
+  for(const row of json('probe/source-provenance.json').files)evidence.blob(evidence.archive.sources[row.sha256]);
 });

@@ -159,6 +159,8 @@ async function run(dawn,destination,sourceRoot,origin){
     const gpuPort={getPreferredCanvasFormat:()=>'rgba8unorm',requestAdapter:async()=>({
       features:adapter.features,limits:adapter.limits,info:adapter.info,
       async requestDevice(desc){
+        if(specularShadowBatch)assert.ok((desc.requiredLimits?.maxStorageBuffersPerShaderStage??8)>=9,
+          'External flag capture requires an explicit >=9 storage-buffer device contract; no implicit limit escalation');
         if(specularRetainedPair&&device){
           assert.equal(JSON.stringify(desc),deviceDescriptor,'Identical shared-device feature/limit request');
           borrowedDeviceReturns++;return device;
@@ -241,6 +243,14 @@ async function run(dawn,destination,sourceRoot,origin){
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
+    const specularShadowResourceContract=specularShadowBatch
+      ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
+    const specularShadowStorage=specularShadowBatch?'external-f32-v1/384+180':null;
+    if(specularShadowBatch){
+      assert.equal(specularShadowResourceContract.storage,'external-f32');
+      assert.equal(specularShadowResourceContract.recordStride,384);
+      assert.equal(specularShadowResourceContract.flagStride,180);
+    }
     if(specularRetainedPair){
       retainedPipelineCache=host.window.EngineWebGPUPipelineCache.create();
       retainedLeaseHost=createRetainedPairLeaseHost({factory:host.window.EngineWebGPUDeviceSession,
@@ -264,7 +274,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
-      ...(specularShadowBatch?{specularShadowBatch:true,diagnosticOnly:true}:{}),
+      ...(specularShadowBatch?{specularShadowBatch:true,specularShadowStorage,specularShadowResourceContract,diagnosticOnly:true}:{}),
       ...(singlePreview?{singlePreview:true}:{}),
       ...(pairBootstrap?{pairBootstrap:true}:{}),
       ...(bootstrapActorControl?{bootstrapActorControl:true}:{}),
@@ -551,13 +561,14 @@ async function run(dawn,destination,sourceRoot,origin){
             assert.equal(retainedPipelineCache.snapshot(device).pending,0);
             const owner=retainedOwners.find(owner=>owner.name===name);
             const cohort={index:cohortIndex,owner:name,specularLocalShadowQueries:name==='candidate',
-              ...(specularShadowBatch?{specularShadowBatch:name==='candidate'}:{}),ready:owner.ready,states:cohortStates};
+              ...(specularShadowBatch?{specularShadowBatch:name==='candidate',
+                specularShadowStorage:name==='candidate'?specularShadowStorage:null}:{}),ready:owner.ready,states:cohortStates};
             cohorts.push(cohort);await save(`retained-cohort-${cohortIndex}.json`,cohort);
             await progress({stage:'retained-pair',cohorts:cohorts.length,errors,diagnostics});
           }
         }
         if(specularRetainedPair)await save('specular-retained-pair.json',{schema:1,diagnosticOnly:true,sequence,cases,packet,cohorts,
-          ...(specularShadowBatch?{specularShadowBatch:true}:{}),
+          ...(specularShadowBatch?{specularShadowBatch:true,specularShadowStorage,specularShadowResourceContract}:{}),
           device:{physicalDeviceRequests,borrowedDeviceReturns},lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),
           cache:retainedPipelineCache.snapshot(device),errors,diagnostics,
           scope:'Same-device retained QA owners, ABBAAB ten-state frozen pair-field RHI; not ordinary browser FPS or character validation.'});

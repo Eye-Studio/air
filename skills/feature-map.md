@@ -1,7 +1,13 @@
 # Air Feature And Implementation Map
 
+External Specularflags: ray-specular-shadow-batch-builder.js nowkeeps384B and
+fourcanonicalpipelineidentities, isolatedRHI onlyQuery/Localextraarena. Actual
+external-v6-layout-rejected failed9buffersvsdevice8; no FPSresult/promotion.
+docs/rocket-specular-external-flags-2026-11-11.md owns source/cache/Naga tests,
+rawfailure/cleanup and admissionguard. Needportablebindingbudget before rerun.
+
 Single-dispatch Specularbatch: ray-specular-shadow-batch-builder.js produces
-6stages/576B/direct45lanes; isolatedRHI dynamicZ API validates beforeGPUmutation.
+historical6stages/576B/direct45lanes; isolatedRHI dynamicZ API validates beforeGPUmutation.
 docs/rocket-specular-shadow-batch-2026-11-11.md owns actualretained-v5/60exact
 images/10medianpasses/oneP95failure. OFF; nextstablecontinuation/optionalarena.
 

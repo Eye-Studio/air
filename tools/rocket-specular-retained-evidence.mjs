@@ -19,6 +19,17 @@ function checkBudget(budget){
 export function validateRocketSpecularRetainedPair({report,cleanup,settings,images}){
   const cases=getRocketSpecularLightCases();
   const batch=settings.specularShadowBatch===true;
+  const external=settings.specularShadowStorage==='external-f32-v1/384+180';
+  if(settings.specularShadowStorage!==undefined){
+    assert.equal(external,true,'Known external flag ABI required');assert.equal(batch,true);
+    assert.equal(report.specularShadowStorage,settings.specularShadowStorage);
+    assert.deepEqual(report.specularShadowResourceContract,settings.specularShadowResourceContract);
+    const contract=settings.specularShadowResourceContract;
+    assert.equal(contract.storage,'external-f32');assert.equal(contract.recordStride,384);
+    assert.equal(contract.flagStride,180);assert.equal(contract.flagLanesPerRecord,45);
+    assert.equal(contract.group,2);assert.equal(contract.binding,2);assert.equal(contract.defaultEnabled,false);
+    assert.deepEqual(contract.stages,['specularShadowQuery','specularLighting']);
+  }else assert.equal(report.specularShadowStorage,undefined,'External flags require explicit input ABI');
   if(batch)assert.equal(report.specularShadowBatch,true,'Explicit batch report required');
   else assert.notEqual(report.specularShadowBatch,true,'Batch requires its own source/layout admission');
   assert.equal(settings.specularRetainedPair,true);assert.equal(settings.specularLocalShadowQueries,true);
@@ -30,7 +41,9 @@ export function validateRocketSpecularRetainedPair({report,cleanup,settings,imag
   assert.equal(report.cache.pending,0);assert.ok(report.cache.hits>0);
   assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);checkBudget(report.budget);checkBudget(cleanup.budget);
   const scratch=report.budget.live.filter(row=>row.label==='specular-tile-scratch').map(row=>row.bytes).sort((a,b)=>a-b);
-  assert.deepEqual(scratch,[384*256*256,(batch?576:448)*256*256],'Both real transport scratch layouts must be resident');
+  assert.deepEqual(scratch,[384*256*256,(external?384:batch?576:448)*256*256],'Both real transport scratch layouts must be resident');
+  const flags=report.budget.live.filter(row=>row.label==='specular-query-flags').map(row=>row.bytes);
+  assert.deepEqual(flags,external?[180*256*256]:[],'External arena must be real and layout-specific');
   assert.deepEqual(cleanup.failures,[]);assert.equal(cleanup.lease.releases,2);
   assert.equal(cleanup.budget.liveBytes,0);assert.equal(cleanup.budget.live.length,0);
   assert.equal(cleanup.budget.created,cleanup.budget.destroyed);
@@ -47,6 +60,7 @@ export function validateRocketSpecularRetainedPair({report,cleanup,settings,imag
     assert.equal(cohort.index,index);assert.equal(cohort.owner,sequence[index]);
     assert.equal(cohort.specularLocalShadowQueries,cohort.owner==='candidate');
     if(batch)assert.equal(cohort.specularShadowBatch,cohort.owner==='candidate');
+    if(external)assert.equal(cohort.specularShadowStorage,cohort.owner==='candidate'?settings.specularShadowStorage:null);
     assert.equal(cohort.ready.core.state,'ready');assert.equal(cohort.ready.reflection.base,'ready');
     assert.equal(cohort.ready.source.current,'point-pair-v3-v4');assert.equal(cohort.ready.source.error,null);
     assert.equal(cohort.ready.gpuTiming.available,true);assert.equal(cohort.states.length,10);
@@ -82,7 +96,7 @@ export function validateRocketSpecularRetainedPair({report,cleanup,settings,imag
       cpuReference:summarizeMs(cpu.reference[index]),cpuCandidate:summarizeMs(cpu.candidate[index]),
       passes:Object.fromEntries(passes.map(pass=>[pass,{reference:summarizeMs(phase.reference[index][pass]),candidate:summarizeMs(phase.candidate[index][pass])}]))};
   });
-  return{states,...(batch?{specularShadowBatch:true}:{}),activeWitnessPixels:changed,gpuWithinFivePercent:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),
+  return{states,...(batch?{specularShadowBatch:true}:{}),...(external?{specularShadowStorage:settings.specularShadowStorage}:{}),activeWitnessPixels:changed,gpuWithinFivePercent:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),
     promotionAccepted:false,logicalPeakBytes:report.budget.peakBytes,
     limits:'Same-device retained QA-owner ten-state ABBAAB GPU gate; not browser FPS, character-present, native or whole-product acceptance.'};
 }

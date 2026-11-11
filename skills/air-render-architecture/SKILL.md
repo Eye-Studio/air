@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+External shadow flags: ../../docs/rocket-specular-external-flags-2026-11-11.md.
+Canonical384B/four unchanged cached pipelines are source-tested, but actual
+GPU rejected seven scene buffers+records+flags=9 against enabled device8.
+Adapter advertises16 != requested/enabled limit. Candidate OFF; early admission
+now rejects before layouts/compilation. Do not raise mocks/limits and claim
+portability. Need fewer bindings or an explicitly qualified higher-limit tier.
+
 Batch shadowcontract: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
 Opt-in6stages/576B/direct45f32lanes, bounded per-view Z and noReduce. All10median
 gatespass butstate9P95+9.21%FAIL; OFF. Nextseparateoptionalflagsarena fromstable

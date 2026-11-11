@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+External flags: ../../docs/rocket-specular-external-flags-2026-11-11.md.
+Source/Naga/cache tests passed while actual device rejected9storage buffers
+against enabled8. Failed external-v6-layout-rejected capture retains GPUerrors
+and124/124destroyed resources; no candidate cohort/performance result exists.
+Never turn mock capability or adapter-supported16 into enabled-device proof.
+Host now rejects insufficient limits before mutation; no unchanged GPU retry.
+
 Latest batchcapture: ../../docs/rocket-specular-shadow-batch-2026-11-11.md.
 Retained-v5 layout576B vsold448B is explicitlytagged,60canonicalRGBAexact,
 84samples/role/state. Allmedianspass5%, state9P95+9.21% fails. UnchangedPrimary/

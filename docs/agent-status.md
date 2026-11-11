@@ -8,7 +8,19 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
-- Specular candidate OFF/not promoted. Latest rootbatchbuilder332a2a94c and
+- Current external flags candidate OFF/FAILED GPU layout validation, not P95.
+  docs/rocket-specular-external-flags-2026-11-11.md owns the new contract/evidence.
+  Pure384B+external180B preserves four canonical sources AND pipeline cache
+  objects. But actual owner25992 terminal1/no deadline293.671s: scene7+records1
+  +flags1=9storage buffers vs enabled8 (adapter16 is not enabled16). No candidate
+  timing cohort. All124resources destroyed/0live, no usertabs touched. Failure
+  archived external-v6-layout-rejected; original captures remain immutable.
+  Host now rejects before layouts/compilation; QA rejects an implicit device
+  limit request. Do NOT repeat unchanged or silently escalate limits. Next
+  portable binding reduction, or explicit separately qualified higher-limit tier.
+  22focused tests PASS incl12Naga modules; fullsuite result recorded in newdoc.
+
+- Previous inline Specular candidate OFF/not promoted. Rootbatchbuilder332a2a94c and
   isolatedhosta3bb19328 on codex/specular-local-shadow-queries:6stages/576B/
   direct45flags, one query+noReduce, bounded dynamicZ and explicit256tile36MiB.
   Same-device retained-batch-v5 owner26256 terminal0,524.534s, ABBAAB84samples
@@ -23,9 +35,8 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
   58pass inclNaga/rawcapture. Noownedjobs/workersremain; nofrontend/nativebuild.
   docs/rocket-specular-shadow-batch-2026-11-11.md owns latestreceipt. Old V4
   streamedhard8+9.82% is history, not nexttarget. ActualframeABI124words.
-  Nextkeepcanonical384Bcontinuation stable andmoveoptionalqueryflags to separate
-  arena, avoiding unrelatedSolar/Expand/Compose variant/layout coupling. Keep
-  allstate5% gate and character/positiveocclusion/browser/native gates open.
+  Itmotivatedtheexternalarenavariant above, nowblockedbyenabledbindingbudget.
+  Keepallstate5% and character/positiveocclusion/browser/native gates open.
 
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.

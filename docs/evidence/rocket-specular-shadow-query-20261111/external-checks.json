@@ -1,0 +1,36 @@
+{
+  "candidateRevision": "790605e0d",
+  "focused": {
+    "pass": 22,
+    "skip": 0,
+    "fail": 0
+  },
+  "full": {
+    "total": 3663,
+    "pass": 3583,
+    "skip": 80,
+    "fail": 0
+  },
+  "rootFocused": {
+    "pass": 52,
+    "skip": 0,
+    "fail": 0
+  },
+  "gpuCase": "external-v6-layout-rejected",
+  "gpuPassed": false,
+  "productionPromoted": false,
+  "logs": {
+    "external-focused.log.gz": {
+      "bytes": 1181,
+      "sha256": "1b62f3c06a67b5628ec118bda49d66e6639c59252adfd2144879c924914a0291"
+    },
+    "external-full.log.gz": {
+      "bytes": 116034,
+      "sha256": "a11439d07a1cc22fb9a00705f2fba67366e4b724e0e6d8a507e7724e4195951a"
+    },
+    "external-root-focused.log.gz": {
+      "bytes": 2493,
+      "sha256": "18b91dfc62fb5835d79f4ead23c337812bae3ccd2a45dd39c5d9e744c5751ba8"
+    }
+  }
+}
