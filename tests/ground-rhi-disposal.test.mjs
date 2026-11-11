@@ -31,6 +31,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   }]));
   const events = [];
   const resource = name => ({ destroy: () => events.push(name), dispose: () => events.push(name) });
+  const metadataNames=firstJob==='indirect'?['camera-solar-0','camera-solar-1','camera-solar-2']:[];
   const context = {
     primaryReadback: null, adaptiveAerialOwner: null,
     lazyPrimaryTransmission:false,transmissionObserver:null,transmissionObserverJob:null,
@@ -41,6 +42,7 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
     optionalJobs,
     outputDofPromise: Promise.reject(new Error('test compile failure')),
     gpuTimer: resource('timer'), uniformBuffers: [resource('uniform')],
+    cameraSolarBuffers:metadataNames.map(name=>({...resource(name),size:16})),
     exposureMeter: resource('meter'),
     postUniformBuffers: [resource('post')], blitUniformBuffer: resource('blit'),
     sceneBuffers: resource('scene'), sceneTextures: resource('textures'),
@@ -92,10 +94,11 @@ test(`actual RHI cleanup drains both optional jobs (${firstJob} settles first) i
   await first;
   assert.equal(aborts,1,'owned fetch lifetime aborts once');
   const sky = source.includes('proPipelines.disposeSkyFrame();') ? ['sky'] : [];
-  assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', 'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
+  assert.deepEqual(events, ['stop', 'gpu:wait', ...sky, 'meter', 'rigid','plume','rigid-atlas','timer', 'uniform', ...metadataNames,'post', 'blit', 'scene', 'textures', 'targets', 'unconfigure', 'device']);
   await context.rhi.dispose();
   assert.equal(events.filter(name => name === 'device').length, 1);
   assert.equal(events.filter(name => name === 'sky').length, sky.length);
+  for(const name of metadataNames)assert.equal(events.filter(event=>event===name).length,1);
 });
 }
 
@@ -114,7 +117,7 @@ test('actual disposal aborts observation and drains mapping plus pending prepara
     rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidPass:null,rocketPlumePass:null,localFogPass:null,rigidTextures:new Set(),
     staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,sunLensOwner:null,grassPass:null,grassCover:null,grassPreparation:null,
     exposureMeter:null,refitPass:null,refitStatusMonitor:null,frameAdmission:null,gpuTimer:null,
-    uniformBuffers:[],postUniformBuffers:[],blitUniformBuffer:resource('blit'),sceneBuffers:resource('scene'),
+    uniformBuffers:[],cameraSolarBuffers:[],postUniformBuffers:[],blitUniformBuffer:resource('blit'),sceneBuffers:resource('scene'),
     sceneTextures:resource('textures'),targets:resource('targets'),emptyStatus:null,
     device:{queue:{async onSubmittedWorkDone(){events.push('gpu:drain');}},destroy(){events.push('device');}},
     context:{unconfigure(){events.push('unconfigure');}},
@@ -157,7 +160,7 @@ test('actual RHI resource cleanup failure still unconfigures and discards its le
     staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,sunLensOwner:null,grassPass:null,grassCover:null,grassPreparation:null,
     device: { queue: { async onSubmittedWorkDone() {} }, destroy() { assert.fail('shared device directly destroyed'); } },
     exposureMeter: null, refitPass: null, refitStatusMonitor: null, frameAdmission: null, gpuTimer: null,
-    uniformBuffers: [], postUniformBuffers: [], blitUniformBuffer: resource, sceneBuffers: resource,
+    uniformBuffers: [], cameraSolarBuffers:[],postUniformBuffers: [], blitUniformBuffer: resource, sceneBuffers: resource,
     sceneTextures: resource, emptyStatus: null,
     targets: { dispose() { throw Error('target cleanup failed'); } },
     context: { unconfigure() { events.push(['unconfigure']); } },

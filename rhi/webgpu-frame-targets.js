@@ -436,6 +436,7 @@
         for (const passId of passOrder) {
           if(proPassOptions.deferOutput&&['output','outputDof'].includes(passId))continue;
           if (passId === 'direct') {
+            proPipelines.encodeCameraSolar?.(encoder,sceneBindGroup,state.gbufHit0View,viewWidth,viewHeight);
             directTransport ||= proPipelines.createDirectTransportResources(targetWidth, targetHeight);
             directTransport.encode(encoder, proPipelines.pipelines, sceneBindGroup, proBufferBindGroups.direct,
               viewWidth, viewHeight, currentViewSlot);

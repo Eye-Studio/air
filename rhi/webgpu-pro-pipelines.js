@@ -539,20 +539,20 @@
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
         if(cameraSolarMetadata&&passId==='directPrepare'){
           const program=cameraSolarAPI.producer(code,window.EngineWgslModuleSelector,sceneLayoutDescriptor.entries);
-          let metadataPipeline;
-          if(pipelineCache){
-            metadataPipeline=await report('Camera solar metadata · pipeline',()=>pipelineCache.getCompute(device,{
-              code:program.code,entryPoint:program.entryPoint,bindGroups:program.bindGroups,assertOpen:()=>requireBankOpen(bank)}));
-          }else{
-            const module=device.createShaderModule({label:'camera-solar-metadata',code:program.code});
+          const compileSolar=async(selected,label)=>{
+            if(pipelineCache)return report(label+' · pipeline',()=>pipelineCache.getCompute(device,{
+              code:selected.code,entryPoint:selected.entryPoint,bindGroups:selected.bindGroups,assertOpen:()=>requireBankOpen(bank)}));
+            const module=device.createShaderModule({label,code:selected.code});
             await assertShaderClean(module);requireBankOpen(bank);
-            const layouts=program.bindGroups.map(d=>device.createBindGroupLayout(d));
-            metadataPipeline=await report('Camera solar metadata · pipeline',()=>device.createComputePipelineAsync({
-              label:'camera-solar-metadata',layout:device.createPipelineLayout({bindGroupLayouts:layouts}),
-              compute:{module,entryPoint:program.entryPoint}}));
-          }
+            const layouts=selected.bindGroups.map(d=>device.createBindGroupLayout(d));
+            return report(label+' · pipeline',()=>device.createComputePipelineAsync({
+              label,layout:device.createPipelineLayout({bindGroupLayouts:layouts}),
+              compute:{module,entryPoint:selected.entryPoint}}));
+          };
+          const demandPipeline=await compileSolar(program.demand,'Camera solar demand');
+          const metadataPipeline=await compileSolar(program,'Camera solar metadata');
           requireBankOpen(bank);
-          bank.cameraSolar={program,pipeline:metadataPipeline,groups:new WeakMap()};
+          bank.cameraSolar={program,pipeline:metadataPipeline,demandPipeline,groups:new WeakMap()};
           code=cameraSolarAPI.consumer(code,window.EngineWgslModuleSelector);
         }
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
@@ -862,7 +862,7 @@
       return group;
     }
 
-    function encodeCameraSolar(encoder,sceneGroup){
+    function encodeCameraSolar(encoder,sceneGroup,hit0,viewWidth,viewHeight){
       if(!cameraSolarMetadata)return false;
       const resources=cameraSolarResources.get(sceneGroup);
       if(!resources)throw Error('Camera solar view ownership missing');
@@ -870,18 +870,27 @@
       const runtime=activeBank.cameraSolar;
       if(!runtime||!activeBank.pipelines.directPrepare)return false;
       requireBankOpen(activeBank);
-      let groups=runtime.groups.get(sceneGroup);
-      if(!groups){
-        groups=runtime.program.bindGroups.map((descriptor,index)=>device.createBindGroup({
-          layout:runtime.pipeline.getBindGroupLayout(index),entries:descriptor.entries.map(entry=>{
+      if(!hit0||![viewWidth,viewHeight].every(n=>Number.isSafeInteger(n)&&n>0&&n<=32768))
+        throw TypeError('Current primary hit view and bounded dimensions required');
+      let cached=runtime.groups.get(sceneGroup);
+      if(!cached||cached.hit0!==hit0){
+        const makeGroups=(program,pipeline)=>program.bindGroups.map((descriptor,index)=>device.createBindGroup({
+          layout:pipeline.getBindGroupLayout(index),entries:descriptor.entries.map(entry=>{
+            if(index===1&&entry.binding===0&&entry.storageTexture)return {binding:0,resource:hit0};
             const buffer=resources.get(index+':'+entry.binding);
             if(!buffer||!entry.buffer)throw Error('Unexpected camera solar dependency');
             return {binding:entry.binding,resource:{buffer}};
           })}));
-        runtime.groups.set(sceneGroup,groups);
+        cached={hit0,producerGroups:makeGroups(runtime.program,runtime.pipeline),
+          demandGroups:makeGroups(runtime.program.demand,runtime.demandPipeline)};
+        runtime.groups.set(sceneGroup,cached);
       }
+      const demand=encoder.beginComputePass({label:'camera-solar-demand'});
+      try{demand.setPipeline(runtime.demandPipeline);cached.demandGroups.forEach((group,index)=>demand.setBindGroup(index,group));
+        demand.dispatchWorkgroups(Math.ceil(viewWidth/8),Math.ceil(viewHeight/8));}
+      finally{demand.end();}
       const pass=encoder.beginComputePass({label:'camera-solar-metadata'});
-      try{pass.setPipeline(runtime.pipeline);groups.forEach((group,index)=>pass.setBindGroup(index,group));pass.dispatchWorkgroups(1);}
+      try{pass.setPipeline(runtime.pipeline);cached.producerGroups.forEach((group,index)=>pass.setBindGroup(index,group));pass.dispatchWorkgroups(1);}
       finally{pass.end();}
       return true;
     }

@@ -6,7 +6,7 @@ import { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectRelief
 const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 const method = source.slice(source.indexOf('      prepareGlobalRelief('), source.indexOf('      needsReliefRealFrame()'));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
-function fixture(capability = 'overview-v1') {
+function fixture(capability = 'overview-v1',{metadata=false}={}) {
   const events = [], pending = deferred(); let ready = true;
   const oldGroups = [{ old: 0 }, { old: 1 }], oldBuffer = {}, nextBuffer = {};
   const context = { Float32Array, Object, Error, AggregateError, disposed: false, encoder: null,
@@ -15,6 +15,7 @@ function fixture(capability = 'overview-v1') {
     mutableRigidResources() { if (context.disposed || context.encoder) throw Error('Renderer not idle'); },
     window: { EngineReliefSourceCapability: { assertOverviewReliefPacket, assertSinglePointReliefPacket, selectReliefSourceCapability } },
     uniformBuffers: [{ eye: 0 }, { eye: 1 }], proSceneBindGroups: oldGroups,
+    cameraSolarBuffers:metadata?Array.from({length:2},(_,eye)=>({eye,size:16,destroyed:0,destroy(){this.destroyed++;}})):[],
     sceneBuffers: {
       globalReliefBuffer: oldBuffer,
       validateGlobalReliefPacket(packet) { events.push('validate'); if (packet[1] !== 1) throw Error('Invalid packet'); },
@@ -28,7 +29,7 @@ function fixture(capability = 'overview-v1') {
     },
     proPipelines: { reliefSourceCapability: capability,
       prepareReliefSourceCapability(value) { events.push(['prepare-source', value]); return pending.promise; },
-      createSceneBindGroup(uniform, buffer) { return { uniform, buffer }; },
+      createSceneBindGroup(uniform, buffer,cameraSolarBuffer) { return { uniform, buffer,cameraSolarBuffer }; },
       markReliefPublication() { events.push('history'); },
     },
   };
@@ -40,6 +41,20 @@ function fixture(capability = 'overview-v1') {
   return { context, events, pending, sourceTx, oldGroups, oldBuffer, nextBuffer,
     setReady: value => { ready = value; } };
 }
+
+test('async cohort publication and rollback retain each eye metadata owner without aliasing relief or FrameUBO',async()=>{
+  const f=fixture('overview-v1',{metadata:true}),metadata=f.context.cameraSolarBuffers;
+  const prepared=f.context.prepare(fullPacket());f.pending.resolve(f.sourceTx);const tx=await prepared;
+  assert.strictEqual(f.context.proSceneBindGroups,f.oldGroups);tx.commit();
+  f.context.proSceneBindGroups.forEach((group,index)=>{
+    assert.strictEqual(group.cameraSolarBuffer,metadata[index]);assert.strictEqual(group.uniform,f.context.uniformBuffers[index]);
+    assert.strictEqual(group.buffer,f.nextBuffer);assert.notStrictEqual(group.cameraSolarBuffer,group.uniform);
+    assert.notStrictEqual(group.cameraSolarBuffer,group.buffer);
+  });
+  assert.notStrictEqual(metadata[0],metadata[1]);tx.rollback();assert.strictEqual(f.context.proSceneBindGroups,f.oldGroups);tx.dispose();
+  assert.ok(metadata.every(buffer=>buffer.size===16&&buffer.destroyed===0));
+  assert.equal(f.events.filter(event=>event==='data-dispose').length,1);
+});
 const fullPacket = () => new Float32Array([3, 1, 4, 2, -5, 10, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
 const overviewPacket = () => { const p = new Float32Array(24); p.set([1, 1, 4, 2, -5, 10, 1, 0, 0]); return p; };
 const singlePointPacket=()=>{

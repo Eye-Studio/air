@@ -1,6 +1,6 @@
 import './game-audio.mjs';
-import {buildCameraSolarConsumer,buildCameraSolarProducer} from '../../shaders/webgpu/camera-solar-metadata.mjs';
-window.EngineCameraSolarMetadata=Object.freeze({consumer:buildCameraSolarConsumer,producer:buildCameraSolarProducer});
+import {buildCameraSolarConsumer,buildCameraSolarProducer,CAMERA_SOLAR_VERSION} from '../../shaders/webgpu/camera-solar-metadata.mjs';
+window.EngineCameraSolarMetadata=Object.freeze({version:CAMERA_SOLAR_VERSION,consumer:buildCameraSolarConsumer,producer:buildCameraSolarProducer});
 import {browserStaticAssets} from '../../engine/assets/browser-static-assets.mjs';
 window.EngineStaticAssets=browserStaticAssets;
 import './character-shadow-gpu.mjs';

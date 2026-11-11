@@ -144,22 +144,23 @@ test('validation precedes allocation and staging write failure leaves live gener
   owner.dispose();
 });
 
-test('actual RHI transaction switches all view bind groups and restores them on rollback', () => {
+for(const metadata of [false,true])test('actual RHI transaction switches all view bind groups and restores them on rollback'+(metadata?' with per-view metadata':''), () => {
   const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
   const begin = source.indexOf('      prepareGlobalRelief(');
   const end = source.indexOf('      get characterGpuRefit()', begin);
   assert.ok(begin >= 0 && end > begin);
   const oldBuffer = {}, newBuffer = {}, oldGroups = [{ old: 1 }, { old: 2 }];
   let liveBuffer = oldBuffer, destroyed = 0, idle = true, failBindings = false;
-  const scope = { previousGroups: oldGroups, uniformBuffers: [{ eye: 0 }, { eye: 1 }],
+  const cameraSolarBuffers=metadata?Array.from({length:2},(_,eye)=>({eye,size:16,destroyed:0,destroy(){this.destroyed++;}})):[];
+  const scope = { previousGroups: oldGroups, uniformBuffers: [{ eye: 0 }, { eye: 1 }],cameraSolarBuffers,
     disposed: false, checkOpen() {},
     mutableRigidResources() { if (!idle) throw Error('busy'); },
     sceneBuffers: { prepareGlobalRelief() {
       return { buffer: newBuffer, commit() { liveBuffer = newBuffer; },
         rollback() { liveBuffer = oldBuffer; }, dispose() { destroyed++; } };
-    } }, proPipelines: { reliefSourceCapability: 'full', createSceneBindGroup(buffer, reliefBuffer) {
+    } }, proPipelines: { reliefSourceCapability: 'full', createSceneBindGroup(buffer, reliefBuffer,cameraSolarBuffer) {
       if (failBindings) throw Error('invalid bindings');
-      return { buffer, reliefBuffer };
+      return { buffer, reliefBuffer,cameraSolarBuffer };
     } } };
   vm.runInNewContext(`let proSceneBindGroups = previousGroups;
     this.rhi = ({${source.slice(begin, end)}});
@@ -172,6 +173,10 @@ test('actual RHI transaction switches all view bind groups and restores them on 
   assert.equal(liveBuffer, newBuffer);
   assert.equal(scope.groups().length, 2);
   assert.ok(scope.groups().every(group => group.reliefBuffer === newBuffer));
+  scope.groups().forEach((group,index)=>{
+    assert.strictEqual(group.buffer,scope.uniformBuffers[index]);assert.strictEqual(group.cameraSolarBuffer,cameraSolarBuffers[index]);
+    assert.notStrictEqual(group.cameraSolarBuffer,group.buffer);
+  });
   transaction.rollback();
   assert.equal(scope.groups(), oldGroups);
   assert.equal(liveBuffer, oldBuffer);
@@ -182,4 +187,5 @@ test('actual RHI transaction switches all view bind groups and restores them on 
   assert.throws(() => scope.rhi.prepareGlobalRelief(new Float32Array()), /invalid bindings/);
   assert.equal(scope.groups(), oldGroups);
   assert.equal(destroyed, 2, 'failed binding construction releases candidate');
+  assert.ok(cameraSolarBuffers.every(buffer=>buffer.destroyed===0),'Relief transactions borrow metadata without destroying it');
 });

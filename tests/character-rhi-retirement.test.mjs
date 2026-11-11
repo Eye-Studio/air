@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function fixture(failingOwner) {
+function fixture(failingOwner,{metadata=false}={}) {
   const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
   const start = source.indexOf('      dispose() {', source.indexOf('setCharacterGpuRefitEnabled'));
   const end = source.indexOf('      /**', start);
@@ -28,6 +28,7 @@ function fixture(failingOwner) {
     exposureMeter:null,
     refitPass: owner('refit'), frameAdmission: owner('admission'), refitStatusMonitor: owner('monitor'),
     uniformBuffers: [resource('uniform')], postUniformBuffers: [resource('post')],
+    cameraSolarBuffers:metadata?Array.from({length:3},(_,i)=>({...resource('camera-solar-'+i),size:16})):[],
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
     sceneTextures: resource('textures'), targets: resource('targets'),
     emptyStatus: resource('status'), device: {...resource('device'),queue:{onSubmittedWorkDone:async()=>{retirement.push('gpu');}}}, gpuTimer: null,
@@ -48,9 +49,20 @@ function fixture(failingOwner) {
     let encoder = 'pending', refitPublication = {};
     globalThis.rhi = ({${source.slice(start, end)}});
     globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
-  return { events, retirement, hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
+  return { events, retirement, cameraSolarBuffers:context.cameraSolarBuffers,hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
     rhi: context.rhi, state: context.state, recover() { fail = false; } };
 }
+
+test('camera solar buffers survive failed borrowed-resource retirement and close once on successful retry',async()=>{
+  const f=fixture('refit',{metadata:true});assert.equal(f.cameraSolarBuffers.length,3);
+  assert.equal(f.cameraSolarBuffers.reduce((sum,b)=>sum+b.size,0),48);
+  await assert.rejects(f.rhi.dispose(),/fence refused/);
+  assert.ok(!f.events.some(event=>typeof event==='string'&&event.startsWith('camera-solar-')));
+  f.recover();await f.rhi.dispose();await f.rhi.dispose();
+  for(let i=0;i<3;i++)assert.equal(f.events.filter(event=>event==='camera-solar-'+i).length,1);
+  assert.ok(f.events.lastIndexOf('admission')<f.events.indexOf('camera-solar-0'));
+  assert.ok(f.events.indexOf('camera-solar-2')<f.events.indexOf('scene'));
+});
 
 for (const failed of ['refit', 'monitor', 'admission']) {
   test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {

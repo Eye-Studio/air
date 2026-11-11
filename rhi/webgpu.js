@@ -1228,7 +1228,6 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
-          proPipelines.encodeCameraSolar?.(encoder,proSceneBindGroups[viewSlot]);
           targets.dispatchProRender(
             encoder,
             proPipelines,

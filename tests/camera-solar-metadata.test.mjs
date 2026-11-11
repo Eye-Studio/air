@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
-import {buildCameraSolarConsumer,buildCameraSolarProducer} from '../shaders/webgpu/camera-solar-metadata.mjs';
+import {CAMERA_SOLAR_VERSION,buildCameraSolarConsumer,buildCameraSolarProducer} from '../shaders/webgpu/camera-solar-metadata.mjs';
 
 const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
 const provider=h.manifest.createRuntimeRaySourceProvider(h.ray);
@@ -46,6 +46,7 @@ test('consumer no-op without camera functions, with canonical fallback for any u
   assert.throws(()=>buildCameraSolarProducer(deferred,selector,entries),/requires canonical/);
   const one=h.ray.createRaySkyWGSL();assert.equal((buildCameraSolarConsumer(one,selector).match(/cameraSolarMetadata.w == 1.0/g)??[]).length,1);
   for(const w of [0,-1,2,NaN,Infinity])assert.notEqual(w,1);
+  assert.equal(CAMERA_SOLAR_VERSION,2);
   for(const source of [internal+'\n'+base,base+'\n'+internal]) {
     const both=buildCameraSolarConsumer(source,selector);
     assert.equal((both.match(/cameraSolarMetadata.w == 1.0/g)??[]).length,2);
@@ -65,11 +66,41 @@ test('producer uses exact camera source math and prunes all but scene0/16/18 plu
     'let atmosphereThicknessForGlow = max(BODY_ATMOSPHERE_THICKNESS * u.atmosphereColor.x, 0.1);',
     'let atmosphereRadiusForSun = uGravityBodyRadius() + atmosphereThicknessForGlow;',
     'let scaleHeightForSun = BODY_ATMOSPHERE_SCALE_HEIGHT;',anchor])assert.ok(entry.includes(line));
-  assert.match(entry,/cameraSolarMetadataOutput = vec4f\(sunViewOd, 0.0, 0.0, 1.0\)/);
+  assert.match(producer.code,/struct CameraSolarState\s*\{\s*od: f32,\s*demand: atomic<u32>,\s*padding: f32,\s*valid: f32,\s*\}/);
+  assert.match(entry,/cameraSolarMetadataOutput.od = sunViewOd;/);
+  assert.match(entry,/atomicStore\(&cameraSolarMetadataOutput.demand, 0u\);/);
+  assert.match(entry,/cameraSolarMetadataOutput.valid = 1.0;/);
+  const queryAt=entry.indexOf(anchor),empty=entry.slice(0,queryAt);
+  assert.match(empty,/if \(atomicLoad\(&cameraSolarMetadataOutput.demand\) == 0u\)/);
+  assert.match(empty,/cameraSolarMetadataOutput.od = 0.0;/);assert.match(empty,/cameraSolarMetadataOutput.valid = 2.0;/);
+  assert.match(empty,/return;/);assert.doesNotMatch(empty,/opticalDepthToSun\(/);
+  assert.ok(entry.indexOf('atomicStore(&cameraSolarMetadataOutput.demand, 0u);')>queryAt);
   assert.equal((entry.match(/opticalDepthToSun\(/g)??[]).length,1);
   assert.doesNotMatch(producer.code,/\bcameraSolarMetadata\b|@binding\(20\)|fn getSkyColorInternal|fn getPrimarySkyColorFromProMiss/);
   for(const name of ['opticalDepthToSun','intersectGravityBody','globalReliefField'])assert.equal(
     selector.functionRange(producer.code,name).text,selector.functionRange(base,name).text);
+});
+test('demand uses only current eye UBO/hit0/metadata, primary-miss predicate and one global atomic per sky tile',()=>{
+  const {demand}=buildCameraSolarProducer(base,selector,entries);
+  assert.equal(demand.entryPoint,'cameraSolarDemandMain');assert.equal(frame(demand.code),frame(base));
+  assert.deepEqual(demand.bindGroups.map(group=>group.entries.map(e=>e.binding)),[[0],[0],[],[0]]);
+  assert.deepEqual(demand.bindGroups[0].entries.map(e=>e.buffer.type),['uniform']);
+  assert.deepEqual(demand.bindGroups[1].entries,[{binding:0,visibility:4,storageTexture:{access:'read-only',format:'rgba32float',viewDimension:'2d'}}]);
+  assert.deepEqual(demand.bindGroups[3].entries,[{binding:0,visibility:4,buffer:{type:'storage',minBindingSize:16}}]);
+  const main=selector.functionRange(demand.code,demand.entryPoint).text;
+  assert.match(demand.code,/@workgroup_size\(8, 8, 1\)/);
+  assert.match(main,/let pixel = proPixelCoord\(gid\);/);
+  assert.match(main,/all\(vec2u\(pixel\) < dims\)/);
+  assert.match(main,/textureLoad\(gbufHit0, pixel\).w < 0.0/);
+  assert.equal((main.match(/atomicOr\(&cameraSolarMetadataOutput.demand, 1u\)/g)??[]).length,1);
+  assert.match(main,/if \(lane == 0u && atomicLoad\(&cameraSolarDemandTile\) != 0u\)/);
+  assert.equal((main.match(/workgroupBarrier\(\)/g)??[]).length,2);
+  assert.doesNotMatch(main,/\breturn\b|opticalDepthToSun|sunViewOd/,'All partial-tile lanes participate in both barriers');
+  for(const name of ['proPixelCoord','uResolution','uEyeOffsetX'])assert.equal(
+    selector.functionRange(demand.code,name).text,selector.functionRange(base,name).text);
+  const pixel=selector.functionRange(demand.code,'proPixelCoord').text;
+  assert.match(pixel,/uResolution\(\).x/);assert.match(pixel,/uResolution\(\).y/);assert.match(pixel,/uEyeOffsetX\(\)/);assert.match(pixel,/return vec2i\(-1, -1\)/);
+  assert.doesNotMatch(demand.code,/fn opticalDepthToSun|@binding\(16\)|@binding\(18\)|@binding\(20\)/);
 });
 test('both builders fail namespace/binding collisions, transformed input and changed camera anchors',()=>{
   const consumer=buildCameraSolarConsumer(base,selector);
@@ -100,9 +131,9 @@ test('producer rejects missing dependencies/layouts and existing group3; selecto
   assert.throws(()=>buildCameraSolarConsumer(base,{}));
   assert.throws(()=>buildCameraSolarProducer(base,selector,null));
 });
-test('consumer and pruned producer pass optional Naga validation, not GPU execution',{skip:!process.env.AIR_WGSL_VALIDATOR},()=>{
+test('consumer, demand and pruned producer pass optional Naga validation, not GPU execution',{skip:!process.env.AIR_WGSL_VALIDATOR},()=>{
   const consumer=buildCameraSolarConsumer(base,selector),producer=buildCameraSolarProducer(base,selector,entries);
-  for(const code of [consumer,producer.code]) {
+  for(const code of [consumer,producer.demand.code,producer.code]) {
     const result=spawnSync(process.env.AIR_WGSL_VALIDATOR,[],{input:code,encoding:'utf8',timeout:30000});
     assert.equal(result.status,0,result.stderr||result.stdout||String(result.error));
   }

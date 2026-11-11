@@ -12,6 +12,12 @@ const selector = context.window.EngineWgslModuleSelector;
 const names = ['functionRange', 'maskStageComments', 'stageHelperRanges',
   'removeStageWrappers', 'selectStageHelperSource', 'selectStageModuleSource'];
 
+test('primary demand atomics are builtins, not unresolved user dependencies',()=>{
+  const source='var<workgroup> demand: atomic<u32>;\nfn entry() { atomicStore(&demand, 0u); workgroupBarrier(); atomicOr(&demand, 1u); let value = atomicLoad(&demand); }';
+  assert.equal(selector.selectStageModuleSource(source,'entry'),source);
+  assert.throws(()=>selector.selectStageModuleSource(source.replace('atomicOr','atomicTypo'),'entry'),/atomicTypo/);
+});
+
 test('standalone owner exposes all six helpers without loading glass', () => {
   assert.equal(context.window.EngineGlassTransportBuilder, undefined);
   assert.ok(Object.isFrozen(selector));
