@@ -103,6 +103,44 @@ labels the sequential result as non-promotion. Raw capture tests recompute
 
 ## Evidence And Remaining Gates
 
+### Absent-Character Demand Revision
+
+Pure builder4c2e8daef and isolated host96556e80d add a conservative absence proof:
+analytic LINE mode strictly>2.5 needs no query when there is no negative BVH tag,
+rounded capsule count, or canonical fallback collider. Helpers are source-drift
+guarded. Sampled modes<=2.5 and headlamp body shadows are unchanged. Shader
+emitter count and CPU schedule both derive from the same packed f32 values:
+mode14, character tag98/triangles88/radius87, plus existing light/shadow fields.
+Final cached line visibility returns clear BEFORE any uninitialized mask read
+in this provably empty case. A disappearing character cannot leak stale masks.
+
+Owner4848 terminal0/no deadline,219.9325522s. Actual same real field, three idle
+and all ten active images remain EXACT. Query5250ms/local497ms; cache16/pending0,
+no GPU errors/warnings. Captured case`demand-v3` and `demand-comparison.json` retain
+all sources, field, state transitions and timings. No unchanged canonical rerun.
+
+| Case | V2 Median ms | V3 Median ms | Canonical Median ms |
+| --- | --- | --- | --- |
+|8lines, analytic3, headlamp25|21.692416|17.432576|16.842752|
+|4lines, analytic2.75, headlamp0|12.648448|10.092544|9.961472|
+|8lines, hard, headlamp25|77.332480|77.201408|72.613888|
+
+The analytic regression shrinks from28.79%/26.97% to3.50%/1.32%, without changing
+light transport. STILL not promoted: hard case0 median+6.32%/P95+6.49% and idle
+P95+8.82% exceed5%. These sequential runs are not a controlled ABBAAB acceptance;
+do not round away failures or rerun unchanged seeking a different tail. Live
+character-present GPU transitions and full browser/native acceptance remain open.
+Host tests use the actual uniform writer, including f32 mode rounding, character
+appearance/disappearance, BVH/capsule/fallback and unindexed-triangle behavior.
+V3 candidate full suite3646total/3567pass/79skip/0fail,54.910s; root focused20pass
+including Naga/raw GPU checks. Logs and hashes are in`demand-checks.json`.
+
+Next useful qualification is same-device retained-owner paired measurement or
+actual producer/sampling-cost reduction, not default activation. Keep both RHI
+owners alive if pairing so identical pipelines can share the device cache;
+bound resource lifetime/memory explicitly and include all ten states. Do not
+pretend the current harness's sequential owner runs are that paired experiment.
+
 `docs/evidence/rocket-specular-shadow-query-20261111/capture.json.gz` uses two
 SHA-pinned parent CAS archives. Case`idle-v1` retains actual owner, logs, raw
 field/images/settings/readiness/timings plus every captured renderer source.

@@ -4,7 +4,8 @@ Specular local-query decomposition: ray-specular-shadow-query-builder.js,
 isolated QA RHI448B records, optional emitter dispatchmask and separate evidence
 admission. docs/rocket-specular-shadow-query-2026-11-11.md records sharedtail
 5.533squery/439mslocal, tenEXACTactiveimages and+28.79%cost rejection. DefaultOFF;
-all3owners closed, no promotion or ordinary3FPSclaim.
+V3 demand omission captures fourthowner4848, stillhard6.32%/idleP95 8.82%reject;
+analyticcostgap shrinks3.50%/1.32%. AllGPUownersclosed, no promotion/3FPSclaim.
 
 Rocket progressive startup: app shouldUseProgressiveCore ordinaryRocket route,
 existing specialized/adaptivefieldpolicy unchanged. Pairpreference REJECTED by

@@ -1,0 +1,241 @@
+{
+  "witnesses": {
+    "reference": 369754,
+    "candidate": 369754
+  },
+  "states": [
+    {
+      "index": 0,
+      "case": [
+        8,
+        0,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 72.613888,
+        "p95Ms": 74.71104,
+        "totalMs": 2041.708544
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 77.201408,
+        "p95Ms": 79.560704,
+        "totalMs": 2169.1760639999998
+      },
+      "medianRatio": 1.0631768953068592,
+      "p95Ratio": 1.0649122807017544
+    },
+    {
+      "index": 1,
+      "case": [
+        0,
+        0,
+        0
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 8.84736,
+        "p95Ms": 8.912896,
+        "totalMs": 248.578048
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 8.84736,
+        "p95Ms": 9.699328,
+        "totalMs": 250.60966400000004
+      },
+      "medianRatio": 1,
+      "p95Ratio": 1.088235294117647
+    },
+    {
+      "index": 2,
+      "case": [
+        4,
+        0,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 43.974656,
+        "p95Ms": 45.21984,
+        "totalMs": 1234.501632
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 46.071808,
+        "p95Ms": 47.251456,
+        "totalMs": 1296.4331520000003
+      },
+      "medianRatio": 1.0476900149031296,
+      "p95Ratio": 1.044927536231884
+    },
+    {
+      "index": 3,
+      "case": [
+        8,
+        3,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 16.842752,
+        "p95Ms": 17.432576,
+        "totalMs": 474.48064
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 17.432576,
+        "p95Ms": 18.219008,
+        "totalMs": 495.12447999999983
+      },
+      "medianRatio": 1.0350194552529184,
+      "p95Ratio": 1.045112781954887
+    },
+    {
+      "index": 4,
+      "case": [
+        0,
+        3,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 16.252928,
+        "p95Ms": 17.03936,
+        "totalMs": 459.14521599999995
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 16.777216,
+        "p95Ms": 17.563648,
+        "totalMs": 473.3009920000001
+      },
+      "medianRatio": 1.032258064516129,
+      "p95Ratio": 1.0307692307692309
+    },
+    {
+      "index": 5,
+      "case": [
+        4,
+        1,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 65.601536,
+        "p95Ms": 67.567616,
+        "totalMs": 1844.379648
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 68.222976,
+        "p95Ms": 70.909952,
+        "totalMs": 1922.9573120000002
+      },
+      "medianRatio": 1.0399600399600402,
+      "p95Ratio": 1.0494665373423862
+    },
+    {
+      "index": 6,
+      "case": [
+        8,
+        0,
+        25
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 75.235328,
+        "p95Ms": 76.152832,
+        "totalMs": 2089.2876799999995
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 77.594624,
+        "p95Ms": 79.691776,
+        "totalMs": 2186.8052480000006
+      },
+      "medianRatio": 1.0313588850174216,
+      "p95Ratio": 1.0464716006884682
+    },
+    {
+      "index": 7,
+      "case": [
+        4,
+        2,
+        0
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 122.486784,
+        "p95Ms": 125.632512,
+        "totalMs": 3443.916799999999
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 126.877696,
+        "p95Ms": 129.892352,
+        "totalMs": 3560.439808
+      },
+      "medianRatio": 1.0358480470840021,
+      "p95Ratio": 1.0339071465832028
+    },
+    {
+      "index": 8,
+      "case": [
+        4,
+        2.5,
+        0
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 122.093568,
+        "p95Ms": 124.583936,
+        "totalMs": 3433.6276479999997
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 125.894656,
+        "p95Ms": 128.385024,
+        "totalMs": 3538.0264960000004
+      },
+      "medianRatio": 1.0311325818572195,
+      "p95Ratio": 1.0305102577590741
+    },
+    {
+      "index": 9,
+      "case": [
+        4,
+        2.75,
+        0
+      ],
+      "exact": true,
+      "reference": {
+        "calls": 28,
+        "medianMs": 9.961472,
+        "p95Ms": 10.682368,
+        "totalMs": 281.935872
+      },
+      "candidate": {
+        "calls": 28,
+        "medianMs": 10.092544,
+        "p95Ms": 11.14112,
+        "totalMs": 289.865728
+      },
+      "medianRatio": 1.013157894736842,
+      "p95Ratio": 1.0429447852760736
+    }
+  ],
+  "observedOverFivePercent": true,
+  "promotionAccepted": false,
+  "limits": "Sequential frozen pair-field controls; not paired performance, ordinary browser FPS, character receiver or all-world acceptance."
+}

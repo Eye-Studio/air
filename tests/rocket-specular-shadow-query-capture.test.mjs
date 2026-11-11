@@ -111,3 +111,21 @@ test('active evidence rejects altered sample modes, packet, missing samples and 
     assert.throws(()=>compareRocketSpecularLightControls(reference.report,report,reference.images,candidate.images));
   }
 });
+
+test('absent-character demand omission retains all ten canonical images and records remaining rejection',()=>{
+  const raw=input('demand-v3');validateRocketSpecularShadowQueryCapture(raw);
+  assert.equal(raw.owner.pid,4848);assert.equal(raw.owner.elapsedMs,219932.5522);
+  const own=evidence.archive.cases['demand-v3'].files,read=path=>evidence.blob(own[path]);
+  const log=read('stdout.log').toString();
+  assert.match(log,/ready specularShadowQuery \(5250 ms\)/);
+  assert.match(log,/ready specularLighting \(497 ms\)/);
+  for(const row of JSON.parse(read('probe/source-provenance.json')).files)evidence.blob(evidence.archive.sources[row.sha256]);
+  const reference=controls('canonical-light-reference'),candidate=controls('demand-v3');
+  const result=compareRocketSpecularLightControls(reference.report,candidate.report,reference.images,candidate.images);
+  const receipt=JSON.parse(readFileSync(new URL('../docs/evidence/rocket-specular-shadow-query-20261111/demand-comparison.json',import.meta.url)));
+  assert.deepEqual(result,receipt);assert.equal(result.observedOverFivePercent,true);assert.equal(result.promotionAccepted,false);
+  assert.equal(result.states[0].medianRatio,1.0631768953068592);
+  assert.equal(result.states[3].candidate.medianMs,17.432576);
+  assert.equal(result.states[9].candidate.medianMs,10.092544);
+  for(const name of ['ground','horizon','sky'])assert.ok(read('probe/view-'+name+'.rgba').equals(bytes('probe/view-'+name+'.rgba')));
+});

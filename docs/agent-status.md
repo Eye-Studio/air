@@ -8,14 +8,18 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 
 ## Release And Current Action
 
-- New Specular candidate REJECTED for default promotion. Purebuilder14911e1ec;
-  isolatedhostd448323 on codex/specular-local-shadow-queries. Local439ms/query
-  5.533s pipelineoperations;3idle+10activeRGBAexact, butanalytic3/2.75 fullframe
-  +28.79%/+26.97%. All3GPUowners terminal0; no unchangedretry or productionpush.
+- Specular candidate remains OFF/not promoted. Latest purebuilder4c2e8daef;
+  isolatedhost96556e80d on codex/specular-local-shadow-queries. V3 omits only
+  provenabsent-character analyticlinequeries (packedmode14/tag98/tri88/radius87).
+  Local497ms/query5.250s operations;3idle+10activeRGBAexact. Analytic3/2.75 gap
+  shrinks+3.50%/+1.32%, buthardcase+6.32%/idleP95+8.82% stillFAIL5%. FourthGPU
+  owner4848 terminal0,219.933s. No unchangedretry or productionpush.
   docs/rocket-specular-shadow-query-2026-11-11.md owns pinnedCAS/rawcomparisons.
   Canonical sampled4line workload itself122.487ms; NOT proof ofuser3FPSsettings.
-  Candidate full3645/3566pass/79skip/0fail afterborrowedinputmounts; rootfocused19
-  pass inclNaga/evidence. Noownedjobs/workersremain. No frontend/nativebuild run.
+  Latest candidate full3646/3567pass/79skip/0fail, rootfocused20pass inclNaga/raw
+  evidence. Noownedjobs/workersremain. No frontend/nativebuild run. Next paired
+  qualification needs same-device retainedowners, all10states, boundedresources;
+  previous sequentialcaptures are NOT paired qualification or characterGPUproof.
 
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.

@@ -1,0 +1,27 @@
+{
+  "candidate": "96556e80d",
+  "builder": "4c2e8daef",
+  "logs": [
+    {
+      "file": "demand-full-tests.log.gz",
+      "bytes": 115476,
+      "sha256": "cf5b4d12eeb67d88880465a825c582f639de2ff03c2bd9ed12bec324f7ef7090",
+      "tests": 3646,
+      "pass": 3567,
+      "fail": 0,
+      "skip": 79
+    },
+    {
+      "file": "demand-focused.log.gz",
+      "bytes": 1164,
+      "sha256": "560ac9a4c08ae2b98ac4ca09dee72e7d43505622ede9f20e7944c8868d7d20eb",
+      "tests": 20,
+      "pass": 20,
+      "fail": 0,
+      "skip": 0
+    }
+  ],
+  "productionPromoted": false,
+  "frontendBuildRun": false,
+  "nativeBuildRun": false
+}

@@ -10,7 +10,10 @@ DefaultOFF448B cached masks keep primitive shading arithmetic and leafflags;
 analytic line queries remain character-only. Idle3viewRGBAexact does not qualify
 active emitters. V1 localpipeline410ms still leavesquery75s; V2 sharedtailquery
 5.533s/local439ms. TenactiveimagesEXACT, butanalytic3/2.75 costs+28.79%/+26.97%:
-REJECT promotion. Canonical sampled4lines itself122ms; do not assumeuser3FPS
+V3 absent-character analyticqueryomission cuts those to+3.50%/+1.32%, imagesexact,
+but hardcase+6.32%/idleP95+8.82% stillREJECTpromotion. Use packedmode14/tag98/
+tri88/radius87; never omitheadlampbody or sampled<=2.5. Need realpaired/character
+GPUgates. Canonical sampled4lines itself122ms; do not assumeuser3FPS
 uses thisworkload. No unchangedrerun or FPSclaim; reduceproducer/scratchcost next.
 
 Query write ownership: ../../docs/rocket-query-write-ownership-2026-11-11.md.
