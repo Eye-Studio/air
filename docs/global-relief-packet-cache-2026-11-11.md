@@ -44,5 +44,15 @@ Browser automation is unavailable; existing user tabs remain untouched.
 
 ## Delivery
 
-Implementation and focused checks are complete. Full selected-suite/build and
-public/LAN delivery are separate gates recorded in the current handoff.
+Implementation and focused checks are complete. Selected full suite: 3,616 total,
+3,559 passed, 57 environment skips, zero failures, 58.146 seconds. Selected build
+passed in 151.8 seconds. Runtime commit `99f5e4efb3e724181bb5ddb95df63e3dcd8c2a60`
+is pushed to main. Deploy `42943578368` completed successfully. Independent
+trusted HTTPS receipts confirm this exact clean revision at `airengine.tech`
+and `192.168.2.80:4173`. Thirteen verified files were mirrored dependency-first,
+HTML and build identity last, retaining old immutable files. Node used existing
+Windows certificate trust through `--use-system-ca`, not a TLS bypass.
+Receipts: `evidence/global-relief-packet-release-20261111/`; deploy status:
+`evidence/global-relief-packet-deploy-20261111.json`. Compressed selected test/build
+logs and their byte/hash manifest are adjacent. No deployment or Telegram test
+was repeated. File delivery does not establish browser image or FPS acceptance.

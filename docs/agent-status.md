@@ -1,5 +1,22 @@
 # Current Agent Handoff
 
+## Global Packet CPU Preparation Improvement
+
+PROGRESS. Root87578c202, selected99f5e4efb. Lazy per-decoded-field cache retains
+four radius-independent scalars; fresh packets/radius validation unchanged.
+Actual ETOPO repeated gpuPacket CPU median8.6343->1.3252ms/P959.4949->2.1226ms,
+36 measured/variant ABBAAB; all78 packet hashes equal at3radii. Firstcall still
+scans; decode/hash/upload/render excluded. NOT proven recurring idle cost or
+Rocket3FPS fix. Independent Heisenberg8testsPASS; focused23PASS. Workerclosed.
+Selected full npm test3616total/3559pass/57skip/0fail58.146s; buildPASS151.8s.
+Owners92235/70161 terminal0. Selected99f5e4efb pushedmain; CI42943578368 SUCCESS,
+build-push130270889843/deploy130272185739 success, world-data-check skipped.
+Independent public/LAN HTTPS receipts confirm99f5e4efb,13verifiedfiles mirrored.
+No duplicate deploy/Telegram test; node --use-system-ca uses existing trust.
+NEXT actualbrowser CPU/GPU workload attribution, not unchanged frozenRHI trials.
+Browser UI access stopped on URL
+policy in previous turn; no tabs changed/no bypass. Full original goal OPEN.
+
 ## Browser Workload Diagnostics Delivered
 
 PROGRESS. Root implementationd6394a82e +fixture2950898b9 ported EXACTLY into

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "global-relief-packet-selected-tests-20261111.log",
+    "bytes": 342633,
+    "sha256": "09ef9f879b05e53aaac70256a4188a44c1396aa4153d34c4dc345ed003b6c968",
+    "gzipBytes": 114450,
+    "gzipSha256": "cb2215a9cd3d5463fa10cae67356e473a7e93193309a6076cb713d2a6faaff17"
+  },
+  {
+    "name": "global-relief-packet-selected-build-20261111.log",
+    "bytes": 3563,
+    "sha256": "a6a3c94ed618009f58f483cdd2f76fdb81132689ef5651ecc98e0e3b567f5bb8",
+    "gzipBytes": 1492,
+    "gzipSha256": "27dba742d568956d8e428e31eb7e2831b4d5a5c9bc4a7e3746d57320272f4769"
+  }
+]

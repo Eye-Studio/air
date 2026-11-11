@@ -1013,3 +1013,10 @@ and independent brute-force controls. Not production transport or FPS acceptance
 same active triangle cap, bounded streaming and actual near-depth coverage gain.
 Standard shader/data retained; whole-game/native FPS gates remain open.
 
+## Global Relief Preparation Cache
+
+`engine/terrain/global-relief.mjs` privately caches radius-independent angular
+bounds, not GPU packets. `tests/global-relief-packet-cache.test.mjs` owns exact
+old-formula, field/radius/mutation and once-only scan tests. Measurement and
+limits: `docs/global-relief-packet-cache-2026-11-11.md`.
+
