@@ -1,5 +1,15 @@
 # Air Feature And Implementation Map
 
+Exact root uniform-view preflight: docs/character-root-uniform-preflight-2026-11-11.md.
+Dawn/D3D12 samebuffer storageRO+uniform32B at0/525056 withGPUwrite->read passes
+four rawword cases. Archivefbf95918; only alias/coherence legality, not float
+slab/BVH/refit/fullRHI/perf. No renderer activation; group/alignment admission open.
+
+Character packed-read experiment: character-shadow-packed-read.mjs explicitOFF
+builder, short/tail admission and scalar fallback. docs/character-shadow-packed-read-
+2026-11-11.md/archivee6764e79:20Naga/48RGBAexact but oneP95FAIL/no median win.
+No registration/default/producer changes or hardware-load-count claim.
+
 Same-RHI pipeline-only QA control now executed:10956 all48RGBAexact/117released,
 twoP95gates stillFAIL. docs/local-shadow-one-rhi-2026-11-11.md/archive6f720038.
 No default promotion/retry; investigate actual traversal/data access instead.

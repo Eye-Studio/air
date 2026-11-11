@@ -6,7 +6,7 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 
-const [rootArg,outputArg,validatorArg]=process.argv.slice(2);
+const [rootArg,outputArg,validatorArg,packedBytesArg]=process.argv.slice(2);
 assert.ok(rootArg&&outputArg&&validatorArg,'Usage: <source checkout> <new output directory> <Naga executable>');
 const root=resolve(rootArg),output=resolve(outputArg),validator=resolve(validatorArg);
 const sha=b=>createHash('sha256').update(b).digest('hex');
@@ -14,6 +14,9 @@ await mkdir(output);
 const {loadRayTransport}=await import(pathToFileURL(join(root,'tests/helpers/ray-transport.mjs')));
 const specializer=await readFile(join(root,'shaders/webgpu/local-shadow-method.js'),'utf8');
 await writeFile(join(output,'local-shadow-method.js'),specializer,{flag:'wx'});
+const packedBytes=packedBytesArg===undefined?null:Number(packedBytesArg);
+const packedBuilder=packedBytes===null?null:(await import('../shaders/webgpu/character-shadow-packed-read.mjs')).buildCharacterShadowPackedRead;
+if(packedBuilder)await writeFile(join(output,'character-shadow-packed-read.mjs'),await readFile(new URL('../shaders/webgpu/character-shadow-packed-read.mjs',import.meta.url)),{flag:'wx'});
 const records=[];
 for(const kind of ['direct','specular']){
   const h=await loadRayTransport(kind);vm.runInNewContext(specializer,{window:h.window});
@@ -25,7 +28,9 @@ for(const kind of ['direct','specular']){
     const graph=h.manifest[kind==='direct'?'buildDirectTransportWGSL':'buildSpecularTransportWGSL'](provider,params);
     const original=graph.files[kind+'-lighting.wgsl'];
     for(const method of [0,.5,2,2.5,3]){
-      const code=h.window.EngineLocalShadowMethod.specialize(original,method,kind+'Main');
+      const specialized=h.window.EngineLocalShadowMethod.specialize(original,method,kind+'Main');
+      const code=packedBuilder?packedBuilder(specialized,{entryPoint:kind+'Main',storageBytes:packedBytes,
+        selector:h.window.EngineWgslModuleSelector,canonicalCharacterSource:h.ray.createRayCharacterWGSL()}):specialized;
       const name=`${kind}-${wet?'wet':'dry'}-${method}`;
       await writeFile(join(output,name+'.wgsl'),code,{flag:'wx'});
       const result=spawnSync(validator,[],{input:code,encoding:'utf8',timeout:30000,windowsHide:true});
@@ -36,6 +41,6 @@ for(const kind of ['direct','specular']){
     }
   }
 }
-const report={passed:true,records,specializerSha256:sha(specializer),scope:'WGSL Naga matrix only; no GPU pipeline, frame, performance or native runtime acceptance'};
+const report={passed:true,records,packedStorageBytes:packedBytes,specializerSha256:sha(specializer),scope:'WGSL Naga matrix only; no GPU pipeline, frame, performance or native runtime acceptance'};
 await writeFile(join(output,'report.json'),JSON.stringify(report,null,2),{flag:'wx'});
 console.log(JSON.stringify({passed:true,count:records.length,specializerSha256:report.specializerSha256}));

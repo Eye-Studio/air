@@ -31,6 +31,13 @@ export async function verifyLocalShadowRhi(directory) {
     assert.equal(r.lease.acquisitions,1);assert.equal(r.lease.owners.reference.acquired,true);
     assert.equal(r.lease.owners.candidate.attempted,false);
     const shared=r.physicalResourceSharing;assert.equal(shared.rhiIdentity,true);assert.equal(shared.canvasIdentity,true);assert.equal(shared.rhiCreations,1);
+    if(shared.packedCharacterRead===true){
+      const admission=await json('packed-character-admission.json');assert.deepEqual(admission,shared.characterAdmission);
+      assert.equal(admission.binding,7);assert.equal(admission.distinctBuffers,1);
+      assert.ok(Number.isSafeInteger(admission.storageBytes)&&admission.storageBytes>=16&&admission.storageBytes%16===0);
+      assert.ok(Number.isSafeInteger(admission.offset)&&admission.offset>=0&&admission.offset%16===0);
+      assert.ok((await file('source-character-shadow-packed-read.mjs')).length>0);
+    }
     assert.equal(shared.pair.state,'ready');assert.equal(shared.pair.defaultActivated,false);assert.equal(shared.pair.affectedPipelines,2);
     assert.deepEqual(shared.pair.methods,[3,0,2,2.5]);
     assert.deepEqual(shared.pair.pipelines.map(p=>p.entryPoint),['directMain','specularMain']);
@@ -79,7 +86,8 @@ export async function verifyLocalShadowRhi(directory) {
   assert.equal(actor,r.witness.actorPixels);assert.ok(actor>100);assert.equal(shadow,r.witness.shadowPixels);assert.ok(shadow>0);
   const states=cases.map((setting,i)=>{const reference=summarize(all.reference[i]),candidate=summarize(all.candidate[i]);
     return{...setting,reference,candidate,medianRatio:candidate.medianMs/reference.medianMs,p95Ratio:candidate.p95Ms/reference.p95Ms};});
-  return{sameRhi,allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
+  return{sameRhi,packedCharacterRead:r.physicalResourceSharing?.packedCharacterRead===true,
+    allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
     performanceAccepted:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),
     limits:`Frozen dry Lab ${allMethods?'methods3/0/2/2.5':'method3'} full-RHI only; ${sameRhi?'QA pipeline swaps, not async bank transitions; ':''}not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance`};
 }

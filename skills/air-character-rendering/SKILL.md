@@ -12,6 +12,15 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Experimental packed shadow reads: ../../docs/character-shadow-packed-read-2026-11-11.md.
+Explicit ESM builder only, no registration. Same storage bytes but16B view minimum;
+reject short/tail bindings, scalar adapter/misaligned fallback retained. Configured
+prefix131264floats (8192tri slots), not fallback65728.20Naga/all48fullmeshRGBAexact
+onGPU13356/117released; P95+8.93% one stateFAIL/no median win. OFF/no unchanged
+retry; no hardware-load/Metal/native claim. Archivee6764e79 pins raw inputs,
+actual17302272B binding and inrun source. Native generic short slices still valid
+for canonical path; never silently activate this view there.
+
 Fallback ownership: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 character-pass.js owns/reuses fallbackscene/focus textures until disposal, never
 destroys borrowedviews. Actual twoRHIowners previouslyleaked4x8B; now212/212

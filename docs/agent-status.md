@@ -6,7 +6,15 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No GPU/build/test jobs. SAME-RHI10956/session34417 TERMINAL0/29.627s: one RHI/
+No GPU/build/test jobs. Packed-read13356/session92456 TERMINAL0/44.313s:
+actual binding7=17302272B/offset0, one samebuffer,48RGBAexact/117released,
+but method2.5pose1P95+8.93% FAIL/no material median win. OFF/no unchanged retry.
+Archive6601514B/e6764e79 includes rawRHI+20Naga modules, inrun builder snapshot.
+Source+Naga+adapter controls passed; no hardware load-count/Metal/native proof.
+ConfiguredMAX_TRIS=8192 ->prefix131264floats; fallback4096/65728 is NOT default.
+See character-shadow-packed-read-2026-11-11.md. Do not tune away the last state.
+
+SAME-RHI10956/session34417 TERMINAL0/29.627s: one RHI/
 canvas/device,2affected pipelines x4alternatives,48RGBAexact/117released,
 all median<=1.01852 BUT method3pose1P95+9.375% and hard0pose0+13.51% FAIL.
 OFF/no unchanged retry; resource difference alone does NOT explain old tails.
@@ -16,10 +24,16 @@ Next genuine local-light traversal/data-access investigation, not another timing
 retry or threshold relaxation. Character BVH already has any-hit early exit;
 do NOT reimplement it assuming a closest-hit-only bug.
 
-Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 now READ-ONLY audits feasibility of
-aligned vec4 character BVH/node reads with exact existing byte ABI, including
-alignment/prefix/dummy/native/arrayLength invariants and prior rejected attempts.
-No edits/GPU/Cargo/network/commit. Check report before choosing a candidate.
+Popper root-uniform preflight completed.13060 actualDawn/D3D12 alias probe
+TERMINAL0/.592s: SAME buffer STORAGEreadonly+UNIFORM32B at0/525056, twoGPUwrite
+generations ->bothview readbackword arrays exact,8buffers released/no errors.
+Archive2211B/fbf95918. Legality/coherence only, NOT float slab/BVH/refit kernel/
+fullRHI/Metal/Vulkan/performance proof. No renderer changes/default activation.
+Next exact root-slab/query controls before addinggroup3 to RHI. Group3 isn't
+globally free; capture explicit layouts, align actualrefit output, scopewrites
+separately, handlegrowth/absent/dummy buffers. Rootmiss must useexact node box,
+base/escape metadata guards and untouched hit/failure traversal, not proxy.
+See character-root-uniform-preflight-2026-11-11.md. No owned worker/GPU jobs.
 
 Pipeline-level22700/10356 terminal0/25.606s:648events/regimes,24child records per
 stage/role. Actual pipeline->moduleSHA/entry/constants map: same p8prepare,

@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Exact root uniform-view preflight: ../../docs/character-root-uniform-preflight-2026-11-11.md.
+ActualDawn/D3D12 13060 samebuffer storageRO+32Buniform at0/525056, twoGPUwrites
+thenread-only pass produce exact rawwords;8released/no errors. Alias legality
+only, NOT root math/fullRHI/Metal/refit/perf. Group3 collisions/actualalignment/
+growth/writable scopes need admission; no renderer activation. Same physical
+buffer needsUNIFORM at creation. No unchanged legality retry; archivefbf95918.
+
 Optional local-shadow banks: ../../docs/local-shadow-method-2026-11-11.md.
 Isolated ce72912ec/de60 source candidate, NOT default/root integration. Same
 combined Direct/Specular dispatches, specialize before shader-cache key; F32
