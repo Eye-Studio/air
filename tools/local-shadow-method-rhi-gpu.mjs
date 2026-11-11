@@ -27,6 +27,10 @@ assert.ok(process.env.AIR_CHARACTER_SHADOW_PACKED_READ===undefined||['0','1'].in
 const packedRead=process.env.AIR_CHARACTER_SHADOW_PACKED_READ==='1';
 assert.ok(!packedRead||sameRhi,'Packed character reads require same-resource QA');
 const packedReadBuilder=packedRead?(await import('../shaders/webgpu/character-shadow-packed-read.mjs')).buildCharacterShadowPackedRead:null;
+assert.ok(process.env.AIR_CHARACTER_ROOT_UNIFORM===undefined||['0','1'].includes(process.env.AIR_CHARACTER_ROOT_UNIFORM));
+const rootUniform=process.env.AIR_CHARACTER_ROOT_UNIFORM==='1';
+assert.ok(!rootUniform||(sameRhi&&!packedRead),'Root uniform requires exclusive same-RHI QA');
+const rootBuilder=rootUniform?(await import('../shaders/webgpu/character-root-uniform.mjs')).buildCharacterRootUniform:null;
 assert.ok(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS));
 const pipelineProfile=process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS==='1';
 assert.ok(!pipelineProfile||profileRun,'Pipeline labels require profile mode');
@@ -48,6 +52,7 @@ async function run(dawn, output, root) {
     'tools/helpers/local-shadow-method-rhi-pair.mjs'])
     await save('source-' + path.replaceAll('/', '__'), await readFile(new URL('../' + path, import.meta.url)));
   if(packedRead)await save('source-character-shadow-packed-read.mjs',await readFile(new URL('../shaders/webgpu/character-shadow-packed-read.mjs',import.meta.url)));
+  if(rootUniform)await save('source-character-root-uniform.mjs',await readFile(new URL('../shaders/webgpu/character-root-uniform.mjs',import.meta.url)));
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   await withDawnRuntime(api.create(['backend=d3d12',...(profileRun?['enable-dawn-features=use_user_defined_labels_in_backend']:[])]), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -57,6 +62,7 @@ async function run(dawn, output, root) {
     const moduleHashes = new Set(), modules = [], moduleWrites = [];
     const moduleSources=new WeakMap(),pipelineLabels=new WeakMap(),pipelineRecords=[];
     const characterBindings=[];let characterAdmission=null;
+    const layouts=new WeakMap(),rootGroups=new WeakMap(),pipelineRootLayouts=new WeakMap(),rootWrites=[];
     const counts = { buffers: 0, textures: 0, externalUploads: 0 };
     let rawDevice, device, descriptor, lease, cache, host, closing = false, failure, localPair=null;
     let physicalRequests = 0, borrowedReturns = 0, submitted = 0, activeFlags = null;
@@ -69,6 +75,10 @@ async function run(dawn, output, root) {
         rawDevice.addEventListener('uncapturederror', e => errors.push(e.error.message));
         rawDevice.lost.then(info => { if (!closing || info.reason !== 'destroyed') errors.push(info.message); });
         const queue = new Proxy(rawDevice.queue, { get(q, key) {
+          if(key==='writeBuffer'&&rootUniform)return (buffer,offset,data,...rest)=>{
+            if(data.byteLength===fixture.poses[0].packet.data.byteLength&&offset>0)rootWrites.push({buffer,offset});
+            return q.writeBuffer(buffer,offset,data,...rest);
+          };
           if (key === 'copyExternalImageToTexture') return (source, destination, size) => {
             counts.externalUploads++; textures.copyExternal(q, source, destination, size);
           };
@@ -76,7 +86,10 @@ async function run(dawn, output, root) {
         } });
         device = new Proxy(rawDevice, { get(d, key) {
           if (key === 'queue') return queue;
-          if(key==='createBindGroup'&&packedRead)return desc=>{
+          if(key==='createPipelineLayout'&&rootUniform)return desc=>{
+            const layout=d.createPipelineLayout(desc);layouts.set(layout,[...desc.bindGroupLayouts]);return layout;
+          };
+          if(key==='createBindGroup'&&(packedRead||rootUniform))return desc=>{
             const entries=desc.entries;
             if(entries.some(e=>e.binding===18&&e.resource?.buffer)&&entries.some(e=>e.binding===12&&e.resource?.buffer)){
               const binding=entries.find(e=>e.binding===7);assert.ok(binding?.resource?.buffer,'Actual scene character binding required');
@@ -93,6 +106,7 @@ async function run(dawn, output, root) {
           };
           if (key === 'createComputePipelineAsync' && (pipelineProfile||sameRhi)) return async desc=>{
             const pipeline=await d.createComputePipelineAsync(desc),sourceSha256=moduleSources.get(desc.compute.module);
+            if(rootUniform)pipelineRootLayouts.set(pipeline,desc.layout);
             assert.ok(sourceSha256,'Actual compute shader provenance required');
             if(pipelineProfile){const id='p'+pipelineRecords.length;
               pipelineRecords.push({id,sourceSha256,entryPoint:desc.compute.entryPoint,constants:desc.compute.constants??{}});
@@ -110,8 +124,10 @@ async function run(dawn, output, root) {
           if (key === 'createTexture' || key === 'createBuffer') return desc => {
             counts[key === 'createTexture' ? 'textures' : 'buffers']++;
             // Readback is outside timed frames; no extra shader or query is injected.
-            const actual = key === 'createBuffer' && desc.label === 'specular-query-flags'
+            let actual = key === 'createBuffer' && desc.label === 'specular-query-flags'
               ? { ...desc, usage: desc.usage | GPUBufferUsage.COPY_SRC } : desc;
+            // QA-only fixed scene allocation; actual binding and uploads are checked below.
+            if(rootUniform&&key==='createBuffer'&&desc.size===17302272)actual={...actual,usage:actual.usage|GPUBufferUsage.UNIFORM};
             const resource = budget.create(value => d[key](value), key === 'createTexture' ? 'texture' : 'buffer', actual);
             if (key === 'createBuffer' && desc.label === 'specular-query-flags') activeFlags = resource;
             return resource;
@@ -182,12 +198,25 @@ async function run(dawn, output, root) {
       host.window.EngineFramePerf = { setGpuTimingCapability() {}, noteGpuSample(value) { samples.push(value); } };
       if(sameRhi)localPair=createLocalShadowMethodRhiPair({save,specialize:(source,method,entryPoint)=>{
         const code=host.window.EngineLocalShadowMethod.specialize(source,method,entryPoint);
+        if(rootUniform){assert.ok(characterAdmission,'Actual root binding required');
+          return rootBuilder(code,{entryPoint,rootFloatBase:characterAdmission.rootFloatBase,
+            selector:host.window.EngineWgslModuleSelector,canonicalCharacterSource:host.window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL()});}
         if(!packedRead)return code;
         assert.ok(characterAdmission,'Actual character binding admission required before shader preparation');
         return packedReadBuilder(code,{entryPoint,storageBytes:characterAdmission.storageBytes,
           selector:host.window.EngineWgslModuleSelector,
           canonicalCharacterSource:host.window.EngineShaderChunks.webgpuRay.createRayCharacterWGSL()});
-      }});
+      },...(rootUniform?{
+        prepareDescriptor({device,descriptor}){
+          const groups=layouts.get(descriptor.layout);assert.ok(groups&&groups.length===3,'Exact groups0/1/2 required');
+          const rootLayout=device.createBindGroupLayout({entries:[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'uniform',minBindingSize:32}}]});
+          const layout=device.createPipelineLayout({bindGroupLayouts:[...groups,rootLayout]});
+          const first=characterBindings[0],group=device.createBindGroup({layout:rootLayout,entries:[{binding:0,resource:{buffer:first.buffer,offset:characterAdmission.rootByteOffset,size:32}}]});
+          rootGroups.set(layout,group);return {...descriptor,layout};
+        },bindCandidate({pass,pipeline}){
+          const group=rootGroups.get(pipelineRootLayouts.get(pipeline));assert.ok(group);pass.setBindGroup(3,group);
+        }
+      }:{} )});
       cache = host.window.EngineWebGPUPipelineCache.create();
       lease = createRetainedPairLeaseHost({ factory: host.window.EngineWebGPUDeviceSession, cache });
       host.window.EngineWebGPUDeviceSession = lease;
@@ -219,11 +248,19 @@ async function run(dawn, output, root) {
       const witness = { actorPixels: difference(on, off), shadowPixels: difference(on, noShadow) };
       assert.ok(witness.actorPixels > 100); assert.ok(witness.shadowPixels > 0);
       if(sameRhi){
-        if(packedRead){
+        if(packedRead||rootUniform){
           assert.ok(characterBindings.length>0,'Observed scene binding7 required');
           const first=characterBindings[0];assert.ok(characterBindings.every(r=>r.buffer===first.buffer&&r.offset===first.offset&&r.size===first.size));
           characterAdmission={binding:7,storageBytes:first.size,offset:first.offset,distinctBuffers:1};
-          await save('packed-character-admission.json',characterAdmission);
+          if(rootUniform){
+            assert.ok(first.buffer.usage&GPUBufferUsage.UNIFORM);assert.ok(rootWrites.length>0);
+            assert.ok(rootWrites.every(w=>w.buffer===first.buffer&&w.offset===rootWrites[0].offset));
+            const rootByteOffset=rootWrites[0].offset;
+            assert.equal(rootByteOffset%rawDevice.limits.minUniformBufferOffsetAlignment,0);
+            assert.ok(rootByteOffset>=first.offset&&rootByteOffset+32<=first.offset+first.size);
+            Object.assign(characterAdmission,{rootByteOffset,rootFloatBase:(rootByteOffset-first.offset)/4});
+          }
+          await save(rootUniform?'root-character-admission.json':'packed-character-admission.json',characterAdmission);
         }
         await localPair.prepare(device,[3,0,2,2.5]);
         assert.equal(localPair.getStatus().affectedPipelines,2);
@@ -266,7 +303,7 @@ async function run(dawn, output, root) {
         cache: cache.snapshot(device), lease: lease.snapshot(), budget: budget.snapshot(), assets: textures.snapshot(),
         methodStatuses: owners.map(owner => ({ name: owner.name, status: owner.rhi.getLocalShadowStatus() })),
         physicalResourceSharing:sameRhi?{rhiIdentity:owners[0].rhi===owners[1].rhi,canvasIdentity:owners[0].canvas===owners[1].canvas,
-          rhiCreations:1,packedCharacterRead:packedRead,characterAdmission,
+          rhiCreations:1,packedCharacterRead:packedRead,rootUniform,characterAdmission,
           viewAndFrameInputs:'same fixture objects; only setting and shader variant vary',pair:localPair.getReport()}:null,
         scope: 'Frozen full Pro RHI method3 local-source specialization, actual lab assets and full raster/BVH astronaut; no browser RAF, wet, gameplay skinning/lifecycle, native or Rocket3FPS acceptance.' });
       assert.deepEqual(errors, []); assert.deepEqual(warnings, []);

@@ -12,9 +12,14 @@ function classify(method) {
 }
 const asError = error => error instanceof Error ? error : Error(String(error));
 
-/** Swaps ONLY affected compute pipelines on the caller's existing RHI/resources. */
-export function createLocalShadowMethodRhiPair({save, specialize}) {
+/** Swaps ONLY affected compute pipelines on the caller's existing RHI/resources.
+ * prepareDescriptor may asynchronously extend the layout, not compute inputs.
+ * bindCandidate must synchronously bind existing resources; caller aborts on error.
+ */
+export function createLocalShadowMethodRhiPair({save, specialize, prepareDescriptor, bindCandidate}) {
   assert.equal(typeof save, 'function'); assert.equal(typeof specialize, 'function');
+  assert.ok(prepareDescriptor === undefined || typeof prepareDescriptor === 'function', 'prepareDescriptor must be a function');
+  assert.ok(bindCandidate === undefined || typeof bindCandidate === 'function', 'bindCandidate must be a function');
   const modules = new WeakMap(), records = new Map(), internalDescriptors = new WeakSet();
   let state = 'collecting', failure = null, selected = null, available = new Map(), mapping = [];
   const status = () => ({scope, defaultActivated: false, state, error: failure?.message ?? null,
@@ -67,7 +72,17 @@ export function createLocalShadowMethodRhiPair({save, specialize}) {
               const messages = (await module.getCompilationInfo()).messages.map(m => ({type: m.type, message: m.message, lineNum: m.lineNum}));
               await save(diagnosticsFile, messages);
               assert.ok(!messages.some(m => m.type === 'error'), 'Specialized shader diagnostics contain errors');
-              const descriptor = {...record.descriptor, compute: {...record.descriptor.compute, module}};
+              let descriptor = {...record.descriptor, compute: {...record.descriptor.compute, module}};
+              if (prepareDescriptor) {
+                // Layout handles remain shared; mutable compute metadata must not
+                // expose the original pipeline snapshot to a preparation hook.
+                if (descriptor.compute.constants) descriptor.compute.constants = {...descriptor.compute.constants};
+                descriptor = await prepareDescriptor({device, descriptor, recordIndex: index, method, code});
+                assert.ok(descriptor && typeof descriptor === 'object', 'prepareDescriptor must return a descriptor');
+                assert.equal(descriptor.compute?.module, module, 'prepareDescriptor changed generated module');
+                assert.equal(descriptor.compute.entryPoint, record.descriptor.compute.entryPoint, 'prepareDescriptor changed entry point');
+                assert.deepEqual(descriptor.compute.constants, record.descriptor.compute.constants, 'prepareDescriptor changed constants');
+              }
               internalDescriptors.add(descriptor);
               pipeline = await device.createComputePipelineAsync(descriptor);
             } catch (cause) { error = asError(cause); }
@@ -104,16 +119,26 @@ export function createLocalShadowMethodRhiPair({save, specialize}) {
           const pass = target.beginComputePass(...args);
           return new Proxy(pass, {get(p, name) {
             if (name === 'setPipeline') return (pipeline, ...rest) => {
+              const originalPipeline = pipeline;
               const record = records.get(pipeline);
+              let candidate = false;
               if (record) {
                 assert.notEqual(state, 'error', failure?.message);
                 if (selected?.variant === 'candidate') {
                   assert.equal(state, 'ready');
                   pipeline = record.alternatives.get(selected.bucket);
                   assert.ok(pipeline, 'Missing prepared local-shadow pipeline');
+                  candidate = true;
                 }
               }
-              return p.setPipeline(pipeline, ...rest);
+              const result = p.setPipeline(pipeline, ...rest);
+              if (candidate && bindCandidate) {
+                try {
+                  const bound = bindCandidate({pass: p, pipeline, originalPipeline});
+                  assert.ok(!bound || typeof bound.then !== 'function', 'bindCandidate must be synchronous');
+                } catch (cause) { failure = asError(cause); state = 'error'; throw failure; }
+              }
+              return result;
             };
             const value = Reflect.get(p, name, p); return typeof value === 'function' ? value.bind(p) : value;
           }});

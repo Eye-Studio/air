@@ -2,7 +2,7 @@ import {readFile,writeFile,readdir,mkdir} from 'node:fs/promises';
 import {resolve,join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
-import {verifyCharacterRootQueryEvidence} from './character-root-query-evidence.mjs';
+import {verifyCharacterRootQueryEvidence,verifyCharacterRootGuardEvidence} from './character-root-query-evidence.mjs';
 
 const [input,output]=process.argv.slice(2),root=resolve(input),out=resolve(output);
 const read=n=>readFile(join(root,n));
@@ -14,7 +14,8 @@ async function walk(dir=''){
   }
 }
 await walk();
-const result=verifyCharacterRootQueryEvidence(n=>files[n],await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'));
+const verify=JSON.parse(files['probe/report.json']).guardsOnly?verifyCharacterRootGuardEvidence:verifyCharacterRootQueryEvidence;
+const result=verify(n=>files[n],await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'));
 const sha=b=>createHash('sha256').update(b).digest('hex');
 const archive={parents:[],blobs:{},cases:{query:{files:{}}}};
 for(const [name,b]of Object.entries(files)){

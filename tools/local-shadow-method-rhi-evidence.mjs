@@ -38,6 +38,18 @@ export async function verifyLocalShadowRhi(directory) {
       assert.ok(Number.isSafeInteger(admission.offset)&&admission.offset>=0&&admission.offset%16===0);
       assert.ok((await file('source-character-shadow-packed-read.mjs')).length>0);
     }
+    if(shared.rootUniform===true){
+      const admission=await json('root-character-admission.json');assert.deepEqual(admission,shared.characterAdmission);
+      assert.equal(admission.binding,7);assert.equal(admission.distinctBuffers,1);
+      assert.equal(admission.rootByteOffset,525056);assert.equal(admission.rootFloatBase,131264);
+      assert.equal(admission.offset,0);assert.equal(admission.storageBytes,17302272);
+      assert.ok((await file('source-character-root-uniform.mjs')).length>0);
+      for(const row of shared.pair.pipelines)for(const a of row.alternatives){
+        const source=(await file(a.sourceFile)).toString();
+        assert.match(source,/@group\(3\) @binding\(0\) var<uniform> qaCharacterRootUniform/);
+        assert.match(source,/triBase - nodes \* 8 == 131264/);
+      }
+    }
     assert.equal(shared.pair.state,'ready');assert.equal(shared.pair.defaultActivated,false);assert.equal(shared.pair.affectedPipelines,2);
     assert.deepEqual(shared.pair.methods,[3,0,2,2.5]);
     assert.deepEqual(shared.pair.pipelines.map(p=>p.entryPoint),['directMain','specularMain']);
@@ -87,6 +99,7 @@ export async function verifyLocalShadowRhi(directory) {
   const states=cases.map((setting,i)=>{const reference=summarize(all.reference[i]),candidate=summarize(all.candidate[i]);
     return{...setting,reference,candidate,medianRatio:candidate.medianMs/reference.medianMs,p95Ratio:candidate.p95Ms/reference.p95Ms};});
   return{sameRhi,packedCharacterRead:r.physicalResourceSharing?.packedCharacterRead===true,
+    ...(r.physicalResourceSharing?.rootUniform===true?{rootUniform:true}:{}),
     allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
     performanceAccepted:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),
     limits:`Frozen dry Lab ${allMethods?'methods3/0/2/2.5':'method3'} full-RHI only; ${sameRhi?'QA pipeline swaps, not async bank transitions; ':''}not wet/ordinary browser/Rocket/native/mobile or cold-cache startup acceptance`};

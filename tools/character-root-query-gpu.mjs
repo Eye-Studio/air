@@ -12,6 +12,7 @@ import {buildCharacterRootUniform} from '../shaders/webgpu/character-root-unifor
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,out,root){
+  const guardsOnly=process.env.AIR_CHARACTER_ROOT_GUARDS==='1';
   await mkdir(out);const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
   const fixture=await buildCharacterAnyHitFixture(root),synthetic=await buildCharacterAnyHitPacket(root);
   const window={};
@@ -24,10 +25,12 @@ async function run(dawn,out,root){
   const fullRays=characterVisibilityRays();for(let i=3;i<fullRays.length;i+=8)fullRays[i]=20;
   const datasets=[{name:'synthetic',packet:synthetic.packet,rays:simpleRays},
     {name:'escape-mismatch',packet:synthetic.packet,rays:simpleRays,escapeMismatch:true}];
-  for(const seconds of [0,.4]){const pose=await loadCharacterVisibilityPose(seconds);assert.equal(pose.triangleCount,94800);
+  if(guardsOnly)datasets.splice(0,datasets.length,{name:'different-root',packet:synthetic.packet,rays:simpleRays,translateDuplicate:32});
+  for(const seconds of guardsOnly?[]:[0,.4]){const pose=await loadCharacterVisibilityPose(seconds);assert.equal(pose.triangleCount,94800);
     datasets.push({name:'actor-'+seconds,packet:pose.packet,rays:fullRays,pose:{seconds,triangleCount:pose.triangleCount,sourceAsset:pose.sourceAsset}});}
   for(const d of datasets){await save(d.name+'-packet.bin',Buffer.from(d.packet.data.buffer));await save(d.name+'-rays.bin',Buffer.from(d.rays.buffer));}
   await save('builder-source.mjs',await readFile(new URL('../shaders/webgpu/character-root-uniform.mjs',import.meta.url)));
+  await save('driver-source.mjs',await readFile(fileURLToPath(import.meta.url)));
   await save('canonical-character.wgsl',chunk);await save('ray-names.json',fixture.names);
   const code=`struct Case { ro:vec4f,rd:vec4f,params:vec4i, }
 @group(0) @binding(0) var<storage,read> cases:array<Case>;
@@ -43,9 +46,11 @@ ${triangle}\n${query}\n${direction}
 }`;
   await save('reference.wgsl',code);
   const candidates=new Map();for(const base of [0,131264]){const s=buildCharacterRootUniform(code,{entryPoint:'main',rootFloatBase:base,selector,canonicalCharacterSource:chunk});
-    candidates.set(base,s);await save('candidate-'+base+'.wgsl',s);}
+    candidates.set('candidate-'+base,s);await save('candidate-'+base+'.wgsl',s);
+    if(guardsOnly){const guard=`triBase - nodes * 8 == ${base} && `;assert.ok(s.includes(guard));
+      const broken=s.replace(guard,'');candidates.set('broken-'+base,broken);await save('broken-'+base+'.wgsl',broken);}}
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
-  const report={passed:false,states:[],errors:[],scope:'Exact query/root alias CPU-refit packet controls only; not actual GPU-refit kernel, fullRHI/images/Metal/Vulkan/performance acceptance'};
+  const report={passed:false,guardsOnly,states:[],errors:[],scope:'Exact query/root alias CPU-refit packet controls only; not actual GPU-refit kernel, fullRHI/images/Metal/Vulkan/performance acceptance'};
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter);
     const device=await adapter.requestDevice(),resources=[],own=r=>(resources.push(r),r);
@@ -65,7 +70,7 @@ ${triangle}\n${query}\n${direction}
       const empty=device.createBindGroupLayout({entries:[]}),rootLayout=device.createBindGroupLayout({entries:[{binding:0,visibility,buffer:{type:'uniform',minBindingSize:32}}]});
       const layout=device.createPipelineLayout({bindGroupLayouts:[scene,empty,empty,rootLayout]});
       const pipelines=new Map();
-      for(const [name,source]of [['reference',code],...[...candidates].map(([b,s])=>['candidate-'+b,s])]){
+      for(const [name,source]of [['reference',code],...candidates]){
         const module=device.createShaderModule({code:source}),messages=(await module.getCompilationInfo()).messages;
         await save(name+'-diagnostics.json',messages.map(m=>({type:m.type,message:m.message})));assert.ok(!messages.some(m=>m.type==='error'));
         pipelines.set(name,await device.createComputePipelineAsync({layout,compute:{module,entryPoint:'main'}}));
@@ -79,27 +84,39 @@ ${triangle}\n${query}\n${direction}
         const data=new Float32Array(count*12),ints=new Int32Array(data.buffer);
         for(let kind=0;kind<3;kind++)for(let i=0;i<n;i++){
           const at=(kind*n+i)*12;data.set(d.rays.subarray(i*8,i*8+8),at);
+          if(kind===1&&d.translateDuplicate)data[at]=Math.fround(data[at]+d.translateDuplicate);
           ints[at+8]=kind===2?0:d.packet.nodeCount;ints[at+9]=kind===2?0:base+(kind===1?duplicateBase:0)+d.packet.triangleOffset;ints[at+10]=kind;
         }
         const name=d.name+'-base'+base;
         await save(name+'-input.bin',Buffer.from(data.buffer));
         device.queue.writeBuffer(input,0,data);device.queue.writeBuffer(dimensions,0,new Uint32Array([count,0,0,0]));
-        device.queue.writeBuffer(chars,base*4,d.packet.data);device.queue.writeBuffer(chars,(base+duplicateBase)*4,d.packet.data);
+        const duplicate=new Float32Array(d.packet.data);
+        if(d.translateDuplicate){
+          for(let i=0;i<d.packet.nodeCount;i++){duplicate[i*8]+=d.translateDuplicate;duplicate[i*8+4]+=d.translateDuplicate;}
+          for(let i=d.packet.triangleOffset;i<duplicate.length;i+=16)for(const j of [0,3,6])duplicate[i+j]+=d.translateDuplicate;
+          await save(name+'-duplicate-packet.bin',Buffer.from(duplicate.buffer));
+        }
+        device.queue.writeBuffer(chars,base*4,d.packet.data);device.queue.writeBuffer(chars,(base+duplicateBase)*4,duplicate);
         if(d.escapeMismatch)device.queue.writeBuffer(chars,base*4+12,new Float32Array([1]));
         const rootGroup=device.createBindGroup({layout:rootLayout,entries:[{binding:0,resource:{buffer:chars,offset:base*4,size:32}}]});
-        let reference;
-        for(const role of ['reference','candidate']){
+        let reference,guardWitnesses=0;
+        for(const role of guardsOnly?['reference','candidate','broken']:['reference','candidate']){
           device.queue.writeBuffer(output,0,new Uint32Array(capacity*4).fill(0x7fc00000));
           const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();
-          pass.setPipeline(pipelines.get(role==='reference'?role:'candidate-'+base));pass.setBindGroup(0,group);pass.setBindGroup(1,eg);pass.setBindGroup(2,eg);pass.setBindGroup(3,rootGroup);
+          pass.setPipeline(pipelines.get(role==='reference'?role:role+'-'+base));pass.setBindGroup(0,group);pass.setBindGroup(1,eg);pass.setBindGroup(2,eg);pass.setBindGroup(3,rootGroup);
           pass.dispatchWorkgroups(Math.ceil(count/64));pass.end();encoder.copyBufferToBuffer(output,0,read,0,count*16);device.queue.submit([encoder.finish()]);
           await read.mapAsync(GPUMapMode.READ,0,count*16);const bytes=Buffer.from(read.getMappedRange(0,count*16).slice(0));read.unmap();
           await save(name+'-'+role+'.bin',bytes);
-          if(role==='reference')reference=bytes;else assert.ok(bytes.equals(reference),'Complete query output '+name);
+          if(role==='reference')reference=bytes;
+          else if(role==='candidate')assert.ok(bytes.equals(reference),'Complete query output '+name);
+          else{
+            for(let i=0;i<n;i++){const at=(n+i)*16;if(reference.readFloatLE(at)>0&&bytes.readFloatLE(at)===-1)guardWitnesses++;}
+            assert.ok(guardWitnesses>0,'Removing base guard must cause real false misses');
+          }
         }
         let hits=0,misses=0;
         for(let i=0;i<n;i++){
-          const at=i*16;assert.ok(reference.subarray(at,at+12).equals(reference.subarray((n+i)*16,(n+i)*16+12)),'Different aligned source-base output agreement');
+          const at=i*16;if(!d.translateDuplicate)assert.ok(reference.subarray(at,at+12).equals(reference.subarray((n+i)*16,(n+i)*16+12)),'Different aligned source-base output agreement');
           assert.deepEqual([0,4,8,12].map(k=>reference.readFloatLE((2*n+i)*16+k)),[-1,-1,0,2]);
           if(reference.readFloatLE(at)>0)hits++;else misses++;
         }
@@ -107,10 +124,10 @@ ${triangle}\n${query}\n${direction}
         for(let i=0;i<reference.length;i+=4)assert.ok(Number.isFinite(reference.readFloatLE(i)));
         report.states.push({name,base,count,rayCount:n,nodeCount:d.packet.nodeCount,triangleOffset:d.packet.triangleOffset,
           packetSha256:sha(Buffer.from(d.packet.data.buffer)),duplicateBase,escapeMismatch:!!d.escapeMismatch,pose:d.pose??null,
-          exact:true,hits,misses,sha256:sha(reference)});
+          exact:true,hits,misses,translateDuplicate:d.translateDuplicate??0,guardWitnesses,sha256:sha(reference)});
         if(d.pose&&base===0)actorResults.push(reference);
       }
-      assert.equal(actorResults.length,2);assert.ok(!actorResults[0].equals(actorResults[1]),'Animated geometry changes actual query results');
+      if(!guardsOnly){assert.equal(actorResults.length,2);assert.ok(!actorResults[0].equals(actorResults[1]),'Animated geometry changes actual query results');}
       assert.equal(await device.popErrorScope(),null);scope=false;assert.deepEqual(report.errors,[]);report.passed=true;
     }finally{
       if(scope)report.validationError=(await device.popErrorScope())?.message??null;

@@ -56,3 +56,68 @@ also preserve outputs without proving the guard was executed. Absent means
 zero-node metadata, not a short/dummy GPU binding. These limitations are NOT
 waived. Before integration, add different-bounds base controls and test producer
 fallback/empty-binding admission separately. No unchanged GPU rerun is needed.
+
+## Discriminating Base Guard Follow-Up
+
+New guard-only run27184 terminated normally in1.229s. The duplicate synthetic
+packet and its ray origins are translated32m along X; every node bound and
+triangle vertex follows that translation. Root uniform still aliases the
+original packet. Candidate results remain byte-exact at both supported bases.
+Removing ONLY the base-equality clause from the captured candidate causes139
+false misses per base,278 total. This is a real negative mutation witness,
+not an unchanged rerun of the full-model proof. All five buffers destroyed,
+no GPU errors. Driver source, translated packets, actual inputs, broken shader
+and complete broken outputs are archived too.
+
+Archive `docs/evidence/character-root-guard-20261111/`:38373B,
+SHA256 `2acfc333cd77c42d6387f5cf3efebbc1d0e5da1f750a9d959335aa1d224751eb`.
+Verifier checks translated words and input bytes independently and rejects a
+non-discriminating broken-output replacement. Escape guard instrumentation,
+empty bindings, production GPU-refit lifecycle and full-frame cost stay open.
+
+## Same-RHI Follow-Up Protocol
+
+Explicit `AIR_CHARACTER_ROOT_UNIFORM=1` requires `AIR_LOCAL_SHADOW_ONE_RHI=1`
+and rejects the packed-read experiment. Only the fixed QA character allocation
+gets UNIFORM usage. Actual scene binding7 and full-packet queue writes must
+identify the same physical buffer, bounded aligned root offset and single base.
+No production allocator or shader registration changes.
+
+Capture actual pipeline layouts; retain groups0/1/2 and append group3 only to
+the two alternate local lighting stages. Bind its same-buffer32B view after
+selecting a candidate affected pipeline. All other pipelines stay unchanged.
+Source transformation rejects group3 conflicts. This CPU-refit fixture is not
+the GPU-refit lifecycle. Preserve all eight method/pose states, ABBAAB84 measured
+frames/role/state,48 exact images, positive character/shadow witnesses and both
+median/P95<=1.05 gates from the existing protocol. No threshold adjustments.
+Use isolated source02eb36aaa, not an unqualified production promotion.
+
+## Full-RHI Result: Rejected For Cost
+
+Owner11544/session10128 terminated normally in31.465s. Captured actual binding7
+is one17302272B buffer at offset0, actual CPU packet uploads identify root byte
+offset525056. The QA allocation alone adds UNIFORM usage. Captured original
+layouts retain groups0/1/2; candidate-only layout and setPipeline hooks append
+and bind group3. No render dispatch/resource upload is added to timed frames.
+
+All48 full RGBA images are byte-exact; actor107969/shadow135401 positive pixels;
+all117 resources released without warnings or GPU errors. Medians match within
+1.86%, but three P95 gates FAIL: method2pose0 +14.55%, method2pose1 +6.67%,
+method2.5pose0 +14.55%. No material median improvement. The explicit variant
+combines method specialization and root uniform; these results do NOT isolate
+the root uniform's causal cost. The combined candidate remains OFF. Do not
+rerun unchanged, relax thresholds, or claim ordinary scene FPS fixed.
+
+Full-RHI raw archive: `docs/evidence/character-root-rhi-20261111/`,5952428B,
+SHA256 `cded1720440c9cc8e178535abcdf571173d338a7b15bbd0931284ff0162a431f`.
+Includes captured driver/helper/builder, compiled sources, uniforms, per-frame
+timings and complete images. Next work returns to the dominant ordinary-world
+atmosphere horizon bottleneck, not another unmeasured BVH text rewrite.
+
+Independent read-only review recomputed images/cost/cleanup and confirmed the
+layout/binding path. Its fixed-fixture restriction is important: buffer usage
+interception keys the17302272B allocation, and root upload discovery keys packet
+byte length. Identity/range checks do not generalize that to production growth.
+Next profile the DELIVERED admission source's horizon (~55.837ms atmosphere,
+30.671ms Direct), not the obsolete pre-admission330ms case. Attribute surviving
+finite-primary/sky/secondary Sun queries before changing integration resolution.

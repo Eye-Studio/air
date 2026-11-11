@@ -4,13 +4,14 @@ import {createHash} from 'node:crypto';
 import {createLocalShadowMethodRhiPair} from '../tools/helpers/local-shadow-method-rhi-pair.mjs';
 
 function fixture({driverError = null, popError = null, validation = null, diagnostics = [], hook = false,
-  moduleError = null, infoError = null, saveError = null} = {}) {
+  moduleError = null, infoError = null, saveError = null, prepareDescriptor, bindCandidate} = {}) {
   const saved = new Map(), compiled = [], modules = [], events = [], calls = [], specialized = [];
   const helper = createLocalShadowMethodRhiPair({save: async (name, value) => {
     if (saveError && name.endsWith('-diagnostics.json')) throw saveError;
     saved.set(name, value);
   },
-    specialize(code, method, entry) {specialized.push({code, method, entry}); return code + `\n// method ${method}`;}});
+    specialize(code, method, entry) {specialized.push({code, method, entry}); return code + `\n// method ${method}`;},
+    prepareDescriptor, bindCandidate});
   const raw = {
     pushErrorScope(kind) {events.push(['push', kind]);},
     async popErrorScope() {events.push(['pop']); if (popError) throw popError; return validation;},
@@ -174,4 +175,75 @@ test('missing source/affected stages/invalid methods reject without driver work;
   assert.equal(f.specialized[0].code, 'fn shadeLocalInternal() {}');
   assert.equal(f.compiled[0].descriptor.compute.entryPoint, 'directMain');
   assert.deepEqual(f.compiled[0].descriptor.compute.constants, {SAMPLES: 4});
+});
+
+test('async descriptor hook retains shader/entry/constants, tracks actual returned descriptor and never mutates original', async () => {
+  const returned = [], seen = [], layout = {};
+  const f = fixture({hook: true, async prepareDescriptor(args) {
+    seen.push(args); await Promise.resolve();
+    const changed = {...args.descriptor, label: 'hooked', layout,
+      compute: {...args.descriptor.compute, constants: {...args.descriptor.compute.constants}}};
+    returned.push(changed); return changed;
+  }});
+  const a = f.add(), b = f.add('specularMain'), originals = [a, b];
+  await f.helper.prepare(f.device, [3, 2.5]);
+  assert.equal(f.helper.getStatus().affectedPipelines, 2);
+  assert.deepEqual(seen.map(a => [a.recordIndex, a.method]), [[0, 3], [0, 2.5], [1, 3], [1, 2.5]]);
+  for (let i = 0; i < returned.length; i++) {
+    assert.equal(seen[i].device, f.device); assert.equal(seen[i].code, f.modules[i].descriptor.code);
+    assert.equal(f.compiled[i].descriptor, returned[i]); assert.equal(returned[i].layout, layout);
+    assert.notEqual(seen[i].descriptor.compute, originals[Math.floor(i / 2)].descriptor.compute);
+    assert.notEqual(seen[i].descriptor.compute.constants, originals[Math.floor(i / 2)].descriptor.compute.constants);
+  }
+  for (const original of originals) {
+    assert.equal(original.descriptor.label, 'actual pipeline'); assert.notEqual(original.descriptor.layout, layout);
+    assert.deepEqual(original.descriptor.compute.constants, {SAMPLES: 4});
+  }
+});
+
+test('invalid descriptor hook returns and compute mutations reject, drain scopes, and cannot alter original metadata', async () => {
+  for (const change of [() => undefined, () => null, () => 1,
+    d => ({...d, compute: {...d.compute, module: {}}}),
+    d => ({...d, compute: {...d.compute, entryPoint: 'other'}}),
+    d => {d.compute.constants.SAMPLES = 9; return d;}]) {
+    const f = fixture({prepareDescriptor: ({descriptor}) => change(descriptor)}), original = f.add();
+    await assert.rejects(f.helper.prepare(f.device, [3]), /prepareDescriptor/);
+    assert.deepEqual(f.events, [['push', 'validation'], ['pop']]); assert.equal(f.compiled.length, 0);
+    assert.equal(f.helper.getStatus().state, 'error'); assert.deepEqual(original.descriptor.compute.constants, {SAMPLES: 4});
+    assert.equal(original.descriptor.compute.entryPoint, 'directMain');
+    await assert.rejects(f.helper.prepare(f.device), /already attempted/);
+  }
+  const f = fixture({popError: Error('pop failed'), async prepareDescriptor() {throw Error('hook failed');}}); f.add();
+  await assert.rejects(f.helper.prepare(f.device), /hook failed.*pop failed/);
+  assert.deepEqual(f.events, [['push', 'validation'], ['pop']]); assert.equal(f.helper.getStatus().state, 'error');
+});
+
+test('binding hook runs synchronously only after an affected candidate setPipeline and preserves its return value', async () => {
+  const bound = [];
+  const f = fixture({bindCandidate(args) {
+    assert.equal(args.pass, f.pass); assert.deepEqual(f.calls.at(-1), ['setPipeline', args.pipeline]);
+    bound.push(args); args.pass.setBindGroup(3, 'root-group');
+  }});
+  const original = f.add(), other = f.add('traceMain'); await f.helper.prepare(f.device, [3]);
+  const pass = f.helper.interceptEncoder(f.encoder).beginComputePass();
+  f.helper.selectFrameVariant('reference', 3); pass.setPipeline(original.pipeline);
+  f.helper.selectFrameVariant('candidate', 3); pass.setPipeline(other.pipeline);
+  assert.equal(bound.length, 0);
+  assert.equal(pass.setPipeline(original.pipeline), 'pipeline-result');
+  assert.equal(bound.length, 1); assert.equal(bound[0].originalPipeline, original.pipeline);
+  assert.equal(bound[0].pipeline, f.compiled[0]);
+  assert.deepEqual(f.calls.slice(-2), [['setPipeline', f.compiled[0]], ['setBindGroup', 3, 'root-group']]);
+});
+
+test('binding hook failures propagate and stop subsequent affected use; async bindings reject', async () => {
+  for (const bindCandidate of [() => {throw Error('bind failed');}, () => Promise.resolve()]) {
+    const f = fixture({bindCandidate}), original = f.add(); await f.helper.prepare(f.device, [3]);
+    f.helper.selectFrameVariant('candidate', 3);
+    const pass = f.helper.interceptEncoder(f.encoder).beginComputePass();
+    assert.throws(() => pass.setPipeline(original.pipeline), /bind failed|synchronous/);
+    assert.deepEqual(f.calls.at(-1), ['setPipeline', f.compiled[0]]);
+    assert.equal(f.helper.getStatus().state, 'error');
+    assert.throws(() => pass.setPipeline(original.pipeline));
+    await assert.rejects(f.helper.prepare(f.device), /already attempted/);
+  }
 });

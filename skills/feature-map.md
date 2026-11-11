@@ -6,6 +6,10 @@ RTX/Dawn13956 eightstates/7608records exact/full94800tri/twoCPUrefitposes,
 archive3806106a. Raw source/input/output verifier and negative corruption tests.
 Independent review: base/escape cases do not discriminate guard execution;
 empty metadata is not empty binding. No RHI/cost/native/actualGPUrefit claim.
+Follow-up: different-bounds mutation catches278falsemisses/archive2acfc333.
+Actual sameRHI11544 all48RGBAexact/117released, but threeP95FAIL up14.55%/
+no medianwin; archivecded1720. OFF/no unchangedretry. Native/GPUrefit remains
+unqualified. Next ordinary-world atmosphere horizon cost, not root rewrites.
 
 Exact root uniform-view preflight: docs/character-root-uniform-preflight-2026-11-11.md.
 Dawn/D3D12 samebuffer storageRO+uniform32B at0/525056 withGPUwrite->read passes

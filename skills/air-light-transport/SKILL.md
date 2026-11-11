@@ -6,6 +6,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 # Air Light Transport
 
 Exact root-uniform candidate remains OFF: ../../docs/character-root-query-2026-11-11.md.
+FullRHI11544 all48RGBAexact/117released but threeP95 gatesFAIL up14.55%, no
+material medianwin. Archivecded1720; no unchanged retry/defaultpromotion.
+Different-bounds mutation27184 catches278falsemisses when baseguard removed,
+archive2acfc333; closes initial basecontrol gap, not escape/dummy/GPUrefit.
 Same-buffer 32B root alias, canonical slab then untouched traversal on hit or
 failed guard; no proxy silhouette. Actual RTX/Dawn eight states/7608 records
 byte-exact for synthetic and full94800tri/two poses, native/browser offsets,

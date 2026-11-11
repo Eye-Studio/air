@@ -1,0 +1,10 @@
+{
+  "sha256": "2acfc333cd77c42d6387f5cf3efebbc1d0e5da1f750a9d959335aa1d224751eb",
+  "bytes": 38373,
+  "parents": [],
+  "result": {
+    "states": 2,
+    "guardWitnesses": 278,
+    "scope": "Exact query/root alias CPU-refit packet controls only; not actual GPU-refit kernel, fullRHI/images/Metal/Vulkan/performance acceptance"
+  }
+}

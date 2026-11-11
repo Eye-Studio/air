@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
-import {verifyCharacterRootQueryEvidence} from '../tools/character-root-query-evidence.mjs';
+import {verifyCharacterRootQueryEvidence,verifyCharacterRootGuardEvidence} from '../tools/character-root-query-evidence.mjs';
+import {verifyLocalShadowRhi} from '../tools/local-shadow-method-rhi-evidence.mjs';
 
 const e=loadRocketEvidence(new URL('../docs/evidence/character-root-query-20261111/',import.meta.url),[]);
 const refs=e.archive.cases.query.files,read=n=>{assert.ok(refs[n],n);return e.blob(refs[n]);};
@@ -23,4 +24,25 @@ test('raw query verification rejects claimed success with missing cleanup or fai
     const changed=JSON.parse(read(name));changed[key]=value;
     assert.throws(()=>verifyCharacterRootQueryEvidence(n=>n===name?Buffer.from(JSON.stringify(changed)):read(n),selector));
   }
+});
+test('different-bounds control detects removal of the actual source-base guard on RTX',()=>{
+  const g=loadRocketEvidence(new URL('../docs/evidence/character-root-guard-20261111/',import.meta.url),[]);
+  assert.equal(g.manifest.sha256,'2acfc333cd77c42d6387f5cf3efebbc1d0e5da1f750a9d959335aa1d224751eb');
+  const refs=g.archive.cases.query.files,get=n=>{assert.ok(refs[n]);return g.blob(refs[n]);};
+  assert.deepEqual(verifyCharacterRootGuardEvidence(get,selector),g.manifest.result);
+  assert.equal(g.manifest.result.guardWitnesses,278);
+  for(const name of ['probe/different-root-base0-duplicate-packet.bin','probe/different-root-base0-input.bin','probe/different-root-base0-broken.bin']){
+    const replacement=name.endsWith('-broken.bin')?get(name.replace('-broken.bin','-reference.bin')):Buffer.from(get(name));
+    if(!name.endsWith('-broken.bin'))replacement[0]^=1;
+    assert.throws(()=>verifyCharacterRootGuardEvidence(n=>n===name?replacement:get(n),selector));
+  }
+});
+test('root-uniform full-RHI evidence retains exact images AND its failed performance gate',async()=>{
+  const g=loadRocketEvidence(new URL('../docs/evidence/character-root-rhi-20261111/',import.meta.url),[]);
+  assert.equal(g.manifest.sha256,'cded1720440c9cc8e178535abcdf571173d338a7b15bbd0931284ff0162a431f');
+  const refs=g.archive.cases.rhi.files,get=n=>{assert.ok(refs[n],n);return g.blob(refs[n]);};
+  const result=await verifyLocalShadowRhi(get);assert.deepEqual(result,g.manifest.result);
+  assert.equal(result.rootUniform,true);assert.equal(result.imagesExact,true);assert.equal(result.resourcesReleased,117);
+  assert.equal(result.performanceAccepted,false);
+  assert.deepEqual(result.states.filter(s=>s.p95Ratio>1.05).map(s=>[s.mode,s.pose]),[[2,0],[2,1],[2.5,0]]);
 });
