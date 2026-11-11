@@ -6,7 +6,20 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-No owned GPU/build/test/worker jobs. Popper completed dead-groundSurface cleanup
+No owned GPU/build/test/worker jobs. Nsight profiler8268/target2404 TERMINAL0,
+26.320s; both absent, no guard errors. Captured actual method2pose1 both roles,
+6Specular ranges each/108events+regimes. Instrumented mean1.418448/1.418073ms;
+SM~15.4%,DRAM~30%, L1/TEX scoreboard5.73749/6.06985warps/cycle (NOTtime/%).
+Aggregate signal motivates dependent-memory/scheduling inspection, not causal
+source/register/occupancy proof or waiver of prior P95FAIL. Next open retained
+shader pipeline/source-PC data, no unchanged capture/source-only rewrite.
+Archive372471B/c0868bb0, local45.27MBtrace8b4d3cca. Nsight terminates target;
+NO finalRHI cleanup/image acceptance report. Source/default/prod unchanged.
+Guard refactor exactC# moved to owned-profiler-job.ps1; sharedlauncher labels
+QA-only.31guard/label+8archive/sharedtestsPASS. See
+[hardware capture](local-shadow-nsight-2026-11-11.md).
+
+Popper completed dead-groundSurface cleanup
 in `.air-agents/local-shadow-live-code-20261111`, pushed02eb36aaa(parentce729).
 Exact unused local/solar-split block and dead height helper removed:680bytes,
 no live math/order/ABI change.24focused/20Naga PASS. Actual25536/session24581

@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {profilePassLabels} from '../tools/helpers/profile-pass-labels.mjs';
+test('profile labels retain default identity and forward pass methods with correct receiver',()=>{
+  const calls=[],pass={end(){assert.equal(this,pass);calls.push('end');},setPipeline(p){assert.equal(this,pass);calls.push(p);}},
+    encoder={pushDebugGroup(s){calls.push(s);},popDebugGroup(){calls.push('pop');},
+      beginComputePass(d){assert.equal(this,encoder);calls.push(d);return pass;},finish(){assert.equal(this,encoder);return 42;}};
+  assert.equal(profilePassLabels(encoder),encoder);assert.throws(()=>profilePassLabels(encoder,'other'));
+  const proxy=profilePassLabels(encoder,'candidate'),descriptor={label:'specular'};
+  const p=proxy.beginComputePass(descriptor);p.setPipeline('pipeline');p.end();assert.equal(proxy.finish(),42);
+  assert.deepEqual(calls,['AirLocalProfile/candidate/specular',descriptor,'pipeline','end','pop']);
+});
+test('profile ranges close on begin failure and on pass end failure',()=>{
+  for(const fail of ['begin','end']){
+    const calls=[],encoder={pushDebugGroup(){calls.push('push');},popDebugGroup(){calls.push('pop');},
+      beginRenderPass(){if(fail==='begin')throw Error('begin');return{end(){throw Error('end');}};}};
+    assert.throws(()=>profilePassLabels(encoder,'reference').beginRenderPass({}).end(),new RegExp(fail));
+    assert.deepEqual(calls,['push','pop']);
+  }
+});

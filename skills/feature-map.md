@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Execution attribution: docs/local-shadow-nsight-2026-11-11.md. QA-only
+profilePassLabels +profile-local-shadow.ps1 reuse exact shared owned-profiler-job
+guard. Actual108records/both roles; scoreboard indicates memory-latency/scheduling
+investigation, not causal location/occupancy/FPS proof. Archivec0868bb0; local
+trace8b4d3cca retained for source-PC/pipeline inspection. No default deployment.
+
 Latest method specialization: docs/local-shadow-method-2026-11-11.md.
 Isolatedde60e1674 local-shadow-method.js folds only selected method branches,
 F32 cache buckets preserve exact2.5 asymmetry.11newCPU/20Naga PASS. GPU13276

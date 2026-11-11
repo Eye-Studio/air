@@ -95,7 +95,10 @@ $reportKeys = @((Assignment 'report').FindAll({ param($n)
     $n -is [System.Management.Automation.Language.HashtableAst]
 }, $true)[0].KeyValuePairs | ForEach-Object { $_.Item1.Value })
 
-$addType = @($ast.FindAll({ param($n)
+$jobPath = Join-Path ([IO.Path]::GetDirectoryName($env:AIR_GUARD_PATH)) 'owned-profiler-job.ps1'
+$jobAst = [System.Management.Automation.Language.Parser]::ParseFile($jobPath, [ref]$tokens, [ref]$errors)
+if ($errors.Count) { throw ($errors | Out-String) }
+$addType = @($jobAst.FindAll({ param($n)
     $n -is [System.Management.Automation.Language.CommandAst] -and $n.GetCommandName() -eq 'Add-Type'
 }, $true))
 if ($addType.Count -ne 1) { throw 'Expected one C# declaration' }

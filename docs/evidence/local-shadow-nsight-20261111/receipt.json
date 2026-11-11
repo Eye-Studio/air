@@ -1,0 +1,78 @@
+{
+  "trace": {
+    "name": "node_2026_11_11_19_24_17.ngfx-gputrace",
+    "bytes": 45274640,
+    "sha256": "8b4d3ccadc8b8197685eb2bbd5526a327a4b69496fc638bc4381dfad6ed3afc9"
+  },
+  "result": {
+    "roles": {
+      "reference": {
+        "records": 6,
+        "meanInstrumentedRangeMs": 1.4184483333333333,
+        "metrics": {
+          "sm": {
+            "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+            "unweightedMean": 15.401166666666668,
+            "min": 14.6845,
+            "max": 15.9575
+          },
+          "dram": {
+            "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+            "unweightedMean": 30.455633333333335,
+            "min": 29.1939,
+            "max": 31.5069
+          },
+          "l1texScoreboard": {
+            "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed",
+            "unweightedMean": 5.737486666666666,
+            "min": 5.65803,
+            "max": 5.7841
+          },
+          "noInstruction": {
+            "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed",
+            "unweightedMean": 0.30539516666666666,
+            "min": 0.290859,
+            "max": 0.320847
+          }
+        }
+      },
+      "candidate": {
+        "records": 6,
+        "meanInstrumentedRangeMs": 1.4180733333333333,
+        "metrics": {
+          "sm": {
+            "id": "GPUTrace.sm__throughput.avg.pct_of_peak_sustained_elapsed",
+            "unweightedMean": 15.460866666666668,
+            "min": 14.8447,
+            "max": 15.9021
+          },
+          "dram": {
+            "id": "FBSP.TriageSCG.dramc__throughput.avg.pct_of_peak_sustained_elapsed",
+            "unweightedMean": 29.808733333333333,
+            "min": 28.8643,
+            "max": 31.5471
+          },
+          "l1texScoreboard": {
+            "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_long_scoreboard_pipe_l1tex.avg.per_cycle_elapsed",
+            "unweightedMean": 6.069853333333334,
+            "min": 5.97841,
+            "max": 6.18921
+          },
+          "noInstruction": {
+            "id": "GPUTrace.PCSampler.tpc__warps_issue_stalled_no_instruction.avg.per_cycle_elapsed",
+            "unweightedMean": 0.2520263333333333,
+            "min": 0.23478,
+            "max": 0.267892
+          }
+        }
+      }
+    },
+    "regimeRecords": 108,
+    "eventRecords": 108,
+    "scope": "Short instrumented mode2/pose1 capture only; not uninstrumented P95/FPS or causal source attribution",
+    "units": "sm/dram:percent sustained peak; scoreboard/noInstruction:sampled warps per elapsed cycle, not percent/time share",
+    "targetCompletion": "Nsight terminates its target after capture; no final RHI cleanup/frame acceptance report",
+    "performanceAccepted": false
+  },
+  "limits": "Proprietary trace retained locally; Nsight terminated target before final RHI report. No performance acceptance."
+}

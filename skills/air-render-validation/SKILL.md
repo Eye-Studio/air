@@ -5,6 +5,15 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Local fullRHI hardware: ../../docs/local-shadow-nsight-2026-11-11.md. Actual
+8268/2404 capture108events/regimes,6Specularranges/role/method2pose1. L1/TEX
+scoreboard5.73749/6.06985 sampledwarps/cycle, NOT%/time/occupancy. Similar
+instrumented1.418ms means do NOT waive uninstrumentedP95 failures. Register/
+source-PC causality still missing; next inspect retained pipelines, no unchanged
+capture. Archivec0868bb0/local45.27MBtrace8b4d3cca. Nsight terminates target:
+no finalRHI cleanup/frameacceptance. Shared6GiBjob extraction preserves exactC#;
+clocks/counters/security unchanged. Do not reopen browser tabs for profiling.
+
 Dead local-source cleanup02eb36aaa: ../../docs/local-shadow-live-code-2026-11-11.md.
 20Naga/24focused testsPASS;680dead source bytes removed, not a claimed GPUgain.
 Actual25536 all48RGBAexact/183released but method2pose1P95+7.14% and2.5pose0

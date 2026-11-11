@@ -12,11 +12,14 @@ import { createHeadlessLocalTextures } from './helpers/headless-local-textures.m
 import { createRetainedPairLeaseHost } from './helpers/retained-pair-lease.mjs';
 import { createRetainedResourceBudget } from './helpers/retained-resource-budget.mjs';
 import { createLabCharacterRhiInput } from './helpers/lab-character-rhi-input.mjs';
+import { profilePassLabels } from './helpers/profile-pass-labels.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const sequence = ['reference', 'candidate', 'candidate', 'reference', 'reference', 'candidate'];
 assert.ok(process.env.AIR_LOCAL_SHADOW_ALL_METHODS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_ALL_METHODS));
-const allMethods=process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
+assert.ok(process.env.AIR_LOCAL_SHADOW_PROFILE===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PROFILE));
+const profileRun=process.env.AIR_LOCAL_SHADOW_PROFILE==='1';
+const allMethods=profileRun||process.env.AIR_LOCAL_SHADOW_ALL_METHODS==='1';
 const cases = (allMethods?[3,0,2,2.5]:[3]).flatMap(mode => [0, 1].map(pose => ({ mode, pose })));
 
 async function run(dawn, output, root) {
@@ -33,7 +36,7 @@ async function run(dawn, output, root) {
     'tools/helpers/headless-local-textures.mjs', 'tools/helpers/character-visibility-reference.mjs'])
     await save('source-' + path.replaceAll('/', '__'), await readFile(new URL('../' + path, import.meta.url)));
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
-  await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
+  await withDawnRuntime(api.create(['backend=d3d12',...(profileRun?['enable-dawn-features=use_user_defined_labels_in_backend']:[])]), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
     assert.ok(adapter && !adapter.info.isFallbackAdapter);
     const budget = createRetainedResourceBudget({ limitBytes: 2 * 1024 ** 3 });
@@ -42,6 +45,7 @@ async function run(dawn, output, root) {
     const counts = { buffers: 0, textures: 0, externalUploads: 0 };
     let rawDevice, device, descriptor, lease, cache, host, closing = false, failure;
     let physicalRequests = 0, borrowedReturns = 0, submitted = 0, activeFlags = null;
+    let profileRole='preparation';
     const port = { getPreferredCanvasFormat: () => 'rgba8unorm', async requestAdapter() {
       return { features: adapter.features, limits: adapter.limits, info: adapter.info, async requestDevice(desc) {
         assert.equal(desc.requiredLimits?.maxStorageBuffersPerShaderStage ?? 8, 8);
@@ -57,6 +61,8 @@ async function run(dawn, output, root) {
         } });
         device = new Proxy(rawDevice, { get(d, key) {
           if (key === 'queue') return queue;
+          if (key === 'createCommandEncoder' && profileRun)
+            return descriptor=>profilePassLabels(d.createCommandEncoder(descriptor),profileRole);
           if (key === 'createShaderModule') return desc => {
             const hash = sha(desc.code);
             if (!moduleHashes.has(hash)) {
@@ -94,6 +100,7 @@ async function run(dawn, output, root) {
       assert.equal(samples.length, submitted);
     };
     async function draw(owner, { mode = 3, pose = 0, actor = true, shadow = true, view = fixture.view } = {}) {
+      profileRole=owner.name;
       const frame = { ...fixture.frame, shadowMethod: mode, renderWidth: view.resolutionWidth, renderHeight: view.resolutionHeight };
       const packet = { ...fixture.packet, characterShadowBvh: shadow ? fixture.poses[pose].packet : null };
       const before = { ...counts }, start = performance.now();
@@ -167,6 +174,21 @@ async function run(dawn, output, root) {
       assert.ok(witness.actorPixels > 100); assert.ok(witness.shadowPixels > 0);
       await draw(owners[1]); await Promise.all(moduleWrites);
       assert.equal(cache.snapshot(device).pending,0,'Finish candidate warmup before paired timing');
+      if(profileRun){
+        const setting={mode:2,pose:1};
+        for(const owner of owners){await prepareSetting(owner,setting);for(let i=0;i<12;i++)await draw(owner,setting);}
+        await Promise.all(moduleWrites);
+        await save('profile-ready.json',{pid:process.pid,setting,scope:'Instrumented diagnostic only; no ordinary cost acceptance'});
+        const stop=performance.now()+20000,start=samples.length;
+        while(performance.now()<stop)for(const owner of owners)await draw(owner,setting);
+        const images=[];
+        for(const owner of owners){await draw(owner,setting);images.push(await capture(owner,'profile-'+owner.name));}
+        assert.ok(images[0].equals(images[1]),'Profile mode final image equality');
+        await save('profile-report.json',{diagnosticOnly:true,setting,frames:samples.length-start,modules,
+          methodStatuses:owners.map(owner=>({name:owner.name,status:owner.rhi.getLocalShadowStatus()})),
+          errors,warnings,scope:'Nsight target only; timing under instrumentation is not ordinary FPS or acceptance'});
+        return;
+      }
       for (const [index, name] of sequence.entries()) {
         const owner = owners.find(o => o.name === name), states = [];
         for (const [stateIndex, setting] of cases.entries()) {
