@@ -12,6 +12,18 @@ const candidate = api.createSpecularShadowQueryTransport(base);
 const files = candidate.files;
 const fn = (code, name) => h.builder.functionRange(code, name).text;
 const copy = value => JSON.parse(JSON.stringify(value));
+// Evaluate only the generated scalar policy subset, not a separate host-policy copy.
+const scalarBody = text => text.slice(text.indexOf('{') + 1, -1).replace(/(\d+)u\b/g, '$1')
+  .replace(/0\.001/g, 'Math.fround(0.001)').replace(/\b[ui]32\(/g, 'Math.trunc(');
+function scalarPolicy(u) {
+  const local = files['specular-lighting.wgsl'];
+  const capsuleCount = new Function('u', scalarBody(fn(local, 'characterCapsuleCount'))).bind(null, u);
+  const triCount = new Function('u', scalarBody(fn(local, 'characterTriCount'))).bind(null, u);
+  const fallback = new Function('u', 'characterCapsuleCount', 'characterTriCount',
+    scalarBody(fn(local, 'useCharacterShadowFallback'))).bind(null, u, capsuleCount, triCount);
+  return new Function('u', 'characterCapsuleCount', 'useCharacterShadowFallback',
+    scalarBody(fn(local, 'specularLineQueriesNeeded'))).bind(null, u, capsuleCount, fallback);
+}
 
 const validator=process.env.AIR_WGSL_VALIDATOR;
 test('Naga validates all seven generated candidate modules', {skip:!validator||!existsSync(validator)},()=>{
@@ -155,13 +167,13 @@ test('planner only records the selected lane; one shared tail evaluates after ei
 
 test('actual generated emitter helper follows exact global/reflection/intensity thresholds and empty slot indexing', () => {
   const text = fn(files['specular-lighting.wgsl'], 'specularShadowEmitterCount');
-  // Evaluate this small scalar WGSL subset as JS, retaining the packed-f32 intensity threshold.
-  const body = text.slice(text.indexOf('{') + 1, -1).replace(/(\d+)u\b/g, '$1')
-    .replace(/0\.001/g, 'Math.fround(0.001)').replace(/u32\(/g, 'Math.trunc(');
-  const evaluate = new Function('u', 'lineLightCount', body);
-  const count = (lines, intensity, global = 1, reflection = 1) => evaluate({
-    flags0: { y: global }, flags1: { z: reflection }, playerLightPosIntensity: { w: intensity },
-  }, () => lines);
+  const evaluate = new Function('u', 'lineLightCount', 'specularLineQueriesNeeded', 'select', scalarBody(text));
+  const count = (lines, intensity, global = 1, reflection = 1, mode = 0, capsules = 0, tris = 0, radius = 0) => {
+    const u = { flags0: { y: global, z: mode }, flags1: { z: reflection },
+      playerLightPosIntensity: { w: intensity }, labMaterialParams: { z: capsules },
+      characterParams: { x: tris }, characterShadow: { w: radius } };
+    return evaluate(u, () => lines, scalarPolicy(u), (a, b, condition) => condition ? b : a);
+  };
   const threshold = Math.fround(0.001);
   assert.equal(count(0, threshold), 0);
   assert.equal(count(0, Math.fround(threshold + 1e-9)), 1);
@@ -172,10 +184,48 @@ test('actual generated emitter helper follows exact global/reflection/intensity 
     assert.equal(count(lines, 10, 0.4999), 0);
     assert.equal(count(lines, 10, 1, 0.4999), 0);
     assert.equal(count(lines, 10, 0.5, 0.5), 1 + lines);
+    for (const mode of [0, 0.5, 1.5, 2.4999998, 2.5]) {
+      assert.equal(count(lines, 0, 1, 1, mode), 1 + lines);
+    }
+    for (const mode of [2.5000002, 2.7499998, 2.75, 2.7500002, 3]) {
+      assert.equal(count(lines, 0, 1, 1, mode), 0);
+      assert.equal(count(lines, threshold, 1, 1, mode), 0);
+      assert.equal(count(lines, 10, 1, 1, mode), 1);
+      assert.equal(count(lines, 0, 1, 1, mode, -0.5), 0);
+      assert.equal(count(lines, 0, 1, 1, mode, -0.5000001), 1 + lines); // BVH.
+      assert.equal(count(lines, 0, 1, 1, mode, 0.4999999), 0);
+      assert.equal(count(lines, 0, 1, 1, mode, 0.5), 1 + lines); // Capsule rounding.
+      assert.equal(count(lines, 0, 1, 1, mode, 0, 0, 1e-6), 1 + lines); // Fallback.
+      assert.equal(count(lines, 0, 1, 1, mode, 0, 1, 1), 0); // Triangles suppress fallback.
+      assert.equal(count(lines, 0, 1, 1, mode, 0, 1, 0), 0);
+    }
+  }
+  const transitions = [
+    [3, 0, 0, 0, 0], [2.5, 0, 0, 0, 9], [2.75, -1, 0, 0, 9],
+    [2.75, 0, 0, 0, 0], [3, 1, 0, 0, 9], [3, 0, 0, 1, 9], [3, 0, 1, 1, 0],
+  ];
+  for (const [mode, capsules, tris, radius, expected] of transitions) {
+    assert.equal(count(8, 0, 1, 1, mode, capsules, tris, radius), expected);
   }
 });
 
 test('ownership initializes only consumed scratch, packs exact numeric masks, and checks actual completion', () => {
+  const cached = fn(files['specular-lighting.wgsl'], 'specularCachedBlocked');
+  assert.ok(cached.indexOf('!specularLineQueriesNeeded()') < cached.indexOf('let mask ='));
+  const evaluateCached = new Function('sample', 'specularCachedEmitter', 'specularLineQueriesNeeded',
+    'specularStageRecords', 'specularCachedRecord', scalarBody(cached));
+  const unreadable = new Proxy([], { get() { throw Error('mask read'); } });
+  assert.equal(evaluateCached(0, 1, () => false, unreadable, 0), false);
+  assert.throws(() => evaluateCached(0, 0, () => false, unreadable, 0), /mask read/); // Headlamp never skips.
+  assert.throws(() => evaluateCached(0, 1, () => true, unreadable, 0), /mask read/);
+  const records = [{ blockedMasks: Array(9).fill(31) }];
+  for (const needed of [true, false, true, false]) {
+    for (let emitter = 1; emitter <= 8; emitter++) {
+      for (let sample = 0; sample < 5; sample++) {
+        assert.equal(evaluateCached(sample, emitter, () => needed, records, 0), needed);
+      }
+    }
+  }
   const prep = fn(files['specular-prepare.wgsl'], 'specularMain');
   assert.match(prep, /\.pad = 0.0/);
   assert.doesNotMatch(prep, /blockedMasks|queryLanes/);
@@ -213,10 +263,28 @@ test('water, repeat transform, layout/source drift and invalid options reject', 
   const staticGraph = api.createSpecularShadowQueryTransport(base, { activeEmitters: false });
   assert.match(staticGraph.files['specular-lighting.wgsl'], /fn specularShadowEmitterCount\(\) -> u32 \{\s*return 9u;/);
   for (const [before, after] of [['let sampleCount = 4;', 'let sampleCount = 3;'],
-    ['let pLight = pDiff', 'let pLight = 2.0 * pDiff'], ['leaf.useApprox > 0.5', 'leaf.useApprox > 0.7']]) {
+    ['let pLight = pDiff', 'let pLight = 2.0 * pDiff'], ['leaf.useApprox > 0.5', 'leaf.useApprox > 0.7'],
+    ['i32(u.labMaterialParams.z + 0.5)', 'i32(u.labMaterialParams.z + 0.7)'],
+    ['i32(u.characterParams.x + 0.5)', 'i32(u.characterParams.x + 0.7)'],
+    ['characterTriCount() <= 0 && u.characterShadow.w > 0.0', 'u.characterShadow.w > 0.0'],
+    ['return characterShadowHitDistance(ro, rd, maxDist) > 0.0;', 'return true;'],
+    ['if (!useCharacterShadowFallback())', 'if (false)']]) {
     const bad = copy(base);
     bad.files['specular-lighting.wgsl'] = bad.files['specular-lighting.wgsl'].replace(before, after);
     assert.throws(() => api.createSpecularShadowQueryTransport(bad), /drift/);
+  }
+  for (const [factory, before, after] of [
+    ['createRayHeaderWGSL', 'i32(u.labMaterialParams.z + 0.5)', 'i32(u.labMaterialParams.z + 0.7)'],
+    ['createRayHeaderWGSL', 'i32(u.characterParams.x + 0.5)', 'i32(u.characterParams.x + 0.7)'],
+    ['createRayCharacterWGSL', 'characterTriCount() <= 0 && u.characterShadow.w > 0.0', 'u.characterShadow.w > 0.0'],
+  ]) {
+    const original = h.ray[factory];
+    try {
+      h.ray[factory] = (...args) => original(...args).replace(before, after);
+      assert.throws(() => api.createSpecularShadowQueryTransport(base), /source drift/);
+    } finally {
+      h.ray[factory] = original;
+    }
   }
   for (const target of ['leaf', 'record']) {
     const bad = copy(base), file = 'specular-lighting.wgsl';

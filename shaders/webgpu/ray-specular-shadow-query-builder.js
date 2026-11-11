@@ -39,8 +39,57 @@
     const source = graph.files['specular-lighting.wgsl'];
     const lineLighting = source.includes('fn lineLightIrradiance('), emitters = lineLighting ? 9 : 1;
     const canonical = ray.createRayShadowLocalWGSL() + ray.createRayLineLightShadingWGSL(lineLighting)
-      + ray.createRayShadingWGSL();
+      + ray.createRayShadingWGSL() + ray.createRayHeaderWGSL(32) + ray.createRayCharacterWGSL();
     const normalize = text => text.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, '');
+    // This proof must fail closed if canonical character absence ever changes.
+    const absencePolicies = [
+      'fn characterCapsuleCount() -> i32 { return i32(u.labMaterialParams.z + 0.5); }',
+      'fn characterTriCount() -> i32 { return i32(u.characterParams.x + 0.5); }',
+      `fn useCharacterShadowFallback() -> bool {
+  return characterCapsuleCount() <= 0 && characterTriCount() <= 0 && u.characterShadow.w > 0.0;
+}`,
+      `fn characterShadowBlocked(ro: vec3f, rd: vec3f, maxDist: f32) -> bool {
+  if (u.labMaterialParams.z < -0.5) {
+    return characterBvhQuery(ro, rd, maxDist, i32(-u.labMaterialParams.z), i32(u.labMaterialParams.w), true) > 0.0;
+  }
+  return characterShadowHitDistance(ro, rd, maxDist) > 0.0;
+}`,
+      `fn characterShadowHitDistance(ro: vec3f, rd: vec3f, maxDist: f32) -> f32 {
+  if (u.labMaterialParams.z < -0.5) {
+    return characterBvhHit(ro, rd, maxDist, i32(-u.labMaterialParams.z), i32(u.labMaterialParams.w));
+  }
+  let capsuleCount = characterCapsuleCount();
+  if (capsuleCount > 0) {
+    var best = -1.0;
+    for (var i = 0; i < capsuleCount; i = i + 1) {
+      let t = intersectCapsule(ro, rd, charCapsuleA(i), charCapsuleB(i), charCapsuleRadius(i));
+      if (t > 0.0 && t < maxDist && (best < 0.0 || t < best)) {
+        best = t;
+      }
+    }
+    return best;
+  }
+  if (!useCharacterShadowFallback()) {
+    return -1.0;
+  }
+  let radius = u.characterShadow.w;
+  let up = characterShadowUpDir();
+  let halfSegment = radius * 3.0;
+  let a = u.characterShadow.xyz - up * halfSegment;
+  let b = u.characterShadow.xyz + up * halfSegment;
+  let t = intersectCapsule(ro, rd, a, b, radius);
+  if (t > 0.0 && t < maxDist) {
+    return t;
+  }
+  return -1.0;
+}`];
+    if (lineLighting) for (const expected of absencePolicies) {
+      const name = expected.match(/^fn (\w+)/)[1];
+      if (normalize(range(canonical, name).text) !== normalize(expected)
+        || normalize(range(source, name).text) !== normalize(expected)) {
+        throw Error(`Specular shadow query source drift: ${name}`);
+      }
+    }
     const policies = ['headlampShadow', 'headlampShadowBlocked', 'headlampSphereVisibilityAnalytic',
       'headlampBoxVisibilityAnalytic', 'shadowRayOrigin', 'headlampSpotFactor',
       ...(lineLighting ? ['characterBlocksLineLight', 'characterLineLightVisibilityAnalytic',
@@ -99,9 +148,14 @@
     const files = Object.fromEntries(Object.entries(graph.files).map(([file, code]) =>
       [file, once(code, oldStruct, builder.declaration('SpecularCompactPixel', fields))]));
     const countHelper = `
+${lineLighting ? `fn specularLineQueriesNeeded() -> bool {
+  return !(u.flags0.z > 2.5 && !(u.labMaterialParams.z < -0.5)
+    && !(characterCapsuleCount() > 0) && !useCharacterShadowFallback());
+}
+` : ''}
 fn specularShadowEmitterCount() -> u32 {
 ${activeEmitters ? `  if (u.flags0.y < 0.5 || u.flags1.z < 0.5) { return 0u; }
-  let count = ${lineLighting ? 'u32(lineLightCount())' : '0u'};
+  let count = ${lineLighting ? 'select(0u, u32(lineLightCount()), specularLineQueriesNeeded())' : '0u'};
   if (count == 0u && u.playerLightPosIntensity.w <= 0.001) { return 0u; }
   return 1u + count;` : `  return ${emitters}u;`}
 }
@@ -260,7 +314,7 @@ var<private> specularCachedRecord:u32;
 var<private> specularCachedEmitter:u32;
 var<private> specularCachedSample:u32;
 fn specularCachedBlocked(sample:u32)->bool {
-  let mask = u32(specularStageRecords[specularCachedRecord].blockedMasks[specularCachedEmitter]);
+${lineLighting ? '  if (specularCachedEmitter > 0u && !specularLineQueriesNeeded()) { return false; }\n' : ''}  let mask = u32(specularStageRecords[specularCachedRecord].blockedMasks[specularCachedEmitter]);
   return (mask & (1u << sample)) != 0u;
 }
 `;
