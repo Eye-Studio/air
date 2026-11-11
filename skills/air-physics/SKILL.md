@@ -229,3 +229,10 @@ large sphere radii separately: a fractional CCD tolerance is not a universal
 millimeter budget. Record collider construction separately from steady step cost.
 Cover floor/underside/wall/ceiling, body ordering, high speed, seams, translated
 worlds, variable dt, cleanup and feature-off identity.
+## Rocket Idle Lifecycle Audit
+
+`../../docs/rocket-query-write-ownership-2026-11-11.md` records source-only reuse
+conditions: ensureSim requires fingerprint/rebase change; terrain uses identity/
+revision, not vertex scans. Rocket starts paused and creates pad world once.
+Per-frame authored profile fingerprints remain. This does not measure CPU cost
+or qualify contacts; never claim an idle rebuild from ensureSim calls alone.

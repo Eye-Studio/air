@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Query Write Ownership Verified, Performance Rejected
+
+PROGRESS. docs/rocket-query-write-ownership-2026-11-11.md. Isolatedcandidate
+40fbe4cbb removes fullrecord/sample clears, layout/equations/order unchanged.
+Ohm generated-flow poison review14testsPASS, testscommitted4825e00aa; closed.
+ActualNaN scratch15,728,640B,10transitions/3views: unlitRGBAexact, repeated8line
+state stable, noGPUerrors; not fullcanonicalv4litline parity. Owner23872 terminal0
+207.572s. Same-device ABBAAB6states84samples/variant nowmeasured: groundlit
+median1.076923/P951.076087, skylit1.113636/1.181818, skyidleP951.090909 FAIL5%.
+Other3statesPASS, allstateimagesEXACT, zero measuredresourcechurn. Owner17268
+terminal0 358.099s,7leases/device1/cache23entries91hits. No unchangedretry/activation.
+Root QA283b8a8d9 adds boundedatcreationpoison;9f61c0129 adds schema2camera-paired.
+Newpure verifier/tests and parent-CAS1.50MBarchive retain allrawdata/source hashes.
+Root55focusedPASS, candidate14PASS; no fullproduct/native build claim.
+Bohr source-only physicsaudit found no steadyidle world/terrain rebuild proof;
+Rocket smallprofilefingerprint work remains, no measuredCPUcause. Workerclosed.
+NEXT inactive queryreceiver/dispatch work and sharedSpecularsplits; actualuser
+settings/browser3FPS stillOPEN. No ownedGPUjobs remain. Public/LAN99f5e4efb
+unchanged; QA-only research must not triggeranother runtime deployment.
+
 ## Actual Rocket Dual-Point Workload
 
 PROGRESS. docs/rocket-camera-residency-2026-11-11.md. Authored camera demand

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Poison/paired evidence: ../../docs/rocket-query-write-ownership-2026-11-11.md.
+Fill actual scratch atcreation with0x7fc00000 only in isolatedQA; retain descriptor
+and distinguish output conformance from numeric/no-load proof. Schema2 requires
+all6view/light states, actualposes/source readiness, ABBAAB84samples/state/variant,
+same-device logs and all-state5% gate. Sky need not change withheadlamp; require
+aggregate realwitness, not fabricated pixels. Old schema1 verification unchanged.
+
 Actual dual-point Rocket: ../../docs/rocket-camera-residency-2026-11-11.md.
 Separate ordinary-v4 and query-candidate verifiers; full point sample hashes,
 64word input, actual bank/core readiness and lossless readbacks qualify workload.

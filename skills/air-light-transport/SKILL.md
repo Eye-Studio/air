@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Query write ownership: ../../docs/rocket-query-write-ownership-2026-11-11.md.
+Isolated40fbe4cbb removes full-record/sample clears; producer/reducer own all
+consumed values. Generated poison tests and actual NaN scratch preserve output.
+Do not infer no machine reads of stale dead fields. Same-device6state ABBAAB
+stillFAILS5% in litground/sky and idleSky; defaultOFF, no promotion/unchangedretry.
+Next inactive receiver/dispatch work and Specular splits, not another blindclear.
+
 Dual-point compilation: ../../docs/rocket-camera-residency-2026-11-11.md.
 Actual authored pad residency producesv4. Baseline DirectLighting142.229s,
 SpecularLighting150.797s andSpecularSolarLighting67.555s pipeline operations.

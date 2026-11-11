@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Local query write ownership: isolated40fbe4cbb shader producer/reducer writes,
+`tools/rocket-camera-paired-evidence.mjs` six-state ABBAAB; actual poison and
+paired captures in `docs/rocket-query-write-ownership-2026-11-11.md`. CPU lifecycle
+audit is source-only. Both performance rejections stay explicit; no activation.
+
 Dual-point Rocket reproduction: `tools/helpers/rocket-camera-relief-fixture.mjs`
 and `tools/rocket-rhi-frame-gpu.mjs` opt-in camera residency; separate baseline/
 candidate admission in `tools/rocket-camera-residency-evidence.mjs` and actual

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "bytes": 1499335,
+  "sha256": "3052dc41fcb2d67be8d73660943407fce34f5f87031dc30c4d9d9e4445688a45",
+  "parent": {
+    "path": "docs/evidence/rocket-camera-residency-20261111/captures-v2.json.gz",
+    "sha256": "7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c"
+  },
+  "cases": {
+    "poison": 60,
+    "paired": 109
+  },
+  "sources": 169,
+  "newBlobs": 54
+}
