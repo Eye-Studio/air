@@ -250,6 +250,7 @@
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
+    const { specularLocalShadowQueries = false } = options;
     if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
@@ -291,7 +292,12 @@
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
-    const specularStages = getSpecularTransportStages({primaryWater});
+    if(typeof specularLocalShadowQueries!=='boolean'||specularLocalShadowQueries&&primaryWater)
+      throw TypeError('Local Specular queries require a boolean and dry topology');
+    const specularQueryBuilder=window.EngineSpecularShadowQueryBuilder;
+    if(specularLocalShadowQueries&&!specularQueryBuilder)throw Error('Specular query builder required');
+    const specularStages = specularLocalShadowQueries ? specularQueryBuilder.getStageCatalog()
+      : getSpecularTransportStages({primaryWater});
     // Without primary water/ring hits, specular never consumes the glass output.
     const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER.filter(id => primaryTransmission || id !== 'glass');
     // Match native: a world's base image already contains its atmosphere.
@@ -372,13 +378,15 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      const graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false,
         pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
           && primaryWater === false && bank.cloudTransport === false });
+      if(id==='specular'&&specularLocalShadowQueries)
+        graph=specularQueryBuilder.createSpecularShadowQueryTransport(graph,{activeEmitters:true});
       if (Object.keys(graph.files).join() !== transports[id].stages.map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -1056,8 +1064,26 @@
       },
       createSpecularTransportResources(targetWidth, targetHeight) {
         if (!transportGraphs.specular || !pipelines.specular) throw new Error('Specular transport pipelines not ready');
+        const graph=transportGraphs.specular;
+        const stages=specularLocalShadowQueries?specularQueryBuilder.executionStages(graph):specularStages;
+        const optionalStageIds=specularLocalShadowQueries?['specularShadowQuery','specularShadowReduce']:[];
+        const emitterByStage=[];let emitter=-1;
+        if(specularLocalShadowQueries)for(const stage of stages){
+          if(stage.id==='specularShadowQuery')emitter++;
+          emitterByStage.push(optionalStageIds.includes(stage.id)?emitter:null);
+        }
         return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
-          stages: specularStages, label: 'specular',
+          stages, label: 'specular', optionalStageIds,
+          ...(specularLocalShadowQueries?{resolveDispatchMask(demand){
+            if(!demand||!['headlamp','lines','shadows','reflectionShadows'].every(k=>Number.isFinite(demand[k])))
+              throw TypeError('Packed Specular shadow demand required');
+            if(!Number.isInteger(demand.lines)||demand.lines<0||demand.lines>8)
+              throw RangeError('Packed Specular line count');
+            const count=demand.shadows<.5||demand.reflectionShadows<.5?0
+              :demand.lines===0&&!(demand.headlamp>Math.fround(.001))?0:1+demand.lines;
+            if(count>graph.manifest.shadowQueries.emitters)throw Error('Specular emitter capability exceeded');
+            return emitterByStage.map(index=>index===null||index<count);
+          }}:{}),
           recordStride: transportGraphs.specular.manifest.bytesPerPixel, targetWidth, targetHeight });
       },
       createGlossyTransportResources(targetWidth, targetHeight) {

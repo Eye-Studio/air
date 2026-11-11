@@ -22,7 +22,8 @@
   }
 
   function createWebGPUTransport({ device, layouts, recordStride, targetWidth, targetHeight, stages, label,
-    preferredTileEdge = preferredTileEdgeRequested(recordStride) }) {
+    preferredTileEdge = preferredTileEdgeRequested(recordStride),optionalStageIds=[],resolveDispatchMask }) {
+    if(resolveDispatchMask!==undefined&&typeof resolveDispatchMask!=='function')throw TypeError('Transport dispatch mask resolver');
     const maxDepth = device.limits?.maxComputeWorkgroupsPerDimension ?? 65535;
     if (!Array.isArray(stages) || !stages.length) throw new Error('Transport stages required');
     const schedule = stages.map(stage => {
@@ -32,6 +33,12 @@
       }
       return Object.freeze({ id: stage.id, readonly: stage.readonly, depth });
     });
+    if(!Array.isArray(optionalStageIds))throw TypeError('Transport optional stages');
+    const optionalIds=new Set();
+    for(const id of optionalStageIds){
+      if(typeof id!=='string'||optionalIds.has(id)||!schedule.some(stage=>stage.id===id))throw TypeError('Unique known optional stages required');
+      optionalIds.add(id);
+    }
     const api = window.EngineGlassTransportPlan;
     const base = api.selectTilePlan({ viewWidth: targetWidth, viewHeight: targetHeight, recordStride, limits: device.limits, preferredTileEdge });
     const scratch = device.createBuffer({ label: `${label}-tile-scratch`, size: base.scratchBytes, usage: GPUBufferUsage.STORAGE });
@@ -69,6 +76,16 @@
       encode(encoder, pipelines, scene, effects, width, height, slot, options = {}) {
         if (disposed) throw new Error(`${label} resources disposed`);
         if (!Number.isSafeInteger(slot) || slot < 0) throw new Error(`Invalid ${label} view slot`);
+        let mask=null;
+        if(resolveDispatchMask){
+          const proposed=resolveDispatchMask(options.dispatchDemand);
+          if(!Array.isArray(proposed)||proposed.length!==schedule.length)throw TypeError('Complete transport dispatch mask required');
+          mask=Array.from({length:schedule.length},(_,index)=>{
+            if(!Object.prototype.hasOwnProperty.call(proposed,index)||typeof proposed[index]!=='boolean'
+              ||!proposed[index]&&!optionalIds.has(schedule[index].id))throw TypeError('Only optional stages may be masked');
+            return proposed[index];
+          });
+        }
         const view = snapshot(slot, width, height);
         if (options.prepareIndirect !== undefined && typeof options.prepareIndirect !== 'function') throw TypeError('Transport indirect preparation must be a function');
         let admission = null;
@@ -87,7 +104,8 @@
         let boundOffset;
         try {
         groupedPass = profileStages ? null : encoder.beginComputePass({ label: `${label}-tiled-light-transport` });
-        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const stage of schedule) {
+        for (const [tileIndex, tile] of view.plan.tiles.entries()) for (const [stageIndex,stage] of schedule.entries()) {
+          if(mask&&!mask[stageIndex])continue;
           // Split only diagnostics, retaining tile-major dependencies and scratch reuse.
           const pass = groupedPass ?? encoder.beginComputePass({ label: `${label}-stage-${stage.id}` });
           if (!groupedPass) {
