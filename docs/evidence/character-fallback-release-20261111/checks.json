@@ -1,0 +1,31 @@
+{
+  "tests": {
+    "total": 3631,
+    "pass": 3574,
+    "skip": 57,
+    "fail": 0
+  },
+  "build": {
+    "passed": true,
+    "seconds": 151.5,
+    "precommitValidationOnly": true
+  },
+  "nativeRun": false,
+  "ordinaryBrowserRun": false,
+  "logs": {
+    "tests.log.gz": {
+      "bytes": 114632,
+      "sha256": "fa783fdc1e34718aacdd220aaf11fe34edfc8acd78f430c9380e05ecd00ba807"
+    },
+    "build.log.gz": {
+      "bytes": 1499,
+      "sha256": "7a40c75f78ad3d3b04c7fa75df3de1a07bb0c0818f612d74f753b2cd3b819364"
+    },
+    "initial-mock-failure.log.gz": {
+      "bytes": 115347,
+      "sha256": "5e27650501371b22b610d036e62a2d688818c6faf3e88a9f20f46448ea92828c"
+    }
+  },
+  "executedCharacterPassSha256": "91c245bc580599d0b5fd12d5c751309d0231e1baee2e92dc5cb75a36a1ccd4cc",
+  "exactExecutedSourceMatch": true
+}

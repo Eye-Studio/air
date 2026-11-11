@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Character fallback textures: rhi/character-pass.js retains/disposes its owned
+scene/focus textures, preserves borrowed views and reuses fallback allocations.
+docs/character-fallback-owner-release-2026-11-11.md owns verification/delivery
+limits; this is not the Rocket3FPS fix or query-graph promotion.
+
 Rocket earlypreview: app shouldUseProgressiveCore, existing specialized/adaptive
 RHI. Pairpreference rejected beforepublication. Implementation, actualGPU scope,
 selectedchecks and public/LAN receipts: docs/rocket-preview-release-2026-11-11.md.

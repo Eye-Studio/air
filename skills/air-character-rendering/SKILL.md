@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Fallback ownership: ../../docs/character-fallback-owner-release-2026-11-11.md.
+Character pass owns/reuses its two dummy textures through binding replacement,
+destroys only owned textures on disposal. Real two-owner4x8B leak was verified
+and removed; not a severeFPS fix or shadow-query activation. Respect borrowed
+resource lifetime and keep GPUTexture.destroy in test mocks.
+
 Per-view actor demand: ../../docs/forest-view-demand-2026-11-09.md. Resolve
 once before drawView and reuse exact state after; culling requires no active
 projected shadows. Unknown visibility stays admitted, history notifications
