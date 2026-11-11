@@ -64,3 +64,50 @@ all metrics from raw timings/HDR/RGBA, not report acceptance booleans.
 AIR_PIPELINE_TIMING=1 additionally records actual compilation API wall intervals;
 do not interpret them as isolated compiler CPU or a cold-cache experiment.
 Ten owner/statistics/timeline tests passed before this run.
+
+## Result: Not Admitted
+
+Owner12964/session58744 TERMINAL0,406885.672ms, no deadline or GPU errors.
+Independent verifier matched both generated sources to captured factory inputs,
+all12 private HDR pairs were byte-exact, all cohort final/first images matched,
+and all12 delivered views were exact. No quality reduction demonstrated here.
+Critical Sun0horizon median88.801280->87.490560ms is only~1.5% improvement.
+Five states NOT accepted: view-horizon (warmmax1.109375, role spreads1.1361/
+1.1012), view-sky(warmmax1.0560), Sun0sky(canonicalspread1.1416), Sun-5ground
+(P951.0682), Sun-5horizon(warmmax1.1208). Do not waive them as noise or retry
+this unchanged candidate; it does not remove the dominant horizon cost.
+
+Archive443673B SHA-256
+`ad91c891b1df10fae4617621747f0416edb350ec8211650eb8396ab406beba4d`
+in docs/evidence/atmosphere-quadrature-reuse-20261111 retains raw inputs,
+sources, timings, HDR/RGBA and API timeline through pinned CAS parents.
+Five post-run archive/owner/timeline tests PASS; archive test recomputes cost
+gates and HDR rather than trusting a passed boolean. Candidate remains OFF;
+no production deployment or native GPU acceptance from this trial.
+
+## Startup Attribution
+
+API timeline plus actual stdout leaf names identifies these exact shared WGSL
+modules (point-pair-v3-v4, maxSpheres32, dry clear world, local-line capability):
+
+| Leaf | WGSL Bytes | Observed API Wall Time | SHA-256 Prefix |
+| --- | ---: | ---: | --- |
+| directLighting | 83770 | 96617ms | 2ed0bde53b501c17 |
+| specularLighting | 81792 | 102689ms | 8a37de050cf6020e |
+| specularSolarLighting | 90273 | 37554ms | ffe2879acc1a0128 |
+
+Independent CPU regeneration via manifest.buildDirectTransportWGSL and
+buildSpecularTransportWGSL reproduced ALL10 stage file hashes and byte lengths.
+These are distinct required stages, NOT redundant variants to delete blindly.
+The frozen scene's player lamp was0; the local-light capability is still part
+of the compiled scene family. A future demand split must preserve later lamp/
+emitter activation, base material/ambient output and cross-platform contracts.
+
+tileMaxMain started145ms after specularLighting and completed24ms after it;
+tileNeighborMaxMain started0.87ms after specularSolarLighting and completed
+0.006ms after it. Their long waits overlap the transport jobs. Together with
+isolated21/19ms tile compiles, this supports shared scheduling/queue contention,
+not tiny tile-source complexity. API wall time still does not isolate driver CPU.
+Next target these heavy local/solar lighting leaves, not more post-tile or
+quadrature-only qualification variants. Ordinary browser NVIDIA startup remains
+OPEN; no Chrome tab was modified in this capture.

@@ -11,9 +11,18 @@ Current next work: candidatec42d1382e in
 Reuse12sample potentials for upperreserve and ledger; explicit build option,
 default unchanged, no fewer samples/terrainqueries/bindings. traceBody=true
 retains old unclipped reserve after review caught that edge.5tests/Naga dry+wet
-PASS, NO GPU yet. Compare against delivered BUDGETED canonical, not old330ms.
-See atmosphere-quadrature-reuse-2026-11-11.md. Both Codex workers CLOSED;
-no owned jobs remain. Cursor breaker still CLOSED.
+PASS. Compare against delivered BUDGETED canonical, not old330ms.
+See atmosphere-quadrature-reuse-2026-11-11.md. Both Codex workers CLOSED.
+GPU session58744 TERMINAL0/owner12964/406.886s, output
+`.air-agents/rocket-quadrature-reuse-rhi-gpu-20261111`, candidatec42d1382e.
+Schema3 gates frozen in7082ffa53;10preflight/5postrun tests PASS. AllHDR/RGBA
+exact, but5statesFAILwarmmax/spread/P95. Horizon88.80->87.49ms only~1.5%; NOT
+admitted, no deploy/retry. Archive443673B/ad91c891. No owned jobs remain.
+AIR_PIPELINE_TIMING+source regeneration identifies directLighting96.6s,
+specularLighting102.7s and specularSolarLighting37.6s. Distinct required leaves,
+not duplicate variants; tiny tile waits overlap them. Next split these actual
+heavy source closures/demand correctly, not post-tile or quadrature variants.
+Canonical is old BUDGETED WGSL, not unbudgeted330ms baseline. Cursor CLOSED.
 Coordinator added QA AIR_PIPELINE_TIMING to record actual module/pipeline API
 start/end rather than stage-label deltas;2mocktestsPASS, fullRHI use OPEN.
 Standalone post tile owner29404 TERMINAL0/657ms: canonical~21/19ms compile,

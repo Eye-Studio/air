@@ -9,8 +9,12 @@ Quadrature reuse candidate: `../../docs/atmosphere-quadrature-reuse-2026-11-11.m
 Explicit option only; default historical source remains exact. Reuse12 finite
 segment potentials/eligibility without fewer steps/terrain queries. Preserve
 traceBody=true's historical UNCLIPPED reserve separately; cached clipped reserve
-is not equivalent.5CPU tests and dry/wet Naga PASS, GPU cost/images unqualified.
-Compare to delivered budgeted baseline; register spilling is an open risk.
+is not equivalent.5CPU tests and dry/wet Naga PASS. Actual owner12964 allHDR/RGBA
+exact but5schema3cost/comparability gatesFAIL; OFF/no unchanged retry.
+Horizon88.80->87.49ms is not the solution. Source/API attribution now identifies
+directLighting96.6s, specularLighting102.7s, specularSolarLighting37.6s startup
+waits; these are distinct required leaves, not duplicate variants. Preserve
+later local-lamp demand and ambient/material output when splitting further.
 
 Budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
 Final12state ONE-RHI fullframeABBAAB median/P95<=1.05 PASS, allHDR/RGBAexact;
