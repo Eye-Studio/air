@@ -69,6 +69,8 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!atmospherePair||atmosphereBudget,'Atmosphere pair requires budget capture');
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR),'Strict atmosphere frame pair flag');
   const atmosphereFramePair=process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_QUADRATURE_REUSE===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_QUADRATURE_REUSE));
+  const reuseQuadrature=process.env.AIR_ATMOSPHERE_QUADRATURE_REUSE==='1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_SOLAR===undefined||['0','1'].includes(process.env.AIR_ROCKET_CAMERA_SOLAR),'Strict camera solar flag');
   const cameraSolar=process.env.AIR_ROCKET_CAMERA_SOLAR==='1';
   assert.ok(!cameraSolar||atmosphereFramePair,'Camera solar comparison requires complete-frame paired admission');
@@ -88,6 +90,8 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_SKY_ZERO_LONG===undefined||['0','1'].includes(process.env.AIR_ROCKET_SKY_ZERO_LONG),'Strict inclusive sky-zero protocol flag');
   const skyZeroLong=process.env.AIR_ROCKET_SKY_ZERO_LONG==='1';
   assert.ok(!skyZeroLong||skyZero,'Inclusive sky protocol requires isolated exact-zero source');
+  assert.ok(!reuseQuadrature||atmosphereFramePair&&!skyZero&&!cameraSolar&&!longFramePair,'Quadrature reuse must be isolated from other candidates');
+  const inclusiveFramePair=skyZeroLong||reuseQuadrature;
   assert.ok(!atmosphereFramePair||atmosphereBudget&&!atmospherePair,'Frame pairing excludes component timestamp fixture');
   assert.ok(!atmosphereBudget||sunSweep,'Bounded atmosphere requires complete near-ground solar attribution');
   assert.ok(!sunSweep||nearGround,'Sun attribution requires near-ground ordinary RHI');
@@ -139,7 +143,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair}):null;
+  const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -331,6 +335,7 @@ async function run(dawn,destination,sourceRoot,origin){
     if(specularLocalShadowQueries)assert.equal(typeof host.window.EngineSpecularShadowQueryBuilder?.createSpecularShadowQueryTransport,'function');
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
+    if(reuseQuadrature)await save('quadrature-builder.js',await readFile(join(root,'shaders/webgpu/ray-atmosphere-query-budget.js')));
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
       ...(sunSweep?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
@@ -367,6 +372,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
       ...(skyZero?{skyCameraZeroAdmission:true}:{}),
       ...(skyZeroLong?{skyCameraZeroLongFramePair:true}:{}),
+      ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
       ...(longFramePair?{cameraSolarLongFramePair:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
@@ -450,7 +456,7 @@ async function run(dawn,destination,sourceRoot,origin){
       const captureAtmosphereFramePair=async name=>{
         if(!atmosphereFramePair)return;
         const order=['canonical','candidate','candidate','canonical','canonical','candidate'],cohorts=[];
-        const warmFramesPerCohort=longFramePair||skyZeroLong?8:1,measuredFramesPerCohort=longFramePair||skyZeroLong?32:3;
+        const warmFramesPerCohort=longFramePair||inclusiveFramePair?8:1,measuredFramesPerCohort=longFramePair||inclusiveFramePair?32:3;
         const pair=solarQa??zeroQa??budgetQa;
         try{
           for(const [index,role]of order.entries()){
@@ -462,11 +468,11 @@ async function run(dawn,destination,sourceRoot,origin){
             cohorts.push({index,role,gpu:samples.slice(start),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1),
               ...(hdr?{hdr}:{})});
           }
-          if(skyZeroLong)for(const c of cohorts){
+          if(inclusiveFramePair)for(const c of cohorts){
             pair.selectFrameVariant(c.role);await awaitSamples();const qualityStart=samples.length;
             await draw(true,false);await awaitSamples();
             await capture('first-frame-pair-'+name+'-'+c.index+'-'+c.role);c.firstImage=images.at(-1);
-            c.firstHdr=await zeroQa.capture('first-solar-pair-'+name+'-'+c.index+'-'+c.role);
+            if(zeroQa)c.firstHdr=await zeroQa.capture('first-solar-pair-'+name+'-'+c.index+'-'+c.role);
             // Preserve the same four-phase coverage position between replays.
             for(let i=0;i<3;i++)await draw(true,false);
             await awaitSamples();c.firstQualityGpu=samples.slice(qualityStart);
@@ -485,19 +491,20 @@ async function run(dawn,destination,sourceRoot,origin){
                   candidate:await readFile(join(out,c.firstHdr.name+'.hdr.bin'))})});
             }
           }
-          await save('frame-pair-'+name+'.json',{schema:skyZeroLong?3:longFramePair?2:1,name,order,warmFramesPerCohort,
-            ...(longFramePair||skyZeroLong?{measuredFramesPerCohort}:{}),
-            ...(skyZeroLong?{transitionInclusive:true,firstQualityReplay:{framesPerCohort:4,
+          await save('frame-pair-'+name+'.json',{schema:inclusiveFramePair?3:longFramePair?2:1,name,order,warmFramesPerCohort,
+            ...(longFramePair||inclusiveFramePair?{measuredFramesPerCohort}:{}),
+            ...(inclusiveFramePair?{transitionInclusive:true,firstQualityReplay:{framesPerCohort:4,
               scope:'Separate untimed phase-matched first frame after pipeline switch, not cold startup or all-frame image coverage.'}}:{}),cohorts,errors,diagnostics,
             ...(solarQa?{cameraSolarMetadata:true,hdrAnalyses:analyses,...(cameraSolarDemand?{cameraSolarPrimaryDemand:true,
               inactiveCanonicalPassTimestamps:['camera-solar-demand','camera-solar-metadata']}:{})}:{}),
             ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
             ...(zeroQa?{skyCameraZeroAdmission:true,hdrAnalyses:analyses,...(skyZeroLong?{firstHdrAnalyses:firstAnalyses}:{})}:{}),
+            ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
             scope:zeroQa?'Single RHI/device; ALL observed sky-containing pipelines swap between exact-zero admission and restored canonical source. No new frame passes/resources. Delivered atmosphere budget active in both roles.':solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
               'Single RHI and device; only the finite atmosphere pipeline changes. Frozen complete-frame ABBAAB, not ordinary browser FPS.'});
           assert.ok(cohorts.every(c=>c.image.sha256===canonical),'Paired whole-frame images must match');
           assert.ok(analyses.every(c=>c.analysis.status==='PASS'),'Camera solar whole-frame stored HDR must match');
-          if(skyZeroLong){
+          if(inclusiveFramePair){
             assert.ok(cohorts.every(c=>c.firstImage.sha256===cohorts[0].firstImage.sha256),'Phase-matched first frames must match across all roles/cohorts');
             assert.ok(firstAnalyses.every(c=>c.analysis.status==='PASS'),'First-frame HDR must match');
           }

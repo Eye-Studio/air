@@ -6,8 +6,9 @@ import {create as createPairTiming} from './atmosphere-budget-pair-timing.mjs';
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false}){
   assert.equal(typeof pairedTiming,'boolean');
+  assert.equal(typeof reuseQuadrature,'boolean');
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
   let timing,canonicalGroup,candidateGroup;
@@ -18,13 +19,17 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
     install(host){
       const api=host.window.EngineAtmosphereQueryBudget;assert.equal(typeof api?.build,'function');
       host.window.EngineAtmosphereQueryBudget={...api,build(source,budget){
-        const code=api.build(source,budget);
-        assert.ok(!originalCode||originalCode===source,'One current immutable atmosphere source');
-        originalCode=source;return code;
+        const legacy=api.build(source,budget);
+        const code=reuseQuadrature?api.build(source,budget,{reuseQuadrature:true}):legacy;
+        if(reuseQuadrature)assert.notEqual(code,legacy,'Selected builder must implement quadrature reuse');
+        const reference=reuseQuadrature?legacy:source;
+        assert.ok(!originalCode||originalCode===reference,'One current immutable atmosphere source');
+        originalCode=reference;return code;
       }};
     },
     module(module,descriptor){modules.set(module,descriptor.code);},
     pipeline(pipeline,descriptor){
+      if(descriptor.label==='qa-canonical-atmosphere')return;
       const code=modules.get(descriptor.compute?.module);
       if(code?.includes('fn integrateAtmosphereSegmentBounded(')){
         assert.ok(!candidate||candidate===pipeline);candidate=pipeline;candidateCode=code;pipelineLayout=descriptor.layout;

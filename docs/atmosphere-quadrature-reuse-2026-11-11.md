@@ -43,3 +43,24 @@ The coordinator's AIR_PIPELINE_TIMING instrumentation can record actual module/
 pipeline API intervals during the next necessary full-RHI run, avoiding a separate
 expensive startup run solely for labels. See post-tile-startup-diagnosis document.
 No live GPU or worker jobs remain at this checkpoint.
+
+## Frozen GPU Protocol (Before Execution)
+
+AIR_ATMOSPHERE_QUADRATURE_REUSE=1 selects only this candidate in the existing
+RHI owner. Its canonical pipeline is the delivered budgeted shader; the hook
+rejects a builder ignoring the option. No solar/zero/metadata candidates coexist.
+Use the existing schema3 protocol:12states, ABBAAB,8warm+32steady/cohort;
+same nearest-rank median/P95 conventions and all<=1.05 gates, including warm
+maximum, adjacent-pair medians and same-role cohort spread. No sample/count
+retuning after results. Source/input/quality/cost failures remain failures.
+
+HDR is independently captured once/state through the existing private-output
+owner. All six cohort final RGBA and separate phase-matched first RGBA must
+match, plus the delivered12 final views. This protocol does NOT capture HDR
+for every timed/transition frame. Independent verifier authenticates captured
+factory SHA, reconstructs both WGSL variants from the previous unbudgeted seed,
+and checks canonical equals the previous delivered BUDGETED WGSL. It recomputes
+all metrics from raw timings/HDR/RGBA, not report acceptance booleans.
+AIR_PIPELINE_TIMING=1 additionally records actual compilation API wall intervals;
+do not interpret them as isolated compiler CPU or a cold-cache experiment.
+Ten owner/statistics/timeline tests passed before this run.
