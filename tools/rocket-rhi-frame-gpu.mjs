@@ -27,6 +27,8 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
+  assert.ok(process.env.AIR_ROCKET_SCRATCH_POISON === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SCRATCH_POISON),'Strict scratch poison flag');
+  const scratchPoison = process.env.AIR_ROCKET_SCRATCH_POISON === '1';
   for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE','AIR_ROCKET_PRIMARY_TAIL_TIMINGS'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
@@ -40,6 +42,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!scratchPoison || cameraResidency && localShadowQueries && !paired,'Scratch poison requires isolated dual-point local query validation');
   assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && !paired,
     'Camera residency attribution excludes unrelated shader candidates');
   assert.ok(!primaryTailTimings||primaryTail&&!primaryTailReference,'Stage timings require isolated candidate, no reference replay');
@@ -69,6 +72,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const textureViews=new WeakMap(),instrumentedModules=[],shaderWrites=[],counterReadbacks=[];
   const primaryModuleRecords=[],primaryModuleHashes=new Set();let activePrimary=primaryParent;
   const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
+  const poisonedScratch=[];
   const root=resolve(sourceRoot),assetInputs=[];
   const fileFetch=async url=>{
     const p=resolve(root,String(url).replace(/^\//,''));assert.ok(p.startsWith(root+sep),'Local asset path');
@@ -160,7 +164,17 @@ async function run(dawn,destination,sourceRoot,origin){
             }
             return texture;
           };
-          if(k==='createTexture'||k==='createBuffer')return (...args)=>{counts[k==='createTexture'?'textures':'buffers']++;return d[k](...args);};
+          if(k==='createTexture'||k==='createBuffer')return (...args)=>{
+            counts[k==='createTexture'?'textures':'buffers']++;
+            if(scratchPoison&&k==='createBuffer'&&args[0].label==='direct-tile-scratch'){
+              const descriptor=args[0];assert.ok(!descriptor.mappedAtCreation&&descriptor.size%4===0,'Fresh aligned scratch');
+              const buffer=d.createBuffer({...descriptor,mappedAtCreation:true});
+              new Uint32Array(buffer.getMappedRange()).fill(0x7fc00000);buffer.unmap();
+              poisonedScratch.push({label:descriptor.label,bytes:descriptor.size,word:0x7fc00000});
+              return buffer;
+            }
+            return d[k](...args);
+          };
           const v=d[k];return typeof v==='function'?v.bind(d):v;}});return device;
       }} )};
     const canvas={width:1024,height:640,getContext(kind){assert.equal(kind,'webgpu');return {
@@ -183,6 +197,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
       ...(cameraResidency?{cameraResidency:true}:{}),
+      ...(scratchPoison?{scratchPoison:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),
       ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailReference?{primaryTailReference:true}:{}),
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
@@ -377,7 +392,9 @@ async function run(dawn,destination,sourceRoot,origin){
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
     }finally{
-      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,...(primaryTailTimings?{tailTimingSamples}: {})});
+      if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');
+      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
+        ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})});
       layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{tailHook?.dispose();rawDevice?.destroy();}
     }
   });
