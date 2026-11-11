@@ -4,14 +4,15 @@ import {createHash} from 'node:crypto';
 import {createLocalShadowMethodRhiPair} from '../tools/helpers/local-shadow-method-rhi-pair.mjs';
 
 function fixture({driverError = null, popError = null, validation = null, diagnostics = [], hook = false,
-  moduleError = null, infoError = null, saveError = null, prepareDescriptor, bindCandidate} = {}) {
+  moduleError = null, infoError = null, saveError = null, prepareDescriptor, bindCandidate,
+  reuseEquivalentSource = false, constantSource = false} = {}) {
   const saved = new Map(), compiled = [], modules = [], events = [], calls = [], specialized = [];
   const helper = createLocalShadowMethodRhiPair({save: async (name, value) => {
     if (saveError && name.endsWith('-diagnostics.json')) throw saveError;
     saved.set(name, value);
   },
-    specialize(code, method, entry) {specialized.push({code, method, entry}); return code + `\n// method ${method}`;},
-    prepareDescriptor, bindCandidate});
+    specialize(code, method, entry) {specialized.push({code, method, entry}); return constantSource ? code : code + `\n// method ${method}`;},
+    prepareDescriptor, bindCandidate, reuseEquivalentSource});
   const raw = {
     pushErrorScope(kind) {events.push(['push', kind]);},
     async popErrorScope() {events.push(['pop']); if (popError) throw popError; return validation;},
@@ -37,10 +38,10 @@ function fixture({driverError = null, popError = null, validation = null, diagno
     beginComputePass(...args) {assert.equal(this, encoder); calls.push(['begin', ...args]); return pass;},
     finish(...args) {assert.equal(this, encoder); calls.push(['finish', ...args]); return 'command-buffer';},
     copyBufferToBuffer(...args) {assert.equal(this, encoder); calls.push(['copy', ...args]); return 'copy-result';}};
-  const add = (entry = 'directMain', code = 'fn shadeLocalInternal() {}') => {
+  const add = (entry = 'directMain', code = 'fn shadeLocalInternal() {}', layout = {}) => {
     const module = {}, moduleDescriptor = {code, label: 'actual module', compilationHints: []};
     helper.module(module, moduleDescriptor);
-    const descriptor = {label: 'actual pipeline', layout: {}, compute: {module, entryPoint: entry, constants: {SAMPLES: 4}}, other: 'retained'};
+    const descriptor = {label: 'actual pipeline', layout, compute: {module, entryPoint: entry, constants: {SAMPLES: 4}}, other: 'retained'};
     const pipeline = {}; helper.pipeline(pipeline, descriptor); return {pipeline, descriptor, moduleDescriptor};
   };
   return {helper, device, saved, compiled, modules, events, calls, specialized, encoder, pass, add};
@@ -246,4 +247,65 @@ test('binding hook failures propagate and stop subsequent affected use; async bi
     assert.throws(() => pass.setPipeline(original.pipeline));
     await assert.rejects(f.helper.prepare(f.device), /already attempted/);
   }
+});
+
+test('opt-in equivalent source compiles once per original record but retains all four method buckets', async () => {
+  const f = fixture({reuseEquivalentSource:true, constantSource:true, hook:true,
+    diagnostics:[{type:'warning', message:'retained warning', lineNum:2}]});
+  const layout = {}, originals = [f.add('directMain', 'fn shadeLocalInternal() {}', layout),
+    f.add('directMain', 'fn shadeLocalInternal() {}', layout)];
+  await f.helper.prepare(f.device);
+  assert.equal(f.compiled.length,2); assert.equal(f.modules.length,2);
+  assert.equal(f.specialized.length,8);
+  assert.deepEqual(f.events,[['push','validation'],['pop'],['push','validation'],['pop']]);
+  assert.notEqual(f.compiled[0],f.compiled[1], 'No cross-record reuse even with identical code and layout');
+  assert.ok(f.compiled.every(p=>p.descriptor.layout===layout));
+  assert.deepEqual(f.helper.getStatus().methods,[3,0,2,2.5]);
+  const pass = f.helper.interceptEncoder(f.encoder).beginComputePass();
+  for (const method of [3,0,2,2.5]) {
+    f.helper.selectFrameVariant('candidate',method);
+    for (const [i,original] of originals.entries()) {
+      pass.setPipeline(original.pipeline);assert.equal(f.calls.at(-1)[1],f.compiled[i]);
+    }
+    f.helper.selectFrameVariant('reference',method);
+    for (const original of originals) {
+      pass.setPipeline(original.pipeline);assert.equal(f.calls.at(-1)[1],original.pipeline);
+    }
+  }
+  const report = f.helper.getReport();assert.equal(report.reuseEquivalentSource,true);
+  for (const row of report.pipelines) {
+    assert.deepEqual(row.alternatives.map(a=>a.method),[3,0,2,2.5]);
+    assert.deepEqual(row.alternatives.map(a=>a.reusedFromMethod),[null,3,3,3]);
+    for (const alt of row.alternatives) {
+      assert.equal(f.saved.get(alt.sourceFile),'fn shadeLocalInternal() {}');
+      assert.deepEqual(f.saved.get(alt.diagnosticsFile),[{type:'warning',message:'retained warning',lineNum:2}]);
+    }
+  }
+  assert.equal(f.saved.get('local-shadow-pair-pipelines.json').reuseEquivalentSource,true);
+});
+
+test('reuse opt-in rejects hooks and non-explicit layouts before GPU compilation', async () => {
+  for (const hooks of [{prepareDescriptor:({descriptor})=>descriptor},{bindCandidate:()=>{}}])
+    assert.throws(()=>fixture({reuseEquivalentSource:true,...hooks}),/disallows/);
+  assert.throws(()=>fixture({reuseEquivalentSource:1}),/boolean/);
+  for (const layout of ['auto',null,undefined]) {
+    const f = fixture({reuseEquivalentSource:true}), original=f.add();
+    // Observe a second actual descriptor with the unsupported layout.
+    const module={};f.helper.module(module,{code:'fn shadeLocalInternal() {}'});
+    f.helper.pipeline({}, {layout,compute:{module,entryPoint:'directMain'}});
+    await assert.rejects(f.helper.prepare(f.device),/explicit pipeline layout/);
+    assert.equal(f.compiled.length,0);assert.deepEqual(f.events,[]);
+    assert.equal(f.helper.getStatus().state,'error');
+    assert.throws(()=>f.helper.selectFrameVariant('candidate',3));
+    assert.ok(original);
+  }
+});
+
+test('default constant-source path still compiles every bucket with unchanged report shape', async () => {
+  const f = fixture({constantSource:true});f.add();await f.helper.prepare(f.device);
+  assert.equal(f.compiled.length,4);assert.equal(f.modules.length,4);
+  assert.equal(Object.hasOwn(f.helper.getStatus(),'reuseEquivalentSource'),false);
+  const manifest=f.saved.get('local-shadow-pair-pipelines.json');
+  assert.equal(Object.hasOwn(manifest,'reuseEquivalentSource'),false);
+  assert.ok(manifest.pipelines[0].alternatives.every(a=>!Object.hasOwn(a,'reusedFromMethod')));
 });

@@ -16,14 +16,18 @@ const asError = error => error instanceof Error ? error : Error(String(error));
  * prepareDescriptor may asynchronously extend the layout, not compute inputs.
  * bindCandidate must synchronously bind existing resources; caller aborts on error.
  */
-export function createLocalShadowMethodRhiPair({save, specialize, prepareDescriptor, bindCandidate}) {
+export function createLocalShadowMethodRhiPair({save, specialize, prepareDescriptor, bindCandidate, reuseEquivalentSource = false}) {
   assert.equal(typeof save, 'function'); assert.equal(typeof specialize, 'function');
   assert.ok(prepareDescriptor === undefined || typeof prepareDescriptor === 'function', 'prepareDescriptor must be a function');
   assert.ok(bindCandidate === undefined || typeof bindCandidate === 'function', 'bindCandidate must be a function');
+  assert.equal(typeof reuseEquivalentSource, 'boolean', 'reuseEquivalentSource must be boolean');
+  assert.ok(!reuseEquivalentSource || prepareDescriptor === undefined && bindCandidate === undefined,
+    'Equivalent source reuse disallows descriptor/binding hooks');
   const modules = new WeakMap(), records = new Map(), internalDescriptors = new WeakSet();
   let state = 'collecting', failure = null, selected = null, available = new Map(), mapping = [];
   const status = () => ({scope, defaultActivated: false, state, error: failure?.message ?? null,
-    affectedPipelines: records.size, methods: [...available.values()], selected: selected ? {...selected} : null});
+    affectedPipelines: records.size, methods: [...available.values()], selected: selected ? {...selected} : null,
+    ...(reuseEquivalentSource ? {reuseEquivalentSource: true} : {})});
   return {
     module(module, descriptor) {
       assert.equal(typeof descriptor.code, 'string', 'Actual shader source required');
@@ -54,7 +58,13 @@ export function createLocalShadowMethodRhiPair({save, specialize, prepareDescrip
         available = new Map();
         for (const method of methods) { const choice = classify(method); if (!available.has(choice.key)) available.set(choice.key, choice.value); }
         const result = [];
+        if (reuseEquivalentSource) for (const record of records.values()) {
+          assert.ok(record.descriptor.layout && typeof record.descriptor.layout === 'object',
+            'Equivalent source reuse requires an explicit pipeline layout');
+        }
         for (const [index, record] of [...records.values()].entries()) {
+          // Never share across original records, even with identical code/layout.
+          const equivalent = new Map();
           const prefix = `local-shadow-pair-${index}`, referenceFile = `${prefix}-reference.wgsl`;
           await save(referenceFile, record.module.code);
           const row = {index, entryPoint: record.descriptor.compute.entryPoint,
@@ -65,11 +75,19 @@ export function createLocalShadowMethodRhiPair({save, specialize, prepareDescrip
             assert.equal(typeof code, 'string', 'Specializer must return WGSL source');
             const sourceFile = `${prefix}-method-${method}.wgsl`, diagnosticsFile = `${prefix}-method-${method}-diagnostics.json`;
             await save(sourceFile, code);
+            const reused = reuseEquivalentSource ? equivalent.get(code) : null;
+            if (reused) {
+              await save(diagnosticsFile, structuredClone(reused.messages));
+              assert.equal(state, 'preparing', 'Affected pipeline collection changed during preparation');
+              record.alternatives.set(bucket, reused.pipeline);
+              row.alternatives.push({method, bucket, sourceFile, diagnosticsFile, sha256: sha(code), reusedFromMethod: reused.method});
+              continue;
+            }
             device.pushErrorScope('validation');
-            let error = null, pipeline;
+            let error = null, pipeline, messages;
             try {
               const module = device.createShaderModule({...record.module, code});
-              const messages = (await module.getCompilationInfo()).messages.map(m => ({type: m.type, message: m.message, lineNum: m.lineNum}));
+              messages = (await module.getCompilationInfo()).messages.map(m => ({type: m.type, message: m.message, lineNum: m.lineNum}));
               await save(diagnosticsFile, messages);
               assert.ok(!messages.some(m => m.type === 'error'), 'Specialized shader diagnostics contain errors');
               let descriptor = {...record.descriptor, compute: {...record.descriptor.compute, module}};
@@ -97,12 +115,15 @@ export function createLocalShadowMethodRhiPair({save, specialize, prepareDescrip
             }
             if (error) throw error;
             assert.equal(state, 'preparing', 'Affected pipeline collection changed during preparation');
+            if (reuseEquivalentSource) equivalent.set(code, {pipeline, messages: structuredClone(messages), method});
             record.alternatives.set(bucket, pipeline);
-            row.alternatives.push({method, bucket, sourceFile, diagnosticsFile, sha256: sha(code)});
+            row.alternatives.push({method, bucket, sourceFile, diagnosticsFile, sha256: sha(code),
+              ...(reuseEquivalentSource ? {reusedFromMethod: null} : {})});
           }
           result.push(row);
         }
-        await save('local-shadow-pair-pipelines.json', {scope, defaultActivated: false, pipelines: result});
+        await save('local-shadow-pair-pipelines.json', {scope, defaultActivated: false, pipelines: result,
+          ...(reuseEquivalentSource ? {reuseEquivalentSource: true} : {})});
         assert.equal(state, 'preparing'); mapping = result; state = 'ready';
       } catch (cause) { failure = asError(cause); state = 'error'; throw failure; }
     },

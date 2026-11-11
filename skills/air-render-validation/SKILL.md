@@ -5,6 +5,16 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Visibilityloop fullRHI: ../../docs/local-visibility-loop-rhi-2026-11-12.md.
+17580terminal0/29.912s,48display/48finiteHDR exact,94800tri/twoposes/all4methods,
+168released/noerrors. StrictcostFAIL0pose1,2pose0/1,2.5pose0. Medianspass but
+steady/inclusiveP95/warmmaxfail; OFF/no unchangedretry/relaxation/deploy.
+Archived088f615(13794678B) includes setup5068missingexperimentalIIFE, notGPUhang.
+Actual selectedsource has no methodbank; genericmode explicitly marksnotapplicable.
+HDRreadback output group1:5 aftersubmit; not allintermediates/temporalphases.
+Inclusive conservativeP95index114/120 retained; nearest-rank113 doesn'trescue
+failures. Savedpasspeaks are not local-substage causalproof or browserFPS.
+
 Visibilityloop actualtwofamilies: ../../docs/local-visibility-loop-2026-11-12.md.
 23964/10740 terminal0,18exactseedcases/family inclF32methodboundaries;
 Directpipeline95.398->37.689s,Specular102.868->36.857s. CASa28eaa0c/84752fb4.

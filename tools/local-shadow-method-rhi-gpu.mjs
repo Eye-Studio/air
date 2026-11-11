@@ -14,6 +14,8 @@ import { createRetainedResourceBudget } from './helpers/retained-resource-budget
 import { createLabCharacterRhiInput } from './helpers/lab-character-rhi-input.mjs';
 import { profilePassLabels } from './helpers/profile-pass-labels.mjs';
 import { createLocalShadowMethodRhiPair } from './helpers/local-shadow-method-rhi-pair.mjs';
+import { createOutputHdrCapture } from './helpers/output-hdr-capture.mjs';
+import { buildLocalVisibilityLoopSource } from '../shaders/webgpu/local-visibility-loop-source.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const sequence = ['reference', 'candidate', 'candidate', 'reference', 'reference', 'candidate'];
@@ -31,6 +33,9 @@ assert.ok(process.env.AIR_CHARACTER_ROOT_UNIFORM===undefined||['0','1'].includes
 const rootUniform=process.env.AIR_CHARACTER_ROOT_UNIFORM==='1';
 assert.ok(!rootUniform||(sameRhi&&!packedRead),'Root uniform requires exclusive same-RHI QA');
 const rootBuilder=rootUniform?(await import('../shaders/webgpu/character-root-uniform.mjs')).buildCharacterRootUniform:null;
+assert.ok(process.env.AIR_LOCAL_VISIBILITY_LOOP_RHI===undefined||['0','1'].includes(process.env.AIR_LOCAL_VISIBILITY_LOOP_RHI));
+const visibilityLoop=process.env.AIR_LOCAL_VISIBILITY_LOOP_RHI==='1';
+assert.ok(!visibilityLoop||sameRhi&&!rootUniform&&!packedRead&&!profileRun,'Visibility loop requires isolated same-RHI cost mode');
 assert.ok(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS===undefined||['0','1'].includes(process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS));
 const pipelineProfile=process.env.AIR_LOCAL_SHADOW_PIPELINE_LABELS==='1';
 assert.ok(!pipelineProfile||profileRun,'Pipeline labels require profile mode');
@@ -45,6 +50,7 @@ async function run(dawn, output, root) {
     await writeFile(join(output, name), data, { flag: 'wx' }); pins[name] = { bytes: data.length, sha256: sha(data) };
   };
   const fixture = await createLabCharacterRhiInput(root), textures = createHeadlessLocalTextures(root);
+  const hdr=visibilityLoop?createOutputHdrCapture({save}):null;
   const drawStates = fixture.poses.map((_, index) => fixture.drawState(index));
   await save('input-metadata.json', fixture.metadata); await save('frame.json', fixture.frame); await save('view.json', fixture.view);
   for (const path of ['tools/local-shadow-method-rhi-gpu.mjs', 'tools/helpers/lab-character-rhi-input.mjs',
@@ -53,6 +59,8 @@ async function run(dawn, output, root) {
     await save('source-' + path.replaceAll('/', '__'), await readFile(new URL('../' + path, import.meta.url)));
   if(packedRead)await save('source-character-shadow-packed-read.mjs',await readFile(new URL('../shaders/webgpu/character-shadow-packed-read.mjs',import.meta.url)));
   if(rootUniform)await save('source-character-root-uniform.mjs',await readFile(new URL('../shaders/webgpu/character-root-uniform.mjs',import.meta.url)));
+  if(visibilityLoop)for(const path of ['shaders/webgpu/local-visibility-loop-source.mjs','tools/helpers/output-hdr-capture.mjs'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   await withDawnRuntime(api.create(['backend=d3d12',...(profileRun?['enable-dawn-features=use_user_defined_labels_in_backend']:[])]), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -89,20 +97,21 @@ async function run(dawn, output, root) {
           if(key==='createPipelineLayout'&&rootUniform)return desc=>{
             const layout=d.createPipelineLayout(desc);layouts.set(layout,[...desc.bindGroupLayouts]);return layout;
           };
-          if(key==='createBindGroup'&&(packedRead||rootUniform))return desc=>{
+          if(key==='createBindGroup'&&(packedRead||rootUniform||hdr))return desc=>{
             const entries=desc.entries;
-            if(entries.some(e=>e.binding===18&&e.resource?.buffer)&&entries.some(e=>e.binding===12&&e.resource?.buffer)){
+            if((packedRead||rootUniform)&&entries.some(e=>e.binding===18&&e.resource?.buffer)&&entries.some(e=>e.binding===12&&e.resource?.buffer)){
               const binding=entries.find(e=>e.binding===7);assert.ok(binding?.resource?.buffer,'Actual scene character binding required');
               const r=binding.resource,offset=r.offset??0,size=r.size??r.buffer.size-offset;
               assert.ok(Number.isSafeInteger(size)&&size>=16&&size%16===0&&offset%16===0,'Packed view admission');
               characterBindings.push({buffer:r.buffer,offset,size});
             }
-            return d.createBindGroup(desc);
+            const group=d.createBindGroup(desc);hdr?.group(group,desc);return group;
           };
           if (key === 'createCommandEncoder' && (profileRun||sameRhi))return descriptor=>{
             let encoder=d.createCommandEncoder(descriptor);
             if(profileRun)encoder=profilePassLabels(encoder,profileRole,pipelineProfile?pipeline=>pipelineLabels.get(pipeline)??null:null);
-            return localPair?localPair.interceptEncoder(encoder):encoder;
+            if(localPair)encoder=localPair.interceptEncoder(encoder);
+            return hdr?hdr.interceptEncoder(encoder):encoder;
           };
           if (key === 'createComputePipelineAsync' && (pipelineProfile||sameRhi)) return async desc=>{
             const pipeline=await d.createComputePipelineAsync(desc),sourceSha256=moduleSources.get(desc.compute.module);
@@ -129,6 +138,7 @@ async function run(dawn, output, root) {
             // QA-only fixed scene allocation; actual binding and uploads are checked below.
             if(rootUniform&&key==='createBuffer'&&desc.size===17302272)actual={...actual,usage:actual.usage|GPUBufferUsage.UNIFORM};
             const resource = budget.create(value => d[key](value), key === 'createTexture' ? 'texture' : 'buffer', actual);
+            if(key==='createTexture')hdr?.texture(resource);
             if (key === 'createBuffer' && desc.label === 'specular-query-flags') activeFlags = resource;
             return resource;
           };
@@ -152,6 +162,7 @@ async function run(dawn, output, root) {
       assert.equal(samples.length, submitted);
     };
     async function draw(owner, { mode = 3, pose = 0, actor = true, shadow = true, view = fixture.view } = {}) {
+      hdr?.beginFrame();
       profileRole=owner.name;
       if(sameRhi&&localPair.getStatus().state==='ready')localPair.selectFrameVariant(owner.name,mode);
       const frame = { ...fixture.frame, shadowMethod: mode, renderWidth: view.resolutionWidth, renderHeight: view.resolutionHeight };
@@ -171,7 +182,8 @@ async function run(dawn, output, root) {
         const encoder = device.createCommandEncoder(); encoder.copyTextureToBuffer({ texture: owner.canvas.texture() }, { buffer: read, bytesPerRow: 4096 }, [1024, 640]);
         device.queue.submit([encoder.finish()]); await read.mapAsync(GPUMapMode.READ); let data;
         try { data = Buffer.from(new Uint8Array(read.getMappedRange())); } finally { read.unmap(); }
-        await save(name + '.rgba', data); await save(name + '.png', PNG.sync.write({ width: 1024, height: 640, data })); return data;
+        await save(name + '.rgba', data); await save(name + '.png', PNG.sync.write({ width: 1024, height: 640, data }));
+        if(hdr)await save(name+'.hdr.json',await hdr.capture(device,name));return data;
       } finally { read.destroy(); }
     }
     async function prepareSetting(owner,setting){
@@ -191,12 +203,13 @@ async function run(dawn, output, root) {
       assert.equal(owner.rhi.getLocalShadowStatus().state,'ready');
     }
     try {
-      host = await loadHeadlessRhiHost({ gpu: port, sourceRoot: root, extraIifeFiles: ['shaders/webgpu/local-shadow-method.js'], globals: { ...api.globals, ...textures,
+      host = await loadHeadlessRhiHost({ gpu: port, sourceRoot: root, extraIifeFiles: visibilityLoop?[]:['shaders/webgpu/local-shadow-method.js'], globals: { ...api.globals, ...textures,
         console: { ...console, warn(...args) { warnings.push(args.map(String).join(' ')); } },
         performance, URLSearchParams, AbortController, URL, Blob, Response, setTimeout, clearTimeout,
         location: { search: '?framePerf=1&gpuPassPerf=1', hostname: 'localhost' } } });
       host.window.EngineFramePerf = { setGpuTimingCapability() {}, noteGpuSample(value) { samples.push(value); } };
-      if(sameRhi)localPair=createLocalShadowMethodRhiPair({save,specialize:(source,method,entryPoint)=>{
+      if(sameRhi)localPair=createLocalShadowMethodRhiPair({save,reuseEquivalentSource:visibilityLoop,specialize:(source,method,entryPoint)=>{
+        if(visibilityLoop)return buildLocalVisibilityLoopSource(source,host.window.EngineWgslModuleSelector.functionRange);
         const code=host.window.EngineLocalShadowMethod.specialize(source,method,entryPoint);
         if(rootUniform){assert.ok(characterAdmission,'Actual root binding required');
           return rootBuilder(code,{entryPoint,rootFloatBase:characterAdmission.rootFloatBase,
@@ -225,7 +238,7 @@ async function run(dawn, output, root) {
         lease.select(name); const surface = canvas(name);
         const rhi = await host.create(surface, { maxSpheres: 32, primaryTransmission: false, primaryWater: false,
           worldGeometry: false, orbitalGeometry: false, globalRelief: false, cloudTransport: false,
-          localShadowMethod: name === 'candidate' ? 3 : null,
+          ...(visibilityLoop?{}:{localShadowMethod: name === 'candidate' ? 3 : null}),
           initialSpecular: true, initialGlossy: false, initialIndirect: false,
           labTextureURLs: { floor: 'assets/lab/floor_smoked_oak.png', wall: 'assets/lab/wall_plaster.jpg' },
           async onStage(label, work) { events.push({ owner: name, label, ms: performance.now() });
@@ -301,9 +314,11 @@ async function run(dawn, output, root) {
         modules, candidate: sameRhi?'same-rhi-local-shadow-all-methods':allMethods?'combined-local-shadow-all-methods':'combined-local-shadow-method3',
         device: { physicalRequests, borrowedReturns, storageBuffers: rawDevice.limits.maxStorageBuffersPerShaderStage },
         cache: cache.snapshot(device), lease: lease.snapshot(), budget: budget.snapshot(), assets: textures.snapshot(),
-        methodStatuses: owners.map(owner => ({ name: owner.name, status: owner.rhi.getLocalShadowStatus() })),
+        methodStatuses: owners.map(owner => ({ name: owner.name, status: visibilityLoop
+          ? {state:'not-applicable',reason:'Generic runtime-method source; no method bank requested'}
+          : owner.rhi.getLocalShadowStatus() })),
         physicalResourceSharing:sameRhi?{rhiIdentity:owners[0].rhi===owners[1].rhi,canvasIdentity:owners[0].canvas===owners[1].canvas,
-          rhiCreations:1,packedCharacterRead:packedRead,rootUniform,characterAdmission,
+          rhiCreations:1,packedCharacterRead:packedRead,rootUniform,characterAdmission,...(visibilityLoop?{visibilityLoop:true}:{}),
           viewAndFrameInputs:'same fixture objects; only setting and shader variant vary',pair:localPair.getReport()}:null,
         scope: 'Frozen full Pro RHI method3 local-source specialization, actual lab assets and full raster/BVH astronaut; no browser RAF, wet, gameplay skinning/lifecycle, native or Rocket3FPS acceptance.' });
       assert.deepEqual(errors, []); assert.deepEqual(warnings, []);

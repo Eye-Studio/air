@@ -1,0 +1,241 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 13794678,
+  "sha256": "d088f6151da5fef4bbe68d54a70c1ad2903803eae780a11fd7d8743231cf2920",
+  "result": {
+    "sameRhi": true,
+    "packedCharacterRead": false,
+    "visibilityLoop": true,
+    "allMethods": true,
+    "imagesExact": true,
+    "actorPixels": 107969,
+    "shadowPixels": 135401,
+    "states": [
+      {
+        "mode": 3,
+        "pose": 0,
+        "reference": {
+          "medianMs": 4.063232,
+          "p95Ms": 4.521984
+        },
+        "candidate": {
+          "medianMs": 4.063232,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.9130434782608696,
+        "allMedianRatio": 1,
+        "allP95Ratio": 0.9,
+        "warmMaximumRatio": 0.08819714656290532,
+        "sameRoleMedianSpread": {
+          "reference": 1.0161290322580645,
+          "candidate": 1
+        },
+        "pairs": [
+          0.9841269841269842,
+          1,
+          1
+        ],
+        "accepted": true
+      },
+      {
+        "mode": 3,
+        "pose": 1,
+        "reference": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.784128
+        },
+        "candidate": {
+          "medianMs": 4.128768,
+          "p95Ms": 4.194304
+        },
+        "medianRatio": 1,
+        "p95Ratio": 0.8767123287671232,
+        "allMedianRatio": 1,
+        "allP95Ratio": 0.8888888888888888,
+        "warmMaximumRatio": 0.9859154929577463,
+        "sameRoleMedianSpread": {
+          "reference": 1,
+          "candidate": 1
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true
+      },
+      {
+        "mode": 0,
+        "pose": 0,
+        "reference": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.424832
+        },
+        "candidate": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.424832
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1,
+        "allMedianRatio": 1,
+        "allP95Ratio": 0.8604651162790697,
+        "warmMaximumRatio": 0.8749999999999999,
+        "sameRoleMedianSpread": {
+          "reference": 1,
+          "candidate": 1
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true
+      },
+      {
+        "mode": 0,
+        "pose": 1,
+        "reference": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.424832
+        },
+        "candidate": {
+          "medianMs": 2.359296,
+          "p95Ms": 2.62144
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.0810810810810811,
+        "allMedianRatio": 1,
+        "allP95Ratio": 1.0270270270270272,
+        "warmMaximumRatio": 1,
+        "sameRoleMedianSpread": {
+          "reference": 1,
+          "candidate": 1
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": false
+      },
+      {
+        "mode": 2,
+        "pose": 0,
+        "reference": {
+          "medianMs": 3.538944,
+          "p95Ms": 3.93216
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 1.0185185185185186,
+        "p95Ratio": 1.05,
+        "allMedianRatio": 1,
+        "allP95Ratio": 1.1052631578947367,
+        "warmMaximumRatio": 1.1228070175438596,
+        "sameRoleMedianSpread": {
+          "reference": 1.0185185185185186,
+          "candidate": 1.0185185185185186
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": false
+      },
+      {
+        "mode": 2,
+        "pose": 1,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.670016
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.801088
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.0357142857142858,
+        "allMedianRatio": 1,
+        "allP95Ratio": 1.0892857142857142,
+        "warmMaximumRatio": 1.0793650793650793,
+        "sameRoleMedianSpread": {
+          "reference": 1,
+          "candidate": 1
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": false
+      },
+      {
+        "mode": 2.5,
+        "pose": 0,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.866624
+        },
+        "candidate": {
+          "medianMs": 3.538944,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 0.9818181818181817,
+        "p95Ratio": 1.0677966101694916,
+        "allMedianRatio": 1,
+        "allP95Ratio": 1.0517241379310345,
+        "warmMaximumRatio": 1.1090909090909091,
+        "sameRoleMedianSpread": {
+          "reference": 1.0185185185185186,
+          "candidate": 1.0185185185185186
+        },
+        "pairs": [
+          1,
+          0.9818181818181817,
+          1
+        ],
+        "accepted": false
+      },
+      {
+        "mode": 2.5,
+        "pose": 1,
+        "reference": {
+          "medianMs": 3.60448,
+          "p95Ms": 3.93216
+        },
+        "candidate": {
+          "medianMs": 3.60448,
+          "p95Ms": 4.128768
+        },
+        "medianRatio": 1,
+        "p95Ratio": 1.05,
+        "allMedianRatio": 1,
+        "allP95Ratio": 1.0327868852459017,
+        "warmMaximumRatio": 0.9692307692307693,
+        "sameRoleMedianSpread": {
+          "reference": 1,
+          "candidate": 1
+        },
+        "pairs": [
+          1,
+          1,
+          1
+        ],
+        "accepted": true
+      }
+    ],
+    "resourcesReleased": 168,
+    "performanceAccepted": false,
+    "limits": "Real 94800-triangle/two-pose dry Lab, all4 methods, same resources/pipelines except2 local variants; not terrain/wet/browser/native/cold startup or full goal acceptance",
+    "hdrExact": true
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Frozen Lab result does not qualify terrain/browser/native activation"
+  }
+}

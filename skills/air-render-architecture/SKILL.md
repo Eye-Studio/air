@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+QA source reuse: tools/helpers/local-shadow-method-rhi-pair.mjs option
+reuseEquivalentSource=false bydefault. Explicitlayouts/no descriptororbindhooks
+whenenabled; identicalcode shares onecandidate ONLYperoriginalrecord. Fourmethod
+buckets/sources/diagnostics retained with reusedFromMethod provenance; no claim
+of4newcompiles.13unitTests coverdefault/nondefault/state/hook isolation.
+FullRHIvisibilityloop stillcostFAIL: ../../docs/local-visibility-loop-rhi-2026-11-12.md.
+
 Local visibility loop candidate: ../../docs/local-visibility-loop-2026-11-12.md.
 Shared ESM local-visibility-loop-source.mjs OFF; two exactfunctions only, same
 sample/order/thresholds/resources. ActualD3D12 Direct95.398->37.689s,

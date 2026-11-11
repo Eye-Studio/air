@@ -3,19 +3,20 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: [visibilityloop](local-visibility-loop-2026-11-12.md),
-shared OFFsource only. ActualDirect23964terminal0/145.313s pipeline95.398->37.689s;
-Specular10740terminal0/152.197s pipeline102.868->36.857s.18exactseedcases/family,
-archivesa28eaa0c(101373B)/84752fb4(102122B),15testsPASS/assemblyPASS.
-NOT coldstartup/FPS/BVHterrainacceptance. NEXT realfullRHI pipeline swap, all
-shadowmethods/poses HDR/displaycost/transition gates. No ownedGPUjobremains.
+Previous continuation made progress: [loopfullRHI](local-visibility-loop-rhi-2026-11-12.md)
+17580terminal0/29.912s,48RGBA+48finiteHDRexact/94800tri/twoposes/168released.
+CostFAIL4states:0pose1 steadyP95+8.11%,2pose0/1 inclusive/warmmax,
+2.5pose0 steadyP95+6.78%+inclusive/warmmax. Allmedianspass. OFF/no unchanged
+retry or deploy. Archived088f615/13794678B includes setup5068missingIIFE.
+NEXT discriminate local Direct/Specular substage vsunchangedtransport/queuepeaks.
+No ownedGPUjobremains. [Seedcompile](local-visibility-loop-2026-11-12.md):
+Direct95.398->37.689s,Specular102.868->36.857s APIwalls,18exactcases/family;
+archivesa28eaa0c/84752fb4. NOT coldstartup/FPS/terrainacceptance.
 
-[Opaque model](opaque-actor-envelope-2026-11-11.md) opt-infalse bydefault:
-821opaquecontexts/304newlybounded, retainedRTXfieldenclosed;2461defaultcontexts
-and276historicaloutcomes exact.12testsPASS;273raysstillUNKNOWN/34944queries.
-No GPUrerun/default/deploy. [Compile diagnosis](local-light-compile-closure-2026-11-11.md)
-pins prior Directlocal141.064s/Specularlocal153.983s APIwalls vs16msmodule;
-callsiteexpansion inference, notprovencompilerphase cause. Newloopgates above.
+[Opaque model](opaque-actor-envelope-2026-11-11.md) OFF:821opaque/304newbounds,
+2461defaultcontexts/276outcomesexact;12tests,273raysUNKNOWN/34944queries.
+[Compile diagnosis](local-light-compile-closure-2026-11-11.md):priorDirect141s/
+Specular154s vs16msmodule; callsiteexpansion inference, not compilerphaseproof.
 
 [Point-pair elision](point-pair-parent-elision-2026-11-11.md) OFF: scalar25580
 terminal1 (exact, costFAIL/8.192us both); query12152terminal0/6.780s, median

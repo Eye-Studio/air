@@ -21,6 +21,7 @@ export async function verifyLocalShadowRhi(directory) {
   }
   const final=await json('final.json'),r=await json('report.json'),cleanup=await json('cleanup.json');
   const sameRhi=r.candidate==='same-rhi-local-shadow-all-methods';
+  const visibilityLoop=r.physicalResourceSharing?.visibilityLoop===true;
   const allMethods=sameRhi||r.candidate==='combined-local-shadow-all-methods';
   const cases=(allMethods?[3,0,2,2.5]:[3]).flatMap(mode=>[0,1].map(pose=>({mode,pose})));
   assert.equal(final.passed,true);assert.deepEqual(final.errors,[]);assert.deepEqual(final.warnings,[]);
@@ -66,9 +67,12 @@ export async function verifyLocalShadowRhi(directory) {
   const metadata=await json('input-metadata.json');assert.equal(metadata.triangleCount,94800);assert.equal(metadata.poseCount,2);
   assert.notEqual(metadata.poses[0].packetSha256,metadata.poses[1].packetSha256);
   assert.equal(metadata.lineLightCount,2);assert.equal(metadata.boxCount,8);
-  assert.equal(r.methodStatuses.find(s=>s.name==='reference').status.state,'disabled');
+  if(!visibilityLoop)assert.equal(r.methodStatuses.find(s=>s.name==='reference').status.state,'disabled');
   const lastMethod=cases.at(-1).mode;
-  assert.deepEqual(r.methodStatuses.find(s=>s.name==='candidate').status,sameRhi?{requested:null,active:null,state:'disabled',error:null}
+  if(visibilityLoop){
+    assert.equal(sameRhi,true);assert.equal(r.physicalResourceSharing.packedCharacterRead,false);assert.equal(r.physicalResourceSharing.rootUniform,false);
+    for(const s of r.methodStatuses)assert.deepEqual(s.status,{state:'not-applicable',reason:'Generic runtime-method source; no method bank requested'});
+  }else assert.deepEqual(r.methodStatuses.find(s=>s.name==='candidate').status,sameRhi?{requested:null,active:null,state:'disabled',error:null}
     :{requested:lastMethod,active:lastMethod,state:'ready',error:null});
   const codes=[];
   for(const row of r.modules){const b=await file(row.name);assert.equal(sha(b),row.sha256);codes.push(b.toString());}
@@ -99,6 +103,7 @@ export async function verifyLocalShadowRhi(directory) {
   const states=cases.map((setting,i)=>{const reference=summarize(all.reference[i]),candidate=summarize(all.candidate[i]);
     return{...setting,reference,candidate,medianRatio:candidate.medianMs/reference.medianMs,p95Ratio:candidate.p95Ms/reference.p95Ms};});
   return{sameRhi,packedCharacterRead:r.physicalResourceSharing?.packedCharacterRead===true,
+    ...(visibilityLoop?{visibilityLoop:true}:{}),
     ...(r.physicalResourceSharing?.rootUniform===true?{rootUniform:true}:{}),
     allMethods,imagesExact:true,actorPixels:actor,shadowPixels:shadow,states,resourcesReleased:cleanup.budget.destroyed,
     performanceAccepted:states.every(s=>s.medianRatio<=1.05&&s.p95Ratio<=1.05),

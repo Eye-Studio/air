@@ -1,5 +1,14 @@
 # Air Feature And Implementation Map
 
+Visibilityloop fullRHI: docs/local-visibility-loop-rhi-2026-11-12.md; sameRHI
+17580terminal0/29.912s,48RGBA+48finiteHDRexact,94800tri/two poses,168released.
+OverallcostFAIL4states(0/1,2/0,2/1,2.5/0); no unchangedretry/default/deploy.
+Archive13794678B/d088f615 retains initialsetup5068missingIIFE and correctedrun.
+tools/helpers/output-hdr-capture.mjs observes actual outputbinding5; sourcepair
+opt-inreuseEquivalentSource dedups withinrecord only, all4methodbuckets retained.
+Reader local-visibility-loop-rhi-evidence.mjs preserves original+inclusivecost
+gates. Next distinguish local substage vs unchanged transport/queue peaks.
+
 Local visibility loops: shaders/webgpu/local-visibility-loop-source.mjs;
 tools/lighting-leaf-compile-gpu.mjs strictAIR_LOCAL_VISIBILITY_LOOP=1 executes
 18drycases/family; methodboundaries opt-in, legacycases unchanged. ActualDirect
