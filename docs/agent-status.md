@@ -1,5 +1,25 @@
 # Current Agent Handoff
 
+## Actual Rocket Dual-Point Workload
+
+PROGRESS. docs/rocket-camera-residency-2026-11-11.md. Authored camera demand
+2879/1072 differs actor2880/1072: actual loaders composev4. New QA accepts64
+pointframe words and preserves collider; archived uploaded samples equal both
+HTTPbinaryhashes. Baseline selected852437f87/runtime99f5e4efb, candidate4352b60ba.
+Actual fullRHI3views baseline5.177/11.076/2.818ms, not333ms userframe. Initial
+explicitpair bank is current/unrequested/null with core/base ready; verifier
+records initial-bank, NOT ordinary migration. Heavy pipeline operations:
+Direct142.229s, Specular150.797s, SpecularSolar67.555s. Candidate Direct39ms/
+Body3.721s,5RGBA images/entirefield exact, but ground median ratio1.0506329114
+FAILS5% gate. NO activation/rerununchanged. 49focusedtestsPASS; Volta closed.
+Owners19512 failedTLSbeforeGPU;20592/18612 terminal0,454.867/213.276s. NODE_OPTIONS
+--use-system-ca propagated existingtrust, neverTLSbypass. No ownedGPUjobs remain.
+13.31MBV2 deduplicated archive preserves197source snapshots+all raw results.
+NEXT zero-source Direct preparation attribution, Specular query split, actual
+browser defaults (control shadows0 vs UI3)/migration/settings attribution.
+Browser blocked previously, usertabs untouched; fullgoal/3FPS OPEN. Runtime
+public+LAN99f5e4efb unchanged; this QA-only work must not trigger redeploy.
+
 ## Global Packet CPU Preparation Improvement
 
 PROGRESS. Root87578c202, selected99f5e4efb. Lazy per-decoded-field cache retains

@@ -6,11 +6,12 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-export function validateRocketCameraResidency({fixture,settings,prepared,packet,owner,report,images}) {
+function validateCapture({fixture,settings,prepared,packet,owner,report,images},candidate) {
   assert.equal(owner.passed,true); assert.equal(owner.code,0);
   assert.equal(owner.deadlineExpired,false);
   assert.equal(settings.cameraResidency,true);
-  for (const key of ['localShadowQueries','primaryParent','primaryPaired','primaryTail','traceCounters'])
+  assert.equal(settings.localShadowQueries,candidate,'Explicit query variant required');
+  for (const key of ['primaryParent','primaryPaired','primaryTail','traceCounters'])
     assert.notEqual(settings[key],true,'Ordinary dual-point attribution excludes candidates');
   const camera = fixture.cameraResidency;
   assert.equal(fixture.realdata.reliefVersion,4);
@@ -55,6 +56,9 @@ export function validateRocketCameraResidency({fixture,settings,prepared,packet,
     assert.equal(binary[0].sha256,sha(bytes),'Actual source bytes must be the uploaded point window');
   }
   const views = validateRocketViewSweep(report,images,settings);
-  return {actorKey:camera.actorKey,cameraKey,shape,views,admission:initialBank?'initial-bank-unrequested':'committed-request',
+  return {actorKey:camera.actorKey,cameraKey,shape,views,candidate,admission:initialBank?'initial-bank-unrequested':'committed-request',
     limits:'Actual CPU camera residency and frozen production-RHI v4 at authored resolution; not a user browser capture or 3FPS acceptance.'};
 }
+
+export function validateRocketCameraResidency(input) { return validateCapture(input,false); }
+export function validateRocketCameraQueryCandidate(input) { return validateCapture(input,true); }

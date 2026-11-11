@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "bytes": 13310801,
+  "sha256": "7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c",
+  "cases": {
+    "tls-failure": 3,
+    "baseline": 35,
+    "candidate": 34
+  },
+  "sources": 197,
+  "blobs": 243
+}

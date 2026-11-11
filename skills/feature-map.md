@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Dual-point Rocket reproduction: `tools/helpers/rocket-camera-relief-fixture.mjs`
+and `tools/rocket-rhi-frame-gpu.mjs` opt-in camera residency; separate baseline/
+candidate admission in `tools/rocket-camera-residency-evidence.mjs` and actual
+capture tests. `docs/rocket-camera-residency-2026-11-11.md` retains real v4
+window sources, heavy compile leaves and failed5% candidate gate. No activation.
+
 Browser frame workload context: docs/browser-frame-world-context-2026-11-11.md.
 env/browser/app.js ->presenter.js noteCpuFrame context/worldPhases; bounded owned
 metadata and5CPUrings, scrollable debug panel, read-only snapshotActive API.

@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Rocket camera workload: ../../docs/rocket-camera-residency-2026-11-11.md.
+Authored pad actor2880/1072 and camera2879/1072 produce actualv4, not v3.
+Use real camera residency/point bytes and64frame words, preserve actor collider.
+Explicit initial-bank/unrequested is not ordinary async GPU migration. Existing
+v3-only frozen timings do not cover this workload or establish browser3FPS cause.
+
 Global packet cache: ../../docs/global-relief-packet-cache-2026-11-11.md.
 Private decoded elevations allow lazy per-field angular derivative/extrema
 preparation once; radius validation/bounds remain per call, packets stay fresh.

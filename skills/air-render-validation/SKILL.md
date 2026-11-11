@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual dual-point Rocket: ../../docs/rocket-camera-residency-2026-11-11.md.
+Separate ordinary-v4 and query-candidate verifiers; full point sample hashes,
+64word input, actual bank/core readiness and lossless readbacks qualify workload.
+Initial currentpair+unrequested/null is recorded as initial-bank, not migration.
+Ground candidate median1.0506329114 FAILS5%: do not round it away. Pipeline
+operation142s->39ms does not erase FPS gate or prove isolated cold-cache gain.
+
 Browser workload context: ../../docs/browser-frame-world-context-2026-11-11.md.
 framePerf=1 samples actual host dimensions/solver/RHIcohort +5bounded synchronous
 world CPU subsets. Read existing owner via EngineFramePerf.snapshotActive(); do

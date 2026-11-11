@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Dual-point compilation: ../../docs/rocket-camera-residency-2026-11-11.md.
+Actual authored pad residency producesv4. Baseline DirectLighting142.229s,
+SpecularLighting150.797s andSpecularSolarLighting67.555s pipeline operations.
+Local query candidate drops DirectLighting to39ms and keeps5images exact, but
+ground frame median+5.0633% fails nonregression. Still OFF/not deployed; next
+attribute zero-source preparation and split Specular closures, not relax gates.
+
 Active-query attribution: ../../docs/relief-primary-tail-diagnostics-2026-11-11.md.
 Finish ~.066ms, advance~2.228ms in retained diagnostic; don't optimize material
 finish as assumed bottleneck. Default-OFF cameraContinuation reconstructs exact
