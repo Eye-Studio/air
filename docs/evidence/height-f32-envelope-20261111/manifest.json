@@ -1,0 +1,12 @@
+{
+  "bytes": 92588,
+  "sha256": "4648ca9af6e55942153a51c0c847a04d819ea2446511ce0113138279f8973e58",
+  "parents": [],
+  "result": {
+    "records": 518,
+    "variants": 4,
+    "enclosed": 2072,
+    "referenceMisses": 418,
+    "scope": "Scalar composed-height arithmetic only; no geographic, interpolation, ray or engine FPS acceptance"
+  }
+}

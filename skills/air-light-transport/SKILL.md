@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Rounded scalar model: ../../docs/height-f32-envelope-2026-11-11.md.
+height-f32-envelope.mjs gamma64/S+FTZreserve for declared bounded lineargraphs;
+RTX25764 518x4outputs enclosed/418reference-onlymisses,3buffers/noerrors,
+archive4648ca9a. NOT arbitrary64ops or wholeWGSL guarantee. Inputs must enclose
+actualF32heights/weights; upstreamsampling/coordinates/altitude/raydomains open.
+WGSL allows adjacentrounding/FTZ/reassociation, so nearest-only halfULP unsafe.
+Builder savedinrun; importedreference/driver gap explicit, no unchangedrerun.
+
 Composed-height foundation: ../../docs/planet-height-envelope-2026-11-11.md.
 Referenceintervals include P+a(A-P)+b(C-P) all32corners, outwardF32 endpoints;
 this is NOT roundedWGSL admission. Counterexample P=2^-13,A=8192,C=-8192,

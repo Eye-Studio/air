@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Scalar F32 closure candidate: ../../docs/height-f32-envelope-2026-11-11.md,
+engine/world/height-f32-envelope.mjs. Bounded mix/camera polynomial only;
+actualRTX518x4outputs enclosed with discriminatingcancellation controls.
+Not coordinate/bilinear/smoothstep/altitude error bounds; not raypruning yet.
+Do not feed ideal height/weight intervals as though they enclose actualWGSL.
+
 Height-envelope CPU foundation: ../../docs/planet-height-envelope-2026-11-11.md.
 engine/world/height-envelope.mjs owns immutable minmaxpyramids; rectanglebounds
 wrapX/clampY explicitly and include caller-supplied bilinearneighbors. Packet

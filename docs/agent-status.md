@@ -3,8 +3,16 @@
 ## Goal And Immediate Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made concrete progress: shared CPU height-envelope
-pyramids and realv4 packet composition, NOT production FPS/GPU acceleration.
+Previous continuation made concrete progress: scalar F32 height-composition
+enclosure and actual RTX checks, NOT production FPS/GPU traversal acceleration.
+
+Read [rounded scalar model](height-f32-envelope-2026-11-11.md):25764TERMINAL0/
+.564s,518cases x4variants all2072enclosed;418escape reference-onlybounds.
+3buffers released/noerrors. Archive92588B/4648ca9a; fiveCPUmodeltests and three
+raw/source/corruption tests. Model ONLY declared bounded mix/camera graphs,
+gamma64/S/flush, incomingactualF32height/weights must alreadybe enclosed.
+No coordinate/bilinear/smoothstep/altitude/raycertificate. gpuCertified=false.
+Reference import/driver not captured inrun; future capture fixed/no rerun.
 
 Read [height foundation](planet-height-envelope-2026-11-11.md): immutable copied
 min/max pyramids, wrapped/clamped integer rectangles,32corner P+a(A-P)+b(C-P)
@@ -12,7 +20,7 @@ composition and explicit tight weights. Actual capturedv4 grids tested.
 18focused tests PASS. v1 singlefine supported; standalone/embedded v2 dualfine
 REJECTED. All active fields default fullweights; missing rectangles reject.
 gpuCertified=false: F64reference bounds alone do NOT cover rounded WGSL.
-Next arithmetic-error enclosure + geographic segment/weight coverage, then GPU
+Next upstream arithmetic + geographic segment/weight coverage, then GPU
 hierarchy using273ray fixture below. Do not activate mathematical envelopes as
 physical ray certificates or repeat fullscene startup for query-only tests.
 

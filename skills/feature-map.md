@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Rounded scalar height: engine/world/height-f32-envelope.mjs, narrow gamma64/S/
+FTZmodel, gpuCertified=false. Actual tools/height-f32-envelope-gpu.mjs evaluates
+518x4variants onRTX; archive4648ca9a rawoutputs+inputs+builder and independent
+verifier. docs/height-f32-envelope-2026-11-11.md. Alloutputs enclosed, oldbounds
+miss418. Upstreamnumeric+geographic ray-domain gates remain; no FPSfix/default.
+
 Shared height-envelope foundation: engine/world/height-envelope.mjs immutable
 minmaxpyramid +32corner weightedcomposition; planet-height-envelope.mjs maps
 v1singlefine/v3/v4packetcomponents and polar endpoints.18tests including actual
