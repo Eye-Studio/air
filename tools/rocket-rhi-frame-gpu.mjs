@@ -29,6 +29,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
   assert.ok(process.env.AIR_ROCKET_SCRATCH_POISON === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SCRATCH_POISON),'Strict scratch poison flag');
   const scratchPoison = process.env.AIR_ROCKET_SCRATCH_POISON === '1';
+  assert.ok(process.env.AIR_ROCKET_CAMERA_PAIRED === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_PAIRED),'Strict camera paired flag');
+  const cameraPaired = process.env.AIR_ROCKET_CAMERA_PAIRED === '1';
   for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE','AIR_ROCKET_PRIMARY_TAIL_TIMINGS'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
@@ -42,8 +44,10 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!cameraPaired || cameraResidency&&paired&&headlamp&&localShadowQueries&&!viewSweep&&!lightTransitions&&!scratchPoison,
+    'Camera paired qualification requires isolated lit/idle query ABBAAB across three views');
   assert.ok(!scratchPoison || cameraResidency && localShadowQueries && !paired,'Scratch poison requires isolated dual-point local query validation');
-  assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && !paired,
+  assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && (!paired||cameraPaired),
     'Camera residency attribution excludes unrelated shader candidates');
   assert.ok(!primaryTailTimings||primaryTail&&!primaryTailReference,'Stage timings require isolated candidate, no reference replay');
   assert.ok(!primaryTailReference||primaryTail,'Tail reference requires tail candidate');
@@ -198,6 +202,7 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,headlamp,lightTransitions,
       ...(cameraResidency?{cameraResidency:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
+      ...(cameraPaired?{cameraPaired:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),
       ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailReference?{primaryTailReference:true}:{}),
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
@@ -360,6 +365,10 @@ async function run(dawn,destination,sourceRoot,origin){
       }
       if(paired){
         const sequence=[false,true,true,false,false,true],cohorts=[];
+        const pairedOriginalView={...input.view},[x,y,z]=input.mission.forward;
+        const pairedCases=cameraPaired?rocketViewSweep(pairedOriginalView,{x,y,z}).flatMap(item=>['lit','idle'].map(lightState=>({
+          name:item.name+'-'+lightState,view:item.view,lightState})))
+          :['lit','idle'].map(name=>({name,lightState:name}));
         for(const [index,queries]of sequence.entries()){
           await awaitSamples();layer.dispose();await rhi.dispose();rhi=null;
           rhi=await host.create(canvas,{...rhiOptions,localShadowQueries:queries});
@@ -367,21 +376,28 @@ async function run(dawn,destination,sourceRoot,origin){
           await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
           const mesh=await rhi.uploadRigidMesh(JSON.parse(meshBytes).meshes[0],{colorURL:input.mission.render.texture,flipY:true});
           layer=makeLayer(mesh);
-          const ready={core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus()};
+          const ready={core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
+            ...(cameraPaired?{reliefSource:rhi.getReliefSourceStatus()}: {})};
           assert.equal(ready.core.state,'ready');assert.equal(ready.reflection.base,'ready');
           const states=[];
-          for(const name of ['lit','idle']){
-            input.packet.lineLightCount=0;input.frame.shadowMethod=0;input.frame.playerLightIntensity=name==='lit'?25:0;
+          for(const item of pairedCases){
+            const {name,lightState}=item;
+            if(item.view)Object.assign(input.view,item.view);
+            input.packet.lineLightCount=0;input.frame.shadowMethod=0;input.frame.playerLightIntensity=lightState==='lit'?25:0;
             await awaitSamples();const gpuStart=samples.length,cpuStart=cpu.length,counterStart=counters.length;
             for(let i=0;i<40;i++)await draw(true,i>=12);
             await awaitSamples();await capture(`paired-${index}-${name}`);
-            states.push({name,gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+            states.push({name,gpu:samples.slice(gpuStart),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1),
+              ...(cameraPaired?{view:{...input.view},frame:{shadowMode:input.frame.shadowMethod,
+                headlampIntensity:input.frame.playerLightIntensity,lineCount:input.packet.lineLightCount}}: {})});
           }
           cohorts.push({index,localShadowQueries:queries,ready,states});
           await save('paired-cohort-'+index+'.json',cohorts.at(-1));
           await progress({stage:'paired',cohorts:cohorts.length,errors,diagnostics});
         }
-        await save('paired.json',{schema:1,sequence,cohorts,errors,diagnostics});
+        await save('paired.json',{schema:cameraPaired?2:1,sequence,cohorts,errors,diagnostics,
+          ...(cameraPaired?{cameraResidency:true}: {})});
+        if(cameraPaired)Object.assign(input.view,pairedOriginalView);
       }
       let changed=0,energy=0;for(let i=0;i<on.length;i+=4){energy+=on[i]+on[i+1]+on[i+2];if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changed++;}
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
