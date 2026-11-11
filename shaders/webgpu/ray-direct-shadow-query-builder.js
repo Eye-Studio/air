@@ -58,9 +58,15 @@ struct DirectCompactPixel {
   return 1u + u32(clamp(count, 0, 8));
 }\n`;
     }
+    // The producer writes every consumed sample and the reducer writes every
+    // consumed visibility. Do not clear their unused storage on each tile.
     rewritten['direct-prepare.wgsl'] = once(rewritten['direct-prepare.wgsl'],
-      'DirectCompactPixel(color, 1.0)',
-      'DirectCompactPixel(color, 1.0, 0u, 1.0, 0u, 0u, array<f32, 9>(), 0u, array<DirectShadowSample, 5>())');
+      '  directStageRecords[recordIndex] = DirectCompactPixel(color, 1.0);',
+      `  directStageRecords[recordIndex].color = color;
+  directStageRecords[recordIndex].solarVisibility = 1.0;
+  directStageRecords[recordIndex].emitter = 0u;
+  directStageRecords[recordIndex].queryError = 0u;
+  directStageRecords[recordIndex].preparedEmitter = 0u;`);
     const originalMain = range(rewritten['direct-lighting.wgsl'], 'directMain').text;
     const guard = originalMain.slice(0, originalMain.indexOf('  let baseUv ='));
     if (!guard.includes('arrayLength(&directStageRecords)')) throw Error('Direct capacity guard missing');
@@ -155,7 +161,6 @@ fn directShadowStore(index:u32, lane:u32, pos:vec3f, normal:vec3f, lightPos:vec3
   directStageRecords[recordIndex].preparedEmitter = emitter + 1u;
   directStageRecords[recordIndex].factor = 1.0;
   directStageRecords[recordIndex].sampleCount = 0u;
-  for (var i = 0u; i < 5u; i++) { directStageRecords[recordIndex].samples[i] = DirectShadowSample(); }
   if (emitter >= ${emitterLimit}) { directStageRecords[recordIndex].queryError = 1u; return; }
 ${lineLighting ? '  if (lineLightCount() < 0 || lineLightCount() > 8) { directStageRecords[recordIndex].queryError = 1u; return; }\n' : ''}
 ` + load + `  if (hit.t < 0.0 || hit.isRing > 0.5 || hit.emission > 0.001 || u.flags0.y < 0.5) { return; }
