@@ -6,11 +6,14 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-Current next work: Codex Halley `01a1caf4-abd6-7d61-b8bf-b26db3f31a6b`
-owns ONLY builder/newtests in `.air-agents/atmosphere-quadrature-reuse-20261111`
-(selectedc458 base). Reuse12sample potentials for upperreserve and ledger;
-opt-in/default unchanged, no fewer samples/terrainqueries/bindings. No GPU yet.
-Laplace read-only hotspot review completed/CLOSED. Cursor breaker still CLOSED.
+Current next work: candidatec42d1382e in
+`.air-agents/atmosphere-quadrature-reuse-20261111` (selectedc458 base).
+Reuse12sample potentials for upperreserve and ledger; explicit build option,
+default unchanged, no fewer samples/terrainqueries/bindings. traceBody=true
+retains old unclipped reserve after review caught that edge.5tests/Naga dry+wet
+PASS, NO GPU yet. Compare against delivered BUDGETED canonical, not old330ms.
+See atmosphere-quadrature-reuse-2026-11-11.md. Both Codex workers CLOSED;
+no owned jobs remain. Cursor breaker still CLOSED.
 Coordinator added QA AIR_PIPELINE_TIMING to record actual module/pipeline API
 start/end rather than stage-label deltas;2mocktestsPASS, fullRHI use OPEN.
 Standalone post tile owner29404 TERMINAL0/657ms: canonical~21/19ms compile,

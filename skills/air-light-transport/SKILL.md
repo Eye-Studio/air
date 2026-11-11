@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Quadrature reuse candidate: `../../docs/atmosphere-quadrature-reuse-2026-11-11.md`.
+Explicit option only; default historical source remains exact. Reuse12 finite
+segment potentials/eligibility without fewer steps/terrain queries. Preserve
+traceBody=true's historical UNCLIPPED reserve separately; cached clipped reserve
+is not equivalent.5CPU tests and dry/wet Naga PASS, GPU cost/images unqualified.
+Compare to delivered budgeted baseline; register spilling is an open risk.
+
 Budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
 Final12state ONE-RHI fullframeABBAAB median/P95<=1.05 PASS, allHDR/RGBAexact;
 0degground336.658->2.818ms, horizon200.933->93.979ms. Selectedde51440cd enables
