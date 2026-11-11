@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
-import {validateAtmosphereBudgetPair,validateAtmospherePairTiming} from '../tools/atmosphere-budget-evidence.mjs';
+import {validateAtmosphereBudgetPair,validateAtmospherePairTiming,validateAtmosphereFramePair} from '../tools/atmosphere-budget-evidence.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 function input(){
   const baseline=Buffer.alloc(4096*320),candidate=Buffer.from(baseline);
@@ -52,4 +52,23 @@ test('paired timestamp verifier recomputes every duration, order and summary fro
     v=>{v.report.samples[0].durationNs++;},v=>{v.report.candidateNs[0]++;},
     v=>{v.raw.writeBigUInt64LE(0xffffffffffffffffn);},v=>{v.report.samples[3].role='candidate';},
   ]){const v=timing();mutate(v);assert.throws(()=>validateAtmospherePairTiming(v.report,v.raw));}
+});
+function frameInput(){
+  const pixels=Buffer.alloc(1024*640*4),order=['canonical','candidate','candidate','canonical','canonical','candidate'],images={};
+  const report={schema:1,name:'sun-0-ground',warmFramesPerCohort:1,order,errors:[],diagnostics:[],cohorts:order.map((role,index)=>{
+    const name='frame-pair-sun-0-ground-'+index+'-'+role;images[name]=pixels;
+    return {role,index,image:{name,sha256:sha(pixels)},gpu:Array.from({length:4},()=>({gpuFrameMs:role==='canonical'?100:1,gpuPassTruncated:false})),
+      cpu:Array.from({length:4},()=>({submitMs:1,fencedMs:101})),counters:Array.from({length:4},()=>({buffers:0,textures:0,writeTextureCalls:0}))};
+  })};return {report,images};
+}
+test('whole-frame ABBAAB recomputes nine measured samples per role and rejects churn/image/order corruption',()=>{
+  const v=frameInput(),r=validateAtmosphereFramePair(v.report,v.images);
+  assert.equal(r.accepted,true);assert.equal(r.canonical.calls,9);assert.equal(r.medianRatio,.01);
+  for(const mutate of [
+    v=>{v.report.order.reverse();},v=>{v.report.cohorts[0].gpu.pop();},
+    v=>{v.report.cohorts[0].counters[1].textures=1;},v=>{v.report.cohorts[0].image.sha256='0'.repeat(64);},
+    v=>{v.report.cohorts[0].gpu[0].gpuPassTruncated=true;},v=>{v.report.warmFramesPerCohort=0;},
+  ]){const v=frameInput();mutate(v);assert.throws(()=>validateAtmosphereFramePair(v.report,v.images));}
+  const slower=frameInput();for(const c of slower.report.cohorts)if(c.role==='candidate')for(const g of c.gpu)g.gpuFrameMs=106;
+  assert.equal(validateAtmosphereFramePair(slower.report,slower.images).accepted,false,'Do not relax existing5% gate');
 });

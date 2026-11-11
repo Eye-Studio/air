@@ -1,8 +1,10 @@
 # Atmosphere Query Admission
 
-This is an isolated, opt-in candidate, NOT a deployed FPS fix. Selected base is
-5e5feb23b; candidate checkout `.air-agents/atmosphere-bounded-queries-20261111`.
-The original goal remains active and incomplete.
+Full-frame paired acceptance now PASSES; selected runtime changes are pushed
+as de51440cd276b127984fb0a6c39c5a4c16b52df7. Deploy43010008247 is pending at
+this receipt update, not yet public delivery. The original candidate checkout
+`.air-agents/atmosphere-bounded-queries-20261111` remains defaultOFF at94a0c4166.
+The original goal and ordinary browser FPS/visual acceptance remain incomplete.
 
 ## Method
 
@@ -70,7 +72,7 @@ verifier already rejects a failed gate. Four focused verifier/baseline tests
 pass, including corrupted raw bytes, forged summary and nonfinite controls.
 
 Archive `docs/evidence/atmosphere-query-budget-20261111/capture.json.gz`,
-17583443bytes, SHA2561d3edfd19a68ca3beeb6ae57509972d7e075d75ccec16db5d8a214a3a5bc8aa4.
+17765054bytes, SHA2561978f1cc8096e6833d1b2933e9f0efa7c2022135275cd2c6a4c080b6ba9964fb.
 Pins exact parent camera/UI archives through manifest. Includes original executed
 helper bytes; the later PASS assertion does not retroactively change that run.
 The original same-frame case is unchanged; the archive additionally retains the
@@ -83,7 +85,41 @@ Both harness problems were corrected before a fresh owner:64identical dispatches
 per sky timing interval; ground/horizon stay1 to avoid excessively long passes.
 Raw interval durations remain strictly positive; normalization is explicit.
 No renderer source or existing quality/performance threshold changed for this
-new measurement. Actual aggregate capture remains pending.
+new measurement. Aggregate owner7792 exited1 after327.223573s because a -5deg
+ground candidate interval was still sub-quantum. It retains9valid state pairs,
+including ground327.090176->.196608ms and horizon171.245568->52.232192ms at0deg.
+Its original failure remains failed and archived; no interval gate was relaxed.
+
+## Full-Frame Paired Acceptance
+
+Instead of making a zero-microsecond component interval into a fabricated
+duration, final QA swaps only the actual atmosphere pipeline within ONE RHI/
+device, using its existing meaningful full-frame timestamp owner. Six ABBAAB
+cohorts of4frames/state exclude first/cohort;9measured frames/role. All physical
+inputs and every other pipeline remain the same. All6images/cohort are exact,
+as are all12HDR pairs and final images. Raw independent verifier recomputes
+both frame median/P95 and source/output identities, resource churn and order.
+
+Owner26760 terminal0/no deadline335.659423s, zero GPU errors. ALL12states pass
+unchanged median AND P95<=1.05. Target0deg ground336.658432->2.818048ms;
+horizon200.933376->93.978624ms; sky30.932992->30.998528ms. Noon3views and
++10/-5deg controls also pass. This supersedes sequential stationarity concerns,
+not the historical failed receipts or ordinary-browser/native acceptance.
+
+Selected integration opts into the SAME builder/DEFAULT_ERROR for ordinary dry
+Earth/Rocket global-relief entries, not orbit/lab/forest/lake/precisionQA or
+forced primary transmission. Explicit query opt-out atmosphereQueryBudget=0.
+The generic RHI API remains default0; cloud/cooperative banks stay canonical.
+Native world-dry-relief export loads the SAME JS builder/constant; actual
+generated bounded WGSL NagaPASS, not native GPU qualification. Adding the API
+constant does not change generated WGSL arithmetic. Other native profiles stay
+canonical. Selected tests compare exact native source and positive/negative
+browser admission. Initial3mock/native-expectation failures and transmission
+mock omission were corrected, not waived or repinned. Final selected suite
+3649total/3638PASS/11skip/0fail67.130s; assemblyPASS; offline CargoPASS24.44s
+with58existing warnings. BuildPASS159.3s with dirty local provenance50f712030;
+it is QA ONLY. CI must rebuild exact clean de51440cd and independently verify
+public bytes before mirroring them locally. No dirty build is claimed published.
 
 ## Reproduce
 

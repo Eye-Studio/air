@@ -8,6 +8,28 @@ import {readRocketSunElevationCapture} from './rocket-sun-elevation-evidence.mjs
 import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
+export function validateAtmosphereFramePair(report,images){
+  assert.equal(report.schema,1);assert.equal(report.warmFramesPerCohort,1);
+  const order=['canonical','candidate','candidate','canonical','canonical','candidate'];
+  assert.deepEqual(report.order,order);assert.equal(report.cohorts.length,6);
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.diagnostics,[]);
+  const roles={canonical:[],candidate:[]};let imageSha;
+  for(const [index,cohort]of report.cohorts.entries()){
+    assert.equal(cohort.index,index);assert.equal(cohort.role,order[index]);
+    assert.equal(cohort.gpu.length,4);assert.equal(cohort.cpu.length,4);assert.equal(cohort.counters.length,4);
+    for(const g of cohort.gpu){assert.ok(Number.isFinite(g.gpuFrameMs)&&g.gpuFrameMs>0);assert.equal(g.gpuPassTruncated,false);}
+    for(const c of cohort.cpu)for(const key of ['submitMs','fencedMs'])assert.ok(Number.isFinite(c[key])&&c[key]>=0);
+    for(const c of cohort.counters){assert.equal(c.buffers,0);assert.equal(c.textures,0);assert.equal(c.writeTextureCalls,0);}
+    assert.equal(cohort.image.name,'frame-pair-'+report.name+'-'+index+'-'+cohort.role);
+    const bytes=images[cohort.image.name];assert.equal(bytes.length,1024*640*4);
+    assert.equal(sha(bytes),cohort.image.sha256);
+    imageSha??=cohort.image.sha256;assert.equal(cohort.image.sha256,imageSha,'All six displayed frames must match');
+    roles[cohort.role].push(...cohort.gpu.slice(1).map(g=>g.gpuFrameMs));
+  }
+  const canonical=summarizeMs(roles.canonical),candidate=summarizeMs(roles.candidate);
+  const medianRatio=candidate.medianMs/canonical.medianMs,p95Ratio=candidate.p95Ms/canonical.p95Ms;
+  return {name:report.name,canonical,candidate,medianRatio,p95Ratio,accepted:medianRatio<=1.05&&p95Ratio<=1.05};
+}
 export function validateAtmospherePairTiming(report,raw){
   assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
   assert.equal(report.resourcesClosed,true);assert.equal(report.resourcesDestroyed,3);
@@ -56,8 +78,9 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
   const [current,previous]=await Promise.all([
     readRocketSunElevationCapture(root,{budgeted:true}),readRocketSunElevationCapture(reference),
   ]);
-  const settings=await json(root,'input-settings.json'),paired=settings.atmospherePairedTiming===true;
+  const settings=await json(root,'input-settings.json'),paired=settings.atmospherePairedTiming===true,framePaired=settings.atmosphereFramePairedTiming===true;
   delete settings.atmosphereQueryBudget;delete settings.atmospherePairedTiming;
+  delete settings.atmosphereFramePairedTiming;
   assert.deepEqual(settings,await json(reference,'input-settings.json'),'Same physical/render settings');
   assert.ok((await read(root,'global-relief.bin')).equals(await read(reference,'global-relief.bin')),'Same terrain bytes');
   assert.deepEqual(await json(root,'fixture.json'),await json(reference,'fixture.json'),'Same mesh/camera fixture');
@@ -66,7 +89,7 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
   ]);
   assert.ok(!canonicalSource.includes('fn integrateAtmosphereSegmentBounded('));
   assert.ok(candidateSource.includes('fn integrateAtmosphereSegmentBounded('));
-  const pairs=[],costs=[],componentTimings=[];
+  const pairs=[],costs=[],componentTimings=[],frameTimings=[];
   for(const [index,state]of [...current.baseline,...current.states].entries()){
     const prior=[...previous.baseline,...previous.states][index];
     assert.equal(state.name,prior.name);assert.equal(state.elevation,prior.elevation);
@@ -75,11 +98,17 @@ export async function readAtmosphereBudgetEvidence(directory,referenceDirectory)
     const [baseline,candidate]=await Promise.all(['canonical','candidate'].map(role=>read(root,'hdr-'+name+'-'+role+'.bin')));
     pairs.push(validateAtmosphereBudgetPair({name,report,baseline,candidate,canonicalSource,candidateSource}));
     if(paired)componentTimings.push({name,...validateAtmospherePairTiming(await json(root,'pair-'+name+'.json'),await read(root,'pair-'+name+'.bin'))});
+    if(framePaired){
+      const frame=await json(root,'frame-pair-'+name+'.json'),images={};assert.equal(frame.name,name);
+      for(const c of frame.cohorts)images[c.image.name]=await read(root,c.image.name+'.rgba');
+      frameTimings.push(validateAtmosphereFramePair(frame,images));
+    }
     const [before,after]=await Promise.all([read(reference,name+'.rgba'),read(root,name+'.rgba')]);
     costs.push({name,referenceMs:prior.gpu.medianMs,candidateMs:state.gpu.medianMs,
       ratio:state.gpu.medianMs/prior.gpu.medianMs,finalImageExact:before.equals(after)});
   }
-  return {pairs,costs,componentTimings,allHdrAccepted:true,allFinalImagesExact:costs.every(s=>s.finalImageExact),
+  return {pairs,costs,componentTimings,frameTimings,allHdrAccepted:true,allFinalImagesExact:costs.every(s=>s.finalImageExact),
+    pairedCompleteFrameAccepted:frameTimings.length===12&&frameTimings.every(s=>s.accepted),
     sequentialNonRegression:costs.every(s=>s.ratio<=1.05),
     limits:'Same-frame stored HDR; separate sequential frame costs are not paired stationarity, browser FPS, native or universal physical-error proof.'};
 }

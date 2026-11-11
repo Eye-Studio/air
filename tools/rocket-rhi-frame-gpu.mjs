@@ -61,6 +61,9 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
   assert.ok(!atmospherePair||atmosphereBudget,'Atmosphere pair requires budget capture');
+  assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR),'Strict atmosphere frame pair flag');
+  const atmosphereFramePair=process.env.AIR_ROCKET_ATMOSPHERE_FRAME_PAIR==='1';
+  assert.ok(!atmosphereFramePair||atmosphereBudget&&!atmospherePair,'Frame pairing excludes component timestamp fixture');
   assert.ok(!atmosphereBudget||sunSweep,'Bounded atmosphere requires complete near-ground solar attribution');
   assert.ok(!sunSweep||nearGround,'Sun attribution requires near-ground ordinary RHI');
   assert.ok(!nearGround||uiLighting&&!specularLocalShadowQueries&&!specularLightControls&&!singlePreview&&!pairBootstrap&&!sourceMigration,
@@ -314,6 +317,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
+      ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),
@@ -389,6 +393,23 @@ async function run(dawn,destination,sourceRoot,origin){
           const b=Buffer.from(read.getMappedRange()).subarray(0);const image=Buffer.from(b);read.unmap();await save(name+'.rgba',image);
           await save(name+'.png',PNG.sync.write({width:canvas.width,height:canvas.height,data:image}));images.push({name,sha256:sha(image)});return image;
         }finally{read.destroy();}
+      };
+      const captureAtmosphereFramePair=async name=>{
+        if(!atmosphereFramePair)return;
+        const order=['canonical','candidate','candidate','canonical','canonical','candidate'],cohorts=[];
+        try{
+          for(const [index,role]of order.entries()){
+            budgetQa.selectFrameVariant(role);await awaitSamples();
+            const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+            for(let i=0;i<4;i++)await draw(true,true);
+            await awaitSamples();await capture('frame-pair-'+name+'-'+index+'-'+role);
+            cohorts.push({index,role,gpu:samples.slice(start),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+          }
+          const canonical=cohorts.find(c=>c.role==='canonical').image.sha256;
+          assert.ok(cohorts.every(c=>c.image.sha256===canonical),'Paired whole-frame images must match');
+          await save('frame-pair-'+name+'.json',{schema:1,name,order,warmFramesPerCohort:1,cohorts,errors,diagnostics,
+            scope:'Single RHI and device; only the finite atmosphere pipeline changes. Frozen complete-frame ABBAAB, not ordinary browser FPS.'});
+        }finally{budgetQa.selectFrameVariant('candidate');}
       };
       const captureCounters=async name=>{
         assert.ok(counterTarget&&counterTarget.width===512&&counterTarget.height===320,'Actual primary UV target');
@@ -523,6 +544,7 @@ async function run(dawn,destination,sourceRoot,origin){
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
           await awaitSamples();Object.assign(input.view,c.view);
+          await captureAtmosphereFramePair('view-'+c.name);
           const start=samples.length,cpuStart=cpu.length,counterStart=counters.length,timingStart=tailTimingSamples.length;
           for(let i=0;i<40;i++){if(budgetQa&&i===11)budgetQa.arm('view-'+c.name);await draw(true,i>=12);}
           await awaitSamples();const candidate=await capture('view-'+c.name);
@@ -557,6 +579,7 @@ async function run(dawn,destination,sourceRoot,origin){
           input.frame.sunDir=sun.sunDir;
           for(const c of rocketViewSweep(originalView,{x,y,z})){
             Object.assign(input.view,c.view);await awaitSamples();
+            await captureAtmosphereFramePair('sun-'+sun.elevation+'-'+c.name);
             const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
             for(let i=0;i<20;i++){if(budgetQa&&i===3)budgetQa.arm('sun-'+sun.elevation+'-'+c.name);await draw(true,i>=4);}
             await awaitSamples();await capture('sun-'+sun.elevation+'-'+c.name);

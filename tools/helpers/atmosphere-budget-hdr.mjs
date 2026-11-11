@@ -11,6 +11,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
   let timing,canonicalGroup,candidateGroup;
+  let frameVariant='candidate';
   const reports=[];
   const sha=s=>createHash('sha256').update(s).digest('hex');
   return {
@@ -55,17 +56,20 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false}){
       });
     },
     arm(name){assert.ok(owner&&!armed&&!promise);armed=name;promise=owner.request();},
+    selectFrameVariant(value){assert.ok(owner&&!armed&&!promise);assert.ok(['canonical','candidate'].includes(value));frameVariant=value;},
     interceptEncoder(encoder){
       const self=this;
       return new Proxy(encoder,{get(target,key){
         if(key==='beginComputePass')return descriptor=>{
           const pass=target.beginComputePass(descriptor);
-          if(descriptor?.label!=='pro-atmosphere'||!armed)return pass;
+          if(descriptor?.label!=='pro-atmosphere'||!armed&&frameVariant==='candidate')return pass;
           let activePipeline,scene,bufferGroup;
           return new Proxy(pass,{get(p,k){
-            if(k==='setPipeline')return value=>{activePipeline=value;p.setPipeline(value);};
+            if(k==='setPipeline')return value=>{activePipeline=value;
+              assert.strictEqual(value,candidate,'Only the observed atmosphere pipeline may be swapped');
+              p.setPipeline(frameVariant==='canonical'?canonical:value);};
             if(k==='setBindGroup')return(index,value,...args)=>{if(index===0)scene=value;if(index===1)bufferGroup=value;p.setBindGroup(index,value,...args);};
-            if(k==='end')return()=>{p.end();self.encode(target,activePipeline,scene,bufferGroup);};
+            if(k==='end')return()=>{p.end();if(armed)self.encode(target,activePipeline,scene,bufferGroup);};
             const value=p[k];return typeof value==='function'?value.bind(p):value;
           }});
         };

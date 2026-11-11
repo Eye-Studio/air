@@ -1,11 +1,13 @@
 # Air Feature And Implementation Map
 
-Atmosphere budget: isolated94a0c4166 shared query-budget builder, defaultOFF;
+Atmosphere budget: isolated94a0c4166 shared query-budget builder, RHIdefaultOFF;
 tools/helpers/atmosphere-budget-hdr.mjs captures same-input privateHDR pairs,
 tools/atmosphere-budget-evidence.mjs independently checks rawHDR/timestamps.
 docs/atmosphere-query-budget-2026-11-11.md owns12exactHDR/finalframes and
-330->2.818ms target, but sequentialsky+5.297% gateFAIL. Not deployed;
-new pairedcomponenttiming underway, not unchanged retry or browserFPSproof.
+336.658->2.818ms target/all12fullframeABBAAB medianP95PASS. Historicalsequential
+skyFAIL/2componenttimestampfailures retained. Selectedde51440cd opts ordinary
+dryrelief Earth/Rocket in, nativeexportsharesbuilder; deploy43010008247pending.
+No ordinary-browser/nativeGPU acceptance or100FPSclaim.
 Stars: tools/stellar-storage-gpu.mjs + analyze-stellar-storage.mjs distinguish
 actualhalfstorage from cameraexposure. docs/stellar-storage-2026-11-11.md owns
 tracked29044B rawarchive, stageRTZ/filter classifications, originalfailedRNE

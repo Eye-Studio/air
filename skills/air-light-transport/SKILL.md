@@ -5,12 +5,15 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Opt-in budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
-Same-input fullRHI12HDR/finalRGBA pairs exact;0degground330->2.818ms,
-horizon200->85.918ms. Still NOT released: sequentialsky+5.297% fails5%gate.
-Finite primary only, twelve extinction steps, integer positive-error ledger;
-conditional F32 reserve is NOT a universal error proof. Default0 exactsource,
-no nativeactivation. Next paired pass attribution, not unchanged GPUretry.
+Budget admission: ../../docs/atmosphere-query-budget-2026-11-11.md.
+Final12state ONE-RHI fullframeABBAAB median/P95<=1.05 PASS, allHDR/RGBAexact;
+0degground336.658->2.818ms, horizon200.933->93.979ms. Selectedde51440cd enables
+dryrelief Earth/Rocket, samebuilder in native dryreliefexport/NagaPASS; RHIAPI0
+and other scene/cloud/water/QA defaults staycanonical. Deploy43010008247pending.
+Twelve extinction steps/terrain retained, integer positive-error ledger;
+conditional F32 reserve NOTuniversal proof. No browser/nativeGPU FPSclaim.
+HistoricalsequentialskyFAIL and2subquantum timestamp failures remain retained;
+wholeframepair supersedes noisycomparison, not forgery ofcomponentdurations.
 Stars: ../../docs/stellar-storage-2026-11-11.md. RTX3060Ti preserveshalf
 subnormals; low exposure hidesstars, vacuumfallback retainsdaylight. Do not
 booststarenergy or claimactualorbitcamera validated fromisolatedstoragefixture.
