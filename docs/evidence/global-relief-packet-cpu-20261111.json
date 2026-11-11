@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "baseline": "b8dc75749753c84ab8282deddb6871f2e7e1c389",
+  "sourcePath": "engine/terrain/global-relief.mjs",
+  "sources": {
+    "baseline": "import { GLOBAL_RELIEF_CONTRACT as contract } from './global-relief-contract.mjs';\n\nconst magic = contract.SOURCE_MAGIC;\nconst headerBytes = contract.SOURCE_HEADER_BYTES;\nconst ownedFields = new WeakMap();\n\nexport const isOwnedGlobalRelief = field => ownedFields.has(field);\n\n/** Geographic pixel-area grid. EGM2008 orthometric heights, not GPS ellipsoid altitude. */\nexport function decodeGlobalRelief(bytes) {\n  if (!(bytes instanceof Uint8Array) || bytes.byteLength < headerBytes) throw new RangeError('global relief bytes');\n  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  if (String.fromCharCode(...bytes.subarray(0, 8)) !== magic || view.getUint32(8, true) !== 1\n    || view.getUint32(20, true) !== contract.VERTICAL_CRS || view.getUint32(24, true) !== 0\n    || view.getUint32(28, true) !== 0) throw new RangeError('global relief header/datum');\n  const width = view.getUint32(12, true), height = view.getUint32(16, true);\n  if (width < 2 || width > contract.MAX_WIDTH || height < 2 || height > contract.MAX_HEIGHT || width !== height * 2\n    || bytes.byteLength !== headerBytes + width * height * 4) throw new RangeError('global relief dimensions');\n  const elevations = new Float32Array(width * height);\n  let sourceMinimum = Infinity, sourceMaximum = -Infinity;\n  for (let i = 0; i < elevations.length; i++) {\n    const value = view.getFloat32(headerBytes + i * 4, true);\n    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');\n    elevations[i] = value;\n    sourceMinimum = Math.min(sourceMinimum, value); sourceMaximum = Math.max(sourceMaximum, value);\n  }\n  let northPole = 0, southPole = 0;\n  for (let x = 0; x < width; x++) {\n    northPole += elevations[x] / width;\n    southPole += elevations[(height - 1) * width + x] / width;\n  }\n  function sampleHeight(lat, lon) {\n    if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon)\n      || Math.abs(lon) > 1e9) throw new RangeError('global relief latitude/longitude');\n    const normalized = ((lon + 180) % 360 + 360) % 360;\n    const x = normalized / 360 * width - .5;\n    const rawY = (90 - lat) / 180 * height - .5;\n    const y = Math.max(0, Math.min(height - 1, rawY));\n    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;\n    const read = (cx, cy) => elevations[cy * width + ((cx % width + width) % width)];\n    const row = cy => read(ix, cy) * (1 - fx) + read(ix + 1, cy) * fx;\n    // Pixel centers stop half a cell short of each pole. Collapse that cap to\n    // one longitude-independent pole value rather than stretching a stripe.\n    if (rawY < 0) return northPole + (row(0) - northPole) * (rawY + .5) * 2;\n    if (rawY > height - 1) return southPole + (row(height - 1) - southPole) * (height - .5 - rawY) * 2;\n    return row(iy) * (1 - fy) + row(Math.min(height - 1, iy + 1)) * fy;\n  }\n  function gpuPacket(radius) {\n    if (!Number.isFinite(radius) || radius < contract.MIN_BODY_RADIUS_M) throw new RangeError('global relief body radius');\n    let minimum = Infinity, maximum = -Infinity, northDerivative = 0, eastDerivative = 0;\n    const dAngle = Math.PI / height;\n    for (let y = 0; y < height; y++) {\n      let rowEast = 0, rowNorth = 0;\n      for (let x = 0; x < width; x++) {\n        const value = elevations[y * width + x];\n        minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);\n        rowEast = Math.max(rowEast, Math.abs(value - elevations[y * width + (x + 1) % width]));\n        if (y + 1 < height) rowNorth = Math.max(rowNorth, Math.abs(value - elevations[(y + 1) * width + x]));\n        if (y === 0) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - northPole) / dAngle);\n        if (y === height - 1) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - southPole) / dAngle);\n      }\n      northDerivative = Math.max(northDerivative, rowNorth / dAngle);\n      // A row contributes to the intervals on either side of its pixel center.\n      // Polar caps fade to one value; their finite limiting east slope is the\n      // same conservative ratio as at the nearest pixel-center latitude.\n      const edge = Math.max(0.5, Math.min(y - 0.5, height - y - 1.5));\n      eastDerivative = Math.max(eastDerivative, rowEast / (dAngle * Math.sin(edge * dAngle)));\n    }\n    const innerRadius = radius + minimum;\n    if (innerRadius <= radius * 0.5) throw new RangeError('global relief radial domain');\n    const lipschitz = Math.sqrt(1 + (northDerivative ** 2 + eastDerivative ** 2) / innerRadius ** 2) * 1.0001;\n    const packet = new Float32Array(contract.HEADER_FLOATS + elevations.length);\n    packet.set([contract.VERSION, 1, width, height, minimum, maximum, lipschitz, northPole, southPole]);\n    packet.set(elevations, contract.HEADER_FLOATS);\n    return packet;\n  }\n  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: contract.VERTICAL_CRS,\n    coverage: 'global', sampleHeight, gpuPacket });\n  ownedFields.set(field, { width, height, elevations, northPole, southPole,\n    minimum: Math.min(sourceMinimum, northPole, southPole), maximum: Math.max(sourceMaximum, northPole, southPole) });\n  return field;\n}\n\n/** Conservative support-texel range; bounded preparation work, not per-ray IO. */\nexport function globalReliefHeightRange(field, { south, north, west, longitudeSpan, maxSupportCells = 4096 } = {}) {\n  const data = ownedFields.get(field);\n  if (!data) throw TypeError('Owned decoded global relief required');\n  if (![south, north, west, longitudeSpan].every(n => typeof n === 'number' && Number.isFinite(n))\n    || south < -90 || north > 90 || south > north || longitudeSpan < 0 || longitudeSpan > 360\n    || Math.abs(west) > 1e9 || Math.abs(west + longitudeSpan) > 1e9\n    || !Number.isInteger(maxSupportCells) || maxSupportCells < 1 || maxSupportCells > contract.MAX_WIDTH * contract.MAX_HEIGHT) {\n    throw RangeError('Invalid geographic height-range domain/budget');\n  }\n  const { width, height } = data;\n  const normalized = ((west + 180) % 360 + 360) % 360;\n  const start = normalized / 360 * width - .5, end = start + longitudeSpan / 360 * width;\n  const gxGuard = 64 * Number.EPSILON * Math.max(1, width, Math.abs(west) * width / 360,\n    Math.abs(west + longitudeSpan) * width / 360);\n  const gyGuard = 64 * Number.EPSILON * height * 90;\n  const y0 = (90 - north) / 180 * height - .5, y1 = (90 - south) / 180 * height - .5;\n  const ix = Math.floor(start - gxGuard), columns = Math.min(width, Math.floor(end + gxGuard) + 2 - ix);\n  const top = Math.max(0, Math.min(height - 1, Math.floor(y0 - gyGuard)));\n  const bottom = Math.max(0, Math.min(height - 1, Math.floor(y1 + gyGuard) + 1));\n  const count = columns * (bottom - top + 1);\n  let minimum = Infinity, maximum = -Infinity, scope = 'local-support', supportCells = count;\n  if (count > maxSupportCells) {\n    minimum = data.minimum; maximum = data.maximum; scope = 'global-fallback'; supportCells = 0;\n  } else {\n    for (let y = top; y <= bottom; y++) for (let i = 0; i < columns; i++) {\n      const x = ((ix + i) % width + width) % width, value = data.elevations[y * width + x];\n      minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);\n    }\n    if (y0 < 0) { minimum = Math.min(minimum, data.northPole); maximum = Math.max(maximum, data.northPole); }\n    if (y1 > height - 1) { minimum = Math.min(minimum, data.southPole); maximum = Math.max(maximum, data.southPole); }\n  }\n  const paddingM = 64 * Number.EPSILON * Math.max(1, Math.abs(minimum), Math.abs(maximum));\n  return Object.freeze({ minimum: minimum - paddingM, maximum: maximum + paddingM, paddingM, supportCells, scope });\n}\n\nexport function encodeGlobalRelief(width, height, elevations) {\n  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || width > contract.MAX_WIDTH\n    || height < 2 || height > contract.MAX_HEIGHT || width !== 2 * height || elevations?.length !== width * height) {\n    throw new RangeError('global relief dimensions');\n  }\n  const bytes = new Uint8Array(headerBytes + width * height * 4), view = new DataView(bytes.buffer);\n  bytes.set(Array.from(magic, char => char.charCodeAt(0)));\n  [1, width, height, contract.VERTICAL_CRS].forEach((value, i) => view.setUint32(8 + i * 4, value, true));\n  for (let i = 0; i < elevations.length; i++) {\n    const value = Math.fround(elevations[i]);\n    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');\n    view.setFloat32(headerBytes + i * 4, value, true);\n  }\n  return bytes;\n}\n",
+    "candidate": "import { GLOBAL_RELIEF_CONTRACT as contract } from './global-relief-contract.mjs';\n\nconst magic = contract.SOURCE_MAGIC;\nconst headerBytes = contract.SOURCE_HEADER_BYTES;\nconst ownedFields = new WeakMap();\n\nexport const isOwnedGlobalRelief = field => ownedFields.has(field);\n\n/** Geographic pixel-area grid. EGM2008 orthometric heights, not GPS ellipsoid altitude. */\nexport function decodeGlobalRelief(bytes) {\n  if (!(bytes instanceof Uint8Array) || bytes.byteLength < headerBytes) throw new RangeError('global relief bytes');\n  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);\n  if (String.fromCharCode(...bytes.subarray(0, 8)) !== magic || view.getUint32(8, true) !== 1\n    || view.getUint32(20, true) !== contract.VERTICAL_CRS || view.getUint32(24, true) !== 0\n    || view.getUint32(28, true) !== 0) throw new RangeError('global relief header/datum');\n  const width = view.getUint32(12, true), height = view.getUint32(16, true);\n  if (width < 2 || width > contract.MAX_WIDTH || height < 2 || height > contract.MAX_HEIGHT || width !== height * 2\n    || bytes.byteLength !== headerBytes + width * height * 4) throw new RangeError('global relief dimensions');\n  const elevations = new Float32Array(width * height);\n  let sourceMinimum = Infinity, sourceMaximum = -Infinity;\n  for (let i = 0; i < elevations.length; i++) {\n    const value = view.getFloat32(headerBytes + i * 4, true);\n    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');\n    elevations[i] = value;\n    sourceMinimum = Math.min(sourceMinimum, value); sourceMaximum = Math.max(sourceMaximum, value);\n  }\n  let northPole = 0, southPole = 0;\n  for (let x = 0; x < width; x++) {\n    northPole += elevations[x] / width;\n    southPole += elevations[(height - 1) * width + x] / width;\n  }\n  function sampleHeight(lat, lon) {\n    if (!Number.isFinite(lat) || Math.abs(lat) > 90 || !Number.isFinite(lon)\n      || Math.abs(lon) > 1e9) throw new RangeError('global relief latitude/longitude');\n    const normalized = ((lon + 180) % 360 + 360) % 360;\n    const x = normalized / 360 * width - .5;\n    const rawY = (90 - lat) / 180 * height - .5;\n    const y = Math.max(0, Math.min(height - 1, rawY));\n    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;\n    const read = (cx, cy) => elevations[cy * width + ((cx % width + width) % width)];\n    const row = cy => read(ix, cy) * (1 - fx) + read(ix + 1, cy) * fx;\n    // Pixel centers stop half a cell short of each pole. Collapse that cap to\n    // one longitude-independent pole value rather than stretching a stripe.\n    if (rawY < 0) return northPole + (row(0) - northPole) * (rawY + .5) * 2;\n    if (rawY > height - 1) return southPole + (row(height - 1) - southPole) * (height - .5 - rawY) * 2;\n    return row(iy) * (1 - fy) + row(Math.min(height - 1, iy + 1)) * fy;\n  }\n  let packetBounds;\n  function preparePacketBounds() {\n    if (packetBounds) return packetBounds;\n    let minimum = Infinity, maximum = -Infinity, northDerivative = 0, eastDerivative = 0;\n    const dAngle = Math.PI / height;\n    for (let y = 0; y < height; y++) {\n      let rowEast = 0, rowNorth = 0;\n      for (let x = 0; x < width; x++) {\n        const value = elevations[y * width + x];\n        minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);\n        rowEast = Math.max(rowEast, Math.abs(value - elevations[y * width + (x + 1) % width]));\n        if (y + 1 < height) rowNorth = Math.max(rowNorth, Math.abs(value - elevations[(y + 1) * width + x]));\n        if (y === 0) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - northPole) / dAngle);\n        if (y === height - 1) northDerivative = Math.max(northDerivative, 2 * Math.abs(value - southPole) / dAngle);\n      }\n      northDerivative = Math.max(northDerivative, rowNorth / dAngle);\n      // A row contributes to the intervals on either side of its pixel center.\n      // Polar caps fade to one value; their finite limiting east slope is the\n      // same conservative ratio as at the nearest pixel-center latitude.\n      const edge = Math.max(0.5, Math.min(y - 0.5, height - y - 1.5));\n      eastDerivative = Math.max(eastDerivative, rowEast / (dAngle * Math.sin(edge * dAngle)));\n    }\n    // Decoded elevations are privately owned and immutable. Angular derivatives\n    // do not depend on body radius and must not be rescanned for each residency.\n    packetBounds = { minimum, maximum, northDerivative, eastDerivative };\n    return packetBounds;\n  }\n  function gpuPacket(radius) {\n    if (!Number.isFinite(radius) || radius < contract.MIN_BODY_RADIUS_M) throw new RangeError('global relief body radius');\n    const { minimum, maximum, northDerivative, eastDerivative } = preparePacketBounds();\n    const innerRadius = radius + minimum;\n    if (innerRadius <= radius * 0.5) throw new RangeError('global relief radial domain');\n    const lipschitz = Math.sqrt(1 + (northDerivative ** 2 + eastDerivative ** 2) / innerRadius ** 2) * 1.0001;\n    const packet = new Float32Array(contract.HEADER_FLOATS + elevations.length);\n    packet.set([contract.VERSION, 1, width, height, minimum, maximum, lipschitz, northPole, southPole]);\n    packet.set(elevations, contract.HEADER_FLOATS);\n    return packet;\n  }\n  const field = Object.freeze({ width, height, verticalDatum: 'EGM2008', verticalCrs: contract.VERTICAL_CRS,\n    coverage: 'global', sampleHeight, gpuPacket });\n  ownedFields.set(field, { width, height, elevations, northPole, southPole,\n    minimum: Math.min(sourceMinimum, northPole, southPole), maximum: Math.max(sourceMaximum, northPole, southPole) });\n  return field;\n}\n\n/** Conservative support-texel range; bounded preparation work, not per-ray IO. */\nexport function globalReliefHeightRange(field, { south, north, west, longitudeSpan, maxSupportCells = 4096 } = {}) {\n  const data = ownedFields.get(field);\n  if (!data) throw TypeError('Owned decoded global relief required');\n  if (![south, north, west, longitudeSpan].every(n => typeof n === 'number' && Number.isFinite(n))\n    || south < -90 || north > 90 || south > north || longitudeSpan < 0 || longitudeSpan > 360\n    || Math.abs(west) > 1e9 || Math.abs(west + longitudeSpan) > 1e9\n    || !Number.isInteger(maxSupportCells) || maxSupportCells < 1 || maxSupportCells > contract.MAX_WIDTH * contract.MAX_HEIGHT) {\n    throw RangeError('Invalid geographic height-range domain/budget');\n  }\n  const { width, height } = data;\n  const normalized = ((west + 180) % 360 + 360) % 360;\n  const start = normalized / 360 * width - .5, end = start + longitudeSpan / 360 * width;\n  const gxGuard = 64 * Number.EPSILON * Math.max(1, width, Math.abs(west) * width / 360,\n    Math.abs(west + longitudeSpan) * width / 360);\n  const gyGuard = 64 * Number.EPSILON * height * 90;\n  const y0 = (90 - north) / 180 * height - .5, y1 = (90 - south) / 180 * height - .5;\n  const ix = Math.floor(start - gxGuard), columns = Math.min(width, Math.floor(end + gxGuard) + 2 - ix);\n  const top = Math.max(0, Math.min(height - 1, Math.floor(y0 - gyGuard)));\n  const bottom = Math.max(0, Math.min(height - 1, Math.floor(y1 + gyGuard) + 1));\n  const count = columns * (bottom - top + 1);\n  let minimum = Infinity, maximum = -Infinity, scope = 'local-support', supportCells = count;\n  if (count > maxSupportCells) {\n    minimum = data.minimum; maximum = data.maximum; scope = 'global-fallback'; supportCells = 0;\n  } else {\n    for (let y = top; y <= bottom; y++) for (let i = 0; i < columns; i++) {\n      const x = ((ix + i) % width + width) % width, value = data.elevations[y * width + x];\n      minimum = Math.min(minimum, value); maximum = Math.max(maximum, value);\n    }\n    if (y0 < 0) { minimum = Math.min(minimum, data.northPole); maximum = Math.max(maximum, data.northPole); }\n    if (y1 > height - 1) { minimum = Math.min(minimum, data.southPole); maximum = Math.max(maximum, data.southPole); }\n  }\n  const paddingM = 64 * Number.EPSILON * Math.max(1, Math.abs(minimum), Math.abs(maximum));\n  return Object.freeze({ minimum: minimum - paddingM, maximum: maximum + paddingM, paddingM, supportCells, scope });\n}\n\nexport function encodeGlobalRelief(width, height, elevations) {\n  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 2 || width > contract.MAX_WIDTH\n    || height < 2 || height > contract.MAX_HEIGHT || width !== 2 * height || elevations?.length !== width * height) {\n    throw new RangeError('global relief dimensions');\n  }\n  const bytes = new Uint8Array(headerBytes + width * height * 4), view = new DataView(bytes.buffer);\n  bytes.set(Array.from(magic, char => char.charCodeAt(0)));\n  [1, width, height, contract.VERTICAL_CRS].forEach((value, i) => view.setUint32(8 + i * 4, value, true));\n  for (let i = 0; i < elevations.length; i++) {\n    const value = Math.fround(elevations[i]);\n    if (!Number.isFinite(value) || value < contract.MIN_HEIGHT_M || value > contract.MAX_HEIGHT_M) throw new RangeError('global relief elevation');\n    view.setFloat32(headerBytes + i * 4, value, true);\n  }\n  return bytes;\n}\n"
+  },
+  "sourceHashes": {
+    "baseline": "d5cdc3dc16dfa896f7f4310a96d061060f3a3271a13bda66528bfe3481648931",
+    "candidate": "1fcfa4d03e9e9424c16e4516a7751b710bc561cd9d4710e0080ce28497ca5600"
+  },
+  "contractHash": "bcb47529276362efe9604e91451b094e22cef17f892092faaaa047aaf71cc88a",
+  "input": {
+    "bytes": 9331232,
+    "sha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b"
+  },
+  "radii": [
+    6371000,
+    1737400,
+    6378137
+  ],
+  "runs": [
+    {
+      "variant": "baseline",
+      "first": {
+        "radius": 6371000,
+        "ms": 21.43990000000001,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 13.921400000000006,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 9.005899999999997,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.942700000000002,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 6.922499999999985,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 7.3023000000000025,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 7.218500000000006,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 7.319299999999998,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 7.84129999999999,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 6.952500000000015,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 6.994700000000023,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 6.881,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 6.86760000000001,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "first": {
+        "radius": 6371000,
+        "ms": 19.829499999999996,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 1.288499999999999,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.2504999999999882,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.160000000000025,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.21550000000002,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.464400000000012,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 2.0329999999999586,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.4338999999999942,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.3559999999999945,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.4762999999999806,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.3040999999999485,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.29849999999999,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.3643999999999892,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "first": {
+        "radius": 6371000,
+        "ms": 14.170500000000004,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 2.5937000000000126,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.3894000000000233,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.1895000000000095,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.0696000000000367,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.1429999999999723,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.4808000000000447,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.375099999999975,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.335800000000006,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.5760999999999967,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 2.122600000000034,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.3197000000000116,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.1801000000000386,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "first": {
+        "radius": 6371000,
+        "ms": 15.299499999999966,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 8.455099999999959,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.652600000000007,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.78290000000004,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 8.390899999999988,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.766899999999964,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 9.408500000000004,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 8.464099999999917,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.478400000000079,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.53469999999993,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 8.634300000000053,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.50490000000002,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.536799999999971,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "first": {
+        "radius": 6371000,
+        "ms": 15.570500000000038,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 8.78550000000007,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 9.055400000000077,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.717599999999948,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 8.714900000000057,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.624900000000025,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.613399999999956,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 9.013500000000022,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 9.49490000000003,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.751999999999953,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 8.654099999999971,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 8.745900000000006,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 8.679099999999949,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "first": {
+        "radius": 6371000,
+        "ms": 16.292799999999943,
+        "bytes": 9331264,
+        "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+      },
+      "repeated": [
+        {
+          "radius": 1737400,
+          "ms": 1.0983999999999696,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.035099999999943,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.031500000000051,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.0187000000000808,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.247000000000071,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.9487000000000307,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.3478999999999814,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.3251999999999953,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.2770000000000437,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        },
+        {
+          "radius": 1737400,
+          "ms": 1.3280999999999494,
+          "bytes": 9331264,
+          "sha256": "079c56b7df62c0f53b96693df0d1d44d47eda350842822c7f9aedd504b010422"
+        },
+        {
+          "radius": 6378137,
+          "ms": 1.2104000000000497,
+          "bytes": 9331264,
+          "sha256": "1b625fe000925f296aaf3024cae2aab52dc9179fb342f9ec122151863acef4ec"
+        },
+        {
+          "radius": 6371000,
+          "ms": 1.3899999999999864,
+          "bytes": 9331264,
+          "sha256": "2ae6c8f223b080e875f074993ddb962ed661250b4654e3dc6006ce9f41577cdf"
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "count": 36,
+      "medianMs": 8.634300000000053,
+      "p95Ms": 9.49490000000003
+    },
+    "candidate": {
+      "count": 36,
+      "medianMs": 1.3251999999999953,
+      "p95Ms": 2.122600000000034
+    }
+  },
+  "scope": "CPU gpuPacket only on actual global ETOPO data. Decode, hashing, network, fine composition, GPU upload/render and browser FPS excluded."
+}
