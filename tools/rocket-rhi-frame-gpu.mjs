@@ -20,10 +20,13 @@ import {rocketViewSweep} from './helpers/rocket-view-sweep.mjs';
 import {instrumentPrimaryTerrainCounters,summarizePrimaryTerrainCounters} from './helpers/primary-terrain-counters.mjs';
 import {decodeHalf} from './dof-prefilter-gpu.mjs';
 import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-hook.mjs';
+import {withRocketCameraRelief} from './helpers/rocket-camera-relief-fixture.mjs';
 import vm from 'node:vm';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
+  const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
   for(const key of ['AIR_ROCKET_LOCAL_SHADOW_QUERIES','AIR_ROCKET_HEADLAMP','AIR_ROCKET_LIGHT_TRANSITIONS','AIR_ROCKET_PAIRED','AIR_ROCKET_VIEW_SWEEP','AIR_ROCKET_TRACE_COUNTERS','AIR_ROCKET_PRIMARY_PARENT','AIR_ROCKET_PRIMARY_PAIRED','AIR_ROCKET_PRIMARY_TAIL','AIR_ROCKET_PRIMARY_TAIL_REFERENCE','AIR_ROCKET_PRIMARY_TAIL_TIMINGS'])
     assert.ok(process.env[key]===undefined||['0','1'].includes(process.env[key]),'Strict '+key);
   const localShadowQueries=process.env.AIR_ROCKET_LOCAL_SHADOW_QUERIES==='1';
@@ -37,6 +40,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTail=process.env.AIR_ROCKET_PRIMARY_TAIL==='1';
   const primaryTailReference=process.env.AIR_ROCKET_PRIMARY_TAIL_REFERENCE==='1';
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
+  assert.ok(!cameraResidency || !primaryTail && !primaryParent && !primaryPaired && !traceCounters && !paired && !localShadowQueries,
+    'Camera residency attribution excludes shader candidates');
   assert.ok(!primaryTailTimings||primaryTail&&!primaryTailReference,'Stage timings require isolated candidate, no reference replay');
   assert.ok(!primaryTailReference||primaryTail,'Tail reference requires tail candidate');
   assert.ok(!primaryTail||viewSweep&&!primaryPaired&&!primaryParent&&!traceCounters&&!paired&&!localShadowQueries&&!headlamp&&!lightTransitions,
@@ -53,7 +58,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
-  const fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
   const input=rocketRhiFrameInput(fixture),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
   const tailTimingSamples=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
@@ -169,18 +175,20 @@ async function run(dawn,destination,sourceRoot,origin){
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
+      ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
       'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
       ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','tools/relief-primary-tail-timings-evidence.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
       await save('source-'+p.replaceAll('/','__'),await readFile(new URL('../'+p,import.meta.url)));
     await save('global-relief.bin',Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength));
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
+      ...(cameraResidency?{cameraResidency:true}:{}),
       ...(traceCounters?{traceCounters:true}:{}),
       ...(primaryParent?{primaryParent:true}:{}),...(primaryPaired?{primaryPaired:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailReference?{primaryTailReference:true}:{}),
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
-    const rhiOptions={...fixture.metadata.params,reliefSourceCapability:'single-point-v3',reliefSourcePolicy:'adaptive',
+    const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
         localShadowQueries,
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
@@ -192,7 +200,8 @@ async function run(dawn,destination,sourceRoot,origin){
       rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
       await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
       if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
-      await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus()});
+      await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
+        ...(cameraResidency?{reliefSource:rhi.getReliefSourceStatus()}: {})});
       assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
       const meshPath=input.mission.render.mesh,meshBytes=await readFile(join(root,meshPath));
       await save('mesh-input.json',{path:meshPath,bytes:meshBytes.length,sha256:sha(meshBytes)});

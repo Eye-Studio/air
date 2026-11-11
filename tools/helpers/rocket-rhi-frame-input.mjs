@@ -29,7 +29,8 @@ export function rocketRhiFrameInput(f, {width=512,height=320}={}) {
     boxColors:flatten(g.boxes,'color'),boxMaterials:new Float32Array(g.boxes.flatMap(x=>[x.reflectivity,x.roughness,x.material_type])),
     lineLightCount:0,terrainPatch:scene.terrainPatch,renderOrigin:view.renderOrigin,
     globalReliefPointFrame:scene.payload.relief.pointFrames({bodyCenter:scene.metadata.bodyCenter,renderOrigin:scene.metadata.origin})};
-  if(!(packet.globalReliefPointFrame instanceof Float32Array)||packet.globalReliefPointFrame.length!==32)
-    throw Error('Actual single-point view frame required');
+  const frameWords = f.metadata.cameraResidency && scene.relief?.[0] === 4 ? 64 : 32;
+  if(!(packet.globalReliefPointFrame instanceof Float32Array)||packet.globalReliefPointFrame.length!==frameWords)
+    throw Error('Actual point relief view frame required');
   return {view,frame,packet,mission};
 }
