@@ -1,5 +1,5 @@
 import {assembleBodyQueryModule} from './body-query-stage.mjs';
-export const CAMERA_SOLAR_VERSION=2;
+export const CAMERA_SOLAR_VERSION=3;
 
 const cameraFunctions=['getSkyColorInternal','getPrimarySkyColorFromProMiss'];
 const anchor='let sunViewOd = opticalDepthToSun(uCamPos() + localUp * SURFACE_RAY_BIAS, sunDir, atmosphereRadiusForSun, scaleHeightForSun);';

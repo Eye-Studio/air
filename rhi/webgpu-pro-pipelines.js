@@ -297,7 +297,7 @@
     if (cameraSolarMetadata && (!worldGeometry || !globalRelief || primaryWater || cooperativeAtmosphere))
       throw TypeError('Camera solar metadata requires a dry non-cooperative relief world');
     const cameraSolarAPI=cameraSolarMetadata?window.EngineCameraSolarMetadata:null;
-    if(cameraSolarMetadata&&(!cameraSolarAPI?.consumer||!cameraSolarAPI?.producer))throw Error('Shared camera solar builder required');
+    if(cameraSolarMetadata&&(!cameraSolarAPI?.consumer||!cameraSolarAPI?.producer||cameraSolarAPI.version!==3||!cameraSolarAPI.eligible))throw Error('Shared camera solar v3 builder and cost policy required');
     const cameraSolarResources=new WeakMap();
     const glassStages = getGlassTransportStages({primaryWater, glassSkyStage});
     const specularStages = getSpecularTransportStages({primaryWater});
@@ -862,14 +862,16 @@
       return group;
     }
 
-    function encodeCameraSolar(encoder,sceneGroup,hit0,viewWidth,viewHeight){
+    function encodeCameraSolar(encoder,sceneGroup,hit0,viewWidth,viewHeight,eligible=true){
       if(!cameraSolarMetadata)return false;
+      if(typeof eligible!=='boolean')throw TypeError('Camera solar cost eligibility must be boolean');
       const resources=cameraSolarResources.get(sceneGroup);
       if(!resources)throw Error('Camera solar view ownership missing');
+      requireBankOpen(activeBank);
       device.queue.writeBuffer(resources.get('3:0'),0,new Float32Array(4));
+      if(!eligible)return false;
       const runtime=activeBank.cameraSolar;
       if(!runtime||!activeBank.pipelines.directPrepare)return false;
-      requireBankOpen(activeBank);
       if(!hit0||![viewWidth,viewHeight].every(n=>Number.isSafeInteger(n)&&n>0&&n<=32768))
         throw TypeError('Current primary hit view and bounded dimensions required');
       let cached=runtime.groups.get(sceneGroup);

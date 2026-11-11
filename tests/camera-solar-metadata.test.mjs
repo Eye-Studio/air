@@ -46,7 +46,7 @@ test('consumer no-op without camera functions, with canonical fallback for any u
   assert.throws(()=>buildCameraSolarProducer(deferred,selector,entries),/requires canonical/);
   const one=h.ray.createRaySkyWGSL();assert.equal((buildCameraSolarConsumer(one,selector).match(/cameraSolarMetadata.w == 1.0/g)??[]).length,1);
   for(const w of [0,-1,2,NaN,Infinity])assert.notEqual(w,1);
-  assert.equal(CAMERA_SOLAR_VERSION,2);
+  assert.equal(CAMERA_SOLAR_VERSION,3);
   for(const source of [internal+'\n'+base,base+'\n'+internal]) {
     const both=buildCameraSolarConsumer(source,selector);
     assert.equal((both.match(/cameraSolarMetadata.w == 1.0/g)??[]).length,2);

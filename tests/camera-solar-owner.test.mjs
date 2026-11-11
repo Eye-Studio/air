@@ -33,7 +33,8 @@ function fixture(enabled=true) {
   const events=[],created=[],writes=[],passes=[];
   const device={
     createBindGroup(descriptor){const group={descriptor,id:created.length};created.push(group);events.push({type:'group',group});return group;},
-    queue:{writeBuffer(buffer,offset,data){const write={type:'zero',buffer,offset,data:Array.from(data),bytes:data.byteLength};writes.push(write);events.push(write);}},
+    queue:{writeBuffer(buffer,offset,data){const write={type:'zero',buffer,offset,data:Array.from(data),bytes:data.byteLength};writes.push(write);events.push(write);
+      if(buffer.data instanceof Float32Array)buffer.data.set(data,offset/4);}},
   };
   const sceneBuffers=Object.fromEntries(['globalRelief','sphere','box','character','lineLight','terrain','water'].map(name=>[name+'Buffer',{name}]));
   const sceneTextures=Object.fromEntries(['sampler','groundTextureView','nightTextureView','terrainTextureView','characterColorView',
@@ -57,7 +58,7 @@ globalThis.api={createSceneBindGroup,encodeCameraSolar,layout:sceneLayoutDescrip
   }};
   const hit0={name:'current-hit0'};
   return {...context,api:context.api,created,writes,passes,events,encoder,hit0,
-    encode:(scene,hit=hit0,width=512,height=320)=>context.api.encodeCameraSolar(encoder,scene,hit,width,height)};
+    encode:(scene,hit=hit0,width=512,height=320,eligible=true)=>context.api.encodeCameraSolar(encoder,scene,hit,width,height,eligible)};
 }
 const bindings=group=>new Map(Array.from(group.descriptor.entries,entry=>[entry.binding,entry.resource.buffer]));
 
@@ -66,6 +67,41 @@ test('default-off encode does no GPU work and omits binding20',()=>{
   assert.deepEqual(f.events,[]);assert.equal(f.api.layout.entries.some(e=>e.binding===20),false);
   const group=f.api.createSceneBindGroup({name:'frame'});
   assert.equal(bindings(group).has(20),false);assert.equal(f.writes.length,0);assert.equal(f.passes.length,0);
+});
+test('cost-ineligible view clears16B and does no group allocation or GPU encoding, even without hit/dimensions',()=>{
+  const f=fixture(),metadata={data:new Float32Array([123,1,0,1])},scene=f.api.createSceneBindGroup({},undefined,metadata);
+  const count=f.created.length;f.events.length=0;
+  assert.equal(f.encode(scene,null,NaN,0,false),false);
+  assert.equal(f.created.length,count);assert.equal(f.passes.length,0);assert.equal(f.initialBank.cameraSolar.groups.has(scene),false);
+  assert.equal(f.writes.length,1);assert.strictEqual(f.writes[0].buffer,metadata);assert.deepEqual(Array.from(metadata.data),[0,0,0,0]);
+  assert.deepEqual(f.events.map(event=>event.type),['zero']);
+});
+test('eligibility boolean guard and closed banks reject before any metadata write',()=>{
+  const compatible=fixture(),compatibleScene=compatible.api.createSceneBindGroup({},undefined,{});
+  assert.equal(compatible.api.encodeCameraSolar(compatible.encoder,compatibleScene,compatible.hit0,512,320),true,'Omitted eligibility retains default=true');
+  assert.equal(compatible.passes.length,2);
+  for(const eligible of [null,0,1,'false',{},[]]) {
+    const f=fixture(),scene=f.api.createSceneBindGroup({},undefined,{});f.events.length=0;
+    assert.throws(()=>f.encode(scene,f.hit0,512,320,eligible),/eligibility must be boolean/);
+    assert.deepEqual(f.events,[]);assert.equal(f.writes.length,0);
+  }
+  for(const paused of [false,true]) {
+    const f=fixture(),scene=f.api.createSceneBindGroup({},undefined,{});f.events.length=0;
+    if(paused){const next=bank();next.paused=true;f.api.selectBank(next);}else f.api.stop();
+    assert.throws(()=>f.encode(scene,null,NaN,0,false),/disposed|deferred/);
+    assert.deepEqual(f.events,[]);assert.equal(f.writes.length,0);
+  }
+});
+test('same metadata buffer returns from cost-off to eligible demand/producer without stale validity',()=>{
+  const f=fixture(),metadata={data:new Float32Array([77,0,0,1])},frame={},scene=f.api.createSceneBindGroup(frame,undefined,metadata);
+  assert.equal(f.encode(scene,null,0,0,false),false);assert.equal(metadata.data[3],0);
+  assert.equal(f.encode(scene),true);assert.equal(f.passes.length,2);
+  assert.strictEqual(bindings(f.passes[0].groups[3]).get(0),metadata);assert.strictEqual(bindings(f.passes[1].groups[3]).get(0),metadata);
+  assert.strictEqual(bindings(f.passes[0].groups[0]).get(0),frame);
+  const count=f.created.length;metadata.data.set([-1,0,0,1]);
+  assert.equal(f.encode(scene,null,0,0,false),false);assert.equal(metadata.data[3],0);assert.equal(f.passes.length,2);
+  assert.equal(f.encode(scene),true);assert.equal(f.created.length,count);assert.equal(f.passes.length,4);
+  assert.equal(f.writes.length,4);assert.ok(f.writes.every(write=>write.buffer===metadata&&write.data.every(v=>v===0)));
 });
 test('per-view metadata is required and declared as separate16B uniform, without FrameUBO aliases',()=>{
   const f=fixture(),frame={name:'FrameUBO'},metadata={name:'metadata'};
@@ -140,18 +176,22 @@ test('invalid hit0/dimensions reject after clearing metadata but before groups o
     assert.strictEqual(f.writes[0].buffer,metadata);assert.deepEqual(f.writes[0].data,[0,0,0,0]);
   }
 });
-test('extracted frame-targets direct branch follows Trace with demand/producer before Direct',()=>{
+test('extracted frame-targets direct branch forwards exact eligibility and retains Trace/Direct ordering',()=>{
   const start=targets.indexOf("          if (passId === 'direct') {"),end=targets.indexOf('\n          }',start);
   assert.ok(start>=0&&end>start);const branch=targets.slice(start,end+12);
-  const f=fixture(),scene=f.api.createSceneBindGroup({},undefined,{}),hit={};f.events.length=0;
+  for(const eligible of [true,false]) {
+  const f=fixture(),scene=f.api.createSceneBindGroup({},undefined,{}),hit={},forwarded=[];f.events.length=0;
   const transport={encode(){f.events.push({type:'direct'});}};
-  const context={passOrder:['trace','direct'],proPipelines:{encodeCameraSolar:f.api.encodeCameraSolar,createDirectTransportResources:()=>transport},
+  const context={passOrder:['trace','direct'],proPipelines:{encodeCameraSolar(...args){forwarded.push(args[5]);return f.api.encodeCameraSolar(...args);},createDirectTransportResources:()=>transport},
     encoder:f.encoder,sceneBindGroup:scene,state:{gbufHit0View:hit},viewWidth:13,viewHeight:9,targetWidth:512,targetHeight:320,
-    currentViewSlot:1,proBufferBindGroups:{direct:{}},events:f.events};
+    currentViewSlot:1,proBufferBindGroups:{direct:{}},proPassOptions:{cameraSolarEligible:eligible},events:f.events};
   vm.runInNewContext(`let directTransport;for(const passId of passOrder){${branch}\nif(passId==='trace')events.push({type:'trace'});}`,context);
   assert.deepEqual(f.events.filter(e=>e.type!=='group').map(e=>e.type==='pass'?e.pass.descriptor.label:e.type),
-    ['trace','zero','camera-solar-demand','camera-solar-metadata','direct']);
-  assert.strictEqual(f.passes[0].groups[1].descriptor.entries[0].resource,hit);
+    eligible?['trace','zero','camera-solar-demand','camera-solar-metadata','direct']:['trace','zero','direct']);
+  assert.deepEqual(forwarded,[eligible]);
+  if(eligible)assert.strictEqual(f.passes[0].groups[1].descriptor.entries[0].resource,hit);
+  else {assert.equal(f.created.length,1);assert.equal(f.passes.length,0);}
+  }
 });
 test('unready banks clear the valid flag, dispatch nothing and never borrow a fallback producer',()=>{
   for(const unready of [{pipelines:{},cameraSolar:undefined},{pipelines:{},cameraSolar:bank().cameraSolar},
@@ -200,7 +240,8 @@ test('actual RHI allocation gives three distinct16B uniform/storage buffers, def
   assert.match(rhi,/for \(const buffer of cameraSolarBuffers\) buffer.destroy\(\);/);
   assert.match(rhi,/for\(const buffer of cameraSolarBuffers\)buffer.destroy\(\);/,'normal and constructor-failure cleanup source contracts');
   assert.doesNotMatch(rhi,/encodeCameraSolar/,'No stale pre-Trace host call');
-  const branch=targets.indexOf("if (passId === 'direct') {"),encode=targets.indexOf('proPipelines.encodeCameraSolar?.(encoder,sceneBindGroup,state.gbufHit0View,viewWidth,viewHeight);',branch);
+  assert.match(rhi,/cameraSolarEligible:cameraSolarMetadata&&window.EngineCameraSolarMetadata.eligible\(uniformData\)/);
+  const branch=targets.indexOf("if (passId === 'direct') {"),encode=targets.indexOf('proPipelines.encodeCameraSolar?.(encoder,sceneBindGroup,state.gbufHit0View,viewWidth,viewHeight,proPassOptions.cameraSolarEligible);',branch);
   assert.ok(branch>=0&&encode>branch&&encode<targets.indexOf('directTransport.encode(',branch));
 });
 test('actual constructor capability guard rejects unsupported modes; producer and consumer share the directPrepare job',()=>{
