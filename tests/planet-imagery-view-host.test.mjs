@@ -19,6 +19,8 @@ function run(basis, height = 1000, enabled = true) {
   const interest = world.surfaceViewInterest(position, basis.forward, body);
   let view;
   vm.runInNewContext(block, {
+    framePerf: null, cpuWorldPhases: null,
+    performance: { now() { throw Error('Disabled host profiling must not read clocks'); } },
     window: { EngineWorld: world }, viewCamPos: position, renderBasis: basis,
     gravityBody: body, planetViewRayQuery: undefined, planetViewInterest: interest,
     planetImageryViewSampler: world.createSurfaceViewDetailSampler(), timeMs: 0,
