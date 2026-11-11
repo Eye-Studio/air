@@ -4,6 +4,7 @@ import {summarizeMs} from './rocket-idle-cpu-profile.mjs';
 
 const cases=[[8,0,25],[0,0,0],[4,0,25],[8,3,25],[0,3,25],[4,1,25],[8,0,25],[4,2,0],[4,2.5,0],[4,2.75,0]];
 const sha=b=>createHash('sha256').update(b).digest('hex');
+export function getRocketSpecularLightCases(){return cases.map(row=>row.slice());}
 function check(report,images,candidate){
   assert.equal(report.schema,1);assert.equal(report.diagnosticOnly,true);
   assert.equal(report.specularLocalShadowQueries,candidate);

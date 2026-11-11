@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Same-device Specular ABBAAB: tools/helpers/retained-pair-lease.mjs keeps official
+exclusive sessions through QA-only2factory/1device/sharedcache adapter; logical
+budget and actual release checked. tools/rocket-specular-retained-evidence.mjs
+and retained-v4 capture authenticate84samples/role/state,124wordstaging and60
+canonicalRGBA. Hard8+9.82%/hard4+8.30% stillFAIL5%; nexteligiblequeryreduction.
+docs/rocket-specular-retained-pair-2026-11-11.md owns details/limits; no promotion.
+
 Specular local-query decomposition: ray-specular-shadow-query-builder.js,
 isolated QA RHI448B records, optional emitter dispatchmask and separate evidence
 admission. docs/rocket-specular-shadow-query-2026-11-11.md records sharedtail

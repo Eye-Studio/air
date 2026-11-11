@@ -2,6 +2,11 @@
 
 **REJECTED for default promotion: exact active images but observed frame-cost regression.**
 
+Later same-device ABBAAB qualification alsoFAILS: hard8median+9.82%, hard4+8.30%,
+with exact60images and completecleanup. See
+[retained pair](rocket-specular-retained-pair-2026-11-11.md); do not repeat that
+completed experiment or enable the candidate based on the sequential results.
+
 ## Scope And Implementation
 
 This is an isolated, default-OFF dry compact Specular candidate, NOT a released

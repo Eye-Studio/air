@@ -5,13 +5,17 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
-Specular query evidence: ../../docs/rocket-specular-shadow-query-2026-11-11.md.
-Three completed owners, sharedtaillocal439ms/query5.533s, threeidle+tenactive
-RGBAexact. Canonical comparison still rejects+28.79%analyticframecost; sequential
-notABBAAB, not3FPSfix. SHA-pinnedparentCAS/rawsources/packets/sampledistributions
-and separatecandidateadmission retain failure; no unchangedretry/deploy. V3
-demand-v3 rawcapture matches10states, analyticcostgap now3.50%/1.32% buthard
-6.32%/idleP95 8.82% stillreject. Nocharacter GPU proof or pairedtiming yet.
+Retainedpair: ../../docs/rocket-specular-retained-pair-2026-11-11.md.
+ActualoneDevice/twoQAowners ABBAAB84samples/state/variant,60RGBAexact, buthard8
+9.82%/hard4 8.30% GPUmedian stillFAIL5%. RealABI124words, not128testoveralloc.
+Twoofficialexclusivefactories sharecache onlyinQA;195resourcesdestroyed/0live.
+No unchangedretry/promotion; nextreduceeligiblequerywork. Device exclusivity
+inproduction remainsunchanged. RawCPUbits != GPUreadback/browserFPS.
+
+Earlier sequential history: ../../docs/rocket-specular-shadow-query-2026-11-11.md.
+V1/V2/V3 rawsources/packets retain exactframes and failedcostgates; laterretained
+pair above supersedes the old pending-pair action. Smallcompilerclosures alone
+never qualifyFPS. Nocharacter-present GPU or ordinarybrowser proof yet.
 
 Actual source migration: ../../docs/rocket-source-migration-2026-11-11.md.
 OrdinaryRHI prepareGlobalRelief v3->v4 nowqualifies8089interimframes +commit,

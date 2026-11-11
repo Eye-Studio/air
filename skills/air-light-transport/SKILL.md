@@ -12,8 +12,10 @@ active emitters. V1 localpipeline410ms still leavesquery75s; V2 sharedtailquery
 5.533s/local439ms. TenactiveimagesEXACT, butanalytic3/2.75 costs+28.79%/+26.97%:
 V3 absent-character analyticqueryomission cuts those to+3.50%/+1.32%, imagesexact,
 but hardcase+6.32%/idleP95+8.82% stillREJECTpromotion. Use packedmode14/tag98/
-tri88/radius87; never omitheadlampbody or sampled<=2.5. Need realpaired/character
-GPUgates. Canonical sampled4lines itself122ms; do not assumeuser3FPS
+tri88/radius87; never omitheadlampbody or sampled<=2.5. Later retainedpair also
+fails hard8+9.82%/hard4+8.30%: ../../docs/rocket-specular-retained-pair-2026-11-11.md.
+Next compacteligiblequerywork, not repeatpaired; characterGPUgate stillopen.
+Canonical sampled4lines itself122ms; do not assumeuser3FPS
 uses thisworkload. No unchangedrerun or FPSclaim; reduceproducer/scratchcost next.
 
 Query write ownership: ../../docs/rocket-query-write-ownership-2026-11-11.md.

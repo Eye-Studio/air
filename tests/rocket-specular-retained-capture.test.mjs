@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {PNG} from 'pngjs';
+import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
+import {validateRocketSpecularRetainedPair} from '../tools/rocket-specular-retained-evidence.mjs';
+import {validateRocketRetainedPairInitialCapture,validateRocketSpecularShadowQueryCapture} from '../tools/rocket-camera-residency-evidence.mjs';
+
+const evidence=loadRocketEvidence(new URL('../docs/evidence/rocket-specular-shadow-query-20261111/',import.meta.url),[
+  ['../rocket-camera-residency-20261111/captures-v2.json.gz','7e683844f26279c19483620955f6145497b9d13b5a7936651548c05bbf5f1e8c'],
+  ['../rocket-ui-lighting-20261111/capture-v2.json.gz','7f04ea1134267f1b82f04247f7e70070a9904ea2f93cce639328cbd77cb4e4d7'],
+]);
+const files=evidence.archive.cases['retained-v4'].files;
+const bytes=path=>evidence.blob(files[path]),json=path=>JSON.parse(bytes(path));
+const report=json('probe/specular-retained-pair.json');
+const images=Object.fromEntries(report.cohorts.flatMap(cohort=>cohort.states.map(state=>[state.image.name,bytes('probe/'+state.image.name+'.rgba')])));
+const input=()=>({report:structuredClone(report),settings:json('probe/input-settings.json'),cleanup:json('probe/retained-cleanup.json'),images});
+
+test('actual retained owners qualify same-device ABBAAB but reject the all-state GPU gate',()=>{
+  const owner=json('owner.json');assert.equal(owner.pid,8248);assert.equal(owner.passed,true);assert.equal(owner.code,0);
+  assert.equal(owner.deadlineExpired,false);assert.equal(owner.elapsedMs,514243.95440000005);
+  const result=validateRocketSpecularRetainedPair(input());
+  assert.deepEqual(result,JSON.parse(readFileSync(new URL('../docs/evidence/rocket-specular-shadow-query-20261111/retained-comparison.json',import.meta.url))));
+  assert.equal(result.gpuWithinFivePercent,false);assert.equal(result.promotionAccepted,false);
+  assert.equal(result.states[0].medianRatio,1.0982218458933108);assert.equal(result.states[2].medianRatio,1.0829875518672198);
+  assert.equal(result.states[0].passes['specular-tiled-light-transport'].reference.medianMs,.851968);
+  assert.equal(result.states[0].passes['specular-tiled-light-transport'].candidate.medianMs,8.257536);
+  assert.equal(result.logicalPeakBytes,1054464896);
+  for(const state of result.states){assert.equal(state.reference.calls,84);assert.equal(state.candidate.calls,84);}
+});
+
+test('initial real field and full renderer sources remain authenticated; selected FrameUniforms is31vec4f',()=>{
+  const packet=bytes('probe/global-relief.bin'),initialImages={};
+  for(const name of ['ground','horizon','sky'])initialImages['view-'+name]=bytes('probe/view-'+name+'.rgba');
+  const initial={fixture:json('probe/fixture.json'),settings:json('probe/input-settings.json'),owner:json('owner.json'),
+    prepared:json('probe/prepared-status.json'),packet:new Float32Array(packet.buffer.slice(packet.byteOffset,packet.byteOffset+packet.byteLength)),
+    report:json('probe/view-sweep.json'),images:initialImages,uiLightingProfile:json('probe/authored-ui-lighting.json')};
+  assert.equal(validateRocketRetainedPairInitialCapture(initial).initialOwner,'reference');
+  assert.throws(()=>validateRocketSpecularShadowQueryCapture(initial),/Retained pair/);
+  const provenance=json('probe/source-provenance.json');
+  for(const row of provenance.files)evidence.blob(evidence.archive.sources[row.sha256]);
+  const source=path=>evidence.blob(evidence.archive.sources[provenance.files.find(row=>row.relativePath===path).sha256]).toString();
+  const header=source('shaders/webgpu/ray-header.js').match(/struct FrameUniforms\s*\{([\s\S]*?)\};/)[1];
+  assert.equal(header.match(/:\s*vec4f\s*,/g).length,31);
+  assert.match(source('rhi/webgpu.js'),/uniformBufferSize = 31 \* 16/);
+  for(const cohort of report.cohorts)for(const state of cohort.states)assert.equal(state.uniforms.wordCount,124);
+});
+
+test('every retained PNG agrees with raw output and all60 frames match the independent canonical control',()=>{
+  const reference=evidence.archive.cases['canonical-light-reference'].files;
+  for(const cohort of report.cohorts)for(const state of cohort.states){
+    const raw=images[state.image.name];assert.ok(raw.equals(PNG.sync.read(bytes('probe/'+state.image.name+'.png')).data));
+    assert.ok(raw.equals(evidence.blob(reference['probe/specular-light-'+state.index+'.rgba'])));
+  }
+  const cleanup=json('probe/retained-cleanup.json');assert.equal(cleanup.budget.liveBytes,0);
+  assert.equal(cleanup.lease.releases,2);assert.equal(cleanup.budget.created,cleanup.budget.destroyed);
+});
+
+test('retained acceptance rejects changed devices, schedule, staging ABI, readiness, resources and samples',()=>{
+  for(const change of [
+    x=>{x.report.device.physicalDeviceRequests=2;},x=>{x.report.lease.physicalSameDevice=false;},
+    x=>{x.report.sequence[1]='reference';},x=>{x.report.cohorts[0].ready.core.state='loading';},
+    x=>{x.report.cohorts[0].states[0].gpu.pop();},x=>{x.report.cohorts[0].states[0].uniforms.words.pop();},
+    x=>{x.report.cohorts[0].states[3].uniforms.words[14]=0;},x=>{x.report.cohorts[0].states[0].counters[0].buffers=1;},
+    x=>{x.cleanup.lease.releases=1;},x=>{x.cleanup.budget.liveBytes=1;},
+    x=>{x.report.budget.peakBytes=3*1024**3;},x=>{x.report.cache.pending=1;},
+  ]){
+    const value=input();change(value);assert.throws(()=>validateRocketSpecularRetainedPair(value));
+  }
+});

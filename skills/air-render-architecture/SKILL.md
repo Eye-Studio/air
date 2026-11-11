@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+PairedQA ownership: ../../docs/rocket-specular-retained-pair-2026-11-11.md.
+Keep productiondocumentexclusive. Testadapter uses2officialfactories/oneactual
+device/sharedimmutablecache; separatecanvas/scene resources, boundedlogical
+descriptorbudget/fencedrelease. Actual195resources/0live atcleanup, butquerygraph
+coststillfails5%. Not a productionconcurrent-scene API or wholeFPSqualification.
+
 Rocket bootstrap rejection: ../../docs/rocket-pair-bootstrap-2026-11-11.md.
 Pair bank rendersv3/32word thenv4/64word exactly, but canonicalv3fallback
 median12.845ms vs6.619ms FAILS5%: dormantrootpreference must NOT activate.

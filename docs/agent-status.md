@@ -11,15 +11,18 @@ timings qualify that fix or full native/mobile/XR/shader-compilation acceptance.
 - Specular candidate remains OFF/not promoted. Latest purebuilder4c2e8daef;
   isolatedhost96556e80d on codex/specular-local-shadow-queries. V3 omits only
   provenabsent-character analyticlinequeries (packedmode14/tag98/tri88/radius87).
-  Local497ms/query5.250s operations;3idle+10activeRGBAexact. Analytic3/2.75 gap
-  shrinks+3.50%/+1.32%, buthardcase+6.32%/idleP95+8.82% stillFAIL5%. FourthGPU
-  owner4848 terminal0,219.933s. No unchangedretry or productionpush.
+  Later same-device retainedpair owner8248 terminal0,514.244s: ABBAAB84samples
+  pervariant/state,60canonicalRGBAexact, buthard8+9.82%/hard4+8.30% stillFAIL5%.
+  Specularhard8median .852->8.258ms; CPUencode1.3545->1.8015ms. Oneactualdevice,
+  2QAexclusivefactories/sharedcache,195resourcesdestroyed/0live; logicalpeak
+  1054464896B != VRAMmeasurement. No unchangedretry or productionpush.
   docs/rocket-specular-shadow-query-2026-11-11.md owns pinnedCAS/rawcomparisons.
   Canonical sampled4line workload itself122.487ms; NOT proof ofuser3FPSsettings.
-  Latest candidate full3646/3567pass/79skip/0fail, rootfocused20pass inclNaga/raw
-  evidence. Noownedjobs/workersremain. No frontend/nativebuild run. Next paired
-  qualification needs same-device retainedowners, all10states, boundedresources;
-  previous sequentialcaptures are NOT paired qualification or characterGPUproof.
+  Rendererunchangedfull3646/3567pass/79skip/0fail; newQAfocused47pass inclNaga/
+  rawcapture/lifetimes. Noownedjobs/workersremain. No frontend/nativebuild run.
+  docs/rocket-specular-retained-pair-2026-11-11.md owns latestrawreceipt. ActualABI
+  124words(31vec4f), not128testoveralloc. Nextcompacteligiblequerywork orbatching,
+  not anotherunchangedpairedrun; characterGPU/browser/nativegates stayopen.
 
 - Public/LAN runtimee0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc, Deploy42960289764
   SUCCESS/exact trusted HTTPS verified;13files mirrored. Main docs3b4a1a234.
@@ -55,9 +58,9 @@ source identities and failure. New helper centralizes parent/packet decoding.
 actual v3->v4 takes283.928s background preparation;8089oldsourceframes, no fallback,
 finalRGBAexact. [rocket-host-lifecycle-2026-11-11.md](rocket-host-lifecycle-2026-11-11.md):
 300real-data CPU steps, no reload/republication; exposurefallback6rays/no terrainscan.
-Do not repeat captures unchanged. New Specular split proves smallercompiler
-closures but failsframecost; reduceproducer/sampling/scratchcost or obtainactual
-browser host attribution. Do not enable eitherrejectedquery/pairpreference or
+Do not repeat captures unchanged. Specular split has smallercompilerclosures
+butfails actualpairedframecost; compacteligiblequerywork/reducecommandcost or
+obtainactualbrowserhostattribution. Do not enable rejectedquery/pairpreference or
 call a startup preview a steady FPS fix. All original broad gates remain open.
 
 ## Operational Constraints

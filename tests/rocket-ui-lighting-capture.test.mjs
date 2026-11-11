@@ -63,6 +63,8 @@ test('actual authored UI lighting capture retains complete source identities and
 });
 
 test('diagnostic cannot masquerade as old control or qualify with inconsistent settings and incomplete readiness',()=>{
+  const pair=input();pair.settings.specularRetainedPair=true;
+  assert.throws(()=>validateRocketUiLightingCapture(pair),/Retained pair requires separate/);
   const specular=input();specular.settings.specularLocalShadowQueries=true;specular.settings.diagnosticOnly=true;
   assert.throws(()=>validateRocketUiLightingCapture(specular),/Specular query diagnostic/);
   assert.throws(()=>validateRocketCameraResidency(input()),/not the ordinary control/);

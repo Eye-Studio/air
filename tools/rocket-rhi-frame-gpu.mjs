@@ -23,6 +23,8 @@ import {createReliefPrimaryTailRhiHook} from './helpers/relief-primary-tail-rhi-
 import {withRocketCameraRelief} from './helpers/rocket-camera-relief-fixture.mjs';
 import vm from 'node:vm';
 import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
+import {createRetainedPairLeaseHost} from './helpers/retained-pair-lease.mjs';
+import {createRetainedResourceBudget} from './helpers/retained-resource-budget.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -30,6 +32,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const specularLocalShadowQueries=process.env.AIR_ROCKET_SPECULAR_SHADOW_QUERIES==='1';
   assert.ok(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS),'Strict Specular light control flag');
   const specularLightControls=process.env.AIR_ROCKET_SPECULAR_LIGHT_CONTROLS==='1';
+  assert.ok(process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR),'Strict retained Specular pair flag');
+  const specularRetainedPair=process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR==='1';
   assert.ok(process.env.AIR_ROCKET_SINGLE_PREVIEW === undefined || ['0','1'].includes(process.env.AIR_ROCKET_SINGLE_PREVIEW),'Strict single preview flag');
   const singlePreview=process.env.AIR_ROCKET_SINGLE_PREVIEW==='1';
   assert.ok(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL === undefined || ['0','1'].includes(process.env.AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL),'Strict bootstrap actor control flag');
@@ -62,6 +66,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryTailTimings=process.env.AIR_ROCKET_PRIMARY_TAIL_TIMINGS==='1';
   assert.ok(!specularLocalShadowQueries||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular query diagnostic requires isolated authored UI three-view workload');
   assert.ok(!specularLightControls||uiLighting&&!singlePreview&&!pairBootstrap&&!sourceMigration,'Specular light controls require isolated authored UI three-view workload');
+  assert.ok(!specularRetainedPair||specularLocalShadowQueries&&specularLightControls,'Retained pair requires isolated Specular candidate and light controls');
   assert.ok(!singlePreview||uiLighting&&!pairBootstrap&&!sourceMigration,'Single preview uses ordinary actor source without bootstrap or migration');
   assert.ok(!pairBootstrap || uiLighting&&!sourceMigration,'Pair bootstrap requires authored UI lighting without source-bank migration');
   assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
@@ -106,6 +111,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const textureViews=new WeakMap(),instrumentedModules=[],shaderWrites=[],counterReadbacks=[];
   const primaryModuleRecords=[],primaryModuleHashes=new Set();let activePrimary=primaryParent;
   const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
+  const retainedOwners=[];
+  const retainedBudget=specularRetainedPair?createRetainedResourceBudget({limitBytes:2*1024**3}):null;
+  let retainedLeaseHost=null,retainedPipelineCache=null,physicalDeviceRequests=0,borrowedDeviceReturns=0,deviceDescriptor=null;
   const poisonedScratch=[];
   const root=resolve(sourceRoot),assetInputs=[];
   const fileFetch=async url=>{
@@ -148,6 +156,11 @@ async function run(dawn,destination,sourceRoot,origin){
     const gpuPort={getPreferredCanvasFormat:()=>'rgba8unorm',requestAdapter:async()=>({
       features:adapter.features,limits:adapter.limits,info:adapter.info,
       async requestDevice(desc){
+        if(specularRetainedPair&&device){
+          assert.equal(JSON.stringify(desc),deviceDescriptor,'Identical shared-device feature/limit request');
+          borrowedDeviceReturns++;return device;
+        }
+        physicalDeviceRequests++;deviceDescriptor=JSON.stringify(desc);
         rawDevice=await adapter.requestDevice(desc);
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
@@ -207,24 +220,37 @@ async function run(dawn,destination,sourceRoot,origin){
               poisonedScratch.push({label:descriptor.label,bytes:descriptor.size,word:0x7fc00000});
               return buffer;
             }
-            return d[k](...args);
+            return retainedBudget?retainedBudget.create(descriptor=>d[k](descriptor),k==='createTexture'?'texture':'buffer',args[0]):d[k](...args);
           };
           const v=d[k];return typeof v==='function'?v.bind(d):v;}});return device;
       }} )};
-    const canvas={width:1024,height:640,getContext(kind){assert.equal(kind,'webgpu');return {
-      configure(){if(canvasTexture)canvasTexture.destroy();canvasTexture=device.createTexture({label:'headless-final-display',size:[canvas.width,canvas.height],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});},
-      unconfigure(){canvasTexture?.destroy();canvasTexture=null;},getCurrentTexture(){return canvasTexture;}};}};
+    const makeCanvas=()=>{
+      let ownedTexture=null;
+      const result={width:1024,height:640,getContext(kind){assert.equal(kind,'webgpu');return {
+        configure(){ownedTexture?.destroy();ownedTexture=device.createTexture({label:'headless-final-display',size:[result.width,result.height],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});},
+        unconfigure(){if(canvasTexture===ownedTexture)canvasTexture=null;ownedTexture?.destroy();ownedTexture=null;},
+        getCurrentTexture(){canvasTexture=ownedTexture;return ownedTexture;}};}};
+      return result;
+    };
+    const canvas=makeCanvas();
     const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,globals:{...api.globals,fetch:fileFetch,createImageBitmap,OffscreenCanvas:ResizeCanvas,
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
+    if(specularRetainedPair){
+      retainedPipelineCache=host.window.EngineWebGPUPipelineCache.create();
+      retainedLeaseHost=createRetainedPairLeaseHost({factory:host.window.EngineWebGPUDeviceSession,
+        cache:retainedPipelineCache});
+      retainedLeaseHost.select('reference');host.window.EngineWebGPUDeviceSession=retainedLeaseHost;
+    }
     if(localShadowQueries)assert.equal(typeof host.window.EngineDirectShadowQueryBuilder?.createShadowQueryDirectTransport,'function');
     if(specularLocalShadowQueries)assert.equal(typeof host.window.EngineSpecularShadowQueryBuilder?.createSpecularShadowQueryTransport,'function');
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
+      ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
       'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
       ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','tools/relief-primary-tail-timings-evidence.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
@@ -234,6 +260,7 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,headlamp,lightTransitions,
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
+      ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
       ...(singlePreview?{singlePreview:true}:{}),
       ...(pairBootstrap?{pairBootstrap:true}:{}),
       ...(bootstrapActorControl?{bootstrapActorControl:true}:{}),
@@ -259,7 +286,8 @@ async function run(dawn,destination,sourceRoot,origin){
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
     try{
       const creationStart=performance.now();
-      rhi=await host.create(canvas,rhiOptions);
+      rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false}:{})});
+      if(specularRetainedPair)retainedOwners.push({name:'reference',rhi,layer:null});
       rhi.uploadGlobalRelief(sourceMigration||pairBootstrap||singlePreview?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(1024,640,512,320);
       if(sourceMigration||pairBootstrap||singlePreview){
         await save('actor-relief.bin',Buffer.from(actorFixture.scene.relief.buffer,actorFixture.scene.relief.byteOffset,actorFixture.scene.relief.byteLength));
@@ -270,6 +298,7 @@ async function run(dawn,destination,sourceRoot,origin){
         await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
         if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
         await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
+          ...(specularRetainedPair?{retainedOwner:'reference',specularLocalShadowQueries:false}:{}),
           ...(cameraResidency?{reliefSource:rhi.getReliefSourceStatus()}: {})});
         assert.equal(rhi.getReflectionCompilationStatus().base,'ready','Do not time a reflection preview');
       };
@@ -284,6 +313,7 @@ async function run(dawn,destination,sourceRoot,origin){
       const makeLayer=mesh=>createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
         makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
       layer=makeLayer(mesh);
+      if(specularRetainedPair)retainedOwners[0].layer=layer;
       let submittedFrames=0;
       const awaitSamples=async()=>{
         const deadline=performance.now()+2000;
@@ -484,15 +514,47 @@ async function run(dawn,destination,sourceRoot,origin){
         const cases=[[8,0,25],[0,0,0],[4,0,25],[8,3,25],[0,3,25],[4,1,25],[8,0,25],
           [4,2,0],[4,2.5,0],[4,2.75,0]],states=[];
         const packet=Object.fromEntries(['lineLightP0','lineLightP1','lineLightMeta','lineLightColors'].map(k=>[k,[...input.packet[k]]]));
-        for(const [index,[lineCount,shadowMode,headlampIntensity]]of cases.entries()){
-          input.packet.lineLightCount=lineCount;input.frame.shadowMethod=shadowMode;input.frame.playerLightIntensity=headlampIntensity;
-          await awaitSamples();const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
-          for(let i=0;i<40;i++)await draw(true,i>=12);
-          await awaitSamples();await capture('specular-light-'+index);
-          states.push({index,lineCount,shadowMode,headlampIntensity,view:{...input.view},gpu:samples.slice(start),
-            cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+        if(specularRetainedPair){
+          await awaitSamples();retainedLeaseHost.select('candidate');
+          rhi=await host.create(makeCanvas(),{...rhiOptions,specularLocalShadowQueries:true});
+          const next={name:'candidate',rhi,layer:null};retainedOwners.push(next);
+          rhi.uploadGlobalRelief(fixture.scene.relief);rhi.resize(1024,640,512,320);
+          await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
+          next.layer=makeLayer(await rhi.uploadRigidMesh(JSON.parse(meshBytes).meshes[0],{colorURL:input.mission.render.texture,flipY:true}));
+          retainedLeaseHost.assertSharedDevice();assert.equal(physicalDeviceRequests,1);assert.equal(borrowedDeviceReturns,1);
+          assert.equal(retainedPipelineCache.snapshot(device).pending,0,'No background pipeline work in paired frames');
+          for(const owner of retainedOwners){
+            owner.ready={core:owner.rhi.getCoreCompilationStatus(),reflection:owner.rhi.getReflectionCompilationStatus(),
+              source:owner.rhi.getReliefSourceStatus(),gpuTiming:owner.rhi.getFrameGpuTimingStatus()};
+            assert.equal(owner.ready.core.state,'ready');assert.equal(owner.ready.reflection.base,'ready');
+          }
         }
-        await save('specular-light-controls.json',{schema:1,diagnosticOnly:true,specularLocalShadowQueries,cases,packet,states,
+        const sequence=specularRetainedPair?['reference','candidate','candidate','reference','reference','candidate']:[null],cohorts=[];
+        for(const [cohortIndex,name]of sequence.entries()){
+          const cohortStates=specularRetainedPair?[]:states;
+          if(specularRetainedPair){const owner=retainedOwners.find(owner=>owner.name===name);rhi=owner.rhi;layer=owner.layer;}
+          for(const [index,[lineCount,shadowMode,headlampIntensity]]of cases.entries()){
+            input.packet.lineLightCount=lineCount;input.frame.shadowMethod=shadowMode;input.frame.playerLightIntensity=headlampIntensity;
+            await awaitSamples();const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+            for(let i=0;i<40;i++)await draw(true,i>=12);
+            await awaitSamples();await capture(specularRetainedPair?`retained-${cohortIndex}-light-${index}`:'specular-light-'+index);
+            cohortStates.push({index,lineCount,shadowMode,headlampIntensity,view:{...input.view},gpu:samples.slice(start),
+              cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1),
+              ...(specularRetainedPair?{uniforms:rhi.getEncodedViewUniforms()}: {})});
+          }
+          if(specularRetainedPair){
+            assert.equal(retainedPipelineCache.snapshot(device).pending,0);
+            const owner=retainedOwners.find(owner=>owner.name===name);
+            const cohort={index:cohortIndex,owner:name,specularLocalShadowQueries:name==='candidate',ready:owner.ready,states:cohortStates};
+            cohorts.push(cohort);await save(`retained-cohort-${cohortIndex}.json`,cohort);
+            await progress({stage:'retained-pair',cohorts:cohorts.length,errors,diagnostics});
+          }
+        }
+        if(specularRetainedPair)await save('specular-retained-pair.json',{schema:1,diagnosticOnly:true,sequence,cases,packet,cohorts,
+          device:{physicalDeviceRequests,borrowedDeviceReturns},lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),
+          cache:retainedPipelineCache.snapshot(device),errors,diagnostics,
+          scope:'Same-device retained QA owners, ABBAAB ten-state frozen pair-field RHI; not ordinary browser FPS or character validation.'});
+        else await save('specular-light-controls.json',{schema:1,diagnosticOnly:true,specularLocalShadowQueries,cases,packet,states,
           errors,diagnostics,scope:'Frozen real pair-field Rocket controls, not browser FPS or all receiver acceptance.'});
       }
       if(primaryPaired){
@@ -569,7 +631,7 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('witness.json',{changed,energy,images,errors,diagnostics});assert.ok(changed>100,'Actual rocket rigid image witness');assert.ok(energy>canvas.width*canvas.height,'Nonblack final scene');assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
       if(primaryTail){const header=await tailHook.readHeader();await save('tail-state.json',{header,stats:tailHook.stats});
         assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);assert.ok(tailHook.stats.encoded>0);}
-      await save('report.json',{passed:true,...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+      await save('report.json',{passed:true,...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),...(specularRetainedPair?{specularRetainedPair:true,initialOwner:'reference'}:{}),...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
@@ -577,7 +639,17 @@ async function run(dawn,destination,sourceRoot,origin){
       if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');
       await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
         ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})});
-      layer?.dispose();runtime?.dispose();closing=true;try{await rhi?.dispose();}finally{tailHook?.dispose();rawDevice?.destroy();}
+      closing=true;
+      try{
+        if(specularRetainedPair){
+          const failures=[];
+          for(const owner of retainedOwners.slice().reverse()){
+            try{owner.layer?.dispose();await owner.rhi.dispose();}catch(error){failures.push(String(error.stack??error));}
+          }
+          await save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures});
+          assert.deepEqual(failures,[],'Both retained owners must dispose');
+        }else{layer?.dispose();await rhi?.dispose();}
+      }finally{runtime?.dispose();tailHook?.dispose();rawDevice?.destroy();}
     }
   });
 }
@@ -587,7 +659,7 @@ else{
   assert.ok(dawn&&destination&&sourceRoot&&origin,'Dawn, output, source checkout, HTTPS point origin required');
   const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const result=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),resolve(sourceRoot),origin,'child'],
-    {deadlineMs:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'||process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
+    {deadlineMs:process.env.AIR_ROCKET_SPECULAR_RETAINED_PAIR==='1'?900000:process.env.AIR_ROCKET_SOURCE_MIGRATION==='1'||process.env.AIR_ROCKET_PAIR_BOOTSTRAP==='1'?900000:480000,onOutput(name,data){logs[name].push(data);}});
   for(const[name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts));
   await writeFile(join(out,'owner.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));if(!result.passed)process.exitCode=1;
 }

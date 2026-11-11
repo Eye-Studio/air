@@ -1,0 +1,13 @@
+{
+  "file": "retained-focused.log.gz",
+  "bytes": 2254,
+  "sha256": "c70f51a539e822f68b19ad79bb5695ece9624b65aeafb55dca068ea2e27f0f56",
+  "tests": 47,
+  "pass": 47,
+  "fail": 0,
+  "skip": 0,
+  "rendererCandidate": "96556e80d",
+  "productionPromoted": false,
+  "frontendBuildRun": false,
+  "nativeBuildRun": false
+}

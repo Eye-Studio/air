@@ -6,7 +6,9 @@ import { validateRocketViewSweep } from './rocket-rhi-view-evidence.mjs';
 const sha = value => createHash('sha256').update(value).digest('hex');
 
 /** Adds actual field/source admission to the shared full-frame view checks. */
-function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false,specularQueries=false) {
+function validateCapture({fixture,settings,prepared,packet,owner,report,images,uiLightingProfile},candidate,uiLighting=false,migration=false,bootstrap=false,specularQueries=false,retainedPair=false) {
+  if(retainedPair)assert.equal(settings.specularRetainedPair,true,'Explicit retained pair required');
+  else assert.notEqual(settings.specularRetainedPair,true,'Retained pair requires separate acceptance');
   if(specularQueries){assert.equal(settings.specularLocalShadowQueries,true);assert.equal(settings.diagnosticOnly,true);}
   else assert.notEqual(settings.specularLocalShadowQueries,true,'Specular query diagnostic needs separate acceptance');
   assert.notEqual(settings.singlePreview,true,'Preview-only capture cannot qualify canonical frames');
@@ -80,6 +82,10 @@ export function validateRocketUiLightingCapture(input) { return validateCapture(
 export function validateRocketSpecularShadowQueryCapture(input) {
   return {...validateCapture(input,false,true,false,false,true),specularLocalShadowQueries:true,
     limits:'Actual candidate RHI idle three-view result only; active emitter, browser FPS and promotion gates remain open.'};
+}
+export function validateRocketRetainedPairInitialCapture(input){
+  assert.equal(input.prepared.retainedOwner,'reference');assert.equal(input.prepared.specularLocalShadowQueries,false);
+  return{...validateCapture(input,false,true,false,false,true,true),initialOwner:'reference',specularRetainedPair:true};
 }
 
 /** Separate admission: never qualify a static initial pair as a migration. */
