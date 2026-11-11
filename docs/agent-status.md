@@ -3,19 +3,20 @@
 ## Goal And Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
-Previous continuation made progress: [GPU parent](parent-grid-gpu-2026-11-12.md).
-18692terminal0/8.249s;1883coordinate+heightbounds/9415enclosed;579UNKNOWN,
-12310ordinarycoordinate recordsexact,10released/noerrors. APIprepare5.996s is
-NOTFPS/coldstartup. Archive3375f25d/584959B;15focusedtests. No runtimeactivation.
+Previous continuation progressed: [WHOLE GPU field](relief-field-gpu-2026-11-12.md).
+26672terminal0/64.817s;821opaque/1094poly/546UNKNOWN,9575fields/64285components
+enclosed;12305scalarrecordsexact/6released. Archive46b87268/580944B. COMPILEFAIL:
+APIprepare50.064s. Changed bounds-only6796terminal0/61.231s still48.333s,2461
+bounds exact/6released,archive34d6c930/70013B. NOstartup/FPSacceptance/default.
 
-NEXT join all GPU components into whole field:
-1. Compose explicit finite-angle source with exact opaque-pair parent elision.
-   CPU opaque-elision policy describes that changed graph, NOT canonical mix.
-2. Add actor/camera/moat and signed-weight composition to parent/radial bounds.
-   Qualify actual GPU with active actor+camera controls, not only captured rays.
-3. Run bounded positive-cover traversal on original273clipped rays, preserving
-   UNKNOWN fallback. Then completed-query negatives, full-RHI images/cost and
-   ordinary Rocket/Earth FPS. Do not claim success from a narrow microbenchmark.
+NEXT do NOT wrap monolith in rayloop unchanged. Split GPU query phases and/or
+prepare shared framebounds once; qualify exact field/policy against this cohort,
+pipeline preparation ANDactualGPUtimestampcost. Then positive-cover wavefront
+traversal original273clippedrays/UNKNOWNfallback, completed-query negatives,
+fullRHI images/cost andordinaryRocketFPS. No tolerance/gate weakening.
+Wholefield targets finite-angle+exact-one opaque elision ONLY, notcanonicalmix.
+18tests+independentreview. Active actor/camera finalfield OFFLINEmuted-witnesses
+pass; not separatelymutedGPUimages. First16620preGPUmissinghelper retained.
 
 ## Qualified Components, Still OFF
 
@@ -25,7 +26,8 @@ NEXT join all GPU components into whole field:
 - [Radial](radial-gpu-bounds-2026-11-12.md):26952terminal0;2461bounds/12305enclosed,
  12released/archiveeca7c185. Canonical rationalgraph+affinevertical, NOTlength-R.
   Affine helper INTERNAL; wrapper owns time/domain. Normalization contract matters.
-- point-mask-bounds.mjs prepared/frozen with4CPU/source tests ONLY; NOTGPUqualified.
+- point-mask-bounds.mjs now GPU-exercised in wholefield/active camera control;
+  standaloneallmoat/invalid/edge-cornerGPUcoverage remains unqualified.
 - [Point sampler](point-grid-gpu-2026-11-12.md):29272terminal0;3279bounds/16395
   enclosed/16400scalar recordsexact,5released/archive749e9850. Crossing unions
   height ANDweight withoutside0; no outputweightclamp or intermediateheightclamp.

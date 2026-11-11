@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Wholefield: ../../docs/relief-field-gpu-2026-11-12.md.26672terminal0/64.817s,
+821opaque/1094poly/546UNKNOWN,9575fieldsenclosed/all12305recordsexact/6released.
+Archive46b87268;COMPILEFAIL50.064s. Changedbounds-only6796terminal0/61.231s,
+2461boundsexact/6released/48.333sAPIwall/archive34d6c930. NotGPUframe/coldstartup
+orcache-independentAB; variantadaptermetadataunretained(futuredriverfixed).
+18tests; finalmutedtermwitnessesOFFLINE,notGPUcounterfactual. No runtimepromotion.
+
 GPUparent: ../../docs/parent-grid-gpu-2026-11-12.md.18692terminal0/8.249s,
 1883coordinate+heightbounds/9415samplesenclosed,579UNKNOWN. All12310scalar
 coordinate recordsexact; NOindependenthistoricalheightrecordforfullcohort.

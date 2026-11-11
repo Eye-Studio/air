@@ -1,0 +1,17 @@
+{
+  "bytes": 580944,
+  "sha256": "46b87268a9051763849a673dd09b4d52bfcd753d23ceaf5589d0618b33d3e53b",
+  "parents": [],
+  "result": {
+    "contexts": 2461,
+    "opaque": 821,
+    "polynomial": 1094,
+    "unknown": 546,
+    "enclosedFields": 9575,
+    "enclosedComponents": 64285,
+    "changedScalarRecords": 0,
+    "positive": 9560,
+    "negative": 15,
+    "packetBytes": 21492688
+  }
+}

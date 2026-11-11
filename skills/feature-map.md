@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+WholeGPUfield OFF: `shaders/webgpu/height-polynomial-bounds.mjs` +
+`relief-field-bounds.mjs`; explicitfinite-angle/opaque-elision graph, allterms
+and signeduniformerrorreserve, unknown/policychannels preserved. Actual9575
+fields/64285componentsenclosed,12305scalarrecordsexact,archive46b87268/580944B.
+COMPILEFAIL50s; removingallscalarreferencecalls still48s/2461exactbounds,
+archive34d6c930/70013B. `docs/relief-field-gpu-2026-11-12.md` methods/invariants/
+evidence/limits. NextsplitGPUphases+actualtimestamps BEFOREwholetraversal/RHI/FPS.
+
 GPU parent ERP/height OFF: `shaders/webgpu/parent-coordinate-bounds.mjs` and
 `parent-grid-bounds.mjs`; nonpolar/sign/wrapadmission, inheritedasinwidth reserve,
 periodicERP/singlefine bilinear/8cornerblend+uniformerror. Actual1883bounds/

@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+WholeGPUfield OFF: ../../docs/relief-field-gpu-2026-11-12.md. finite-angle+
+exact-one-elidedgraphONLY; policies0unknown/1opaque(partialchannels)/2allfields.
+RTX9575fields/64285componentsenclosed,12305recordsexact,archive46b87268.
+COMPILEFAIL50s; changedbounds-only still48s/all2461boundsexact(archive34d6c930).
+DoNOTwrapmonolithinrayloop/deploy. Nextsplitqueryphases+GPUtimestamps then
+positivecover. Mask nowGPU-exercised; hostsidecaridentity/fencelimits remainopen.
+
 GPU parent ERP/height OFF: ../../docs/parent-grid-gpu-2026-11-12.md.
 parent-coordinate-bounds.mjs admitsnonpolar/positiveZ/fixedsigns; asin uses
 inheritedI ±(widthI+absoluteFloor),neverangleclipping. parent-grid-bounds.mjs

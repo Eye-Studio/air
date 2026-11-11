@@ -1,0 +1,10 @@
+{
+  "bytes": 70013,
+  "sha256": "34d6c9307b1cd7e8f35fb0250ba1ee531aeff207ecbd8d5b3c024f0d5e1dc746",
+  "parents": [],
+  "result": {
+    "exactContexts": 2461,
+    "resourcesDestroyed": 6,
+    "prepareMs": 48332.6965
+  }
+}
