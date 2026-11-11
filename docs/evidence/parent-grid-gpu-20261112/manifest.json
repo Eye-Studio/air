@@ -1,0 +1,16 @@
+{
+  "bytes": 584959,
+  "sha256": "3375f25d439f2aaf350476fbeedd71e7f4295c55d233106b1e2fcd1f088ec46d",
+  "parents": [],
+  "result": {
+    "contexts": 2462,
+    "boundedCoordinates": 1883,
+    "unknownCoordinates": 579,
+    "boundedHeights": 1883,
+    "unknownHeights": 579,
+    "enclosedCoordinates": 9415,
+    "enclosedHeights": 9415,
+    "changedScalarCoordinates": 0,
+    "packetBytes": 17972240
+  }
+}

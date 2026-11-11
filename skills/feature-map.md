@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+GPU parent ERP/height OFF: `shaders/webgpu/parent-coordinate-bounds.mjs` and
+`parent-grid-bounds.mjs`; nonpolar/sign/wrapadmission, inheritedasinwidth reserve,
+periodicERP/singlefine bilinear/8cornerblend+uniformerror. Actual1883bounds/
+9415coordinates+heightsenclosed,579UNKNOWN;archive3375f25d/584959B.
+Details/invariants/limits: `docs/parent-grid-gpu-2026-11-12.md`;
+test `tests/parent-grid-gpu-evidence.test.mjs`. No fullfield/ray/RHI/FPSactivation.
+
 GPU radial bounds OFF: `shaders/webgpu/radial-altitude-bounds.mjs` follows
 canonicalcamera-relative rationalaltitude, keepscommonT invertical and adds
 sourceconstruct/dot/FTZreserves. Wrapperownsadmission;unknownnotmiss. RTX12305

@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+GPU parent envelopes: ../../docs/parent-grid-gpu-2026-11-12.md. OFFnonpolarERP
+bound +coarse/singlefineheight. Roundedblend extrema NOTassumedatcorners:
+8realcornerintervals+uniformsourceerror/FTZreserve. Fineboundary/wrap/polar
+uncertainty->UNKNOWN,notcoarsebypass/miss. RTX9415coordinates/heightsenclosed,
+all12310coordinate recordsexact; fullsignedfield/ray/RHI/FPSstillopen.
+
 GPUradial: ../../docs/radial-gpu-bounds-2026-11-12.md. OFFcanonicalrationalgraph,
 notworldlength-R. Affine commonT intervals +64uconstruction/128udotreserves and
 explicit256/512normalFTZamplification. Wrapperadmissionrequired; unknownpropagates.

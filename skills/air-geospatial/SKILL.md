@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPU parent ERP/height OFF: ../../docs/parent-grid-gpu-2026-11-12.md.
+parent-coordinate-bounds.mjs admitsnonpolar/positiveZ/fixedsigns; asin uses
+inheritedI ±(widthI+absoluteFloor),neverangleclipping. parent-grid-bounds.mjs
+queriesperiodicERP/singlefine withwrappedfloor/support/physicalreject and8corner
+mix+UNIFORMsourceerrorreserve. RTX1883bounds/9415enclosed,579UNKNOWN retained;
+archive3375f25d. Nextfullactor/camera/moat/altitudefield,notruntime/FPSacceptance.
+
 GPU rational altitude OFF: ../../docs/radial-gpu-bounds-2026-11-12.md.
 radial-altitude-bounds.mjs retainscamera-relativegraph/commontime; sourceconstruct
 anddoterror/FTZreserves explicit. AffinehelperINTERNAL,radialwrapperadmitstime.
