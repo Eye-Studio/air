@@ -20,6 +20,10 @@ V2 implements exact8x8primary-miss demand afterTrace/beforeDirect; same16B/view,
 valid2 means skipped and NEVERcached. All72HDR/RGBAexact, ground regressionfixed,
 but noonhorizonP95FAIL1.2247; OFF. Fullsuite3593PASS/82skip. Longer prepared QA
 schema changes sample population, cannot waive original failure/transition costs.
+V3 shared packed-frame COST gate omits all new passes outside abs(Sun.radial)<.1;
+inline math remains canonical, not visibility culling. All72HDR/RGBAexact but two
+cost-OFF P95gatesFAIL; OFF. Fullsuite3602PASS82skip. Stop metadata tuning/retries;
+review existing exactzero camera-source draft (no newpasses/resources), unqualified.
 
 Latestreceiver-loopv3: ../../docs/lab-character-specular-rhi-2026-11-11.md.
 Isolated5d244e5f5 keeps384B+180B flags, queryZ1/canonicalsampleloops and4cached

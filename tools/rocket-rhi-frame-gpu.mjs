@@ -71,9 +71,13 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_CAMERA_SOLAR_DEMAND===undefined||['0','1'].includes(process.env.AIR_ROCKET_CAMERA_SOLAR_DEMAND),'Strict camera solar demand flag');
   const cameraSolarDemand=process.env.AIR_ROCKET_CAMERA_SOLAR_DEMAND==='1';
   assert.ok(!cameraSolarDemand||cameraSolar,'Camera demand requires complete camera solar qualification');
+  assert.ok(process.env.AIR_ROCKET_CAMERA_SOLAR_COST===undefined||['0','1'].includes(process.env.AIR_ROCKET_CAMERA_SOLAR_COST),'Strict camera solar cost flag');
+  const cameraSolarCost=process.env.AIR_ROCKET_CAMERA_SOLAR_COST==='1';
+  assert.ok(!cameraSolarCost||cameraSolarDemand,'Cost policy requires primary demand');
   assert.ok(process.env.AIR_ROCKET_FRAME_PAIR_LONG===undefined||['0','1'].includes(process.env.AIR_ROCKET_FRAME_PAIR_LONG),'Strict long frame-pair flag');
   const longFramePair=process.env.AIR_ROCKET_FRAME_PAIR_LONG==='1';
   assert.ok(!longFramePair||cameraSolarDemand,'Long frame-pair protocol requires isolated primary-demand qualification');
+  assert.ok(!cameraSolarCost||!longFramePair,'Cost-policy admission keeps original short-protocol gates');
   assert.ok(!atmosphereFramePair||atmosphereBudget&&!atmospherePair,'Frame pairing excludes component timestamp fixture');
   assert.ok(!atmosphereBudget||sunSweep,'Bounded atmosphere requires complete near-ground solar attribution');
   assert.ok(!sunSweep||nearGround,'Sun attribution requires near-ground ordinary RHI');
@@ -126,7 +130,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const budgetQa=atmosphereBudget?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair}):null;
-  const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand}):null;
+  const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
@@ -340,6 +344,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),
       ...(cameraSolarDemand?{cameraSolarPrimaryDemand:true}:{}),
+      ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
       ...(longFramePair?{cameraSolarLongFramePair:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
@@ -445,6 +450,7 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(longFramePair?{measuredFramesPerCohort}:{}),cohorts,errors,diagnostics,
             ...(solarQa?{cameraSolarMetadata:true,hdrAnalyses:analyses,...(cameraSolarDemand?{cameraSolarPrimaryDemand:true,
               inactiveCanonicalPassTimestamps:['camera-solar-demand','camera-solar-metadata']}:{})}:{}),
+            ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
             scope:solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
               'Single RHI and device; only the finite atmosphere pipeline changes. Frozen complete-frame ABBAAB, not ordinary browser FPS.'});
           assert.ok(cohorts.every(c=>c.image.sha256===canonical),'Paired whole-frame images must match');

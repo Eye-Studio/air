@@ -3,15 +3,16 @@ import {createHash} from 'node:crypto';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 /** QA-only true inline/cached pipeline swap. No user browser or RHI default change. */
-export function createCameraSolarRhiPair({save,primaryDemand=false}){
+export function createCameraSolarRhiPair({save,primaryDemand=false,costPolicy=false}){
   assert.equal(typeof primaryDemand,'boolean');
+  assert.equal(typeof costPolicy,'boolean');assert.ok(!costPolicy||primaryDemand);
   const modules=new WeakMap(),groups=new WeakMap(),textures=new WeakMap();
   let originalCode,candidateCode,candidate,layout,canonical,device,variant='candidate',hdrTarget,metadataBuffer;
   return {
     install(host){
       const api=host.window.EngineCameraSolarMetadata;assert.equal(typeof api?.consumer,'function');
-      if(primaryDemand)assert.equal(api.version,2,'Primary-miss demand shader contract required');
-      else assert.notEqual(api.version,2,'Explicit primary demand QA flag required');
+      if(primaryDemand)assert.equal(api.version,costPolicy?3:2,'Explicit primary-demand/cost-policy contract required');
+      else assert.ok(![2,3].includes(api.version),'Explicit primary demand QA flag required');
       host.window.EngineCameraSolarMetadata={...api,consumer(source,selector){
         assert.ok(!originalCode||originalCode===source,'One immutable current direct prepare source');
         originalCode=source;return api.consumer(source,selector);
@@ -92,10 +93,12 @@ export function createCameraSolarRhiPair({save,primaryDemand=false}){
         await Promise.all([read.mapAsync(GPUMapMode.READ),meta.mapAsync(GPUMapMode.READ)]);
         const hdr=Buffer.from(read.getMappedRange().slice(0)),values=Buffer.from(meta.getMappedRange().slice(0));
         const f=new Float32Array(values.buffer,values.byteOffset,4);assert.ok(f.every(Number.isFinite));
-        assert.ok(variant==='candidate'?(f[3]===1||primaryDemand&&f[3]===2):f[3]===0,'Current cached view vs explicit uncached control');
+        assert.ok(variant==='candidate'?(f[3]===1||primaryDemand&&f[3]===2||costPolicy&&f[3]===0):f[3]===0,'Current cached view vs explicit uncached control');
+        if(costPolicy&&f[3]===0)assert.deepEqual(Array.from(f),[0,0,0,0],'Disabled cost policy must retain cleared canonical fallback');
         if(f[3]===2)assert.deepEqual(Array.from(f.slice(0,3)),[0,0,0],'Skipped camera query has no stale OD or demand');
         await save(name+'.hdr.bin',hdr);await save(name+'.metadata.bin',values);
-        return {name,width,height,bytesPerRow,sha256:sha(hdr),metadataSha256:sha(values),variant,...(primaryDemand?{primaryDemand:true}:{})};
+        return {name,width,height,bytesPerRow,sha256:sha(hdr),metadataSha256:sha(values),variant,
+          ...(primaryDemand?{primaryDemand:true}:{}),...(costPolicy?{costPolicy:'grazing-v3'}:{})};
       }finally{for(const buffer of [read,meta])if(buffer){if(buffer.mapState!=='unmapped')buffer.unmap();buffer.destroy();}}
     },
   };

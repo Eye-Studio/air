@@ -10,12 +10,12 @@ const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const uniform='@group(0) @binding(20) var<uniform> cameraSolarMetadata: vec4f;';
 function fixture(options={}) {
   const saved=new Map(),resources=[],passes=[],copies=[],submissions=[],scopes=[];
-  const helper=createCameraSolarRhiPair({primaryDemand:options.primaryDemand??false,save:async(name,value)=>{
+  const helper=createCameraSolarRhiPair({primaryDemand:options.primaryDemand??false,costPolicy:options.costPolicy??false,save:async(name,value)=>{
     if(options.saveFailure&&name.endsWith('.hdr.bin'))throw Error('save failed');
     assert.ok(!saved.has(name),name);saved.set(name,value);
   }});
   const candidate={name:'cached-direct'},canonical={name:'inline-direct'},layout={name:'shared-layout'},selector={};
-  const host={window:{EngineCameraSolarMetadata:{...(options.primaryDemand?{version:2}:{}),producer(){},consumer(source,value){assert.strictEqual(value,selector);return source+'\n'+uniform;}}}};
+  const host={window:{EngineCameraSolarMetadata:{...(options.primaryDemand?{version:options.costPolicy?3:2}:{}),producer(){},consumer(source,value){assert.strictEqual(value,selector);return source+'\n'+uniform;}}}};
   const original='fn directMain() {}';
   function install(){helper.install(host);return host.window.EngineCameraSolarMetadata.consumer(original,selector);}
   function track(){const code=install(),module={};helper.module(module,{code});helper.pipeline(candidate,{layout,compute:{module}});}
@@ -125,4 +125,14 @@ test('v2 demand contract is explicit and canonical graph omits both added GPU pa
   const invalid=fixture({primaryDemand:true});await invalid.ready();invalid.frame(invalid.scene(invalid.metadata(12,2)),invalid.target().group);
   await assert.rejects(invalid.helper.capture('stale-no-miss'),/Skipped camera query/);
   assert.ok(invalid.resources.every(r=>r.destroyed===1));
+});
+test('v3 cost protocol explicitly admits cleared inline fallback without reinterpreting v2',async()=>{
+  const wrong=fixture({primaryDemand:true});wrong.host.window.EngineCameraSolarMetadata.version=3;
+  assert.throws(()=>wrong.install(),/contract/);
+  const f=fixture({primaryDemand:true,costPolicy:true});await f.ready();
+  f.frame(f.scene(f.metadata(0,0)),f.target().group);
+  assert.equal((await f.helper.capture('cost-inline')).costPolicy,'grazing-v3');
+  const invalid=fixture({primaryDemand:true,costPolicy:true});await invalid.ready();
+  invalid.frame(invalid.scene(invalid.metadata(1,0)),invalid.target().group);
+  await assert.rejects(invalid.helper.capture('stale-cost-inline'),/cleared canonical fallback/);
 });

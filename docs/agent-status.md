@@ -6,40 +6,35 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Browser Rocket/Earth3FPS, NVIDIA startup, ordinary orbital stars, native/mobile/
 XR and other broad gates are NOT closed by frozen graphics fixtures.
 
-NO owned GPU/test/build jobs remain. GPU session22294 TERMINAL0, owner19492,
-377.821s primary-miss v2 full-RHI at
-`.air-agents/rocket-camera-solar-demand-fullframe-rhi-gpu-20261111`.
-33focused/NagaPASS; all72HDR/RGBAexact,12skipped/24cached pathsverified. Ground
-regressionfixed2.818->2.818; sky31.261->7.209/horizon88.343->78.053ms. OFF: noon
-view-horizonP95FAIL1.2247 (Trace spike both roles, not provennoise). Fresh fullsuite
-3675total/3593PASS/82skip/0fail54.198s after17VMfixture repairs+BMNGmount.
-Raw256340B archive0f3603d4; see camera-solar-metadata-2026-11-11.md. Do NOT
-repeat unchanged9sample run/promote. QA longschema2 prepared, NOT run and NOT
-a waiver: different steady-state population, unresolved transition/stationarity.
-Session66264 TERMINAL0, owner6756,
-509.390s, host-fixed full-frame camera-solar capture at
-`.air-agents/rocket-camera-solar-host-fixed-fullframe-rhi-gpu-20261111`.
-Candidate `.air-agents/camera-solar-metadata-20261111` defaultOFF;20focused
-source/mock/NagaPASS. All72HDR/RGBA cohorts exact, but performanceFAILS3ground
-states (Sun0 2.818->6.160ms); OFF. Sun0sky30.867->7.209/horizon88.474->77.660ms.
-Read camera-solar-metadata-2026-11-11.md for archive/source/timestamp limits.
-Next exact same-frame primary-miss GPU demand AFTERTrace/BEFOREDirect; never
-retry eager producer unchanged. No runtime promotion or browserFPSclaim.
-Session46461 TERMINAL0, owner26760,
-335.659423s, full-frame atmosphere ABBAAB capture in
-`.air-agents/rocket-atmosphere-budget-fullframe-pair-rhi-gpu-20261111`.
-Single RHI/device/input, only atmosphere pipeline swapped;
-6cohorts x4frames/state, first frame/cohort warm. Normal12state sweeps/HDR
-remain separate. ALL12median/P95<=1.05PASS, allHDR/finalimagesexact; independent
-rawverifierPASS. Rootarchive1978f1cc/17765054B includes2failedcomponentowners.
+NO owned GPU/test/build jobs remain. Session15585 TERMINAL0, owner15584,
+373.658s at `.air-agents/rocket-camera-solar-cost-fullframe-rhi-gpu-20261111`.
+Metadata candidate v3defaultOFF: shared packed-frame cost policy bypasses all
+added GPU work outside grazing Sun. All72HDR/RGBAexact,18disabled/6empty/12cached
+pathsverified; all12median<=baseline. Sun0ground2.818->2.818ms, sky30.933->7.209,
+horizon90.505->75.366ms. NOTadmitted: P95FAIL1.125view-ground/1.13125Sun10horizon,
+bothcostOFF. A/A canonical spreads>5% elsewhere but doNOTreproduce failedtails;
+no proof ofexternalnoise/no gatewaiver. Fullsuite3684/3602PASS/82skip/0fail54.285s.
+Raw249776B/6c9ccc37 and earlier v1/v2 failures retained; see
+camera-solar-metadata-2026-11-11.md. Stop metadata variants/unchangedGPU retries.
+Longschema2 is prepared NOT executed; different population cannot waive failures.
+
+Next simpler alternative: existing `.air-agents/sky-zero-admission-20261111`
+dirtydraft (base5e5feb23b) moves camera Sun OD after disk/glare coefficients,
+skipping ONLY exact F32zero. No newpass/resource/cache. Preserve its existing
+edits and historical-helper work; qualify against currentselected source in
+isolation, NOT olddraft assumedacceptance. No GPUqualification or activation yet.
+Keep actualhorizon-Sun inputs; doNOTretry rejected actor-local root patch.
+
+Latest published atmosphere admission: owner26760/terminal0, full-frame12state
+ABBAAB allmedian/P95<=1.05PASS, allHDR/RGBAexact. Rootarchive1978f1cc.
 Deploy43010008247 SUCCESS for de51440cd276b127984fb0a6c39c5a4c16b52df7;
 public/LAN exact13files mirrored/verified, cleanCIapp.c733108ead.js. See
 atmosphere-admission-delivery-2026-11-11.md. No duplicatepush/rerun/Telegramtest.
-Next remaininghorizon atmosphere55.837ms/Direct30.671ms fromretained paired
-frames; not unchangedGPUretry. BrowserFPS/orbitimage/nativewindowremainOPEN.
+Remaininghorizon atmosphere~55.8ms dominates; exact-zero camera work is not a
+complete100FPSfix. BrowserFPS/orbitimage/nativewindowremainOPEN.
 
-Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after source review, tests-only
-fixture repair and measurement-contract critique; no GPU. Prior metering branch
+Wegener `01a1ca0f-9f36-7aa2-a692-77a98d266bd9` CLOSED after v3 policy/owner tests and
+read-only A/A analysis; no GPU. Prior metering branch
 codex/empty-sky-meter bec372bf2 committed/pushed, selected b0d48d48c. Cursor paid provider
 breaker remains closed after paid empty timeouts; no automatic retry.
 

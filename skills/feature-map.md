@@ -10,6 +10,10 @@ Primary-miss v2 now fixes eager ground regression with exact72HDR/RGBAcohorts;
 31.261->7.209ms sky/2.818->2.818ground,12skip+24cached paths. NoonhorizonP95
 FAIL1.2247, OFF. Raw256340B/0f3603d4, fullsuite3593PASS82skip. Do not use longer
 QA population to overwrite failed transient evidence; no browser/native claim.
+V3 cost gate keeps same16B ABI and original fallback, encodes no added GPU passes
+outside grazing domain. All12medians<=baseline/all72HDR/RGBAexact, but two disabled
+P95FAILs; OFF. Raw249776B/6c9ccc37, fullsuite3602PASS82skip. Existing exactzero
+Sun-source draft is a simpler UNQUALIFIED nextalternative, not deployed work.
 
 Atmosphere budget: isolated94a0c4166 shared query-budget builder, RHIdefaultOFF;
 tools/helpers/atmosphere-budget-hdr.mjs captures same-input privateHDR pairs,

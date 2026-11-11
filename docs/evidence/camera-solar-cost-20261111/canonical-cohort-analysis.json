@@ -1,0 +1,294 @@
+{
+  "states": [
+    {
+      "name": "sun--5-ground",
+      "inputSha256": "98a8d2f05160dc32e0aacfcd2b4ea06436f5a0e95baba8b01843a2b8e14c87a7",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 2.883584,
+          "maximum": 2.883584
+        },
+        {
+          "index": 3,
+          "median": 2.818048,
+          "maximum": 2.883584
+        },
+        {
+          "index": 4,
+          "median": 2.818048,
+          "maximum": 2.818048
+        }
+      ],
+      "medianSpread": 1.0232558139534884,
+      "maximumSpread": 1.0232558139534884,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun--5-horizon",
+      "inputSha256": "d01cf31a38ea6b37f5588f882cbd35755a8daa4a33daa0151447113ea9573712",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 13.697024,
+          "maximum": 13.76256
+        },
+        {
+          "index": 3,
+          "median": 13.697024,
+          "maximum": 13.697024
+        },
+        {
+          "index": 4,
+          "median": 13.697024,
+          "maximum": 13.697024
+        }
+      ],
+      "medianSpread": 1,
+      "maximumSpread": 1.0047846889952152,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun--5-sky",
+      "inputSha256": "580ac42c84adfa3d9ef1eecd89008cb7420789673bed8b644dbccaee095da84d",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 12.45184,
+          "maximum": 13.303808
+        },
+        {
+          "index": 3,
+          "median": 13.041664,
+          "maximum": 13.172736
+        },
+        {
+          "index": 4,
+          "median": 12.910592,
+          "maximum": 13.238272
+        }
+      ],
+      "medianSpread": 1.0473684210526315,
+      "maximumSpread": 1.0099502487562189,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-0-ground",
+      "inputSha256": "a7ad72432403244300b8820019114e2925fe1fb824d7f581c7e57bda23330d1b",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 2.818048,
+          "maximum": 2.883584
+        },
+        {
+          "index": 3,
+          "median": 2.818048,
+          "maximum": 2.883584
+        },
+        {
+          "index": 4,
+          "median": 2.818048,
+          "maximum": 2.883584
+        }
+      ],
+      "medianSpread": 1,
+      "maximumSpread": 1,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-0-horizon",
+      "inputSha256": "a13ef3fdb79a514484fbcf46c5fd2aedc782e7b461779e2e1b6000c36d5a1ea9",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 90.505216,
+          "maximum": 90.636288
+        },
+        {
+          "index": 3,
+          "median": 94.502912,
+          "maximum": 95.68256
+        },
+        {
+          "index": 4,
+          "median": 86.376448,
+          "maximum": 92.143616
+        }
+      ],
+      "medianSpread": 1.094081942336874,
+      "maximumSpread": 1.0556760665220535,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-0-sky",
+      "inputSha256": "b6d16f45d33bcbbab59631a5761397209032d7e1b43fd1ea9012575a7a33aed9",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 32.833536,
+          "maximum": 33.42336
+        },
+        {
+          "index": 3,
+          "median": 31.391744,
+          "maximum": 32.11264
+        },
+        {
+          "index": 4,
+          "median": 30.80192,
+          "maximum": 30.867456
+        }
+      ],
+      "medianSpread": 1.0659574468085107,
+      "maximumSpread": 1.0828025477707006,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-10-ground",
+      "inputSha256": "24e96bf2c946a77be6905d4ba4be015b682852404db7ccc737fe0aa4b1666575",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 27.394048,
+          "maximum": 27.52512
+        },
+        {
+          "index": 3,
+          "median": 24.969216,
+          "maximum": 26.804224
+        },
+        {
+          "index": 4,
+          "median": 25.55904,
+          "maximum": 28.966912
+        }
+      ],
+      "medianSpread": 1.0971128608923886,
+      "maximumSpread": 1.080684596577017,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-10-horizon",
+      "inputSha256": "5997e39cb3303970d6f87d55991fc2fda1caf253d0a7724c013af26a6f52922a",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 20.840448,
+          "maximum": 20.97152
+        },
+        {
+          "index": 3,
+          "median": 20.64384,
+          "maximum": 20.64384
+        },
+        {
+          "index": 4,
+          "median": 20.512768,
+          "maximum": 20.64384
+        }
+      ],
+      "medianSpread": 1.0159744408945686,
+      "maximumSpread": 1.0158730158730158,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "sun-10-sky",
+      "inputSha256": "90bfa3995ff28325cc34a31c305fe696f47013bec0bcdfb61c5abe3a6908b8bf",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 5.24288,
+          "maximum": 5.24288
+        },
+        {
+          "index": 3,
+          "median": 5.308416,
+          "maximum": 5.308416
+        },
+        {
+          "index": 4,
+          "median": 5.24288,
+          "maximum": 5.24288
+        }
+      ],
+      "medianSpread": 1.0125,
+      "maximumSpread": 1.0125,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "view-ground",
+      "inputSha256": "b7708a001310cf66f61ab7607e0e8e752b82818492263e5688f2b34af4ff9b79",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 6.22592,
+          "maximum": 6.291456
+        },
+        {
+          "index": 3,
+          "median": 6.22592,
+          "maximum": 6.22592
+        },
+        {
+          "index": 4,
+          "median": 6.22592,
+          "maximum": 6.22592
+        }
+      ],
+      "medianSpread": 1,
+      "maximumSpread": 1.0105263157894737,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "view-horizon",
+      "inputSha256": "3f6871d57bcd261b01c6ca4537f3c714603d97fb8ab2dbfa304585181205b027",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 11.010048,
+          "maximum": 11.010048
+        },
+        {
+          "index": 3,
+          "median": 10.944512,
+          "maximum": 11.010048
+        },
+        {
+          "index": 4,
+          "median": 11.534336,
+          "maximum": 11.927552
+        }
+      ],
+      "medianSpread": 1.0538922155688624,
+      "maximumSpread": 1.0833333333333335,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    },
+    {
+      "name": "view-sky",
+      "inputSha256": "2ef01c83d38085202148b25d756b5795913ff0fa2cd87ee62d10cbb28aabc00e",
+      "cohorts": [
+        {
+          "index": 0,
+          "median": 14.548992,
+          "maximum": 14.548992
+        },
+        {
+          "index": 3,
+          "median": 14.614528,
+          "maximum": 14.7456
+        },
+        {
+          "index": 4,
+          "median": 14.7456,
+          "maximum": 15.138816
+        }
+      ],
+      "medianSpread": 1.0135135135135134,
+      "maximumSpread": 1.0405405405405406,
+      "limits": "Same canonical pipeline across three chronological cohorts. Small correlated samples; not proof of external noise, stationarity, confidence or permission to waive a failed candidate gate."
+    }
+  ],
+  "sourceSha256": "9f8c712f81117540923821c2f272266e04b85d96307581f4135848f46fdc89e4",
+  "limits": "Diagnostic only. Does not waive candidate failures or prove external noise."
+}

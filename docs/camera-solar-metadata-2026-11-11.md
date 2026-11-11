@@ -26,6 +26,54 @@ unready producer leaves the original inline query active. Ready producer writes
 vec4(OD,0,0,1) using the current view/generation. Bank-local WeakMaps retain exact
 input ownership and cannot borrow a producer from another bank.
 
+## Cost-Gated V3 Candidate
+
+Implementation commit37bc6a0fc, codex/camera-solar-metadata. DefaultOFF.
+
+Shared `engine/render/camera-solar-policy.mjs` uses the current packed496B F32
+frame, not scene names or previous-frame estimates. Atmosphere must be active;
+finite normalized camera/body radial and Sun vectors must satisfy abs(mu)<.1.
+This is ONLY a cost domain, matching the existing grazing atmosphere budget,
+NOT a visibility or lighting approximation. Other views clear metadata and use
+the unchanged inline query; no demand/producer GPU passes are encoded there.
+APIversion3 requires the explicit shared policy. Disposed/paused banks now fail
+before queue writes even on the cost-off path. The vertex/geometry/field/optical
+math and shader bindings do not change; native activation remains absent.
+
+Root QA requires AIR_ROCKET_CAMERA_SOLAR_COST=1 and forbids the long protocol
+for this admission. Independent verifier reconstructs cost eligibility from
+packed input components, checks actual flags, and rejects any added GPU passes
+on disabled views. Legacy v1/v2 cannot masquerade as v3 fallback flag0.
+
+Owner15584 terminal0,373.658s: all72HDR/final cohorts exact, all12delivered images
+exact,18disabled/6empty/12cached candidate paths verified, no GPU errors. All12
+median ratios<=1; Sun0ground2.818048->2.818048ms, horizon90.505216->75.366400ms,
+sky30.932992->7.208960ms. Still NOT admitted: P95FAIL1.125 view-ground and
+1.13125 Sun10horizon, both cost-disabled with NO new GPU passes. No deployment.
+
+Candidate view-ground cohort5/frame3: atmosphere interval3.932160vs3.080192ms;
+other recorded passes match. Sun10horizon cohort5/frame1: Trace8.323072vs5.636096ms,
+plus atmosphere+.065536ms. These are interval observations, not proof of cause.
+Canonical A/A cohorts0/3/4 also show median spreads>5% in four states, but do NOT
+reproduce the two failed-state large tails. Small correlated samples cannot
+establish external noise or waive the failed gates. Diagnostic recomputation
+`analyzeCanonicalCohorts` NEVER changes the acceptance result.
+
+Archive `docs/evidence/camera-solar-cost-20261111/capture.json.gz`,249,776B,
+SHA2566c9ccc371968927e1e30d7f42b2d35bb9d8557bb0eff146f12754e4117d9094f,
+pins five parents and exact renderer/helper sources. Beside it are raw control
+analysis and initial/repaired test logs. Initial fullsuite had one old APIversion2
+assertion; updating that explicit contract to3 yields3684total/3602PASS/82skip/
+0fail54.285s. Old raw archives/source identities and performance failures remain.
+
+Stop adding metadata/cost variants or retrying unchanged short captures. The
+existing isolated sky-zero-admission draft has a simpler unqualified alternative:
+move camera Sun OD after disk/glare coefficients and skip it ONLY when both are
+exact F32 zero. It adds no resource/pass/cache. Preserve its dirty5e5feb23b
+checkout and review against current selected source in isolation. No draft GPU
+qualification, activation or startup fix exists; still qualify actual image/HDR,
+timing and historical-source boundaries, not a threshold-based source cutoff.
+
 ## Primary-Miss V2 Candidate
 
 Implementation commit1dce27f86 on codex/camera-solar-metadata, defaultOFF.
