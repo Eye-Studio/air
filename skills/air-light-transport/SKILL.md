@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Method specialization: `../../docs/local-shadow-method-2026-11-11.md`.
+Explicit de60e1674 candidate only, no registration. Fold selected canonical
+headlamp/line method branches and prune; F32 bucket matching is mandatory at
+host activation (exact2.5 differs between headlamp and line).11CPU/20Naga PASS,
+GPU unqualified. Generic wet split owner6444 timed out600s, NO wet execution;
+canonical425.8s/headlamp54s, lineunfinished. Preserve failure/no unchanged retry.
+
 Local emitter split: `../../docs/local-emitter-stage-split-2026-11-11.md`.
 Explicit pure builder only; ambient/emission -> headlamp -> line preserves
 F32scratch/ABI/addition and solar/Beer order.12CPUtests/12Nagamodules PASS.

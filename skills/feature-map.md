@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Latest method specialization: docs/local-shadow-method-2026-11-11.md.
+Isolatedde60e1674 local-shadow-method.js folds only selected method branches,
+F32 cache buckets preserve exact2.5 asymmetry.11newCPU/20Naga PASS, GPU pending.
+Generic wet local-split owner6444 FAILED600second deadline before execution;
+docs/evidence/local-emitter-wet-timeout-20261111 pins raw failure3209c209.
+Do not repeat unchanged or mistake dry kernel parity for wet acceptance.
+
 Latest local-light split candidate: docs/local-emitter-stage-split-2026-11-11.md.
 Isolatedee4672b6a ray-lighting-stage-builder.js exports explicit
 splitLocalEmitterStages (base/headlamp/line, unchanged F32 ABI/defaults).

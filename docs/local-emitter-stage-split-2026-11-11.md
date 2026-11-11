@@ -141,3 +141,23 @@ This exercises water continuation LOCAL lighting, not surface waves, Beer
 attenuation/solar/compose images or transparency. Those source files stay exact
 but runtime acceptance remains open. Dry tests remain completed and are not
 rerun on GPU. Three seed/archived-dry tests PASS before this new wet execution.
+
+## Wet Result: Deadline Failure
+
+Owner6444/session88073 TERMINAL1 at600341.236ms, deadlineExpired=true,
+SIGKILL/killError=null. Canonical84883B module93ef9d0c took425826.107ms in
+pipeline creation; new base completed, headlamp75414B took53958.184ms.
+Line pipeline did not finish before the frozen600second limit. No execution
+seed/output/final report exists: wet parity was NOT measured. No completed
+cleanup/device-state claim follows from process termination. Do not rerun this
+generic wet source unchanged or relabel its Naga success as GPU acceptance.
+
+Archive126280B SHA-256
+`3209c209a5d4acb04360c426743d0c220386f5f2baf0c5e2a7ccbc1e94a767ef`
+retains owner, diagnostics, partial timing records, all generated modules and
+actual harness/helper. Independent test authenticates failure and absent
+execution rather than fabricating partial acceptance. Four seed/output-verifier
+tests PASS; prior dry data still qualifies its narrow completed scope.
+
+Next source alternative: [method specialization](local-shadow-method-2026-11-11.md).
+No quality reduction/default activation; actual GPU and host checks pending.

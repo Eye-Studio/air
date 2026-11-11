@@ -6,10 +6,11 @@ Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-
 Ordinary browser Rocket/Earth FPS, NVIDIA startup, orbital stars, native/mobile/
 XR and broad scene parity remain OPEN. Frozen kernel tests do not close them.
 
-Owned GPU session88073 is currently running at
+GPU session88073 TERMINAL1/owner6444 at600.341s at
 `.air-agents/local-emitter-wet-execution-gpu-20261111`: primaryWater full-source
-1024B,64parents/up to4leaves,10positive controls. Poll same handle; no duplicate
-job. Three preflight seed/archived-dry tests PASS. No other owned jobs.
+1024B,64parents/up to4leaves. Canonical425.826s, base completed, headlamp53.958s,
+line unfinished when600s deadline expired. NO execution outputs/wet parity.
+Archive126280B/3209c209; preserve failure, no unchanged retry. No owned jobs.
 Prior dry execution session4080,
 owner16016 TERMINAL0/161.792s at
 `.air-agents/local-emitter-execution-gpu-20261111`.
@@ -35,6 +36,16 @@ occluder, wet/Direct/full-scene image or frame-cost proof. Not activated/deploye
 Next cover wet and Direct kernels, then host stage wiring and matched frame
 cost. Do not repeat completed dry capture unchanged. Details:
 [local emitter split](local-emitter-stage-split-2026-11-11.md).
+
+New source candidate de60e1674 in `.air-agents/local-shadow-method-20261111`:
+explicit EngineLocalShadowMethod folds exact selected local method branches,
+Math.fround buckets (exact2.5 headlampanalytic/line3sample). No registration or
+default change. Kuhn completed/CLOSED.11newCPUtests/20Nagamodules PASS; NO GPU
+yet. Analytic line73..76KB ->32KB. See local-shadow-method-2026-11-11.md.
+Next probe specialize COMBINED local shader too (no additional dispatches),
+using strict immutable dry archived reference for correctness only, not claiming
+new canonical execution/performance. Wet reference nonexistent. Retain any
+fresh baseline outputs immediately before compiling later alternatives.
 
 ## Startup Diagnosis
 
