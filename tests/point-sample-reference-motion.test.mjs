@@ -95,3 +95,18 @@ test('bilinear and edge weight source contract remains pinned',()=>{
   assert.equal(createHash('sha256').update(code.slice(start,end)).digest('hex'),
     'bb4e1a23cf1abbfc7b005c8e23473c15f9aea7e0a7238a131dc0cfea31e6569a');
 });
+test('reference-only point sampling preserves unknown GPU coordinates and independent analytic rates',()=>{
+  const args=fixture(),r=sample({...args,referenceOnly:true});
+  assert.equal(r.status,'bounded');assert.equal(r.referenceOnly,true);
+  for(let k=0;k<=100;k++){
+    const t=k/10,[dx,dy,dz]=args.direction;
+    const x=-150+dx*t,y=-20+dy*t,z=100000+dz*t,h=Math.hypot(x,z);
+    const vx=(z*dx-x*dz)/(x*x+z*z)*1000;
+    const vy=-(h*dy-y*(x*dx+z*dz)/h)/(h*h+y*y)*1000;
+    included(r.referenceHeightSpeed,2*vx+3*vy);
+  }
+  const zero=sample({...args,origin:[-1,0,0],referenceOnly:true});
+  assert.equal(zero.status,'bounded');assert.equal(zero.gpuSample.status,'unknown');
+  assert.equal(zero.runtimeAdmitted,false);assert.equal(zero.gpuCertified,false);
+  assert.throws(()=>sample({...args,referenceOnly:1}),TypeError);
+});

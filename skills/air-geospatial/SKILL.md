@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point real-coordinate sampling: point-reference-coordinate-motion exposes separate
+certified small-angle referenceCoordinates; point-sample referenceOnly:true and
+owned referencePointCoordinates:true are explicit/defaultfalse. GPU sample and
+unknowns retained separately. Retained signedfield255(240positive/15negative),
+18signcross/2altitudefallback. Oldmixedmodel71residuals never close underdepth3
+subdivision (1057queries);~.22texelpointfootprint is GPUerror, not t-span width.
+Do not repeat subdivision unchanged or promote real bounds to GPU error proof.
+
 Directional subcell reference rates: bilinear-grid-directional-motion.mjs,
 used by point-sample-reference-motion. Uses actual fractional coordinate ranges
 per cell, signed velocity intervals and shared cross coefficient before hulling.

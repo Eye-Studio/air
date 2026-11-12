@@ -164,3 +164,27 @@ signed margin approximately0.0001063676. Tests pin new counts and independently
 exercise subcells, four-cell signed velocity ranges, budget refusals, periodic
 seams and clamped exterior. Popper actual-code review found no concrete defect.
 This is CPU reference arithmetic, not GPU/root/normal/runtime/FPS admission.
+
+## Point Reference Coordinates And Residual Attribution
+
+Depth-three subdivision of all 71 remaining mixed-reference unsigned domains
+used1057queries:3signed terminal leaves,561unknown, no entire domain resolved.
+First remaining leaf spans about.01637 in ray parameter but its actor X/Y
+coordinate uncertainty still spans about.222/.224texel across four cells.
+The midpoint alone retains an unsigned rate. Repeating subdivision cannot
+remove this GPU-coordinate-error floor; the retained diagnostic pins the result.
+
+Point motion now separately exposes certified real-coordinate values using the
+same small-angle enclosure, canonical correction and actual packed frame scales.
+`boundPointSampleReferenceMotion({referenceOnly:true})` and owned model constructor
+`referencePointCoordinates:true` use these for reference sampling. Defaults keep
+GPU gating. The original GPU sample, including UNKNOWN, is returned separately.
+Metadata, physical heights, strict support and cell budgets remain checked.
+Actor mask still uses its existing conservative coordinate model; no new mask
+source contract is claimed.
+
+Pure point plus parent reference replay:273bounded field rates,2altitudefallbacks;
+240positive,15negative,18stillcrosszero, versus202signed in the mixed model.
+21 focused tests pass, including101independent point-rate controls and zero-angle
+reference sampling with an unchanged unknown GPU sample. No shader/runtime/
+deployment change; GPU source-to-reference error, roots and normals remain open.

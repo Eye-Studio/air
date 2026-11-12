@@ -7,8 +7,9 @@ import {boundPackedLodAltitudeMotion} from '../terrain/lod-packed-altitude-motio
 import {boundReliefFieldReferenceMotion} from './relief-field-reference-motion.mjs';
 
 /** Owns a CPU v4 packet snapshot. Does not authenticate a live GPU upload. */
-export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false}={}){
+export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false,referencePointCoordinates=false}={}){
   if(typeof referenceParentCoordinates!=='boolean')throw TypeError('Reference parent policy must be boolean');
+  if(typeof referencePointCoordinates!=='boolean')throw TypeError('Reference point policy must be boolean');
   if(!(packet instanceof Float32Array)||(typeof SharedArrayBuffer!=='undefined'&&packet.buffer instanceof SharedArrayBuffer))
     throw RangeError('Unshared Float32 packet required');
   const snapshot=new Float32Array(packet);
@@ -19,7 +20,7 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
   const fineGrid=model.components.fine?model.getGrid('fine'):null;
   const fineTile=fineGrid?[snapshot[11],snapshot[12]]:null;
   const flags={gpuCertified:false,runtimeAdmitted:false,gpuUploadAuthenticated:false};
-  const owner=Object.freeze({version:4,referenceParentCoordinates,...flags,
+  const owner=Object.freeze({version:4,referenceParentCoordinates,referencePointCoordinates,...flags,
     boundField(input={}){
       const packed={...input};
       for(const key of ['cameraPosition','bodyCenter','origin','direction']){
@@ -41,8 +42,8 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
         bodyCenter:Array.from(bodyCenter),bodyRadius,cameraHeight,
         width:snapshot[2],height:snapshot[3],parentGrid:model.getGrid('parent'),fineGrid,fineTile,
         northPole:snapshot[7],southPole:snapshot[8],referenceOnly:referenceParentCoordinates});
-      const actor=boundPointSampleReferenceMotion({...common,frame:actorFrame,grid:model.getGrid('actor')});
-      const camera=boundPointSampleReferenceMotion({...common,frame:cameraFrame,grid:model.getGrid('camera')});
+      const actor=boundPointSampleReferenceMotion({...common,frame:actorFrame,grid:model.getGrid('actor'),referenceOnly:referencePointCoordinates});
+      const camera=boundPointSampleReferenceMotion({...common,frame:cameraFrame,grid:model.getGrid('camera'),referenceOnly:referencePointCoordinates});
       const mask=boundPointActorMaskReferenceMotion({...common,frame:actorFrame,version:4,moatCells});
       const composed=boundComposedHeightReferenceMotion({parent,actor,camera,mask});
       return Object.freeze({...composed,...flags,cpuSnapshotOwned:true,

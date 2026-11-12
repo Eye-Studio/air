@@ -2,11 +2,12 @@ import * as f from './f64-reference-interval.mjs';
 import {interval as parameterInterval} from './f32-coordinate-interval.mjs';
 import {boundPointRayCoordinates} from './point-ray-coordinate-envelope.mjs';
 import {constant,add,sub,mul,square,divide,root,dot,angleSpeed} from './reference-interval-jet.mjs';
+import {boundReferenceSmallAngle} from './reference-small-angle.mjs';
 
 const point=x=>f.interval(x,x);
 
 /** Exact-real canonical pointHeightCoordinate derivative, not rounded WGSL.
- * atan2 values are never approximated: only its smooth positive-X derivative.
+ * Separate value enclosures use an outward small-ratio atan series.
  * Existing GPU coordinate UNKNOWN remains UNKNOWN; no footprint is certified.
  */
 export function boundPointReferenceCoordinateMotion(args={}){
@@ -28,9 +29,20 @@ export function boundPointReferenceCoordinateMotion(args={}){
     if(!(h.value.min>0))return fallback('reference-horizontal-domain');
     const xx=square(x),correction=divide(xx,add(root(add(square(h),xx)),h));
     const latitudeY=sub(y,mul(s,correction)),latitudeX=add(z,mul(c,correction));
+    let referenceCoordinates;
+    try{
+      const cx=f.add(point(v[16]),f.mul(boundReferenceSmallAngle(x.value,h.value),point(v[18])));
+      const cy=f.add(point(v[17]),f.mul(boundReferenceSmallAngle(latitudeY.value,latitudeX.value),point(v[19])));
+      referenceCoordinates=Object.freeze({status:'bounded',x:cx,y:cy,
+        texels:Object.freeze({x0:Math.floor(cx.min),x1:Math.floor(cx.max)+2,
+          y0:Math.floor(cy.min),y1:Math.floor(cy.max)+2})});
+    }catch(error){
+      if(!(error instanceof RangeError))throw error;
+      referenceCoordinates=Object.freeze({status:'unknown',reason:error.message});
+    }
     return Object.freeze({kind:'point-reference-coordinate-motion',
       xSpeed:f.mul(angleSpeed(x,h),point(v[18])),ySpeed:f.mul(angleSpeed(latitudeY,latitudeX),point(v[19])),
-      parameterDomain,gpuCoordinateStatus:gpu.status,gpuCoordinates:gpu,
+      parameterDomain,gpuCoordinateStatus:gpu.status,gpuCoordinates:gpu,referenceCoordinates,
       frameGrid:Object.freeze({width:v[7],height:v[11],blendCells:v[15]}),
       ...(gpu.status==='unknown'?{gpuCoordinateReason:gpu.reason}:{}),
       referenceArithmetic:'outward-f64-reference-v1',gpuCertified:false,runtimeAdmitted:false,

@@ -22,8 +22,13 @@ authentication/runtime flags remain false. Source errors, first-root and normal
 gates OPEN. No actual browserFPS/production activation. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
 Details: docs/parent-reference-motion-2026-11-12.md.
-Next attribute71remaining domains and source-to-reference error, then first-root/
-normal/GPU-generation gates. Not another generic derivative helper.
+Depth3 subdivision of71residuals does not close any:1057queries,3signedleaves/
+561unknown; midpoint still spanszero with~.22texel footprint. Do not retry.
+Explicit referencePointCoordinates mode uses certified real angles for point
+sampling (defaultfalse, GPUsampleunchanged). Signedfronts255(240positive/15negative),
+18signcross/2altitudefallback.21focusedtestsPASS; noGPU/root/FPS acceptance.
+Next inspect18real-reference residuals and source-to-reference error, then first-root/
+normal/GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
 sqrt verification. GPU F32 value-error reserve stays unchanged; packed t still

@@ -13,6 +13,7 @@ export function diagnosePlanetReferenceMotion(){
   const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
   const model=createPlanetHeightReferenceMotion(packet),field=buildComposedReliefEnvelope(packet);
   const referenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true});
+  const pointReferenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true,referencePointCoordinates:true});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={rays:inputs.length,bounded:0,unknown:0,components:{},sourceArchive:source.manifest.sha256,
     rayArchive:replay.manifest.sha256,scope:'Retained whole-bracket CPU reference coverage; not current browser FPS or GPU admission'};
@@ -32,6 +33,36 @@ export function diagnosePlanetReferenceMotion(){
   report.front={rays:0,bounded:0,unknown:0,components:{},referenceParentCoordinates:{bounded:0,unknown:0}};
   report.referenceFront={rays:0,bounded:0,unknown:0,components:{}};
   report.fieldFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0,minMargin:null,altitudeFallbacks:{}};
+  report.refinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
+  report.pointReferenceFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0};
+  function refine(input){
+    const signs=new Set();let unresolved=false;
+    function visit(t0,t1,depth){
+      report.refinement.queries++;
+      const r=referenceModel.boundField({...input,t0,t1});
+      if(r.status==='bounded'&&r.derivativeSign!==0){
+        signs.add(r.derivativeSign);report.refinement.terminalSigned++;return;
+      }
+      const mid=t0+(t1-t0)/2;
+      if(depth===report.refinement.maxDepth||!(t0<mid&&mid<t1)){
+        if(!report.refinement.firstTerminalUnknown){
+          const actor=r.heightMotion?.components?.actor;
+          report.refinement.firstTerminalUnknown={t0,t1,parameterWidth:t1-t0,
+            fieldSpeed:r.referenceFieldSpeed,actorSpeed:actor?.referenceHeightSpeed,
+            x:actor?.coordinateEnvelope?.x,y:actor?.coordinateEnvelope?.y,cells:actor?.cells};
+          const pointResult=referenceModel.boundField({...input,t0:mid,t1:mid});
+          report.refinement.firstTerminalUnknown.midpoint={status:pointResult.status,
+            fieldSpeed:pointResult.referenceFieldSpeed,
+            actorSpeed:pointResult.heightMotion?.components?.actor?.referenceHeightSpeed};
+        }
+        unresolved=true;report.refinement.terminalUnknown++;return;
+      }
+      visit(t0,mid,depth+1);visit(mid,t1,depth+1);
+    }
+    report.refinement.domains++;
+    visit(input.t0,input.t1,0);
+    report.refinement[unresolved?'unresolved':signs.size===1?'uniformSigned':'mixedSigned']++;
+  }
   for(const input of inputs){
     record(model.bound(input),report);
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
@@ -41,8 +72,12 @@ export function diagnosePlanetReferenceMotion(){
       report.referenceFront.rays++;
       record(referenceModel.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.referenceFront);
       const fieldMotion=referenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
+      const pointField=pointReferenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
+      report.pointReferenceFront[pointField.status]++;
+      if(pointField.status==='bounded')report.pointReferenceFront[pointField.derivativeSign===1?'positive':pointField.derivativeSign===-1?'negative':'signCrossing']++;
       report.fieldFront[fieldMotion.status]++;
       if(fieldMotion.status==='bounded'){
+        if(fieldMotion.derivativeSign===0)refine({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
         report.fieldFront[fieldMotion.derivativeSign===1?'positive':fieldMotion.derivativeSign===-1?'negative':'signCrossing']++;
         if(fieldMotion.derivativeSign!==0)report.fieldFront.minMargin=report.fieldFront.minMargin===null
           ?fieldMotion.absDerivativeLower:Math.min(report.fieldFront.minMargin,fieldMotion.absDerivativeLower);
