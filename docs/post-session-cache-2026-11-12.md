@@ -48,4 +48,18 @@ Ordinary NVIDIA 33% stall, whole-scene startup and Rocket 3 FPS remain open.
 No image, dispatch, native/mobile or perceived-space-star acceptance is implied.
 The source audit of stellar suppression did not justify changing stellar energy:
 ordinary Orbit exposure/image evidence is still needed. Root dist untouched.
-This change is not published yet.
+## Selected Delivery
+
+Selected main `e1cf050ed1a5766aa86f55586250db8f8b297987` contains post/cache
+integration, diagnostic counters and focused tests only; browser RHI wiring adds
+exactly cache forwarding and its own lifetime guard. No research shader policy.
+46 selected tests, three warning-free ESM bundles and pass assembly succeeded.
+Independent promotion review found no mismatch. A second probe on the selected
+source confirms2modules/3pipelines on first entry,0new/3hits on second and0errors;
+receipt `docs/evidence/post-session-cache-selected-20261112/report.json`.
+
+Deploy43215017634 completed SUCCESS. Independent trusted HTTPS verified exact
+revision, six bundles and four UI assets. BuiltAt2026-11-12T12:09:53.322Z,
+app.662d414a31.js1887548B; character.dfef26eb70.js1132999B unchanged.
+Delivery CLOSED; do not repeat deploy/poll/Telegram tests. Actual pipeline reuse
+and public delivery do not establish ordinary scene startup/FPS/image acceptance.

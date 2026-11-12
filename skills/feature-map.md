@@ -5,7 +5,9 @@ session cache and own lifetime assertion to 3compute leaves; exact-code module
 sharing in `rhi/webgpu-pipeline-cache.js` preserves cold common-tile validation.
 55tests/ESM plus real RTX pipeline creation/reuse PASS, receipt under
 `docs/evidence/post-session-cache-20261112/`, method/limits in
-`docs/post-session-cache-2026-11-12.md`. Not deployed/dispatch/image/FPS acceptance.
+`docs/post-session-cache-2026-11-12.md`. Selectedmaine1cf050ed/deploy43215017634
+SUCCESS/46tests/ESM/selectedRTXreuse, independent exact public HTTPS verified.
+Not dispatch/image/FPS acceptance; no repeat delivery or Telegramtests.
 
 Pending pipeline overflow: `rhi/webgpu-pipeline-cache.js` uses separate
 device-local inFlight exact identity while retained LRU stays bounded; consumer

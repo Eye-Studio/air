@@ -8,10 +8,13 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
-Post session reuse implemented in research, not deployed:
+Post session reuse published as selectedmaine1cf050ed/deploy43215017634SUCCESS:
 docs/post-session-cache-2026-11-12.md. Three compute leaves + exact-code module
 sharing; 55 tests PASS, actual RTX first2modules/3pipelines, second0new/3hits,
-0errors. One-run API waits not controlled cold-start/FPS; no dispatch/image gate.
+0errors. Selected46tests/ESM, selected-source RTX reuse and exactpublic6bundles/
+4UIassets verified. One-run API waits not cold-start/FPS; no dispatch/image gate.
+No repeatdeploy/poll/Telegramtests. Mobile355e audit dependencies/limits in
+docs/mobile-promotion-dependencies-2026-11-12.md; no blindmerge/mainmobileclaim.
 
 Pending pipeline overflow duplicate API work fixed in research:
 docs/pipeline-overflow-sharing-2026-11-12.md. Separate device-local inFlight
@@ -68,9 +71,9 @@ authorize Sun/specular/refraction/atmosphere/physics LOD.
 ## Last Verified Publication
 
 Clean selected checkout .air-agents/startup-priority-20261112,
-branch codex/shared-cache-consumers-release. Main715e99b0b/deploy43213006244
-SUCCESS; exactpublicrevision/6bundles/4UIassets verified.22tests/ESMpass.
-docs/pipeline-overflow-sharing-2026-11-12.md. Previousa4ca3dffe catalog delivery:
+branch codex/shared-cache-consumers-release. Maine1cf050ed/deploy43215017634
+SUCCESS; exactpublicrevision/6bundles/4UIassets verified.46tests/ESMpass.
+docs/post-session-cache-2026-11-12.md. Previousa4ca3dffe catalog delivery:
 docs/prepared-imagery-catalog-2026-11-12.md. NOT reported3FPSfix.
 Prior closed deliveries:2b35068fa/43188145748 exposureage;
 8c32928ef/43186865024 exposurediagnostics;d66916ed8/43181344789 IOcadence;
