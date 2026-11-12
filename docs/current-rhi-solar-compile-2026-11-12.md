@@ -66,3 +66,30 @@ relief closure, not old v3 captures. Prior parent-call fusion, sky gather,
 six/seven-stage/cooperative and loop-spelling candidates remain rejected.
 Any materially different candidate must preserve full source transport/quality
 and pass aggregate compilation plus producer-inclusive GPU cost before release.
+
+## Hierarchical Trace Follow-Up
+
+Added explicit `-TimeTrace` to the existing guarded DXC runner. Default arguments
+remain unchanged; opt-in adds only -ftime-trace=NEW_OUTPUT/time-trace.json.
+Child2264exit0/39.081s,556events/77772bytes. Complete compiled object SHA
+a545d46d9baed6351213542ba3a24728401001fc38433407cd190e029dfd5c2c
+equals the previous TimeReport object's SHA exactly. No GPU device/dispatch.
+
+`tools/analyze-dxc-trace.mjs` attributes only complete finite same-thread pass
+intervals to the innermost containing OptFunction; ignores synthetic Total
+ownership, never sums nested wall intervals.46parser/time-report tests PASS.
+
+Actual longest function passes all belong to already-inlined dawn_entry_point:
+JumpThreading9.250678s, GVN8.624225s and GVN6.201000s. Thus this trace does NOT
+identify an original WGSL/HLSL function responsible for growth. The independent
+source audit likewise found no justified new edit beyond rejected families.
+Do not retry the same trace or turn entry ownership into a terrain-cause claim.
+The missing information is intermediate IR/source mapping across inlining,
+not another aggregate timing measurement. No production optimization achieved.
+
+Raw trace/object/provenance/warnings/guard report:
+docs/evidence/current-rhi-solar-trace-20261112.zip SHA
+1b476c2144e3ccb8cbecd7c29e436580b5a6a499171c08e4ea2e2ca35fbf4b12.
+Trace run predates report.json's added timeTrace field; its actual provenance
+already records true and the explicit compiler argument. No rerun for that
+host-only report addition. All owned jobs/workers terminal.

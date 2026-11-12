@@ -10,6 +10,9 @@ Dawnpipeline41.390s; standalone sameHLSL/DXC38.793s, completeDXILidentical.
 JumpThread/GVN/inline dominate measuredCPU passes. NOTGPU/FPS or sourcecause.
 Use current-solar-compile-stage exactsource/actualProlayout owner; historical
 capture host unchanged. Next currentgraph structuralgrowth; no repeated probes.
+Hierarchicaltrace also closed: all costlyJump/GVN belongto alreadyinlinedentry,
+not originalsourcefunction. Samecompiledobject/46parsertests; noGPUgain. Need
+intermediateIR attribution, not repeating trace or claiming terraincause.
 
 Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
 New duplicate removed; existing sky-query-resolved/gather/color already implement

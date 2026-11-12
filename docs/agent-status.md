@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+HierarchicalDXCtrace2264terminal0/39.081s:556events, objectexactA545D46D.
+LongestJump/GVN passes alreadyownedby dawn_entry_point afterinlining: NOoriginal
+sourcefunction attribution. docs/current-rhi-solar-compile-2026-11-12.md followup;
+tracezip1b476c21/46parsertestsPASS. Nojobs/workers. NEXTintermediateIR/source map,
+NOTanotheraggregate/trace rerun or unsupportedshader edit. WholegoalOPEN.
+
 CurrentactualSolar attribution COMPLETE:docs/current-rhi-solar-compile-2026-11-12.md.
 Exactf3b7/source+actualProlayouts: Dawnchild24128exit0/42.949s,pipeline41.390s.
 IndependentDXC27688exit0/38.793s; WHOLEDXILidentical386c1b18. Passwall38.272s:
