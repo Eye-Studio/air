@@ -11,6 +11,12 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Pending cache lifetime: ../../docs/shared-pipeline-consumers-2026-11-12.md.
+Immutable jobs belong to all live synchronous consumers, not only firstscene.
+Any live guard may admit; allclosed preventsnewwork; device retirement wins.
+Clear guards on settlement, never retain onreadyhits; eachcaller checks its own
+lifetime beforepublication.22selected tests/assemblyPASS, notGPU/FPS evidence.
+
 Startup ordering: docs/startup-priority-release-2026-11-12.md. Optional reflection
 admission follows mandatory constructor awaits; same failure/disposal owner.
 Actual API ordering and12unchangedimages verified; >100s pipeline waits remain
