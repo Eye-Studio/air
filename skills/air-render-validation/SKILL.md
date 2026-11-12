@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Cover-first/exact refinement QA: docs/relief-cover-refine-2026-11-12.md.
+Five actual2461-row batches verify819refined/1642untouched and poison control.
+Raw20timestamps include10passes+snapshot gap:8.26..17.43ms, not pairedFPS.
+Eightpipeline preparation~40.3s remains unacceptable. OFF; no unchanged retry.
+
 Optional passive clock/frame correlation: docs/frame-clock-correlation-2026-11-12.md.
 AIR_ROCKET_PAIR_CLOCKS records bounded one-ownedchild/cohort with host intervals;
 default drawloop unchanged. Marked diagnostics explicitly rejected for performance

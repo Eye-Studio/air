@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Cover/refine child25852terminal0/42.121s:819exact/1642skip,2461rows all5batches.
+Poison control passed/13resources freed. Total8.26..17.43ms; compile~40.3s.
+OFF/noFPS/startup acceptance; docs/relief-cover-refine-2026-11-12.md.
+Rawarchive204533B/c8b23eba; no liveGPUjob. Preserve mobile355e83811 ancestry.
+
 Coverwholefield15652terminal0/75.159s:9575fields enclosed/scalarsunchanged.
 Positiveintervals1912->1639;273needrefinement. GPU7.274ms includes5scalar/row;
 compile58.786s stillFAIL. docs/relief-field-cover-2026-11-12.md. OFF/noGPUjob.

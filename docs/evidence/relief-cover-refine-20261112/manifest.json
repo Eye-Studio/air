@@ -1,0 +1,10 @@
+{
+  "bytes": 204533,
+  "sha256": "c8b23eba91c68b989f56d7cd25f4769ce0b600171f77714bacc21d63d624c75a",
+  "parents": [],
+  "referenceArchives": {
+    "exact": "46b87268a9051763849a673dd09b4d52bfcd753d23ceaf5589d0618b33d3e53b",
+    "cover": "c53367ebae0f0394849bd9d2a36d39418b5a2e51c067fa050a3cd7d1eb9f6fb8"
+  },
+  "scope": "OFF cover/exact field component; ten ordered passes plus immutable GPU snapshot copy. No continuous-ray, canonical-graph, RHI, FPS or startup acceptance."
+}

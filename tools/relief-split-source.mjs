@@ -7,12 +7,33 @@ import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.m
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false}={}){
+  if(typeof envelopeCover!=='boolean'||typeof refineCover!=='boolean')throw new TypeError('Cover/refine options must be boolean');
+  if(refineCover&&[envelopeCover,cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity].some(value=>value!==false))
+    throw new Error('Cover refinement requires exact backend and all other experiments false');
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
   const range=window.EngineWgslModuleSelector.functionRange;
   let stages=reliefQueryStagesWgsl;
+  if(refineCover){
+    const declaration='struct AirReliefQueryWork { bound:AirReliefFieldBounds,state:vec4u, }';
+    if(stages.split(declaration).length!==2)throw new Error('Unique refine work struct required');
+    stages=stages.replace(declaration,declaration+`
+@group(1) @binding(4) var<storage,read> splitCoverWork:array<AirReliefQueryWork>;
+// Immutable, physically distinct cover snapshot across all five exact passes.
+fn airReliefCoverCanSkip(i:u32)->bool {
+  if(i>=arrayLength(&splitCoverWork)){return false;}
+  let cover=splitCoverWork[i];let field=cover.bound.field;let policy=cover.bound.policy.x;
+  let finite=all((bitcast<vec2u>(field)&vec2u(0x7fffffffu))<vec2u(0x7f800000u));
+  return cover.state.x==4u&&(policy==1u||policy==2u)&&finite&&field.x<=field.y
+    &&(field.x>0.0||field.y<0.0);
+}
+`);
+    const guard='if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)){return;}';
+    if(stages.split(guard).length!==5)throw new Error('Expected four exact refine stage guards');
+    stages=stages.replaceAll(guard,guard+'if(airReliefCoverCanSkip(i)){return;}');
+  }
   if(typedQueue){
     if(!queueGuard)throw new Error('Typed queue requires active-count guard');
     const from='ro:vec4f,rd:vec4f,time:vec4f,bases:vec4u';
@@ -32,7 +53,7 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
     stages=stages.replace(from,'splitTags[i]=airQueueIdentity(c.ro,c.ray,c.rd,c.time,c.depth,c.epoch,c.bases,c.samples0,c.samples1);\n  '+from);
     stages=reliefWorkIdentityWgsl+'\n@group(1) @binding(5) var<storage,read_write> splitTags:array<AirQueueIdentity>;\n'+stages;
   }
-  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector)+'\n'+stages;
+  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector,{envelopeCover})+'\n'+stages;
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){
     const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';
