@@ -26,14 +26,21 @@ async function scoped(device, operation) {
  * AFTER the caller submits its real frame; observing pass.end is not submission.
  * snapshot returns detached JSON, with no automatic save or file-name ownership.
  */
-export function createPointPairRhiPair({save, transform}) {
+export function createPointPairRhiPair({save, transform, entryPoints = null}) {
   assert.equal(typeof save, 'function'); assert.equal(typeof transform, 'function');
+  if(entryPoints!==null){
+    assert.ok(Array.isArray(entryPoints)&&entryPoints.length>0,'Nonempty entryPoints list required');
+    assert.ok(Array.from(entryPoints).every(value=>typeof value==='string'&&value==='atmosphereMain'),'Only atmosphereMain selection supported');
+    assert.equal(new Set(entryPoints).size,entryPoints.length,'Unique entryPoints required');
+  }
+  const selected=entryPoints===null?null:Object.freeze([...entryPoints]);
+  const selectionMetadata=()=>selected?{selectedEntryPoints:[...selected]}:{};
   const modules = new WeakMap(), records = new Map(), groups = new WeakMap(), views = new WeakMap(), wrapped = new WeakSet();
   let device, state = 'collecting', failure = null, variant = 'canonical', hdrTarget = null, openPasses = 0, capturing = false;
   const manifest = [], captures = [];
   function fail(cause) { failure = errorOf(cause); state = 'error'; return failure; }
   function report() {
-    return {scope, defaultActivated: false, state, error: failure?.message ?? null, variant,
+    return {scope, defaultActivated: false, state, error: failure?.message ?? null, variant, ...selectionMetadata(),
       affectedPipelines: records.size, pipelines: [...records.values()].map((r, index) => ({
         index, entryPoint: r.descriptor.compute.entryPoint, ...manifest[index], setCounts: {...r.setCounts},
       })), captures: structuredClone(captures)};
@@ -51,6 +58,7 @@ export function createPointPairRhiPair({save, transform}) {
       if (descriptor.label?.startsWith('qa-')) return;
       const module = modules.get(descriptor.compute?.module), code = module?.code;
       if (!code?.includes('// pointPairReliefSource:v3-v4-parent1\n') || !/\bfn\s+globalReliefField\s*\(/.test(code)) return;
+      if(selected&&!selected.includes(descriptor.compute?.entryPoint))return;
       if (records.has(pipeline)) return;
       if (state !== 'collecting') throw fail(Error('Affected pipeline appeared after preparation began'));
       const compute = {...descriptor.compute};
@@ -72,6 +80,8 @@ export function createPointPairRhiPair({save, transform}) {
       assert.equal(state, 'collecting', 'Preparation already attempted; no automatic retry');
       state = 'preparing'; device = gpu;
       try {
+        if(selected)for(const entry of selected)assert.ok([...records.values()].some(r=>r.descriptor.compute.entryPoint===entry),
+          'Selected point-pair pipeline missing: '+entry);
         assert.ok(records.size > 0, 'No affected point-pair pipelines observed');
         for (const [index, record] of [...records.values()].entries()) {
           const original = record.descriptor;
@@ -100,7 +110,7 @@ export function createPointPairRhiPair({save, transform}) {
           });
           preparing(); assert.ok(record.candidate, 'Candidate pipeline missing'); manifest.push(row);
         }
-        await save('point-pair-pipelines.json', {scope, defaultActivated: false, pipelines: structuredClone(manifest)});
+        await save('point-pair-pipelines.json', {scope, defaultActivated: false, ...selectionMetadata(), pipelines: structuredClone(manifest)});
         preparing(); state = 'ready';
       } catch (cause) {
         for (const record of records.values()) record.candidate = null;
@@ -177,7 +187,7 @@ export function createPointPairRhiPair({save, transform}) {
       if (error) throw fail(error);
       captures.push(result); return {...result};
     },
-    getStatus() { return {state, error: failure?.message ?? null, variant, affectedPipelines: records.size, defaultActivated: false, scope}; },
+    getStatus() { return {state, error: failure?.message ?? null, variant, affectedPipelines: records.size, defaultActivated: false, scope, ...selectionMetadata()}; },
     getReport() { return structuredClone(report()); },
     async snapshot() { return structuredClone(report()); },
   };

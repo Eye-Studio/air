@@ -14,11 +14,18 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const read=n=>readPort('probe/'+n),json=async n=>JSON.parse(await read(n));
   const owner=JSON.parse(await readPort('owner.json'));assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);
   const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,true);assert.equal(settings.atmosphereQueryBudget,1e-4);
+  assert.ok(settings.pointPairAtmosphereOnly===undefined||settings.pointPairAtmosphereOnly===true);
+  const atmosphereOnly=settings.pointPairAtmosphereOnly===true;
   assert.equal(settings.nearGroundCamera,true);assert.equal(settings.sunElevationSweep,true);
   const scene=await readRocketSunElevationCapture(directory,{budgeted:true,read:readPort});
   const manifest=await json('point-pair-pipelines.json'),runtime=await json('point-pair-runtime.json');
   assert.equal(manifest.defaultActivated,false);assert.equal(runtime.defaultActivated,false);assert.equal(runtime.state,'ready');assert.equal(runtime.error,null);
   assert.ok(manifest.pipelines.length>0);assert.equal(runtime.affectedPipelines,manifest.pipelines.length);assert.equal(runtime.pipelines.length,manifest.pipelines.length);
+  if(atmosphereOnly){
+    assert.deepEqual(manifest.selectedEntryPoints,['atmosphereMain']);
+    assert.deepEqual(runtime.selectedEntryPoints,['atmosphereMain']);
+    assert.equal(manifest.pipelines.length,1);assert.equal(manifest.pipelines[0].entryPoint,'atmosphereMain');
+  }else{assert.equal(manifest.selectedEntryPoints,undefined);assert.equal(runtime.selectedEntryPoints,undefined);}
   const context={window:{}};vm.runInNewContext((await read('source-shaders__webgpu__wgsl-module-selector.js')).toString(),context);
   const pipelineUse=[];
   for(const[index,row]of manifest.pipelines.entries()){
@@ -41,6 +48,7 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const stateNames=[...names.map(n=>'view-'+n),...[10,0,-5].flatMap(e=>names.map(n=>'sun-'+e+'-'+n))];
   for(const name of stateNames){
     const frame=await json('frame-pair-'+name+'.json'),images={};assert.equal(frame.name,name);assert.equal(frame.schema,3);assert.equal(frame.pointPairParentElision,true);
+    assert.equal(frame.pointPairAtmosphereOnly,atmosphereOnly?true:undefined);
     assert.equal(frame.skyCameraZeroAdmission,undefined);assert.equal(frame.cameraSolarMetadata,undefined);assert.equal(frame.atmosphereQuadratureReuse,undefined);
     let firstImageSha,baseHdr,firstHdr;
     for(const c of frame.cohorts){

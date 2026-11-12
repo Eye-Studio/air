@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Atmosphere-only elision protocol: docs/point-pair-atmosphere-only-2026-11-12.md.
+Distinct from rejected9pipeline variant: exactlyone atmosphereMain transformed,
+othersretain originalobjects. ALL fullframe/schema3gates unchanged;23tests pass,
+GPU/promotion pending. Metadata must distinguish subset from oldninepipeline data.
+
 OFF actor frame/coordinate reuse QA: docs/relief-actor-context-2026-11-12.md.
 Same-position sample/mask share coordinate; eight source pins, unchanged field
 composition and traversal. Actual view-horizon HDRexact but2.163ms versus1.573ms

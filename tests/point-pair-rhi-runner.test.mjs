@@ -20,4 +20,6 @@ test('point-pair RHI candidate rejects incomplete and overlapping protocols befo
 });
 test('point-pair flag accepts no nonboolean value',()=>{
   assert.match(rejected({AIR_ROCKET_POINT_PAIR_ELISION:'yes'}),/AssertionError/);
+  assert.match(rejected({AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY:'yes'}),/AssertionError/);
+  assert.match(rejected({AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY:'1'}),/Atmosphere-only selection requires point-pair elision/);
 });

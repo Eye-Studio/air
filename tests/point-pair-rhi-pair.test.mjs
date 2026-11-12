@@ -19,7 +19,7 @@ function fixture(options={}) {
     createTexture(){throw Error('No texture allocation allowed');},createBindGroup(){throw Error('No bind-group allocation allowed');},
   };
   qa=createPointPairRhiPair({save:async(name,value)=>{if(options.saveThrows===name)throw Error('save failed');saved.set(name,value);},
-    transform:options.transform??(s=>s.replace('return 1.0;','return 2.0;'))});
+    transform:options.transform??(s=>s.replace('return 1.0;','return 2.0;')),entryPoints:options.entryPoints??null});
   const add=(entry='directMain',source=code,layout={entry},label='pro-'+entry)=>{
     const module={},moduleDescriptor={label:'original-module',code:source};qa.module(module,moduleDescriptor);
     const pipeline={entry},descriptor={label,layout,compute:{module,entryPoint:entry,constants:{SAMPLES:4}}};
@@ -131,4 +131,33 @@ test('capture failure cleanup covers copy/map/range/save/unmap and propagates al
 test('capture rejects nonmatching view subresources rather than copying the wrong base texture',async()=>{
   const f=fixture(),a=f.add();await f.qa.prepare(f.device);f.atmosphere(a.pipeline,{baseMipLevel:1});
   await assert.rejects(f.qa.capture('mip'));assert.equal(f.buffers.length,0);
+});
+
+test('atmosphere selection compiles only selected pipelines and preserves unrelated objects',async()=>{
+  const entries=['atmosphereMain'],f=fixture({entryPoints:entries});entries[0]='directMain';entries.push('specularMain');
+  const direct=f.add(),atmosphere=f.add('atmosphereMain'),specular=f.add('specularMain');
+  await f.qa.prepare(f.device);assert.equal(f.compiled.length,1);
+  assert.equal(f.compiled[0].d.compute.entryPoint,'atmosphereMain');
+  f.qa.selectFrameVariant('candidate');
+  const pass=f.qa.interceptEncoder(f.encoder).beginComputePass({label:'transport'});
+  pass.setPipeline(direct.pipeline);pass.setPipeline(atmosphere.pipeline);pass.setPipeline(specular.pipeline);pass.end();
+  assert.deepEqual(f.passes[0].sets.map(row=>row[0]),[direct.pipeline,f.compiled[0],specular.pipeline]);
+  // Nonselected affected-looking stages may appear later without becoming candidates.
+  f.add('lateDirect');assert.equal(f.qa.getStatus().affectedPipelines,1);
+  const report=await f.qa.snapshot();assert.deepEqual(report.selectedEntryPoints,['atmosphereMain']);
+  assert.deepEqual(f.saved.get('point-pair-pipelines.json').selectedEntryPoints,['atmosphereMain']);
+  report.selectedEntryPoints[0]='changed';assert.deepEqual(f.qa.getReport().selectedEntryPoints,['atmosphereMain']);
+  assert.deepEqual(report.pipelines[0].setCounts,{canonical:0,candidate:1});
+});
+
+test('selection admission rejects malformed lists and missing selected pipeline',async()=>{
+  for(const entryPoints of [[],Array(1),{},'atmosphereMain',[''],[null],['directMain'],['atmosphereMain','atmosphereMain'],
+    ['atmosphereMain','specularMain']])
+    assert.throws(()=>createPointPairRhiPair({save:async()=>{},transform:s=>s,entryPoints}));
+  const missing=fixture({entryPoints:['atmosphereMain']});missing.add();
+  await assert.rejects(missing.qa.prepare(missing.device),/Selected point-pair pipeline missing/);
+  assert.equal(missing.compiled.length,0);assert.equal(missing.qa.getStatus().state,'error');
+  const legacy=fixture();legacy.add();await legacy.qa.prepare(legacy.device);
+  for(const value of [legacy.qa.getReport(),legacy.qa.getStatus(),legacy.saved.get('point-pair-pipelines.json')])
+    assert.equal(Object.hasOwn(value,'selectedEntryPoints'),false);
 });
