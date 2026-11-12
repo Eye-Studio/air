@@ -251,5 +251,6 @@ docs/evidence/rocket-compile-isolation-20261110/*.zip -text
 docs/evidence/rocket-smoke-air-20261110/*.zip -text
 docs/evidence/atmosphere-bounded-cooperative-full-20261112/* -text
 docs/evidence/relief-actor-context-20261112/* -text
+docs/evidence/surface-interest-real-cpu-20261112/* -text
 docs/evidence/direct-shadow-queries-20261110/*.zip -text
 docs/evidence/exposure-black-tail-20261110/*.zip -text
