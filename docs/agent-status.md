@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Exposure sample-age fix DELIVERED selectedmain2b35068fa/deploy43188145748SUCCESS;
+independent public exactrevision/6bundles/4UIassets verified. Root8a4f1c900.
+docs/exposure-sample-age-2026-11-12.md. Host encode sampledAt survives asyncmap;
+freshness uses sample age, not completion.17root/13selectedtestsPASS, independent
+reviewPASS. No newshader/GPUjob/image/FPSacceptance; no redeploy/Telegramrepeat.
+
 Orbit exposure diagnostics selectedmain8c32928ef1488172197235e884fd56fd611a0b4a
 pushed. Deploy43186865024 completedSUCCESS; independent trustedHTTPS exact
 revision/6bundles/4UIassetsPASS. DeliveryCLOSED; do not redeploy/retestTelegram.

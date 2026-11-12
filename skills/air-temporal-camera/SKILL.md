@@ -10,6 +10,8 @@ Use sampledAt (host encode) for freshness, measuredAt for completion only;
 legacy fallback via ?? preserves timestamp0. Delayed mapping must not renew
 an old frame. Keep generation/disposal/invalid-readback guards and dark-empty
 policy. This does not establish ordinary orbital star visibility.
+Selected2b35068fa/deploy43188145748SUCCESS, public exactbytesverified; delivery
+CLOSED. No newGPU/visual/FPSacceptance, rootlocaldist unchanged.
 
 Orbit exposure diagnosis: ../../docs/orbit-exposure-diagnostics-2026-11-12.md.
 Selected8c32928ef/deploy43186865024SUCCESS; trusted public exactrevision and

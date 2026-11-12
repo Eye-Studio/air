@@ -28,3 +28,13 @@ Independent review confirms the asynchronous-age issue and lifecycle safeguards.
 No ordinary Orbit image, physical GPU delay, FPS or missing-stars acceptance
 is inferred from fake-device/source-branch tests. Native has no matching
 asynchronous browser meter path requiring this field. Delivery pending.
+
+## Delivery
+
+Selected main2b35068fa15c72dd792fcc020fcbbc82ee986bf9, deploy43188145748
+completed SUCCESS. Independent trusted HTTPS verification confirms exactrevision,
+6bundles and4UIassets. BuiltAt2026-11-12T09:06:40.648Z;
+app.f29120f246.js1884601B, character.06b2620649.js1132593B.
+Delivery CLOSED; no repeated deploy/poll/Telegram tests. This is code and
+delivery acceptance of asynchronous age semantics, not an ordinary Orbit image
+or FPS measurement. Rootdist/local4173 and user tabs remain untouched.
