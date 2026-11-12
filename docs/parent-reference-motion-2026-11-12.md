@@ -72,3 +72,17 @@ Shared buffers and unsupported versions are rejected. These tests establish
 snapshot stability and refusal propagation, not a successful bounded full-field
 cohort. GPU generation binding, numerical error, first-root and normal gates
 are still open; there is no runtime activation or deployment.
+
+## Retained Coverage Diagnostic
+
+Run `node tools/planet-reference-motion-diagnostics.mjs`. It authenticates the
+existing Rocket packet and classifier input archives, evaluates all 276 full
+ray brackets, then queries each first unresolved interval after the contiguous
+clear prefix. Full brackets: 2 bounded, 274 unknown. Front intervals: 275 total,
+2 bounded, 273 unknown. Actor, camera and mask individually bound all 275 front
+intervals; the parent alone rejects 273 with its positive-normal-Z/fixed-normal
+X/Y-sign requirement. Therefore additional generic composition code is not the
+next bottleneck. Investigate the parent angular domain and its numeric model,
+without weakening canonical atan2/FTZ assumptions. These are CPU-only retained
+coverage results, not first-root or current browser FPS acceptance. Counts and
+both archive hashes are pinned in the diagnostic regression test.

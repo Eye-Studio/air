@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Retained composed-motion coverage: tools/planet-reference-motion-diagnostics.mjs.
+Whole276:2bounded/274unknown. First unresolved275:2bounded/273unknown;
+actor/camera/mask each275bounded, parent alone273 positive-Z/fixed-sign refusals.
+Archive hashes and counts pinned by tests/planet-reference-motion-diagnostics.test.mjs.
+Next investigate parent angular domain; do NOT relax canonical atan2/FTZ guards
+or equate this offline cohort with current browser/FPS evidence.
+
 Owned CPU reference model: engine/world/planet-height-reference-motion.mjs.
 Copies unshared v4 packet before parsing, retains private grids/frames/moat,
 snapshots one common ray and returns each component refusal explicitly.

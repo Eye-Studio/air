@@ -1,0 +1,38 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
+import {createPlanetHeightReferenceMotion} from '../engine/world/planet-height-reference-motion.mjs';
+import {buildComposedReliefEnvelope} from '../engine/world/composed-relief-envelope.mjs';
+import {classifyEnvelopeRay} from '../engine/world/envelope-ray-classifier.mjs';
+
+export function diagnosePlanetReferenceMotion(){
+  const source=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
+  const replay=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
+  const bytes=source.blob(source.archive.cases.attribution.files['probe/global-relief.bin']);
+  const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+  const model=createPlanetHeightReferenceMotion(packet),field=buildComposedReliefEnvelope(packet);
+  const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
+  const report={rays:inputs.length,bounded:0,unknown:0,components:{},sourceArchive:source.manifest.sha256,
+    rayArchive:replay.manifest.sha256,scope:'Retained whole-bracket CPU reference coverage; not current browser FPS or GPU admission'};
+  function record(result,target){
+    target[result.status]++;
+    for(const [name,component]of Object.entries(result.components??{})){
+      const counts=target.components[name]??={bounded:0,unknown:0,reasons:{}};
+      counts[component.status]++;
+      if(component.status==='unknown')counts.reasons[component.reason]=(counts.reasons[component.reason]??0)+1;
+    }
+  }
+  report.front={rays:0,bounded:0,unknown:0,components:{}};
+  for(const input of inputs){
+    record(model.bound(input),report);
+    const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
+      stopAtFirstUnresolved:true,query:(t0,t1)=>field.querySegment({...input,t0,t1})});
+    if(classified.firstUnresolved){
+      report.front.rays++;
+      record(model.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.front);
+    }
+  }
+  return report;
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)
+  console.log(JSON.stringify(diagnosePlanetReferenceMotion(),null,2));
