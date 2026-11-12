@@ -20,13 +20,13 @@ function fixture() {
   const owner = context.window.EngineWebGPUAerialField.create({ device });
   const options = { encoder, runtime, views, sceneBindGroup: {}, input: 'litColor', targetWidth: 22, targetHeight: 11,
     viewWidth: 9, viewHeight: 11, viewOffsetX: 3 };
-  return { owner, options, textures, groups, events };
+  return { owner, options, textures, groups, events, device };
 }
 
 test('dense producer dispatch is quarter-density; resolve follows with separate read/write bindings', () => {
   const f = fixture(); assert.equal(f.textures.length, 0);
   f.owner.encode(f.options);
-  assert.deepEqual(Array.from(f.textures[0].desc.size), [11, 6]);
+  assert.deepEqual(Array.from(f.textures[0].desc.size), [22, 6]);
   assert.equal(f.textures[0].desc.format, 'rgba32float');
   assert.deepEqual(f.events.filter(e => e[0] === 'begin').map(e => e[1]), ['aerial-field-produce', 'aerial-field-resolve']);
   assert.deepEqual(f.events.filter(e => e[0] === 'dispatch'), [['dispatch', 1, 1], ['dispatch', 2, 2]]);
@@ -60,4 +60,13 @@ test('bad rectangles or missing contracts fail before allocation or encoder muta
     assert.throws(() => f.owner.encode({ ...f.options, ...patch }));
   }
   assert.equal(f.events.length, 0); assert.equal(f.textures.length, 0);
+});
+
+test('paired RGB width respects the actual texture dimension limit before allocation', () => {
+  const f = fixture(); f.device.limits = { maxTextureDimension2D: 21 };
+  assert.throws(() => f.owner.encode(f.options), /dimension limit/);
+  assert.equal(f.textures.length, 0); assert.equal(f.events.length, 0);
+  f.device.limits.maxTextureDimension2D = 22;
+  f.owner.encode(f.options);
+  assert.deepEqual(Array.from(f.textures[0].desc.size), [22, 6]);
 });

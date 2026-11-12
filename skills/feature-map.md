@@ -1,11 +1,11 @@
 # Air Feature And Implementation Map
 
-Aerial runtime RGB incompatibility: `shaders/webgpu/ray-aerial-field.js` still
-requires raw scalar-opacity source; actual runtime provider carries independent
-RGB transmission/scatter and is rejected. Reproduced selected+research source,
-1audit test proves CURRENT unsupported state, not acceptance. Storage/layout/
-transport must be upgraded together; see `docs/aerial-runtime-rgb-gap-2026-11-12.md`.
-No guard bypass, RGB collapse, Rocket admission change or GPU/runtime fix.
+Aerial RGB repair: `shaders/webgpu/ray-aerial-field.js`+`rhi/webgpu-aerial-field.js`
+pairedhorizontal S/valid+T texels, exactruntime source authentication, stable RGB
+Beer correction/finitevalidation/onecanonicalfallback.69tests67PASS/2skips,
+7actualNagaPASS; RTX2fieldpipelinescompile/30storagecasesPASS. Methods/archive/
+limits: `docs/aerial-rgb-field-2026-11-12.md`. FullconsumerHDR/cost/defaultrelease
+OPEN; no Rocket admission or deployed repair claim.
 
 Post cache integration: `rhi/webgpu-pipelines.js`, `rhi/webgpu.js` pass the
 session cache and own lifetime assertion to 3compute leaves; exact-code module

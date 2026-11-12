@@ -1,5 +1,10 @@
 # Aerial Runtime RGB Compatibility Gap
 
+Follow-up implementation: aerial-rgb-field-2026-11-12.md. Research now accepts
+typed runtime RGB source with paired-texel storage; source/ABI/Naga/driver and
+isolated storage gates pass. Consumer HDR/cost/default release gates remain open.
+The source defect and scalar format described below are the pre-fix baseline.
+
 ## Reproduced Source Defect
 
 Coordinator generated an ordinary unpruned clear/dry atmosphere using actual

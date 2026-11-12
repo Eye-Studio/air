@@ -11,12 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
-Aerial RGB gap: ../../docs/aerial-runtime-rgb-gap-2026-11-12.md.
-Current runtime provider yields RGB transmission/scatter; legacy aerial field
-authenticates raw source and stores scalar opacity vec4, so actual runtime source
-is rejected. Source audit reproduces unsupported state, NOT feature acceptance.
-Do not waive anchors or collapse RGB to alpha. Upgrade storage/WGSL/layout ABI
-together before Rocket HDR/cost qualification or changing scene admission.
+Aerial RGB repair: ../../docs/aerial-rgb-field-2026-11-12.md.
+Exact raw/runtime graphs authenticated separately; RGB uses paired horizontal
+rgba32float texels (S/valid,T), unchanged binding10/2D layout. Double coarse width,
+check limits; invalid producer/rescaled data uses ONE canonical fallback. Stable
+channelwise Beer scaling, never scalar alpha. Naga/actual RTX pipelines+30storage
+cases pass, NOT full dispatch/image/visibility/cost or default release admission.
 
 Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
 Three unchanged compute leaves use document cache with per-owner post-await

@@ -8,10 +8,12 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
-NEW concrete aerial RGB gap: docs/aerial-runtime-rgb-gap-2026-11-12.md.
-Actual selected runtime provider rejected by legacy scalar-alpha aerial builder.
-Must upgrade6component storage/ABI, not waive canonical guards/collapseRGB.
-Rocket v4 boundary HDR/cost remains separate; no aerial activation/deploy.
+RGB aerial ABI repaired in research: docs/aerial-rgb-field-2026-11-12.md.
+PairedtexelsS/T, stablechannelrescale, finiteguard/ONEcanonicalfallback;69tests
+67PASS/2optional skips +7actualNagaPASS. RTXcurrentproducer/resolvecompile14.5/
+14.7s,30storagecasesPASS/0errors,max2.7e-7. Archive64eaff71.../111583B.
+Originalread-nameprobeFAIL retained; allGPUowners terminal. Fullfield dispatch/
+Rocketv4HDR/cost/defaultrelease NOTaccepted; no deploy/rootdist change.
 Passive Chrome stillMENU, localHTTPSd70e9c968 != publice1cf050ed. No tab input;
 optional permission request pending. Failed extra server attempt terminalEADDRINUSE.
 
