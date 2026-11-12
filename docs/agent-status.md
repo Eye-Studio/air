@@ -19,7 +19,10 @@ never clipped while REAL reference stays[0,1].66testsPASS incl1010mask controls,
 actual actor/camera snapshots and source pins. Parent angular/raw-row reference
 rates now have four analytic/domain tests; shared jet extraction preserves all
 18 existing point tests (22 combined PASS). GPU uncertainty remains separate.
-Next parent sample rates/composition/error and
+Parent primary sample rates now chain coarse/fine slopes and changing blend
+weights, including height-contrast term.26 focused tests PASS; independent
+actual-code review by Popper found no concrete defect. No secondary-detail admission.
+Next composed-field/error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

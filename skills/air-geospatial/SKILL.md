@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent primary sample rates: engine/world/parent-sample-reference-motion.mjs.
+Chains parent/fine bilinear slopes, angular rates and product-rule edge blending,
+including (fine-coarse)*weightSpeed. Existing parent GPU support/wrap/polar and
+weight refusals remain authoritative. No secondary-detail graph admission.
+26 focused tests PASS including nonzero blend-contrast analytic controls;
+source ownership, first-root, normals, GPU and runtime performance remain open.
+
 Parent coordinate reference motion: engine/world/parent-reference-coordinate-motion.mjs.
 Outward F64 jets share reference-interval-jet.mjs with point coordinates.
 Positive-Z/nonpolar whole-bracket domain; rounded F32 degree factor defines

@@ -28,3 +28,18 @@ and original source grouping to remain explicit.
 
 Next: parent sampled height/blend rates and composed-field error, followed by
 source-owned first-root and normal acceptance. No new GPU run or deployment.
+
+## Primary Sample Followup
+
+`engine/world/parent-sample-reference-motion.mjs` now chains parent/fine
+bilinear partials with angular coordinate rates and the edge weight product
+rule. The height derivative explicitly includes `(fine-coarse)*weightSpeed`.
+Existing GPU parent height admission retains polar, wrap, support and rounded
+weight refusals. Secondary fine-detail graphs are outside this API's scope.
+Grid dimensions must match the parent coordinate projection; derivative cell
+budgets fail closed. Generic immutable grid APIs do not authenticate sources.
+
+The five-file focused suite including parent-sample tests passes 26 tests.
+New controls cover constant coarse/fine fields, unsupported metadata and a
+nonzero changing blend between heights 20 and 40, checked at 101 analytic
+ray points. No runtime call site, GPU measurement or deployment was added.
