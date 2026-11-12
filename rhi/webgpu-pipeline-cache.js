@@ -46,10 +46,12 @@
         throw TypeError('Source, entry point and bounded explicit group descriptors required');
       }
       const descriptorKey = canonical({ entryPoint, bindGroups, constants });
+      if (assertOpen != null && typeof assertOpen !== 'function') throw TypeError('Synchronous consumer assertion required');
       // Use exact source, not a collision-prone short hash. Device identity separates features/backends.
       const key = JSON.stringify([code, descriptorKey]);
       const previous = state.entries.get(key);
       if (previous) {
+        if (!previous.ready) previous.guards.add(assertOpen ?? null);
         state.hits++;
         state.entries.delete(key); state.entries.set(key, previous);
         return previous.promise;
@@ -64,10 +66,27 @@
       const cached = state.entries.size < capacity;
       const generation = state;
       const admitted = JSON.parse(descriptorKey);
-      const entry = { promise: null, ready: false, layoutKeys: admitted.bindGroups.map(canonical) };
+      const entry = { promise: null, ready: false, guards: new Set([assertOpen ?? null]), layoutKeys: admitted.bindGroups.map(canonical) };
+      // Immutable compilation is shared by device, not owned by its first scene.
+      function requireConsumer() {
+        if (state.retired) throw Error('Pipeline cache device is retired');
+        let failure;
+        for (const guard of [...entry.guards]) {
+          try {
+            const result = guard?.();
+            if (result && typeof result.then === 'function') {
+              Promise.resolve(result).catch(() => {});
+              throw TypeError('Synchronous consumer assertion required');
+            }
+            if (state.retired) throw Error('Pipeline cache device is retired');
+            return;
+          } catch (error) { failure ??= error; }
+        }
+        throw failure ?? Error('Pipeline compilation has no live consumer');
+      }
       entry.promise = Promise.resolve().then(async () => {
         if (generation.retired) throw Error('Pipeline cache device is retired');
-        assertOpen?.();
+        requireConsumer();
         const groups = admitted.bindGroups.map(group => layout(state, device, group));
         const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: groups });
         const module = device.createShaderModule({ code });
@@ -75,7 +94,7 @@
         const errors = diagnostics.messages.filter(message => message.type === 'error');
         if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
         if (generation.retired) throw Error('Pipeline cache device is retired');
-        assertOpen?.();
+        requireConsumer();
         const pipeline = await device.createComputePipelineAsync({ layout: pipelineLayout,
           compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } });
         if (generation.retired) throw Error('Pipeline cache device is retired');
@@ -84,7 +103,7 @@
       }).catch(error => {
         if (state.entries.get(key) === entry) state.entries.delete(key);
         throw error;
-      }).finally(() => pruneLayouts(state));
+      }).finally(() => { entry.guards.clear(); pruneLayouts(state); });
       if (cached) state.entries.set(key, entry);
       pruneLayouts(state);
       return entry.promise;
