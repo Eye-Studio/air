@@ -13,11 +13,15 @@ import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {createReliefWavefront} from './relief-wavefront.mjs';
 import {packReliefWavefront,decodeReliefWavefront} from './relief-wavefront-packet.mjs';
 async function run(dawn,out){
+  assert.ok(process.env.AIR_RELIEF_CANONICAL_GRAPH===undefined||['0','1'].includes(process.env.AIR_RELIEF_CANONICAL_GRAPH));
+  const canonicalGraph=process.env.AIR_RELIEF_CANONICAL_GRAPH==='1';
+  if(canonicalGraph)assert.ok(process.env.AIR_RELIEF_WAVEFRONT!=='1','Canonical adaptive integration is not yet qualified');
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
-  const e=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
+  const e=loadRocketEvidence(new URL('../docs/evidence/'+(canonicalGraph?'relief-canonical-field-20261112':'relief-field-gpu-20261112')+'/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
-  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',explicitLatitude=process.env.AIR_RELIEF_EXPLICIT_LATITUDE==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude});
+  const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',explicitLatitude=process.env.AIR_RELIEF_EXPLICIT_LATITUDE==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,canonicalGraph,envelopeCover:canonicalGraph});
   const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
+  if(canonicalGraph){report.canonicalGraph=true;report.referenceArchiveSha256=e.manifest.sha256;}
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
@@ -71,7 +75,7 @@ async function run(dawn,out){
         report.samples.push({phase:i===0?'first':'steady',gpuMs:result.gpuMs,submitReadbackWallMs:result.submitReadbackWallMs,checked});
       }
       if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition&&!explicitLatitude){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
-      report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,1094);}
+      report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,canonicalGraph?1611:1094);}
       report.cellTightening=cellTightening;
       report.asinUnion=asinUnion;
       report.atanReserve=atanReserve;

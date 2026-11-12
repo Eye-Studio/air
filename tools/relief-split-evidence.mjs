@@ -5,13 +5,16 @@ import {reliefSplitSources} from './relief-split-source.mjs';
 import {checkReliefSplit} from './relief-split-check.mjs';
 import {decodeReliefSplitTimestamps,checkReliefMissingCamera} from './relief-split-profile.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export function verifyReliefSplit(read,{field,uniform,originalContexts,reference,canonicalSource,selectorSource}){
+export function verifyReliefSplit(read,{field,uniform,originalContexts,reference,canonicalSource,selectorSource,canonicalGraph=false}){
+  assert.equal(typeof canonicalGraph,'boolean');
   const json=n=>JSON.parse(read(n)),owner=json('owner.json'),r=json('probe/report.json');
+  assert.equal(r.canonicalGraph,canonicalGraph?true:undefined);
+  if(canonicalGraph)assert.equal(r.referenceArchiveSha256,'c991b1ac6caae06811c7c2cf2cad1a92e8735f067f78b5f0f8c975765a40c257');
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   assert.equal(r.passed,true);assert.deepEqual(r.errors,[]);assert.equal(r.resourcesDestroyed,r.timestampSupported?11:8);
   const fixture=reliefFieldGpuFixture(field,JSON.parse(originalContexts));
   assert.deepEqual(r.inputs,{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)});
-  assert.ok(read('probe/input.bin').equals(fixture.input));const sources=reliefSplitSources(canonicalSource,selectorSource);
+  assert.ok(read('probe/input.bin').equals(fixture.input));const sources=reliefSplitSources(canonicalSource,selectorSource,{canonicalGraph,envelopeCover:canonicalGraph});
   for(const[k,code]of Object.entries(sources)){
     assert.equal(read('probe/'+k+'.wgsl').toString(),code);assert.ok(!json('probe/'+k+'-diagnostics.json').some(m=>m.type==='error'));
     assert.equal(r.pipelines[k].sourceBytes,Buffer.byteLength(code));assert.ok(Number.isFinite(r.pipelines[k].prepareMs)&&r.pipelines[k].prepareMs>=r.pipelines[k].moduleMs&&r.pipelines[k].moduleMs>=0);

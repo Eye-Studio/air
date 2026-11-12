@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Canonical split26476terminal0/18.015s:5x2461bounds exact;missingcamera1611suppressed.
+4pipeline prepare16.147s;steady4.52..10.49ms OFF/notFPS/startup acceptance.
+docs/canonical-relief-split-2026-11-12.md;104444B/93ff1d74;no liveGPUjob.
+Next actualconsumer fallback/queuecost, not unchangedfixedcohort rerun.
+
 Canonical field bridge2336terminal0/60.550s;12305scalarrecords unchanged.
 1611bounded/850UNKNOWN;GPU5.374ms/compile47.069s. OFF/notcontinuousproof/FPS.
 docs/canonical-relief-field-2026-11-12.md;587382B/c991b1ac;14tests pass.

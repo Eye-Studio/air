@@ -7,15 +7,27 @@ import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.m
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false}={}){
   if(typeof envelopeCover!=='boolean'||typeof refineCover!=='boolean')throw new TypeError('Cover/refine options must be boolean');
+  if(typeof canonicalGraph!=='boolean')throw new TypeError('Canonical graph option must be boolean');
+  if(canonicalGraph&&[cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity,refineCover].some(value=>value!==false))
+    throw new Error('Canonical split supports envelopeCover only; all other experiments must be false');
   if(refineCover&&[envelopeCover,cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity].some(value=>value!==false))
     throw new Error('Cover refinement requires exact backend and all other experiments false');
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
   const range=window.EngineWgslModuleSelector.functionRange;
+  const once=(text,from,to)=>{if(text.split(from).length!==2)throw new Error('Canonical split anchor drift');return text.replace(from,to);};
   let stages=reliefQueryStagesWgsl;
+  if(canonicalGraph){
+    stages=once(stages,'splitWork[i].state.x=select(3u,2u,all(sample.weight==vec2f(1.0))&&all(mask==vec2f(0.0)));',
+      'splitWork[i].state.x=3u;');
+    stages=once(stages,`  if(status==2u&&flags==3u){
+    let v=splitWork[i].bound;let field=airIvSub(v.altitude,v.actorHeight);
+    if(airIvValid(field)){b=AirReliefFieldBounds(field,airIvInvalid(),v.altitude,v.mask,v.actorHeight,v.actorWeight,airIvInvalid(),airIvInvalid(),vec4u(1u,0u,0u,0u));}
+  }else if(status==3u&&flags==15u){`, '  if(status==3u&&flags==15u){');
+  }
   if(refineCover){
     const declaration='struct AirReliefQueryWork { bound:AirReliefFieldBounds,state:vec4u, }';
     if(stages.split(declaration).length!==2)throw new Error('Unique refine work struct required');
@@ -54,6 +66,11 @@ fn airReliefCoverCanSkip(i:u32)->bool {
     stages=reliefWorkIdentityWgsl+'\n@group(1) @binding(5) var<storage,read_write> splitTags:array<AirQueueIdentity>;\n'+stages;
   }
   let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector,{envelopeCover})+'\n'+stages;
+  if(canonicalGraph){
+    const coordinate=range(source,'airPointCoordinateBounds');
+    if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');
+    source=source.slice(0,coordinate.start)+coordinate.text.replaceAll('airIvFinitePointAngle(','airIvPointAtan(')+source.slice(coordinate.end);
+  }
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){
     const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';

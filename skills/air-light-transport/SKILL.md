@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical split now separately qualified on fixed GPU samples:
+docs/canonical-relief-split-2026-11-12.md. Strictmode only optionalcover; full
+parent/camera/polynomial, noopaque1.5x2461bounds match canonicalmonolith,
+missingcamera suppresses1611. OFF/notcontinuousvisibility or consumerFPS.
+Supersedes the earlier "split still opaque" warning ONLY in this explicitmode.
+
 Canonical monolithic field bridge: docs/canonical-relief-field-2026-11-12.md.
 Original scalar functions restored; guardedatan2bounds/noopaque policy1.
 RTX12305scalarrecords exact/1611known/850UNKNOWN. OFF/sampleonly/notvisibility.

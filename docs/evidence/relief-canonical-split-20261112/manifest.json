@@ -1,0 +1,24 @@
+{
+  "bytes": 104444,
+  "sha256": "93ff1d7430e7e7cb4c9eabf3ee32b049d3063c8571323efcc01163de54e3c365",
+  "parents": [],
+  "result": {
+    "contexts": 2461,
+    "pipelines": 4,
+    "dispatches": 5,
+    "checkedBatches": 5,
+    "timestampProfile": true,
+    "steadyGpuTotalsMs": [
+      4.521984,
+      4.521984,
+      4.521984,
+      10.48576
+    ],
+    "missingCamera": {
+      "suppressed": 1611,
+      "opaque": 0,
+      "unknown": 850
+    },
+    "resourcesDestroyed": 11
+  }
+}
