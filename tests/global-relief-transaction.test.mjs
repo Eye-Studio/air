@@ -5,6 +5,23 @@ import { readFileSync } from 'node:fs';
 import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { createPointHeightField } from '../engine/terrain/point-height-field.mjs';
 import { createPointRelief, composePointReliefCamera } from '../engine/terrain/point-relief.mjs';
+import {validateReliefVectorAlias} from '../shaders/webgpu/relief-vector-read-candidate.mjs';
+
+test('actual scalar relief capacity cannot silently become a vec4 binding',()=>{
+  const {owner,packet}=setup();
+  try{
+    const buffer=owner.globalReliefBuffer;
+    assert.equal(buffer.size,20635844);
+    const scalarCount=buffer.size/4,vectorVisibleCount=Math.floor(buffer.size/16)*4;
+    assert.equal(scalarCount-vectorVisibleCount,1);
+    const range={buffer,offset:0,size:buffer.size};
+    assert.throws(()=>validateReliefVectorAlias(range,{...range}),/aligned/);
+    assert.ok(packet.length<scalarCount,'Logical packet length is not bound capacity');
+    const transaction=owner.prepareGlobalRelief(packet);
+    assert.equal(transaction.buffer.size,buffer.size,'Source replacement retains the scalar extent');
+    transaction.dispose();
+  }finally{owner.dispose();}
+});
 
 function pointRelief(parentPacket, origin = [37.5, 55.8]) {
   const size = 5, bytes = new Uint8Array(size * size * 4), view = new DataView(bytes.buffer);

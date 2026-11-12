@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Relief vector ABI audit: ../../docs/relief-vector-abi-audit-2026-11-12.md.
+Browser binding18 capacity20635844B has1scalar tail; direct array<vec4f> loses
+addressability and changes arrayLength. Logical packet extent is not capacity;
+native allocates exact packet bytes. No source-only cast/padding admission.
+10host/alias/Naga testsPASS, NOT GPU or startup acceptance; no new compile job.
+
 Sharedpendingcacheconsumer fix: ../../docs/shared-pipeline-consumers-2026-11-12.md.
 Register eachpending request's synchronousguard; anylive admitsimmutablework,
 allclosed skipswork/device retirement authoritative. Clearguards onsettlement,

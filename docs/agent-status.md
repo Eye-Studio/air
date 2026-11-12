@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Singlebindingvec4audit:docs/relief-vector-abi-audit-2026-11-12.md. Actualbrowser
+binding20635844B/5158961scalars has1scalar tail; vec4 losesit. Packetlogicalextent
+!=boundcapacity; native allocates exactpacket bytes. Directsourcecast REJECTED;
+10transaction/alias/Naga testsPASS, noGPU/compilerjob/runtimechange/deploy.
+Need explicit reviewed count/tail/host-native contract before representation work;
+do not silentlypad or retryfailed9-storagealias.
+
 Prepared imagery catalog DELIVERED selectedmaina4ca3dffe/deploy43189921154SUCCESS;
 trustedpublicexactrevision/6bundles/4UIassetsPASS. Root297e4cb1f;54tests inboth
 checkouts/19input106144BESMbundlePASS. docs/prepared-imagery-catalog-2026-11-12.md.
