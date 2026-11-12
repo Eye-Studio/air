@@ -26,7 +26,10 @@ test('gather removes byte-exactly and retains original visibility evaluation', (
 test('bounded reservation accounts overflow before storage and preserves request coordinates', () => {
   const output = build(source, {selector}).source;
   assert.equal((output.match(/@group\(2\)/g)||[]).length,1);
-  assert.match(output,/padding: vec2u, records: array<QaRequestGatherRecord>/);
+  assert.match(output,/epoch: u32, reserved: u32, records: array<QaRequestGatherRecord>/);
+  assert.ok(output.includes('qaRequestGatherNext = 0u;'));
+  assert.ok(output.indexOf('qaRequestGatherNext += 1u;')<output.indexOf('let slot = atomicAdd'));
+  assert.match(output,/vec4u\(ordinal, qaRequestGatherControl.epoch, 0u, 0u\)/);
   const publish = selector.functionRange(output, 'qaRequestGatherPublish').text;
   assert.ok(publish.indexOf('slot >= arrayLength') < publish.indexOf('qaRequestGatherControl.records[slot] ='));
   assert.match(publish, /atomicAdd\(&qaRequestGatherControl\.overflow, 1u\);\s*return;/);

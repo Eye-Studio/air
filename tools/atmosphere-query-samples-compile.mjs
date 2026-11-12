@@ -33,9 +33,11 @@ async function run(dawn,input,out){
   if (id.x >= 257u) { return; }
   qaRequestGatherPixel = vec2u(id.x, 7u);
   qaRequestGatherPublish(vec3f(f32(id.x), 2.0, 3.0), vec3f(0.0, 1.0, 0.0), id.x % 12u);
+  if (id.x < 8u) { qaRequestGatherPublish(vec3f(f32(id.x), 2.0, 3.0), vec3f(0.0, 1.0, 0.0), id.x % 12u); }
 }`;
         const probe=await device.createComputePipelineAsync({layout:'auto',compute:{module:device.createShaderModule({code}),entryPoint:'gatherControl'}});
-        const control=device.createBuffer({size:16+17*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+        const control=device.createBuffer({size:16+17*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+        device.queue.writeBuffer(control,0,new Uint32Array([0,0,7,0]));
         const read=device.createBuffer({size:16+17*64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
         try{
           const empty=probe.getBindGroupLayout(0),empty1=probe.getBindGroupLayout(1);
@@ -46,14 +48,16 @@ async function run(dawn,input,out){
           encoder.copyBufferToBuffer(control,0,read,0,16+17*64);
           device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
           const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();await save('gather-control.bin',bytes);
-          assert.equal(bytes.readUInt32LE(0),257);assert.equal(bytes.readUInt32LE(4),240);
+          assert.equal(bytes.readUInt32LE(0),265);assert.equal(bytes.readUInt32LE(4),248);
           const identities=new Set();
           for(let slot=0;slot<17;slot++){
-            const at=16+slot*64,id=bytes.readUInt32LE(at+32);assert.ok(id<257&&!identities.has(id));identities.add(id);
+            const at=16+slot*64,id=bytes.readUInt32LE(at+32),ordinal=bytes.readUInt32LE(at+48),key=id+':'+ordinal;
+            assert.ok(id<257&&!identities.has(key));identities.add(key);
+            assert.ok(ordinal===0||id<8&&ordinal===1);assert.equal(bytes.readUInt32LE(at+52),7);
             assert.equal(bytes.readUInt32LE(at+36),7);assert.equal(bytes.readUInt32LE(at+40),id%12);
             assert.equal(bytes.readUInt32LE(at+44),0x41514752);assert.equal(bytes.readFloatLE(at),id);
           }
-          report.gatherControl={admitted:257,stored:17,overflow:240,uniqueIdentities:identities.size};
+          report.gatherControl={admitted:265,stored:17,overflow:248,epoch:7,uniqueIdentities:identities.size};
         }finally{read.destroy();control.destroy();}
       }
       const error=await device.popErrorScope();scope=false;assert.equal(error,null);assert.deepEqual(report.errors,[]);report.passed=true;

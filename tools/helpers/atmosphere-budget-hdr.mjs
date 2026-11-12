@@ -32,6 +32,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof attributeSamples,'boolean');assert.ok(!attributeSamples||attributeQueries);
   assert.equal(typeof gatherRequests,'boolean');assert.ok(!gatherRequests||attributeQueries&&!attributeSamples);
   const gatherCapacity=4096;
+  let gatherEpoch=0;
   const requestSelector=gatherRequests?gatherSelector():null;
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
@@ -96,7 +97,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           if(gatherRequests){
             sampleContract={recordBytes:64,recordCount:gatherCapacity};
             counterTexture=device.createBuffer({size:16+64*gatherCapacity,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
-            counterRead=device.createBuffer({size:8,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+            counterRead=device.createBuffer({size:16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
             sampleRead=device.createBuffer({size:64*gatherCapacity,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
           }else{
           counterTexture=device.createTexture({size:[512,320,4],format:'rgba32uint',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC});
@@ -126,7 +127,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       });
     },
     arm(name){assert.ok(owner&&!armed&&!promise);armed=name;promise=owner.request();
-      if(gatherRequests)device.queue.writeBuffer(counterTexture,0,new Uint32Array(4));
+      if(gatherRequests){assert.ok(gatherEpoch<0xffffffff,'Gather epoch exhausted');
+        device.queue.writeBuffer(counterTexture,0,new Uint32Array([0,0,++gatherEpoch,0]));}
       if(attributeSamples)device.queue.writeBuffer(sampleBuffer,0,new Uint32Array(sampleContract.recordBytes*sampleContract.recordCount/4).fill(0xdeadbeef));},
     selectFrameVariant(value){assert.ok(owner&&!armed&&!promise);assert.ok(['canonical','candidate'].includes(value));frameVariant=value;},
     interceptEncoder(encoder){
@@ -175,7 +177,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         runtime:{producer:candidate,resolve:candidate,producerLayout:layout,resolveLayout:layout},sceneBindGroup,views,input:'fxTemp',
         targetWidth:512,targetHeight:320,viewWidth:512,viewHeight:320,viewOffsetX:0,
         metadata:{name:armed,mode:'same-frame-single-pass-budget-not-aerial-field',canonicalSha256:sha(originalCode),candidateSha256:sha(candidateCode)}}),true);
-      if(gatherRequests)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,8);
+      if(gatherRequests)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,16);
       else if(attributeQueries)encoder.copyTextureToBuffer({texture:counterTexture},{buffer:counterRead,bytesPerRow:512*16,rowsPerImage:320},[512,320,4]);
       if(gatherRequests)encoder.copyBufferToBuffer(counterTexture,16,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
       else if(attributeSamples)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
@@ -207,13 +209,19 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         const control=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);
         const records=await readAtmosphereQaBuffer(sampleRead,GPUMapMode.READ);
         const admitted=control.readUInt32LE(0),overflow=control.readUInt32LE(4),stored=Math.min(admitted,gatherCapacity);
+        assert.equal(control.readUInt32LE(8),gatherEpoch,'Stale gather header');
+        assert.equal(control.readUInt32LE(12),0,'Invalid gather header');
         assert.equal(admitted,stored+overflow);
+        const identities=new Set();
         for(let slot=0;slot<stored;slot++){
           const at=slot*64;assert.ok(records.readUInt32LE(at+32)<512&&records.readUInt32LE(at+36)<320);
           assert.ok(records.readUInt32LE(at+40)<12);assert.equal(records.readUInt32LE(at+44),0x41514752);
+          assert.equal(records.readUInt32LE(at+52),gatherEpoch,'Stale gather request');
+          const key=[records.readUInt32LE(at+32),records.readUInt32LE(at+36),records.readUInt32LE(at+48)].join(':');
+          assert.ok(!identities.has(key),'Duplicate gather identity');identities.add(key);
         }
         await save('request-gather-'+armed+'.bin',records.subarray(0,stored*64));
-        await save('request-gather-'+armed+'.json',{admitted,stored,overflow,capacity:gatherCapacity,byteExact});
+        await save('request-gather-'+armed+'.json',{admitted,stored,overflow,capacity:gatherCapacity,epoch:gatherEpoch,uniqueIdentities:identities.size,byteExact});
       }else if(attributeQueries){
         const bytes=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);
         await save('query-counters-'+armed+'.bin',bytes);

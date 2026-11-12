@@ -22,21 +22,25 @@ export function buildAtmosphereRequestGather(source, {selector} = {}) {
   let result = source.slice(0, segment.start) + text + source.slice(segment.end);
   const main = selector.functionRange(result, 'atmosphereMain');
   result = result.slice(0, main.start) + once(main.text,
-    '  let baseUv = proScreenUv(pixel, dims);', mark('\n  qaRequestGatherPixel = vec2u(pixel);\n') +
+    '  let baseUv = proScreenUv(pixel, dims);', mark('\n  qaRequestGatherPixel = vec2u(pixel);\n  qaRequestGatherNext = 0u;\n') +
     '  let baseUv = proScreenUv(pixel, dims);') + result.slice(main.end);
   result += mark(`
 struct QaRequestGatherRecord { origin: vec4f, direction: vec4f, identity: vec4u, reserved: vec4u, }
-struct QaRequestGatherControl { admitted: atomic<u32>, overflow: atomic<u32>, padding: vec2u, records: array<QaRequestGatherRecord>, }
+struct QaRequestGatherControl { admitted: atomic<u32>, overflow: atomic<u32>, epoch: u32, reserved: u32, records: array<QaRequestGatherRecord>, }
 @group(2) @binding(0) var<storage, read_write> qaRequestGatherControl: QaRequestGatherControl;
 var<private> qaRequestGatherPixel: vec2u;
+var<private> qaRequestGatherNext: u32;
 fn qaRequestGatherPublish(origin: vec3f, direction: vec3f, sample: u32) {
+  let ordinal = qaRequestGatherNext;
+  qaRequestGatherNext += 1u;
   let slot = atomicAdd(&qaRequestGatherControl.admitted, 1u);
   if (slot >= arrayLength(&qaRequestGatherControl.records)) {
     atomicAdd(&qaRequestGatherControl.overflow, 1u);
     return;
   }
   qaRequestGatherControl.records[slot] = QaRequestGatherRecord(vec4f(origin, 0.0),
-    vec4f(direction, 1e12), vec4u(qaRequestGatherPixel, sample, 0x41514752u), vec4u(0u));
+    vec4f(direction, 1e12), vec4u(qaRequestGatherPixel, sample, 0x41514752u),
+    vec4u(ordinal, qaRequestGatherControl.epoch, 0u, 0u));
 }
 `);
   selector.selectStageModuleSource(result, 'atmosphereMain');

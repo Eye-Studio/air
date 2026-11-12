@@ -1,5 +1,23 @@
 # Bounded Atmosphere Request Gather
 
+## Identity Revision (After Full-Pass Capture)
+
+New OFF version uses header epoch atbyte8 and reserved0 atbyte12. Record row3
+stores per-pixel request ordinal,epoch,0,0. Ordinal increments before capacity
+rejection; each actual atmosphere invocation initializes it once, not per segment.
+Host increments epoch without wrap, copies/checks full16-byte header and validates
+every stored record epoch and unique pixel/ordinal. Single mono dispatch with one
+invocation per pixel is required; overlapping view/Z dispatches are NOT admitted.
+Epoch is owner-local: add an external owner/session namespace before combining
+captures or publishing results across owners. This is NOT yet a result-consumer ABI.
+
+Identity preflight24924 terminal0/21.416s: full atmosphere compiles; synthetic GPU
+265requests/17stored/248overflow,epoch7,17unique retained keys PASS. It includes
+repeated publications but retained ordinal1 is not guaranteed by scheduling;
+increment-after-overflow coverage remains source-only. The prior174572/HDR capture
+uses older reserved-zero records and does NOT qualify this identity revision's
+full frame. Existing immutable raw evidence has not been relabeled.
+
 ## Actual Full-Pass Acceptance
 
 Packed full-RHI process17948 terminated0/325.604s. RTX3060Ti/D3D12,512x320,

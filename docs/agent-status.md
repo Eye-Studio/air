@@ -17,6 +17,10 @@ Packed fullRHI17948 TERMINAL0/325.604s. Actual512x320horizon:174572admitted,
 4096stored/170476overflow, HDRBYTEEXACT, noGPUerrors. Raw evidence tracked at
 docs/evidence/atmosphere-request-gather-frame-20261112; offline test PASS.
 No live GPUjobs. NEXT bounded admission/identity+gather/solve/fallback/resolvecost.
+Identityrevision now header/recordepoch+pixelordinal;24924 terminal0/21.416s
+synthetic265/17/248/17unique PASS. OldfullHDR qualifies pre-identity version only.
+Review limits: owner-localepoch/singlemono dispatch; repeatedretainedordinal not
+guaranteed in synthetic. NEXT qualify identity fullframe, then bounded solve.
 Post tile split candidate OFF/source-only; tests/post-tile-stages.test.mjs PASS.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
