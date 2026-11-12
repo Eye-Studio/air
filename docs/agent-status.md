@@ -8,6 +8,12 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+NEW OFF plane-support08f61c88c: aerial-plane-support-2026-11-13.md.
+Raw2m neighbor-depth gate replaced by tangentplane residual2m+relative1% guard;
+normal/ring/fallback unchanged. Independent generated-emulator9PASS, actualRGB
+Naga16modulesPASS. NewHDR/finalimage/cost stillOPEN; NO GPUrun. Primarysky is
+Direct-owned, NOT aerialresolve; prior sky-only cost speculation is withdrawn.
+
 RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
 Candidateee11b9aa0=publice1cf+ONLY2RGBfiles, child10584terminal0/344.927s.
 Rawreplay0fail, archive42e96b9b.../19236537B/275files,8testsPASS. PRE-late-rigid

@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+OFF plane-support: ../../docs/aerial-plane-support-2026-11-13.md.
+Source08f61c88c/newgeometric eligibility,9emulatortests/16actualRGBNagaPASS.
+ChangedWGSL requires NEWHDR+finalimage+cost gates; no default/promotion.
+Primarysky isDirect-owned, never label aerialresolve timing as sky-onlycost.
+
 Mixedquarter REJECTED: ../../docs/aerial-mixed-quarter-result-2026-11-13.md.
 SameWGSL/onlyCPUcoverage0.5->0.25,12displayPASS/horizonactive, Sun0horizon204->185ms.
 Producer40ms/resolve103ms includes mixed fallback, NOT proven sky-onlycost.
