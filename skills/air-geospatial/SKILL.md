@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Earliest unresolved domain: existing classifyEnvelopeRay opt-in
+stopAtFirstUnresolved:true returns contiguous positivePrefix/firstUnresolved and
+explicit unknown suffix. Default output/traversal still matches276archived cases.
+20testsPASS; CPUmodel ONLY, no first-root/GPU/source-authentication admission.
+See docs/lod-transversality-2026-11-12.md; never skip unknown front for laterblocker.
+
 LOD reference-turn diagnosis: docs/lod-transversality-2026-11-12.md latest.
 643refusals include560 F64 turning spans/82 same-sign/1 ambiguous. CPU diagnosis
 only; do not admit82 asGPU-safe. Affine-numerator rewrite kept1818/643/1 and was

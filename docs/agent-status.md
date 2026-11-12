@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Earliest unresolved CPUdomain implemented in existingclassifyEnvelopeRay opt-in
+stopAtFirstUnresolved:true. ContiguouspositivePrefix/firstUnresolved, pending
+suffixunknown/fullcoverage; defaultshape/traversal retained.20testsPASS including
+ALL276historicaldefaultoutcomes/exactleaves+7canonicalfieldcontexts. NoGPU/root/
+normal/runtimeadmission. docs/lod-transversality-2026-11-12.md latestsection.
+NEXT compose this frontdomain with packedderivative/valueerror+ownedsource limits.
+
 LODturn diagnosis:docs/lod-transversality-2026-11-12.md.643refusals classifyF64
 560reference-turn/82same-sign/1ambiguous; NOTGPU/rootadmission. Affinenumerator
 rewrite testedandREMOVED:1818/643/1unchanged, someboxeswider.9testsPASS/noGPUjob.

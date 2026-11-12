@@ -165,3 +165,33 @@ Sign tightening alone does not resolve the L1 grazing-normal failure.
 9 focused reference/packed/diagnostic tests PASS, including synthetic real-turn,
 one-sided and tangent controls plus the authenticated retained classification.
 No new GPU/compiler run, production source change or deployment.
+
+## Earliest Unresolved Domain
+
+Existing `engine/world/envelope-ray-classifier.mjs` now accepts the explicit
+CPU-only `stopAtFirstUnresolved:true` mode. Left-first traversal stops at the
+first terminal unknown/contact, not a later negative witness. Its extra metadata
+reports only a contiguous strictly positive `positivePrefix` (null if none),
+`firstUnresolved`, and `coverageComplete`. Every pending suffix is retained as
+unknown with an unvisited reason, including an early negative witness. Budget
+exhaustion and zero-length point intervals remain distinct from clear geometry.
+
+Default traversal AND result shape remain unchanged. Initial broad tests caught
+an accidental default metadata-schema change; it was corrected, not accepted by
+rewriting historical expected results. Archived classifier bytes retain explicit
+SHA67734fbec3c374f20e67c10b832e773cc299ad4ee643e2afa91baa0a248f5f86;
+current default reproduces ALL276 retained outcomes and every interval leaf.
+Other unchanged archived model sources remain byte-equality checked.
+
+20 focused classifier/envelope/evidence tests PASS. New source integration uses
+the canonical composed-field snapshot and seven authenticated retained contexts
+(four actual clipped rays plus three controls), rechecking every positive leaf.
+These are CPU model domains, NOT certified earliest roots. No continuity/root
+existence, shader/GPU parity, normal gate or runtime admission follows. The
+query must describe one fixed source/ray realization; the generic classifier
+does not authenticate a caller-supplied callback or publish source ownership.
+
+Next use this earliest unresolved domain with the packed reference derivative
+and value-error contracts, retaining detailed fallback where source bounds or
+root association are unknown. Do not substitute a distant negative witness or
+zero-remainder claim for a first-hit certificate. No production/GPU/deploy change.

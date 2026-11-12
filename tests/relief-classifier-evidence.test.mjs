@@ -31,7 +31,11 @@ test('CPU traversal archive authenticates actual requested and clipped domains, 
   // run of the new optional branch. Exact default outcomes are replayed below.
   assert.equal(createHash('sha256').update(read('probe/composed-relief-envelope.mjs')).digest('hex'),
     '7dada059d85e093aa2cfb674f317162da689f2bcfa2e960fa6a77d7f4bbbf253');
-  for(const name of ['envelope-ray-classifier.mjs','parent-grid-height-envelope.mjs','planet-height-envelope.mjs','height-f32-envelope.mjs'])
+  // Historical classifier bytes stay pinned; the current opt-in prefix mode
+  // is new source, while every default result/leaf is replayed exactly below.
+  assert.equal(createHash('sha256').update(read('probe/envelope-ray-classifier.mjs')).digest('hex'),
+    '67734fbec3c374f20e67c10b832e773cc299ad4ee643e2afa91baa0a248f5f86');
+  for(const name of ['parent-grid-height-envelope.mjs','planet-height-envelope.mjs','height-f32-envelope.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
 });
 
