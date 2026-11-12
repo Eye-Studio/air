@@ -10,33 +10,44 @@ const unknown=reason=>Object.freeze({status:'unknown',reason,...flags});
 
 /** Primary parent/fine smooth-reference rates; no secondary fine-detail graph. */
 export function boundParentSampleReferenceMotion({parentGrid,fineGrid=null,fineTile=null,
-  northPole,southPole,maxCells=64,...ray}={}){
+  northPole,southPole,maxCells=64,referenceOnly=false,...ray}={}){
+  if(typeof referenceOnly!=='boolean')throw TypeError('Reference-only policy must be boolean');
   try{
     const motion=boundParentReferenceCoordinateMotion(ray);
     if(motion.kind==='fallback')return unknown(motion.reason);
-    if(motion.gpuCoordinateStatus!=='bounded')return Object.freeze({...unknown(motion.gpuCoordinateReason),
+    if(!referenceOnly&&motion.gpuCoordinateStatus!=='bounded')return Object.freeze({...unknown(motion.gpuCoordinateReason),
       ...(motion.gpuCoordinates.failedAxes?{failedAxes:motion.gpuCoordinates.failedAxes,
         directionBounds:motion.gpuCoordinates.directionBounds}:{})});
     if(parentGrid?.width!==ray.width||parentGrid?.height!==ray.height)return unknown('Parent grid dimensions differ');
-    const coordinates=motion.gpuCoordinates;
-    const gpuSample=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});
-    if(gpuSample.status!=='bounded')return unknown(gpuSample.reason);
+    const gpuSample=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates:motion.gpuCoordinates});
+    if(!referenceOnly&&gpuSample.status!=='bounded')return unknown(gpuSample.reason);
+    let coordinates=motion.gpuCoordinates;
+    if(referenceOnly){
+      const c=motion.referenceCoordinates;
+      if(c?.status!=='bounded')return unknown(c?.reason??'Reference coordinates unavailable');
+      if(c.rawY.min<0||c.rawY.max>parentGrid.height-1)return unknown('Reference parent polar branch unsupported');
+      coordinates={...c,texels:{x0:Math.floor(c.x.min),x1:Math.floor(c.x.max)+2,
+        y0:Math.floor(c.rawY.min),y1:Math.floor(c.rawY.max)+2}};
+    }
+    const arithmetic=referenceOnly?f:g,scalar=referenceOnly?p:q;
     function sample(grid,texels,xSpeed,ySpeed){
       const d=boundBilinearGridDerivatives({grid,texels,maxCells});
       if(d.status!=='bounded')throw RangeError(d.reason);
       const raw=grid.query(texels);
+      if(!Number.isFinite(raw.min)||!Number.isFinite(raw.max)||raw.min< -12000||raw.max>12000)
+        throw RangeError('Physical finite reference grid values required');
       return {value:f.interval(raw.min,raw.max),speed:f.add(f.mul(d.dx,xSpeed),f.mul(d.dy,ySpeed))};
     }
     const coarse=sample(parentGrid,coordinates.texels,motion.xSpeed,motion.rawYSpeed);
     const result=(height,speed)=>Object.freeze({status:'bounded',referenceHeight:height,
-      referenceHeightSpeed:speed,gpuSample,parameterDomain:motion.parameterDomain,...flags,
+      referenceHeightSpeed:speed,gpuSample,referenceOnly,parameterDomain:motion.parameterDomain,...flags,
       scope:'Primary parent/fine bilinear reference rate; not secondary fine detail, source ownership, root, normal or GPU certificate'});
     if(fineGrid===null)return result(coarse.value,coarse.speed);
-    const before=g.sub(g.add(coordinates.longitude,q(180)),g.mul(q(fineTile[0]),q(5)));
-    const quotient=g.div(before,q(360)),wrap=Math.floor(quotient.min);
+    const before=arithmetic.sub(arithmetic.add(coordinates.longitude,scalar(180)),arithmetic.mul(scalar(fineTile[0]),scalar(5)));
+    const quotient=arithmetic.div(before,scalar(360)),wrap=Math.floor(quotient.min);
     if(wrap!==Math.floor(quotient.max))return unknown('Fine wrap uncertainty');
-    const east=g.sub(before,g.mul(q(360),q(wrap)));
-    const north=g.sub(g.sub(q(90),g.mul(q(fineTile[1]),q(5))),coordinates.latitude);
+    const east=arithmetic.sub(before,arithmetic.mul(scalar(360),scalar(wrap)));
+    const north=arithmetic.sub(arithmetic.sub(scalar(90),arithmetic.mul(scalar(fineTile[1]),scalar(5))),coordinates.latitude);
     if(east.max<=0||east.min>=10||north.max<=0||north.min>=10)return result(coarse.value,coarse.speed);
     if(east.min<=0||east.max>=10||north.min<=0||north.max>=10)return unknown('Fine support crossing');
     const northSpeed=f.interval(-motion.latitudeSpeed.max,-motion.latitudeSpeed.min);
@@ -44,7 +55,9 @@ export function boundParentSampleReferenceMotion({parentGrid,fineGrid=null,fineT
     const wy=boundSmoothEdgeWeightReference({coordinate:north,speed:northSpeed,last:10,blend:.5});
     const product=f.mul(wx.value,wy.value),weight=f.interval(Math.max(0,product.min),Math.min(1,product.max));
     const weightSpeed=f.add(f.mul(wx.speed,wy.value),f.mul(wx.value,wy.speed));
-    const x=g.add(g.mul(east,q(60)),q(.5)),y=g.add(g.mul(north,q(60)),q(.5));
+    const x=arithmetic.add(arithmetic.mul(east,scalar(60)),scalar(.5)),y=arithmetic.add(arithmetic.mul(north,scalar(60)),scalar(.5));
+    if(Math.floor(x.min)<0||Math.floor(y.min)<0||Math.floor(x.max)+2>602||Math.floor(y.max)+2>602)
+      return unknown('Fine reference neighbors outside tile ABI');
     const fine=sample(fineGrid,{x0:Math.floor(x.min),x1:Math.floor(x.max)+2,
       y0:Math.floor(y.min),y1:Math.floor(y.max)+2},f.mul(motion.longitudeSpeed,p(60)),f.mul(northSpeed,p(60)));
     const delta=f.sub(fine.value,coarse.value);

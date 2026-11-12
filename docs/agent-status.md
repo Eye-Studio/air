@@ -36,8 +36,11 @@ analysis before more generic composition helpers. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
 Separate real parent coordinates now bound275/275fronts via outward atan series
 (15terms/remainder |q|^31/31, |q|<=.5), no host transcendental estimate.
-GPU parent remains2bounded/273unknown; sample admission NOT bypassed.
-Next reference sampler integration, GPU-generation binding/composed-field error and
+GPU parent remains2bounded/273unknown. Explicit referenceOnly sampler now uses
+real coordinates/F64 fine geometry; owned wrapper opt-in referenceParentCoordinates.
+Retained referenceFront275/275bounded vs default2/275 unchanged; separately
+reported GPU sample can remainUNKNOWN.17focusedtestsPASS. No runtime admission.
+Next whole-field derivative/error, GPU-generation binding and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

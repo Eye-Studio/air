@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent reference-only sampling is explicit (referenceOnly:true), owned wrapper
+option referenceParentCoordinates:true; defaults preserve original GPU gating.
+Uses certified real coordinates/F64 fine geometry, validates original grid/tile
+metadata, strict polar/support/neighbor and cell-budget guards. gpuSample stays
+separate even UNKNOWN. Retained reference composition275/275bounded vs default
+2/275; not source-error/root/normal/GPU/runtime acceptance.17focusedtestsPASS.
+
 Real angle enclosures: engine/world/reference-small-angle.mjs uses outward F64
 15-term atan series through q^29 plus |q|^31/31 remainder, |q|<=.5 only.
 Parent referenceCoordinates bound275/275retainedfronts including zeroX, while

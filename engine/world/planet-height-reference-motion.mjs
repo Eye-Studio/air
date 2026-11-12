@@ -5,7 +5,8 @@ import {boundPointActorMaskReferenceMotion} from './point-actor-mask-reference-m
 import {boundComposedHeightReferenceMotion} from './composed-height-reference-motion.mjs';
 
 /** Owns a CPU v4 packet snapshot. Does not authenticate a live GPU upload. */
-export function createPlanetHeightReferenceMotion(packet){
+export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false}={}){
+  if(typeof referenceParentCoordinates!=='boolean')throw TypeError('Reference parent policy must be boolean');
   if(!(packet instanceof Float32Array)||(typeof SharedArrayBuffer!=='undefined'&&packet.buffer instanceof SharedArrayBuffer))
     throw RangeError('Unshared Float32 packet required');
   const snapshot=new Float32Array(packet);
@@ -16,7 +17,7 @@ export function createPlanetHeightReferenceMotion(packet){
   const fineGrid=model.components.fine?model.getGrid('fine'):null;
   const fineTile=fineGrid?[snapshot[11],snapshot[12]]:null;
   const flags={gpuCertified:false,runtimeAdmitted:false,gpuUploadAuthenticated:false};
-  return Object.freeze({version:4,...flags,
+  return Object.freeze({version:4,referenceParentCoordinates,...flags,
     bound({cameraPosition,bodyCenter,bodyRadius,cameraHeight,origin,direction,t0,t1,maxCells=64}={}){
       // Snapshot the common ray once, before any component validates it.
       const vectors={cameraPosition,bodyCenter,origin,direction};
@@ -26,7 +27,7 @@ export function createPlanetHeightReferenceMotion(packet){
       const parent=boundParentSampleReferenceMotion({...common,cameraPosition:Array.from(cameraPosition),
         bodyCenter:Array.from(bodyCenter),bodyRadius,cameraHeight,
         width:snapshot[2],height:snapshot[3],parentGrid:model.getGrid('parent'),fineGrid,fineTile,
-        northPole:snapshot[7],southPole:snapshot[8]});
+        northPole:snapshot[7],southPole:snapshot[8],referenceOnly:referenceParentCoordinates});
       const actor=boundPointSampleReferenceMotion({...common,frame:actorFrame,grid:model.getGrid('actor')});
       const camera=boundPointSampleReferenceMotion({...common,frame:cameraFrame,grid:model.getGrid('camera')});
       const mask=boundPointActorMaskReferenceMotion({...common,frame:actorFrame,version:4,moatCells});

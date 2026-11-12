@@ -12,6 +12,7 @@ export function diagnosePlanetReferenceMotion(){
   const bytes=source.blob(source.archive.cases.attribution.files['probe/global-relief.bin']);
   const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
   const model=createPlanetHeightReferenceMotion(packet),field=buildComposedReliefEnvelope(packet);
+  const referenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={rays:inputs.length,bounded:0,unknown:0,components:{},sourceArchive:source.manifest.sha256,
     rayArchive:replay.manifest.sha256,scope:'Retained whole-bracket CPU reference coverage; not current browser FPS or GPU admission'};
@@ -29,12 +30,15 @@ export function diagnosePlanetReferenceMotion(){
     }
   }
   report.front={rays:0,bounded:0,unknown:0,components:{},referenceParentCoordinates:{bounded:0,unknown:0}};
+  report.referenceFront={rays:0,bounded:0,unknown:0,components:{}};
   for(const input of inputs){
     record(model.bound(input),report);
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
       stopAtFirstUnresolved:true,query:(t0,t1)=>field.querySegment({...input,t0,t1})});
     if(classified.firstUnresolved){
       report.front.rays++;
+      report.referenceFront.rays++;
+      record(referenceModel.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.referenceFront);
       record(model.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.front);
       const motion=boundParentReferenceCoordinateMotion({...input,t0:classified.firstUnresolved.t0,
         t1:classified.firstUnresolved.t1,width:packet[2],height:packet[3]});

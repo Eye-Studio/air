@@ -113,3 +113,20 @@ atan controls and the recorded zero-crossing interval. The angle accuracy domain
 was rechecked against [WGSL section 15.7.4.1](https://www.w3.org/TR/2026/CRD-WGSL-20261106/#floating-point-accuracy):
 raw GPU atan2's listed f32 guarantee requires finite normal y, unlike this real
 reference. Do not relax that GPU contract based on reference coverage.
+
+## Reference Sampler Integration
+
+`boundParentSampleReferenceMotion({referenceOnly:true})` now uses the separate
+real coordinate rectangle. Fine wrap, coordinates and blend geometry use outward
+F64 in that mode. Original immutable grid/tile/pole metadata is still validated;
+polar rows, support crossings, out-of-ABI neighbors and derivative budgets fail
+closed. Physical queried heights must stay finite within [-12000,12000].
+The original GPU sample is returned separately, including UNKNOWN. Default false
+preserves the previous GPU-gated behavior. The owned packet wrapper exposes the
+explicit constructor option `referenceParentCoordinates:true`.
+
+Retained first-front replay: opt-in reference composition 275 bounded/0 unknown,
+default 2 bounded/273 unknown unchanged. The diagnostic regression asserts both.
+17 focused tests pass, including zero-longitude reference-only sampling with
+unchanged unknown GPU sample. No shader, runtime, query-budget or deployment
+change. This does not establish the missing source-to-reference error bound.

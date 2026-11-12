@@ -37,3 +37,13 @@ test('fine transition includes height contrast times changing blend weight',()=>
   }
   assert.ok(r.referenceHeightSpeed.min>0);
 });
+test('explicit reference-only sampling crosses zero longitude without promoting GPU sample',()=>{
+  const r=bound({...base,origin:[0,0,6371100],direction:[1,0,0],referenceOnly:true});
+  assert.equal(r.status,'bounded');assert.equal(r.referenceOnly,true);
+  assert.equal(r.gpuSample.status,'unknown');
+  assert.ok(r.referenceHeight.min<=20&&r.referenceHeight.max>=20);
+  assert.ok(r.referenceHeightSpeed.min<=0&&r.referenceHeightSpeed.max>=0);
+  assert.equal(r.runtimeAdmitted,false);assert.equal(r.gpuCertified,false);
+  assert.equal(bound({...base,referenceOnly:true,maxCells:0}).status,'unknown');
+  assert.throws(()=>bound({...base,referenceOnly:'yes'}),TypeError);
+});
