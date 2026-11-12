@@ -35,3 +35,17 @@ test('owned exact-zero mask may elide reference camera correction while preservi
   assert.ok(r.referenceFieldValue.min>0);assert.equal(r.runtimeAdmitted,false);
   assert.equal(r.gpuUploadAuthenticated,false);
 });
+test('weighted support reference preserves actor raw refusal while bounding continuous correction',()=>{
+  const e=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
+  const input=JSON.parse(e.blob(e.archive.cases.classifier.files['probe/inputs.json']))[0];
+  const options={referenceParentCoordinates:true,referencePointCoordinates:true,zeroMaskCameraElision:true};
+  const plain=create(packet(),options),weighted=create(packet(),{...options,weightedSupportReference:true});
+  const args={...input,t0:6707.57843115904,t1:6707.709433237692};
+  assert.equal(plain.boundField(args).status,'unknown');
+  const r=weighted.boundField(args);assert.equal(r.status,'bounded');
+  assert.equal(r.heightMotion.referenceCompositionPolicy,'weighted-support-correction');
+  assert.equal(r.heightMotion.components.actor.status,'unknown');
+  assert.equal(r.heightMotion.corrections.actor.status,'bounded');
+  assert.ok(r.referenceFieldValue.min>0);assert.equal(r.runtimeAdmitted,false);
+  assert.throws(()=>create(packet(),{weightedSupportReference:true}),RangeError);
+});

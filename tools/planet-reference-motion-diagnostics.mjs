@@ -13,7 +13,7 @@ export function diagnosePlanetReferenceMotion(){
   const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
   const model=createPlanetHeightReferenceMotion(packet),field=buildComposedReliefEnvelope(packet);
   const referenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true});
-  const pointReferenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true,referencePointCoordinates:true,zeroMaskCameraElision:true});
+  const pointReferenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true,referencePointCoordinates:true,zeroMaskCameraElision:true,weightedSupportReference:true});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={rays:inputs.length,bounded:0,unknown:0,components:{},sourceArchive:source.manifest.sha256,
     rayArchive:replay.manifest.sha256,scope:'Retained whole-bracket CPU reference coverage; not current browser FPS or GPU admission'};
@@ -37,7 +37,7 @@ export function diagnosePlanetReferenceMotion(){
   report.pointReferenceFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0};
   report.referenceValueFront={positive:0,negative:0,zeroIncluded:0,unknown:0,oppositeEndpoints:0,endpointQueries:0};
   report.pointRefinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
-  report.orderedReference={clear:0,blocked:0,unknown:0,queries:0,completePartitions:0,firstUnresolvedReasons:{}};
+  report.orderedReference={clear:0,blocked:0,unknown:0,queries:0,completePartitions:0,firstUnresolvedReasons:{},sourceRaysClear:0,maxQueriesPerRay:0};
   function refine(input,owner=referenceModel,target=report.refinement){
     const signs=new Set(),witnesses={};let unresolved=false;
     function visit(t0,t1,depth){
@@ -83,6 +83,8 @@ export function diagnosePlanetReferenceMotion(){
           :{status:'unknown',reason:failed?failed[0]+': '+failed[1].reason:r.heightMotion?.reason??r.reason??'Reference field unavailable'};
       }});
     report.orderedReference[ordered.status]++;report.orderedReference.queries+=ordered.queries;
+    report.orderedReference.sourceRaysClear+=Number(ordered.status==='clear'&&input.name.startsWith('ray'));
+    report.orderedReference.maxQueriesPerRay=Math.max(report.orderedReference.maxQueriesPerRay,ordered.queries);
     report.orderedReference.completePartitions+=Number(ordered.coverageComplete);
     if(ordered.firstUnresolved){
       const reason=ordered.firstUnresolved.reason??ordered.firstUnresolved.kind;

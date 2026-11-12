@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Weighted reference support: weighted-point-correction-reference.mjs bounds
+(H-P)*W and derivative on clippedinside, unionszerooutside. Raw H jump has NO
+derivative certificate. Owned weightedSupportReference is explicit/defaultfalse,
+requires realparent/point coordinates; rawUNKNOWN retained/correctionsseparate.
+Retainedordered276:274clear/1negativewitness/1contact,32531queries,max128/ray;
+all273source raysclear. Not canonicalGPUfield/error/root/normal/FPS admission.
+
 Owned zeroMaskCameraElision is explicit/defaultfalse: exact reference mask/rate0
 uses zero correction input while retaining original cameraUNKNOWN in components.
 Generic composer unchanged admission. MixVALUE uses8realmultiaffine corners;

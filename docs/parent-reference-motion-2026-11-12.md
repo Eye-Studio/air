@@ -318,3 +318,37 @@ three point values are strictlypositive around5.1096. The remaining control
 stops at zero/contact. These supersede camera5764/18147query diagnostics, but
 are NOT full-ray/performance/root acceptance. Next is continuous WEIGHTED actor
 support, preserving raw-height discontinuity and source-error distinctions.
+
+## Continuous Weighted Support
+
+`weighted-point-correction-reference.mjs` bounds the real correction `(H-P)*W`
+and rate `(H'-P')*W+(H-P)*W'`. It clips the reference coordinate footprint to
+inside support, uses actual-subcell bilinear values/rates and smooth-edge weights,
+then unions exact zero for any outside portion. This is valid piecewise/a.e. for
+the continuous weighted correction; it NEVER gives a finite derivative to raw
+height's jump. Parent parameter domain, immutable grid metadata, physical values
+and cell budget are validated; original GPU sample/UNKNOWN remains separate.
+
+Owned constructor option `weightedSupportReference:true` is defaultfalse and
+requires explicit real parent/point coordinates. On a raw-sample refusal only,
+the owner composes parent +actorCorrection +cameraCorrection*mask, including both
+product-rule terms. Exact-zero camera-mask policy remains explicit. Original
+raw component results stay visible; bounded weighted corrections are separate.
+
+Retained fullordered276rays:274clear,1negativewitness,1zero/contact;32531queries,
+maximum128perray unchanged. All273original source rays have positive covers;
+the clear control passes, negative control remains blocked, crossing-control
+stops with opposite endpoint signs. Four extra contact diagnostic evaluations
+are counted separately. This supersedes the previous actor-support refusal.
+
+Seven focused tests initially passed: independent plane/smoothstep controls over
+edges/corners, outside zero, GPU UNKNOWN separation, bad metadata/parent domains/
+budgets, and captured actor-crossing integration. The specialist implemented the
+isolated helper/tests; coordinator reviewed math and integrated the owner. No
+shader/GPU/runtime change or deployment. The canonical source-to-reference error
+gap, earliest root, normals and actual performance remain unproven.
+
+Final integration suite:8testsPASS. Specialist integration review found no
+mathematical admission defect and identified a synthetic camera-record metadata
+gap; it is now frozen with parameter domain, separate GPU status and false flags,
+matching the correction helper's immutable result contract.
