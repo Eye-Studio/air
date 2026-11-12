@@ -54,3 +54,31 @@ test('malformed canonical flag, incompatible experiments and canonical source dr
   assert.throws(()=>reliefSplitSources(canonical,selector,{canonicalGraph:true,envelopeCover:1}),/boolean/);
   assert.throws(()=>reliefSplitSources(canonical.replace('fn globalReliefField(', 'fn changedField('),selector,{canonicalGraph:true}));
 });
+
+test('portable split retains matching finite-angle bounds and full parent/camera composition only',()=>{
+  for(const envelopeCover of [false,true]){
+    const stages=reliefSplitSources(canonical,selector,{canonicalGraph:true,portableAngles:true,envelopeCover});
+    for(const source of Object.values(stages)){
+      assert.doesNotMatch(source,/fn (?:pointHeightAngleFinite|pointHeightCoordinate|globalReliefField)\(/);
+      assert.doesNotMatch(source,/vec4u\(1u,0u,0u,0u\)/);
+    }
+    assert.ok(range(stages.point,'airIvFinitePointAngle'));
+    assert.equal(range(stages.point,'airPointCoordinateBounds').text.split('airIvFinitePointAngle(').length,3);
+    assert.match(range(stages.point,'airReliefPointStage').text,/splitWork\[i\]\.state.x=3u;/);
+    assert.match(range(stages.point,'airReliefPointStage').text,/splitWork\[i\]\.bound.cameraHeight=sample.height/);
+    assert.ok(range(stages.parent,'airParentGridHeightBounds'));
+    const compose=range(stages.compose,'airReliefComposeStage').text;
+    assert.match(compose,/if\(status==3u&&flags==15u\)/);
+    assert.match(compose,/airHeightPolynomialBounds\(v.parent,v.actorHeight,v.cameraHeight,v.actorWeight,v.cameraWeight,v.mask\)/);
+    assert.doesNotMatch(compose,/status==2u/);
+  }
+});
+
+test('portable option is strict, requires canonical mode and preserves explicit false bytes',()=>{
+  for(const portableAngles of [null,0,1,'true',{}])assert.throws(()=>reliefSplitSources(canonical,selector,{canonicalGraph:true,portableAngles}),/boolean/);
+  assert.throws(()=>reliefSplitSources(canonical,selector,{portableAngles:true}),/requires canonicalGraph/);
+  for(const canonicalGraph of [false,true])assert.deepEqual(reliefSplitSources(canonical,selector,{canonicalGraph}),
+    reliefSplitSources(canonical,selector,{canonicalGraph,portableAngles:false}));
+  for(const name of ['cellTightening','diagnostics','asinUnion','atanReserve','asinPartition','explicitLatitude','queueGuard','typedQueue','workIdentity','refineCover'])
+    assert.throws(()=>reliefSplitSources(canonical,selector,{canonicalGraph:true,portableAngles:true,[name]:true}),/all other experiments/);
+});

@@ -7,9 +7,11 @@ import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.m
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false}={}){
   if(typeof envelopeCover!=='boolean'||typeof refineCover!=='boolean')throw new TypeError('Cover/refine options must be boolean');
   if(typeof canonicalGraph!=='boolean')throw new TypeError('Canonical graph option must be boolean');
+  if(typeof portableAngles!=='boolean')throw new TypeError('Portable angles option must be boolean');
+  if(portableAngles&&!canonicalGraph)throw new Error('Portable angles requires canonicalGraph');
   if(canonicalGraph&&[cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity,refineCover].some(value=>value!==false))
     throw new Error('Canonical split supports envelopeCover only; all other experiments must be false');
   if(refineCover&&[envelopeCover,cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity].some(value=>value!==false))
@@ -69,7 +71,7 @@ fn airReliefCoverCanSkip(i:u32)->bool {
   if(canonicalGraph){
     const coordinate=range(source,'airPointCoordinateBounds');
     if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');
-    source=source.slice(0,coordinate.start)+coordinate.text.replaceAll('airIvFinitePointAngle(','airIvPointAtan(')+source.slice(coordinate.end);
+    if(!portableAngles)source=source.slice(0,coordinate.start)+coordinate.text.replaceAll('airIvFinitePointAngle(','airIvPointAtan(')+source.slice(coordinate.end);
   }
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){

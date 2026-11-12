@@ -35,6 +35,30 @@ test('canonical source drift and malformed backend flags reject before assembly'
   assert.throws(() => canonicalReliefFieldShader(canonical.replace('let q = position - frame.anchor.xyz;', 'let q = position;'), selector));
   assert.throws(() => canonicalReliefFieldShader(canonical, selector, {envelopeCover: 1}));
 });
+
+test('portable angles keeps changed scalar policy with matching bounds but exact original full mix',()=>{
+  for(const envelopeCover of [false,true]){
+    const source=canonicalReliefFieldShader(canonical,selector,{envelopeCover,portableAngles:true});
+    assert.equal(functionRange(source,'globalReliefField').text,functionRange(canonical,'globalReliefField').text);
+    assert.ok(functionRange(source,'pointHeightAngleFinite'));
+    assert.match(functionRange(source,'pointHeightCoordinate').text,/pointHeightAngleFinite\(/);
+    assert.ok(functionRange(source,'airIvFinitePointAngle'));
+    assert.equal(functionRange(source,'airPointCoordinateBounds').text.split('airIvFinitePointAngle(').length,3);
+    const field=functionRange(source,'airReliefFieldBounds').text;
+    assert.doesNotMatch(field,/vec4u\(1u,0u,0u,0u\)/);
+    assert.match(field,/airHeightPolynomialBounds\(/);
+  }
+  for(const portableAngles of [null,0,1,'true',{}])
+    assert.throws(()=>canonicalReliefFieldShader(canonical,selector,{portableAngles}),/boolean/);
+});
+
+test('default false bytes remain identical, including retained canonical cover shader',()=>{
+  for(const envelopeCover of [false,true])assert.equal(canonicalReliefFieldShader(canonical,selector,{envelopeCover}),
+    canonicalReliefFieldShader(canonical,selector,{envelopeCover,portableAngles:false}));
+  const archive=loadRocketEvidence(new URL('../docs/evidence/relief-canonical-field-20261112/',import.meta.url),[]);
+  assert.equal(canonicalReliefFieldShader(canonical,selector,{envelopeCover:true}),
+    archive.blob(archive.archive.cases.field.files['probe/shader.wgsl']).toString());
+});
 test('canonical checker rejects opaque policy, narrowed bounds, scalar drift and all UNKNOWN', () => {
   const field = loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/', import.meta.url), []);
   const original = field.blob(field.archive.cases.field.files['probe/actual.bin']);

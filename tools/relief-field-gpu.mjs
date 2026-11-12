@@ -15,8 +15,11 @@ async function run(dawn,out){
   const envelopeCover=process.env.AIR_RELIEF_ENVELOPE_COVER==='1';
   assert.ok(process.env.AIR_RELIEF_CANONICAL_GRAPH===undefined||['0','1'].includes(process.env.AIR_RELIEF_CANONICAL_GRAPH));
   const canonicalGraph=process.env.AIR_RELIEF_CANONICAL_GRAPH==='1';
+  const portableAngles=process.env.AIR_RELIEF_PORTABLE_ANGLES==='1';
+  assert.ok(!portableAngles||canonicalGraph,'Portable angles require full-mix backend');
   const actorDiagnostic=process.env.AIR_RELIEF_ACTOR_DIAGNOSTIC==='1';
   const coordinateDiagnostic=process.env.AIR_RELIEF_COORDINATE_DIAGNOSTIC==='1';
+  assert.ok(!portableAngles||!actorDiagnostic,'Portable source policy is not an original-coordinate diagnostic');
   const latitudeInputs=process.env.AIR_RELIEF_LATITUDE_INPUTS==='1';
   assert.ok(!latitudeInputs||coordinateDiagnostic,'Latitude operands require coordinate diagnostic admission');
   assert.ok(!coordinateDiagnostic||actorDiagnostic,'Coordinate diagnostic requires actor diagnostic admission');
@@ -27,13 +30,14 @@ async function run(dawn,out){
   const field=parent('global-relief.bin'),uniform=parent('query-uniforms-sun-0-horizon.bin'),original=old('contexts.json'),canonical=parent('budget-candidate-atmosphere.wgsl').toString();
   const fixture=reliefFieldGpuFixture(field,JSON.parse(original)),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8');
   if(actorDiagnostic){const rays=loadRocketEvidence(new URL('../docs/evidence/relief-canonical-rays-20261112/',import.meta.url),[]);fixture.input=rays.blob(rays.archive.cases.split.files['probe/adaptive-input-0.bin']);fixture.rows=JSON.parse(rays.blob(rays.archive.cases.split.files['probe/adaptive-ticket-0.json']));assert.equal(fixture.rows.length,273);}
-  const code=coordinateDiagnostic?reliefCoordinateDiagnosticShader(canonical,selector,{latitudeInputs}):actorDiagnostic?reliefActorDiagnosticShader(canonical,selector):(canonicalGraph?canonicalReliefFieldShader:reliefFieldGpuShader)(canonical,selector,{envelopeCover});
+  const code=coordinateDiagnostic?reliefCoordinateDiagnosticShader(canonical,selector,{latitudeInputs}):actorDiagnostic?reliefActorDiagnosticShader(canonical,selector):(canonicalGraph?canonicalReliefFieldShader:reliefFieldGpuShader)(canonical,selector,{envelopeCover,portableAngles});
   const report={passed:false,errors:[],resourcesDestroyed:0,canonicalSha256:sha(canonical),fieldSha256:sha(field),uniformSha256:sha(uniform),originalContextsSha256:sha(original),packetSha256:sha(fixture.packet),scope:'GPU complete field-bound arithmetic with explicit finite-angle/opaque-elision graph and sampled scalar/component enclosure only; no continuous ray proof, RHI/image/FPS/runtime acceptance'};
   if(envelopeCover)report.envelopeCover=true;
   if(canonicalGraph){report.canonicalGraph=true;report.scope='OFF canonical scalar graph enclosure sample check; no continuous-ray, RHI, image, FPS or platform acceptance';await save('canonical-bridge-source.mjs',await readFile(new URL('./canonical-relief-field-source.mjs',import.meta.url),'utf8'));}
   if(actorDiagnostic){report.actorDiagnostic=true;report.scope='OFF intermediate actor-bound diagnostic; output is NOT a field result or visibility';await save('actor-diagnostic-source.mjs',await readFile(new URL('./relief-actor-diagnostic-source.mjs',import.meta.url),'utf8'));}
   if(coordinateDiagnostic){report.coordinateDiagnostic=true;await save('coordinate-diagnostic-source.mjs',await readFile(new URL('./relief-coordinate-diagnostic-source.mjs',import.meta.url),'utf8'));}
   if(latitudeInputs)report.latitudeInputs=true;
+  if(portableAngles){report.portableAngles=true;report.scope='OFF explicitly changed portable small-angle source with original full parent/camera mix; sample check only, not image/FPS/runtime acceptance';}
   for(const[n,v]of Object.entries({'shader.wgsl':code,'contexts.json':fixture.rows,'input.bin':fixture.input,'uniform.bin':uniform,'bases.json':fixture.bases}))await save(n,v);
   const sources={};for(const path of ['shaders/webgpu/height-polynomial-bounds.mjs','shaders/webgpu/relief-field-bounds.mjs','tools/relief-field-gpu-probe.mjs','tools/relief-field-gpu.mjs'])sources[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',sources);
   if(envelopeCover)await save('cover-sources.json',Object.fromEntries(await Promise.all(['shaders/webgpu/height-envelope-cover.mjs','shaders/webgpu/height-envelope-query.mjs','shaders/webgpu/parent-grid-bounds.mjs','shaders/webgpu/point-grid-bounds.mjs'].map(async path=>[path,(await readFile(new URL('../'+path,import.meta.url))).toString()]))));

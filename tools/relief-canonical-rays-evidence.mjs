@@ -6,9 +6,10 @@ import {decodeReliefSplitTimestamps} from './relief-split-profile.mjs';
 
 /** Replay bounded host admission using retained actual GPU rows. This checks
  * evidence accounting, not continuous correctness of interval arithmetic. */
-export function verifyCanonicalRayDiagnostic(read, {rawRays,bases}) {
+export function verifyCanonicalRayDiagnostic(read, {rawRays,bases,portableAngles=false}) {
   const report=JSON.parse(read('probe/report.json'));
   assert.equal(report.passed,true);assert.equal(report.canonicalGraph,true);
+  assert.equal(typeof portableAngles,'boolean');assert.equal(report.portableAngles,portableAngles?true:undefined);
   assert.equal(report.canonicalRayDiagnostic.maxQueries,8);
   const rays=[];
   for(let at=0;at<rawRays.length;at+=128)if(rawRays.readUInt32LE(at+124)===0x41515259)

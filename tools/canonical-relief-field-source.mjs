@@ -12,19 +12,22 @@ const opaque = `  if(all(actor.weight==vec2f(1.0))&&all(mask==vec2f(0.0))){
  * Restores original scalar functions, canonical atan2 endpoint enclosure and
  * full parent/camera polynomial evaluation. Unsupported domains stay UNKNOWN.
  * Source identity is not a numeric/GPU/visibility/runtime certificate. */
-export function canonicalReliefFieldShader(canonical, selector, {envelopeCover = false} = {}) {
+export function canonicalReliefFieldShader(canonical, selector, {envelopeCover = false, portableAngles = false} = {}) {
+  assert.equal(typeof portableAngles,'boolean','Portable angles option must be boolean');
   const window = {}; vm.runInNewContext(selector, {window});
   const {functionRange, selectStageModuleSource} = window.EngineWgslModuleSelector;
   // Existing generator pins original field and coordinate bodies before its
   // experimental transformations; restore those exact original functions.
   let source = reliefFieldGpuShader(canonical, selector, {envelopeCover});
-  for (const name of ['globalReliefField', 'pointHeightCoordinate']) {
+  // portableAngles deliberately retains the changed scalar quotient policy and
+  // matching finite-angle bounds. Full mix remains canonical in both modes.
+  for (const name of portableAngles?['globalReliefField']:['globalReliefField', 'pointHeightCoordinate']) {
     const target = functionRange(source, name), original = functionRange(canonical, name);
     source = source.slice(0, target.start) + original.text + source.slice(target.end);
   }
   const coordinate = functionRange(source, 'airPointCoordinateBounds');
   assert.equal(coordinate.text.split('airIvFinitePointAngle(').length, 3, 'Exactly two point angles required');
-  source = source.slice(0, coordinate.start) + coordinate.text.replaceAll('airIvFinitePointAngle(', 'airIvPointAtan(') + source.slice(coordinate.end);
+  if(!portableAngles)source = source.slice(0, coordinate.start) + coordinate.text.replaceAll('airIvFinitePointAngle(', 'airIvPointAtan(') + source.slice(coordinate.end);
   const field = functionRange(source, 'airReliefFieldBounds');
   assert.equal(field.text.split(opaque).length, 2, 'Unique opaque policy block required');
   source = source.slice(0, field.start) + field.text.replace(opaque, '') + source.slice(field.end);

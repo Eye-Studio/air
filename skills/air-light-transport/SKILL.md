@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Portable small-angle/fullmix result: docs/portable-angle-full-mix-2026-11-12.md.
+12305sampledrecords exact, actor obstruction gone but all273rootqueries fail
+parent;8queryschedule0clear/273UNKNOWNstill. OFF/compile58.917sFAIL.
+No unchangedretry/budgetincrease; reviewexistinggrid/mesh acceleration reuse.
+
 Coordinate cause now measured: docs/relief-coordinate-failure-2026-11-12.md.
 273rootlatitude numerator intervals crosszero, denominator validnormalpositive;
 canonicalatan2normal-Y admission fails. NOTtileload/overflow. DoNOTrelaxguard:
