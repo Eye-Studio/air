@@ -9,6 +9,15 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+IRentry comparison nowMATCHES130475ordered lines moduloSSA/debug only;
+docs/current-rhi-solar-ir-2026-11-12.md followup supersedes size-mismatch concern
+ONLYforentrybody, notwholemodule/GPU. Debugorigin116314rows/4518unattributed:
+wrapIndex11592/PointVector10824/projection8436/coords6210/header3516.
+5parsertestsPASS/rawsummary1d9a6f7c. NOnewcompile/GPU/worker. Popperreview:
+OFFvectorstoragecandidate materiallydistinct; boundrange16Balignment/admission,
+unalignedheightrows/exactscalarfallback/signedindex/OOB semantics mustbeproven.
+NEXTsourceaccessrepresentation candidate+generatedloadproof, noacceptedgain.
+
 IntermediateIRprobe COMPLETEbutNOTfaithful:docs/current-rhi-solar-ir-2026-11-12.md.
 SDKIDxcOptimizer helperbuilt; initialprint13072exit0/96ms; full19844exit0/37.649s.
 ActualOdumpsequence onfcgl gives DIFFERENTfinalIR20.36MBvs7.75MB; noattribution

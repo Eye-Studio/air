@@ -1,5 +1,49 @@
 # Current Solar Intermediate IR: Equivalence Not Established
 
+## Follow-Up: Entry Body Matched, Full Module Scope Still Limited
+
+The raw text mismatch below includes preserved debug locations, source SSA/block
+names and extra debug/type-annotation metadata. `compare-dxc-ir-body.mjs` now
+compares the complete ordered entry body modulo only local SSA/block names and
+debug locations. It resolves precise metadata to its exact !{i32 1} value and
+rejects unknown semantic attachments; constants/types/opcodes/operand order,
+branches and precision are retained. All130475normalized lines match exactly.
+This supersedes the implication that differing dump sizes demonstrate a
+different executable entry, NOT the restriction against claiming whole-module,
+resource metadata, numerical execution or performance equivalence.
+
+`attribute-dxc-ir.mjs` follows DILocation lexical scopes to original HLSL
+subprograms. Of116314instruction-text rows,4518have no debug origin. Largest:
+v_202(global relief index wrapping)11592, v_278(globalReliefPointVector)10824,
+v_55(point-frame projection)8436, v_68(point coordinates)6210. Header v_94 is
+3516, NOT the largest final contribution despite its large initial body.
+These are debug-origin structural counts, not compiler CPU time or GPU frequency.
+
+Five parser tests PASS, including SSA/decorated names, lexical scope/cycles,
+instruction/constant/precision mutants and unknown semantic metadata rejection.
+Retained complete comparison and all attribution rows:
+docs/evidence/current-rhi-solar-ir-body-20261112.zip SHA
+1d9a6f7c20349e50809fffaeb9d102697c8c82752d91a7355f74c17f10bc4f96.
+No new compilation/GPU run for this follow-up; it reads retained bitcode only.
+
+Official implementation context (not proof of packaged compiler revision):
+[Microsoft extraction helper](https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/main/utils/hct/ExtractIRForPassTest.py)
+uses fcgl/Odump with pause/resume for partial pass extraction;
+[IDxcOptimizer implementation](https://raw.githubusercontent.com/microsoft/DirectXShaderCompiler/main/lib/HLSL/DxcOptimizer.cpp)
+separates function prepasses and module passes. No partial-pass performance
+conclusion or changed compiler settings follows from these sources.
+
+Independent review identifies a distinct next candidate, NOT an implementation:
+binding18 vector storage/direct aligned PointVector loads, retaining unaligned
+height-row fallback and all field math. Actual bound range must be16B-aligned,
+not merely allocation capacity. Signed indices, u32 wrap and scalar/vector OOB
+robustness are unresolved contracts; never replace them with assumed zeros or
+claim universal equivalence. Inspect generated load consolidation before timing.
+No prior matching candidate found in inspected records, not proof of novelty
+across every historical artifact. Worker terminal; no source candidate enabled.
+
+## Original Diagnostic
+
 Source-only diagnostic, NOT a production shader change or accepted compiler
 reproduction. No browser/device/GPU dispatch, default flag or cache changes.
 

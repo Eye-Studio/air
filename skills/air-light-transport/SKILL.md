@@ -17,6 +17,10 @@ IRprobe followup: ../../docs/current-rhi-solar-ir-2026-11-12.md. fcgl+actualOdum
 via SDKoptimizer DOESNOTreproduce finalordinaryIR. DoNOTuse it for sourcecost
 attribution untilpause/resume/emissionstate matched. Headerbig!=measuredcause;
 rejectedheadercache/certificate/hoist variants remainclosed. Noownedjob.
+Followupentrybody130475lines DOESmatch moduloSSA/debug, preservingprecise;
+fullmodule/resource/GPU equivalence stillnotclaimed. Debugorigin nowlocates
+wrapIndex/PointVector aslargeststructural contributors, NOTcompilerCPU cause.
+See sameIRdoc followup; doNOTrepeat compile to rediscover debug-name mismatch.
 
 Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
 New duplicate removed; existing sky-query-resolved/gather/color already implement
