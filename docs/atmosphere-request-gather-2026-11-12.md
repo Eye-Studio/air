@@ -1,5 +1,23 @@
 # Bounded Atmosphere Request Gather
 
+## Tiled Full-RHI Wiring
+
+AIR_ATMOSPHERE_TILED_GATHER=1 requires existing gather/counter/budget/UI/residency/
+near-ground/view/Sun flags. It builds the32B-header shader and uses the ordered
+owner at the actual512x320 private atmosphere encoder.640tile dispatches reuse
+262176-byte request storage; header upload/readback20480B each and first-tile
+records262144B. Entire poisoned output still requires finite, byte-exact HDR.
+After the queue fence, sum all tile headers, validate rect/epoch/count bound and
+zero aggregate overflow. Only first-tile records retained; they cannot establish
+whole-frame identity uniqueness. Fixed mono viewport only; no stereo acceptance.
+
+Eight focused host/planner/lifecycle tests pass. Independent review confirms
+copy offsets/layout/reset and whole-image comparator, but this is NOT runtime
+acceptance. Real full-RHI child27640/session21036 launched with trusted systemCA;
+poll the same owner/output .air-agents/atmosphere-tiled-full-frame-20261112 before
+any new GPU job. Later fullwidth/header/record checks were strengthened while
+that process was live; its frozen source receipt defines actual tested scope.
+
 ## Ordered Tile Encoder Candidate
 
 rhi/atmosphere-tiled-gather.mjs owns ONE32+capacity*64 request buffer, a32B/tile

@@ -72,6 +72,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const atmosphereSamples=process.env.AIR_ATMOSPHERE_QUERY_SAMPLES==='1';assert.ok(!atmosphereSamples||atmosphereCounters);
   assert.ok(process.env.AIR_ATMOSPHERE_REQUEST_GATHER===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_REQUEST_GATHER));
   const gatherRequests=process.env.AIR_ATMOSPHERE_REQUEST_GATHER==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_TILED_GATHER===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_TILED_GATHER));
+  const tiledGather=process.env.AIR_ATMOSPHERE_TILED_GATHER==='1';assert.ok(!tiledGather||gatherRequests);
   assert.ok(!gatherRequests||atmosphereCounters&&!atmosphereSamples,'Gather requires exclusive counter diagnostic mode');
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
@@ -158,7 +160,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests}):null;
+  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -364,6 +366,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(atmosphereCounters?['tools/helpers/atmosphere-query-counters.mjs']:[]),
       ...(atmosphereSamples?['tools/helpers/atmosphere-query-samples.mjs']:[]),
       ...(gatherRequests?['tools/helpers/atmosphere-request-gather.mjs']:[]),
+      ...(tiledGather?['rhi/atmosphere-tiled-gather.mjs','rhi/atmosphere-query-tiles.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
@@ -393,6 +396,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
       ...(gatherRequests?{atmosphereRequestGather:true}:{}),
+      ...(tiledGather?{atmosphereTiledGather:true}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),

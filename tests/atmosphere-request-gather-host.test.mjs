@@ -19,11 +19,20 @@ test('QA readback always unmaps after successful mapping, including copy failure
 test('gather excludes timing, quadrature and sampled record modes', () => {
   const save=()=>{};
   for(const options of [{gatherRequests:true},
+    {tiledGather:true},
     {gatherRequests:true,attributeQueries:true,attributeSamples:true},
     {gatherRequests:true,attributeQueries:true,pairedTiming:true},
     {gatherRequests:true,attributeQueries:true,reuseQuadrature:true}])
     assert.throws(()=>createAtmosphereBudgetHDR({save,...options}));
   assert.ok(createAtmosphereBudgetHDR({save,gatherRequests:true,attributeQueries:true}));
+});
+
+test('tiled comparison requires full coverage and explicit zero overflow',()=>{
+  const source=readFileSync(new URL('../tools/helpers/atmosphere-budget-hdr.mjs',import.meta.url),'utf8');
+  for(const anchor of ['assert.equal(viewWidth,512);assert.equal(viewHeight,320)',
+    "assert.equal(overflow,0,'Tiled request overflow cannot qualify complete capture')",
+    'tileOwner.submitted()', 'tileOwner.complete()', 'await device.queue.onSubmittedWorkDone()',
+    'identities.add(key)'])assert.ok(source.includes(anchor),anchor);
 });
 
 test('host keeps full-resolution HDR gate and bounded record readback', () => {
