@@ -49,7 +49,11 @@ Explicit weightedSupportReference now bounds(H-P)*weight directly across raw
 support jumps, using clippedinside +zerooutside; no rawheightderivative claim.
 Ordered reference traversal now passes all273source rays; onlycrossingcontrol
 stopszero/contact. RawcomponentUNKNOWN retained, correctionsseparate.
-4extra diagnosticqueries separate. Next GPU source-to-reference error, then normal/
+4extra diagnosticqueries separate. OFF parent-zero-longitude-source candidate
+changes ONLY longitude nearzero (x>=.5,abs(y)<=x*2^-12 quotient), keepslatitude/
+fallback/otherfieldmath.3sourceguardtestsPASS, noGPUcompile/envelopeclaim.
+docs/parent-longitude-policy-2026-11-12.md. PassiveChromecheck foundsceneMENU,
+noDEBUGport; noinput/navigation and noFPSmeasurement. Next CPUsource-error gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+OFF parent longitude policy: shaders/webgpu/parent-zero-longitude-source.mjs,
+docs/parent-longitude-policy-2026-11-12.md. Strict pinned source changes only
+longitude nearzero (x>=.5,|y|<=x*2^-12 quotient), latitude/fallback unchanged.
+3testsPASS; NOT compiled/GPUqualified or a source-error envelope. Need CPUerror
+propagation before scalarGPUprobe. Never broaden canonicalatan2zero guarantee.
+
 Weighted reference support: weighted-point-correction-reference.mjs bounds
 (H-P)*W and derivative on clippedinside, unionszerooutside. Raw H jump has NO
 derivative certificate. Owned weightedSupportReference is explicit/defaultfalse,
