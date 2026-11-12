@@ -13,6 +13,10 @@ capture host unchanged. Next currentgraph structuralgrowth; no repeated probes.
 Hierarchicaltrace also closed: all costlyJump/GVN belongto alreadyinlinedentry,
 not originalsourcefunction. Samecompiledobject/46parsertests; noGPUgain. Need
 intermediateIR attribution, not repeating trace or claiming terraincause.
+IRprobe followup: ../../docs/current-rhi-solar-ir-2026-11-12.md. fcgl+actualOdump
+via SDKoptimizer DOESNOTreproduce finalordinaryIR. DoNOTuse it for sourcecost
+attribution untilpause/resume/emissionstate matched. Headerbig!=measuredcause;
+rejectedheadercache/certificate/hoist variants remainclosed. Noownedjob.
 
 Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
 New duplicate removed; existing sky-query-resolved/gather/color already implement

@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+IntermediateIRprobe COMPLETEbutNOTfaithful:docs/current-rhi-solar-ir-2026-11-12.md.
+SDKIDxcOptimizer helperbuilt; initialprint13072exit0/96ms; full19844exit0/37.649s.
+ActualOdumpsequence onfcgl gives DIFFERENTfinalIR20.36MBvs7.75MB; noattribution
+acceptance.139preoptfuncs/header1978lines are structuralONLY, notcostproof.
+2parsertestsPASS/rawzip9ec31ea3. Nojobs/workers. NEXTpause/resume/emissionstate
+comparison, NOTanotherunchangedcompile/header-cache candidate. WholegoalOPEN.
+
 HierarchicalDXCtrace2264terminal0/39.081s:556events, objectexactA545D46D.
 LongestJump/GVN passes alreadyownedby dawn_entry_point afterinlining: NOoriginal
 sourcefunction attribution. docs/current-rhi-solar-compile-2026-11-12.md followup;
