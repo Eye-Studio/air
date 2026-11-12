@@ -1,5 +1,21 @@
 # OFF Horizon Resolve And Canonical Repair
 
+## Actual Positive And Forced Repair
+
+12012 terminal0/341.632s, RTX3060Ti/D3D12,512x320mono horizon. Positive:
+174572attempts/0fallbacks/0overflow. Forced case:174572attempts/1fallback/0overflow.
+Both fullRGBA16F HDR BYTEEXACT. Forced selected record2304 has pixel192,156,
+ordinal0,epoch2,query readiness0 and repairflag1. Its comparator pixel was poisoned
+AFTER fastResolve; canonical repair had to overwrite it for byte equality.
+Normal same row epoch1/ready1/flag0. This is actual repair execution, not a vacuous
+zero-fallback pass. No GPU errors; no production/native activation.
+
+Raw sources,HDR,640headers percase,sparse records and process/report retained in
+docs/evidence/atmosphere-horizon-repair-full-20261112. Independent test verifies
+both epoch/count/fallback sets, exact forced row and full HDRhashes/equality.
+No paired totalcost/FPS acceptance, allsolarstate/stereo/backend or additional
+invalid-ray/provenance cases. Single forcedmissing case is not exhaustive safety.
+
 ## Auto-Layout GPU Preflight
 
 25312terminal0/36.611s, RTX3060Ti/D3D12. All4stages compile without errors:

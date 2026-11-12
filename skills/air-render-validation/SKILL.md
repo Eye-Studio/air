@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+QA wholeatmosphere timing helper: docs/atmosphere-stage-timing-2026-11-12.md.
+Timestamp actualcanonical pass+wholecandidate tileencode; not unrelatedframe
+medians. Same encoderwrapper identity; outertiming scope must surround comparison
+scope. Boundaries cannot pop inner scopes on failure.7mocktests only until rawGPU
+capture completes. Intervalexcludesarmuploads/CPU; noFPS/P95claim from onepair.
+
 Post tile split OFF: docs/post-tile-stages-gpu-2026-11-12.md. RTX24outputs
 byte-exact over6rectangles incl255pxstereoedge;59freed/noerrors. Raw evidence and
 offline output test tracked. Mixed compile times NOT net startup/FPS acceptance.

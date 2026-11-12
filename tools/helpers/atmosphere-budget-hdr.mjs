@@ -10,6 +10,7 @@ import {createAtmosphereTiledGather} from '../../rhi/atmosphere-tiled-gather.mjs
 import {buildAtmosphereScalarQueryStage,buildAtmosphereScalarValidationStage} from './atmosphere-scalar-query-stage.mjs';
 import {buildAtmosphereFixedSlotStages} from './atmosphere-fixed-slot-stages.mjs';
 import {buildAtmosphereHorizonRepairStages} from './atmosphere-horizon-repair-stages.mjs';
+import {createAtmosphereStageTiming} from './atmosphere-stage-timing.mjs';
 
 function gatherSelector() {
   const window={};
@@ -29,7 +30,7 @@ export async function readAtmosphereQaBuffer(buffer, mode) {
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
@@ -39,6 +40,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof scalarQueries,'boolean');assert.ok(!scalarQueries||tiledGather);
   assert.equal(typeof fixedSlots,'boolean');assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
   assert.equal(typeof horizonRepair,'boolean');assert.ok(!horizonRepair||fixedSlots);
+  assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair);
+  let stageTimer;
   let queryPipeline,queryValidation,resolvePipeline,repairPipeline,tileScratch,forceMissing,forcePoison;
   const captureTileIndex=scalarQueries||fixedSlots?312:0;
   let tileOwner;
@@ -170,6 +173,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
             const gatherOutput=fixedSlots?device.createBindGroup({layout:candidate.getBindGroupLayout(1),entries:[
               ...[0,1,2,3].map(binding=>({binding,resource:views['gbufHit'+binding+'View']})),
               {binding:5,resource:tileScratch.createView()},{binding:9,resource:views.fxTempView}]}):group;
+            stageTimer?.beginCandidate(encoder);
             tileOwner.encode({encoder,pipeline:diagnostic,sceneGroup:sceneBindGroup,outputGroup:gatherOutput,gatherGroup:diagnosticGroup,
               afterTile:scalarQueries||fixedSlots?({encoder,capacity,tile,index})=>{
                 const force=horizonRepair&&armed==='sun-0-horizon-forced-repair'&&index===312;
@@ -182,7 +186,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
                     else pass.dispatchWorkgroups(Math.ceil(capacity/64),1,1);
                   }finally{pass.end();}
                 }
-              }:undefined});return;
+              }:undefined});stageTimer?.endCandidate(encoder);return;
           }
           const pass=encoder.beginComputePass({label:'qa-budget-private-output'});
           try{pass.setPipeline(diagnostic??candidate);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,group);
@@ -195,6 +199,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
     },
     arm(name){assert.ok(owner&&!armed&&!promise);
       if(horizonRepair)assert.ok(['sun-0-horizon','sun-0-horizon-forced-repair'].includes(name),'Horizon repair QA admits only frozen mono horizon cases');
+      if(measureStages){assert.ok(!stageTimer);stageTimer=createAtmosphereStageTiming({device,constants:{GPUBufferUsage,GPUMapMode}});}
       armed=name;promise=owner.request();
       if(gatherRequests){assert.ok(gatherEpoch<0xffffffff,'Gather epoch exhausted');
         if(tiledGather)tileOwner.arm(++gatherEpoch);
@@ -234,7 +239,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       canonicalGroup=candidateGroup=null;
       const comparisonEncoder=new Proxy(encoder,{get(target,key){
         if(key==='beginComputePass')return descriptor=>{
-          const pass=target.beginComputePass(descriptor);
+          const pass=target.beginComputePass(stageTimer&&descriptor?.label==='aerial-comparison-canonical'?stageTimer.canonicalDescriptor(descriptor):descriptor);
           if(descriptor?.label!=='aerial-comparison-canonical')return pass;
           return new Proxy(pass,{get(p,k){
             if(k==='setBindGroup')return(index,value,...args)=>{if(index===1)canonicalGroup=value;p.setBindGroup(index,value,...args);};
@@ -243,6 +248,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         };
         const value=target[key];return typeof value==='function'?value.bind(target):value;
       }});
+      stageTimer?.beginValidation();
+      try{
       assert.equal(owner.encode({encoder:comparisonEncoder,canonicalPipeline:canonical,
         runtime:{producer:candidate,resolve:candidate,producerLayout:layout,resolveLayout:layout},sceneBindGroup,views,input:'fxTemp',
         targetWidth:512,targetHeight:320,viewWidth:512,viewHeight:320,viewOffsetX:0,
@@ -251,6 +258,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       else if(attributeQueries&&!gatherRequests)encoder.copyTextureToBuffer({texture:counterTexture},{buffer:counterRead,bytesPerRow:512*16,rowsPerImage:320},[512,320,4]);
       if(gatherRequests&&!tiledGather)encoder.copyBufferToBuffer(counterTexture,16,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
       else if(attributeSamples)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
+      stageTimer?.encodeReadback(comparisonEncoder);
+      }catch(error){stageTimer?.discardEncoding();throw error;}
       if(pairedTiming){
         timing=createPairTiming({device,constants:{GPUBufferUsage,GPUMapMode}});
         timing.encode({encoder,canonicalPipeline:canonical,candidatePipeline:candidate,sceneBindGroup,
@@ -263,8 +272,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       assert.equal(owner.getStatus().state,'encoded','Armed comparison must reach the actual atmosphere boundary');
       owner.submitted();
       if(tiledGather)tileOwner.submitted();
-      let report,timed;
-      try{[report,timed]=await Promise.all([promise,timing?.afterSubmit()]);}
+      let report,timed,stageTimed;
+      try{[report,timed,stageTimed]=await Promise.all([promise,timing?.afterSubmit(),stageTimer?.afterSubmit()]);}
       catch(error){
         if(error.capture){await save('pair-'+armed+'-failed.json',error.capture.report);
           if(error.capture.rawTimestamps)await save('pair-'+armed+'-failed.bin',error.capture.rawTimestamps);}
@@ -272,6 +281,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         throw error;
       }
       if(timed){await save('pair-'+armed+'.json',timed.report);await save('pair-'+armed+'.bin',timed.rawTimestamps);}
+      if(stageTimed){await save('stage-times-'+armed+'.json',stageTimed.report);await save('stage-times-'+armed+'.bin',stageTimed.rawTimestamps);
+        await stageTimer.dispose();stageTimer=null;}
       assert.ok(last);await save('hdr-'+armed+'-canonical.bin',last.baseline);await save('hdr-'+armed+'-candidate.bin',last.candidate);
       const byteExact=last.baseline.equals(last.candidate);
       const result={...report,raw:{canonicalSha256:sha(last.baseline),candidateSha256:sha(last.candidate)},
@@ -362,7 +373,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
     async close(){try{await owner?.close();await timing?.dispose({discardUnsubmitted:true});assert.ok(!armed&&!promise,'No pending HDR capture at close');}
       finally{try{if(tileOwner){await device.queue.onSubmittedWorkDone();if(tileOwner.status().state==='submitted')tileOwner.complete();tileOwner.dispose();}
         else{sampleRead?.destroy();sampleBuffer?.destroy();counterRead?.destroy();counterTexture?.destroy();}}
-        finally{tileScratch?.destroy();}}},
+        finally{tileScratch?.destroy();await stageTimer?.dispose({discardUnsubmitted:true});}}},
     reports(){return reports;},
   };
 }

@@ -5,10 +5,13 @@
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
 Horizonfast/wholepixelrepair candidate: source6tests;GPUcompile25312terminal0
 /36.611s,fastResolve164ms,gather11.3s/query2.45/repair18.47s. No FPSclaim.
-FullQA LIVEsession20303,parent29036/child12012, output
-.air-agents/atmosphere-horizon-repair-full-20261112. Priorflags+HORIZON_REPAIR1.
-Two captures normal0fallback+forcedmissing2304/poisonpixel192,156/expected1repair.
-Poll SAMEowner;no concurrentGPUjobs. FullHDR/repair/cost pending.
+FullQA12012 TERMINAL0/341.632s:174572used/0fallback,HDRBYTEEXACT; forcedmissing
+2304+poison192,156 ->1fallback/canonicalrepair/HDRBYTEEXACT,epoch2/flag1/ready0.
+Raw docs/evidence/atmosphere-horizon-repair-full-20261112+offline test PASS.
+Timedfullrun LIVEsession2352,parent27004/child25364; output
+.air-agents/atmosphere-horizon-stage-times-20261112. Priorflags+STAGE_TIMING1.
+Actualcanonicalpass vs entiretileencode, raw4timestamps;excludesarmupload/CPU.
+Timinghelper7mocktests+scope/proxy fixes. Poll SAMEowner before anynewGPU.
 Fixedconsumer28280 TERMINAL0/395.913s:174572requests/174572used/0fallbacks,
 0overflow,HDRBYTEEXACT.300sparsevalidrows/all640headers independently checked.
 Rawdocs/evidence/atmosphere-fixed-consumer-full-20261112;offline test PASS.

@@ -1,0 +1,62 @@
+{
+  "metadata": {
+    "name": "sun-0-horizon-forced-repair",
+    "mode": "same-frame-single-pass-budget-not-aerial-field",
+    "canonicalSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5",
+    "candidateSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5"
+  },
+  "width": 512,
+  "height": 320,
+  "bytesPerRow": 4096,
+  "analysis": {
+    "status": "PASS",
+    "width": 512,
+    "height": 320,
+    "pixels": 163840,
+    "components": 491520,
+    "failedComponents": 0,
+    "absolute": {
+      "max": 0,
+      "p99": 0,
+      "mean": 0
+    },
+    "relative": {
+      "max": 0,
+      "p99": 0,
+      "mean": 0
+    },
+    "worstPixel": {
+      "x": 0,
+      "y": 0,
+      "channel": 0,
+      "baseline": 0.08154296875,
+      "candidate": 0.08154296875,
+      "absolute": 0,
+      "relative": 0
+    },
+    "worstRelativePixel": {
+      "x": 0,
+      "y": 0,
+      "channel": 0,
+      "baseline": 0.08154296875,
+      "candidate": 0.08154296875,
+      "absolute": 0,
+      "relative": 0
+    },
+    "policy": {
+      "absolute": 0.0001,
+      "relative": 0.01,
+      "darkFloor": 0.01
+    },
+    "scope": "Provisional per-RGB-component stored-HDR gate only; finite RGBA required. Not a continuous radiance/temporal quality certificate, GPU execution proof, FPS or default admission."
+  },
+  "raw": {
+    "canonicalSha256": "ea999138c758bbf1ec863bcc3ee7e4d875700eabc0ab103588c6b1fb5be04b01",
+    "candidateSha256": "ea999138c758bbf1ec863bcc3ee7e4d875700eabc0ab103588c6b1fb5be04b01"
+  },
+  "queryAttribution": {
+    "byteExact": true,
+    "instrumentedSha256": "f7fa139a49ef9c97c21d67326f1615e51b87fd2690caa5ab37eab33ccf1b3593",
+    "referenceSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5"
+  }
+}
