@@ -38,3 +38,9 @@ verify unchanged view/Sun images, then collect an original-source timeline
 serially if useful. Sequential order/cache/workload prevents claiming a robust
 startup ratio from one pair. No deployment until qualified in an isolated
 release change; full original engine/game goal remains active.
+
+Completed outcome: see `startup-priority-result-2026-11-12.md`. The recorded
+handle exited0, all64API intervals resolved and12display images stayed exact.
+Selected releaseb2c293a2c deployed successfully and passed independent public
+HTTPS revision/bundle verification. Historical live statements above describe
+protocol creation only; no GPU job or deployment remains live for this test.

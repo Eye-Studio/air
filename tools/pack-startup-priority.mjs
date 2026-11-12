@@ -1,0 +1,23 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir,writeFile} from 'node:fs/promises';
+import {join,resolve} from 'node:path';
+import {createHash} from 'node:crypto';
+import {gzipSync} from 'node:zlib';
+import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
+import {verifyStartupPriority} from './startup-priority-evidence.mjs';
+const[input,output]=process.argv.slice(2),root=resolve(input),out=resolve(output),files={},blobs={};
+const sha=b=>createHash('sha256').update(b).digest('hex');
+const parent=loadRocketEvidence(new URL('../docs/evidence/terrain-first-sun-full-rhi-20261112/',import.meta.url),[]);
+const known=new Set(Object.keys(parent.archive.blobs));
+const remember=(name,b)=>{const hash=sha(b);files[name]={bytes:b.length,sha256:hash};if(!known.has(hash))blobs[hash]??={bytes:b.length,base64:b.toString('base64')};return b;};
+async function read(name){if(files[name])return blobs[files[name].sha256]?Buffer.from(blobs[files[name].sha256].base64,'base64'):parent.blob(files[name]);return remember(name,await readFile(join(root,name)));}
+const provenance=JSON.parse(await read('probe/source-provenance.json'));
+const row=provenance.files.find(r=>r.relativePath==='rhi/webgpu.js');assert.ok(row);assert.equal(resolve(row.path),resolve(provenance.sourceRoot,row.relativePath));
+const source=await readFile(row.path);assert.equal(sha(source),row.sha256);remember('renderer-source/rhi/webgpu.js',source);
+const result=await verifyStartupPriority(read);
+for(const name of ['stdout.log','stderr.log','probe/report.json','probe/source-tools__rocket-rhi-frame-gpu.mjs','probe/source-tools__helpers__compilation-timeline.mjs'])await read(name);
+const parents=[{archive:'../terrain-first-sun-full-rhi-20261112/capture.json.gz',sha256:parent.manifest.sha256,bytes:parent.manifest.bytes}];
+const archive={parents,blobs,cases:{startup:{files}}},bytes=gzipSync(JSON.stringify(archive),{level:9});
+await mkdir(out);await writeFile(join(out,'capture.json.gz'),bytes,{flag:'wx'});
+const manifest={parents,bytes:bytes.length,sha256:sha(bytes),result};await writeFile(join(out,'manifest.json'),JSON.stringify(manifest,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({bytes:manifest.bytes,sha256:manifest.sha256,imagesCompared:result.imagesCompared,priority:result.priority.mandatoryBeforeReflection}));

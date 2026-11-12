@@ -1,0 +1,923 @@
+{
+  "parents": [
+    {
+      "archive": "../terrain-first-sun-full-rhi-20261112/capture.json.gz",
+      "sha256": "8297f247ae6a88e444ff3b13cf7513f0a801b5c3a697ebf0684c8637fffc7af5",
+      "bytes": 17026548
+    }
+  ],
+  "bytes": 103281,
+  "sha256": "c4df366ff8c7f2ea777e7a3610fe57c04ac4197ec9941d004da2f35111fd2d04",
+  "result": {
+    "priority": {
+      "apiIntervals": 64,
+      "allResolved": true,
+      "mandatoryEndMs": 162660.0755,
+      "reflectionStartMs": 163260.6249,
+      "mandatoryBeforeReflection": true,
+      "overlaps": [],
+      "longestPipelines": [
+        {
+          "id": 45,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "specularMain"
+          ],
+          "moduleSha256": [
+            "8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42"
+          ],
+          "durationMs": 113365.42640000003
+        },
+        {
+          "id": 17,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "directMain"
+          ],
+          "moduleSha256": [
+            "2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd"
+          ],
+          "durationMs": 106549.8678
+        },
+        {
+          "id": 48,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "specularMain"
+          ],
+          "moduleSha256": [
+            "ffe2879acc1a0128192365856af3a151611fb3c800cdec717eae7f022740506b"
+          ],
+          "durationMs": 43099.73080000002
+        },
+        {
+          "id": 5,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "directMain"
+          ],
+          "moduleSha256": [
+            "93eaacb6de844f9f3eadb81987e63505ceb90541913eb3925ecc3bf34e915ab9"
+          ],
+          "durationMs": 16906.9248
+        },
+        {
+          "id": 14,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "atmosphereMain"
+          ],
+          "moduleSha256": [
+            "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5"
+          ],
+          "durationMs": 14764.584300000002
+        },
+        {
+          "id": 53,
+          "kind": "createComputePipelineAsync",
+          "labels": [
+            "qa-canonical-atmosphere",
+            "qa-canonical-atmosphere"
+          ],
+          "entryPoints": [
+            "atmosphereMain"
+          ],
+          "moduleSha256": [
+            "cf9eb242f8886b2c08705fc6dae2f75c5e42f1eb1e04c9fac6616f49058c0324"
+          ],
+          "durationMs": 8029.845099999977
+        },
+        {
+          "id": 20,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "directMain"
+          ],
+          "moduleSha256": [
+            "9c39ffbe5428210c9fd3905ca565dd3b65683b14fb9e480afab06d8d4755695c"
+          ],
+          "durationMs": 7870.0429
+        },
+        {
+          "id": 42,
+          "kind": "createComputePipelineAsync",
+          "labels": [],
+          "entryPoints": [
+            "specularMain"
+          ],
+          "moduleSha256": [
+            "b6d723532e7706c6b6bd3089d8ac780295d36d7c9cd8f4d947d7ce7c4cdb28fd"
+          ],
+          "durationMs": 6180.202799999999
+        }
+      ],
+      "scope": "Observed API invocation/completion ordering, not isolated driver compilation, cold-cache startup or game FPS"
+    },
+    "scene": {
+      "baseline": [
+        {
+          "name": "ground",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 6.619136,
+            "p95Ms": 7.667712,
+            "totalMs": 192.34815999999998
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 0.65536,
+              "p95Ms": 1.048576,
+              "totalMs": 19.98848000000001
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 1.441792,
+              "p95Ms": 1.769472,
+              "totalMs": 43.778047999999984
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.720896,
+              "p95Ms": 0.98304,
+              "totalMs": 21.954559999999997
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 3.473408,
+              "p95Ms": 3.866624,
+              "totalMs": 96.33791999999998
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.196608,
+              "p95Ms": 0.196608,
+              "totalMs": 5.5050240000000015
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.39321599999999995
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 2.818047999999999
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 1.158400000014808,
+            "p95Ms": 1.4073000000207685,
+            "totalMs": 33.157999999821186
+          }
+        },
+        {
+          "name": "horizon",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 11.403264,
+            "p95Ms": 16.252928,
+            "totalMs": 344.85043200000007
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 5.439488,
+              "p95Ms": 8.978432,
+              "totalMs": 165.93715200000005
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 3.473408,
+              "p95Ms": 4.25984,
+              "totalMs": 96.79667199999999
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.65536,
+              "p95Ms": 1.245184,
+              "totalMs": 20.38169600000001
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 1.6384,
+              "p95Ms": 3.670016,
+              "totalMs": 51.57683199999998
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.262144
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.196608,
+              "p95Ms": 0.458752,
+              "totalMs": 6.160384000000001
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.262144
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 2.5559040000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 1.3260000000009313,
+            "p95Ms": 1.5386000000289641,
+            "totalMs": 38.01900000002934
+          }
+        },
+        {
+          "name": "sky",
+          "gpu": {
+            "calls": 28,
+            "medianMs": 15.138816,
+            "p95Ms": 18.087936,
+            "totalMs": 434.176
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 28,
+              "medianMs": 0.917504,
+              "p95Ms": 2.359296,
+              "totalMs": 27.8528
+            },
+            "direct-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 12.976128,
+              "p95Ms": 14.221312,
+              "totalMs": 366.608384
+            },
+            "specular-tiled-light-transport": {
+              "calls": 28,
+              "medianMs": 0.589824,
+              "p95Ms": 1.245184,
+              "totalMs": 18.481152000000005
+            },
+            "pro-atmosphere": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.589824
+            },
+            "rigid-pro-surface": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 28,
+              "medianMs": 0.458752,
+              "p95Ms": 1.114112,
+              "totalMs": 15.007744000000002
+            },
+            "post-pass-0": {
+              "calls": 28,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.45875199999999994
+            },
+            "beginRenderPass": {
+              "calls": 28,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 2.8835840000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 28,
+            "medianMs": 1.340299999981653,
+            "p95Ms": 1.4815999999991618,
+            "totalMs": 37.760799999930896
+          }
+        }
+      ],
+      "states": [
+        {
+          "elevation": 10,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 28.246016,
+            "p95Ms": 33.030144,
+            "totalMs": 464.584704
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.376256,
+              "totalMs": 12.12416
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 3.211264,
+              "p95Ms": 6.160384,
+              "totalMs": 57.933823999999994
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.786432,
+              "totalMs": 11.730943999999997
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 22.544384,
+              "p95Ms": 26.54208,
+              "totalMs": 367.91910399999995
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 1.376256,
+              "totalMs": 12.386303999999999
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.131072,
+              "p95Ms": 0.131072,
+              "totalMs": 1.7039360000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.36099999997532,
+            "p95Ms": 1.70240000000922,
+            "totalMs": 22.75510000012582
+          }
+        },
+        {
+          "elevation": 10,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 23.26528,
+            "p95Ms": 29.556736,
+            "totalMs": 378.601472
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 5.57056,
+              "p95Ms": 9.961472,
+              "totalMs": 91.619328
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 3.801088,
+              "p95Ms": 5.308416,
+              "totalMs": 63.50438400000001
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.65536,
+              "totalMs": 10.48576
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 12.386304,
+              "p95Ms": 13.303808,
+              "totalMs": 199.22943999999998
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 1.376256,
+              "totalMs": 11.796479999999999
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5728640000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.332799999974668,
+            "p95Ms": 1.8341999999829568,
+            "totalMs": 21.92279999994207
+          }
+        },
+        {
+          "elevation": 10,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 5.57056,
+            "p95Ms": 10.551296,
+            "totalMs": 93.847552
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.917504,
+              "p95Ms": 1.6384,
+              "totalMs": 15.400959999999996
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 2.94912,
+              "p95Ms": 6.22592,
+              "totalMs": 52.559872000000006
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 1.245184,
+              "totalMs": 10.223616
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.065536,
+              "totalMs": 0.7864320000000001
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.96608,
+              "totalMs": 12.77952
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5728640000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.1405000000377186,
+            "p95Ms": 1.7877999999909662,
+            "totalMs": 18.758300000044983
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 2.883584,
+            "p95Ms": 3.211264,
+            "totalMs": 46.399487999999984
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.048576,
+              "totalMs": 11.14112
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.393216,
+              "p95Ms": 0.458752,
+              "totalMs": 6.684671999999998
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 0.786432,
+              "totalMs": 11.796479999999997
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.196608,
+              "p95Ms": 0.262144,
+              "totalMs": 3.538944
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 0.720896,
+              "totalMs": 10.944512
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.135100000014063,
+            "p95Ms": 1.6098000000347383,
+            "totalMs": 19.161600000050385
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 97.32096,
+            "p95Ms": 105.250816,
+            "totalMs": 1558.577152
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 5.701632,
+              "p95Ms": 10.15808,
+              "totalMs": 114.03264
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 32.374784,
+              "p95Ms": 34.471936,
+              "totalMs": 518.5208319999999
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.441792,
+              "totalMs": 14.548992
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 55.181312,
+              "p95Ms": 64.159744,
+              "totalMs": 893.8455040000001
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.065536
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 1.376256,
+              "totalMs": 15.269888
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5728640000000003
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.4648000000161119,
+            "p95Ms": 1.6964000000152737,
+            "totalMs": 23.53940000012517
+          }
+        },
+        {
+          "elevation": 0,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 35.38944,
+            "p95Ms": 39.190528,
+            "totalMs": 566.493184
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.917504,
+              "p95Ms": 2.424832,
+              "totalMs": 16.842751999999997
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 32.44032,
+              "p95Ms": 34.930688,
+              "totalMs": 519.110656
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 1.31072,
+              "totalMs": 11.534336000000001
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.065536,
+              "totalMs": 0.65536
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 2.228224,
+              "totalMs": 16.252928
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.357799999997951,
+            "p95Ms": 1.636899999983143,
+            "totalMs": 22.165000000037253
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "ground",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 2.883584,
+            "p95Ms": 6.88128,
+            "totalMs": 50.72486399999999
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.376256,
+              "totalMs": 11.14112
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.393216,
+              "p95Ms": 1.048576,
+              "totalMs": 7.405567999999997
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.720896,
+              "p95Ms": 2.162688,
+              "totalMs": 13.107199999999999
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.196608,
+              "p95Ms": 0.262144,
+              "totalMs": 3.6044799999999997
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0,
+              "totalMs": 0
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.96608,
+              "totalMs": 12.582912
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.32767999999999997
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.4417920000000002
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.041899999952875,
+            "p95Ms": 1.6379999999771826,
+            "totalMs": 17.711000000068452
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "horizon",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 15.007744,
+            "p95Ms": 23.724032,
+            "totalMs": 251.06841599999998
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 5.24288,
+              "p95Ms": 8.716288,
+              "totalMs": 91.488256
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 7.340032,
+              "p95Ms": 12.12416,
+              "totalMs": 127.59859200000001
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.96608,
+              "totalMs": 13.762559999999997
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.131072,
+              "p95Ms": 0.589824,
+              "totalMs": 3.2768000000000006
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.376256,
+              "totalMs": 11.927552
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.45875199999999994
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.245184
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.3354999999864958,
+            "p95Ms": 1.51679999998305,
+            "totalMs": 21.312499999883585
+          }
+        },
+        {
+          "elevation": -5,
+          "name": "sky",
+          "gpu": {
+            "calls": 16,
+            "medianMs": 13.041664,
+            "p95Ms": 19.529728,
+            "totalMs": 215.875584
+          },
+          "passes": {
+            "pro-trace": {
+              "calls": 16,
+              "medianMs": 0.917504,
+              "p95Ms": 0.917504,
+              "totalMs": 14.286847999999996
+            },
+            "direct-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 10.616832,
+              "p95Ms": 15.138816,
+              "totalMs": 175.24326399999998
+            },
+            "specular-tiled-light-transport": {
+              "calls": 16,
+              "medianMs": 0.589824,
+              "p95Ms": 1.441792,
+              "totalMs": 10.878976000000002
+            },
+            "pro-atmosphere": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.065536,
+              "totalMs": 0.65536
+            },
+            "rigid-pro-surface": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.196608
+            },
+            "pro-output": {
+              "calls": 16,
+              "medianMs": 0.65536,
+              "p95Ms": 1.900544,
+              "totalMs": 12.45184
+            },
+            "post-pass-0": {
+              "calls": 16,
+              "medianMs": 0,
+              "p95Ms": 0.065536,
+              "totalMs": 0.131072
+            },
+            "beginRenderPass": {
+              "calls": 16,
+              "medianMs": 0.065536,
+              "p95Ms": 0.131072,
+              "totalMs": 1.5073280000000004
+            }
+          },
+          "cpuSubmit": {
+            "calls": 16,
+            "medianMs": 1.2740999999805354,
+            "p95Ms": 2.0309000000124797,
+            "totalMs": 21.438500000105705
+          }
+        }
+      ],
+      "limits": "Sequential frozen real-data RHI solar attribution at512x320. No candidate speedup, browser FPS, streaming, dynamic exposure or astronaut qualification."
+    },
+    "imagesCompared": 12,
+    "allImagesExact": true,
+    "sourceOnlyPriorityChange": true,
+    "scope": "Real API ordering and frozen display-image equivalence; not first-visible latency, cold-cache speedup, browser FPS or platform parity"
+  }
+}

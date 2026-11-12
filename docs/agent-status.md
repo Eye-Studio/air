@@ -9,18 +9,20 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-LIVE startuppriority candidate:session82732,parent10360/child24948 confirmedlive.
-Outputstartup-priority-candidate-solar-gpu-20261112; API_TIMING1, nootherGPUjob.
-Sourceisolatedstartup-priority-20261112=c458+ONLY4line RHI schedulingpatch.
-docs/startup-priority-protocol-2026-11-12.md; firstmissingSunflag19472 preGPUfail.
-ReviewCOMPLETE/noregressionfound. Pollsamehandle; nexttimeline+images acceptance.
+Startuppriority24948terminal0/348.566s;session82732closed/noGPUjob.
+64APIintervalsresolved/PostbeforeReflection/nooverlap;12displayimages exact.
+docs/startup-priority-result-2026-11-12.md;103281B/c4df366f. Direct/Specular>100s remain.
+MAIN narrowrelease b2c293a2c6c59a170d50e07f17c6cec6b2c267e7 pushed.
+Deploy43162984851 SUCCESS; independent trustedpublicrevision/6bundles/4UIassets PASS.
+Selectedcheckoutstartup-priority-20261112. No researchmerge/native/mobileclaim.
+Delivery closed; no duplicate deploy/Telegram. Long compilation/FPS gates OPEN.
 
 Terrain-firstSun10364terminal0/457.136s, session87222closed/noGPUjob.
 AllHDR/displayexact but4coststatesFAIL;horizon96.535->95.617ms (<10%gain).
 docs/terrain-first-sun-result-2026-11-12.md;raw17026548B/8297f247. OFF/no retry.
 Separate actualRHI startupchange:reflectionstart moved aftermandatory awaits.
-22lifecycle/order tests pass; runtime/startup/deployment NOTyetqualified.
-StartupAPI timeline/overlap measurement nowliveabove; no moreanyhit probes.
+22lifecycle/order tests pass; scheduling/image/delivery qualified above, not FPS.
+StartupAPI timeline terminal above; no more unchanged anyhit probes.
 
 Portablefullmix16520/20576terminal0:12305scalarrecords exact, but273rootrays now
 failPARENT,2184queries/0clear/273UNKNOWNstill. Compile58.917s; OFF/noFPSfix.
