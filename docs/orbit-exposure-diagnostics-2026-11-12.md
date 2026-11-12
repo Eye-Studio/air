@@ -49,5 +49,9 @@ not a full local build. Independent review found no startup TDZ, per-frame
 allocation, extra GPU poll/pass, exposure formula or image policy change.
 `selectedMeter` can retain a stale observation under fallback; `source` is the
 authority for whether GPU luminance was actually used. No star brightness boost.
-Deploy43186865024 was observed in progress; publication is not yet verified.
+Deploy43186865024 completed SUCCESS (build-push and deploy). Independent
+trusted HTTPS verification confirmed exact revision, six bundles and four UI
+assets. BuiltAt2026-11-12T08:57:39.040Z; app.854ba1c74b.js1884444B,
+character.3313d034e6.js1132567B. This verifies delivery, not GPU or appearance.
+Delivery CLOSED: do not repeat deploy, run polls or Telegram test messages.
 Original ordinary-Orbit image/adaptation issue remains OPEN.

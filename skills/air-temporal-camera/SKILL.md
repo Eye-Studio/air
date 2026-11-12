@@ -6,6 +6,9 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 # Air Temporal Camera
 
 Orbit exposure diagnosis: ../../docs/orbit-exposure-diagnostics-2026-11-12.md.
+Selected8c32928ef/deploy43186865024SUCCESS; trusted public exactrevision and
+6bundles/4UIassets verified. Diagnostic delivery CLOSED, star appearance OPEN.
+Do not redeploy or repeat fixed-exposure probes as ordinary autoISO acceptance.
 Production b2c already has dark-empty metering; root research meter is older.
 Existing scene diagnostics retain latest CPU decision/input/source and selected
 meter snapshot, not necessarily presented frame.14tests, no ordinaryOrbit image
