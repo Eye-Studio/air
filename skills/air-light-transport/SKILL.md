@@ -7,7 +7,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 Bounded atmosphere gather OFF: ../../docs/atmosphere-request-gather-2026-11-12.md.
 Exact retained Sun-call instrumentation, bounded64B records/overflow accounting.
-Source-only tests; no GPU/full-frame/HDR/performance acceptance or queue results.
+Full pipeline compiles; synthetic GPU257/17stored/240overflow PASS. No full-frame
+gather/HDR/performance acceptance or consumable queue results. Atomic overhead is
+not timing-neutral; recorded request identity lacks frame/view/call ordinal.
 
 Splitfield OFF: ../../docs/relief-split-2026-11-12.md. Samearithmeticmodules,
 radial->actor->parent->camera->compose, sharedpointfamily/distinctrolebuffers.

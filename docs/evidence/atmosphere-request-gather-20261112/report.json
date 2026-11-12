@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "errors": [],
+  "mode": "bounded-request-gather",
+  "adapter": {
+    "subgroupMatrixConfigs": []
+  },
+  "scope": "Actual shader pipeline compilation only; no dispatch/image/performance acceptance",
+  "pipelineWallMs": 12914.202,
+  "gatherControl": {
+    "admitted": 257,
+    "stored": 17,
+    "overflow": 240,
+    "uniqueIdentities": 17
+  }
+}

@@ -3,8 +3,9 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
-OFF bounded Sun-request gather added; docs/atmosphere-request-gather-2026-11-12.md.
-Source/tests only; next compile+dispatch accounting, NOT runtime activation.
+OFF Sun gather: docs/atmosphere-request-gather-2026-11-12.md. Full pipeline compiles;
+synthetic GPU257requests/17stored/240overflow PASS,8Node tests. No fullscene/HDR.
+NEXT full atmosphere gather accounting and HDR, NOT runtime activation.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
 NEXT bounded actualatmospheregather/accounting +UNKNOWNfallback and fullcost.

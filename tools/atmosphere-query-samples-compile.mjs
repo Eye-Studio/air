@@ -6,22 +6,57 @@ import vm from 'node:vm';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {buildAtmosphereQuerySamples} from './helpers/atmosphere-query-samples.mjs';
+import {buildAtmosphereRequestGather} from './helpers/atmosphere-request-gather.mjs';
 
 async function run(dawn,input,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'?v:JSON.stringify(v,null,2),{flag:'wx'});
   const window={};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
-  const source=await readFile(input,'utf8'),built=buildAtmosphereQuerySamples(source,{selector:window.EngineWgslModuleSelector});await save('samples.wgsl',built.source);
+  const gather=process.env.AIR_ATMOSPHERE_REQUEST_GATHER==='1';
+  const source=await readFile(input,'utf8'),built=(gather?buildAtmosphereRequestGather:buildAtmosphereQuerySamples)(source,{selector:window.EngineWgslModuleSelector});await save('samples.wgsl',built.source);
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     assert.ok(adapter.limits.maxStorageTexturesPerShaderStage>=8);
-    const device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}}),report={passed:false,errors:[],scope:'Actual sample shader pipeline compilation only; no dispatch/image/performance acceptance'};
+    const device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}}),report={passed:false,errors:[],mode:gather?'bounded-request-gather':'sample-records',adapter:{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description},scope:'Actual atmosphere pipeline compilation; gather mode also runs synthetic overflow control. No scene dispatch/image/performance acceptance'};
     let closing=false;const lost=device.lost.then(i=>{if(!closing)report.errors.push(i.message);});device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
     device.pushErrorScope('validation');let scope=true;
     try{
       const module=device.createShaderModule({code:built.source}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
       await save('diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));
       const begin=performance.now();await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'atmosphereMain'}});report.pipelineWallMs=performance.now()-begin;
+      if(gather){
+        // Exercise the exact gather declarations on GPU, independently of the expensive scene.
+        const declarations=built.source.slice(built.source.indexOf('struct QaRequestGatherRecord'))
+          .replace('/* QA_REQUEST_GATHER_END */','');
+        const code=declarations+`
+@compute @workgroup_size(64) fn gatherControl(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x >= 257u) { return; }
+  qaRequestGatherPixel = vec2u(id.x, 7u);
+  qaRequestGatherPublish(vec3f(f32(id.x), 2.0, 3.0), vec3f(0.0, 1.0, 0.0), id.x % 12u);
+}`;
+        const probe=await device.createComputePipelineAsync({layout:'auto',compute:{module:device.createShaderModule({code}),entryPoint:'gatherControl'}});
+        const control=device.createBuffer({size:8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+        const records=device.createBuffer({size:17*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+        const read=device.createBuffer({size:8+17*64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+        try{
+          const empty=probe.getBindGroupLayout(0),empty1=probe.getBindGroupLayout(1);
+          const group=device.createBindGroup({layout:probe.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:control}},{binding:1,resource:{buffer:records}}]});
+          const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(probe);
+          pass.setBindGroup(0,device.createBindGroup({layout:empty,entries:[]}));pass.setBindGroup(1,device.createBindGroup({layout:empty1,entries:[]}));
+          pass.setBindGroup(2,group);pass.dispatchWorkgroups(5);pass.end();
+          encoder.copyBufferToBuffer(control,0,read,0,8);encoder.copyBufferToBuffer(records,0,read,8,17*64);
+          device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
+          const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();await save('gather-control.bin',bytes);
+          assert.equal(bytes.readUInt32LE(0),257);assert.equal(bytes.readUInt32LE(4),240);
+          const identities=new Set();
+          for(let slot=0;slot<17;slot++){
+            const at=8+slot*64,id=bytes.readUInt32LE(at+32);assert.ok(id<257&&!identities.has(id));identities.add(id);
+            assert.equal(bytes.readUInt32LE(at+36),7);assert.equal(bytes.readUInt32LE(at+40),id%12);
+            assert.equal(bytes.readUInt32LE(at+44),0x41514752);assert.equal(bytes.readFloatLE(at),id);
+          }
+          report.gatherControl={admitted:257,stored:17,overflow:240,uniqueIdentities:identities.size};
+        }finally{read.destroy();records.destroy();control.destroy();}
+      }
       const error=await device.popErrorScope();scope=false;assert.equal(error,null);assert.deepEqual(report.errors,[]);report.passed=true;
     }finally{if(scope){scope=false;report.validationError=(await device.popErrorScope())?.message??null;}closing=true;device.destroy();await lost;await save('report.json',report);}
   });
