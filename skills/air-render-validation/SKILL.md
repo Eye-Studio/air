@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Rejected finite-angle pass attribution: docs/finite-angle-pass-attribution-2026-11-12.md.
+Actual measured atmosphere3.145728->5.111808ms ground,53.08416->58.392576ms
+Sun0horizon; all3AB/BApairdeltaspositive. Primary/direct/spec median deltas0
+are not per-frameidentity. Optional exposurepass sparse=>nulldelta, notzero.
+4testsPASS. No summedmedians/hardwarecause/warmgate attribution orGPUrerun.
+
 Finite-angle consumer REJECTED: docs/finite-angles-rhi-result-2026-11-12.md.
 RTX29344exit0/418.21s;1atmospherepipeline;144display/144rawHDR exact.
 12comparablestates,5costFAIL;ground+31.25%,Sun0horizon+6.25%. CAS254f0f7b.../
