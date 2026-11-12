@@ -1,5 +1,28 @@
 # Exact Scalar Query Stage (OFF)
 
+## Actual Result Consumption
+
+28280 terminal0/395.913s, RTX3060Ti/D3D12,512x320mono horizon:174572gathered,
+174572resolve attempts,0fallbacks,0overflow. All640header counters independently
+read back. Full RGBA16F HDR BYTEEXACT; maxerror0. This is actual cached result
+consumption, not just duplicate queries compared while original inline Sun calls
+remain active. Gather Sun calls omitted; resolve used all results in this capture.
+
+Tile312 full sparse buffer retains300current valid slots; readiness/identity/slot
+mapping and finite outputs checked independently. Immutable raw source/HDR/header/
+records/owner/report: docs/evidence/atmosphere-fixed-consumer-full-20261112.
+Offline evidence test verifies all640packed counters,300sparse rows and HDRhashes.
+Only horizon case, original scalar1024limit semantics, no positivehit/consumer
+negative controls or all-state/backend acceptance. Counterexample/fallback paths
+are source-only; prior validator negatives do NOT qualify this new consumer.
+
+This run is NOT a fullcost speed gate.640*3passes, double atmosphere integration,
+scratch output and diagnostics remain; report normal frame medians are not a paired
+measurement of this one-shot candidate. Resolve58.9s auto preparation remains a
+startup FAIL. Candidate OFF; no production/native activation or speed claim.
+Next horizon-only fast resolve +canonical flagged-pixel repair is being examined
+to remove inline solver expansion; not yet implemented/compiled/qualified here.
+
 ## Fixed-Slot Consumer Full-RHI Wiring
 
 AIR_ATMOSPHERE_FIXED_SLOTS=1 requires tiled gather and excludes scalar comparison.

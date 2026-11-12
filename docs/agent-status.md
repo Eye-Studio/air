@@ -3,11 +3,12 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
-Fixedconsumer fullRHI LIVEsession12241,parent25232/child28280, output
-.air-agents/atmosphere-fixed-consumer-full-20261112. Trustedpriorflags+FIXED_SLOTS1,
-SCALAR_QUERIES unset. Throwaway gather->query->finalresolve(originalfxTemp).
-Packedword12attempts/fallbacks;count==attempts/zero fallback+fullHDR required.
-Preflight27440terminal0/90s BUTresolve59s unacceptable. NoGPUoverlap orpromotion.
+Fixedconsumer28280 TERMINAL0/395.913s:174572requests/174572used/0fallbacks,
+0overflow,HDRBYTEEXACT.300sparsevalidrows/all640headers independently checked.
+Rawdocs/evidence/atmosphere-fixed-consumer-full-20261112;offline test PASS.
+NOpairedfullcost/consumernegative/all-state acceptance. Resolve59s startupFAIL.
+No liveGPUjobs. Popper source-only horizonfast/wholepixelcanonicalrepair candidate
+in disjoint newfiles; don'tclaim ready until source/dependency/GPU gates pass.
 Validatornegative13564terminal0/710ms:15variants/noerrors/30freed;rawtracked.
 NewOFFfixed-slot gather/query/resolve factory source-tested,NOTGPUcompiled yet.
 No mapbinding;capacityscan+tile/epoch/ordinal guards, exactraymatch or fallback.

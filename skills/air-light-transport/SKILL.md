@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Fixed-slot full consumer OFF qualification: docs/atmosphere-scalar-query-stage-2026-11-12.md.
+RTX512x320horizon174572gathered/174572used/0fallback/0overflow,BYTEEXACTHDR.
+Raw640headers+300sparserows test tracked. Real cachedresults consumed, but
+resolve59s startupFAIL; no paired fullcost/allstate/consumernegative or activation.
+
 OFF fixed-slot consumer candidate: tools/helpers/atmosphere-fixed-slot-stages.mjs,
 source tests ONLY. Query capacityscan (holes), rawray/epoch/pixel/sample/ordinal
 match or canonicalfallback. Headerword12 nowatomicfallback count, notreserved0.
