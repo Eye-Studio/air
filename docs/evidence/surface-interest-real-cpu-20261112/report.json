@@ -1,0 +1,4821 @@
+{
+  "schema": 1,
+  "passed": true,
+  "origin": "https://192.168.2.80:4173",
+  "order": [
+    "A",
+    "B",
+    "B",
+    "A",
+    "A",
+    "B"
+  ],
+  "cohorts": [
+    {
+      "index": 0,
+      "role": "baseline",
+      "callbackCount": 60,
+      "refreshFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "queryStats": {
+        "calls": 60,
+        "samples": 7800,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 16
+      },
+      "fieldSamples": 7800,
+      "cpuWallMs": 6.679399999999987,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": true,
+          "sourceFrame": 1,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269553557,
+            "lon": 0.0010746842312983063,
+            "distance": 343.08905611839145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": true,
+          "sourceFrame": 2,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955323,
+            "lon": 0.0010747330783260622,
+            "distance": 343.08905620500445,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": true,
+          "sourceFrame": 3,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269552903,
+            "lon": 0.001074781925467505,
+            "distance": 343.08905629068613,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": true,
+          "sourceFrame": 4,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955257,
+            "lon": 0.001074830772495261,
+            "distance": 343.08905637729913,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": true,
+          "sourceFrame": 5,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955224,
+            "lon": 0.001074879619523017,
+            "distance": 343.08905646391213,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": true,
+          "sourceFrame": 7,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551585,
+            "lon": 0.0010749773136922158,
+            "distance": 343.0890566362068,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": true,
+          "sourceFrame": 8,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551255,
+            "lon": 0.0010750261607199718,
+            "distance": 343.0890567228198,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": true,
+          "sourceFrame": 9,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550924,
+            "lon": 0.0010750750078614146,
+            "distance": 343.0890568085015,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": true,
+          "sourceFrame": 10,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550594,
+            "lon": 0.0010751238548891706,
+            "distance": 343.0890568951145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": true,
+          "sourceFrame": 11,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550263,
+            "lon": 0.0010751727019169266,
+            "distance": 343.0890569817275,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": true,
+          "sourceFrame": 13,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549603,
+            "lon": 0.0010752703960861254,
+            "distance": 343.08905715402216,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": true,
+          "sourceFrame": 14,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549276,
+            "lon": 0.0010753192431138814,
+            "distance": 343.08905724063516,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": true,
+          "sourceFrame": 15,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548945,
+            "lon": 0.0010753680902553242,
+            "distance": 343.08905732631683,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": true,
+          "sourceFrame": 16,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548615,
+            "lon": 0.0010754169372830802,
+            "distance": 343.0890574119985,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": true,
+          "sourceFrame": 17,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548285,
+            "lon": 0.0010754657843108362,
+            "distance": 343.0890574986115,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": true,
+          "sourceFrame": 19,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954763,
+            "lon": 0.001075563478480035,
+            "distance": 343.0890576718375,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": true,
+          "sourceFrame": 20,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547297,
+            "lon": 0.001075612325507791,
+            "distance": 343.08905775938183,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": true,
+          "sourceFrame": 21,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546967,
+            "lon": 0.001075661172535547,
+            "distance": 343.08905784599483,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": true,
+          "sourceFrame": 22,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546636,
+            "lon": 0.0010757100196769898,
+            "distance": 343.08905793260783,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": true,
+          "sourceFrame": 23,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546306,
+            "lon": 0.0010757588667047457,
+            "distance": 343.0890580182895,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": true,
+          "sourceFrame": 25,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954565,
+            "lon": 0.0010758565608739445,
+            "distance": 343.0890581915155,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": true,
+          "sourceFrame": 26,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269545318,
+            "lon": 0.0010759054079017005,
+            "distance": 343.0890582771972,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": true,
+          "sourceFrame": 27,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544988,
+            "lon": 0.0010759542549294565,
+            "distance": 343.0890583638102,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": true,
+          "sourceFrame": 28,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544657,
+            "lon": 0.0010760031020708993,
+            "distance": 343.08905844949186,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": true,
+          "sourceFrame": 29,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544334,
+            "lon": 0.0010760519490986553,
+            "distance": 343.08905853517354,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": true,
+          "sourceFrame": 31,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543666,
+            "lon": 0.0010761496431541673,
+            "distance": 343.0890587102622,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": true,
+          "sourceFrame": 32,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954334,
+            "lon": 0.00107619849029561,
+            "distance": 343.0890587968752,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": true,
+          "sourceFrame": 33,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543,
+            "lon": 0.001076247337323366,
+            "distance": 343.08905888255686,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": true,
+          "sourceFrame": 34,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542682,
+            "lon": 0.001076296184351122,
+            "distance": 343.08905896916986,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": true,
+          "sourceFrame": 35,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542348,
+            "lon": 0.0010763450314925649,
+            "distance": 343.08905905485153,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": true,
+          "sourceFrame": 37,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954169,
+            "lon": 0.0010764427255480769,
+            "distance": 343.0890592271462,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": true,
+          "sourceFrame": 38,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954136,
+            "lon": 0.0010764915726895197,
+            "distance": 343.08905931469053,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": true,
+          "sourceFrame": 39,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269541026,
+            "lon": 0.0010765404197172757,
+            "distance": 343.08905940130353,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": true,
+          "sourceFrame": 40,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540696,
+            "lon": 0.0010765892667450316,
+            "distance": 343.08905948791653,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": true,
+          "sourceFrame": 41,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954037,
+            "lon": 0.0010766381138864745,
+            "distance": 343.08905957452953,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": true,
+          "sourceFrame": 43,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539705,
+            "lon": 0.0010767358079419864,
+            "distance": 343.0890597468242,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": true,
+          "sourceFrame": 44,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539385,
+            "lon": 0.0010767846549697424,
+            "distance": 343.0890598325059,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": true,
+          "sourceFrame": 45,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953905,
+            "lon": 0.0010768335021111852,
+            "distance": 343.0890599209815,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": true,
+          "sourceFrame": 46,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538714,
+            "lon": 0.0010768823491389412,
+            "distance": 343.0890600066632,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": true,
+          "sourceFrame": 47,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538383,
+            "lon": 0.0010769311961666972,
+            "distance": 343.0890600942075,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": true,
+          "sourceFrame": 49,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537722,
+            "lon": 0.001077028890335896,
+            "distance": 343.0890602665022,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": true,
+          "sourceFrame": 50,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.0008992695374,
+            "lon": 0.001077077737363652,
+            "distance": 343.0890603531152,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": true,
+          "sourceFrame": 51,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537065,
+            "lon": 0.0010771265845050948,
+            "distance": 343.0890604397282,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": true,
+          "sourceFrame": 52,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536735,
+            "lon": 0.0010771754315328508,
+            "distance": 343.0890605263412,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": true,
+          "sourceFrame": 53,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536404,
+            "lon": 0.0010772242785606068,
+            "distance": 343.0890606120229,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": true,
+          "sourceFrame": 55,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535743,
+            "lon": 0.0010773219727298056,
+            "distance": 343.0890607852489,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": true,
+          "sourceFrame": 56,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535417,
+            "lon": 0.0010773708197575615,
+            "distance": 343.08906087093055,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": true,
+          "sourceFrame": 57,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535083,
+            "lon": 0.0010774196668990044,
+            "distance": 343.0890609584749,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": true,
+          "sourceFrame": 58,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534752,
+            "lon": 0.0010774685139267604,
+            "distance": 343.0890610450879,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": true,
+          "sourceFrame": 59,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534422,
+            "lon": 0.0010775173609545163,
+            "distance": 343.0890611317009,
+            "target": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "role": "sampled",
+      "callbackCount": 10,
+      "refreshFrames": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54
+      ],
+      "queryStats": {
+        "calls": 10,
+        "samples": 1300,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 10
+      },
+      "fieldSamples": 1300,
+      "cpuWallMs": 1.7757000000001426,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 16.666666666666668,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 33.333333333333336,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 66.66666666666667,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 83.33333333333333,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 16.66666666666667,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 66.66666666666666,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 83.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 16.666666666666657,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "role": "sampled",
+      "callbackCount": 10,
+      "refreshFrames": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54
+      ],
+      "queryStats": {
+        "calls": 10,
+        "samples": 1300,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 10
+      },
+      "fieldSamples": 1300,
+      "cpuWallMs": 1.674800000000232,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 16.666666666666668,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 33.333333333333336,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 66.66666666666667,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 83.33333333333333,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 16.66666666666667,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 66.66666666666666,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 83.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 16.666666666666657,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "role": "baseline",
+      "callbackCount": 60,
+      "refreshFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "queryStats": {
+        "calls": 60,
+        "samples": 7800,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 16
+      },
+      "fieldSamples": 7800,
+      "cpuWallMs": 7.264999999999873,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": true,
+          "sourceFrame": 1,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269553557,
+            "lon": 0.0010746842312983063,
+            "distance": 343.08905611839145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": true,
+          "sourceFrame": 2,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955323,
+            "lon": 0.0010747330783260622,
+            "distance": 343.08905620500445,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": true,
+          "sourceFrame": 3,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269552903,
+            "lon": 0.001074781925467505,
+            "distance": 343.08905629068613,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": true,
+          "sourceFrame": 4,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955257,
+            "lon": 0.001074830772495261,
+            "distance": 343.08905637729913,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": true,
+          "sourceFrame": 5,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955224,
+            "lon": 0.001074879619523017,
+            "distance": 343.08905646391213,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": true,
+          "sourceFrame": 7,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551585,
+            "lon": 0.0010749773136922158,
+            "distance": 343.0890566362068,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": true,
+          "sourceFrame": 8,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551255,
+            "lon": 0.0010750261607199718,
+            "distance": 343.0890567228198,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": true,
+          "sourceFrame": 9,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550924,
+            "lon": 0.0010750750078614146,
+            "distance": 343.0890568085015,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": true,
+          "sourceFrame": 10,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550594,
+            "lon": 0.0010751238548891706,
+            "distance": 343.0890568951145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": true,
+          "sourceFrame": 11,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550263,
+            "lon": 0.0010751727019169266,
+            "distance": 343.0890569817275,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": true,
+          "sourceFrame": 13,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549603,
+            "lon": 0.0010752703960861254,
+            "distance": 343.08905715402216,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": true,
+          "sourceFrame": 14,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549276,
+            "lon": 0.0010753192431138814,
+            "distance": 343.08905724063516,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": true,
+          "sourceFrame": 15,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548945,
+            "lon": 0.0010753680902553242,
+            "distance": 343.08905732631683,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": true,
+          "sourceFrame": 16,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548615,
+            "lon": 0.0010754169372830802,
+            "distance": 343.0890574119985,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": true,
+          "sourceFrame": 17,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548285,
+            "lon": 0.0010754657843108362,
+            "distance": 343.0890574986115,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": true,
+          "sourceFrame": 19,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954763,
+            "lon": 0.001075563478480035,
+            "distance": 343.0890576718375,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": true,
+          "sourceFrame": 20,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547297,
+            "lon": 0.001075612325507791,
+            "distance": 343.08905775938183,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": true,
+          "sourceFrame": 21,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546967,
+            "lon": 0.001075661172535547,
+            "distance": 343.08905784599483,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": true,
+          "sourceFrame": 22,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546636,
+            "lon": 0.0010757100196769898,
+            "distance": 343.08905793260783,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": true,
+          "sourceFrame": 23,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546306,
+            "lon": 0.0010757588667047457,
+            "distance": 343.0890580182895,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": true,
+          "sourceFrame": 25,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954565,
+            "lon": 0.0010758565608739445,
+            "distance": 343.0890581915155,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": true,
+          "sourceFrame": 26,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269545318,
+            "lon": 0.0010759054079017005,
+            "distance": 343.0890582771972,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": true,
+          "sourceFrame": 27,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544988,
+            "lon": 0.0010759542549294565,
+            "distance": 343.0890583638102,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": true,
+          "sourceFrame": 28,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544657,
+            "lon": 0.0010760031020708993,
+            "distance": 343.08905844949186,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": true,
+          "sourceFrame": 29,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544334,
+            "lon": 0.0010760519490986553,
+            "distance": 343.08905853517354,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": true,
+          "sourceFrame": 31,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543666,
+            "lon": 0.0010761496431541673,
+            "distance": 343.0890587102622,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": true,
+          "sourceFrame": 32,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954334,
+            "lon": 0.00107619849029561,
+            "distance": 343.0890587968752,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": true,
+          "sourceFrame": 33,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543,
+            "lon": 0.001076247337323366,
+            "distance": 343.08905888255686,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": true,
+          "sourceFrame": 34,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542682,
+            "lon": 0.001076296184351122,
+            "distance": 343.08905896916986,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": true,
+          "sourceFrame": 35,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542348,
+            "lon": 0.0010763450314925649,
+            "distance": 343.08905905485153,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": true,
+          "sourceFrame": 37,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954169,
+            "lon": 0.0010764427255480769,
+            "distance": 343.0890592271462,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": true,
+          "sourceFrame": 38,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954136,
+            "lon": 0.0010764915726895197,
+            "distance": 343.08905931469053,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": true,
+          "sourceFrame": 39,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269541026,
+            "lon": 0.0010765404197172757,
+            "distance": 343.08905940130353,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": true,
+          "sourceFrame": 40,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540696,
+            "lon": 0.0010765892667450316,
+            "distance": 343.08905948791653,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": true,
+          "sourceFrame": 41,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954037,
+            "lon": 0.0010766381138864745,
+            "distance": 343.08905957452953,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": true,
+          "sourceFrame": 43,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539705,
+            "lon": 0.0010767358079419864,
+            "distance": 343.0890597468242,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": true,
+          "sourceFrame": 44,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539385,
+            "lon": 0.0010767846549697424,
+            "distance": 343.0890598325059,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": true,
+          "sourceFrame": 45,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953905,
+            "lon": 0.0010768335021111852,
+            "distance": 343.0890599209815,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": true,
+          "sourceFrame": 46,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538714,
+            "lon": 0.0010768823491389412,
+            "distance": 343.0890600066632,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": true,
+          "sourceFrame": 47,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538383,
+            "lon": 0.0010769311961666972,
+            "distance": 343.0890600942075,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": true,
+          "sourceFrame": 49,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537722,
+            "lon": 0.001077028890335896,
+            "distance": 343.0890602665022,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": true,
+          "sourceFrame": 50,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.0008992695374,
+            "lon": 0.001077077737363652,
+            "distance": 343.0890603531152,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": true,
+          "sourceFrame": 51,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537065,
+            "lon": 0.0010771265845050948,
+            "distance": 343.0890604397282,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": true,
+          "sourceFrame": 52,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536735,
+            "lon": 0.0010771754315328508,
+            "distance": 343.0890605263412,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": true,
+          "sourceFrame": 53,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536404,
+            "lon": 0.0010772242785606068,
+            "distance": 343.0890606120229,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": true,
+          "sourceFrame": 55,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535743,
+            "lon": 0.0010773219727298056,
+            "distance": 343.0890607852489,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": true,
+          "sourceFrame": 56,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535417,
+            "lon": 0.0010773708197575615,
+            "distance": 343.08906087093055,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": true,
+          "sourceFrame": 57,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535083,
+            "lon": 0.0010774196668990044,
+            "distance": 343.0890609584749,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": true,
+          "sourceFrame": 58,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534752,
+            "lon": 0.0010774685139267604,
+            "distance": 343.0890610450879,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": true,
+          "sourceFrame": 59,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534422,
+            "lon": 0.0010775173609545163,
+            "distance": 343.0890611317009,
+            "target": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "role": "baseline",
+      "callbackCount": 60,
+      "refreshFrames": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "queryStats": {
+        "calls": 60,
+        "samples": 7800,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 16
+      },
+      "fieldSamples": 7800,
+      "cpuWallMs": 6.110099999999875,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": true,
+          "sourceFrame": 1,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269553557,
+            "lon": 0.0010746842312983063,
+            "distance": 343.08905611839145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": true,
+          "sourceFrame": 2,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955323,
+            "lon": 0.0010747330783260622,
+            "distance": 343.08905620500445,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": true,
+          "sourceFrame": 3,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269552903,
+            "lon": 0.001074781925467505,
+            "distance": 343.08905629068613,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": true,
+          "sourceFrame": 4,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955257,
+            "lon": 0.001074830772495261,
+            "distance": 343.08905637729913,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": true,
+          "sourceFrame": 5,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955224,
+            "lon": 0.001074879619523017,
+            "distance": 343.08905646391213,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": true,
+          "sourceFrame": 7,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551585,
+            "lon": 0.0010749773136922158,
+            "distance": 343.0890566362068,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": true,
+          "sourceFrame": 8,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551255,
+            "lon": 0.0010750261607199718,
+            "distance": 343.0890567228198,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": true,
+          "sourceFrame": 9,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550924,
+            "lon": 0.0010750750078614146,
+            "distance": 343.0890568085015,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": true,
+          "sourceFrame": 10,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550594,
+            "lon": 0.0010751238548891706,
+            "distance": 343.0890568951145,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": true,
+          "sourceFrame": 11,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269550263,
+            "lon": 0.0010751727019169266,
+            "distance": 343.0890569817275,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": true,
+          "sourceFrame": 13,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549603,
+            "lon": 0.0010752703960861254,
+            "distance": 343.08905715402216,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": true,
+          "sourceFrame": 14,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549276,
+            "lon": 0.0010753192431138814,
+            "distance": 343.08905724063516,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": true,
+          "sourceFrame": 15,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548945,
+            "lon": 0.0010753680902553242,
+            "distance": 343.08905732631683,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": true,
+          "sourceFrame": 16,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548615,
+            "lon": 0.0010754169372830802,
+            "distance": 343.0890574119985,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": true,
+          "sourceFrame": 17,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269548285,
+            "lon": 0.0010754657843108362,
+            "distance": 343.0890574986115,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": true,
+          "sourceFrame": 19,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954763,
+            "lon": 0.001075563478480035,
+            "distance": 343.0890576718375,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": true,
+          "sourceFrame": 20,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547297,
+            "lon": 0.001075612325507791,
+            "distance": 343.08905775938183,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": true,
+          "sourceFrame": 21,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546967,
+            "lon": 0.001075661172535547,
+            "distance": 343.08905784599483,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": true,
+          "sourceFrame": 22,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546636,
+            "lon": 0.0010757100196769898,
+            "distance": 343.08905793260783,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": true,
+          "sourceFrame": 23,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269546306,
+            "lon": 0.0010757588667047457,
+            "distance": 343.0890580182895,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": true,
+          "sourceFrame": 25,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954565,
+            "lon": 0.0010758565608739445,
+            "distance": 343.0890581915155,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": true,
+          "sourceFrame": 26,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269545318,
+            "lon": 0.0010759054079017005,
+            "distance": 343.0890582771972,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": true,
+          "sourceFrame": 27,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544988,
+            "lon": 0.0010759542549294565,
+            "distance": 343.0890583638102,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": true,
+          "sourceFrame": 28,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544657,
+            "lon": 0.0010760031020708993,
+            "distance": 343.08905844949186,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": true,
+          "sourceFrame": 29,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269544334,
+            "lon": 0.0010760519490986553,
+            "distance": 343.08905853517354,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": true,
+          "sourceFrame": 31,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543666,
+            "lon": 0.0010761496431541673,
+            "distance": 343.0890587102622,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": true,
+          "sourceFrame": 32,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954334,
+            "lon": 0.00107619849029561,
+            "distance": 343.0890587968752,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": true,
+          "sourceFrame": 33,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543,
+            "lon": 0.001076247337323366,
+            "distance": 343.08905888255686,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": true,
+          "sourceFrame": 34,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542682,
+            "lon": 0.001076296184351122,
+            "distance": 343.08905896916986,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": true,
+          "sourceFrame": 35,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542348,
+            "lon": 0.0010763450314925649,
+            "distance": 343.08905905485153,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": true,
+          "sourceFrame": 37,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954169,
+            "lon": 0.0010764427255480769,
+            "distance": 343.0890592271462,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": true,
+          "sourceFrame": 38,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954136,
+            "lon": 0.0010764915726895197,
+            "distance": 343.08905931469053,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": true,
+          "sourceFrame": 39,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269541026,
+            "lon": 0.0010765404197172757,
+            "distance": 343.08905940130353,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": true,
+          "sourceFrame": 40,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540696,
+            "lon": 0.0010765892667450316,
+            "distance": 343.08905948791653,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": true,
+          "sourceFrame": 41,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954037,
+            "lon": 0.0010766381138864745,
+            "distance": 343.08905957452953,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": true,
+          "sourceFrame": 43,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539705,
+            "lon": 0.0010767358079419864,
+            "distance": 343.0890597468242,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": true,
+          "sourceFrame": 44,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269539385,
+            "lon": 0.0010767846549697424,
+            "distance": 343.0890598325059,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": true,
+          "sourceFrame": 45,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953905,
+            "lon": 0.0010768335021111852,
+            "distance": 343.0890599209815,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": true,
+          "sourceFrame": 46,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538714,
+            "lon": 0.0010768823491389412,
+            "distance": 343.0890600066632,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": true,
+          "sourceFrame": 47,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269538383,
+            "lon": 0.0010769311961666972,
+            "distance": 343.0890600942075,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": true,
+          "sourceFrame": 49,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537722,
+            "lon": 0.001077028890335896,
+            "distance": 343.0890602665022,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": true,
+          "sourceFrame": 50,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.0008992695374,
+            "lon": 0.001077077737363652,
+            "distance": 343.0890603531152,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": true,
+          "sourceFrame": 51,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269537065,
+            "lon": 0.0010771265845050948,
+            "distance": 343.0890604397282,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": true,
+          "sourceFrame": 52,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536735,
+            "lon": 0.0010771754315328508,
+            "distance": 343.0890605263412,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": true,
+          "sourceFrame": 53,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536404,
+            "lon": 0.0010772242785606068,
+            "distance": 343.0890606120229,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": true,
+          "sourceFrame": 55,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535743,
+            "lon": 0.0010773219727298056,
+            "distance": 343.0890607852489,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": true,
+          "sourceFrame": 56,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535417,
+            "lon": 0.0010773708197575615,
+            "distance": 343.08906087093055,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": true,
+          "sourceFrame": 57,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269535083,
+            "lon": 0.0010774196668990044,
+            "distance": 343.0890609584749,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": true,
+          "sourceFrame": 58,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534752,
+            "lon": 0.0010774685139267604,
+            "distance": 343.0890610450879,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": true,
+          "sourceFrame": 59,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269534422,
+            "lon": 0.0010775173609545163,
+            "distance": 343.0890611317009,
+            "target": "camera"
+          }
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "role": "sampled",
+      "callbackCount": 10,
+      "refreshFrames": [
+        0,
+        6,
+        12,
+        18,
+        24,
+        30,
+        36,
+        42,
+        48,
+        54
+      ],
+      "queryStats": {
+        "calls": 10,
+        "samples": 1300,
+        "memoHits": 0,
+        "unresolved": 0,
+        "resident": 10
+      },
+      "fieldSamples": 1300,
+      "cpuWallMs": 1.5644000000002052,
+      "requests": [
+        {
+          "index": 0,
+          "refresh": true,
+          "sourceFrame": 0,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 1,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 16.666666666666668,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 2,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 33.333333333333336,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 3,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 4,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 66.66666666666667,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 5,
+          "refresh": false,
+          "sourceFrame": 0,
+          "ageMs": 83.33333333333333,
+          "result": {
+            "lat": 23.00089926955389,
+            "lon": 0.0010746353842705503,
+            "distance": 343.08905603177845,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 6,
+          "refresh": true,
+          "sourceFrame": 6,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 7,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 16.66666666666667,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 8,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 9,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 10,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 66.66666666666666,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 11,
+          "refresh": false,
+          "sourceFrame": 6,
+          "ageMs": 83.33333333333334,
+          "result": {
+            "lat": 23.000899269551915,
+            "lon": 0.0010749284666644598,
+            "distance": 343.0890565495938,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 12,
+          "refresh": true,
+          "sourceFrame": 12,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 13,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 16.666666666666657,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 14,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 33.33333333333334,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 15,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 16,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 17,
+          "refresh": false,
+          "sourceFrame": 12,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269549933,
+            "lon": 0.0010752215490583694,
+            "distance": 343.0890570683405,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 18,
+          "refresh": true,
+          "sourceFrame": 18,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 19,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 20,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 21,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 22,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 23,
+          "refresh": false,
+          "sourceFrame": 18,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.000899269547958,
+            "lon": 0.0010755146313385922,
+            "distance": 343.0890575852245,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 24,
+          "refresh": true,
+          "sourceFrame": 24,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 25,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 16.666666666666686,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 26,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 33.333333333333314,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 27,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 28,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 66.66666666666669,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 29,
+          "refresh": false,
+          "sourceFrame": 24,
+          "ageMs": 83.33333333333331,
+          "result": {
+            "lat": 23.00089926954598,
+            "lon": 0.0010758077137325017,
+            "distance": 343.0890581049025,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 30,
+          "refresh": true,
+          "sourceFrame": 30,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 31,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 32,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 33,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 34,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 35,
+          "refresh": false,
+          "sourceFrame": 30,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269543996,
+            "lon": 0.0010761007961264113,
+            "distance": 343.08905862271786,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 36,
+          "refresh": true,
+          "sourceFrame": 36,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 37,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 38,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 39,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 40,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 41,
+          "refresh": false,
+          "sourceFrame": 36,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269542018,
+            "lon": 0.0010763938785203209,
+            "distance": 343.08905914239585,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 42,
+          "refresh": true,
+          "sourceFrame": 42,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 43,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 44,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 45,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 46,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 47,
+          "refresh": false,
+          "sourceFrame": 42,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269540035,
+            "lon": 0.0010766869609142304,
+            "distance": 343.0890596602112,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 48,
+          "refresh": true,
+          "sourceFrame": 48,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 49,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 50,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 51,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 52,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 53,
+          "refresh": false,
+          "sourceFrame": 48,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.00089926953806,
+            "lon": 0.00107698004330814,
+            "distance": 343.0890601789579,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 54,
+          "refresh": true,
+          "sourceFrame": 54,
+          "ageMs": 0,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 55,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 16.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 56,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 33.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 57,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 50,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 58,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 66.66666666666663,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        },
+        {
+          "index": 59,
+          "refresh": false,
+          "sourceFrame": 54,
+          "ageMs": 83.33333333333337,
+          "result": {
+            "lat": 23.000899269536074,
+            "lon": 0.0010772731257020496,
+            "distance": 343.0890606986359,
+            "target": "camera"
+          }
+        }
+      ]
+    }
+  ],
+  "scope": "Real v4 CPU IO-center-interest control; virtual 60Hz moving requests, NOT browser FPS, rendering, physics or GPU evidence",
+  "setupMs": 3382.3098,
+  "packet": {
+    "bytes": 12886552,
+    "sha256": "77496b4408c059158c80ce6f82631562203888cc6d8d82dfc859688df1a1f945",
+    "version": 4
+  },
+  "settings": {
+    "requests": 60,
+    "virtualHz": 60,
+    "intervalMs": 100,
+    "eastMetresPerFrame": 0.005,
+    "cameraWorld": [
+      110,
+      -3881425.8750131126,
+      5864813.161777435
+    ],
+    "forward": {
+      "x": -0.6127277828417665,
+      "y": -0.6677714834312982,
+      "z": 0.4226652458503966
+    },
+    "east": [
+      1,
+      0,
+      0
+    ],
+    "body": {
+      "id": "world",
+      "kind": "sphere",
+      "center": {
+        "x": 0,
+        "y": -6371000,
+        "z": 0
+      },
+      "radius": 6371000,
+      "mass": 5.9722e+24,
+      "g": 9.820302293385645,
+      "gravitySource": true,
+      "textures": {
+        "day": "assets/earth_bmng_august_16384.jpg",
+        "night": "assets/earth_black_marble_8192.jpg"
+      },
+      "atmosphere": {
+        "thickness": 100000,
+        "scaleHeight": 8500
+      },
+      "acoustics": {
+        "surfacePressurePa": 101325,
+        "scaleHeightM": 8500,
+        "topHeightM": 100000
+      },
+      "clouds": {
+        "bottom": 1800,
+        "top": 12000
+      },
+      "spawn": {
+        "latDeg": 23,
+        "lonDeg": 0
+      }
+    },
+    "nearGround": {
+      "clearance": 1.7,
+      "surfaceWorld": [
+        110,
+        -3881426.539256031,
+        5864811.596919184
+      ],
+      "originalCameraWorld": [
+        110,
+        -3881401.141732679,
+        5864871.429734658
+      ],
+      "scope": "Authored near-ground QA camera; not captured browser state or ordinary FPS acceptance."
+    },
+    "cameraResidency": {
+      "interest": {
+        "lat": 23.00089926955389,
+        "lon": 0.0010746353842705503,
+        "distance": 343.08905603177845,
+        "target": "camera"
+      },
+      "metresPerPixel": 0.7507298228459524,
+      "initialState": "loading",
+      "status": {
+        "residentKey": "actor|terrain/16/2880/1071",
+        "desiredKey": "actor|terrain/16/2880/1071",
+        "loadingKey": null,
+        "readyKey": null,
+        "generation": 1,
+        "error": null,
+        "disposed": false,
+        "preparingKey": null,
+        "preparedKey": null,
+        "preparationStage": "idle",
+        "cleanupError": null,
+        "primaryPointActive": true,
+        "cameraPointActive": true,
+        "cameraPointCenter": [
+          0.03138888888884139,
+          23.031111111111112
+        ]
+      },
+      "requests": [
+        {
+          "path": "/assets/world/terrain/global/tiles-60s/manifest.json",
+          "status": 200,
+          "bytes": 433973,
+          "sha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"
+        },
+        {
+          "path": "/assets/world/terrain/global/tiles-60s/35/12.airtile",
+          "status": 200,
+          "bytes": 364848,
+          "sha256": "fcaa961fc098df493cf8bb4805348d1a5d6c3b940d60cad11a58728ff3ee0638"
+        },
+        {
+          "path": "/assets/world/terrain/global/tiles-60s/36/12.airtile",
+          "status": 200,
+          "bytes": 364848,
+          "sha256": "30ae7baf6b965aee5a16f5828f63d41b09716e922f774a2753f9a5743c912a7a"
+        },
+        {
+          "path": "/assets/world/terrain/global/tiles-60s/35/13.airtile",
+          "status": 200,
+          "bytes": 364848,
+          "sha256": "7ad620243b07a04bf308da699c54a2874891b32616fa6bd9d6477fea111c8c4c"
+        },
+        {
+          "path": "/assets/world/terrain/global/tiles-60s/36/13.airtile",
+          "status": 200,
+          "bytes": 364848,
+          "sha256": "63241ad5e06b0549f3f0a94f819b71fe6e8aa51eee6de9889ab48a56fe2fd970"
+        },
+        {
+          "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.json",
+          "status": 200,
+          "bytes": 2991,
+          "sha256": "023ce91d1db5181c1dc9bba9265c4cb512c4ea27443b0ec51f350331440ac4e8"
+        },
+        {
+          "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.bin",
+          "status": 200,
+          "bytes": 1052676,
+          "sha256": "f29df164e2ce684ae500a62f441ab893cf1e9798ce10c67fbc5363bf34d64e3a"
+        }
+      ],
+      "actorKey": "terrain/16/2880/1072",
+      "scope": "Actual CPU camera demand/load/composition; capture transaction is not a GPU upload or browser-state observation."
+    },
+    "reuseMeaning": "Unrefreshed values are IO hints less than 100ms old, NOT exact current intersections"
+  },
+  "sourceHashes": {
+    "tools/surface-interest-real-cpu.mjs": "ffdf0ff2c6f09066f9b29eaaa48bebcd2a35af2abd84e8edeaaa47b10332177c",
+    "tools/helpers/rocket-pad-profile-fixture.mjs": "9081c6dd25c144a7fc52643e64e3c8ef35a6abe065effca00e82eddda55e575d",
+    "tools/helpers/point-profile-fetch.mjs": "6e939c1a7d025cb50def46068791c44cb36a16bee4a7faaace07b65ce0608bcd",
+    "tools/helpers/rocket-near-ground-fixture.mjs": "3ea0d9dbdfb61fe44da6739a99b8125e7480ba2151ae73484979ade7000a1604",
+    "tools/helpers/rocket-camera-relief-fixture.mjs": "1885198aec08b9299fbd41353f126e71abd2f787001d75ae36faf96c694cba09",
+    "engine/world.js": "46398da474d8560a86006d9fa0d9c9b5cc1c206d9b0cd81f2ca56acb1fa1cb4a",
+    "engine/terrain/relief-view-query.mjs": "af3a83977af5cf248ee43cdfca9b7ddadbc0ad65269b4ddcc51b7198c0e0ad00",
+    "engine/terrain/surface-interest-sampler.mjs": "f7d77b819897d7e7e7bd65a9208060582c682a942caeb99e67628a3d9f1074a7"
+  },
+  "totals": {
+    "baselineCallbacks": 180,
+    "sampledCallbacks": 30,
+    "baselineFieldSamples": 23400,
+    "sampledFieldSamples": 3900
+  }
+}

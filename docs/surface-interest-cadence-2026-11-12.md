@@ -29,3 +29,24 @@ acceptance and production publication have not occurred for this change.
 
 Reproduce:
 `node --test tests/surface-interest-host.test.mjs tests/surface-interest-sampler.test.mjs tests/frame-perf-world-host.test.mjs tests/planet-imagery-view-host.test.mjs tests/planet-view-interest.test.mjs`
+
+## Actual CPU Field Control
+
+`tools/surface-interest-real-cpu.mjs` ran once successfully with the actual
+Rocket near-ground v4 actor/camera field and a controlled0.005m/frame eastward
+path (60virtual60Hz requests). ABBAAB, fresh ray query per cohort, no GPU work.
+Baseline180callbacks/23400field samples versus sampled30/3900. Every refresh
+matches the same-frame baseline; retained hints refer to their recorded earlier
+source frame, never masquerade as exact current intersections.
+
+Batch CPU walls: baseline6.11..7.26ms versus sampled1.56..1.78ms per60requests.
+No timing threshold or browserFPS claim: this is a small absolute CPU saving,
+not an explanation/fix for stationary Rocket3FPS. Initial scene/data setup is
+outside batch timing; no browser, native renderer or production delivery tested.
+
+Selected raw reports/path/settings and all eight actual source snapshots:
+`evidence/surface-interest-real-cpu-20261112/`. The12.89MBfield bytes remain in
+the original `.air-agents/surface-interest-real-cpu-20261112` capture; only their
+hash/size are tracked here. Offline test validates source hashes, scheduling,
+callback counts, recorded query counters and every refresh/aged result; it does
+NOT recompute all field samples or independently validate the DEM ray solver.

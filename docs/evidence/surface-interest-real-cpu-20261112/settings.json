@@ -1,0 +1,145 @@
+{
+  "requests": 60,
+  "virtualHz": 60,
+  "intervalMs": 100,
+  "eastMetresPerFrame": 0.005,
+  "cameraWorld": [
+    110,
+    -3881425.8750131126,
+    5864813.161777435
+  ],
+  "forward": {
+    "x": -0.6127277828417665,
+    "y": -0.6677714834312982,
+    "z": 0.4226652458503966
+  },
+  "east": [
+    1,
+    0,
+    0
+  ],
+  "body": {
+    "id": "world",
+    "kind": "sphere",
+    "center": {
+      "x": 0,
+      "y": -6371000,
+      "z": 0
+    },
+    "radius": 6371000,
+    "mass": 5.9722e+24,
+    "g": 9.820302293385645,
+    "gravitySource": true,
+    "textures": {
+      "day": "assets/earth_bmng_august_16384.jpg",
+      "night": "assets/earth_black_marble_8192.jpg"
+    },
+    "atmosphere": {
+      "thickness": 100000,
+      "scaleHeight": 8500
+    },
+    "acoustics": {
+      "surfacePressurePa": 101325,
+      "scaleHeightM": 8500,
+      "topHeightM": 100000
+    },
+    "clouds": {
+      "bottom": 1800,
+      "top": 12000
+    },
+    "spawn": {
+      "latDeg": 23,
+      "lonDeg": 0
+    }
+  },
+  "nearGround": {
+    "clearance": 1.7,
+    "surfaceWorld": [
+      110,
+      -3881426.539256031,
+      5864811.596919184
+    ],
+    "originalCameraWorld": [
+      110,
+      -3881401.141732679,
+      5864871.429734658
+    ],
+    "scope": "Authored near-ground QA camera; not captured browser state or ordinary FPS acceptance."
+  },
+  "cameraResidency": {
+    "interest": {
+      "lat": 23.00089926955389,
+      "lon": 0.0010746353842705503,
+      "distance": 343.08905603177845,
+      "target": "camera"
+    },
+    "metresPerPixel": 0.7507298228459524,
+    "initialState": "loading",
+    "status": {
+      "residentKey": "actor|terrain/16/2880/1071",
+      "desiredKey": "actor|terrain/16/2880/1071",
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": null,
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": true,
+      "cameraPointCenter": [
+        0.03138888888884139,
+        23.031111111111112
+      ]
+    },
+    "requests": [
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/manifest.json",
+        "status": 200,
+        "bytes": 433973,
+        "sha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/35/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "fcaa961fc098df493cf8bb4805348d1a5d6c3b940d60cad11a58728ff3ee0638"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/36/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "30ae7baf6b965aee5a16f5828f63d41b09716e922f774a2753f9a5743c912a7a"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/35/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "7ad620243b07a04bf308da699c54a2874891b32616fa6bd9d6477fea111c8c4c"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/36/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "63241ad5e06b0549f3f0a94f819b71fe6e8aa51eee6de9889ab48a56fe2fd970"
+      },
+      {
+        "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.json",
+        "status": 200,
+        "bytes": 2991,
+        "sha256": "023ce91d1db5181c1dc9bba9265c4cb512c4ea27443b0ec51f350331440ac4e8"
+      },
+      {
+        "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.bin",
+        "status": 200,
+        "bytes": 1052676,
+        "sha256": "f29df164e2ce684ae500a62f441ab893cf1e9798ce10c67fbc5363bf34d64e3a"
+      }
+    ],
+    "actorKey": "terrain/16/2880/1072",
+    "scope": "Actual CPU camera demand/load/composition; capture transaction is not a GPU upload or browser-state observation."
+  },
+  "reuseMeaning": "Unrefreshed values are IO hints less than 100ms old, NOT exact current intersections"
+}

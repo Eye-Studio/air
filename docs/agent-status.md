@@ -30,21 +30,17 @@ See docs/frame-clock-correlation-2026-11-12.md; targeteddiagnostic nowliveabove.
 Centre-view IO scheduler implemented in shared terrain module/browser host.
 34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.
 See docs/surface-interest-cadence-2026-11-12.md. Separate from liveGPUcandidate.
+Realv4CPU ABBAAB:180->30callbacks,23400->3900fields;smallabsoluteCPUgain,noFPSclaim.
+Browser permission requested to reuse existing localhost error tab; await reply.
 
 Actor context QA TERMINAL child17628exit1/326.650s. No liveGPUjob.
 View-horizon HDRexact,1.573ms canonical/2.163ms candidate (slower).
 Then view-sky zero-quantized timestamp rejected; Sun-horizon NOT reached.
 Details docs/relief-actor-context-2026-11-12.md. No unchanged rerun/promotion.
 
-Bounded-cooperative fullQA TERMINAL child21516 exit0/309.867s; session11307 gone.
-Output .air-agents/atmosphere-bounded-cooperative-full-20261112.
-Flags BOUNDED_COOPERATIVE1/STAGE_TIMING1; counter/budget/UI/near/Sun/residency1;
-gather/tile/fixed/horizon/scalar0. No restart of this unchanged experiment.
-Source7tests+14legacyregressions pass; correctedGPU9492terminal0/11.622s.
-Pure/countpipeline4.98/4.91s; initial3868failedvec2itype preserved. No runtime
-HDR/count gates now PASS: byte exact,174572queries. Speed REJECTED:
-31.522816ms canonical versus65.732608ms counted cooperative. Candidate staysOFF.
-See docs/atmosphere-bounded-cooperative-result-2026-11-12.md. That job terminal.
+Bounded-coop21516terminal0: HDRexact/174572queries,31.523vs65.733ms REJECTED/OFF.
+docs/atmosphere-bounded-cooperative-result-2026-11-12.md retains fullprovenance.
+Do not repeat unchanged cooperative/batch/actor-context schedules.
 
 ## Current Verified State
 
@@ -55,8 +51,7 @@ forced36.504vs465.175ms. HDRexact but640tileperformance REJECTED. Raw timing doc
 174572attempts/0or1fallback/HDRexact, but still slower. Raw timing doc+offline test.
 Do not repeat either unchanged batch schedule. Existing legacy cooperative
 factory has incompatible unbounded/scalaralpha graph, not current boundedRGB.
-New bounded-coop keeps ordered12budget/transView/scatter with4uniform barriers;
-no globalrequests, optionalcounts only. Candidate remains OFF pendingfullQA.
+Bounded-coop preserves image but fails speed; no pendingqualification/retry.
 Horizon gather/query/fastResolve/canonical pixel repair:
 - Compile25312 exit0/36.611s: fast164ms, gather11.295s/query2.453s/repair18.470s.
   Single-order API observations, NOT cold-cache/paired startup/FPS acceptance.

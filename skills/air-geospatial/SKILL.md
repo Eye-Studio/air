@@ -9,6 +9,8 @@ surface-interest-sampler.mjs bounds moving-camera residency work to100ms with
 immediate query/body/large-motion/turn/time invalidation. NOT render/physics
 reuse or a stationaryRocketFPSfix. Refreshed geography stays exact;34tests and
 isolated browserbundle pass, runtime/native/deployment acceptance still open.
+Realv4CPU ABBAAB control now180->30callbacks/23400->3900fields; refreshedresults
+match, smallbatchwall gain NOTFPS. Same document records evidence/limits.
 
 WholeGPUfield OFF: ../../docs/relief-field-gpu-2026-11-12.md. finite-angle+
 exact-one-elidedgraphONLY; policies0unknown/1opaque(partialchannels)/2allfields.
