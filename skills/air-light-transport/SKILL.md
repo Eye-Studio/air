@@ -5,14 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
-Source-only solar geometry/quadrature boundary:
-../../docs/solar-optical-depth-boundary-2026-11-12.md. Exact canonical body hit
-feeds unchanged four-sample optical depth helper; no runtime import/activation.
-3 source checks/full Specular Naga PASS, NOT GPU/performance acceptance.
-Resolved segment accepts12exact optical depths and raw viewbody hit; producer
-must preserve canonical clipped positions/frame residency. Next boundary is
-independent scalar query records for actual12 atmosphere samples, NOT another
-unchanged sky split/cooperative retry or approximate LUT substitution.
+Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
+New duplicate removed; existing sky-query-resolved/gather/color already implement
+exact scalar root separation. Actualslow f3b7 Specular module now hash-pinned in
+atmosphere-rgb-query-adapters: RGB/zeroSun math preserved, selectedclosure NagaPASS.
+26focused testsPASS. NOTGPU/performance acceptance. Prior complete sky schedule
+GPUcostREJECTED (sky-query-color-2026-11-06.md); doNOTrebuild/rerun unchanged.
 
 OFF headlamp query closure: ../../docs/headlamp-query-loop-2026-11-12.md.
 One reachable character/body query site across hard/sample/analytic methods;

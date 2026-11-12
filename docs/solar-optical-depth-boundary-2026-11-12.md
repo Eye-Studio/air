@@ -1,5 +1,30 @@
 # Solar Geometry / Quadrature Boundary
 
+## Consolidation: Supersedes Candidate Below
+
+The newly added solar-optical-depth-boundary.mjs and its test were removed:
+they duplicated existing `sky-query-resolved.mjs`, `sky-volume-query-gather.mjs`
+and `sky-query-color-stage.mjs`. Those already implement exact independent
+geometry roots with canonical density/scattering math and support RGB transport.
+The earlier sections below are historical, NOT instructions to reconstruct
+the duplicate. See `sky-query-color-2026-11-06.md`: complete captured sky color
+was exact, but producer-inclusive GPU median11.338ms exceeded reference6.554ms.
+Do not repeat that unchanged schedule or present it as a fresh optimization.
+
+New evidence: `tests/atmosphere-rgb-query-adapters.test.mjs` now constructs
+the actual slow Specular Solar module from current runtime providers and pins
+its complete SHA f3b7f6fa62363dc3c92e6a19c24240e2654ca1fa355d30ecbe99f7ef9039b2d3.
+The existing resolved-root transform admits it. Reverse substitution proves
+the RGB integrator, including its zero-irradiance guard, retains every other
+byte. Selected resolved sky closure excludes intersectGravityBody and passes
+Naga. This closes actual-source admission, NOT execution/performance acceptance.
+
+Verification: atmosphere-rgb-query-adapters5PASS/0skip; sky-query-resolved and
+sky-query-color-stage21PASS/0skip. No GPU dispatch, default renderer change,
+dist rebuild, server/tab action or deploy. Whole-game startup/FPS remains OPEN.
+
+## Historical Candidate Notes
+
 Status: source-only candidate, NOT runtime-wired or deployed.
 
 Independent audit of retained SpecularSolar f3b7f6fa62363dc3c92e6a19c24240e2654ca1fa355d30ecbe99f7ef9039b2d3

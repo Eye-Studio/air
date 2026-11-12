@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs';
 import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
+import {createHash} from 'node:crypto';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {buildResolvedSkySource} from '../shaders/webgpu/sky-query-resolved.mjs';
 import {buildIndirectSkyContinuation} from '../shaders/webgpu/indirect-sky-continuation.mjs';
@@ -19,6 +20,43 @@ function validate(source,name) {
   const result=spawnSync(validator,[],{input:source,encoding:'utf8',timeout:30000});
   assert.equal(result.status,0,name+'\n'+result.stderr);
 }
+
+test('current slow Specular Solar admits existing RGB resolved-root boundary', async t=>{
+    const graph=h.manifest.buildSpecularTransportWGSL(ray,{
+      maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,
+      lineLighting:true,globalRelief:true,cloudTransport:false,proPrimarySkyMiss:true,
+      reliefDirectionalBounds:true,solarParentDirectionalBounds:true,
+      reliefSourceCapability:'point-pair-v3-v4',cooperativeAtmosphere:false,
+    });
+    const base=graph.files['specular-solar-lighting.wgsl'];
+    assert.equal(typeof base,'string');
+    assert.equal(createHash('sha256').update(base).digest('hex'),
+      'f3b7f6fa62363dc3c92e6a19c24240e2654ca1fa355d30ecbe99f7ef9039b2d3',
+      'Recheck retained slow-module provenance before changing this pin');
+    const resolved=buildResolvedSkySource(base,selector);
+    const integration=selector.functionRange(resolved,'bodyQueryIntegrateAtmosphereSegment').text;
+    assert.match(integration,/-> AtmosphereTransport/);
+    assert.match(integration,/if \(solarIrradiance\(u.sunDirIntensity.w\) > 0.0\)/);
+    const restored=integration
+      .replace('fn bodyQueryIntegrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool, recordIndex: u32)',
+        'fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool)')
+      .replace('skyFirstRoots[recordIndex * 2u]',
+        'intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd)')
+      .replace('bodyQueryOpticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight, skyVolumeRoots[recordIndex * 12u + u32(i)])',
+        'opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight)');
+    assert.equal(restored,selector.functionRange(base,'integrateAtmosphereSegment').text);
+    const source=resolved+`
+var<private> skyFirstRoots:array<f32,2>;
+var<private> skyVolumeRoots:array<f32,12>;
+@group(3) @binding(0) var<storage,read_write> specularRootResult:array<vec4f>;
+@compute @workgroup_size(1) fn specularRootCheck(){
+  specularRootResult[0]=vec4f(bodyQuerySkyColor(vec3f(0.,1.,0.),0.,0u),1.);
+}`;
+    const selected=selector.selectStageModuleSource(source,'specularRootCheck');
+    assert.doesNotMatch(selected,/\bfn intersectGravityBody\(/);
+    await t.test('selected current Specular closure passes Naga',
+      {skip:!existsSync(validator)},()=>validate(selected,'actual slow Specular resolved sky'));
+  });
 
 test('resolved roots retain RGB transport and compile their actual sky consumer',
   {skip:!existsSync(validator)},()=>{

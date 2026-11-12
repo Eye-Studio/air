@@ -9,14 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-Solar dependency audit COMPLETE; no worker/GPU job live. New source-only
-geometry/quadrature boundary:docs/solar-optical-depth-boundary-2026-11-12.md.
-3sourcechecksPASS; helper preserves canonical optical depth tail/body sentinel.
-Resolved12depth consumer added; fullSpecular NagaPASS, noGPU/runtime wiring.
-Review:actualslow f3b7 uses AtmosphereTransport/guardedSun, NOTrawfactoryvec4;
-currenttransformrejects it. NEXTadmit actualRGB/guardedgraph and hardenparser,
-then continuation-local exact query
-records; doNOTrepeat rejected6/7stage/cooperative splits or replace sky by LUT.
+Solar consolidation:docs/solar-optical-depth-boundary-2026-11-12.md.
+Newduplicate removed: existing sky-query-resolved/gather/color ALREADYimplements
+exact scalar boundary/RGB. Actualslowf3b7 now sourcehashpinned + NagaPASS;
+5adapter+21resolved/color testsPASS. PriorGPUsky schedulecostREJECTED11.34vs6.55ms
+(2026-11-06); doNOTrepeat unchanged or another6/7stage/cooperative/LUT trial.
+NoGPUjob/worker. Popperreviewclosed: next actualDawn compilephase attribution,
+NOTanother gather schedule. CPUhash/math test now runs even withoutvalidator.
 
 EmitterfullRHI child22304terminal0/467.317s/session11340closed/noGPUjob.
 docs/local-emitter-rhi-result-2026-11-12.md:12last-frame HDR/RGBA exact; actual
