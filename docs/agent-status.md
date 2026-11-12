@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+LODturn diagnosis:docs/lod-transversality-2026-11-12.md.643refusals classifyF64
+560reference-turn/82same-sign/1ambiguous; NOTGPU/rootadmission. Affinenumerator
+rewrite testedandREMOVED:1818/643/1unchanged, someboxeswider.9testsPASS/noGPUjob.
+Nextsource-owned one-sided FIRST-HIT brackets, notwhole-span/sign-gate relaxation.
+
 Singlebindingvec4audit:docs/relief-vector-abi-audit-2026-11-12.md. Actualbrowser
 binding20635844B/5158961scalars has1scalar tail; vec4 losesit. Packetlogicalextent
 !=boundcapacity; native allocates exactpacket bytes. Directsourcecast REJECTED;

@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+LOD reference-turn diagnosis: docs/lod-transversality-2026-11-12.md latest.
+643refusals include560 F64 turning spans/82 same-sign/1 ambiguous. CPU diagnosis
+only; do not admit82 asGPU-safe. Affine-numerator rewrite kept1818/643/1 and was
+removed. Need source-owned one-sided first-hit brackets and normal gates.
+
 Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
 Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
 generation; browser prepared packs reuse it. Dynamic view/source readiness is

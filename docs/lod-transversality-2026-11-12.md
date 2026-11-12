@@ -145,3 +145,23 @@ inverse-root normalization simulation. CPU cases now explicitly exercise
 divide-by-sqrt and reciprocal-sqrt/multiply, axis and oblique body frames,
 FTZ and FMA-position variants:6464 evaluations. This strengthens sampled
 validation, not a proof of every permitted reciprocal-sqrt implementation.
+
+## Turning-Bracket Diagnosis
+
+`tools/lod-reference-turn-diagnostics.mjs` first authenticates and rechecks the
+retained radial evidence, then classifies the643 derivative-sign refusals with
+the F64 affine numerator dot(I,V)+dot(V,V)*t and a256EPS engineering sign guard.
+560 brackets cross a reference turning point,82 have same-sign reference
+endpoints,1 is ambiguous. This is a reference diagnosis, NOT rigorous GPU or
+root/normal admission. It does not prove the82 intervals safe to accept.
+
+An outward interval numerator rewrite using that identity was evaluated and
+REMOVED: retained acceptance stayed1818/643/1, and individual uncertainty boxes
+can widen. Do not repeat this algebra-only experiment or claim a speed gain.
+The next boundary is source-owned first-hit brackets on one side of the turn;
+the existing full-span derivative test is correctly allowed to refuse them.
+Sign tightening alone does not resolve the L1 grazing-normal failure.
+
+9 focused reference/packed/diagnostic tests PASS, including synthetic real-turn,
+one-sided and tangent controls plus the authenticated retained classification.
+No new GPU/compiler run, production source change or deployment.
