@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Coordinate diagnostic11848 and operands6652 terminal0:all273latitude numerator
+intervals crosszero;denominatorvalidnormalpositive. Normal-Y atan2guard is cause.
+docs/relief-coordinate-failure-2026-11-12.md;12tests;59439B/2bdca3b6 +60305B/529b13f5.
+Next explicitportable angle source/fullmix or cheapnoanglebroadphase; NOguardrelax.
+
 Actor-root diagnostic17488terminal0/5.571s:all273coordX/Y invalid upstream of
 sampling/mask. docs/relief-actor-failure-2026-11-12.md;50759B/a9355555.
 First24624failed unuseduniform binding; correctedhost only, failure retained.
@@ -24,50 +29,16 @@ Canonical split26476terminal0/18.015s:5x2461bounds exact;missingcamera1611suppre
 docs/canonical-relief-split-2026-11-12.md;104444B/93ff1d74;no liveGPUjob.
 Next actualconsumer fallback/queuecost, not unchangedfixedcohort rerun.
 
-Canonical field bridge2336terminal0/60.550s;12305scalarrecords unchanged.
-1611bounded/850UNKNOWN;GPU5.374ms/compile47.069s. OFF/notcontinuousproof/FPS.
-docs/canonical-relief-field-2026-11-12.md;587382B/c991b1ac;14tests pass.
-Historical pre-split result; explicitcanonical split is now qualified below.
-
-Paired enclosure21240terminal0/54.320s:12x2461rows exact,5/6pairs faster,
-one+3.57%; original1.77..2.36ms/compact1.57..1.90ms. OFF/notFPS.
-docs/interval-enclose-paired-2026-11-12.md;281065B/d52f6bbc/3negativecontroltests.
-No liveGPUjob. Next canonical graph/renderer bridge, NOTanotherunchangedprobe.
-
-Compact enclosure child22652terminal0/33.396s, all5x2461rows byte-exact.
-GPU1.57..2.16ms; compile31.876s, NOTpaired/FPS/startup acceptance. OFF.
-docs/interval-enclose-cost-2026-11-12.md; raw204852B/93f35882;7tests pass.
-Dependencyguard strengthened offline after capture; actualWGSL unchanged.
-
-Cover/refine child25852terminal0/42.121s:819exact/1642skip,2461rows all5batches.
-Poison control passed/13resources freed. Total8.26..17.43ms; compile~40.3s.
-OFF/noFPS/startup acceptance; docs/relief-cover-refine-2026-11-12.md.
-Rawarchive204533B/c8b23eba; no liveGPUjob. Preserve mobile355e83811 ancestry.
-
-Coverwholefield15652terminal0/75.159s:9575fields enclosed/scalarsunchanged.
-Positiveintervals1912->1639;273needrefinement. GPU7.274ms includes5scalar/row;
-compile58.786s stillFAIL. docs/relief-field-cover-2026-11-12.md. OFF/noGPUjob.
-
-Bounded mipcover1022valid/max6nodes: docs/height-envelope-cover-2026-11-12.md.
-Archive70172B/c589170c/15tests; primitive gainNOTwholefield/ray/FPS acceptance.
-
-GPU diagnostic TERMINAL child13688exit0/397.855s; no liveGPUjob.
-Output .air-agents/point-pair-clock-diagnostic-20261112.
-PAIR_CLOCKS1/CLOCK_STATESfailed-controls-v1:3failedstates+heavyhorizoncontrast.
-Not qualificationretry; reader rejects diagnostic markers. No promotion/deploy.
-24observersclosed,270/960frames sampled; clocks1860..1905MHz. No causalproof.
-Selectedrawarchive267018B/d1df7f87, docs/frame-clock-correlation-2026-11-12.md.
-
-Qualification job TERMINAL child22004exit0/454.506s.
-Output .air-agents/point-pair-atmosphere-only-full-20261112.
-Protocol docs/point-pair-atmosphere-only-2026-11-12.md; exactlyone atmosphere
-pipeline transformed, original12state/schema3cost/imagegates unchanged.
-HDR/displayexact but3coststatesFAIL; horizon98.435->64.881ms. CandidateOFF.
-Rawarchive17868840B/0f635be1 and offline tests retain failedacceptance.
-Independent review complete: deviationsmainlyunchangedpasses,notcausalproof.
-No unchangedrerun/deploy; originalfailedacceptance preserved.
-Passive pair-clock diagnostics added, defaultOFF;21tests+idlehostcontrol pass.
-See docs/frame-clock-correlation-2026-11-12.md; targeteddiagnostic nowliveabove.
+Prior OFF component results (terminal; do not repeat unchanged):
+- Canonical monolith: docs/canonical-relief-field-2026-11-12.md.
+  12305scalarrecords exact/1611known/850UNKNOWN;47scompile remainsFAIL.
+- Enclosure paired: docs/interval-enclose-paired-2026-11-12.md.
+  5/6pairs faster, one+3.57%; not FPS or cold-cache compile acceptance.
+- Covers/refinement: docs/relief-cover-refine-2026-11-12.md and
+  docs/height-envelope-cover-2026-11-12.md. Different explicit finite-angle graph.
+- Atmosphere-only elision: docs/point-pair-atmosphere-only-2026-11-12.md.
+  HDRexact but3coststatesFAIL; not shipping. Clock diagnostic13688terminal:
+  docs/frame-clock-correlation-2026-11-12.md;270/960samples, no causalproof.
 
 Centre-view IO scheduler implemented in shared terrain module/browser host.
 34tests+bundle+realv4CPU180->30callbacks/23400->3900fields; noFPS/native/deployclaim.

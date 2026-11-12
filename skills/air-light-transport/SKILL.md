@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Coordinate cause now measured: docs/relief-coordinate-failure-2026-11-12.md.
+273rootlatitude numerator intervals crosszero, denominator validnormalpositive;
+canonicalatan2normal-Y admission fails. NOTtileload/overflow. DoNOTrelaxguard:
+evaluate explicitportable smallangle source+fullmix or noanglebroadphase with
+scalar/image/fullconsumer gates. Taggedprivatecaptures preserve originalmath.
+
 Actor root failure localization: docs/relief-actor-failure-2026-11-12.md.
 Exacthelpers273root inputs:allcoordX/Y invalid beforeheight/weight/mask.
 DoNOTinfer exactearlyreturn reason yet or relaxatan domain. WGSLnormal-Y
