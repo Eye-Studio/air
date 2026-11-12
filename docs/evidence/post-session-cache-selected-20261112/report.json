@@ -1,0 +1,106 @@
+{
+  "scope": "Real post pipeline creation/reuse, not dispatch, image, whole-scene startup or FPS",
+  "passed": true,
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "first": {
+    "entries": 3,
+    "hits": 0,
+    "misses": 3,
+    "retired": false,
+    "layouts": 2,
+    "pending": 0,
+    "pendingHits": 0,
+    "readyHits": 0,
+    "evictions": 0,
+    "uncachedBuilds": 0,
+    "activeBuilds": 0,
+    "peakActiveBuilds": 1,
+    "moduleRequests": 2,
+    "pipelineRequests": 3,
+    "rejectedBuilds": 0
+  },
+  "second": {
+    "entries": 3,
+    "hits": 3,
+    "misses": 3,
+    "retired": false,
+    "layouts": 2,
+    "pending": 0,
+    "pendingHits": 0,
+    "readyHits": 3,
+    "evictions": 0,
+    "uncachedBuilds": 0,
+    "activeBuilds": 0,
+    "peakActiveBuilds": 1,
+    "moduleRequests": 2,
+    "pipelineRequests": 3,
+    "rejectedBuilds": 0
+  },
+  "stages": [
+    [
+      {
+        "name": "Post · compile shader",
+        "elapsedMs": 0.0141999999999598
+      },
+      {
+        "name": "Post · create pipeline",
+        "elapsedMs": 169.66949999999997
+      },
+      {
+        "name": "Post · compile tile shader",
+        "elapsedMs": 0.04319999999995616
+      },
+      {
+        "name": "Post · tile-max pipeline",
+        "elapsedMs": 19.425299999999993
+      },
+      {
+        "name": "Post · tile-neighbor pipeline",
+        "elapsedMs": 42.54930000000002
+      },
+      {
+        "name": "Blit · compile shader",
+        "elapsedMs": 1.8482999999999947
+      },
+      {
+        "name": "Blit · create pipeline",
+        "elapsedMs": 33.37530000000004
+      }
+    ],
+    [
+      {
+        "name": "Post · compile shader",
+        "elapsedMs": 0.0037000000000944056
+      },
+      {
+        "name": "Post · create pipeline",
+        "elapsedMs": 0.11940000000004147
+      },
+      {
+        "name": "Post · compile tile shader",
+        "elapsedMs": 0.003100000000017644
+      },
+      {
+        "name": "Post · tile-max pipeline",
+        "elapsedMs": 0.06130000000007385
+      },
+      {
+        "name": "Post · tile-neighbor pipeline",
+        "elapsedMs": 0.04809999999997672
+      },
+      {
+        "name": "Blit · compile shader",
+        "elapsedMs": 0.06860000000006039
+      },
+      {
+        "name": "Blit · create pipeline",
+        "elapsedMs": 0.06470000000001619
+      }
+    ]
+  ]
+}

@@ -649,6 +649,8 @@ async function createWebGPURHI(canvas, {
       sceneFormat,
       canvasFormat: format,
       onStage,
+      pipelineCache: lease?.pipelineCache ?? null,
+      assertOpen: () => { signal?.throwIfAborted(); if (disposed) throw Error('Post renderer disposed'); },
     });
     const {
       postBindGroupLayout,

@@ -11,6 +11,13 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
+Post/tile compute leaves use shared cache with per-owner post-await guards;
+exact-code validated modules are shared across entries and pinned by retained/
+inFlight contracts. Failures and retirement invalidate module retention. 46
+selected tests/ESM and actual RTX pipeline reuse pass, not dispatch/image/FPS.
+Blit/upscale/resources remain scene-local; no persistent binary-cache claim.
+
 Pending overflow sharing: ../../docs/pipeline-overflow-sharing-2026-11-12.md.
 Use device-local inFlight identity independently of retained LRU capacity.
 Overflow shares consumer guards until settlement, never promotes ready results,

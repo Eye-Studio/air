@@ -7,19 +7,33 @@
     }
   }
 
-  async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat, onStage }) {
+  async function createWebGPUPostPipelines(device, { sceneFormat, canvasFormat, onStage, pipelineCache = null, assertOpen = () => {} }) {
+    if (pipelineCache && typeof pipelineCache.getCompute !== 'function') throw TypeError('Post pipeline cache required');
+    if (typeof assertOpen !== 'function') throw TypeError('Post lifetime assertion required');
+    assertOpen();
+    const postCode = window.EngineShaders.webgpu.createPostWGSL('rgba16float');
+    const tileCode = window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL();
+    async function cachedCompute(code, entryPoint, bindGroup) {
+      assertOpen();
+      const pipeline = await pipelineCache.getCompute(device, { code, entryPoint, bindGroups: [bindGroup], assertOpen });
+      // A different live scene may have kept the immutable shared build alive.
+      assertOpen();
+      return pipeline;
+    }
     const postModule = await (typeof onStage === 'function'
       ? onStage('Post · compile shader', async () => {
-        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL('rgba16float'), label: 'post-main' });
+        if (pipelineCache) return null;
+        const module = device.createShaderModule({ code: postCode, label: 'post-main' });
         await assertShaderClean(module);
         return module;
       })
       : (async () => {
-        const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createPostWGSL('rgba16float'), label: 'post-main' });
+        if (pipelineCache) return null;
+        const module = device.createShaderModule({ code: postCode, label: 'post-main' });
         await assertShaderClean(module);
         return module;
       })());
-    const postBindGroupLayout = device.createBindGroupLayout({
+    const postGroupDescriptor = {
       entries: [
         { binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
         { binding: 1, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
@@ -30,37 +44,41 @@
         { binding: 6, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
         { binding: 7, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
       ],
-    });
+    };
+    const postBindGroupLayout = device.createBindGroupLayout(postGroupDescriptor);
     const postDescriptor = {
       layout: device.createPipelineLayout({ bindGroupLayouts: [postBindGroupLayout] }),
       compute: { module: postModule, entryPoint: 'postMain' },
     };
     const postPipeline = await (typeof onStage === 'function'
-      ? onStage('Post · create pipeline', () => (device.createComputePipelineAsync
+      ? onStage('Post · create pipeline', () => (pipelineCache
+        ? cachedCompute(postCode, 'postMain', postGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync(postDescriptor)
         : Promise.resolve(device.createComputePipeline(postDescriptor))))
-      : (device.createComputePipelineAsync
+      : (pipelineCache ? cachedCompute(postCode, 'postMain', postGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync(postDescriptor)
         : Promise.resolve(device.createComputePipeline(postDescriptor))));
 
     const tileModule = await (typeof onStage === 'function'
       ? onStage('Post · compile tile shader', async () => {
+        if (pipelineCache) return null;
         const module = device.createShaderModule({
-          code: window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL(),
+          code: tileCode,
           label: 'post-tiles',
         });
         await assertShaderClean(module);
         return module;
       })
       : (async () => {
+        if (pipelineCache) return null;
         const module = device.createShaderModule({
-          code: window.EngineShaderChunks.webgpuPost.createTileVelocityWGSL(),
+          code: tileCode,
           label: 'post-tiles',
         });
         await assertShaderClean(module);
         return module;
       })());
-    const tileBindGroupLayout = device.createBindGroupLayout({
+    const tileGroupDescriptor = {
       entries: [
         { binding: 0, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
         { binding: 1, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
@@ -68,23 +86,27 @@
         { binding: 3, visibility: GPUShaderStage.COMPUTE, texture: { sampleType: 'float' } },
         { binding: 4, visibility: GPUShaderStage.COMPUTE, storageTexture: { access: 'write-only', format: 'rgba16float' } },
       ],
-    });
+    };
+    const tileBindGroupLayout = device.createBindGroupLayout(tileGroupDescriptor);
     const tileLayout = device.createPipelineLayout({ bindGroupLayouts: [tileBindGroupLayout] });
     const tileMaxPipeline = await (typeof onStage === 'function'
-      ? onStage('Post · tile-max pipeline', () => (device.createComputePipelineAsync
+      ? onStage('Post · tile-max pipeline', () => (pipelineCache
+        ? cachedCompute(tileCode, 'tileMaxMain', tileGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileMaxMain' } })
         : Promise.resolve(device.createComputePipeline({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileMaxMain' } }))))
-      : (device.createComputePipelineAsync
+      : (pipelineCache ? cachedCompute(tileCode, 'tileMaxMain', tileGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileMaxMain' } })
         : Promise.resolve(device.createComputePipeline({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileMaxMain' } }))));
     const tileNeighborPipeline = await (typeof onStage === 'function'
-      ? onStage('Post · tile-neighbor pipeline', () => (device.createComputePipelineAsync
+      ? onStage('Post · tile-neighbor pipeline', () => (pipelineCache
+        ? cachedCompute(tileCode, 'tileNeighborMaxMain', tileGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileNeighborMaxMain' } })
         : Promise.resolve(device.createComputePipeline({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileNeighborMaxMain' } }))))
-      : (device.createComputePipelineAsync
+      : (pipelineCache ? cachedCompute(tileCode, 'tileNeighborMaxMain', tileGroupDescriptor) : device.createComputePipelineAsync
         ? device.createComputePipelineAsync({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileNeighborMaxMain' } })
         : Promise.resolve(device.createComputePipeline({ layout: tileLayout, compute: { module: tileModule, entryPoint: 'tileNeighborMaxMain' } }))));
 
+    assertOpen();
     const blitModule = await (typeof onStage === 'function'
       ? onStage('Blit · compile shader', async () => {
         const module = device.createShaderModule({ code: window.EngineShaders.webgpu.createBlitWGSL(), label: 'blit-main' });
@@ -130,6 +152,7 @@
       : (device.createRenderPipelineAsync
         ? device.createRenderPipelineAsync(blitDescriptor)
         : Promise.resolve(device.createRenderPipeline(blitDescriptor))));
+    assertOpen();
     const blitSampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     let upscalePipeline = null;
     let upscalePromise = null;
