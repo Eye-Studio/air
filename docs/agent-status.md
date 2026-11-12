@@ -6,8 +6,11 @@ Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
 OFF Sun gather: docs/atmosphere-request-gather-2026-11-12.md. Full pipeline compiles;
 synthetic GPU257requests/17stored/240overflow PASS,8Node tests. No fullscene/HDR.
 NEXT full atmosphere gather accounting and HDR, NOT runtime activation.
-FullRHI gather wired; attempt6708 terminal1 beforeGPU: local point-service detail
-absent, fixture refuses fallback. Restore/inspect data response before retry.
+FullRHI gather wired;6708 failed TLS Node trust, NOT absent point data. SystemCA
+request200ready.04d0c3bcf exposes transportcause. Trusted rerun LIVE session30072,
+parent17884/child29392 verified; output .air-agents/atmosphere-request-gather-frame-trusted-20261112.
+NODE_OPTIONS=--use-system-ca, allUI/residency/view/Sun/budget/counter/gather flags1.
+Progress Post tile-max pipeline/noerrors. Poll SAMEhandle; no duplicate GPU job.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
 NEXT bounded actualatmospheregather/accounting +UNKNOWNfallback and fullcost.
