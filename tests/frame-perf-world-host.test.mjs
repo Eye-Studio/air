@@ -44,7 +44,8 @@ test('actual camera relief span keeps view query/request/publication order with 
   for(const enabled of [false,true]){
     const f=fixture(enabled),surface={};
     Object.assign(f.context,{globalReliefPayload:surface,planetViewSurface:surface,planetViewRayQuery:null,planetImagery:null,
-      viewCamPos:{},renderBasis:{forward:{}},gravityBody:{geodeticModel:'wgs84'},fov:70,renderHeight:320,rhi:{},
+      viewCamPos:{},renderBasis:{forward:{}},gravityBody:{geodeticModel:'wgs84'},fov:70,renderHeight:320,rhi:{},timeMs:1000,
+      planetViewInterestSampler:{sample(){f.spend('interest',2);return{lat:10,lon:20,distance:30};}},
       window:{EngineWorld:{surfaceViewInterest(){f.spend('interest',2);return{lat:10,lon:20,distance:30};}}},
       planetCameraRelief:{viewSurface:()=>surface,request(){f.spend('request',1);},publish(){f.spend('publish',2);return false;}}});
     vm.runInNewContext(span('  const cpuCameraReliefStart =','  const framePacket = window.EngineFramePacket.createFramePacket();'),f.context);

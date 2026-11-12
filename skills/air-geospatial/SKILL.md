@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Centre-view IO cadence: ../../docs/surface-interest-release-2026-11-12.md.
+Sharedsurface-interest-sampler100ms/smallmotion; invalidate onprovider/body/time/
+turn/displacement. Onlyterrain/imageryresidency, NEVERphysics/visibility/render.
+34selectedtests/browserbundlePASS, notFPS/nativeproof. Immutableproviderrequired;
+publishedfield replacesquery. Existingqueryclosure assumesfixedbodylifetime.
+
 Global packet cache: ../../docs/global-relief-packet-cache-2026-11-11.md.
 Private decoded elevations allow lazy per-field angular derivative/extrema
 preparation once; radius validation/bounds remain per call, packets stay fresh.
