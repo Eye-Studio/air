@@ -266,6 +266,14 @@
     const { primaryGlassDemand = false } = options;
     const { progressiveCore = false } = options;
     const { secondaryTransportOrigins = false } = options;
+    const { localEmitterDemand = false } = options;
+    if (typeof localEmitterDemand !== 'boolean') throw TypeError('Local emitter demand must be boolean');
+    if (localEmitterDemand && (secondaryTransportOrigins || options.localShadowQueries || options.primarySkyQueries
+      || options.primarySolarQueries || progressiveCore || primaryGlassDemand))
+      throw TypeError('Local emitter demand requires ordinary non-progressive transport graphs');
+    if (localEmitterDemand && (typeof window.EngineLocalEmitterAbsence?.build !== 'function'
+      || typeof window.EngineLocalEmitterVariantOwner?.create !== 'function'))
+      throw Error('Shared local emitter source and lifecycle modules required');
     if(typeof secondaryTransportOrigins!=='boolean')throw TypeError('Secondary transport origins must be boolean');
     if(secondaryTransportOrigins&&typeof window.EngineSecondaryTransportOrigins?.apply!=='function')
       throw Error('Shared secondary transport origin builder required');
@@ -359,6 +367,8 @@
     let activeBank = bankFor(reliefSourceCapability, cloudTransport);
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
+    let localEmitterOwner = null, localEmitterSnapshot = null, localEmitterView = null, localEmitterViewBank = null;
+    const emitterOff = Object.freeze({ headlamp: false, lineLights: false });
     let skyIndirect = null, skyIndirectPreparation = null;
     let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
     let indirectContinuation = null, indirectContinuationPreparation = null, indirectContinuationBank = null, indirectContinuationPolicy = null;
@@ -378,7 +388,7 @@
       canStartBackground: () => !foregroundBlocked(),
       assertOpen() { signal?.throwIfAborted(); if (compilationStopped) throw Error('Pro renderer disposed'); },
     });
-    const onCompilerAbort = () => compilerAdmission.stop();
+    const onCompilerAbort = () => { compilerAdmission.stop(); localEmitterSnapshot = null; localEmitterOwner?.abort(); };
     signal?.addEventListener('abort', onCompilerAbort, { once: true });
     function retainForeground(promise) {
       foregroundPreparations.add(promise);
@@ -510,6 +520,61 @@
         ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensDescriptor]:[])];
     }
 
+    async function prepareEmitterVariant(bank, passId, policy) {
+      requireBankOpen(bank);
+      const record = bank.localEmitterSources?.get(passId);
+      if (!record) throw Error('Local emitter leaf source unavailable: ' + passId);
+      // Initial OFF compilation is already owned by compilePass/admission.
+      if (bank.compilePromises[passId]) await bank.compilePromises[passId];
+      requireBankOpen(bank);
+      if (!policy.headlamp && !policy.lineLights) return bank.pipelines[passId];
+      return compilerAdmission.enqueue(async () => {
+        requireBankOpen(bank);
+        const code = window.EngineLocalEmitterAbsence.build(record.code, window.EngineWgslModuleSelector,
+          { entryPoint: record.entryPoint, ...policy });
+        let pipeline;
+        if (pipelineCache) {
+          pipeline = await pipelineCache.getCompute(device, { code, entryPoint: record.entryPoint,
+            bindGroups: record.bindGroups, assertOpen: () => requireBankOpen(bank) });
+        } else {
+          const module = device.createShaderModule({ code, label: `pro-${passId}-emitter` });
+          await assertShaderClean(module); requireBankOpen(bank);
+          const descriptor = { label: `pro-${passId}-emitter-pipeline`, layout: record.layout,
+            compute: { module, entryPoint: record.entryPoint } };
+          pipeline = await (device.createComputePipelineAsync ? device.createComputePipelineAsync(descriptor)
+            : device.createComputePipeline(descriptor));
+        }
+        requireBankOpen(bank);
+        return pipeline;
+      }, { isBackground: () => false });
+    }
+
+    function beginLocalEmitterFrame({ realFrame, headlamp, lineLights }) {
+      if (!localEmitterOwner) return null;
+      const requiredPasses = [...(activeBank.localEmitterSources?.keys() ?? [])].filter(id => activeBank.pipelines[id]);
+      localEmitterSnapshot = localEmitterOwner.beginFrame({ realFrame, bank: activeBank,
+        requiredPasses, policy: { headlamp, lineLights },
+        fallbackPipelines: requiredPasses.map(passId => ({ passId, pipeline: activeBank.pipelines[passId] })) });
+      if (realFrame) {
+        const view = { ...pipelines };
+        for (const row of localEmitterSnapshot.pipelines) view[row.passId] = row.pipeline;
+        localEmitterView = Object.freeze(view); localEmitterViewBank = activeBank;
+      }
+      return localEmitterSnapshot;
+    }
+
+    function dispatchPipelines() {
+      return localEmitterOwner ? localEmitterViewBank === activeBank ? localEmitterView ?? {} : {} : pipelines;
+    }
+
+    function emitterPipelineView() {
+      if (!localEmitterOwner) return pipelines;
+      requireBankOpen(activeBank);
+      if (!localEmitterSnapshot?.usable || localEmitterViewBank !== activeBank)
+        throw Error('Local emitter bank is not published');
+      return localEmitterView;
+    }
+
     async function compilePass(passId, options = {}, bank = activeBank) {
       options.assertWanted?.();
       requireBankOpen(bank);
@@ -603,6 +668,13 @@
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
+        if (localEmitterDemand && /\bfn\s+shade(?:Local)?Internal\s*\(/.test(code)) {
+          bank.localEmitterSources ||= new Map();
+          bank.localEmitterSources.set(passId, { code, entryPoint,
+            bindGroups: pipelineGroupDescriptors(passId), layout: pipelineCache ? null : ensurePipelineLayout(passId) });
+          code = window.EngineLocalEmitterAbsence.build(code, window.EngineWgslModuleSelector,
+            { entryPoint, ...emitterOff });
+        }
         let pipeline;
         if (pipelineCache) {
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
@@ -642,6 +714,8 @@
       return tracked();
     }
 
+    if (localEmitterDemand) localEmitterOwner = window.EngineLocalEmitterVariantOwner.create({ prepare: prepareEmitterVariant });
+
     const prepareCanonicalCore = () => reportStage('Pro Render · core passes', async () => {
       const results = await Promise.allSettled(corePassOrder.map(passId => compilePass(passId, { quiet: true })));
       const failure = results.find(result => result.status === 'rejected');
@@ -678,7 +752,7 @@
       return transmissionObserverPromise;
     }
     function isTransmissionReady() {
-      return !transmissionPreparation || transmissionPreparation.isReady() && Boolean(pipelines.glass);
+      return !transmissionPreparation || transmissionPreparation.isReady() && Boolean(dispatchPipelines().glass);
     }
     function publishTransmission(realFrame) {
       if (typeof realFrame !== 'boolean') throw TypeError('Transmission publication requires real-frame status');
@@ -962,7 +1036,7 @@
       return reflectionPassOrder.every((passId) => (lazyPrimaryTransmission && passId === 'glass')
         || (skipGlossy && passId === 'glossy')
         || (skipSpecular && passId === 'specular')
-        || (skipIndirect && passId === 'indirect') || (passId === 'indirect' && hasIndirectContinuation()) || Boolean(pipelines[passId]));
+        || (skipIndirect && passId === 'indirect') || (passId === 'indirect' && hasIndirectContinuation()) || Boolean(dispatchPipelines()[passId]));
     }
 
     function hasIndirectContinuation() {
@@ -1013,10 +1087,20 @@
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }
 
+    if (localEmitterOwner) {
+      beginLocalEmitterFrame({ realFrame: true, ...emitterOff });
+      await localEmitterOwner.whenPrepared();
+      beginLocalEmitterFrame({ realFrame: true, ...emitterOff });
+    }
+
     return {
       sunLensLayout,
       hasSunLens,
-      get pipelines() { return pipelines; },
+      get pipelines() { return emitterPipelineView(); },
+      beginLocalEmitterFrame,
+      getEffectiveLocalEmitterSnapshot: () => localEmitterSnapshot,
+      getLocalEmitterStatus: () => localEmitterOwner?.getStatus() ?? null,
+      whenLocalEmitterPrepared: () => localEmitterOwner?.whenPrepared() ?? Promise.resolve(),
       canUseAerialFieldSource,
       async prepareAerialField() {
         requireBankOpen(activeBank);
@@ -1096,10 +1180,12 @@
       },
       stopCompilation() {
         compilationStopped = true;
+        localEmitterSnapshot = null;
+        const emitterStopped = localEmitterOwner?.dispose();
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
-        return Promise.allSettled([skyIndirectPreparation, pointSkyPreparation, indirectContinuationPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
+        return Promise.allSettled([emitterStopped, skyIndirectPreparation, pointSkyPreparation, indirectContinuationPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
           cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
@@ -1134,13 +1220,14 @@
       compilePass,
       compileReflectionPasses,
       hasReflectionPasses,
-      hasGlossyPass: () => Boolean(pipelines.glossy),
-      hasIndirectPass: () => Boolean(pipelines.indirect || hasIndirectContinuation()),
+      hasGlossyPass: () => Boolean(dispatchPipelines().glossy),
+      hasIndirectPass: () => Boolean(dispatchPipelines().indirect || hasIndirectContinuation()),
       canUseIndirectContinuationSource() {
-        return !compilationStopped && worldGeometry && !orbitalGeometry && !primaryWater && !activeBank.cloudTransport
+        return !localEmitterDemand && !compilationStopped && worldGeometry && !orbitalGeometry && !primaryWater && !activeBank.cloudTransport
           && (!indirectContinuationBank || activeBank === indirectContinuationBank);
       },
       prepareIndirectContinuation({ bodyRadius, maxFrames = 3, maxTiles = 4096, packInput = null, reconstruction = false } = {}) {
+        if (localEmitterDemand) throw TypeError('Local emitter demand does not admit indirect continuation graphs');
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || orbitalGeometry || primaryWater || activeBank.cloudTransport)
           return Promise.reject(Error('Indirect continuation currently requires a clear dry surface-world bank'));
@@ -1217,6 +1304,7 @@
           sceneEntries: sceneBindingEntries(null, geometry.relief.buffer)}) ?? false;
       },
       prepareSkyIndirect(qualification) {
+        if (localEmitterDemand) throw TypeError('Local emitter demand does not admit sky indirect graphs');
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || globalRelief || cloudTransport)
           return Promise.reject(Error('Sky indirect qualification excludes relief/cloud capabilities'));
@@ -1249,6 +1337,7 @@
         return skyIndirect?.encode(request)??false;
       },
       preparePointSkyIndirect({ packInput, bodyRadius, maxResources = 3 } = {}) {
+        if (localEmitterDemand) throw TypeError('Local emitter demand does not admit point sky indirect graphs');
         if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
         if (!worldGeometry || activeBank.cloudTransport)
           return Promise.reject(Error('Point sky indirect requires a clear world bank'));

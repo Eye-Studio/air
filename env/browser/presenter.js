@@ -565,7 +565,8 @@
       phaseStart = now;
     } : null;
 
-    const { baseFrame, scene, views, characterDraw, skipSceneRender } = packet.render;
+    const { scene, views, characterDraw, skipSceneRender } = packet.render;
+    let baseFrame=packet.render.baseFrame;
     const graphicsCompare = options.graphicsCompare;
     const enableStereo = options.enableStereo ?? false;
     const renderWidth = options.renderWidth ?? 1;
@@ -606,7 +607,11 @@
         ? ['left', 'right'].some(side => needsDof(graphicsCompare.apply(baseFrame, side))) : needsDof(baseFrame);
     }
     try {
-    rhi.beginFrame(baseFrame);
+    const effectiveFrame=rhi.beginFrame(baseFrame,scene);
+    if(rhi.localEmitterDemandEnabled){
+      if(!effectiveFrame||typeof effectiveFrame!=='object')throw Error('Local emitter renderer returned no effective frame');
+      baseFrame=effectiveFrame;
+    }
     finishPhase?.('begin');
 
     if (!skipSceneRender && scene) {

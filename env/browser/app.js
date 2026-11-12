@@ -3,6 +3,12 @@
  * Wires input/settings/RHI presentation to Game + Physics + Render + Audio engines.
  */
 (function () {
+function shouldUseLocalEmitterDemand({precisionQA,hostname,search}) {
+  const params=new URLSearchParams(search);
+  return precisionQA===true&&['localhost','127.0.0.1','[::1]'].includes(hostname)
+    &&params.getAll('localEmitterDemand').length===1&&params.get('localEmitterDemand')==='1'
+    &&params.getAll('framePerf').length===1&&params.get('framePerf')==='1';
+}
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (precisionQA || params.get('progressiveCore') === '0') return false;
@@ -1779,6 +1785,7 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
+  const localEmitterDemand=shouldUseLocalEmitterDemand({precisionQA,hostname:location.hostname,search:location.search});
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1792,7 +1799,8 @@ async function initRHI() {
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
-    progressiveCore,
+    progressiveCore:localEmitterDemand?false:progressiveCore,
+    localEmitterDemand,
     adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -3672,10 +3680,12 @@ function render(timeMs) {
     framePacket.render.rigidDraw?.discard();
     characterLayer?.discardOpticalGeometrySnapshot?.();
     opticalGame?.discard();
-    if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
+    if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU' || error?.code === 'AIR_LOCAL_EMITTER_PENDING') {
       forceResetAccumulation = true;
-      updateCharacterShadowBackendStatus();
-      console.warn(error.message, error.cause);
+      if(error.code!=='AIR_LOCAL_EMITTER_PENDING'){
+        updateCharacterShadowBackendStatus();
+        console.warn(error.message, error.cause);
+      }
       return;
     }
     throw error;

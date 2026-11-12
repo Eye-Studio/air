@@ -9,11 +9,18 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Emitter RHI QA integration:docs/local-emitter-rhi-integration-2026-11-12.md.
+InitialOFF leafcompile/atomicframe+scene/pendinghistory/frozenstereo wired under
+explicit localprecisionQAflag; defaultcanonical hashes unchanged.103focused+
+27presentation checks PASS; isolated302inputESMbundle/defaultassembly PASS.
+No liveworker/GPUjob. NEXT actualintegratedRHI frames/toggles/banks/API+cost,
+not another isolatedkernel. Rootdist/server/tabs untouched; NOTdeployed.
+
 Emitterabsence OFF:docs/local-emitter-absence-2026-11-12.md. DryDirect27complete
 outputs exact;child25748terminal0/106.548s/session25277closed/noGPUjob.
 CanonicalAPI105612ms/absence23ms, serial/notcoldstart/FPS. Raw79196B/5779c25d.
-Purevariantowner6tests ready/unintegrated. Next actualRHIleafcompile+realframe
-bank publication; doNOTcompilefullcanonicalfirst. Othertransport/wetoutputsOPEN.
+Purevariantowner nowwired QAonly above; no normalactivation. Othertransport/
+wetoutputs and fullRHI acceptanceOPEN; doNOTcompilefullcanonicalfirst.
 Prior8Naga/3smallcompile raw406639B/23695884 retained; no runtimeactivation.
 
 Orbitalstars audit:docs/orbit-exposure-diagnostics-2026-11-12.md. Productionb2c

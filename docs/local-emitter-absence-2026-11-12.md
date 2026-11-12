@@ -79,13 +79,15 @@ Archive79196B SHA256
 `tools/archive-local-emitter-kernel.mjs absence <capture> <new-output>` verifies
 before CAS packing. Mutations of uniform/geometry/output/source/owner reject.
 
-`rhi/local-emitter-variant-owner.mjs` is a pure UNINTEGRATED lifecycle owner:
+At the kernel-checkpoint `rhi/local-emitter-variant-owner.mjs` was a pure
+unintegrated lifecycle owner:
 sparse bank/pass/policy cache, complete-set real-frame publication, immediate
 OFF withholding, generation protection, explicit failure/no retry and disposal
 draining borrowed jobs. Generated frames reuse the identical snapshot. Caller
 must respect usable=false and use snapshot bank/pipeline/effective policy for
 all eyes and lens terms. Six unit tests pass. No renderer registration changed.
 
-Next wire actual leaf compilation and final real-frame bank publication through
-this owner in isolation, then qualify full-RHI switches/images/cost. Do not simply
-compile the full canonical family first: that would retain the startup delay.
+Subsequent QA-only wiring is documented in
+`local-emitter-rhi-integration-2026-11-12.md`; ordinary activation and actual
+full-RHI switches/images/cost remain unqualified. Initial absent source is
+compiled directly, not after the full canonical family.

@@ -34,6 +34,7 @@ export function createLocalEmitterVariantOwner({prepare}={}) {
       if(value===null||value===undefined)throw Error('Emitter prepare returned no pipeline');
       row.state='ready';row.value=value;
     }).catch(error=>{row.state='error';row.error=error;});
+    row.promise=job;
     jobs.add(job);job.then(()=>jobs.delete(job));
     return row;
   }
@@ -54,7 +55,7 @@ export function createLocalEmitterVariantOwner({prepare}={}) {
     /** Generated/skipped frames return the identical previous snapshot, ignoring
      * demands. One caller invocation must represent all stereo views.
      */
-    beginFrame({realFrame,bank,requiredPasses,policy:nextPolicy}={}){
+    beginFrame({realFrame,bank,requiredPasses,policy:nextPolicy,fallbackPipelines=null}={}){
       if(closed)throw Error('Emitter owner disposed');
       if(typeof realFrame!=='boolean')throw TypeError('Explicit real-frame admission required');
       if(!realFrame)return snapshot;
@@ -72,6 +73,16 @@ export function createLocalEmitterVariantOwner({prepare}={}) {
       if(ready&&target.generation===generation){
         changed=!active||active.bank!==bank||key(active.policy)!==key(p)||!samePasses(active.passes,passes);
         active={bank,passes,policy:p,pipelines:Object.freeze(target.rows.map(r=>Object.freeze({passId:r.pass,pipeline:r.row.value})))};
+      }else if((!active||active.bank!==bank||passes.some(pass=>!active.passes.includes(pass)))&&fallbackPipelines!==null){
+        // Caller certifies these are READY absence-policy handles for this exact
+        // bank. Keep the requested ON cache/jobs intact; fallback is publication,
+        // not a replacement demand or an asynchronous switch.
+        if(!Array.isArray(fallbackPipelines)||fallbackPipelines.length!==passes.length
+          ||passes.some(pass=>fallbackPipelines.filter(r=>r?.passId===pass&&r.pipeline!=null).length!==1))
+          throw TypeError('Complete ready OFF fallback set required');
+        active={bank,passes,policy:off,pipelines:Object.freeze(passes.map(pass=>Object.freeze({
+          passId:pass,pipeline:fallbackPipelines.find(r=>r.passId===pass).pipeline})))};
+        changed=true;
       }
       const effective=active?Object.freeze({headlamp:active.policy.headlamp&&p.headlamp,lineLights:active.policy.lineLights&&p.lineLights}):off;
       const effectiveChanged=!!snapshot&&key(snapshot.effectivePolicy)!==key(effective);
@@ -83,6 +94,16 @@ export function createLocalEmitterVariantOwner({prepare}={}) {
     },
     getSnapshot:()=>snapshot,
     getStatus:status,
+    async whenPrepared(){
+      if(closed)throw Error('Emitter owner disposed');
+      const target=requested;
+      if(!target)throw Error('Emitter demand not captured');
+      await Promise.all(target.rows.map(r=>r.row.promise));
+      if(closed)throw Error('Emitter owner disposed');
+      const failure=target.rows.find(r=>r.row.state==='error');
+      if(failure)throw failure.row.error;
+      return target.generation===generation;
+    },
     /** Stops admission/publication immediately, drains all existing preparation
      * jobs before resolving. A nonsettling compiler promise can delay disposal.
      */

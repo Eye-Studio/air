@@ -17,8 +17,12 @@ observations (16..79ms), not output/startup/FPS acceptance. Specialize affected
 leaves only, share unchanged graphs. Publish complete policy at realframeboundary;
 pending ON must withhold lamp AND lens energy. Recheck bank/consumer generation.
 DryDirect27completeoutput pairs now exact (5779c25darchive); otherfamilies/wet
-remain OPEN. Pure rhi/local-emitter-variant-owner.mjs has6lifecycle tests but
-NOlivewiring. Avoid compilePass/owner.prepare recursion and canonical-firstboot.
+remain OPEN. rhi/local-emitter-variant-owner.mjs is unit-tested, with no ordinary
+activation. QA-only RHI wiring now exists:
+../../docs/local-emitter-rhi-integration-2026-11-12.md.103focused/27presenter
+checks, defaultfingerprints unchanged; actualintegratedGPU gate stillOPEN.
+Frozen per-realframe pipelines/effectivepacket; skip pending beforeencoder and
+historycommit. Avoid compilePass/owner.prepare recursion and canonical-firstboot.
 
 Startup priority follow-up: docs/terrain-first-sun-result-2026-11-12.md.
 Eagerreflection admission moved aftermandatoryPost/character/refit awaits;

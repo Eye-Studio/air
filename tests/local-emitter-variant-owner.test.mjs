@@ -76,3 +76,13 @@ test('strict admission and caller mutation cannot change captured demand',async(
     {realFrame:true,bank,requiredPasses:['direct'],policy:{headlamp:1,lineLights:false}}])assert.throws(()=>f.owner.beginFrame(args));
   f.calls[0].resolve({});await f.owner.dispose();
 });
+
+test('ready OFF fallback keeps new leaves usable without replacing pending ON demand',async()=>{
+  const f=fixture(),bank={};f.frame(bank,on);await f.ready();f.frame(bank,on);
+  const fallback=[{passId:'direct',pipeline:{off:1}},{passId:'glass',pipeline:{off:2}}];
+  const s=f.owner.beginFrame({realFrame:true,bank,policy:on,requiredPasses:['direct','glass'],fallbackPipelines:fallback});
+  assert.equal(s.usable,true);assert.deepEqual(s.effectivePolicy,off);assert.equal(s.requiresHistoryReset,true);
+  assert.deepEqual(f.owner.getStatus().requested,on);assert.equal(f.owner.getStatus().state,'preparing');
+  await f.ready();assert.equal(f.owner.getSnapshot(),s);
+  assert.deepEqual(f.frame(bank,on,['direct','glass']).effectivePolicy,on);await f.owner.dispose();
+});

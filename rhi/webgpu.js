@@ -291,6 +291,7 @@ async function createWebGPURHI(canvas, {
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
     localShadowQueries = false,
+    localEmitterDemand = false,
     primarySkyQueries = false,
     secondaryTransportOrigins = false,
     primarySolarQueries = false,
@@ -310,6 +311,9 @@ async function createWebGPURHI(canvas, {
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if(typeof localEmitterDemand!=='boolean')throw TypeError('Local emitter demand must be boolean');
+    if(localEmitterDemand&&typeof window.EngineLocalEmitterFrame?.resolve!=='function')throw Error('Local emitter effective-frame module required');
+    if(localEmitterDemand&&typeof window.EngineLocalEmitterAbsence?.validate!=='function')throw Error('Local emitter uniform contract required');
     if (typeof staticSunShadows !== 'boolean') throw TypeError('Static Sun shadow capability must be boolean');
     if (typeof cascadedSunShadows !== 'boolean'||cascadedSunShadows&&!staticSunShadows) throw TypeError('Cascaded shadows require static Sun shadows');
     if (typeof layeredDof !== 'boolean') throw TypeError('Layered DOF must be boolean');
@@ -535,6 +539,7 @@ async function createWebGPURHI(canvas, {
     let disposed = false;
     await onStage?.('Compiling Pro Render passes…');
     proPipelines = await createWebGPUProRenderPipelines(device, {
+      localEmitterDemand,
       pipelineCache: lease?.pipelineCache ?? null,
       maxSpheres,
       sceneBuffers,
@@ -780,6 +785,7 @@ async function createWebGPURHI(canvas, {
     checkOpen();
 
     let frame = null;
+    let localEmitterFrameSnapshot = null;
     let stochasticSampleTick = 0;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
@@ -887,6 +893,7 @@ async function createWebGPURHI(canvas, {
     ensureReflectionPasses().catch(reportReflectionFailure);
     return {
       backend: 'webgpu',
+      localEmitterDemandEnabled: localEmitterDemand,
       layeredDofEnabled: layeredDof,
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },
       uploadGlobalRelief(packet) {
@@ -1017,6 +1024,7 @@ async function createWebGPURHI(canvas, {
       getReflectionCompilationStatus() {
         const state = (failure, pending, ready) => failure ? 'error' : ready ? 'ready' : pending ? 'compiling' : 'idle';
         return Object.freeze({
+          localEmitters: proPipelines.getLocalEmitterStatus?.() ?? null,
           atmosphereReady: Boolean(proPipelines.pipelines.atmosphere),
           clouds: proPipelines.getCloudTransportStatus?.() ?? null,
           base: state(reflectionFailure, reflectionCompilePromise, proPipelines.hasReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: !specularRequested })),
@@ -1240,6 +1248,11 @@ async function createWebGPURHI(canvas, {
       },
       setScene(scene) {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
+        if(localEmitterDemand){
+          const effective=window.EngineLocalEmitterFrame.resolve(frame,scene,localEmitterFrameSnapshot);
+          if(effective.frame.lineLightCount!==frame.lineLightCount)throw Error('Local emitter scene changed after frame admission');
+          scene=effective.scene;
+        }
         if (opticalFrameInput || opticalViewTicket) throw Error('Staged optical scene must remain immutable');
         if (!lineLighting && (scene.lineLightCount ?? 0) !== 0) {
           throw new Error('Scene topology requires line lighting; recreate the renderer with that capability');
@@ -1291,8 +1304,12 @@ async function createWebGPURHI(canvas, {
         if (typeof enabled !== 'boolean' || (enabled && !characterMappedUploads)) throw new TypeError('Upload admission requires mapped uploads and a boolean');
         uploadAdmissionEnabled = enabled;
       },
-      beginFrame(nextFrame) {
+      beginFrame(nextFrame, nextScene) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
+        if(localEmitterDemand&&!nextFrame.skipSceneRender&&!nextScene&&!Object.hasOwn(nextFrame,'lineLightCount'))
+          throw Error('Local emitter demand requires scene or explicit line count at frame admission');
+        if(localEmitterDemand)window.EngineLocalEmitterAbsence.validate({headlamp:true,lineLights:true},
+          {playerLightIntensity:nextFrame.playerLightIntensity??0,lineLightCount:nextScene?.lineLightCount??nextFrame.lineLightCount??0});
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }
@@ -1311,7 +1328,7 @@ async function createWebGPURHI(canvas, {
         if (!worldGeometry && nextFrame.gravityBodyRadius !== 0) {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
-        frame = nextFrame;
+        frame = localEmitterDemand ? {...nextFrame} : nextFrame;
         frameSubmitted = false;
         opticalScenePublished = false;
         opticalFrameInput = null;
@@ -1356,6 +1373,16 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
+        if(localEmitterDemand){
+          localEmitterFrameSnapshot=proPipelines.beginLocalEmitterFrame({realFrame:!frame.skipSceneRender,
+            headlamp:Math.fround(frame.playerLightIntensity??0)>Math.fround(.001),
+            lineLights:(nextScene?.lineLightCount??frame.lineLightCount??0)>0});
+          try{
+            const effective=window.EngineLocalEmitterFrame.resolve(frame,nextScene,localEmitterFrameSnapshot);
+            frame=effective.frame;
+          }catch(error){frame=null;throw error;}
+          if(localEmitterFrameSnapshot.requiresHistoryReset)exposureMeter?.invalidate();
+        }
         const indirectRequestedByGame = frame.indirectTechnique === 'reconstructed';
         if (!indirectExtentGate && indirectRequestedByGame && !frame.skipSceneRender)
           indirectExtentGate = window.EngineIndirectTechniqueDemand.createExtentGate(device.limits);
@@ -1422,6 +1449,7 @@ async function createWebGPURHI(canvas, {
         grassCover?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
         grassPass?.beginFrame();grassCover?.beginFrame();
         staticSunPass?.beginFrame();staticSunSnapshot=null;
+        if(localEmitterDemand)return frame;
       },
       drawView(view) {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
