@@ -30,3 +30,28 @@ export function splitSolarOpticalDepth(source) {
     '  return opticalDepthToSunWithBodyHit(pos, sunDir, atmosphereRadius, scaleHeight, blocked);\n}';
   return source.slice(0, start) + helper + '\n\n' + wrapper + source.slice(end);
 }
+
+/** Inputs must come from this frame's exact canonical rays, not a sky LUT. */
+export function appendResolvedAtmosphereSegment(source) {
+  if (typeof source !== 'string') throw TypeError('WGSL source required');
+  const signature = 'fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> vec4f {';
+  const start = source.indexOf(signature);
+  const end = source.indexOf('\nfn integrateAtmosphere(', start);
+  const bodyQuery = '    let bodyHit = intersectGravityBody(uCamPos() + localUp * SURFACE_RAY_BIAS, rd);';
+  const sunQuery = '    let odSun = opticalDepthToSun(samplePos, sunDir, atmosphereRadius, scaleHeight);';
+  if (start < 0 || end < 0 || source.includes('fn integrateAtmosphereSegmentResolved(')) {
+    throw Error('Fresh canonical atmosphere segment required');
+  }
+  const core = source.slice(start, end);
+  for (const site of [bodyQuery, sunQuery]) {
+    if (core.split(site).length !== 2) throw Error('Canonical atmosphere query boundary changed');
+  }
+  if (!core.includes('for (var i = 0; i < 12; i = i + 1)')) {
+    throw Error('Canonical atmosphere sample count changed');
+  }
+  const resolved = core.replace(signature,
+    'fn integrateAtmosphereSegmentResolved(rd: vec3f, maxDist: f32, traceBody: bool, resolvedBodyHit: f32, resolvedSunDepths: array<f32, 12>) -> vec4f {')
+    .replace(bodyQuery, '    let bodyHit = resolvedBodyHit;')
+    .replace(sunQuery, '    let odSun = resolvedSunDepths[u32(i)];');
+  return source + '\n' + resolved;
+}

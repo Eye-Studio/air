@@ -18,10 +18,35 @@ sample reduction, secondary-origin correction or approximate sky substitution.
 No normal module registry imports this candidate.
 
 Verification: `node --test tests/solar-optical-depth-boundary.test.mjs`:
-2 PASS. Checks canonical quadrature byte preservation, one unchanged geometry
+3 PASS. Checks canonical quadrature byte preservation, one unchanged geometry
 query, geometry-free helper, unchanged integrator tail, and fail-closed source
-drift/repeated transformation. These are source checks only; no Naga, pipeline,
-GPU equivalence, performance or cold-start acceptance is claimed.
+drift/repeated transformation.
+
+Follow-up adds `appendResolvedAtmosphereSegment`: a separate unused function
+accepts raw canonical view-body hit and array<f32,12> solar optical depths.
+Only its signature and two exact query sites differ from the original; a
+reverse-substitution test proves the rest of the integrator is byte-identical.
+Original segment and all normal callers remain unchanged. The supplied depths
+must correspond to original sample positions AFTER identical body clipping,
+same frame/body/DEM/uniform residency and sample index. This is not a valid
+input format for an approximate LUT or arbitrary secondary-origin samples.
+
+Full current Specular source from tests/helpers/ray-transport.mjs, transformed
+by both functions, passed native/target/debug/wgsl-validate.exe via stdin:
+`PASS Naga; no GPU pipeline or dispatch executed`. No Cargo regeneration or
+application/browser action was performed. There is no producer, storage-buffer
+ABI, dispatch or runtime wiring yet. GPU equivalence, performance and cold-start
+acceptance remain OPEN.
+
+Independent review found an important admission limit: that Naga check used
+raw factory defaults, NOT the retained slow f3b7 SpecularSolar module. The
+latter returns AtmosphereTransport and guards solar-depth evaluation when
+irradiance is zero. The current transform correctly rejects that different
+signature; it is NOT yet a candidate for the actual slow graph. Next work must
+support its RGB transmission and preserve the solar-disabled branch before
+any performance experiment. Also harden function extraction against comments
+and duplicate real declarations. Source tests currently cover only legacy
+vec4f factory input. Do not promote this result as runtime-target validation.
 
 Next: construct a bounded continuation-local query record with exact original
 sample positions and raw body-hit values. Keep original accumulation order and

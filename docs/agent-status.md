@@ -11,8 +11,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 Solar dependency audit COMPLETE; no worker/GPU job live. New source-only
 geometry/quadrature boundary:docs/solar-optical-depth-boundary-2026-11-12.md.
-2sourcechecksPASS; helper preserves canonical optical depth tail/body sentinel.
-NOTruntime/Naga/GPU/performance qualified. Next continuation-local exact query
+3sourcechecksPASS; helper preserves canonical optical depth tail/body sentinel.
+Resolved12depth consumer added; fullSpecular NagaPASS, noGPU/runtime wiring.
+Review:actualslow f3b7 uses AtmosphereTransport/guardedSun, NOTrawfactoryvec4;
+currenttransformrejects it. NEXTadmit actualRGB/guardedgraph and hardenparser,
+then continuation-local exact query
 records; doNOTrepeat rejected6/7stage/cooperative splits or replace sky by LUT.
 
 EmitterfullRHI child22304terminal0/467.317s/session11340closed/noGPUjob.

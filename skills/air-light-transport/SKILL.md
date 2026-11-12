@@ -8,7 +8,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Source-only solar geometry/quadrature boundary:
 ../../docs/solar-optical-depth-boundary-2026-11-12.md. Exact canonical body hit
 feeds unchanged four-sample optical depth helper; no runtime import/activation.
-2 source checks PASS, NOT shader/GPU/performance acceptance. Next boundary is
+3 source checks/full Specular Naga PASS, NOT GPU/performance acceptance.
+Resolved segment accepts12exact optical depths and raw viewbody hit; producer
+must preserve canonical clipped positions/frame residency. Next boundary is
 independent scalar query records for actual12 atmosphere samples, NOT another
 unchanged sky split/cooperative retry or approximate LUT substitution.
 
