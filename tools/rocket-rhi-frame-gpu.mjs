@@ -41,6 +41,7 @@ import {captureObservedFrames} from './helpers/observed-frame-cohort.mjs';
 import {installLocalEmitterRhiReference} from './helpers/local-emitter-rhi-reference.mjs';
 import {createOutputHdrCapture} from './helpers/output-hdr-capture.mjs';
 import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
+import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -73,6 +74,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const nearGround=process.env.AIR_ROCKET_NEAR_GROUND==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE));
   const aerialRgbCompare=process.env.AIR_ROCKET_AERIAL_RGB_COMPARE==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_RGB_COST===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_RGB_COST));
+  const aerialRgbCost=process.env.AIR_ROCKET_AERIAL_RGB_COST==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -202,12 +205,17 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Emitter demand requires exclusive original near-ground full-RHI pipeline capture');
-  const out=resolve(destination);await mkdir(out);
   assert.ok(!aerialRgbCompare||nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
     &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Aerial RGB comparison requires isolated ordinary near-ground twelve-state HDR capture');
+  assert.ok(!aerialRgbCost||!aerialRgbCompare&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
+    &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
+      localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
+      sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
+    'Aerial RGB cost requires isolated near-ground twelve-state ABBAAB without comparison work');
+  const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const emitterHdr=emitterDemand?createOutputHdrCapture({save}):null;
@@ -480,6 +488,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(nearGround?{nearGroundCamera:true,diagnosticOnly:true}:{}),
       ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(aerialRgbCompare?{aerialRgbHDRComparison:true,diagnosticOnly:true}:{}),
+      ...(aerialRgbCost?{aerialRgbCost:true,aerialHdrEvidenceSha256:'42e96b9b7ebd923b0627b9dd8da88488234f1a002372564fd048a3cbdc9065f1'}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
@@ -549,7 +558,7 @@ async function run(dawn,destination,sourceRoot,origin){
         else assert.equal(status.base,'ready','Do not time a reflection preview');
       };
       if(!pairBootstrap&&!singlePreview)await completePreparation();
-      if(aerialCapture)await rhi.prepareAerialField();
+      if(aerialCapture||aerialRgbCost)await rhi.prepareAerialField();
       if(budgetQa)await budgetQa.prepare(device,host);
       if(solarQa)await solarQa.prepare(device);
       if(zeroQa)await zeroQa.prepare(device);
@@ -836,7 +845,45 @@ async function run(dawn,destination,sourceRoot,origin){
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
       }
-      if(viewSweep&&!atmosphereCounters&&!actorContext&&!clockStates){
+      if(aerialRgbCost){
+        const originalView={...input.view},originalSun=input.frame.sunDir;
+        const [x,y,z]=input.mission.forward;
+        const views=rocketViewSweep(originalView,{x,y,z});
+        const states=[...views.map(c=>({name:'view-'+c.name,view:c.view,sunDir:originalSun})),
+          ...rocketSunElevationSweep(input).flatMap(sun=>views.map(c=>({name:'sun-'+sun.elevation+'-'+c.name,view:c.view,sunDir:sun.sunDir})))];
+        let costFailed=false,costFailure;
+        try{
+          const result=await runAerialRgbCostCohorts({states,
+            setEnabled:enabled=>rhi.setAerialFieldEnabled(enabled),
+            setState:state=>{Object.assign(input.view,state.view);input.frame.sunDir=state.sunDir;},
+            draw:()=>draw(true,true),
+            observe:async()=>{await awaitSamples();return {gpu:samples.at(-1),cpu:cpu.at(-1),counters:counters.at(-1),totals:{...counts},
+              aerial:rhi.getAerialFieldStatus(),relief:rhi.getReliefSourceStatus(),
+              core:rhi.getCoreCompilationStatus(),reflections:rhi.getReflectionCompilationStatus()};},
+            checkpoint:async value=>{
+              await save('aerial-cost-'+value.index+'-'+value.state.name+'.json',value);
+              await progress({stage:'aerial-cost',cohort:value.index,state:value.state.name,errors,diagnostics});
+            },
+          });
+          await save('aerial-rgb-cost.json',{...result,states,errors,diagnostics,
+            scope:'Whole-RHI frozen-frame ABBAAB; not browser RAF, cold startup or streaming performance'});
+          // Readbacks happen after every timed cohort, never only in the first A/B roles.
+          for(const [index,enabled]of [false,true].entries()){
+            rhi.setAerialFieldEnabled(enabled);
+            for(const state of states){
+              Object.assign(input.view,state.view);input.frame.sunDir=state.sunDir;
+              for(let i=0;i<8;i++)await draw(true);
+              await awaitSamples();await capture('aerial-cost-image-'+index+'-'+state.name);
+            }
+          }
+        }catch(error){costFailed=true;costFailure=error;throw error;}
+        finally{
+          try{rhi.setAerialFieldEnabled(false);}
+          catch(error){if(costFailed)throw new AggregateError([costFailure,error],'Aerial cost/control and restore failed');throw error;}
+          finally{Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
+        }
+      }
+      if(viewSweep&&!aerialRgbCost&&!atmosphereCounters&&!actorContext&&!clockStates){
         const original={...input.view},states=[];
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
@@ -870,7 +917,7 @@ async function run(dawn,destination,sourceRoot,origin){
         if(traceCounters)await save('trace-counter-results.json',{schema:1,states:counterReadbacks,errors,diagnostics,
           scope:'Instrumented invocation counts with ordinary-image parity controls; NOT timing/FPS evidence.'});
       }
-      if(sunSweep){
+      if(sunSweep&&!aerialRgbCost){
         const originalView={...input.view},originalSun=input.frame.sunDir,states=[];
         const [x,y,z]=input.mission.forward;
         for(const sun of rocketSunElevationSweep(input)){

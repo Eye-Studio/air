@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+RGB aerial cost protocol: ../../docs/aerial-rgb-cost-protocol-2026-11-12.md.
+Fixed12states/ABBAAB/8warm+32measured, pooled AND pairedGPU/fence gates, drift,
+actualselection/passroles, cumulative allocation counters, raw1LSB display gate;
+complete source/frame/assets bound to HDR archive. Harness/tests only so far,
+NOTexecuted/performance accepted. Current browser is active; no GPU probe overlap.
+Ordinary observation limits: ../../docs/rocket-ordinary-transition-2026-11-12.md.
+
 Rejected finite-angle pass attribution: docs/finite-angle-pass-attribution-2026-11-12.md.
 Actual measured atmosphere3.145728->5.111808ms ground,53.08416->58.392576ms
 Sun0horizon; all3AB/BApairdeltaspositive. Primary/direct/spec median deltas0

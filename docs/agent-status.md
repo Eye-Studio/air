@@ -12,10 +12,11 @@ RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
 Candidateee11b9aa0=publice1cf+ONLY2RGBfiles, child10584terminal0/344.927s.
 Rawreplay0fail, archive42e96b9b.../19236537B/275files,8testsPASS. PRE-late-rigid
 only, no eligiblecoverage/cost/finalimage/defaultadmission. No repeat HDR run.
-User approved and coordinator launched Rocket in EXISTINGlocalhosttab; localold
-d70e9c968, core/reflectionsready but v4stillcompiling at12:55Z, HUD~48FPS.
-2CPUdiagnostics retained; GPUprofilingOFF. New SAME-tab prodprofiling permission
-pending. Browser now renders: no owned GPU benchmarks alongside it.
+Cost harness/strict gate implemented, NOTexecuted: aerial-rgb-cost-protocol-2026-11-12.md.
+BrowserGPUactive; no hardware benchmark overlap. SAME-tab prodprofiling permission
+pending. Ordinaryoldlocald70 movedv3/reflectioncompiling~58FPS ->reflectionready
+~48 ->v4camera-pointready~27.5.3CPUexports retained/GPUprofilingOFF, notcausalA/B:
+docs/rocket-ordinary-transition-2026-11-12.md. Quality/camera/flight unchanged.
 
 RGB aerial ABI repaired in research: docs/aerial-rgb-field-2026-11-12.md.
 PairedtexelsS/T, stablechannelrescale, finiteguard/ONEcanonicalfallback;69tests
