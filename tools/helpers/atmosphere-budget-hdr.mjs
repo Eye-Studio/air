@@ -15,6 +15,12 @@ function gatherSelector() {
   return selector;
 }
 
+export async function readAtmosphereQaBuffer(buffer, mode) {
+  await buffer.mapAsync(mode);
+  try { return Buffer.from(buffer.getMappedRange().slice(0)); }
+  finally { buffer.unmap(); }
+}
+
 /** QA-only private-output comparison at the actual atmosphere encoder boundary.
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
@@ -198,8 +204,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       const result={...report,raw:{canonicalSha256:sha(last.baseline),candidateSha256:sha(last.candidate)},
         ...(attributeQueries?{queryAttribution:{byteExact,instrumentedSha256:sha(diagnosticSource),referenceSha256:sha(originalCode)}}:{})};
       if(gatherRequests){
-        await counterRead.mapAsync(GPUMapMode.READ);const control=Buffer.from(counterRead.getMappedRange().slice(0));counterRead.unmap();
-        await sampleRead.mapAsync(GPUMapMode.READ);const records=Buffer.from(sampleRead.getMappedRange().slice(0));sampleRead.unmap();
+        const control=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);
+        const records=await readAtmosphereQaBuffer(sampleRead,GPUMapMode.READ);
         const admitted=control.readUInt32LE(0),overflow=control.readUInt32LE(4),stored=Math.min(admitted,gatherCapacity);
         assert.equal(admitted,stored+overflow);
         for(let slot=0;slot<stored;slot++){
@@ -209,7 +215,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         await save('request-gather-'+armed+'.bin',records.subarray(0,stored*64));
         await save('request-gather-'+armed+'.json',{admitted,stored,overflow,capacity:gatherCapacity,byteExact});
       }else if(attributeQueries){
-        await counterRead.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(counterRead.getMappedRange().slice(0));counterRead.unmap();
+        const bytes=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);
         await save('query-counters-'+armed+'.bin',bytes);
         const values=labels.map((label,index)=>{let sum=0,max=0,nonzeroPixels=0;
           const layer=Math.floor(index/4),channel=index%4;
@@ -219,7 +225,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           scope:'Instrumented query counts only, not timing or production activation'});
       }
       if(attributeSamples){
-        await sampleRead.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(sampleRead.getMappedRange().slice(0));sampleRead.unmap();
+        const bytes=await readAtmosphereQaBuffer(sampleRead,GPUMapMode.READ);
         await save('query-samples-'+armed+'.bin',bytes);
         await save('query-uniforms-'+armed+'.bin',sampledUniforms);sampledUniforms=null;
       }

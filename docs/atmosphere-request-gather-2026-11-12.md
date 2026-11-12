@@ -77,3 +77,8 @@ Do not infer explicit full-layout acceptance from auto-layout compile alone.
 Packed isolated preflight17948 terminal0/21.267s passes actual atmosphere pipeline
 compilation and exact packed-gather synthetic257requests/17stored/240overflow.
 No full-RHI HDR/count acceptance; a new full capture is still required.
+
+QA readback now uses readAtmosphereQaBuffer with finally-unmap after successful
+mapping. Mock tests cover normal copy, copy failure and failed mapping (which must
+not unmap). Eight focused host/gather/transport tests pass. This cleanup change
+does not alter shader arithmetic or establish scene GPU acceptance.

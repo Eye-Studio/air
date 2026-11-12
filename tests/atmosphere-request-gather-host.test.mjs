@@ -1,7 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createAtmosphereBudgetHDR} from '../tools/helpers/atmosphere-budget-hdr.mjs';
+import {createAtmosphereBudgetHDR,readAtmosphereQaBuffer} from '../tools/helpers/atmosphere-budget-hdr.mjs';
+
+test('QA readback always unmaps after successful mapping, including copy failure', async()=>{
+  let unmaps=0;
+  const buffer={async mapAsync(){},getMappedRange(){return new Uint32Array([257,240]).buffer;},unmap(){unmaps++;}};
+  assert.equal((await readAtmosphereQaBuffer(buffer,1)).readUInt32LE(0),257);
+  assert.equal(unmaps,1);
+  buffer.getMappedRange=()=>{throw Error('copy failed');};
+  await assert.rejects(readAtmosphereQaBuffer(buffer,1),/copy failed/);
+  assert.equal(unmaps,2);
+  buffer.mapAsync=async()=>{throw Error('map failed');};
+  await assert.rejects(readAtmosphereQaBuffer(buffer,1),/map failed/);
+  assert.equal(unmaps,2);
+});
 
 test('gather excludes timing, quadrature and sampled record modes', () => {
   const save=()=>{};
