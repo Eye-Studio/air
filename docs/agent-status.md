@@ -9,12 +9,18 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+LIVE fullRHI terrain-firstSun: session87222/outputterrain-first-sun-full-rhi-20261112.
+Parent26816/child10364 confirmedlive; baselinecompile progressed intoPost.
+One atmosphereMain changed, original12stateABBAAB/image/costgates unchanged.
+docs/terrain-first-sun-protocol-2026-11-12.md. Poll SAMEsession/no extraGPUjob.
+Popper isolationreview COMPLETE/no blockers; no worker edits/GPU pending.
+
 Portablefullmix16520/20576terminal0:12305scalarrecords exact, but273rootrays now
 failPARENT,2184queries/0clear/273UNKNOWNstill. Compile58.917s; OFF/noFPSfix.
 docs/portable-angle-full-mix-2026-11-12.md;16tests,3d15da03/9512dc26rawarchives.
 Next existingterraingrid/mesh acceleration audit, NOTmoreunchangedstageprobes.
-Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 assigned read-only acceleration audit;
-submission01a1ce26-7709-7b61-89a9-6ff6eeeda9d6, lastwait timedout. Pollsameworker.
+Acceleration audit COMPLETE: existinglocalterrainDDA reusable forSunanyhit,
+but localmiss cannot replace distantDEM. See currentliveprotocol above.
 
 Coordinate diagnostic11848 and operands6652 terminal0:all273latitude numerator
 intervals crosszero;denominatorvalidnormalpositive. Normal-Y atan2guard is cause.

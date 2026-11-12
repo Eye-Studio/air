@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Terrain-first Sun candidate: docs/terrain-first-sun-protocol-2026-11-12.md.
+Reuse exactlocalgridDDA for binaryocclusion only; localmiss keeps fullglobalDEM
+and masks, viewnearestunchanged. Optical+boundedinlineSun callsites both changed.
+OFF/fullRHIqualificationpending; no compile/source-test FPS or deployment claim.
+
 Portable small-angle/fullmix result: docs/portable-angle-full-mix-2026-11-12.md.
 12305sampledrecords exact, actor obstruction gone but all273rootqueries fail
 parent;8queryschedule0clear/273UNKNOWNstill. OFF/compile58.917sFAIL.
