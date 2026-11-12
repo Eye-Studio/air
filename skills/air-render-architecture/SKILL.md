@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Sharedpendingcacheconsumer fix: ../../docs/shared-pipeline-consumers-2026-11-12.md.
+Register eachpending request's synchronousguard; anylive admitsimmutablework,
+allclosed skipswork/device retirement authoritative. Clearguards onsettlement,
+notonreadyhits. EachRHI mustcheck ownlifetime beforepublication.34root/22selected
+tests+assemblyPASS; selecteddeploy43180195458 pending, notFPS/startupacceptance.
+
 Local-emitter demand boundary: ../../docs/local-emitter-absence-2026-11-12.md.
 OFF shared absence transform+F32 uniform contract,8Naga/3actualdrypipeline
 observations (16..79ms), not output/startup/FPS acceptance. Specialize affected

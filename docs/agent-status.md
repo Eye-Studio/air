@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Sharedcacheconsumer BUGFIX root59a10b685: firstscene cancellation no longerkills
+livejoinedimmutablejob; allclosed/device retirement stillstopadmission.34root/
+22selectedtests+assemblyPASS. Selectedmain16539b1256d668a8a4adf919c07fe95dac7a4605
+pushed; deploy43180195458LIVE buildfrontend. LocalbuildSTOPPED missinggenerated
+ETOPOtriggereddownload; ownednpmtreeclosed/rootdist&tabsuntouched. NEXTpollTHISrun
+thenexactpublicbytes; noextraredeploy/Telegram. docs/shared-pipeline-consumers-2026-11-12.md.
+
 Vectorreadcandidate OFF/STARTUPFAIL:docs/relief-vector-read-2026-11-12.md.
 OnlyPointVector alignedaliasfastpath; originalscalarfallback retained,9storage
 buffers/notportable8.4tests/NagaPASS. Dawn8984deadlineSIGKILL120.155s/noresult;
