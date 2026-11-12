@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Startup priority protocol: docs/startup-priority-protocol-2026-11-12.md.
+Isolatedc458+4linepatch, real API timeline still requires runtime acceptance.
+compilation-priority-summary validates pairedIDs/order/overlap; coreatmosphere
+is NOToptionalreflection. Stage-startgaps/one sequentialpair are NOTcoldcompile gain.
+
 Paired enclosure follow-up: docs/interval-enclose-paired-2026-11-12.md.
 Same-device6AB/BA pairs,12exactcaptures;5faster/one+3.57%. OFF/notFPS.
 Prior8..17ms sequential difference NOTfully attributable to simplification.
