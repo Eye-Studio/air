@@ -128,3 +128,20 @@ bound16.822046279907227m. Removing arithmetic reserve fails12257 samples against
 the host rounding guard. Archive eca7c185b6492fb232644effe3c8b5224f75bb56e2b3d3a8574dea80c6843326.
 This is offline sampled evidence, NOT fresh GPU execution or a continuous GPU
 proof, and not current runtime/image/FPS acceptance. No deployment follows.
+
+Packed bridge followup: `boundPackedLodAltitudeMotion` now returns the distinct
+`referenceValueErrorUpperM` and its arithmetic/actual-F32-parameter contracts,
+or refuses unsupported error domains. It does not rename altitude derivative
+as physical radial speed. The retained checker exercises the combined bridge:
+1818 contexts bound;643 reference-sign-crossing contexts retain fallback; one
+invalid altitude domain retains fallback. Thus the value-error success count
+2461 MUST NOT be reported as2461 transverse/root admissions. The kilometre-span
+test also verifies the packed bridge does not substitute range width for error.
+Actual terrain derivative/error/source-generation, normals and first-root gates
+remain required; no production registration or GPU execution added.
+
+Independent review found no concrete model counterexample but flagged missing
+inverse-root normalization simulation. CPU cases now explicitly exercise
+divide-by-sqrt and reciprocal-sqrt/multiply, axis and oblique body frames,
+FTZ and FMA-position variants:6464 evaluations. This strengthens sampled
+validation, not a proof of every permitted reciprocal-sqrt implementation.

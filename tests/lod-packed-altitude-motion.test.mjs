@@ -2,12 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {boundPackedLodAltitudeMotion as bound} from '../engine/terrain/lod-packed-altitude-motion.mjs';
+import {boundRadialAltitudeReferenceError} from '../engine/world/radial-altitude-reference-error.mjs';
 const input=()=>({cameraPosition:[0,100,0],bodyCenter:[0,-6371000,0],bodyRadius:6371000,cameraHeight:100,
   origin:[0,100,0],direction:[0,-1,0],t0:1,t1:10});
 test('packed camera-relative input uses shared F32 admission and separate value envelope',()=>{
   const r=bound(input());assert.equal(r.kind,'altitude-reference-motion');assert.equal(r.altitudeDerivativeSign,-1);
   assert.ok(r.altitudeDerivative.min<=-1&&r.altitudeDerivative.max>=-1);
   assert.ok(r.roundedAltitudeEnvelope.min<=90&&r.roundedAltitudeEnvelope.max>=99);
+  assert.equal(r.referenceValueErrorUpperM,boundRadialAltitudeReferenceError(input()).errorUpperM);
+  assert.equal(r.gpuCertified,false);
+  assert.match(r.parameterContract,/Actual F32/);
+  assert.equal(r.runtimeAdmitted,false);
+});
+
+test('long segment variation is never substituted for arithmetic error in the packed bridge',()=>{
+  const args={...input(),t1:1000},r=bound(args);
+  assert.equal(r.kind,'altitude-reference-motion');
+  assert.ok(r.roundedAltitudeEnvelope.max-r.roundedAltitudeEnvelope.min>990);
+  assert.ok(r.referenceValueErrorUpperM>0&&r.referenceValueErrorUpperM<1);
   assert.equal(r.runtimeAdmitted,false);
 });
 test('non-uploaded-F32 and unsupported source domains never issue a bound',()=>{

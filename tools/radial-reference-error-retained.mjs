@@ -5,6 +5,7 @@ import {readFileSync} from 'node:fs';
 import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {verifyRadialGpuBounds} from './radial-gpu-bounds-evidence.mjs';
 import {boundRadialAltitudeReferenceError} from '../engine/world/radial-altitude-reference-error.mjs';
+import {boundPackedLodAltitudeMotion} from '../engine/terrain/lod-packed-altitude-motion.mjs';
 
 function reference(c,t){
   const radial=c.cameraPosition.map((x,i)=>x-c.bodyCenter[i]),length=Math.hypot(...radial),up=radial.map(x=>x/length);
@@ -27,8 +28,18 @@ export function checkRetainedRadialReferenceError(){
   verifyRadialGpuBounds(read,options);
   const contexts=JSON.parse(read('probe/contexts.json')),actual=read('probe/actual.bin');
   let bounded=0,unknown=0,samples=0,maxObservedErrorM=0,maxBoundM=0,zeroReserveFailures=0;
+  const motionCoverage={bounded:0,fallbacks:{}};
   contexts.forEach((c,i)=>{
     const model=boundRadialAltitudeReferenceError(c);
+    const motion=boundPackedLodAltitudeMotion(c);
+    if(motion.kind==='fallback')motionCoverage.fallbacks[motion.reason]=(motionCoverage.fallbacks[motion.reason]??0)+1;
+    else{
+      motionCoverage.bounded++;
+      assert.equal(model.status,'bounded');
+      assert.equal(motion.referenceValueErrorUpperM,model.errorUpperM);
+      assert.equal(motion.runtimeAdmitted,false);
+      assert.equal(motion.gpuCertified,false);
+    }
     if(model.status!=='bounded'){unknown++;return;}
     bounded++;maxBoundM=Math.max(maxBoundM,model.errorUpperM);
     for(let k=0;k<5;k++){
@@ -45,8 +56,9 @@ export function checkRetainedRadialReferenceError(){
   assert.equal(bounded,2461);
   assert.equal(unknown,1);
   assert.equal(samples,12305);
+  assert.deepEqual(motionCoverage,{bounded:1818,fallbacks:{'reference-sign-crossing':643,'unsupported-rounded-altitude':1}});
   assert.ok(zeroReserveFailures>0);
-  return {bounded,unknown,samples,maxObservedErrorM,maxBoundM,zeroReserveFailures,
+  return {bounded,unknown,samples,maxObservedErrorM,maxBoundM,zeroReserveFailures,motionCoverage,
     sourceArchive:e.manifest.sha256,
     scope:'Offline comparison of retained sampled GPU scalars to new CPU model; not new GPU execution, continuous proof, root/normal/FPS or runtime admission'};
 }

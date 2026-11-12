@@ -9,6 +9,8 @@ Paired smooth-reference range and propagated F32 error; explicit source-node/F32
 contract, not arbitrary compiler rewrites. Retained12305GPU samples enclosed;
 this is offline reuse, NOT newGPU/continuous/root/normal/runtime acceptance.
 See docs/lod-transversality-2026-11-12.md. Never use interval width as roundoff.
+Packed bridge carries referenceValueErrorUpperM separately; retained1818 bounded,
+643 derivative-sign fallbacks/1 invalid. Value enclosure is NOT root admission.
 
 LODaltitude reference followup: ../../docs/lod-transversality-2026-11-12.md.
 lod-altitude-reference-motion +lod-packed-altitude-motion share existingF32

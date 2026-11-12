@@ -1,6 +1,7 @@
 import {interval,sub,div,sqrt,dot3} from '../world/f32-coordinate-interval.mjs';
 import {boundRadialAltitude} from '../world/radial-altitude-envelope.mjs';
 import {boundLodAltitudeReferenceMotion} from './lod-altitude-reference-motion.mjs';
+import {boundRadialAltitudeReferenceError} from '../world/radial-altitude-reference-error.mjs';
 
 /** Shares actual uploaded-F32 input admission with the canonical value envelope.
  * These two bounds have different meanings; do not treat either as normal or
@@ -25,8 +26,13 @@ export function boundPackedLodAltitudeMotion(input){
       camera:packed.cameraPosition.map(point),up,radius:point(packed.bodyRadius),
       cameraHeight:point(packed.cameraHeight),parameter:interval(packed.t0,packed.t1)});
     if(motion.kind==='fallback')return motion;
+    const valueError=boundRadialAltitudeReferenceError(packed);
+    if(valueError.status!=='bounded')return fallback('unsupported-reference-value-error');
     return Object.freeze({...motion,roundedAltitudeEnvelope:rounded.altitude,
-      scope:'Same uploaded-F32 camera/body/ray admission; smooth reference derivative and rounded value envelope remain separate. No source generation, value-error or terrain/root certificate.'});
+      referenceValueErrorUpperM:valueError.errorUpperM,
+      arithmeticModel:valueError.arithmeticModel,parameterContract:valueError.parameterContract,
+      gpuCertified:false,
+      scope:'Same uploaded-F32 camera/body/ray admission; smooth reference derivative, rounded value envelope and reference value error remain separate. No source generation or terrain/root certificate.'});
   }catch(error){
     if(!(error instanceof RangeError))throw error;
     return fallback('invalid-or-unsupported-packed-domain');

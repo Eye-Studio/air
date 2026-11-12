@@ -16,6 +16,8 @@ Retained authenticated GPU comparison:2461 bounded/1 unknown/12305 samples,
 max observed error .012773186m, max conservative bound16.822046m.
 No new GPU execution/runtime/FPS claim. Details:docs/lod-transversality-2026-11-12.md.
 NEXT compose terrain error/slope, source ownership and normal/earliest-root gates.
+Packed bridge now carries separate referenceValueErrorUpperM/contracts. Retained
+coverage1818 bounded/643 sign-crossing fallbacks/1 invalid; NOT2461 root admissions.
 
 LODaltitude reference bridge:docs/lod-transversality-2026-11-12.md latestfollowup.
 Exactrealrationalaltitude=sqrt((R+H+v)^2+|q|²)-R evennonunitup; 4Daffine norm
