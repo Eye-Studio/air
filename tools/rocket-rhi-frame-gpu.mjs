@@ -34,6 +34,7 @@ import vm from 'node:vm';
 import {rocketUiLightingProfile} from './helpers/rocket-ui-lighting-profile.mjs';
 import {createRetainedPairLeaseHost} from './helpers/retained-pair-lease.mjs';
 import {createRetainedResourceBudget} from './helpers/retained-resource-budget.mjs';
+import {captureObservedFrames} from './helpers/observed-frame-cohort.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -101,6 +102,9 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY===undefined||['0','1'].includes(process.env.AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY));
   const pointPairAtmosphereOnly=process.env.AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY==='1';
   assert.ok(!pointPairAtmosphereOnly||pointPairElision,'Atmosphere-only selection requires point-pair elision');
+  assert.ok(process.env.AIR_ROCKET_PAIR_CLOCKS===undefined||['0','1'].includes(process.env.AIR_ROCKET_PAIR_CLOCKS));
+  const pairClocks=process.env.AIR_ROCKET_PAIR_CLOCKS==='1';
+  assert.ok(!pairClocks||pointPairElision,'Clock correlation requires explicit point-pair diagnostic protocol');
   assert.ok(process.env.AIR_ROCKET_CAMERA_SOLAR===undefined||['0','1'].includes(process.env.AIR_ROCKET_CAMERA_SOLAR),'Strict camera solar flag');
   const cameraSolar=process.env.AIR_ROCKET_CAMERA_SOLAR==='1';
   assert.ok(!cameraSolar||atmosphereFramePair,'Camera solar comparison requires complete-frame paired admission');
@@ -394,6 +398,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
+      ...(pairClocks?['tools/helpers/observed-frame-cohort.mjs','tools/gpu-clock-observer.mjs']:[]),
       ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
@@ -437,6 +442,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
       ...(pointPairElision?{pointPairParentElision:true}:{}),
       ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{}),
+      ...(pairClocks?{pairClockObservation:true}:{}),
       ...(longFramePair?{cameraSolarLongFramePair:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
@@ -527,10 +533,16 @@ async function run(dawn,destination,sourceRoot,origin){
           for(const [index,role]of order.entries()){
             pair.selectFrameVariant(role);await awaitSamples();
             const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
-            for(let i=0;i<warmFramesPerCohort+measuredFramesPerCohort;i++)await draw(true,true);
+            let clockObservation;
+            try{if(pairClocks)clockObservation=await captureObservedFrames({count:warmFramesPerCohort+measuredFramesPerCohort,
+              draw:()=>draw(true,true),observe:true});
+              else for(let i=0;i<warmFramesPerCohort+measuredFramesPerCohort;i++)await draw(true,true);}
+            catch(error){if(error.cohortObservation)await save('clock-pair-'+name+'-'+index+'-failed.json',error.cohortObservation);throw error;}
+            if(clockObservation)await save('clock-pair-'+name+'-'+index+'.json',clockObservation);
             await awaitSamples();await capture('frame-pair-'+name+'-'+index+'-'+role);
             const hdr=pointQa||solarQa||zeroQa?await (pointQa??solarQa??zeroQa).capture('solar-pair-'+name+'-'+index+'-'+role):undefined;
             cohorts.push({index,role,gpu:samples.slice(start),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1),
+              ...(clockObservation?{clockObservationFile:'clock-pair-'+name+'-'+index+'.json'}:{}),
               ...(hdr?{hdr}:{})});
           }
           if(inclusiveFramePair)for(const c of cohorts){
@@ -557,6 +569,7 @@ async function run(dawn,destination,sourceRoot,origin){
             }
           }
           await save('frame-pair-'+name+'.json',{schema:inclusiveFramePair?3:longFramePair?2:1,name,order,warmFramesPerCohort,
+            ...(pairClocks?{pairClockObservation:true}:{}),
             ...(longFramePair||inclusiveFramePair?{measuredFramesPerCohort}:{}),
             ...(inclusiveFramePair?{transitionInclusive:true,firstQualityReplay:{framesPerCohort:4,
               scope:'Separate untimed phase-matched first frame after pipeline switch, not cold startup or all-frame image coverage.'}}:{}),cohorts,errors,diagnostics,

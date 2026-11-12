@@ -15,7 +15,10 @@ Protocol docs/point-pair-atmosphere-only-2026-11-12.md; exactlyone atmosphere
 pipeline transformed, original12state/schema3cost/imagegates unchanged.
 HDR/displayexact but3coststatesFAIL; horizon98.435->64.881ms. CandidateOFF.
 Rawarchive17868840B/0f635be1 and offline tests retain failedacceptance.
-WorkerPopper reviewing exactfailedpass timelines; no unchangedrerun/deploy.
+Independent review complete: deviationsmainlyunchangedpasses,notcausalproof.
+No unchangedrerun/deploy; originalfailedacceptance preserved.
+Passive pair-clock diagnostics added, defaultOFF;21tests+idlehostcontrol pass.
+See docs/frame-clock-correlation-2026-11-12.md. No newheavyGPUrun.
 
 Centre-view IO scheduler implemented in shared terrain module/browser host.
 34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.

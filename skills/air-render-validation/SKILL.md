@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Optional passive clock/frame correlation: docs/frame-clock-correlation-2026-11-12.md.
+AIR_ROCKET_PAIR_CLOCKS records bounded one-ownedchild/cohort with host intervals;
+default drawloop unchanged. Marked diagnostics explicitly rejected for performance
+qualification.21tests+realidlehostcontrol pass, NOT renderedFPS/causal evidence.
+
 Local HTTPS recovery: docs/localhost-https-recovery-2026-11-12.md. ExistingChrome
 showed localhost refusal whileLAN worked; temporaryTLS-transparentloopbackrelay
 restored trusted200/exactbytes withoutserverrestart/tabchanges. Not FPS evidence.

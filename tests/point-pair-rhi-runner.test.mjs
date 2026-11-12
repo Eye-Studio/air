@@ -23,4 +23,6 @@ test('point-pair flag accepts no nonboolean value',()=>{
   assert.match(rejected({AIR_ROCKET_POINT_PAIR_ELISION:'yes'}),/AssertionError/);
   assert.match(rejected({AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY:'yes'}),/AssertionError/);
   assert.match(rejected({AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY:'1'}),/Atmosphere-only selection requires point-pair elision/);
+  assert.match(rejected({AIR_ROCKET_PAIR_CLOCKS:'yes'}),/AssertionError/);
+  assert.match(rejected({AIR_ROCKET_PAIR_CLOCKS:'1'}),/Clock correlation requires explicit point-pair diagnostic protocol/);
 });

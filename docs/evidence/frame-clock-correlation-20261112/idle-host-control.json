@@ -1,0 +1,196 @@
+{
+  "diagnosticOnly": true,
+  "frames": [
+    {
+      "index": 0,
+      "hostStartMs": 30.7519,
+      "hostEndMs": 83.1717
+    },
+    {
+      "index": 1,
+      "hostStartMs": 83.1838,
+      "hostEndMs": 146.1411
+    },
+    {
+      "index": 2,
+      "hostStartMs": 146.1534,
+      "hostEndMs": 209.5603
+    },
+    {
+      "index": 3,
+      "hostStartMs": 209.5983,
+      "hostEndMs": 273.3185
+    },
+    {
+      "index": 4,
+      "hostStartMs": 273.3311,
+      "hostEndMs": 334.8671
+    },
+    {
+      "index": 5,
+      "hostStartMs": 334.8786,
+      "hostEndMs": 396.9638
+    },
+    {
+      "index": 6,
+      "hostStartMs": 396.982,
+      "hostEndMs": 459.5041
+    },
+    {
+      "index": 7,
+      "hostStartMs": 459.5171,
+      "hostEndMs": 521.5665
+    },
+    {
+      "index": 8,
+      "hostStartMs": 521.5801,
+      "hostEndMs": 584.7576
+    },
+    {
+      "index": 9,
+      "hostStartMs": 584.7706,
+      "hostEndMs": 647.9768
+    },
+    {
+      "index": 10,
+      "hostStartMs": 647.9938,
+      "hostEndMs": 710.4627
+    },
+    {
+      "index": 11,
+      "hostStartMs": 710.4778,
+      "hostEndMs": 773.4682
+    },
+    {
+      "index": 12,
+      "hostStartMs": 773.485,
+      "hostEndMs": 837.0507
+    },
+    {
+      "index": 13,
+      "hostStartMs": 837.0668,
+      "hostEndMs": 900.1373
+    },
+    {
+      "index": 14,
+      "hostStartMs": 900.1515,
+      "hostEndMs": 962.0067
+    },
+    {
+      "index": 15,
+      "hostStartMs": 962.0193,
+      "hostEndMs": 1025.6969
+    },
+    {
+      "index": 16,
+      "hostStartMs": 1025.7118,
+      "hostEndMs": 1087.3976
+    },
+    {
+      "index": 17,
+      "hostStartMs": 1087.4172,
+      "hostEndMs": 1151.9097
+    },
+    {
+      "index": 18,
+      "hostStartMs": 1151.927,
+      "hostEndMs": 1214.234
+    },
+    {
+      "index": 19,
+      "hostStartMs": 1214.2491,
+      "hostEndMs": 1276.2956
+    }
+  ],
+  "clockObservation": {
+    "available": true,
+    "status": "captured",
+    "command": "nvidia-smi",
+    "args": [
+      "--query-gpu=timestamp,index,name,pstate,clocks.current.graphics,clocks.current.memory,utilization.gpu,power.draw",
+      "--format=csv,noheader",
+      "-lms",
+      "100"
+    ],
+    "rows": [
+      {
+        "hostMs": 69.6739,
+        "line": "2026/11/12 06:46:40.284, 0, NVIDIA GeForce RTX 3060 Ti, P8, 360 MHz, 405 MHz, 9 %, 30.69 W"
+      },
+      {
+        "hostMs": 177.957,
+        "line": "2026/11/12 06:46:40.394, 0, NVIDIA GeForce RTX 3060 Ti, P8, 360 MHz, 405 MHz, 63 %, 30.58 W"
+      },
+      {
+        "hostMs": 288.8457,
+        "line": "2026/11/12 06:46:40.505, 0, NVIDIA GeForce RTX 3060 Ti, P8, 360 MHz, 405 MHz, 63 %, 30.58 W"
+      },
+      {
+        "hostMs": 397.1089,
+        "line": "2026/11/12 06:46:40.613, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 60 %, 30.00 W"
+      },
+      {
+        "hostMs": 506.197,
+        "line": "2026/11/12 06:46:40.722, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 60 %, 30.00 W"
+      },
+      {
+        "hostMs": 616.3724,
+        "line": "2026/11/12 06:46:40.832, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 60 %, 30.00 W"
+      },
+      {
+        "hostMs": 726.2056,
+        "line": "2026/11/12 06:46:40.942, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 18 %, 30.01 W"
+      },
+      {
+        "hostMs": 837.2168,
+        "line": "2026/11/12 06:46:41.053, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 18 %, 30.01 W"
+      },
+      {
+        "hostMs": 946.5109,
+        "line": "2026/11/12 06:46:41.163, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 23 %, 30.36 W"
+      },
+      {
+        "hostMs": 1056.0891,
+        "line": "2026/11/12 06:46:41.272, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 23 %, 30.36 W"
+      },
+      {
+        "hostMs": 1167.5068,
+        "line": "2026/11/12 06:46:41.384, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 44 %, 30.26 W"
+      },
+      {
+        "hostMs": 1276.6723,
+        "line": "2026/11/12 06:46:41.493, 0, NVIDIA GeForce RTX 3060 Ti, P8, 345 MHz, 405 MHz, 44 %, 30.26 W"
+      }
+    ],
+    "stderr": "",
+    "stderrTruncated": false,
+    "stdoutBytesRetained": 1115,
+    "stdoutBytesObserved": 1115,
+    "stdoutTruncated": false,
+    "incompleteStdoutBytes": 0,
+    "errors": [],
+    "killAttempts": [
+      {
+        "signal": "SIGTERM",
+        "sent": true
+      }
+    ],
+    "closeObserved": true,
+    "timedOut": false,
+    "exitCode": null,
+    "exitSignal": "SIGTERM",
+    "stopReason": "requested",
+    "startedHostMs": 21.2583,
+    "stoppedHostMs": 1281.0055,
+    "samplingIntervalMs": 100,
+    "wallLimitMs": 20000,
+    "closeLimitMs": 2000,
+    "captureOnly": true,
+    "settingsModified": false,
+    "countersModified": false,
+    "jobInheritanceVerified": false,
+    "timingMeaning": "Host receipt time of complete raw lines; no clock parsing or causal attribution"
+  },
+  "scope": "Host receipt-clock correlation only; not causality or performance acceptance",
+  "fixture": "Idle host delay only; no GPU render or performance acceptance"
+}
