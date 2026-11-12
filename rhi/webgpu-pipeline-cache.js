@@ -23,10 +23,10 @@
       if (!device || typeof device.createComputePipelineAsync !== 'function') throw TypeError('WebGPU device required');
       let state = devices.get(device);
       if (!state) {
-        state = { entries: new Map(), inFlight: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0,
+        state = { entries: new Map(), inFlight: new Map(), modules: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0,
           counters: counters() };
         devices.set(device, state);
-        device.lost?.then(() => { state.retired = true; state.entries.clear(); state.inFlight.clear(); state.layouts.clear(); });
+        device.lost?.then(() => { state.retired = true; state.entries.clear(); state.inFlight.clear(); state.modules.clear(); state.layouts.clear(); });
       }
       if (state.retired) throw Error('Pipeline cache device is retired');
       return state;
@@ -40,8 +40,29 @@
       return state.layouts.get(key);
     }
     function pruneLayouts(state) {
-      const used = new Set([...state.entries.values(), ...state.inFlight.values()].flatMap(entry => entry.layoutKeys));
+      const entries = [...state.entries.values(), ...state.inFlight.values()];
+      const used = new Set(entries.flatMap(entry => entry.layoutKeys));
       for (const key of state.layouts.keys()) if (!used.has(key)) state.layouts.delete(key);
+      const sources = new Set(entries.map(entry => entry.code));
+      for (const code of state.modules.keys()) if (!sources.has(code)) state.modules.delete(code);
+    }
+    function shaderModule(state, device, code) {
+      const previous = state.modules.get(code);
+      if (previous) return previous;
+      const promise = (async () => {
+        if (state.retired) throw Error('Pipeline cache device is retired');
+        state.counters.moduleRequests++;
+        const module = device.createShaderModule({ code });
+        const diagnostics = await module.getCompilationInfo();
+        const errors = diagnostics.messages.filter(message => message.type === 'error');
+        if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
+        return module;
+      })().catch(error => {
+        if (state.modules.get(code) === promise) state.modules.delete(code);
+        throw error;
+      });
+      state.modules.set(code, promise);
+      return promise;
     }
     function getCompute(device, { code, entryPoint, bindGroups, constants = {}, assertOpen } = {}) {
       const state = record(device);
@@ -62,7 +83,7 @@
         return previous.promise;
       }
       const admitted = JSON.parse(descriptorKey);
-      const entry = { promise: null, ready: false, guards: new Set([assertOpen ?? null]),
+      const entry = { code, promise: null, ready: false, guards: new Set([assertOpen ?? null]),
         layoutKeys: admitted.bindGroups.map(canonical) };
       // Immutable compilation is shared by device, not owned by its first scene.
       function requireConsumer() {
@@ -99,11 +120,7 @@
         requireConsumer();
         const groups = admitted.bindGroups.map(group => layout(state, device, group));
         const pipelineLayout = device.createPipelineLayout({ bindGroupLayouts: groups });
-        state.counters.moduleRequests++;
-        const module = device.createShaderModule({ code });
-        const diagnostics = await module.getCompilationInfo();
-        const errors = diagnostics.messages.filter(message => message.type === 'error');
-        if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
+        const module = await shaderModule(state, device, code);
         if (generation.retired) throw Error('Pipeline cache device is retired');
         requireConsumer();
         state.counters.pipelineRequests++;
@@ -128,7 +145,7 @@
     function retire(device) {
       const state = devices.get(device);
       if (!state) return;
-      state.retired = true; state.entries.clear(); state.inFlight.clear(); state.layouts.clear();
+      state.retired = true; state.entries.clear(); state.inFlight.clear(); state.modules.clear(); state.layouts.clear();
     }
     function snapshot(device) {
       const state = devices.get(device);

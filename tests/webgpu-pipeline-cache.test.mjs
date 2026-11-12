@@ -31,6 +31,34 @@ test('source, entry, constants, layout and device changes cannot collide',async(
   assert.notEqual(await c.getCompute(d,r),base);
  assert.notEqual(await c.getCompute(other,request()),base);assert.equal(d.calls.pipelines,5);
 });
+test('different entry points share one validated source module, not pipeline identity',async()=>{
+ const c=cache(2),d=device();
+ const a=c.getCompute(d,request('shared',{entryPoint:'first'}));
+ const b=c.getCompute(d,request('shared',{entryPoint:'second'}));
+ assert.notEqual(await a,await b);assert.equal(d.calls.modules,1);assert.equal(d.calls.pipelines,2);
+ await c.getCompute(d,request('other'));
+ await c.getCompute(d,request('shared',{entryPoint:'first'}));
+ assert.equal(d.calls.modules,2,'remaining second entry pins shared module through LRU eviction');
+ await c.getCompute(d,request('third'));
+ await c.getCompute(d,request('fourth'));
+ await c.getCompute(d,request('shared'));
+ assert.equal(d.calls.modules,5,'unreferenced source module is released and must be recreated');
+});
+
+test('failed shared module diagnostics reject all entries and are retriable',async()=>{
+ const c=cache(2),d=device();let modules=0,release;
+ d.createShaderModule=()=>{modules++;return{getCompilationInfo:()=>new Promise(resolve=>{release=resolve;})};};
+ const a=c.getCompute(d,request('shared',{entryPoint:'first'}));
+ const b=c.getCompute(d,request('shared',{entryPoint:'second'}));
+ const rejected=[assert.rejects(a,/invalid module/),assert.rejects(b,/invalid module/)];
+ while(!release)await new Promise(resolve=>setImmediate(resolve));
+ release({messages:[{type:'error',message:'invalid module'}]});await Promise.all(rejected);
+ assert.equal(modules,1);assert.equal(d.calls.pipelines,0);assert.equal(c.snapshot(d).entries,0);
+ const retry=c.getCompute(d,request('shared'));
+ release=null;
+ while(!release)await new Promise(resolve=>setImmediate(resolve));
+ release({messages:[]});await retry;assert.equal(modules,2);
+});
 test('descriptor key ordering is stable and caller mutation cannot change pending input',async()=>{
  const c=cache(),d=device(),groups=[{entries:[{binding:0,visibility:4,buffer:{type:'storage'}}]}];
  const pending=c.getCompute(d,request('source',{bindGroups:groups}));groups[0].entries[0].binding=3;

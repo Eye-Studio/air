@@ -1,0 +1,25 @@
+{
+  "scope": "Subset of captured host provenance relevant to post shader generation and cache ownership",
+  "files": [
+    {
+      "relativePath": "shaders/webgpu/post.js",
+      "sha256": "c3cb0fa0ea1a444da1c24264aa85c97141f283e1319b0c44ac57597ade6e48de",
+      "kind": "iife"
+    },
+    {
+      "relativePath": "shaders/webgpu/blit.js",
+      "sha256": "2ebd7fed5c53f094d8bc91518862dfcc0138fb86b3722cd04983450d82a5aada",
+      "kind": "iife"
+    },
+    {
+      "relativePath": "rhi/webgpu-pipelines.js",
+      "sha256": "f1da6a9b87fc99819f46763e0a4a97606e5ba25c4641617895021c08e0f586e3",
+      "kind": "iife"
+    },
+    {
+      "relativePath": "rhi/webgpu-pipeline-cache.js",
+      "sha256": "824d85e3be206aa1b583e0cdb0cfb14e4c8dea9513a9fe9e85ad5172d3d1c230",
+      "kind": "iife"
+    }
+  ]
+}

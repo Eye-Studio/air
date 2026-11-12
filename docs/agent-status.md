@@ -8,6 +8,11 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Post session reuse implemented in research, not deployed:
+docs/post-session-cache-2026-11-12.md. Three compute leaves + exact-code module
+sharing; 55 tests PASS, actual RTX first2modules/3pipelines, second0new/3hits,
+0errors. One-run API waits not controlled cold-start/FPS; no dispatch/image gate.
+
 Pending pipeline overflow duplicate API work fixed in research:
 docs/pipeline-overflow-sharing-2026-11-12.md. Separate device-local inFlight
 registry shares overflow until settlement; retained LRU remains bounded.

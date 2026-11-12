@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Post cache integration: `rhi/webgpu-pipelines.js`, `rhi/webgpu.js` pass the
+session cache and own lifetime assertion to 3compute leaves; exact-code module
+sharing in `rhi/webgpu-pipeline-cache.js` preserves cold common-tile validation.
+55tests/ESM plus real RTX pipeline creation/reuse PASS, receipt under
+`docs/evidence/post-session-cache-20261112/`, method/limits in
+`docs/post-session-cache-2026-11-12.md`. Not deployed/dispatch/image/FPS acceptance.
+
 Pending pipeline overflow: `rhi/webgpu-pipeline-cache.js` uses separate
 device-local inFlight exact identity while retained LRU stays bounded; consumer
 guards/layout lifetime include overflow, settlement and retirement clear it.

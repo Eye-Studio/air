@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
+Three unchanged compute leaves use document cache with per-owner post-await
+guards. Exact-code validated module sharing avoids duplicate cold tile checks;
+retained/inFlight users pin modules, failures/retirement evict them. 55 focused
+tests plus actual RTX pipeline identity/reuse pass; not dispatch/image/FPS or
+ordinary cold-start acceptance. Blit/upscale/resources remain scene-local.
+
 Pending overflow sharing: ../../docs/pipeline-overflow-sharing-2026-11-12.md.
 Exact device-local inFlight identity outlives retained-LRU admission; overflow
 requests coalesce until settlement without retaining ready overflow results.
