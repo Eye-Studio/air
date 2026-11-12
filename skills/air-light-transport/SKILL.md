@@ -10,6 +10,10 @@ Original intersectGravityBody closure kept verbatim,64lanequery kernel removes
 atmosphere integration. RTXpipelinecompile only/NOdispatch.64Brecord rawresult56,
 readinessepoch60; completed scalar-1 is NOT certified clear (1024limit). Scene
 epoch must bind sourcegraph/uniforms/origin/relief, not just record/header tags.
+OFF originalcomparison mode storesreference origin.w and typedidentity.z highbit;
+low31bits sample index. NEVER transport small epochtags through subnormalf32.
+Separate query/validator passes must finish before copy/reset. Validator errors
+share overflow counter in QA and reject on nonzero; not shippingclearanceABI.
 
 OFF tiled gather: same gather helper tiled:true uses32Bheader+64Brecords,
 RHI lazy spatial planner in rhi/atmosphere-query-tiles.mjs. CPU coverage and exact

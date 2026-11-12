@@ -2,8 +2,9 @@ import {atmosphereQueryTiles} from './atmosphere-query-tiles.mjs';
 
 /** OFF diagnostic encoder: ordered copies separate batches; no visibility results. */
 export function createAtmosphereTiledGather({device,width,height,capacity,maxRequestsPerPixel,
-  usage=globalThis.GPUBufferUsage}={}) {
+  captureTileIndex=0,usage=globalThis.GPUBufferUsage}={}) {
   const plan=atmosphereQueryTiles({width,height,capacity,maxRequestsPerPixel});
+  if(!Number.isInteger(captureTileIndex)||captureTileIndex<0||captureTileIndex>=plan.count)throw RangeError('Invalid capture tile');
   if(!device?.createBuffer||!device?.queue?.writeBuffer)throw TypeError('GPU device required');
   for(const key of ['maxStorageBufferBindingSize','maxBufferSize'])
     if(!Number.isSafeInteger(device.limits?.[key])||device.limits[key]<plan.bufferBytes)
@@ -30,7 +31,7 @@ export function createAtmosphereTiledGather({device,width,height,capacity,maxReq
       for(const tile of plan){data.set([0,0,nextEpoch,0,tile.x,tile.y,tile.width,tile.height],index*8);index++;}
       device.queue.writeBuffer(headers,0,data);epoch=nextEpoch;state='armed';
     },
-    encode({encoder,pipeline,sceneGroup,outputGroup,gatherGroup}){
+    encode({encoder,pipeline,sceneGroup,outputGroup,gatherGroup,afterTile}){
       if(state!=='armed')throw Error('Tiled gather must be armed');
       state='encoding';let index=0;
       try{
@@ -40,8 +41,9 @@ export function createAtmosphereTiledGather({device,width,height,capacity,maxReq
           try{pass.setPipeline(pipeline);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,outputGroup);
             pass.setBindGroup(2,gatherGroup);pass.dispatchWorkgroups(...tile.workgroups);
           }finally{pass.end();}
+          afterTile?.({encoder,index,tile,requests,capacity});
           encoder.copyBufferToBuffer(requests,0,counters,index*32,32);
-          if(index===0)encoder.copyBufferToBuffer(requests,32,records,0,capacity*64);
+          if(index===captureTileIndex)encoder.copyBufferToBuffer(requests,32,records,0,capacity*64);
           index++;
         }
         state='encoded';

@@ -8,8 +8,9 @@ const once = (source, anchor, replacement) => {
 };
 
 // Frozen capture instrumentation only. No runtime registration or visibility replacement.
-export function buildAtmosphereRequestGather(source, {selector,tiled=false} = {}) {
+export function buildAtmosphereRequestGather(source, {selector,tiled=false,captureResult=false} = {}) {
   if(typeof tiled!=='boolean')throw TypeError('Boolean tiled gather option required');
+  if(typeof captureResult!=='boolean')throw TypeError('Boolean capture result option required');
   if (createHash('sha256').update(source).digest('hex') !== hash)
     throw Error('Atmosphere gather source drift');
   const syntax = selector.maskStageComments(source);
@@ -17,9 +18,13 @@ export function buildAtmosphereRequestGather(source, {selector,tiled=false} = {}
     throw Error('Atmosphere gather binding collision');
   const segment = selector.functionRange(source, 'integrateAtmosphereSegmentBounded');
   const anchor = '        visible = !(intersectGravityBody(samplePos + sunUp * SURFACE_RAY_BIAS, sunDir) > 0.0);';
-  const text = once(segment.text, anchor, mark(`
+  let text = once(segment.text, anchor, mark(`
         qaRequestGatherPublish(samplePos + sunUp * SURFACE_RAY_BIAS, sunDir, u32(i));
 `) + anchor);
+  if(captureResult){
+    const call='intersectGravityBody(samplePos + sunUp * SURFACE_RAY_BIAS, sunDir)';
+    text=once(text,call,mark('qaRequestGatherOriginal(')+call+mark(')'));
+  }
   let result = source.slice(0, segment.start) + text + source.slice(segment.end);
   const main = selector.functionRange(result, 'atmosphereMain');
   let mainText=main.text;
@@ -37,10 +42,12 @@ struct QaRequestGatherControl { admitted: atomic<u32>, overflow: atomic<u32>, ep
 @group(2) @binding(0) var<storage, read_write> qaRequestGatherControl: QaRequestGatherControl;
 var<private> qaRequestGatherPixel: vec2u;
 var<private> qaRequestGatherNext: u32;
+${captureResult?'var<private> qaRequestGatherActive: bool;\nvar<private> qaRequestGatherSlot: u32;':''}
 fn qaRequestGatherPublish(origin: vec3f, direction: vec3f, sample: u32) {
   let ordinal = qaRequestGatherNext;
   qaRequestGatherNext += 1u;
   let slot = atomicAdd(&qaRequestGatherControl.admitted, 1u);
+  ${captureResult?'qaRequestGatherActive = slot < arrayLength(&qaRequestGatherControl.records);\n  qaRequestGatherSlot = slot;':''}
   if (slot >= arrayLength(&qaRequestGatherControl.records)) {
     atomicAdd(&qaRequestGatherControl.overflow, 1u);
     return;
@@ -49,6 +56,13 @@ fn qaRequestGatherPublish(origin: vec3f, direction: vec3f, sample: u32) {
     vec4f(direction, 1e12), vec4u(qaRequestGatherPixel, sample, 0x41514752u),
     vec4u(ordinal, qaRequestGatherControl.epoch, 0u, 0u));
 }
+${captureResult?`fn qaRequestGatherOriginal(value: f32) -> f32 {
+  if (qaRequestGatherActive) {
+    qaRequestGatherControl.records[qaRequestGatherSlot].origin.w = value;
+    qaRequestGatherControl.records[qaRequestGatherSlot].identity.z |= 0x80000000u;
+  }
+  return value;
+}`:''}
 `);
   selector.selectStageModuleSource(result, 'atmosphereMain');
   return {source: result, recordBytes: 64, controlBytes: tiled?32:16,

@@ -1,5 +1,27 @@
 # Exact Scalar Query Stage (OFF)
 
+## Ordered Full-Frame Comparison Wiring
+
+AIR_ATMOSPHERE_SCALAR_QUERIES=1 in the full RHI runner requires tiled gather.
+captureResult logs ORIGINAL call value in origin.w and sets typed highbit31 of
+identity.z (low31bits remain sample index); no float-encoded epoch token is used.
+Logger returns the original value unchanged; stripping additions recovers source.
+Query result/readiness stay atbytes56/60. Per tile: gather/original -> scalar query
+-> raw-bit/epoch validation -> counter copy, all separate ordered compute passes.
+Validation increments overflow on mismatch; thus overflow combines drops/errors
+in this QA mode and must remain0. It is NOT a shipping capacity statistic here.
+
+Captured tile312 is an independently observed active300-query witness; host requires
+nonempty rows, typed original-ready bit, query epoch and raw original/query equality.
+Every other tile is checked by GPU validator counters, not retained per-ray CPU
+readback. Full HDR must still be byte-exact.13focused source/host/order tests pass.
+No query result is consumed by atmosphere yet, so no speed claim.
+
+Full child22340/session79877 LIVE at .air-agents/atmosphere-scalar-full-compare-20261112.
+Poll same process before new GPU work. No runtime acceptance until terminal receipt
+and raw counters/selected rows/HDR are inspected. Invalid/stale negative controls
+and full cost remain required even after a positive match.
+
 tools/helpers/atmosphere-scalar-query-stage.mjs builds a64-lane query entry from
 the pinned actual atmosphere source. Shared selector removes atmospheric loops;
 every reachable canonical function body must match original byte-for-byte.

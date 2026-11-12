@@ -47,3 +47,11 @@ test('tiled mode uses one dynamic rectangle header without modifying scalar tran
   assert.match(main,/proPixelCoord\(gid[\s\S]*vec3u\(qaRequestGatherControl.tile.xy, 0u\)/);
   assert.throws(()=>build(source,{selector,tiled:1}),/Boolean/);
 });
+
+test('optional original result logger wraps only retained call and strips byte-exactly',()=>{
+  const output=build(source,{selector,tiled:true,captureResult:true});
+  assert.equal(output.source.replace(/\/\* QA_REQUEST_GATHER_BEGIN \*\/[\s\S]*?\/\* QA_REQUEST_GATHER_END \*\//g,''),source);
+  assert.ok(output.source.includes('qaRequestGatherOriginal(/* QA_REQUEST_GATHER_END */intersectGravityBody('));
+  const logger=selector.functionRange(output.source,'qaRequestGatherOriginal').text;
+  assert.match(logger,/if \(qaRequestGatherActive\)/);assert.match(logger,/return value;/);
+});
