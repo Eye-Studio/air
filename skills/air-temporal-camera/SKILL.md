@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Orbit exposure diagnosis: ../../docs/orbit-exposure-diagnostics-2026-11-12.md.
+Production b2c already has dark-empty metering; root research meter is older.
+Existing scene diagnostics retain latest CPU decision/input/source and selected
+meter snapshot, not necessarily presented frame.14tests, no ordinaryOrbit image
+acceptance. Fixedexposure/half-storage probes cannot certify autoISO behavior.
+
 Post tile diagnosis: `../../docs/post-tile-startup-diagnosis-2026-11-11.md`.
 Large inter-stage startup gaps did not reproduce in isolated velocity kernels
 (canonical~21/19ms). Runtime-bounded loop candidate is image-exact in24 buffer

@@ -12,6 +12,9 @@ function context(rhi){
       {src:'https://example.invalid/character.aa55bb66cc.js'},
       {src:'https://foreign.invalid/app.99999.js'}, {src:'chrome-extension://private/installHook.js'}]};
   const value={rhi,rhiCreationPromise:null,rocketMission:true,ACTIVE_SCENE:'earth',document:doc,URL,
+    exposureDecisionSource:'uninitialized',exposureDecisionLuma:null,exposureDecisionMeter:null,
+    exposureDecisionTarget:null,exposureDecisionFrameTime:null,currentExposure:1,
+    exposureSceneLuma:.18,virtualFStop:5.6,virtualISO:100,autoISO:true,gpuExposureEnabled:true,
     window:{EngineSettingsRegistry:{readInitialState(){calls.push('controls');return{fov:120,shadowMethod:3};}},
       EngineFramePerf:{snapshotActive(document){assert.strictEqual(document,doc);calls.push('existing-session');return null;}}}};
   vm.createContext(value);vm.runInContext(source.slice(start,end),value);return{value,calls};
@@ -29,4 +32,16 @@ test('pending renderer is explicit rather than invented zero timing or GPU data'
   const {value}=context(null);value.rhiCreationPromise={pending:true};
   const report=value.captureSceneDiagnostics();assert.equal(report.rendererPending,true);assert.equal(report.encodedView,null);
   assert.equal(report.renderer.core,null);assert.equal(report.renderer.gpuTiming,null);
+  assert.equal(report.exposure.source,'uninitialized');assert.equal(report.exposure.selectedMeter,null);
+});
+
+test('exposure diagnostic retains the decision input and classification without polling GPU',()=>{
+  const {value}=context({getSceneLuminance(){throw Error('Export must not request another measurement');}});
+  value.exposureDecisionSource='gpu-meter';value.exposureDecisionLuma=1e-4;
+  value.exposureDecisionMeter={sequence:7,measuredAt:1234,samples:0,darkSamples:256,darkEmpty:true,luminance:1e-4};
+  value.exposureDecisionTarget=160;value.exposureDecisionFrameTime=1300;
+  const report=value.captureSceneDiagnostics();
+  assert.equal(report.exposure.source,'gpu-meter');assert.equal(report.exposure.targetExposure,160);
+  assert.strictEqual(report.exposure.selectedMeter,value.exposureDecisionMeter);
+  assert.match(report.exposure.scope,/not necessarily/);
 });

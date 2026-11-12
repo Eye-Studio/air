@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Orbitalstars audit:docs/orbit-exposure-diagnostics-2026-11-12.md. Productionb2c
+ALREADYhas dark-empty meter; rootmeter is older. DoNOTrepeat7view/half probes.
+Root explicitdiagnostics now retains actualCPU exposure decision/source/meter;
+14tests PASS, noGPUjob/tabinteraction. OrdinaryOrbitautoISO transition stillOPEN.
+
 Headlamp queryclosure child6772terminal0/242.940s;session71582closed/noGPUjob.
 docs/headlamp-query-loop-2026-11-12.md:26scratch outputs exact, all recorded
 boundary witnesses positive, but predecessor2.5 missing/coverageINCOMPLETE.

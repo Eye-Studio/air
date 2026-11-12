@@ -143,12 +143,27 @@ let rhiCreationPromise = null;
 let sceneClosed = false;
 let bootPromise = null;
 const sceneLifetime = new AbortController();
+let exposureDecisionSource = 'uninitialized', exposureDecisionLuma = null;
+let exposureDecisionMeter = null, exposureDecisionTarget = null, exposureDecisionFrameTime = null;
 function captureSceneDiagnostics() {
   const origin = new URL(document.baseURI).origin;
   return {
     scene: rocketMission ? 'rocket' : ACTIVE_SCENE,
     rendererPending: !!rhiCreationPromise,
     encodedView: rhi?.getEncodedViewUniforms?.() ?? null,
+    exposure: {
+      scope: 'Latest CPU camera decision; not necessarily the last presented GPU frame',
+      source: exposureDecisionSource,
+      frameTime: exposureDecisionFrameTime,
+      inputLuminance: exposureDecisionLuma,
+      targetExposure: exposureDecisionTarget,
+      currentExposure,
+      filteredLuminance: exposureSceneLuma,
+      fStop: virtualFStop,
+      iso: virtualISO,
+      meterEnabled: autoISO && gpuExposureEnabled,
+      selectedMeter: exposureDecisionMeter,
+    },
     renderer: {
       core: rhi?.getCoreCompilationStatus?.() ?? null,
       reflections: rhi?.getReflectionCompilationStatus?.() ?? null,
@@ -2650,6 +2665,11 @@ function render(timeMs) {
 
   const measuredExposure = autoISO && gpuExposureEnabled ? rhi?.getSceneLuminance?.() : null;
   const freshExposure = measuredExposure && performance.now() - measuredExposure.measuredAt < 3000;
+  exposureDecisionFrameTime = timeMs;
+  exposureDecisionSource = !autoISO ? 'manual' : freshExposure ? 'gpu-meter' : 'fallback';
+  exposureDecisionMeter = measuredExposure;
+  exposureDecisionLuma = null;
+  exposureDecisionTarget = null;
   if (!autoISO) {
     virtualFocalMm = cameraFocalMmFromFov(effectiveFov);
     const aperture01 = parseFloat(apertureSlider.value) / 100;
@@ -2664,9 +2684,11 @@ function render(timeMs) {
     const baseFStop = 5.6;
     const sceneLuma = freshExposure ? measuredExposure.luminance
       : estimateCameraSceneLuminance(viewCamPos, fwd, sunDir, headlamp);
+    exposureDecisionLuma = sceneLuma;
     const lumaSpeed = sceneLuma > exposureSceneLuma ? 1.4 : 0.65;
     exposureSceneLuma = expApproach(exposureSceneLuma, sceneLuma, lumaSpeed, dt);
     const targetExposure = Math.max(0.02, Math.min(160.0, 0.24 / exposureSceneLuma));
+    exposureDecisionTarget = targetExposure;
     const targetFStop = Math.max(1.0, Math.min(22.0, baseFStop / Math.sqrt(targetExposure)));
     const irisSpeed = targetFStop > virtualFStop ? 1.1 : 0.75;
     virtualFStop = expApproach(virtualFStop, targetFStop, irisSpeed, dt);
