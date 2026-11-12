@@ -11,6 +11,7 @@ import {buildAtmosphereScalarQueryStage,buildAtmosphereScalarValidationStage} fr
 import {buildAtmosphereFixedSlotStages} from './atmosphere-fixed-slot-stages.mjs';
 import {buildAtmosphereHorizonRepairStages} from './atmosphere-horizon-repair-stages.mjs';
 import {createAtmosphereStageTiming} from './atmosphere-stage-timing.mjs';
+import {atmosphereQueryTiles} from '../../rhi/atmosphere-query-tiles.mjs';
 
 function gatherSelector() {
   const window={};
@@ -30,7 +31,7 @@ export async function readAtmosphereQaBuffer(buffer, mode) {
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false,queryCapacity=4096}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
@@ -43,9 +44,14 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair);
   let stageTimer;
   let queryPipeline,queryValidation,resolvePipeline,repairPipeline,tileScratch,forceMissing,forcePoison;
-  const captureTileIndex=scalarQueries||fixedSlots?312:0;
+  assert.ok([4096,16384,65536].includes(queryCapacity));assert.ok(queryCapacity===4096||horizonRepair);
+  const plan=atmosphereQueryTiles({width:512,height:320,capacity:queryCapacity,maxRequestsPerPixel:12});
+  let captureTileIndex=0;
+  if(scalarQueries||fixedSlots){let index=0;for(const tile of plan){
+    if(192>=tile.x&&192<tile.x+tile.width&&156>=tile.y&&156<tile.y+tile.height){captureTileIndex=index;break;}index++;
+  }}
   let tileOwner;
-  const gatherCapacity=4096;
+  const gatherCapacity=queryCapacity;
   let gatherEpoch=0;
   const requestSelector=gatherRequests?gatherSelector():null;
   const modules=new WeakMap(),groups=new WeakMap();
@@ -120,7 +126,11 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
             tileScratch=device.createTexture({label:'qa-atmosphere-gather-throwaway',size:[512,320],format:'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING});
             if(horizonRepair){
               const probes=fixedStages.gather+`
-@compute @workgroup_size(1) fn qaForceMissing(){qaRequestGatherControl.records[2304u].reserved.w=0u;}
+@compute @workgroup_size(1) fn qaForceMissing(){
+  let local=vec2u(192u,156u)-qaRequestGatherControl.tile.xy;
+  let slot=(local.y*qaRequestGatherControl.tile.z+local.x)*12u;
+  if (slot < arrayLength(&qaRequestGatherControl.records)) { qaRequestGatherControl.records[slot].reserved.w=0u; }
+}
 @compute @workgroup_size(1) fn qaForcePoison(){textureStore(fxColor,vec2i(192,156),vec4f(-8.0,-8.0,-8.0,1.0));}
 `;
               for(const entryPoint of ['qaForceMissing','qaForcePoison']){
@@ -176,7 +186,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
             stageTimer?.beginCandidate(encoder);
             tileOwner.encode({encoder,pipeline:diagnostic,sceneGroup:sceneBindGroup,outputGroup:gatherOutput,gatherGroup:diagnosticGroup,
               afterTile:scalarQueries||fixedSlots?({encoder,capacity,tile,index})=>{
-                const force=horizonRepair&&armed==='sun-0-horizon-forced-repair'&&index===312;
+                const force=horizonRepair&&armed==='sun-0-horizon-forced-repair'&&index===captureTileIndex;
                 for(const pipeline of fixedSlots?[queryPipeline,...(force?[forceMissing]:[]),resolvePipeline,...(force?[forcePoison]:[]),...(horizonRepair?[repairPipeline]:[])]:[queryPipeline,queryValidation]){
                   const pass=encoder.beginComputePass({label:'qa-atmosphere-query-phase'});
                   try{pass.setPipeline(pipeline);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,group);
@@ -306,6 +316,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         }
         assert.equal(overflow,0,'Tiled request overflow cannot qualify complete capture');
         const firstTile=tiles[captureTileIndex],identities=new Set();
+        const forcedSlot=((156-firstTile.y)*firstTile.width+192-firstTile.x)*12;
         let validRows=0,forcedSlotObserved=false;
         for(let slot=0;slot<(fixedSlots?gatherCapacity:firstStored);slot++){
           const at=slot*64,x=records.readUInt32LE(at+32),y=records.readUInt32LE(at+36),ordinal=records.readUInt32LE(at+48);
@@ -319,8 +330,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           if(scalarQueries){assert.ok((records.readUInt32LE(at+40)>>>31)===1);
             assert.equal(records.readUInt32LE(at+60),gatherEpoch);assert.equal(records.readUInt32LE(at+12),records.readUInt32LE(at+56));}
           if(fixedSlots){assert.equal(((y-firstTile.y)*firstTile.width+x-firstTile.x)*12+ordinal,slot);
-            assert.equal(records.readUInt32LE(at+60),forcedRepair&&slot===2304?0:gatherEpoch);
-            if(forcedRepair&&slot===2304){
+            assert.equal(records.readUInt32LE(at+60),forcedRepair&&slot===forcedSlot?0:gatherEpoch);
+            if(forcedRepair&&slot===forcedSlot){
               assert.deepEqual([x,y,ordinal],[192,156,0]);
               assert.equal(records.readFloatLE(at+12),1,'Fast miss must mark repair');forcedSlotObserved=true;
             }}
@@ -328,7 +339,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         if(scalarQueries||fixedSlots)assert.ok(firstStored>0,'Active query witness required');
         if(fixedSlots)assert.equal(validRows,firstStored);
         if(forcedRepair)assert.ok(forcedSlotObserved,'Forced repair record must be observed');
-        await save('request-tiles-'+armed+'.json',{admitted,overflow,epoch:gatherEpoch,tiles,byteExact,scalarQueries,fixedSlots,horizonRepair,forcedRepair,attempts,fallbacks,captureTileIndex,requestBufferBytes:tileOwner.plan.bufferBytes});
+        await save('request-tiles-'+armed+'.json',{admitted,overflow,epoch:gatherEpoch,tiles,byteExact,scalarQueries,fixedSlots,horizonRepair,forcedRepair,attempts,fallbacks,captureTileIndex,queryCapacity,requestBufferBytes:tileOwner.plan.bufferBytes});
         await save('request-first-tile-'+armed+'.bin',fixedSlots?records:records.subarray(0,firstStored*64));
         if(fixedSlots)assert.equal(fallbacks,forcedRepair?1:0,'Fixed-slot qualification requires expected fallback count');
         tileOwner.complete();

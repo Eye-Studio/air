@@ -1,5 +1,23 @@
 # OFF Atmosphere Stage Timing Owner
 
+## Actual Adverse Cost Result
+
+25364terminal0/337.091s, RTX3060Ti/D3D12. Canonical-first fixed-order horizon
+pair:32.571392ms canonical vs437.649408ms candidate. Forced repair pair:
+36.503552ms vs465.174528ms. Both HDR byte-exact;174572attempts,0/1fallback.
+This640tile candidate is NOT performant and must NOT be promoted. These are
+single-frame component observations, not browser FPS or controlled P95.
+Raw4timestamps/reports/counts/owner retained at
+docs/evidence/atmosphere-horizon-stage-times-20261112. Raw HDRhashes match the
+previous complete HDR artifacts, independently checked without duplicating buffers.
+
+Next candidate permits capacities4096/16384/65536 only in horizon QA.65536 records
+uses4194336B and32tiles512x10, max61440requests/tile: both packed16bit counters
+remain below65536 with no carry. Capture derives tile15 and slot39168 for192,156;
+no old312/2304 hardcoding. Source transport unchanged; dynamic buffers/scheduling.
+Full larger-batch child8380/session70395 LIVE at
+.air-agents/atmosphere-horizon-large-batch-20261112; poll SAMEowner before newGPU.
+
 `createAtmosphereStageTiming({device,constants:{GPUBufferUsage,GPUMapMode}})` in
 `tools/helpers/atmosphere-stage-timing.mjs` owns one4-query timestamp set and two
 32-byte buffers. Requires enabled timestamp-query. QA-only integration below.

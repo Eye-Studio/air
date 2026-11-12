@@ -19,6 +19,8 @@ test('QA readback always unmaps after successful mapping, including copy failure
 test('gather excludes timing, quadrature and sampled record modes', () => {
   const save=()=>{};
   for(const options of [{gatherRequests:true},
+    {queryCapacity:65536},
+    {queryCapacity:32768},
     {fixedSlots:true},
     {tiledGather:true},
     {gatherRequests:true,attributeQueries:true,attributeSamples:true},
@@ -46,7 +48,7 @@ test('tiled comparison requires full coverage and explicit zero overflow',()=>{
 
 test('host keeps full-resolution HDR gate and bounded record readback', () => {
   const source=readFileSync(new URL('../tools/helpers/atmosphere-budget-hdr.mjs',import.meta.url),'utf8');
-  for(const anchor of ['const gatherCapacity=4096',
+  for(const anchor of ['const gatherCapacity=queryCapacity','assert.ok([4096,16384,65536].includes(queryCapacity))',
     'device.queue.writeBuffer(counterTexture,0,new Uint32Array([0,0,++gatherEpoch,0]))',
     'assert.equal(admitted,stored+overflow)',
     'records.subarray(0,stored*64)',

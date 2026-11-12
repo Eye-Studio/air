@@ -1,0 +1,17 @@
+{
+  "timestampUnit": "nanoseconds",
+  "queryCount": 4,
+  "bytes": 32,
+  "scope": "Single-frame component comparison, fixed canonical-then-candidate order; NOT FPS, P95 or performance acceptance",
+  "includes": "Candidate encoded tile/header/counter copies and empty boundary-pass overhead",
+  "excludes": "queue.writeBuffer arm uploads, CPU/browser work, compilation and timestamp readback copies",
+  "canonicalMs": 32.571392,
+  "candidateMs": 437.649408,
+  "timestampsNs": [
+    "1794450728757821440",
+    "1794450728790392832",
+    "1794450728790392832",
+    "1794450729228042240"
+  ],
+  "passed": true
+}

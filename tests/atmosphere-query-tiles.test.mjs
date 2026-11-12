@@ -18,3 +18,10 @@ test('invalid and unbounded tile admissions reject',()=>{
     {width:16385,height:1,capacity:4096,maxRequestsPerPixel:12}])
     assert.throws(()=>atmosphereQueryTiles(options));
 });
+test('larger admitted queue reduces passes while packed attempts/fallbacks cannot carry',()=>{
+  const plan=atmosphereQueryTiles({width:512,height:320,capacity:65536,maxRequestsPerPixel:12});
+  assert.equal(plan.count,32);assert.equal(plan.bufferBytes,4194336);
+  for(const tile of plan){assert.ok(tile.maxRequests<=65535);assert.ok(tile.maxRequests*65536+tile.maxRequests<=0xffffffff);}
+  const active=[...plan].find(tile=>192>=tile.x&&192<tile.x+tile.width&&156>=tile.y&&156<tile.y+tile.height);
+  assert.equal(active.y,150);assert.equal(((156-active.y)*active.width+192-active.x)*12,39168);
+});

@@ -15,7 +15,7 @@ fn qaAtmosphereQueryFallback(ro: vec3f, rd: vec3f) -> f32 {
   return intersectGravityBody(ro,rd);
 }
 fn qaAtmosphereResolvedQuery(ro: vec3f,rd: vec3f,sample: u32) -> f32 {
-  // Upper16 bits count attempts; lower16 count fallbacks (max4092 each per tile).
+  // Upper16 bits count attempts; lower16 count fallbacks. Host admits <65536 each per tile.
   atomicAdd(&qaRequestGatherControl.fallback,65536u);
   let ordinal=qaRequestGatherNext;qaRequestGatherNext+=1u;
   let pixelCapacity=arrayLength(&qaRequestGatherControl.records)/12u;

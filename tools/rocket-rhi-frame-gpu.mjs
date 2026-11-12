@@ -82,6 +82,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const horizonRepair=process.env.AIR_ATMOSPHERE_HORIZON_REPAIR==='1';assert.ok(!horizonRepair||fixedSlots);
   assert.ok(process.env.AIR_ATMOSPHERE_STAGE_TIMING===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_STAGE_TIMING));
   const measureStages=process.env.AIR_ATMOSPHERE_STAGE_TIMING==='1';assert.ok(!measureStages||horizonRepair);
+  assert.ok(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY===undefined||['4096','16384','65536'].includes(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY));
+  const queryCapacity=Number(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY??4096);assert.ok(queryCapacity===4096||horizonRepair);
   assert.ok(!gatherRequests||atmosphereCounters&&!atmosphereSamples,'Gather requires exclusive counter diagnostic mode');
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
@@ -168,7 +170,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages}):null;
+  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -412,6 +414,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(scalarQueries?{atmosphereScalarQueries:true}:{}),
       ...(fixedSlots?{atmosphereFixedSlotConsumer:true}:{}),
       ...(horizonRepair?{atmosphereHorizonRepair:true}:{}),
+      ...(horizonRepair?{atmosphereQueryCapacity:queryCapacity}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),
