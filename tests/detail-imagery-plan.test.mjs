@@ -1,9 +1,54 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { worldcoverOutputTileAt } from '../engine/world/worldcover-source.mjs';
-import { planPlanetDetail } from '../engine/world/detail-imagery-plan.mjs';
+import { planPlanetDetail, createPlanetDetailPlanner } from '../engine/world/detail-imagery-plan.mjs';
 
 const parent = { key: 'imagery-window/7/0/0' };
+
+test('prepared catalog planner matches live planner across changing views and parents',()=>{
+  const source=catalog(entryFor(46.5,9.5,12),entryFor(46.5,9.5,11),entryFor(0,179.99,8));
+  const plan=createPlanetDetailPlanner(source);
+  for(const latitude of [0,46.5,85])for(const longitude of [9.5,179.99,-180.01])
+    for(const height of [0,3000,20001])for(const p of [parent,{key:'new-parent'}]){
+      const view={latitude,longitude,height};
+      assert.deepEqual(plan(p,view),planPlanetDetail(p,view,source));
+    }
+});
+
+test('prepared planner snapshots addresses and cannot be poisoned through an old result',()=>{
+  const source=catalog(entryFor(46.5,9.5,12)),view={latitude:46.5,longitude:9.5,height:3000};
+  const plan=createPlanetDetailPlanner(source),before=plan(parent,view);
+  assert.ok(before);
+  source.tiles[0].latitude=0;source.tiles[0].key='corrupted';source.tiles.length=0;
+  assert.throws(()=>{before.tiles[0].tile.bounds.latMin=90;},TypeError);
+  assert.throws(()=>{before.tiles[0].entry.file='bad';},TypeError);
+  before.tiles.length=0;
+  assert.ok(plan(parent,view).tiles.length>0);
+  assert.equal(plan(parent,{...view,height:20001}),null);
+});
+
+test('stationary frames never reread prepared catalog entries',()=>{
+  let reads=0;
+  const original=entryFor(46.5,9.5,12),entry={...original};
+  Object.defineProperty(entry,'latitude',{enumerable:true,get(){reads++;return original.latitude;}});
+  const source=catalog(entry),view={latitude:46.5,longitude:9.5,height:3000};
+  const plan=createPlanetDetailPlanner(source),preparedReads=reads;
+  assert.ok(preparedReads>0);
+  for(let i=0;i<120;i++)assert.deepEqual(plan(parent,view),planPlanetDetail(parent,view,catalog(original)));
+  assert.equal(reads,preparedReads);
+  for(let i=0;i<120;i++)planPlanetDetail(parent,view,source);
+  assert.equal(reads-preparedReads,120);
+});
+
+test('prepared planner validates the copied getter values, not a different prior read',()=>{
+  let reads=0;
+  const entry=entryFor(46.5,9.5,12);
+  Object.defineProperty(entry,'latitude',{enumerable:true,get(){return reads++===0?46.5:NaN;}});
+  const plan=createPlanetDetailPlanner(catalog(entry));
+  assert.equal(reads,1);
+  assert.equal(plan(parent,{latitude:46.5,longitude:9.5,height:3000}).tiles[0].entry.latitude,46.5);
+  assert.throws(()=>createPlanetDetailPlanner(catalog({...entry})),/finite/);
+});
 
 function entryFor(lat, lon, zoom, extra = {}) {
   const tile = worldcoverOutputTileAt(lat, lon, zoom);

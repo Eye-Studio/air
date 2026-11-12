@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
+Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
+generation; browser prepared packs reuse it. Dynamic view/source readiness is
+NOT cached. Standalone API keeps live validation; frozen records protect future
+plans from result mutation. Nested source metadata is not deep-frozen. Not3FPSfix.
+
 Centre-view IO cadence: ../../docs/surface-interest-release-2026-11-12.md.
 Sharedsurface-interest-sampler100ms/smallmotion; invalidate onprovider/body/time/
 turn/displacement. Onlyterrain/imageryresidency, NEVERphysics/visibility/render.
