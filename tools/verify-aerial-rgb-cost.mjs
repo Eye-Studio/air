@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { loadRocketEvidence } from '../tests/helpers/rocket-evidence-cas.mjs';
 import { evaluateAerialRgbCost, compareAerialDisplayBytes } from './aerial-rgb-cost-evidence.mjs';
 import { AERIAL_HDR_STATES } from './verify-aerial-rgb-rhi.mjs';
 
-assert.equal(process.argv.length, 3, 'Supply one terminal cost-capture directory');
+const mixedQuarter = process.argv[3] === '--mixed-quarter';
+assert.equal(process.argv.length, mixedQuarter ? 4 : 3, 'Supply one terminal cost-capture directory and optional --mixed-quarter');
 const root = resolve(process.argv[2]), json = async name => JSON.parse(await readFile(join(root, name), 'utf8'));
 const owner = await json('owner.json');
 assert.equal(owner.passed, true); assert.equal(owner.code, 0); assert.equal(owner.deadlineExpired, false);
@@ -21,8 +23,16 @@ const sources = await json('probe/source-provenance.json');
 const paths = sources.files.map(row => row.relativePath);
 assert.equal(new Set(paths).size, paths.length, 'No duplicate source paths');
 assert.deepEqual([...paths].sort(), referenceJson('source-provenance.json').files.map(row => row.relativePath).sort(), 'Complete original source set required');
-for (const row of sources.files)
-  assert.equal(row.sha256, referenceFiles['runtime-source/' + row.relativePath]?.sha256, row.relativePath);
+for (const row of sources.files) {
+  const reference = referenceFiles['runtime-source/' + row.relativePath];
+  let expected = reference?.sha256;
+  if (mixedQuarter && row.relativePath === 'engine/render/aerial-field-policy.mjs') {
+    const source = hdr.blob(reference).toString('utf8');
+    assert.equal(source.split('bodyCoverage >= 0.5;').length, 2);
+    expected = createHash('sha256').update(source.replace('bodyCoverage >= 0.5;', 'bodyCoverage >= 0.25;')).digest('hex');
+  }
+  assert.equal(row.sha256, expected, row.relativePath);
+}
 const final = await json('probe/final-progress.json');
 assert.deepEqual(final.errors, []); assert.deepEqual(final.diagnostics, []);
 const assetKeys = assets => assets.map(asset => JSON.stringify(asset)).sort();
@@ -34,8 +44,11 @@ for (const name of AERIAL_HDR_STATES) {
   const candidate = await readFile(join(root, 'probe', `aerial-cost-image-1-${name}.rgba`));
   images.push({ name, ...compareAerialDisplayBytes(canonical, candidate) });
 }
-const accepted = result.accepted && images.every(image => image.accepted);
+const mixedBenefit = !mixedQuarter || result.states.filter(state => state.name.endsWith('horizon')).every(state =>
+  state.active && state.comparable && state.candidate.medianMs <= state.canonical.medianMs * .95
+  && state.paired.every(pair => pair.gpuMedianRatio < 1));
+const accepted = result.accepted && mixedBenefit && images.every(image => image.accepted);
 console.log(JSON.stringify({ evidenceValid: true, costAccepted: result.accepted,
   displayAccepted: images.every(image => image.accepted),
-  accepted, result, images }, null, 2));
+  mixedQuarter, mixedBenefit, accepted, result, images }, null, 2));
 if (!accepted) process.exitCode = 1;
