@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Nearopaque REAL composition: for aw>=.5 use A+(P-A)*(1-aw), keep complementary
+reference weight within[0,1]; derivatives use -awSpeed. Exactmask0/rate0 drops
+camera term only after componentvalidation. Not WGSL reassociation/elision.
+False referencevaluecontact~5234 removed; ordered replay still1/1/274,18147queries,
+273camera rawsupportcrossings~5764,1zero/contact. No FPS/fullray gain claimed.
+
 Owned referencePointCoordinates now includes mask referenceOnly too; original
 GPU mask remains separateUNKNOWN/defaultgatingunchanged. Fullorderedref replay
 existing128queryclassifier:1clear/1negativewitness/274unknown,17087queries.

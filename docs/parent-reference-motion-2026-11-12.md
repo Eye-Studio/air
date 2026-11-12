@@ -272,3 +272,26 @@ witness likewise does not identify earliest contact. No whole-ray/performance
 improvement is claimed. Seven focused tests pass and independent review found
 no admission gap. Next is value-width/contact attribution and source error,
 not more derivative-sign tightening. No runtime/GPU/deployment change.
+
+## Near-Opaque Mix Dependency
+
+First false reference contact occurred on ray1536 near t5234: altitude about346.376,
+actor height about342.459 and actor weight[.999999999593,1], but the expression
+P+(A-P)*aw widened composed height to[326.193,358.726] because P was repeated.
+Even an endpoint evaluation inherited that artificial32m spread.
+
+For reference aw>=.5, composition now evaluates the exact-real identity
+A+(P-A)*(1-aw), with outward complementary weight intersected with its known
+real[0,1] range and derivative -awSpeed. Exact zero mask and zero mask rate omit
+the camera term only AFTER all components are validated. Neither operation
+changes or certifies rounded WGSL. A synthetic100m parent range plus.001m actor
+range near weight1 now stays below.001001m and encloses all independent corners.
+
+Fullordered result remains1clear/1negativewitness/274unknown; queries18147.
+The old false contact is gone:273rays now stop at `camera: Raw point support
+crossing`. First stop moves to t5764.36..5764.49; all three diagnostic point
+values are positive. The remaining control stops at zero/contact. Four extra
+diagnostic queries are separately counted; full input context is retained.
+No whole-ray/root/FPS success is claimed. Next is continuous WEIGHTED point
+support handling or exact source-owned real zero-mask policy, not relaxed raw
+height support checks. GPU source error and runtime acceptance remain open.

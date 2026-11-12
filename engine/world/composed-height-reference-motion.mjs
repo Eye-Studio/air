@@ -26,9 +26,14 @@ export function boundComposedHeightReferenceMotion({parent,actor,camera,mask}={}
     if([aw,cw,m].some(x=>x.value.min<0||x.value.max>1))return unknown('Reference weights outside unit interval');
     const exact=(range,value)=>range.min===value&&range.max===value;
     const actorOnly=exact(aw.value,1)&&exact(aw.speed,0)&&exact(m.value,0)&&exact(m.speed,0);
+    const remainingRaw=f.sub(f.interval(1,1),aw.value);
+    const remaining={value:f.interval(Math.max(0,remainingRaw.min),Math.min(1,remainingRaw.max)),
+      speed:f.interval(-aw.speed.max,-aw.speed.min)};
+    const base=aw.value.min>=.5?add(a,mul(sub(p,a),remaining)):add(p,mul(sub(a,p),aw));
+    const noCamera=exact(m.value,0)&&exact(m.speed,0);
     // Camera correction subtracts the ORIGINAL parent, not actor-mixed height.
     // Exact REAL identity only; not a reassociation of rounded WGSL.
-    const height=actorOnly?a:add(add(p,mul(sub(a,p),aw)),mul(mul(sub(c,p),cw),m));
+    const height=actorOnly?a:noCamera?base:add(base,mul(mul(sub(c,p),cw),m));
     return Object.freeze({status:'bounded',referenceHeight:height.value,
       referenceHeightSpeed:height.speed,parameterDomain:domain,
       referenceIdentity:actorOnly?'opaque-actor':'full-polynomial',...flags,

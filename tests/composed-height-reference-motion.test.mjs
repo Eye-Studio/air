@@ -32,3 +32,13 @@ test('exact real opaque actor identity avoids repeated-parent interval dependenc
     mask:{...part,referenceMask:interval(0),referenceMaskSpeed:interval(0)}});
   assert.equal(changing.referenceIdentity,'full-polynomial');
 });
+test('near-opaque real mix keeps the small parent complement instead of duplicating parent range',()=>{
+  const r=bound({...base,parent:{...height(350,0),referenceHeight:interval(300,400)},
+    actor:{...weighted(350,0,1,0),referenceHeight:interval(350,350.001),referenceWeight:interval(1-1e-9,1)},
+    mask:{...part,referenceMask:interval(0),referenceMaskSpeed:interval(0)}});
+  assert.equal(r.status,'bounded');assert.ok(r.referenceHeight.max-r.referenceHeight.min<.001001);
+  for(const p of [300,400])for(const a of [350,350.001])for(const w of [1-1e-9,1]){
+    contains(r.referenceHeight,p+(a-p)*w);
+  }
+  assert.equal(r.runtimeAdmitted,false);
+});

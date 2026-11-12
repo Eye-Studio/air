@@ -87,6 +87,18 @@ export function diagnosePlanetReferenceMotion(){
     if(ordered.firstUnresolved){
       const reason=ordered.firstUnresolved.reason??ordered.firstUnresolved.kind;
       report.orderedReference.firstUnresolvedReasons[reason]=(report.orderedReference.firstUnresolvedReasons[reason]??0)+1;
+      if(ordered.status==='unknown'&&!report.orderedReference.firstUnresolvedDetail){
+        const a=ordered.firstUnresolved.t0,b=ordered.firstUnresolved.t1;
+        const r=pointReferenceModel.boundField({...input,t0:a,t1:b});
+        report.orderedReference.firstUnresolvedDetail={input:{...input,t0:a,t1:b},status:r.status,reason,
+          field:r.referenceFieldValue,
+          altitude:r.altitudeMotion?.referenceAltitude,height:r.heightMotion?.referenceHeight,
+          identity:r.heightMotion?.referenceIdentity,
+          components:Object.fromEntries(Object.entries(r.heightMotion?.components??{}).map(([name,c])=>[name,{
+            height:c.referenceHeight,weight:c.referenceWeight,mask:c.referenceMask}])),
+          points:[a,a+(b-a)/2,b].map(t=>({t,field:pointReferenceModel.boundField({...input,t0:t,t1:t}).referenceFieldValue}))};
+        report.orderedReference.unresolvedDiagnosticQueries=4;
+      }
     }
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
       stopAtFirstUnresolved:true,query:(t0,t1)=>field.querySegment({...input,t0,t1})});
