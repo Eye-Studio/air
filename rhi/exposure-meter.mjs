@@ -4,7 +4,7 @@ import { createExposureMeterWGSL, decodeExposureMeter } from '../shaders/webgpu/
 export function createExposureMeter(device, { now = () => performance.now(), onError = () => {} } = {}) {
   let closed = false, preparation = null, pipeline = null, output = null, readback = null;
   let mapping = null, encoded = null, group = null, source = null, latest = null, failure = null;
-  let nextTime = 0, sequence = 0, generation = 0, encodedGeneration = 0;
+  let nextTime = 0, sequence = 0, generation = 0, encodedGeneration = 0, encodedAt = 0;
   function fail(error) { if (!closed && !failure) { failure = error; onError(error); } }
   function prepare() {
     if (preparation || closed || failure) return;
@@ -37,18 +37,19 @@ export function createExposureMeter(device, { now = () => performance.now(), onE
       const pass = encoder.beginComputePass({ label:'exposure-meter-256-samples' });
       pass.setPipeline(pipeline); pass.setBindGroup(0,group); pass.dispatchWorkgroups(2,2); pass.end();
       encoder.copyBufferToBuffer(output,0,readback,0,32);
-      encoded = encoder; encodedGeneration = generation; return true;
+      encoded = encoder; encodedGeneration = generation; encodedAt = now(); return true;
     },
     abort(encoder) { if (encoded === encoder) encoded = null; },
     afterSubmit(encoder) {
       if (!encoded || encoded !== encoder || closed) return;
       const sampledGeneration = encodedGeneration;
+      const sampledAt = encodedAt;
       encoded = null; nextTime = now() + 200;
       mapping = readback.mapAsync(GPUMapMode.READ).then(() => {
         try {
           if (closed || sampledGeneration !== generation) return;
           const value = decodeExposureMeter(new Float32Array(readback.getMappedRange()),{classifyDarkEmpty:true});
-          if (value) latest = Object.freeze({ ...value, measuredAt:now(), sequence:++sequence });
+          if (value) latest = Object.freeze({ ...value, sampledAt, measuredAt:now(), sequence:++sequence });
         } finally { readback.unmap(); }
       }).catch(fail).finally(() => { mapping = null; });
     },

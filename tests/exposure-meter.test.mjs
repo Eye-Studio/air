@@ -49,10 +49,11 @@ test('one lazy compile, one readback, submission ownership, low-rate scheduling 
     meter.abort(a);assert.equal(meter.encode(b,view,true),true);
     meter.afterSubmit(b);assert.equal(f.events.filter(e=>e==='map').length,1);
     assert.equal(meter.encode(a,view,true),false);
-    f.mapped();await new Promise(resolve=>setImmediate(resolve));
+    clock=4000;f.mapped();await new Promise(resolve=>setImmediate(resolve));
     assert.equal(meter.getSnapshot().sequence,1);
-    assert.equal(meter.encode(a,view,true),false);
-    clock=201;assert.equal(meter.encode(a,{},true),true);meter.afterSubmit(a);
+    assert.equal(meter.getSnapshot().sampledAt,0);
+    assert.equal(meter.getSnapshot().measuredAt,4000);
+    clock=4201;assert.equal(meter.encode(a,{},true),true);meter.afterSubmit(a);
     let disposed=false;const retiring=meter.dispose().then(()=>{disposed=true;});
     await Promise.resolve();assert.equal(disposed,false);assert.equal(f.events.includes('destroy'),false);
     f.mapped();await retiring;
@@ -106,9 +107,10 @@ test('RHI publishes valid dark-empty readback, ignores invalid data and does not
       meter.afterSubmit(encoder);f.mapped();await new Promise(resolve=>setImmediate(resolve));clock+=201;
     }
     await submit([-64,0,-64,0,-64,0,-64,0]);
-    assert.deepEqual(meter.getSnapshot(),{luminance:1e-4,samples:0,darkSamples:256,darkEmpty:true,measuredAt:0,sequence:1});
+    assert.deepEqual(meter.getSnapshot(),{luminance:1e-4,samples:0,darkSamples:256,darkEmpty:true,sampledAt:0,measuredAt:0,sequence:1});
     await submit([0,0,0,0,0,0,0,0]);
     assert.equal(meter.getSnapshot().sequence,1);assert.equal(meter.getSnapshot().measuredAt,0,'Invalid readback cannot renew freshness');
+    assert.equal(meter.getSnapshot().sampledAt,0,'Invalid readback cannot renew sample time');
     await submit([-64,0,0,0,-64,0,0,0]);
     assert.equal(meter.getSnapshot().sequence,1,'Partial-valid dark frame cannot renew freshness');
     await submit([-64,0,64*Math.log(.3),64,-64,0,-64,0]);
