@@ -30,6 +30,17 @@ export function boundComposedHeightReferenceMotion({parent,actor,camera,mask}={}
     const remaining={value:f.interval(Math.max(0,remainingRaw.min),Math.min(1,remainingRaw.max)),
       speed:f.interval(-aw.speed.max,-aw.speed.min)};
     const base=aw.value.min>=.5?add(a,mul(sub(p,a),remaining)):add(p,mul(sub(a,p),aw));
+    // Real mix is multiaffine: independent interval extrema occur at corners.
+    // Keep its rate chain separate from the tighter value enclosure.
+    let mixMin=Infinity,mixMax=-Infinity;
+    for(const pv of [p.value.min,p.value.max])for(const av of [a.value.min,a.value.max])
+      for(const weight of [aw.value.min,aw.value.max]){
+        const w=f.interval(weight,weight),pp=f.interval(pv,pv),aa=f.interval(av,av);
+        const v=weight>=.5?f.add(aa,f.mul(f.sub(pp,aa),f.sub(f.interval(1,1),w)))
+          :f.add(pp,f.mul(f.sub(aa,pp),w));
+        mixMin=Math.min(mixMin,v.min);mixMax=Math.max(mixMax,v.max);
+      }
+    base.value=f.interval(mixMin,mixMax);
     const noCamera=exact(m.value,0)&&exact(m.speed,0);
     // Camera correction subtracts the ORIGINAL parent, not actor-mixed height.
     // Exact REAL identity only; not a reassociation of rounded WGSL.

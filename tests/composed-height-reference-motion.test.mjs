@@ -42,3 +42,10 @@ test('near-opaque real mix keeps the small parent complement instead of duplicat
   }
   assert.equal(r.runtimeAdmitted,false);
 });
+test('reference mix corners remain tight across the half-weight representation switch',()=>{
+  const r=bound({...base,parent:{...height(350,0),referenceHeight:interval(330,350)},
+    actor:{...weighted(342,0,.5,0),referenceWeight:interval(.49,.51)},
+    mask:{...part,referenceMask:interval(0),referenceMaskSpeed:interval(0)}});
+  assert.ok(r.referenceHeight.max-r.referenceHeight.min<10.25);
+  for(const p of [330,340,350])for(const w of [.49,.5,.51])contains(r.referenceHeight,p+(342-p)*w);
+});

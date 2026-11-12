@@ -295,3 +295,26 @@ diagnostic queries are separately counted; full input context is retained.
 No whole-ray/root/FPS success is claimed. Next is continuous WEIGHTED point
 support handling or exact source-owned real zero-mask policy, not relaxed raw
 height support checks. GPU source error and runtime acceptance remain open.
+
+## Owned Zero-Mask Identity And Parent Subcells
+
+The owned CPU model adds explicit/defaultfalse `zeroMaskCameraElision`. Only an
+exact reference mask0 AND rate0 substitutes zero correction input for algebraic
+composition. Original camera results, including UNKNOWN at raw support crossing,
+remain in `components.camera`; `referenceCameraPolicy` distinguishes elision.
+This relies on one finite owned packet and exact-real algebra, not GPU evaluation
+or generic callback authentication. The generic composer still requires bounded
+inputs. Captured camera-crossing regression requires plain mode UNKNOWN and
+elided mode strictly positive, with original refusal retained.
+
+Mixed base VALUE is now hulled over eight independent P/A/weight corners; its
+derivative chain remains separate. This prevents repeat-parent widening near
+the.5 representation switch. Parent/fine sampling also consumes the existing
+directional subcell helper's values/rates instead of entire corner unions.
+
+Latest ordered276replay:1clear/1negativewitness/274unknown,20148queries. All273
+ordinary rays now reach actor raw support crossing, first near t6707.58..6707.71;
+three point values are strictlypositive around5.1096. The remaining control
+stops at zero/contact. These supersede camera5764/18147query diagnostics, but
+are NOT full-ray/performance/root acceptance. Next is continuous WEIGHTED actor
+support, preserving raw-height discontinuity and source-error distinctions.

@@ -21,3 +21,17 @@ test('unsupported or shared packets cannot produce an owned reference model',()=
   assert.throws(()=>create(new Float32Array(new SharedArrayBuffer(64))),RangeError);
   const input=packet();input[0]=2;assert.throws(()=>create(input),RangeError);
 });
+test('owned exact-zero mask may elide reference camera correction while preserving raw refusal',()=>{
+  const e=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
+  const input=JSON.parse(e.blob(e.archive.cases.classifier.files['probe/inputs.json']))[0];
+  const options={referenceParentCoordinates:true,referencePointCoordinates:true};
+  const plain=create(packet(),options),elided=create(packet(),{...options,zeroMaskCameraElision:true});
+  const args={...input,t0:5764.36346486189,t1:5764.494466940542};
+  assert.equal(plain.boundField(args).status,'unknown');
+  const r=elided.boundField(args);assert.equal(r.status,'bounded');
+  assert.equal(r.heightMotion.referenceCameraPolicy,'exact-real-zero-mask');
+  assert.equal(r.heightMotion.components.camera.status,'unknown');
+  assert.deepEqual(r.heightMotion.components.mask.referenceMask,{min:0,max:0});
+  assert.ok(r.referenceFieldValue.min>0);assert.equal(r.runtimeAdmitted,false);
+  assert.equal(r.gpuUploadAuthenticated,false);
+});

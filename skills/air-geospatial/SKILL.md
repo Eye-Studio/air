@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Owned zeroMaskCameraElision is explicit/defaultfalse: exact reference mask/rate0
+uses zero correction input while retaining original cameraUNKNOWN in components.
+Generic composer unchanged admission. MixVALUE uses8realmultiaffine corners;
+parent values/rates use actualsubcells. Ordered276 still1/1/274,20148queries,
+273actorrawsupportcrossings~6707. No GPU elision/root/FPS/fullray improvement.
+
 Nearopaque REAL composition: for aw>=.5 use A+(P-A)*(1-aw), keep complementary
 reference weight within[0,1]; derivatives use -awSpeed. Exactmask0/rate0 drops
 camera term only after componentvalidation. Not WGSL reassociation/elision.

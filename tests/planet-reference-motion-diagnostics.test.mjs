@@ -52,11 +52,11 @@ test('retained front domains isolate parent angular admission as the remaining b
   assert.ok(values.firstBracket.left.min>0&&values.firstBracket.right.max<0);
   const ordered=r.orderedReference;
   assert.equal(ordered.clear,1);assert.equal(ordered.blocked,1);assert.equal(ordered.unknown,274);
-  assert.equal(ordered.queries,18147);assert.equal(ordered.completePartitions,276);
-  assert.deepEqual(ordered.firstUnresolvedReasons,{'camera: Raw point support crossing':273,blocked:1,'zero/contact interval':1});
+  assert.equal(ordered.queries,20148);assert.equal(ordered.completePartitions,276);
+  assert.deepEqual(ordered.firstUnresolvedReasons,{'actor: Raw point support crossing':273,blocked:1,'zero/contact interval':1});
   assert.equal(ordered.unresolvedDiagnosticQueries,4);
   assert.equal(ordered.firstUnresolvedDetail.input.name,'ray1536');
-  assert.ok(ordered.firstUnresolvedDetail.input.t0>5700);
+  assert.ok(ordered.firstUnresolvedDetail.input.t0>6700);
   for(const point of ordered.firstUnresolvedDetail.points)assert.ok(point.field.min>0);
   const [x,y,z]=r.front.components.parent.firstDirectionBounds;
   assert.ok(x.min<0&&x.max>0);assert.ok(y.min>0&&z.min>0);

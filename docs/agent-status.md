@@ -38,13 +38,14 @@ exposes norm4-R identity. Fullreferencefront values273positive/1negative/1zero.
 Only crossing-control has certified opposite endpoint signs (2endpointqueries).
 22focusedtestsPASS. No firstroot or canonicalGPUfield equivalence inferred.
 Ordered fullreference replay now runs existing128queryclassifier on all276rays:
-1clear/1negativewitness/274unknown,18147queries. Allpartitions explicitlycover
+1clear/1negativewitness/274unknown,20148queries. Allpartitions explicitlycover
 domain but UNKNOWN/unvisited is NOT evaluatedcoverage. Puremask coordinates
 (defaultfalse) remove273angleunsupportedrefusals. Nearopaque REALmix now uses
-A+(P-A)*(1-aw), noCamera exactmask0 avoids intervaldependency; original false
-valuecontact at~5234 disappears.273nowstopcamera rawsupportcrossing at~5764,
-1zero/contact remains.4extra diagnosticqueries counted separately. No fullray/
-root/performance improvement. Next continuous weighted support handling/sourceerror, then normal/
+A+(P-A)*(1-aw), mixvalue corners avoid dependencyat.5. Parent values/rates now
+use actualsubcells. Explicit zeroMaskCameraElision realidentity bypasses only
+camera correction when mask/rateexact0; originalcameraUNKNOWN retained.
+273nowstopactor rawsupportcrossing at~6707,1zero/contact remains; nofullraygain.
+4extra diagnosticqueries separate. Next continuous weighted actor support/sourceerror, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

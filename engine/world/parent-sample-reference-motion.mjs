@@ -2,7 +2,7 @@ import * as f from './f64-reference-interval.mjs';
 import * as g from './f32-coordinate-interval.mjs';
 import {boundParentReferenceCoordinateMotion} from './parent-reference-coordinate-motion.mjs';
 import {boundParentGridHeight} from './parent-grid-height-envelope.mjs';
-import {boundBilinearGridDerivatives} from './bilinear-grid-derivative-envelope.mjs';
+import {boundBilinearGridDirectionalMotion} from './bilinear-grid-directional-motion.mjs';
 import {boundSmoothEdgeWeightReference} from './smooth-edge-weight-reference.mjs';
 const p=x=>f.interval(x,x),q=x=>g.interval(x,x),zero=p(0);
 const flags={gpuCertified:false,runtimeAdmitted:false};
@@ -30,15 +30,15 @@ export function boundParentSampleReferenceMotion({parentGrid,fineGrid=null,fineT
         y0:Math.floor(c.rawY.min),y1:Math.floor(c.rawY.max)+2}};
     }
     const arithmetic=referenceOnly?f:g,scalar=referenceOnly?p:q;
-    function sample(grid,texels,xSpeed,ySpeed){
-      const d=boundBilinearGridDerivatives({grid,texels,maxCells});
+    function sample(grid,texels,xSpeed,ySpeed,cx,cy){
+      const d=boundBilinearGridDirectionalMotion({grid,x:cx,y:cy,xSpeed,ySpeed,maxCells});
       if(d.status!=='bounded')throw RangeError(d.reason);
       const raw=grid.query(texels);
       if(!Number.isFinite(raw.min)||!Number.isFinite(raw.max)||raw.min< -12000||raw.max>12000)
         throw RangeError('Physical finite reference grid values required');
-      return {value:f.interval(raw.min,raw.max),speed:f.add(f.mul(d.dx,xSpeed),f.mul(d.dy,ySpeed))};
+      return {value:d.value,speed:d.speed};
     }
-    const coarse=sample(parentGrid,coordinates.texels,motion.xSpeed,motion.rawYSpeed);
+    const coarse=sample(parentGrid,coordinates.texels,motion.xSpeed,motion.rawYSpeed,coordinates.x,coordinates.rawY);
     const result=(height,speed)=>Object.freeze({status:'bounded',referenceHeight:height,
       referenceHeightSpeed:speed,gpuSample,referenceOnly,parameterDomain:motion.parameterDomain,...flags,
       scope:'Primary parent/fine bilinear reference rate; not secondary fine detail, source ownership, root, normal or GPU certificate'});
@@ -59,7 +59,7 @@ export function boundParentSampleReferenceMotion({parentGrid,fineGrid=null,fineT
     if(Math.floor(x.min)<0||Math.floor(y.min)<0||Math.floor(x.max)+2>602||Math.floor(y.max)+2>602)
       return unknown('Fine reference neighbors outside tile ABI');
     const fine=sample(fineGrid,{x0:Math.floor(x.min),x1:Math.floor(x.max)+2,
-      y0:Math.floor(y.min),y1:Math.floor(y.max)+2},f.mul(motion.longitudeSpeed,p(60)),f.mul(northSpeed,p(60)));
+      y0:Math.floor(y.min),y1:Math.floor(y.max)+2},f.mul(motion.longitudeSpeed,p(60)),f.mul(northSpeed,p(60)),x,y);
     const delta=f.sub(fine.value,coarse.value);
     return result(f.add(coarse.value,f.mul(weight,delta)),f.add(coarse.speed,
       f.add(f.mul(weight,f.sub(fine.speed,coarse.speed)),f.mul(weightSpeed,delta))));

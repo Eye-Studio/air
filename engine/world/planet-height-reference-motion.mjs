@@ -7,9 +7,10 @@ import {boundPackedLodAltitudeMotion} from '../terrain/lod-packed-altitude-motio
 import {boundReliefFieldReferenceMotion} from './relief-field-reference-motion.mjs';
 
 /** Owns a CPU v4 packet snapshot. Does not authenticate a live GPU upload. */
-export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false,referencePointCoordinates=false}={}){
+export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false,referencePointCoordinates=false,zeroMaskCameraElision=false}={}){
   if(typeof referenceParentCoordinates!=='boolean')throw TypeError('Reference parent policy must be boolean');
   if(typeof referencePointCoordinates!=='boolean')throw TypeError('Reference point policy must be boolean');
+  if(typeof zeroMaskCameraElision!=='boolean')throw TypeError('Reference camera elision policy must be boolean');
   if(!(packet instanceof Float32Array)||(typeof SharedArrayBuffer!=='undefined'&&packet.buffer instanceof SharedArrayBuffer))
     throw RangeError('Unshared Float32 packet required');
   const snapshot=new Float32Array(packet);
@@ -20,7 +21,7 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
   const fineGrid=model.components.fine?model.getGrid('fine'):null;
   const fineTile=fineGrid?[snapshot[11],snapshot[12]]:null;
   const flags={gpuCertified:false,runtimeAdmitted:false,gpuUploadAuthenticated:false};
-  const owner=Object.freeze({version:4,referenceParentCoordinates,referencePointCoordinates,...flags,
+  const owner=Object.freeze({version:4,referenceParentCoordinates,referencePointCoordinates,zeroMaskCameraElision,...flags,
     boundField(input={}){
       const packed={...input};
       for(const key of ['cameraPosition','bodyCenter','origin','direction']){
@@ -45,8 +46,17 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
       const actor=boundPointSampleReferenceMotion({...common,frame:actorFrame,grid:model.getGrid('actor'),referenceOnly:referencePointCoordinates});
       const camera=boundPointSampleReferenceMotion({...common,frame:cameraFrame,grid:model.getGrid('camera'),referenceOnly:referencePointCoordinates});
       const mask=boundPointActorMaskReferenceMotion({...common,frame:actorFrame,version:4,moatCells,referenceOnly:referencePointCoordinates});
-      const composed=boundComposedHeightReferenceMotion({parent,actor,camera,mask});
+      const exactZero=b=>b?.min===0&&b.max===0;
+      // Owned finite packet + exact real zero mask makes the entire camera
+      // correction and its rate zero, even across the camera raw support jump.
+      const cameraElided=zeroMaskCameraElision&&mask.status==='bounded'
+        &&exactZero(mask.referenceMask)&&exactZero(mask.referenceMaskSpeed);
+      const zero=Object.freeze({min:0,max:0});
+      const cameraInput=cameraElided?Object.freeze({status:'bounded',parameterDomain:mask.parameterDomain,
+        referenceHeight:zero,referenceHeightSpeed:zero,referenceWeight:zero,referenceWeightSpeed:zero}):camera;
+      const composed=boundComposedHeightReferenceMotion({parent,actor,camera:cameraInput,mask});
       return Object.freeze({...composed,...flags,cpuSnapshotOwned:true,
+        referenceCameraPolicy:cameraElided?'exact-real-zero-mask':'evaluated-camera',
         components:Object.freeze({parent,actor,camera,mask}),
         scope:'One owned CPU v4 snapshot and common ray; not GPU upload, whole-field error, first-root or normal certificate'});
     }});

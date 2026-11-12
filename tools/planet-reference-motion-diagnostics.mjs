@@ -13,7 +13,7 @@ export function diagnosePlanetReferenceMotion(){
   const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
   const model=createPlanetHeightReferenceMotion(packet),field=buildComposedReliefEnvelope(packet);
   const referenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true});
-  const pointReferenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true,referencePointCoordinates:true});
+  const pointReferenceModel=createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates:true,referencePointCoordinates:true,zeroMaskCameraElision:true});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={rays:inputs.length,bounded:0,unknown:0,components:{},sourceArchive:source.manifest.sha256,
     rayArchive:replay.manifest.sha256,scope:'Retained whole-bracket CPU reference coverage; not current browser FPS or GPU admission'};
