@@ -9,10 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-Bounded mip-coverGPU26296terminal0/1.017s:1022validenclosed/14invalid/max6nodes.
-16dispatchpair92.668ms DFS/.197ms cover; notfield/ray/FPS. OFF;15tests pass.
-docs/height-envelope-cover-2026-11-12.md,archive70172B/c589170c retainsfailure.
-Nextwholefieldcoverage/refinementcost; no appactivation. No liveGPUjob.
+Coverwholefield15652terminal0/75.159s:9575fields enclosed/scalarsunchanged.
+Positiveintervals1912->1639;273needrefinement. GPU7.274ms includes5scalar/row;
+compile58.786s stillFAIL. docs/relief-field-cover-2026-11-12.md. OFF/noGPUjob.
+
+Bounded mipcover1022valid/max6nodes: docs/height-envelope-cover-2026-11-12.md.
+Archive70172B/c589170c/15tests; primitive gainNOTwholefield/ray/FPS acceptance.
 
 GPU diagnostic TERMINAL child13688exit0/397.855s; no liveGPUjob.
 Output .air-agents/point-pair-clock-diagnostic-20261112.

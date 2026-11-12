@@ -1,0 +1,45 @@
+{
+  "bytes": 589882,
+  "sha256": "c53367ebae0f0394849bd9d2a36d39418b5a2e51c067fa050a3cd7d1eb9f6fb8",
+  "parents": [],
+  "result": {
+    "result": {
+      "contexts": 2461,
+      "opaque": 821,
+      "polynomial": 1094,
+      "unknown": 546,
+      "enclosedFields": 9575,
+      "enclosedComponents": 64285,
+      "changedScalarRecords": 0,
+      "positive": 9560,
+      "negative": 15,
+      "packetBytes": 21492688
+    },
+    "coverage": {
+      "candidate": {
+        "positive": 1639,
+        "negative": 3,
+        "straddling": 273,
+        "unknown": 546
+      },
+      "reference": {
+        "positive": 1912,
+        "negative": 3,
+        "straddling": 0,
+        "unknown": 546
+      },
+      "referenceArchiveSha256": "46b87268a9051763849a673dd09b4d52bfcd753d23ceaf5589d0618b33d3e53b"
+    },
+    "timing": {
+      "timestampsNs": [
+        "1794457000242446336",
+        "1794457000249720832"
+      ],
+      "ms": 7.274496,
+      "scope": "Single field+five-scalar-samples dispatch; not bounds-only, FPS, P95 or paired speed acceptance",
+      "zeroDurationIsUnresolved": true
+    }
+  },
+  "mode": "cover-field-diagnostic",
+  "referenceArchiveSha256": "46b87268a9051763849a673dd09b4d52bfcd753d23ceaf5589d0618b33d3e53b"
+}

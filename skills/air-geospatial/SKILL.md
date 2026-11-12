@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+OFF coverwholefield: docs/relief-field-cover-2026-11-12.md. Actualscalarrecords
+unchanged/9575fields enclosed,butpositiveintervals1912->1639,273needrefinement.
+Onefield+5scalar dispatch7.274ms;compile58.786s stillFAIL. No netFPS/activation.
+
 OFF bounded mip covers: docs/height-envelope-cover-2026-11-12.md. Atmost8node
 reads/z2COVER, not exactqueryz1. RTX1022validenclosed/14invalid/max6reads;
 16dispatchpair92.668ms exactDFS/.197ms cover, NOTFPS. Widerbounds needwholefield

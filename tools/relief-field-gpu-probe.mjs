@@ -14,6 +14,7 @@ import {radialAltitudeBoundsWgsl} from '../shaders/webgpu/radial-altitude-bounds
 import {heightPolynomialBoundsWgsl} from '../shaders/webgpu/height-polynomial-bounds.mjs';
 import {reliefFieldBoundsWgsl} from '../shaders/webgpu/relief-field-bounds.mjs';
 import {heightEnvelopeQueryWgsl} from '../shaders/webgpu/height-envelope-query.mjs';
+import {heightEnvelopeCoverWgsl} from '../shaders/webgpu/height-envelope-cover.mjs';
 import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
 import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
 export function reliefFieldGpuFixture(field,original){
@@ -28,16 +29,23 @@ export function reliefFieldGpuFixture(field,original){
   rows.forEach((c,i)=>{data.set([...c.origin,0,...c.direction,0,c.time.min,c.time.max,0,0],i*24);u32.set(bases,i*24+12);data.set([...c.samples,0,0,0],i*24+16);});
   return{rows,input:Buffer.from(data.buffer),packet:Buffer.from(packed.buffer),bases};
 }
-export function reliefFieldGpuLibrary(canonical,selector){
+export function reliefFieldGpuLibrary(canonical,selector,{envelopeCover=false}={}){
+  if(typeof envelopeCover!=='boolean')throw TypeError('Envelope-cover policy must be boolean');
   const window={};vm.runInNewContext(selector,{window});const api=window.EngineWgslModuleSelector;
   const candidate=buildPointZeroAngleSource(elideOpaquePairParent(canonical,api.functionRange),api.functionRange);
-  const hierarchy=heightEnvelopeQueryWgsl.replace('@group(0) @binding(0)','@group(1) @binding(0)');assert.notEqual(hierarchy,heightEnvelopeQueryWgsl);
-  return candidate+'\n'+[f32IntervalCoreWgsl,pointCoordinateBoundsWgsl,pointGridBoundsWgsl,pointMaskBoundsWgsl,parentCoordinateBoundsWgsl,parentGridBoundsWgsl,radialAltitudeBoundsWgsl,heightPolynomialBoundsWgsl,hierarchy,reliefFieldBoundsWgsl].join('\n');
+  const replaceOnce=(text,anchor,replacement)=>{
+    assert.equal(text.split(anchor).length,2,'Unique envelope backend anchor required');return text.replace(anchor,replacement);
+  };
+  const query=envelopeCover?heightEnvelopeCoverWgsl:heightEnvelopeQueryWgsl;
+  const hierarchy=replaceOnce(query,'@group(0) @binding(0)','@group(1) @binding(0)');
+  const coverRange=text=>envelopeCover?replaceOnce(text,'heightEnvelopeRect(base,rect,budget).xy','heightEnvelopeCover(base,rect).xy'):text;
+  return candidate+'\n'+[f32IntervalCoreWgsl,pointCoordinateBoundsWgsl,coverRange(pointGridBoundsWgsl),pointMaskBoundsWgsl,parentCoordinateBoundsWgsl,coverRange(parentGridBoundsWgsl),radialAltitudeBoundsWgsl,heightPolynomialBoundsWgsl,hierarchy,reliefFieldBoundsWgsl].join('\n');
 }
-export function reliefFieldGpuShader(canonical,selector,{boundsOnly=false}={}){
+export function reliefFieldGpuShader(canonical,selector,{boundsOnly=false,envelopeCover=false}={}){
   if(typeof boundsOnly!=='boolean')throw TypeError('Bounds-only policy must be boolean');
+  if(typeof envelopeCover!=='boolean')throw TypeError('Envelope-cover policy must be boolean');
   const window={};vm.runInNewContext(selector,{window});const api=window.EngineWgslModuleSelector;
-  let source=reliefFieldGpuLibrary(canonical,selector)+`
+  let source=reliefFieldGpuLibrary(canonical,selector,{envelopeCover})+`
 struct Case { ro:vec4f,rd:vec4f,time:vec4f,bases:vec4u,samples0:vec4f,samples1:vec4f, }
 struct Sample { fieldParentAltitudeMask:vec4f,pointValues:vec4f, }
 struct Output { bound:AirReliefFieldBounds,actual:array<Sample,5>, }
