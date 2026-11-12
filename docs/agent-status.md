@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Prepared imagery catalog DELIVERED selectedmaina4ca3dffe/deploy43189921154SUCCESS;
+trustedpublicexactrevision/6bundles/4UIassetsPASS. Root297e4cb1f;54tests inboth
+checkouts/19input106144BESMbundlePASS. docs/prepared-imagery-catalog-2026-11-12.md.
+Immutable geometry/address snapshot+levels preparedonce; liveview/source state NOT
+cached. Repeatedvalidation removed, NOT3FPSfix. NoGPUjob/browserinput/localdist
+change; deliveryCLOSED/no redeploy/Telegramrepeat. Fullgoal/FPS remainsOPEN.
+
 Exposure sample-age fix DELIVERED selectedmain2b35068fa/deploy43188145748SUCCESS;
 independent public exactrevision/6bundles/4UIassets verified. Root8a4f1c900.
 docs/exposure-sample-age-2026-11-12.md. Host encode sampledAt survives asyncmap;

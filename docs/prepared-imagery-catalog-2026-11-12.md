@@ -28,3 +28,12 @@ passes with19 inputs and no warnings. Initial tool-only default-IIFE probe
 warned about import.meta; corrected ESM probe is the applicable result.
 This establishes removed repeated catalog preparation, not wall-time/FPS or
 GPU/image acceptance. No shader/terrain/collision change; delivery pending.
+
+## Delivery
+
+Selectedmaina4ca3dffe360c7472ac69272743185751184e07d; deploy43189921154
+completedSUCCESS. Independent trustedHTTPS verification confirmed exactrevision,
+sixbundles/fourUIassets. BuiltAt2026-11-12T09:18:33.567Z;
+app.f603d38676.js1884589B, character.dfef26eb70.js1132999B.
+DeliveryCLOSED; no repeated deploy/polls/Telegramtests. No ordinary Rocket FPS
+measurement or visual acceptance. Existing localdist and browser state untouched.
