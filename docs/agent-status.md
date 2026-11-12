@@ -5,9 +5,10 @@
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
 OFF orderedtileencoder added rhi/atmosphere-tiled-gather.mjs:oneboundedrequest
 buffer/headercopy->dispatch->countercopy.4mock/plannertestsPASS;notGPU/HDR.
-TiledQA integrated;LIVEsession21036,parent29136/child27640, output
-.air-agents/atmosphere-tiled-full-frame-20261112. Allpriorflags+TILED_GATHER1,
-trusted systemCA. Poll SAMEowner before newGPU.8testsPASS;realHDR/counts pending.
+TiledQA27640 TERMINAL0/328.560s. Actual512x320horizon:640tiles/144active,
+174572queries/0overflow/max4049, HDRBYTEEXACT.262176Brequestbuffer.5testsPASS.
+Raw docs/evidence/atmosphere-tiled-full-frame-20261112. No liveGPUjobs.
+NEXT actual solver hookup/canonicalgraph qualification/fullcost; don'trepeatgather.
 Tiled gather candidate OFF:32Bdynamicrectheader, original transport preserved;
 RHI lazytileplanner CPU coverage/capacity tests PASS. No GPUtiledqualification.
 Popper post tile GPU29040 terminal0/729.6ms:24outputs BYTEEXACTinclstereoedge,

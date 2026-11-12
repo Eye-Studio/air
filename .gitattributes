@@ -3,6 +3,7 @@ docs/evidence/atmosphere-request-gather-20261112/** -text
 docs/evidence/atmosphere-request-gather-frame-20261112/** -text
 docs/evidence/atmosphere-gather-identity-20261112/** -text
 docs/evidence/post-tile-stages-gpu-20261112/** -text
+docs/evidence/atmosphere-tiled-full-frame-20261112/** -text
 assets/world/imagery/nasa-bmng-august/source-manifest.json text eol=lf
 # This packer's exact source digest is retained in the reconstruction receipt.
 tools/pack-optical-lab-reconstruction.mjs text eol=lf

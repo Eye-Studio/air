@@ -14,7 +14,10 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 OFF tiled atmosphere encoder: rhi/atmosphere-tiled-gather.mjs. One boundedrequest
 buffer +32B/tileupload/readback; copyheader->dispatch->copycounters, NOT repeated
 queue.writeBuffer overwrites within one encoder. Callerowns actual fence and must
-abandon partial failed encoder. Mock lifecycle/order tests only; no GPU/HDR gate.
+abandon partial failed encoder. ActualRTX512x320horizon640tiles/144active:
+174572queries/0overflow,byte-exactHDR,262176Brequests. Raw evidence+offline checks
+in docs/atmosphere-request-gather-2026-11-12.md. Still scalarvisibility,640passes,
+not runtime activation, all-state qualification or fullcost/FPS acceptance.
 
 Full atmosphere integration gate: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 174572actualSunqueries vs273fixture. Reuse bounded query-owner lifecycle, explicit

@@ -1,5 +1,23 @@
 # Bounded Atmosphere Request Gather
 
+## Tiled Full-Pass Result
+
+Actual child27640 terminal0/328.560s. RTX3060Ti/D3D12,512x320 mono,horizon:
+640tiles,144withrequests,174572total,0overflow,max4049queries/tile. Same total
+as independent untiled capture. Entire RGBA16F HDR byte-exact (163840pixels,
+absolute max0). Request storage262176B, not a per-pixel full-frame queue.
+These are accounting/image gates, NOT timing or a speed improvement: original
+scalar visibility still runs.640passes are not a shipping scheduler.
+
+Raw evidence docs/evidence/atmosphere-tiled-full-frame-20261112:640raw32Bheaders,
+both HDR buffers, shader/source, first-tile records, reports and process receipt.
+Independent offline test reconstructs disjoint coverage, checks every rectangle/
+epoch/count/overflow and HDR hashes. Five focused evidence/planner/owner tests
+pass. The frozen GPU source preceded later explicit zero-overflow/fullwidth and
+first-record-strengthening assertions; offline checks qualify those recorded
+values independently, not a pretend rerun. Other solar states/stereo/native/
+actual gather+solve+fallback+resolve performance remain unqualified.
+
 ## Tiled Full-RHI Wiring
 
 AIR_ATMOSPHERE_TILED_GATHER=1 requires existing gather/counter/budget/UI/residency/
