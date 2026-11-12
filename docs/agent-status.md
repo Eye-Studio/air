@@ -3,13 +3,14 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
-Previous turn progressed: full GPU queue negatives, not just component tests.
-See docs/relief-gpu-queue-negatives-2026-11-12.md.11480terminal0/14.433s RTX:
-capacity512->66clear/207UNKNOWN;staleepoch->273UNKNOWN/fault;onewave->pending546/
-273UNKNOWN;changedroot->273clear/12069queries.17released/noerrors,5testsPASS.
-Reserved vs evaluated queries separated. Archive86376e4e/84646B.
-Popper agreesnofalseclear;onlyray0changes45->37queries. Stalework/freshmetadata
-and knownintersection controls remain; changedinput is not blocked-ray proof.
+Previous turn progressed: typed parallel GPU queues. See
+docs/relief-parallel-queue-2026-11-12.md.1312terminal0:5epochs273clear/12077queries,
+allperraycounts exact;GPU100.5/97.5/11.80/11.73/11.40ms,NOTfullframe/P95proof.
+Typednegative23804terminal0 capacity/staleepoch/roundlimit failclosed;
+changedroot273clear/12069.17released/errors0,9focusedtestsPASS.
+GlobalCASfirstattemptFAILED104UNKNOWN retainedseparately. AtomicAdd+clamp+rollback
+replacesit. Metadata ray/depth/epoch typedU32 at12/40/44,96BABI. Popper reviewed
+races and typedpaths. Serial evidence remains in earlier referenced documents.
 
 PID15312 terminal0/19.010s: five epochs7..11,273clear/0UNKNOWN/12077queries
 each. Per-ray query/leaf counts match retained CPU-scheduled GPU reference.
@@ -21,9 +22,8 @@ empty waves after convergence atwave14 and control-log copies. Not fullframe
 FPS or minimal drain cost. Adapter identity unretained in first report;
 future writer fixed. No runtime promotion; whole-game performance still OPEN.
 
-NEXT profile controller/empty-wave overhead; parallel controller is a candidate,
-not proved cause. Capacity/epoch/changed-input/round-exhaustion integration
-negatives nowPASS. Fine/polar/other graph consumers and images still OPEN.
+NEXT knownintersection+stalework/freshmetadata controls, fine/polar/othergraph
+consumers/images and actualfullRHIcost. Noactivation on component timings alone.
 Current host source hardens raycount/UNKNOWN/query conservation/tree/timestamps
 and input hash after GPU recording; offline replay checks actual recorded values.
 

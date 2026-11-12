@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Typed parallel queue OFF: docs/relief-parallel-queue-2026-11-12.md. Init/process64/
+finalize; atomicAdd slots, bounded per-ray reservation and fail-closed rollback.
+Same96B ABI with typed U32 ray/depth/epoch at12/40/44; do not transport metadata
+through subnormal f32. Actual5epochs273clear/perraycountsexact/~11.4..11.8ms late;
+negative cases safe, not fullframe/P95/platform acceptance. FirstCASfail retained.
+
 Full queue negatives: docs/relief-gpu-queue-negatives-2026-11-12.md. Actualcapacity
 512/staleepoch/roundlimit failclosed; changed root changes traversal. Reserved
 query count includes pending children, not equal evaluated count until drain.

@@ -7,6 +7,7 @@ import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {reliefFieldGpuFixture} from './relief-field-gpu-probe.mjs';
 import {reliefSplitSources,reliefSplitEntries} from './relief-split-source.mjs';
 import {reliefQueueControllerWgsl} from '../shaders/webgpu/relief-queue-controller.mjs';
+import {reliefQueueParallelWgsl} from '../shaders/webgpu/relief-queue-parallel.mjs';
 import {packReliefWavefront} from './relief-wavefront-packet.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
@@ -17,9 +18,11 @@ async function run(dawn,out){
   const archive=JSON.parse(gunzipSync(capture)),ref=n=>Buffer.from(archive.files[n],'base64'),rays=JSON.parse(ref('adaptive-rays.json'));assert.equal(rays.length,273);
   const parent=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),p=n=>parent.blob(parent.archive.cases.attribution.files['probe/'+n]);
   const old=loadRocketEvidence(new URL('../docs/evidence/relief-field-gpu-20261112/',import.meta.url),[]),field=p('global-relief.bin'),uniform=p('query-uniforms-sun-0-horizon.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(old.blob(old.archive.cases.field.files['probe/contexts.json'])));
-  const selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),sources=reliefSplitSources(p('budget-candidate-atmosphere.wgsl').toString(),selector,{explicitLatitude:true,atanReserve:true,queueGuard:true});
+  const parallel=process.env.AIR_RELIEF_QUEUE_PARALLEL==='1';
+  const selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),sources=reliefSplitSources(p('budget-candidate-atmosphere.wgsl').toString(),selector,{explicitLatitude:true,atanReserve:true,queueGuard:true,typedQueue:parallel});
   // The scalar qualification pass is separate; only the four guarded stages run.
-  delete sources.scalar;for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('controller.wgsl',reliefQueueControllerWgsl);await save('rays.json',rays);
+  const controllerSource=parallel?reliefQueueParallelWgsl:reliefQueueControllerWgsl;
+  delete sources.scalar;for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('controller.wgsl',controllerSource);await save('rays.json',rays);
   const capacity=65536,rounds=32,size=capacity*96,report={passed:false,errors:[],pipelines:{},samples:[],scope:'Actual bounded GPU-generated adaptive queues, OFF QA; not full RHI, images, FPS or platform acceptance'};
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -32,7 +35,9 @@ async function run(dawn,out){
       const ent=(binding,type,minBindingSize)=>({binding,visibility:GPUShaderStage.COMPUTE,buffer:{type,minBindingSize}}),l0=device.createBindGroupLayout({entries:[ent(0,'uniform',496),ent(18,'read-only-storage',64)]}),l1=device.createBindGroupLayout({entries:[ent(0,'read-only-storage',64),ent(1,'read-only-storage',96),ent(2,'storage',96),ent(3,'uniform',16),ent(4,'read-only-storage',32)]}),layout=device.createPipelineLayout({bindGroupLayouts:[l0,l1]}),pipelines={};
       async function compile(key,code,entryPoint,layout){const start=performance.now(),module=device.createShaderModule({code}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));await save(key+'-diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));const pipeline=await device.createComputePipelineAsync({layout,compute:{module,entryPoint}});report.pipelines[key]={prepareMs:performance.now()-start};return pipeline;}
       for(const[k,code]of Object.entries(sources))pipelines[k]=await compile(k,code,reliefSplitEntries[k],layout);
-      const controller=await compile('controller',reliefQueueControllerWgsl,'airReliefQueueController','auto');
+      const cl=device.createBindGroupLayout({entries:[ent(0,'read-only-storage',96),ent(1,'read-only-storage',96),ent(2,'storage',96),ent(3,'read-only-storage',32),ent(4,'storage',32),ent(5,'storage',16),ent(6,'uniform',32)]}),controllerLayout=device.createPipelineLayout({bindGroupLayouts:[cl]});
+      const controller=await compile('controller',controllerSource,parallel?'airQueueProcess':'airReliefQueueController',controllerLayout);
+      const controllerInit=parallel?await compile('queue-init',controllerSource,'airQueueInit',controllerLayout):null,controllerFinalize=parallel?await compile('queue-finalize',controllerSource,'airQueueFinalize',controllerLayout):null;
       const buffer=(size,usage)=>own(device.createBuffer({size,usage})),upload=(data,usage=GPUBufferUsage.STORAGE)=>{const b=buffer(data.length,usage|GPUBufferUsage.COPY_DST);device.queue.writeBuffer(b,0,data);return b;};
       const ub=upload(uniform,GPUBufferUsage.UNIFORM),fb=upload(field),hb=upload(fixture.packet),cases=[0,1].map(()=>buffer(size,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST)),work=buffer(size,GPUBufferUsage.STORAGE),controls=[0,1].map(()=>buffer(32,GPUBufferUsage.STORAGE|GPUBufferUsage.INDIRECT|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC)),rs=buffer(rays.length*16,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC),policy=buffer(32,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST),roles=[0,1].map(v=>upload(Buffer.from(new Uint32Array([v,0,0,0]).buffer),GPUBufferUsage.UNIFORM));
       const logBytes=rounds*32,resultBytes=logBytes+64+rays.length*16,log=buffer(resultBytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC),readback=buffer(resultBytes,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ),query=own(device.createQuerySet({type:'timestamp',count:2})),qb=buffer(16,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC),qr=buffer(16,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
@@ -53,7 +58,11 @@ async function run(dawn,out){
           const i=round%2;for(const[key,role]of [['radial',0],['point',0],['parent',0],['point',1],['compose',0]]){
             const pass=encoder.beginComputePass(round===0&&key==='radial'?{timestampWrites:{querySet:query,beginningOfPassWriteIndex:0}}:{});pass.setPipeline(pipelines[key]);pass.setBindGroup(0,g0);pass.setBindGroup(1,stageGroups[i][role]);pass.dispatchWorkgroupsIndirect(controls[i],16);pass.end();
           }
-          const pass=encoder.beginComputePass(round===sampleRounds-1?{timestampWrites:{querySet:query,endOfPassWriteIndex:1}}:{});pass.setPipeline(controller);pass.setBindGroup(0,(variant==='capacity'?limitedGroups:controllerGroups)[i]);pass.dispatchWorkgroups(1);pass.end();encoder.copyBufferToBuffer(controls[1-i],0,log,round*32,32);
+          const cg=(variant==='capacity'?limitedGroups:controllerGroups)[i];
+          if(parallel){const init=encoder.beginComputePass();init.setPipeline(controllerInit);init.setBindGroup(0,cg);init.dispatchWorkgroups(1);init.end();}
+          const pass=encoder.beginComputePass(!parallel&&round===sampleRounds-1?{timestampWrites:{querySet:query,endOfPassWriteIndex:1}}:{});pass.setPipeline(controller);pass.setBindGroup(0,cg);if(parallel)pass.dispatchWorkgroupsIndirect(controls[i],16);else pass.dispatchWorkgroups(1);pass.end();
+          if(parallel){const finish=encoder.beginComputePass(round===sampleRounds-1?{timestampWrites:{querySet:query,endOfPassWriteIndex:1}}:{});finish.setPipeline(controllerFinalize);finish.setBindGroup(0,cg);finish.dispatchWorkgroups(1);finish.end();}
+          encoder.copyBufferToBuffer(controls[1-i],0,log,round*32,32);
         }
         encoder.copyBufferToBuffer(controls[0],0,log,logBytes,32);encoder.copyBufferToBuffer(controls[1],0,log,logBytes+32,32);encoder.copyBufferToBuffer(rs,0,log,logBytes+64,rays.length*16);encoder.copyBufferToBuffer(log,0,readback,0,resultBytes);encoder.resolveQuerySet(query,0,2,qb,0);encoder.copyBufferToBuffer(qb,0,qr,0,16);device.queue.submit([encoder.finish()]);
         await readback.mapAsync(GPUMapMode.READ);const actual=Buffer.from(readback.getMappedRange().slice(0));readback.unmap();await save('actual-'+sample+'.bin',actual);
@@ -65,7 +74,7 @@ async function run(dawn,out){
         if(variant==='changed-input')assert.notEqual(queries,report.samples[0].queries);
         await qr.mapAsync(GPUMapMode.READ);const ticks=Buffer.from(qr.getMappedRange().slice(0));qr.unmap();await save('ticks-'+sample+'.bin',ticks);assert.ok(ticks.readBigUInt64LE(8)>=ticks.readBigUInt64LE(0));report.samples.push({variant,rounds:sampleRounds,epoch,counts,queries,evaluatedQueries:rays.length+counts.slice(0,-1).reduce((a,b)=>a+b,0),pending,fault,clear,unknown,gpuMs:Number(ticks.readBigUInt64LE(8)-ticks.readBigUInt64LE(0))/1e6});
       }
-      const validation=await device.popErrorScope();scope=false;assert.equal(validation,null);assert.deepEqual(report.errors,[]);report.passed=true;
+      const validation=await device.popErrorScope();scope=false;assert.equal(validation,null);assert.deepEqual(report.errors,[]);report.parallel=parallel;report.passed=true;
     }finally{if(scope)report.validationError=(await device.popErrorScope())?.message??null;for(const r of owned.reverse())r.destroy();report.resourcesDestroyed=owned.length;closing=true;device.destroy();await lost;await save('report.json',report);}
   });
 }

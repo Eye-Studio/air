@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Parallel queue evidence: ../../docs/relief-parallel-queue-2026-11-12.md. Compare
+per-ray query/leaf counts, not atomic queue order. Capacity survival is nondeterministic
+and must remain UNKNOWN on dropped work. Preserve failedCAS capture separately.
+Typed metadata source/ABI verified on D3D12 only; late3timings not robustP95 or
+fullframeFPS. Knownintersection/stalework and consumer/image gates remain OPEN.
+
 Splitfield: ../../docs/relief-split-2026-11-12.md.15620terminal0/18.933s,
 5batches×2461exactbounds/states/11released,archivebc48fb1f/114938B,19tests.
 Actual10timestampwords/batch: checkinter-stage ANDcross-batchordering; ns/1e6

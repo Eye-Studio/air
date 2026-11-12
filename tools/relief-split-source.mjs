@@ -6,12 +6,18 @@ import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagno
 import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false}={}){
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
   const range=window.EngineWgslModuleSelector.functionRange;
   let stages=reliefQueryStagesWgsl;
+  if(typedQueue){
+    if(!queueGuard)throw new Error('Typed queue requires active-count guard');
+    const from='ro:vec4f,rd:vec4f,time:vec4f,bases:vec4u';
+    if(!stages.includes(from))throw new Error('Missing queue case ABI anchor');
+    stages=stages.replace(from,'ro:vec3f,ray:u32,rd:vec4f,time:vec2f,depth:u32,epoch:u32,bases:vec4u');
+  }
   if(queueGuard){
     const from='if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)){return;}';
     if(stages.split(from).length!==5)throw new Error('Expected four queue stage guards');
