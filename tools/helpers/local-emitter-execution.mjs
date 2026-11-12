@@ -5,6 +5,22 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 export const LOCAL_VISIBILITY_BOUNDARY_METHODS=Object.freeze([
   0.4999999701976776,0.5,1.5,1.5000001192092896,2,2.5,2.500000238418579,3,
 ]);
+export const HEADLAMP_QUERY_BOUNDARY_METHODS=Object.freeze([
+  ...LOCAL_VISIBILITY_BOUNDARY_METHODS,2.499999761581421,
+]);
+
+export function localEmitterExecutionCases({methodBoundaries=false,headlampBoundaries=false}={}){
+  assert.equal(typeof methodBoundaries,'boolean');
+  assert.equal(typeof headlampBoundaries,'boolean');
+  const cases=[['ambient',0,0,0,3,1],['headlamp-clear',2,0,0,3,1],['headlamp-blocked',2,0,1,3,1],
+    ['line-clear',0,1,0,3,1],['line-blocked',0,1,1,3,1],['both-clear',2,1,0,3,1],
+    ['both-blocked',2,1,1,3,1],['shadows-off',2,1,1,3,0],['sampled',2,1,1,1,1],['hard',2,1,1,0,1]];
+  if(methodBoundaries)for(const method of LOCAL_VISIBILITY_BOUNDARY_METHODS)
+    cases.push(['line-method-'+method,0,1,1,method,1]);
+  if(headlampBoundaries)for(const method of HEADLAMP_QUERY_BOUNDARY_METHODS)
+    for(const blocked of [0,1])cases.push(['headlamp-method-'+method+'-'+blocked,2,0,blocked,method,1]);
+  return cases;
+}
 
 export function seedLocalEmitterRecords(manifest){
   if(manifest.entryPoint==='directMain')return seedDirectLocalEmitterRecords(manifest);
@@ -43,11 +59,13 @@ export function seedLocalEmitterRecords(manifest){
 }
 
 /** Executes actual unmodified continuation kernels; not a substitute shader. */
-export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null,method:fixedMethod=null,baselineOnly=false,methodBoundaries=false}){
+export async function executeLocalEmitterPair({device,contracts,layouts,pipelines,manifest,save,reference:archivedReference=null,method:fixedMethod=null,baselineOnly=false,methodBoundaries=false,headlampBoundaries=false}){
   assert.ok(baselineOnly?!archivedReference&&pipelines.length===1:archivedReference?pipelines.length===1:[2,4].includes(pipelines.length));
   assert.ok(fixedMethod===null||fixedMethod===3);
   assert.equal(typeof methodBoundaries,'boolean');
   assert.ok(!methodBoundaries||!archivedReference&&fixedMethod===null&&!baselineOnly,'Boundary cases require fresh complete pair');
+  assert.equal(typeof headlampBoundaries,'boolean');
+  assert.ok(!headlampBoundaries||!archivedReference&&fixedMethod===null&&!baselineOnly,'Headlamp boundaries require fresh complete pair');
   const owned=[],own=x=>(owned.push(x),x),buffer=(bytes,usage)=>own(device.createBuffer({size:bytes,usage}));
   const storage=(data)=>{
     const b=buffer(data.byteLength,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
@@ -98,11 +116,7 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
       {binding:0,resource:{buffer:scratch}},{binding:1,resource:{buffer:tile}},
     ]});
     const read=buffer(seed.data.byteLength,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
-    const cases=[['ambient',0,0,0,3,1],['headlamp-clear',2,0,0,3,1],['headlamp-blocked',2,0,1,3,1],
-      ['line-clear',0,1,0,3,1],['line-blocked',0,1,1,3,1],['both-clear',2,1,0,3,1],
-      ['both-blocked',2,1,1,3,1],['shadows-off',2,1,1,3,0],['sampled',2,1,1,1,1],['hard',2,1,1,0,1]];
-    if(methodBoundaries)for(const method of LOCAL_VISIBILITY_BOUNDARY_METHODS)
-      cases.push(['line-method-'+method,0,1,1,method,1]);
+    const cases=localEmitterExecutionCases({methodBoundaries,headlampBoundaries});
     const colors={};
     for(const[name,headlamp,lineCount,sphereCount,method,shadows]of cases){
       if(archivedReference&&!archivedReference.caseNames.includes(name))continue;
@@ -139,6 +153,12 @@ export async function executeLocalEmitterPair({device,contracts,layouts,pipeline
     for(const lamp of ['headlamp','line']){
       assert.ok(energy(colors[lamp+'-clear'])>energy(colors.ambient),'Positive '+lamp+' witness');
       assert.ok(energy(colors[lamp+'-blocked'])<energy(colors[lamp+'-clear']),'Shadowed '+lamp+' witness');
+    }
+    if(headlampBoundaries)for(const method of HEADLAMP_QUERY_BOUNDARY_METHODS){
+      const clear=colors['headlamp-method-'+method+'-0'];
+      const blocked=colors['headlamp-method-'+method+'-1'];
+      assert.ok(energy(clear)>energy(colors.ambient),'Positive headlamp boundary witness '+method);
+      assert.ok(energy(blocked)<energy(clear),'Shadowed headlamp boundary witness '+method);
     }
     report.baselineOnly=baselineOnly;report.passed=!baselineOnly;report.completed=true;return report;
   }finally{for(const resource of owned.reverse())resource.destroy();report.resourcesDestroyed=owned.length;await save('execution-report.json',report);}

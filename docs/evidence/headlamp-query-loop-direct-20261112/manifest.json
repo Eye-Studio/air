@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 102685,
+  "sha256": "9fe8f7074d540d77f2a073d920de382e1cd36a59be25d7278195881eeb0908f7",
+  "result": {
+    "kind": "direct",
+    "wet": false,
+    "cases": 26,
+    "coverageComplete": false,
+    "observationOnly": true,
+    "exact": true,
+    "canonicalPipelineMs": 104369.70989999999,
+    "candidatePipelineMs": 109563.08510000001,
+    "pipelineRatio": 1.0497594101293946,
+    "canonicalApiMs": 104389.37629999999,
+    "candidateApiMs": 109582.44510000001,
+    "apiRatio": 1.0497471005581631,
+    "speedup": false,
+    "materialCompileGain": false,
+    "defaultActivated": false,
+    "scope": "Serial API-wall and seeded full-scratch observation only; incomplete legacy coverage is not qualification. No cold-cache, full-RHI, real mesh/terrain traversal or FPS acceptance"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Isolated seeded execution is not full-RHI or fast-start acceptance"
+  }
+}
