@@ -44,6 +44,12 @@ test('retained front domains isolate parent angular admission as the remaining b
   assert.equal(boundary.cells,2);
   assert.ok(boundary.x.min<143&&boundary.x.max>143);
   assert.ok(boundary.midpoint.fieldSpeed.max<0);
+  const values=r.referenceValueFront;
+  assert.equal(values.positive,273);assert.equal(values.negative,1);
+  assert.equal(values.zeroIncluded,1);assert.equal(values.unknown,0);
+  assert.equal(values.oppositeEndpoints,1);assert.equal(values.endpointQueries,2);
+  assert.equal(values.firstBracket.input.name,'crossing-control');
+  assert.ok(values.firstBracket.left.min>0&&values.firstBracket.right.max<0);
   const [x,y,z]=r.front.components.parent.firstDirectionBounds;
   assert.ok(x.min<0&&x.max>0);assert.ok(y.min>0&&z.min>0);
   assert.equal(r.sourceArchive,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');

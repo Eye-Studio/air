@@ -39,7 +39,7 @@ export function boundPointSampleReferenceMotion({grid,maxCells=64,referenceOnly=
     const product=f.mul(wx.value,wy.value);
     const isOne=v=>v.min===1&&v.max===1,isZero=v=>v.min===0&&v.max===0;
     const weight=isOne(wx.value)&&isOne(wy.value)?one:f.interval(Math.max(0,product.min),Math.min(1,product.max));
-    return Object.freeze({status:'bounded',referenceHeight:f.interval(raw.min,raw.max),referenceWeight:weight,
+    return Object.freeze({status:'bounded',referenceHeight:directional.value,referenceWeight:weight,
       referenceHeightSpeed:directional.speed,
       referenceWeightSpeed:isZero(wx.speed)&&isZero(wy.speed)?zero:f.add(f.mul(wx.speed,wy.value),f.mul(wx.value,wy.speed)),
       gpuSample:sample,referenceOnly,coordinateEnvelope:coordinates,parameterDomain:motion.parameterDomain,cells:directional.cells,...flags,

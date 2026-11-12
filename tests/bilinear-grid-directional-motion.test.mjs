@@ -10,6 +10,8 @@ test('directional subcell rates enclose independent bilinear controls',()=>{
   for(let i=0;i<=100;i++){
     const x=.2+i*.0001,y=.3+i*.0001,v=(2+4*y)*2-(3+4*x);
     assert.ok(r.speed.min<=v&&v<=r.speed.max);
+    const value=2*x+3*y+4*x*y;
+    assert.ok(r.value.min<=value&&value<=r.value.max);
   }
   assert.ok(r.speed.max-r.speed.min<.13);
 });
@@ -29,6 +31,8 @@ test('multiple cells and signed velocity intervals enclose independent direction
     const a=data[cy*3+cx],b=data[cy*3+cx+1],c=data[(cy+1)*3+cx],d=data[(cy+1)*3+cx+1];
     const rate=((b-a)*(1-v)+(d-c)*v)*vx+((c-a)*(1-u)+(d-b)*u)*vy;
     assert.ok(r.speed.min<=rate&&rate<=r.speed.max);
+    const value=(a*(1-u)+b*u)*(1-v)+(c*(1-u)+d*u)*v;
+    assert.ok(r.value.min<=value&&value<=r.value.max);
   }
 });
 test('periodic seam and clamped exterior preserve unwrapped cell policy',()=>{

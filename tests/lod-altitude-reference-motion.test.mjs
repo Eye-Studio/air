@@ -13,6 +13,8 @@ test('smooth reference derivatives enclose canonical-algebra derivatives even fo
       const tangent=rel.map((x,i)=>x-up[i]*v),dt=d.map((x,i)=>x-up[i]*dv),z=6371100+v;
       const derivative=(z*dv+tangent.reduce((s,x,i)=>s+x*dt[i],0))/Math.hypot(z,...tangent);
       assert.ok(derivative>=r.altitudeDerivative.min&&derivative<=r.altitudeDerivative.max);
+      const altitude=Math.hypot(z,...tangent)-6371000;
+      assert.ok(r.referenceAltitude.min<=altitude&&altitude<=r.referenceAltitude.max);
     }
     assert.equal(r.runtimeAdmitted,false);
   }

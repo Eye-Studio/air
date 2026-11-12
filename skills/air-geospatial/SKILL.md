@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Reference VALUE path: directional subcell helper returns outward bilinear value;
+point sample consumes it. Altitude exposes norm4-R exactreal identity, fullfield
+subtracts reference height. Retainedfront273positive/1negative/1zeroIncluded;
+crossing-control has oppositeendpointsigns.22focusedtestsPASS. Not GPU source
+equivalence or earliestroot; sourceerror/prefix/normal/runtime gates stay separate.
+
 Pure-reference residual diagnostic:19domains depth3/141queries yield53signed,
 27unknownleaves,0whole-domain resolution.12domains contain certified opposite
 sign subintervals, so whole-domain monotonicity is false (reference terrain turns/

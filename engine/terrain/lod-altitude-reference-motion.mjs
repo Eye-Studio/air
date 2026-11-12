@@ -25,7 +25,7 @@ export function boundLodAltitudeReferenceMotion({origin,direction,camera,up,radi
     else if(derivative.max<0){altitudeDerivativeSign=-1;altitudeAbsDerivativeMin=-derivative.max;}
     else if(requireSigned)return fallback('reference-sign-crossing');
     else{altitudeDerivativeSign=0;altitudeAbsDerivativeMin=0;}
-    return Object.freeze({kind:'altitude-reference-motion',altitudeDerivative:derivative,altitudeDerivativeSign,altitudeAbsDerivativeMin,
+    return Object.freeze({kind:'altitude-reference-motion',referenceAltitude:sub(norm,r),altitudeDerivative:derivative,altitudeDerivativeSign,altitudeAbsDerivativeMin,
       referenceArithmetic:'outward-f64-reference-v1',
       runtimeAdmitted:false,scope:'Smooth rational-altitude reference only; GPU value-error, terrain and source ownership remain required'});
   }catch(error){

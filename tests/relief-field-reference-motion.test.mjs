@@ -3,12 +3,14 @@ import assert from 'node:assert/strict';
 import {boundReliefFieldReferenceMotion as bound} from '../engine/world/relief-field-reference-motion.mjs';
 const domain={min:0,max:1};
 const input={altitudeMotion:{kind:'altitude-reference-motion',parameterDomain:domain,
-  altitudeDerivative:{min:-3,max:-2}},heightMotion:{status:'bounded',parameterDomain:domain,
+  referenceAltitude:{min:100,max:101},altitudeDerivative:{min:-3,max:-2}},heightMotion:{status:'bounded',parameterDomain:domain,
+    referenceHeight:{min:10,max:11},
     referenceHeightSpeed:{min:.2,max:.5}}};
 test('full field subtracts terrain rate and reports conservative signed margin',()=>{
   const r=bound(input);assert.equal(r.status,'bounded');assert.equal(r.derivativeSign,-1);
   assert.ok(r.referenceFieldSpeed.min<=-3.5);assert.ok(r.referenceFieldSpeed.max>=-2.2);
   assert.ok(r.absDerivativeLower>0&&r.absDerivativeLower<=2.2);
+  assert.ok(r.referenceFieldValue.min<=89&&r.referenceFieldValue.max>=91);
   assert.equal(r.firstRootCertified,false);assert.equal(r.runtimeAdmitted,false);
 });
 test('terrain motion can erase transversality without erasing a valid derivative enclosure',()=>{

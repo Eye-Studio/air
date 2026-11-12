@@ -33,6 +33,10 @@ Pure-reference19residuals depth3:141queries,53signed/27unknownleaves,0whole-doma
 resolution.12domains have certified opposite-sign subintervals: real turns/cell
 slope jumps, not just loose error. First boundary straddlesx143 with2cells;
 midpoint is strictnegative. Do not chase globalmonotonicity on these12domains.
+Subcell helper now bounds reference bilinear VALUES, not just rates; altitude
+exposes norm4-R identity. Fullreferencefront values273positive/1negative/1zero.
+Only crossing-control has certified opposite endpoint signs (2endpointqueries).
+22focusedtestsPASS. No firstroot or canonicalGPUfield equivalence inferred.
 Next ordered first-root brackets and source-to-reference error, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 

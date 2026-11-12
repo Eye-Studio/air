@@ -35,6 +35,7 @@ export function diagnosePlanetReferenceMotion(){
   report.fieldFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0,minMargin:null,altitudeFallbacks:{}};
   report.refinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
   report.pointReferenceFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0};
+  report.referenceValueFront={positive:0,negative:0,zeroIncluded:0,unknown:0,oppositeEndpoints:0,endpointQueries:0};
   report.pointRefinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
   function refine(input,owner=referenceModel,target=report.refinement){
     const signs=new Set(),witnesses={};let unresolved=false;
@@ -82,6 +83,21 @@ export function diagnosePlanetReferenceMotion(){
       const fieldMotion=referenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
       const pointField=pointReferenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
       report.pointReferenceFront[pointField.status]++;
+      const value=pointField.referenceFieldValue;
+      if(!value)report.referenceValueFront.unknown++;
+      else if(value.min>0)report.referenceValueFront.positive++;
+      else if(value.max<0)report.referenceValueFront.negative++;
+      else{
+        report.referenceValueFront.zeroIncluded++;
+        const left=pointReferenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t0});
+        const right=pointReferenceModel.boundField({...input,t0:classified.firstUnresolved.t1,t1:classified.firstUnresolved.t1});
+        report.referenceValueFront.endpointQueries+=2;
+        const a=left.referenceFieldValue,b=right.referenceFieldValue;
+        if(a&&b&&(a.min>0&&b.max<0||a.max<0&&b.min>0)){
+          report.referenceValueFront.oppositeEndpoints++;
+          report.referenceValueFront.firstBracket??={input:{...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1},left:a,right:b};
+        }
+      }
       if(pointField.status==='bounded'&&pointField.derivativeSign===0)
         refine({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1},pointReferenceModel,report.pointRefinement);
       if(pointField.status==='bounded')report.pointReferenceFront[pointField.derivativeSign===1?'positive':pointField.derivativeSign===-1?'negative':'signCrossing']++;

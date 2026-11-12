@@ -234,3 +234,21 @@ queries, with one additional midpoint diagnostic evaluation recorded separately.
 The first opposite-sign witnesses now retain their full input ray/context for
 replay, in addition to both signed subintervals. No false-clear classification
 was identified; unresolved status continues to dominate incomplete coverage.
+
+## Reference Values And Endpoint Bracket
+
+The directional subcell helper now also encloses reference bilinear values as
+`a+(b-a)*u+(c-a)*v+(d-c-b+a)*u*v`, hulling all covered cells with outward F64
+arithmetic. Point reference sampling consumes this value instead of the much
+wider raw corner union. Physical raw grid validation remains separate.
+Altitude exposes `norm4-R`, the exact-real identity of the canonical rational
+height expression; field values subtract the composed reference height.
+
+Retained275front values:273strictpositive,1strictnegative,1zeroIncluded,0unknown.
+Only `crossing-control` has opposite certified endpoint signs, with two extra
+endpoint evaluations: left[.07730435,.07927182], right[-.15121128,-.14924380].
+This is a reference bracket, not proof of the earliest source/GPU intersection;
+the old canonical positive prefix has a distinct numerical-error contract.
+22focusedtests pass, including independent subcell value controls and altitude
+norm identity checks. Source-to-reference error, prefix equivalence, normal and
+actual runtime/FPS acceptance remain open. No runtime/deployment change.

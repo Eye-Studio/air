@@ -14,6 +14,7 @@ export function boundReliefFieldReferenceMotion({altitudeMotion,heightMotion}={}
     const speed=sub(altitudeMotion.altitudeDerivative,heightMotion.referenceHeightSpeed);
     const sign=speed.min>0?1:speed.max<0?-1:0;
     return Object.freeze({status:'bounded',referenceFieldSpeed:speed,
+      ...(altitudeMotion.referenceAltitude?{referenceFieldValue:sub(altitudeMotion.referenceAltitude,heightMotion.referenceHeight)}:{}),
       derivativeSign:sign,absDerivativeLower:sign===1?speed.min:sign===-1?-speed.max:0,
       parameterDomain:interval(a.min,a.max),...flags,
       scope:'Smooth field derivative only; not root existence, GPU value-error or normal certificate'});
