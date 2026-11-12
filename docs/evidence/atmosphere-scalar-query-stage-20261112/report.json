@@ -1,0 +1,14 @@
+{
+  "passed": true,
+  "errors": [],
+  "mode": "exact-scalar-query-stage",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "scope": "Canonical intersection query pipeline compilation only. No dispatch, result equivalence, visibility proof, image or performance acceptance",
+  "pipelineWallMs": 3592.5,
+  "entryPoint": "qaAtmosphereScalarQueries"
+}

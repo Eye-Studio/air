@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF exact scalar query stage: docs/atmosphere-scalar-query-stage-2026-11-12.md.
+Original intersectGravityBody closure kept verbatim,64lanequery kernel removes
+atmosphere integration. RTXpipelinecompile only/NOdispatch.64Brecord rawresult56,
+readinessepoch60; completed scalar-1 is NOT certified clear (1024limit). Scene
+epoch must bind sourcegraph/uniforms/origin/relief, not just record/header tags.
+
 OFF tiled gather: same gather helper tiled:true uses32Bheader+64Brecords,
 RHI lazy spatial planner in rhi/atmosphere-query-tiles.mjs. CPU coverage and exact
 source recovery only; request bound is caller-declared/not proven, overflow stays

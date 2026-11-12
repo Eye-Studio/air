@@ -1,0 +1,28 @@
+# Exact Scalar Query Stage (OFF)
+
+tools/helpers/atmosphere-scalar-query-stage.mjs builds a64-lane query entry from
+the pinned actual atmosphere source. Shared selector removes atmospheric loops;
+every reachable canonical function body must match original byte-for-byte.
+No explicit-latitude, interval graph, terrain bypass or step-limit change.
+
+Same packed gather record64B/header16B (or tiled32B). Dispatch accepts only Y/Z0,
+X below min(admitted,capacity). Clears readiness atbyte60 before rejection;
+validates nonzero/header-record epoch, magic, sample index and finite ray values.
+Writes raw finite distance bits atbyte56 and readinessepoch at60. NaN/Inf leaves
+readiness0. Each admitted slot has one writer. Tail records are NOT cleared;
+consumers MUST honor current admitted bound and must never scan all capacity.
+
+Readiness means SCALAR EXECUTION completed, NOT certified clearance. Original
+1024-step solver can return-1 on exhaustion; that is not a proven clear ray.
+Before result consumption, distinguish valid semantics or retain canonical
+fallback. Epoch must own immutable source graph, scene uniforms, render origin,
+geometry/relief buffers and ordered phases, not merely a matching record number.
+
+Guarded preflight10372 terminal0/5.322s onRTX3060Ti/D3D12: actual compute pipeline
+compiles, diagnostics/errors0. Raw source/report/owner retained under
+docs/evidence/atmosphere-scalar-query-stage-20261112. Earlier unguarded13892
+terminal0/5.287s, API pipeline3.554s; not compared as a speed benchmark.
+No dispatch, result equivalence, HDR, full cost or runtime activation acceptance.
+One source test preserves exact reachable closure for both header variants.
+Next ordered gather->scalar-stage comparison against independently logged original
+calls, plus invalid/stale controls, then consumer integration and full-frame cost.

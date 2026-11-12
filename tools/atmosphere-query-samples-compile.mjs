@@ -7,24 +7,28 @@ import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {buildAtmosphereQuerySamples} from './helpers/atmosphere-query-samples.mjs';
 import {buildAtmosphereRequestGather} from './helpers/atmosphere-request-gather.mjs';
+import {buildAtmosphereScalarQueryStage} from './helpers/atmosphere-scalar-query-stage.mjs';
 
 async function run(dawn,input,out){
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v,null,2),{flag:'wx'});
   const window={};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
   const gather=process.env.AIR_ATMOSPHERE_REQUEST_GATHER==='1';
-  const source=await readFile(input,'utf8'),built=(gather?buildAtmosphereRequestGather:buildAtmosphereQuerySamples)(source,{selector:window.EngineWgslModuleSelector});await save('samples.wgsl',built.source);
+  const scalar=process.env.AIR_ATMOSPHERE_SCALAR_QUERIES==='1';assert.ok(!scalar||gather);
+  const source=await readFile(input,'utf8'),built=(scalar?buildAtmosphereScalarQueryStage:gather?buildAtmosphereRequestGather:buildAtmosphereQuerySamples)(source,{selector:window.EngineWgslModuleSelector});await save('samples.wgsl',built.source);
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     assert.ok(adapter.limits.maxStorageTexturesPerShaderStage>=8);
     const device=await adapter.requestDevice({requiredLimits:{maxStorageTexturesPerShaderStage:8}}),report={passed:false,errors:[],mode:gather?'bounded-request-gather':'sample-records',adapter:{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description},scope:'Actual atmosphere pipeline compilation; gather mode also runs synthetic overflow control. No scene dispatch/image/performance acceptance'};
+    if(scalar){report.mode='exact-scalar-query-stage';report.scope='Canonical intersection query pipeline compilation only. No dispatch, result equivalence, visibility proof, image or performance acceptance';}
     let closing=false;const lost=device.lost.then(i=>{if(!closing)report.errors.push(i.message);});device.addEventListener('uncapturederror',e=>report.errors.push(e.error.message));
     device.pushErrorScope('validation');let scope=true;
     try{
       const module=device.createShaderModule({code:built.source}),messages=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
       await save('diagnostics.json',messages);assert.ok(!messages.some(m=>m.type==='error'));
-      const begin=performance.now();await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:'atmosphereMain'}});report.pipelineWallMs=performance.now()-begin;
-      if(gather){
+      const begin=performance.now();await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:built.entryPoint??'atmosphereMain'}});report.pipelineWallMs=performance.now()-begin;
+      report.entryPoint=built.entryPoint??'atmosphereMain';
+      if(gather&&!scalar){
         // Exercise the exact gather declarations on GPU, independently of the expensive scene.
         const declarations=built.source.slice(built.source.indexOf('struct QaRequestGatherRecord'))
           .replace('/* QA_REQUEST_GATHER_END */','');

@@ -3,6 +3,11 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
+OFF exactscalarquery stage tools/helpers/atmosphere-scalar-query-stage.mjs:
+canonical functionclosure unchanged,noatmosphere. Guarded10372terminal0/5.322s
+RTXpipeline compiles, NOdispatch. Rawdocs/evidence/atmosphere-scalar-query-stage-20261112.
+Resultbits56/readinessepoch60 NOTclearanceproof; canonical1024miss stillambiguous.
+NEXT orderedgather->query exactresult comparison, immutable sceneepoch+fallback.
 OFF orderedtileencoder added rhi/atmosphere-tiled-gather.mjs:oneboundedrequest
 buffer/headercopy->dispatch->countercopy.4mock/plannertestsPASS;notGPU/HDR.
 TiledQA27640 TERMINAL0/328.560s. Actual512x320horizon:640tiles/144active,
