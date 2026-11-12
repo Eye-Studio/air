@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Mixedquarter REJECTED: ../../docs/aerial-mixed-quarter-result-2026-11-13.md.
+SameWGSL/onlyCPUcoverage0.5->0.25,12displayPASS/horizonactive, Sun0horizon204->185ms.
+Producer40ms/resolve103ms includes mixed fallback, NOT proven sky-onlycost.
+Othermixed gains<5%/tailsFAIL; no unchangedretry, thresholdfishing or promotion.
+
 RGB aerial cost protocol: ../../docs/aerial-rgb-cost-protocol-2026-11-12.md.
 Fixed12states/ABBAAB/8warm+32measured, pooled AND pairedGPU/fence gates, drift,
 actualselection/passroles, cumulative allocation counters, raw1LSB display gate;

@@ -94,7 +94,10 @@ Reported ordinarybrowser Rocket3FPS and NVIDIAstartup remainOPEN. Offscreenpad
 acceptance, no arbitrary boost. Authorized Rocket launch above supersedes MENU
 observation; no DEBUGport, reobserve every UI action. Other tabs untouched.
 
-No owned live GPU/compiler job. Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
+Quartercandidate9516f7a29 REJECTED: aerial-mixed-quarter-result-2026-11-13.md.
+Owner22916terminal0/482.202s,12displayPASS,allhorizonactive. Sun0horizon204->185ms;
+producer40ms/resolve103ms, fallbackclass costunproven. Othermixed gains<5%,tailsFAIL.
+No thresholdfishing/unchangedretry/release. No owned live GPU/build; reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
 Cursor breaker CLOSED after paid empty timeouts; no automatic paid retry without
 recovery. Inspect air-agents list before workers. Preserve mobile355e83811 in
 research ancestry; not selectedmain. No unrelated tab input, Defender/TDR/
