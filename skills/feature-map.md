@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Aerial runtime RGB incompatibility: `shaders/webgpu/ray-aerial-field.js` still
+requires raw scalar-opacity source; actual runtime provider carries independent
+RGB transmission/scatter and is rejected. Reproduced selected+research source,
+1audit test proves CURRENT unsupported state, not acceptance. Storage/layout/
+transport must be upgraded together; see `docs/aerial-runtime-rgb-gap-2026-11-12.md`.
+No guard bypass, RGB collapse, Rocket admission change or GPU/runtime fix.
+
 Post cache integration: `rhi/webgpu-pipelines.js`, `rhi/webgpu.js` pass the
 session cache and own lifetime assertion to 3compute leaves; exact-code module
 sharing in `rhi/webgpu-pipeline-cache.js` preserves cold common-tile validation.

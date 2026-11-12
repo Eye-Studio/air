@@ -8,6 +8,13 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+NEW concrete aerial RGB gap: docs/aerial-runtime-rgb-gap-2026-11-12.md.
+Actual selected runtime provider rejected by legacy scalar-alpha aerial builder.
+Must upgrade6component storage/ABI, not waive canonical guards/collapseRGB.
+Rocket v4 boundary HDR/cost remains separate; no aerial activation/deploy.
+Passive Chrome stillMENU, localHTTPSd70e9c968 != publice1cf050ed. No tab input;
+optional permission request pending. Failed extra server attempt terminalEADDRINUSE.
+
 Post session reuse published as selectedmaine1cf050ed/deploy43215017634SUCCESS:
 docs/post-session-cache-2026-11-12.md. Three compute leaves + exact-code module
 sharing; 55 tests PASS, actual RTX first2modules/3pipelines, second0new/3hits,
@@ -16,26 +23,17 @@ sharing; 55 tests PASS, actual RTX first2modules/3pipelines, second0new/3hits,
 No repeatdeploy/poll/Telegramtests. Mobile355e audit dependencies/limits in
 docs/mobile-promotion-dependencies-2026-11-12.md; no blindmerge/mainmobileclaim.
 
-Pending pipeline overflow duplicate API work fixed in research:
-docs/pipeline-overflow-sharing-2026-11-12.md. Separate device-local inFlight
-registry shares overflow until settlement; retained LRU remains bounded.
-33 mock/session tests PASS, all3 new regressions fail with previous cache source.
-Assembly PASS only; no ordinary startup/FPS acceptance or rootdist update.
-Selected715e99b0b/deploy43213006244 SUCCESS; 22 selected tests/ESM pass and
-exact public revision/6bundles/4UIassets independently verified. Delivery closed.
+Overflow fix delivery CLOSED715e99b0b/43213006244SUCCESS/exactpublicverified:
+docs/pipeline-overflow-sharing-2026-11-12.md. Superseded by post release above.
 
 Finite-angle fullRHI REJECTED/OFF; child29344 terminal0/418.21s.
 docs/finite-angles-rhi-result-2026-11-12.md. One atmosphereMain candidate,
 144display/144rawHDR exact,12comparablestates/5costFAIL. Ground+31.25%,
 Sun0horizon+6.25%. Archive254f0f7b.../17.81MB. No unchangedretry/deploy.
 
-Offline pass attribution: docs/finite-angle-pass-attribution-2026-11-12.md.
-Atmosphere ground3.145728->5.111808ms; horizon53.08416->58.392576ms.
-All3paired deltas positive; primary/direct/spec median deltas0 (not framewise
-identity). Sparse exposure-meter rows have null comparison deltas, never zeros.
-4testsPASS/reviewclean. Hardware cause unknown; do not infer register/divergence
-or sum pass medians. Next materially different acceleration/consumer strategy,
-not another unchanged finite-angle run or generic interval helper.
+Offline4tests/review: docs/finite-angle-pass-attribution-2026-11-12.md.
+Atmosphere ground3.145728->5.111808ms; horizon53.08416->58.392576ms;
+all3pairspositive. Hardwarecauseunknown; sparse!=zero, never sum pass medians.
 
 ## Numeric Foundations (Inactive)
 

@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Aerial RGB gap: ../../docs/aerial-runtime-rgb-gap-2026-11-12.md.
+Current runtime provider yields RGB transmission/scatter; legacy aerial field
+authenticates raw source and stores scalar opacity vec4, so actual runtime source
+is rejected. Source audit reproduces unsupported state, NOT feature acceptance.
+Do not waive anchors or collapse RGB to alpha. Upgrade storage/WGSL/layout ABI
+together before Rocket HDR/cost qualification or changing scene admission.
+
 Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
 Three unchanged compute leaves use document cache with per-owner post-await
 guards. Exact-code validated module sharing avoids duplicate cold tile checks;
