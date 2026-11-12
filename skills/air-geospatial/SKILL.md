@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual OFF scalarGPU parentpolicy: docs/parent-longitude-scalar-gpu-2026-11-12.md.
+RTX12305finite/9575declaredbound/2730UNKNOWN;48anglesPASS,0errors8buffersfreed.
+CAS541441B/5ef07306...;7testsPASS inclrawcorruptions. ScalarAPIprepare187.98ms
+is NOT sceneFPS/coldcompile. Packing-time sources not pre-launchattestation.
+Do not repeat unchangedprobe or activatewithoutconsumer/error/image/cost gates.
+
 Fullmix changed-policy front gate: tools/parent-longitude-policy-diagnostics.mjs.
 275samecanonicalfronts beforeparentpolicy273UNKNOWN; after273positive/1negative/
 1zero,0unknown. Noopaqueelision. Allaltitude/composition/support/angle policies

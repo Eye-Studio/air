@@ -1,0 +1,17 @@
+{
+  "bytes": 541441,
+  "sha256": "5ef07306dc7f4fc201af728509fc00ed485f4ea9602f419975acd28b2c91c90e",
+  "parents": [
+    {
+      "archive": "../atmosphere-query-samples-complete-20261111/capture.json.gz",
+      "bytes": 13056368,
+      "sha256": "a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e"
+    }
+  ],
+  "result": {
+    "samples": 12305,
+    "bounded": 9575,
+    "unknown": 2730,
+    "angleControls": 48
+  }
+}

@@ -61,7 +61,12 @@ same275fronts beforeparentpolicy273UNKNOWN, after273positive/1negative/1zero.
 Noopaqueelision; affinealt/polyheight/supportcross policies recorded.8testsPASS
 incl historicalGPUverifier. OldparentbytesSHA preserved; defaultcurrentmodel
 exactlyreplaysallcapturedcontexts (onlyadditive diagnostics omitted).
-No pairedfield-error/GPUqualification. Next tinychangedsourceGPUprobe/error gate, then normal/
+ActualtinyGPUprobe nowPASS: RTXowner27364exit0/1.502s, scalarAPIprepare187.98ms,
+angles11.63ms,12305finitefieldvalues/9575bound2730UNKNOWN;48anglesPASS,0errors,
+8buffersfreed. CAS541441B/5ef07306dc7f4fc201af728509fc00ed485f4ea9602f419975acd28b2c91c90e.
+docs/parent-longitude-scalar-gpu-2026-11-12.md.7testsPASS inclcorruptioncontrols.
+No fullboundcoverage/continuoussource-error/FPSclaim. Cleanupharnessstrengthened
+afterrun, noGPUrerun. Next consumer/error/image/pairedcost gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
