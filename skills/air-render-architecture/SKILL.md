@@ -11,6 +11,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Full queue negatives: docs/relief-gpu-queue-negatives-2026-11-12.md. Actualcapacity
+512/staleepoch/roundlimit failclosed; changed root changes traversal. Reserved
+query count includes pending children, not equal evaluated count until drain.
+Harness marks whole generation UNKNOWN while pending; not per-ray partial exit.
+
 Actual GPU-generated queue integration OFF: docs/relief-gpu-wavefront-2026-11-12.md.
 273rays/12077queries across5epochs, per-ray reference counts exact; active-count
 guards plus reset/evaluate/controller ordering.32forced waves cost~25ms after
