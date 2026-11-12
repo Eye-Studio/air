@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Optional exact96B workidentity validation: docs/relief-work-provenance-2026-11-12.md.
+Radial produces raw-word tag before reset; controller compares entire request.
+Epoch must own global data AND shader graph/policy. Actual stale positives
+reject and knowninside staysUNKNOWN. Debug buffer/bindings/cost not free; fast
+path without tags still requires exact ordered matching views. Not runtime-ready.
+
 Typed parallel queue OFF: docs/relief-parallel-queue-2026-11-12.md. Init/process64/
 finalize; atomicAdd slots, bounded per-ray reservation and fail-closed rollback.
 Same96B ABI with typed U32 ray/depth/epoch at12/40/44; do not transport metadata

@@ -3,6 +3,11 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
+LATEST optionalworkidentity: docs/relief-work-provenance-2026-11-12.md.
+23196terminal0/13.929s RTX:272oldpositive rows/273mismatching identities->ALL
+UNKNOWN;insideknownnegative root->1UNKNOWN/272clear.7scenarios/noerrors/19freed.
+Exact96Btags optionaldebug,notfree/defaultfastpath.10testsPASS. Captured stale
+evaluatedQueries273 isreportbug;actualFIELD eval0,futurewriterfixed.
 Previous turn progressed: typed parallel GPU queues. See
 docs/relief-parallel-queue-2026-11-12.md.1312terminal0:5epochs273clear/12077queries,
 allperraycounts exact;GPU100.5/97.5/11.80/11.73/11.40ms,NOTfullframe/P95proof.
@@ -22,8 +27,9 @@ empty waves after convergence atwave14 and control-log copies. Not fullframe
 FPS or minimal drain cost. Adapter identity unretained in first report;
 future writer fixed. No runtime promotion; whole-game performance still OPEN.
 
-NEXT knownintersection+stalework/freshmetadata controls, fine/polar/othergraph
-consumers/images and actualfullRHIcost. Noactivation on component timings alone.
+NEXT sameepochperword tagcontrols/debugcost, fine/polar/othergraph consumers/
+images and actualfullRHIcost. Knownnegative and cross-epoch stale positive
+controls nowPASS; no first-root claim. Noactivation on component timings alone.
 Current host source hardens raycount/UNKNOWN/query conservation/tree/timestamps
 and input hash after GPU recording; offline replay checks actual recorded values.
 

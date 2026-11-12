@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Work provenance: ../../docs/relief-work-provenance-2026-11-12.md. Capture old
+positive work AND identity mismatch, not just finalUNKNOWN counters. Stale mode
+omits field dispatches: actual FIELD evaluations0 despite captured old report273
+reservation-accounting bug. Keep raw capture immutable; do not claim first-root
+proof from negative scalar control or per-word GPU coverage from epoch mismatch.
+
 Parallel queue evidence: ../../docs/relief-parallel-queue-2026-11-12.md. Compare
 per-ray query/leaf counts, not atomic queue order. Capacity survival is nondeterministic
 and must remain UNKNOWN on dropped work. Preserve failedCAS capture separately.

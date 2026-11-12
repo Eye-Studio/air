@@ -5,8 +5,9 @@ import {reliefCellBoundsWgsl} from '../shaders/webgpu/relief-cell-bounds.mjs';
 import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagnostic.mjs';
 import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
+import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false}={}){
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
@@ -23,6 +24,13 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
     if(stages.split(from).length!==5)throw new Error('Expected four queue stage guards');
     stages=stages.replaceAll(from,'if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)||i>=splitQueueControl[0]){return;}');
     stages='@group(1) @binding(4) var<storage,read> splitQueueControl:array<u32>;\n'+stages;
+  }
+  if(workIdentity){
+    if(!typedQueue||!queueGuard)throw new Error('Work identity requires typed guarded queue');
+    const from='splitWork[i]=AirReliefQueryWork(airReliefUnknown(),vec4u(0u,1u,0u,0u));';
+    if(stages.split(from).length!==2)throw new Error('Missing radial identity producer');
+    stages=stages.replace(from,'splitTags[i]=airQueueIdentity(c.ro,c.ray,c.rd,c.time,c.depth,c.epoch,c.bases,c.samples0,c.samples1);\n  '+from);
+    stages=reliefWorkIdentityWgsl+'\n@group(1) @binding(5) var<storage,read_write> splitTags:array<AirQueueIdentity>;\n'+stages;
   }
   let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector)+'\n'+stages;
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
