@@ -11,6 +11,13 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Pending overflow sharing: ../../docs/pipeline-overflow-sharing-2026-11-12.md.
+Use device-local inFlight identity independently of retained LRU capacity.
+Overflow shares consumer guards until settlement, never promotes ready results,
+and participates in layout pruning; device retirement/loss clear both maps.
+22 selected mock/session tests and ESM bundling pass, not ordinary GPU/startup
+or FPS acceptance. No persistent cross-launch binary cache claim.
+
 Pending cache lifetime: ../../docs/shared-pipeline-consumers-2026-11-12.md.
 Immutable jobs belong to all live synchronous consumers, not only firstscene.
 Any live guard may admit; allclosed preventsnewwork; device retirement wins.

@@ -20,9 +20,9 @@
       if (!device || typeof device.createComputePipelineAsync !== 'function') throw TypeError('WebGPU device required');
       let state = devices.get(device);
       if (!state) {
-        state = { entries: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0 };
+        state = { entries: new Map(), inFlight: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0 };
         devices.set(device, state);
-        device.lost?.then(() => { state.retired = true; state.entries.clear(); state.layouts.clear(); });
+        device.lost?.then(() => { state.retired = true; state.entries.clear(); state.inFlight.clear(); state.layouts.clear(); });
       }
       if (state.retired) throw Error('Pipeline cache device is retired');
       return state;
@@ -36,7 +36,7 @@
       return state.layouts.get(key);
     }
     function pruneLayouts(state) {
-      const used = new Set([...state.entries.values()].flatMap(entry => entry.layoutKeys));
+      const used = new Set([...state.entries.values(), ...state.inFlight.values()].flatMap(entry => entry.layoutKeys));
       for (const key of state.layouts.keys()) if (!used.has(key)) state.layouts.delete(key);
     }
     function getCompute(device, { code, entryPoint, bindGroups, constants = {}, assertOpen } = {}) {
@@ -49,15 +49,15 @@
       if (assertOpen != null && typeof assertOpen !== 'function') throw TypeError('Synchronous consumer assertion required');
       // Use exact source, not a collision-prone short hash. Device identity separates features/backends.
       const key = JSON.stringify([code, descriptorKey]);
-      const previous = state.entries.get(key);
+      const previous = state.entries.get(key) ?? state.inFlight.get(key);
       if (previous) {
         if (!previous.ready) previous.guards.add(assertOpen ?? null);
         state.hits++;
-        state.entries.delete(key); state.entries.set(key, previous);
+        if (state.entries.has(key)) { state.entries.delete(key); state.entries.set(key, previous); }
         return previous.promise;
       }
       state.misses++;
-      // Pending builds are not evicted/restarted. Admission beyond their bound is uncached.
+      // Overflow is not retained after settlement, but identical live work is always shared.
       if (state.entries.size >= capacity) {
         for (const [oldKey, entry] of state.entries) {
           if (entry.ready) { state.entries.delete(oldKey); break; }
@@ -103,7 +103,11 @@
       }).catch(error => {
         if (state.entries.get(key) === entry) state.entries.delete(key);
         throw error;
-      }).finally(() => { entry.guards.clear(); pruneLayouts(state); });
+      }).finally(() => {
+        if (state.inFlight.get(key) === entry) state.inFlight.delete(key);
+        entry.guards.clear(); pruneLayouts(state);
+      });
+      state.inFlight.set(key, entry);
       if (cached) state.entries.set(key, entry);
       pruneLayouts(state);
       return entry.promise;
@@ -111,7 +115,7 @@
     function retire(device) {
       const state = devices.get(device);
       if (!state) return;
-      state.retired = true; state.entries.clear(); state.layouts.clear();
+      state.retired = true; state.entries.clear(); state.inFlight.clear(); state.layouts.clear();
     }
     function snapshot(device) {
       const state = devices.get(device);
