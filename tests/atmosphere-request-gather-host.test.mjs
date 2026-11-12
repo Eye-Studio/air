@@ -19,12 +19,21 @@ test('QA readback always unmaps after successful mapping, including copy failure
 test('gather excludes timing, quadrature and sampled record modes', () => {
   const save=()=>{};
   for(const options of [{gatherRequests:true},
+    {fixedSlots:true},
     {tiledGather:true},
     {gatherRequests:true,attributeQueries:true,attributeSamples:true},
     {gatherRequests:true,attributeQueries:true,pairedTiming:true},
     {gatherRequests:true,attributeQueries:true,reuseQuadrature:true}])
     assert.throws(()=>createAtmosphereBudgetHDR({save,...options}));
   assert.ok(createAtmosphereBudgetHDR({save,gatherRequests:true,attributeQueries:true}));
+});
+
+test('fixed-slot QA isolates gather output and verifies all query attempts/reuse',()=>{
+  const source=readFileSync(new URL('../tools/helpers/atmosphere-budget-hdr.mjs',import.meta.url),'utf8');
+  for(const anchor of ['qa-atmosphere-gather-throwaway','resource:views.fxTempView',
+    'assert.equal(tileAttempts,count)', 'stats>>>16', 'stats&65535',
+    "assert.equal(fallbacks,0,'Positive fixed-slot qualification requires all results reused')"])
+    assert.ok(source.includes(anchor),anchor);
 });
 
 test('tiled comparison requires full coverage and explicit zero overflow',()=>{

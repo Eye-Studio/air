@@ -1,0 +1,10 @@
+{
+  "name": "resolve",
+  "entryPoint": "atmosphereMain",
+  "sha256": "6ee28a38873de491b8d1a5451a8c2951e82efbcff7482ccb622e09885a279369",
+  "bytes": 71888,
+  "moduleWallMs": 14.378199999999197,
+  "pipelineWallMs": 58911.383799999996,
+  "compiled": true,
+  "validationError": null
+}

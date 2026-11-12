@@ -1,5 +1,28 @@
 # Exact Scalar Query Stage (OFF)
 
+## Fixed-Slot Consumer Full-RHI Wiring
+
+AIR_ATMOSPHERE_FIXED_SLOTS=1 requires tiled gather and excludes scalar comparison.
+Gather writes a dedicated throwaway RGBA16F target. Query then resolve execute in
+separate passes; resolve writes final comparison output and reads original fxTemp,
+NEVER gathered color. Query scans capacity; per-tile header resets before reuse.
+Sparse capture saves full4096rows and independently checks current tile rows/slots.
+
+Headerword12 packs attempts in upper16bits and fallback count in lower16bits.
+Bounded tile area*12<=4092 guarantees no carry/wrap for either field; admitted
+count must equal resolve attempts per tile, fallback<=attempts, aggregate fallback0
+required for positive reuse acceptance. Overflow remains separate atword4.
+These packed QA counters are NOT the previous scalar-validator mismatch counter.
+No invalid tile may be submitted; caller owns immutable scene context/epoch.
+
+Independent preflight27440terminal0/90.285s compiled3auto-layout stages;
+resolve58.911s is unacceptable startup, NOT a speed success. Full explicit-RHI
+child28280/session12241 LIVE, output .air-agents/atmosphere-fixed-consumer-full-20261112.
+Prior trusted flags +FIXED_SLOTS1 (SCALAR_QUERIES unset). Poll SAMEowner before
+newGPU work. Full HDR/fallback/reuse and fullcost not yet accepted. No production
+or native activation. If inline canonical fallback causes compile growth, a later
+separate fallback query stage is a candidate; not proven or implemented yet.
+
 Validator-only negative GPU controls now pass:15finite/corrupt/stale/nonfinite/
 overdispatch cases,13564terminal0/710ms,30buffersfreed/noerrors. See
 docs/atmosphere-scalar-validation-gpu-2026-11-12.md. This is not intersection

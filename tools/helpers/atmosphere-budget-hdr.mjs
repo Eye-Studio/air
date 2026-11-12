@@ -8,6 +8,7 @@ import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 import {createAtmosphereTiledGather} from '../../rhi/atmosphere-tiled-gather.mjs';
 import {buildAtmosphereScalarQueryStage,buildAtmosphereScalarValidationStage} from './atmosphere-scalar-query-stage.mjs';
+import {buildAtmosphereFixedSlotStages} from './atmosphere-fixed-slot-stages.mjs';
 
 function gatherSelector() {
   const window={};
@@ -27,7 +28,7 @@ export async function readAtmosphereQaBuffer(buffer, mode) {
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
@@ -35,8 +36,9 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof gatherRequests,'boolean');assert.ok(!gatherRequests||attributeQueries&&!attributeSamples);
   assert.equal(typeof tiledGather,'boolean');assert.ok(!tiledGather||gatherRequests);
   assert.equal(typeof scalarQueries,'boolean');assert.ok(!scalarQueries||tiledGather);
-  let queryPipeline,queryValidation;
-  const captureTileIndex=scalarQueries?312:0;
+  assert.equal(typeof fixedSlots,'boolean');assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
+  let queryPipeline,queryValidation,resolvePipeline,tileScratch;
+  const captureTileIndex=scalarQueries||fixedSlots?312:0;
   let tileOwner;
   const gatherCapacity=4096;
   let gatherEpoch=0;
@@ -88,7 +90,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           compute:{module,entryPoint:'atmosphereMain'}});
       }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       if(attributeQueries){
-        const built=(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector,tiled:tiledGather,captureResult:scalarQueries});labels=built.labels;diagnosticSource=built.source;
+        const fixedStages=fixedSlots?buildAtmosphereFixedSlotStages(candidateCode,{selector:requestSelector}):null;
+        const built=fixedStages?{source:fixedStages.gather,controlBytes:32}:(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector,tiled:tiledGather,captureResult:scalarQueries});labels=built.labels;diagnosticSource=built.source;
         if(attributeSamples){sampleContract={recordBytes:built.recordBytes,recordCount:built.recordCount,returnClasses:built.returnClasses};await save('atmosphere-query-sample-contract.json',sampleContract);}
           await save('atmosphere-query-counters.wgsl',built.source);await save('atmosphere-query-counter-labels.json',labels??[]);
         device.pushErrorScope('validation');
@@ -101,6 +104,15 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           const info=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
           await save('atmosphere-query-counter-diagnostics.json',info);assert.ok(!info.some(m=>m.type==='error'));
           diagnostic=await device.createComputePipelineAsync({label:'qa-atmosphere-query-counters',layout,compute:{module,entryPoint:'atmosphereMain'}});
+          if(fixedSlots){
+            for(const [name,code,entryPoint] of [['scalar',fixedStages.query,'qaAtmosphereScalarQueries'],['resolve',fixedStages.resolve,'atmosphereMain']]){
+              await save('atmosphere-query-'+name+'.wgsl',code);
+              const pipeline=await device.createComputePipelineAsync({label:'qa-atmosphere-fixed-'+name,layout,
+                compute:{module:device.createShaderModule({code}),entryPoint}});
+              if(name==='scalar')queryPipeline=pipeline;else resolvePipeline=pipeline;
+            }
+            tileScratch=device.createTexture({label:'qa-atmosphere-gather-throwaway',size:[512,320],format:'rgba16float',usage:GPUTextureUsage.STORAGE_BINDING});
+          }
           if(scalarQueries){
             for(const [name,builder] of [['scalar',buildAtmosphereScalarQueryStage],['validate',buildAtmosphereScalarValidationStage]]){
               const stage=builder(candidateCode,{selector:requestSelector,tiled:true});
@@ -140,12 +152,17 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           candidateGroup=group;
           if(tiledGather){
             assert.equal(viewWidth,512);assert.equal(viewHeight,320);
-            tileOwner.encode({encoder,pipeline:diagnostic,sceneGroup:sceneBindGroup,outputGroup:group,gatherGroup:diagnosticGroup,
-              afterTile:scalarQueries?({encoder,capacity})=>{
-                for(const pipeline of [queryPipeline,queryValidation]){
+            const gatherOutput=fixedSlots?device.createBindGroup({layout:candidate.getBindGroupLayout(1),entries:[
+              ...[0,1,2,3].map(binding=>({binding,resource:views['gbufHit'+binding+'View']})),
+              {binding:5,resource:tileScratch.createView()},{binding:9,resource:views.fxTempView}]}):group;
+            tileOwner.encode({encoder,pipeline:diagnostic,sceneGroup:sceneBindGroup,outputGroup:gatherOutput,gatherGroup:diagnosticGroup,
+              afterTile:scalarQueries||fixedSlots?({encoder,capacity,tile})=>{
+                for(const pipeline of fixedSlots?[queryPipeline,resolvePipeline]:[queryPipeline,queryValidation]){
                   const pass=encoder.beginComputePass({label:'qa-atmosphere-query-phase'});
                   try{pass.setPipeline(pipeline);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,group);
-                    pass.setBindGroup(2,diagnosticGroup);pass.dispatchWorkgroups(Math.ceil(capacity/64),1,1);
+                    pass.setBindGroup(2,diagnosticGroup);
+                    if(pipeline===resolvePipeline)pass.dispatchWorkgroups(...tile.workgroups);
+                    else pass.dispatchWorkgroups(Math.ceil(capacity/64),1,1);
                   }finally{pass.end();}
                 }
               }:undefined});return;
@@ -243,30 +260,39 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       if(tiledGather){
         const control=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ),records=await readAtmosphereQaBuffer(sampleRead,GPUMapMode.READ);
         await save('request-tiles-'+armed+'.bin',control);
-        if(scalarQueries)await save('query-captured-tile-'+armed+'.bin',records);
-        let admitted=0,overflow=0,index=0,firstStored=0;const tiles=[];
+        if(scalarQueries||fixedSlots)await save('query-captured-tile-'+armed+'.bin',records);
+        let admitted=0,overflow=0,index=0,firstStored=0,attempts=0,fallbacks=0;const tiles=[];
         for(const tile of tileOwner.plan){
           const at=index*32,count=control.readUInt32LE(at),dropped=control.readUInt32LE(at+4);
-          assert.equal(control.readUInt32LE(at+8),gatherEpoch);assert.equal(control.readUInt32LE(at+12),0);
+          assert.equal(control.readUInt32LE(at+8),gatherEpoch);
+          const stats=control.readUInt32LE(at+12),tileAttempts=fixedSlots?stats>>>16:0,tileFallbacks=fixedSlots?stats&65535:0;
+          if(fixedSlots){assert.equal(tileAttempts,count);assert.ok(tileFallbacks<=tileAttempts);attempts+=tileAttempts;fallbacks+=tileFallbacks;}
+          else assert.equal(stats,0);
           assert.deepEqual([16,20,24,28].map(n=>control.readUInt32LE(at+n)),[tile.x,tile.y,tile.width,tile.height]);
           assert.equal(count,Math.min(count,gatherCapacity)+dropped);assert.ok(count<=tile.maxRequests,'Declared per-pixel request bound violated');
           if(index===captureTileIndex)firstStored=Math.min(count,gatherCapacity);
-          admitted+=count;overflow+=dropped;tiles.push({index,count,overflow:dropped,...tile});index++;
+          admitted+=count;overflow+=dropped;tiles.push({index,count,overflow:dropped,...(fixedSlots?{attempts:tileAttempts,fallbacks:tileFallbacks}:{}),...tile});index++;
         }
         assert.equal(overflow,0,'Tiled request overflow cannot qualify complete capture');
         const firstTile=tiles[captureTileIndex],identities=new Set();
-        for(let slot=0;slot<firstStored;slot++){
+        let validRows=0;
+        for(let slot=0;slot<(fixedSlots?gatherCapacity:firstStored);slot++){
           const at=slot*64,x=records.readUInt32LE(at+32),y=records.readUInt32LE(at+36),ordinal=records.readUInt32LE(at+48);
+          if(fixedSlots&&(records.readUInt32LE(at+52)!==gatherEpoch||x<firstTile.x||x>=firstTile.x+firstTile.width||y<firstTile.y||y>=firstTile.y+firstTile.height))continue;
+          validRows++;
           assert.equal(records.readUInt32LE(at+52),gatherEpoch);assert.equal(records.readUInt32LE(at+44),0x41514752);
           assert.ok(x>=firstTile.x&&x<firstTile.x+firstTile.width&&y>=firstTile.y&&y<firstTile.y+firstTile.height);
           assert.ok((records.readUInt32LE(at+40)&0x7fffffff)<12);
           const key=[x,y,ordinal].join(':');assert.ok(!identities.has(key));identities.add(key);
           if(scalarQueries){assert.ok((records.readUInt32LE(at+40)>>>31)===1);
             assert.equal(records.readUInt32LE(at+60),gatherEpoch);assert.equal(records.readUInt32LE(at+12),records.readUInt32LE(at+56));}
+          if(fixedSlots){assert.equal(((y-firstTile.y)*firstTile.width+x-firstTile.x)*12+ordinal,slot);assert.equal(records.readUInt32LE(at+60),gatherEpoch);}
         }
-        if(scalarQueries)assert.ok(firstStored>0,'Active query witness required');
-        await save('request-tiles-'+armed+'.json',{admitted,overflow,epoch:gatherEpoch,tiles,byteExact,scalarQueries,captureTileIndex,requestBufferBytes:tileOwner.plan.bufferBytes});
-        await save('request-first-tile-'+armed+'.bin',records.subarray(0,firstStored*64));
+        if(scalarQueries||fixedSlots)assert.ok(firstStored>0,'Active query witness required');
+        if(fixedSlots)assert.equal(validRows,firstStored);
+        await save('request-tiles-'+armed+'.json',{admitted,overflow,epoch:gatherEpoch,tiles,byteExact,scalarQueries,fixedSlots,attempts,fallbacks,captureTileIndex,requestBufferBytes:tileOwner.plan.bufferBytes});
+        await save('request-first-tile-'+armed+'.bin',fixedSlots?records:records.subarray(0,firstStored*64));
+        if(fixedSlots)assert.equal(fallbacks,0,'Positive fixed-slot qualification requires all results reused');
         tileOwner.complete();
       }else if(gatherRequests){
         const control=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);
@@ -307,8 +333,9 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       if(attributeQueries)assert.ok(byteExact,'Instrumentation changed original HDR output bytes');
     },
     async close(){try{await owner?.close();await timing?.dispose({discardUnsubmitted:true});assert.ok(!armed&&!promise,'No pending HDR capture at close');}
-      finally{if(tileOwner){await device.queue.onSubmittedWorkDone();if(tileOwner.status().state==='submitted')tileOwner.complete();tileOwner.dispose();}
-        else{sampleRead?.destroy();sampleBuffer?.destroy();counterRead?.destroy();counterTexture?.destroy();}}},
+      finally{try{if(tileOwner){await device.queue.onSubmittedWorkDone();if(tileOwner.status().state==='submitted')tileOwner.complete();tileOwner.dispose();}
+        else{sampleRead?.destroy();sampleBuffer?.destroy();counterRead?.destroy();counterTexture?.destroy();}}
+        finally{tileScratch?.destroy();}}},
     reports(){return reports;},
   };
 }
