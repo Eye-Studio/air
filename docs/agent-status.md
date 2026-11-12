@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Vectorreadcandidate OFF/STARTUPFAIL:docs/relief-vector-read-2026-11-12.md.
+OnlyPointVector alignedaliasfastpath; originalscalarfallback retained,9storage
+buffers/notportable8.4tests/NagaPASS. Dawn8984deadlineSIGKILL120.155s/noresult;
+DXILdumpcomplete184494lines/Load4confirmed, NOTpipelinecomplete/causeproof.
+NoGPUoutput/aliasdispatch/runtimeacceptance. Rawzipe5109d7b;nojob/worker.
+DoNOTretryunchanged/raisedeadline or present structuralcount asFPSgain.
+
 IRentry comparison nowMATCHES130475ordered lines moduloSSA/debug only;
 docs/current-rhi-solar-ir-2026-11-12.md followup supersedes size-mismatch concern
 ONLYforentrybody, notwholemodule/GPU. Debugorigin116314rows/4518unattributed:

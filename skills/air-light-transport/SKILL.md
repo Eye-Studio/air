@@ -21,6 +21,10 @@ Followupentrybody130475lines DOESmatch moduloSSA/debug, preservingprecise;
 fullmodule/resource/GPU equivalence stillnotclaimed. Debugorigin nowlocates
 wrapIndex/PointVector aslargeststructural contributors, NOTcompilerCPU cause.
 See sameIRdoc followup; doNOTrepeat compile to rediscover debug-name mismatch.
+Alignedvectoralias experiment CLOSED: ../../docs/relief-vector-read-2026-11-12.md.
+Naga/sourcePASS/Load4generated but actualpipeline deadline120sFAIL. Scalarfallback
+preservesOOB; extra9thstoragebinding notportable. Nooutput/aliasdispatchqualified.
+DoNOTretry guardspelling/deadline variants or claimDXCcause fromcompleted dump.
 
 Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
 New duplicate removed; existing sky-query-resolved/gather/color already implement
