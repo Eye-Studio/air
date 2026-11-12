@@ -6,6 +6,7 @@ const STRINGS = {
     navOptics: "Оптика",
     navOpen: "Открытый движок",
     navGround: "Ground",
+    navDocs: "Документация",
     navBadge: "В разработке",
     langAria: "Переключить язык на English",
     menuAria: "Открыть меню",
@@ -81,6 +82,7 @@ const STRINGS = {
     shutterUnit: (v) => `1 / ${v} с`,
   },
   en: {
+    navDocs: "Documentation",
     skip: "Skip to content",
     navOptics: "Optics",
     navOpen: "Open engine",

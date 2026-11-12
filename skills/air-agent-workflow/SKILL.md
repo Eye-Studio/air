@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Public manual specialist: `.codex/agents/air-docs.toml`, Cursor role `air_docs`.
+Maintain `website/docs/mechanisms.md` in each meaningful feature/settings batch;
+build publishes `/docs/`. Explain actual controls, methods/data flow, costs,
+dependencies, source links and limits. Keep research separate from shipped code;
+never publish internal logs/credentials. Coordinator verifies and publishes.
+One bounded docs assignment per milestone, not per keystroke; no paid retries.
+
 Latest dense-grass release: ../../docs/forest-grass-density-release-2026-11-10.md.
 Runtimebe5ad89ae/Deploy42706954918 SUCCESS, independent public/local HTTPS bytes
 verified. Supersedes85d6 delivery below; no repeated deploy/Telegram/network test.

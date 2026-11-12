@@ -13,6 +13,7 @@ import { prepareBmngPyramidRelease } from './prepare-bmng-pyramid-release.mjs';
 import { createBmngCompatibility } from './bmng-compatibility.mjs';
 import { copyWebRuntimeInput } from './copy-web-runtime-input.mjs';
 import { bundlePlanetDetailWorker } from './planet-detail-worker-build.mjs';
+import { buildPublicDocs } from './build-public-docs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -249,6 +250,9 @@ async function main() {
   await writeFile(join(dist, landing.css), landingCss);
   await writeFile(join(dist, landing.script), landingJs);
   await writeFile(join(dist, 'index.html'), landingHtml);
+  // CI validates references in the full checkout before Docker's reduced context.
+  await buildPublicDocs({ root, destination: dist, revision: provenance.revision,
+    validateSources: !process.env.AIR_BUILD_REVISION });
 
   const copies = [
     ['assets', join(dist, 'assets')],

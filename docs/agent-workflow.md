@@ -15,6 +15,7 @@ selection; do not choose paid models or increase effort without a task reason.
 | air_physics | Cursor | Contacts, controls, simulation |
 | air_platform | Cursor with Codex contract review | Backend and feature parity |
 | air_validator | Cursor or main Codex thread | Independent review and regression evidence |
+| air_docs | Cursor | Public mechanism/settings manual under website/docs; source-verified updates per delivery batch |
 
 The user requests a 3-4x reduction in Codex usage. Default to Cursor for bounded
 implementation, inventories, tests and source review. Codex defines the task,
