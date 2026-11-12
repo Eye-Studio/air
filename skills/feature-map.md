@@ -1399,3 +1399,13 @@ replay `tests/point-zero-angle-evidence.test.mjs`, archivec65fe913/694798B.
 Details/invariants/limits: `docs/point-zero-angle-2026-11-12.md`.
 GPU traversal, ordinary FPS and runtime/default/deploy acceptance remain open.
 
+# Actual GPU Queue Follow-up
+
+`tools/relief-gpu-wavefront.mjs` and `shaders/webgpu/relief-queue-controller.mjs`:
+bounded ping-pong indirect queue, explicit latitude graph, four guarded field
+pipelines/five dispatches per wave and serialized controller. Actual273rays/
+12077queries in five epochs, per-ray counts exact to retained reference.
+Evidence/limits: `docs/relief-gpu-wavefront-2026-11-12.md`; offline tests
+`tests/relief-gpu-wavefront-evidence.test.mjs`. Still OFF,~25ms cost includes
+forced empty waves, no full-RHI/image/platform acceptance or pending-as-clear.
+

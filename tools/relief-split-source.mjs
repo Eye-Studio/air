@@ -6,12 +6,19 @@ import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagno
 import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false}={}){
   if(asinUnion&&asinPartition)throw new Error('Cannot partition unqualified asin union');
   if(explicitLatitude&&(asinUnion||asinPartition))throw new Error('Explicit graph cannot use asin options');
   const window={};vm.runInNewContext(selector,{window});
   const range=window.EngineWgslModuleSelector.functionRange;
-  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector)+'\n'+reliefQueryStagesWgsl;
+  let stages=reliefQueryStagesWgsl;
+  if(queueGuard){
+    const from='if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)){return;}';
+    if(stages.split(from).length!==5)throw new Error('Expected four queue stage guards');
+    stages=stages.replaceAll(from,'if(i>=arrayLength(&splitCases)||i>=arrayLength(&splitWork)||i>=splitQueueControl[0]){return;}');
+    stages='@group(1) @binding(4) var<storage,read> splitQueueControl:array<u32>;\n'+stages;
+  }
+  let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector)+'\n'+stages;
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){
     const from='airIvAdd(airIvSub(airIvPoint(inherited.y),airIvPoint(inherited.x)),airIvPoint(0.0000681))';

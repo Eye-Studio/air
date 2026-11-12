@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Actual GPU-generated queue integration OFF: docs/relief-gpu-wavefront-2026-11-12.md.
+273rays/12077queries across5epochs, per-ray reference counts exact; active-count
+guards plus reset/evaluate/controller ordering.32forced waves cost~25ms after
+initial transient, includes empty waves/control log copies. Not prerecorded
+replay, fullframe FPS or runtime acceptance. Preserve pending/fault UNKNOWN.
+
 GPU queue controller OFF: docs/relief-queue-controller-2026-11-12.md.6actual
 RTX control fixtures pass. Input/output buffers physicallydistinct; one invocation
 mutates queue/ray state. Guard stage invocations by GPU active count, not capacity.
