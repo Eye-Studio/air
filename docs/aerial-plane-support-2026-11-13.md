@@ -41,3 +41,15 @@ No performance acceptance from source tests, no unchanged rejected trial rerun,
 no promotion/default change until these gates actually pass. Next implementation
 can gather quality after timed cohorts on the same prepared RHI, keeping HDR
 comparison work entirely outside performance samples to avoid duplicate startup.
+
+Implemented before execution: AIR_ROCKET_AERIAL_POST_COST_HDR=1 requires COST
+and installs the capture observer ONLY after all timed cohorts and display
+controls. It disables manual field selection, captures12same-frame HDR pairs,
+and retains quality rejection as data. Verifier --plane-support mandates fresh
+raw HDR replay and exact candidate builder SHA256
+8fdb15eedf26801b30bf11b0b956ead186ccdaf886c51ea20f172d0e2b2a26f5,
+plus authenticated quarter-policy delta; every other runtime source/frame/asset
+must still match the original reference. Invalid standalone/nonboolean flags
+reject before GPU/files. Seven focused lifecycle/verifier/CLI tests PASS.
+Owner success alone cannot accept a rejected quality pair. No measured cohort
+contains HDR comparison work; original cost evaluator rejects that pass name.

@@ -4,9 +4,10 @@ import { resolve, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { loadRocketEvidence } from '../tests/helpers/rocket-evidence-cas.mjs';
 import { evaluateAerialRgbCost, compareAerialDisplayBytes } from './aerial-rgb-cost-evidence.mjs';
-import { AERIAL_HDR_STATES } from './verify-aerial-rgb-rhi.mjs';
+import { AERIAL_HDR_STATES, verifyAerialRgbStates } from './verify-aerial-rgb-rhi.mjs';
 
-const mixedQuarter = process.argv[3] === '--mixed-quarter';
+const planeSupport = process.argv[3] === '--plane-support';
+const mixedQuarter = planeSupport || process.argv[3] === '--mixed-quarter';
 assert.equal(process.argv.length, mixedQuarter ? 4 : 3, 'Supply one terminal cost-capture directory and optional --mixed-quarter');
 const root = resolve(process.argv[2]), json = async name => JSON.parse(await readFile(join(root, name), 'utf8'));
 const owner = await json('owner.json');
@@ -31,6 +32,8 @@ for (const row of sources.files) {
     assert.equal(source.split('bodyCoverage >= 0.5;').length, 2);
     expected = createHash('sha256').update(source.replace('bodyCoverage >= 0.5;', 'bodyCoverage >= 0.25;')).digest('hex');
   }
+  if (planeSupport && row.relativePath === 'shaders/webgpu/ray-aerial-field.js')
+    expected = '8fdb15eedf26801b30bf11b0b956ead186ccdaf886c51ea20f172d0e2b2a26f5';
   assert.equal(row.sha256, expected, row.relativePath);
 }
 const final = await json('probe/final-progress.json');
@@ -47,8 +50,13 @@ for (const name of AERIAL_HDR_STATES) {
 const mixedBenefit = !mixedQuarter || result.states.filter(state => state.name.endsWith('horizon')).every(state =>
   state.active && state.comparable && state.candidate.medianMs <= state.canonical.medianMs * .95
   && state.paired.every(pair => pair.gpuMedianRatio < 1));
-const accepted = result.accepted && mixedBenefit && images.every(image => image.accepted);
+let newHdr = null;
+if (planeSupport) {
+  assert.equal(input.aerialPostCostHDR, true, 'Changed WGSL requires new HDR evidence');
+  newHdr = await verifyAerialRgbStates(await json('probe/aerial-rgb-hdr.json'), name => readFile(join(root, 'probe', name)));
+}
+const accepted = result.accepted && mixedBenefit && images.every(image => image.accepted) && (!planeSupport || newHdr.hdrAccepted);
 console.log(JSON.stringify({ evidenceValid: true, costAccepted: result.accepted,
   displayAccepted: images.every(image => image.accepted),
-  mixedQuarter, mixedBenefit, accepted, result, images }, null, 2));
+  mixedQuarter, mixedBenefit, planeSupport, newHdr, accepted, result, images }, null, 2));
 if (!accepted) process.exitCode = 1;

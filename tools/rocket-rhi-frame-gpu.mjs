@@ -76,6 +76,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialRgbCompare=process.env.AIR_ROCKET_AERIAL_RGB_COMPARE==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_RGB_COST===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_RGB_COST));
   const aerialRgbCost=process.env.AIR_ROCKET_AERIAL_RGB_COST==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_POST_COST_HDR===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_POST_COST_HDR));
+  const aerialPostCostHdr=process.env.AIR_ROCKET_AERIAL_POST_COST_HDR==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -215,6 +217,7 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Aerial RGB cost requires isolated near-ground twelve-state ABBAAB without comparison work');
+  assert.ok(!aerialPostCostHdr||aerialRgbCost,'Post-cost HDR requires the isolated cost schedule');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
@@ -489,6 +492,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(sunSweep?{sunElevationSweep:true}:{}),
       ...(aerialRgbCompare?{aerialRgbHDRComparison:true,diagnosticOnly:true}:{}),
       ...(aerialRgbCost?{aerialRgbCost:true,aerialHdrEvidenceSha256:'42e96b9b7ebd923b0627b9dd8da88488234f1a002372564fd048a3cbdc9065f1'}:{}),
+      ...(aerialPostCostHdr?{aerialPostCostHDR:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
@@ -522,7 +526,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
-    const aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
+    let aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
         ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
@@ -875,6 +879,16 @@ async function run(dawn,destination,sourceRoot,origin){
               for(let i=0;i<8;i++)await draw(true);
               await awaitSamples();await capture('aerial-cost-image-'+index+'-'+state.name);
             }
+          }
+          if(aerialPostCostHdr){
+            rhi.setAerialFieldEnabled(false);
+            aerialCapture=createAerialRgbRhiCapture({window:host.window,save});
+            for(const state of states){
+              Object.assign(input.view,state.view);input.frame.sunDir=state.sunDir;
+              await aerialCapture.capture(state.name,rhi,()=>draw(true));
+              await progress({stage:'aerial-post-cost-hdr',state:state.name,errors,diagnostics});
+            }
+            await aerialCapture.finish();
           }
         }catch(error){costFailed=true;costFailure=error;throw error;}
         finally{
