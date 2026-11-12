@@ -56,7 +56,12 @@ docs/parent-longitude-policy-2026-11-12.md. PassiveChromecheck foundsceneMENU,
 noDEBUGport; noinput/navigation and noFPSmeasurement. Parent finite-longitude
 operation envelope nowmodelsquotient/mixedtails, explicitfalse option onparent
 coordinatequery; canonical fixedXzero refusal unchanged.18focusedtestsPASS.
-No entirefield-error/GPUqualification. Next pairedfieldsource-error gate, then normal/
+Fullmix changed-source model now explicit finiteParentLongitude:false default;
+same275fronts beforeparentpolicy273UNKNOWN, after273positive/1negative/1zero.
+Noopaqueelision; affinealt/polyheight/supportcross policies recorded.8testsPASS
+incl historicalGPUverifier. OldparentbytesSHA preserved; defaultcurrentmodel
+exactlyreplaysallcapturedcontexts (onlyadditive diagnostics omitted).
+No pairedfield-error/GPUqualification. Next tinychangedsourceGPUprobe/error gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

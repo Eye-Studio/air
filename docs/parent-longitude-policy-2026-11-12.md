@@ -47,3 +47,29 @@ range in reversed order; corrected test ordering before rerunning all checks.
 This is an output enclosure for a named changed-source operation graph. It is
 NOT yet a full-field source-to-real-reference error envelope, and does not
 qualify GPU execution. No shader/runtime activation, compilation or deployment.
+
+## Full-Mixing Front Gate
+
+The composed operation model accepts explicit/defaultfalse finiteParentLongitude,
+forwarded only to parent coordinates. The diagnostic evaluates the SAME275
+canonical first-unresolved domains from authenticated source/ray archives. It
+uses full mixing (opaqueActorElision=false), affine altitude enclosure, bounded
+height polynomial, support-crossing unions and finite point angles. Every policy
+is recorded explicitly.
+
+Without the new parent policy:273UNKNOWN,1negative,1zeroIncluded. With it:
+273positive,1negative,1zeroIncluded,0UNKNOWN. This is a full-field changed-source
+operation bound, not yet a paired source/reference error bound or full-ray cover.
+No canonical shader equivalence or GPU execution is claimed.
+
+An existing GPU evidence test initially failed a current-source byte-equality
+check because the parent module gained opt-in behavior and diagnostics. Historical
+capture bytes were NOT replaced or repinned: parent SHA remains
+8a3371d3db63dbe4bf5f00fc2516347cf898aabf9a0c2b1b76bfa96d204ff2ea.
+The test now separately authenticates that historical source and replays every
+captured context through it and the current DEFAULT implementation. Numerical
+outputs match exactly; only additive failedAxes/directionBounds diagnostics are
+excluded from semantic comparison. All unchanged dependencies keep byte-equality
+checks, and the original GPU sample/source/negative-control verifier is unchanged.
+Eight integration/evidence tests pass. Next is a tiny changed-source scalar GPU
+probe/error qualification, not the rejected interval monolith or activation.

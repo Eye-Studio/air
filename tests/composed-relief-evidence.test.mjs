@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {verifyComposedRelief} from '../tools/composed-relief-evidence.mjs';
+import {boundParentRayCoordinates} from '../engine/world/parent-ray-coordinate-envelope.mjs';
 
 const evidence=loadRocketEvidence(new URL('../docs/evidence/composed-relief-controls-20261111/',import.meta.url),[]);
 const upstream=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
@@ -26,11 +27,29 @@ test('actual RTX full field and all sampled components satisfy the composed segm
     'b436a491f72e551a79b8a346deecb978b55ab1401c11ec7c0e170ef9887e18b3');
   assert.equal(createHash('sha256').update(read('probe/point-ray-coordinate-envelope.mjs')).digest('hex'),
     'b46089a109e5e2b5061080942e7fa5a6b120d47b6614809750b94527bce3f273');
-  for(const name of ['planet-height-envelope.mjs','parent-grid-height-envelope.mjs','parent-ray-coordinate-envelope.mjs',
+  // Preserve the captured implementation, then independently compare the current
+  // DEFAULT policy. Added diagnostics are not a claim the new source ran on GPU.
+  const historicalParent=read('probe/parent-ray-coordinate-envelope.mjs');
+  assert.equal(createHash('sha256').update(historicalParent).digest('hex'),
+    '8a3371d3db63dbe4bf5f00fc2516347cf898aabf9a0c2b1b76bfa96d204ff2ea');
+  for(const name of ['planet-height-envelope.mjs','parent-grid-height-envelope.mjs',
     'point-actor-mask-envelope.mjs','height-f32-envelope.mjs','height-envelope.mjs','f32-coordinate-interval.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../engine/world/'+name,import.meta.url))));
   for(const name of ['composed-relief-probe.mjs','composed-relief-gpu.mjs'])
     assert.ok(read('probe/'+name).equals(readFileSync(new URL('../tools/'+name,import.meta.url))));
+});
+
+test('default parent coordinate policy replays captured source without repinning historical GPU evidence',async()=>{
+  const source=read('probe/parent-ray-coordinate-envelope.mjs').toString();
+  const dependency=new URL('../engine/world/f32-coordinate-interval.mjs',import.meta.url).href;
+  const historical=await import('data:text/javascript;base64,'+Buffer.from(source.replace('./f32-coordinate-interval.mjs',dependency)).toString('base64'));
+  const field=options.field,width=field.readFloatLE(8),height=field.readFloatLE(12);
+  for(const context of JSON.parse(read('probe/contexts.json'))){
+    const args={...context,width,height},old=historical.boundParentRayCoordinates(args);
+    const current={...boundParentRayCoordinates(args)};
+    delete current.directionBounds;delete current.failedAxes;
+    assert.deepEqual(current,old);
+  }
 });
 
 test('each 32B component, source input, interval and complete field call path are authenticated',()=>{

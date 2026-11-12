@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Fullmix changed-policy front gate: tools/parent-longitude-policy-diagnostics.mjs.
+275samecanonicalfronts beforeparentpolicy273UNKNOWN; after273positive/1negative/
+1zero,0unknown. Noopaqueelision. Allaltitude/composition/support/angle policies
+reported. HistoricalGPUcapture SHA untouched; defaultparentreplayedagainst
+archivedsource onallcontexts, onlyadditive diagnosticfields excluded.8testsPASS.
+Not whole-ray/source-referencepaired-error or newGPU/FPS qualification.
+
 Parent changed-policy operation model: parent-finite-longitude-envelope.mjs,
 explicit boundParentRayCoordinates({finiteLongitude:true}); defaultfalse keeps
 canonical fixedX/atan2 refusal. Quotient/mixednormaltails handled, .5predicate

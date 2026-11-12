@@ -20,12 +20,13 @@ const range=b=>[b.min,b.max];
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false}={}){
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
   if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
   if(typeof heightPolynomial!=='boolean')throw TypeError('Height polynomial policy must be boolean');
   if(typeof supportCrossings!=='boolean')throw TypeError('Support crossing policy must be boolean');
   if(typeof stablePointAngles!=='boolean')throw TypeError('Stable point angle policy must be boolean');
+  if(typeof finiteParentLongitude!=='boolean')throw TypeError('Finite parent longitude policy must be boolean');
   const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
   const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
   const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
@@ -40,6 +41,7 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
     compositionPolicy:heightPolynomial?'bounded-height-polynomial':'linear-height-f32-64ops-v1',
     pointSupportPolicy:supportCrossings?'crossing-union':'strict',
     pointAnglePolicy:stablePointAngles?'finite-linear-near-zero':'canonical-atan2',
+    ...(finiteParentLongitude?{parentLongitudePolicy:'finite-quotient-v1'}:{}),
     querySegment(args){
       const altitude=boundRadialAltitude({...args,affineVertical});if(altitude.status==='unknown')return unknown(altitude.reason);
       if(opaqueActorElision&&frames.actor){
@@ -56,7 +58,7 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
           }
         }
       }
-      const coordinates=boundParentRayCoordinates({...args,width:parentGrid.width,height:parentGrid.height});
+      const coordinates=boundParentRayCoordinates({...args,width:parentGrid.width,height:parentGrid.height,finiteLongitude:finiteParentLongitude});
       const parent=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});
       if(parent.status==='unknown')return unknown(parent.reason);
       const points={};let nodesVisited=parent.nodesVisited;

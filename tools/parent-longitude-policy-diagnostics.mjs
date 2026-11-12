@@ -1,0 +1,42 @@
+import {pathToFileURL} from 'node:url';
+import {resolve} from 'node:path';
+import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
+import {buildComposedReliefEnvelope} from '../engine/world/composed-relief-envelope.mjs';
+import {classifyEnvelopeRay} from '../engine/world/envelope-ray-classifier.mjs';
+
+/** Front-interval source-operation bounds; no opaque elision or GPU execution. */
+export function diagnoseParentLongitudePolicy(){
+  const source=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
+  const replay=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
+  const bytes=source.blob(source.archive.cases.attribution.files['probe/global-relief.bin']);
+  const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
+  const canonical=buildComposedReliefEnvelope(packet);
+  const beforeParent=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
+    supportCrossings:true,stablePointAngles:true});
+  const changed=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
+    supportCrossings:true,stablePointAngles:true,finiteParentLongitude:true});
+  const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
+  const report={fronts:0,positive:0,negative:0,zeroIncluded:0,unknown:0,reasons:{},
+    beforeParentPolicy:{positive:0,negative:0,zeroIncluded:0,unknown:0},
+    fieldPolicy:changed.fieldPolicy,parentLongitudePolicy:changed.parentLongitudePolicy,
+    altitudePolicy:changed.altitudePolicy,compositionPolicy:changed.compositionPolicy,pointSupportPolicy:changed.pointSupportPolicy,
+    pointAnglePolicy:changed.pointAnglePolicy,sourceArchive:source.manifest.sha256,rayArchive:replay.manifest.sha256,
+    scope:'Changed-source full-mixing CPU operation model, no opaque elision; not GPU/FPS acceptance'};
+  for(const input of inputs){
+    const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,stopAtFirstUnresolved:true,
+      query:(t0,t1)=>canonical.querySegment({...input,t0,t1})});
+    if(!classified.firstUnresolved)continue;
+    report.fronts++;
+    const old=beforeParent.querySegment({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
+    report.beforeParentPolicy[old.status==='unknown'?'unknown':old.field.min>0?'positive':old.field.max<0?'negative':'zeroIncluded']++;
+    const r=changed.querySegment({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
+    if(r.status==='unknown'){
+      report.unknown++;report.reasons[r.reason]=(report.reasons[r.reason]??0)+1;
+    }else if(r.field.min>0)report.positive++;
+    else if(r.field.max<0)report.negative++;
+    else report.zeroIncluded++;
+  }
+  return report;
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url)
+  console.log(JSON.stringify(diagnoseParentLongitudePolicy(),null,2));
