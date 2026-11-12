@@ -9,6 +9,11 @@ Do not reread chronology or repeat closed experiments without a specific gap.
 
 ## Current LOD Work
 
+LATEST consumer gate CLOSED/REJECTED: finite-angles-rhi-result-2026-11-12.md.
+Exactimages but5costFAILstates (ground+31.25%,Sun0horizon+6.25%). KeepOFF;
+no unchangedGPUretry/deploy. Existing numeric stages below are prerequisites,
+not a successful optimization or reason to repeat this completed consumer run.
+
 CPU-only v4 height/field reference chain owns packet grids/frames/moat/common ray.
 Parent reference-only mode uses outward atan series (15terms, remainder|q|^31/31,
 |q|<=.5). GPU parent fixedX zero-crossing still rejects273/275fronts; no relaxed
@@ -135,7 +140,11 @@ Orbital stars still need ordinary autoISO/image acceptance; no brightness boost.
 
 ## Coordination And Safety
 
-No owned live GPU/compiler/build job. Popper01a1cb49-b331-7ab3-aa25-df1479f610c3
+Finite-angle fullRHI terminal29344exit0/418.21s; costREJECTED/OFF. Exact144display/
+144HDR;5statesFAIL, ground+31.25%,Sun0horizon+6.25%. Archive254f0f7b...17.81MB.
+docs/finite-angles-rhi-result-2026-11-12.md. No unchanged retry/deploy.
+No owned live GPU/compiler/build job.
+Popper01a1cb49-b331-7ab3-aa25-df1479f610c3
 is the reusable terminal Codex reviewer. Cursor breaker CLOSED after paid empty
 timeouts; no paid automatic retry without recovery. Inspect air-agents list.
 Preserve mobile commit355e83811 already in research ancestry, not selectedmain.

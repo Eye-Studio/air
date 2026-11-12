@@ -8,14 +8,18 @@ import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
 import vm from 'node:vm';
 import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
 import {buildTerrainFirstSunSource} from '../shaders/webgpu/terrain-first-sun-source.mjs';
+import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
+import {buildParentZeroLongitudeSource} from '../shaders/webgpu/parent-zero-longitude-source.mjs';
 import {readRocketSunElevationCapture} from './rocket-sun-elevation-evidence.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
 
-export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readFile(resolve(directory,p)),terrainFirstSun=false}={}){
+export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readFile(resolve(directory,p)),terrainFirstSun=false,finiteAnglesRhi=false}={}){
   assert.equal(typeof terrainFirstSun,'boolean');
+  assert.equal(typeof finiteAnglesRhi,'boolean');assert.ok(!(finiteAnglesRhi&&terrainFirstSun));
   const read=n=>readPort('probe/'+n),json=async n=>JSON.parse(await read(n));
   const owner=JSON.parse(await readPort('owner.json'));assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);
-  const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,!terrainFirstSun);assert.equal(settings.atmosphereQueryBudget,1e-4);
+  const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,!terrainFirstSun&&!finiteAnglesRhi);assert.equal(settings.atmosphereQueryBudget,1e-4);
+  assert.equal(settings.finiteAnglesRhi,finiteAnglesRhi?true:undefined);
   assert.equal(settings.terrainFirstSun,terrainFirstSun?true:undefined);
   assert.equal(settings.reliefActorContext,undefined,'Actor-context workload cannot qualify point-pair isolation');
   assert.equal(settings.pairClockObservation,undefined,'Clock-correlation diagnostics are not performance qualification');
@@ -23,6 +27,7 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   assert.ok(settings.pointPairAtmosphereOnly===undefined||settings.pointPairAtmosphereOnly===true);
   const atmosphereOnly=settings.pointPairAtmosphereOnly===true;
   assert.ok(!terrainFirstSun||atmosphereOnly,'Terrain-first qualification must isolate atmosphere');
+  assert.ok(!finiteAnglesRhi||atmosphereOnly,'Finite-angle qualification must isolate atmosphere');
   assert.equal(settings.nearGroundCamera,true);assert.equal(settings.sunElevationSweep,true);
   const scene=await readRocketSunElevationCapture(directory,{budgeted:true,read:readPort});
   const manifest=await json('point-pair-pipelines.json'),runtime=await json('point-pair-runtime.json');
@@ -40,7 +45,9 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
     assert.equal(row.canonicalFile,`point-pair-${index}-canonical.wgsl`);assert.equal(row.candidateFile,`point-pair-${index}-candidate.wgsl`);assert.equal(row.diagnosticsFile,`point-pair-${index}-diagnostics.json`);
     const canonical=(await read(row.canonicalFile)).toString(),candidate=(await read(row.candidateFile)).toString();
     assert.equal(sha(canonical),row.canonicalSha256);assert.equal(sha(candidate),row.candidateSha256);
-    assert.equal(candidate,(terrainFirstSun?buildTerrainFirstSunSource:elideOpaquePairParent)(canonical,context.window.EngineWgslModuleSelector.functionRange));
+    const selector=context.window.EngineWgslModuleSelector;
+    assert.equal(candidate,finiteAnglesRhi?buildParentZeroLongitudeSource(buildPointZeroAngleSource(canonical,selector.functionRange),selector)
+      :(terrainFirstSun?buildTerrainFirstSunSource:elideOpaquePairParent)(canonical,selector.functionRange));
     assert.ok(!(await json(row.diagnosticsFile)).some(v=>v.type==='error'));
     for(const value of Object.values(row.apiWallMs))assert.ok(Number.isFinite(value)&&value>=0);
     const use=runtime.pipelines[index];for(const key of Object.keys(row))assert.deepEqual(use[key],row[key]);
@@ -54,7 +61,8 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const names=['ground','horizon','sky'],states=[];
   const stateNames=[...names.map(n=>'view-'+n),...[10,0,-5].flatMap(e=>names.map(n=>'sun-'+e+'-'+n))];
   for(const name of stateNames){
-    const frame=await json('frame-pair-'+name+'.json'),images={};assert.equal(frame.name,name);assert.equal(frame.schema,3);assert.equal(frame.pointPairParentElision,!terrainFirstSun);
+    const frame=await json('frame-pair-'+name+'.json'),images={};assert.equal(frame.name,name);assert.equal(frame.schema,3);assert.equal(frame.pointPairParentElision,!terrainFirstSun&&!finiteAnglesRhi);
+    assert.equal(frame.finiteAnglesRhi,finiteAnglesRhi?true:undefined);
     assert.equal(frame.terrainFirstSun,terrainFirstSun?true:undefined);
     assert.equal(frame.pairClockObservation,undefined,'Clock-correlation diagnostics are not performance qualification');
     assert.equal(frame.pointPairAtmosphereOnly,atmosphereOnly?true:undefined);
@@ -84,8 +92,8 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const horizon=states.find(v=>v.name==='sun-0-horizon');
   return {states,pipelineUse,scene,allStatesAccepted:states.every(v=>v.accepted),horizonMaterialGain:horizon.medianRatio<=.9,
     accepted:states.every(v=>v.accepted)&&horizon.medianRatio<=.9,
-    ...(terrainFirstSun?{terrainFirstSun:true}:{}),scope:'Frozen full-RHI image/HDR and paired frame cost only; not ordinary browser FPS, cold startup or native parity'};
+    ...(terrainFirstSun?{terrainFirstSun:true}:{}),...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),scope:'Frozen full-RHI image/HDR and paired frame cost only; not ordinary browser FPS, cold startup or native parity'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  assert.ok(process.argv.length===3||process.argv.length===4&&process.argv[3]==='--terrain-first-sun');const report=await readPointPairRhiEvidence(process.argv[2],{terrainFirstSun:process.argv.length===4});console.log(JSON.stringify(report,null,2));if(!report.accepted)process.exitCode=1;
+  assert.ok(process.argv.length===3||process.argv.length===4&&['--terrain-first-sun','--finite-angles'].includes(process.argv[3]));const report=await readPointPairRhiEvidence(process.argv[2],{terrainFirstSun:process.argv[3]==='--terrain-first-sun',finiteAnglesRhi:process.argv[3]==='--finite-angles'});console.log(JSON.stringify(report,null,2));if(!report.accepted)process.exitCode=1;
 }

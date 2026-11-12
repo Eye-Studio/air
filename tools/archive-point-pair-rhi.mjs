@@ -8,8 +8,9 @@ import {readPointPairRhiEvidence} from './point-pair-rhi-evidence.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-export async function archivePointPairRhi(input, output) {
-  const result = await readPointPairRhiEvidence(input);
+export async function archivePointPairRhi(input, output,{finiteAnglesRhi=false}={}) {
+  assert.equal(typeof finiteAnglesRhi,'boolean');
+  const result = await readPointPairRhiEvidence(input,{finiteAnglesRhi});
   const files = {}, blobs = {};
   async function walk(prefix = '') {
     for (const entry of await readdir(join(input, prefix), {withFileTypes:true})) {
@@ -27,7 +28,7 @@ export async function archivePointPairRhi(input, output) {
   await walk();
   const archive = {schema:1, parents:[], cases:{rhi:{files}}, blobs};
   // Revalidate through the archive port, not through the original directory.
-  const replay = await readPointPairRhiEvidence('', {read:async name => {
+  const replay = await readPointPairRhiEvidence('', {finiteAnglesRhi,read:async name => {
     const ref = files[name]; assert.ok(ref, 'Missing archived evidence: ' + name);
     const bytes = Buffer.from(blobs[ref.sha256].base64, 'base64');
     assert.equal(bytes.length,ref.bytes); assert.equal(sha(bytes),ref.sha256);
@@ -47,6 +48,6 @@ export async function archivePointPairRhi(input, output) {
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  assert.equal(process.argv.length,4);
-  console.log(JSON.stringify(await archivePointPairRhi(resolve(process.argv[2]),resolve(process.argv[3]))));
+  assert.ok(process.argv.length===4||process.argv.length===5&&process.argv[4]==='--finite-angles');
+  console.log(JSON.stringify(await archivePointPairRhi(resolve(process.argv[2]),resolve(process.argv[3]),{finiteAnglesRhi:process.argv[4]==='--finite-angles'})));
 }

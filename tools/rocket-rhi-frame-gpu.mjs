@@ -29,6 +29,8 @@ import {createSkyCameraZeroRhiPair} from './helpers/sky-camera-zero-rhi-pair.mjs
 import {createPointPairRhiPair} from './helpers/point-pair-rhi-pair.mjs';
 import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
 import {buildTerrainFirstSunSource} from '../shaders/webgpu/terrain-first-sun-source.mjs';
+import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
+import {buildParentZeroLongitudeSource} from '../shaders/webgpu/parent-zero-longitude-source.mjs';
 import {compilationTimeline} from './helpers/compilation-timeline.mjs';
 import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
 import vm from 'node:vm';
@@ -108,6 +110,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const pointPairAtmosphereOnly=process.env.AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY==='1';
   assert.ok(process.env.AIR_ROCKET_TERRAIN_FIRST_SUN===undefined||['0','1'].includes(process.env.AIR_ROCKET_TERRAIN_FIRST_SUN));
   const terrainFirstSun=process.env.AIR_ROCKET_TERRAIN_FIRST_SUN==='1';
+  assert.ok(process.env.AIR_ROCKET_FINITE_ANGLES_RHI===undefined||['0','1'].includes(process.env.AIR_ROCKET_FINITE_ANGLES_RHI));
+  const finiteAnglesRhi=process.env.AIR_ROCKET_FINITE_ANGLES_RHI==='1';
+  assert.ok(!finiteAnglesRhi||pointPairElision&&pointPairAtmosphereOnly&&!terrainFirstSun,'Finite-angle policy requires isolated atmosphere pair');
   assert.ok(!terrainFirstSun||(pointPairElision&&pointPairAtmosphereOnly),'Terrain-first Sun requires isolated atmosphere pair protocol');
   assert.ok(!pointPairAtmosphereOnly||pointPairElision,'Atmosphere-only selection requires point-pair elision');
   assert.ok(process.env.AIR_ROCKET_PAIR_CLOCKS===undefined||['0','1'].includes(process.env.AIR_ROCKET_PAIR_CLOCKS));
@@ -211,7 +216,9 @@ async function run(dawn,destination,sourceRoot,origin){
   let pointQa;
   if(pointPairElision){
     const context={window:{}};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),context);
-    pointQa=createPointPairRhiPair({save,transform:source=>(terrainFirstSun?buildTerrainFirstSunSource:elideOpaquePairParent)(source,context.window.EngineWgslModuleSelector.functionRange),
+    pointQa=createPointPairRhiPair({save,transform:source=>finiteAnglesRhi
+      ?buildParentZeroLongitudeSource(buildPointZeroAngleSource(source,context.window.EngineWgslModuleSelector.functionRange),context.window.EngineWgslModuleSelector)
+      :(terrainFirstSun?buildTerrainFirstSunSource:elideOpaquePairParent)(source,context.window.EngineWgslModuleSelector.functionRange),
       entryPoints:pointPairAtmosphereOnly?['atmosphereMain']:null});
   }
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
@@ -437,6 +444,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
       ...(terrainFirstSun?['shaders/webgpu/terrain-first-sun-source.mjs']:[]),
+      ...(finiteAnglesRhi?['shaders/webgpu/point-zero-angle-source.mjs','shaders/webgpu/parent-zero-longitude-source.mjs']:[]),
       ...(pairClocks?['tools/helpers/observed-frame-cohort.mjs','tools/gpu-clock-observer.mjs']:[]),
       ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
@@ -482,7 +490,8 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(skyZero?{skyCameraZeroAdmission:true}:{}),
       ...(skyZeroLong?{skyCameraZeroLongFramePair:true}:{}),
       ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
-      ...(pointPairElision?{pointPairParentElision:!terrainFirstSun}:{}),
+      ...(pointPairElision?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi}:{}),
+      ...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),
       ...(terrainFirstSun?{terrainFirstSun:true}:{}),
       ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{}),
       ...(pairClocks?{pairClockObservation:true}:{}),
@@ -629,9 +638,9 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
             ...(zeroQa?{skyCameraZeroAdmission:true,hdrAnalyses:analyses,...(skyZeroLong?{firstHdrAnalyses:firstAnalyses}:{})}:{}),
             ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
-            ...(pointQa?{pointPairParentElision:!terrainFirstSun,...(terrainFirstSun?{terrainFirstSun:true}:{}),hdrAnalyses:analyses,firstHdrAnalyses:firstAnalyses,
+            ...(pointQa?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi,...(terrainFirstSun?{terrainFirstSun:true}:{}),...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),hdrAnalyses:analyses,firstHdrAnalyses:firstAnalyses,
               ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{})}:{}),
-            scope:pointQa?(terrainFirstSun?'Single RHI/device; atmosphere Sun binary visibility uses terrain-first any-hit; view nearest roots and field math unchanged. Not browser FPS.':'Single RHI/device; observed canonical point-pair fields swap to exact-one parent elision. Same explicit layouts and scene resources, delivered atmosphere budget in both roles. Not browser FPS.'):zeroQa?'Single RHI/device; ALL observed sky-containing pipelines swap between exact-zero admission and restored canonical source. No new frame passes/resources. Delivered atmosphere budget active in both roles.':solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
+            scope:pointQa?(finiteAnglesRhi?'Single RHI/device; atmosphere-only point and parent longitude finite-angle policy, full height mixing unchanged. Same layouts/resources. Not browser FPS.':terrainFirstSun?'Single RHI/device; atmosphere Sun binary visibility uses terrain-first any-hit; view nearest roots and field math unchanged. Not browser FPS.':'Single RHI/device; observed canonical point-pair fields swap to exact-one parent elision. Same explicit layouts and scene resources, delivered atmosphere budget in both roles. Not browser FPS.'):zeroQa?'Single RHI/device; ALL observed sky-containing pipelines swap between exact-zero admission and restored canonical source. No new frame passes/resources. Delivered atmosphere budget active in both roles.':solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
               'Single RHI and device; only the finite atmosphere pipeline changes. Frozen complete-frame ABBAAB, not ordinary browser FPS.'});
           assert.ok(cohorts.every(c=>c.image.sha256===canonical),'Paired whole-frame images must match');
           assert.ok(analyses.every(c=>c.analysis.status==='PASS'),'Camera solar whole-frame stored HDR must match');

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Finite-angle consumer REJECTED: docs/finite-angles-rhi-result-2026-11-12.md.
+RTX29344exit0/418.21s;1atmospherepipeline;144display/144rawHDR exact.
+12comparablestates,5costFAIL;ground+31.25%,Sun0horizon+6.25%. CAS254f0f7b.../
+17.81MB,explicitreader--finite-angles. KeepOFF/no unchangedretry/deploy.
+ScalarAPI187.98ms was not fullconsumercompile/framecost; candidateAPI19.451s.
+Startup beforeA/B already299s atRigidstage. Not ordinarybrowserFPS/3FPScause.
+
 Emitter RHI result: ../../docs/local-emitter-rhi-result-2026-11-12.md.
 12cohortlast HDR/RGBA exact, rawUBOexcepttick/phase4; BothONwarmmaxcostFAIL.
 Firstsubmit94.622s stillslow (SpecSolar42.170s/DirectPrepare16.878s). OFF/noretry.

@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Finite-angle fullRHI costREJECTED/OFF: docs/finite-angles-rhi-result-2026-11-12.md.
+Oneatmospherepipeline,exact144display/144HDR,12comparablestates/5FAIL;
+ground+31.25%,Sun0horizon+6.25%. Archive254f0f7b.../17.81MB. Scalarvalidation
+did NOT predict consumercost. No unchangedretry, defaultactivation or deploy.
+
 Changed fullmix source-operation whole-domain gate: parent-longitude-policy
 diagnostic now covers273CLIPPEDretainedrays,274clear/1negative/1contactcontrols;
 13363traversal,max53of128,6804positiveleaves independentlyrequeried. Count
