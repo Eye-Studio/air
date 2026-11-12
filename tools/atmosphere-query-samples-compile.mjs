@@ -35,27 +35,26 @@ async function run(dawn,input,out){
   qaRequestGatherPublish(vec3f(f32(id.x), 2.0, 3.0), vec3f(0.0, 1.0, 0.0), id.x % 12u);
 }`;
         const probe=await device.createComputePipelineAsync({layout:'auto',compute:{module:device.createShaderModule({code}),entryPoint:'gatherControl'}});
-        const control=device.createBuffer({size:8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
-        const records=device.createBuffer({size:17*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
-        const read=device.createBuffer({size:8+17*64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+        const control=device.createBuffer({size:16+17*64,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC});
+        const read=device.createBuffer({size:16+17*64,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
         try{
           const empty=probe.getBindGroupLayout(0),empty1=probe.getBindGroupLayout(1);
-          const group=device.createBindGroup({layout:probe.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:control}},{binding:1,resource:{buffer:records}}]});
+          const group=device.createBindGroup({layout:probe.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:control}}]});
           const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(probe);
           pass.setBindGroup(0,device.createBindGroup({layout:empty,entries:[]}));pass.setBindGroup(1,device.createBindGroup({layout:empty1,entries:[]}));
           pass.setBindGroup(2,group);pass.dispatchWorkgroups(5);pass.end();
-          encoder.copyBufferToBuffer(control,0,read,0,8);encoder.copyBufferToBuffer(records,0,read,8,17*64);
+          encoder.copyBufferToBuffer(control,0,read,0,16+17*64);
           device.queue.submit([encoder.finish()]);await read.mapAsync(GPUMapMode.READ);
           const bytes=Buffer.from(read.getMappedRange().slice(0));read.unmap();await save('gather-control.bin',bytes);
           assert.equal(bytes.readUInt32LE(0),257);assert.equal(bytes.readUInt32LE(4),240);
           const identities=new Set();
           for(let slot=0;slot<17;slot++){
-            const at=8+slot*64,id=bytes.readUInt32LE(at+32);assert.ok(id<257&&!identities.has(id));identities.add(id);
+            const at=16+slot*64,id=bytes.readUInt32LE(at+32);assert.ok(id<257&&!identities.has(id));identities.add(id);
             assert.equal(bytes.readUInt32LE(at+36),7);assert.equal(bytes.readUInt32LE(at+40),id%12);
             assert.equal(bytes.readUInt32LE(at+44),0x41514752);assert.equal(bytes.readFloatLE(at),id);
           }
           report.gatherControl={admitted:257,stored:17,overflow:240,uniqueIdentities:identities.size};
-        }finally{read.destroy();records.destroy();control.destroy();}
+        }finally{read.destroy();control.destroy();}
       }
       const error=await device.popErrorScope();scope=false;assert.equal(error,null);assert.deepEqual(report.errors,[]);report.passed=true;
     }finally{if(scope){scope=false;report.validationError=(await device.popErrorScope())?.message??null;}closing=true;device.destroy();await lost;await save('report.json',report);}

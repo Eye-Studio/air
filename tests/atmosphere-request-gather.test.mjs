@@ -15,7 +15,7 @@ test('gather removes byte-exactly and retains original visibility evaluation', (
   const result = build(source, {selector});
   assert.equal(result.source.replace(/\/\* QA_REQUEST_GATHER_BEGIN \*\/[\s\S]*?\/\* QA_REQUEST_GATHER_END \*\//g, ''), source);
   assert.equal(result.recordBytes, 64);
-  assert.equal(result.controlBytes, 8);
+  assert.equal(result.controlBytes, 16);
   const segment = selector.functionRange(result.source, 'integrateAtmosphereSegmentBounded').text;
   assert.match(segment, /if \(!visible\) \{\s*let sunUp/);
   assert.ok(segment.indexOf('qaRequestGatherPublish(') < segment.indexOf('visible = !(intersectGravityBody('));
@@ -25,8 +25,10 @@ test('gather removes byte-exactly and retains original visibility evaluation', (
 
 test('bounded reservation accounts overflow before storage and preserves request coordinates', () => {
   const output = build(source, {selector}).source;
+  assert.equal((output.match(/@group\(2\)/g)||[]).length,1);
+  assert.match(output,/padding: vec2u, records: array<QaRequestGatherRecord>/);
   const publish = selector.functionRange(output, 'qaRequestGatherPublish').text;
-  assert.ok(publish.indexOf('slot >= arrayLength') < publish.indexOf('qaRequestGatherRecords[slot] ='));
+  assert.ok(publish.indexOf('slot >= arrayLength') < publish.indexOf('qaRequestGatherControl.records[slot] ='));
   assert.match(publish, /atomicAdd\(&qaRequestGatherControl\.overflow, 1u\);\s*return;/);
   assert.match(publish, /vec4u\(qaRequestGatherPixel, sample, 0x41514752u\)/);
   assert.throws(() => build(source + '\n', {selector}), /source drift/);

@@ -4,6 +4,16 @@ import {create as createPairTiming} from './atmosphere-budget-pair-timing.mjs';
 import {buildAtmosphereQueryCounters} from './atmosphere-query-counters.mjs';
 import {buildAtmosphereQuerySamples} from './atmosphere-query-samples.mjs';
 import {buildAtmosphereRequestGather} from './atmosphere-request-gather.mjs';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+
+function gatherSelector() {
+  const window={};
+  vm.runInNewContext(readFileSync(new URL('../../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
+  const selector=window.EngineWgslModuleSelector;
+  selector.selectStageModuleSource('@group(0) @binding(0) var<storage, read_write> n: atomic<u32>; @compute @workgroup_size(1) fn main(){atomicAdd(&n,1u);}', 'main');
+  return selector;
+}
 
 /** QA-only private-output comparison at the actual atmosphere encoder boundary.
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
@@ -16,6 +26,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof attributeSamples,'boolean');assert.ok(!attributeSamples||attributeQueries);
   assert.equal(typeof gatherRequests,'boolean');assert.ok(!gatherRequests||attributeQueries&&!attributeSamples);
   const gatherCapacity=4096;
+  const requestSelector=gatherRequests?gatherSelector():null;
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
   let timing,canonicalGroup,candidateGroup;
@@ -63,12 +74,12 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           compute:{module,entryPoint:'atmosphereMain'}});
       }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       if(attributeQueries){
-        const built=(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:host.window.EngineWgslModuleSelector});labels=built.labels;diagnosticSource=built.source;
+        const built=(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector});labels=built.labels;diagnosticSource=built.source;
         if(attributeSamples){sampleContract={recordBytes:built.recordBytes,recordCount:built.recordCount,returnClasses:built.returnClasses};await save('atmosphere-query-sample-contract.json',sampleContract);}
           await save('atmosphere-query-counters.wgsl',built.source);await save('atmosphere-query-counter-labels.json',labels??[]);
         device.pushErrorScope('validation');
         try{
-          const extra=device.createBindGroupLayout({entries:gatherRequests?[0,1].map(binding=>({binding,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:binding===0?8:64}})):[{binding:0,visibility:GPUShaderStage.COMPUTE,
+          const extra=device.createBindGroupLayout({entries:gatherRequests?[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:80}}]:[{binding:0,visibility:GPUShaderStage.COMPUTE,
             storageTexture:{access:'write-only',format:'rgba32uint',viewDimension:'2d-array'}},
             ...(attributeSamples?[{binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:128}}]:[])]});
           const layout=device.createPipelineLayout({bindGroupLayouts:[candidate.getBindGroupLayout(0),candidate.getBindGroupLayout(1),extra]});
@@ -78,17 +89,18 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           diagnostic=await device.createComputePipelineAsync({label:'qa-atmosphere-query-counters',layout,compute:{module,entryPoint:'atmosphereMain'}});
           if(gatherRequests){
             sampleContract={recordBytes:64,recordCount:gatherCapacity};
-            counterTexture=device.createBuffer({size:8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
+            counterTexture=device.createBuffer({size:16+64*gatherCapacity,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
             counterRead=device.createBuffer({size:8,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+            sampleRead=device.createBuffer({size:64*gatherCapacity,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
           }else{
           counterTexture=device.createTexture({size:[512,320,4],format:'rgba32uint',usage:GPUTextureUsage.STORAGE_BINDING|GPUTextureUsage.COPY_SRC});
           counterRead=device.createBuffer({size:512*320*4*16,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
           }
-          if(attributeSamples||gatherRequests){const size=sampleContract.recordBytes*sampleContract.recordCount;
+          if(attributeSamples){const size=sampleContract.recordBytes*sampleContract.recordCount;
             sampleBuffer=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
             sampleRead=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});}
           diagnosticGroup=device.createBindGroup({layout:extra,entries:[{binding:0,resource:gatherRequests?{buffer:counterTexture}:counterTexture.createView({dimension:'2d-array'})},
-            ...(attributeSamples||gatherRequests?[{binding:1,resource:{buffer:sampleBuffer}}]:[])]});
+            ...(attributeSamples?[{binding:1,resource:{buffer:sampleBuffer}}]:[])]});
         }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       }
       owner=host.window.EngineWebGPUAerialComparison.create({device,
@@ -108,7 +120,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       });
     },
     arm(name){assert.ok(owner&&!armed&&!promise);armed=name;promise=owner.request();
-      if(gatherRequests)device.queue.writeBuffer(counterTexture,0,new Uint32Array(2));
+      if(gatherRequests)device.queue.writeBuffer(counterTexture,0,new Uint32Array(4));
       if(attributeSamples)device.queue.writeBuffer(sampleBuffer,0,new Uint32Array(sampleContract.recordBytes*sampleContract.recordCount/4).fill(0xdeadbeef));},
     selectFrameVariant(value){assert.ok(owner&&!armed&&!promise);assert.ok(['canonical','candidate'].includes(value));frameVariant=value;},
     interceptEncoder(encoder){
@@ -159,7 +171,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         metadata:{name:armed,mode:'same-frame-single-pass-budget-not-aerial-field',canonicalSha256:sha(originalCode),candidateSha256:sha(candidateCode)}}),true);
       if(gatherRequests)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,8);
       else if(attributeQueries)encoder.copyTextureToBuffer({texture:counterTexture},{buffer:counterRead,bytesPerRow:512*16,rowsPerImage:320},[512,320,4]);
-      if(attributeSamples||gatherRequests)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
+      if(gatherRequests)encoder.copyBufferToBuffer(counterTexture,16,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
+      else if(attributeSamples)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
       if(pairedTiming){
         timing=createPairTiming({device,constants:{GPUBufferUsage,GPUMapMode}});
         timing.encode({encoder,canonicalPipeline:canonical,candidatePipeline:candidate,sceneBindGroup,

@@ -9,8 +9,11 @@ NEXT full atmosphere gather accounting and HDR, NOT runtime activation.
 FullRHI gather wired;6708 failed TLS Node trust, NOT absent point data. SystemCA
 request200ready.04d0c3bcf exposes transportcause. Trusted rerun LIVE session30072,
 parent17884/child29392 verified; output .air-agents/atmosphere-request-gather-frame-trusted-20261112.
-NODE_OPTIONS=--use-system-ca, allUI/residency/view/Sun/budget/counter/gather flags1.
-Progress Post tile-max pipeline/noerrors. Poll SAMEhandle; no duplicate GPU job.
+NODE_OPTIONS=--use-system-ca. That run now TERMINAL1/308.230s: historical selector
+rejects atomicAdd before diagnostic compilation. No HDR/counts acceptance.
+Review also caught9buffer explicitlayout; packed16Bheader+64Brecords now ONEbinding.
+Packed preflight17948 TERMINAL0/21.267s: pipeline+257/17/240GPUcontrol PASS.
+No live GPU jobs. Next full-RHI with packedABI/current QA selector; HDR unproven.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
 NEXT bounded actualatmospheregather/accounting +UNKNOWNfallback and fullcost.

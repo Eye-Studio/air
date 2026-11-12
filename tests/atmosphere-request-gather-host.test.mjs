@@ -16,7 +16,7 @@ test('gather excludes timing, quadrature and sampled record modes', () => {
 test('host keeps full-resolution HDR gate and bounded record readback', () => {
   const source=readFileSync(new URL('../tools/helpers/atmosphere-budget-hdr.mjs',import.meta.url),'utf8');
   for(const anchor of ['const gatherCapacity=4096',
-    'device.queue.writeBuffer(counterTexture,0,new Uint32Array(2))',
+    'device.queue.writeBuffer(counterTexture,0,new Uint32Array(4))',
     'assert.equal(admitted,stored+overflow)',
     'records.subarray(0,stored*64)',
     "assert.ok(byteExact,'Instrumentation changed original HDR output bytes')",

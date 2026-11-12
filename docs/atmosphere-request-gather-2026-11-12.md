@@ -1,5 +1,11 @@
 # Bounded Atmosphere Request Gather
 
+CURRENT ABI supersedes initial two-buffer design below: ONE group2/binding0
+storage buffer with16-byte atomic header/padding, then64-byte records. This keeps
+the explicit full-RHI layout at8storage buffers (7scene+1gather), rather than9.
+Readback copies header bytes0..7 and records fromoffset16. Reset16-byte header
+per capture. Original first-generation captures below remain immutable.
+
 OFF frozen-capture diagnostic in tools/helpers/atmosphere-request-gather.mjs.
 Records only retained Sun visibility requests in integrateAtmosphereSegmentBounded,
 after budget admission fails. Original intersectGravityBody evaluation and reduction
@@ -60,3 +66,14 @@ regions/16/2880/1072.json, verified entry c1b04e59d94e4155...1052676bytes.
 Use NODE_OPTIONS=--use-system-ca for child-owned local HTTPS QA when the certificate
 is already trusted by Windows. Never use NODE_TLS_REJECT_UNAUTHORIZED=0. Fixture
 assertion now includes pointStatus to preserve loader diagnostics on failure.
+
+Trusted full-RHI process29392 terminated1/308.230s: old selected-checkout WGSL
+selector rejects builtin atomicAdd, before diagnostic compilation/dispatch.
+The QA helper now loads its current tool-owned selector and checks atomic syntax
+at construction before costly RHI initialization. Historical release untouched.
+Independent review also found explicit-layout9buffer hazard; packed ABI fixes it.
+Do not infer explicit full-layout acceptance from auto-layout compile alone.
+
+Packed isolated preflight17948 terminal0/21.267s passes actual atmosphere pipeline
+compilation and exact packed-gather synthetic257requests/17stored/240overflow.
+No full-RHI HDR/count acceptance; a new full capture is still required.
