@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "errors": [],
+  "mode": "bounded-request-gather",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "scope": "Actual atmosphere pipeline compilation; gather mode also runs synthetic overflow control. No scene dispatch/image/performance acceptance",
+  "pipelineWallMs": 12873.642800000001,
+  "gatherControl": {
+    "admitted": 265,
+    "stored": 17,
+    "overflow": 248,
+    "epoch": 7,
+    "uniqueIdentities": 17
+  },
+  "identityControl": {
+    "admitted": 25,
+    "stored": 17,
+    "overflow": 8,
+    "epoch": 8,
+    "terminalOrdinal": 25,
+    "orderedOrdinals": true
+  }
+}

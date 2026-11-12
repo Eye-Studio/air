@@ -1,5 +1,17 @@
 # Bounded Atmosphere Request Gather
 
+Deterministic identity follow-up1412 terminal0/13.650s: same exact gather helper,
+single invocation publishes25 requests for pixel42,7 into17slots. Stored ordinal
+0..16 exactly;8overflow; shader terminal private ordinal25 proves increment after
+discard. Header epoch8 and all stored epochs8 after previous concurrent epoch7.
+No stale-result consumer is tested. Raw binary evidence and offline test:
+evidence/atmosphere-gather-identity-20261112/.
+
+Fixed preflight save(): Buffer previously serialized as JSON object despite .bin
+extension. Older synthetic gather-control.bin is JSON, NOT raw binary; immutable
+historical files retained. New identity evidence is actual1104-byte raw buffers.
+Full-RHI HDR evidence uses a different writer and remains actual raw binary.
+
 ## Identity Revision (After Full-Pass Capture)
 
 New OFF version uses header epoch atbyte8 and reserved0 atbyte12. Record row3

@@ -21,6 +21,9 @@ Identityrevision now header/recordepoch+pixelordinal;24924 terminal0/21.416s
 synthetic265/17/248/17unique PASS. OldfullHDR qualifies pre-identity version only.
 Review limits: owner-localepoch/singlemono dispatch; repeatedretainedordinal not
 guaranteed in synthetic. NEXT qualify identity fullframe, then bounded solve.
+Superseding deterministic1412terminal0:pixel42,7 publishes25/stored17/overflow8,
+ordinals0..16 exact/terminalordinal25/epoch8. Raw evidence+offline test tracked.
+Syntheticpreflight old.bin wasJSONBuffer; writer fixed, oldrawfullHDR unaffected.
 Post tile split candidate OFF/source-only; tests/post-tile-stages.test.mjs PASS.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
