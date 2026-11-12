@@ -645,7 +645,6 @@ async function createWebGPURHI(canvas, {
       }
       return outputDofPromise;
     }
-    ensureReflectionPasses().catch(reportReflectionFailure);
     const postPipelines = await createWebGPUPostPipelines(device, {
       sceneFormat,
       canvasFormat: format,
@@ -746,6 +745,9 @@ async function createWebGPURHI(canvas, {
         {outputPassId,outputOnly:true,viewWidth,viewHeight,sunLensBindGroup});
       frame.proCharacterOutput=null;return true;
     }
+    // Mandatory presentation and character setup must enter the compiler before
+    // background reflection jobs can compete for the same driver queue.
+    ensureReflectionPasses().catch(reportReflectionFailure);
     return {
       backend: 'webgpu',
       getSceneLuminance() { return proPipelines.isCoreReady() ? exposureMeter?.getSnapshot() ?? null : null; },

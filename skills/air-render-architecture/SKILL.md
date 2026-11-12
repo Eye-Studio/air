@@ -11,6 +11,11 @@ alive. Actual GPU controls pass; isolated CPU timings are not whole-game FPS.
 
 # Air Render Architecture
 
+Startup ordering: docs/startup-priority-release-2026-11-12.md. Optional reflection
+admission follows mandatory constructor awaits; same failure/disposal owner.
+Actual API ordering and12unchangedimages verified; >100s pipeline waits remain
+unresolved. Do not equate priority with cold-start/FPS improvement.
+
 Rocket preview release: ../../docs/rocket-preview-release-2026-11-11.md.
 Existing progressivecore nowadmits ordinaryRocket; adaptive source unchanged.
 Pair-capable startup candidate REJECTED bycanonicalactorcost despiteexactRGBA.
