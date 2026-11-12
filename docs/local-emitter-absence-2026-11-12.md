@@ -60,3 +60,32 @@ need explicit status/no retry; disposal drains started compiles.
 Before activation execute exact full continuation outputs at absent-source
 thresholds, canonical restoration when on, rapid toggles, stale banks, stereo,
 and full-RHI image/cost/startup checks. The original goal remains ACTIVE.
+
+## Direct Kernel Execution And Owner
+
+Actual paired dryDirect execution completed child25748/session25277 code0 in
+106548.1587ms, noGPU errors/deadline. Canonical pipeline API105612.4654ms versus
+absence22.963ms in this sequential observation. No cold-cache or full-game ratio
+is asserted. All27complete1024B outputs match, including zero, exactF32.001 and
+negative intensity across9methods, with zero line count. Full uniforms, original
+G-buffer seeds, noncolor words and inactive records are independently checked.
+Canonical-only positive/blocked lamps remain actual light witnesses.
+This is dryDirect only, NOT Specular/Glass/Glossy/wet output qualification.
+
+Archive79196B SHA256
+`5779c25dc943012ebf32b7b1d7de7b309392afc7440fdb27216c6e2a89651c62`:
+`docs/evidence/local-emitter-absence-direct-execution-20261112`.
+`tools/local-emitter-absence-execution-evidence.mjs` authenticates raw contracts;
+`tools/archive-local-emitter-kernel.mjs absence <capture> <new-output>` verifies
+before CAS packing. Mutations of uniform/geometry/output/source/owner reject.
+
+`rhi/local-emitter-variant-owner.mjs` is a pure UNINTEGRATED lifecycle owner:
+sparse bank/pass/policy cache, complete-set real-frame publication, immediate
+OFF withholding, generation protection, explicit failure/no retry and disposal
+draining borrowed jobs. Generated frames reuse the identical snapshot. Caller
+must respect usable=false and use snapshot bank/pipeline/effective policy for
+all eyes and lens terms. Six unit tests pass. No renderer registration changed.
+
+Next wire actual leaf compilation and final real-frame bank publication through
+this owner in isolation, then qualify full-RHI switches/images/cost. Do not simply
+compile the full canonical family first: that would retain the startup delay.

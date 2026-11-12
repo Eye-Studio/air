@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 79196,
+  "sha256": "5779c25dc943012ebf32b7b1d7de7b309392afc7440fdb27216c6e2a89651c62",
+  "result": {
+    "kind": "direct",
+    "wet": false,
+    "cases": 27,
+    "exact": true,
+    "defaultActivated": false,
+    "canonicalPipelineMs": 105612.4654,
+    "candidatePipelineMs": 22.963000000003376,
+    "scope": "Dry Direct seeded complete output only; no full-RHI, toggles, cold-start, other transports or FPS acceptance"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Seeded isolated kernel evidence does not qualify ordinary runtime activation"
+  }
+}

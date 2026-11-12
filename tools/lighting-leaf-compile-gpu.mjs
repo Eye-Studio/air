@@ -21,10 +21,13 @@ async function run(dawn,out,root){
   const visibilityLoop=process.env.AIR_LOCAL_VISIBILITY_LOOP==='1';
   assert.ok(process.env.AIR_HEADLAMP_QUERY_LOOP===undefined||['0','1'].includes(process.env.AIR_HEADLAMP_QUERY_LOOP));
   const headlampLoop=process.env.AIR_HEADLAMP_QUERY_LOOP==='1';
+  assert.ok(process.env.AIR_LOCAL_EMITTER_ABSENCE===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_ABSENCE));
+  const absence=process.env.AIR_LOCAL_EMITTER_ABSENCE==='1';
+  assert.ok(!absence||execute&&!specialize&&!visibilityLoop&&!headlampLoop,'Emitter absence requires isolated execution');
   assert.ok(!headlampLoop||execute&&!specialize&&!visibilityLoop,'Headlamp query loop requires isolated execution');
   assert.ok(!visibilityLoop||execute&&!specialize&&!wet,'Visibility loop requires isolated dry execution');
   const kind=process.env.AIR_LOCAL_EMITTER_KIND??'specular';assert.ok(['direct','specular'].includes(kind));
-  assert.ok(kind!=='direct'||!wet&&execute&&(specialize||visibilityLoop||headlampLoop),'Direct probe requires isolated dry execution');
+  assert.ok(kind!=='direct'||!wet&&execute&&(specialize||visibilityLoop||headlampLoop||absence),'Direct probe requires isolated dry execution');
   assert.ok(!specialize||execute,'Method probe requires execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
@@ -43,14 +46,23 @@ async function run(dawn,out,root){
     :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
   if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
     assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
-  const candidate=specialize||visibilityLoop||headlampLoop?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
+  const candidate=specialize||visibilityLoop||headlampLoop||absence?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
   for(const [name,source]of Object.entries(canonical.files))if(name!==localFile)
     assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
   const files=Object.entries(candidate.files).filter(([name])=>name===localFile||!(name in canonical.files));
-  assert.equal(files.length,specialize||visibilityLoop||headlampLoop?1:3,'Expected local stages');
+  assert.equal(files.length,specialize||visibilityLoop||headlampLoop||absence?1:3,'Expected local stages');
   let programs=[['canonical',code],...files],reference=null;
+  if(absence){
+    const {buildLocalEmitterAbsenceSource,validateLocalEmitterAbsenceUniforms}=await import('../shaders/webgpu/local-emitter-absence-source.mjs');
+    const policy={headlamp:false,lineLights:false};
+    const result=buildLocalEmitterAbsenceSource(code,h.window.EngineWgslModuleSelector,{entryPoint,...policy});
+    validateLocalEmitterAbsenceUniforms(policy,{playerLightIntensity:Math.fround(.001),lineLightCount:0});
+    programs=[['canonical',code],['local-emitter-absence',result]];
+    await save('local-emitter-absence-source.mjs',await readFile(new URL('../shaders/webgpu/local-emitter-absence-source.mjs',import.meta.url)));
+    await save('driver.mjs',await readFile(fileURLToPath(import.meta.url)));
+  }
   if(headlampLoop){
     const {buildHeadlampQueryLoopSource}=await import('../shaders/webgpu/headlamp-query-loop-source.mjs');
     const transformed=buildHeadlampQueryLoopSource(code,h.window.EngineWgslModuleSelector.functionRange);
@@ -84,7 +96,8 @@ async function run(dawn,out,root){
   const api=await import(pathToFileURL(resolve(dawn)));Object.assign(globalThis,api.globals);
   const report={scope:'Serial pipeline compilation only, not shader execution, full RHI startup, cold-cache or browser FPS',
     records:[],errors:[],passed:false,...(visibilityLoop?{visibilityLoop:true,defaultActivated:false}:{}),
-    ...(headlampLoop?{headlampQueryLoop:true,defaultActivated:false}:{})};
+    ...(headlampLoop?{headlampQueryLoop:true,defaultActivated:false}:{}),
+    ...(absence?{emitterAbsence:true,defaultActivated:false}:{})};
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     const requiredLimits={maxStorageTexturesPerShaderStage:Math.min(8,adapter.limits.maxStorageTexturesPerShaderStage)};
@@ -128,7 +141,7 @@ async function run(dawn,out,root){
       if(execute){
         report.scope=`Compilation and ${candidate.manifest.bytesPerPixel}B ${kind} kernel execution only; not full-RHI/FPS or cold-cache acceptance`;
         if(reference)report.reference=reference.identity;
-        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference,method:specialize?3:null,methodBoundaries:visibilityLoop,headlampBoundaries:headlampLoop});
+        report.execution=await executeLocalEmitterPair({device,contracts,layouts:bindGroupLayouts,pipelines,manifest:candidate.manifest,save,reference,method:specialize?3:null,methodBoundaries:visibilityLoop,headlampBoundaries:headlampLoop,absenceOnly:absence});
       }
       const validation=await device.popErrorScope();scopeOpen=false;
       assert.equal(validation,null);assert.deepEqual(report.errors,[]);

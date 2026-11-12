@@ -16,6 +16,9 @@ OFF shared absence transform+F32 uniform contract,8Naga/3actualdrypipeline
 observations (16..79ms), not output/startup/FPS acceptance. Specialize affected
 leaves only, share unchanged graphs. Publish complete policy at realframeboundary;
 pending ON must withhold lamp AND lens energy. Recheck bank/consumer generation.
+DryDirect27completeoutput pairs now exact (5779c25darchive); otherfamilies/wet
+remain OPEN. Pure rhi/local-emitter-variant-owner.mjs has6lifecycle tests but
+NOlivewiring. Avoid compilePass/owner.prepare recursion and canonical-firstboot.
 
 Startup priority follow-up: docs/terrain-first-sun-result-2026-11-12.md.
 Eagerreflection admission moved aftermandatoryPost/character/refit awaits;
