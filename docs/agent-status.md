@@ -9,21 +9,19 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-ONE larger-batch timed job: session70395, parent12560/child8380.
-Output: .air-agents/atmosphere-horizon-large-batch-20261112.
-Poll SAME handle before another GPU job; observation timeout is not termination.
-Flags: trusted systemCA, horizon/fixed-slot QA, STAGE_TIMING=1,QUERY_CAPACITY=65536.
-Actual canonical pass vs entire tiled candidate interval; arm uploads/CPU excluded.
-Seven timing mock tests pass, including proxy identity and nested scope unwind.
-No GPU timing acceptance until raw four timestamps and terminal receipt inspected.
-Popper has completed implementation/reviews; no other known owned job is live.
+No owned GPU job live. Larger batch8380 TERMINAL0/333.982s.
+Popper implementing SOURCE-ONLY bounded cooperative stage in3disjoint new files.
+No GPU until source freeze/review; do not launch duplicate workers.
 
 ## Current Verified State
 
 All changes below OFF research/QA, not ordinary browser/native activation.
 Timed25364 exit0/337.091s ADVERSE:32.571ms canonical vs437.649ms candidate;
 forced36.504vs465.175ms. HDRexact but640tileperformance REJECTED. Raw timing doc.
-New32tile/4MiB candidate pending; no claimed speed gain until actual result.
+32tile/4MiB also REJECTED:31.654ms canonical vs60.293ms candidate; forced31.195vs94.110.
+174572attempts/0or1fallback/HDRexact, but still slower. Raw timing doc+offline test.
+Do not repeat either unchanged batch schedule. Existing legacy cooperative
+factory has incompatible unbounded/scalaralpha graph, not current boundedRGB.
 Horizon gather/query/fastResolve/canonical pixel repair:
 - Compile25312 exit0/36.611s: fast164ms, gather11.295s/query2.453s/repair18.470s.
   Single-order API observations, NOT cold-cache/paired startup/FPS acceptance.

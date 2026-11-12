@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adverse actual atmosphere costs: docs/atmosphere-stage-timing-2026-11-12.md.
+640tilecandidate438ms vs32.6canonical;32tiles60.3ms vs31.7. Both HDRexact but
+BOTH speed-rejected/OFF. Raw4timestamps+selectedrecord/HDRhash checks tracked.
+Singleorderobservations, not browserFPS/P95. Do not repeat unchanged schedules.
+
 QA wholeatmosphere timing helper: docs/atmosphere-stage-timing-2026-11-12.md.
 Timestamp actualcanonical pass+wholecandidate tileencode; not unrelatedframe
 medians. Same encoderwrapper identity; outertiming scope must surround comparison

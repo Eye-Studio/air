@@ -1,0 +1,19 @@
+{
+  "scope": "Selected forced-pixel record only; full sparse buffers not archived",
+  "cases": [
+    {
+      "name": "sun-0-horizon",
+      "slot": 39168,
+      "sourceBytes": 4194304,
+      "sourceSha256": "303200c7066b7c57af2737045bc5bfe410f8749c6b4e843bc1ad98829a16a649",
+      "selectedSha256": "3498cc49b88c33ab289f0d96cf7f5ebad97a61b8f4abce8747a2794dbaf83858"
+    },
+    {
+      "name": "sun-0-horizon-forced-repair",
+      "slot": 39168,
+      "sourceBytes": 4194304,
+      "sourceSha256": "9ccd7537d01d38cf9364e6a91bad772cfdeb07f3a83964de420c90544b92fc74",
+      "selectedSha256": "06b4c9b27744fd8d208d62a546af70f888309ee2945a1535f0fe1037a299a25f"
+    }
+  ]
+}

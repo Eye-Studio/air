@@ -1,5 +1,22 @@
 # OFF Atmosphere Stage Timing Owner
 
+## Larger Batch Also Rejected
+
+8380terminal0/333.982s.65536records/4194336B/32tiles: normal canonical31.653888ms
+vs candidate60.293120ms; forced31.195136vs94.109696ms.174572attempts,0/1fallback,
+zerooverflow and BYTEEXACT HDR bothcases. Fewerpasses improve the earlier observed
+438ms outcome, but still FAIL original-renderer speed. No production promotion.
+Raw timing/header/reports archived at docs/evidence/atmosphere-horizon-large-batch-20261112.
+Only selected64Bpixel record retained from each4MiB sparse buffer; manifest records
+fullsource buffer size/hash and crop slot39168. Do not pretend full sparse buffers
+were archived. HDRhashes independently match earlier complete raw HDR buffers.
+Single-order observations remain NOT paired sustained/P95/browser acceptance.
+
+Existing cooperative factory uses legacy unbounded vec4f/scalaralpha semantics;
+transport adapter does not supply current bounded integerbudget/RGB transmission.
+Do NOT enable it as a shortcut. Next source-only candidate explores workgroup-local
+phases with exact ordered admission and scatter, not global batch buffers.
+
 ## Actual Adverse Cost Result
 
 25364terminal0/337.091s, RTX3060Ti/D3D12. Canonical-first fixed-order horizon
