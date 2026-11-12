@@ -28,3 +28,22 @@ Passive browser check this turn found the existing Chrome window on local4173
 GROUND scene selection, not an executing scene. Remote-debug ports9222/9223/9333
 were absent. Accessibility was read without input, navigation or activation.
 No ordinary scene FPS or image acceptance was obtained. Localdist was unchanged.
+
+## Operation Envelope
+
+`engine/world/parent-finite-longitude-envelope.mjs` bounds this explicit policy's
+rounded quotient, normal atan fallback and mixed guard domains using existing
+F32/FTZ operation models. Intervals straddling x=.5 fail closed; admitted threshold
+scaling uses exact power-of-two scaling. The mixed case unions clipped quotient
+and sign-separated normal atan tails, not raw atan2 at zero.
+
+`boundParentRayCoordinates({finiteLongitude:true})` opts into this source model
+and no longer requires fixed X sign before that helper. Default false retains
+the old fixed-X refusal; fixed Y/Z, latitude, wrap and primitive limits remain.
+18 focused tests pass, including normal/zero/mixed-threshold controls, malformed
+policy and unchanged canonical refusal. One initial test constructed a negative
+range in reversed order; corrected test ordering before rerunning all checks.
+
+This is an output enclosure for a named changed-source operation graph. It is
+NOT yet a full-field source-to-real-reference error envelope, and does not
+qualify GPU execution. No shader/runtime activation, compilation or deployment.

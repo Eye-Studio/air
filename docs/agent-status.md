@@ -53,7 +53,10 @@ stopszero/contact. RawcomponentUNKNOWN retained, correctionsseparate.
 changes ONLY longitude nearzero (x>=.5,abs(y)<=x*2^-12 quotient), keepslatitude/
 fallback/otherfieldmath.3sourceguardtestsPASS, noGPUcompile/envelopeclaim.
 docs/parent-longitude-policy-2026-11-12.md. PassiveChromecheck foundsceneMENU,
-noDEBUGport; noinput/navigation and noFPSmeasurement. Next CPUsource-error gate, then normal/
+noDEBUGport; noinput/navigation and noFPSmeasurement. Parent finite-longitude
+operation envelope nowmodelsquotient/mixedtails, explicitfalse option onparent
+coordinatequery; canonical fixedXzero refusal unchanged.18focusedtestsPASS.
+No entirefield-error/GPUqualification. Next pairedfieldsource-error gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

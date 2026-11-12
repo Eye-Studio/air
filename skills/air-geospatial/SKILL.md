@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent changed-policy operation model: parent-finite-longitude-envelope.mjs,
+explicit boundParentRayCoordinates({finiteLongitude:true}); defaultfalse keeps
+canonical fixedX/atan2 refusal. Quotient/mixednormaltails handled, .5predicate
+straddles refuse.18focusedtestsPASS; not source-to-reference fullfielderror or
+GPUexecution qualification. Source policy and CPUbounds must be selected together.
+
 OFF parent longitude policy: shaders/webgpu/parent-zero-longitude-source.mjs,
 docs/parent-longitude-policy-2026-11-12.md. Strict pinned source changes only
 longitude nearzero (x>=.5,|y|<=x*2^-12 quotient), latitude/fallback unchanged.

@@ -1,4 +1,5 @@
 import * as f from './f32-coordinate-interval.mjs';
+import {boundFiniteParentLongitude} from './parent-finite-longitude-envelope.mjs';
 
 const point = value => f.interval(value, value);
 const finiteF32 = value => Number.isFinite(value) && Math.fround(value) === value;
@@ -27,6 +28,8 @@ function asin(value) {
 }
 
 /** CPU candidate for globalReliefDirection -> globalReliefLatLon -> coarse ERP.
+ * finiteLongitude explicitly targets the OFF parent quotient source policy;
+ * it does not broaden canonical atan2 accuracy near zero.
  * Actual F32 vectors/radius/height, finite segment, positive normalized Z and
  * fixed-normal-sign X/Y only. Nonpolar |Y|<=.99 keeps the inherited asin root
  * and atan2 denominator in supported domains. Unsupported cases are UNKNOWN.
@@ -40,7 +43,8 @@ function asin(value) {
  * No height/polar interpolation, seam coverage, whole-compiler or ray certificate.
  */
 export function boundParentRayCoordinates({cameraPosition, bodyCenter, bodyRadius, cameraHeight,
-  origin, direction, t0, t1, width, height} = {}) {
+  origin, direction, t0, t1, width, height,finiteLongitude=false} = {}) {
+  if(typeof finiteLongitude!=='boolean')throw TypeError('Finite parent longitude policy must be boolean');
   if (![cameraPosition, bodyCenter, origin, direction].every(vector)
     || !finiteF32(bodyRadius) || bodyRadius < 1e5 || bodyRadius > 1e8
     || !finiteF32(cameraHeight) || cameraHeight < -12000 || cameraHeight > 1e7
@@ -54,15 +58,15 @@ export function boundParentRayCoordinates({cameraPosition, bodyCenter, bodyRadiu
     const position = origin.map((v, i) => f.add(point(v), f.mul(point(direction[i]), t)));
     const d = position.map((v, i) => f.sub(v, point(cameraPosition[i])));
     const dir = normalize(up.map((v, i) => f.add(f.mul(v, radiusHeight), d[i])));
-    if (dir[2].min < 2 ** -126 || !fixedNormalSign(dir[0]) || !fixedNormalSign(dir[1]))
+    if (dir[2].min < 2 ** -126 || !finiteLongitude&&!fixedNormalSign(dir[0]) || !fixedNormalSign(dir[1]))
       return Object.freeze({...unknown('Parent direction requires positive normal Z and fixed normal X/Y signs'),
         directionBounds:Object.freeze(dir.map(value=>Object.freeze({...value}))),
         failedAxes:Object.freeze([...(dir[2].min < 2 ** -126?['positiveZ']:[]),
-          ...(!fixedNormalSign(dir[0])?['fixedX']:[]),...(!fixedNormalSign(dir[1])?['fixedY']:[])])});
+          ...(!finiteLongitude&&!fixedNormalSign(dir[0])?['fixedX']:[]),...(!fixedNormalSign(dir[1])?['fixedY']:[])])});
     const dy = f.interval(Math.max(-1, Math.min(1, dir[1].min)), Math.max(-1, Math.min(1, dir[1].max)));
     if (dy.min < -.99 || dy.max > .99) return unknown('Parent latitude outside supported nonpolar domain');
     const latitude = f.mul(asin(dy), degrees);
-    const longitude = f.mul(f.atan2PositiveX(dir[0], dir[2]), degrees);
+    const longitude = f.mul((finiteLongitude?boundFiniteParentLongitude:f.atan2PositiveX)(dir[0], dir[2]), degrees);
     const lonN = f.add(longitude, point(180)), quotient = f.div(lonN, point(360));
     if (Math.floor(quotient.min) !== 0 || Math.floor(quotient.max) !== 0)
       return unknown('Parent longitude wrap floor is not certified zero');
@@ -76,6 +80,7 @@ export function boundParentRayCoordinates({cameraPosition, bodyCenter, bodyRadiu
       y0: Math.floor(y.min), y1: Math.floor(y.max) + 2};
     if (!Object.values(texels).every(Number.isSafeInteger)) return unknown('Parent texel rectangle exceeds safe integer range');
     return Object.freeze({status: 'bounded', latitude, longitude, x, rawY, y,
+      ...(finiteLongitude?{longitudePolicy:'finite-quotient-v1'}:{}),
       texels: Object.freeze(texels), gpuCertified: false});
   } catch (error) {
     if (error instanceof RangeError) return unknown(error.message);
