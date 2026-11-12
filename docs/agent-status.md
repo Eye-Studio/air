@@ -9,6 +9,10 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Centre-view IO scheduler implemented in shared terrain module/browser host.
+34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.
+See docs/surface-interest-cadence-2026-11-12.md. No GPU job running.
+
 Actor context QA TERMINAL child17628exit1/326.650s. No liveGPUjob.
 View-horizon HDRexact,1.573ms canonical/2.163ms candidate (slower).
 Then view-sky zero-quantized timestamp rejected; Sun-horizon NOT reached.

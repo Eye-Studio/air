@@ -1060,6 +1060,9 @@ let planetReliefStream = null;
 let planetCameraRelief = null;
 let planetViewSurface = null;
 let planetViewRayQuery;
+const planetViewInterestSampler = window.EngineGlobalRelief.createViewInterestSampler({
+  sample: (...args) => window.EngineWorld.surfaceViewInterest(...args),
+});
 const planetImageryViewSampler = window.EngineWorld.createSurfaceViewDetailSampler();
 let terrainHudNextTime = 0;
 let waterBodies = [];
@@ -2474,7 +2477,8 @@ function render(timeMs) {
       ? window.EngineGlobalRelief.createViewRayQuery({ radius: gravityBody.radius, ...viewSurface }) : undefined;
   }
   const planetViewInterest = planetCameraRelief || planetImagery
-    ? window.EngineWorld.surfaceViewInterest(viewCamPos, renderBasis.forward, gravityBody, planetViewRayQuery) : null;
+    ? planetViewInterestSampler.sample({ position: viewCamPos, forward: renderBasis.forward,
+      body: gravityBody, surfaceRayQuery: planetViewRayQuery, timeMs }) : null;
   // Production rays use half-NDC; a pixel spans tan(fov/2)/height, not twice that.
   const planetViewMetresPerPixel = planetViewInterest
     ? Math.max(planetViewInterest.distance, .01) * Math.tan(fov * Math.PI / 360) / Math.max(1, renderHeight) : null;

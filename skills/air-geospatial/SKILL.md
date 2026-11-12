@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Centre IO hint cadence: docs/surface-interest-cadence-2026-11-12.md. Shared
+surface-interest-sampler.mjs bounds moving-camera residency work to100ms with
+immediate query/body/large-motion/turn/time invalidation. NOT render/physics
+reuse or a stationaryRocketFPSfix. Refreshed geography stays exact;34tests and
+isolated browserbundle pass, runtime/native/deployment acceptance still open.
+
 WholeGPUfield OFF: ../../docs/relief-field-gpu-2026-11-12.md. finite-angle+
 exact-one-elidedgraphONLY; policies0unknown/1opaque(partialchannels)/2allfields.
 RTX9575fields/64285componentsenclosed,12305recordsexact,archive46b87268.
