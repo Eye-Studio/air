@@ -29,8 +29,12 @@ sampling (defaultfalse, GPUsampleunchanged). Signedfronts256(241positive/15negat
 19signcross/0altitudefallback. OwnedboundField optsrequireSigned:false for altitude
 because final field, not altitude alone, needs sign. Old altitude API defaulttrue
 and historical16->272/273coverage unchanged.17focusedtestsPASS; noGPU/root/FPS acceptance.
-Next inspect19real-reference residuals and source-to-reference error, then first-root/
-normal/GPU-generation gates. Not another unchanged subdivision experiment.
+Pure-reference19residuals depth3:141queries,53signed/27unknownleaves,0whole-domain
+resolution.12domains have certified opposite-sign subintervals: real turns/cell
+slope jumps, not just loose error. First boundary straddlesx143 with2cells;
+midpoint is strictnegative. Do not chase globalmonotonicity on these12domains.
+Next ordered first-root brackets and source-to-reference error, then normal/
+GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
 sqrt verification. GPU F32 value-error reserve stays unchanged; packed t still

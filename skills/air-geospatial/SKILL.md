@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Pure-reference residual diagnostic:19domains depth3/141queries yield53signed,
+27unknownleaves,0whole-domain resolution.12domains contain certified opposite
+sign subintervals, so whole-domain monotonicity is false (reference terrain turns/
+bilinear slope jumps). First unresolved crossesx143/twocells, midpointnegative.
+Use ordered first-root brackets/fallback, not relaxed sign tests. No GPU/root
+or runtime acceptance inferred. Counts/witnesses in planet-reference diagnostic.
+
 Altitude requireSigned:false is explicit; defaulttrue keeps historical fallback.
 Packed bridge preserves separate value-error checks; owned boundField usesfalse
 so terrain can determine final sign. Retained275fullrates:256signed(241+/15-),

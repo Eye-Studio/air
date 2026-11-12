@@ -208,3 +208,29 @@ whole-domain resolution.17focusedtests pass including default regression,
 stationary opt-in, preserved value-error contract and signed terrain field from
 unsigned altitude. Independent review found no concrete defect. No GPU/runtime/
 root/normal acceptance or deployment.
+
+## Remaining Reference Turns
+
+Depth-three refinement in the CHANGED pure-reference model evaluates the19
+unsigned front domains:141queries,53signed terminal leaves,27unknown leaves;
+no entire domain becomes uniformly signed.12domains have independently bounded
+positive AND negative subintervals. These witnesses disprove global reference
+monotonicity for those domains; they do not establish field zero crossings.
+The first unresolved example straddles actor texel X143 across two cells,
+although its midpoint has a strictly negative field derivative. This is
+consistent with piecewise bilinear slope changes, not the former.22texel GPU
+uncertainty floor. First opposite witnesses: positive derivative approximately
+[.00126033,.00126128] on[136.25225,136.26863], negative derivative approximately
+[-.00043384,-.00042466] on[136.28501,136.31776].
+
+The diagnostic retains complete bounded refinement and conservative unresolved
+leaves, and the regression test pins counts, sign witnesses and the cell crossing.
+Next is ordered first-root bracketing/source error, not forcing a global sign or
+repeating this depth-three experiment unchanged. These are retained CPU reference
+rays, not current primary-render/image/GPU/FPS acceptance.
+
+Independent review found two reporting gaps, now corrected:141 counts traversal
+queries, with one additional midpoint diagnostic evaluation recorded separately.
+The first opposite-sign witnesses now retain their full input ray/context for
+replay, in addition to both signed subintervals. No false-clear classification
+was identified; unresolved status continues to dominate incomplete coverage.

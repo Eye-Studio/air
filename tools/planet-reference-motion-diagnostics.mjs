@@ -35,33 +35,41 @@ export function diagnosePlanetReferenceMotion(){
   report.fieldFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0,minMargin:null,altitudeFallbacks:{}};
   report.refinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
   report.pointReferenceFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0};
-  function refine(input){
-    const signs=new Set();let unresolved=false;
+  report.pointRefinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
+  function refine(input,owner=referenceModel,target=report.refinement){
+    const signs=new Set(),witnesses={};let unresolved=false;
     function visit(t0,t1,depth){
-      report.refinement.queries++;
-      const r=referenceModel.boundField({...input,t0,t1});
+      target.queries++;
+      const r=owner.boundField({...input,t0,t1});
       if(r.status==='bounded'&&r.derivativeSign!==0){
-        signs.add(r.derivativeSign);report.refinement.terminalSigned++;return;
+        witnesses[r.derivativeSign]??={t0,t1,speed:r.referenceFieldSpeed};
+        signs.add(r.derivativeSign);target.terminalSigned++;return;
       }
       const mid=t0+(t1-t0)/2;
-      if(depth===report.refinement.maxDepth||!(t0<mid&&mid<t1)){
-        if(!report.refinement.firstTerminalUnknown){
+      if(depth===target.maxDepth||!(t0<mid&&mid<t1)){
+        if(!target.firstTerminalUnknown){
           const actor=r.heightMotion?.components?.actor;
-          report.refinement.firstTerminalUnknown={t0,t1,parameterWidth:t1-t0,
+          target.firstTerminalUnknown={t0,t1,parameterWidth:t1-t0,
             fieldSpeed:r.referenceFieldSpeed,actorSpeed:actor?.referenceHeightSpeed,
             x:actor?.coordinateEnvelope?.x,y:actor?.coordinateEnvelope?.y,cells:actor?.cells};
-          const pointResult=referenceModel.boundField({...input,t0:mid,t1:mid});
-          report.refinement.firstTerminalUnknown.midpoint={status:pointResult.status,
+          const pointResult=owner.boundField({...input,t0:mid,t1:mid});
+          target.diagnosticEvaluations=(target.diagnosticEvaluations??0)+1;
+          target.firstTerminalUnknown.midpoint={status:pointResult.status,
             fieldSpeed:pointResult.referenceFieldSpeed,
             actorSpeed:pointResult.heightMotion?.components?.actor?.referenceHeightSpeed};
         }
-        unresolved=true;report.refinement.terminalUnknown++;return;
+        unresolved=true;target.terminalUnknown++;return;
       }
       visit(t0,mid,depth+1);visit(mid,t1,depth+1);
     }
-    report.refinement.domains++;
+    target.domains++;
     visit(input.t0,input.t1,0);
-    report.refinement[unresolved?'unresolved':signs.size===1?'uniformSigned':'mixedSigned']++;
+    if(signs.size===2){
+      target.oppositeSignedWitnesses=(target.oppositeSignedWitnesses??0)+1;
+      target.firstOppositeWitnesses??=witnesses;
+      target.firstOppositeInput??=input;
+    }
+    target[unresolved?'unresolved':signs.size===1?'uniformSigned':'mixedSigned']++;
   }
   for(const input of inputs){
     record(model.bound(input),report);
@@ -74,6 +82,8 @@ export function diagnosePlanetReferenceMotion(){
       const fieldMotion=referenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
       const pointField=pointReferenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
       report.pointReferenceFront[pointField.status]++;
+      if(pointField.status==='bounded'&&pointField.derivativeSign===0)
+        refine({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1},pointReferenceModel,report.pointRefinement);
       if(pointField.status==='bounded')report.pointReferenceFront[pointField.derivativeSign===1?'positive':pointField.derivativeSign===-1?'negative':'signCrossing']++;
       report.fieldFront[fieldMotion.status]++;
       if(fieldMotion.status==='bounded'){
