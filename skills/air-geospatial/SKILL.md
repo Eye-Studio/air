@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point-reference coordinate motion: docs/lod-transversality-2026-11-12.md latest.
+Canonical atan2 DERIVATIVE only, outwardF64 jets, packedframe/signedscales and
+outwardF32 t. No atan2 VALUE replacement; GPU coordinateUNKNOWN staysUNKNOWN.
+54combinedtests incl132actual rotated-frame samples. UnitsTEXELS/PARAMETER;
+footprint/blend/mask/parent/GPUerror/source/root/normal/runtime gates separate.
+
 Source-grid derivative step: docs/lod-transversality-2026-11-12.md latest.
 boundBilinearGridDerivatives queries owned texel corners and bounds opposing
 edge differences in HEIGHT/TEXEL (not metres/metre). Include both cells for both

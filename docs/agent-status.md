@@ -9,13 +9,14 @@ Do not reread chronology or repeat closed experiments without a specific gap.
 
 ## Current LOD Work
 
-CPU-only source-grid derivative bounds added:
-engine/world/bilinear-grid-derivative-envelope.mjs.
-Opposing texel-edge differences, signed HEIGHT/TEXEL, bounded cell budget.
-48 combined tests PASS, including four captured component grids and thin ridge.
-No geographic/world-slope, blending, GPU, normal or root admission.
-Next chain coordinate speed and support/blend/mask derivatives over the SAME
-earliest unresolved domain. No raw caller slope substitution.
+CPU-only source-grid derivatives and point-coordinate reference speeds:
+bilinear-grid-derivative-envelope.mjs gives signed HEIGHT/TEXEL edge bounds;
+point-reference-coordinate-motion.mjs differentiates exact canonical graph,
+TEXELS/PARAMETER, retaining GPU coordinate UNKNOWN separately. No atan2 value
+approximation/guard relaxation.54testsPASS incl132actual rotated-frame samples,
+101orthogonal controls, source-body pin, thin ridge and shared/getter refusal.
+Next compose point rates and support/blend/mask derivatives over SAME domain;
+parent-geography speed, GPU error, source ownership, normals/root gates stillOPEN.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
 sqrt verification. GPU F32 value-error reserve stays unchanged; packed t still

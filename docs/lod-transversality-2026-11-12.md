@@ -260,3 +260,30 @@ Independent review confirmed edge-hull coverage and prompted explicit one-sided
 domain wording. No old height-core/source pins changed; no GPU/runtime/deploy
 activation. Next chain geographic coordinate speed and blend/mask derivatives
 over the same first-hit domain, not raw caller-provided slope constants.
+
+## Point Coordinate Reference Motion
+
+`engine/world/point-reference-coordinate-motion.mjs` differentiates the exact
+canonical pointHeightCoordinate graph using outward F64 value/derivative pairs.
+It retains packed anchor.xyz/anchor.w, arbitrary packed axis vectors and signed
+grid scales. The complete rational correction includes root/denominator motion.
+Angle speed uses (x*y'-y*x')/(x²+y²); no atan2 VALUE approximation is introduced.
+Horizontal and latitude positive-X lower bounds must hold over the whole domain,
+otherwise fallback. Repeated-square nonnegative narrowing is reference-only.
+
+Frame/ray snapshots precede validation; frame backing shared storage is refused.
+The parameter remains outward F32. stablePointAngles:true is explicitly refused
+because its quotient branch is a different reference graph. The existing GPU
+coordinate status/reason is returned separately: a reference derivative may be
+bounded while GPU coordinates remain UNKNOWN at raw-atan2 zero/FTZ domains.
+No old atan2 guard, source function, GPU reserve or runtime default was changed.
+
+54 combined tests PASS. Tests include101 independent orthogonal-frame spherical
+rate samples,132 actual rotated actor/camera-frame samples, getter snapshot,
+shared-buffer and unsupported-domain refusal, unknown-status preservation, and
+the canonical coordinate body SHA4d891cc932670dfb3b16fb77608249fd586c8bbda06323618f89c306bb6c62b5.
+This gives TEXELS/PARAMETER speeds, not metres/metre or a coordinate footprint.
+No source-generation authentication, blend/mask speed, geographic parent rate,
+first root, normal, GPU or runtime/FPS admission is inferred. No deployment.
+Next compose point grid derivatives with these speeds and support/blend/mask
+derivatives while preserving the separate coordinate/error/source contracts.
