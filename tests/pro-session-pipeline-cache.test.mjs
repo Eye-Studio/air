@@ -30,9 +30,9 @@ function fixture(allPasses = false) {
     createShaderModule() { modules++; return { getCompilationInfo: async () => ({ messages: [] }) }; },
     async createComputePipelineAsync(descriptor) { calls.push(descriptor); return { descriptor }; } };
   const cache = window.EngineWebGPUPipelineCache.create();
-  const create = pipelineCache => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device,
+  const create = (pipelineCache,extra={}) => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device,
     { maxSpheres: 32, sceneBuffers: {}, sceneTextures: {}, primaryTransmission: allPasses,
-      primaryWater: false, worldGeometry: false, pipelineCache });
+      primaryWater: false, worldGeometry: false, pipelineCache,...extra });
   return { cache, create, device, calls, get modules() { return modules; } };
 }
 
@@ -63,4 +63,22 @@ test('cached explicit layouts equal actual uncached Pro layouts including dynami
   assert.equal(transport.entries[1].buffer.minBindingSize, 16);
   assert.ok(cached.some(groups => groups[2]?.entries[0].buffer.type === 'read-only-storage'));
   assert.equal(cached.length, 10, 'all core, reflection, atmosphere and transport leaf layouts execute');
+});
+
+test('new Pro scene can retain pending pipeline while aborted scene cannot publish it',async()=>{
+  const f=fixture(),controller=new AbortController();let release,entered;
+  const enteredPromise=new Promise(resolve=>{entered=resolve;});
+  const gate=new Promise(resolve=>{release=resolve;});
+  f.device.createShaderModule=()=>({getCompilationInfo:()=>{entered();return gate;}});
+  const old=f.create(f.cache,{signal:controller.signal});
+  const rejected=assert.rejects(old,/old scene closed/);
+  await enteredPromise;
+  const next=f.create(f.cache);
+  while(f.cache.snapshot(f.device).pendingHits<1)await new Promise(resolve=>setImmediate(resolve));
+  controller.abort(Error('old scene closed'));release({messages:[]});
+  const current=await next;await rejected;
+  assert.equal(f.calls.length,4,'shared first pipeline plus three remaining passes, no duplicate build');
+  assert.equal(f.cache.snapshot(f.device).rejectedBuilds,0);
+  assert.equal(current.pipelines.trace.descriptor.compute.entryPoint,'main');
+  await current.stopCompilation();
 });

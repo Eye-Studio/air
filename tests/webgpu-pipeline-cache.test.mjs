@@ -99,6 +99,64 @@ test('scene retirement during module validation cannot admit a new GPU pipeline'
  assert.equal(d.calls.pipelines,1);
 });
 
+test('a live pending consumer survives retirement of the first scene owner',async()=>{
+ const c=cache(),d=device();let finish,entered;
+ const validation=new Promise(resolve=>{finish=resolve;});
+ const ready=new Promise(resolve=>{entered=resolve;});
+ d.createShaderModule=()=>{d.calls.modules++;return{getCompilationInfo:()=>{entered();return validation;}};};
+ let firstOpen=true;
+ const first=c.getCompute(d,request('shared',{assertOpen(){if(!firstOpen)throw Error('first closed');}}));
+ await ready;firstOpen=false;
+ const second=c.getCompute(d,request('shared',{assertOpen(){}}));
+ assert.equal(first,second);finish({messages:[]});
+ const pipeline=await second;
+ assert.equal(await c.getCompute(d,request('shared')),pipeline);
+ assert.equal(d.calls.modules,1);assert.equal(d.calls.pipelines,1);
+ assert.equal(c.snapshot(d).rejectedBuilds,0);
+});
+
+test('all closed shared consumers still stop before expensive pipeline creation',async()=>{
+ const c=cache(),d=device();let finish,entered;
+ const ready=new Promise(resolve=>{entered=resolve;});
+ d.createShaderModule=()=>({getCompilationInfo:()=>{entered();return new Promise(resolve=>{finish=resolve;});}});
+ let open=true;
+ const guard=()=>{if(!open)throw Error('all closed');};
+ const first=c.getCompute(d,request('shared',{assertOpen:guard}));
+ await ready;const second=c.getCompute(d,request('shared',{assertOpen:()=>guard()}));
+ assert.equal(first,second);open=false;finish({messages:[]});
+ await assert.rejects(first,/all closed/);
+ assert.equal(d.calls.pipelines,0);assert.equal(c.snapshot(d).entries,0);
+});
+
+test('an unconditional pending consumer keeps an immutable pipeline request alive',async()=>{
+ const c=cache(),d=device();
+ const first=c.getCompute(d,request('shared',{assertOpen(){throw Error('closed');}}));
+ const second=c.getCompute(d,request('shared'));
+ assert.equal(first,second);await second;assert.equal(d.calls.pipelines,1);
+});
+
+test('invalid or asynchronous guards never count as a live consumer',async()=>{
+ const c=cache(),d=device();
+ assert.throws(()=>c.getCompute(d,request('bad',{assertOpen:true})),/Synchronous/);
+ await assert.rejects(c.getCompute(d,request('async',{assertOpen:async()=>{throw Error('async closed');}})),/Synchronous/);
+ assert.equal(d.calls.modules,0);assert.equal(d.calls.pipelines,0);
+});
+
+test('a consumer cannot bypass device retirement from inside its assertion',async()=>{
+ const c=cache(),d=device();
+ await assert.rejects(c.getCompute(d,request('retiring',{assertOpen(){c.retire(d);}})),/retired/);
+ assert.equal(d.calls.modules,0);assert.equal(d.calls.pipelines,0);
+});
+
+test('cancellation during uninterruptible pipeline creation retains reusable result',async()=>{
+ const c=cache(),d=device(),held=d.hold();let open=true;
+ const pending=c.getCompute(d,request('shared',{assertOpen(){if(!open)throw Error('closed');}}));
+ while(!held.resolve)await new Promise(resolve=>setImmediate(resolve));
+ open=false;held.resolve();const pipeline=await pending;
+ assert.equal(await c.getCompute(d,request('shared')),pipeline);
+ assert.equal(d.calls.pipelines,1);
+});
+
 test('diagnostics are frozen value snapshots and do not acquire or compile a device',async()=>{
  const c=cache(),d=device(),empty=c.snapshot(d);
  assert.equal(Object.isFrozen(empty),true);assert.equal(empty.activeBuilds,0);
