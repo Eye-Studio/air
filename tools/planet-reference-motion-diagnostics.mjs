@@ -46,6 +46,14 @@ export function diagnosePlanetReferenceMotion(){
         report.fieldFront[fieldMotion.derivativeSign===1?'positive':fieldMotion.derivativeSign===-1?'negative':'signCrossing']++;
         if(fieldMotion.derivativeSign!==0)report.fieldFront.minMargin=report.fieldFront.minMargin===null
           ?fieldMotion.absDerivativeLower:Math.min(report.fieldFront.minMargin,fieldMotion.absDerivativeLower);
+        if(fieldMotion.derivativeSign===0&&!report.fieldFront.firstSignCrossing){
+          const h=fieldMotion.heightMotion;
+          report.fieldFront.firstSignCrossing={altitude:fieldMotion.altitudeMotion.altitudeDerivative,
+            height:h.referenceHeightSpeed,identity:h.referenceIdentity,
+            components:Object.fromEntries(Object.entries(h.components).map(([name,c])=>[name,{
+              height:c.referenceHeightSpeed,weight:c.referenceWeight,weightSpeed:c.referenceWeightSpeed,
+              mask:c.referenceMask,maskSpeed:c.referenceMaskSpeed}]))};
+        }
       }else if(fieldMotion.altitudeMotion?.kind==='fallback'){
         const reason=fieldMotion.altitudeMotion.reason;
         report.fieldFront.altitudeFallbacks[reason]=(report.fieldFront.altitudeFallbacks[reason]??0)+1;

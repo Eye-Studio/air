@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Directional subcell reference rates: bilinear-grid-directional-motion.mjs,
+used by point-sample-reference-motion. Uses actual fractional coordinate ranges
+per cell, signed velocity intervals and shared cross coefficient before hulling.
+Retained signed field domains1->202 (199positive/3negative),71stillcrosszero.
+Periodic/clamped extension and budgets unchanged; no GPU/root/FPS admission.
+
 Full reference field rate: relief-field-reference-motion.mjs +owned boundField.
 Subtract terrain rate from canonical altitude rate on identical parameter domain.
 Retained275fronts:273bounded/2altitudesignrefusals;1negative and272sign-crossing.

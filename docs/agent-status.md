@@ -9,43 +9,21 @@ Do not reread chronology or repeat closed experiments without a specific gap.
 
 ## Current LOD Work
 
-CPU-only grid/coordinate/point-sample and actor-mask reference rates are chained.
-bilinear-grid-derivative-envelope gives HEIGHT/TEXEL, point-reference-coordinate-
-motion gives TEXELS/PARAMETER. point-sample-reference-motion adds height rate
-and smooth-edge-weight-reference/product-rule blend rate. Strictsupport/GPU
-UNKNOWN/budget refusal retained. v4 actor-mask rate uses nonexpansive distance
-and shared smoothstep, avoiding zero-distance division. GPUweight/mask.max>1
-never clipped while REAL reference stays[0,1].66testsPASS incl1010mask controls,
-actual actor/camera snapshots and source pins. Parent angular/raw-row reference
-rates now have four analytic/domain tests; shared jet extraction preserves all
-18 existing point tests (22 combined PASS). GPU uncertainty remains separate.
-Parent primary sample rates now chain coarse/fine slopes and changing blend
-weights, including height-contrast term.26 focused tests PASS; independent
-actual-code review by Popper found no concrete defect. No secondary-detail admission.
-Composed v4 height algebra now chains all product derivatives and preserves
-original parent in camera correction.29 focused tests PASS. Generic API marks
-sourceAuthenticated:false; equal domains do NOT authenticate ray/generation.
-Owned CPU v4 packet wrapper now snapshots grids/frames/moat and common ray;
-captured packet mutation tests pass. GPU upload authentication remains false.
-No bounded whole-field/runtime claim from component UNKNOWN results.
-Retained diagnostic: whole276 rays only2 bounded; front275 domains also2.
-Actor/camera/mask bound all275 fronts; parent fixedX alone rejects273 (not Z/Y).
-First front X=[-2.814e-10,1.266e-8], Y/Z strictlypositive. Diagnostics preserve
-frozen normalized bounds/failed axes without changing admission. Do NOT relax raw atan2/FTZ guards. Need parent angular domain
-analysis before more generic composition helpers. Reproduce:
+CPU-only v4 height/field reference chain owns packet grids/frames/moat/common ray.
+Parent reference-only mode uses outward atan series (15terms, remainder|q|^31/31,
+|q|<=.5). GPU parent fixedX zero-crossing still rejects273/275fronts; no relaxed
+atan2/FTZ guards. Explicit referenceParentCoordinates mode bounds275/275heights.
+Point directional rates now use actual subcell fractions, not whole-cell slope
+unions. This improves signed full-field fronts1->202 (199positive/3negative),
+71signcross;273derivativebounds/2altitudesignUNKNOWN remain. Independent review
+found no defect. Exactreal opaqueactor identity does not authorize WGSL elision.
+GPU samples/weight>1/UNKNOWN remain separate; sourceAuthenticated and GPUupload
+authentication/runtime flags remain false. Source errors, first-root and normal
+gates OPEN. No actual browserFPS/production activation. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
-Separate real parent coordinates now bound275/275fronts via outward atan series
-(15terms/remainder |q|^31/31, |q|<=.5), no host transcendental estimate.
-GPU parent remains2bounded/273unknown. Explicit referenceOnly sampler now uses
-real coordinates/F64 fine geometry; owned wrapper opt-in referenceParentCoordinates.
-Retained referenceFront275/275bounded vs default2/275 unchanged; separately
-reported GPU sample can remainUNKNOWN.17focusedtestsPASS. No runtime admission.
-Owned boundField now combines altitude-height rates on same snapshotted ray.
-Retained275fronts:273 derivativebounds/2altitudesignUNKNOWN, but only1negative
-margin and272signcross. Exactreal actor identity does NOT improve sign count.
-Do not treat bounded derivative as transversality/root/FPS acceptance.
-Next derivative-width attribution/error, GPU-generation binding and
-source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
+Details: docs/parent-reference-motion-2026-11-12.md.
+Next attribute71remaining domains and source-to-reference error, then first-root/
+normal/GPU-generation gates. Not another generic derivative helper.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
 sqrt verification. GPU F32 value-error reserve stays unchanged; packed t still

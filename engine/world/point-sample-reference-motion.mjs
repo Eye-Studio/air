@@ -1,8 +1,8 @@
 import * as f from './f64-reference-interval.mjs';
 import {boundPointReferenceCoordinateMotion} from './point-reference-coordinate-motion.mjs';
 import {boundPointGridValues} from './point-grid-value-envelope.mjs';
-import {boundBilinearGridDerivatives} from './bilinear-grid-derivative-envelope.mjs';
 import {boundSmoothEdgeWeightReference} from './smooth-edge-weight-reference.mjs';
+import {boundBilinearGridDirectionalMotion} from './bilinear-grid-directional-motion.mjs';
 const zero=f.interval(0,0),one=f.interval(1,1);
 const flags={gpuCertified:false,runtimeAdmitted:false};
 const unknown=reason=>Object.freeze({status:'unknown',reason,...flags});
@@ -26,8 +26,8 @@ export function boundPointSampleReferenceMotion({grid,maxCells=64,...ray}={}){
         referenceHeightSpeed:zero,referenceWeightSpeed:zero,gpuSample:sample,parameterDomain:motion.parameterDomain,...flags,
         scope:'Entirely outside canonical point support; not composed field or GPU certificate'});
     if(x.min<0||x.max>lastX||y.min<0||y.max>lastY)return unknown('Raw point support crossing');
-    const derivatives=boundBilinearGridDerivatives({grid,texels:coordinates.texels,maxCells});
-    if(derivatives.status!=='bounded')return unknown(derivatives.reason);
+    const directional=boundBilinearGridDirectionalMotion({grid,x,y,xSpeed:motion.xSpeed,ySpeed:motion.ySpeed,maxCells});
+    if(directional.status!=='bounded')return unknown(directional.reason);
     const raw=grid.query(coordinates.texels);
     const wx=boundSmoothEdgeWeightReference({coordinate:x,speed:motion.xSpeed,last:lastX,blend:shape.blendCells});
     const wy=boundSmoothEdgeWeightReference({coordinate:y,speed:motion.ySpeed,last:lastY,blend:shape.blendCells});
@@ -35,9 +35,9 @@ export function boundPointSampleReferenceMotion({grid,maxCells=64,...ray}={}){
     const isOne=v=>v.min===1&&v.max===1,isZero=v=>v.min===0&&v.max===0;
     const weight=isOne(wx.value)&&isOne(wy.value)?one:f.interval(Math.max(0,product.min),Math.min(1,product.max));
     return Object.freeze({status:'bounded',referenceHeight:f.interval(raw.min,raw.max),referenceWeight:weight,
-      referenceHeightSpeed:f.add(f.mul(derivatives.dx,motion.xSpeed),f.mul(derivatives.dy,motion.ySpeed)),
+      referenceHeightSpeed:directional.speed,
       referenceWeightSpeed:isZero(wx.speed)&&isZero(wy.speed)?zero:f.add(f.mul(wx.speed,wy.value),f.mul(wx.value,wy.speed)),
-      gpuSample:sample,parameterDomain:motion.parameterDomain,cells:derivatives.cells,...flags,
+      gpuSample:sample,parameterDomain:motion.parameterDomain,cells:directional.cells,...flags,
       scope:'Piecewise bilinear height and smooth weight reference rates; not parent/mask/composed-field, source ownership or GPU certificate'});
   }catch(error){if(!(error instanceof RangeError))throw error;return unknown(error.message);}
 }

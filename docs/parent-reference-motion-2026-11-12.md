@@ -146,3 +146,21 @@ parent interval dependency when actor weight is exactly one and mask exactly
 zero, both with zero rate. It does NOT improve this cohort's sign count. All
 component inputs remain validated; this is not rounded-WGSL elision. Next work
 must attribute remaining derivative width rather than claiming transversality.
+
+## Directional Subcell Improvement
+
+The first unsigned field domain had altitude rate approximately-3.41e-6,
+but actor slope rate [-.0044589,.0074842], with exact opaque weights and zero
+mask. `bilinear-grid-directional-motion.mjs` now restricts each cell's fractional
+coordinates to the actual footprint and evaluates both partials with the shared
+cross coefficient before summing directional rates and hulling cells. Existing
+grid admission and cell budgets remain authoritative. Periodic indices stay
+unwrapped; corner queries retain clamped exterior extension.
+
+Point reference sampling uses this bound instead of whole-cell independent slope
+unions. Retained field results:273bounded/2altitudefallback unchanged, signed
+domains improve1->202 (199positive,3negative),71stillcrosszero. Minimum reported
+signed margin approximately0.0001063676. Tests pin new counts and independently
+exercise subcells, four-cell signed velocity ranges, budget refusals, periodic
+seams and clamped exterior. Popper actual-code review found no concrete defect.
+This is CPU reference arithmetic, not GPU/root/normal/runtime/FPS admission.
