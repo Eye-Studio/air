@@ -57,8 +57,10 @@ test('published manual source links and explicitly named controls exist', async 
   const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
   const weather = await readFile(new URL('../engine/water/weather-controls.js', import.meta.url), 'utf8');
   const document = new JSDOM(html).window.document;
+  const missing = [];
   for (const [, id] of markdown.matchAll(/`#([A-Za-z][A-Za-z0-9]*)`/g))
-    assert.ok(document.getElementById(id) || weather.includes(`id: '${id}'`), `Unknown documented control ${id}`);
+    if (!document.getElementById(id) && !weather.includes(`id: '${id}'`)) missing.push(id);
+  assert.deepEqual(missing, [], 'Unknown documented controls');
   const result = await renderPublicDocs(markdown, { root, revision: 'test' });
   assert.equal(result.sections.length, 12);
   assert.ok(result.sources.length >= 15);

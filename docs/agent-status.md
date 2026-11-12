@@ -8,10 +8,18 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Public manual MAIN91f0505e7, Deploy43331675202 LIVE; docs/public-manual-release-2026-11-13.md.
+12sections/21source links, selected12testsPASS. Cursorair_docs realdraft+report,
+timed_out191.731s/oneallowedfile/no violations; reviewed/corrected, no paidretry.
+CI/linkvalidationPASS, frontendbuilding. Rootdist untouched; verify /docs exact
+bytes with selectedtools/verify-public-docs.mjs after terminal deploy.
+
 NEW OFF plane-support08f61c88c: aerial-plane-support-2026-11-13.md.
 Raw2m neighbor-depth gate replaced by tangentplane residual2m+relative1% guard;
 normal/ring/fallback unchanged. Independent generated-emulator9PASS, actualRGB
-Naga16modulesPASS. NewHDR/finalimage/cost stillOPEN; NO GPUrun. Primarysky is
+Naga16modulesPASS. Combinedowner29372terminal0/491.211s,12newHDR/displayPASS,
+costREJECTED204->188ms: aerial-plane-cost-result-2026-11-13.md. No rerun/release.
+No ownedGPUjob. Primarysky is
 Direct-owned, NOT aerialresolve; prior sky-only cost speculation is withdrawn.
 
 RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
@@ -45,29 +53,9 @@ No unchangedretry/deploy; hardwarecauseunknown, sparse!=zero, never sum medians.
 
 ## Numeric Foundations (Inactive)
 
-docs/parent-reference-motion-2026-11-12.md: owned CPU v4 packet/ray snapshots,
-outward F64 angles/rates/values, directional bilinear subcells and continuous
-weighted support corrections. Raw height jumps have no derivative certificate.
-GPU UNKNOWN/weights>1 remain separate; real identities are not WGSL elision.
-Real reference ordered clipped273source raysclear; first-root/normals unproven.
-
-docs/parent-longitude-policy-2026-11-12.md: explicit OFF point+parent finite-angle
-source policy; full mixing preserved. Source operation model covers273CLIPPED
-retained rays with13363traversalqueries,max53of128;6804leafverificationqueries
-separate. Original unbounded Sun requests/clipping/GPU traversal not established.
-Historical parent SHA unchanged; default source replays all captured contexts.
-
-docs/parent-longitude-scalar-gpu-2026-11-12.md: RTX scalar probe actual12305finite,
-9575widebound/2730UNKNOWN;48anglesPASS,0errors8buffersfreed. APIprepare187.98ms
-was NOT full consumer cost. CAS5ef07306.../541441B. No unchanged scalar retry.
-Singleton followup encloses2730remaining samples; all12305pairedrealreference,
-maxdistanceupper.0159833843m. Sample maximum is NOT a uniform error/root budget.
-
-docs/lod-transversality-2026-11-12.md: outward F64 exact-dyadic sqrt reference;
-GPU F32/FTZ value-error reserve unchanged, parameter stilloutwardF32. Frozenold/
-newreferencecoverage1818->1900;firstfront16->272/273. No root/FPS admission.
-classifyEnvelopeRay default matches276historicalcases; opt-in first-unresolved
-keeps positive prefix and explicit unknown/unvisited suffix. Not earliestroot.
+Historical numeric details remain in the named2026-11-12 reference-motion,
+parent-longitude-policy/scalar-GPU and lod-transversality docs. All remainOFF;
+sample bounds are not continuous first-root/visibility/FPS certification.
 
 Recovered LODb7bc5d827 is NOTmain: docs/terrain-lod-recovery-2026-11-12.md.
 LimbnormalP95=10.60775deg>5FAIL,24canonicalexhaustion/20othermaskdiff unresolved.
@@ -103,7 +91,7 @@ observation; no DEBUGport, reobserve every UI action. Other tabs untouched.
 Quartercandidate9516f7a29 REJECTED: aerial-mixed-quarter-result-2026-11-13.md.
 Owner22916terminal0/482.202s,12displayPASS,allhorizonactive. Sun0horizon204->185ms;
 producer40ms/resolve103ms, fallbackclass costunproven. Othermixed gains<5%,tailsFAIL.
-No thresholdfishing/unchangedretry/release. No owned live GPU/build; reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
+No thresholdfishing/unchangedretry/release. No liveGPUowner; reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
 Cursor breaker CLOSED after paid empty timeouts; no automatic paid retry without
 recovery. Inspect air-agents list before workers. Preserve mobile355e83811 in
 research ancestry; not selectedmain. No unrelated tab input, Defender/TDR/

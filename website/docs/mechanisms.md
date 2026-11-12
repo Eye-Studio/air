@@ -20,10 +20,9 @@
 Назначение: выбрать прямой ray-solver или прогрессивный path tracing и опциональную косвенную схему.
 
 - `#renderSolver`: `ray` | `path`.
-- `#indirectTechnique`: `exact` (Standard) | `reconstructed` (Spatial GI, experimental).
-- Статус: `#indirectTechniqueStatus`. Подсказка UI: spatial GI только при path tracing и только для подходящих «clear/dry Earth» видов; иначе остаётся standard, сцена продолжает работать на время подготовки.
+- Spatial GI (`indirectTechnique`, `reconstructed`) — отдельный исследовательский вариант, не настройка текущей публичной сборки. Его интерфейс нельзя искать в опубликованном меню.
 
-Поток: solver пишется в пакет кадра из app.js → RHI выбирает проходы. `reconstructed` — экспериментальный путь, не общий GI для всех сцен. Compare: `#compareLeftSolver` / `#compareRightSolver` (`inherit` | `ray` | `path`).
+Поток: solver пишется в пакет кадра из app.js → RHI выбирает проходы. Исследовательская реконструкция косвенного света не является общим GI для всех сцен. Compare: `#compareLeftSolver` / `#compareRightSolver` (`inherit` | `ray` | `path`).
 
 Лимиты: path tracing не означает завершённый color bleeding; spatial GI не универсален. Аппаратное ускорение RT / DXR здесь не документируется.
 
