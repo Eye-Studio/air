@@ -1,5 +1,20 @@
 # Exact Scalar Query Stage (OFF)
 
+Validator-only negative GPU controls now pass:15finite/corrupt/stale/nonfinite/
+overdispatch cases,13564terminal0/710ms,30buffersfreed/noerrors. See
+docs/atmosphere-scalar-validation-gpu-2026-11-12.md. This is not intersection
+positive-hit acceptance or consumer validation. Finite-result guard was added
+after the full-frame comparison; do not relabel that old shader artifact.
+
+New OFF tools/helpers/atmosphere-fixed-slot-stages.mjs builds gather/query/resolve
+candidate with deterministic tileLocalPixel*12+ordinal slots. No extra map/binding.
+Producer omits only retained Sun evaluations; view clipping remains canonical.
+Consumer matches raw6raywords, pixel/sample/ordinal,epoch/readiness/magic and finite
+value; every uncertain/missing slot calls canonical evaluation and counts fallback
+in typed headerword12. Request-grid capacity admitted before indexing. Query scans
+capacity (holes!), validates tile/pixel/ordinal and rejects stale next-tile rows.
+Only source tests so far; no GPU compile/dispatch/HDR/cost or runtime activation.
+
 ## Actual Full-Frame Comparison
 
 22340 terminal0/332.269s, RTX3060Ti/D3D12,512x320mono horizon.640tiles,

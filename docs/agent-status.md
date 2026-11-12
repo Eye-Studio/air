@@ -3,6 +3,9 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
+Validatornegative13564terminal0/710ms:15variants/noerrors/30freed;rawtracked.
+NewOFFfixed-slot gather/query/resolve factory source-tested,NOTGPUcompiled yet.
+No mapbinding;capacityscan+tile/epoch/ordinal guards, exactraymatch or fallback.
 Scalar fullcompare22340 TERMINAL0/332.269s:174572queries/0errors,HDRBYTEEXACT.
 Tile312 retains300rawmisses allbitmatch/typedready. Evidence+offline test tracked.
 NOpositivehit/negativecontrols/consumer/speed acceptance. No liveGPUjobs.

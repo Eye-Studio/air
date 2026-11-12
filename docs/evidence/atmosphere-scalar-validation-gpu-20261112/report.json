@@ -1,0 +1,106 @@
+{
+  "passed": true,
+  "scope": "OFF scalar validator only; no scene queries, consumer, HDR or runtime acceptance",
+  "sourceSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5",
+  "cases": [
+    {
+      "name": "negative-hit",
+      "expected": 0,
+      "actual": 0,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "positive-hit",
+      "expected": 0,
+      "actual": 0,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "zero",
+      "expected": 0,
+      "actual": 0,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "negative-zero",
+      "expected": 0,
+      "actual": 0,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "wrong-result",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "stale-record",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "stale-query",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "missing-original-ready",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "missing-query-ready",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "zero-header-epoch",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "nan-ready",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "positive-infinity-ready",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "negative-infinity-ready",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "inactive-x",
+      "expected": 0,
+      "actual": 0,
+      "unchangedOtherBytes": true
+    },
+    {
+      "name": "count-clamped-to-capacity",
+      "expected": 1,
+      "actual": 1,
+      "unchangedOtherBytes": true
+    }
+  ],
+  "errors": [],
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "architecture": "ampere",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "pipelineWallMs": 56.83269999999999,
+  "resourcesDestroyed": 30
+}

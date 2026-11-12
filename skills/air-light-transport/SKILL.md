@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF fixed-slot consumer candidate: tools/helpers/atmosphere-fixed-slot-stages.mjs,
+source tests ONLY. Query capacityscan (holes), rawray/epoch/pixel/sample/ordinal
+match or canonicalfallback. Headerword12 nowatomicfallback count, notreserved0.
+Gatheroutput mustbethrowaway; resolve reads originalfxTemp. Reusing same tile
+requires newepoch/clear; epochbinds immutable scenegraph. See scalarstage doc.
+
 OFF exact scalar query stage: docs/atmosphere-scalar-query-stage-2026-11-12.md.
 Original intersectGravityBody closure kept verbatim,64lanequery kernel removes
 atmosphere integration. RTXpipelinecompile only/NOdispatch.64Brecord rawresult56,
