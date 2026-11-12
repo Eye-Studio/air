@@ -10,6 +10,7 @@ import {checkReliefSplit, checkReliefSplitChannels} from './relief-split-check.m
 import {decodeReliefSplitTimestamps} from './relief-split-profile.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {compactIntervalEnclose} from './compact-interval-enclose.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 function needsRefinement(bytes, at) {
@@ -49,18 +50,20 @@ async function run(dawn, out) {
   const fixture = reliefFieldGpuFixture(field, JSON.parse(ref('contexts.json')));
   const canonical = source('budget-candidate-atmosphere.wgsl').toString(), selector = await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8');
   const families = {cover: reliefSplitSources(canonical, selector, {envelopeCover: true}), exact: reliefSplitSources(canonical, selector, {refineCover: true})};
+  const compactEnclose = process.env.AIR_RELIEF_COMPACT_ENCLOSE === '1';
+  if (compactEnclose) for (const stages of Object.values(families)) for (const key of Object.keys(stages)) stages[key] = compactIntervalEnclose(stages[key]);
   const selected = fixture.rows.findIndex((_, i) => needsRefinement(coarseReference, i * 240) && coarseReference.readUInt32LE(i * 240 + 64) > 0);
   const skipped = fixture.rows.findIndex((_, i) => !needsRefinement(coarseReference, i * 240));
   assert.ok(selected >= 0 && skipped >= 0 && selected !== skipped);
   const poisonCode = `@group(0) @binding(0) var<storage,read_write> work:array<u32>;
 @compute @workgroup_size(1) fn poison(){work[${selected * 24}u]=bitcast<u32>(777.0);work[${selected * 24 + 1}u]=bitcast<u32>(888.0);work[${skipped * 24}u]=bitcast<u32>(777.0);work[${skipped * 24 + 1}u]=bitcast<u32>(888.0);}`;
-  const report = {passed: false, errors: [], pipelines: {}, samples: [], resourcesDestroyed: 0,
+  const report = {passed: false, compactEnclose, errors: [], pipelines: {}, samples: [], resourcesDestroyed: 0,
     inputs: {field: sha(field), uniform: sha(uniform), cases: sha(fixture.input), hierarchy: sha(fixture.packet), coarseReference: sha(coarseReference), exactReference: sha(reference)},
     scope: 'OFF cover/exact field component; ten ordered passes plus immutable GPU snapshot copy. No continuous-ray, canonical-graph, RHI, FPS or startup acceptance.'};
   for (const [family, stages] of Object.entries(families)) for (const [key, code] of Object.entries(stages)) await save(family + '-' + key + '.wgsl', code);
   await save('poison.wgsl', poisonCode); await save('input.bin', fixture.input);
   const snapshots = {};
-  for (const name of ['tools/relief-cover-refine-gpu.mjs', 'tools/relief-split-source.mjs', 'shaders/webgpu/relief-query-stages.mjs', 'shaders/webgpu/height-envelope-cover.mjs', 'tools/relief-field-gpu-probe.mjs']) snapshots[name] = (await readFile(new URL('../' + name, import.meta.url))).toString();
+  for (const name of ['tools/relief-cover-refine-gpu.mjs', 'tools/compact-interval-enclose.mjs', 'tools/relief-split-source.mjs', 'shaders/webgpu/relief-query-stages.mjs', 'shaders/webgpu/height-envelope-cover.mjs', 'tools/relief-field-gpu-probe.mjs']) snapshots[name] = (await readFile(new URL('../' + name, import.meta.url))).toString();
   await save('sources.json', snapshots);
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {

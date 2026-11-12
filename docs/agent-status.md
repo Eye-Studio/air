@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Compact enclosure child22652terminal0/33.396s, all5x2461rows byte-exact.
+GPU1.57..2.16ms; compile31.876s, NOTpaired/FPS/startup acceptance. OFF.
+docs/interval-enclose-cost-2026-11-12.md; raw204852B/93f35882;7tests pass.
+Dependencyguard strengthened offline after capture; actualWGSL unchanged.
+
 Cover/refine child25852terminal0/42.121s:819exact/1642skip,2461rows all5batches.
 Poison control passed/13resources freed. Total8.26..17.43ms; compile~40.3s.
 OFF/noFPS/startup acceptance; docs/relief-cover-refine-2026-11-12.md.

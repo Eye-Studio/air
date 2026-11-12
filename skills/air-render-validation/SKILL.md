@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+OFF interval simplification: docs/interval-enclose-cost-2026-11-12.md.
+Syntactic callsite counts are NOT compiler IR. Actual5x2461results unchanged,
+1.57..2.16ms/31.876s preparation in sequential run, NOTpaired gain/FPS.
+Proof dependency bodies pinned comment-safely; no canonical activation.
+
 Cover-first/exact refinement QA: docs/relief-cover-refine-2026-11-12.md.
 Five actual2461-row batches verify819refined/1642untouched and poison control.
 Raw20timestamps include10passes+snapshot gap:8.26..17.43ms, not pairedFPS.
