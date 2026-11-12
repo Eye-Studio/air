@@ -8,11 +8,11 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
-Public manual MAIN91f0505e7, Deploy43331675202 LIVE; docs/public-manual-release-2026-11-13.md.
+Public manual MAIN91f0505e7, Deploy43331675202SUCCESS; docs/public-manual-release-2026-11-13.md.
 12sections/21source links, selected12testsPASS. Cursorair_docs realdraft+report,
 timed_out191.731s/oneallowedfile/no violations; reviewed/corrected, no paidretry.
-CI/linkvalidationPASS, frontendbuilding. Rootdist untouched; verify /docs exact
-bytes with selectedtools/verify-public-docs.mjs after terminal deploy.
+CI/linkvalidation/buildPASS, /docs HTML/CSS/manifest exactHTTPSverified with
+selectedtools/verify-public-docs.mjs. Rootdist untouched; no repeatdelivery.
 
 NEW OFF plane-support08f61c88c: aerial-plane-support-2026-11-13.md.
 Raw2m neighbor-depth gate replaced by tangentplane residual2m+relative1% guard;

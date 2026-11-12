@@ -11,6 +11,11 @@ build publishes `/docs/`. Explain actual controls, methods/data flow, costs,
 dependencies, source links and limits. Keep research separate from shipped code;
 never publish internal logs/credentials. Coordinator verifies and publishes.
 One bounded docs assignment per milestone, not per keystroke; no paid retries.
+Publicmanual91f0505e7/deploy43331675202SUCCESS/exactHTTPSverified:
+../../docs/public-manual-release-2026-11-13.md. New user-requested air_docs job
+produced one scoped draft+report but timed_out191.731s; reviewed/finished by
+coordinator. This is useful output, not a clean completed job or recovery of all
+Cursor roles. Future user-authorized docs batches stay bounded; no auto retries.
 
 Keep docs/agent-status.md a short current handoff (roughly100lines maximum),
 not a growing chronological log. Update the current block; archive older text
