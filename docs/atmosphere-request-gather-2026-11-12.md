@@ -8,6 +8,9 @@ as independent untiled capture. Entire RGBA16F HDR byte-exact (163840pixels,
 absolute max0). Request storage262176B, not a per-pixel full-frame queue.
 These are accounting/image gates, NOT timing or a speed improvement: original
 scalar visibility still runs.640passes are not a shipping scheduler.
+First tile has0queries, so its saved record buffer is EMPTY. This capture does
+not qualify tiled request-record identity at all; only header counts/rectangles
+and HDR are nonvacuously checked. Select an active tile for future record capture.
 
 Raw evidence docs/evidence/atmosphere-tiled-full-frame-20261112:640raw32Bheaders,
 both HDR buffers, shader/source, first-tile records, reports and process receipt.
