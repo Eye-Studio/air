@@ -9,6 +9,9 @@ Optional passive clock/frame correlation: docs/frame-clock-correlation-2026-11-1
 AIR_ROCKET_PAIR_CLOCKS records bounded one-ownedchild/cohort with host intervals;
 default drawloop unchanged. Marked diagnostics explicitly rejected for performance
 qualification.21tests+realidlehostcontrol pass, NOT renderedFPS/causal evidence.
+Targeted render diagnostic now retained:267018B/d1df7f87,24closedobservers,
+270/960frames sampled,1860..1905MHz.11offlinechecks pass; NOT spikecausality
+or qualification. Raw/coverage contract is in the same document.
 
 Local HTTPS recovery: docs/localhost-https-recovery-2026-11-12.md. ExistingChrome
 showed localhost refusal whileLAN worked; temporaryTLS-transparentloopbackrelay

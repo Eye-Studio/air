@@ -38,10 +38,28 @@ Use the same atmosphere-only source selection, immutable inputs and ABBAAB
 cohorts. No thresholds/candidate/defaults change based on the diagnostic result.
 Do not infer historical clock behavior or causality from newly recorded data.
 
-The targeted run is live session99983,parent11696/child13688; output
-`.air-agents/point-pair-clock-diagnostic-20261112`. Poll the same owner before
-starting further GPU work. It is explicitly ineligible for ordinary acceptance.
+The targeted run terminated0 child13688 after397.855s; output
+`.air-agents/point-pair-clock-diagnostic-20261112`. No live GPU job remains.
+It is explicitly ineligible for ordinary acceptance.
 Pure `frame-clock-summary.mjs` correlates only raw samples actually inside host
 frame intervals; no interpolation and no invented values for unsampled frames.
 Unknown metrics remain null, malformed samples fail explicitly. Raw records and
 observer truncation/status are retained; correlation alone is not causation.
+
+## Retained Diagnostic Result
+
+All24observers closed; all960host frame intervals recorded, but only270contain
+a clock sample. No interpolation fills the690unknown frames. Sampled short
+Sun10/sky and Sun0/ground cohorts report1905MHz; Sun-5/horizon reports1890MHz;
+heavy Sun0/horizon spans1860..1905MHz. No parse errors. This does NOT explain
+specific historical spikes: most short frames have no sample, and aggregate
+GPU utilization cannot identify which process caused work. No clock setting
+was modified, no user tab touched, and no optimization was promoted.
+
+`tools/frame-clock-diagnostic-evidence.mjs` validates actual ownership, markers,
+four states/sixABBAABcohorts/40GPU+CPU rows and rawclock lifecycle/coverage.
+`tools/pack-frame-clock-diagnostic.mjs` replays its selected archive before write.
+Archive `evidence/targeted-frame-clocks-20261112`:267018bytes/41unique files,
+SHA256d1df7f87a448a54b833c6b03d9185d3ae20b90740d66c23bebab0ff5127b1e55.
+Includes actual shader/runtime context, NOT HDR/images/DEM or full scene replay.
+Offline test preserves270/960coverage and ensures ordinary acceptance rejects it.

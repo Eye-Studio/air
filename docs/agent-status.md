@@ -9,10 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-ONE GPU diagnostic LIVE session99983,parent11696/child13688 confirmed.
-Output .air-agents/point-pair-clock-diagnostic-20261112. Poll SAMEowner first.
+GPU diagnostic TERMINAL child13688exit0/397.855s; no liveGPUjob.
+Output .air-agents/point-pair-clock-diagnostic-20261112.
 PAIR_CLOCKS1/CLOCK_STATESfailed-controls-v1:3failedstates+heavyhorizoncontrast.
 Not qualificationretry; reader rejects diagnostic markers. No promotion/deploy.
+24observersclosed,270/960frames sampled; clocks1860..1905MHz. No causalproof.
+Selectedrawarchive267018B/d1df7f87, docs/frame-clock-correlation-2026-11-12.md.
 
 Qualification job TERMINAL child22004exit0/454.506s.
 Output .air-agents/point-pair-atmosphere-only-full-20261112.
