@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Retained singleton followup: tools/parent-longitude-point-bounds.mjs authenticates
+GPUarchive, encloses2730wideUNKNOWNsamples bysingletonqueries, preserves original
+9575/2730receipt. All12305pairedrealreference values: maxdistanceupper.0159833843m.
+NEVER reuse this samplemaximum as uniformerror/LOD/root tolerance.3testsPASS,
+noGPUrerun or continuouscoverage/renderer/FPS claim.
+
 Actual OFF scalarGPU parentpolicy: docs/parent-longitude-scalar-gpu-2026-11-12.md.
 RTX12305finite/9575declaredbound/2730UNKNOWN;48anglesPASS,0errors8buffersfreed.
 CAS541441B/5ef07306...;7testsPASS inclrawcorruptions. ScalarAPIprepare187.98ms

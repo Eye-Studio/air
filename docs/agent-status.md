@@ -65,7 +65,11 @@ ActualtinyGPUprobe nowPASS: RTXowner27364exit0/1.502s, scalarAPIprepare187.98ms,
 angles11.63ms,12305finitefieldvalues/9575bound2730UNKNOWN;48anglesPASS,0errors,
 8buffersfreed. CAS541441B/5ef07306dc7f4fc201af728509fc00ed485f4ea9602f419975acd28b2c91c90e.
 docs/parent-longitude-scalar-gpu-2026-11-12.md.7testsPASS inclcorruptioncontrols.
-No fullboundcoverage/continuoussource-error/FPSclaim. Cleanupharnessstrengthened
+Singleton followup now encloses all2730previouslywideUNKNOWNsamples; reasons
+were273weight-range+273fine-support contexts. Original9575/2730receiptunchanged.
+All12305retainedvalues pairedwithrealreference: maxdistanceUpper.0159833843m
+(case11158,t222750). This is sampled ONLY, never a uniformerror/rootbudget.
+3testsPASS; no newGPUjob. No continuoussource-error/FPSclaim. Cleanupharnessstrengthened
 afterrun, noGPUrerun. Next consumer/error/image/pairedcost gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 

@@ -46,3 +46,22 @@ visibility, source-to-reference paired-error proof, earliest-root/normal accurac
 whole-consumer image or paired frame-cost acceptance. Canonical defaults remain
 unchanged; the new source is inactive. Next must connect this explicit source
 policy to a bounded consumer/error gate, not repeat this unchanged scalar run.
+
+## Retained Singleton Followup
+
+`tools/parent-longitude-point-bounds.mjs` first reruns complete archive verification,
+then evaluates the same recorded F32 sample times as singleton operation domains.
+The2730previouslyunknown samples came from546widecontexts:273height-polynomial
+weight-range refusals and273fine-support crossings. All2730singleton source
+bounds enclose the retained GPU values. The original9575/2730run report remains
+unchanged; no GPU rerun or continuous interval qualification follows from this.
+
+The owned real-reference field also bounds all12305singleton cases. Outward F64
+subtraction of each actual GPU scalar and its reference interval gives maximum
+retained distance upper0.015983384306309748m, at case11158/context2231/t222750.
+Actual3928.114013671875; real reference interval
+[3928.0980302875687,3928.098030302218]. This is NOT a uniform error constant,
+source-to-reference proof between samples, or a permissible root/LOD tolerance.
+It includes the interval uncertainty of the chosen real reference at each sample.
+Three focused tests pass, retaining source/input authentication and corruption
+controls. No shader, runtime, deployment or FPS change.
