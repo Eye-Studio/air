@@ -3,6 +3,12 @@
 ## Goal And Next Work
 
 Full original goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
+LATEST GPUqueuecomponent: relief-queue-controller-2026-11-12.md.6actualRTX cases
+normal/capacity/epoch/incomplete/budget/overcount PASS,1pinnedartifacttest.
+NEXT realpingpong273rays +activecount guards forALLstages, indirectXYZoffset16,
+epochrootstate and failclosedfinalpending/UNKNOWN. Componentnotwholetraversal.
+Popperreview: workhasnoepoch/ray provenance;integrationMUSTreset/evaluate exact
+views beforecontroller oraddidentity. Addstalework/invalidray/empty/pendingtests.
 LATEST resident replay: relief-resident-replay-2026-11-12.md.27872terminal0/14.451s,
 30samples same12077queries/70passes; late9.306..9.699ms vsinitial92.6ms, allbytes
 exact. SimultaneousNVIDIA trace P8/210MHz->P0/1665..1920MHz. Notadaptivequeue/FPS.

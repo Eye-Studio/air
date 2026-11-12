@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+GPU queue controller OFF: docs/relief-queue-controller-2026-11-12.md.6actual
+RTX control fixtures pass. Input/output buffers physicallydistinct; one invocation
+mutates queue/ray state. Guard stage invocations by GPU active count, not capacity.
+Indirect XYZ offset16. Finalize only nofault/noUNKNOWN/no pending queue, never
+from cleared-leaf counters alone. Full pingpong traversal/performance still OPEN.
+
 Resident prerecorded relief replay: docs/relief-resident-replay-2026-11-12.md.
 Same12077queries/70passes in one submission, disjoint aligned views, all bytes
 exact.30samples late9.3..9.7ms with P8->P0 telemetry; not GPU-generated adaptive
