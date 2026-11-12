@@ -22,6 +22,15 @@ test('fixed whole-frame gate excludes warm frames and requires real admitted gro
   assert.equal(result.accepted, true); assert.equal(result.groundGain, true);
   assert.equal(result.states[0].canonical.calls, 96); assert.equal(result.states[0].canonical.medianMs, 10);
 });
+
+test('only the initial unrequested canonical bank may omit selection telemetry', () => {
+  const f = fixture();
+  for (const state of f.cohorts[0].states) for (const frame of state.frames)
+    frame.aerial = { selection: null, automatic: { requested: false, state: 'unrequested' } };
+  assert.equal(evaluateAerialRgbCost(f).accepted, true);
+  f.cohorts[1].states[0].frames[0].aerial = structuredClone(f.cohorts[0].states[0].frames[0].aerial);
+  assert.throws(() => evaluateAerialRgbCost(f));
+});
 test('regression or same-role drift is rejected rather than renamed a success', () => {
   const f = fixture();
   for (const frame of f.cohorts[1].states[1].frames) frame.gpu.gpuFrameMs = 12;

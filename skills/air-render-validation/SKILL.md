@@ -9,7 +9,10 @@ RGB aerial cost protocol: ../../docs/aerial-rgb-cost-protocol-2026-11-12.md.
 Fixed12states/ABBAAB/8warm+32measured, pooled AND pairedGPU/fence gates, drift,
 actualselection/passroles, cumulative allocation counters, raw1LSB display gate;
 complete source/frame/assets bound to HDR archive. Harness/tests only so far,
-NOTexecuted/performance accepted. Current browser is active; no GPU probe overlap.
+Executed2026-11-13 and REJECTED: ../../docs/aerial-rgb-cost-result-2026-11-13.md.
+12displayPASS; Sun0ground354.75->104.27ms, horizon217ms remains fallback.
+Drift/tailsFAIL; no unchanged retry/release. Initial never-requested bank may
+publish nullselection ONLY before firstactivation; actual pass roles still gated.
 Ordinary observation limits: ../../docs/rocket-ordinary-transition-2026-11-12.md.
 
 Rejected finite-angle pass attribution: docs/finite-angle-pass-attribution-2026-11-12.md.

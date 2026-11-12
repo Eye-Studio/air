@@ -23,7 +23,13 @@ export function evaluateAerialRgbCost(report) {
         assert.ok(frame.cpu.fencedMs > 0);
         const passes = frame.gpu.gpuPassMs;
         assert.ok(!Object.hasOwn(passes, 'aerial-comparison-canonical'), 'No comparison work in cost trial');
-        const selection = frame.aerial.selection;
+        // The initial canonical bank has never requested this optional feature,
+        // so the RHI has not published a selection object yet.
+        const selection = frame.aerial.selection === null && index === 0
+          && frame.aerial.automatic?.requested === false
+          && frame.aerial.automatic?.state === 'unrequested'
+          ? { requested: false, active: false } : frame.aerial.selection;
+        assert.ok(selection, 'Selection must be published after the initial unrequested bank');
         assert.equal(selection.requested, cohort.enabled); assert.equal(typeof selection.active, 'boolean');
         if (!cohort.enabled) assert.equal(selection.active, false);
         for (const name of ['aerial-field-produce', 'aerial-field-resolve']) {

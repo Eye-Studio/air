@@ -12,9 +12,10 @@ RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
 Candidateee11b9aa0=publice1cf+ONLY2RGBfiles, child10584terminal0/344.927s.
 Rawreplay0fail, archive42e96b9b.../19236537B/275files,8testsPASS. PRE-late-rigid
 only, no eligiblecoverage/cost/finalimage/defaultadmission. No repeat HDR run.
-Cost harness/strict gate implemented, NOTexecuted: aerial-rgb-cost-protocol-2026-11-12.md.
-BrowserGPUactive; no hardware benchmark overlap. SAME-tab prodprofiling permission
-pending. Ordinaryoldlocald70 movedv3/reflectioncompiling~58FPS ->reflectionready
+Cost run TERMINAL0/509.425s, REJECTED: aerial-rgb-cost-result-2026-11-13.md.
+12displayPASS, groundSun0GPU354.75->104.27ms but horizon217ms stillcanonical;
+drift/tailsFAIL, no rerun/release. Authorized Rocket exited to menu; othertabs
+untouched. Ordinaryoldlocald70 movedv3/reflectioncompiling~58FPS ->reflectionready
 ~48 ->v4camera-pointready~27.5.3CPUexports retained/GPUprofilingOFF, notcausalA/B:
 docs/rocket-ordinary-transition-2026-11-12.md. Quality/camera/flight unchanged.
 
@@ -93,7 +94,7 @@ Reported ordinarybrowser Rocket3FPS and NVIDIAstartup remainOPEN. Offscreenpad
 acceptance, no arbitrary boost. Authorized Rocket launch above supersedes MENU
 observation; no DEBUGport, reobserve every UI action. Other tabs untouched.
 
-No owned live GPU/compiler/build job. Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
+No owned live GPU/compiler job. Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
 Cursor breaker CLOSED after paid empty timeouts; no automatic paid retry without
 recovery. Inspect air-agents list before workers. Preserve mobile355e83811 in
 research ancestry; not selectedmain. No unrelated tab input, Defender/TDR/
