@@ -1,0 +1,10 @@
+{
+  "name": "gather",
+  "entryPoint": "atmosphereMain",
+  "sha256": "f7fa139a49ef9c97c21d67326f1615e51b87fd2690caa5ab37eab33ccf1b3593",
+  "bytes": 72379,
+  "moduleWallMs": 17.024999999999977,
+  "pipelineWallMs": 11294.857100000001,
+  "compiled": true,
+  "validationError": null
+}

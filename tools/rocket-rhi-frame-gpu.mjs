@@ -78,6 +78,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const scalarQueries=process.env.AIR_ATMOSPHERE_SCALAR_QUERIES==='1';assert.ok(!scalarQueries||tiledGather);
   assert.ok(process.env.AIR_ATMOSPHERE_FIXED_SLOTS===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_FIXED_SLOTS));
   const fixedSlots=process.env.AIR_ATMOSPHERE_FIXED_SLOTS==='1';assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
+  assert.ok(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR));
+  const horizonRepair=process.env.AIR_ATMOSPHERE_HORIZON_REPAIR==='1';assert.ok(!horizonRepair||fixedSlots);
   assert.ok(!gatherRequests||atmosphereCounters&&!atmosphereSamples,'Gather requires exclusive counter diagnostic mode');
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_PAIR===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_PAIR),'Strict atmosphere pair flag');
   const atmospherePair=process.env.AIR_ROCKET_ATMOSPHERE_PAIR==='1';
@@ -164,7 +166,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots}):null;
+  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -373,6 +375,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(tiledGather?['rhi/atmosphere-tiled-gather.mjs','rhi/atmosphere-query-tiles.mjs']:[]),
       ...(scalarQueries?['tools/helpers/atmosphere-scalar-query-stage.mjs']:[]),
       ...(fixedSlots?['tools/helpers/atmosphere-fixed-slot-stages.mjs','tools/helpers/atmosphere-scalar-query-stage.mjs']:[]),
+      ...(horizonRepair?['tools/helpers/atmosphere-horizon-repair-stages.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
@@ -405,6 +408,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(tiledGather?{atmosphereTiledGather:true}:{}),
       ...(scalarQueries?{atmosphereScalarQueries:true}:{}),
       ...(fixedSlots?{atmosphereFixedSlotConsumer:true}:{}),
+      ...(horizonRepair?{atmosphereHorizonRepair:true}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),
@@ -725,7 +729,11 @@ async function run(dawn,destination,sourceRoot,origin){
             Object.assign(input.view,c.view);await awaitSamples();
             await captureAtmosphereFramePair('sun-'+sun.elevation+'-'+c.name);
             const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
-            for(let i=0;i<20;i++){if(budgetQa&&i===3)budgetQa.arm('sun-'+sun.elevation+'-'+c.name);await draw(true,i>=4);}
+            for(let i=0;i<20;i++){
+              if(budgetQa&&i===3)budgetQa.arm('sun-'+sun.elevation+'-'+c.name);
+              if(horizonRepair&&i===7)budgetQa.arm('sun-0-horizon-forced-repair');
+              await draw(true,i>=4);
+            }
             await awaitSamples();await capture('sun-'+sun.elevation+'-'+c.name);
             states.push({...sun,name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
               cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});

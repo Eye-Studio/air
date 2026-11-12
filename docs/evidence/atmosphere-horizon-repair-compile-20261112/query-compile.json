@@ -1,0 +1,10 @@
+{
+  "name": "query",
+  "entryPoint": "qaAtmosphereScalarQueries",
+  "sha256": "1cc52ff0eb0423d499f8480b2a429f86d861adfaf30c5741f21cbbdcc39446cf",
+  "bytes": 51300,
+  "moduleWallMs": 13.132100000000719,
+  "pipelineWallMs": 2452.5905999999995,
+  "compiled": true,
+  "validationError": null
+}

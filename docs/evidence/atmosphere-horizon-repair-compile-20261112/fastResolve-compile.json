@@ -1,0 +1,10 @@
+{
+  "name": "fastResolve",
+  "entryPoint": "atmosphereMain",
+  "sha256": "56ab960c1aff9483884eb4f9b7bafd53515a5eb5bcc4f6bcfcc4949ba9e36156",
+  "bytes": 29962,
+  "moduleWallMs": 5.548699999999371,
+  "pipelineWallMs": 164.0699999999997,
+  "compiled": true,
+  "validationError": null
+}

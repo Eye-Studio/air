@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF horizonfast+canonicalpixelrepair: docs/atmosphere-horizon-repair-stages-2026-11-12.md.
+Fastsource has NOterrainintersection closure; RTXauto compile164ms vs prior59s
+observations (not controlledAB/coldcache/FPS).4stagesmustcomplete, provisional
+fastcolor never accepted withoutrepair; mono/horizon/immutableepoch admission.
+Normal-F32repairflag usesbase.origin.w0/1; typedpixel/epoch mustmatch. NoGPU
+dispatch/HDR/forcedrepair acceptance yet; see livehandoff before newGPUjobs.
+
 Fixed-slot full consumer OFF qualification: docs/atmosphere-scalar-query-stage-2026-11-12.md.
 RTX512x320horizon174572gathered/174572used/0fallback/0overflow,BYTEEXACTHDR.
 Raw640headers+300sparserows test tracked. Real cachedresults consumed, but

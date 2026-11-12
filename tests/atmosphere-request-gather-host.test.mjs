@@ -32,7 +32,7 @@ test('fixed-slot QA isolates gather output and verifies all query attempts/reuse
   const source=readFileSync(new URL('../tools/helpers/atmosphere-budget-hdr.mjs',import.meta.url),'utf8');
   for(const anchor of ['qa-atmosphere-gather-throwaway','resource:views.fxTempView',
     'assert.equal(tileAttempts,count)', 'stats>>>16', 'stats&65535',
-    "assert.equal(fallbacks,0,'Positive fixed-slot qualification requires all results reused')"])
+    "assert.equal(fallbacks,forcedRepair?1:0,'Fixed-slot qualification requires expected fallback count')"])
     assert.ok(source.includes(anchor),anchor);
 });
 

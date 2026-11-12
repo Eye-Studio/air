@@ -1,0 +1,62 @@
+{
+  "passed": true,
+  "scope": "OFF auto-layout compilation only; NOT explicit-RHI, dispatch, HDR or performance acceptance",
+  "sourceSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5",
+  "horizonRepair": true,
+  "stages": [
+    {
+      "name": "gather",
+      "entryPoint": "atmosphereMain",
+      "sha256": "f7fa139a49ef9c97c21d67326f1615e51b87fd2690caa5ab37eab33ccf1b3593",
+      "bytes": 72379,
+      "moduleWallMs": 17.024999999999977,
+      "pipelineWallMs": 11294.857100000001,
+      "compiled": true,
+      "validationError": null
+    },
+    {
+      "name": "query",
+      "entryPoint": "qaAtmosphereScalarQueries",
+      "sha256": "1cc52ff0eb0423d499f8480b2a429f86d861adfaf30c5741f21cbbdcc39446cf",
+      "bytes": 51300,
+      "moduleWallMs": 13.132100000000719,
+      "pipelineWallMs": 2452.5905999999995,
+      "compiled": true,
+      "validationError": null
+    },
+    {
+      "name": "fastResolve",
+      "entryPoint": "atmosphereMain",
+      "sha256": "56ab960c1aff9483884eb4f9b7bafd53515a5eb5bcc4f6bcfcc4949ba9e36156",
+      "bytes": 29962,
+      "moduleWallMs": 5.548699999999371,
+      "pipelineWallMs": 164.0699999999997,
+      "compiled": true,
+      "validationError": null
+    },
+    {
+      "name": "repair",
+      "entryPoint": "atmosphereMain",
+      "sha256": "85bf02f322c9cd4dd23e08ed8a225008c5ed50c3dd118ccae3bec9fd8046d75b",
+      "bytes": 70563,
+      "moduleWallMs": 14.056000000000495,
+      "pipelineWallMs": 18470.229399999997,
+      "compiled": true,
+      "validationError": null
+    }
+  ],
+  "errors": [],
+  "allocatedBuffers": 0,
+  "allocatedTextures": 0,
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "architecture": "ampere",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "limits": {
+    "maxStorageTexturesPerShaderStage": 8,
+    "maxStorageBuffersPerShaderStage": 8
+  },
+  "deviceDestroyed": true
+}
