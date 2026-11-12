@@ -8,7 +8,8 @@ const once = (source, anchor, replacement) => {
 };
 
 // Frozen capture instrumentation only. No runtime registration or visibility replacement.
-export function buildAtmosphereRequestGather(source, {selector} = {}) {
+export function buildAtmosphereRequestGather(source, {selector,tiled=false} = {}) {
+  if(typeof tiled!=='boolean')throw TypeError('Boolean tiled gather option required');
   if (createHash('sha256').update(source).digest('hex') !== hash)
     throw Error('Atmosphere gather source drift');
   const syntax = selector.maskStageComments(source);
@@ -21,12 +22,18 @@ export function buildAtmosphereRequestGather(source, {selector} = {}) {
 `) + anchor);
   let result = source.slice(0, segment.start) + text + source.slice(segment.end);
   const main = selector.functionRange(result, 'atmosphereMain');
-  result = result.slice(0, main.start) + once(main.text,
+  let mainText=main.text;
+  if(tiled){
+    mainText=once(mainText,'  let pixel = proPixelCoord(gid);',
+      mark('\n  if (gid.x >= qaRequestGatherControl.tile.z || gid.y >= qaRequestGatherControl.tile.w) { return; }\n')+
+      '  let pixel = proPixelCoord(gid'+mark(' + vec3u(qaRequestGatherControl.tile.xy, 0u)')+');');
+  }
+  result = result.slice(0, main.start) + once(mainText,
     '  let baseUv = proScreenUv(pixel, dims);', mark('\n  qaRequestGatherPixel = vec2u(pixel);\n  qaRequestGatherNext = 0u;\n') +
     '  let baseUv = proScreenUv(pixel, dims);') + result.slice(main.end);
   result += mark(`
 struct QaRequestGatherRecord { origin: vec4f, direction: vec4f, identity: vec4u, reserved: vec4u, }
-struct QaRequestGatherControl { admitted: atomic<u32>, overflow: atomic<u32>, epoch: u32, reserved: u32, records: array<QaRequestGatherRecord>, }
+struct QaRequestGatherControl { admitted: atomic<u32>, overflow: atomic<u32>, epoch: u32, reserved: u32, ${tiled?'tile: vec4u, ':''}records: array<QaRequestGatherRecord>, }
 @group(2) @binding(0) var<storage, read_write> qaRequestGatherControl: QaRequestGatherControl;
 var<private> qaRequestGatherPixel: vec2u;
 var<private> qaRequestGatherNext: u32;
@@ -44,6 +51,6 @@ fn qaRequestGatherPublish(origin: vec3f, direction: vec3f, sample: u32) {
 }
 `);
   selector.selectStageModuleSource(result, 'atmosphereMain');
-  return {source: result, recordBytes: 64, controlBytes: 16,
+  return {source: result, recordBytes: 64, controlBytes: tiled?32:16,
     scope: 'bounded-segment-retained-sun-visibility'};
 }

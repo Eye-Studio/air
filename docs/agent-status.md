@@ -3,6 +3,9 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
+Tiled gather candidate OFF:32Bdynamicrectheader, original transport preserved;
+RHI lazytileplanner CPU coverage/capacity tests PASS. No GPUtiledqualification.
+Popper separately implementing post tile GPU comparison; do NOT overlap GPUjobs.
 OFF Sun gather: docs/atmosphere-request-gather-2026-11-12.md. Full pipeline compiles;
 synthetic GPU257requests/17stored/240overflow PASS,8Node tests. No fullscene/HDR.
 NEXT full atmosphere gather accounting and HDR, NOT runtime activation.

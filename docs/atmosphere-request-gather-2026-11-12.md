@@ -1,5 +1,23 @@
 # Bounded Atmosphere Request Gather
 
+## Tiled Admission Candidate
+
+OFF buildAtmosphereRequestGather(source,{selector,tiled:true}) uses32-byte header:
+same counter/epoch words followed by tile originXY/sizeXY atoffset16. Record data
+starts32. The main entry rejects rounded-up tile lanes, offsets gid BEFORE the
+original proPixelCoord (preserving view offset), then executes original transport.
+No shader variant per rectangle; host updates the header between fenced batches.
+Default full-frame16-byte ABI is unchanged. Existing full-frame/identity evidence
+does NOT qualify tiled mode; only source-selector and byte-recovery tests pass.
+
+rhi/atmosphere-query-tiles.mjs lazily partitions a bounded viewport without a
+per-frame list allocation. Caller supplies capacity and a DECLARED per-pixel
+request bound. CPU tests prove disjoint exhaustive pixel coverage/partial edges
+and capacity under that declared bound; they do NOT prove the shader request bound.
+Overflow must still cause UNKNOWN/fallback, never clearance. Current row partition
+can create hundreds of dispatches: this is memory admission, NOT a measured fast
+schedule, full GPU batching, a solver integration or a performance acceptance.
+
 Deterministic identity follow-up1412 terminal0/13.650s: same exact gather helper,
 single invocation publishes25 requests for pixel42,7 into17slots. Stored ordinal
 0..16 exactly;8overflow; shader terminal private ordinal25 proves increment after

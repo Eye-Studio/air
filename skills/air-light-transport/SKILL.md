@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF tiled gather: same gather helper tiled:true uses32Bheader+64Brecords,
+RHI lazy spatial planner in rhi/atmosphere-query-tiles.mjs. CPU coverage and exact
+source recovery only; request bound is caller-declared/not proven, overflow stays
+UNKNOWN. No GPU tile/resolve acceptance or speed claim; see gather evidence doc.
+
 Bounded atmosphere gather OFF: ../../docs/atmosphere-request-gather-2026-11-12.md.
 Exact retained Sun-call instrumentation, bounded64B records/overflow accounting.
 Full pipeline compiles; synthetic GPU257/17stored/240overflow PASS. No full-frame

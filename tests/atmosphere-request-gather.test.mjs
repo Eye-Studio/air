@@ -37,3 +37,13 @@ test('bounded reservation accounts overflow before storage and preserves request
   assert.throws(() => build(source + '\n', {selector}), /source drift/);
   assert.throws(() => build(output, {selector}), /source drift/);
 });
+
+test('tiled mode uses one dynamic rectangle header without modifying scalar transport',()=>{
+  const output=build(source,{selector,tiled:true});
+  assert.equal(output.controlBytes,32);
+  assert.equal(output.source.replace(/\/\* QA_REQUEST_GATHER_BEGIN \*\/[\s\S]*?\/\* QA_REQUEST_GATHER_END \*\//g,''),source);
+  const main=selector.functionRange(output.source,'atmosphereMain').text;
+  assert.ok(main.indexOf('gid.x >= qaRequestGatherControl.tile.z')<main.indexOf('let pixel ='));
+  assert.match(main,/proPixelCoord\(gid[\s\S]*vec3u\(qaRequestGatherControl.tile.xy, 0u\)/);
+  assert.throws(()=>build(source,{selector,tiled:1}),/Boolean/);
+});
