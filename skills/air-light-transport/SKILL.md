@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Currentf3b7 compiler attribution: ../../docs/current-rhi-solar-compile-2026-11-12.md.
+Dawnpipeline41.390s; standalone sameHLSL/DXC38.793s, completeDXILidentical.
+JumpThread/GVN/inline dominate measuredCPU passes. NOTGPU/FPS or sourcecause.
+Use current-solar-compile-stage exactsource/actualProlayout owner; historical
+capture host unchanged. Next currentgraph structuralgrowth; no repeated probes.
+
 Solar boundary consolidation: ../../docs/solar-optical-depth-boundary-2026-11-12.md.
 New duplicate removed; existing sky-query-resolved/gather/color already implement
 exact scalar root separation. Actualslow f3b7 Specular module now hash-pinned in

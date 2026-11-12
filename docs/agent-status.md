@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+CurrentactualSolar attribution COMPLETE:docs/current-rhi-solar-compile-2026-11-12.md.
+Exactf3b7/source+actualProlayouts: Dawnchild24128exit0/42.949s,pipeline41.390s.
+IndependentDXC27688exit0/38.793s; WHOLEDXILidentical386c1b18. Passwall38.272s:
+JumpThread9.182/GVN8.319+6.284/inline7.875. NoGPUdispatch/runtime/deploy/FPSfix.
+Rawzip299e4410;4focusedtestsPASS. Noownedjob/worker. NEXTcurrentgeneratedgraph
+structuralgrowth, NOTmorephase attribution/unchangedrejected split trials.
+
 Solar consolidation:docs/solar-optical-depth-boundary-2026-11-12.md.
 Newduplicate removed: existing sky-query-resolved/gather/color ALREADYimplements
 exact scalar boundary/RGB. Actualslowf3b7 now sourcehashpinned + NagaPASS;
