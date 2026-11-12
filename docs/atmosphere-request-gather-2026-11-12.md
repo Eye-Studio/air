@@ -1,5 +1,26 @@
 # Bounded Atmosphere Request Gather
 
+## Ordered Tile Encoder Candidate
+
+rhi/atmosphere-tiled-gather.mjs owns ONE32+capacity*64 request buffer, a32B/tile
+header upload and counter readback, and one bounded first-tile record readback.
+It encodes header-copy -> tile compute -> counter-copy sequentially for every
+tile. Queue.writeBuffer is used only to upload all headers BEFORE submission;
+never repeatedly overwrite one header between dispatches on the same encoder.
+This avoids the last-header-wins bug and per-tile request-buffer allocation.
+
+Lifecycle idle->armed->encoding->encoded->submitted->idle rejects reuse until
+caller has fenced and called complete(). Epoch strictly increases, no wrap.
+Caller owns the actual queue fence, scene/output/gather groups and pipeline;
+dispose rejects an unfenced submitted state. On an encoding failure, abandon
+that encoder; never submit partial work. No queue results/visibility consumption.
+
+Four mock/planner tests pass for copy/pass ordering, bounded allocations, coverage,
+epochs, reuse and disposal. This is NOT GPU compilation/dispatch of tiled mode or
+HDR acceptance, and is not registered in browser/native renderer. Global shell
+early rejection already exists in intersectGlobalReliefDistance; no duplicate
+analytic bypass was added. Next actual tiled QA integration and full HDR/cost.
+
 ## Tiled Admission Candidate
 
 OFF buildAtmosphereRequestGather(source,{selector,tiled:true}) uses32-byte header:
