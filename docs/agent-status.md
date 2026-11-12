@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+LODreal-reference F64 arithmetic:docs/lod-transversality-2026-11-12.md latest.
+Smoothderivative/idealnormalization use directedF64+exactdyadicsqrtverification;
+F32GPUerrorreserveunchanged, paramdomain STILLoutwardF32.43testsPASS. Frozenold
+source reproduces1818/643/1; new1900/561/1,82new/0lost. Firstunresolved273rays
+derivativebounds16->272/1unknown; ALL276sourcecontextsrechecked. NOroot/normal/
+GPU/runtime/FPSadmission. Next composedterrainerror/slope+earliestrootassociation.
+
 Earliest unresolved CPUdomain implemented in existingclassifyEnvelopeRay opt-in
 stopAtFirstUnresolved:true. ContiguouspositivePrefix/firstUnresolved, pending
 suffixunknown/fullcoverage; defaultshape/traversal retained.20testsPASS including

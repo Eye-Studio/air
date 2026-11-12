@@ -1,4 +1,5 @@
-import {interval,sub,div,sqrt,dot3} from '../world/f32-coordinate-interval.mjs';
+import {interval,sub,div,sqrt,dot3} from '../world/f64-reference-interval.mjs';
+import {interval as uploadedParameterInterval} from '../world/f32-coordinate-interval.mjs';
 import {boundRadialAltitude} from '../world/radial-altitude-envelope.mjs';
 import {boundLodAltitudeReferenceMotion} from './lod-altitude-reference-motion.mjs';
 import {boundRadialAltitudeReferenceError} from '../world/radial-altitude-reference-error.mjs';
@@ -22,13 +23,14 @@ export function boundPackedLodAltitudeMotion(input){
     const radial=packed.cameraPosition.map((v,i)=>sub(point(v),point(packed.bodyCenter[i])));
     const length=sqrt(dot3(radial,radial));
     const up=radial.map(v=>div(v,length));
+    const parameterDomain=uploadedParameterInterval(packed.t0,packed.t1);
     const motion=boundLodAltitudeReferenceMotion({origin:packed.origin.map(point),direction:packed.direction.map(point),
       camera:packed.cameraPosition.map(point),up,radius:point(packed.bodyRadius),
-      cameraHeight:point(packed.cameraHeight),parameter:interval(packed.t0,packed.t1)});
+      cameraHeight:point(packed.cameraHeight),parameter:parameterDomain});
     if(motion.kind==='fallback')return motion;
     const valueError=boundRadialAltitudeReferenceError(packed);
     if(valueError.status!=='bounded')return fallback('unsupported-reference-value-error');
-    return Object.freeze({...motion,roundedAltitudeEnvelope:rounded.altitude,
+    return Object.freeze({...motion,parameterDomain,roundedAltitudeEnvelope:rounded.altitude,
       referenceValueErrorUpperM:valueError.errorUpperM,
       arithmeticModel:valueError.arithmeticModel,parameterContract:valueError.parameterContract,
       gpuCertified:false,

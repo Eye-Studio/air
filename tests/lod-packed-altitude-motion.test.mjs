@@ -11,8 +11,17 @@ test('packed camera-relative input uses shared F32 admission and separate value 
   assert.ok(r.roundedAltitudeEnvelope.min<=90&&r.roundedAltitudeEnvelope.max>=99);
   assert.equal(r.referenceValueErrorUpperM,boundRadialAltitudeReferenceError(input()).errorUpperM);
   assert.equal(r.gpuCertified,false);
+  assert.equal(r.referenceArithmetic,'outward-f64-reference-v1');
   assert.match(r.parameterContract,/Actual F32/);
   assert.equal(r.runtimeAdmitted,false);
+});
+
+test('real-reference bounds retain the same outward F32 parameter domain as the error model',()=>{
+  const r=bound({...input(),t0:.01,t1:.02});
+  assert.equal(r.kind,'altitude-reference-motion');
+  assert.ok(r.parameterDomain.min<=Math.fround(.01));
+  assert.ok(r.parameterDomain.max>=Math.fround(.02));
+  assert.ok(r.parameterDomain.min<.01);
 });
 
 test('long segment variation is never substituted for arithmetic error in the packed bridge',()=>{

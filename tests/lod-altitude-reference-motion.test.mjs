@@ -33,3 +33,20 @@ test('real rational altitude identity holds within host rounding, not bitwise F3
       assert.ok(Math.abs(rational-reference)<=8*Number.EPSILON*(radius+norm));
     }
 });
+
+test('f64 reference derivative encloses fixed uncertainty corners without assuming unit up',()=>{
+  const ranges=[[-1.001,-.999],[.09,.11],[.19,.21],[.9999,1.0001],[-.0001,.0001],[-.0001,.0001]];
+  const args={...input(),direction:ranges.slice(0,3).map(([min,max])=>({min,max})),
+    up:ranges.slice(3).map(([min,max])=>({min,max}))};
+  const result=bound(args);assert.equal(result.kind,'altitude-reference-motion');
+  for(let mask=0;mask<64;mask++){
+    const values=ranges.map((v,i)=>v[mask>>i&1]),direction=values.slice(0,3),up=values.slice(3);
+    for(let k=0;k<=10;k++){
+      const d=[10,2,3].map((x,i)=>x+direction[i]*k),v=d.reduce((s,x,i)=>s+x*up[i],0);
+      const dv=direction.reduce((s,x,i)=>s+x*up[i],0),z=6371100+v;
+      const tangent=d.map((x,i)=>x-up[i]*v),velocity=direction.map((x,i)=>x-up[i]*dv);
+      const actual=(z*dv+tangent.reduce((s,x,i)=>s+x*velocity[i],0))/Math.hypot(z,...tangent);
+      assert.ok(actual>=result.altitudeDerivative.min&&actual<=result.altitudeDerivative.max);
+    }
+  }
+});

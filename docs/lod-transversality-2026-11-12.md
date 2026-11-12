@@ -195,3 +195,43 @@ Next use this earliest unresolved domain with the packed reference derivative
 and value-error contracts, retaining detailed fallback where source bounds or
 root association are unknown. Do not substitute a distant negative witness or
 zero-remainder claim for a first-hit certificate. No production/GPU/deploy change.
+
+## Separate Real-Reference Arithmetic
+
+The earlier reference derivative used WGSL/F32 operation intervals, including
+GPU rounding allowances already represented separately by the value-error model.
+That was conservative but needlessly wide. `engine/world/f64-reference-interval.mjs`
+is a DISTINCT CPU smooth-real-reference contract, not a replacement for GPU
+rounding/FTZ arithmetic. Binary64 arithmetic endpoints expand to neighboring
+representable values; overflow/nonfinite and zero-containing divisors fail.
+Sqrt estimates are verified using exact BigInt dyadic square comparisons with
+at most four repair rounds, then fail closed. No assumed Math.sqrt ULP accuracy.
+
+Reference motion and ideal camera normalization now use these F64 bounds.
+Packed ray parameter endpoints still use the ORIGINAL outward F32 constructor:
+e.g. actualf32(.01) lies below real.01. Narrowing that domain would mismatch the
+GPU value-error contract and is explicitly regression tested. The paired error
+model's target is the same ideal real rational graph/normalization; its F32
+operation model and GPU value-error reserve are unchanged. Nonunit-up4D algebra
+continues to work; no physical tangent-speed interpretation is introduced.
+
+Historical source snapshots under tests/fixtures/lod-f32-reference-history/ and
+the strict test helper pin the old motion code and shared numeric dependencies.
+Retained checks reproduce old1818bounded/643signrefusal/1invalid AND new1900/
+561/1, with82new bounds and0lost. The unchanged12305GPU-value discrepancies
+remain enclosed by the same error reserve. The earlier F64 diagnosis of the old
+643refusals is retained against that old source, not silently redefined.
+
+Front-domain integration now checks ALL276 retained rays/controls, not seven.
+Across273actual clipped rays, derivative bounds on first unresolved intervals
+improve16->272, with1stillunknown. Positive prefix leaves are independently
+requeried against the same canonical composed-field snapshot. These intervals
+remain UNRESOLVED field domains, not certified roots or LOD activation.
+
+43focused tests PASS: exact rational BigInt arithmetic/sqrt endpoint oracles,
+subnormals/signed zero/overflow/cancellation, deliberately displaced sqrt
+estimates and repair-budget refusal,64fixed uncertainty corners, source pins,
+historical/current coverage and front-domain integration. No newGPU execution,
+browser/native build or FPS measurement. No ordinary consumer imports these
+LOD modules; runtimeAdmitted/gpuCertified remainfalse. Next composed-terrain
+derivative/error and first-root/normal gates, not shrinking the GPU reserve.

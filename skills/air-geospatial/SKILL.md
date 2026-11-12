@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+LOD reference arithmetic: docs/lod-transversality-2026-11-12.md latest.
+F64 reference intervals bound ideal normalization/derivative; F32 WGSL/value-error
+model stays unchanged. Packed parameter STILL outwardF32, not rawF64 endpoints.
+Exactdyadic sqrt verification/failclosed4rounds.43testsPASS, frozenold/new coverage
+1818->1900, firstfrontdomain16->272/273. NOT GPU/root/normal/runtime/FPSadmission.
+
 Earliest unresolved domain: existing classifyEnvelopeRay opt-in
 stopAtFirstUnresolved:true returns contiguous positivePrefix/firstUnresolved and
 explicit unknown suffix. Default output/traversal still matches276archived cases.

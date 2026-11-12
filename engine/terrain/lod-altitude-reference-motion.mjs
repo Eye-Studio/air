@@ -1,4 +1,4 @@
-import {interval,add,sub,mul,div,sqrt,dot3} from '../world/f32-coordinate-interval.mjs';
+import {interval,add,sub,mul,div,sqrt,dot3} from '../world/f64-reference-interval.mjs';
 
 /** Smooth real reference of globalReliefRadialAltitude, NOT a derivative of its
  * discontinuous rounded GPU evaluation. Supply fixed camera/up realizations.
@@ -24,6 +24,7 @@ export function boundLodAltitudeReferenceMotion({origin,direction,camera,up,radi
     else if(derivative.max<0){altitudeDerivativeSign=-1;altitudeAbsDerivativeMin=-derivative.max;}
     else return fallback('reference-sign-crossing');
     return Object.freeze({kind:'altitude-reference-motion',altitudeDerivative:derivative,altitudeDerivativeSign,altitudeAbsDerivativeMin,
+      referenceArithmetic:'outward-f64-reference-v1',
       runtimeAdmitted:false,scope:'Smooth rational-altitude reference only; GPU value-error, terrain and source ownership remain required'});
   }catch(error){
     if(!(error instanceof RangeError))throw error;

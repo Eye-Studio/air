@@ -3,7 +3,7 @@ import {pathToFileURL} from 'node:url';
 import {resolve} from 'node:path';
 import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {checkRetainedRadialReferenceError} from './radial-reference-error-retained.mjs';
-import {boundPackedLodAltitudeMotion} from '../engine/terrain/lod-packed-altitude-motion.mjs';
+import {boundHistoricalPackedMotion} from '../tests/helpers/lod-f32-reference-history.mjs';
 
 /** F64 diagnostic of the exact-reference affine numerator, not a certificate. */
 export function classifyReferenceTurn(c){
@@ -29,9 +29,9 @@ export function diagnoseRetainedReferenceTurns(){
   const contexts=JSON.parse(evidence.blob(evidence.archive.cases.radial.files['probe/contexts.json']));
   const counts={turning:0,sameSign:0,ambiguous:0};
   for(const c of contexts){
-    if(boundPackedLodAltitudeMotion(c).reason==='reference-sign-crossing')counts[classifyReferenceTurn(c)]++;
+    if(boundHistoricalPackedMotion(c).reason==='reference-sign-crossing')counts[classifyReferenceTurn(c)]++;
   }
-  assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),checked.motionCoverage.fallbacks['reference-sign-crossing']);
+  assert.equal(Object.values(counts).reduce((a,b)=>a+b,0),checked.historicalMotionCoverage.fallbacks['reference-sign-crossing']);
   return {counts,sourceArchive:evidence.manifest.sha256,
     scope:'Offline F64 reference diagnosis with engineering sign guard; not continuous GPU/root/normal/runtime or FPS admission'};
 }
