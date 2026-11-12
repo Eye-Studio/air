@@ -5,6 +5,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Bounded atmosphere gather OFF: ../../docs/atmosphere-request-gather-2026-11-12.md.
+Exact retained Sun-call instrumentation, bounded64B records/overflow accounting.
+Source-only tests; no GPU/full-frame/HDR/performance acceptance or queue results.
+
 Splitfield OFF: ../../docs/relief-split-2026-11-12.md. Samearithmeticmodules,
 radial->actor->parent->camera->compose, sharedpointfamily/distinctrolebuffers.
 Exact80Bboundprefix+stageaudit; missingcamera->all-invalid for1094polyrows,

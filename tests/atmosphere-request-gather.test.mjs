@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
+import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
+import {buildAtmosphereRequestGather as build} from '../tools/helpers/atmosphere-request-gather.mjs';
+
+const evidence = loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/', import.meta.url), []);
+const source = evidence.blob(evidence.archive.cases.attribution.files['probe/budget-candidate-atmosphere.wgsl']).toString();
+const window = {};
+vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8'), {window});
+const selector = window.EngineWgslModuleSelector;
+
+test('gather removes byte-exactly and retains original visibility evaluation', () => {
+  const result = build(source, {selector});
+  assert.equal(result.source.replace(/\/\* QA_REQUEST_GATHER_BEGIN \*\/[\s\S]*?\/\* QA_REQUEST_GATHER_END \*\//g, ''), source);
+  assert.equal(result.recordBytes, 64);
+  assert.equal(result.controlBytes, 8);
+  const segment = selector.functionRange(result.source, 'integrateAtmosphereSegmentBounded').text;
+  assert.match(segment, /if \(!visible\) \{\s*let sunUp/);
+  assert.ok(segment.indexOf('qaRequestGatherPublish(') < segment.indexOf('visible = !(intersectGravityBody('));
+  const main = selector.functionRange(result.source, 'atmosphereMain').text;
+  assert.ok(main.indexOf('{ return; }') < main.indexOf('qaRequestGatherPixel ='));
+});
+
+test('bounded reservation accounts overflow before storage and preserves request coordinates', () => {
+  const output = build(source, {selector}).source;
+  const publish = selector.functionRange(output, 'qaRequestGatherPublish').text;
+  assert.ok(publish.indexOf('slot >= arrayLength') < publish.indexOf('qaRequestGatherRecords[slot] ='));
+  assert.match(publish, /atomicAdd\(&qaRequestGatherControl\.overflow, 1u\);\s*return;/);
+  assert.match(publish, /vec4u\(qaRequestGatherPixel, sample, 0x41514752u\)/);
+  assert.throws(() => build(source + '\n', {selector}), /source drift/);
+  assert.throws(() => build(output, {selector}), /source drift/);
+});
