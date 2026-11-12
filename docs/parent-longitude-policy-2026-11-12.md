@@ -73,3 +73,24 @@ excluded from semantic comparison. All unchanged dependencies keep byte-equality
 checks, and the original GPU sample/source/negative-control verifier is unchanged.
 Eight integration/evidence tests pass. Next is a tiny changed-source scalar GPU
 probe/error qualification, not the rejected interval monolith or activation.
+
+## Whole Clipped-Domain Operation Cover
+
+The changed full-mixing source operation model now runs the existing ordered
+classifier on every retained input domain, with maxQueries128/minSpan.25/
+maxDepth32 and no opaque actor elision. Results:274clear,1negativewitness,
+1zero/contact; all273original retained source rays clear. Traversal uses13363
+queries, at most53perray. Every clear partition spans its exact input endpoints,
+has adjacent strictly positive leaves, and each of6804positive leaves is queried
+again to require identical bounds. These6804verification queries are counted
+separately and not included in traversal cost.
+
+All273source intervals were CLIPPED in the retained corpus relative to their
+original requested maximum distance. This gate does not prove that clipping
+operation, original unbounded Sun requests, universal compiler behavior or actual
+GPU traversal. Non-clear partitions include explicit UNKNOWN/unvisited pieces;
+their complete partition is not evaluated coverage or earliest-root proof.
+Six focused integration/evidence tests pass; independent review found no clear
+coverage gap and required these scope distinctions. No GPU rerun or runtime/
+deployment change. Next is actual consumer image/paired-cost qualification,
+not repeating the scalar probe or adding another generic interval helper.

@@ -69,7 +69,11 @@ Singleton followup now encloses all2730previouslywideUNKNOWNsamples; reasons
 were273weight-range+273fine-support contexts. Original9575/2730receiptunchanged.
 All12305retainedvalues pairedwithrealreference: maxdistanceUpper.0159833843m
 (case11158,t222750). This is sampled ONLY, never a uniformerror/rootbudget.
-3testsPASS; no newGPUjob. No continuoussource-error/FPSclaim. Cleanupharnessstrengthened
+3testsPASS; no newGPUjob. Fullmix changedoperationmodel now covers all273CLIPPED
+retainedsourcerays:274clear/1negative/1contact,13363traversalqueries,max53of128.
+6804positiveleaves rechecked; verificationqueries separatelycounted. Original
+unboundedSunrequest/clippingcorrectness/GPUtraversal/FPS NOTproven.
+Cleanupharnessstrengthened
 afterrun, noGPUrerun. Next consumer/error/image/pairedcost gate, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 

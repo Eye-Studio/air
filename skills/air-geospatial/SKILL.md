@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Changed fullmix source-operation whole-domain gate: parent-longitude-policy
+diagnostic now covers273CLIPPEDretainedrays,274clear/1negative/1contactcontrols;
+13363traversal,max53of128,6804positiveleaves independentlyrequeried. Count
+verification queries separately. Not originalunboundedSunrequests, clipping
+proof, universalcompiler/GPUtraversal or FPS. Next actual consumer image/cost.
+
 Retained singleton followup: tools/parent-longitude-point-bounds.mjs authenticates
 GPUarchive, encloses2730wideUNKNOWNsamples bysingletonqueries, preserves original
 9575/2730receipt. All12305pairedrealreference values: maxdistanceupper.0159833843m.
