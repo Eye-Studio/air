@@ -8,7 +8,10 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Bounded atmosphere gather OFF: ../../docs/atmosphere-request-gather-2026-11-12.md.
 Exact retained Sun-call instrumentation, bounded64B records/overflow accounting.
 Full pipeline compiles; synthetic GPU257/17stored/240overflow PASS. No full-frame
-gather/HDR/performance acceptance or consumable queue results. Atomic overhead is
+performance acceptance or consumable queue results. Actual512x320horizon GPU
+gather174572/4096stored/170476overflow and BYTEEXACT HDR now PASS; see raw evidence
+and offline test. Only one horizon state, prefix is NOT uniform spatial sampling.
+Atomic overhead is
 not timing-neutral; recorded request identity lacks frame/view/call ordinal.
 
 Splitfield OFF: ../../docs/relief-split-2026-11-12.md. Samearithmeticmodules,

@@ -1,5 +1,6 @@
 # This catalog's exact bytes identify the global cooked imagery generation.
 docs/evidence/atmosphere-request-gather-20261112/** -text
+docs/evidence/atmosphere-request-gather-frame-20261112/** -text
 assets/world/imagery/nasa-bmng-august/source-manifest.json text eol=lf
 # This packer's exact source digest is retained in the reconstruction receipt.
 tools/pack-optical-lab-reconstruction.mjs text eol=lf

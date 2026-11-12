@@ -13,10 +13,11 @@ NODE_OPTIONS=--use-system-ca. That run now TERMINAL1/308.230s: historical select
 rejects atomicAdd before diagnostic compilation. No HDR/counts acceptance.
 Review also caught9buffer explicitlayout; packed16Bheader+64Brecords now ONEbinding.
 Packed preflight17948 TERMINAL0/21.267s: pipeline+257/17/240GPUcontrol PASS.
-Packed fullRHI rerun LIVE session56424,parent4092/child17948 (PIDreused after
-preflight), output .air-agents/atmosphere-request-gather-packed-frame-20261112.
-Same trusted-systemCA/allrequiredflags. Poll SAMEhandle, no duplicate jobs.
-QA readback now finally-unmaps;8focused tests PASS. HDR/counts still unproven.
+Packed fullRHI17948 TERMINAL0/325.604s. Actual512x320horizon:174572admitted,
+4096stored/170476overflow, HDRBYTEEXACT, noGPUerrors. Raw evidence tracked at
+docs/evidence/atmosphere-request-gather-frame-20261112; offline test PASS.
+No live GPUjobs. NEXT bounded admission/identity+gather/solve/fallback/resolvecost.
+Post tile split candidate OFF/source-only; tests/post-tile-stages.test.mjs PASS.
 LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
 Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
 NEXT bounded actualatmospheregather/accounting +UNKNOWNfallback and fullcost.

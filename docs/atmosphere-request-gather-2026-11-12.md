@@ -1,5 +1,28 @@
 # Bounded Atmosphere Request Gather
 
+## Actual Full-Pass Acceptance
+
+Packed full-RHI process17948 terminated0/325.604s. RTX3060Ti/D3D12,512x320,
+real point-detail packet, actual selected atmosphere boundary. Horizon capture:
+174572admitted,4096stored,170476overflow; all stored pixel/sample/magic/finite ray
+records valid. Instrumented and reference RGBA16F HDR byte-exact over163840pixels;
+max absolute/relative error0. No GPU validation errors, owner deadline not expired.
+This confirms accounting and image preservation for ONE horizon state, not all
+solar states, browser FPS, bounded traversal throughput or runtime queue activation.
+
+Raw evidence: evidence/atmosphere-request-gather-frame-20261112/. Includes exact
+source, both HDR buffers, request prefix, report and process receipt. Offline
+test verifies raw HDR hashes/equality, source hash, counts and every stored record.
+Request prefix is nondeterministically scheduled, NOT uniform spatial sampling.
+No result consumption or per-frame/view/call unique identity exists yet.
+Next: bounded batch admission/unique identity and full gather+solve+fallback+
+resolve cost; never extrapolate273-ray queue timings to174572queries.
+
+Post startup candidate: shaders/webgpu/post-tile-stages.mjs removes sibling
+tile kernel and unreachable functions through the shared selector, retaining
+all declarations and exact live bodies. One source test passes; OFF/no RHI
+registration, GPU tile-output/stereo equality and compile-cost gates still OPEN.
+
 CURRENT ABI supersedes initial two-buffer design below: ONE group2/binding0
 storage buffer with16-byte atomic header/padding, then64-byte records. This keeps
 the explicit full-RHI layout at8storage buffers (7scene+1gather), rather than9.
