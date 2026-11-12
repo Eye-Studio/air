@@ -74,7 +74,9 @@ Preserve mobile355e83811 ancestry. Native/mobile/XR parity and ordinary Rocket3F
 NVIDIA startup, space stars and all original graphics/game gates remain OPEN.
 Paid Cursor breaker CLOSED after empty paid timeouts; no retries without recovery.
 Serialize GPU jobs and avoid process/terminal floods. Preserve user Chrome tabs.
-Local HTTPS192.168.2.80:4173 was verified200; localhost alias not applied.
+Local HTTPS192.168.2.80 ANDlocalhost4173 verified200/exactGROUNDbytes.
+Temporary hidden TCP alias28764 forwardsloopback to existingLANserver18448.
+See docs/localhost-https-recovery-2026-11-12.md; do not duplicate listeners.
 Use NODE_OPTIONS=--use-system-ca, never disable TLS validation.
 Local dirty dist is NOT public release. Do not overwrite other agents' build output.
 Do not kill existing server via policy workarounds. Exact staging only; leave

@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Local HTTPS recovery: docs/localhost-https-recovery-2026-11-12.md. ExistingChrome
+showed localhost refusal whileLAN worked; temporaryTLS-transparentloopbackrelay
+restored trusted200/exactbytes withoutserverrestart/tabchanges. Not FPS evidence.
+Do not duplicate normal launcher's AIR_LOCALHOST_ALIAS listeners with the relay.
+
 Bounded cooperative also speed-rejected/OFF: canonical31.523ms versus65.733ms,
 byte-exact HDR and174572queries. Raw evidence/offline test:
 docs/atmosphere-bounded-cooperative-result-2026-11-12.md. No unchanged rerun.
