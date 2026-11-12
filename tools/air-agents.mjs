@@ -13,7 +13,7 @@ const script = fileURLToPath(import.meta.url);
 const root = path.resolve(path.dirname(script), '..');
 const stateRoot = path.join(root, '.air-agents');
 const jobsRoot = path.join(stateRoot, 'jobs');
-const roles = ['air_shaders', 'air_character', 'air_physics', 'air_platform', 'air_validator'];
+const roles = ['air_shaders', 'air_character', 'air_physics', 'air_platform', 'air_validator', 'air_docs'];
 const terminal = new Set(['completed', 'failed', 'interrupted', 'scope_violation', 'timed_out']);
 const hash = value => createHash('sha256').update(value).digest('hex');
 const now = () => new Date().toISOString();
