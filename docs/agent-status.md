@@ -25,7 +25,10 @@ actual-code review by Popper found no concrete defect. No secondary-detail admis
 Composed v4 height algebra now chains all product derivatives and preserves
 original parent in camera correction.29 focused tests PASS. Generic API marks
 sourceAuthenticated:false; equal domains do NOT authenticate ray/generation.
-Next source-owned composed-field/error and
+Owned CPU v4 packet wrapper now snapshots grids/frames/moat and common ray;
+captured packet mutation tests pass. GPU upload authentication remains false.
+No bounded whole-field/runtime claim from component UNKNOWN results.
+Next GPU-generation binding/composed-field error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

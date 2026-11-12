@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Owned CPU reference model: engine/world/planet-height-reference-motion.mjs.
+Copies unshared v4 packet before parsing, retains private grids/frames/moat,
+snapshots one common ray and returns each component refusal explicitly.
+Captured packet mutation cannot alter later results. CPU ownership is NOT
+GPU-upload authentication; gpuUploadAuthenticated/runtimeAdmitted stay false.
+No whole-field admission when any component is UNKNOWN.
+
 Composed height reference algebra: engine/world/composed-height-reference-motion.mjs.
 v4 P+(A-P)*aw+(C-P)*cw*mask; camera subtracts ORIGINAL P, not mixed actor.
 All product/weight/mask rates included; equal parameter domains required but

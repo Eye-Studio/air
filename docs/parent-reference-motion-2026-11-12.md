@@ -55,3 +55,20 @@ the API explicitly returns `sourceAuthenticated:false` and is runtime-inactive.
 29 focused tests pass, including nonzero rates for all three weights/mask,
 zero mask, unknown component and domain mismatch. Source-owned assembly,
 whole-field numerical error, first-root and normal gates remain open.
+
+## Owned CPU Packet
+
+`createPlanetHeightReferenceMotion` in
+`engine/world/planet-height-reference-motion.mjs` copies an unshared v4 packet,
+builds immutable grid snapshots, and keeps frames and moat private. Each bound
+call copies the common ray once and computes parent, actor, camera and mask
+components before composition. Component UNKNOWN results remain visible and
+prevent composed admission. Existing independently validated packet ABI remains
+a precondition; CPU ownership alone does not prove live GPU residency or bytes.
+
+Tests in `tests/planet-height-reference-motion.test.mjs` use the retained Rocket
+packet, mutate the caller packet to NaN, and require identical later results.
+Shared buffers and unsupported versions are rejected. These tests establish
+snapshot stability and refusal propagation, not a successful bounded full-field
+cohort. GPU generation binding, numerical error, first-root and normal gates
+are still open; there is no runtime activation or deployment.
