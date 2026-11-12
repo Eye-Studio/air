@@ -16,7 +16,9 @@ Exact raw/runtime graphs authenticated separately; RGB uses paired horizontal
 rgba32float texels (S/valid,T), unchanged binding10/2D layout. Double coarse width,
 check limits; invalid producer/rescaled data uses ONE canonical fallback. Stable
 channelwise Beer scaling, never scalar alpha. Naga/actual RTX pipelines+30storage
-cases pass, NOT full dispatch/image/visibility/cost or default release admission.
+cases pass. Followup ../../docs/aerial-rgb-rhi-result-2026-11-12.md:12sameframe
+finite-primary HDRpairs pass unchangedgate/rawreplay; actualproducer/resolve
+dispatches recorded. NOT finalimage/visibility/cost/default release admission.
 
 Post session reuse: ../../docs/post-session-cache-2026-11-12.md.
 Three unchanged compute leaves use document cache with per-owner post-await

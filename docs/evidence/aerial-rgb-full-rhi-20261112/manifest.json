@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 19236537,
+  "sha256": "42e96b9b7ebd923b0627b9dd8da88488234f1a002372564fd048a3cbdc9065f1",
+  "files": 275,
+  "uniqueBlobs": 269,
+  "sourceBytesMatchPreconstructionHashes": true,
+  "evidenceValid": true,
+  "hdrAccepted": true,
+  "promotion": {
+    "approved": false,
+    "reason": "Paired cost and final image gates remain open; no default activation"
+  }
+}

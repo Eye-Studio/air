@@ -3,9 +3,10 @@
 Aerial RGB repair: `shaders/webgpu/ray-aerial-field.js`+`rhi/webgpu-aerial-field.js`
 pairedhorizontal S/valid+T texels, exactruntime source authentication, stable RGB
 Beer correction/finitevalidation/onecanonicalfallback.69tests67PASS/2skips,
-7actualNagaPASS; RTX2fieldpipelinescompile/30storagecasesPASS. Methods/archive/
-limits: `docs/aerial-rgb-field-2026-11-12.md`. FullconsumerHDR/cost/defaultrelease
-OPEN; no Rocket admission or deployed repair claim.
+7actualNagaPASS; RTX2fieldpipelinescompile/30storagecasesPASS. Then12fullRHI
+same-frame finite-primary HDR pairsPASS/rawreplay: `docs/aerial-rgb-rhi-result-2026-11-12.md`,
+archive42e96b9b.../19.24MB. Finalimage/visibility/cost/defaultrelease OPEN;
+no Rocket admission/deployed repair claim. Do not repeat completed HDRrun.
 
 Post cache integration: `rhi/webgpu-pipelines.js`, `rhi/webgpu.js` pass the
 session cache and own lifetime assertion to 3compute leaves; exact-code module

@@ -32,3 +32,18 @@ test('requires all twelve unique same-frame states before a passing summary', as
   await assert.rejects(f.owner.capture('../invalid', f.rhi, f.draw));
   f.owner.restore();
 });
+
+test('persistence failures are observed immediately and preserve the draw failure too', async () => {
+  const comparisonError = Error('draw failed'), diskError = Error('disk failed');
+  const window = { EngineHDRPairStats: { analyze: () => ({ status: 'PASS' }) } };
+  const owner = createAerialRgbRhiCapture({ window, save: async () => { throw diskError; } });
+  const rhi = { requestAerialFieldComparison: () => new Promise(() => {}) };
+  await assert.rejects(owner.capture('view-ground', rhi, async () => {
+    window.EngineHDRPairStats.analyze({ baseline: new Uint8Array(8), candidate: new Uint8Array(8) });
+    await new Promise(resolve => setImmediate(resolve));
+    throw comparisonError;
+  }), error => error instanceof AggregateError && error.errors[0] === comparisonError
+    && error.errors.filter(value => value === diskError).length === 2);
+  assert.equal((await owner.finish().catch(error => ({ error }))).error instanceof Error, true);
+  owner.restore();
+});

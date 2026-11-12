@@ -8,34 +8,32 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
+Candidateee11b9aa0=publice1cf+ONLY2RGBfiles, child10584terminal0/344.927s.
+Rawreplay0fail, archive42e96b9b.../19236537B/275files,8testsPASS. PRE-late-rigid
+only, no eligiblecoverage/cost/finalimage/defaultadmission. No repeat HDR run.
+User approved and coordinator launched Rocket in EXISTINGlocalhosttab; localold
+d70e9c968, core/reflectionsready but v4stillcompiling at12:55Z, HUD~48FPS.
+2CPUdiagnostics retained; GPUprofilingOFF. New SAME-tab prodprofiling permission
+pending. Browser now renders: no owned GPU benchmarks alongside it.
+
 RGB aerial ABI repaired in research: docs/aerial-rgb-field-2026-11-12.md.
 PairedtexelsS/T, stablechannelrescale, finiteguard/ONEcanonicalfallback;69tests
 67PASS/2optional skips +7actualNagaPASS. RTXcurrentproducer/resolvecompile14.5/
 14.7s,30storagecasesPASS/0errors,max2.7e-7. Archive64eaff71.../111583B.
-Originalread-nameprobeFAIL retained; allGPUowners terminal. Fullfield dispatch/
-Rocketv4HDR/cost/defaultrelease NOTaccepted; no deploy/rootdist change.
-Passive Chrome stillMENU, localHTTPSd70e9c968 != publice1cf050ed. No tab input;
-optional permission request pending. Failed extra server attempt terminalEADDRINUSE.
+Originalread-nameprobeFAIL retained; allownedGPUjobs terminal. HDR result above
+supersedes old open-dispatch status; cost/defaultrelease stillOPEN, rootdistunchanged.
 
-Post session reuse published as selectedmaine1cf050ed/deploy43215017634SUCCESS:
-docs/post-session-cache-2026-11-12.md. Three compute leaves + exact-code module
-sharing; 55 tests PASS, actual RTX first2modules/3pipelines, second0new/3hits,
-0errors. Selected46tests/ESM, selected-source RTX reuse and exactpublic6bundles/
-4UIassets verified. One-run API waits not cold-start/FPS; no dispatch/image gate.
-No repeatdeploy/poll/Telegramtests. Mobile355e audit dependencies/limits in
-docs/mobile-promotion-dependencies-2026-11-12.md; no blindmerge/mainmobileclaim.
+Post reusemaine1cf050ed/deploy43215017634SUCCESS/exactpublicverified:
+docs/post-session-cache-2026-11-12.md. 46selectedtests/ESM/RTXreuse, notFPS.
+No repeatdelivery. Mobile355e dependencies: mobile-promotion-dependencies-2026-11-12.md.
 
 Overflow fix delivery CLOSED715e99b0b/43213006244SUCCESS/exactpublicverified:
 docs/pipeline-overflow-sharing-2026-11-12.md. Superseded by post release above.
 
-Finite-angle fullRHI REJECTED/OFF; child29344 terminal0/418.21s.
-docs/finite-angles-rhi-result-2026-11-12.md. One atmosphereMain candidate,
-144display/144rawHDR exact,12comparablestates/5costFAIL. Ground+31.25%,
-Sun0horizon+6.25%. Archive254f0f7b.../17.81MB. No unchangedretry/deploy.
-
-Offline4tests/review: docs/finite-angle-pass-attribution-2026-11-12.md.
-Atmosphere ground3.145728->5.111808ms; horizon53.08416->58.392576ms;
-all3pairspositive. Hardwarecauseunknown; sparse!=zero, never sum pass medians.
+FiniteanglesREJECTED/OFF: finite-angles-rhi-result-2026-11-12.md; ground+31.25%,
+Sun0horizon+6.25%,5costFAIL. Attribution: finite-angle-pass-attribution-2026-11-12.md.
+No unchangedretry/deploy; hardwarecauseunknown, sparse!=zero, never sum medians.
 
 ## Numeric Foundations (Inactive)
 
@@ -91,12 +89,12 @@ Emitter/cooperative/exactsky/header/parent/frame candidates remainOFF; no repeat
 
 Reported ordinarybrowser Rocket3FPS and NVIDIAstartup remainOPEN. Offscreenpad
 6.55ms is not userstate/streaming/RAF evidence. Space stars need autoISO/image
-acceptance, no arbitrary boost. Last passive Chrome check found sceneMENU,
-no DEBUGport; no tab input/navigation. Do not reuse that stale UI state.
+acceptance, no arbitrary boost. Authorized Rocket launch above supersedes MENU
+observation; no DEBUGport, reobserve every UI action. Other tabs untouched.
 
 No owned live GPU/compiler/build job. Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
 Cursor breaker CLOSED after paid empty timeouts; no automatic paid retry without
 recovery. Inspect air-agents list before workers. Preserve mobile355e83811 in
-research ancestry; not selectedmain. No usertab manipulation, Defender/TDR/
-security/certificate changes or rootdist overwrite. Exact staging/apply_patch;
-serialize GPU/Cargo/Node snapshot phases. Full goal remains ACTIVE.
+research ancestry; not selectedmain. No unrelated tab input, Defender/TDR/
+security/certificate changes or rootdist overwrite. UI permission narrowed above.
+Exact staging/apply_patch; serialize GPU/Cargo/Node snapshots. Goal ACTIVE.

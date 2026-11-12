@@ -3,7 +3,8 @@
 Predeclared before GPU execution. Isolated selected candidate is current public
 main e1cf050ed plus ONLY ray-aerial-field.js and webgpu-aerial-field.js from
 research b8f9b839b. No other experimental shader, quality or scene policy.
-Snapshot source files before construction. Render512x320, display1024x640,
+Pin source hashes before construction; retain matching source bytes at archive
+time (not an independent prelaunch snapshot receipt). Render512x320, display1024x640,
 ordinary authored Rocket pad, dual-point v4 residency and near-ground camera,
 UI lighting, clear/dry, real rigid mesh/atlas. This is not user-browser state.
 
