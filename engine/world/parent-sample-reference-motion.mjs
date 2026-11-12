@@ -14,7 +14,9 @@ export function boundParentSampleReferenceMotion({parentGrid,fineGrid=null,fineT
   try{
     const motion=boundParentReferenceCoordinateMotion(ray);
     if(motion.kind==='fallback')return unknown(motion.reason);
-    if(motion.gpuCoordinateStatus!=='bounded')return unknown(motion.gpuCoordinateReason);
+    if(motion.gpuCoordinateStatus!=='bounded')return Object.freeze({...unknown(motion.gpuCoordinateReason),
+      ...(motion.gpuCoordinates.failedAxes?{failedAxes:motion.gpuCoordinates.failedAxes,
+        directionBounds:motion.gpuCoordinates.directionBounds}:{})});
     if(parentGrid?.width!==ray.width||parentGrid?.height!==ray.height)return unknown('Parent grid dimensions differ');
     const coordinates=motion.gpuCoordinates;
     const gpuSample=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});

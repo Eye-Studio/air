@@ -29,8 +29,9 @@ Owned CPU v4 packet wrapper now snapshots grids/frames/moat and common ray;
 captured packet mutation tests pass. GPU upload authentication remains false.
 No bounded whole-field/runtime claim from component UNKNOWN results.
 Retained diagnostic: whole276 rays only2 bounded; front275 domains also2.
-Actor/camera/mask bound all275 fronts; parent positive-Z/fixed-sign admission
-alone rejects273. Do NOT relax raw atan2/FTZ guards. Need parent angular domain
+Actor/camera/mask bound all275 fronts; parent fixedX alone rejects273 (not Z/Y).
+First front X=[-2.814e-10,1.266e-8], Y/Z strictlypositive. Diagnostics preserve
+frozen normalized bounds/failed axes without changing admission. Do NOT relax raw atan2/FTZ guards. Need parent angular domain
 analysis before more generic composition helpers. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
 Next parent domain/source model, GPU-generation binding/composed-field error and

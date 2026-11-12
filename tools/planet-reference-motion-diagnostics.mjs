@@ -20,6 +20,11 @@ export function diagnosePlanetReferenceMotion(){
       const counts=target.components[name]??={bounded:0,unknown:0,reasons:{}};
       counts[component.status]++;
       if(component.status==='unknown')counts.reasons[component.reason]=(counts.reasons[component.reason]??0)+1;
+      if(component.failedAxes){
+        counts.failedAxes??={};
+        for(const axis of component.failedAxes)counts.failedAxes[axis]=(counts.failedAxes[axis]??0)+1;
+        counts.firstDirectionBounds??=component.directionBounds;
+      }
     }
   }
   report.front={rays:0,bounded:0,unknown:0,components:{}};

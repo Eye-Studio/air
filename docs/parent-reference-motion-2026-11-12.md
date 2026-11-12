@@ -86,3 +86,11 @@ next bottleneck. Investigate the parent angular domain and its numeric model,
 without weakening canonical atan2/FTZ assumptions. These are CPU-only retained
 coverage results, not first-root or current browser FPS acceptance. Counts and
 both archive hashes are pinned in the diagnostic regression test.
+
+Axis attribution subsequently isolates all 273 parent refusals to fixedX alone:
+positive Z and fixed Y succeed. First front normalized X is approximately
+[-2.8140537e-10,1.2656058e-8], Y [0.3907217,0.39073694], Z
+[0.92048782,0.92052341]. This is a zero-longitude/FTZ admission issue, not a
+negative-Z or polar issue. Parent UNKNOWN now exposes frozen direction bounds
+and failed-axis labels; numerical bounds and admission decisions are unchanged.
+The diagnostic test pins fixedX:273 and verifies the representative zero crossing.

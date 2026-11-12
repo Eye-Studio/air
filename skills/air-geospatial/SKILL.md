@@ -7,6 +7,8 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 Retained composed-motion coverage: tools/planet-reference-motion-diagnostics.mjs.
 Whole276:2bounded/274unknown. First unresolved275:2bounded/273unknown;
 actor/camera/mask each275bounded, parent alone273 positive-Z/fixed-sign refusals.
+Axis attribution now proves all273 are fixedX only, not Z/Y/poles. Parent unknown
+results expose frozen directionBounds/failedAxes; admission remains unchanged.
 Archive hashes and counts pinned by tests/planet-reference-motion-diagnostics.test.mjs.
 Next investigate parent angular domain; do NOT relax canonical atan2/FTZ guards
 or equate this offline cohort with current browser/FPS evidence.

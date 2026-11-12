@@ -11,6 +11,9 @@ test('retained front domains isolate parent angular admission as the remaining b
   }
   assert.deepEqual(r.front.components.parent.reasons,
     {'Parent direction requires positive normal Z and fixed normal X/Y signs':273});
+  assert.deepEqual(r.front.components.parent.failedAxes,{fixedX:273});
+  const [x,y,z]=r.front.components.parent.firstDirectionBounds;
+  assert.ok(x.min<0&&x.max>0);assert.ok(y.min>0&&z.min>0);
   assert.equal(r.sourceArchive,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');
   assert.equal(r.rayArchive,'52255531bf70fb6dee4f29e82604639266e8c22e2512678ea35735f2615e4463');
 });

@@ -55,7 +55,10 @@ export function boundParentRayCoordinates({cameraPosition, bodyCenter, bodyRadiu
     const d = position.map((v, i) => f.sub(v, point(cameraPosition[i])));
     const dir = normalize(up.map((v, i) => f.add(f.mul(v, radiusHeight), d[i])));
     if (dir[2].min < 2 ** -126 || !fixedNormalSign(dir[0]) || !fixedNormalSign(dir[1]))
-      return unknown('Parent direction requires positive normal Z and fixed normal X/Y signs');
+      return Object.freeze({...unknown('Parent direction requires positive normal Z and fixed normal X/Y signs'),
+        directionBounds:Object.freeze(dir.map(value=>Object.freeze({...value}))),
+        failedAxes:Object.freeze([...(dir[2].min < 2 ** -126?['positiveZ']:[]),
+          ...(!fixedNormalSign(dir[0])?['fixedX']:[]),...(!fixedNormalSign(dir[1])?['fixedY']:[])])});
     const dy = f.interval(Math.max(-1, Math.min(1, dir[1].min)), Math.max(-1, Math.min(1, dir[1].max)));
     if (dy.min < -.99 || dy.max > .99) return unknown('Parent latitude outside supported nonpolar domain');
     const latitude = f.mul(asin(dy), degrees);
