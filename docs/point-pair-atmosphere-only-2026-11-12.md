@@ -42,3 +42,39 @@ GPU work; evidence reader independently rejects its settings marker. Eight
 runner/evidence tests pass, preserving the old rejected outcome. The live run
 explicitly started AIR_RELIEF_ACTOR_CONTEXT=0 and its retained input settings
 confirm the marker is absent; no restart or change to that workload is needed.
+
+## Result: Not Admitted
+
+Child22004 terminated0 after454.506s, no deadline/GPU errors. Exactly one
+atmosphere pipeline used both roles (1626canonical/1884candidate sets). All144
+phase-matched display captures and144 stored HDR captures remain exact.
+Candidate pipeline preparation API operation15.466s is not a cold-start result.
+
+Sun0/horizon whole-frame median98.435072->64.880640ms (-34.09%); P95
+109.248512->74.317824ms. Nine states pass all original gates. Three FAIL:
+- sun10/sky warm maximum ratio1.087912 (>1.05).
+- sun0/ground P95 ratio1.055556 (>1.05).
+- sun-5/horizon same-role candidate median spread1.054545 (>1.05).
+
+Full acceptance is false despite exact images and a material horizon gain.
+Keep OFF/no deployment/no unchanged retry or threshold adjustment. These
+frozen512x320 offscreen timings are not ordinary browser FPS or native parity.
+Independent failure attribution is pending; small overruns are not automatically
+noise, clocks or an implementation-caused slowdown without evidence.
+
+Archive `evidence/point-pair-atmosphere-only-20261112`:17868840bytes,
+SHA2560f635be1eaeb03278f917fc48342984cd8294716b854b8549251a441e750b579.
+It contains521files/101unique blobs and is independently replay-validated before
+writing. Offline tests re-read source/layout/execution/image/HDR/cost evidence
+and preserve the rejected outcome plus negative subset-identity controls.
+
+Independent timeline review (zero-based cohort/frame): Sun10/sky candidateC1/F0
+6.488064ms vs canonical maximum5.963776ms; trace1.572864vs.917504ms while output
+is identical.720896ms. Candidate atmosphere witness.065536ms. Sun0/ground P95
+witnessC1/F39 is3.735552ms; Specular1.179648/output1.114112ms and atmosphere
+.196608ms (also every candidate steady cohort median). Sun-5/horizon candidate
+cohort medians15.204352/15.204352/14.417920ms, with Direct medians8.323072/
+8.323072/7.208960ms while atmosphere remains.131072ms across all three.
+Thus excursions appear mainly in unchanged passes; cause/cross-pass interaction
+is NOT established. Timestamp quantum.065536ms limits tiny-pass attribution.
+These observations diagnose the rejection, not grounds to waive original gates.
