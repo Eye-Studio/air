@@ -121,7 +121,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const skyZeroLong=process.env.AIR_ROCKET_SKY_ZERO_LONG==='1';
   assert.ok(!skyZeroLong||skyZero,'Inclusive sky protocol requires isolated exact-zero source');
   assert.ok(!reuseQuadrature||atmosphereFramePair&&!skyZero&&!cameraSolar&&!longFramePair,'Quadrature reuse must be isolated from other candidates');
-  assert.ok(!pointPairElision||atmosphereFramePair&&!reuseQuadrature&&!skyZero&&!cameraSolar&&!longFramePair&&!atmosphereCounters&&!atmosphereSamples,
+  assert.ok(!pointPairElision||atmosphereFramePair&&!reuseQuadrature&&!skyZero&&!cameraSolar&&!longFramePair&&!atmosphereCounters&&!atmosphereSamples&&!actorContext,
     'Point-pair parent elision requires isolated complete-frame qualification');
   const inclusiveFramePair=skyZeroLong||reuseQuadrature||pointPairElision;
   assert.ok(!atmosphereCounters||atmosphereBudget&&!atmosphereFramePair&&!atmospherePair&&!reuseQuadrature&&!cameraSolar&&!skyZero,

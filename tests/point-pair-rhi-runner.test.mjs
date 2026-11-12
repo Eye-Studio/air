@@ -17,6 +17,7 @@ test('point-pair RHI candidate rejects incomplete and overlapping protocols befo
   assert.match(rejected({...base,AIR_ATMOSPHERE_QUERY_COUNTERS:'1'}),/Point-pair parent elision requires isolated complete-frame qualification/);
   assert.match(rejected({...base,AIR_ATMOSPHERE_QUADRATURE_REUSE:'1'}),/Point-pair parent elision requires isolated complete-frame qualification/);
   assert.match(rejected({...base,AIR_ROCKET_SKY_ZERO:'1'}),/Point-pair parent elision requires isolated complete-frame qualification/);
+  assert.match(rejected({...base,AIR_ROCKET_ATMOSPHERE_BUDGET:'1',AIR_RELIEF_ACTOR_CONTEXT:'1'}),/Point-pair parent elision requires isolated complete-frame qualification/);
 });
 test('point-pair flag accepts no nonboolean value',()=>{
   assert.match(rejected({AIR_ROCKET_POINT_PAIR_ELISION:'yes'}),/AssertionError/);

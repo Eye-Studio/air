@@ -14,6 +14,7 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const read=n=>readPort('probe/'+n),json=async n=>JSON.parse(await read(n));
   const owner=JSON.parse(await readPort('owner.json'));assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);
   const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,true);assert.equal(settings.atmosphereQueryBudget,1e-4);
+  assert.equal(settings.reliefActorContext,undefined,'Actor-context workload cannot qualify point-pair isolation');
   assert.ok(settings.pointPairAtmosphereOnly===undefined||settings.pointPairAtmosphereOnly===true);
   const atmosphereOnly=settings.pointPairAtmosphereOnly===true;
   assert.equal(settings.nearGroundCamera,true);assert.equal(settings.sunElevationSweep,true);

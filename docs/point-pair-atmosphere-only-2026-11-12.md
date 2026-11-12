@@ -35,3 +35,10 @@ AIR_ROCKET_POINT_PAIR_ATMOSPHERE_ONLY=1. All other QA variants off.
 Output `.air-agents/point-pair-atmosphere-only-full-20261112`.
 Verify using `tools/point-pair-rhi-evidence.mjs`; process exit0 alone is not
 acceptance. One serialized GPU owner; no browser tab or security changes.
+
+Independent integration review found actorContext could silently truncate the
+workload if combined with this mode. Runner now rejects that combination before
+GPU work; evidence reader independently rejects its settings marker. Eight
+runner/evidence tests pass, preserving the old rejected outcome. The live run
+explicitly started AIR_RELIEF_ACTOR_CONTEXT=0 and its retained input settings
+confirm the marker is absent; no restart or change to that workload is needed.
