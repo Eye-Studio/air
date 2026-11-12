@@ -29,7 +29,10 @@ test('actual camera branch records fresh dark-empty GPU classification and chose
   assert.equal(result.exposureDecisionFrameTime,4900);
 });
 test('stale/unavailable/disabled metering is explicit fallback, not a fabricated dark measurement',()=>{
-  for(const options of [{},{meter:{luminance:1e-4,measuredAt:1999}},{gpuExposureEnabled:false}]){
+  for(const options of [{},{meter:{luminance:1e-4,measuredAt:1999}},
+    {meter:{luminance:1e-4,sampledAt:1999,measuredAt:4900}},
+    {meter:{luminance:1e-4,sampledAt:6000,measuredAt:4900}},
+    {gpuExposureEnabled:false}]){
     const result=run(options);assert.equal(result.exposureDecisionSource,'fallback');
     assert.equal(result.exposureDecisionLuma,.984);
     assert.equal(result.exposureDecisionTarget,.24/.984);

@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Meter sample age: ../../docs/exposure-sample-age-2026-11-12.md.
+Use sampledAt (host encode) for freshness, measuredAt for completion only;
+legacy fallback via ?? preserves timestamp0. Delayed mapping must not renew
+an old frame. Keep generation/disposal/invalid-readback guards and dark-empty
+policy. This does not establish ordinary orbital star visibility.
+
 Orbit exposure diagnosis: ../../docs/orbit-exposure-diagnostics-2026-11-12.md.
 Selected8c32928ef/deploy43186865024SUCCESS; trusted public exactrevision and
 6bundles/4UIassets verified. Diagnostic delivery CLOSED, star appearance OPEN.

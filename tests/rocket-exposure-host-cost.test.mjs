@@ -31,7 +31,7 @@ function fixture({ autoISO = true, gpuExposureEnabled = true, meter = null,
     rhi: { getSceneLuminance: () => { counts.meter++; return meter; } },
     virtualFStop: 5.6, virtualISO: 100, virtualFocalMm: 0, virtualApertureMm: 0,
     exposureSceneLuma: 0.24, currentExposure: 1, effectiveFov: 60,
-    apertureSlider: { value: '50' }, dt: 1 / 60,
+    apertureSlider: { value: '50' }, dt: 1 / 60, timeMs:10000,
   };
   const context = vm.createContext(state);
   vm.runInContext(read('../engine/world.js'), context);

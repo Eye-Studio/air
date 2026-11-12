@@ -2672,7 +2672,9 @@ function render(timeMs) {
   const cpuAfterSim = framePerf ? performance.now() : 0;
 
   const measuredExposure = autoISO && gpuExposureEnabled ? rhi?.getSceneLuminance?.() : null;
-  const freshExposure = measuredExposure && performance.now() - measuredExposure.measuredAt < 3000;
+  const exposureAge = measuredExposure
+    ? performance.now() - (measuredExposure.sampledAt ?? measuredExposure.measuredAt) : Infinity;
+  const freshExposure = measuredExposure && exposureAge >= 0 && exposureAge < 3000;
   exposureDecisionFrameTime = timeMs;
   exposureDecisionSource = !autoISO ? 'manual' : freshExposure ? 'gpu-meter' : 'fallback';
   exposureDecisionMeter = measuredExposure;
