@@ -42,6 +42,8 @@ import {installLocalEmitterRhiReference} from './helpers/local-emitter-rhi-refer
 import {createOutputHdrCapture} from './helpers/output-hdr-capture.mjs';
 import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
 import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
+import {createAerialEligibilityCapture} from './helpers/aerial-eligibility-capture.mjs';
+import {analyzeAerialEligibility} from './helpers/aerial-eligibility-analysis.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -78,6 +80,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialRgbCost=process.env.AIR_ROCKET_AERIAL_RGB_COST==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_POST_COST_HDR===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_POST_COST_HDR));
   const aerialPostCostHdr=process.env.AIR_ROCKET_AERIAL_POST_COST_HDR==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_ELIGIBILITY===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_ELIGIBILITY));
+  const aerialEligibility=process.env.AIR_ROCKET_AERIAL_ELIGIBILITY==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -218,6 +222,11 @@ async function run(dawn,destination,sourceRoot,origin){
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Aerial RGB cost requires isolated near-ground twelve-state ABBAAB without comparison work');
   assert.ok(!aerialPostCostHdr||aerialRgbCost,'Post-cost HDR requires the isolated cost schedule');
+  assert.ok(!aerialEligibility||!aerialRgbCost&&!aerialRgbCompare&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
+    &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
+      localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
+      sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
+    'Eligibility diagnostics require isolated ordinary twelve-state inputs, not a performance candidate');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
@@ -256,6 +265,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector;
+  let eligibilityCapture=null;
   if(primaryTail){const context={window:{}};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),context);tailSelector=context.window.EngineWgslModuleSelector;}
   const textureViews=new WeakMap(),instrumentedModules=[],shaderWrites=[],counterReadbacks=[];
   const primaryModuleRecords=[],primaryModuleHashes=new Set();let activePrimary=primaryParent;
@@ -317,6 +327,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
+        if(aerialEligibility)eligibilityCapture=createAerialEligibilityCapture({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode});
         if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
           contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference,timings:primaryTailTimings});
         const queue=new Proxy(rawDevice.queue,{get(q,k){
@@ -336,6 +347,9 @@ async function run(dawn,destination,sourceRoot,origin){
           const v=q[k];return typeof v==='function'?v.bind(q):v;
         }});
         device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
+          if(eligibilityCapture&&k==='createTexture')return desc=>{counts.textures++;return eligibilityCapture.createTexture(desc);};
+          if(eligibilityCapture&&k==='createBindGroup')return desc=>eligibilityCapture.createBindGroup(desc);
+          if(eligibilityCapture&&k==='createCommandEncoder')return desc=>eligibilityCapture.createCommandEncoder(desc);
           if(emitterDemand&&k==='createShaderModule')return desc=>{
             const key=sha(desc.code);
             if(!primaryModuleHashes.has(key)){primaryModuleHashes.add(key);shaderWrites.push(save('emitter-module-'+key+'.wgsl',desc.code));}
@@ -493,6 +507,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(aerialRgbCompare?{aerialRgbHDRComparison:true,diagnosticOnly:true}:{}),
       ...(aerialRgbCost?{aerialRgbCost:true,aerialHdrEvidenceSha256:'42e96b9b7ebd923b0627b9dd8da88488234f1a002372564fd048a3cbdc9065f1'}:{}),
       ...(aerialPostCostHdr?{aerialPostCostHDR:true}:{}),
+      ...(aerialEligibility?{aerialEligibility:true,diagnosticOnly:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
@@ -562,7 +577,7 @@ async function run(dawn,destination,sourceRoot,origin){
         else assert.equal(status.base,'ready','Do not time a reflection preview');
       };
       if(!pairBootstrap&&!singlePreview)await completePreparation();
-      if(aerialCapture||aerialRgbCost)await rhi.prepareAerialField();
+      if(aerialCapture||aerialRgbCost||aerialEligibility)await rhi.prepareAerialField();
       if(budgetQa)await budgetQa.prepare(device,host);
       if(solarQa)await solarQa.prepare(device);
       if(zeroQa)await zeroQa.prepare(device);
@@ -849,6 +864,31 @@ async function run(dawn,destination,sourceRoot,origin){
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
       }
+      if(aerialEligibility){
+        const originalView={...input.view},originalSun=input.frame.sunDir;
+        const [x,y,z]=input.mission.forward,views=rocketViewSweep(originalView,{x,y,z});
+        const states=[...views.map(c=>({name:'view-'+c.name,view:c.view,sunDir:originalSun})),
+          ...rocketSunElevationSweep(input).flatMap(sun=>views.map(c=>({name:'sun-'+sun.elevation+'-'+c.name,view:c.view,sunDir:sun.sunDir})))];
+        const retained=[];
+        try{
+          rhi.setAerialFieldEnabled(true);
+          for(const state of states.filter(s=>s.name==='view-ground'||s.name.endsWith('horizon'))){
+            Object.assign(input.view,state.view);input.frame.sunDir=state.sunDir;
+            for(let i=0;i<8;i++)await draw(true);
+            assert.equal(rhi.getReliefSourceStatus().current,'point-pair-v3-v4');
+            eligibilityCapture.arm(state.name);await draw(true);
+            const metadata=await eligibilityCapture.afterSubmit();
+            const analysis=analyzeAerialEligibility({metadata,...Object.fromEntries(await Promise.all(
+              ['hit0','hit2','field'].map(async name=>[name,await readFile(join(out,'eligibility-'+state.name+'-'+name+'.bin'))])))});
+            await save('eligibility-'+state.name+'-analysis.json',{state,metadata,analysis,
+              aerial:rhi.getAerialFieldStatus(),relief:rhi.getReliefSourceStatus()});
+            retained.push({name:state.name,analysis});
+            await progress({stage:'aerial-eligibility',state:state.name,errors,diagnostics});
+          }
+          await save('aerial-eligibility.json',{diagnosticOnly:true,states:retained,errors,diagnostics,
+            scope:'Pre-resolve raw resource snapshots; no timing/performance acceptance'});
+        }finally{rhi.setAerialFieldEnabled(false);Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
+      }
       if(aerialRgbCost){
         const originalView={...input.view},originalSun=input.frame.sunDir;
         const [x,y,z]=input.mission.forward;
@@ -897,7 +937,7 @@ async function run(dawn,destination,sourceRoot,origin){
           finally{Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
         }
       }
-      if(viewSweep&&!aerialRgbCost&&!atmosphereCounters&&!actorContext&&!clockStates){
+      if(viewSweep&&!aerialRgbCost&&!aerialEligibility&&!atmosphereCounters&&!actorContext&&!clockStates){
         const original={...input.view},states=[];
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
@@ -931,7 +971,7 @@ async function run(dawn,destination,sourceRoot,origin){
         if(traceCounters)await save('trace-counter-results.json',{schema:1,states:counterReadbacks,errors,diagnostics,
           scope:'Instrumented invocation counts with ordinary-image parity controls; NOT timing/FPS evidence.'});
       }
-      if(sunSweep&&!aerialRgbCost){
+      if(sunSweep&&!aerialRgbCost&&!aerialEligibility){
         const originalView={...input.view},originalSun=input.frame.sunDir,states=[];
         const [x,y,z]=input.mission.forward;
         for(const sun of rocketSunElevationSweep(input)){
@@ -1118,7 +1158,7 @@ async function run(dawn,destination,sourceRoot,origin){
           await save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures});
           assert.deepEqual(failures,[],'Both retained owners must dispose');
         }else{await budgetQa?.close();layer?.dispose();await rhi?.dispose();emitterReference?.restore();}
-      }finally{runtime?.dispose();tailHook?.dispose();rawDevice?.destroy();}
+      }finally{runtime?.dispose();tailHook?.dispose();try{eligibilityCapture?.dispose();}finally{rawDevice?.destroy();}}
     }
   });
 }

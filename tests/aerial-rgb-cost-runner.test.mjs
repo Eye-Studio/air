@@ -7,7 +7,9 @@ test('cost protocol rejects malformed flags and comparison overlap before file o
     AIR_ROCKET_CAMERA_RESIDENCY: '1', AIR_ROCKET_VIEW_SWEEP: '1', AIR_ROCKET_SUN_SWEEP: '1' };
   for (const flags of [{ AIR_ROCKET_AERIAL_RGB_COST: 'yes' }, { AIR_ROCKET_AERIAL_RGB_COST: '1' },
     { ...base, AIR_ROCKET_AERIAL_RGB_COMPARE: '1' }, { ...base, AIR_ROCKET_ATMOSPHERE_BUDGET: '1' },
-    { AIR_ROCKET_AERIAL_POST_COST_HDR: '1' }, { ...base, AIR_ROCKET_AERIAL_POST_COST_HDR: 'yes' }]) {
+    { AIR_ROCKET_AERIAL_POST_COST_HDR: '1' }, { ...base, AIR_ROCKET_AERIAL_POST_COST_HDR: 'yes' },
+    { AIR_ROCKET_AERIAL_ELIGIBILITY: '1' }, { ...base, AIR_ROCKET_AERIAL_ELIGIBILITY: '1' },
+    { ...base, AIR_ROCKET_AERIAL_ELIGIBILITY: 'yes' }]) {
     const result = spawnSync(process.execPath, ['tools/rocket-rhi-frame-gpu.mjs', 'missing-dawn', 'unused-output', 'missing-source', 'https://localhost:4173', 'child'],
       { env: { ...env, ...flags }, encoding: 'utf8', timeout: 15000, windowsHide: true });
     assert.equal(result.status, 1); assert.match(result.stderr, /AssertionError/);
