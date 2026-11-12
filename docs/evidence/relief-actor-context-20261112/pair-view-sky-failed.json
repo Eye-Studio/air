@@ -1,0 +1,12 @@
+{
+  "timestampUnit": "nanoseconds",
+  "queryCount": 4,
+  "bytes": 32,
+  "scope": "Single-frame component comparison, fixed canonical-then-candidate order; NOT FPS, P95 or performance acceptance",
+  "includes": "Candidate encoded tile/header/counter copies and empty boundary-pass overhead",
+  "excludes": "queue.writeBuffer arm uploads, CPU/browser work, compilation and timestamp readback copies",
+  "passed": false,
+  "errors": [
+    "AssertionError [ERR_ASSERTION]: Ordered positive intervals required; quantized zero durations reject without retry"
+  ]
+}

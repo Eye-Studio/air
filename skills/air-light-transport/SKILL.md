@@ -7,8 +7,9 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 OFF actor frame/coordinate reuse QA: docs/relief-actor-context-2026-11-12.md.
 Same-position sample/mask share coordinate; eight source pins, unchanged field
-composition and traversal. Source tests only until full HDR/timing capture.
-Compiler may already CSE it; no source-count-based performance claim.
+composition and traversal. Actual view-horizon HDRexact but2.163ms versus1.573ms
+canonical; later sky timestamp quantizedzero rejects whole run. Sun-horizon not
+reached. No speedwin/promotion or unchanged retry; retain failed evidence.
 
 OFF bounded cooperative source: docs/atmosphere-bounded-cooperative-stage-2026-11-12.md.
 64lanes/4pixels, orderedbudget/RGBtransmission/scatter,4uniformbarriers, no global

@@ -1,0 +1,17 @@
+{
+  "timestampUnit": "nanoseconds",
+  "queryCount": 4,
+  "bytes": 32,
+  "scope": "Single-frame component comparison, fixed canonical-then-candidate order; NOT FPS, P95 or performance acceptance",
+  "includes": "Single actor-context atmosphere pass and empty boundary overhead",
+  "excludes": "queue.writeBuffer arm uploads, CPU/browser work, compilation and timestamp readback copies",
+  "canonicalMs": 1.572864,
+  "candidateMs": 2.162688,
+  "timestampsNs": [
+    "1794453485553319936",
+    "1794453485554892800",
+    "1794453485554892800",
+    "1794453485557055488"
+  ],
+  "passed": true
+}

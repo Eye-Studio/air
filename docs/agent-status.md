@@ -9,9 +9,10 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-Actor context reuse QA LIVE session79853,parent4104/child17628 (confirmed processes).
-Output .air-agents/atmosphere-actor-context-full-20261112. Poll SAME owner first.
-Details docs/relief-actor-context-2026-11-12.md. Source12tests pass; GPU pending.
+Actor context QA TERMINAL child17628exit1/326.650s. No liveGPUjob.
+View-horizon HDRexact,1.573ms canonical/2.163ms candidate (slower).
+Then view-sky zero-quantized timestamp rejected; Sun-horizon NOT reached.
+Details docs/relief-actor-context-2026-11-12.md. No unchanged rerun/promotion.
 
 Bounded-cooperative fullQA TERMINAL child21516 exit0/309.867s; session11307 gone.
 Output .air-agents/atmosphere-bounded-cooperative-full-20261112.

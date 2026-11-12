@@ -83,7 +83,7 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE));
   const boundedCooperative=process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE==='1';assert.ok(!boundedCooperative||atmosphereCounters&&!gatherRequests&&!atmosphereSamples);
   assert.ok(process.env.AIR_RELIEF_ACTOR_CONTEXT===undefined||['0','1'].includes(process.env.AIR_RELIEF_ACTOR_CONTEXT));
-  const actorContext=process.env.AIR_RELIEF_ACTOR_CONTEXT==='1';assert.ok(!actorContext||!atmosphereCounters&&!boundedCooperative);
+  const actorContext=process.env.AIR_RELIEF_ACTOR_CONTEXT==='1';assert.ok(!actorContext||atmosphereBudget&&!atmosphereCounters&&!boundedCooperative);
   assert.ok(process.env.AIR_ATMOSPHERE_STAGE_TIMING===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_STAGE_TIMING));
   const measureStages=process.env.AIR_ATMOSPHERE_STAGE_TIMING==='1';assert.ok(!measureStages||horizonRepair||boundedCooperative||actorContext);
   assert.ok(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY===undefined||['4096','16384','65536'].includes(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY));
@@ -699,7 +699,7 @@ async function run(dawn,destination,sourceRoot,origin){
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
       }
-      if(viewSweep&&!atmosphereCounters){
+      if(viewSweep&&!atmosphereCounters&&!actorContext){
         const original={...input.view},states=[];
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
