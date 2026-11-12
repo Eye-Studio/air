@@ -11,9 +11,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 LODconditionalgeometry primitive added:docs/lod-transversality-2026-11-12.md.
 Wholebracket A-LB>0 gives outwardF64 E/(A-LB); explicitradialsign, budget/grazing
-fallback.3testsPASS/inward+outwardplanes/reviewclosed. NOactualsourcebounds,
+fallback. Newaffineraybounds useexistingintervalcore:16combinedtestsPASS,
+curved1km/Earthrays/64corners/signcrossing;reviewclosed. EuclideangeometryONLY,
+NOTcanonicalroundedrationalaltitudederivative. NOactualsourcebounds,
 normals/rootexistence/earliesthit/GPU/runtime/image/FPSadmission. Nextconnect
-sourceownedbracket+bounds thennormalgate, notclaimprimitivefixesL1or3FPS.
+canonicalsourcegraph+ownedbracket+bounds thennormalgate, notclaimL1or3FPSfix.
 Noownedprocess/worker; fullgoalACTIVE.
 
 SurfaceIOcadence selectedmain d66916ed8375131d5d23ad575c06f931c34fed38 DELIVERED.

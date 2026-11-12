@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+LODgrazing preparation OFF: `engine/terrain/lod-transversality.mjs` and
+`lod-ray-motion-bounds.mjs`; conditionalE/(A-LB), wholeaffinerayinterval geometry.
+16CPUtests/reviewPASS; canonicalrationalaltitude/terrain/sourceownership/root/
+normal/GPU gates OPEN. `docs/lod-transversality-2026-11-12.md`; no runtime import.
+
 Split GPU query OFF: `shaders/webgpu/relief-query-stages.mjs`, sharedlibrary
 export in `tools/relief-field-gpu-probe.mjs`;4pipelinefamilies/5orderedpasses,
 pointroleuniforms immutable,Work96B bound/statecontract. Actual5×2461exact,

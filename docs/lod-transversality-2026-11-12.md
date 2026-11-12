@@ -33,3 +33,31 @@ and earliest-hit/prefix coverage, canonical-normal variation/normal-image gate,
 whole-frustum/pixel-domain selection, GPU rounded implementation, atomic frame
 publication and producer-inclusive performance. Detailed/L0 must remain where
 any prerequisite is unavailable. Sun/secondary/physics domains are not admitted.
+
+## Affine Ray Geometry Follow-Up
+
+`engine/terrain/lod-ray-motion-bounds.mjs` now constructs the geometric motion
+inputs using existing world/f32-coordinate-interval primitives, not a new
+interval implementation. Body-relative origin/direction component intervals and
+one parameter interval bound p=ro+rd*t, radius, dot(p,rd)/radius and speed squared.
+Only a fixed-sign radial interval supplies absolute radial lower bound. Tangent
+upper bound uses upper(speedSquared)-lower(radialAbsMinSquared), with existing
+outward operations through sqrt. Negative/inconsistent or unsupported/zero-radius
+domains refuse rather than clamp. A direction realization is fixed over the
+bracket; this does not model independently changing directions at each t.
+
+16combined tests PASS (4motion,3transversality,9existing interval): inward/outward
+curved radial segments at1km/Earth radii,101samples per segment, all64uncertain
+ray component corners at5parameters, closest-approach/sign crossing, zero origin,
+zero direction, malformed/reversed/negative parameters and overflow. Dense
+samples are tests, not continuous-proof substitutes; enclosure follows supplied
+interval assumptions. Independent review confirmed the sign/square/subtraction
+directions and scope limits. No compilation/GPU/browser/production change.
+
+Crucial open distinction: these are Euclidean radial geometry bounds, NOT the
+derivative of the canonical camera-relative rounded rational-altitude shader.
+They do not supply terrain slope or composed source-error bounds, generation
+ownership, root containment/first hit or normals. No actual terrain-packet
+admission has been established. Next reconcile that canonical source graph
+before wiring the primary LOD experiment; do not enable LOD using this helper
+alone or run unchanged historical image tests.

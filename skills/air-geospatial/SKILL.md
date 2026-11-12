@@ -9,6 +9,9 @@ engine/terrain/lod-transversality.mjs computes outwardF64 E/(A-LB) onlywith
 wholebracket fixedradialsign/absolute speed/slope bounds.3tests/reviewPASS;
 runtimeAdmitted:false, noGPU/normal/firstroot/currentfieldcertificate. Need
 sourceownedbounds+normal/image gates beforewiring; fallback=unknown, notunsafe.
+lod-ray-motion-bounds.mjs nowconstructs affine Euclideanradial/tangent bounds
+with existingF32intervalcore;16combinedtests/reviewPASS. NOTcanonical rational
+altitudederivative/source-ownedterrain slope orGPUcertificate; keepOFF.
 
 Selected IOcadenceDELIVERED d66916ed8/deploy43181344789SUCCESS; exacttrusted
 publicrevision/6bundles/4UIassets verified. No repeatdeployment/Telegram tests.
