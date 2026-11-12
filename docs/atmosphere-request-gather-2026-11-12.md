@@ -34,3 +34,21 @@ gather-control.bin}. The retained report's scope string predates adding the
 synthetic dispatch; gatherControl contains actual dispatch results. Future scope
 text corrected. This is NOT full atmosphere dispatch/accounting or HDR equality.
 No application registration, renderer timing acceptance or deployment.
+
+## Full RHI Wiring (Not Accepted)
+
+createAtmosphereBudgetHDR now supports exclusive gatherRequests alongside
+attributeQueries; it reuses the private full512x320 HDR comparison owner. Fixed
+capacity4096, clear8-byte control per capture, fence/map both buffers, validate
+admitted=stored+overflow and record pixel/sample/magic, save only stored prefix.
+Existing byte-exact HDR requirement and finally disposal remain mandatory.
+Runner flag AIR_ATMOSPHERE_REQUEST_GATHER=1 also requires the existing budget,
+counter, UI-lighting, near-ground, camera-residency/view-sweep/Sun-sweep protocol.
+No timing/quadrature/sample mode combination is admitted.
+
+Actual full-run attempt6708 terminated1 before GPU preparation: real point-service
+fixture failed 'Requested real point service must supply point detail, not silent
+fallback' against local HTTPS192.168.2.80:4173. Two earlier invocations stopped at
+CLI admission before data/GPU because required UI/residency flags were missing.
+No full-frame request counts or HDR equality can be claimed. Do not silently omit
+point detail, weaken fixture admission, or repeat GPU work until data is available.
