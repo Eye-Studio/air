@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actor-mask reference rate: docs/lod-transversality-2026-11-12.md latest.
+Explicit v4 graph/moat, nonexpansive capped distance +sharedsmoothstep kernel.
+No division by zero-distance; exactplateaus, GPUmask.max>1 preserved.66testsPASS
+incl1010controls/actualframe. Versionliteral is NOT generation authentication;
+parent/composition/error/root/normal/runtime/FPS gatesremainOPEN.
+
 Point sample reference rates: docs/lod-transversality-2026-11-12.md latest.
 Grid partials +coordinate speed +smooth-edge/product weight rate.61testsPASS,
 actual actor/camera snapshots. Supportcrossing/GPUUNKNOWN remainsUNKNOWN.

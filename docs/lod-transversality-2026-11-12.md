@@ -321,3 +321,27 @@ No GPU/build/runtime/deploy or FPS acceptance. Generic grid/frame inputs are
 not generation-authenticated nor bound GPU range/offset evidence. Next parent
 height/coordinate and actor-mask rates, full composition, error and root/normal
 gates. No ordinary renderer registration.
+
+## Actor Moat Reference Rate
+
+`point-actor-mask-reference-motion.mjs` models the explicit v4 moat graph;
+other/missing version selectors refuse. The caller must still authenticate the
+same packet generation/frame/moat: a version literal is NOT source ownership.
+Each capped outside-axis map is1-Lipschitz, their vector map is nonexpansive,
+and norm is1-Lipschitz. Thus the mask rate magnitude is bounded by the smooth
+kernel factor times the enclosed coordinate-speed norm, without dividing by
+outside distance at its zero cusp. Rate enclosures are a.e./one-sided, not a
+claim of a classical derivative at every branch boundary.
+
+Inside gives exact mask/rate0; one fully capped component implies exact mask1
+and rate0. The same shared real-reference smoothstep kernel is reused by edge
+weights and moat masks. Its exact-real[0,1] range never clips the separately
+returned GPU mask. Regression retains GPUmask.max>1 and failed scalar composition
+admission even on an exact reference plateau. GPU coordinate UNKNOWN stays so.
+
+66combined tests PASS:1010 independent axis/corner/zero-distance/plateau samples,
+zero velocity, actual captured v4 actor frame/moat, invalid metadata/version,
+and mask-body SHA45401e1f89c4e6cd7174524fa5aa8f314edc4c93bde9869e8b17960ce575bbd5.
+No shader/source/default changes, GPU execution, native/browser build, runtime
+or FPS admission. Next parent coordinate/height rates and full source-owned
+composition/error/first-root/normal gates; no ordinary renderer consumer exists.

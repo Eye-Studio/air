@@ -9,13 +9,14 @@ Do not reread chronology or repeat closed experiments without a specific gap.
 
 ## Current LOD Work
 
-CPU-only grid/coordinate/point-sample reference rates are now chained.
+CPU-only grid/coordinate/point-sample and actor-mask reference rates are chained.
 bilinear-grid-derivative-envelope gives HEIGHT/TEXEL, point-reference-coordinate-
 motion gives TEXELS/PARAMETER. point-sample-reference-motion adds height rate
 and smooth-edge-weight-reference/product-rule blend rate. Strictsupport/GPU
-UNKNOWN/budget refusal retained. GPUweight.max>1 never clipped while REAL
-reference stays[0,1].61testsPASS incl actual actor/camera snapshots and source pins.
-Next parent geography/height and actor-mask rates, full composition/error and
+UNKNOWN/budget refusal retained. v4 actor-mask rate uses nonexpansive distance
+and shared smoothstep, avoiding zero-distance division. GPUweight/mask.max>1
+never clipped while REAL reference stays[0,1].66testsPASS incl1010mask controls,
+actual actor/camera snapshots and source pins. Next parent rates/composition/error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
