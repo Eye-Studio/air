@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Headlamp queryclosure OFF candidate implemented; noGPUjob or defaultactivation.
+docs/headlamp-query-loop-2026-11-12.md:10source/trace tests +4selectedNaga PASS.
+One common character/body query site acrossmethods; hardprimitive/analytic
+semantics retained. Next actualcompile+completecontinuationGPU, then fullRHI.
+Do not confuse source/Naga with speed/FPS; prior line-loop result not reusable.
+
 Startuppriority24948terminal0/348.566s;session82732closed/noGPUjob.
 64APIintervalsresolved/PostbeforeReflection/nooverlap;12displayimages exact.
 docs/startup-priority-result-2026-11-12.md;103281B/c4df366f. Direct/Specular>100s remain.

@@ -1,0 +1,90 @@
+{
+  "passed": true,
+  "records": [
+    {
+      "name": "direct-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "orbitalGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "globalRelief": true,
+        "cloudTransport": false,
+        "proPrimarySkyMiss": true,
+        "reliefDirectionalBounds": true,
+        "solarParentDirectionalBounds": true,
+        "reliefSourceCapability": "point-pair-v3-v4",
+        "cooperativeAtmosphere": false
+      },
+      "originalSha256": "2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd",
+      "candidateSha256": "e6f31fe89a6dfdf83e6075a71fc8c89a1a446f69847a704805e7f724f1101fd0",
+      "bytes": 85233,
+      "passed": true
+    },
+    {
+      "name": "direct-wet",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "orbitalGeometry": false,
+        "primaryWater": true,
+        "lineLighting": true,
+        "globalRelief": true,
+        "cloudTransport": false,
+        "proPrimarySkyMiss": true,
+        "reliefDirectionalBounds": false,
+        "solarParentDirectionalBounds": false,
+        "reliefSourceCapability": "full",
+        "cooperativeAtmosphere": false
+      },
+      "originalSha256": "d866dcd5d9299d6c86bafd32b607e3ba31d6be5b9fb5ac9dce2b93d845f0c441",
+      "candidateSha256": "c53a4622897a18152f3c173fe4b0a62241db85026c5be9c2a635f16eca99b408",
+      "bytes": 85643,
+      "passed": true
+    },
+    {
+      "name": "specular-dry",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "orbitalGeometry": false,
+        "primaryWater": false,
+        "lineLighting": true,
+        "globalRelief": true,
+        "cloudTransport": false,
+        "proPrimarySkyMiss": true,
+        "reliefDirectionalBounds": true,
+        "solarParentDirectionalBounds": true,
+        "reliefSourceCapability": "point-pair-v3-v4",
+        "cooperativeAtmosphere": false
+      },
+      "originalSha256": "8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42",
+      "candidateSha256": "c974c8e73f8ee29fb54dcdd4e23f51053807332dc4a979d6887e74caab69d8e9",
+      "bytes": 83255,
+      "passed": true
+    },
+    {
+      "name": "specular-wet",
+      "params": {
+        "maxSpheres": 32,
+        "worldGeometry": true,
+        "orbitalGeometry": false,
+        "primaryWater": true,
+        "lineLighting": true,
+        "globalRelief": true,
+        "cloudTransport": false,
+        "proPrimarySkyMiss": true,
+        "reliefDirectionalBounds": false,
+        "solarParentDirectionalBounds": false,
+        "reliefSourceCapability": "full",
+        "cooperativeAtmosphere": false
+      },
+      "originalSha256": "93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1",
+      "candidateSha256": "7f7c34316d187ce410a8c394d9327a5c46506768d234cd632a61e564bbe33d04",
+      "bytes": 86346,
+      "passed": true
+    }
+  ],
+  "scope": "OFF candidate source and Naga only; not GPU execution, compile speed, FPS or platform acceptance"
+}

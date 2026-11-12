@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF headlamp query closure: ../../docs/headlamp-query-loop-2026-11-12.md.
+One reachable character/body query site across hard/sample/analytic methods;
+analytic must NOT gain hard sphere/box rejection. Original thresholds/ordered
+four-sample accumulation retained.10tests/4Naga modules, no GPU/speed acceptance.
+Different from prior line-light loops; no default activation or extra resources.
+
 Terrain-first Sun candidate: docs/terrain-first-sun-protocol-2026-11-12.md.
 Reuse exactlocalgridDDA for binaryocclusion only; localmiss keeps fullglobalDEM
 and masks, viewnearestunchanged. Optical+boundedinlineSun callsites both changed.
