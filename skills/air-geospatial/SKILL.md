@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Point sample reference rates: docs/lod-transversality-2026-11-12.md latest.
+Grid partials +coordinate speed +smooth-edge/product weight rate.61testsPASS,
+actual actor/camera snapshots. Supportcrossing/GPUUNKNOWN remainsUNKNOWN.
+Mathematical reference[0,1] clipping NEVER applies to separate GPUweightbounds
+(weight.max>1 retained/tested). Parent/mask/composition/source/root/normal gatesOPEN.
+
 Point-reference coordinate motion: docs/lod-transversality-2026-11-12.md latest.
 Canonical atan2 DERIVATIVE only, outwardF64 jets, packedframe/signedscales and
 outwardF32 t. No atan2 VALUE replacement; GPU coordinateUNKNOWN staysUNKNOWN.

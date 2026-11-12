@@ -45,7 +45,8 @@ export function boundPointReferenceCoordinateMotion(args={}){
     const latitudeY=sub(y,mul(s,correction)),latitudeX=add(z,mul(c,correction));
     return Object.freeze({kind:'point-reference-coordinate-motion',
       xSpeed:f.mul(angleSpeed(x,h),point(v[18])),ySpeed:f.mul(angleSpeed(latitudeY,latitudeX),point(v[19])),
-      parameterDomain,gpuCoordinateStatus:gpu.status,
+      parameterDomain,gpuCoordinateStatus:gpu.status,gpuCoordinates:gpu,
+      frameGrid:Object.freeze({width:v[7],height:v[11],blendCells:v[15]}),
       ...(gpu.status==='unknown'?{gpuCoordinateReason:gpu.reason}:{}),
       referenceArithmetic:'outward-f64-reference-v1',gpuCertified:false,runtimeAdmitted:false,
       scope:'Canonical smooth reference texels per parameter; not GPU coordinate error, footprint, blend, world slope or root certificate'});

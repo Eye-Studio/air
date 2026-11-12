@@ -287,3 +287,37 @@ No source-generation authentication, blend/mask speed, geographic parent rate,
 first root, normal, GPU or runtime/FPS admission is inferred. No deployment.
 Next compose point grid derivatives with these speeds and support/blend/mask
 derivatives while preserving the separate coordinate/error/source contracts.
+
+## Point Sample And Blend Reference Rates
+
+`smooth-edge-weight-reference.mjs` bounds the real smoothstep edge kernel,
+including signed left/right rates, midpoint cusp/plateau and clamp boundaries.
+Its derivative factor6t(1-t) is bounded by concave endpoint extrema plus the
+interior peak1.5, then divided outward by the producer blend width. Weight
+values may intersect mathematical[0,1] ONLY for this exact-real reference.
+
+`point-sample-reference-motion.mjs` chains local signed grid partials with
+coordinate speeds and applies the product rule to the two edge weights.
+Fully interior weights stay exactly1 with zero blend rate; entirely outside
+support gives constant zero height/weight. Support crossings stay UNKNOWN
+because raw height can jump, even when its weighted contribution vanishes.
+Grid/frame dimensions, existing coordinate/sample domains and cell budget
+must agree. Returned rates are one-sided/a.e. for piecewise bilinear height,
+not a classical derivative at every cell edge. Weight itself is C1 under the
+producer blend-width restriction. Units are height/parameter and1/parameter.
+
+Existing GPU sample bounds are retained separately and never clipped. A test
+explicitly retains GPU weight.max>1/compositionAdmissible:false while the REAL
+reference weight remains within[0,1]. Neither status is promoted to a whole-GPU
+field/visibility certificate. Existing canonical angle UNKNOWN and changed
+finite-angle graph refusal remain in force. Coordinate result now exposes its
+already computed immutable GPU bounds and snapshotted grid dimensions/blend.
+
+61combined tests PASS: independent plane/kernel/product-rate samples, both real
+actor/camera snapshots, opaque interior, outside/support/budget/zero-angle
+controls and source-body SHA
+bb4e1a23cf1abbfc7b005c8e23473c15f9aea7e0a7238a131dc0cfea31e6569a.
+No GPU/build/runtime/deploy or FPS acceptance. Generic grid/frame inputs are
+not generation-authenticated nor bound GPU range/offset evidence. Next parent
+height/coordinate and actor-mask rates, full composition, error and root/normal
+gates. No ordinary renderer registration.

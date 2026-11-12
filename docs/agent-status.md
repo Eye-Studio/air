@@ -9,14 +9,14 @@ Do not reread chronology or repeat closed experiments without a specific gap.
 
 ## Current LOD Work
 
-CPU-only source-grid derivatives and point-coordinate reference speeds:
-bilinear-grid-derivative-envelope.mjs gives signed HEIGHT/TEXEL edge bounds;
-point-reference-coordinate-motion.mjs differentiates exact canonical graph,
-TEXELS/PARAMETER, retaining GPU coordinate UNKNOWN separately. No atan2 value
-approximation/guard relaxation.54testsPASS incl132actual rotated-frame samples,
-101orthogonal controls, source-body pin, thin ridge and shared/getter refusal.
-Next compose point rates and support/blend/mask derivatives over SAME domain;
-parent-geography speed, GPU error, source ownership, normals/root gates stillOPEN.
+CPU-only grid/coordinate/point-sample reference rates are now chained.
+bilinear-grid-derivative-envelope gives HEIGHT/TEXEL, point-reference-coordinate-
+motion gives TEXELS/PARAMETER. point-sample-reference-motion adds height rate
+and smooth-edge-weight-reference/product-rule blend rate. Strictsupport/GPU
+UNKNOWN/budget refusal retained. GPUweight.max>1 never clipped while REAL
+reference stays[0,1].61testsPASS incl actual actor/camera snapshots and source pins.
+Next parent geography/height and actor-mask rates, full composition/error and
+source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
 sqrt verification. GPU F32 value-error reserve stays unchanged; packed t still
