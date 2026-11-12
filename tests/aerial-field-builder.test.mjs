@@ -110,7 +110,15 @@ test('rejects unknown policies, anchors, bindings and mutated canonical dependen
 
 // Execute the generated producer's mapping and gate, not a separately retyped
 // eligibility model. Vector operations are lowered only for this scalar oracle.
-function runProducer(shader, width, height, offset, targetWidth, hits = new Map(), on = 1, wet = false) {
+const dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0);
+function planeSupport(shader) {
+  const helper = fn(shader, 'aerialQuadPlaneSupport');
+  const body = helper.slice(helper.indexOf('{') + 1, -1);
+  const evaluate = new Function('leader', 'hit', 'leaderRay', 'ray', 'dot', 'abs', 'min', 'max', body);
+  return (leader, hit, leaderRay, ray) => evaluate(leader, hit, leaderRay, ray, dot, Math.abs, Math.min, Math.max);
+}
+function runProducer(shader, width, height, offset, targetWidth, hits = new Map(), on = 1, wet = false,
+  rayAt = p => [p[0], p[1], 1]) {
   let body = fn(shader, 'aerialFieldMain').split('{').slice(1).join('{').slice(0, -1);
   for (const [a, b] of [
     ['gid.xy', 'gid'], ['vec2u(uResolution())', 'viewSize'],
@@ -122,14 +130,15 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
     ['any(vec2u(pixel) >= dims)', 'outside(pixel)'],
     ['u.atmosphereParams.z', 'on'], ['waterContains(uCamPos())', 'wet'],
     ['textureDimensions(gbufHit0)', '[targetWidth,height]'],
-    ['proCameraRay(proScreenUv(leaderPixel, dims), vec2f(0.0), 0.0)', 'leaderPixel'],
+    ['proCameraRay(proScreenUv(leaderPixel, dims), vec2f(0.0), 0.0)', 'rayAt(leaderPixel)'],
+    ['proCameraRay(proScreenUv(pixel, dims), vec2f(0.0), 0.0)', 'rayAt(pixel)'],
   ]) body = body.replaceAll(a, b);
   body = body.replace(/\bvar\b/g, 'let').replace(/\b(\d+)u\b/g, '$1');
-  const writes = new Map(), calls = [], reads = [];
+  const writes = new Map(), calls = [], reads = [], support = planeSupport(shader);
   const execute = new Function('gid', 'viewSize', 'targetWidth', 'height', 'on', 'wet',
     'outside', 'proPixelCoord', 'textureLoad', 'unpackHitFlags', 'gbufHit0', 'gbufHit2',
     'textureStore', 'aerialField', 'vec4f',
-    'integrateAtmosphereToResolvedSurface', 'min', 'max', 'abs', 'dot', body);
+    'integrateAtmosphereToResolvedSurface', 'min', 'max', 'abs', 'dot', 'aerialQuadPlaneSupport', 'rayAt', body);
   const outside = p => p[0] < 0 || p[1] < 0 || p[0] >= targetWidth || p[1] >= height;
   for (let y = 0; y < Math.ceil(height / 16) * 8; y++) {
     for (let x = 0; x < Math.ceil(width / 16) * 8; x++) execute([x, y], [width, height], targetWidth, height, on, wet,
@@ -145,7 +154,7 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
       flags => ({ z: (Math.trunc(flags + 0.01) & 4) !== 0 ? 1 : 0 }), 'hit0', 'hit2',
       (_, p, v) => writes.set(p.join(), v), null, (...v) => v,
       (p, t) => { calls.push([p, t]); return [p[0], p[1], t, 0.2]; },
-      Math.min, Math.max, Math.abs, (a, b) => a.reduce((s, v, i) => s + v * b[i], 0));
+      Math.min, Math.max, Math.abs, dot, support, rayAt);
   }
   return { writes, calls, reads };
 }
@@ -189,6 +198,28 @@ test('generated all-four gate: inclusive thresholds, strict positive, rings, atm
     assert.equal(r.calls.length, 0);
     assert.deepEqual(r.writes.get('0,0'), [0, 0, 0, -1]);
   }
+});
+
+test('generated plane helper admits grazing depth gradients but rejects physical residual and unsafe domains', () => {
+  const support = planeSupport(output.producer);
+  const leader = { w: 10000, xyz: [0, 0, 1] };
+  const leaderRay = [Math.sqrt(1 - .01 ** 2), 0, .01];
+  const neighborRay = [Math.sqrt(1 - (.01 / 1.005) ** 2), 0, .01 / 1.005];
+  const predicted = leader.w * (leaderRay[2] / neighborRay[2]);
+  assert.ok(predicted - leader.w > 2);
+  assert.equal(support(leader, { w: predicted }, leaderRay, neighborRay), true);
+  assert.equal(support(leader, { w: predicted + 2.01 }, leaderRay, neighborRay), false);
+  assert.equal(support(leader, { w: predicted }, [1, 0, .00099], neighborRay), false);
+  assert.equal(support(leader, { w: predicted }, leaderRay, [1, 0, -.01]), false);
+  const beyond = [1, 0, .01 / 1.011];
+  assert.equal(support(leader, { w: leader.w * 1.011 }, leaderRay, beyond), false);
+  const hits = new Map();
+  for (const at of [[0, 0], [1, 0], [0, 1], [1, 1]])
+    hits.set(at.join(), { t: at[0] === 0 && at[1] === 0 ? leader.w : predicted, normal: leader.xyz, isRing: 0 });
+  const rayAt = at => at[0] === 0 && at[1] === 0 ? leaderRay : neighborRay;
+  assert.equal(runProducer(output.producer, 2, 2, 0, 2, hits, 1, false, rayAt).calls.length, 1);
+  hits.set('1,1', { t: predicted + 2.01, normal: leader.xyz, isRing: 0 });
+  assert.equal(runProducer(output.producer, 2, 2, 0, 2, hits, 1, false, rayAt).calls.length, 0);
 });
 
 function runResolve(shader, gid, offset, field, hit, on = 1, wet = false) {

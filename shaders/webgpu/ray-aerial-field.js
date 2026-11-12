@@ -74,6 +74,20 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
     let producer = replaceOne(source, original, `
 @group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, write>;
 
+// Perspective depth gradients on one plane are not surface discontinuities.
+// This is geometric support only, not an atmospheric visibility certificate.
+fn aerialQuadPlaneSupport(leader: vec4f, hit: vec4f, leaderRay: vec3f, ray: vec3f) -> bool {
+  let a = dot(leader.xyz, leaderRay);
+  let b = dot(leader.xyz, ray);
+  if (!(abs(a) >= 0.001 && abs(b) >= 0.001 && a * b > 0.0)) { return false; }
+  let predicted = leader.w * (a / b);
+  let relativeLimit = max(leader.w, 1.0) * 0.01;
+  let residualLimit = min(2.0, relativeLimit);
+  return predicted > 0.0 && predicted <= 3.402823466e38
+    && abs(hit.w - predicted) <= residualLimit
+    && abs(hit.w - leader.w) <= relativeLimit;
+}
+
 @compute @workgroup_size(8, 8)
 fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   let coarse = gid.xy;
@@ -89,7 +103,7 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   if (any(vec2u(leaderPixel) >= dims)) { return; }
   // Only metric depth/normal and packed ring metadata belong to this pass.
   let leader = textureLoad(gbufHit0, leaderPixel);
-  let tolerance = min(2.0, max(leader.w, 1.0) * 0.01);
+  let leaderRay = proCameraRay(proScreenUv(leaderPixel, dims), vec2f(0.0), 0.0);
   for (var y = 0u; y < 2u; y++) {
     for (var x = 0u; x < 2u; x++) {
       let pixel = proPixelCoord(vec3u(base + vec2u(x, y), 0u));
@@ -98,10 +112,11 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
       let isRing = unpackHitFlags(textureLoad(gbufHit2, pixel).b).z;
       if (!(hit.w > 0.0 && isRing < 0.5
           && dot(hit.xyz, leader.xyz) >= 0.9999
-          && abs(hit.w - leader.w) <= tolerance)) { return; }
+          && aerialQuadPlaneSupport(leader, hit, leaderRay,
+            proCameraRay(proScreenUv(pixel, dims), vec2f(0.0), 0.0)))) { return; }
     }
   }
-  let rd = proCameraRay(proScreenUv(leaderPixel, dims), vec2f(0.0), 0.0);
+  let rd = leaderRay;
   let atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, leader.w);
   textureStore(aerialField, coord, atmosphereLayer);
 }
