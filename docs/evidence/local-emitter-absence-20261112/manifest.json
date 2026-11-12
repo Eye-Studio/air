@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "parents": [],
+  "sha256": "236958846d39a113073348518944245ca50c8b4b58355ae20020ba192f185361",
+  "bytes": 406639,
+  "scope": "Eight Naga modules and three isolated pipeline API observations; no output, runtime activation, matched cold-start or FPS acceptance",
+  "defaultActivated": false,
+  "owner": {
+    "pid": 27216,
+    "code": 0,
+    "signal": null,
+    "deadlineExpired": false,
+    "killError": null,
+    "elapsedMs": 890.2709,
+    "passed": true
+  },
+  "records": [
+    {
+      "kind": "direct",
+      "sha256": "aed1b1632673ff8ada95521c7405743dac4a5c4500f815a9cecf08fec7fc6fe6",
+      "bytes": 19348,
+      "moduleMs": 3.7702999999999633,
+      "pipelineMs": 78.58870000000002
+    },
+    {
+      "kind": "specular",
+      "sha256": "45de353ad6ea168672dea99eaf6dabcbbcde32f1a5c7a0840dadc9fa74ecc091",
+      "bytes": 17370,
+      "moduleMs": 2.5411000000000286,
+      "pipelineMs": 15.775899999999979
+    },
+    {
+      "kind": "glass",
+      "sha256": "d347843172948eb2bf50434070efe571bc20326d2cf29402bd8083c5c892b522",
+      "bytes": 17535,
+      "moduleMs": 2.4103000000000065,
+      "pipelineMs": 23.896799999999985
+    }
+  ]
+}

@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Local-emitter demand boundary: ../../docs/local-emitter-absence-2026-11-12.md.
+OFF shared absence transform+F32 uniform contract,8Naga/3actualdrypipeline
+observations (16..79ms), not output/startup/FPS acceptance. Specialize affected
+leaves only, share unchanged graphs. Publish complete policy at realframeboundary;
+pending ON must withhold lamp AND lens energy. Recheck bank/consumer generation.
+
 Startup priority follow-up: docs/terrain-first-sun-result-2026-11-12.md.
 Eagerreflection admission moved aftermandatoryPost/character/refit awaits;
 samepromise/failure/frame-demand lifecycle.22mock/order tests, NOstartupgain

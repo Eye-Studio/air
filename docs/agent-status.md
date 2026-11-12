@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Emitterabsence source/contract OFF:docs/local-emitter-absence-2026-11-12.md.
+8selected drywetmodules NagaPASS;3drypipelineAPI Direct78.6/Spec15.8/Glass23.9ms.
+Child27216terminal0/890ms/noGPUjob. No kerneloutput or matchedcoldstart/FPSclaim.
+Raw406639B/23695884. Next actualoutput+per-bank leafvariant lifecycle, not
+another sameheadlamp-loop or unconditional emitter removal. No runtimeactivation.
+
 Orbitalstars audit:docs/orbit-exposure-diagnostics-2026-11-12.md. Productionb2c
 ALREADYhas dark-empty meter; rootmeter is older. DoNOTrepeat7view/half probes.
 Root explicitdiagnostics now retains actualCPU exposure decision/source/meter;
