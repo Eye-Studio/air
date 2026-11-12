@@ -9,13 +9,15 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-ONE bounded-cooperative fullQA LIVEsession11307,parent19684/child21516.
+Bounded-cooperative fullQA TERMINAL child21516 exit0/309.867s; session11307 gone.
 Output .air-agents/atmosphere-bounded-cooperative-full-20261112.
 Flags BOUNDED_COOPERATIVE1/STAGE_TIMING1; counter/budget/UI/near/Sun/residency1;
-gather/tile/fixed/horizon/scalar0. Poll SAMEowner before anynewGPUjob.
+gather/tile/fixed/horizon/scalar0. No restart of this unchanged experiment.
 Source7tests+14legacyregressions pass; correctedGPU9492terminal0/11.622s.
 Pure/countpipeline4.98/4.91s; initial3868failedvec2itype preserved. No runtime
-HDR/count/speed acceptance yet; F32sharedmaterialization can change rounding.
+HDR/count gates now PASS: byte exact,174572queries. Speed REJECTED:
+31.522816ms canonical versus65.732608ms counted cooperative. Candidate staysOFF.
+See docs/atmosphere-bounded-cooperative-result-2026-11-12.md. No live GPU job.
 
 ## Current Verified State
 

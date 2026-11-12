@@ -1,0 +1,76 @@
+{
+  "passed": true,
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114",
+    "isFallbackAdapter": false
+  },
+  "images": [
+    {
+      "name": "rigid-on",
+      "sha256": "9848a6794b63e89220b9ea96ba51bae8f96ecc84c7fb8053a20538a007201a1b"
+    },
+    {
+      "name": "rigid-off",
+      "sha256": "3fd752485e5ddfa5bbe7167bc4e5084ae967a07905eb7facbc8ea4d55a597bff"
+    },
+    {
+      "name": "sun-0-horizon",
+      "sha256": "9aa4b111a80e098054323adc2976e4c74bab469df12289c147ef3b3ba7141c05"
+    }
+  ],
+  "changed": 6959,
+  "energy": 231593439,
+  "assets": [
+    {
+      "path": "assets/earth_black_marble_8192.jpg",
+      "bytes": 2486025,
+      "sha256": "79632fededd6cedb49a6bcff8dfa784875424f1ab1ab615a983bfc2153ac90f4"
+    },
+    {
+      "path": "assets/character/textures/spacesuit_3d_model_roughness.PNG",
+      "bytes": 2235679,
+      "sha256": "aafa15fbc2bb31b966172a32114359d6daeacdbdeb459f7d82d880b5319546b7"
+    },
+    {
+      "path": "assets/character/textures/Normal.png",
+      "bytes": 2786115,
+      "sha256": "960be0cda523d3b5c95b66d6a3c76ed34b875107b0e526c23b11304bf2d9c2b6"
+    },
+    {
+      "path": "assets/character/textures/spacesuit_3d_model_metallic.PNG",
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    {
+      "path": "assets/character/textures/spacesuit_3d_model_metallic.PNG",
+      "bytes": 4838537,
+      "sha256": "16830ef3f889923ccd19e54f166bfdb59fc518e66f7006dc550983a0d4de726d"
+    },
+    {
+      "path": "assets/earth_bmng_august_16384.jpg",
+      "bytes": 13518904,
+      "sha256": "79fb3bb224dc2f281cc9f25bb1f16697706cc00956cea445aed67a975507bf6d"
+    },
+    {
+      "path": "assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png",
+      "bytes": 17766766,
+      "sha256": "83eb216ab78289d150269533149ab598e22f91303578fd685d7400f3d9c9e9d9"
+    }
+  ],
+  "gpu": {
+    "calls": 28,
+    "medianMs": 10.682368,
+    "p95Ms": 12.386304,
+    "totalMs": 305.790976
+  },
+  "cpuSubmit": {
+    "calls": 28,
+    "medianMs": 1.0705000000307336,
+    "p95Ms": 1.502600000007078,
+    "totalMs": 30.76099999982398
+  },
+  "scope": "Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification"
+}

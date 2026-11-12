@@ -5,6 +5,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Bounded cooperative also speed-rejected/OFF: canonical31.523ms versus65.733ms,
+byte-exact HDR and174572queries. Raw evidence/offline test:
+docs/atmosphere-bounded-cooperative-result-2026-11-12.md. No unchanged rerun.
+
 Adverse actual atmosphere costs: docs/atmosphere-stage-timing-2026-11-12.md.
 640tilecandidate438ms vs32.6canonical;32tiles60.3ms vs31.7. Both HDRexact but
 BOTH speed-rejected/OFF. Raw4timestamps+selectedrecord/HDRhash checks tracked.
