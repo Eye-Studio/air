@@ -6,7 +6,7 @@ import {createHash} from 'node:crypto';
 import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {reliefFieldGpuFixture} from './relief-field-gpu-probe.mjs';
 import {reliefSplitEntries,reliefSplitSources} from './relief-split-source.mjs';
-import {checkReliefSplit} from './relief-split-check.mjs';
+import {checkReliefSplit,checkReliefSplitChannels} from './relief-split-check.mjs';
 import {decodeReliefSplitTimestamps,checkReliefMissingCamera} from './relief-split-profile.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
@@ -15,13 +15,16 @@ import {packReliefWavefront,decodeReliefWavefront} from './relief-wavefront-pack
 async function run(dawn,out){
   assert.ok(process.env.AIR_RELIEF_CANONICAL_GRAPH===undefined||['0','1'].includes(process.env.AIR_RELIEF_CANONICAL_GRAPH));
   const canonicalGraph=process.env.AIR_RELIEF_CANONICAL_GRAPH==='1';
-  if(canonicalGraph)assert.ok(process.env.AIR_RELIEF_WAVEFRONT!=='1','Canonical adaptive integration is not yet qualified');
+  const canonicalRayDiagnostic=process.env.AIR_RELIEF_CANONICAL_RAY_DIAGNOSTIC==='1';
+  assert.ok(!canonicalRayDiagnostic||(canonicalGraph&&process.env.AIR_RELIEF_WAVEFRONT==='1'),'Canonical ray diagnostic requires explicit canonical wavefront');
+  if(canonicalGraph&&process.env.AIR_RELIEF_WAVEFRONT==='1')assert.ok(canonicalRayDiagnostic,'Canonical adaptive integration is not yet qualified');
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/'+(canonicalGraph?'relief-canonical-field-20261112':'relief-field-gpu-20261112')+'/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]),ref=n=>e.blob(e.archive.cases.field.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=ref('uniform.bin'),original=ref('contexts.json'),reference=ref('actual.bin'),fixture=reliefFieldGpuFixture(field,JSON.parse(original));
   const canonical=parent('budget-candidate-atmosphere.wgsl').toString(),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),cellTightening=process.env.AIR_RELIEF_CELL==='1',diagnostics=process.env.AIR_RELIEF_DIAG==='1',asinUnion=process.env.AIR_RELIEF_ASIN_UNION==='1',atanReserve=process.env.AIR_RELIEF_ATAN_RESERVE==='1',asinPartition=process.env.AIR_RELIEF_ASIN_PARTITION==='1',explicitLatitude=process.env.AIR_RELIEF_EXPLICIT_LATITUDE==='1',sources=reliefSplitSources(canonical,selector,{cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,canonicalGraph,envelopeCover:canonicalGraph});
   const report={passed:false,errors:[],resourcesDestroyed:0,inputs:{field:sha(field),uniform:sha(uniform),input:sha(fixture.input),hierarchy:sha(fixture.packet),reference:sha(reference)},pipelines:{},samples:[],scope:'Five-dispatch/four-pipeline exact field-bound component and GPU timestamp profile; not continuous-ray traversal, full-RHI frame, ordinary FPS, cold cache or production acceptance'};
   if(canonicalGraph){report.canonicalGraph=true;report.referenceArchiveSha256=e.manifest.sha256;}
+  if(canonicalRayDiagnostic)report.canonicalRayDiagnostic={maxQueries:8,maxDepth:32,minSpan:0.25,scope:'273 sampled actual Sun rays, not full frame or continuous-proof acceptance'};
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
@@ -114,7 +117,7 @@ async function run(dawn,out){
         const raw=parent('query-samples-sun-0-horizon.bin'),rays=[];
         for(let at=0;at<raw.length;at+=128)if(raw.readUInt32LE(at+124)===0x41515259)
           rays.push({origin:[0,4,8].map(k=>raw.readFloatLE(at+k)),direction:[16,20,24].map(k=>raw.readFloatLE(at+k)),lo:raw.readFloatLE(at+32),hi:raw.readFloatLE(at+36)});
-        assert.equal(rays.length,273);const scheduler=createReliefWavefront(rays,{epoch:1}),batches=[];
+        assert.equal(rays.length,273);const maxQueries=canonicalRayDiagnostic?8:128,scheduler=createReliefWavefront(rays,{epoch:1,maxQueries}),batches=[];
         for(let n=0;;n++){
           const batch=scheduler.take(fixture.rows.length);if(!batch.length)break;
           const input=packReliefWavefront(batch,rays,fixture.bases),byteSize=input.length;
@@ -130,9 +133,10 @@ async function run(dawn,out){
           device.queue.submit([encoder.finish()]);await rb.mapAsync(GPUMapMode.READ);const bytes=Buffer.from(rb.getMappedRange(0,byteSize).slice(0));rb.unmap();
           let gpuMs=null;if(query){await queryRead.mapAsync(GPUMapMode.READ);const ticks=Buffer.from(queryRead.getMappedRange().slice(0));queryRead.unmap();gpuMs=decodeReliefSplitTimestamps(ticks);await save('adaptive-timestamps-'+n+'.bin',ticks);}
           await save('adaptive-input-'+n+'.bin',input);await save('adaptive-work-'+n+'.bin',bytes);await save('adaptive-ticket-'+n+'.json',batch);
+          if(canonicalRayDiagnostic){checkReliefSplitChannels(bytes);for(let at=0;at<bytes.length;at+=96)assert.notEqual(bytes.readUInt32LE(at+64),1,'Canonical adaptive query cannot use opaque policy');}
           scheduler.complete(batch,decodeReliefWavefront(batch,bytes));batches.push({queries:batch.length,gpuMs});
         }
-        const final=scheduler.snapshot();assert.ok(final.every(s=>s.status!=='pending'&&s.queries<=128));
+        const final=scheduler.snapshot();assert.ok(final.every(s=>s.status!=='pending'&&s.queries<=maxQueries));
         for(const s of final){const leaves=s.leaves.sort((a,b)=>a.lo-b.lo);assert.equal(leaves[0].lo,s.lo);assert.equal(leaves.at(-1).hi,s.hi);for(let i=1;i<leaves.length;i++)assert.equal(leaves[i-1].hi,leaves[i].lo);}
         report.adaptive={rays:rays.length,batches,queries:final.reduce((v,s)=>v+s.queries,0),clear:final.filter(s=>s.status==='clear').length,unknown:final.filter(s=>s.status==='unknown').length};
         await save('adaptive-rays.json',rays);await save('adaptive-final.json',final);

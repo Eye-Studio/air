@@ -1,0 +1,32 @@
+{
+  "bytes": 234810,
+  "sha256": "7a31e452088d741446dc67c64677f65972c1c67ee397156c4981cf8d8a39c519",
+  "parents": [],
+  "result": {
+    "contexts": 2461,
+    "pipelines": 4,
+    "dispatches": 5,
+    "checkedBatches": 5,
+    "timestampProfile": true,
+    "steadyGpuTotalsMs": [
+      0.720896,
+      0.524288,
+      0.65536,
+      0.458752
+    ],
+    "missingCamera": {
+      "suppressed": 1611,
+      "opaque": 0,
+      "unknown": 850
+    },
+    "resourcesDestroyed": 11,
+    "rayDiagnostic": {
+      "rays": 273,
+      "batches": 4,
+      "queries": 2184,
+      "clear": 0,
+      "unknown": 273,
+      "gpuMs": 1.0485760000000002
+    }
+  }
+}

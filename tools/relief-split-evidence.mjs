@@ -5,9 +5,11 @@ import {reliefSplitSources} from './relief-split-source.mjs';
 import {checkReliefSplit} from './relief-split-check.mjs';
 import {decodeReliefSplitTimestamps,checkReliefMissingCamera} from './relief-split-profile.mjs';
 const sha=b=>createHash('sha256').update(b).digest('hex');
-export function verifyReliefSplit(read,{field,uniform,originalContexts,reference,canonicalSource,selectorSource,canonicalGraph=false}){
+export function verifyReliefSplit(read,{field,uniform,originalContexts,reference,canonicalSource,selectorSource,canonicalGraph=false,canonicalRayDiagnostic=false}){
   assert.equal(typeof canonicalGraph,'boolean');
+  assert.equal(typeof canonicalRayDiagnostic,'boolean');assert.ok(!canonicalRayDiagnostic||canonicalGraph);
   const json=n=>JSON.parse(read(n)),owner=json('owner.json'),r=json('probe/report.json');
+  assert.equal(r.canonicalRayDiagnostic!==undefined,canonicalRayDiagnostic,'Ray diagnostic needs explicit admission');
   assert.equal(r.canonicalGraph,canonicalGraph?true:undefined);
   if(canonicalGraph)assert.equal(r.referenceArchiveSha256,'c991b1ac6caae06811c7c2cf2cad1a92e8735f067f78b5f0f8c975765a40c257');
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);

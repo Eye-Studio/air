@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Canonical sampledrays25980terminal0/13.709s:273rays/2184queries/0clear/273UNKNOWN.
+Diagnostic8querycap adds1.049msGPU before100%fallback: OFF/doNOTintegrate/rerun.
+docs/canonical-relief-rays-2026-11-12.md;234810B/7a31e452;10focusedtests pass.
+Next unresolveddomain/firstsegment audit or cheapercanonicalearlyout, NOTbudgetraise.
+
 Canonical split26476terminal0/18.015s:5x2461bounds exact;missingcamera1611suppressed.
 4pipeline prepare16.147s;steady4.52..10.49ms OFF/notFPS/startup acceptance.
 docs/canonical-relief-split-2026-11-12.md;104444B/93ff1d74;no liveGPUjob.

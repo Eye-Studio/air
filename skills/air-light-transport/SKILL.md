@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical sampled-ray feasibility now NEGATIVE for bounded8query schedule:
+docs/canonical-relief-rays-2026-11-12.md.273actualSunrays/2184queries/0clear,
+273UNKNOWN, adds1.049msGPU before100%fallback. OFF/no unchangedrerun or budget
+inflation. Sample enclosure is NOTcontinuousproof; inspect unresolveddomains.
+
 Canonical split now separately qualified on fixed GPU samples:
 docs/canonical-relief-split-2026-11-12.md. Strictmode only optionalcover; full
 parent/camera/polynomial, noopaque1.5x2461bounds match canonicalmonolith,
