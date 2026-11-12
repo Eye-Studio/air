@@ -23,6 +23,14 @@ test('reference stationary/tangent, malformed and singular domains remain fallba
   assert.equal(bound({...input(),up:null}).kind,'fallback');
   assert.equal(bound({...input(),parameter:{min:20,max:10}}).kind,'fallback');
 });
+test('explicit unsigned altitude rate can feed a composed field without claiming a signed margin',()=>{
+  const args={...input(),direction:[0,0,0].map(point)};
+  assert.equal(bound(args).kind,'fallback');
+  const r=bound({...args,requireSigned:false});
+  assert.equal(r.kind,'altitude-reference-motion');assert.equal(r.altitudeDerivativeSign,0);
+  assert.equal(r.altitudeAbsDerivativeMin,0);assert.ok(r.altitudeDerivative.min<=0&&r.altitudeDerivative.max>=0);
+  assert.throws(()=>bound({...args,requireSigned:1}),TypeError);
+});
 
 test('real rational altitude identity holds within host rounding, not bitwise F32 equivalence',()=>{
   for(const radius of [100000,6371000,100000000])for(const height of [-12000,.001,100,100000])

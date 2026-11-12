@@ -28,7 +28,7 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
           return Object.freeze({status:'unknown',reason:'Common packed field vectors required',...flags});
         packed[key]=Array.from(packed[key]);
       }
-      const heightMotion=owner.bound(packed),altitudeMotion=boundPackedLodAltitudeMotion(packed);
+      const heightMotion=owner.bound(packed),altitudeMotion=boundPackedLodAltitudeMotion(packed,{requireSigned:false});
       return Object.freeze({...boundReliefFieldReferenceMotion({altitudeMotion,heightMotion}),
         heightMotion,altitudeMotion,...flags,cpuSnapshotOwned:true});
     },

@@ -3,7 +3,8 @@ import {interval,add,sub,mul,div,sqrt,dot3} from '../world/f64-reference-interva
 /** Smooth real reference of globalReliefRadialAltitude, NOT a derivative of its
  * discontinuous rounded GPU evaluation. Supply fixed camera/up realizations.
  */
-export function boundLodAltitudeReferenceMotion({origin,direction,camera,up,radius,cameraHeight,parameter}={}){
+export function boundLodAltitudeReferenceMotion({origin,direction,camera,up,radius,cameraHeight,parameter,requireSigned=true}={}){
+  if(typeof requireSigned!=='boolean')throw TypeError('Signed altitude policy must be boolean');
   const fallback=reason=>Object.freeze({kind:'fallback',reason,runtimeAdmitted:false});
   try{
     const checked=x=>interval(x?.min,x?.max);
@@ -22,7 +23,8 @@ export function boundLodAltitudeReferenceMotion({origin,direction,camera,up,radi
     let altitudeDerivativeSign,altitudeAbsDerivativeMin;
     if(derivative.min>0){altitudeDerivativeSign=1;altitudeAbsDerivativeMin=derivative.min;}
     else if(derivative.max<0){altitudeDerivativeSign=-1;altitudeAbsDerivativeMin=-derivative.max;}
-    else return fallback('reference-sign-crossing');
+    else if(requireSigned)return fallback('reference-sign-crossing');
+    else{altitudeDerivativeSign=0;altitudeAbsDerivativeMin=0;}
     return Object.freeze({kind:'altitude-reference-motion',altitudeDerivative:derivative,altitudeDerivativeSign,altitudeAbsDerivativeMin,
       referenceArithmetic:'outward-f64-reference-v1',
       runtimeAdmitted:false,scope:'Smooth rational-altitude reference only; GPU value-error, terrain and source ownership remain required'});

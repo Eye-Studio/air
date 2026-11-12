@@ -8,7 +8,8 @@ import {boundRadialAltitudeReferenceError} from '../world/radial-altitude-refere
  * These two bounds have different meanings; do not treat either as normal or
  * composed terrain/root admission, nor subtract their centres as an error bound.
  */
-export function boundPackedLodAltitudeMotion(input){
+export function boundPackedLodAltitudeMotion(input,{requireSigned=true}={}){
+  if(typeof requireSigned!=='boolean')throw TypeError('Signed altitude policy must be boolean');
   const fallback=reason=>Object.freeze({kind:'fallback',reason,runtimeAdmitted:false});
   try{
     const keys=['cameraPosition','bodyCenter','origin','direction'];
@@ -26,7 +27,7 @@ export function boundPackedLodAltitudeMotion(input){
     const parameterDomain=uploadedParameterInterval(packed.t0,packed.t1);
     const motion=boundLodAltitudeReferenceMotion({origin:packed.origin.map(point),direction:packed.direction.map(point),
       camera:packed.cameraPosition.map(point),up,radius:point(packed.bodyRadius),
-      cameraHeight:point(packed.cameraHeight),parameter:parameterDomain});
+      cameraHeight:point(packed.cameraHeight),parameter:parameterDomain,requireSigned});
     if(motion.kind==='fallback')return motion;
     const valueError=boundRadialAltitudeReferenceError(packed);
     if(valueError.status!=='bounded')return fallback('unsupported-reference-value-error');

@@ -14,20 +14,22 @@ Parent reference-only mode uses outward atan series (15terms, remainder|q|^31/31
 |q|<=.5). GPU parent fixedX zero-crossing still rejects273/275fronts; no relaxed
 atan2/FTZ guards. Explicit referenceParentCoordinates mode bounds275/275heights.
 Point directional rates now use actual subcell fractions, not whole-cell slope
-unions. This improves signed full-field fronts1->202 (199positive/3negative),
-71signcross;273derivativebounds/2altitudesignUNKNOWN remain. Independent review
+unions. Mixed-reference signed full-field fronts203 (200positive/3negative),
+72signcross;275derivativebounds/0unknown. Independent review
 found no defect. Exactreal opaqueactor identity does not authorize WGSL elision.
 GPU samples/weight>1/UNKNOWN remain separate; sourceAuthenticated and GPUupload
 authentication/runtime flags remain false. Source errors, first-root and normal
 gates OPEN. No actual browserFPS/production activation. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
 Details: docs/parent-reference-motion-2026-11-12.md.
-Depth3 subdivision of71residuals does not close any:1057queries,3signedleaves/
-561unknown; midpoint still spanszero with~.22texel footprint. Do not retry.
+Depth3 subdivision of72mixed residuals does not close any:1072queries,3signedleaves/
+569unknown; midpoint still spanszero with~.22texel footprint. Do not retry.
 Explicit referencePointCoordinates mode uses certified real angles for point
-sampling (defaultfalse, GPUsampleunchanged). Signedfronts255(240positive/15negative),
-18signcross/2altitudefallback.21focusedtestsPASS; noGPU/root/FPS acceptance.
-Next inspect18real-reference residuals and source-to-reference error, then first-root/
+sampling (defaultfalse, GPUsampleunchanged). Signedfronts256(241positive/15negative),
+19signcross/0altitudefallback. OwnedboundField optsrequireSigned:false for altitude
+because final field, not altitude alone, needs sign. Old altitude API defaulttrue
+and historical16->272/273coverage unchanged.17focusedtestsPASS; noGPU/root/FPS acceptance.
+Next inspect19real-reference residuals and source-to-reference error, then first-root/
 normal/GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

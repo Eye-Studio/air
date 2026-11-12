@@ -35,6 +35,14 @@ test('non-uploaded-F32 and unsupported source domains never issue a bound',()=>{
   for(const args of [{}, {...input(),bodyRadius:6371000.1},{...input(),direction:[0,-1/3,0]},
     {...input(),t1:1e8},{...input(),bodyCenter:[0,100,0]}])assert.equal(bound(args).kind,'fallback');
 });
+test('unsigned packed motion is explicit and preserves its separate value error contract',()=>{
+  const args={...input(),direction:[0,0,0]};
+  assert.equal(bound(args).kind,'fallback');
+  const r=bound(args,{requireSigned:false});assert.equal(r.kind,'altitude-reference-motion');
+  assert.equal(r.altitudeDerivativeSign,0);assert.equal(r.altitudeAbsDerivativeMin,0);
+  assert.equal(r.referenceValueErrorUpperM,boundRadialAltitudeReferenceError(args).errorUpperM);
+  assert.throws(()=>bound(args,{requireSigned:0}),TypeError);
+});
 test('reference algebra remains tied to the current rational altitude source shape',()=>{
   const source=readFileSync(new URL('../shaders/webgpu/global-relief.js',import.meta.url),'utf8').replaceAll('\r\n','\n');
   const start=source.indexOf('fn globalReliefRadialAltitude('),end=source.indexOf('\n}',start)+2;

@@ -188,3 +188,23 @@ Pure point plus parent reference replay:273bounded field rates,2altitudefallback
 21 focused tests pass, including101independent point-rate controls and zero-angle
 reference sampling with an unchanged unknown GPU sample. No shader/runtime/
 deployment change; GPU source-to-reference error, roots and normals remain open.
+
+## Unsigned Altitude Component
+
+The old altitude API required a signed altitude derivative before returning its
+interval. That is unnecessary when evaluating altitude minus terrain: an unsigned
+altitude can still produce a signed final field. Both altitude helpers now accept
+explicit `requireSigned:false`; default true retains historical behavior. The
+packed helper still checks rounded altitude and its separate numerical error.
+An interval containing zero reports altitude sign0 and lower magnitude0.
+Owned `boundField` opts into unsigned component rates before testing final sign.
+
+Current retained results supersede preceding counts: mixed-reference275bounded,
+203signed(200positive/3negative),72signcross. Purepointreference275bounded,
+256signed(241positive/15negative),19signcross,0unknown. The original legacy
+altitudefront coverage remains272/273 (historical16/273). Mixed-residualdepth3
+diagnostic now covers72domains,1072queries,3signedleaves/569unknown and no
+whole-domain resolution.17focusedtests pass including default regression,
+stationary opt-in, preserved value-error contract and signed terrain field from
+unsigned altitude. Independent review found no concrete defect. No GPU/runtime/
+root/normal acceptance or deployment.

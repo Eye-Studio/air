@@ -19,3 +19,10 @@ test('unknown components and different parameter domains cannot be combined',()=
   assert.equal(bound({...input,altitudeMotion:{kind:'fallback'}}).status,'unknown');
   assert.equal(bound({...input,heightMotion:{...input.heightMotion,parameterDomain:{min:0,max:2}}}).status,'unknown');
 });
+test('unsigned altitude may still yield a signed terrain field',()=>{
+  const r=bound({...input,altitudeMotion:{...input.altitudeMotion,
+    altitudeDerivative:{min:-.1,max:.1},altitudeDerivativeSign:0},
+    heightMotion:{...input.heightMotion,referenceHeightSpeed:{min:.5,max:.6}}});
+  assert.equal(r.status,'bounded');assert.equal(r.derivativeSign,-1);
+  assert.ok(r.absDerivativeLower>0&&r.absDerivativeLower<=.4);
+});

@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Altitude requireSigned:false is explicit; defaulttrue keeps historical fallback.
+Packed bridge preserves separate value-error checks; owned boundField usesfalse
+so terrain can determine final sign. Retained275fullrates:256signed(241+/15-),
+19signcross,0unknown. Legacy frontaltitudecoverage272/273 unchanged. Sign0/min0
+must never imply positive margin, root or GPU admission.
+
 Point real-coordinate sampling: point-reference-coordinate-motion exposes separate
 certified small-angle referenceCoordinates; point-sample referenceOnly:true and
 owned referencePointCoordinates:true are explicit/defaultfalse. GPU sample and
