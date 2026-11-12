@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Pending overflow sharing: ../../docs/pipeline-overflow-sharing-2026-11-12.md.
+Exact device-local inFlight identity outlives retained-LRU admission; overflow
+requests coalesce until settlement without retaining ready overflow results.
+Prune layouts against both registries, clear both on device loss/retirement,
+and preserve every live consumer guard. 33 mock/session tests pass; not proof
+of ordinary startup gain, persistent binary caching, or the reported stall fix.
+
 Relief vector ABI audit: ../../docs/relief-vector-abi-audit-2026-11-12.md.
 Browser binding18 capacity20635844B has1scalar tail; direct array<vec4f> loses
 addressability and changes arrayLength. Logical packet extent is not capacity;

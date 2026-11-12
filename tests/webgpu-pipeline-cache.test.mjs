@@ -70,6 +70,56 @@ test('all-pending capacity overflow remains uncached and settles without droppin
  assert.equal(c.snapshot(d).entries,1);assert.equal(c.snapshot(d).layouts,1);
  assert.equal(c.snapshot(d).activeBuilds,0);
 });
+test('identical overflow builds share work and guards but are not retained when ready',async()=>{
+ const c=cache(1),d=device(),waiters=[];
+ d.createComputePipelineAsync=descriptor=>{d.calls.pipelines++;return new Promise(resolve=>waiters.push(()=>resolve({descriptor})));};
+ const first=c.getCompute(d,request('a'));
+ let open=true;
+ const overflow=c.getCompute(d,request('b',{assertOpen(){if(!open)throw Error('closed');}}));
+ open=false;
+ const shared=c.getCompute(d,request('b'));
+ assert.equal(overflow,shared);
+ while(waiters.length<2)await new Promise(resolve=>setImmediate(resolve));
+ assert.equal(d.calls.modules,2);assert.equal(d.calls.pipelines,2);
+ assert.equal(c.snapshot(d).entries,1);assert.equal(c.snapshot(d).uncachedBuilds,1);
+ assert.equal(c.snapshot(d).pendingHits,1);
+ waiters[1]();await shared;
+ const retry=c.getCompute(d,request('b'));
+ assert.notEqual(retry,shared);
+ while(waiters.length<3)await new Promise(resolve=>setImmediate(resolve));
+ waiters[2]();await retry;waiters[0]();await first;
+ assert.equal(c.snapshot(d).activeBuilds,0);assert.equal(c.snapshot(d).layouts,1);
+});
+
+test('overflow validation failure drains shared work and permits a fresh request',async()=>{
+ const c=cache(1),d=device(),held=d.hold();
+ const first=c.getCompute(d,request('a'));
+ while(!held.resolve)await new Promise(resolve=>setImmediate(resolve));
+ const finish=held.resolve;
+ const overflow=c.getCompute(d,request('b',{assertOpen(){throw Error('overflow closed');}}));
+ const shared=c.getCompute(d,request('b',{assertOpen(){throw Error('also closed');}}));
+ assert.equal(overflow,shared);await assert.rejects(shared,/overflow closed/);
+ assert.equal(d.calls.modules,1);assert.equal(c.snapshot(d).activeBuilds,1);
+ finish();await first;
+ d.createComputePipelineAsync=async descriptor=>{d.calls.pipelines++;return{descriptor};};
+ await c.getCompute(d,request('b'));
+ assert.equal(d.calls.pipelines,2);assert.equal(c.snapshot(d).activeBuilds,0);
+});
+
+test('retirement rejects cached and shared overflow results without retaining layouts',async()=>{
+ const c=cache(1),d=device(),waiters=[];
+ d.createComputePipelineAsync=descriptor=>new Promise(resolve=>waiters.push(()=>resolve({descriptor})));
+ const first=c.getCompute(d,request('a'));
+ const overflow=c.getCompute(d,request('b'));
+ assert.equal(overflow,c.getCompute(d,request('b')));
+ while(waiters.length<2)await new Promise(resolve=>setImmediate(resolve));
+ c.retire(d);
+ const rejected=[assert.rejects(first,/retired/),assert.rejects(overflow,/retired/)];
+ waiters.forEach(resolve=>resolve());await Promise.all(rejected);
+ assert.equal(c.snapshot(d).activeBuilds,0);assert.equal(c.snapshot(d).entries,0);
+ assert.equal(c.snapshot(d).layouts,0);assert.equal(c.snapshot(d).rejectedBuilds,2);
+});
+
 test('device loss evicts entries and cannot spill into a replacement device',async()=>{
  const c=cache(),d=device();await c.getCompute(d,request());d.lose();await Promise.resolve();
  assert.equal(c.snapshot(d).entries,0);assert.throws(()=>c.getCompute(d,request()),/retired/);

@@ -8,6 +8,12 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Pending pipeline overflow duplicate API work fixed in research:
+docs/pipeline-overflow-sharing-2026-11-12.md. Separate device-local inFlight
+registry shares overflow until settlement; retained LRU remains bounded.
+33 mock/session tests PASS, all3 new regressions fail with previous cache source.
+Assembly PASS only; no ordinary startup/FPS acceptance or rootdist update.
+
 Finite-angle fullRHI REJECTED/OFF; child29344 terminal0/418.21s.
 docs/finite-angles-rhi-result-2026-11-12.md. One atmosphereMain candidate,
 144display/144rawHDR exact,12comparablestates/5costFAIL. Ground+31.25%,
