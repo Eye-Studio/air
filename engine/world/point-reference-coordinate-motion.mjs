@@ -1,24 +1,9 @@
 import * as f from './f64-reference-interval.mjs';
 import {interval as parameterInterval} from './f32-coordinate-interval.mjs';
 import {boundPointRayCoordinates} from './point-ray-coordinate-envelope.mjs';
+import {constant,add,sub,mul,square,divide,root,dot,angleSpeed} from './reference-interval-jet.mjs';
 
-const point=x=>f.interval(x,x),zero=point(0),two=point(2);
-const constant=x=>({value:point(x),speed:zero});
-const add=(a,b)=>({value:f.add(a.value,b.value),speed:f.add(a.speed,b.speed)});
-const sub=(a,b)=>({value:f.sub(a.value,b.value),speed:f.sub(a.speed,b.speed)});
-const mul=(a,b)=>({value:f.mul(a.value,b.value),speed:f.add(f.mul(a.speed,b.value),f.mul(a.value,b.speed))});
-function square(a){
-  const v=f.mul(a.value,a.value);
-  return {value:f.interval(Math.max(0,v.min),v.max),speed:f.mul(two,f.mul(a.value,a.speed))};
-}
-const divide=(a,b)=>({value:f.div(a.value,b.value),
-  speed:f.div(f.sub(f.mul(a.speed,b.value),f.mul(a.value,b.speed)),square(b).value)});
-function root(a){const value=f.sqrt(a.value);return {value,speed:f.div(a.speed,f.mul(two,value))};}
-const dot=(a,b)=>a.reduce((sum,x,i)=>add(sum,mul(x,b[i])),constant(0));
-function angleSpeed(y,x){
-  if(!(x.value.min>0))throw RangeError('Reference angle positive-X domain');
-  return f.div(f.sub(f.mul(x.value,y.speed),f.mul(y.value,x.speed)),f.add(square(x).value,square(y).value));
-}
+const point=x=>f.interval(x,x);
 
 /** Exact-real canonical pointHeightCoordinate derivative, not rounded WGSL.
  * atan2 values are never approximated: only its smooth positive-X derivative.

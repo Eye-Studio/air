@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent coordinate reference motion: engine/world/parent-reference-coordinate-motion.mjs.
+Outward F64 jets share reference-interval-jet.mjs with point coordinates.
+Positive-Z/nonpolar whole-bracket domain; rounded F32 degree factor defines
+the chosen real reference, not a WGSL numerical-error derivative. Raw ERP row
+only, no clamped-row/polar sampling admission. GPU UNKNOWN stays separate.
+22 focused tests PASS; no runtime/first-root/normal/FPS acceptance.
+
 Actor-mask reference rate: docs/lod-transversality-2026-11-12.md latest.
 Explicit v4 graph/moat, nonexpansive capped distance +sharedsmoothstep kernel.
 No division by zero-distance; exactplateaus, GPUmask.max>1 preserved.66testsPASS

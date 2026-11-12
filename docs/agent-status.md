@@ -16,7 +16,10 @@ and smooth-edge-weight-reference/product-rule blend rate. Strictsupport/GPU
 UNKNOWN/budget refusal retained. v4 actor-mask rate uses nonexpansive distance
 and shared smoothstep, avoiding zero-distance division. GPUweight/mask.max>1
 never clipped while REAL reference stays[0,1].66testsPASS incl1010mask controls,
-actual actor/camera snapshots and source pins. Next parent rates/composition/error and
+actual actor/camera snapshots and source pins. Parent angular/raw-row reference
+rates now have four analytic/domain tests; shared jet extraction preserves all
+18 existing point tests (22 combined PASS). GPU uncertainty remains separate.
+Next parent sample rates/composition/error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
