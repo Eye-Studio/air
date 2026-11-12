@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+LODconditionalgeometry primitive added:docs/lod-transversality-2026-11-12.md.
+Wholebracket A-LB>0 gives outwardF64 E/(A-LB); explicitradialsign, budget/grazing
+fallback.3testsPASS/inward+outwardplanes/reviewclosed. NOactualsourcebounds,
+normals/rootexistence/earliesthit/GPU/runtime/image/FPSadmission. Nextconnect
+sourceownedbracket+bounds thennormalgate, notclaimprimitivefixesL1or3FPS.
+Noownedprocess/worker; fullgoalACTIVE.
+
 SurfaceIOcadence selectedmain d66916ed8375131d5d23ad575c06f931c34fed38 DELIVERED.
 34selectedtestsPASS/19input95943BbrowserportbundlePASS; reviewIOonly/provider
 invalidation/noresources confirmed. Notstationary3FPS/native/rendercache.

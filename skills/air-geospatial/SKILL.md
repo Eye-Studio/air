@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+ConditionalLODgeometry: ../../docs/lod-transversality-2026-11-12.md.
+engine/terrain/lod-transversality.mjs computes outwardF64 E/(A-LB) onlywith
+wholebracket fixedradialsign/absolute speed/slope bounds.3tests/reviewPASS;
+runtimeAdmitted:false, noGPU/normal/firstroot/currentfieldcertificate. Need
+sourceownedbounds+normal/image gates beforewiring; fallback=unknown, notunsafe.
+
 Selected IOcadenceDELIVERED d66916ed8/deploy43181344789SUCCESS; exacttrusted
 publicrevision/6bundles/4UIassets verified. No repeatdeployment/Telegram tests.
 NoFPS/nativeclaim. ExistingLODrecovery: ../../docs/terrain-lod-recovery-2026-11-12.md.
