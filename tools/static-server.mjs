@@ -110,10 +110,16 @@ const handler = async (req, res) => {
   const type = mimeTypes.get(extname(target).toLowerCase()) || 'application/octet-stream';
   await respondStaticFile(req, res, target, { contentType: type });
 };
-const server = pfx
-  ? createSecureServer({ pfx: readFileSync(pfx), passphrase: process.env.AIR_TLS_PASSWORD || '' }, handler)
-  : createServer(handler);
-server.on('close', () => dataJobs.dispose());
-server.listen(port, host, () => {
-  console.log(`Static server: ${pfx ? 'https' : 'http'}://${host}:${port}/`);
-});
+const hosts = [host];
+if (process.env.AIR_LOCALHOST_ALIAS === '1' && !['127.0.0.1', 'localhost', '0.0.0.0', '::'].includes(host)) hosts.push('127.0.0.1');
+const tls = pfx ? { pfx: readFileSync(pfx), passphrase: process.env.AIR_TLS_PASSWORD || '' } : null;
+let openServers = hosts.length;
+for (const address of hosts) {
+  // Share one handler/data-job owner; a loopback listener must not duplicate
+  // expensive geographic preparation or expose unrelated network interfaces.
+  const server = tls ? createSecureServer(tls, handler) : createServer(handler);
+  server.on('close', () => { if (--openServers === 0) dataJobs.dispose(); });
+  server.listen(port, address, () => {
+    console.log(`Static server: ${pfx ? 'https' : 'http'}://${address}:${port}/`);
+  });
+}

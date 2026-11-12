@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Full atmosphere integration gate: docs/relief-atmosphere-integration-audit-2026-11-12.md.
+174572actualSunqueries vs273fixture. Reuse bounded query-owner lifecycle, explicit
+UNKNOWN and actual gather/resolve accounting; naive per-pixel queue not qualified.
+Group3 does not enlarge storage-buffer limits. Local HTTPS loopback is optional
+same-process alias; see docs/local-loopback-listener-2026-11-12.md, restartblocked.
+
 Optional exact96B workidentity validation: docs/relief-work-provenance-2026-11-12.md.
 Radial produces raw-word tag before reset; controller compares entire request.
 Epoch must own global data AND shader graph/policy. Actual stale positives

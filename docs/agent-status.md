@@ -3,6 +3,11 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
+LATEST integrationaudit: docs/relief-atmosphere-integration-audit-2026-11-12.md.
+Actual174572Sunqueries vs273fixture; DO NOT naive-enable per-pixel intervalqueue.
+NEXT bounded actualatmospheregather/accounting +UNKNOWNfallback and fullcost.
+Read-onlyChrome localhosterror;LANHTTPS200. Optionaloneprocessloopback fix1test
+PASS;restartblockedpolicy,notapplied. docs/local-loopback-listener-2026-11-12.md.
 LATEST optionalworkidentity: docs/relief-work-provenance-2026-11-12.md.
 23196terminal0/13.929s RTX:272oldpositive rows/273mismatching identities->ALL
 UNKNOWN;insideknownnegative root->1UNKNOWN/272clear.7scenarios/noerrors/19freed.
@@ -27,9 +32,8 @@ empty waves after convergence atwave14 and control-log copies. Not fullframe
 FPS or minimal drain cost. Adapter identity unretained in first report;
 future writer fixed. No runtime promotion; whole-game performance still OPEN.
 
-NEXT sameepochperword tagcontrols/debugcost, fine/polar/othergraph consumers/
-images and actualfullRHIcost. Knownnegative and cross-epoch stale positive
-controls nowPASS; no first-root claim. Noactivation on component timings alone.
+Other gates:sameepochperword tags/debugcost, fine/polar/othergraph consumers/
+images. Knownnegative/cross-epoch stalecontrols PASS,notfirstroot proof.
 Current host source hardens raycount/UNKNOWN/query conservation/tree/timestamps
 and input hash after GPU recording; offline replay checks actual recorded values.
 
@@ -84,6 +88,8 @@ No owned GPU/build/test process remains live. Popper review completed.
 Paid Cursor breaker CLOSED after repeated empty paid timeouts; no retry without
 provider-state change. Serialize GPU jobs; no process/terminal floods.
 Do not reload/close/control user Chrome tabs or bypass browser URL policies.
-Local target https://192.168.2.80:4173 not revalidated this component turn.
+Local target https://192.168.2.80:4173 verified200;localhostunavailable.
+Localdistdirtyd70e9c/app4f4ba69ded,
+notpublicrelease. ExistingNode18448 mustnot be killed via policy workarounds.
 Exact staging only; preserve unrelated untracked logs/artifacts/skills.
 Do not overlap Cargo generation with Node generated-file mutation checks.

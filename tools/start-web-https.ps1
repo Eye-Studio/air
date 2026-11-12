@@ -25,7 +25,9 @@ Copy-Item -LiteralPath $public -Destination (Join-Path $dist 'air-lan.cer') -For
 $previousPfx = $env:AIR_TLS_PFX
 $previousDetailRoot = $env:AIR_WORLD_DETAIL_ROOT
 $previousPointRoot = $env:AIR_WORLD_POINT_ROOT
+$previousLocalhostAlias = $env:AIR_LOCALHOST_ALIAS
 $env:AIR_TLS_PFX = $pfx
+$env:AIR_LOCALHOST_ALIAS = '1'
 if (!$DisableWorldDetail) {
     $env:AIR_WORLD_DETAIL_ROOT = Join-Path $root 'assets/world/imagery/esa-worldcover-2021/on-demand-v2'
 } else { $env:AIR_WORLD_DETAIL_ROOT = $null }
@@ -39,4 +41,5 @@ try {
     $env:AIR_TLS_PFX = $previousPfx
     $env:AIR_WORLD_DETAIL_ROOT = $previousDetailRoot
     $env:AIR_WORLD_POINT_ROOT = $previousPointRoot
+    $env:AIR_LOCALHOST_ALIAS = $previousLocalhostAlias
 }
