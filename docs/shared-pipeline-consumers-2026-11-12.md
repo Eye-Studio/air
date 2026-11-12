@@ -24,7 +24,15 @@ Selected local npm build stopped after missing generated ETOPO pack caused a
 fresh download. Only owned verified npm tree28344/.../10244 killed; rootdist,
 localHTTPS and usertabs unchanged. No completed local fullbuild claim.
 
-Main push accepted; deploy43180195458 observed in_progress/build frontend.
-Headroom and initial Telegram card succeeded. Publication/public-byte validation
-still PENDING; no extra Telegram test/repeated deploy. Research vector/source
-experiments and mobile commit are not part of this selected release.
+Main push accepted; deploy43180195458 COMPLETED/SUCCESS. Frontend/world-data
+build and push, SSH publication, public HTTPS verification and normal deployed
+Telegram card all succeeded. No extra Telegram test/repeated deploy.
+
+Independent coordinator verification with trusted system CA:
+`node tools/verify-web-release.mjs https://airengine.tech/ 16539b1256d668a8a4adf919c07fe95dac7a4605`
+PASS: exact revision/clean build, HTML references, all6bundle contents and4UI
+assets. builtAt2026-11-12T08:09:00.299Z; app.e4514b5ff5.js1883582B,
+character.ff5fea6705.js1130814B. Verification is public content/delivery evidence,
+NOT GPU/visual/FPS or cold-start acceptance. Research vector/source experiments
+and mobile commit are not part of this selected release. Delivery is CLOSED;
+do not redeploy, repoll this completed run or repeat notification tests.

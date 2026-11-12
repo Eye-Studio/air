@@ -15,7 +15,9 @@ Sharedpendingcacheconsumer fix: ../../docs/shared-pipeline-consumers-2026-11-12.
 Register eachpending request's synchronousguard; anylive admitsimmutablework,
 allclosed skipswork/device retirement authoritative. Clearguards onsettlement,
 notonreadyhits. EachRHI mustcheck ownlifetime beforepublication.34root/22selected
-tests+assemblyPASS; selecteddeploy43180195458 pending, notFPS/startupacceptance.
+tests+assemblyPASS; selecteddeploy43180195458SUCCESS/exacttrustedpublicrevision+
+6bundles/4UIassets verified. Deliveryclosed/no repeateddeploy orTelegramtests.
+NotGPU/FPS/startupacceptance; rootdist deliberatelyunchanged.
 
 Local-emitter demand boundary: ../../docs/local-emitter-absence-2026-11-12.md.
 OFF shared absence transform+F32 uniform contract,8Naga/3actualdrypipeline
