@@ -5,11 +5,18 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF actor frame/coordinate reuse QA: docs/relief-actor-context-2026-11-12.md.
+Same-position sample/mask share coordinate; eight source pins, unchanged field
+composition and traversal. Source tests only until full HDR/timing capture.
+Compiler may already CSE it; no source-count-based performance claim.
+
 OFF bounded cooperative source: docs/atmosphere-bounded-cooperative-stage-2026-11-12.md.
 64lanes/4pixels, orderedbudget/RGBtransmission/scatter,4uniformbarriers, no global
 requestqueue. Sourcepin+correctedGPUcompile only; sharedpotential maychange FMA
 rounding. Never claim legacycoop tests qualify this graph. FullHDR/count/timing
-job pending (see currenthandoff), not production/native activation.
+FullQA now byte-exact/174572queries but65.733ms versus31.523ms canonical:
+speed REJECTED, not production/native activation. See
+docs/atmosphere-bounded-cooperative-result-2026-11-12.md.
 
 OFF horizonfast+canonicalpixelrepair: docs/atmosphere-horizon-repair-stages-2026-11-12.md.
 Fastsource has NOterrainintersection closure; RTXauto compile164ms vs prior59s

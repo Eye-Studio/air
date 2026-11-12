@@ -13,6 +13,7 @@ import {buildAtmosphereHorizonRepairStages} from './atmosphere-horizon-repair-st
 import {createAtmosphereStageTiming} from './atmosphere-stage-timing.mjs';
 import {atmosphereQueryTiles} from '../../rhi/atmosphere-query-tiles.mjs';
 import {buildAtmosphereBoundedCooperativeStage} from './atmosphere-bounded-cooperative-stage.mjs';
+import {buildReliefActorContextSource} from './relief-actor-context-source.mjs';
 
 function gatherSelector() {
   const window={};
@@ -32,7 +33,7 @@ export async function readAtmosphereQaBuffer(buffer, mode) {
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false,queryCapacity=4096,boundedCooperative=false}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false,queryCapacity=4096,boundedCooperative=false,actorContext=false}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
@@ -43,7 +44,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof fixedSlots,'boolean');assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
   assert.equal(typeof horizonRepair,'boolean');assert.ok(!horizonRepair||fixedSlots);
   assert.equal(typeof boundedCooperative,'boolean');assert.ok(!boundedCooperative||attributeQueries&&!gatherRequests&&!attributeSamples);
-  assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair||boundedCooperative);
+  assert.equal(typeof actorContext,'boolean');assert.ok(!actorContext||!attributeQueries&&!reuseQuadrature&&!pairedTiming);
+  assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair||boundedCooperative||actorContext);
   let stageTimer;
   let queryPipeline,queryValidation,resolvePipeline,repairPipeline,tileScratch,forceMissing,forcePoison;
   assert.ok([4096,16384,65536].includes(queryCapacity));assert.ok(queryCapacity===4096||horizonRepair);
@@ -95,6 +97,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       device=gpu;assert.ok(candidate&&originalCode&&candidateCode&&pipelineLayout);
       // Attribution compares instrumented delivered code with itself, not the old unbounded method.
       if(attributeQueries)originalCode=candidateCode;
+      if(actorContext){originalCode=candidateCode;candidateCode=buildReliefActorContextSource(candidateCode);}
       await save('budget-canonical-atmosphere.wgsl',originalCode);await save('budget-candidate-atmosphere.wgsl',candidateCode);
       device.pushErrorScope('validation');
       try{
@@ -102,6 +105,12 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         canonical=await device.createComputePipelineAsync({label:'qa-canonical-atmosphere',layout:pipelineLayout,
           compute:{module,entryPoint:'atmosphereMain'}});
       }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
+      if(actorContext){
+        device.pushErrorScope('validation');
+        try{diagnostic=await device.createComputePipelineAsync({label:'qa-relief-actor-context',layout:pipelineLayout,
+          compute:{module:device.createShaderModule({code:candidateCode}),entryPoint:'atmosphereMain'}});}
+        finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
+      }
       if(attributeQueries){
         const fixedStages=fixedSlots?(horizonRepair?buildAtmosphereHorizonRepairStages:buildAtmosphereFixedSlotStages)(candidateCode,{selector:requestSelector}):null;
         const built=boundedCooperative?buildAtmosphereBoundedCooperativeStage(candidateCode,{selector:requestSelector,counts:true}):fixedStages?{source:fixedStages.gather,controlBytes:32}:(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector,tiled:tiledGather,captureResult:scalarQueries});labels=built.labels;diagnosticSource=built.source;
@@ -212,10 +221,12 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
                 }
               }:undefined});stageTimer?.endCandidate(encoder);return;
           }
+          if(actorContext)stageTimer?.beginCandidate(encoder);
           const pass=encoder.beginComputePass({label:'qa-budget-private-output'});
           try{pass.setPipeline(diagnostic??candidate);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,group);
             if(attributeQueries)pass.setBindGroup(2,diagnosticGroup);
             pass.dispatchWorkgroups(Math.ceil(viewWidth/8),Math.ceil(viewHeight/8));}finally{pass.end();}
+          if(actorContext)stageTimer?.endCandidate(encoder);
         }}),
         analyze(data){last={baseline:Buffer.from(data.baseline),candidate:Buffer.from(data.candidate)};
           return host.window.EngineHDRPairStats.analyze(data);},
@@ -309,11 +320,13 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       }
       if(timed){await save('pair-'+armed+'.json',timed.report);await save('pair-'+armed+'.bin',timed.rawTimestamps);}
       if(stageTimed){if(boundedCooperative)stageTimed.report.includes='Single cooperative pass and empty boundary overhead; counter readback copy excluded';
+        if(actorContext)stageTimed.report.includes='Single actor-context atmosphere pass and empty boundary overhead';
         await save('stage-times-'+armed+'.json',stageTimed.report);await save('stage-times-'+armed+'.bin',stageTimed.rawTimestamps);
         await stageTimer.dispose();stageTimer=null;}
       assert.ok(last);await save('hdr-'+armed+'-canonical.bin',last.baseline);await save('hdr-'+armed+'-candidate.bin',last.candidate);
       const byteExact=last.baseline.equals(last.candidate);
       const result={...report,raw:{canonicalSha256:sha(last.baseline),candidateSha256:sha(last.candidate)},
+        ...(actorContext?{actorContext:{byteExact}}:{}),
         ...(attributeQueries?{queryAttribution:{byteExact,instrumentedSha256:sha(diagnosticSource),referenceSha256:sha(originalCode)}}:{})};
       if(boundedCooperative){
         const bytes=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);await save('cooperative-queries-'+armed+'.bin',bytes);
@@ -403,6 +416,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       timing=null;
       assert.equal(report.analysis.status,'PASS','Stored HDR gate failed; raw failure evidence retained');
       if(attributeQueries)assert.ok(byteExact,'Instrumentation changed original HDR output bytes');
+      if(actorContext)assert.ok(byteExact,'Actor context reuse changed original HDR output bytes');
     },
     async close(){try{await owner?.close();await timing?.dispose({discardUnsubmitted:true});assert.ok(!armed&&!promise,'No pending HDR capture at close');}
       finally{try{if(tileOwner){await device.queue.onSubmittedWorkDone();if(tileOwner.status().state==='submitted')tileOwner.complete();tileOwner.dispose();}

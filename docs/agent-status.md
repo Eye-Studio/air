@@ -9,6 +9,10 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Actor context reuse QA LIVE session79853,parent4104/child17628 (confirmed processes).
+Output .air-agents/atmosphere-actor-context-full-20261112. Poll SAME owner first.
+Details docs/relief-actor-context-2026-11-12.md. Source12tests pass; GPU pending.
+
 Bounded-cooperative fullQA TERMINAL child21516 exit0/309.867s; session11307 gone.
 Output .air-agents/atmosphere-bounded-cooperative-full-20261112.
 Flags BOUNDED_COOPERATIVE1/STAGE_TIMING1; counter/budget/UI/near/Sun/residency1;
@@ -17,7 +21,7 @@ Source7tests+14legacyregressions pass; correctedGPU9492terminal0/11.622s.
 Pure/countpipeline4.98/4.91s; initial3868failedvec2itype preserved. No runtime
 HDR/count gates now PASS: byte exact,174572queries. Speed REJECTED:
 31.522816ms canonical versus65.732608ms counted cooperative. Candidate staysOFF.
-See docs/atmosphere-bounded-cooperative-result-2026-11-12.md. No live GPU job.
+See docs/atmosphere-bounded-cooperative-result-2026-11-12.md. That job terminal.
 
 ## Current Verified State
 
