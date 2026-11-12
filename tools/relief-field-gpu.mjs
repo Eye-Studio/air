@@ -7,16 +7,20 @@ import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {reliefFieldGpuFixture,reliefFieldGpuShader,checkReliefFieldGpu} from './relief-field-gpu-probe.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {canonicalReliefFieldShader,checkCanonicalReliefField} from './canonical-relief-field-source.mjs';
 async function run(dawn,out){
   assert.ok(process.env.AIR_RELIEF_ENVELOPE_COVER===undefined||['0','1'].includes(process.env.AIR_RELIEF_ENVELOPE_COVER));
   const envelopeCover=process.env.AIR_RELIEF_ENVELOPE_COVER==='1';
+  assert.ok(process.env.AIR_RELIEF_CANONICAL_GRAPH===undefined||['0','1'].includes(process.env.AIR_RELIEF_CANONICAL_GRAPH));
+  const canonicalGraph=process.env.AIR_RELIEF_CANONICAL_GRAPH==='1';
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
   const e=loadRocketEvidence(new URL('../docs/evidence/composed-relief-controls-20261111/',import.meta.url),[]),p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
   const old=n=>e.blob(e.archive.cases.composed.files['probe/'+n]),parent=n=>p.blob(p.archive.cases.attribution.files['probe/'+n]);
   const field=parent('global-relief.bin'),uniform=parent('query-uniforms-sun-0-horizon.bin'),original=old('contexts.json'),canonical=parent('budget-candidate-atmosphere.wgsl').toString();
-  const fixture=reliefFieldGpuFixture(field,JSON.parse(original)),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),code=reliefFieldGpuShader(canonical,selector,{envelopeCover});
+  const fixture=reliefFieldGpuFixture(field,JSON.parse(original)),selector=await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),code=(canonicalGraph?canonicalReliefFieldShader:reliefFieldGpuShader)(canonical,selector,{envelopeCover});
   const report={passed:false,errors:[],resourcesDestroyed:0,canonicalSha256:sha(canonical),fieldSha256:sha(field),uniformSha256:sha(uniform),originalContextsSha256:sha(original),packetSha256:sha(fixture.packet),scope:'GPU complete field-bound arithmetic with explicit finite-angle/opaque-elision graph and sampled scalar/component enclosure only; no continuous ray proof, RHI/image/FPS/runtime acceptance'};
   if(envelopeCover)report.envelopeCover=true;
+  if(canonicalGraph){report.canonicalGraph=true;report.scope='OFF canonical scalar graph enclosure sample check; no continuous-ray, RHI, image, FPS or platform acceptance';await save('canonical-bridge-source.mjs',await readFile(new URL('./canonical-relief-field-source.mjs',import.meta.url),'utf8'));}
   for(const[n,v]of Object.entries({'shader.wgsl':code,'contexts.json':fixture.rows,'input.bin':fixture.input,'uniform.bin':uniform,'bases.json':fixture.bases}))await save(n,v);
   const sources={};for(const path of ['shaders/webgpu/height-polynomial-bounds.mjs','shaders/webgpu/relief-field-bounds.mjs','tools/relief-field-gpu-probe.mjs','tools/relief-field-gpu.mjs'])sources[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',sources);
   if(envelopeCover)await save('cover-sources.json',Object.fromEntries(await Promise.all(['shaders/webgpu/height-envelope-cover.mjs','shaders/webgpu/height-envelope-query.mjs','shaders/webgpu/parent-grid-bounds.mjs','shaders/webgpu/point-grid-bounds.mjs'].map(async path=>[path,(await readFile(new URL('../'+path,import.meta.url))).toString()]))));
@@ -44,9 +48,9 @@ async function run(dawn,out){
       pass.setPipeline(pipeline);pass.setBindGroup(0,g0);pass.setBindGroup(1,g1);pass.dispatchWorkgroups(Math.ceil(fixture.rows.length/64));pass.end();encoder.copyBufferToBuffer(output,0,rb,0,size);
       if(envelopeCover){encoder.resolveQuerySet(timestamps,0,2,timing,0);encoder.copyBufferToBuffer(timing,0,timingRead,0,16);}
       device.queue.submit([encoder.finish()]);
-      await rb.mapAsync(GPUMapMode.READ);const actual=Buffer.from(rb.getMappedRange().slice(0));rb.unmap();await save('actual.bin',actual);report.result=checkReliefFieldGpu(fixture,actual,old('actual.bin'));
+      await rb.mapAsync(GPUMapMode.READ);const actual=Buffer.from(rb.getMappedRange().slice(0));rb.unmap();await save('actual.bin',actual);report.result=canonicalGraph?checkCanonicalReliefField(actual,old('actual.bin')):checkReliefFieldGpu(fixture,actual,old('actual.bin'));
       if(envelopeCover){
-        assert.equal(report.result.changedScalarRecords,0,'Cover must not alter the sampled scalar reference graph');
+        if(!canonicalGraph)assert.equal(report.result.changedScalarRecords,0,'Cover must not alter the sampled scalar reference graph');
         await timingRead.mapAsync(GPUMapMode.READ);const raw=Buffer.from(timingRead.getMappedRange().slice(0));timingRead.unmap();await save('timestamps.bin',raw);
         const start=raw.readBigUInt64LE(0),end=raw.readBigUInt64LE(8);assert.ok(start<=end);
         report.gpuTiming={timestampsNs:[String(start),String(end)],ms:Number(end-start)/1e6,scope:'Single field+five-scalar-samples dispatch; not bounds-only, FPS, P95 or paired speed acceptance',zeroDurationIsUnresolved:true};

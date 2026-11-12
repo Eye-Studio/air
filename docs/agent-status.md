@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Canonical field bridge2336terminal0/60.550s;12305scalarrecords unchanged.
+1611bounded/850UNKNOWN;GPU5.374ms/compile47.069s. OFF/notcontinuousproof/FPS.
+docs/canonical-relief-field-2026-11-12.md;587382B/c991b1ac;14tests pass.
+Split stages STILLopaque: next canonical split policy+consumer fallback cost.
+
 Paired enclosure21240terminal0/54.320s:12x2461rows exact,5/6pairs faster,
 one+3.57%; original1.77..2.36ms/compact1.57..1.90ms. OFF/notFPS.
 docs/interval-enclose-paired-2026-11-12.md;281065B/d52f6bbc/3negativecontroltests.

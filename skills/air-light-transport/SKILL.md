@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical monolithic field bridge: docs/canonical-relief-field-2026-11-12.md.
+Original scalar functions restored; guardedatan2bounds/noopaque policy1.
+RTX12305scalarrecords exact/1611known/850UNKNOWN. OFF/sampleonly/notvisibility.
+Split stages still implement opaque shortcut: NEVERlabel them canonical until
+independently changed/qualified.47.069s preparation remains startupFAIL.
+
 Atmosphere-only elision protocol: docs/point-pair-atmosphere-only-2026-11-12.md.
 Distinct from rejected9pipeline variant: exactlyone atmosphereMain transformed,
 othersretain originalobjects. ActualHDR/displayexact,horizon98.435->64.881ms,
