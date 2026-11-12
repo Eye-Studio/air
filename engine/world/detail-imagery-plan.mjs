@@ -78,15 +78,20 @@ function validateFootprint(bounds) {
   return bounds;
 }
 
-function validateCatalog(catalog) {
+function catalogEntries(catalog) {
   if (!catalog || !Array.isArray(catalog.tiles)) {
     throw new TypeError('Detailed imagery catalog tiles');
   }
   if (catalog.tiles.length > MAX_CATALOG) {
     throw new RangeError('Detailed imagery catalog budget');
   }
+  return catalog.tiles;
+}
+
+function validateCatalog(catalog) {
+  const entries = catalogEntries(catalog);
   const prepared = [];
-  for (const entry of catalog.tiles) {
+  for (const entry of entries) {
     if (!entry || typeof entry !== 'object') throw new TypeError('Detailed imagery entry');
     const tile = planetImageryTileAt(entry.latitude, entry.longitude, entry.zoom);
     if (entry.key !== tile.key) throw new Error('Detailed imagery malformed key');
@@ -152,7 +157,7 @@ function collectLayers(prepared, window) {
  * Returns null when height is out of range or no admissible prepared coverage.
  * Does not claim whole-world residency.
  */
-export function planPlanetDetail(parentPlan, view, catalog) {
+function planPlanetDetailInternal(parentPlan, view, catalog, preparedCatalog) {
   if (!view || typeof view !== 'object') throw new TypeError('view');
   finite(view.latitude, 'latitude');
   finite(view.longitude, 'longitude');
@@ -165,10 +170,10 @@ export function planPlanetDetail(parentPlan, view, catalog) {
   const footprint = view.footprintBounds == null
     ? null
     : validateFootprint(view.footprintBounds);
-  const prepared = validateCatalog(catalog);
+  const prepared = preparedCatalog?.entries ?? validateCatalog(catalog);
   if (prepared.length === 0) return null;
 
-  const levels = [...new Set(prepared.map(item => item.tile.zoom))]
+  const levels = preparedCatalog?.levels ?? [...new Set(prepared.map(item => item.tile.zoom))]
     .sort((a, b) => b - a);
 
   for (const zoom of levels) {
@@ -189,4 +194,24 @@ export function planPlanetDetail(parentPlan, view, catalog) {
     };
   }
   return null;
+}
+
+export function planPlanetDetail(parentPlan, view, catalog) {
+  return planPlanetDetailInternal(parentPlan, view, catalog, null);
+}
+
+/** Prepare an immutable geometry/address snapshot once per catalog generation.
+ * Source metadata nested inside entries is not geometry and is not deep-frozen.
+ * New catalogs require a new planner; changing view/source readiness is never cached.
+ */
+export function createPlanetDetailPlanner(catalog) {
+  const snapshot = {tiles:catalogEntries(catalog).map(entry =>
+    entry && typeof entry === 'object' ? {...entry} : entry)};
+  const entries = validateCatalog(snapshot).map(({tile,entry}) => Object.freeze({
+    tile:Object.freeze({...tile,bounds:Object.freeze({...tile.bounds})}),
+    entry:Object.freeze(entry),
+  }));
+  const prepared = {entries:Object.freeze(entries),
+    levels:Object.freeze([...new Set(entries.map(item=>item.tile.zoom))].sort((a,b)=>b-a))};
+  return (parent,view)=>planPlanetDetailInternal(parent,view,null,prepared);
 }

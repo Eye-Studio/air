@@ -1,6 +1,6 @@
 import preparation from '../../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 import { WORLDCOVER_SOURCE } from '../../engine/world/worldcover-source.mjs';
-import { planPlanetDetail as planDetail } from '../../engine/world/detail-imagery-plan.mjs';
+import { planPlanetDetail as planDetail, createPlanetDetailPlanner } from '../../engine/world/detail-imagery-plan.mjs';
 import { composeGeographicImagery } from '../../engine/world/imagery-composite.mjs';
 import { composeDetailInWorker } from './planet-detail-compositor-port.mjs';
 
@@ -72,9 +72,10 @@ export function createPlanetDetailPack({ fetch: fetchPort = globalThis.fetch,
     throw Error('Detailed imagery source metadata');
   }
   const resident = residentCache, lifetime = new AbortController();
+  const plan = createPlanetDetailPlanner(catalog);
   let disposed = false, ioPhase = null;
   return {
-    plan: (parent, view) => planPlanetDetail(parent, view, catalog),
+    plan: (parent, view) => view.allowDetail === false ? null : plan(parent, view),
     async load(plan, signal, { fetch: loadFetch = fetchPort, deadlineMs = 20000 } = {}) {
       if (typeof loadFetch !== 'function' || !Number.isInteger(deadlineMs)
         || deadlineMs < 1 || deadlineMs > 210000) throw TypeError('Detailed imagery load ports/budget');

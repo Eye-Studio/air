@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Prepared imagery catalogs: ../../docs/prepared-imagery-catalog-2026-11-12.md.
+Shared createPlanetDetailPlanner snapshots/validates geometry once per catalog
+generation; browser prepared packs reuse it. Dynamic view/source readiness is
+NOT cached. Standalone API keeps live validation; frozen records protect future
+plans from result mutation. Nested source metadata is not deep-frozen. Not3FPSfix.
+
 Separate altitude VALUE-error candidate: engine/world/radial-altitude-reference-error.mjs.
 Paired smooth-reference range and propagated F32 error; explicit source-node/F32-t
 contract, not arbitrary compiler rewrites. Retained12305GPU samples enclosed;
