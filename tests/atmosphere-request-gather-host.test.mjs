@@ -19,6 +19,8 @@ test('QA readback always unmaps after successful mapping, including copy failure
 test('gather excludes timing, quadrature and sampled record modes', () => {
   const save=()=>{};
   for(const options of [{gatherRequests:true},
+    {boundedCooperative:true},
+    {boundedCooperative:true,attributeQueries:true,gatherRequests:true},
     {queryCapacity:65536},
     {queryCapacity:32768},
     {fixedSlots:true},

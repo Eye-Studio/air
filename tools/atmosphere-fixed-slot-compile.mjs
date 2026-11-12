@@ -6,14 +6,20 @@ import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {buildAtmosphereFixedSlotStages} from './helpers/atmosphere-fixed-slot-stages.mjs';
 import {buildAtmosphereHorizonRepairStages} from './helpers/atmosphere-horizon-repair-stages.mjs';
+import {buildAtmosphereBoundedCooperativeStage} from './helpers/atmosphere-bounded-cooperative-stage.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 
 export const pinnedSha256='2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5';
 const sha=value=>createHash('sha256').update(value).digest('hex');
-export function prepareFixedSlotSources(source,selector,{horizonRepair=false}={}){
+export function prepareFixedSlotSources(source,selector,{horizonRepair=false,boundedCooperative=false}={}){
   assert.equal(typeof horizonRepair,'boolean');
+  assert.equal(typeof boundedCooperative,'boolean');assert.ok(!boundedCooperative||!horizonRepair);
   assert.equal(sha(source),pinnedSha256,'Pinned atmosphere fixture required');
+  if(boundedCooperative)return [false,true].map(counts=>{
+    const built=buildAtmosphereBoundedCooperativeStage(source,{selector,counts});
+    return {name:'boundedCooperative'+(counts?'Counts':''),code:built.source,entryPoint:built.entryPoint};
+  });
   const built=(horizonRepair?buildAtmosphereHorizonRepairStages:buildAtmosphereFixedSlotStages)(source,{selector});
   assert.equal(built.controlBytes,32);assert.equal(built.recordBytes,64);
   return (horizonRepair?['gather','query','fastResolve','repair']:['gather','query','resolve']).map(name=>({name,code:built[name],
@@ -27,11 +33,13 @@ async function run(dawn,out){
   const window={};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
   assert.ok(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR));
   const horizonRepair=process.env.AIR_ATMOSPHERE_HORIZON_REPAIR==='1';
-  const stages=prepareFixedSlotSources(source,window.EngineWgslModuleSelector,{horizonRepair});
+  assert.ok(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE));
+  const boundedCooperative=process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE==='1';
+  const stages=prepareFixedSlotSources(source,window.EngineWgslModuleSelector,{horizonRepair,boundedCooperative});
   await save('canonical-atmosphere.wgsl',source);
   for(const stage of stages)await save(stage.name+'.wgsl',stage.code);
   const report={passed:false,scope:'OFF auto-layout compilation only; NOT explicit-RHI, dispatch, HDR or performance acceptance',
-    sourceSha256:pinnedSha256,horizonRepair,stages:[],errors:[],allocatedBuffers:0,allocatedTextures:0};
+    sourceSha256:pinnedSha256,horizonRepair,boundedCooperative,stages:[],errors:[],allocatedBuffers:0,allocatedTextures:0};
   const api=await import(pathToFileURL(resolve(dawn)));Object.assign(globalThis,api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);

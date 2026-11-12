@@ -1,0 +1,9 @@
+{
+  "pid": 9492,
+  "code": 0,
+  "signal": null,
+  "deadlineExpired": false,
+  "killError": null,
+  "elapsedMs": 11621.731,
+  "passed": true
+}

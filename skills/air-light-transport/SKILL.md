@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF bounded cooperative source: docs/atmosphere-bounded-cooperative-stage-2026-11-12.md.
+64lanes/4pixels, orderedbudget/RGBtransmission/scatter,4uniformbarriers, no global
+requestqueue. Sourcepin+correctedGPUcompile only; sharedpotential maychange FMA
+rounding. Never claim legacycoop tests qualify this graph. FullHDR/count/timing
+job pending (see currenthandoff), not production/native activation.
+
 OFF horizonfast+canonicalpixelrepair: docs/atmosphere-horizon-repair-stages-2026-11-12.md.
 Fastsource has NOterrainintersection closure; RTXauto compile164ms vs prior59s
 observations (not controlledAB/coldcache/FPS).4stagesmustcomplete, provisional

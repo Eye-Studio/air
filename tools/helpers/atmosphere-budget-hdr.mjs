@@ -12,6 +12,7 @@ import {buildAtmosphereFixedSlotStages} from './atmosphere-fixed-slot-stages.mjs
 import {buildAtmosphereHorizonRepairStages} from './atmosphere-horizon-repair-stages.mjs';
 import {createAtmosphereStageTiming} from './atmosphere-stage-timing.mjs';
 import {atmosphereQueryTiles} from '../../rhi/atmosphere-query-tiles.mjs';
+import {buildAtmosphereBoundedCooperativeStage} from './atmosphere-bounded-cooperative-stage.mjs';
 
 function gatherSelector() {
   const window={};
@@ -31,7 +32,7 @@ export async function readAtmosphereQaBuffer(buffer, mode) {
  * Reuses the existing poison/map/fence owner, NOT its aerial approximation.
  * Neither alternative replaces the displayed target or the scene resources.
  */
-export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false,queryCapacity=4096}){
+export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadrature=false,attributeQueries=false,attributeSamples=false,gatherRequests=false,tiledGather=false,scalarQueries=false,fixedSlots=false,horizonRepair=false,measureStages=false,queryCapacity=4096,boundedCooperative=false}){
   assert.equal(typeof pairedTiming,'boolean');
   assert.equal(typeof reuseQuadrature,'boolean');
   assert.equal(typeof attributeQueries,'boolean');assert.ok(!attributeQueries||!pairedTiming&&!reuseQuadrature);
@@ -41,7 +42,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   assert.equal(typeof scalarQueries,'boolean');assert.ok(!scalarQueries||tiledGather);
   assert.equal(typeof fixedSlots,'boolean');assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
   assert.equal(typeof horizonRepair,'boolean');assert.ok(!horizonRepair||fixedSlots);
-  assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair);
+  assert.equal(typeof boundedCooperative,'boolean');assert.ok(!boundedCooperative||attributeQueries&&!gatherRequests&&!attributeSamples);
+  assert.equal(typeof measureStages,'boolean');assert.ok(!measureStages||horizonRepair||boundedCooperative);
   let stageTimer;
   let queryPipeline,queryValidation,resolvePipeline,repairPipeline,tileScratch,forceMissing,forcePoison;
   assert.ok([4096,16384,65536].includes(queryCapacity));assert.ok(queryCapacity===4096||horizonRepair);
@@ -53,7 +55,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
   let tileOwner;
   const gatherCapacity=queryCapacity;
   let gatherEpoch=0;
-  const requestSelector=gatherRequests?gatherSelector():null;
+  const requestSelector=gatherRequests||boundedCooperative?gatherSelector():null;
   const modules=new WeakMap(),groups=new WeakMap();
   let originalCode,candidateCode,candidate,pipelineLayout,canonical,device,owner,armed,promise,last;
   let timing,canonicalGroup,candidateGroup;
@@ -102,19 +104,19 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
       }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       if(attributeQueries){
         const fixedStages=fixedSlots?(horizonRepair?buildAtmosphereHorizonRepairStages:buildAtmosphereFixedSlotStages)(candidateCode,{selector:requestSelector}):null;
-        const built=fixedStages?{source:fixedStages.gather,controlBytes:32}:(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector,tiled:tiledGather,captureResult:scalarQueries});labels=built.labels;diagnosticSource=built.source;
+        const built=boundedCooperative?buildAtmosphereBoundedCooperativeStage(candidateCode,{selector:requestSelector,counts:true}):fixedStages?{source:fixedStages.gather,controlBytes:32}:(gatherRequests?buildAtmosphereRequestGather:attributeSamples?buildAtmosphereQuerySamples:buildAtmosphereQueryCounters)(candidateCode,{selector:requestSelector??host.window.EngineWgslModuleSelector,tiled:tiledGather,captureResult:scalarQueries});labels=built.labels;diagnosticSource=built.source;
         if(attributeSamples){sampleContract={recordBytes:built.recordBytes,recordCount:built.recordCount,returnClasses:built.returnClasses};await save('atmosphere-query-sample-contract.json',sampleContract);}
           await save('atmosphere-query-counters.wgsl',built.source);await save('atmosphere-query-counter-labels.json',labels??[]);
         device.pushErrorScope('validation');
         try{
-          const extra=device.createBindGroupLayout({entries:gatherRequests?[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:64+built.controlBytes}}]:[{binding:0,visibility:GPUShaderStage.COMPUTE,
+          const extra=device.createBindGroupLayout({entries:boundedCooperative?[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:4}}]:gatherRequests?[{binding:0,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:64+built.controlBytes}}]:[{binding:0,visibility:GPUShaderStage.COMPUTE,
             storageTexture:{access:'write-only',format:'rgba32uint',viewDimension:'2d-array'}},
             ...(attributeSamples?[{binding:1,visibility:GPUShaderStage.COMPUTE,buffer:{type:'storage',minBindingSize:128}}]:[])]});
           const layout=device.createPipelineLayout({bindGroupLayouts:[candidate.getBindGroupLayout(0),candidate.getBindGroupLayout(1),extra]});
           const module=device.createShaderModule({label:'qa-atmosphere-query-counters',code:built.source});
           const info=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
           await save('atmosphere-query-counter-diagnostics.json',info);assert.ok(!info.some(m=>m.type==='error'));
-          diagnostic=await device.createComputePipelineAsync({label:'qa-atmosphere-query-counters',layout,compute:{module,entryPoint:'atmosphereMain'}});
+          diagnostic=await device.createComputePipelineAsync({label:'qa-atmosphere-query-counters',layout,compute:{module,entryPoint:built.entryPoint??'atmosphereMain'}});
           if(fixedSlots){
             for(const [name,code,entryPoint] of [['scalar',fixedStages.query,'qaAtmosphereScalarQueries'],['resolve',horizonRepair?fixedStages.fastResolve:fixedStages.resolve,'atmosphereMain'],
               ...(horizonRepair?[['repair',fixedStages.repair,'atmosphereMain']]:[])]){
@@ -150,7 +152,10 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
               if(name==='scalar')queryPipeline=pipeline;else queryValidation=pipeline;
             }
           }
-          if(gatherRequests){
+          if(boundedCooperative){
+            counterTexture=device.createBuffer({size:512*320*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC|GPUBufferUsage.COPY_DST});
+            counterRead=device.createBuffer({size:512*320*4,usage:GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST});
+          }else if(gatherRequests){
             sampleContract={recordBytes:64,recordCount:gatherCapacity};
             if(tiledGather){
               tileOwner=createAtmosphereTiledGather({device,width:512,height:320,capacity:gatherCapacity,maxRequestsPerPixel:12,captureTileIndex});
@@ -167,7 +172,7 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
           if(attributeSamples){const size=sampleContract.recordBytes*sampleContract.recordCount;
             sampleBuffer=device.createBuffer({size,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC});
             sampleRead=device.createBuffer({size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});}
-          diagnosticGroup=device.createBindGroup({layout:extra,entries:[{binding:0,resource:gatherRequests?{buffer:counterTexture}:counterTexture.createView({dimension:'2d-array'})},
+          diagnosticGroup=device.createBindGroup({layout:extra,entries:[{binding:0,resource:gatherRequests||boundedCooperative?{buffer:counterTexture}:counterTexture.createView({dimension:'2d-array'})},
             ...(attributeSamples?[{binding:1,resource:{buffer:sampleBuffer}}]:[])]});
         }finally{const error=await device.popErrorScope();assert.equal(error,null,error?.message);}
       }
@@ -178,6 +183,15 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
             {binding:5,resource:views.fxColorView},{binding:9,resource:views.fxTempView},
           ]});
           candidateGroup=group;
+          if(boundedCooperative){
+            assert.equal(viewWidth,512);assert.equal(viewHeight,320);
+            stageTimer?.beginCandidate(encoder);
+            const pass=encoder.beginComputePass({label:'qa-bounded-cooperative-atmosphere'});
+            try{pass.setPipeline(diagnostic);pass.setBindGroup(0,sceneBindGroup);pass.setBindGroup(1,group);pass.setBindGroup(2,diagnosticGroup);
+              pass.dispatchWorkgroups(Math.ceil(viewWidth/4),viewHeight,1);
+            }finally{pass.end();}
+            stageTimer?.endCandidate(encoder);return;
+          }
           if(tiledGather){
             assert.equal(viewWidth,512);assert.equal(viewHeight,320);
             const gatherOutput=fixedSlots?device.createBindGroup({layout:candidate.getBindGroupLayout(1),entries:[
@@ -209,8 +223,10 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
     },
     arm(name){assert.ok(owner&&!armed&&!promise);
       if(horizonRepair)assert.ok(['sun-0-horizon','sun-0-horizon-forced-repair'].includes(name),'Horizon repair QA admits only frozen mono horizon cases');
+      if(boundedCooperative)assert.equal(name,'sun-0-horizon');
       if(measureStages){assert.ok(!stageTimer);stageTimer=createAtmosphereStageTiming({device,constants:{GPUBufferUsage,GPUMapMode}});}
       armed=name;promise=owner.request();
+      if(boundedCooperative)device.queue.writeBuffer(counterTexture,0,new Uint32Array(512*320).fill(0xdeadbeef));
       if(gatherRequests){assert.ok(gatherEpoch<0xffffffff,'Gather epoch exhausted');
         if(tiledGather)tileOwner.arm(++gatherEpoch);
         else device.queue.writeBuffer(counterTexture,0,new Uint32Array([0,0,++gatherEpoch,0]));}
@@ -264,7 +280,8 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         runtime:{producer:candidate,resolve:candidate,producerLayout:layout,resolveLayout:layout},sceneBindGroup,views,input:'fxTemp',
         targetWidth:512,targetHeight:320,viewWidth:512,viewHeight:320,viewOffsetX:0,
         metadata:{name:armed,mode:'same-frame-single-pass-budget-not-aerial-field',canonicalSha256:sha(originalCode),candidateSha256:sha(candidateCode)}}),true);
-      if(gatherRequests&&!tiledGather)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,16);
+      if(boundedCooperative)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,512*320*4);
+      else if(gatherRequests&&!tiledGather)encoder.copyBufferToBuffer(counterTexture,0,counterRead,0,16);
       else if(attributeQueries&&!gatherRequests)encoder.copyTextureToBuffer({texture:counterTexture},{buffer:counterRead,bytesPerRow:512*16,rowsPerImage:320},[512,320,4]);
       if(gatherRequests&&!tiledGather)encoder.copyBufferToBuffer(counterTexture,16,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
       else if(attributeSamples)encoder.copyBufferToBuffer(sampleBuffer,0,sampleRead,0,sampleContract.recordBytes*sampleContract.recordCount);
@@ -291,13 +308,19 @@ export function createAtmosphereBudgetHDR({save,pairedTiming=false,reuseQuadratu
         throw error;
       }
       if(timed){await save('pair-'+armed+'.json',timed.report);await save('pair-'+armed+'.bin',timed.rawTimestamps);}
-      if(stageTimed){await save('stage-times-'+armed+'.json',stageTimed.report);await save('stage-times-'+armed+'.bin',stageTimed.rawTimestamps);
+      if(stageTimed){if(boundedCooperative)stageTimed.report.includes='Single cooperative pass and empty boundary overhead; counter readback copy excluded';
+        await save('stage-times-'+armed+'.json',stageTimed.report);await save('stage-times-'+armed+'.bin',stageTimed.rawTimestamps);
         await stageTimer.dispose();stageTimer=null;}
       assert.ok(last);await save('hdr-'+armed+'-canonical.bin',last.baseline);await save('hdr-'+armed+'-candidate.bin',last.candidate);
       const byteExact=last.baseline.equals(last.candidate);
       const result={...report,raw:{canonicalSha256:sha(last.baseline),candidateSha256:sha(last.candidate)},
         ...(attributeQueries?{queryAttribution:{byteExact,instrumentedSha256:sha(diagnosticSource),referenceSha256:sha(originalCode)}}:{})};
-      if(tiledGather){
+      if(boundedCooperative){
+        const bytes=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ);await save('cooperative-queries-'+armed+'.bin',bytes);
+        let sum=0,max=0;for(let at=0;at<bytes.length;at+=4){const count=bytes.readUInt32LE(at);assert.ok(count<=12,'Unwritten or invalid cooperative count');sum+=count;max=Math.max(max,count);}
+        await save('cooperative-queries-'+armed+'.json',{width:512,height:320,sum,max,byteExact});
+        assert.equal(sum,174572,'Retained query admission changed in frozen horizon case');
+      }else if(tiledGather){
         const forcedRepair=horizonRepair&&armed==='sun-0-horizon-forced-repair';
         const control=await readAtmosphereQaBuffer(counterRead,GPUMapMode.READ),records=await readAtmosphereQaBuffer(sampleRead,GPUMapMode.READ);
         await save('request-tiles-'+armed+'.bin',control);

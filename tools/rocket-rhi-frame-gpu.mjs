@@ -80,8 +80,10 @@ async function run(dawn,destination,sourceRoot,origin){
   const fixedSlots=process.env.AIR_ATMOSPHERE_FIXED_SLOTS==='1';assert.ok(!fixedSlots||tiledGather&&!scalarQueries);
   assert.ok(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_HORIZON_REPAIR));
   const horizonRepair=process.env.AIR_ATMOSPHERE_HORIZON_REPAIR==='1';assert.ok(!horizonRepair||fixedSlots);
+  assert.ok(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE));
+  const boundedCooperative=process.env.AIR_ATMOSPHERE_BOUNDED_COOPERATIVE==='1';assert.ok(!boundedCooperative||atmosphereCounters&&!gatherRequests&&!atmosphereSamples);
   assert.ok(process.env.AIR_ATMOSPHERE_STAGE_TIMING===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_STAGE_TIMING));
-  const measureStages=process.env.AIR_ATMOSPHERE_STAGE_TIMING==='1';assert.ok(!measureStages||horizonRepair);
+  const measureStages=process.env.AIR_ATMOSPHERE_STAGE_TIMING==='1';assert.ok(!measureStages||horizonRepair||boundedCooperative);
   assert.ok(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY===undefined||['4096','16384','65536'].includes(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY));
   const queryCapacity=Number(process.env.AIR_ATMOSPHERE_QUERY_CAPACITY??4096);assert.ok(queryCapacity===4096||horizonRepair);
   assert.ok(!gatherRequests||atmosphereCounters&&!atmosphereSamples,'Gather requires exclusive counter diagnostic mode');
@@ -170,7 +172,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity}):null;
+  const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity,boundedCooperative}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
   let zeroQa;
   if(skyZero){
@@ -381,6 +383,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(fixedSlots?['tools/helpers/atmosphere-fixed-slot-stages.mjs','tools/helpers/atmosphere-scalar-query-stage.mjs']:[]),
       ...(horizonRepair?['tools/helpers/atmosphere-horizon-repair-stages.mjs']:[]),
       ...(measureStages?['tools/helpers/atmosphere-stage-timing.mjs']:[]),
+      ...(boundedCooperative?['tools/helpers/atmosphere-bounded-cooperative-stage.mjs']:[]),
       ...(cameraSolar?['tools/helpers/camera-solar-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
@@ -414,6 +417,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(scalarQueries?{atmosphereScalarQueries:true}:{}),
       ...(fixedSlots?{atmosphereFixedSlotConsumer:true}:{}),
       ...(horizonRepair?{atmosphereHorizonRepair:true}:{}),
+      ...(boundedCooperative?{boundedCooperativeAtmosphere:true}:{}),
       ...(horizonRepair?{atmosphereQueryCapacity:queryCapacity}:{}),
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),

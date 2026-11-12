@@ -1,0 +1,10 @@
+{
+  "name": "boundedCooperative",
+  "entryPoint": "qaBoundedCooperativeMain",
+  "sha256": "5322e087c854e1868a00e9e93d13e7ed49fbebdbae47bdcda92a63de8496e387",
+  "bytes": 67019,
+  "moduleWallMs": 15.121100000000013,
+  "pipelineWallMs": 4979.4763,
+  "compiled": true,
+  "validationError": null
+}

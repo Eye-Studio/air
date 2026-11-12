@@ -1,0 +1,43 @@
+{
+  "passed": true,
+  "scope": "OFF auto-layout compilation only; NOT explicit-RHI, dispatch, HDR or performance acceptance",
+  "sourceSha256": "2d14fd82f81cd8877a164afb9edbb1ad147623ba33c3313f08ea80f1040f1ed5",
+  "horizonRepair": false,
+  "boundedCooperative": true,
+  "stages": [
+    {
+      "name": "boundedCooperative",
+      "entryPoint": "qaBoundedCooperativeMain",
+      "sha256": "5322e087c854e1868a00e9e93d13e7ed49fbebdbae47bdcda92a63de8496e387",
+      "bytes": 67019,
+      "moduleWallMs": 15.121100000000013,
+      "pipelineWallMs": 4979.4763,
+      "compiled": true,
+      "validationError": null
+    },
+    {
+      "name": "boundedCooperativeCounts",
+      "entryPoint": "qaBoundedCooperativeMain",
+      "sha256": "946b10708669437d0ededce2fc9867b573599c2d77b14d7f2adc8dc780c32ee3",
+      "bytes": 67270,
+      "moduleWallMs": 15.979800000000068,
+      "pipelineWallMs": 4906.7924,
+      "compiled": true,
+      "validationError": null
+    }
+  ],
+  "errors": [],
+  "allocatedBuffers": 0,
+  "allocatedTextures": 0,
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "architecture": "ampere",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "limits": {
+    "maxStorageTexturesPerShaderStage": 8,
+    "maxStorageBuffersPerShaderStage": 8
+  },
+  "deviceDestroyed": true
+}

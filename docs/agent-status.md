@@ -9,9 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-No owned GPU job live. Larger batch8380 TERMINAL0/333.982s.
-Popper implementing SOURCE-ONLY bounded cooperative stage in3disjoint new files.
-No GPU until source freeze/review; do not launch duplicate workers.
+ONE bounded-cooperative fullQA LIVEsession11307,parent19684/child21516.
+Output .air-agents/atmosphere-bounded-cooperative-full-20261112.
+Flags BOUNDED_COOPERATIVE1/STAGE_TIMING1; counter/budget/UI/near/Sun/residency1;
+gather/tile/fixed/horizon/scalar0. Poll SAMEowner before anynewGPUjob.
+Source7tests+14legacyregressions pass; correctedGPU9492terminal0/11.622s.
+Pure/countpipeline4.98/4.91s; initial3868failedvec2itype preserved. No runtime
+HDR/count/speed acceptance yet; F32sharedmaterialization can change rounding.
 
 ## Current Verified State
 
@@ -22,6 +26,8 @@ forced36.504vs465.175ms. HDRexact but640tileperformance REJECTED. Raw timing doc
 174572attempts/0or1fallback/HDRexact, but still slower. Raw timing doc+offline test.
 Do not repeat either unchanged batch schedule. Existing legacy cooperative
 factory has incompatible unbounded/scalaralpha graph, not current boundedRGB.
+New bounded-coop keeps ordered12budget/transView/scatter with4uniform barriers;
+no globalrequests, optionalcounts only. Candidate remains OFF pendingfullQA.
 Horizon gather/query/fastResolve/canonical pixel repair:
 - Compile25312 exit0/36.611s: fast164ms, gather11.295s/query2.453s/repair18.470s.
   Single-order API observations, NOT cold-cache/paired startup/FPS acceptance.
