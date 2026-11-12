@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Orbit exposure diagnostics selectedmain8c32928ef1488172197235e884fd56fd611a0b4a
+pushed. Deploy43186865024 observedIN_PROGRESS; check same run, do not redeploy.
+11selectedtests/ES2022transform/reviewPASS; no formula/shader/GPU-pass change.
+docs/orbit-exposure-diagnostics-2026-11-12.md. Await CI+trusted HTTPS verification;
+ordinary Orbit star visibility remainsOPEN, not fixed by instrumentation.
+
 Reference VALUE error candidate added, OFF: engine/world/radial-altitude-reference-error.mjs.
 Paired reference range/error propagation, source-node contract, FTZ allowance;
 not subtraction of wide altitude envelopes. 25 focused CPU tests PASS.

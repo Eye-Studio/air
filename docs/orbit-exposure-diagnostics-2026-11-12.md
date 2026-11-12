@@ -39,3 +39,15 @@ Next inspect a real bright-Earth to dark-space ordinaryOrbit transition, includi
 meter age/source and current/target exposure alongside image and rendered uniforms.
 User browser tabs were not touched. This instrumentation is research-only until
 selected release/build; no production, native/mobile or FPS claim is made.
+
+## Selected Publication Followup
+
+Selected main8c32928ef1488172197235e884fd56fd611a0b4a contains the isolated
+browser recording/export change, not the surrounding research renderer.
+11 selected camera/export/meter tests PASS; ES2022 transform PASS (83970B),
+not a full local build. Independent review found no startup TDZ, per-frame
+allocation, extra GPU poll/pass, exposure formula or image policy change.
+`selectedMeter` can retain a stale observation under fallback; `source` is the
+authority for whether GPU luminance was actually used. No star brightness boost.
+Deploy43186865024 was observed in progress; publication is not yet verified.
+Original ordinary-Orbit image/adaptation issue remains OPEN.
