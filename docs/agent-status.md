@@ -9,9 +9,15 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+ONE GPU job LIVE session78429,parent5156/child22004 (confirmed processes).
+Output .air-agents/point-pair-atmosphere-only-full-20261112.
+Protocol docs/point-pair-atmosphere-only-2026-11-12.md; exactlyone atmosphere
+pipeline transformed, original12state/schema3cost/imagegates unchanged.
+Poll SAMEowner; do not start secondGPUjob.23focused tests pass; GPU pending.
+
 Centre-view IO scheduler implemented in shared terrain module/browser host.
 34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.
-See docs/surface-interest-cadence-2026-11-12.md. No GPU job running.
+See docs/surface-interest-cadence-2026-11-12.md. Separate from liveGPUcandidate.
 
 Actor context QA TERMINAL child17628exit1/326.650s. No liveGPUjob.
 View-horizon HDRexact,1.573ms canonical/2.163ms candidate (slower).
