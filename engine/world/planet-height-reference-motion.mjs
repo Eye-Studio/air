@@ -3,6 +3,8 @@ import {boundParentSampleReferenceMotion} from './parent-sample-reference-motion
 import {boundPointSampleReferenceMotion} from './point-sample-reference-motion.mjs';
 import {boundPointActorMaskReferenceMotion} from './point-actor-mask-reference-motion.mjs';
 import {boundComposedHeightReferenceMotion} from './composed-height-reference-motion.mjs';
+import {boundPackedLodAltitudeMotion} from '../terrain/lod-packed-altitude-motion.mjs';
+import {boundReliefFieldReferenceMotion} from './relief-field-reference-motion.mjs';
 
 /** Owns a CPU v4 packet snapshot. Does not authenticate a live GPU upload. */
 export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordinates=false}={}){
@@ -17,7 +19,18 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
   const fineGrid=model.components.fine?model.getGrid('fine'):null;
   const fineTile=fineGrid?[snapshot[11],snapshot[12]]:null;
   const flags={gpuCertified:false,runtimeAdmitted:false,gpuUploadAuthenticated:false};
-  return Object.freeze({version:4,referenceParentCoordinates,...flags,
+  const owner=Object.freeze({version:4,referenceParentCoordinates,...flags,
+    boundField(input={}){
+      const packed={...input};
+      for(const key of ['cameraPosition','bodyCenter','origin','direction']){
+        if(!Array.isArray(packed[key])||packed[key].length!==3)
+          return Object.freeze({status:'unknown',reason:'Common packed field vectors required',...flags});
+        packed[key]=Array.from(packed[key]);
+      }
+      const heightMotion=owner.bound(packed),altitudeMotion=boundPackedLodAltitudeMotion(packed);
+      return Object.freeze({...boundReliefFieldReferenceMotion({altitudeMotion,heightMotion}),
+        heightMotion,altitudeMotion,...flags,cpuSnapshotOwned:true});
+    },
     bound({cameraPosition,bodyCenter,bodyRadius,cameraHeight,origin,direction,t0,t1,maxCells=64}={}){
       // Snapshot the common ray once, before any component validates it.
       const vectors={cameraPosition,bodyCenter,origin,direction};
@@ -36,4 +49,5 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
         components:Object.freeze({parent,actor,camera,mask}),
         scope:'One owned CPU v4 snapshot and common ray; not GPU upload, whole-field error, first-root or normal certificate'});
     }});
+  return owner;
 }

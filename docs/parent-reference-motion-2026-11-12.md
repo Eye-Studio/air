@@ -130,3 +130,19 @@ default 2 bounded/273 unknown unchanged. The diagnostic regression asserts both.
 17 focused tests pass, including zero-longitude reference-only sampling with
 unchanged unknown GPU sample. No shader, runtime, query-budget or deployment
 change. This does not establish the missing source-to-reference error bound.
+
+## Full Reference Field Rate
+
+`relief-field-reference-motion.mjs` subtracts composed height rate from packed
+altitude rate, requiring equal parameter domains. The owned wrapper `boundField`
+snapshots all common vectors before either calculation. Signed margins are
+reported separately from boundedness; neither establishes a root or GPU error.
+The altitude helper's existing sign-crossing refusal remains unchanged.
+
+Retained 275 front domains: 273 bounded field rates, two altitude sign-crossing
+refusals. Only one rate is strictly negative (lower magnitude about0.99999992);
+272 bounds contain zero. A valid exact-real opaque-actor identity avoids repeated
+parent interval dependency when actor weight is exactly one and mask exactly
+zero, both with zero rate. It does NOT improve this cohort's sign count. All
+component inputs remain validated; this is not rounded-WGSL elision. Next work
+must attribute remaining derivative width rather than claiming transversality.

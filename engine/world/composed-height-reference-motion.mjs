@@ -24,10 +24,14 @@ export function boundComposedHeightReferenceMotion({parent,actor,camera,mask}={}
     const cw=jet(camera,'referenceWeight','referenceWeightSpeed');
     const m=jet(mask,'referenceMask','referenceMaskSpeed');
     if([aw,cw,m].some(x=>x.value.min<0||x.value.max>1))return unknown('Reference weights outside unit interval');
+    const exact=(range,value)=>range.min===value&&range.max===value;
+    const actorOnly=exact(aw.value,1)&&exact(aw.speed,0)&&exact(m.value,0)&&exact(m.speed,0);
     // Camera correction subtracts the ORIGINAL parent, not actor-mixed height.
-    const height=add(add(p,mul(sub(a,p),aw)),mul(mul(sub(c,p),cw),m));
+    // Exact REAL identity only; not a reassociation of rounded WGSL.
+    const height=actorOnly?a:add(add(p,mul(sub(a,p),aw)),mul(mul(sub(c,p),cw),m));
     return Object.freeze({status:'bounded',referenceHeight:height.value,
-      referenceHeightSpeed:height.speed,parameterDomain:domain,...flags,
+      referenceHeightSpeed:height.speed,parameterDomain:domain,
+      referenceIdentity:actorOnly?'opaque-actor':'full-polynomial',...flags,
       scope:'v4 algebra only; caller must authenticate ray/source graph and error/normal/root contracts'});
   }catch(error){if(!(error instanceof RangeError))throw error;return unknown(error.message);}
 }

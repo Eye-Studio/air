@@ -31,6 +31,7 @@ export function diagnosePlanetReferenceMotion(){
   }
   report.front={rays:0,bounded:0,unknown:0,components:{},referenceParentCoordinates:{bounded:0,unknown:0}};
   report.referenceFront={rays:0,bounded:0,unknown:0,components:{}};
+  report.fieldFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0,minMargin:null,altitudeFallbacks:{}};
   for(const input of inputs){
     record(model.bound(input),report);
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
@@ -39,6 +40,16 @@ export function diagnosePlanetReferenceMotion(){
       report.front.rays++;
       report.referenceFront.rays++;
       record(referenceModel.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.referenceFront);
+      const fieldMotion=referenceModel.boundField({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1});
+      report.fieldFront[fieldMotion.status]++;
+      if(fieldMotion.status==='bounded'){
+        report.fieldFront[fieldMotion.derivativeSign===1?'positive':fieldMotion.derivativeSign===-1?'negative':'signCrossing']++;
+        if(fieldMotion.derivativeSign!==0)report.fieldFront.minMargin=report.fieldFront.minMargin===null
+          ?fieldMotion.absDerivativeLower:Math.min(report.fieldFront.minMargin,fieldMotion.absDerivativeLower);
+      }else if(fieldMotion.altitudeMotion?.kind==='fallback'){
+        const reason=fieldMotion.altitudeMotion.reason;
+        report.fieldFront.altitudeFallbacks[reason]=(report.fieldFront.altitudeFallbacks[reason]??0)+1;
+      }
       record(model.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.front);
       const motion=boundParentReferenceCoordinateMotion({...input,t0:classified.firstUnresolved.t0,
         t1:classified.firstUnresolved.t1,width:packet[2],height:packet[3]});

@@ -23,3 +23,12 @@ test('uncertain components, mismatched domains and out-of-domain weights fail cl
   assert.equal(bound({...base,camera:{...base.camera,parameterDomain:interval(0,2)}}).status,'unknown');
   assert.equal(bound({...base,actor:{...base.actor,referenceWeight:interval(0,1.01)}}).status,'unknown');
 });
+test('exact real opaque actor identity avoids repeated-parent interval dependency',()=>{
+  const r=bound({...base,actor:weighted(30,3,1,0),
+    mask:{...part,referenceMask:interval(0),referenceMaskSpeed:interval(0)}});
+  assert.equal(r.referenceIdentity,'opaque-actor');
+  assert.deepEqual(r.referenceHeight,interval(30));assert.deepEqual(r.referenceHeightSpeed,interval(3));
+  const changing=bound({...base,actor:weighted(30,3,1,.1),
+    mask:{...part,referenceMask:interval(0),referenceMaskSpeed:interval(0)}});
+  assert.equal(changing.referenceIdentity,'full-polynomial');
+});

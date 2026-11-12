@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Full reference field rate: relief-field-reference-motion.mjs +owned boundField.
+Subtract terrain rate from canonical altitude rate on identical parameter domain.
+Retained275fronts:273bounded/2altitudesignrefusals;1negative and272sign-crossing.
+Exact REAL opaque-actor identity requires both weights and their zero rates,
+never authorizes GPU elision; no sign-count gain observed. Bounded derivative
+is NOT root existence/transversality/normal/runtime/FPS acceptance.
+
 Parent reference-only sampling is explicit (referenceOnly:true), owned wrapper
 option referenceParentCoordinates:true; defaults preserve original GPU gating.
 Uses certified real coordinates/F64 fine geometry, validates original grid/tile

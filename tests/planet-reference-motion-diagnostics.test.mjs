@@ -16,6 +16,11 @@ test('retained front domains isolate parent angular admission as the remaining b
   assert.equal(r.referenceFront.rays,275);assert.equal(r.referenceFront.bounded,275);
   assert.equal(r.referenceFront.unknown,0);
   for(const part of Object.values(r.referenceFront.components))assert.equal(part.bounded,275);
+  assert.equal(r.fieldFront.bounded,273);assert.equal(r.fieldFront.unknown,2);
+  assert.equal(r.fieldFront.negative,1);assert.equal(r.fieldFront.signCrossing,272);
+  assert.equal(r.fieldFront.positive,0);
+  assert.deepEqual(r.fieldFront.altitudeFallbacks,{'reference-sign-crossing':2});
+  assert.ok(r.fieldFront.minMargin>0&&r.fieldFront.minMargin<=1);
   const [x,y,z]=r.front.components.parent.firstDirectionBounds;
   assert.ok(x.min<0&&x.max>0);assert.ok(y.min>0&&z.min>0);
   assert.equal(r.sourceArchive,'a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e');

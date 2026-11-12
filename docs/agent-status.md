@@ -40,7 +40,11 @@ GPU parent remains2bounded/273unknown. Explicit referenceOnly sampler now uses
 real coordinates/F64 fine geometry; owned wrapper opt-in referenceParentCoordinates.
 Retained referenceFront275/275bounded vs default2/275 unchanged; separately
 reported GPU sample can remainUNKNOWN.17focusedtestsPASS. No runtime admission.
-Next whole-field derivative/error, GPU-generation binding and
+Owned boundField now combines altitude-height rates on same snapshotted ray.
+Retained275fronts:273 derivativebounds/2altitudesignUNKNOWN, but only1negative
+margin and272signcross. Exactreal actor identity does NOT improve sign count.
+Do not treat bounded derivative as transversality/root/FPS acceptance.
+Next derivative-width attribution/error, GPU-generation binding and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic
