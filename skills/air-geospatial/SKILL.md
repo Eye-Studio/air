@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Composed height reference algebra: engine/world/composed-height-reference-motion.mjs.
+v4 P+(A-P)*aw+(C-P)*cw*mask; camera subtracts ORIGINAL P, not mixed actor.
+All product/weight/mask rates included; equal parameter domains required but
+NOT sufficient source/ray authentication (explicit sourceAuthenticated:false).
+29 focused tests PASS. No field/root/GPU/normal/runtime acceptance.
+
 Parent primary sample rates: engine/world/parent-sample-reference-motion.mjs.
 Chains parent/fine bilinear slopes, angular rates and product-rule edge blending,
 including (fine-coarse)*weightSpeed. Existing parent GPU support/wrap/polar and

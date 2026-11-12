@@ -22,7 +22,10 @@ rates now have four analytic/domain tests; shared jet extraction preserves all
 Parent primary sample rates now chain coarse/fine slopes and changing blend
 weights, including height-contrast term.26 focused tests PASS; independent
 actual-code review by Popper found no concrete defect. No secondary-detail admission.
-Next composed-field/error and
+Composed v4 height algebra now chains all product derivatives and preserves
+original parent in camera correction.29 focused tests PASS. Generic API marks
+sourceAuthenticated:false; equal domains do NOT authenticate ray/generation.
+Next source-owned composed-field/error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

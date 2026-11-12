@@ -1,0 +1,33 @@
+import * as f from './f64-reference-interval.mjs';
+const flags={gpuCertified:false,runtimeAdmitted:false,sourceAuthenticated:false};
+const unknown=reason=>Object.freeze({status:'unknown',reason,...flags});
+const read=x=>f.interval(x?.min,x?.max);
+const add=(a,b)=>({value:f.add(a.value,b.value),speed:f.add(a.speed,b.speed)});
+const sub=(a,b)=>({value:f.sub(a.value,b.value),speed:f.sub(a.speed,b.speed)});
+const mul=(a,b)=>({value:f.mul(a.value,b.value),speed:f.add(f.mul(a.speed,b.value),f.mul(a.value,b.speed))});
+
+/** Algebraic v4 height composition only. Matching parameter domains are necessary
+ * but NOT proof that callers supplied the same ray or source generation.
+ */
+export function boundComposedHeightReferenceMotion({parent,actor,camera,mask}={}){
+  try{
+    const parts=[parent,actor,camera,mask];
+    if(parts.some(x=>x?.status!=='bounded'))return unknown('Every component must be bounded');
+    const domain=read(parent.parameterDomain);
+    if(parts.some(x=>x.parameterDomain?.min!==domain.min||x.parameterDomain?.max!==domain.max))
+      return unknown('Component parameter domains differ');
+    const jet=(x,value,speed)=>({value:read(x[value]),speed:read(x[speed])});
+    const p=jet(parent,'referenceHeight','referenceHeightSpeed');
+    const a=jet(actor,'referenceHeight','referenceHeightSpeed');
+    const c=jet(camera,'referenceHeight','referenceHeightSpeed');
+    const aw=jet(actor,'referenceWeight','referenceWeightSpeed');
+    const cw=jet(camera,'referenceWeight','referenceWeightSpeed');
+    const m=jet(mask,'referenceMask','referenceMaskSpeed');
+    if([aw,cw,m].some(x=>x.value.min<0||x.value.max>1))return unknown('Reference weights outside unit interval');
+    // Camera correction subtracts the ORIGINAL parent, not actor-mixed height.
+    const height=add(add(p,mul(sub(a,p),aw)),mul(mul(sub(c,p),cw),m));
+    return Object.freeze({status:'bounded',referenceHeight:height.value,
+      referenceHeightSpeed:height.speed,parameterDomain:domain,...flags,
+      scope:'v4 algebra only; caller must authenticate ray/source graph and error/normal/root contracts'});
+  }catch(error){if(!(error instanceof RangeError))throw error;return unknown(error.message);}
+}

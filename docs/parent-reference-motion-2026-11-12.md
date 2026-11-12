@@ -43,3 +43,15 @@ The five-file focused suite including parent-sample tests passes 26 tests.
 New controls cover constant coarse/fine fields, unsupported metadata and a
 nonzero changing blend between heights 20 and 40, checked at 101 analytic
 ray points. No runtime call site, GPU measurement or deployment was added.
+
+## Composition Followup
+
+`engine/world/composed-height-reference-motion.mjs` implements the v4 height
+algebra `P+(A-P)*aw+(C-P)*cw*mask` and every product-rule term. The camera
+correction must subtract original P, not the actor-mixed height. It requires
+bounded components and equal parameter domains, and refuses invalid reference
+weights. Equal domains alone do not establish common rays or source generations;
+the API explicitly returns `sourceAuthenticated:false` and is runtime-inactive.
+29 focused tests pass, including nonzero rates for all three weights/mask,
+zero mask, unknown component and domain mismatch. Source-owned assembly,
+whole-field numerical error, first-root and normal gates remain open.
