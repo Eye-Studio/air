@@ -11,7 +11,16 @@ export function createPointProfileFetch(origin, { fetch: fetchPort = globalThis.
     }
     const signal = AbortSignal.any([init.signal, AbortSignal.timeout(timeoutMs)].filter(Boolean));
     signal.throwIfAborted();
-    const response = await fetchPort(new URL(path, base), { ...init, signal, credentials: 'omit', redirect: 'error' });
+    let response;
+    try {
+      response = await fetchPort(new URL(path, base), { ...init, signal, credentials: 'omit', redirect: 'error' });
+    } catch (error) {
+      signal.throwIfAborted();
+      const code = error?.cause?.code;
+      if (typeof code === 'string' && /^[A-Z0-9_]{1,80}$/.test(code))
+        throw new Error(`Point profile transport ${code}`, { cause: error });
+      throw error;
+    }
     const limit = path.endsWith('.json') ? 128 * 1024 : 8 * 1024 * 1024;
     if (Number(response.headers.get('content-length')) > limit) {
       await response.body?.cancel(); throw RangeError('Point profile response budget');

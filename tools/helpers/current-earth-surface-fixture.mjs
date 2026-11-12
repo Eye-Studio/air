@@ -42,7 +42,8 @@ export async function buildCurrentEarthSurfaceFixture({ pointFetch } = {}) {
   };
   const payload = await loadGlobalRelief({ radius: body.radius, detail: { lat, lon, point: true },
     fetch: fetchPort, crypto: webcrypto });
-  if (pointFetch) assert.ok(payload.relief.pointField, 'Requested real point service must supply point detail, not silent fallback');
+  if (pointFetch) assert.ok(payload.relief.pointField,
+    `Requested real point service must supply point detail, not silent fallback: ${JSON.stringify(payload.pointStatus)}`);
   const patch = await createReliefTerrainPatch({ apis, body, relief: payload.relief, lat, lon });
   const { MAX_SPHERES: maxSpheres, PLAYER_INDEX: playerIndex } = apis.EngineWorld.constants;
   const scene = apis.EngineScene.createDefaultScene({ sceneMode: 'earth', spawnMode: 'surface',

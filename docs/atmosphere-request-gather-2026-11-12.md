@@ -52,3 +52,11 @@ fallback' against local HTTPS192.168.2.80:4173. Two earlier invocations stopped 
 CLI admission before data/GPU because required UI/residency flags were missing.
 No full-frame request counts or HDR equality can be claimed. Do not silently omit
 point detail, weaken fixture admission, or repeat GPU work until data is available.
+
+Follow-up isolated HTTPS request identified the cause: Node default trust rejected
+the local self-signed certificate (DEPTH_ZERO_SELF_SIGNED_CERT), NOT missing data.
+Node --use-system-ca returned200/application-json/x-air-world-data1/ready for
+regions/16/2880/1072.json, verified entry c1b04e59d94e4155...1052676bytes.
+Use NODE_OPTIONS=--use-system-ca for child-owned local HTTPS QA when the certificate
+is already trusted by Windows. Never use NODE_TLS_REJECT_UNAUTHORIZED=0. Fixture
+assertion now includes pointStatus to preserve loader diagnostics on failure.

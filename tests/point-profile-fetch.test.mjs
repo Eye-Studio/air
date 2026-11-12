@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPointProfileFetch } from '../tools/helpers/point-profile-fetch.mjs';
 const path = '/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1072.json';
+test('transport diagnostics retain TLS code without disabling trust or leaking URL details', async () => {
+  const failure=new TypeError('fetch failed',{cause:Object.assign(new Error('private host'),{code:'DEPTH_ZERO_SELF_SIGNED_CERT'})});
+  const port=createPointProfileFetch('https://local.invalid/',{fetch:async()=>{throw failure;}});
+  await assert.rejects(port(path),error=>error.message==='Point profile transport DEPTH_ZERO_SELF_SIGNED_CERT'&&error.cause===failure);
+});
 test('point profile host preserves loader headers/status and caller cancellation without sending credentials', async () => {
   const calls = [], abort = new AbortController();
   const port = createPointProfileFetch('https://local.invalid:4173/', { fetch: async (url, init) => {
