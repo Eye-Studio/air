@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Owned referencePointCoordinates now includes mask referenceOnly too; original
+GPU mask remains separateUNKNOWN/defaultgatingunchanged. Fullorderedref replay
+existing128queryclassifier:1clear/1negativewitness/274unknown,17087queries.
+273angleunsupportedrefusals removed;274zero/contact remain. Completepartition
+includes UNKNOWN/unvisited, NOT fullyevaluatedcoverage/rootproof. NoFPSgain.
+
 Reference VALUE path: directional subcell helper returns outward bilinear value;
 point sample consumes it. Altitude exposes norm4-R exactreal identity, fullfield
 subtracts reference height. Retainedfront273positive/1negative/1zeroIncluded;

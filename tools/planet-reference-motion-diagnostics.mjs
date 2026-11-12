@@ -37,6 +37,7 @@ export function diagnosePlanetReferenceMotion(){
   report.pointReferenceFront={bounded:0,unknown:0,positive:0,negative:0,signCrossing:0};
   report.referenceValueFront={positive:0,negative:0,zeroIncluded:0,unknown:0,oppositeEndpoints:0,endpointQueries:0};
   report.pointRefinement={domains:0,uniformSigned:0,mixedSigned:0,unresolved:0,queries:0,terminalSigned:0,terminalUnknown:0,maxDepth:3};
+  report.orderedReference={clear:0,blocked:0,unknown:0,queries:0,completePartitions:0,firstUnresolvedReasons:{}};
   function refine(input,owner=referenceModel,target=report.refinement){
     const signs=new Set(),witnesses={};let unresolved=false;
     function visit(t0,t1,depth){
@@ -74,6 +75,19 @@ export function diagnosePlanetReferenceMotion(){
   }
   for(const input of inputs){
     record(model.bound(input),report);
+    const ordered=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,stopAtFirstUnresolved:true,
+      query:(t0,t1)=>{
+        const r=pointReferenceModel.boundField({...input,t0,t1});
+        const failed=Object.entries(r.heightMotion?.components??{}).find(([,part])=>part.status!=='bounded');
+        return r.status==='bounded'&&r.referenceFieldValue?{status:'bounded',field:r.referenceFieldValue}
+          :{status:'unknown',reason:failed?failed[0]+': '+failed[1].reason:r.heightMotion?.reason??r.reason??'Reference field unavailable'};
+      }});
+    report.orderedReference[ordered.status]++;report.orderedReference.queries+=ordered.queries;
+    report.orderedReference.completePartitions+=Number(ordered.coverageComplete);
+    if(ordered.firstUnresolved){
+      const reason=ordered.firstUnresolved.reason??ordered.firstUnresolved.kind;
+      report.orderedReference.firstUnresolvedReasons[reason]=(report.orderedReference.firstUnresolvedReasons[reason]??0)+1;
+    }
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
       stopAtFirstUnresolved:true,query:(t0,t1)=>field.querySegment({...input,t0,t1})});
     if(classified.firstUnresolved){

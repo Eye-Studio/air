@@ -72,3 +72,11 @@ test('raw angle uncertainty and invalid moat metadata remain unknown',()=>{
     {...input(),moatCells:65},{...input(),stablePointAngles:true},
     {...input(),version:3},{...input(),version:undefined}])assert.equal(bound(args).status,'unknown');
 });
+test('reference-only mask retains unknown GPU mask without changing default refusal',()=>{
+  const args={...input(),origin:[-1,0,0]};
+  assert.equal(bound(args).status,'unknown');
+  const r=bound({...args,referenceOnly:true});
+  assert.equal(r.status,'bounded');assert.equal(r.referenceOnly,true);
+  assert.equal(r.gpuMask.status,'unknown');assert.equal(r.runtimeAdmitted,false);
+  assert.throws(()=>bound({...args,referenceOnly:1}),TypeError);
+});

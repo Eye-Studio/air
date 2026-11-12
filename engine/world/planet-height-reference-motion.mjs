@@ -44,7 +44,7 @@ export function createPlanetHeightReferenceMotion(packet,{referenceParentCoordin
         northPole:snapshot[7],southPole:snapshot[8],referenceOnly:referenceParentCoordinates});
       const actor=boundPointSampleReferenceMotion({...common,frame:actorFrame,grid:model.getGrid('actor'),referenceOnly:referencePointCoordinates});
       const camera=boundPointSampleReferenceMotion({...common,frame:cameraFrame,grid:model.getGrid('camera'),referenceOnly:referencePointCoordinates});
-      const mask=boundPointActorMaskReferenceMotion({...common,frame:actorFrame,version:4,moatCells});
+      const mask=boundPointActorMaskReferenceMotion({...common,frame:actorFrame,version:4,moatCells,referenceOnly:referencePointCoordinates});
       const composed=boundComposedHeightReferenceMotion({parent,actor,camera,mask});
       return Object.freeze({...composed,...flags,cpuSnapshotOwned:true,
         components:Object.freeze({parent,actor,camera,mask}),

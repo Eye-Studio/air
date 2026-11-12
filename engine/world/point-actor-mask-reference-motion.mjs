@@ -15,17 +15,19 @@ const square=p=>{const r=f.mul(p,p);return f.interval(Math.max(0,r.min),r.max);}
 /** v4 actor-moat reference rates. Caller must bind the same frame/moat/source.
  * Nonexpansive capped-distance map avoids division by its zero-distance cusp.
  */
-export function boundPointActorMaskReferenceMotion({version,moatCells,...ray}={}){
+export function boundPointActorMaskReferenceMotion({version,moatCells,referenceOnly=false,...ray}={}){
+  if(typeof referenceOnly!=='boolean')throw TypeError('Reference mask policy must be boolean');
   try{
     if(version!==4)return unknown('v4-reference-graph-required');
     const motion=boundPointReferenceCoordinateMotion(ray);
     if(motion.kind==='fallback')return unknown(motion.reason);
-    if(motion.gpuCoordinateStatus!=='bounded')return unknown('GPU coordinate domain: '+motion.gpuCoordinateReason);
-    const coordinates=motion.gpuCoordinates,{width,height}=motion.frameGrid;
-    const gpuMask=boundPointActorMask({coordinates,width,height,moatCells});
-    if(gpuMask.status!=='bounded')return unknown(gpuMask.reason);
+    if(!referenceOnly&&motion.gpuCoordinateStatus!=='bounded')return unknown('GPU coordinate domain: '+motion.gpuCoordinateReason);
+    const coordinates=referenceOnly?motion.referenceCoordinates:motion.gpuCoordinates,{width,height}=motion.frameGrid;
+    const gpuMask=boundPointActorMask({coordinates:motion.gpuCoordinates,width,height,moatCells});
+    if(!referenceOnly&&gpuMask.status!=='bounded')return unknown(gpuMask.reason);
+    if(coordinates?.status!=='bounded')return unknown(coordinates?.reason??'Reference mask coordinates unavailable');
     const finish=(value,speed)=>Object.freeze({status:'bounded',referenceMask:value,referenceMaskSpeed:speed,
-      gpuMask,parameterDomain:motion.parameterDomain,...flags,
+      gpuMask,referenceOnly,parameterDomain:motion.parameterDomain,...flags,
       scope:'v4 reference mask rate only; not GPU mask admission, composed field or source-generation certificate'});
     const x=coordinates.x,y=coordinates.y;
     if(x.min>=0&&x.max<=width-1&&y.min>=0&&y.max<=height-1)return finish(zero,zero);

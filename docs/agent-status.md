@@ -37,7 +37,12 @@ Subcell helper now bounds reference bilinear VALUES, not just rates; altitude
 exposes norm4-R identity. Fullreferencefront values273positive/1negative/1zero.
 Only crossing-control has certified opposite endpoint signs (2endpointqueries).
 22focusedtestsPASS. No firstroot or canonicalGPUfield equivalence inferred.
-Next ordered first-root brackets and source-to-reference error, then normal/
+Ordered fullreference replay now runs existing128queryclassifier on all276rays:
+1clear/1negativewitness/274unknown,17087queries. Allpartitions explicitlycover
+domain but UNKNOWN/unvisited is NOT evaluatedcoverage. Puremask coordinates
+(defaultfalse) remove273angleunsupportedrefusals; remaining274stopzero/contact.
+No fullray/root/performance improvement claimed.7focusedtestsPASS/reviewclean.
+Next value-width/contact attribution and source-to-reference error, then normal/
 GPU-generation gates. Not another unchanged subdivision experiment.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

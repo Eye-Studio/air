@@ -252,3 +252,23 @@ the old canonical positive prefix has a distinct numerical-error contract.
 22focusedtests pass, including independent subcell value controls and altitude
 norm identity checks. Source-to-reference error, prefix equivalence, normal and
 actual runtime/FPS acceptance remain open. No runtime/deployment change.
+
+## Ordered Full-Ray Reference Replay
+
+The existing left-first classifier now also runs all276original ray domains
+against owned reference field values, with unchanged maxQueries128/minSpan.25
+and stop-at-first-unresolved policy. Initial mask-coordinate gating left273
+unsupported-angle refusals. Explicit `referenceOnly` mask evaluation now uses
+the same certified real coordinates as actor/camera while still validating
+dimensions/moat via the original GPU model and retaining its UNKNOWN separately.
+The owner forwards this only with explicit referencePointCoordinates; defaults
+are unchanged.
+
+After that integration:1clear,1negativewitness,274unknown,17087traversalqueries.
+All274unknowns stop at zero/contact intervals rather than unsupported coordinates.
+All276partitions cover their domains, including explicit UNKNOWN/unvisited suffixes;
+this is NOT fully evaluated coverage or first-root certification. A negative
+witness likewise does not identify earliest contact. No whole-ray/performance
+improvement is claimed. Seven focused tests pass and independent review found
+no admission gap. Next is value-width/contact attribution and source error,
+not more derivative-sign tightening. No runtime/GPU/deployment change.
