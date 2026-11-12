@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Ordinary Orbit diagnostics: ../../docs/orbit-exposure-selected-2026-11-12.md.
+Explicit scene export records actual latest CPU exposure source/decision and
+selected meter snapshot without another readback. Not necessarily presented
+frame; compare encoded uniforms separately. This is not a missing-stars fix.
+
 Sharpen source rims: ../../docs/sharpen-local-range-2026-11-10.md. Separate
 postMain unsharp defaults35% and could make finite bright-source neighbors
 black BEFORE blit. LocalHDRbounds reuse4taps, no [0,1] cap;16actualGPU chain
