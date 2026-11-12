@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Source-grid derivative step: docs/lod-transversality-2026-11-12.md latest.
+boundBilinearGridDerivatives queries owned texel corners and bounds opposing
+edge differences in HEIGHT/TEXEL (not metres/metre). Include both cells for both
+sides of a gridline. Budgetunknown, seam/clamp policy retained.48testsPASS;
+coordinate/support/blend/GPUerror/root/normal/runtime gates stillseparate.
+
 LOD reference arithmetic: docs/lod-transversality-2026-11-12.md latest.
 F64 reference intervals bound ideal normalization/derivative; F32 WGSL/value-error
 model stays unchanged. Packed parameter STILL outwardF32, not rawF64 endpoints.

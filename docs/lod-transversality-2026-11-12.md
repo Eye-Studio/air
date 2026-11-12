@@ -235,3 +235,28 @@ historical/current coverage and front-domain integration. No newGPU execution,
 browser/native build or FPS measurement. No ordinary consumer imports these
 LOD modules; runtimeAdmitted/gpuCertified remainfalse. Next composed-terrain
 derivative/error and first-root/normal gates, not shrinking the GPU reserve.
+
+## Source Grid Derivatives
+
+`engine/world/bilinear-grid-derivative-envelope.mjs` queries exact texel corners
+from the existing immutable grid snapshot. It hulls outward F64 signed opposing
+edge differences: bilinear partials are convex interpolations of those edges.
+Units are HEIGHT PER TEXEL, not world slope or height variation per ray distance.
+Each enumerated cell includes its one-sided edge limits; callers must include
+both adjacent cells to cover both sides of an interior grid line. This is not a
+C1 normal certificate. Periodic/clamped extension uses original unwrapped cells
+and the grid query's policy; no endpoint wrapping can omit a seam cell.
+
+Default budget64cells (maximum4096); an oversized footprint returns unknown
+without partial extrema. Corner queries are cached only within the call. The
+generic API checks shape but does not authenticate a fabricated grid callback.
+World/source consumers must use owned snapshots and certify all contributing
+texels. Coordinate/support/blend derivatives and WGSL rounding remain separate.
+
+48combined tests PASS, including four captured component grids, caller packet
+mutation, signed/interior/edge derivatives, periodic seams, clamped exterior,
+budget refusal and a thin100m ridge whose endpoints have equal heights.
+Independent review confirmed edge-hull coverage and prompted explicit one-sided
+domain wording. No old height-core/source pins changed; no GPU/runtime/deploy
+activation. Next chain geographic coordinate speed and blend/mask derivatives
+over the same first-hit domain, not raw caller-provided slope constants.
