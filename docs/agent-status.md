@@ -9,6 +9,14 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Reference VALUE error candidate added, OFF: engine/world/radial-altitude-reference-error.mjs.
+Paired reference range/error propagation, source-node contract, FTZ allowance;
+not subtraction of wide altitude envelopes. 25 focused CPU tests PASS.
+Retained authenticated GPU comparison:2461 bounded/1 unknown/12305 samples,
+max observed error .012773186m, max conservative bound16.822046m.
+No new GPU execution/runtime/FPS claim. Details:docs/lod-transversality-2026-11-12.md.
+NEXT compose terrain error/slope, source ownership and normal/earliest-root gates.
+
 LODaltitude reference bridge:docs/lod-transversality-2026-11-12.md latestfollowup.
 Exactrealrationalaltitude=sqrt((R+H+v)^2+|q|²)-R evennonunitup; 4Daffine norm
 derivativebound+existingpackedF32 admission/valueenvelope wired CPUonly.

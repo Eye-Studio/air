@@ -102,3 +102,29 @@ as sqrt(raySpeedSquared-altitudeDerivativeSquared). The separate Euclidean
 ray-motion helper retains that physical meaning; any future composition must
 keep the two contracts distinct. Uncertainty-box/all-GPU coverage is not inferred
 from the sampled reference tests.
+
+## Separate Reference Value Error
+
+`engine/world/radial-altitude-reference-error.mjs` propagates paired reference
+ranges and absolute arithmetic error through the original rational expression.
+It reuses existing uploaded-F32 admission and interval arithmetic. Absolute
+product scales cover dot cancellation; FTZ allowances propagate through later
+operations. Sqrt/division require the entire perturbed supported domain.
+The parameter is the actual F32 t within the supplied outward bracket. The
+contract retains source nodes, allowing dot reassociation/compatible FMA, not
+arbitrary distributive compiler rewrites. `gpuCertified` and `runtimeAdmitted`
+remain false. Terrain field, normals and earliest-root ownership are not proven.
+
+Reproduce:
+`node --test tests/radial-altitude-reference-error.test.mjs`
+and `node tools/radial-reference-error-retained.mjs`.
+The CPU test exercises1616 rounded evaluations with FTZ/FMA variants. A1km
+reference height span retains a separate .125563279m arithmetic error bound,
+not a kilometre-wide subtraction estimate. Combined interval/motion/error suite:
+25 tests PASS. The retained checker authenticates prior CAS evidence before
+comparing2461 bounded contexts/12305 scalar samples; one invalid context stays
+unknown. Max observed discrepancy .01277318602114974m; maximum conservative
+bound16.822046279907227m. Removing arithmetic reserve fails12257 samples against
+the host rounding guard. Archive eca7c185b6492fb232644effe3c8b5224f75bb56e2b3d3a8574dea80c6843326.
+This is offline sampled evidence, NOT fresh GPU execution or a continuous GPU
+proof, and not current runtime/image/FPS acceptance. No deployment follows.

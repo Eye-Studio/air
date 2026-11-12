@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Separate altitude VALUE-error candidate: engine/world/radial-altitude-reference-error.mjs.
+Paired smooth-reference range and propagated F32 error; explicit source-node/F32-t
+contract, not arbitrary compiler rewrites. Retained12305GPU samples enclosed;
+this is offline reuse, NOT newGPU/continuous/root/normal/runtime acceptance.
+See docs/lod-transversality-2026-11-12.md. Never use interval width as roundoff.
+
 LODaltitude reference followup: ../../docs/lod-transversality-2026-11-12.md.
 lod-altitude-reference-motion +lod-packed-altitude-motion share existingF32
 admission/envelopes. Exactrealrational identity is4Daffinenorm evennonunitup.
