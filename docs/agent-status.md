@@ -13,6 +13,8 @@ docs/pipeline-overflow-sharing-2026-11-12.md. Separate device-local inFlight
 registry shares overflow until settlement; retained LRU remains bounded.
 33 mock/session tests PASS, all3 new regressions fail with previous cache source.
 Assembly PASS only; no ordinary startup/FPS acceptance or rootdist update.
+Selected715e99b0b/deploy43213006244 SUCCESS; 22 selected tests/ESM pass and
+exact public revision/6bundles/4UIassets independently verified. Delivery closed.
 
 Finite-angle fullRHI REJECTED/OFF; child29344 terminal0/418.21s.
 docs/finite-angles-rhi-result-2026-11-12.md. One atmosphereMain candidate,
@@ -61,8 +63,9 @@ authorize Sun/specular/refraction/atmosphere/physics LOD.
 ## Last Verified Publication
 
 Clean selected checkout .air-agents/startup-priority-20261112,
-branch codex/shared-cache-consumers-release. Maina4ca3dffe/deploy43189921154
-SUCCESS; exactpublicrevision/6bundles/4UIassets verified.54tests/ESMpass.
+branch codex/shared-cache-consumers-release. Main715e99b0b/deploy43213006244
+SUCCESS; exactpublicrevision/6bundles/4UIassets verified.22tests/ESMpass.
+docs/pipeline-overflow-sharing-2026-11-12.md. Previousa4ca3dffe catalog delivery:
 docs/prepared-imagery-catalog-2026-11-12.md. NOT reported3FPSfix.
 Prior closed deliveries:2b35068fa/43188145748 exposureage;
 8c32928ef/43186865024 exposurediagnostics;d66916ed8/43181344789 IOcadence;

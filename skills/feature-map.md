@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Pending pipeline overflow: `rhi/webgpu-pipeline-cache.js` uses separate
+device-local inFlight exact identity while retained LRU stays bounded; consumer
+guards/layout lifetime include overflow, settlement and retirement clear it.
+`docs/pipeline-overflow-sharing-2026-11-12.md`: 33research/22selected tests,
+main715e99b0b/deploy43213006244 SUCCESS, independent exact public HTTPS verified.
+No ordinary startup/FPS gain or persistent binary cache claim; no repeat deploy.
+
 LODaltitude reference OFF: `engine/terrain/lod-altitude-reference-motion.mjs`,
 `lod-packed-altitude-motion.mjs`;4Daffine reference of exactrealrational graph,
 sameuploadedF32 admission, independentroundedVALUEenvelope.22CPUtestsPASS;
