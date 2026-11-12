@@ -40,6 +40,7 @@ import {createRetainedResourceBudget} from './helpers/retained-resource-budget.m
 import {captureObservedFrames} from './helpers/observed-frame-cohort.mjs';
 import {installLocalEmitterRhiReference} from './helpers/local-emitter-rhi-reference.mjs';
 import {createOutputHdrCapture} from './helpers/output-hdr-capture.mjs';
+import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -70,6 +71,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
   assert.ok(process.env.AIR_ROCKET_NEAR_GROUND===undefined||['0','1'].includes(process.env.AIR_ROCKET_NEAR_GROUND),'Strict near-ground camera flag');
   const nearGround=process.env.AIR_ROCKET_NEAR_GROUND==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE));
+  const aerialRgbCompare=process.env.AIR_ROCKET_AERIAL_RGB_COMPARE==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -200,6 +203,11 @@ async function run(dawn,destination,sourceRoot,origin){
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Emitter demand requires exclusive original near-ground full-RHI pipeline capture');
   const out=resolve(destination);await mkdir(out);
+  assert.ok(!aerialRgbCompare||nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
+    &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
+      localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
+      sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
+    'Aerial RGB comparison requires isolated ordinary near-ground twelve-state HDR capture');
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const emitterHdr=emitterDemand?createOutputHdrCapture({save}):null;
@@ -471,6 +479,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(cameraResidency?{cameraResidency:true}:{}),
       ...(nearGround?{nearGroundCamera:true,diagnosticOnly:true}:{}),
       ...(sunSweep?{sunElevationSweep:true}:{}),
+      ...(aerialRgbCompare?{aerialRgbHDRComparison:true,diagnosticOnly:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
@@ -504,6 +513,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(primaryTailTimings?{primaryTailTimings:true}:{}),
       scope:'Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320'});
     await progress({stage:'construct',errors});
+    const aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
         ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
@@ -539,6 +549,7 @@ async function run(dawn,destination,sourceRoot,origin){
         else assert.equal(status.base,'ready','Do not time a reflection preview');
       };
       if(!pairBootstrap&&!singlePreview)await completePreparation();
+      if(aerialCapture)await rhi.prepareAerialField();
       if(budgetQa)await budgetQa.prepare(device,host);
       if(solarQa)await solarQa.prepare(device);
       if(zeroQa)await zeroQa.prepare(device);
@@ -833,6 +844,7 @@ async function run(dawn,destination,sourceRoot,origin){
           await captureAtmosphereFramePair('view-'+c.name);
           const start=samples.length,cpuStart=cpu.length,counterStart=counters.length,timingStart=tailTimingSamples.length;
           for(let i=0;i<40;i++){if(budgetQa&&i===11)budgetQa.arm('view-'+c.name);await draw(true,i>=12);}
+          if(aerialCapture)await aerialCapture.capture('view-'+c.name,rhi,()=>draw(true));
           await awaitSamples();const candidate=await capture('view-'+c.name);
             if(traceCounters)await captureCounters(c.name);
           states.push({name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
@@ -875,6 +887,7 @@ async function run(dawn,destination,sourceRoot,origin){
               if(horizonRepair&&i===7)budgetQa.arm('sun-0-horizon-forced-repair');
               await draw(true,i>=4);
             }
+            if(aerialCapture)await aerialCapture.capture('sun-'+sun.elevation+'-'+c.name,rhi,()=>draw(true));
             await awaitSamples();await capture('sun-'+sun.elevation+'-'+c.name);
             states.push({...sun,name:c.name,pitch:c.pitch,view:{...input.view},gpu:samples.slice(start),
               cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
@@ -883,6 +896,7 @@ async function run(dawn,destination,sourceRoot,origin){
         }
         Object.assign(input.view,originalView);input.frame.sunDir=originalSun;
         await save('sun-sweep.json',{schema:1,warmFrames:4,measuredFrames:16,states,errors,diagnostics});
+        if(aerialCapture){const result=await aerialCapture.finish();assert.ok(result.passed,'Aerial RGB HDR gate rejected; no default activation');}
       }
       if(specularLightControls){
         const m=fixture.scene.metadata,target=fixture.metadata.target;
@@ -1032,6 +1046,7 @@ async function run(dawn,destination,sourceRoot,origin){
       if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());
       if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}
       if(compilationEvents)await save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents});
+      aerialCapture?.restore();
       closing=true;
       try{
         if(specularRetainedPair){
