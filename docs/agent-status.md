@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Solar dependency audit COMPLETE; no worker/GPU job live. New source-only
+geometry/quadrature boundary:docs/solar-optical-depth-boundary-2026-11-12.md.
+2sourcechecksPASS; helper preserves canonical optical depth tail/body sentinel.
+NOTruntime/Naga/GPU/performance qualified. Next continuation-local exact query
+records; doNOTrepeat rejected6/7stage/cooperative splits or replace sky by LUT.
+
 EmitterfullRHI child22304terminal0/467.317s/session11340closed/noGPUjob.
 docs/local-emitter-rhi-result-2026-11-12.md:12last-frame HDR/RGBA exact; actual
 UBOs equalexcepttick/phase4. CostFAIL BothONwarmmax1.13961>1.05; QAonly/noretry.
