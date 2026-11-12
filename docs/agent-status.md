@@ -9,11 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-LIVE fullRHI terrain-firstSun: session87222/outputterrain-first-sun-full-rhi-20261112.
-Parent26816/child10364 confirmedlive; baselinecompile progressed intoPost.
-One atmosphereMain changed, original12stateABBAAB/image/costgates unchanged.
-docs/terrain-first-sun-protocol-2026-11-12.md. Poll SAMEsession/no extraGPUjob.
-Popper isolationreview COMPLETE/no blockers; no worker edits/GPU pending.
+Terrain-firstSun10364terminal0/457.136s, session87222closed/noGPUjob.
+AllHDR/displayexact but4coststatesFAIL;horizon96.535->95.617ms (<10%gain).
+docs/terrain-first-sun-result-2026-11-12.md;raw17026548B/8297f247. OFF/no retry.
+Separate actualRHI startupchange:reflectionstart moved aftermandatory awaits.
+22lifecycle/order tests pass; runtime/startup/deployment NOTyetqualified.
+Next isolated startupAPI timeline/overlap measurement, not moreanyhit probes.
 
 Portablefullmix16520/20576terminal0:12305scalarrecords exact, but273rootrays now
 failPARENT,2184queries/0clear/273UNKNOWNstill. Compile58.917s; OFF/noFPSfix.

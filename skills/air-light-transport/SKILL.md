@@ -8,7 +8,8 @@ description: "Implement or debug lighting, real character shadows, analytic area
 Terrain-first Sun candidate: docs/terrain-first-sun-protocol-2026-11-12.md.
 Reuse exactlocalgridDDA for binaryocclusion only; localmiss keeps fullglobalDEM
 and masks, viewnearestunchanged. Optical+boundedinlineSun callsites both changed.
-OFF/fullRHIqualificationpending; no compile/source-test FPS or deployment claim.
+FullRHI now REJECTED: docs/terrain-first-sun-result-2026-11-12.md. HDRexact,
+4coststatesFAIL/<1%horizon gain. OFF/no unchangedretry or deployment.
 
 Portable small-angle/fullmix result: docs/portable-angle-full-mix-2026-11-12.md.
 12305sampledrecords exact, actor obstruction gone but all273rootqueries fail

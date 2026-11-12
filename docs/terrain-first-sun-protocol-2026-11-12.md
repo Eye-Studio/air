@@ -1,5 +1,8 @@
 # Terrain-first Sun visibility (OFF full-RHI candidate)
 
+Completed outcome: `terrain-first-sun-result-2026-11-12.md`; cost REJECTED.
+The live-process statement below is historical protocol-creation context.
+
 ## Reused Acceleration
 
 Existing local terrain has exact-triangle XZ DDA in

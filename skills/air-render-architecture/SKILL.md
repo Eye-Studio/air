@@ -11,6 +11,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Startup priority follow-up: docs/terrain-first-sun-result-2026-11-12.md.
+Eagerreflection admission moved aftermandatoryPost/character/refit awaits;
+samepromise/failure/frame-demand lifecycle.22mock/order tests, NOstartupgain
+claim yet. Stage-startgaps includeI/O/scheduling, not isolatedcompile duration.
+
 OFF tiled atmosphere encoder: rhi/atmosphere-tiled-gather.mjs. One boundedrequest
 buffer +32B/tileupload/readback; copyheader->dispatch->copycounters, NOT repeated
 queue.writeBuffer overwrites within one encoder. Callerowns actual fence and must
