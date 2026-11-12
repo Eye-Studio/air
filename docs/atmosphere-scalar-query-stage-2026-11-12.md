@@ -1,5 +1,28 @@
 # Exact Scalar Query Stage (OFF)
 
+## Actual Full-Frame Comparison
+
+22340 terminal0/332.269s, RTX3060Ti/D3D12,512x320mono horizon.640tiles,
+174572queries,0combined overflow/mismatch errors. Full HDR BYTEEXACT.
+Active tile312 retains300raw records: every original/query result bit matches,
+typed readiness/epoch and unique pixel/ordinal pass independent offline checks.
+All300retained results are nonpositive misses. This is NOT positive-hit or clear
+visibility proof; the canonical1024-step exhaustion ambiguity remains unchanged.
+All other results are GPU-validated by counts, not individually retained for CPU.
+No invalid/stale/corrupt negative controls yet; validator could still have gaps.
+
+Evidence docs/evidence/atmosphere-scalar-full-compare-20261112 includes rawheaders,
+selected records, HDR, all3shader stages and process receipt. Offline test verifies
+nonvacuous selected rows, raw equality/readiness,640zero-error headers and HDRhashes.
+No displayed result consumer or speed gate; original inline calls still execute.
+
+Next consumer design review prefers deterministic slots tileLocalPixel*12+ordinal
+over a second lookup map: same one storage binding, no atomic slot permutation.
+Query must then scan bounded capacity and validate current epoch AND tile pixel
+identity, not min(admitted,capacity) because fixed slots have holes. No code for
+this consumer is activated. Query-independent emission/control flow must be pinned;
+missing/stale/mismatched results require canonical fallback. Fullcost still OPEN.
+
 ## Ordered Full-Frame Comparison Wiring
 
 AIR_ATMOSPHERE_SCALAR_QUERIES=1 in the full RHI runner requires tiled gather.

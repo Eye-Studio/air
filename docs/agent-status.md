@@ -3,11 +3,11 @@
 ## Goal And Current Work
 
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
-Scalar fullcompare LIVEsession79877,parent23208/child22340, output
-.air-agents/atmosphere-scalar-full-compare-20261112. Priortrustedflags+SCALAR_QUERIES1.
-Per tile gather/original->query->rawbitsvalidator->readback;activecapturetile312.
-13testsPASS. Originalready typedidentity.z highbit, nofloat epochtoken.
-Poll SAMEowner; no concurrentGPUjobs. No queryconsumer/FPS acceptance.
+Scalar fullcompare22340 TERMINAL0/332.269s:174572queries/0errors,HDRBYTEEXACT.
+Tile312 retains300rawmisses allbitmatch/typedready. Evidence+offline test tracked.
+NOpositivehit/negativecontrols/consumer/speed acceptance. No liveGPUjobs.
+NEXT negativevalidator controls thenfixed-slot consumer (holes requirecapacity
+scan+epoch/tile validation, NOT admitted-prefix), preservecanonicalfallback.
 OFF exactscalarquery stage tools/helpers/atmosphere-scalar-query-stage.mjs:
 canonical functionclosure unchanged,noatmosphere. Guarded10372terminal0/5.322s
 RTXpipeline compiles, NOdispatch. Rawdocs/evidence/atmosphere-scalar-query-stage-20261112.
