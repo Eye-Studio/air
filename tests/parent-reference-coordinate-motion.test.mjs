@@ -26,6 +26,8 @@ test('smooth reference does not promote GPU zero-angle uncertainty',()=>{
   const result=bound({...base,origin:[0,0,6371100],direction:[1,0,0]});
   assert.equal(result.kind,'parent-reference-coordinate-motion');
   assert.equal(result.gpuCoordinateStatus,'unknown');
+  assert.equal(result.referenceCoordinates.status,'bounded');
+  assert.ok(result.referenceCoordinates.longitude.min<=0);
   contains(result.rawYSpeed,0);
 });
 

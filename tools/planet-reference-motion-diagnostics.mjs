@@ -4,6 +4,7 @@ import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {createPlanetHeightReferenceMotion} from '../engine/world/planet-height-reference-motion.mjs';
 import {buildComposedReliefEnvelope} from '../engine/world/composed-relief-envelope.mjs';
 import {classifyEnvelopeRay} from '../engine/world/envelope-ray-classifier.mjs';
+import {boundParentReferenceCoordinateMotion} from '../engine/world/parent-reference-coordinate-motion.mjs';
 
 export function diagnosePlanetReferenceMotion(){
   const source=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
@@ -27,7 +28,7 @@ export function diagnosePlanetReferenceMotion(){
       }
     }
   }
-  report.front={rays:0,bounded:0,unknown:0,components:{}};
+  report.front={rays:0,bounded:0,unknown:0,components:{},referenceParentCoordinates:{bounded:0,unknown:0}};
   for(const input of inputs){
     record(model.bound(input),report);
     const classified=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,
@@ -35,6 +36,9 @@ export function diagnosePlanetReferenceMotion(){
     if(classified.firstUnresolved){
       report.front.rays++;
       record(model.bound({...input,t0:classified.firstUnresolved.t0,t1:classified.firstUnresolved.t1}),report.front);
+      const motion=boundParentReferenceCoordinateMotion({...input,t0:classified.firstUnresolved.t0,
+        t1:classified.firstUnresolved.t1,width:packet[2],height:packet[3]});
+      report.front.referenceParentCoordinates[motion.referenceCoordinates?.status==='bounded'?'bounded':'unknown']++;
     }
   }
   return report;

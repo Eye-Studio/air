@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Real angle enclosures: engine/world/reference-small-angle.mjs uses outward F64
+15-term atan series through q^29 plus |q|^31/31 remainder, |q|<=.5 only.
+Parent referenceCoordinates bound275/275retainedfronts including zeroX, while
+GPU coordinates remain2bounded/273unknown. Never substitute reference angles
+for GPU numerical-error bounds or silently bypass parent sample admission.
+
 Retained composed-motion coverage: tools/planet-reference-motion-diagnostics.mjs.
 Whole276:2bounded/274unknown. First unresolved275:2bounded/273unknown;
 actor/camera/mask each275bounded, parent alone273 positive-Z/fixed-sign refusals.

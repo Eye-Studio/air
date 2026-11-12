@@ -34,7 +34,10 @@ First front X=[-2.814e-10,1.266e-8], Y/Z strictlypositive. Diagnostics preserve
 frozen normalized bounds/failed axes without changing admission. Do NOT relax raw atan2/FTZ guards. Need parent angular domain
 analysis before more generic composition helpers. Reproduce:
 node tools/planet-reference-motion-diagnostics.mjs.
-Next parent domain/source model, GPU-generation binding/composed-field error and
+Separate real parent coordinates now bound275/275fronts via outward atan series
+(15terms/remainder |q|^31/31, |q|<=.5), no host transcendental estimate.
+GPU parent remains2bounded/273unknown; sample admission NOT bypassed.
+Next reference sampler integration, GPU-generation binding/composed-field error and
 source-owned first-root/normal gates. No ordinary render/GPU/FPS admission.
 
 Reference derivative/ideal normalization use outward F64 with exact dyadic

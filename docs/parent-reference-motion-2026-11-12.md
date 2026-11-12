@@ -94,3 +94,22 @@ positive Z and fixed Y succeed. First front normalized X is approximately
 negative-Z or polar issue. Parent UNKNOWN now exposes frozen direction bounds
 and failed-axis labels; numerical bounds and admission decisions are unchanged.
 The diagnostic test pins fixedX:273 and verifies the representative zero crossing.
+
+## Real Angle Enclosure
+
+`reference-small-angle.mjs` encloses real atan for |q|<=1/2 using 15 alternating
+terms through q^29 and symmetric remainder |q|^31/31. Outward F64 arithmetic
+covers every polynomial operation and remainder evaluation; no host atan result
+is trusted for enclosure. Positive denominator permits atan2 reduction; latitude
+uses atan(y/sqrt(1-y*y)). Unsupported ratios fail closed independently of rates.
+Parent motion exposes these as separate `referenceCoordinates`.
+
+Retained first-unresolved domains: reference parent coordinates 275 bounded,
+0 unknown, while GPU-based parent/sample/composition admission remains unchanged
+at 2 bounded and 273 unknown. The sampler still requires GPU coordinate bounds;
+there is no source-error, first-root or runtime admission. Independent Popper
+review found no concrete enclosure defect. Two new tests include 201 independent
+atan controls and the recorded zero-crossing interval. The angle accuracy domain
+was rechecked against [WGSL section 15.7.4.1](https://www.w3.org/TR/2026/CRD-WGSL-20261106/#floating-point-accuracy):
+raw GPU atan2's listed f32 guarantee requires finite normal y, unlike this real
+reference. Do not relax that GPU contract based on reference coverage.
