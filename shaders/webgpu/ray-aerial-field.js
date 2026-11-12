@@ -2,7 +2,8 @@
  * Producer dispatch: ceil(viewWidth/16), ceil(viewHeight/16), 1.
  * Resolve dispatch: ceil(viewWidth/8), ceil(viewHeight/8), 1.
  * Separate passes, identical view/scene snapshot; no temporal reuse. The coarse
- * rgba32float target is local-view ceil(W/2) x ceil(H/2), never eye-offset.
+ * rgba32float target is local-view 2*ceil(W/2) x ceil(H/2), never eye-offset.
+ * RGB scatter/validity and transmission occupy adjacent texels per coarse cell.
  * Depth/normal agreement is NOT an atmospheric visibility/radiance error bound.
  */
 (function () {
@@ -22,6 +23,7 @@
     }
     const ray = window.EngineShaderChunks.webgpuRay;
     const manifest = window.EngineRayPassManifest;
+    const providers = [ray, manifest.createRuntimeRaySourceProvider(ray)];
     const selector = window.EngineWgslModuleSelector;
     const counts = [...source.matchAll(/spheres: array<Sphere, (\d+)>;/g)];
     if (counts.length !== 1) throw Error('Aerial field canonical sphere declaration required');
@@ -29,15 +31,17 @@
     for (const globalRelief of [undefined, false, true]) {
       for (const cloudTransport of [false, true]) {
         for (const lineLighting of [undefined, false, true]) {
-          canonical ||= source === manifest.buildRayPassWGSL(ray, 'atmosphere', {
+          canonical ||= providers.some(provider => source === manifest.buildRayPassWGSL(provider, 'atmosphere', {
             maxSpheres: Number(counts[0][1]), worldGeometry: true,
             primaryWater: false, primarySkyDeferred: false, pruneStageFunctions: false,
             globalRelief, cloudTransport, lineLighting,
-          });
+          }));
         }
       }
     }
     if (!canonical) throw Error('Aerial field requires canonical unpruned ordinary dry-world atmosphere');
+    const rgb = selector.functionRange(source, 'applyProEffectsAtmos').text.includes('var atmosphereLayer: AtmosphereTransport;');
+    const layerType = rgb ? 'AtmosphereTransport' : 'vec4f';
     const original = `@compute @workgroup_size(8, 8)
 fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   let pixel = proPixelCoord(gid);
@@ -58,8 +62,8 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
     let layer = selector.functionRange(source, 'applyProEffectsAtmos').text;
     layer = replaceOne(layer, 'fn applyProEffectsAtmos(', 'fn applyProEffectsAtmosLayer(');
     layer = replaceOne(layer, 'primarySegmentResolved: bool) -> vec3f',
-      'primarySegmentResolved: bool, atmosphereLayer: vec4f) -> vec3f');
-    layer = replaceOne(layer, `    var atmosphereLayer: vec4f;
+      'primarySegmentResolved: bool, atmosphereLayer: ' + layerType + ') -> vec3f');
+    layer = replaceOne(layer, `    var atmosphereLayer: ${layerType};
     if (primarySegmentResolved) {
       // The primary G-buffer already records the closest surface from uCamPos.
       atmosphereLayer = integrateAtmosphereToResolvedSurface(rd, hit1.t);
@@ -67,7 +71,7 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
       atmosphereLayer = atmosphereVolumeToSurface(rd, atmosphereDist);
     }
 `, '');
-    const producer = replaceOne(source, original, `
+    let producer = replaceOne(source, original, `
 @group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, write>;
 
 @compute @workgroup_size(8, 8)
@@ -102,7 +106,7 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   textureStore(aerialField, coord, atmosphereLayer);
 }
 `);
-    const resolve = replaceOne(source, original, layer + `
+    let resolve = replaceOne(source, original, layer + `
 @group(1) @binding(10) var aerialField: texture_storage_2d<rgba32float, read>;
 
 // Homogeneous length correction, not a visibility correction.
@@ -143,6 +147,49 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   textureStore(fxColor, pixel, vec4f(color, 1.0));
 }
 `);
+    if (rgb) {
+      // Two adjacent texels preserve six spectral components without another binding.
+      producer = replaceOne(producer, 'let coord = vec2i(coarse);', 'let coord = vec2i(coarse * vec2u(2u, 1u));');
+      producer = replaceOne(producer, 'textureStore(aerialField, coord, atmosphereLayer);',
+        `if (!(all(atmosphereLayer.transmission >= vec3f(0.0)) && all(atmosphereLayer.transmission <= vec3f(1.0))
+      && all(atmosphereLayer.scatter >= vec3f(0.0)) && all(atmosphereLayer.scatter <= vec3f(3.402823466e38)))) { return; }
+  textureStore(aerialField, coord, vec4f(atmosphereLayer.scatter, 1.0));
+  textureStore(aerialField, coord + vec2i(1, 0), vec4f(atmosphereLayer.transmission, 0.0));`);
+      const rescale = selector.functionRange(resolve, 'aerialFieldRescaleLayer');
+      resolve = resolve.slice(0, rescale.start) + `
+fn aerialFieldOneMinusExpNeg(x: f32) -> f32 {
+  if (x < 0.01) { return x * (1.0 + x * (-0.5 + x * (1.0 / 6.0 + x * (-1.0 / 24.0 + x / 120.0)))); }
+  return 1.0 - exp(-x);
+}
+fn aerialFieldRescaleChannel(transmission: f32, scatter: f32, ratio: f32) -> vec2f {
+  if (ratio <= 0.0) { return vec2f(0.0, 1.0); }
+  if (transmission <= 0.0) { return vec2f(scatter, 0.0); }
+  if (transmission >= 1.0) { return vec2f(scatter * ratio, 1.0); }
+  let depth = -log(transmission);
+  let scaled = depth * ratio;
+  return vec2f(scatter * (aerialFieldOneMinusExpNeg(scaled) / aerialFieldOneMinusExpNeg(depth)), exp(-scaled));
+}
+fn aerialFieldRescaleLayer(leaderLayer: AtmosphereTransport, ratio: f32) -> AtmosphereTransport {
+  if (ratio == 1.0) { return leaderLayer; }
+  let r = aerialFieldRescaleChannel(leaderLayer.transmission.r, leaderLayer.scatter.r, ratio);
+  let g = aerialFieldRescaleChannel(leaderLayer.transmission.g, leaderLayer.scatter.g, ratio);
+  let b = aerialFieldRescaleChannel(leaderLayer.transmission.b, leaderLayer.scatter.b, ratio);
+  return AtmosphereTransport(vec3f(r.x, g.x, b.x), vec3f(r.y, g.y, b.y));
+}
+` + resolve.slice(rescale.end);
+      resolve = replaceOne(resolve, 'var atmosphereLayer = vec4f(0.0);',
+        'var atmosphereLayer = AtmosphereTransport(vec3f(0.0), vec3f(1.0));');
+      resolve = replaceOne(resolve, 'let leaderLayer = textureLoad(aerialField, vec2i(coarse));',
+        'let fieldCoord = vec2i(coarse * vec2u(2u, 1u));\n    let leaderRecord = textureLoad(aerialField, fieldCoord);');
+      resolve = replaceOne(resolve, 'if (leaderLayer.a >= 0.0) {',
+        'var reuse = leaderRecord.a >= 0.0;\n    if (reuse) {\n      let leaderLayer = AtmosphereTransport(leaderRecord.rgb, textureLoad(aerialField, fieldCoord + vec2i(1, 0)).rgb);');
+      resolve = replaceOne(resolve, `      atmosphereLayer = aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth);
+    } else {`, `      atmosphereLayer = aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth);
+      reuse = all(atmosphereLayer.transmission >= vec3f(0.0)) && all(atmosphereLayer.transmission <= vec3f(1.0))
+        && all(atmosphereLayer.scatter >= vec3f(0.0)) && all(atmosphereLayer.scatter <= vec3f(3.402823466e38));
+    }
+    if (!reuse) {`);
+    }
     return { producer, resolve };
   }
   window.EngineAerialField = Object.freeze({ build });

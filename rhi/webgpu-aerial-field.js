@@ -22,10 +22,15 @@
       const keys = ['gbufHit0View', 'gbufHit1View', 'gbufHit2View', 'gbufHit3View', 'fxColorView'];
       if (!source || !views?.[source] || keys.some(key => !views[key])) throw TypeError('Aerial field views incomplete');
       if (views[source] === views.fxColorView) throw Error('Aerial field input/output alias');
+      const fieldWidth = 2 * Math.ceil(targetWidth / 2);
+      const fieldHeight = Math.ceil(targetHeight / 2);
+      const limit = device.limits?.maxTextureDimension2D ?? Infinity;
+      if (fieldWidth > limit || fieldHeight > limit) throw RangeError('Aerial field exceeds texture dimension limit');
       if (targetWidth !== width || targetHeight !== height || !texture) {
         destroyTexture(); width = targetWidth; height = targetHeight;
         const candidate = device.createTexture({ label: 'aerial-field-transfer',
-          size: [Math.ceil(width / 2), Math.ceil(height / 2)], format: 'rgba32float',
+          // RGB transport uses adjacent scatter/valid and transmission texels.
+          size: [fieldWidth, fieldHeight], format: 'rgba32float',
           usage: GPUTextureUsage.STORAGE_BINDING });
         try { fieldView = candidate.createView(); texture = candidate; }
         catch (error) { candidate.destroy(); throw error; }
