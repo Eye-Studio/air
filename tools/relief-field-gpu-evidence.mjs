@@ -8,6 +8,7 @@ export function verifyReliefFieldGpu(read,{field,uniform,originalContexts,canoni
   assert.equal(typeof envelopeCover,'boolean','Explicit boolean cover verification required');
   assert.equal(typeof canonicalGraph,'boolean','Explicit canonical graph verification required');
   const json=n=>JSON.parse(read(n)),owner=json('owner.json'),r=json('probe/report.json');
+  assert.equal(r.actorDiagnostic,undefined,'Intermediate diagnostic is not field evidence');
   assert.equal(owner.passed,true);assert.equal(owner.code,0);assert.equal(owner.deadlineExpired,false);
   assert.equal(r.passed,true);assert.deepEqual(r.errors,[]);assert.equal(r.resourcesDestroyed,envelopeCover?9:6);
   assert.equal(r.envelopeCover,envelopeCover?true:undefined);

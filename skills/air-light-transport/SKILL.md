@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actor root failure localization: docs/relief-actor-failure-2026-11-12.md.
+Exacthelpers273root inputs:allcoordX/Y invalid beforeheight/weight/mask.
+DoNOTinfer exactearlyreturn reason yet or relaxatan domain. WGSLnormal-Y
+accuracy contract verified. Diagnostic80Btag NOTfield ABI;160Btail stayspoisoned.
+
 Canonical sampled-ray feasibility now NEGATIVE for bounded8query schedule:
 docs/canonical-relief-rays-2026-11-12.md.273actualSunrays/2184queries/0clear,
 273UNKNOWN, adds1.049msGPU before100%fallback. OFF/no unchangedrerun or budget

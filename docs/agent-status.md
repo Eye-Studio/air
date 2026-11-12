@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Actor-root diagnostic17488terminal0/5.571s:all273coordX/Y invalid upstream of
+sampling/mask. docs/relief-actor-failure-2026-11-12.md;50759B/a9355555.
+First24624failed unuseduniform binding; correctedhost only, failure retained.
+Next coordinate EARLYRETURNreason capture, not atan-guard removal/budgetraise.
+
 Canonical sampledrays25980terminal0/13.709s:273rays/2184queries/0clear/273UNKNOWN.
 Diagnostic8querycap adds1.049msGPU before100%fallback: OFF/doNOTintegrate/rerun.
 docs/canonical-relief-rays-2026-11-12.md;234810B/7a31e452;10focusedtests pass.
@@ -22,7 +27,7 @@ Next actualconsumer fallback/queuecost, not unchangedfixedcohort rerun.
 Canonical field bridge2336terminal0/60.550s;12305scalarrecords unchanged.
 1611bounded/850UNKNOWN;GPU5.374ms/compile47.069s. OFF/notcontinuousproof/FPS.
 docs/canonical-relief-field-2026-11-12.md;587382B/c991b1ac;14tests pass.
-Split stages STILLopaque: next canonical split policy+consumer fallback cost.
+Historical pre-split result; explicitcanonical split is now qualified below.
 
 Paired enclosure21240terminal0/54.320s:12x2461rows exact,5/6pairs faster,
 one+3.57%; original1.77..2.36ms/compact1.57..1.90ms. OFF/notFPS.

@@ -1,0 +1,13 @@
+{
+  "bytes": 50759,
+  "sha256": "a9355555e36ea3e53e7235fcda2275bc7a489da2bb61c9e8a405d533c390cfb3",
+  "parents": [],
+  "result": {
+    "rows": 273,
+    "invalidCoordinateX": 273,
+    "invalidCoordinateY": 273,
+    "invalidHeight": 273,
+    "invalidWeight": 273,
+    "invalidMask": 273
+  }
+}
