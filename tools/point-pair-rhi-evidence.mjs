@@ -16,6 +16,7 @@ export async function readPointPairRhiEvidence(directory,{read:readPort=p=>readF
   const settings=await json('input-settings.json');assert.equal(settings.pointPairParentElision,true);assert.equal(settings.atmosphereQueryBudget,1e-4);
   assert.equal(settings.reliefActorContext,undefined,'Actor-context workload cannot qualify point-pair isolation');
   assert.equal(settings.pairClockObservation,undefined,'Clock-correlation diagnostics are not performance qualification');
+  assert.equal(settings.clockStateSelection,undefined,'Reduced diagnostic states cannot qualify full-scene performance');
   assert.ok(settings.pointPairAtmosphereOnly===undefined||settings.pointPairAtmosphereOnly===true);
   const atmosphereOnly=settings.pointPairAtmosphereOnly===true;
   assert.equal(settings.nearGroundCamera,true);assert.equal(settings.sunElevationSweep,true);

@@ -9,7 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-GPU job TERMINAL child22004exit0/454.506s; no liveGPUjob.
+ONE GPU diagnostic LIVE session99983,parent11696/child13688 confirmed.
+Output .air-agents/point-pair-clock-diagnostic-20261112. Poll SAMEowner first.
+PAIR_CLOCKS1/CLOCK_STATESfailed-controls-v1:3failedstates+heavyhorizoncontrast.
+Not qualificationretry; reader rejects diagnostic markers. No promotion/deploy.
+
+Qualification job TERMINAL child22004exit0/454.506s.
 Output .air-agents/point-pair-atmosphere-only-full-20261112.
 Protocol docs/point-pair-atmosphere-only-2026-11-12.md; exactlyone atmosphere
 pipeline transformed, original12state/schema3cost/imagegates unchanged.
@@ -18,7 +23,7 @@ Rawarchive17868840B/0f635be1 and offline tests retain failedacceptance.
 Independent review complete: deviationsmainlyunchangedpasses,notcausalproof.
 No unchangedrerun/deploy; originalfailedacceptance preserved.
 Passive pair-clock diagnostics added, defaultOFF;21tests+idlehostcontrol pass.
-See docs/frame-clock-correlation-2026-11-12.md. No newheavyGPUrun.
+See docs/frame-clock-correlation-2026-11-12.md; targeteddiagnostic nowliveabove.
 
 Centre-view IO scheduler implemented in shared terrain module/browser host.
 34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.

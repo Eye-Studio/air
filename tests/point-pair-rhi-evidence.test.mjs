@@ -52,6 +52,7 @@ test('runtime allocations and overlapping source candidates fail closed',async()
 test('old nine-pipeline evidence cannot be relabeled as atmosphere-only selection',async()=>{
   await assert.rejects(verify(changedJson('probe/input-settings.json',v=>v.reliefActorContext=true)));
   await assert.rejects(verify(changedJson('probe/input-settings.json',v=>v.pairClockObservation=true)));
+  await assert.rejects(verify(changedJson('probe/input-settings.json',v=>v.clockStateSelection='failed-controls-v1')));
   await assert.rejects(verify(changedJson('probe/frame-pair-view-ground.json',v=>v.pairClockObservation=true)));
   await assert.rejects(verify(changedJson('probe/input-settings.json',v=>v.pointPairAtmosphereOnly=true)));
   await assert.rejects(verify(changedJson('probe/point-pair-pipelines.json',v=>v.selectedEntryPoints=['atmosphereMain'])));

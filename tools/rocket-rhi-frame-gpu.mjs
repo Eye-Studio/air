@@ -105,6 +105,9 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_PAIR_CLOCKS===undefined||['0','1'].includes(process.env.AIR_ROCKET_PAIR_CLOCKS));
   const pairClocks=process.env.AIR_ROCKET_PAIR_CLOCKS==='1';
   assert.ok(!pairClocks||pointPairElision,'Clock correlation requires explicit point-pair diagnostic protocol');
+  assert.ok(process.env.AIR_ROCKET_CLOCK_STATES===undefined||process.env.AIR_ROCKET_CLOCK_STATES==='failed-controls-v1');
+  const clockStates=process.env.AIR_ROCKET_CLOCK_STATES==='failed-controls-v1';
+  assert.ok(!clockStates||pairClocks&&sunSweep,'Reduced clock states require clock diagnostics and Sun sweep');
   assert.ok(process.env.AIR_ROCKET_CAMERA_SOLAR===undefined||['0','1'].includes(process.env.AIR_ROCKET_CAMERA_SOLAR),'Strict camera solar flag');
   const cameraSolar=process.env.AIR_ROCKET_CAMERA_SOLAR==='1';
   assert.ok(!cameraSolar||atmosphereFramePair,'Camera solar comparison requires complete-frame paired admission');
@@ -443,6 +446,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(pointPairElision?{pointPairParentElision:true}:{}),
       ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{}),
       ...(pairClocks?{pairClockObservation:true}:{}),
+      ...(clockStates?{clockStateSelection:'failed-controls-v1'}:{}),
       ...(longFramePair?{cameraSolarLongFramePair:true}:{}),
       ...(scratchPoison?{scratchPoison:true}:{}),
       ...(cameraPaired?{cameraPaired:true}:{}),
@@ -718,7 +722,7 @@ async function run(dawn,destination,sourceRoot,origin){
           state:{lineCount:0,shadowMode:0,headlampIntensity:0},errors,diagnostics});
         await capture('idle-final');
       }
-      if(viewSweep&&!atmosphereCounters&&!actorContext){
+      if(viewSweep&&!atmosphereCounters&&!actorContext&&!clockStates){
         const original={...input.view},states=[];
         const [x,y,z]=input.mission.forward;
         for(const c of rocketViewSweep(original,{x,y,z})){
@@ -758,6 +762,7 @@ async function run(dawn,destination,sourceRoot,origin){
           if((atmosphereCounters||actorContext)&&sun.elevation!==0)continue;
           input.frame.sunDir=sun.sunDir;
           for(const c of rocketViewSweep(originalView,{x,y,z})){
+            if(clockStates&&!new Set(['10/sky','0/ground','0/horizon','-5/horizon']).has(sun.elevation+'/'+c.name))continue;
             if((atmosphereCounters||actorContext)&&c.name!=='horizon')continue;
             Object.assign(input.view,c.view);await awaitSamples();
             await captureAtmosphereFramePair('sun-'+sun.elevation+'-'+c.name);
