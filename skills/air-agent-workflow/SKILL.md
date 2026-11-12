@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Public manual specialist: `.codex/agents/air-docs.toml`, Cursor role `air_docs`.
+Maintain `website/docs/mechanisms.md` in each meaningful feature/settings batch;
+build publishes `/docs/`. Explain actual controls, methods/data flow, costs,
+dependencies, source links and limits. Keep research separate from shipped code;
+never publish internal logs/credentials. Coordinator verifies and publishes.
+One bounded docs assignment per milestone, not per keystroke; no paid retries.
+
 Keep docs/agent-status.md a short current handoff (roughly100lines maximum),
 not a growing chronological log. Update the current block; archive older text
 with explicit historical labeling and linked evidence. Prior snapshot is

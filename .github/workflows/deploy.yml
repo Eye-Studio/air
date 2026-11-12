@@ -21,6 +21,7 @@ on:
       - 'rhi/**'
       - 'shaders/**'
       - 'tools/build.mjs'
+      - 'tools/build-public-docs.mjs'
       - 'tools/planet-detail-worker-build.mjs'
       - 'tools/copy-web-runtime-input.mjs'
       - 'tools/orbital-render-dimensions.mjs'
@@ -92,6 +93,11 @@ jobs:
       started_at: ${{ steps.telegram_start.outputs.started_at }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate public mechanism manual and source links
+        run: node tools/build-public-docs.mjs "${{ runner.temp }}/air-public-docs" "${{ github.sha }}"
 
       - name: Notify Telegram (build started card)
         continue-on-error: true

@@ -92,3 +92,15 @@ automatic retries. See the cost controls in the workflow before delegation.
 Use the `air_cursor` MCP tools for Cursor, or the equivalent CLI below when
 the current session has not loaded the new MCP configuration. Preserve the
 original goal's acceptance gates in `docs/platform-parity-goal.md`.
+
+## Public Documentation
+
+The Cursor `air_docs` specialist maintains `website/docs/mechanisms.md`, built
+into `/docs/` on airengine.tech. Every meaningful mechanism, setting, algorithm
+or platform change must update its public article in the same delivery batch.
+Include exact controls, data flow, performance costs, dependencies, source links
+and limitations. Distinguish shipped behavior from isolated research. Never
+publish internal logs, credentials or private network details. Delegate one
+bounded docs batch per milestone, not a paid invocation per keystroke. Review
+source claims, run public-docs tests, and publish through normal gated delivery.
+If Cursor fails, do not retry automatically or claim its work completed.
