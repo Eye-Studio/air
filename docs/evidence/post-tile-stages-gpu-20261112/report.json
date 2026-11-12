@@ -1,0 +1,112 @@
+{
+  "scope": "Original versus OFF split Post tile kernels, exact four outputs; API preparation wall times only, not FPS or cold-cache proof",
+  "compile": [
+    {
+      "role": "canonical",
+      "sourceSha256": "c3cb0fa0ea1a444da1c24264aa85c97141f283e1319b0c44ac57597ade6e48de",
+      "wgslSha256": "c40107243402ec49d2e2657619a5846b7131fecce3a93b4c1b4156082dd1b0f0",
+      "moduleMs": 4.166899999999998,
+      "pipelines": [
+        {
+          "entryPoint": "tileMaxMain",
+          "ms": 20.471000000000004,
+          "stageModuleMs": 0.00029999999998153726
+        },
+        {
+          "entryPoint": "tileNeighborMaxMain",
+          "ms": 19.830299999999966,
+          "stageModuleMs": 0.0004999999999881766
+        }
+      ]
+    },
+    {
+      "role": "candidate",
+      "sourceSha256": "c3cb0fa0ea1a444da1c24264aa85c97141f283e1319b0c44ac57597ade6e48de",
+      "wgslSha256": "c40107243402ec49d2e2657619a5846b7131fecce3a93b4c1b4156082dd1b0f0",
+      "moduleMs": 1.001299999999958,
+      "pipelines": [
+        {
+          "entryPoint": "tileMaxMain",
+          "ms": 16.739899999999977,
+          "stageModuleMs": 1.9701000000000022
+        },
+        {
+          "entryPoint": "tileNeighborMaxMain",
+          "ms": 22.04759999999999,
+          "stageModuleMs": 2.356899999999996
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "rect": [
+        0,
+        0,
+        512,
+        320
+      ],
+      "outputs": 4,
+      "exact": true
+    },
+    {
+      "rect": [
+        0,
+        0,
+        255,
+        320
+      ],
+      "outputs": 4,
+      "exact": true
+    },
+    {
+      "rect": [
+        255,
+        0,
+        512,
+        320
+      ],
+      "outputs": 4,
+      "exact": true
+    },
+    {
+      "rect": [
+        3,
+        5,
+        509,
+        317
+      ],
+      "outputs": 4,
+      "exact": true
+    },
+    {
+      "rect": [
+        18,
+        17,
+        19,
+        18
+      ],
+      "outputs": 4,
+      "exact": true
+    },
+    {
+      "rect": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "outputs": 4,
+      "exact": true
+    }
+  ],
+  "errors": [],
+  "passed": true,
+  "adapter": {
+    "vendor": "nvidia",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114",
+    "architecture": "ampere"
+  },
+  "resourcesDestroyed": 59
+}

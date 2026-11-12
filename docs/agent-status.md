@@ -5,7 +5,10 @@
 Full original goal ACTIVE/incomplete: docs/platform-parity-goal.md.
 Tiled gather candidate OFF:32Bdynamicrectheader, original transport preserved;
 RHI lazytileplanner CPU coverage/capacity tests PASS. No GPUtiledqualification.
-Popper separately implementing post tile GPU comparison; do NOT overlap GPUjobs.
+Popper post tile GPU29040 terminal0/729.6ms:24outputs BYTEEXACTinclstereoedge,
+59freed/errors0. Compiletimes mixed20.47/16.74max,19.83/22.05neighbor; NOTspeedwin.
+Raw evidence docs/evidence/post-tile-stages-gpu-20261112;4testsPASS. CandidateOFF.
+No liveGPU jobs. Next tiledatmosphere qualification/solverintegration, notrepeatpost.
 OFF Sun gather: docs/atmosphere-request-gather-2026-11-12.md. Full pipeline compiles;
 synthetic GPU257requests/17stored/240overflow PASS,8Node tests. No fullscene/HDR.
 NEXT full atmosphere gather accounting and HDR, NOT runtime activation.

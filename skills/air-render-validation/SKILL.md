@@ -5,6 +5,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Post tile split OFF: docs/post-tile-stages-gpu-2026-11-12.md. RTX24outputs
+byte-exact over6rectangles incl255pxstereoedge;59freed/noerrors. Raw evidence and
+offline output test tracked. Mixed compile times NOT net startup/FPS acceptance.
+
 Work provenance: ../../docs/relief-work-provenance-2026-11-12.md. Capture old
 positive work AND identity mismatch, not just finalUNKNOWN counters. Stale mode
 omits field dispatches: actual FIELD evaluations0 despite captured old report273
