@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Bounded mip-coverGPU26296terminal0/1.017s:1022validenclosed/14invalid/max6nodes.
+16dispatchpair92.668ms DFS/.197ms cover; notfield/ray/FPS. OFF;15tests pass.
+docs/height-envelope-cover-2026-11-12.md,archive70172B/c589170c retainsfailure.
+Nextwholefieldcoverage/refinementcost; no appactivation. No liveGPUjob.
+
 GPU diagnostic TERMINAL child13688exit0/397.855s; no liveGPUjob.
 Output .air-agents/point-pair-clock-diagnostic-20261112.
 PAIR_CLOCKS1/CLOCK_STATESfailed-controls-v1:3failedstates+heavyhorizoncontrast.
@@ -28,9 +33,8 @@ Passive pair-clock diagnostics added, defaultOFF;21tests+idlehostcontrol pass.
 See docs/frame-clock-correlation-2026-11-12.md; targeteddiagnostic nowliveabove.
 
 Centre-view IO scheduler implemented in shared terrain module/browser host.
-34focused tests+isolatedbrowserbundle pass; no runtime/native/deployment claim.
-See docs/surface-interest-cadence-2026-11-12.md. Separate from liveGPUcandidate.
-Realv4CPU ABBAAB:180->30callbacks,23400->3900fields;smallabsoluteCPUgain,noFPSclaim.
+34tests+bundle+realv4CPU180->30callbacks/23400->3900fields; noFPS/native/deployclaim.
+See docs/surface-interest-cadence-2026-11-12.md.
 Browser permission requested to reuse existing localhost error tab; await reply.
 
 Actor context QA TERMINAL child17628exit1/326.650s. No liveGPUjob.

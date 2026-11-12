@@ -1,0 +1,35 @@
+{
+  "bytes": 70172,
+  "sha256": "c589170c6f68eec281b1679dec8a6a841553d58f64e4b4b34f8aa871dcfc9ffd",
+  "parents": [],
+  "fieldArchiveSha256": "a1f9e06018aaae46fd680b00424cac9ab35e46ea1d11509142bb50a02961f58e",
+  "result": {
+    "covered": 1022,
+    "invalid": 14,
+    "maxNodes": 6,
+    "tighterThanGlobal": 662,
+    "exactCover": 392,
+    "exact": {
+      "queries": 1036,
+      "complete": 559,
+      "fallback": 477,
+      "invalid": 14,
+      "subnormal": 146,
+      "maxVisits": 4096,
+      "packetBytes": 21493312
+    },
+    "repeats": 16,
+    "timing": {
+      "timestampsNs": [
+        "1794456546331918336",
+        "1794456546424586240",
+        "1794456546424586240",
+        "1794456546424782848"
+      ],
+      "exactBatchMs": 92.667904,
+      "coverBatchMs": 0.196608,
+      "zeroDurationIsUnresolved": true
+    },
+    "scope": "Conservative texel covers only; fixed exact-then-cover 16-dispatch batch timestamps, not FPS, P95, field/ray/RHI or runtime acceptance"
+  }
+}

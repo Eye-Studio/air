@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+OFF bounded mip covers: docs/height-envelope-cover-2026-11-12.md. Atmost8node
+reads/z2COVER, not exactqueryz1. RTX1022validenclosed/14invalid/max6reads;
+16dispatchpair92.668ms exactDFS/.197ms cover, NOTFPS. Widerbounds needwholefield
+coverage/refinement/cost gates before integration; immutableAHE1contracts unchanged.
+
 Centre IO hint cadence: docs/surface-interest-cadence-2026-11-12.md. Shared
 surface-interest-sampler.mjs bounds moving-camera residency work to100ms with
 immediate query/body/large-motion/turn/time invalidation. NOT render/physics
