@@ -11,7 +11,12 @@ new published surface/query identity invalidation; no timers/resources to drain.
 Existing query constructor assumes fixed radius/model per scene lifetime;
 mutable-body support is a separate preexisting limitation. Prior realCPU
 evidence below is component evidence, not fresh selected/browser performance.
-Main push accepted; publication still pending normal CI and public-byte checks.
+Main push accepted; deploy43181344789 COMPLETED/SUCCESS (build/push/deploy/public
+verification and normal Telegram deployed card). Independent trusted HTTPS
+verification confirms exact d66916ed8375131d5d23ad575c06f931c34fed38,6bundles and
+4UIassets; builtAt2026-11-12T08:17:24.906Z. app.5dc6f86a7a.js1883920B,
+character.3313d034e6.js1132567B. Delivery CLOSED; do not repoll/redeploy or send
+extra notification tests. Public contents are verified, NOT browserGPU/FPS.
 
 ## Original Component Evidence
 

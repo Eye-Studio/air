@@ -9,11 +9,16 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
-SurfaceIOcadence selectedmain d66916ed8375131d5d23ad575c06f931c34fed38 PUSHED.
+SurfaceIOcadence selectedmain d66916ed8375131d5d23ad575c06f931c34fed38 DELIVERED.
 34selectedtestsPASS/19input95943BbrowserportbundlePASS; reviewIOonly/provider
 invalidation/noresources confirmed. Notstationary3FPS/native/rendercache.
-docs/surface-interest-cadence-2026-11-12.md followup. NEXTpollTHISrevision CI,
-thenexacttrustedpublicbytes; no duplicate push/Telegram. Noownedlocaljob/worker.
+docs/surface-interest-cadence-2026-11-12.md followup. Deploy43181344789SUCCESS;
+independenttrustedpublicexactrevision/6bundles/4UIassetsPASS. DeliveryCLOSED,
+no repoll/redeploy/Telegramtests. Noownedlocaljob/worker.
+LODrecovery:docs/terrain-lod-recovery-2026-11-12.md. Existingbranchb7bc5d827 has
+actualGPUtrace/images, L1grazingnormal10.60775deg>5FAIL;24canonicalexhaustions
+classified/20maskunknown. NEXTgrazingprimaryadmission, notrawsampler replay or
+wholebranchmerge; lighting/physicsremaincanonical. Not96msatmosphere/FPSfix.
 
 Sharedcacheconsumer BUGFIX root59a10b685: firstscene cancellation no longerkills
 livejoinedimmutablejob; allclosed/device retirement stillstopadmission.34root/

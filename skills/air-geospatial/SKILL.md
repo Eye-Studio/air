@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Selected IOcadenceDELIVERED d66916ed8/deploy43181344789SUCCESS; exacttrusted
+publicrevision/6bundles/4UIassets verified. No repeatdeployment/Telegram tests.
+NoFPS/nativeclaim. ExistingLODrecovery: ../../docs/terrain-lod-recovery-2026-11-12.md.
+Branchb7bc5d827 alreadyhasGPUtrace/imagegates; L1grazingnormalFAIL,24canonical
+exhaustionsknown/20maskunknown. Nextgrazingprimaryadmission, notsampler replay;
+pixelLOD neverautomaticallyadmitssecondary/Sun/atmosphere/physics simplification.
+
 OFF coverwholefield: docs/relief-field-cover-2026-11-12.md. Actualscalarrecords
 unchanged/9575fields enclosed,butpositiveintervals1912->1639,273needrefinement.
 Onefield+5scalar dispatch7.274ms;compile58.786s stillFAIL. No netFPS/activation.
