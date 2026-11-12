@@ -9,12 +9,20 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+EmitterfullRHI child22304terminal0/467.317s/session11340closed/noGPUjob.
+docs/local-emitter-rhi-result-2026-11-12.md:12last-frame HDR/RGBA exact; actual
+UBOs equalexcepttick/phase4. CostFAIL BothONwarmmax1.13961>1.05; QAonly/noretry.
+Firstsubmit94.622s stillSLOW; initial2localmodulesabsence. Dominantremaining
+SpecularSolar42.170s/DirectPrepare16.878s. Raw14589325B/29c6a59f includesfailed
+initialpublicationcheck18656exit1. NEXT remainingclosures/warmpeak attribution,
+not unchanged rerun, gateweakening or deployment.
+
 Emitter RHI QA integration:docs/local-emitter-rhi-integration-2026-11-12.md.
 InitialOFF leafcompile/atomicframe+scene/pendinghistory/frozenstereo wired under
 explicit localprecisionQAflag; defaultcanonical hashes unchanged.103focused+
 27presentation checks PASS; isolated302inputESMbundle/defaultassembly PASS.
-No liveworker/GPUjob. NEXT actualintegratedRHI frames/toggles/banks/API+cost,
-not another isolatedkernel. Rootdist/server/tabs untouched; NOTdeployed.
+ActualintegratedRHI outcome nowabove; newGPUhosthooks explicit/provenancetracked.
+Rootdist/server/tabs untouched; NOTdeployed. Broadscene/nativeacceptanceOPEN.
 
 Emitterabsence OFF:docs/local-emitter-absence-2026-11-12.md. DryDirect27complete
 outputs exact;child25748terminal0/106.548s/session25277closed/noGPUjob.

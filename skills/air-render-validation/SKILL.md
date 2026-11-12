@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Emitter RHI result: ../../docs/local-emitter-rhi-result-2026-11-12.md.
+12cohortlast HDR/RGBA exact, rawUBOexcepttick/phase4; BothONwarmmaxcostFAIL.
+Firstsubmit94.622s stillslow (SpecSolar42.170s/DirectPrepare16.878s). OFF/noretry.
+Prepared reflection leaves are not published untilREALframe: initialsetup failed
+the old preframe readiness assertion, nowretained. No hiddenpass/gate relaxation.
+
 Startup priority protocol: docs/startup-priority-protocol-2026-11-12.md.
 Result: docs/startup-priority-result-2026-11-12.md.64realAPIintervals ordered,
 12displayimages exact. >100sDirect/Specularwaits remain; no fast-start/FPSclaim.

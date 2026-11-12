@@ -13,7 +13,8 @@ EngineReliefSourceCapability EngineInitialReliefPublication EngineAerialFieldPol
 EngineIndirectTechniqueDemand EngineHDRPairStats EngineRocketPlume EngineExposureMeter EngineWebGPUDof EngineCameraSolarMetadata
 EngineOpticalCharacterInputs EngineOpticalView EngineOpticalFrameInput EngineWebGPUApertureIntegration
 EngineApertureSamples EngineDofHistory EnginePrimaryGlassDemand EngineProgressiveCore
-EngineTransmissionPreparation EngineTransmissionDemandObserver EngineAtmosphereSkyBoundary`.split(/\s+/));
+EngineTransmissionPreparation EngineTransmissionDemandObserver EngineAtmosphereSkyBoundary
+EngineLocalEmitterAbsence EngineLocalEmitterVariantOwner EngineLocalEmitterFrame`.split(/\s+/));
 
 const prelude = [
   'engine/settings-registry.js', 'engine/character/math.js', 'engine/character/ray-lod.js',
@@ -42,7 +43,8 @@ function object(value, name) {
  * globals supplies Dawn constants and host services to BOTH ESM and IIFE code.
  * sourceRoot is a complete checkout; no missing source falls back to this checkout.
  */
-export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot, extraIifeFiles = [] } = {}) {
+export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot, extraIifeFiles = [], beforeRendererLoad } = {}) {
+  if(beforeRendererLoad!==undefined&&typeof beforeRendererLoad!=='function')throw TypeError('Synchronous beforeRendererLoad hook required');
   object(gpu, 'gpu');
   if (typeof gpu.requestAdapter !== 'function' || typeof gpu.getPreferredCanvasFormat !== 'function') {
     throw TypeError('gpu requires requestAdapter and getPreferredCanvasFormat');
@@ -132,9 +134,16 @@ export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defa
   if (!Array.isArray(extraIifeFiles) || extraIifeFiles.some(file => typeof file !== 'string' || !file.startsWith('shaders/webgpu/')))
     throw TypeError('Extra IIFE files must be explicit shader modules');
   for (const file of extraIifeFiles) iife(file);
-  for (const file of rhiFiles) iife(file);
+  for (const file of rhiFiles) {
+    if(file==='rhi/webgpu.js'&&beforeRendererLoad){
+      const result=beforeRendererLoad(window);
+      if(result&&typeof result.then==='function')throw TypeError('beforeRendererLoad must be synchronous');
+    }
+    iife(file);
+  }
   if (typeof window.EngineWebGPURHI?.createWebGPURHI !== 'function') throw Error('Production WebGPU RHI factory missing');
   const provenance = Object.freeze({ sourceRoot: root,
+    ...(beforeRendererLoad?{qaHooks:Object.freeze({beforeRendererLoad:true})}:{}),
     files: Object.freeze([...records.values()]),
     registration: Object.freeze({ path: manifest.path, generatedSha256: hash(registrationSource),
       statements: Object.freeze(statements) }),

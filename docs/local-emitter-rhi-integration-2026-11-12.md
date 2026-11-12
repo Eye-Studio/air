@@ -66,3 +66,9 @@ restoration, rapid toggles and newly requested reflection/bank transitions. Matc
 complete HDR/display against canonical controls, record pipeline API timeline,
 frame cost and allocation behavior. Do not repeat the already qualified isolated
 Direct kernel as a substitute for this integration gate. Full goal stays ACTIVE.
+
+Subsequent actual GPU outcome: `local-emitter-rhi-result-2026-11-12.md` retains
+12exact cohort-last images/HDR and raw uniforms, but cost qualification FAILS
+Both-ON warm maximum. First submit remains94.622s. No ordinary activation or
+unchanged rerun follows this result; the initial preparation-check failure is
+retained separately from the corrected terminal capture.

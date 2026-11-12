@@ -1,0 +1,388 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 14589325,
+  "sha256": "29c6a59f0f9a5dc51b182a1d20e004574461bf7b2f65f274fa8250d7484232fd",
+  "result": {
+    "states": [
+      {
+        "name": "off",
+        "canonical": {
+          "calls": 84,
+          "medianMs": 10.878976,
+          "p95Ms": 15.925248,
+          "maximumMs": 18.939904
+        },
+        "candidate": {
+          "calls": 84,
+          "medianMs": 10.81344,
+          "p95Ms": 14.876672,
+          "maximumMs": 18.874368
+        },
+        "inclusiveCanonical": {
+          "calls": 120,
+          "medianMs": 10.944512,
+          "p95Ms": 17.03936,
+          "maximumMs": 66.84672
+        },
+        "inclusiveCandidate": {
+          "calls": 120,
+          "medianMs": 10.81344,
+          "p95Ms": 14.876672,
+          "maximumMs": 18.874368
+        },
+        "ratios": {
+          "steadyMedian": 0.9939759036144579,
+          "steadyP95": 0.934156378600823,
+          "inclusiveMedian": 0.9880239520958084,
+          "inclusiveP95": 0.8730769230769231,
+          "warmMaximum": 0.27058823529411763
+        },
+        "sameRoleSpread": {
+          "canonical": 1,
+          "candidate": 1.0060975609756098
+        },
+        "cohorts": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.878976,
+              "p95Ms": 15.925248,
+              "maximumMs": 17.170432
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 11.403264,
+              "p95Ms": 52.953088,
+              "maximumMs": 66.84672
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 12.77952,
+              "p95Ms": 66.84672,
+              "maximumMs": 66.84672
+            }
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.747904,
+              "p95Ms": 14.876672,
+              "maximumMs": 15.72864
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 10.81344,
+              "p95Ms": 14.680064,
+              "maximumMs": 15.72864
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 11.010048,
+              "p95Ms": 14.680064,
+              "maximumMs": 14.680064
+            }
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.747904,
+              "p95Ms": 15.72864,
+              "maximumMs": 18.153472
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 10.747904,
+              "p95Ms": 15.72864,
+              "maximumMs": 18.153472
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 10.747904,
+              "p95Ms": 18.087936,
+              "maximumMs": 18.087936
+            }
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.878976,
+              "p95Ms": 13.828096,
+              "maximumMs": 16.05632
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 10.878976,
+              "p95Ms": 13.828096,
+              "maximumMs": 18.35008
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 10.944512,
+              "p95Ms": 18.35008,
+              "maximumMs": 18.35008
+            }
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.878976,
+              "p95Ms": 17.03936,
+              "maximumMs": 18.939904
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 10.878976,
+              "p95Ms": 12.845056,
+              "maximumMs": 18.939904
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 10.878976,
+              "p95Ms": 11.862016,
+              "maximumMs": 11.862016
+            }
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 10.81344,
+              "p95Ms": 14.155776,
+              "maximumMs": 18.874368
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 10.81344,
+              "p95Ms": 14.155776,
+              "maximumMs": 18.874368
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 10.81344,
+              "p95Ms": 16.05632,
+              "maximumMs": 16.05632
+            }
+          }
+        ],
+        "accepted": true,
+        "failedGates": []
+      },
+      {
+        "name": "both-on",
+        "canonical": {
+          "calls": 84,
+          "medianMs": 14.811136,
+          "p95Ms": 19.267584,
+          "maximumMs": 21.823488
+        },
+        "candidate": {
+          "calls": 84,
+          "medianMs": 14.548992,
+          "p95Ms": 19.922944,
+          "maximumMs": 23.789568
+        },
+        "inclusiveCanonical": {
+          "calls": 120,
+          "medianMs": 14.811136,
+          "p95Ms": 19.267584,
+          "maximumMs": 21.823488
+        },
+        "inclusiveCandidate": {
+          "calls": 120,
+          "medianMs": 14.548992,
+          "p95Ms": 19.791872,
+          "maximumMs": 23.789568
+        },
+        "ratios": {
+          "steadyMedian": 0.9823008849557523,
+          "steadyP95": 1.034013605442177,
+          "inclusiveMedian": 0.9823008849557523,
+          "inclusiveP95": 1.0272108843537415,
+          "warmMaximum": 1.1396103896103897
+        },
+        "sameRoleSpread": {
+          "canonical": 1.0225225225225225,
+          "candidate": 1.004524886877828
+        },
+        "cohorts": [
+          {
+            "index": 0,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.680064,
+              "p95Ms": 18.67776,
+              "maximumMs": 20.64384
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.680064,
+              "p95Ms": 18.481152,
+              "maximumMs": 20.64384
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.7456,
+              "p95Ms": 18.481152,
+              "maximumMs": 18.481152
+            }
+          },
+          {
+            "index": 1,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.548992,
+              "p95Ms": 20.250624,
+              "maximumMs": 23.789568
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.548992,
+              "p95Ms": 19.33312,
+              "maximumMs": 23.789568
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.483456,
+              "p95Ms": 19.33312,
+              "maximumMs": 19.33312
+            }
+          },
+          {
+            "index": 2,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.483456,
+              "p95Ms": 19.33312,
+              "maximumMs": 22.9376
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.483456,
+              "p95Ms": 19.33312,
+              "maximumMs": 22.9376
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.483456,
+              "p95Ms": 19.791872,
+              "maximumMs": 19.791872
+            }
+          },
+          {
+            "index": 3,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.876672,
+              "p95Ms": 19.922944,
+              "maximumMs": 21.823488
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.876672,
+              "p95Ms": 19.922944,
+              "maximumMs": 21.823488
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.876672,
+              "p95Ms": 20.185088,
+              "maximumMs": 20.185088
+            }
+          },
+          {
+            "index": 4,
+            "role": "canonical",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.548992,
+              "p95Ms": 18.0224,
+              "maximumMs": 19.922944
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.811136,
+              "p95Ms": 18.0224,
+              "maximumMs": 19.922944
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.811136,
+              "p95Ms": 19.922944,
+              "maximumMs": 19.922944
+            }
+          },
+          {
+            "index": 5,
+            "role": "candidate",
+            "steady": {
+              "calls": 28,
+              "medianMs": 14.483456,
+              "p95Ms": 19.922944,
+              "maximumMs": 20.185088
+            },
+            "inclusive": {
+              "calls": 40,
+              "medianMs": 14.548992,
+              "p95Ms": 19.922944,
+              "maximumMs": 23.003136
+            },
+            "warm": {
+              "calls": 12,
+              "medianMs": 14.548992,
+              "p95Ms": 23.003136,
+              "maximumMs": 23.003136
+            }
+          }
+        ],
+        "accepted": false,
+        "failedGates": [
+          {
+            "gate": "warmMaximum",
+            "ratio": 1.1396103896103897,
+            "limit": 1.05
+          }
+        ]
+      }
+    ],
+    "accepted": false,
+    "qualityExact": true,
+    "combinedLightWitness": true,
+    "firstSubmittedMs": 94621.8057,
+    "firstCompletedMs": 94793.8279,
+    "initialAbsenceModules": 2,
+    "defaultActivated": false,
+    "scope": "Only cohort-last-frame RGBA/HDR quality and same-RHI ABBAAB cost; combined light witness, not independent emitters. No all-frame output, cold-cache, browser FPS or deployment acceptance"
+  },
+  "failedPreparation": {
+    "owner": {
+      "pid": 18656,
+      "code": 1,
+      "signal": null,
+      "deadlineExpired": false,
+      "killError": null,
+      "elapsedMs": 136944.4801,
+      "passed": false
+    },
+    "reason": "Compiled-versus-published reflection readiness checked before a real frame"
+  },
+  "promotion": {
+    "approved": false,
+    "reason": "Cost gates failed; no ordinary/native/browser/startup acceptance"
+  }
+}

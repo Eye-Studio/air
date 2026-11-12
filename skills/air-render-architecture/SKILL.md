@@ -21,6 +21,9 @@ remain OPEN. rhi/local-emitter-variant-owner.mjs is unit-tested, with no ordinar
 activation. QA-only RHI wiring now exists:
 ../../docs/local-emitter-rhi-integration-2026-11-12.md.103focused/27presenter
 checks, defaultfingerprints unchanged; actualintegratedGPU gate stillOPEN.
+ActualGPU follow-up: ../../docs/local-emitter-rhi-result-2026-11-12.md.
+12cohortlast images/HDR exact, but BothONwarmmax costFAIL; firstsubmit94.622s.
+Remaining SpecularSolar42.170s/DirectPrepare16.878s, no unchangedretry/deploy.
 Frozen per-realframe pipelines/effectivepacket; skip pending beforeencoder and
 historycommit. Avoid compilePass/owner.prepare recursion and canonical-firstboot.
 
