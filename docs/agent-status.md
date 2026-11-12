@@ -9,6 +9,12 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+SurfaceIOcadence selectedmain d66916ed8375131d5d23ad575c06f931c34fed38 PUSHED.
+34selectedtestsPASS/19input95943BbrowserportbundlePASS; reviewIOonly/provider
+invalidation/noresources confirmed. Notstationary3FPS/native/rendercache.
+docs/surface-interest-cadence-2026-11-12.md followup. NEXTpollTHISrevision CI,
+thenexacttrustedpublicbytes; no duplicate push/Telegram. Noownedlocaljob/worker.
+
 Sharedcacheconsumer BUGFIX root59a10b685: firstscene cancellation no longerkills
 livejoinedimmutablejob; allclosed/device retirement stillstopadmission.34root/
 22selectedtests+assemblyPASS. Selectedmain16539b1256d668a8a4adf919c07fe95dac7a4605

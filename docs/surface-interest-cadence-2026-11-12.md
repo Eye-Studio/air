@@ -1,5 +1,20 @@
 # Bounded centre-view residency hints
 
+## Selected Release Follow-Up
+
+Selected clean-main d66916ed8375131d5d23ad575c06f931c34fed38 now includes only
+this shared sampler, browser adapter/app wiring, focused tests and knowledge.
+No unrelated terrain construction, shader/source or native/mobile changes.
+34selected tests PASS, isolated browser port bundle19inputs/95943B PASS with
+sampler inclusion. Independent review confirms downstream IO-only use and
+new published surface/query identity invalidation; no timers/resources to drain.
+Existing query constructor assumes fixed radius/model per scene lifetime;
+mutable-body support is a separate preexisting limitation. Prior realCPU
+evidence below is component evidence, not fresh selected/browser performance.
+Main push accepted; publication still pending normal CI and public-byte checks.
+
+## Original Component Evidence
+
 The ordinary browser host previously called surfaceViewInterest every frame
 while camera terrain or imagery residency was enabled. Its relief callback can
 perform up to256 CPU field samples per distinct moving-camera ray. Exact-ray
