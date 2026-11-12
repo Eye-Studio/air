@@ -9,6 +9,11 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+Paired enclosure21240terminal0/54.320s:12x2461rows exact,5/6pairs faster,
+one+3.57%; original1.77..2.36ms/compact1.57..1.90ms. OFF/notFPS.
+docs/interval-enclose-paired-2026-11-12.md;281065B/d52f6bbc/3negativecontroltests.
+No liveGPUjob. Next canonical graph/renderer bridge, NOTanotherunchangedprobe.
+
 Compact enclosure child22652terminal0/33.396s, all5x2461rows byte-exact.
 GPU1.57..2.16ms; compile31.876s, NOTpaired/FPS/startup acceptance. OFF.
 docs/interval-enclose-cost-2026-11-12.md; raw204852B/93f35882;7tests pass.

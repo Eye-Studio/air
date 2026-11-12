@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Paired enclosure follow-up: docs/interval-enclose-paired-2026-11-12.md.
+Same-device6AB/BA pairs,12exactcaptures;5faster/one+3.57%. OFF/notFPS.
+Prior8..17ms sequential difference NOTfully attributable to simplification.
+No unchanged rerun; intervalcore still outside ordinary renderer graph.
+
 OFF interval simplification: docs/interval-enclose-cost-2026-11-12.md.
 Syntactic callsite counts are NOT compiler IR. Actual5x2461results unchanged,
 1.57..2.16ms/31.876s preparation in sequential run, NOTpaired gain/FPS.

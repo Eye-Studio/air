@@ -15,8 +15,8 @@ const reference = evidence => evidence.blob(evidence.archive.cases.field.files['
 const report = JSON.parse(files['probe/report.json']), owner = JSON.parse(files['owner.json']);
 assert.equal(owner.passed, true); assert.equal(owner.code, 0); assert.equal(owner.deadlineExpired, false);
 assert.equal(report.passed, true); assert.equal(report.resourcesDestroyed, 13); assert.deepEqual(report.errors, []);
-assert.equal(report.samples.length, 5);
-for (let i = 0; i < 5; i++) {
+assert.equal(report.samples.length, report.paired === true ? 12 : 5);
+for (let i = 0; i < report.samples.length; i++) {
   assert.deepEqual(checkCoverRefinement(files[`probe/coarse-${i}.bin`], files[`probe/merged-${i}.bin`], reference(cover), reference(exact)), report.samples[i].checked);
   const raw = files[`probe/timestamps-${i}.bin`]; assert.equal(raw.length, 160);
   const t = Array.from({length: 20}, (_, n) => raw.readBigUInt64LE(n * 8));

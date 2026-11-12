@@ -51,13 +51,17 @@ async function run(dawn, out) {
   const canonical = source('budget-candidate-atmosphere.wgsl').toString(), selector = await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8');
   const families = {cover: reliefSplitSources(canonical, selector, {envelopeCover: true}), exact: reliefSplitSources(canonical, selector, {refineCover: true})};
   const compactEnclose = process.env.AIR_RELIEF_COMPACT_ENCLOSE === '1';
+  const paired = process.env.AIR_RELIEF_COMPACT_PAIR === '1';
+  assert.ok(!paired || compactEnclose, 'Paired comparison requires compact candidate');
+  const baseline = paired ? {baselineCover: {...families.cover}, baselineExact: {...families.exact}} : {};
   if (compactEnclose) for (const stages of Object.values(families)) for (const key of Object.keys(stages)) stages[key] = compactIntervalEnclose(stages[key]);
+  Object.assign(families, baseline);
   const selected = fixture.rows.findIndex((_, i) => needsRefinement(coarseReference, i * 240) && coarseReference.readUInt32LE(i * 240 + 64) > 0);
   const skipped = fixture.rows.findIndex((_, i) => !needsRefinement(coarseReference, i * 240));
   assert.ok(selected >= 0 && skipped >= 0 && selected !== skipped);
   const poisonCode = `@group(0) @binding(0) var<storage,read_write> work:array<u32>;
 @compute @workgroup_size(1) fn poison(){work[${selected * 24}u]=bitcast<u32>(777.0);work[${selected * 24 + 1}u]=bitcast<u32>(888.0);work[${skipped * 24}u]=bitcast<u32>(777.0);work[${skipped * 24 + 1}u]=bitcast<u32>(888.0);}`;
-  const report = {passed: false, compactEnclose, errors: [], pipelines: {}, samples: [], resourcesDestroyed: 0,
+  const report = {passed: false, compactEnclose, paired, errors: [], pipelines: {}, samples: [], resourcesDestroyed: 0,
     inputs: {field: sha(field), uniform: sha(uniform), cases: sha(fixture.input), hierarchy: sha(fixture.packet), coarseReference: sha(coarseReference), exactReference: sha(reference)},
     scope: 'OFF cover/exact field component; ten ordered passes plus immutable GPU snapshot copy. No continuous-ray, canonical-graph, RHI, FPS or startup acceptance.'};
   for (const [family, stages] of Object.entries(families)) for (const [key, code] of Object.entries(stages)) await save(family + '-' + key + '.wgsl', code);
@@ -98,7 +102,7 @@ async function run(dawn, out) {
       const g0 = group(b0, [[0, u], [18, f]]), groups = roles.map(role => group(b1, [[0, h], [1, cases], [2, work], [3, role], [4, snapshot]]));
       const poisonGroup = group(poisonPipeline.getBindGroupLayout(0), [[0, work]]), stages = [['radial', 0], ['point', 0], ['parent', 0], ['point', 1], ['compose', 0]];
       const mapped = async buffer => {await buffer.mapAsync(GPUMapMode.READ); try {return Buffer.from(buffer.getMappedRange().slice(0));} finally {buffer.unmap();}};
-      async function dispatch(poison = false) {
+      async function dispatch(poison = false, baselineMode = false) {
         const encoder = device.createCommandEncoder(); let index = 0;
         for (const family of ['cover', 'exact']) {
           if (family === 'exact') {
@@ -107,7 +111,8 @@ async function run(dawn, out) {
           }
           for (const [key, role] of stages) {
             const pass = encoder.beginComputePass(poison ? {} : {timestampWrites: {querySet: queries, beginningOfPassWriteIndex: index * 2, endOfPassWriteIndex: index * 2 + 1}});
-            pass.setPipeline(pipelines[family + '-' + key]); pass.setBindGroup(0, g0); pass.setBindGroup(1, groups[role]); pass.dispatchWorkgroups(Math.ceil(fixture.rows.length / 64)); pass.end(); index++;
+            const pipelineFamily = baselineMode ? family === 'cover' ? 'baselineCover' : 'baselineExact' : family;
+            pass.setPipeline(pipelines[pipelineFamily + '-' + key]); pass.setBindGroup(0, g0); pass.setBindGroup(1, groups[role]); pass.dispatchWorkgroups(Math.ceil(fixture.rows.length / 64)); pass.end(); index++;
           }
         }
         encoder.copyBufferToBuffer(snapshot, 0, readbacks[0], 0, size); encoder.copyBufferToBuffer(work, 0, readbacks[1], 0, size);
@@ -117,10 +122,12 @@ async function run(dawn, out) {
         return {coarse, merged, timestamps: poison ? null : await mapped(timingRead)};
       }
       let previousEnd = 0n;
-      for (let batch = 0; batch < 5; batch++) {
-        const output = await dispatch(); await save('coarse-' + batch + '.bin', output.coarse); await save('merged-' + batch + '.bin', output.merged); await save('timestamps-' + batch + '.bin', output.timestamps);
+      const order = paired ? Array.from({length: 6}, (_, pair) => pair % 2 === 0 ? [true, false] : [false, true]).flat() : Array(5).fill(false);
+      for (let batch = 0; batch < order.length; batch++) {
+        const baselineMode = order[batch];
+        const output = await dispatch(false, baselineMode); await save('coarse-' + batch + '.bin', output.coarse); await save('merged-' + batch + '.bin', output.merged); await save('timestamps-' + batch + '.bin', output.timestamps);
         const t = Array.from({length: 20}, (_, i) => output.timestamps.readBigUInt64LE(i * 8)); assert.ok(t[0] > previousEnd); for (let i = 1; i < t.length; i++) assert.ok(t[i] >= t[i - 1]); previousEnd = t[19];
-        report.samples.push({batch, checked: checkCoverRefinement(output.coarse, output.merged, coarseReference, reference), gpuMs: {cover: decodeReliefSplitTimestamps(output.timestamps.subarray(0, 80)), exact: decodeReliefSplitTimestamps(output.timestamps.subarray(80)), snapshotGap: Number(t[10] - t[9]) / 1e6, total: Number(t[19] - t[0]) / 1e6}});
+        report.samples.push({batch, ...(paired ? {baselineMode, pair: Math.floor(batch / 2)} : {}), checked: checkCoverRefinement(output.coarse, output.merged, coarseReference, reference), gpuMs: {cover: decodeReliefSplitTimestamps(output.timestamps.subarray(0, 80)), exact: decodeReliefSplitTimestamps(output.timestamps.subarray(80)), snapshotGap: Number(t[10] - t[9]) / 1e6, total: Number(t[19] - t[0]) / 1e6}});
       }
       const control = await dispatch(true); await save('poisoned-merged.bin', control.merged); await save('poisoned-coarse.bin', control.coarse);
       assert.ok(control.merged.subarray(selected * 96, selected * 96 + 80).equals(reference.subarray(selected * 240, selected * 240 + 80)));
