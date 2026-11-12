@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+LODaltitude reference followup: ../../docs/lod-transversality-2026-11-12.md.
+lod-altitude-reference-motion +lod-packed-altitude-motion share existingF32
+admission/envelopes. Exactrealrational identity is4Daffinenorm evennonunitup.
+22CPUtestsPASS/source-shapepin. Differentiate smoothreference ONLY; roundedGPU
+discrepancy needs separateVALUEerror, notF32derivative. No runtime/GPU/normalgate.
+
 ConditionalLODgeometry: ../../docs/lod-transversality-2026-11-12.md.
 engine/terrain/lod-transversality.mjs computes outwardF64 E/(A-LB) onlywith
 wholebracket fixedradialsign/absolute speed/slope bounds.3tests/reviewPASS;

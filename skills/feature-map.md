@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+LODaltitude reference OFF: `engine/terrain/lod-altitude-reference-motion.mjs`,
+`lod-packed-altitude-motion.mjs`;4Daffine reference of exactrealrational graph,
+sameuploadedF32 admission, independentroundedVALUEenvelope.22CPUtestsPASS;
+`docs/lod-transversality-2026-11-12.md`. No actualsourceerror/root/normal/GPUgate.
+
 LODgrazing preparation OFF: `engine/terrain/lod-transversality.mjs` and
 `lod-ray-motion-bounds.mjs`; conditionalE/(A-LB), wholeaffinerayinterval geometry.
 16CPUtests/reviewPASS; canonicalrationalaltitude/terrain/sourceownership/root/

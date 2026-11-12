@@ -61,3 +61,44 @@ ownership, root containment/first hit or normals. No actual terrain-packet
 admission has been established. Next reconcile that canonical source graph
 before wiring the primary LOD experiment; do not enable LOD using this helper
 alone or run unchanged historical image tests.
+
+## Rational Reference And Packed-Input Follow-Up
+
+Do NOT differentiate the discontinuous rounded F32 function. The smooth exact
+real reference of the existing rational expression can be differentiated, while
+all F32 discrepancies remain in an independent value-error envelope.
+
+For fixed R,H,up,camera and rel(t)=ro-camera+rd*t, let v=dot(rel,up),
+q=rel-up*v, and s=sqrt((R+H+v)^2+dot(q,q)). The numerator is exactly s^2-R^2,
+so rational altitude=s-R for positive R. No unit-up/orthogonality assumption is
+needed. P=[R+H+v,q.x,q.y,q.z] is affine in t; derivative=dot4(P,P')/length(P).
+
+`lod-altitude-reference-motion.mjs` encloses that derivative with the EXISTING
+interval core and requires positive norm/fixed sign. `lod-packed-altitude-motion.mjs`
+uses the existing canonical radial-altitude envelope's uploaded-F32 input/domain
+admission and the same normalization interval to construct fixed-up bounds.
+It retains the rounded altitude VALUE envelope separately. Subtracting envelope
+centres is not a source error estimate. A whole-bracket value-error bound is
+still needed, as are composed terrain slope/error and source generation ownership.
+
+22combined tests PASS:9interval,4raymotion,3transversality,3reference and3packed.
+Includes exact source-shape pin for current globalReliefRadialAltitude, nonunit
+up/outward/inward reference derivatives at101points, positive-radius rational
+identity at36hostcases, invalid/non-uploadedF32/singular/zero-sign domains.
+Host identity tolerance covers host F64 rounding only, NOT F32 shader equivalence.
+Reference algebra independently reviewed. No normal/root/GPU/runtime/image/FPS
+admission, no shader edits, build, browser action or deployment.
+
+This replaces the earlier instruction to derive a smooth derivative directly
+from a rounded altitude evaluation: derivative belongs to the smooth reference;
+rounding and source construction belong to VALUE error. Next obtain the latter
+without confusing segment variation with numerical error, then connect terrain
+and normal/hit-domain certificates. Never wire runtime based on derivative alone.
+
+Final review prompted explicit altitudeDerivative/altitudeDerivativeSign/
+altitudeAbsDerivativeMin output names. They are NOT physical radial speed:
+nonunit-up4Dembedding is not an isometry, so never derive physical tangent speed
+as sqrt(raySpeedSquared-altitudeDerivativeSquared). The separate Euclidean
+ray-motion helper retains that physical meaning; any future composition must
+keep the two contracts distinct. Uncertainty-box/all-GPU coverage is not inferred
+from the sampled reference tests.

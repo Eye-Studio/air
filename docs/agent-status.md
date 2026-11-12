@@ -9,6 +9,13 @@ Do not repeat passed experiments or read the chronology without a specific gap.
 
 ## Live Work
 
+LODaltitude reference bridge:docs/lod-transversality-2026-11-12.md latestfollowup.
+Exactrealrationalaltitude=sqrt((R+H+v)^2+|q|²)-R evennonunitup; 4Daffine norm
+derivativebound+existingpackedF32 admission/valueenvelope wired CPUonly.
+22combinedtestsPASS/sourceWGSLshape pinned; noGPU/runtime/normal/FPSadmission.
+DO NOTdifferentiate roundedF32steps: smoothreference derivative +separateVALUE
+error required. NEXTwholebracket valueerror thencomposedterrain/normal/rootgates.
+
 LODconditionalgeometry primitive added:docs/lod-transversality-2026-11-12.md.
 Wholebracket A-LB>0 gives outwardF64 E/(A-LB); explicitradialsign, budget/grazing
 fallback. Newaffineraybounds useexistingintervalcore:16combinedtestsPASS,
