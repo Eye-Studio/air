@@ -38,12 +38,22 @@ export async function run([origin, output]) {
   const body0 = { ...scene.body, center: { x: 0, y: 0, z: 0 } };
   const frame0 = scene.world.geographicFrame({ lat: geo.lat, lon: geo.lon, height: patch.descriptor.anchorHeight }, body0);
   const residuals = [];
+  const fieldPoints = [], fieldRoles = [];
   for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) {
     const x = -119 + i * 32, z = -117 + j * 32, y = patch.sampleMeshHeight(x, z), point = {};
     for (const key of ['x', 'y', 'z']) point[key] = frame0.origin[key] + x * frame0.east[key] + y * frame0.up[key] - z * frame0.north[key];
     const location = scene.world.worldToGeodetic(point, body0);
     const sourceHeight = scene.payload.relief.sampleHeight(location.lat, location.lon);
     residuals.push({ x, z, meshRadialHeight: location.height, sourceHeight, residual: location.height - sourceHeight });
+    for (const offset of [-.1, 0, .1]) {
+      const localScene = ['x', 'y', 'z'].map((key, k) => Math.fround(
+        patch.frame.origin[key] - scene.metadata.origin[k] + x * patch.frame.east[key]
+        + (y + offset) * patch.frame.up[key] - z * patch.frame.north[key]));
+      const worldPoint = xyz(localScene.map((v, k) => v + scene.metadata.origin[k]));
+      const roundedGeo = scene.world.worldToGeodetic(worldPoint, scene.body);
+      const expected = roundedGeo.height - scene.payload.relief.sampleHeight(roundedGeo.lat, roundedGeo.lon);
+      fieldPoints.push(...localScene, Math.fround(expected)); fieldRoles.push({ x, z, offset, expected });
+    }
   }
   const save = (name, value) => writeFile(join(output, name), value, { flag: 'wx' });
   for (const key of ['positions', 'normals', 'uvs', 'indices']) {
@@ -51,6 +61,27 @@ export async function run([origin, output]) {
   }
   await save('geometry.bin', Buffer.from(prepared.packet.data.buffer));
   await save('normals-packet.bin', Buffer.from(prepared.packet.normals.buffer));
+  await save('field-points.bin', Buffer.from(Float32Array.from(fieldPoints).buffer));
+  await save('field-roles.json', JSON.stringify(fieldRoles));
+  await save('source-frame.bin', Buffer.from(fixture.frame.buffer, fixture.frame.byteOffset, fixture.frame.byteLength));
+  await save('relief-packet.bin', Buffer.from(scene.relief.buffer, scene.relief.byteOffset, scene.relief.byteLength));
+  let fieldShader = fixture.program.selector.selectStageModuleSource(fixture.program.canonical + `
+@group(1) @binding(30) var<storage,read> qaMeshFieldPoints:array<vec4f>;
+@group(1) @binding(31) var<storage,read_write> qaMeshFieldResults:array<vec4f>;
+@compute @workgroup_size(64) fn qaMeshFieldMain(@builtin(global_invocation_id) gid:vec3u) {
+ if(gid.x>=arrayLength(&qaMeshFieldPoints)){return;}
+ let p=qaMeshFieldPoints[gid.x];
+ qaMeshFieldResults[gid.x]=vec4f(globalReliefField(p.xyz),p.w,1.0,0.0);
+}`, 'qaMeshFieldMain');
+  const declaration = /@group\((\d+)\)\s*@binding\((\d+)\)\s*var(?:<[^>]+>)?\s+(\w+)\s*:[^;]+;/g;
+  for (const match of [...fieldShader.matchAll(declaration)]) {
+    const [, group, binding, name] = match;
+    if (group === '0' && ['0', '18'].includes(binding) || name.startsWith('qaMeshField')) continue;
+    const rest = fieldShader.replace(match[0], '');
+    assert.ok(!new RegExp(`\\b${name}\\b`).test(rest), `Unexpected field resource ${name}`);
+    fieldShader = rest;
+  }
+  await save('field.wgsl', fieldShader);
   const sourceBytes = Buffer.from(scene.relief.buffer, scene.relief.byteOffset, scene.relief.byteLength);
   const report = { sourceVersion: scene.relief[0], sourceBytes: sourceBytes.length,
     sourceSHA256: createHash('sha256').update(sourceBytes).digest('hex'), geographic: { lat: geo.lat, lon: geo.lon },

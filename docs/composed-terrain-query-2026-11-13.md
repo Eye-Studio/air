@@ -42,3 +42,32 @@ CPU residual report as a separately authenticated supplemental artifact. The
 index pins the original GPU capture files; archive hash authenticates additions.
 The evidence test rebuilds the packet and replays statuses/canaries. No native,
 physics, full-frame image, ordinary scene/FPS or production acceptance yet.
+
+## Original GPU field comparison
+
+The builder now additionally saves the post-residency512byte frame, exact
+12886552byte v4 packet, selected original globalReliefField closure and192probes.
+Each of64off-grid CPU triangle samples has offsets-.1/0/+.1m along patch up.
+Coordinates are translated patch-origin to scene-origin in F64 BEFORE casting
+to F32. CPU references reconstruct the uploaded point and evaluate geodetic
+altitude minus composed CPU height. This is not the same arithmetic graph as
+GPU camera-anchored altitude/packed-frame sampling; differences include both
+graphs and packing, not mesh approximation alone. Reconstructing a large world
+point in CPU F64 also has its own finite precision limitation.
+
+tools/composed-mesh-field-gpu.mjs actually compiles/executes the selected original
+field, with no actor/parent candidate transform. Final command terminal0/830ms,
+device errors empty. Max GPU-minus-CPU difference0.00007071350268m; maximum
+absolute GPU field at the64zero-offset mesh probes0.005828857421875m. All64below
+and64above controls have expected signs. These points come from CPU local
+triangle interpolation then scene-F32 conversion, not an independent raster
+pixel or GPU BVH hit reconstruction. No universal or first-root equivalence.
+Initial runner assumed the historical496byte frame; current512byte input was
+admitted explicitly before the actual dispatch. No uniforms were truncated.
+
+Archive docs/evidence/composed-mesh-field-20261113/gpu.zip:11138825B,
+SHA256e4da5c4af76386de73f512104eaa281bcd3fe24652ab83fd6287568ef0afd69d.
+Actual frame/points/shader/output and exact bound field buffer are retained;
+not the old inferred20.6MB capacity. Test authenticates packet/archive, checks
+current canonical globalReliefField body, all witnesses/signs/canaries and
+recomputes observed maxima. replacementAccepted=false remains explicit.

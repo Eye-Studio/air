@@ -129,7 +129,10 @@ No unchanged rerun. Next actual composed terrain bridge:
 composed-terrain-query-2026-11-13.md. RealRocketv4 SHA77496b44...,8192triangles,
 64hit/2miss/1invalid GPU, terminal0/704ms. CPU64point maxmesh/source residual
 5.83mm NOT uniform/GPU-field bound. Source/build5.43s includesIO. No replacement
-authority/ordinary integration/FPS acceptance. All owned GPU commands terminal.
+authority/ordinary integration/FPS acceptance. OriginalGPUv4 field192probes now
+executed terminal0/830ms, maxCPU/GPU0.071mm, meshfield5.829mm,64below/64above
+signs pass; actual512Bframe/12.886MBbinding archived11.14MB. Sampled only,
+replacementAccepted=false. All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

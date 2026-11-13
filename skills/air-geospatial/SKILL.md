@@ -9,6 +9,9 @@ Actual composed-v4 triangle bridge:
 not coarse-only Alps data, feeds existing height-grid/rebased query.8192triangles,
 actual67GPU rays pass.64point mesh/source residual max5.83mm is sampled only,
 not whole-domain/GPU-field equivalence or source resolution. No scalar suppression.
+Actual original GPUv4 field now checked192mesh-derived probes: maxCPU/GPU
+0.071mm, meshfield5.829mm,64below/64above signs pass. Scene-vs-patch origin
+translation is explicit beforeF32cast. Sampled agreement only; replacement=false.
 
 Actual base DEM triangle fixture:
 ../../docs/geographic-mesh-query-2026-11-13.md. Existing height-grid triangles
