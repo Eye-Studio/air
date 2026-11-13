@@ -3,6 +3,20 @@
   const FLOATS_PER_SHADOW_CAPSULE = 8;
   const SHADOW_BVH_FLOAT_CAPACITY = (16 * 1024 * 1024) / Float32Array.BYTES_PER_ELEMENT;
 
+  function equalContentBytes(a, b) {
+    // Compare raw words, not floats: NaN payloads and signed zero are content.
+    let i = 0;
+    if ((a.byteOffset & 3) === 0 && (b.byteOffset & 3) === 0) {
+      const count = a.length >>> 2;
+      const aw = new Uint32Array(a.buffer, a.byteOffset, count);
+      const bw = new Uint32Array(b.buffer, b.byteOffset, count);
+      for (let word = 0; word < count; word++) if (aw[word] !== bw[word]) return false;
+      i = count * 4;
+    }
+    for (; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+
   function getRayLodConfig() {
     return window.EngineCharacterRayLod || { MAX_TRIS: 4096, FLOATS_PER_TRI: 16 };
   }
@@ -39,7 +53,7 @@
         throw TypeError('Private scene content tracking requires non-shared packed bytes');
       const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength), previous = contentCopies.get(key);
       const same = previous && previous.buffer === buffer && previous.offset === offset
-        && previous.bytes.length === bytes.length && previous.bytes.every((v, i) => v === bytes[i]);
+        && previous.bytes.length === bytes.length && equalContentBytes(previous.bytes, bytes);
       let copy;
       if (!same) {
         invalidateContent();

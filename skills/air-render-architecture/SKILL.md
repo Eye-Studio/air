@@ -4,6 +4,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Opt-in scene-buffer content identity: ../../docs/scene-content-identity-2026-11-14.md.
+CPU comparison cost: ../../docs/scene-content-cost-2026-11-14.md. Exact word
+comparison replaces per-byte callbacks; 100k-triangle no-op-queue median falls
+69.70 to 2.33ms. Not real upload/FPS evidence; default remains OFF.
 Private exact packed-byte copies keep unchanged uploads stable; changed/throwing
 writes and terrain/relief swaps invalidate before reuse. GPUplans or escaped
 refit output refuse identity.16tests+scopedreview. Not a complete history key:
