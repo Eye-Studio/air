@@ -100,12 +100,15 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
+  assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
+  const terrainRayPlane=process.env.AIR_TERRAIN_RAY_PLANE==='1';
+  assert.ok(!terrainRayPlane||terrainPrimary,'Ray-plane requires resident primary mesh');
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_AUTHORITY===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_AUTHORITY),'Strict terrain authority flag');
   const terrainAuthority=process.env.AIR_TERRAIN_PRIMARY_AUTHORITY==='1';
   assert.ok(!terrainAuthority||terrainPrimary,'Terrain authority requires resident primary mesh');
   if(terrainPrimary){
     for(const[key,value]of Object.entries(process.env))
-      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_TERRAIN_PRIMARY_AUTHORITY','AIR_PIPELINE_TIMING'].includes(key),
+      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_TERRAIN_PRIMARY_AUTHORITY','AIR_TERRAIN_RAY_PLANE','AIR_PIPELINE_TIMING'].includes(key),
         'Terrain primary witness excludes other experiments: '+key);
     const selected=await readFile(join(sourceRoot,'rhi/webgpu.js'),'utf8');
     assert.ok(selected.includes('uploadPrimaryMesh(')&&selected.includes('primarySurfaces = []'),
@@ -727,6 +730,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
         primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        primaryPlanetRayPlaneDepth:terrainRayPlane,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};

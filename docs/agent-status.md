@@ -24,7 +24,14 @@ host validates camera-relative frame and packs viewport on private copy. Actual
 owned six-view GPU outputs equal proxy bytes. Ordinary RHI still does not enable
 it. See primary-ray-plane-depth document for owned archive and source paths.
 
-All owned GPU/exec processes terminal. Last coverage command exit1 intentionally:
+All owned GPU/Git handles terminal. Full Rocket owned-ray-plane owner4856exit0/
+156619.9ms,28frames GPUmedian8.126464ms,p958.781824ms. Final image inspected.
+docs/primary-ray-plane-depth-2026-11-13.md links full archive. System CA resolves
+Node trust without TLS bypass. Independent Codex read-only review no ABI defect.
+RHI opt-in primaryPlanetRayPlaneDepth remains false by default; runner explicitly
+AIR_TERRAIN_RAY_PLANE=1 requires resident primary. No ordinary FPS acceptance.
+Remote branch successfully pushed throughd0a529aad; no pending push process.
+Prior coverage command exit1 intentionally:
 executionPassed=true,coverageAccepted=true,depthAccepted=false. No live worker.
 Actual planetary primary fix: docs/terrain-primary-coverage-2026-11-13.md.
 Four real base-patch views65x65: top4225,edge2275,outside0,below4225 match CPU

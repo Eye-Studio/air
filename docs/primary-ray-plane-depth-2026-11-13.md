@@ -52,6 +52,18 @@ Reproduce with the absolute Dawn entry/output arguments to
 
 ## Limits And Next Gate
 
+Full owned Rocket RHI follow-up completed: owner4856 exit0,156619.9ms,
+28steady frames median8.126464ms,p958.781824ms. Final rigid-on image inspected;
+no obvious new patch boundary. Archive
+`docs/evidence/rocket-owned-ray-plane-20261113/gpu.zip` retains executed source,
+inputs, images and timings. Independent Codex read-only review found no concrete
+ABI/viewport defect; rounded derivative planes are still not certified bounds.
+RHI exposes `primaryPlanetRayPlaneDepth:false` by default; explicit runner flag
+`AIR_TERRAIN_RAY_PLANE=1` requires `AIR_TERRAIN_PRIMARY_RHI=1`. Authority remains
+separately guarded. Node used system CA store; TLS verification stayed enabled.
+This is authored offscreen integration, NOT ordinary browser3FPS acceptance or
+a paired speed gain. Current-source evidence test verifies images and owners.
+
 Follow-up grazing run: `docs/evidence/terrain-primary-ray-plane-grazing-20261113/gpu.zip`.
 The explicit fifth CLI argument `grazing` adds75/85degree tilted cameras at16m
 above the anchor. Actual hits2795/1885, no coverage mismatch, maximum errors

@@ -299,6 +299,7 @@ async function createWebGPURHI(canvas, {
     layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     primarySurfaceEncoder = null,
+    primaryPlanetRayPlaneDepth = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -313,6 +314,7 @@ async function createWebGPURHI(canvas, {
   }) {
     if (primarySurfaceEncoder !== null && typeof primarySurfaceEncoder !== 'function')
       throw TypeError('Primary surface encoder must be a synchronous function or null');
+    if(typeof primaryPlanetRayPlaneDepth!=='boolean')throw TypeError('Planet ray-plane depth must be boolean');
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if(typeof localEmitterDemand!=='boolean')throw TypeError('Local emitter demand must be boolean');
     if(localEmitterDemand&&typeof window.EngineLocalEmitterFrame?.resolve!=='function')throw Error('Local emitter effective-frame module required');
@@ -1740,7 +1742,7 @@ async function createWebGPURHI(canvas, {
         if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');
         const job=(async()=>{
         if(planetMaterial){
-          if(!primaryPlanetMeshPreparation)primaryPlanetMeshPreparation=onStage('Planet primary surface',()=>window.EngineRigidPro.createPrimary(device,{planetMaterial:true}));
+          if(!primaryPlanetMeshPreparation)primaryPlanetMeshPreparation=onStage('Planet primary surface',()=>window.EngineRigidPro.createPrimary(device,{planetMaterial:true,rayPlaneDepth:primaryPlanetRayPlaneDepth}));
         }else if(primaryMaterial){
           if(!primaryMeshPreparation)primaryMeshPreparation=onStage('Primary surface',()=>window.EngineRigidPro.createPrimary(device));
         }else if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows,cascadedSunShadows}));
