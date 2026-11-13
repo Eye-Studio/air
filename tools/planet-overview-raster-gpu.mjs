@@ -10,10 +10,12 @@ import { decodeGlobalRelief } from '../engine/terrain/global-relief.mjs';
 import { preparePlanetOverviewLod } from '../engine/world/planet-overview-lod.mjs';
 import { selectGeometryScreenLod } from '../engine/render/geometry-screen-lod.mjs';
 import { createRigidPrimaryPass } from '../rhi/rigid-primary-pass.mjs';
+import { encodePrimarySurfaceBatch } from '../rhi/primary-surface-batch.mjs';
 import { decodeHalf } from './dof-prefilter-gpu.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 
-export async function run([dawn, output]) {
+export async function run([dawn, output, route = 'direct']) {
+  assert.ok(['direct', 'batch'].includes(route), 'Explicit primary encoding route');
   await mkdir(output);
   const size = 512, scope = { window: {} };
   for (const file of ['world', 'character/math'])
@@ -69,9 +71,12 @@ export async function run([dawn, output]) {
         if (occlusion) for (let y = 246; y < 266; y++) for (let x = 246; x < 266; x++) previous[(y * size + x) * 4 + 3] = 1e6;
         device.queue.writeTexture({ texture: world }, previous, { bytesPerRow: size * 16 }, [size, size]);
         owner.beginFrame(); const encoder = device.createCommandEncoder();
-        owner.encode(encoder, mesh, { frame, viewport: { x: 0, y: 0, width: size, height: size },
+        const inputs = { encoder, viewport: { x: 0, y: 0, width: size, height: size },
           albedoView: color.createView(), hitView: hit.createView(), materialView: material.createView(), sceneHitView: world.createView(),
-          depthView: depth.createView(), clearDepth: true, primaryMaterial: { roughness: 1, reflectivity: .04, emission: 0 } });
+          depthView: depth.createView() };
+        const surfaceMaterial = { roughness: 1, reflectivity: .04, emission: 0 };
+        if (route === 'batch') encodePrimarySurfaceBatch(owner, [{ mesh, frame, material: surfaceMaterial }], inputs);
+        else owner.encode(encoder, mesh, { ...inputs, frame, clearDepth: true, primaryMaterial: surfaceMaterial });
         const copies = [hit, color].map((texture, i) => {
           const row = size * (i === 0 ? 16 : 8), buffer = own(device.createBuffer({ size: row * size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
           encoder.copyTextureToBuffer({ texture }, { buffer, bytesPerRow: row }, [size, size]); return buffer;
@@ -94,7 +99,7 @@ export async function run([dawn, output]) {
       }
       assert.equal(records[0].covered - records[1].covered, 400);
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { records, errors, photoSHA256: createHash('sha256').update(photo).digest('hex'), metersPerUnit: 1000,
+      return { route, records, errors, photoSHA256: createHash('sha256').update(photo).digest('hex'), metersPerUnit: 1000,
         lod, geometryErrorBoundMeters: overview.level.errorBoundMeters,
         scope: 'Actual unlit primary material raster of far planet with photo atlas and metric-depth occlusion. Not game lighting/atmosphere, full frame/FPS or production activation.' };
     } finally { await device.queue.onSubmittedWorkDone().catch(() => {}); owner?.dispose(); for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer); }

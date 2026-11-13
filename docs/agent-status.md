@@ -27,6 +27,11 @@ RHI hook now supplies existing metric-depth snapshot and borrowed hardware depth
 clears first actual draw per eye and shares snapshot for later draws. Independent
 review confirmed ordered reuse, warned whole-attachment clears and no deferred
 borrowing.31host/owner/Naga tests pass. Still no scene or FPS acceptance.
+Actual batch GPU now executes on far base globe/photo via optional batch route
+in tools/planet-overview-raster-gpu.mjs. Terminal0/2125ms; all6 raw/PNG outputs
+byte-identical to qualified direct raster,46217visible/400blocked,errors[].
+Archive docs/evidence/planet-primary-batch-20261113/gpu.zip and replay test pin
+executed adapter/tool. This does not execute whole RHI/lighting or near v4 terrain.
 
 Static-primary consumer now clears stale hit3 UV for flags128 in shared
 ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,

@@ -21,6 +21,11 @@ passes is safe; never retain. `rhi/primary-surface-batch.mjs` maps prepared
 mesh/frame104/material lists to createRigidPrimaryPass, clearing depth on first
 draw per eye (whole attachment clear), loading thereafter. Late rigid retains
 its own fresh metric snapshot/clear policy. Caller owns beginFrame and fences.
+Actual far-base batch execution: `tools/planet-overview-raster-gpu.mjs` third
+argument `batch`; archive `docs/evidence/planet-primary-batch-20261113/gpu.zip`.
+All raw hit/albedo and PNG outputs equal direct control byte-for-byte,400pixel
+metric occlusion retained. This qualifies adapter encoding, not full RHI/light,
+near composed terrain or FPS. Replay: planet-primary-batch-evidence.test.mjs.
 Static primary consumer: `ray-pro-gbuffer.js` masks UVs to zero for flags128,
 because the three-target producer never writes hit3. Preserve existing bit64
 radiance/motion decode and low classification bits. Match exact128, not arbitrary
