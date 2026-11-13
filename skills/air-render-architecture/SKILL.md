@@ -8,6 +8,10 @@ Private exact packed-byte copies keep unchanged uploads stable; changed/throwing
 writes and terrain/relief swaps invalidate before reuse. GPUplans or escaped
 refit output refuse identity.16tests+scopedreview. Not a complete history key:
 assets/depth/uniforms/sourcebank/fences remain separate gates. DefaultOFF.
+RHI trackSceneContent opt-in nowpacks owned generation before bank-bound uniform
+key, refuses knownexternalprimary/raster/refit paths.23CPU/lifecycle tests and
+scopedreview, no GPUacceptance. Trackingpersists after prep failure untildisposal.
+../../docs/scene-content-history-key-2026-11-14.md; assets/depthcoverage stillopen.
 
 Explicit scaled-primary metric depth:
 Opt-in mapped atmosphere is now routed via RHI.drawView request, source-bank/

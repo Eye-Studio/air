@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+RHI-owned scene-content history subkey: docs/scene-content-history-key-2026-11-14.md.
+Opt-in exact upload generations append before bank-bound uniform dependencies;
+known external primary/raster/refit producers refused.23CPU/lifecycle tests,
+no new GPU/image/FPS acceptance or default activation. Asset/depth scope open.
+
 Source-bound normal-clock history: docs/solar-history-normal-clock-2026-11-13.md.
 Opt-in dryRHI admission+bankderived uniform key,144advancingclock frames,
 72reuse/HDRexact+4resetcontrols. Median12.780->10.093ms atstationary512x320;

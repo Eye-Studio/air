@@ -1482,6 +1482,9 @@ async function createWebGPURHI(canvas, {
           throw Error('Solar history requires exclusive ordinary atmosphere');
         if(atmosphereShadowMap!==null&&frame.opticalFrameRequested)throw Error('Mapped atmosphere requires ordinary view');
         if (!Array.isArray(primarySurfaces)) throw TypeError('Primary surface draw list required');
+        if(atmosphereSolarHistory?.owner?.tracksSceneContent&&(primarySurfaces.length||primarySurfaceEncoder
+          ||frame.rasterCharacterPending||frame.rasterRigidPending||refitPass&&refitEnabled))
+          throw Error('Tracked solar history refuses untracked primary or GPU producers');
         if (primarySurfaces.length && ((!primaryMeshPass&&!primaryPlanetMeshPass) || primarySurfaceEncoder || frame.opticalFrameRequested))
           throw Error('Primary surfaces require prepared exclusive ordinary view');
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
@@ -1751,9 +1754,13 @@ async function createWebGPURHI(canvas, {
         if(disposed||!proPipelines)throw Error('Active Pro renderer required for mapped atmosphere');
         return proPipelines.createAtmosphereShadowMapPass();
       },
-      createAtmosphereSolarHistoryPass(options) {
+      createAtmosphereSolarHistoryPass({trackSceneContent=false,sceneContentMaxBytes,...options}={}) {
         if(disposed||!proPipelines)throw Error('Active Pro renderer required for solar history');
-        return proPipelines.createAtmosphereSolarHistoryPass(options);
+        if(typeof trackSceneContent!=='boolean'||options.sceneContent!==undefined)
+          throw TypeError('Scene content history key must be RHI-owned');
+        const sceneContent=trackSceneContent?window.EngineAtmosphereSolarHistory.createSceneContentFingerprint(sceneBuffers,
+          sceneContentMaxBytes===undefined?{}:{maxBytes:sceneContentMaxBytes}):null;
+        return proPipelines.createAtmosphereSolarHistoryPass({...options,sceneContent});
       },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });

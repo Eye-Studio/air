@@ -1346,8 +1346,9 @@
       },
       ownsAtmosphereShadowMap(owner) { return mappedAtmosphereOwners.has(owner); },
       ownsAtmosphereSolarHistory(owner) { return solarAtmosphereOwners.has(owner); },
-      async createAtmosphereSolarHistoryPass({width,height,maxBytes,projectUniforms=false}={}) {
+      async createAtmosphereSolarHistoryPass({width,height,maxBytes,projectUniforms=false,sceneContent=null}={}) {
         const bank=activeBank;requireBankOpen(bank);
+        if(sceneContent!==null&&typeof sceneContent?.pack!=='function')throw TypeError('Prepared RHI scene content key required');
         if(typeof projectUniforms!=='boolean'||projectUniforms&&(!dryWaterSource||!bank.primaryHistorySource||!bank.pipelines.trace))
           throw Error('Solar uniform projection requires ready dry primary source');
         if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport
@@ -1371,14 +1372,15 @@
             }
             throw error;
           }
-          const prepared={...owner,uniformProjection:projection?Object.freeze({wordCount:projection.wordCount,words:projection.words}):null,
+          const prepared={...owner,...(sceneContent?{tracksSceneContent:true}:{}),uniformProjection:projection?Object.freeze({wordCount:projection.wordCount,words:projection.words}):null,
             packFingerprint(sceneKey,uniforms){
               requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
-              return window.EngineAtmosphereSolarHistory.packFingerprint(sceneKey,projection?projection.pack(uniforms):uniforms);
+              return window.EngineAtmosphereSolarHistory.packFingerprint(sceneContent?sceneContent.pack(sceneKey):sceneKey,projection?projection.pack(uniforms):uniforms);
             },encode(encoder,options){
             requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
             return owner.encode(encoder,options);
           }};
+          if(sceneContent)Object.defineProperty(prepared,'tracksSceneContent',{value:true,writable:false,configurable:false});
           solarAtmosphereOwners.add(prepared);return prepared;
         },{isBackground:()=>false});
       },

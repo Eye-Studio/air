@@ -36,10 +36,10 @@ import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createRigidPrimaryPass} from '../../rhi/rigid-primary-pass.mjs';
 import {createAtmosphereShadowMapPass} from '../../rhi/atmosphere-shadow-map-pass.mjs';
 import {createAtmosphereSolarHistoryPass} from '../../rhi/atmosphere-solar-history-pass.mjs';
-import {encodeAtmosphereSolarHistory,packSolarHistoryFingerprint} from '../../rhi/atmosphere-solar-history-dispatch.mjs';
+import {encodeAtmosphereSolarHistory,packSolarHistoryFingerprint,createSceneContentFingerprint} from '../../rhi/atmosphere-solar-history-dispatch.mjs';
 import {createFrameUniformReadProjection} from '../../engine/render/frame-uniform-read-projection.mjs';
 window.EngineAtmosphereSolarHistory=Object.freeze({create:createAtmosphereSolarHistoryPass,encode:encodeAtmosphereSolarHistory,
-  packFingerprint:packSolarHistoryFingerprint,createUniformProjection:createFrameUniformReadProjection});
+  packFingerprint:packSolarHistoryFingerprint,createUniformProjection:createFrameUniformReadProjection,createSceneContentFingerprint});
 import {encodeAtmosphereShadowMap} from '../../rhi/atmosphere-shadow-map-dispatch.mjs';
 import {packAtmosphereShadowMapReceiver} from '../../engine/render/atmosphere-shadow-map-receiver.mjs';
 window.EngineAtmosphereShadowMap=Object.freeze({create:createAtmosphereShadowMapPass,encode:encodeAtmosphereShadowMap,packReceiver:packAtmosphereShadowMapReceiver});

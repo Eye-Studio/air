@@ -150,6 +150,12 @@ GPUplans/escapedrefitoutput refuseidentity.16tests+PopperreviewPASS scoped.
 docs/scene-content-identity-2026-11-14.md. Notwiredhistory; asset/depth/uniform/
 bank/fenceidentity stillrequired. DefaultOFF/noFPSclaim. Next RHI-ownedsubkey
 integration with explicitproducer exclusions, not newintervals.
+RHI opt-in trackSceneContent nowappends owner+generation to bank-bound actual/
+projecteduniform key; knownexternalprimary/raster/refit producers refused.
+23tests+scopedPopperreview, noGPUrequalification/defaultactivation. Tracking
+persists untilscene-disposal evenifpipelineprep fails; documentbudgetcost.
+docs/scene-content-history-key-2026-11-14.md. Next actualGPUmutation/reset,
+asset/depthcoverage before ordinaryscene acceptance. Fullgoal remainsOPEN.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

@@ -30,8 +30,7 @@ review found no concrete stale-stamp/retry/budget defect in this scope.
 Not complete history identity: arbitrary direct queue writes through exposed
 handles, material/texture mutations, external primary/depth producers, source
 banks, view/layout/actual uniforms, submission fences and dynamic media require
-their own admitted ownership. This API is not wired to history yet; no scene
-can assume it alone makes reuse safe. No shaders/defaults/production changed,
-no GPU/performance claim or new deployment. Next append this RHI-owned subkey
-to the existing bank-bound uniform key and explicitly reject untracked producers
-before any optional stationary-history scene acceptance.
+their own admitted ownership. This first milestone did not wire history;
+scene-content-history-key-2026-11-14.md records the later opt-in RHI subkey
+integration and producer exclusions. The content stamp alone still cannot make
+reuse safe. No shaders/defaults/production or GPU/performance claim follows.

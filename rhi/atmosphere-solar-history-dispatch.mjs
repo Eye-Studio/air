@@ -1,5 +1,25 @@
 /** Replace, never add, primary atmosphere. Caller owns frozen identity and
  * submission/validation/discard; borrowed groups retain framegraph selection. */
+let nextContentOwner = 1;
+export function createSceneContentFingerprint(sceneBuffers,{maxBytes=32*1024*1024}={}) {
+  if(typeof sceneBuffers?.enableContentTracking!=='function'||typeof sceneBuffers?.getContentIdentity!=='function')
+    throw TypeError('RHI-owned content tracker required');
+  if(nextContentOwner>=Number.MAX_SAFE_INTEGER)throw Error('Content owner identity exhausted');
+  sceneBuffers.enableContentTracking({maxBytes});const owner=nextContentOwner++;
+  return Object.freeze({pack(sceneKey){
+    if(Object.prototype.toString.call(sceneKey)!=='[object Uint8Array]'||!sceneKey.byteLength||sceneKey.byteLength>1024*1024
+      ||Object.prototype.toString.call(sceneKey.buffer)==='[object SharedArrayBuffer]')
+      throw TypeError('Bounded private scene identity bytes required');
+    const identity=sceneBuffers.getContentIdentity();
+    if(!identity||!Number.isSafeInteger(identity.generation)||identity.generation<1)
+      throw Error('Scene content identity unavailable or untracked GPU producer');
+    const packed=new Uint8Array(24+sceneKey.byteLength),header=new DataView(packed.buffer);
+    header.setUint32(0,0x53434e31,true);header.setUint32(4,sceneKey.byteLength,true);
+    header.setFloat64(8,owner,true);header.setFloat64(16,identity.generation,true);packed.set(sceneKey,24);
+    return packed;
+  }});
+}
+
 export function packSolarHistoryFingerprint(sceneFingerprint,uniforms) {
   if(Object.prototype.toString.call(sceneFingerprint)!=='[object Uint8Array]'||!sceneFingerprint.length
     ||!ArrayBuffer.isView(uniforms)||!uniforms.byteLength)
