@@ -25,3 +25,18 @@ the Dawn index.js path and a fresh output directory under a90s owned deadline.
 Tests: solar-upper-canonical-probe, solar-upper-canonical-evidence and
 solar-root-witness-evidence. Next: authenticate coordinate/generation coverage
 before wiring any optional full-RHI query skip.
+
+## Coordinate follow-up
+
+The archived GPU body center [0,-2489482,-5864852] is NOT identical to the
+F64 local center used by the original bounds producer. Their Euclidean
+difference is between0.10 and0.11m. Prior sampled agreement does not erase
+this mismatch. tools/solar-upper-grid-tightness.mjs now accepts explicit
+geometry and Sun, allowing bounds to be rebuilt directly from the actual
+rounded GPU local body center with renderOrigin=[0,0,0].
+tests/solar-upper-gpu-frame.test.mjs retains the mismatch as a regression
+witness, rebuilds the real v4 field bounds in that exact frame and checks
+all150 receiver radii plus25/25 admissions at450m. Historical default
+evidence remains reproducible unchanged. This is CPU-frame alignment only;
+the old numeric GPU archive is not retroactively qualified. Rounded terrain
+evaluation, complete ray-domain coverage and full-frame cost remain open.

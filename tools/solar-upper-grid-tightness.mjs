@@ -5,13 +5,13 @@ import {createHash} from 'node:crypto';
 import {createReliefGeographicBoxProducer} from '../engine/world/relief-geographic-boxes.mjs';
 import {buildSolarBoxUpperGrid,solarProjectionAxes} from '../engine/world/solar-box-upper-grid.mjs';
 import {buildAdaptiveSolarReliefBoxes} from '../engine/world/adaptive-solar-relief-boxes.mjs';
-export function measureSolarUpperGridTightness(input){
+export function measureSolarUpperGridTightness(input,{geometry:requestedGeometry,sunDirection:requestedSun}={}){
 if(!(input instanceof Uint8Array)||input.byteLength%4!==0)throw TypeError('F32 field bytes required');
 const bytes=Uint8Array.from(input),packet=new Float32Array(bytes.buffer);
-const geometry={bodyRadius:6371000,bodyCenter:[0,-6371000,0],renderOrigin:[0,-3881517.9815081526,5864852.102939712]};
-const sunDirection=[-.8783020973,.4694715738,.0904536322],axes=solarProjectionAxes(sunDirection),receivers=[];
+const geometry=requestedGeometry??{bodyRadius:6371000,bodyCenter:[0,-6371000,0],renderOrigin:[0,-3881517.9815081526,5864852.102939712]};
+const sunDirection=requestedSun??[-.8783020973,.4694715738,.0904536322],axes=solarProjectionAxes(sunDirection),receivers=[];
 for(const height of [350,375,400,450,600,1000])for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
-  const lat=(23+y*.001)*Math.PI/180,lon=x*.001*Math.PI/180,r=6371000+height;
+  const lat=(23+y*.001)*Math.PI/180,lon=x*.001*Math.PI/180,r=geometry.bodyRadius+height;
   receivers.push({height,position:[r*Math.cos(lat)*Math.sin(lon),r*Math.sin(lat),r*Math.cos(lat)*Math.cos(lon)]
     .map((v,i)=>v+geometry.bodyCenter[i]-geometry.renderOrigin[i])});
 }

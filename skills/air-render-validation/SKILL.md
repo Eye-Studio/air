@@ -9,6 +9,9 @@ Canonical relief MISS must distinguish shell exit from iteration exhaustion.
 QA private-integer instrumentation preserves arithmetic and default source;
 docs/solar-root-witness-2026-11-13.md records150exits/25hits/zeroexhaustion,
 350bitexactpriorrecords. Sampled completion is not continuouscoverage/FPS proof.
+Cross-archive frame audit found0.10..0.11m F64/GPUbodycenter mismatch; rebuild
+bounds in exact rounded GPU local coordinates, not merely rounded renderOrigin.
+tests/solar-upper-gpu-frame.test.mjs retains this negative provenance witness.
 
 Conservative shadow interval experiment remains tools-only:6CPUtests but only
 4/128regional admissions and328msCPUbuild, not a performance solution. A green

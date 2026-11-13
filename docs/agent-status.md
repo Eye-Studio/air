@@ -55,6 +55,10 @@ Root completion witness nowrun: child12320 exit0/7.361s,150shell-exits+
 bitexact. docs/solar-root-witness-2026-11-13.md. ActualGPU Sun recordedmatches
 fixture direction. Coordinate/generation/continuousroundedcoverage stillOPEN;
 noRHIactivation or FPSclaim. Disabledfield bypassesroot(reason0).
+Coordinateaudit found0.10..0.11m mismatch between originalF64localcenter and
+actualGPUroundedbodycenter. Tightness tool accepts exactGPUlocalgeometry/Sun;
+realv4 CPUrebuild+150radii+450m25/25clear tested. Historicalarchive unchanged,
+notretroactivelyqualified. tests/solar-upper-gpu-frame.test.mjs.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
