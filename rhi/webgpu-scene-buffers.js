@@ -24,15 +24,50 @@
   }
 
   function createWebGPUSceneBuffers(device, { maxSpheres, maxBoxes = 32, maxLineLights = 8, globalRelief = false }) {
+    let contentTracking = false, contentReady = false, contentGeneration = 0, contentIdentity = null;
+    let contentBytes = 0, contentLimit = 0, refitOutputExposed = false, gpuContentProducer = false;
+    const contentCopies = new Map();
+    function invalidateContent() {
+      if (!contentTracking) return;
+      contentReady = false; contentIdentity = null;
+      if (contentGeneration >= Number.MAX_SAFE_INTEGER) throw Error('Scene content generation exhausted');
+      contentGeneration++;
+    }
+    function writeContent(key, buffer, offset, data) {
+      if (!contentTracking) { device.queue.writeBuffer(buffer, offset, data); return; }
+      if (!ArrayBuffer.isView(data) || Object.prototype.toString.call(data.buffer) === '[object SharedArrayBuffer]')
+        throw TypeError('Private scene content tracking requires non-shared packed bytes');
+      const bytes = new Uint8Array(data.buffer, data.byteOffset, data.byteLength), previous = contentCopies.get(key);
+      const same = previous && previous.buffer === buffer && previous.offset === offset
+        && previous.bytes.length === bytes.length && previous.bytes.every((v, i) => v === bytes[i]);
+      let copy;
+      if (!same) {
+        invalidateContent();
+        const nextBytes = contentBytes - (previous?.bytes.length ?? 0) + bytes.length;
+        if (nextBytes > contentLimit) throw RangeError('Scene content tracking byte budget exceeded');
+        copy = { buffer, offset, bytes: bytes.slice() };
+      }
+      try { device.queue.writeBuffer(buffer, offset, data); }
+      catch (error) {
+        if (same) invalidateContent();
+        if (previous) { contentBytes -= previous.bytes.length; contentCopies.delete(key); }
+        throw error;
+      }
+      if (copy) {
+        contentBytes += copy.bytes.length - (previous?.bytes.length ?? 0); contentCopies.set(key, copy);
+      }
+    }
     const newGeometryEpoch = () => Object.freeze(Object.create(null));
     let terrainEpoch = null, reliefEpoch = null, geometrySnapshot = null;
     function writeTerrain(data, offset = 0) {
       // Invalidate before the attempt: a throwing upload must not retain a lease.
       terrainEpoch = newGeometryEpoch();
+      invalidateContent();
       device.queue.writeBuffer(terrainBuffer, offset, data);
     }
     function writeRelief(data, offset = 0) {
       reliefEpoch = newGeometryEpoch();
+      invalidateContent();
       device.queue.writeBuffer(globalReliefBuffer, offset, data);
     }
     const rayLod = getRayLodConfig();
@@ -191,8 +226,8 @@
       }
       const transaction = Object.freeze({
         buffer: candidate,
-        commit() { check(); globalReliefBuffer = candidate; reliefEpoch = candidateEpoch; pointFrames = candidateFrames; committed = true; },
-        rollback() { check(); globalReliefBuffer = previous; reliefEpoch = previousEpoch; pointFrames = previousFrames; committed = false; },
+        commit() { check(); invalidateContent(); globalReliefBuffer = candidate; reliefEpoch = candidateEpoch; pointFrames = candidateFrames; committed = true; },
+        rollback() { check(); invalidateContent(); globalReliefBuffer = previous; reliefEpoch = previousEpoch; pointFrames = previousFrames; committed = false; },
         dispose() {
           if (closed) return;
           closed = true;
@@ -224,6 +259,7 @@
     }
 
     function setScene(frame, scene, gpuPlan = null) {
+      contentReady = false; gpuContentProducer = gpuPlan !== null;
       if (pointFrames.length) updateGlobalReliefPointFrame(scene.globalReliefPointFrame);
       frame.sphereCount = scene.sphereCount;
       frame.boxCount = scene.boxCount || 0;
@@ -282,7 +318,7 @@
         }
         sphereData[base + 15] = scene.motionValid ? 1 : 0;
       }
-      device.queue.writeBuffer(sphereBuffer, 0, sphereData);
+      writeContent('spheres', sphereBuffer, 0, sphereData);
 
       boxData.fill(0);
       for (let i = 0; i < frame.boxCount; i++) {
@@ -309,7 +345,7 @@
         boxData[base + 19] = scene.boxMaterials[i * 3 + 1];
         boxData[base + 20] = scene.boxMaterials[i * 3 + 2];
       }
-      device.queue.writeBuffer(boxBuffer, 0, boxData);
+      writeContent('boxes', boxBuffer, 0, boxData);
 
       lineLightData.fill(0);
       for (let i = 0; i < frame.lineLightCount; i++) {
@@ -326,7 +362,7 @@
         lineLightData[base + 9] = scene.lineLightColors[i * 3 + 1];
         lineLightData[base + 10] = scene.lineLightColors[i * 3 + 2];
       }
-      device.queue.writeBuffer(lineLightBuffer, 0, lineLightData);
+      writeContent('line-lights', lineLightBuffer, 0, lineLightData);
 
       const hasLegacyCharacterPayload = frame.characterTriCount > 0 || frame.characterCapsuleCount > 0;
       if (hasLegacyCharacterPayload || characterPayloadDirty) {
@@ -351,11 +387,11 @@
             characterTriFloatCapacity
           );
         }
-        device.queue.writeBuffer(characterBuffer, 0, characterData);
+        writeContent('character-prefix', characterBuffer, 0, characterData);
         characterPayloadDirty = hasLegacyCharacterPayload;
       }
       if (shadowBvh) {
-        device.queue.writeBuffer(characterBuffer,
+        writeContent('character-bvh', characterBuffer,
           shadowBvhOffset * Float32Array.BYTES_PER_ELEMENT, shadowBvh.data);
       }
 
@@ -377,14 +413,15 @@
       const absent = waterBodies == null || (Array.isArray(waterBodies) && waterBodies.length === 0);
       if (absent) {
         if (!waterAbsent) {
-          device.queue.writeBuffer(waterBuffer, 0, disabledWater);
+          writeContent('water', waterBuffer, 0, disabledWater);
           waterAbsent = true;
         }
       } else {
         const waterPacket = waterApi.pack(waterBodies, scene.renderOrigin);
-        device.queue.writeBuffer(waterBuffer, 0, waterPacket);
+        writeContent('water', waterBuffer, 0, waterPacket);
         waterAbsent = false;
       }
+      contentReady = contentTracking && !gpuContentProducer && !refitOutputExposed;
     }
 
     return {
@@ -392,7 +429,28 @@
       boxBuffer,
       lineLightBuffer,
       characterBuffer,
+      enableContentTracking({ maxBytes = 32 * 1024 * 1024 } = {}) {
+        if (!Number.isSafeInteger(maxBytes) || maxBytes < 1 || maxBytes > 64 * 1024 * 1024)
+          throw RangeError('Bounded scene content tracking budget required');
+        if (reliefDisposed) throw Error('Scene content owner disposed');
+        if (contentTracking) {
+          if (contentLimit !== maxBytes) throw Error('Scene content budget cannot change while tracking');
+          return;
+        }
+        contentLimit = maxBytes; contentTracking = true; invalidateContent();
+      },
+      getContentIdentity() {
+        if (reliefDisposed) throw Error('Scene content owner disposed');
+        if (!contentTracking || !contentReady || gpuContentProducer || refitOutputExposed) return null;
+        if (!contentIdentity) contentIdentity = Object.freeze({ generation: contentGeneration });
+        return contentIdentity;
+      },
+      getContentTrackingStatus() {
+        return Object.freeze({ enabled: contentTracking, ready: contentReady, bytes: contentBytes,
+          gpuContentProducer, refitOutputExposed });
+      },
       getCharacterShadowRefitOutput() {
+        refitOutputExposed = true; invalidateContent();
         return { outputBuffer: characterBuffer, outputBaseFloats: shadowBvhOffset,
           outputFloatCapacity: maxCharFloats };
       },
@@ -419,6 +477,7 @@
       dispose() {
         reliefTransaction?.dispose();
         reliefDisposed = true;
+        contentCopies.clear(); contentBytes = 0; contentIdentity = null; contentReady = false;
         sphereBuffer.destroy();
         boxBuffer.destroy();
         lineLightBuffer.destroy();

@@ -61,3 +61,15 @@ test('active terrain/relief writes all cross epoch boundaries; inactive staging 
   assert.equal((source.match(/device\.queue\.writeBuffer\(globalReliefBuffer,/g)??[]).length,1);
   assert.equal((source.match(/device\.queue\.writeBuffer\(candidate,/g)??[]).length,1);
 });
+
+test('content identity includes terrain attempts and never survives partial atlas failure',()=>{
+ const f=fixture();try{
+  f.owner.enableContentTracking();f.update();const first=f.owner.getContentIdentity();assert.ok(first);
+  f.update();assert.equal(f.owner.getContentIdentity(),first);
+  f.update({terrainRevision:2});const second=f.owner.getContentIdentity();assert.ok(second.generation>first.generation);
+  f.failTerrainIn(2);
+  assert.throws(()=>f.update({terrainPatches:[{id:3}],terrainRevision:3}),/terrain failure/);
+  assert.equal(f.owner.getContentIdentity(),null);
+  f.update({terrainPatches:[{id:3}],terrainRevision:3});assert.ok(f.owner.getContentIdentity().generation>second.generation);
+ }finally{f.owner.dispose();}
+});

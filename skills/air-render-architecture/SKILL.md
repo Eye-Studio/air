@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Opt-in scene-buffer content identity: ../../docs/scene-content-identity-2026-11-14.md.
+Private exact packed-byte copies keep unchanged uploads stable; changed/throwing
+writes and terrain/relief swaps invalidate before reuse. GPUplans or escaped
+refit output refuse identity.16tests+scopedreview. Not a complete history key:
+assets/depth/uniforms/sourcebank/fences remain separate gates. DefaultOFF.
+
 Explicit scaled-primary metric depth:
 Opt-in mapped atmosphere is now routed via RHI.drawView request, source-bank/
 renderer-branded owner and replacement framegraph dispatch. Caller owns submit/

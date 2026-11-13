@@ -144,6 +144,12 @@ Safeasinpartition+tight+exact interaction26660 exit0/28.727s:0/273clear,
 STOPper-rayintervalfamily tuning/budgetincreases. Next demonstrate amortization
 or materiallydifferent source-aware representation before further GPUtrials;
 not another threshold/partition tweak. Noactivation/deploy/fullgoalclosure.
+Amortization prerequisite implemented: opt-in scene-buffer exact privatebyte
+identity, stableforidenticaluploads, mutation/throw/terrainrelief swapsinvalidate.
+GPUplans/escapedrefitoutput refuseidentity.16tests+PopperreviewPASS scoped.
+docs/scene-content-identity-2026-11-14.md. Notwiredhistory; asset/depth/uniform/
+bank/fenceidentity stillrequired. DefaultOFF/noFPSclaim. Next RHI-ownedsubkey
+integration with explicitproducer exclusions, not newintervals.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
