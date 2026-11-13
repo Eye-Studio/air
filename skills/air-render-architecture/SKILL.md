@@ -4,6 +4,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Disposal fence rejection must propagate BEFORE owner/target destruction or lease
+release. Existing disposal attempt reset permits retry; seven deterministic host
+tests in character-rhi-retirement.test.mjs cover refused fence with both primary
+owners. See docs/rhi-fence-retirement-2026-11-13.md. No actual device-loss recovery
+proof; do not assume a failed fence confirms loss. Upload-error texture retirement
+still has a separate legacy swallowed-fence path, not fixed by disposal policy.
 Explicit planetary material: docs/planet-primary-material-2026-11-13.md.
 planetMaterial:true creates separate primary129 producer with albedo*.68;
 terrain passes canonical roughness.82/reflection0/emission0. Static128 default

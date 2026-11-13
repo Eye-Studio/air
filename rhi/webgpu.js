@@ -1178,7 +1178,8 @@ async function createWebGPURHI(canvas, {
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
           await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,primaryMeshPreparation,primaryPlanetMeshPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
-          await device.queue.onSubmittedWorkDone().catch(()=>{});
+          // A rejected fence is not proof that submitted users retired.
+          await device.queue.onSubmittedWorkDone();
           await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
           await exposureMeter?.dispose();

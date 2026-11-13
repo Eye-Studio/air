@@ -12,6 +12,11 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+RHI disposal fence fix: rhi-fence-retirement-2026-11-13.md. Failed queue fence
+now propagates before buffers/targets/lease retire; explicit retry succeeds.
+Seven host lifecycle tests pass with both primary owners. Real device loss and
+separate upload-error swallowed-fence path remain open; no image/GPU rerun.
+
 Explicit planet primary material: planet-primary-material-2026-11-13.md.
 Flag129/albedo*.68 +canonical.82/0/0 fix body classification/color. Static128
 default shader and all actual static rawbins unchanged;52focused/Naga tests.

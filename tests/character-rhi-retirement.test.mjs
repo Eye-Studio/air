@@ -67,6 +67,21 @@ test('primary material preparation drains before the GPU fence and owned buffer 
   release(); await pending; assert.equal(retired, 1);
 });
 
+test('failed GPU fence retains both primary owners, scene resources and lease until successful retry', async () => {
+  const f=fixture(null);let refuse=true,retired=0,released=0,unconfigured=0;
+  f.context.device.queue.onSubmittedWorkDone=async()=>{if(refuse)throw Error('queue fence rejected');f.retirement.push('gpu');};
+  f.context.primaryMeshPass={dispose(){retired++;}};
+  f.context.primaryPlanetMeshPass={dispose(){retired++;}};
+  f.context.lease={onDeviceLost(){},async release(){released++;}};
+  f.context.context.unconfigure=()=>{unconfigured++;};
+  const first=f.rhi.dispose();assert.equal(f.rhi.dispose(),first);
+  await assert.rejects(first,/queue fence rejected/);
+  assert.equal(retired,0);assert.equal(released,0);assert.equal(unconfigured,0);
+  assert.deepEqual(f.events.filter(e=>typeof e==='string'),[]);
+  refuse=false;const retry=f.rhi.dispose();assert.notEqual(retry,first);await retry;
+  assert.equal(retired,2);assert.equal(released,1);assert.equal(unconfigured,1);
+});
+
 for (const failed of ['refit', 'monitor', 'admission', 'optical', 'view']) {
   test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {
     const f = fixture(failed);
