@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+PARENT-LOCAL COST REJECTED. parent-local-full-rhi-cost-2026-11-13.md:
+8complete ABBAABstates; independent96RGBA+96HDR exact matches inclfirstframes.
+viewground frame6.291->13.566/atmo3.080->10.420ms; othergrounds/horizons regress.
+Owner2172 intentionally stopped aftercostfail, exit4294967295/407.418s; remaining
+4statesunqualified. Archive41031374B/SHAdee1eed5... No ownedGPU/compiler running.
+No rerun/sweep/defaultactivation. Candidate OFF despitequery/hitcoveragePASS.
+Next must address cost of local evaluations, not assume fewersteps=faster.
+
 Coverage gap resolved with QA counters +slanted-v2 controls, NOTshader changes.
 parent-local-execution-coverage-2026-11-13.md: actual6hitparent admissions
 6/6/6/6/1/1,total24400;273miss+6hitcomplete,0errors/residualfails. Earlier6radial

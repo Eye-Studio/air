@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Parent-local FULL-RHI COST REJECTED:
+../../docs/parent-local-full-rhi-cost-2026-11-13.md.8completedstates have96HDR/
+96RGBAexactmatches including firstframes, yet viewgroundGPU6.291->13.566ms,
+atmo3.080->10.420. Otherground/horizon regressions. Ownedchild intentionally
+stopped after decisivefailure;4statesunqualified. Do not rerun unchanged,
+sweep margins or register candidate. Querywork reductions were NOT speedups.
+
 Execution coverage follow-up ../../docs/parent-local-execution-coverage-2026-11-13.md:
 actual QA parent-admission counter (not role-label inference). Original radial
 controls correctly fail coverage; slanted-v2 sixhitcases actuallyadmit6/6/6/6/1/1.
