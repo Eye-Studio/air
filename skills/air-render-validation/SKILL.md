@@ -597,6 +597,9 @@ balanced same-resource timings; ablation differences are not additive costs.
 Completed observed788x559 diagnostic C/V/U atmosphere30.015488/.262144/.065536ms;
 C/VHDRidentical in thisview only, Udiffers.3reporttests check all124words except
 time/tick,144rawGPUrows and fieldSHAreference. No general visibility-elision proof.
+Headercachetrial completed: ../../docs/relief-header-invocation-cache-2026-11-13.md.
+Static+4cameraHDRexact but59.703->59.113ms(~.99%) fails5%usefulspeedgate;
+remainOFF, don't rerun unchanged. RawHDR/timing/source archive replay retained.
 
 Choose checks affected by the change; these are evidence levels, not permission
 to run every command regardless of the task's budget or explicit restrictions.

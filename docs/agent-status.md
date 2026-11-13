@@ -12,8 +12,10 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Delivered And Terminal
 
-All owned GPU handles terminal. Ablation child23072 exit0/310.141s/noerrors.
-No pending deployment. See solar-attribution-ablation-2026-11-13.md.
+All GPU handles terminal. Headercache child26576 exit0/324.052s; noerrors.
+REJECTED usefulspeed59.703->59.113ms(~.99%), allHDRexact incl4cameracontrols.
+Archive docs/evidence/solar-header-cache-observed-20261113/gpu.zip. No rerun.
+Prior ablation child23072 terminal0/310.141s. No pending deployment.
 Main82f9d7d6c/Deploy43466867010SUCCESS. Independent trustedHTTPS verifies revision,
 bundles/app.5332b6ef8d.js1889415bytes and exact public manual12sections/22sources.
 Previous runtime36d3e0dac/Deploy43465686454SUCCESS. Do not repeat successful
@@ -57,6 +59,23 @@ validation perinvocation (invalid/valid distinct), no ray/value/history cache.
 docs/relief-header-invocation-cache-2026-11-13.md;3source/NagaPASS,GPUcostNOTrun.
 Compiler may alreadyCSE; no speedclaim/default. Tightparentfootprint exclusion
 still requires cheapcompletebounds and absenceofBOTHpoint supports.
+UPDATE headercache comparison launched once10536:6ABBAAB12warm/24measure,
+sameobserved788x559/advancingclock, nohistoryowner;4camera pairedHDR controls.
+7source/adapter/NagaPASS. Newsource edits uncommitted pending actualresult.
+Popper currentcache invariant/dispatch review noactualbug; headerpredicate purity
+is trueCURRENTsource but not authenticated against futurebodydrift. After run,
+pin/authenticate fullpredicate before any promotion (do not edit live snapshot).
+Offline header-cache-result.mjs prepared/2adversarialtestsPASS. Provisional
+recordedworkload gate5%mediangain/P95<=1.05 plusquality, NEVERproductionaccepted.
+ActualrawHDR/source verification stillrequired; noactualresult yet.
+UPDATE completedcachetrial: result+rawHDR replay verifiesqualityexact but
+usefulspeed gateFAIL. RemainsOFF/unregistered; no purity hardening/promotion
+needed for rejectedtrial. Does NOT explain30ms solartraversalcost.
+Independentstartup audit Popper: local direct/specular leaves retainheadlamp
+hard/sample4/analytic branches via runtime methoduniform (ray-shadow-local.js).
+Possible sourcebank variants exactranges<.5/[.5,2.5)/>=2.5 removeunreachable
+capabilities, not queryloop rewrite. MUST atomicallypublish onmethodchange;
+no silent fallbackalgorithm. No implementation/compilegainproven yet.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

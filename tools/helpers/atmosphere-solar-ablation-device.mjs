@@ -1,9 +1,11 @@
 import {buildAtmosphereSolarAblation} from './atmosphere-solar-ablation.mjs';
+import {withReliefHeaderInvocationCache} from '../../shaders/webgpu/relief-header-invocation-cache.mjs';
 
 /** QA device adapter: identical borrowed resources, no new textures or buffers. */
-export function createSolarAblationDevice({selector,save}){
+export function createSolarAblationDevice({selector,save,headerCache=false}){
+  if(typeof headerCache!=='boolean')throw TypeError('Explicit cache probe mode');
   const modules=new WeakMap(),pipelines=new WeakMap();let mode='canonical',prepared=0;
-  const modes=['visibility-bypass','unit-solar-transmission'];
+  const modes=headerCache?['header-cache']:['visibility-bypass','unit-solar-transmission'];
   return {
     select(value){if(!['canonical',...modes].includes(value))throw Error('Unknown solar ablation');mode=value;},
     get prepared(){return prepared;},
@@ -20,7 +22,8 @@ export function createSolarAblationDevice({selector,save}){
         const alternatives={};
         await save('ablation-canonical.wgsl',source);
         for(const variant of modes){
-          const built=buildAtmosphereSolarAblation(source,selector(),{mode:variant});
+          const built=headerCache?{code:withReliefHeaderInvocationCache(source,selector())}
+            :buildAtmosphereSolarAblation(source,selector(),{mode:variant});
           await save('ablation-'+variant+'.wgsl',built.code);
           const module=d.createShaderModule({label:'qa-'+variant,code:built.code});
           const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');

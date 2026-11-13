@@ -118,13 +118,16 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryObservedView=process.env.AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_ABLATION_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_ABLATION_RHI));
   const solarAblation=process.env.AIR_SOLAR_ABLATION_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_HEADER_CACHE_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HEADER_CACHE_RHI));
+  const solarHeaderCache=process.env.AIR_SOLAR_HEADER_CACHE_RHI==='1';
+  assert.ok(!solarHeaderCache||solarAblation,'Header cache requires isolated solar comparison');
   assert.ok(!solarAblation||solarHistoryObservedView,'Solar ablation requires isolated observed-size replay');
   if(solarHistoryObservedView)assert.ok(solarHistoryNormalClock,'Observed view requires normal-clock solar pair');
   if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_PIPELINE_TIMING',
-      ...(solarHistoryPair?['AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
+      ...(solarHistoryPair?['AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
@@ -368,7 +371,8 @@ async function run(dawn,destination,sourceRoot,origin){
     'Eligibility diagnostics require isolated ordinary twelve-state inputs, not a performance candidate');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
-  const ablation=solarAblation?createSolarAblationDevice({selector:()=>selector,save}):null;
+  const ablation=solarAblation?createSolarAblationDevice({selector:()=>selector,save,headerCache:solarHeaderCache}):null;
+  if(solarHeaderCache)await save('source-relief-header-invocation-cache.mjs',await readFile(new URL('../shaders/webgpu/relief-header-invocation-cache.mjs',import.meta.url)));
   if(solarAblation)for(const name of ['atmosphere-solar-ablation.mjs','atmosphere-solar-ablation-device.mjs'])
     await save('source-'+name,await readFile(new URL('./helpers/'+name,import.meta.url)));
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
@@ -1151,7 +1155,8 @@ async function run(dawn,destination,sourceRoot,origin){
       await draw(true);const on=await capture('rigid-on');
       if(solarAblation){
         assert.equal(ablation.prepared,1,'Actual canonical atmosphere replacement prepared');
-        const sequence=['canonical','visibility-bypass','unit-solar-transmission','unit-solar-transmission','visibility-bypass','canonical'],cohorts=[];
+        const sequence=solarHeaderCache?['canonical','header-cache','header-cache','canonical','canonical','header-cache']
+          :['canonical','visibility-bypass','unit-solar-transmission','unit-solar-transmission','visibility-bypass','canonical'],cohorts=[];
         await save('observed-view-repacked.json',compareObservedRocketUniforms(fixture.metadata.observedView,rhi.getEncodedViewUniforms()));
         for(const [index,mode]of sequence.entries()){
           ablation.select(mode);
@@ -1165,9 +1170,27 @@ async function run(dawn,destination,sourceRoot,origin){
           await progress({stage:'solar-ablation',completed:index+1,mode,errors});
         }
         ablation.select('canonical');
-        await save('solar-ablation.json',{diagnosticOnly:true,qualityPreserving:false,defaultActivated:false,
+        const analyses=[],moving=[];
+        if(solarHeaderCache){
+          const baseline=await readFile(join(out,cohorts[0].image.name+'.hdr.bin'));
+          for(const c of cohorts)analyses.push(analyzeHdrPair({width:renderWidth,height:renderHeight,bytesPerRow:c.hdr.bytesPerRow,
+            baseline,candidate:await readFile(join(out,c.image.name+'.hdr.bin'))}));
+          const originalView=structuredClone(input.view);
+          for(let step=0;step<4;step++){
+            input.view.camPos.x=originalView.camPos.x+(step+1)*.25;
+            const name='header-moving-'+step;
+            ablation.select('header-cache');await draw(true);const candidate=await emitterHdr.capture(device,name+'-candidate');
+            ablation.select('canonical');await draw(true);const reference=await emitterHdr.capture(device,name+'-canonical');
+            moving.push(analyzeHdrPair({width:renderWidth,height:renderHeight,bytesPerRow:reference.bytesPerRow,
+              baseline:await readFile(join(out,name+'-canonical.hdr.bin')),candidate:await readFile(join(out,name+'-candidate.hdr.bin'))}));
+          }
+          Object.assign(input.view,originalView);
+        }
+        await save('solar-ablation.json',{diagnosticOnly:true,qualityPreserving:false,headerCache:solarHeaderCache,defaultActivated:false,
           target:{width:renderWidth,height:renderHeight},sequence,cohorts,errors,diagnostics,
-          scope:'Intentionally changed lighting. Same-resource GPU ablation, not optimization acceptance or additive isolated operation cost.'});
+          analyses,moving,scope:solarHeaderCache?'OFF header-validation cache candidate; same-resource comparison, not production or ordinary FPS acceptance.'
+            :'Intentionally changed lighting. Same-resource GPU ablation, not optimization acceptance or additive isolated operation cost.'});
+        if(solarHeaderCache)assert.ok([...analyses,...moving].every(a=>a.status==='PASS'),'Header cache HDR gates');
       }
       if(solarHistoryRhi&&!solarAblation){
         assert.ok(solarHistoryTokens.some(t=>t.reuse),'Frozen full-RHI cycle must converge before image comparison');
