@@ -18,6 +18,10 @@ whole upstream caster domain and generations. Old surface WGSL unchanged. Two
 CPU contracts plus actual RTX3060Ti16-case GPU lookup fixture pass; raw replay
 checks outputs/current source/tail. Not wired to atmosphere or terrain coverage.
 docs/covered-sun-shadow-query-2026-11-13.md records next fixture/integration gate.
+Optional atmosphere-shadow-map.mjs now clones finite primary segment only,
+retains sky/extinction, scales scatter by PCF and falls back on unknown/invalid
+transform. Group2/144B+depth contract; two tests incl actual assembled Naga pass.
+No consumer GPU/resource integration or runtime speed evidence yet.
 
 New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
 four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests

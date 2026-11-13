@@ -9,6 +9,9 @@ Optional covered shadow query: docs/covered-sun-shadow-query-2026-11-13.md.
 New helper returns (known,visibility); missing coverage must fall back, never
 treat ordinary surface helper's outside-map1 as a certified clear Sun ray.
 Caller must certify full caster-ray domain/generation; no runtime/GPU gate yet.
+Optional atmospheric consumer preserves original sky functions and extinction;
+coverage only multiplies solar scattering. Naga validates assembled RGB module,
+but consumer GPU numerics/resources/full-frame cost remain unqualified.
 
 QA-only local primary authority: shaders/webgpu/primary-terrain-authority.mjs;
 docs/primary-terrain-authority-2026-11-13.md. Whole canonical body authenticated,

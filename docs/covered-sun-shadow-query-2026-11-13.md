@@ -1,5 +1,19 @@
 # Covered Sun Shadow Query
 
+Optional atmospheric consumer now exists in
+`shaders/webgpu/atmosphere-shadow-map.mjs`: withAtmosphereShadowMap clones only
+the finite primary segment integrator and redirects its resolved-surface call.
+Original sky/optical/segment functions remain unchanged. Mapped visibility scales
+solar scatter only; Beer transmission/density/quadrature are unchanged. Unknown
+coverage or invalid/nonaffine local transform invokes original solar query;
+fully blocked map skips optical-depth work, fractional PCF scales unoccluded
+solar scattering. New group defaults2 and must be unused;144B frame plus depth
+view use existing compute-visible shadow entries. Host must still authenticate
+complete caster domain, Sun/scene generation and origin frame. It is not
+registered in ordinary RHI; no speed/quality/default promotion.
+Two source-contract/Naga tests pass on actual assembled RGB atmospheric module.
+Full consumer GPU numerical fixture and resource/pipeline integration remain next.
+
 Optional shader helper only; not registered in atmosphere or ordinary runtime.
 `createCoveredStaticSunShadowLookupWGSL` in static-sun-shadow.mjs retains the
 existing surface lookup verbatim and adds a result (known,visibility). Outside
