@@ -11,6 +11,12 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Telemetry PUBLISHED main65ef23297/Deploy43368281939SUCCESS; independent trusted
+HTTPS verifies exactrevision/dirtyfalse/app.c61a219ab7.js/newmanual. See
+relief-preparation-release-2026-11-13.md. Supersedes packaging/pending notes below.
+No visual/FPS acceptance, no WGSL/scheduling changes. Do not repeat deployment.
+Independent Popper review completed, no actionable findings; available for reuse.
+
 Selected packaging barrier RESOLVED: ETOPO2592tiles +BMNG32768tiles/677237400B
 SHA verified, existing BMNG pyramid SHA reused. Complete selected build100.9s,
 app.7ce47b7ecf.js/character.3ab67b6d17.js. Selected telemetry commit65ef23297,

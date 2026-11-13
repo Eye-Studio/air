@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Preparation telemetry: ../../docs/relief-preparation-release-2026-11-13.md.
+Main65ef23297 published with immutable per-bank leaf transition snapshots;
+queue/preparation wall times are NOT GPU or isolated compiler times. Status may
+return active fallback after cancelled lease release. Preserve rejection identity
+and attempt guards; no timers or per-poll array rebuilds. Public delivery does
+not establish visual/FPS/native acceptance.
+
 OFF exact-demand scheduling: ../../docs/aerial-volume-demand-protocol-2026-11-13.md.
 New builder/owner/QAadapter add small currentGbufHit0->r32uint bounds pass,
 then volume producer/unchanged resolve. Budgetbothtextures, no9thSSBO; clearS
