@@ -23,6 +23,10 @@ Tinyqueue control: docs/queue-responsiveness-control-2026-11-13.md.512clear
 submits maxwait2.775ms, no longtail; GPUtimestampdeltas all0 (not calibration).
 Only a different workload control, not engine innocence. Next heartbeat must
 observe actual realframe queue wait. Do not repeat unchanged tiny/full trials.
+Paired525056byte upload control also lacks150mstails (768submits,6zero readbacks,
+maxwait2.666ms). docs/character-upload-queue-control-2026-11-13.md. Does not model
+engine shaders/CPUfill/heap conditions, so no actual-frame causal claim. Stop tiny
+control sweeps; ordinary GPU rendering/startup and host attribution remain open.
 
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same

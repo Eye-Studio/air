@@ -32,3 +32,9 @@ was untouched. Do not repeat successful deploy/Telegram/network checks.
 Cursor air_docs batch empty-character-manual-20261113-3c8b9394 completed67.622s,
 one allowed file/0violations; coordinator simplified/reviewed its paragraph and
 validated public manual source links. Manual publication is a separate follow-up.
+
+Manual follow-up82f9d7d6c84fc7396c9565b5fb6ac81e40110770 is now delivered:
+Deploy43466867010SUCCESS. Independent selected verify-public-docs confirms exact
+HTML/CSS/manifest/content hash,12sections/22sources. Independent HTTPS release
+verification confirms that revision and app.5332b6ef8d.js1889415bytes. Delivery
+closed; no repeat deployment/Telegram/network test. Broad performance goal open.
