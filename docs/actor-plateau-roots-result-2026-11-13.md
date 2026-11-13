@@ -44,3 +44,30 @@ SHA25696eeb0a3b7a247b200bb8de30ff125381fc1ae64fc2b21a6f0b5ba584684a16d.
 Do not repeat the branch/stall diagnostic unchanged or raise caps to rescue it.
 Next work must address the remaining conservative composed-field domains, with
 unchanged field meaning, and independently qualify completed roots/images/cost.
+
+## Remaining domain attribution
+
+Replayed candidate terminal t from128B row offset72 through the existing CPU
+point-coordinate/grid-value envelopes: actor absent273/273, camera absent273/273,
+no blend/opaque/unknown point windows. The whole composed envelope instead
+returns273 unknowns (mask outside composition domain); that is NOT a miss or a
+runtime certificate. Independent point-window results isolate the next work.
+Use buildPlanetHeightEnvelopes(field), then boundPointRayCoordinates with each
+frame and t0=t1=terminalT, and boundPointGridValues with frame[15] blendCells.
+Inputs are the archived cases/actual rows and pinned parent field above.
+
+Packet is v4, parent-v1,2160x1080 coarse plus602x602 fine tile[35,12]; global
+bound2.31790495, parent bound1.14480090, actor-only bound1.19936597.
+Independent review identifies the next candidate at the existing distance>1
+parent-only branch: local signed bilinear parent/fine derivatives with certified
+whole-domain coordinate and radial rates, capped by cell/support/blend boundaries
+AND existing actor/camera entry distance. Preserve the exact field expression,
+safe-distance admission and fallback. Fine blending requires contrast times
+weight derivative; coarse contribution cannot be dropped merely for weight1.
+
+Initial unsupported cases must fall back: polar rawY branches, uncertain seam
+crossings, fine wrapping/support crossings, invalid/nonfinite domains. CPU
+parent-sample-reference-motion and bilinear-grid-directional-motion are useful
+oracles, not portable WGSL rounding certificates. No implementation or production
+admission follows this contract alone. This is distinct from rejected whole
+hierarchy and proxy-ray parent candidates; do not repeat those cost trials.

@@ -11,6 +11,12 @@ passes12305point contracts. Full273rays remain exhausted in both variants:
 terminal progress on every ray but do not complete them; ZERO equal endpoints.
 Do not infer speedup, promote candidate, add stagnation guard or raise caps.
 Next remaining conservative composed-field domains; preserve field meaning.
+Terminal attribution finds both point windows absent273/273 (CPU point model),
+while full composition remains UNKNOWN/mask domain. Next reviewed contract is
+local parent-v1 coarse/fine signed derivative bound at distance>1, not repeating
+whole hierarchy. Preserve canonical mix and fine contrast*weight derivative,
+existing support-entry caps and safe-distance discipline. Poles/seams/uncertain
+domains fall back. CPU reference rates are not WGSL numerical certificates.
 
 OFF overlapping-window actor plateau bound prototype:
 ../../docs/actor-plateau-trace-2026-11-13.md,

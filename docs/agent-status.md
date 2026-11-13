@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Remaining-domain evidence: all273 actual candidate terminal points have actor
+andcamera weights0 in separate CPU point envelopes (no unknown). Wholecomposed
+model is unknown273/mask-domain, NOT miss certificate. Packetparentv1 coarse
+2160x1080/fine602tile[35,12]. Independent read-only Popper contract: next OFF
+parent-only signed local derivative bound, preserve fine/coarse mix+contrast
+derivative, cell/seam/pole/support safeguards and point-entry cap. Details in
+actor-plateau-roots-result-2026-11-13.md. No repeated wholehierarchy/proxy sweep.
+
 Actual completed-ray test INCONCLUSIVE: all273 rays exhaust1024steps in BOTH
 variants. Progress diagnostic owner25848terminal0/13.02s:43564plateau admissions,
 all273candidate terminalTs farther, zero equal endpoints;279825trace calls each.
