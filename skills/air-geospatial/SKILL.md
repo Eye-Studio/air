@@ -11,6 +11,10 @@ This is local geometry/sign only, NOT complete planetary/v4 caster coverage.
 solar-caster-reach.mjs plans required outward Sun-ray capsule from receiver ball
 and supplied radial maximum. Source/GPU certification remains false; horizon/
 night unknown. Do not mistake4km mesher extent for complete distant coverage.
+Normalize Sun vectors by maximum component before hypot: subnormal lengths can
+otherwise yield a non-unit direction and false zero reach. Sparse vectors reject.
+Five CPU tests include rotated domains at1km/Earth/1e10m body scales; no GPU or
+source-completeness certification follows from these arithmetic tests.
 
 Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
 Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected

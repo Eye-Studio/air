@@ -1,5 +1,5 @@
 const vector=(v,name)=>{
-  if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite))throw TypeError('Finite '+name+' vec3 required');
+  if(!Array.isArray(v)||v.length!==3||!Array.from(v).every(Number.isFinite))throw TypeError('Finite '+name+' vec3 required');
   return v.slice();
 };
 
@@ -11,10 +11,13 @@ export function planSolarCasterReach({center,radius,bodyRadius,maximumHeight,sun
   if(!Number.isFinite(radius)||radius<0||radius>1e6||!Number.isFinite(bodyRadius)||bodyRadius<1
     ||bodyRadius>1e10||!Number.isFinite(maximumHeight)||Math.abs(maximumHeight)>bodyRadius*.5)
     throw RangeError('Bounded receiver sphere and outer caster radius required');
-  const outer=bodyRadius+maximumHeight,length=Math.hypot(...sunDirection),distance=Math.hypot(...center);
+  // Scale first: hypot of subnormal components can round to a non-unit divisor.
+  const scale=Math.max(...sunDirection.map(Math.abs));
+  const scaled=scale>0?sunDirection.map(v=>v/scale):[0,0,0];
+  const outer=bodyRadius+maximumHeight,length=Math.hypot(...scaled),distance=Math.hypot(...center);
   if(!(length>0)||!Number.isFinite(length)||!(distance>radius)||distance>bodyRadius*4)
     throw RangeError('Exterior finite receiver and nonzero Sun required');
-  const sun=sunDirection.map(v=>v/length),along=center.reduce((s,v,k)=>s+v*sun[k],0);
+  const sun=scaled.map(v=>v/length),along=center.reduce((s,v,k)=>s+v*sun[k],0);
   const tangent=Math.hypot(...center.map((v,k)=>v-along*sun[k]));
   // Reserve host arithmetic slack before using a strict outward admission.
   const guard=64*Number.EPSILON*Math.max(1,distance,outer,radius);

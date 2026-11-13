@@ -15,7 +15,7 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 All owned GPU/Git/worker handles TERMINAL. Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch0525e06d1; required-caster-reach preparation follows it.
+Last pushed branchd1a7c5c7d; required-caster-reach numerical review follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -67,7 +67,9 @@ caster coverage, preserve fallback outside; validate full frame/image/cost.
 Do not label local map complete planetary coverage or skip distant occluders.
 New F64solar-caster-reach planner bounds outward receiver-ball paths; horizon/
 night UNKNOWN. Illustrative400m camera/100m receiver/10kmmax needs~37km at15deg,
-not current4km mesher. ThreeCPUtests; no source/GPUcoverage certification.
+not current4km mesher. FiveCPUtests include rotated multi-scale domains and
+subnormal Sun normalization regression found by independent review; no source/
+GPUcoverage certification. Actual distant caster producer remains next.
 
 ## Earlier Shared Terrain Work
 
