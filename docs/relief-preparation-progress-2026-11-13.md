@@ -33,3 +33,8 @@ The next build gate reports missing terrain tiles-60s/manifest.json. Do not
 weaken asset validation or claim packaging success. A mistakenly root-targeted
 build was stopped during preflight; root dist/build-info.json retains its
 2026-11-11 timestamp. The selected build also stopped before dist replacement.
+
+Selected ETOPO pack now contains all 2592 SHA-verified tiles (945686016 bytes).
+Next build gate: missing NASA BMNG tiles/manifest.json. Isolated public manual
+build succeeds with 12 sections and 26 source references; six manual tests pass.
+No complete frontend bundle or public deployment is established.

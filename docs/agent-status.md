@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Telemetry root b2d0d00ec/205229fe3 pushed, NOT main. 27bank/status +28lifecycle
+tests PASS. Cursor air_docs relief-progress-docs-20261113-6eef41f2 completed
+53.31s/oneallowedfile/0violations; reviewed manual paragraph integrated.
+Selected npm dependencies installed, local physics artifacts copied (not fresh
+WASM build). ETOPO2592tiles/945686016bytes copied and SHA-verified. Next selected
+build gate: missing NASA BMNG tiles/manifest.json. No weakening of validators.
+Isolated public manual build12sections/26sources;6tests PASS. Root dist intact.
+
 OFF actor plateau trace candidate: actor-plateau-trace-2026-11-13.md.
 Source shaders/webgpu/actor-plateau-trace.mjs keeps field/marcher byte-exact.
 Caller NOW requires BOTH original actor/camera trace distances<=1; angular
