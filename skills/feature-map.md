@@ -1536,6 +1536,13 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Follow-up attribution: `docs/solar-attribution-ablation-2026-11-13.md`;
+tools-only `atmosphere-solar-ablation-device.mjs` + `solar-ablation-report.mjs`.
+Actual C/V/U atmosphere30.015488/.262144/.065536ms; same inputs exceptclock/tick.
+Visibility-bypass HDR equals canonical in oneview only; no general safetyproof.
+7focused tests inclNaga/rawarchive. Next conservative query acceleration, not
+removal of terrain shadows or repetition of rejected gather schedules.
+
 Implementation: `tools/helpers/observed-rocket-view.mjs`,
 `tools/helpers/output-hdr-capture.mjs`, `tools/rocket-rhi-frame-gpu.mjs`.
 Method: F32 camera/light replay before residency, aligned HDR readback, dry

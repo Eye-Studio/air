@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createSolarAblationDevice} from './helpers/atmosphere-solar-ablation-device.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join,sep} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
@@ -115,12 +116,15 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryNormalClock=process.env.AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI));
   const solarHistoryObservedView=process.env.AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_ABLATION_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_ABLATION_RHI));
+  const solarAblation=process.env.AIR_SOLAR_ABLATION_RHI==='1';
+  assert.ok(!solarAblation||solarHistoryObservedView,'Solar ablation requires isolated observed-size replay');
   if(solarHistoryObservedView)assert.ok(solarHistoryNormalClock,'Observed view requires normal-clock solar pair');
   if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_PIPELINE_TIMING',
-      ...(solarHistoryPair?['AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
+      ...(solarHistoryPair?['AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
@@ -364,6 +368,9 @@ async function run(dawn,destination,sourceRoot,origin){
     'Eligibility diagnostics require isolated ordinary twelve-state inputs, not a performance candidate');
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
+  const ablation=solarAblation?createSolarAblationDevice({selector:()=>selector,save}):null;
+  if(solarAblation)for(const name of ['atmosphere-solar-ablation.mjs','atmosphere-solar-ablation-device.mjs'])
+    await save('source-'+name,await readFile(new URL('./helpers/'+name,import.meta.url)));
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const emitterHdr=emitterDemand||solarHistoryPair?createOutputHdrCapture({save}):null;
   const aerialVolumeQa=aerialVolume?(aerialVolumeDemand?createAerialVolumeDemandRhiQa:createAerialVolumeRhiQa)({
@@ -486,6 +493,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
+        if(ablation)rawDevice=ablation.wrap(rawDevice);
         rawDevice=profileRocketPassDevice(rawDevice,profilePasses,profileCapture?()=>profilePhase:null);
         if(aerialEligibility)eligibilityCapture=createAerialEligibilityCapture({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode});
         if(aerialReuseDiagnostic)volumeSnapshot=createAerialVolumeSnapshot({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode,reasonCapture:true});
@@ -817,7 +825,7 @@ async function run(dawn,destination,sourceRoot,origin){
           mappedAtmosphereOwner=await rhi.createAtmosphereShadowMapPass();
           await save('mapped-atmosphere.json',{enabled:true,mapCoverage:false,scope:'Actual framegraph with disabled map/fallback only; no caster or speed acceptance'});
         }
-        if(solarHistoryRhi&&!solarHistoryOwner){
+        if(solarHistoryRhi&&!solarAblation&&!solarHistoryOwner){
           solarHistoryOwner=await rhi.createAtmosphereSolarHistoryPass({width:renderWidth,height:renderHeight,projectUniforms:solarHistoryNormalClock});
           await save('solar-history-contract.json',{enabled:true,qaOnly:true,frozenStochasticTick:solarHistoryNormalClock?null:0,
             normalClock:solarHistoryNormalClock,uniformProjection:solarHistoryOwner.uniformProjection,
@@ -1141,7 +1149,27 @@ async function run(dawn,destination,sourceRoot,origin){
       for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
       await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
       await draw(true);const on=await capture('rigid-on');
-      if(solarHistoryRhi){
+      if(solarAblation){
+        assert.equal(ablation.prepared,1,'Actual canonical atmosphere replacement prepared');
+        const sequence=['canonical','visibility-bypass','unit-solar-transmission','unit-solar-transmission','visibility-bypass','canonical'],cohorts=[];
+        await save('observed-view-repacked.json',compareObservedRocketUniforms(fixture.metadata.observedView,rhi.getEncodedViewUniforms()));
+        for(const [index,mode]of sequence.entries()){
+          ablation.select(mode);
+          for(let warm=0;warm<12;warm++)await draw(true);
+          await awaitSamples();const start=samples.length,uniforms=[];
+          for(let measured=0;measured<24;measured++){await draw(true,true);uniforms.push(rhi.getEncodedViewUniforms());}
+          await awaitSamples();const name=`ablation-${index}-${mode}`;
+          const image=await capture(name),hdr=await emitterHdr.capture(device,name);
+          cohorts.push({index,mode,gpu:samples.slice(start),uniforms,hdr,image:{name,sha256:sha(image)},
+            summary:summarizeMs(samples.slice(start).map(s=>s.gpuFrameMs))});
+          await progress({stage:'solar-ablation',completed:index+1,mode,errors});
+        }
+        ablation.select('canonical');
+        await save('solar-ablation.json',{diagnosticOnly:true,qualityPreserving:false,defaultActivated:false,
+          target:{width:renderWidth,height:renderHeight},sequence,cohorts,errors,diagnostics,
+          scope:'Intentionally changed lighting. Same-resource GPU ablation, not optimization acceptance or additive isolated operation cost.'});
+      }
+      if(solarHistoryRhi&&!solarAblation){
         assert.ok(solarHistoryTokens.some(t=>t.reuse),'Frozen full-RHI cycle must converge before image comparison');
         if(solarHistoryObservedView)await save('observed-view-repacked.json',compareObservedRocketUniforms(fixture.metadata.observedView,rhi.getEncodedViewUniforms()));
         solarHistoryActive=false;await draw(true);const reference=await capture('solar-history-reference');
@@ -1152,7 +1180,7 @@ async function run(dawn,destination,sourceRoot,origin){
             :solarHistoryNormalClock?'Normal-clock authored512x320 full RHI; not ordinary browser FPS':'Frozen authored512x320 full RHI, fixed sampling QA; not moving image quality or ordinary browser FPS'});
         assert.equal(differences,0,'Completed solar history final image must equal frozen canonical output');
       }
-      if(solarHistoryPair){
+      if(solarHistoryPair&&!solarAblation){
         const sequence=['canonical','candidate','candidate','canonical','canonical','candidate'],cohorts=[];
         for(const [index,role]of sequence.entries()){
           solarHistoryActive=role==='candidate';

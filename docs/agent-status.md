@@ -12,7 +12,8 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Delivered And Terminal
 
-ALL owned GPU/worker/process handles terminal; no pending deployment.
+All owned GPU handles terminal. Ablation child23072 exit0/310.141s/noerrors.
+No pending deployment. See solar-attribution-ablation-2026-11-13.md.
 Main82f9d7d6c/Deploy43466867010SUCCESS. Independent trustedHTTPS verifies revision,
 bundles/app.5332b6ef8d.js1889415bytes and exact public manual12sections/22sources.
 Previous runtime36d3e0dac/Deploy43465686454SUCCESS. Do not repeat successful
@@ -45,6 +46,12 @@ Prepared tools-only solar ablations: docs/solar-attribution-ablation-2026-11-13.
 Visibilitybypass retains4densitysamples; unittransmission removesopticalhelper.
 Both change lighting, NOT optimizations.3tests+NagaPASS; GPU timing NOT run.
 Next same-resource observed788x559 paired attribution, no historyreuse/qualityclaim.
+UPDATE: adapter+driver terminal, six12warm/24measure C,V,U,U,V,C, nohistoryowner.
+Canonicalatmo30.015488ms, V0.262144, U0.065536; canonical/VHDRidenticalTHISview,
+Udiffers. All124words unchangedexcept3time/123tick. Fieldbyteidentical previous
+observedarchive; new4MBarchive references it bySHA. Popper route no concretebug;
+noindependentsubstitutioncounter. Notqualityproof/productionoptimization.
+Next conservativequerycoverage: globalshellalreadyexists, do not duplicate.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

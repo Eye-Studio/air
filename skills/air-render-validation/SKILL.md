@@ -594,6 +594,9 @@ Solar cost ablations are tools-only, deliberately incorrect lighting:
 ../../docs/solar-attribution-ablation-2026-11-13.md. Naga/source tests do not
 establish GPU cost. Retain canonical view integration, independent outputs and
 balanced same-resource timings; ablation differences are not additive costs.
+Completed observed788x559 diagnostic C/V/U atmosphere30.015488/.262144/.065536ms;
+C/VHDRidentical in thisview only, Udiffers.3reporttests check all124words except
+time/tick,144rawGPUrows and fieldSHAreference. No general visibility-elision proof.
 
 Choose checks affected by the change; these are evidence levels, not permission
 to run every command regardless of the task's budget or explicit restrictions.
