@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {createHeadlampSourceDevice} from './helpers/headlamp-source-device.mjs';
 import {createSolarAblationDevice} from './helpers/atmosphere-solar-ablation-device.mjs';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join,sep} from 'node:path';
@@ -120,6 +121,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarAblation=process.env.AIR_SOLAR_ABLATION_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HEADER_CACHE_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HEADER_CACHE_RHI));
   const solarHeaderCache=process.env.AIR_SOLAR_HEADER_CACHE_RHI==='1';
+  assert.ok(process.env.AIR_HEADLAMP_SOURCE_VARIANT_RHI===undefined||['0','1'].includes(process.env.AIR_HEADLAMP_SOURCE_VARIANT_RHI));
+  const headlampSourceVariant=process.env.AIR_HEADLAMP_SOURCE_VARIANT_RHI==='1';
+  assert.ok(!headlampSourceVariant||solarHistoryObservedView&&!solarAblation,'Headlamp source requires isolated observed solar pair');
   assert.ok(!solarHeaderCache||solarAblation,'Header cache requires isolated solar comparison');
   assert.ok(!solarAblation||solarHistoryObservedView,'Solar ablation requires isolated observed-size replay');
   if(solarHistoryObservedView)assert.ok(solarHistoryNormalClock,'Observed view requires normal-clock solar pair');
@@ -127,7 +131,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_PIPELINE_TIMING',
-      ...(solarHistoryPair?['AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
+      ...(solarHistoryPair?['AIR_HEADLAMP_SOURCE_VARIANT_RHI','AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
@@ -372,6 +376,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const out=resolve(destination);await mkdir(out);
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const ablation=solarAblation?createSolarAblationDevice({selector:()=>selector,save,headerCache:solarHeaderCache}):null;
+  const headlampSource=headlampSourceVariant?createHeadlampSourceDevice({selector:()=>selector,save,mode:'analytic'}):null;
+  if(headlampSourceVariant)for(const path of ['tools/helpers/headlamp-source-device.mjs','shaders/webgpu/headlamp-shadow-specialization.mjs'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   if(solarHeaderCache)await save('source-relief-header-invocation-cache.mjs',await readFile(new URL('../shaders/webgpu/relief-header-invocation-cache.mjs',import.meta.url)));
   if(solarAblation)for(const name of ['atmosphere-solar-ablation.mjs','atmosphere-solar-ablation-device.mjs'])
     await save('source-'+name,await readFile(new URL('./helpers/'+name,import.meta.url)));
@@ -426,6 +433,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('authored-ui-lighting.json',profile);
   }
   if(solarHistoryObservedView){applyObservedRocketFrame(input,fixture);await save('observed-view-diagnostic.json',observedReplayDiagnostic);}
+  if(headlampSourceVariant)assert.equal(input.frame.shadowMethod,3,'Observed analytic method must match source before GPU preparation');
   const tailTimingSamples=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
@@ -498,6 +506,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
         if(ablation)rawDevice=ablation.wrap(rawDevice);
+        if(headlampSource)rawDevice=headlampSource.wrap(rawDevice);
         rawDevice=profileRocketPassDevice(rawDevice,profilePasses,profileCapture?()=>profilePhase:null);
         if(aerialEligibility)eligibilityCapture=createAerialEligibilityCapture({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode});
         if(aerialReuseDiagnostic)volumeSnapshot=createAerialVolumeSnapshot({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode,reasonCapture:true});
@@ -1244,6 +1253,12 @@ async function run(dawn,destination,sourceRoot,origin){
         assert.ok(analyses.every(a=>a.analysis.status==='PASS'),'Completed full-RHI linear HDR must match canonical');
       }
       await draw(false);const off=await capture('rigid-off');
+      if(headlampSource){
+        assert.equal(input.frame.shadowMethod,3,'Fixed recorded analytic method required');
+        await headlampSource.flush();assert.equal(headlampSource.rows.length,2,'Actual Direct and Specular local modules required');
+        await save('headlamp-source-variant.json',{rows:headlampSource.rows,errors,diagnostics,defaultActivated:false,
+          scope:'Actual RHI sources/layouts, fixed analytic method QA only; no active-headlamp image, method-switch or cold-start acceptance.'});
+      }
       if(emitterDemand){
         const m=fixture.scene.metadata,target=fixture.metadata.target;
         const point=(e,h,n)=>target.map((v,k)=>v+m.east[k]*e+m.up[k]*h+m.north[k]*n);

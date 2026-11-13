@@ -1710,6 +1710,9 @@ OFF headlamp source capability specialization:
 F32thresholds, atomicmatchingbank required before integration. Four source/Naga
 tests pass; automatic-layout compile probe failed360s beforecanonicalready,
 analyticNOTreached. No speedcomparison, no unchangedrerun or defaultactivation.
+ActualRHI followup completed0/326.562s, Direct94.400s/Specular96.444s; startup
+STILL unresolved. Selectedsource derivation+15historicalrawreferences replayed.
+Inactiveheadlamp HDR agreement is not active-method/switch/coldcache acceptance.
 
 - Raw meter distances cannot be stored in half floats at orbital scale.
   Choose a documented depth encoding or suitable float32 resource and update
