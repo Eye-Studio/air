@@ -5,6 +5,12 @@ description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning,
 
 # Air Character Rendering
 
+Empty legacy prefix: docs/empty-character-upload-2026-11-13.md. Initial/steady
+absence skips fill/upload; removal clears once; dirty-before-write retries.
+Active mutation and separate CPU-BVH/GPU-refit paths unchanged.525056bytes saved
+per absent frame at8192tri capacity. Five CPU tests+actual five-state GPU bytes
+pass; upload reduction only, no FPS/queue-tail cause or native parity claim.
+
 Fallback ownership: ../../docs/character-fallback-owner-release-2026-11-11.md.
 Character pass owns/reuses its two dummy textures through binding replacement,
 destroys only owned textures on disposal. Real two-owner4x8B leak was verified
