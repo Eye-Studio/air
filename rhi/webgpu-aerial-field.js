@@ -23,7 +23,7 @@
       if (!source || !views?.[source] || keys.some(key => !views[key])) throw TypeError('Aerial field views incomplete');
       if (views[source] === views.fxColorView) throw Error('Aerial field input/output alias');
       const fieldWidth = 2 * Math.ceil(targetWidth / 2);
-      const fieldHeight = Math.ceil(targetHeight / 2);
+      const fieldHeight = targetHeight;
       const limit = device.limits?.maxTextureDimension2D ?? Infinity;
       if (fieldWidth > limit || fieldHeight > limit) throw RangeError('Aerial field exceeds texture dimension limit');
       if (targetWidth !== width || targetHeight !== height || !texture) {
@@ -60,7 +60,7 @@
           pass.dispatchWorkgroups(x, y);
         } finally { pass.end(); }
       };
-      dispatch('aerial-field-produce', runtime.producer, producerGroup, Math.ceil(viewWidth / 16), Math.ceil(viewHeight / 16));
+      dispatch('aerial-field-produce', runtime.producer, producerGroup, Math.ceil(viewWidth / 16), Math.ceil(viewHeight / 8));
       dispatch('aerial-field-resolve', runtime.resolve, resolveEntry.group, Math.ceil(viewWidth / 8), Math.ceil(viewHeight / 8));
     }
     function dispose() { if (disposed) return; disposed = true; destroyTexture(); }

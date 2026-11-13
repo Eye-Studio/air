@@ -1,8 +1,8 @@
 /** Source-only approximate aerial field, built BEFORE stage pruning.
- * Producer dispatch: ceil(viewWidth/16), ceil(viewHeight/16), 1.
+ * Producer dispatch: ceil(viewWidth/16), ceil(viewHeight/8), 1.
  * Resolve dispatch: ceil(viewWidth/8), ceil(viewHeight/8), 1.
  * Separate passes, identical view/scene snapshot; no temporal reuse. The coarse
- * rgba32float target is local-view 2*ceil(W/2) x ceil(H/2), never eye-offset.
+ * rgba32float target is local-view 2*ceil(W/2) x H, never eye-offset.
  * RGB scatter/validity and transmission occupy adjacent texels per coarse cell.
  * Depth/normal agreement is NOT an atmospheric visibility/radiance error bound.
  */
@@ -78,11 +78,11 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
 fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   let coarse = gid.xy;
   let view = vec2u(uResolution());
-  if (any(coarse >= (view + vec2u(1u)) / 2u)) { return; }
+  if (any(coarse >= vec2u((view.x + 1u) / 2u, view.y))) { return; }
   let coord = vec2i(coarse);
   textureStore(aerialField, coord, vec4f(0.0, 0.0, 0.0, -1.0));
-  let base = gid.xy * 2u;
-  if (any(base + vec2u(1u) >= view)) { return; }
+  let base = vec2u(gid.x * 2u, gid.y);
+  if (any(base + vec2u(1u, 0u) >= view)) { return; }
   if (!(u.atmosphereParams.z > 0.5) || waterContains(uCamPos())) { return; }
   let dims = textureDimensions(gbufHit0);
   let leaderPixel = proPixelCoord(vec3u(base, 0u));
@@ -90,7 +90,7 @@ fn aerialFieldMain(@builtin(global_invocation_id) gid: vec3u) {
   // Only metric depth/normal and packed ring metadata belong to this pass.
   let leader = textureLoad(gbufHit0, leaderPixel);
   let tolerance = min(2.0, max(leader.w, 1.0) * 0.01);
-  for (var y = 0u; y < 2u; y++) {
+  for (var y = 0u; y < 1u; y++) {
     for (var x = 0u; x < 2u; x++) {
       let pixel = proPixelCoord(vec3u(base + vec2u(x, y), 0u));
       if (any(vec2u(pixel) >= dims)) { return; }
@@ -129,10 +129,10 @@ fn atmosphereMain(@builtin(global_invocation_id) gid: vec3u) {
   let rd = proCameraRay(proScreenUv(pixel, dims), vec2f(0.0), 0.0);
   var atmosphereLayer = vec4f(0.0);
   if (hit.t > 0.0 && hit.isRing < 0.5 && u.atmosphereParams.z > 0.5 && !waterContains(uCamPos())) {
-    let coarse = gid.xy / 2u;
+    let coarse = vec2u(gid.x / 2u, gid.y);
     let leaderLayer = textureLoad(aerialField, vec2i(coarse));
     if (leaderLayer.a >= 0.0) {
-      let leaderPixel = proPixelCoord(vec3u(coarse * 2u, 0u));
+      let leaderPixel = proPixelCoord(vec3u(vec2u(coarse.x * 2u, coarse.y), 0u));
       let leaderDepth = textureLoad(gbufHit0, leaderPixel).w;
       atmosphereLayer = aerialFieldRescaleLayer(leaderLayer, hit.t / leaderDepth);
     } else {

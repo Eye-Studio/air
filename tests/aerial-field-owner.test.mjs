@@ -20,16 +20,16 @@ function fixture() {
   const owner = context.window.EngineWebGPUAerialField.create({ device });
   const options = { encoder, runtime, views, sceneBindGroup: {}, input: 'litColor', targetWidth: 22, targetHeight: 11,
     viewWidth: 9, viewHeight: 11, viewOffsetX: 3 };
-  return { owner, options, textures, groups, events };
+  return { owner, options, textures, groups, events, device };
 }
 
-test('dense producer dispatch is quarter-density; resolve follows with separate read/write bindings', () => {
+test('horizontal producer dispatch is half-density; resolve follows with separate read/write bindings', () => {
   const f = fixture(); assert.equal(f.textures.length, 0);
   f.owner.encode(f.options);
-  assert.deepEqual(Array.from(f.textures[0].desc.size), [11, 6]);
+  assert.deepEqual(Array.from(f.textures[0].desc.size), [22, 11]);
   assert.equal(f.textures[0].desc.format, 'rgba32float');
   assert.deepEqual(f.events.filter(e => e[0] === 'begin').map(e => e[1]), ['aerial-field-produce', 'aerial-field-resolve']);
-  assert.deepEqual(f.events.filter(e => e[0] === 'dispatch'), [['dispatch', 1, 1], ['dispatch', 2, 2]]);
+  assert.deepEqual(f.events.filter(e => e[0] === 'dispatch'), [['dispatch', 1, 2], ['dispatch', 2, 2]]);
   assert.deepEqual(Array.from(f.groups[0].desc.entries, entry => entry.binding), [0, 2, 10]);
   assert.deepEqual(Array.from(f.groups[1].desc.entries, entry => entry.binding), [0, 1, 2, 3, 5, 9, 10]);
   assert.equal(f.groups[0].desc.entries.at(-1).resource, f.groups[1].desc.entries.at(-1).resource);
@@ -60,4 +60,18 @@ test('bad rectangles or missing contracts fail before allocation or encoder muta
     assert.throws(() => f.owner.encode({ ...f.options, ...patch }));
   }
   assert.equal(f.events.length, 0); assert.equal(f.textures.length, 0);
+});
+
+test('failed field view creation destroys the candidate and allows an explicit retry', () => {
+  const f = fixture(), original = f.device.createTexture;
+  f.device.createTexture = desc => {
+    const texture = original(desc);
+    texture.createView = () => { throw Error('view failed'); };
+    return texture;
+  };
+  assert.throws(() => f.owner.encode(f.options), /view failed/);
+  assert.equal(f.textures[0].destroyed, 1); assert.equal(f.events.length, 0);
+  f.device.createTexture = original; f.owner.encode(f.options);
+  assert.deepEqual(Array.from(f.textures[1].desc.size), [22, 11]);
+  f.owner.dispose(); assert.equal(f.textures[1].destroyed, 1);
 });

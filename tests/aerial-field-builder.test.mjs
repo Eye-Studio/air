@@ -61,9 +61,9 @@ test('dense independent producer and full-resolution resolve have explicit resou
     const bindings = output[kind].match(/@group\([^\n]+/g);
     assert.deepEqual(bindings.slice(0, -1), source.match(/@group\([^\n]+/g));
   }
-  assert.match(producer, /let base = gid.xy \* 2u;/);
+  assert.match(producer, /let base = vec2u\(gid.x \* 2u, gid.y\);/);
   assert.match(producer, /let coarse = gid.xy;/);
-  assert.match(resolve, /let coarse = gid.xy \/ 2u;/);
+  assert.match(resolve, /let coarse = vec2u\(gid.x \/ 2u, gid.y\);/);
   assert.doesNotMatch(producer + resolve, /uEyeOffsetX|local_invocation|% 2u/);
   assert.match(producer, /vec4f\(0.0, 0.0, 0.0, -1.0\)/);
   assert.match(resolve, /if \(leaderLayer.a >= 0.0\)/);
@@ -114,9 +114,9 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
   let body = fn(shader, 'aerialFieldMain').split('{').slice(1).join('{').slice(0, -1);
   for (const [a, b] of [
     ['gid.xy', 'gid'], ['vec2u(uResolution())', 'viewSize'],
-    ['any(coarse >= (view + vec2u(1u)) / 2u)', 'coarse.some((v,i) => v >= Math.ceil(view[i]/2))'],
-    ['vec2i(coarse)', 'coarse'], ['gid * 2u', 'gid.map(v => v*2)'],
-    ['any(base + vec2u(1u) >= view)', 'base.some((v,i) => v+1 >= view[i])'],
+    ['any(coarse >= vec2u((view.x + 1u) / 2u, view.y))', 'coarse[0] >= Math.ceil(view[0]/2) || coarse[1] >= view[1]'],
+    ['vec2i(coarse)', 'coarse'], ['vec2u(gid.x * 2u, gid.y)', '[gid[0]*2,gid[1]]'],
+    ['any(base + vec2u(1u, 0u) >= view)', 'base[0]+1 >= view[0] || base[1] >= view[1]'],
     ['vec3u(base, 0u)', 'base'], ['vec3u(base + vec2u(x, y), 0u)', '[base[0]+x,base[1]+y]'],
     ['any(vec2u(leaderPixel) >= dims)', 'outside(leaderPixel)'],
     ['any(vec2u(pixel) >= dims)', 'outside(pixel)'],
@@ -131,7 +131,7 @@ function runProducer(shader, width, height, offset, targetWidth, hits = new Map(
     'textureStore', 'aerialField', 'vec4f',
     'integrateAtmosphereToResolvedSurface', 'min', 'max', 'abs', 'dot', body);
   const outside = p => p[0] < 0 || p[1] < 0 || p[0] >= targetWidth || p[1] >= height;
-  for (let y = 0; y < Math.ceil(height / 16) * 8; y++) {
+  for (let y = 0; y < Math.ceil(height / 8) * 8; y++) {
     for (let x = 0; x < Math.ceil(width / 16) * 8; x++) execute([x, y], [width, height], targetWidth, height, on, wet,
       outside, p => p[0] >= width || p[1] >= height ? [-1, -1] : [p[0] + offset, p[1]],
       (resource, p) => {
@@ -154,19 +154,19 @@ test('generated dense mapping: odd/partial views, stereo offsets and target clip
   for (const w of [1, 2, 3, 15, 16, 17, 31, 32, 33]) for (const h of [1, 2, 3, 15, 17]) {
     for (const offset of [0, 1, 19, w]) {
       const { writes, calls, reads } = runProducer(output.producer, w, h, offset, w + offset);
-      assert.equal(writes.size, Math.ceil(w / 2) * Math.ceil(h / 2));
-      assert.equal(calls.length, Math.floor(w / 2) * Math.floor(h / 2));
-      for (let y = 0; y < Math.ceil(h / 2); y++) for (let x = 0; x < Math.ceil(w / 2); x++) {
+      assert.equal(writes.size, Math.ceil(w / 2) * h);
+      assert.equal(calls.length, Math.floor(w / 2) * h);
+      for (let y = 0; y < h; y++) for (let x = 0; x < Math.ceil(w / 2); x++) {
         const layer = writes.get([x, y].join());
-        assert.deepEqual(layer, x * 2 + 1 < w && y * 2 + 1 < h ? [x * 2 + offset, y * 2, 100, 0.2] : [0, 0, 0, -1]);
+        assert.deepEqual(layer, x * 2 + 1 < w ? [x * 2 + offset, y, 100, 0.2] : [0, 0, 0, -1]);
       }
       assert.ok(reads.every(p => p[0] >= offset && p[0] < offset + w));
     }
   }
-  assert.equal(runProducer(output.producer, 4, 4, 3, 6).calls.length, 2);
+  assert.equal(runProducer(output.producer, 4, 4, 3, 6).calls.length, 4);
 });
 
-test('generated all-four gate: inclusive thresholds, strict positive, rings, atmosphere and water', () => {
+test('generated horizontal-pair gate: inclusive thresholds, strict positive, rings, atmosphere and water', () => {
   for (const [depth, delta, normal, ring, expected] of [
     [100, 1, 1, 0, true], [100, 1.001, 1, 0, false],
     [10000, 2, 1, 0, true], [10000, 2.001, 1, 0, false],
@@ -174,13 +174,13 @@ test('generated all-four gate: inclusive thresholds, strict positive, rings, atm
     [100, 0, 0.9999, 0, true], [100, 0, 0.99989, 0, false],
     [0, 0, 1, 0, false], [-1, 0, 1, 0, false], [100, 0, 1, 0.5, false],
     [NaN, 0, 1, 0, false], [100, 0, NaN, 0, false],
-  ]) for (const member of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
+  ]) for (const member of [[0, 0], [1, 0]]) {
     const hits = new Map();
     for (const p of [[0, 0], [1, 0], [0, 1], [1, 1]]) hits.set(p.join(), { t: depth, isRing: 0, normal: [0, 0, 1] });
     hits.set(member.join(), { t: depth + delta, isRing: ring, normal: [0, 0, normal] });
     // Changing the leader changes the tolerance reference (and its self dot).
     if (member.join() === '0,0' && (delta !== 0 || normal !== 1)) continue;
-    const r = runProducer(output.producer, 2, 2, 0, 2, hits);
+    const r = runProducer(output.producer, 2, 1, 0, 2, hits);
     assert.equal(r.calls.length, Number(expected));
     assert.equal(r.writes.get('0,0')[3] >= 0, expected);
   }
@@ -191,22 +191,32 @@ test('generated all-four gate: inclusive thresholds, strict positive, rings, atm
   }
 });
 
+const resolveExecutors = new Map();
+test('horizontal support does not reject another row or the last odd row', () => {
+  const hits = new Map([['1,0', { t: 0, isRing: 0, normal: [0,0,1] }]]);
+  const r = runProducer(output.producer, 2, 3, 0, 2, hits);
+  assert.equal(r.calls.length, 2);
+  assert.equal(r.writes.get('0,0')[3], -1);
+  assert.deepEqual(r.writes.get('0,2'), [0,2,100,.2]);
+});
+
 function runResolve(shader, gid, offset, field, hit, on = 1, wet = false) {
   const entry = fn(shader, 'atmosphereMain');
   let body = entry.slice(entry.indexOf('  var atmosphereLayer ='), entry.indexOf('  let staged ='));
-  body = body.replaceAll('gid.xy / 2u', 'gid.map(v => Math.floor(v/2))')
+  body = body.replaceAll('vec2u(gid.x / 2u, gid.y)', '[Math.floor(gid[0]/2),gid[1]]')
     .replaceAll('vec2i(coarse)', 'coarse')
-    .replaceAll('vec3u(coarse * 2u, 0u)', 'coarse.map(v => v*2)')
+    .replaceAll('vec3u(vec2u(coarse.x * 2u, coarse.y), 0u)', '[coarse[0]*2,coarse[1]]')
     .replaceAll('u.atmosphereParams.z', 'on').replaceAll('waterContains(uCamPos())', 'wet')
     .replaceAll('var ', 'let ');
   const calls = [], corrections = [], reads = [];
-  const execute = new Function('gid', 'hit', 'rd', 'on', 'wet', 'aerialField', 'vec4f', 'textureLoad',
+  if (!resolveExecutors.has(body)) resolveExecutors.set(body, new Function('gid', 'hit', 'rd', 'on', 'wet', 'aerialField', 'vec4f', 'textureLoad',
     'gbufHit0', 'proPixelCoord', 'aerialFieldRescaleLayer', 'integrateAtmosphereToResolvedSurface',
-    body + '\nreturn atmosphereLayer;');
+    body + '\nreturn atmosphereLayer;'));
+  const execute = resolveExecutors.get(body);
   const layer = execute(gid, hit, gid, on, wet, null, () => 'zero',
     (resource, p) => {
       if (resource === 'hit0') {
-        assert.deepEqual(p, [Math.floor(gid[0] / 2) * 2 + offset, Math.floor(gid[1] / 2) * 2]);
+        assert.deepEqual(p, [Math.floor(gid[0] / 2) * 2 + offset, gid[1]]);
         return { w: 100 };
       }
       assert.equal(resource, null);
@@ -224,14 +234,14 @@ test('generated resolve dataflow: own-lane fallback, local coarse reads and lead
     let exact = 0;
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
       const r = runResolve(output.resolve, [x, y], offset, writes, { t: 100.5, isRing: 0 });
-      assert.deepEqual(r.reads, [[Math.floor(x / 2), Math.floor(y / 2)]]);
-      const full = (x & ~1) + 1 < w && (y & ~1) + 1 < h;
+      assert.deepEqual(r.reads, [[Math.floor(x / 2), y]]);
+      const full = (x & ~1) + 1 < w;
       assert.equal(r.calls.length, full ? 0 : 1);
       assert.deepEqual(r.corrections, full ? [1.005] : []);
-      if (full) assert.deepEqual(r.layer, [(x & ~1) + offset, y & ~1, 100, 0.2]);
+      if (full) assert.deepEqual(r.layer, [(x & ~1) + offset, y, 100, 0.2]);
       else { assert.equal(r.layer, 'exact'); assert.deepEqual(r.calls, [[[x, y], 100.5]]); exact++; }
     }
-    assert.equal(exact, w * h - Math.floor(w / 2) * Math.floor(h / 2) * 4);
+    assert.equal(exact, (w % 2) * h);
   }
   for (const [hit, on, wet] of [[{ t: 0, isRing: 0 }, 1, false],
     [{ t: -1, isRing: 0 }, 1, false], [{ t: 100, isRing: 0.5 }, 1, false],
