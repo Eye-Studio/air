@@ -1536,6 +1536,12 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+OFF local-stage startup candidate: `shaders/webgpu/headlamp-shadow-specialization.mjs`.
+Selected hard/sample4/analytic branch preserved; F32method classification.
+`docs/headlamp-shadow-specialization-2026-11-13.md`:4source/Naga tests and
+incomplete360s AUTOLAYOUT compilerprobe (canonicalnotready/analyticnotreached).
+No speedclaim/default; next actualRHI explicitlayout/options and atomicmethodbank.
+
 OFF header validation candidate: `shaders/webgpu/relief-header-invocation-cache.mjs`;
 per-invocation readonly tri-state cache, unchanged packet predicate/query bodies.
 `tests/relief-header-invocation-cache.test.mjs`3source/Naga checks; no GPUcost.

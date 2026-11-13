@@ -12,7 +12,10 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Delivered And Terminal
 
-All GPU handles terminal. Headercache child26576 exit0/324.052s; noerrors.
+All ownedGPU/compilerhandles terminal. Compileprobe child27200 killedat360s;
+canonical87139B notready, analyticNOTreached. No comparison/no unchangedrerun.
+docs/headlamp-shadow-specialization-2026-11-13.md + incomplete27KBarchive.
+Headercache child26576 terminal0/324.052s; noerrors.
 REJECTED usefulspeed59.703->59.113ms(~.99%), allHDRexact incl4cameracontrols.
 Archive docs/evidence/solar-header-cache-observed-20261113/gpu.zip. No rerun.
 Prior ablation child23072 terminal0/310.141s. No pending deployment.
@@ -76,6 +79,12 @@ hard/sample4/analytic branches via runtime methoduniform (ray-shadow-local.js).
 Possible sourcebank variants exactranges<.5/[.5,2.5)/>=2.5 removeunreachable
 capabilities, not queryloop rewrite. MUST atomicallypublish onmethodchange;
 no silent fallbackalgorithm. No implementation/compilegainproven yet.
+UPDATE source-only headlamp-shadow-specialization.mjs nowexists; extracts chosen
+branchverbatim,Math.froundclassification.4testsPASS includingNagaactualdirect/spec
+all3methods. Compileprobe56122 running; unregistered/noatomicmethodpublication.
+UPDATE probe terminal/incomplete asabove;4source/Naga+1evidencetestPASS.
+Postrun methodaccessguard hardened forwhitespace/comments. Nextmeasurement
+must useactualRHI explicitlayout/options, not autolayout equivalence.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

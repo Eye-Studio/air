@@ -1705,6 +1705,12 @@ per-bank attribution or disk persistence. Check device identity before comparing
 
 ## Fragile Contracts
 
+OFF headlamp source capability specialization:
+../../docs/headlamp-shadow-specialization-2026-11-13.md. Exactselectedbranch,
+F32thresholds, atomicmatchingbank required before integration. Four source/Naga
+tests pass; automatic-layout compile probe failed360s beforecanonicalready,
+analyticNOTreached. No speedcomparison, no unchangedrerun or defaultactivation.
+
 - Raw meter distances cannot be stored in half floats at orbital scale.
   Choose a documented depth encoding or suitable float32 resource and update
   every reconstruction consumer. Float32 world coordinates alone also do not
