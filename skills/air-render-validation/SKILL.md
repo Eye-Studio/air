@@ -5,6 +5,15 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full-RHI primary integration witness: tools/primary-surface-rhi-gpu.mjs and
+tests/primary-surface-rhi-evidence.test.mjs. Core ready does NOT mean final
+atmosphere graph ready: await ensureReflectionPasses with all optional features
+skipped and assert atmosphereReady before A/B captures. Otherwise preview resolve
+vs atmosphere caused18533pixel mismatch with identical uniforms; fixed seed did
+not fix it. Ready sequence-seed run has exact display/HDR repeat and headlamp
+material response. Archive docs/evidence/primary-surface-full-rhi-20261113/gpu.zip.
+No ordinary scene, terrain performance, shadows/reflections or native acceptance.
+
 Bounded geographic query cost: ../../docs/geographic-query-cost-2026-11-13.md.
 Actual16x4225ray interval median0.852msnearest/0.655msany for coherent hits;
 65536nsquantum, warmed overwrite benchmark,72raw timestamp pairs archived.

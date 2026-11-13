@@ -12,16 +12,16 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
-New Popper tool tools/primary-surface-rhi-gpu.mjs runs actual full lab RHI with
-primary callback, direct lighting, output/post/blit; no scene activation.
-Initial no-headlamp run terminal0/7483ms: red/green material witnesses and exact
-disabled repeat pass. Stronger headlamp control shows surface responds to light
-(central sum7991703 lit vs2228961 off), BUT repeat gate FAILS18533pixels even
-with shadows off. Last process terminal1/6650ms. Do not widen threshold or claim
-full integration acceptance. Evidence directories .air-agents/primary-surface-
-full-rhi-{20261113,light-20261113,headlamp-20261113,deterministic-20261113}.
-Need diagnose baseline nonrepeat (warmup/history/stochastic source), no blind
-shader sweeps. No live GPU process. Added source-bound decoder GPU replay test.
+Full lab RHI primary callback now passes: tools/primary-surface-rhi-gpu.mjs,
+actual direct light/output/post/blit, headlamp ON/OFF, shadows/reflections OFF.
+Initial repeat failure18533pixels was comparing resolve preview vs newly ready
+atmosphere graph; fixed tick alone did NOT help. Await existing final graph
+readiness before capture, no production shader change or tolerance relaxation.
+Final sequence-seed run terminal0/6328ms: ten frames,sixprimary batches,
+exact HDR AND display baseline repeat; lit sum9982339 vs dark2228961,errors[].
+Archive docs/evidence/primary-surface-full-rhi-20261113/gpu.zip, replay test pins
+tool and per-frame stable pass labels. Not Earth/Rocket/FPS/browser activation.
+No live GPU process. Original failed runs remain under .air-agents/.
 
 Frame-target dispatch now exposes encodePrimarySurfaces after Trace pass.end,
 before afterPrimaryTrace observers and lighting. Borrows encoder and three

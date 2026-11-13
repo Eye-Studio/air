@@ -8,6 +8,7 @@ import { loadHeadlessRhiHost } from './helpers/headless-rhi-host.mjs';
 import { createHeadlessLocalTextures } from './helpers/headless-local-textures.mjs';
 import { createLabCharacterRhiInput } from './helpers/lab-character-rhi-input.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+import { createOutputHdrCapture } from './helpers/output-hdr-capture.mjs';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const difference = (a, b) => {
@@ -27,7 +28,8 @@ const difference = (a, b) => {
  * post/blit. No custom lighting shader, scene activation or performance gate.
  * CLI: node tools/primary-surface-rhi-gpu.mjs ABS_DAWN_INDEX ABS_NEW_OUTPUT ABS_SOURCE_ROOT
  */
-export async function run([dawn, output, sourceRoot]) {
+export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence']) {
+  assert.ok(['sequence', 'fixed'].includes(samplePolicy), 'Explicit QA sample policy');
   assert.ok([dawn, output, sourceRoot].every(p => typeof p === 'string' && isAbsolute(p)), 'Three absolute paths required');
   const root = await realpath(sourceRoot);
   await mkdir(output);
@@ -52,10 +54,12 @@ export async function run([dawn, output, sourceRoot]) {
     let callbackCount = 0, encodedBatches = 0, submittedFrames = 0, failure;
     const errors = [], cleanupErrors = [], events = [], passes = [], owned = [], handles = [];
     const controller = new AbortController();
+    const hdrCapture = createOutputHdrCapture({ save });
     const timer = setTimeout(() => {
       errors.push('600 second bounded QA deadline'); controller.abort(); closing = true; raw?.destroy();
     }, 600000);
-    const report = { schema: 1, passed: false, sourceRoot: root, sourceHashes: hashes,
+    const uniformSnapshots = [];
+    const report = { schema: 1, passed: false, sourceRoot: root, sourceHashes: hashes, samplePolicy,
       scope: 'Full headless lab RHI integration witness only. Reflections off; no character draw, atmosphere, performance, browser or planetary coverage acceptance.' };
     const wrapEncoder = encoder => new Proxy(encoder, { get(e, key) {
       if (key === 'beginComputePass' || key === 'beginRenderPass') return descriptor => {
@@ -76,7 +80,9 @@ export async function run([dawn, output, sourceRoot]) {
         } });
         device = new Proxy(raw, { get(d, key) {
           if (key === 'queue') return queue;
-          if (key === 'createCommandEncoder') return descriptor => wrapEncoder(d.createCommandEncoder(descriptor));
+          if (key === 'createTexture') return descriptor => { const t = d.createTexture(descriptor); hdrCapture.texture(t); return t; };
+          if (key === 'createBindGroup') return descriptor => { const g = d.createBindGroup(descriptor); hdrCapture.group(g, descriptor); return g; };
+          if (key === 'createCommandEncoder') return descriptor => hdrCapture.interceptEncoder(wrapEncoder(d.createCommandEncoder(descriptor)));
           const value = d[key]; return typeof value === 'function' ? value.bind(d) : value;
         } });
         return device;
@@ -117,6 +123,10 @@ export async function run([dawn, output, sourceRoot]) {
     };
     try {
       const host = await loadHeadlessRhiHost({ gpu: port, sourceRoot: root,
+        ...(samplePolicy === 'fixed' ? { beforeRendererLoad(window) {
+          assert.equal(typeof window.EngineWebGPUUniforms.nextStochasticSampleTick, 'function');
+          window.EngineWebGPUUniforms = { ...window.EngineWebGPUUniforms, nextStochasticSampleTick: () => 1 };
+        } } : {}),
         globals: { ...api.globals, fetch: textures.fetch, createImageBitmap: textures.createImageBitmap,
           location: { search: '', hostname: 'localhost' }, Blob, Response } });
       await save('renderer-sources.json', host.provenance);
@@ -142,6 +152,8 @@ export async function run([dawn, output, sourceRoot]) {
       });
       rhi.resize(512, 320, 512, 320);
       assert.equal(rhi.getCoreCompilationStatus().state, 'ready', 'No preview/core-pending capture');
+      await rhi.ensureReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: true });
+      assert.equal(rhi.getReflectionCompilationStatus().atmosphereReady, true, 'Stable final transport graph required');
       primary = await primaryModule.createRigidPrimaryPass(device);
       const v = fixture.view, xyz = p => [p.x, p.y, p.z], center = xyz(v.camPos).map((x, k) => x + xyz(v.camForward)[k] * 1.5);
       const positions = Float32Array.from([[-.45,-.35],[.45,-.35],[.45,.35],[-.45,.35]].flatMap(([x,y]) =>
@@ -164,12 +176,15 @@ export async function run([dawn, output, sourceRoot]) {
         { name: 'red-dark', enabled: true, selected: 0, playerLightIntensity: 0 }]) {
         enabled = state.enabled; selected = state.selected;
         for (let i = 0; i < 2; i++) {
+          hdrCapture.beginFrame();
           try { rhi.beginFrame({ ...frame, playerLightIntensity: state.playerLightIntensity ?? frame.playerLightIntensity }, packet); rhi.setScene(packet); rhi.drawView(fixture.view);
             rhi.finishView(); rhi.endFrame(); submittedFrames++;
           } catch (error) { rhi.abortFrame?.(); throw error; }
           await rhi.waitForGpu();
+          uniformSnapshots.push(rhi.getEncodedViewUniforms());
         }
         images.push(await capture(state.name));
+        await hdrCapture.capture(raw, state.name);
       }
       const witnesses = { red: difference(images[0], images[1]), green: difference(images[0], images[2]),
         material: difference(images[1], images[2]), repeat: difference(images[0], images[3]) };
@@ -203,7 +218,7 @@ export async function run([dawn, output, sourceRoot]) {
       await attempt(() => display?.destroy());
       closing = true; await attempt(() => raw?.destroy());
       clearTimeout(timer);
-      Object.assign(report, { errors, cleanupErrors, events, passes, assets: textures.snapshot() });
+      Object.assign(report, { errors, cleanupErrors, events, passes, uniformSnapshots, assets: textures.snapshot() });
       if (errors.length || cleanupErrors.length) report.passed = false;
       await save('report.json', report);
     }
