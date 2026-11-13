@@ -10,7 +10,7 @@ function nextUp(value) {
   return bits.getFloat64(0, true);
 }
 const nextDown = value => -nextUp(-value);
-export function selectGeometryScreenLod({ cameraBounds, projection, levels, maxPixelError = 1 } = {}) {
+export function selectGeometryScreenLod({ cameraBounds, projection, levels, maxPixelError = 1, referenceSource } = {}) {
   const center = cameraBounds?.center, radius = cameraBounds?.radiusMeters;
   if (!Array.isArray(center) || center.length !== 3 || !Array.from(center).every(Number.isFinite)
     || !Number.isFinite(radius) || radius < 0) throw RangeError('Finite metre-based camera-space sphere required');
@@ -23,12 +23,16 @@ export function selectGeometryScreenLod({ cameraBounds, projection, levels, maxP
     throw RangeError('Bounded coarse-to-fine levels required');
   const pixelFactor = nextUp(Math.max(nextUp(width * Math.abs(scaleX)), nextUp(height * Math.abs(scaleY))) / 2);
   const depth = nextDown(center[2] - radius);
-  const transverse = nextUp((Math.hypot(center[0], center[1]) + radius) * (1 + 32 * Number.EPSILON));
+  // L1 is an outward arithmetic-only upper bound for transverse L2 distance.
+  const transverse = nextUp(nextUp(Math.abs(center[0]) + Math.abs(center[1])) + radius);
   const observations = [];
   const ids = new Set();
   for (const level of Array.from(levels)) {
     if (!level || typeof level.id !== 'string' || !level.id || ids.has(level.id)) throw TypeError('Unique level ids required');
     ids.add(level.id);
+    if (level.sourceIdentity !== undefined && level.sourceIdentity !== referenceSource) {
+      observations.push({ id: level.id, eligible: false, reason: 'source-generation-mismatch', pixelErrorUpper: null }); continue;
+    }
     // Callers must certify the displacement bound for the actual generation;
     // a measured maximum, grid spacing or DEM range is not such a certificate.
     if (level.errorCertified !== true) {

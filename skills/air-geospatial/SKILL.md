@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+CPU base-radial overview LOD bound:
+../../docs/planet-overview-lod-2026-11-13.md. Complete F32 radial coverage/link
+checks +all-triangle envelope +owned source heights give18422.52m bound for
+default real base mesh. Source identity guarded, composed/unowned rejected.
+Illustrative orbit refuses/Moon admits. Initial snapshot only; no array mutation,
+GPU-v4/lighting/physics/native equivalence, ordinary activation or FPS acceptance.
+
 Far-only planet overview prototype:
 ../../docs/planet-overview-query-2026-11-13.md. Whole coarse globe16128triangles,
 existing world mapping/base DEM, exact seams/caps, radial normals. Actual GPU

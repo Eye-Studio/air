@@ -7,8 +7,11 @@ CPU-only projected geometric LOD admission:
 ../../docs/geometry-screen-lod-2026-11-13.md. Actual projection scales/viewport,
 metre camera sphere, externally certified displacement, off-axis depth term,
 outward core arithmetic. Unknown/sampled errors and near overlap keep reference.
-Current overview has no error certificate; this is not runtime LOD activation,
-shadow/reflection/physics policy, native integration or FPS acceptance.
+Base-only overview now has the CPU radial certificate documented in
+../../docs/planet-overview-lod-2026-11-13.md, with source identity checks.
+This is not runtime LOD activation, GPU-v4/shadow/reflection/physics policy,
+native integration or FPS acceptance. Preparation is offline/residency work,
+never a per-frame coverage scan.
 
 New atomic raster/BVH owner, QA-only activation:
 ../../docs/rebased-static-surface-2026-11-13.md. Snapshot before awaits, private

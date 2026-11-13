@@ -47,3 +47,7 @@ Evidence test authenticates all original file pins, rebuilds the exact packet,
 replays statuses/canaries and converts distance units explicitly. Outstanding:
 continuous source/LOD error policy, near/far seam ownership, true runtime rays,
 actual frame image/cost, physics/native parity and production publication.
+
+Successor CPU-only base-radial bound and coverage checks are documented in
+planet-overview-lod-2026-11-13.md. They do not promote this prototype to ordinary
+scene activation, shader-v4 equivalence, lighting/physics parity or FPS acceptance.

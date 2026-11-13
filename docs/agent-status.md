@@ -25,8 +25,12 @@ physics/FPS acceptance. Next actual routing must preserve both local detail and
 distant fallback; do not substitute isolated tests for integration.
 CPU screen-error admission added: geometry-screen-lod-2026-11-13.md. Six tests,
 actual perspective scales/viewport and off-axis depth term; unknown/sampled
-errors keep reference. Overview still lacks a certified continuous bound, so
-this does NOT activate it. Not a shadow/reflection/physics policy or FPS result.
+errors keep reference. CPU BASE-only bound now exists:
+planet-overview-lod-2026-11-13.md. Full8066radial links/16128faces certified,
+owned whole base heights+triangle envelope18422.52m bound; illustrative orbit
+refuses/Moon admits.237ms CPUpreparation,403ms process. Sourceidentity guarded,
+composed/unowned rejected. Initial snapshot only, no GPU-v4/lighting/native/
+physics/runtime/FPS acceptance. All new CPU commands terminal.
 
 Composed local bridge: composed-terrain-query-2026-11-13.md. RealRocket actor/
 camera v4 SHA77496b44...,8192triangles/4225vertices;4m sampling !=source accuracy.
