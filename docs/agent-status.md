@@ -86,6 +86,13 @@ ActualGPUraybounds followup28020 exit0/1.281s:175actualbiasedorigins/directions,
 350shellroots+350virtualendpoints enclosed by CPUmodel,175volumes in domain.
 docs/canonical-ray-bounds-2026-11-14.md/rawarchive/8testsPASS. CPUcheckingGPU
 outputs is NOT composedGPUintervalpredicate or continuoussourcecoverage/FPS.
+IMPORTANT sourceaudit REJECTS sphericalboxes ascanonicalblockerenclosure:
+cameraHeight/virtualaltitude counterexample nowregressiontested. Popperreview.
+Reused composedfield trial strict+crossingpolynomial BOTH0/175admissions;
+coordinateangleuncertainty blocksall. No unchangedGPUport/trial justified.
+docs/solar-source-envelope-rejection-2026-11-14.md +rawCPUarchive/replay.
+Next bounded canonical-coordinate source policy +imagecomparison, notRHIgrid
+activation from sampledmatches. Existing grid/sourcecoverage flags remainfalse.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
