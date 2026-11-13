@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Ordinary browser solar session: docs/solar-history-browser-session-2026-11-14.md.
+engine/render/solar-history-session.mjs; env/browser app/presenter opt-in policy;
+RHI release/source-current APIs.48host tests/ESMbundle, no browserGPU acceptance.
+LocaldryRocket only; shared source/game/physics layers unchanged; defaultOFF.
+
 Late raster +solar history: docs/solar-managed-late-raster-2026-11-14.md.
 rhi/webgpu.js latepending admission based on source-order review, actualRocket
 144frames/72reuse,6HDR/displayexact,6358pixeloffwitness,8.126->6.881ms observed.

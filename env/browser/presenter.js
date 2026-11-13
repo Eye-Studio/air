@@ -608,6 +608,11 @@
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
+    options.solarHistory?.update({eligible:baseFrame.indirectViewEligible&&!skipSceneRender&&!!scene
+      &&!packet.render.primaryDraw&&baseFrame.cloudLayer?.enabled!==true&&!(baseFrame.renderSolverMode>0.5)
+      &&Number.isSafeInteger(renderWidth)&&renderWidth>0&&renderWidth<=4096
+      &&Number.isSafeInteger(renderHeight)&&renderHeight>0&&renderHeight<=4096,
+      width:renderWidth,height:renderHeight,sourceKey:String(rhi.getReliefSourceStatus?.()?.current??'canonical')});
     // The staging experiment must not mix staged and direct writes across eyes.
     baseFrame.characterMappedUploadAllowed = !enableStereo && !compareEnabled;
     if (rhi.layeredDofEnabled) {
@@ -639,7 +644,8 @@
           // request a preliminary Output used only by the actor's scene reads.
           const characterView = prepareViewCharacter(rhi, packet, characterDraw, item.view, baseFrame, character);
           baseFrame.rasterCharacterPending = characterView?.pending === true;
-          rhi.drawView(item.view, prepareViewPrimary(packet, item.view, baseFrame));
+          const primary=prepareViewPrimary(packet,item.view,baseFrame);
+          rhi.drawView(item.view,options.solarHistory?.viewOptions(primary)??primary);
           // Compose character before this view's finish output.
           composeViewCharacter(rhi, characterDraw, characterView, item.view, character);
           composeViewRigid(rhi,packet,item.view,baseFrame);

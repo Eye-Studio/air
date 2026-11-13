@@ -142,6 +142,8 @@ const getBodyUp = (pos) => gravityBody.getUp(pos);
 let canvas = document.getElementById('glcanvas');
 if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
+let solarHistorySession = null;
+const solarRendererSessions = new WeakMap();
 let rocketWorld = null;
 let forestWorld = null, forestSpec = null;
 let terrainPrimaryQa = null;
@@ -229,7 +231,10 @@ function disposeSceneRhi(renderer) {
   if (!renderer) return Promise.resolve();
   if (rendererClosures.has(renderer)) return rendererClosures.get(renderer);
   // Yield before device destruction so the menu can repaint first.
-  const cleanup = new Promise(resolve => setTimeout(resolve, 0)).then(() => renderer.dispose());
+  const cleanup = new Promise(resolve => setTimeout(resolve, 0)).then(async () => {
+    await solarRendererSessions.get(renderer)?.close();
+    await renderer.dispose();
+  });
   rendererClosures.set(renderer, cleanup);
   cleanup.catch(error => console.error('Scene teardown failed:', error));
   return cleanup;
@@ -1787,6 +1792,8 @@ function setBootLoaderVisible(visible) {
 
 async function initRHI() {
   if (sceneClosed) return;
+  const solarHistoryRequested=window.EngineSolarHistorySession?.requested({hostname:location.hostname,search:location.search,
+    rocketMission:!!rocketMission,water:waterBodies.length>0,orbital:!!orbitalRing,transmission:!!forcePrimaryTransmission})===true;
   const localEmitterDemand=shouldUseLocalEmitterDemand({precisionQA,hostname:location.hostname,search:location.search});
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
@@ -1826,6 +1833,7 @@ async function initRHI() {
     staticSunShadows: ACTIVE_SCENE === 'forest',
     cascadedSunShadows: ACTIVE_SCENE === 'forest',
     primaryWater: waterBodies.length > 0 || forcePrimaryTransmission,
+    dryWaterSource: solarHistoryRequested,
     characterMappedUploads: new URLSearchParams(location.search).get('framePerf') === '1'
       && new URLSearchParams(location.search).get('characterMappedUploads') === '1',
     characterUploadAdmission: new URLSearchParams(location.search).get('framePerf') === '1'
@@ -1869,6 +1877,11 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  solarHistorySession=null;
+  if(solarHistoryRequested){
+    solarHistorySession=window.EngineSolarHistorySession.create({rhi,onError:error=>console.warn('Solar history trial unavailable; using canonical:',error)});
+    solarRendererSessions.set(rhi,solarHistorySession);
+  }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,
@@ -3675,6 +3688,7 @@ function render(timeMs) {
   }
   let presentTiming;
   try{presentTiming = window.EnginePresenter.presentFrame(rhi, framePacket, {
+    solarHistory:solarHistorySession,
     graphicsCompare,
     enableStereo,
     renderWidth,

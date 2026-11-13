@@ -37,6 +37,9 @@ import {createRigidPrimaryPass} from '../../rhi/rigid-primary-pass.mjs';
 import {createAtmosphereShadowMapPass} from '../../rhi/atmosphere-shadow-map-pass.mjs';
 import {createAtmosphereSolarHistoryPass} from '../../rhi/atmosphere-solar-history-pass.mjs';
 import {createSolarHistorySubmission} from '../../rhi/solar-history-submission.mjs';
+import {createSolarHistorySession} from '../../engine/render/solar-history-session.mjs';
+import {shouldRequestSolarHistory} from './solar-history-policy.mjs';
+window.EngineSolarHistorySession=Object.freeze({create:createSolarHistorySession,requested:shouldRequestSolarHistory});
 import {encodeAtmosphereSolarHistory,packSolarHistoryFingerprint,createSceneContentFingerprint} from '../../rhi/atmosphere-solar-history-dispatch.mjs';
 import {createFrameUniformReadProjection} from '../../engine/render/frame-uniform-read-projection.mjs';
 window.EngineAtmosphereSolarHistory=Object.freeze({create:createAtmosphereSolarHistoryPass,encode:encodeAtmosphereSolarHistory,

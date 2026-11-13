@@ -814,6 +814,8 @@ async function createWebGPURHI(canvas, {
     let encoder = null;
     let solarSubmission = null;
     const managedSolarOwners = new Set();
+    const solarRetirements = new WeakMap(), pendingSolarRetirements = new Set();
+    const retiringSolarOwners = new WeakSet();
     let refitPublication = null;
     let refitPending = false;
     let refitEnabled = wantCharacterGpuRefit;
@@ -1188,6 +1190,7 @@ async function createWebGPURHI(canvas, {
           await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,primaryMeshPreparation,primaryPlanetMeshPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
           // A rejected fence is not proof that submitted users retired.
           await device.queue.onSubmittedWorkDone();
+          await Promise.allSettled([...pendingSolarRetirements]);
           await solarSubmission?.drain();
           for (const owner of managedSolarOwners) await owner.dispose();
           managedSolarOwners.clear();
@@ -1661,6 +1664,7 @@ async function createWebGPURHI(canvas, {
           // Snapshot only after the last aerial-transition uniform rewrite.
           if(atmosphereSolarHistory!==null){
             if(!proPipelines.ownsAtmosphereSolarHistory(atmosphereSolarHistory.owner))throw Error('Solar atmosphere owner belongs to another renderer');
+            if(retiringSolarOwners.has(atmosphereSolarHistory.owner))throw Error('Solar atmosphere owner is retiring');
             if(atmosphereSolarHistory.owner.isSceneContentReady?.()!==false) {
               proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
                 fingerprint:atmosphereSolarHistory.owner.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
@@ -1791,6 +1795,23 @@ async function createWebGPURHI(canvas, {
         });
       },
       getAtmosphereSolarHistorySubmissionStatus() { return solarSubmission?.status() ?? null; },
+      releaseAtmosphereSolarHistoryPass(owner) {
+        if(disposed)return disposePromise??Promise.reject(Error('Solar renderer disposed'));
+        if(encoder)throw Error('Retire solar history outside an active frame');
+        const previous=solarRetirements.get(owner);if(previous)return previous;
+        if(!managedSolarOwners.has(owner))throw TypeError('Managed solar owner required');
+        retiringSolarOwners.add(owner);
+        const job=(async()=>{
+          await device.queue.onSubmittedWorkDone();
+          await solarSubmission?.drain();
+          await owner.dispose();managedSolarOwners.delete(owner);
+        })();
+        solarRetirements.set(owner,job);pendingSolarRetirements.add(job);
+        job.then(()=>pendingSolarRetirements.delete(job),()=>{
+          pendingSolarRetirements.delete(job);solarRetirements.delete(owner);retiringSolarOwners.delete(owner);
+        });
+        return job;
+      },
       prepareUpscalePresentation() {
         if(disposed||encoder)throw Error('Prepare upscale presentation outside an active frame');
         return postPipelines.prepareUpscalePipeline();

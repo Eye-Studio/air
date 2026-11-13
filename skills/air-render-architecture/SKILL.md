@@ -179,6 +179,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Ordinary host trial: ../../docs/solar-history-browser-session-2026-11-14.md.
+Localexplicit dryRocket query, shared engine/render session, deferredprepare,
+coalescedresize/source, fencedownerrelease and menuclose.48host tests/ESMbundle;
+no browserGPU/default/deploy acceptance. Preserve oldrootdist/4173.
+
 Late raster admission: ../../docs/solar-managed-late-raster-2026-11-14.md.
 Pendingrigid/character flags no longer reject background history: late composition
 follows cached integral. ActualRocket144frames/72reuse,6HDR/displayexact,

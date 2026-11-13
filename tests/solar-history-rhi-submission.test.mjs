@@ -72,7 +72,7 @@ test('unavailable scene resources select canonical without packing or opening a 
  const start=source.indexOf('          if(atmosphereSolarHistory!==null){');
  const end=source.indexOf('          proDispatch.pointSkyIndirect',start);assert.ok(start>0&&end>start);
  const run=new Function('atmosphereSolarHistory','proPipelines','managedSolarOwners','solarSubmission',
-  `const proDispatch={atmosphereSolarHistory:null},uniformData=new Float32Array(124),encoder={};
+  `const proDispatch={atmosphereSolarHistory:null},uniformData=new Float32Array(124),encoder={},retiringSolarOwners=new WeakSet();
    ${source.slice(start,end)}return proDispatch.atmosphereSolarHistory;`);
  let ready=false,packed=0,begun=0;
  const owner={isSceneContentReady:()=>ready,packFingerprint(){packed++;return new Uint8Array([3]);}};
