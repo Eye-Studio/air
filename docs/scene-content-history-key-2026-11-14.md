@@ -25,7 +25,8 @@ Independent Popper review found no concrete scoped integration defect.
 Persistent opt-in: tracking starts when a tracked history pass is requested,
 even if later pipeline preparation fails. It stays enabled until scene-buffer
 disposal and its configured byte budget cannot then change. CPU snapshot/compare
-cost is unprofiled; do not enable automatically or market this as free caching.
+cost is now CPU-profiled in scene-content-cost-2026-11-14.md, but complete frame
+cost is not qualified; do not enable automatically or market this as free caching.
 
 Not full production identity/acceptance: asset textures, arbitrary direct queue
 writes, other external producers and exact current-scene depth ownership still
@@ -34,4 +35,7 @@ world/asset inputs, not overridden by this subkey. No new GPU image/performance
 run, moving-camera reuse, native parity or startup acceptance. Historic frozen
 source receipts are unchanged and cannot qualify this new opt-in path. Next a
 bounded real-GPU mutation/reset test and full scene resource coverage before
-production activation; ordinary Rocket/Earth FPS remains open.
+production activation; ordinary Rocket/Earth FPS remains open. The subsequent
+synthetic-depth GPU mutation control is documented in solar-content-mutation-2026-11-14.md;
+it is not full-RHI mutation acceptance. The independent admission audit and
+next ownership gates are in solar-history-integration-gates-2026-11-14.md.
