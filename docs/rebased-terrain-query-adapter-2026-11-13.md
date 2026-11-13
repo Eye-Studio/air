@@ -1,5 +1,20 @@
 # F64 mesh to local BVH adapter
 
+## Prepared meshes successor
+
+The adapter now also returns `meshes`: frozen envelopes containing caller-owned
+prepared F32 positions/normals and copied UV/index arrays. Rebuilding the query
+packet from those meshes reproduces its geometry exactly at publication time.
+Editing either snapshot does NOT refit the other: a real owner must rebuild and
+publish both together. This does not prove raster projection/shading parity.
+
+Actual successor GPU run10612 exited0 in593.238ms, same six-ray outcomes below.
+Its archive includes the prepared arrays and source pins; tests reconstruct the
+query packet from those exact arrays. Archive
+docs/evidence/rebased-mesh-query-v2-20261113/gpu.zip:55613B,
+SHA256a44ab5925e6d9d3f6ce213f862eb7faaad9b3d714cc9cb9f14c9a73459ac87af.
+The original receipt below remains historical; current-source checks use v2.
+
 Existing engine/terrain/height-grid.js already creates LOCAL tangent F64 mesh
 positions; do not build a second geographic sampler. Existing static-mesh-query
 packet/pass already provide standalone triangle BVH queries. The new

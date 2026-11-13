@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual base DEM triangle fixture:
+../../docs/geographic-mesh-query-2026-11-13.md. Existing height-grid triangles
+and local F64 adapter share prepared F32 geometry; GPU68ray controls pass.
+16m mesh sampling is NOT16m source detail (base DEM is10arcminutes). CPU sampled
+residual is not whole-domain/v4/real-elevation accuracy. No raster/Jolt/ordinary
+activation; tile misses do not certify planet clearance.
+
 Existing height-grid.js already builds local F64 terrain meshes. Reuse it:
 ../../docs/rebased-terrain-query-adapter-2026-11-13.md describes the new local
 mesh-to-BVH bridge. No new geographic sampler, canonical-field equivalence,

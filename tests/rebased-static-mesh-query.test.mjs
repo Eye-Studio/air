@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRebasedStaticMeshQuery as build } from '../engine/render/rebased-static-mesh-query.mjs';
-import { validateStaticMeshQueryPacket } from '../engine/render/static-mesh-query-packet.mjs';
+import { createStaticMeshQueryPacket, validateStaticMeshQueryPacket } from '../engine/render/static-mesh-query-packet.mjs';
 
 const identity = () => [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 const mesh = () => ({ positions: new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),
@@ -9,6 +9,19 @@ const mesh = () => ({ positions: new Float64Array([0, 0, 0, 1, 0, 0, 0, 1, 0]),
   uvs: new Float32Array([.1, .2, .3, .4, .5, .6]), indices: new Uint16Array([0, 1, 2]), materialIndex: 42 });
 const args = () => ({ meshes: [mesh()], anchor: [0, 0, 0], axes: identity(), queryOrigin: [0, 0, 0] });
 const triangle = packet => Array.from(packet.data.subarray(packet.triangleOffset, packet.triangleOffset + 9));
+
+test('prepared render meshes reproduce query geometry and own every input array', () => {
+  const input=args(),result=build(input),prepared=result.meshes[0];
+  assert.ok(Object.isFrozen(result.meshes)&&Object.isFrozen(prepared));
+  assert.ok(prepared.positions instanceof Float32Array);
+  const rebuilt=createStaticMeshQueryPacket(result.meshes);
+  assert.deepEqual(rebuilt.data,result.packet.data);assert.deepEqual(rebuilt.normals,result.packet.normals);
+  const before=structuredClone(prepared);
+  for(const key of ['positions','normals','uvs','indices'])input.meshes[0][key].fill(0);
+  assert.deepEqual(prepared,before);
+  const packetBefore=result.packet.data.slice();prepared.positions.fill(100);
+  assert.deepEqual(result.packet.data,packetBefore,'Editing caller-owned render arrays does not silently refit the query packet');
+});
 
 test('F64 rebasing before addition preserves centimetre local detail at 1e12', () => {
   const a = args(); a.anchor = [1e12, -1e12, 1e12]; a.queryOrigin = [1e12 + .25, -1e12 - .125, 1e12 + .5];

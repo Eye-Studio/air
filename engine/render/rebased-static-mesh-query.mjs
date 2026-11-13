@@ -15,7 +15,9 @@ const shared = array => typeof SharedArrayBuffer !== 'undefined' && array.buffer
  * basis columns in the query/world orientation; no global-coordinate guessing.
  * Position cast errors are observed against this F64 calculation only, excluding
  * prior source loss, F64 arithmetic error, GPU arithmetic and padded BVH bounds.
- * Returned packet arrays are caller-owned; frame metadata is deeply frozen.
+ * Returned packet/mesh arrays are caller-owned independent snapshots. Their
+ * initial coordinates agree; editing either requires rebuilding publication.
+ * Frame metadata and mesh envelopes are frozen, not the typed-array contents.
  */
 export function createRebasedStaticMeshQuery({ meshes, anchor, axes, queryOrigin, maxLocalMeters = 65536 } = {}) {
   if (!Number.isFinite(maxLocalMeters) || maxLocalMeters <= 0 || maxLocalMeters > 65536)
@@ -90,6 +92,9 @@ export function createRebasedStaticMeshQuery({ meshes, anchor, axes, queryOrigin
     }
     return { positions, normals, uvs: mesh.uvs, indices: mesh.indices, materialIndex: mesh.materialIndex };
   });
-  return Object.freeze({ packet: createStaticMeshQueryPacket(local),
+  const packet = createStaticMeshQueryPacket(local);
+  const preparedMeshes = Object.freeze(local.map(mesh => Object.freeze({ ...mesh,
+    uvs: mesh.uvs.slice(), indices: mesh.indices.slice() })));
+  return Object.freeze({ packet, meshes: preparedMeshes,
     frame: Object.freeze({ anchor: a, axes: basis, queryOrigin: origin }), maxObservedComponentRoundingMeters });
 }

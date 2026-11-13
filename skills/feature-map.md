@@ -1431,6 +1431,9 @@ and independent brute-force controls. Not production transport or FPS acceptance
 `docs/rebased-terrain-query-adapter-2026-11-13.md`: F64 local-mesh/frame adapter
 to that packet; authored centimetre-plane GPU control. NOT scalar-field coverage
 or ordinary terrain activation. Source `engine/render/rebased-static-mesh-query.mjs`.
+Prepared meshes successor and real base DEM tile:
+`docs/geographic-mesh-query-2026-11-13.md`, GPU68ray controls and exact initial
+render/query data equality. Not a raster image, solver or composed-v4 certificate.
 
 # Dense Forest Grass Profile (2026-11-10)
 

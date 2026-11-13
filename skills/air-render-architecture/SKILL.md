@@ -6,6 +6,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 F64 LOCAL mesh to existing static BVH adapter:
 ../../docs/rebased-terrain-query-adapter-2026-11-13.md. Rebase anchor-origin
 before rotation/addition/F32 cast; explicit right-handed frame and required UVs.
+Prepared meshes now reproduce packet geometry; caller-owned edits require joint
+republication. Actual v2 six-ray and base DEM68ray tests are separate from raster
+or ordinary integration: ../../docs/geographic-mesh-query-2026-11-13.md.
 Actual small GPU query passes, but alternative triangle geometry is NOT a
 certificate for scalar v4 relief or a scene/native/FPS integration.
 

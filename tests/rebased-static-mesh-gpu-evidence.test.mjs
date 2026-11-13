@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
-import {validateStaticMeshQueryPacket} from '../engine/render/static-mesh-query-packet.mjs';
+import {createStaticMeshQueryPacket,validateStaticMeshQueryPacket} from '../engine/render/static-mesh-query-packet.mjs';
 
-const zip=readFileSync(new URL('../docs/evidence/rebased-mesh-query-20261113/gpu.zip',import.meta.url));
+const zip=readFileSync(new URL('../docs/evidence/rebased-mesh-query-v2-20261113/gpu.zip',import.meta.url));
 const sha=b=>createHash('sha256').update(b).digest('hex');
-assert.equal(sha(zip),'0283ca3a91e068b8fb712a871aed2620c4f21b96ef8c570f2be559d6bc11140c');
+assert.equal(sha(zip),'a44ab5925e6d9d3f6ce213f862eb7faaad9b3d714cc9cb9f14c9a73459ac87af');
 const files=unzipSync(zip),read=name=>{assert.ok(files[name],name);return Buffer.from(files[name]);};
 const json=name=>JSON.parse(read(name));
 const floats=name=>{const b=read(name);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
@@ -22,6 +22,11 @@ test('actual rebased capture authenticates every executed source and raw artifac
   assert.match(report.scope,/No forest dispatch, canonical scalar-relief equivalence/);assert.deepEqual(json('errors.json'),[]);
   const fixture=json('rebased-fixture.json');
   validateStaticMeshQueryPacket({...fixture,data:floats('rebased-geometry.bin'),normals:floats('rebased-normals.bin')});
+  const indices=read('rebased-prepared-indices.bin');
+  const rebuilt=createStaticMeshQueryPacket([{positions:floats('rebased-prepared-positions.bin'),
+    normals:floats('rebased-prepared-normals.bin'),uvs:floats('rebased-prepared-uvs.bin'),
+    indices:new Uint32Array(indices.buffer.slice(indices.byteOffset,indices.byteOffset+indices.byteLength)),materialIndex:23}]);
+  assert.deepEqual(rebuilt.data,floats('rebased-geometry.bin'));assert.deepEqual(rebuilt.normals,floats('rebased-normals.bin'));
   const source=json('rebased-source.json');assert.deepEqual(source.anchor,[1e12,-1e12,1e12]);
   assert.deepEqual(source.anchor,source.queryOrigin);assert.deepEqual(source.axes,[[0,0,-1],[0,1,0],[1,0,0]]);
 });

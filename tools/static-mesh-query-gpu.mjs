@@ -38,7 +38,7 @@ export function bruteStaticMesh(packet,ray){
 }
 
 export async function run([dawn,output,variant]){
- assert.ok(variant===undefined||variant==='rebased','Unknown static mesh query variant');
+ assert.ok(variant===undefined||['rebased','geographic'].includes(variant),'Unknown static mesh query variant');
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
   await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
@@ -48,7 +48,7 @@ export async function run([dawn,output,variant]){
   await save('source-'+file.replaceAll('/','__'),await readFile(new URL('../'+file,import.meta.url)));
  const h=await loadRayTransport('glass'),triangleSource=getTriangleIntersectionWGSL(h.ray.createRayCharacterWGSL());await save('executed.wgsl',createStaticMeshQueryWGSL(triangleSource));
  const scope={window:{}};for(const f of ['engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js'])vm.runInNewContext(await readFile(new URL('../'+f,import.meta.url),'utf8'),scope);
- const forest=variant==='rebased'?null:createForestScene({apis:scope.window,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,normalize3:scope.window.EngineWorld.normalize3,sceneSeed:42}).forest;
+ const forest=variant?null:createForestScene({apis:scope.window,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,normalize3:scope.window.EngineWorld.normalize3,sceneSeed:42}).forest;
  const mesh=(m,materialIndex)=>({positions:Float32Array.from(m.positions),normals:Float32Array.from(m.normals),uvs:Float32Array.from(m.uvs),indices:Uint32Array.from(m.indices),materialIndex});
  const simple=createStaticMeshQueryPacket([quad(4,0,7),quad(6,0,11),quad(4,8,23)]);
  const start=performance.now(),large=forest?createStaticMeshQueryPacket([mesh(forest.ground.groundMesh,0),mesh(forest.mesh,1)]):null,forestBuildMs=forest?performance.now()-start:0;
@@ -57,7 +57,7 @@ export async function run([dawn,output,variant]){
   [0,0,0,.001,0,0,0,30],[0,0,0,.001,0,0,1,-1],
   [NaN,0,0,.001,0,0,1,30],[0,0,0,0,0,0,1,30],[0,0,0,.001,0,0,1,Infinity],[1e9,0,0,.001,0,0,1,30]);
  const forestRays=[];for(let i=0;i<64;i++){const angle=(i+.13)*Math.PI*2/64;forestRays.push([0,2,0,.001,...normalize([Math.cos(angle),i%4===0?-.3:.01,Math.sin(angle)]),500]);}
- const cohorts=variant==='rebased'?[]:[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ const cohorts=variant?[]:[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
  if(variant==='rebased'){
   await save('source-engine__render__rebased-static-mesh-query.mjs',await readFile(new URL('../engine/render/rebased-static-mesh-query.mjs',import.meta.url)));
   const source=quad(4,0,23);source.positions=Float64Array.from(source.positions);
@@ -65,6 +65,9 @@ export async function run([dawn,output,variant]){
   const config={meshes:[source],anchor:[1e12,-1e12,1e12],queryOrigin:[1e12,-1e12,1e12],
    axes:[[0,0,-1],[0,1,0],[1,0,0]]};
   const rebased=createRebasedStaticMeshQuery(config);
+  const prepared=rebased.meshes[0];
+  for(const key of ['positions','normals','uvs','indices'])await save('rebased-prepared-'+key+'.bin',
+   Buffer.from(prepared[key].buffer,prepared[key].byteOffset,prepared[key].byteLength));
   await save('rebased-source.json',{anchor:config.anchor,queryOrigin:config.queryOrigin,axes:config.axes,
    localPositions:Array.from(source.positions),frame:rebased.frame,roundingMeters:rebased.maxObservedComponentRoundingMeters,
    scope:'Triangle adapter only, not equality to canonical composed relief or runtime promotion'});
@@ -73,10 +76,31 @@ export async function run([dawn,output,variant]){
    [0,8,0,.001,1,0,0,20],[0,0,0,.001,-1,0,0,20],
    [0,0,0,.001,1,0,0,4.01],[0,0,0,.001,0,0,0,20]]});
  }
+ if(variant==='geographic'){
+  for(const file of ['tools/helpers/geographic-mesh-query-fixture.mjs','engine/terrain/height-grid.js',
+   'engine/terrain/global-relief.mjs','engine/terrain/global-relief-contract.mjs','engine/render/rebased-static-mesh-query.mjs'])
+   await save('source-'+file.replaceAll('/','__'),await readFile(new URL('../'+file,import.meta.url)));
+  const source=await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem',import.meta.url));
+  assert.equal(sha(source),'28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b','Pinned real relief asset');
+  const {buildGeographicMeshQueryFixture}=await import('./helpers/geographic-mesh-query-fixture.mjs');
+  const fixture=await buildGeographicMeshQueryFixture(source);
+  await save('geographic-metadata.json',fixture.metadata);
+  await save('geographic-authored-distances.json',fixture.authoredDistances);
+  const prepared=fixture.renderMeshes[0];
+  for(const key of ['positions','normals','uvs','indices'])await save('geographic-prepared-'+key+'.bin',
+   Buffer.from(prepared[key].buffer,prepared[key].byteOffset,prepared[key].byteLength));
+  cohorts.push({name:'geographic',packet:fixture.packet,rays:fixture.rays,authored:fixture.authoredDistances});
+ }
  for(const c of cohorts){
   c.input=Float32Array.from(c.rays.flat());c.reference=c.rays.map((_,i)=>bruteStaticMesh(c.packet,c.input.subarray(i*8,i*8+8)));
   if(c.name==='rebased')for(const[i,expected]of [[0,3.7125],[1,4.0125]]){
    assert.ok(c.reference[i].triangle>=0&&Math.abs(c.reference[i].t-expected)<1e-5,'Authored centimetre plane survives trillion-metre anchor');
+  }
+  if(c.name==='geographic')for(let i=0;i<c.reference.length;i++){
+   const expected=c.authored[i],actual=c.reference[i];
+   if(expected===null)assert.equal(actual,null);
+   else if(expected<0)assert.equal(actual.triangle,-1);
+   else assert.ok(actual.triangle>=0&&Math.abs(actual.t-expected)<.001,'Independent geographic triangle height oracle');
   }
   await save(c.name+'-geometry.bin',Buffer.from(c.packet.data.buffer));await save(c.name+'-normals.bin',Buffer.from(c.packet.normals.buffer));
   await save(c.name+'-rays.bin',Buffer.from(c.input.buffer));await save(c.name+'-fixture.json',{nodeCount:c.packet.nodeCount,triangleOffset:c.packet.triangleOffset,triCount:c.packet.triCount,bounds:c.packet.bounds,reference:c.reference});
@@ -129,13 +153,15 @@ export async function run([dawn,output,variant]){
      if(mode!=='budget'){assert.ok(hits>0&&misses>0);if(c.name==='simple')assert.ok(offscreen>0,'Off-screen mesh must still intersect');}
      else assert.ok(exhausted>0,'Budget exhaustion must be explicit, never fabricated miss');
      records.push({cohort:c.name,mode,count,hits,misses,invalid,exhausted,maxNodes,maxTriangles,maxDistanceError,
-      ...(c.name==='rebased'?{material23Witnesses:offscreen}:{offscreen}),compileAndUploadMs});
+      ...(variant?{material23Witnesses:offscreen}:{offscreen}),compileAndUploadMs});
     }
    }
    assert.equal(await device.popErrorScope(),null);scoped=false;
    return {executionPassed:true,adapter:adapter.info.description,forestBuildMs,records,ordinaryAccepted:false,performanceAccepted:false,
     ...(variant==='rebased'?{rebasedMeshPrototype:true}:{}),
-    scope:variant==='rebased'?'Actual standalone rebased triangle fixture only, independent authored-distance/brute-force checks, materials/UV/normals and exhausted/invalid status. No forest dispatch, canonical scalar-relief equivalence, runtime integration, native or FPS acceptance.':
+    ...(variant==='geographic'?{geographicMeshPrototype:true}:{}),
+    scope:variant==='geographic'?'Actual standalone geographic triangle tile using pinned base DEM, independent mesh-height/brute-force checks and common prepared coordinates. No photo UV, full-v4 field equivalence, planetary clear certificate, raster/physics integration or FPS acceptance.':
+    variant==='rebased'?'Actual standalone rebased triangle fixture only, independent authored-distance/brute-force checks, materials/UV/normals and exhausted/invalid status. No forest dispatch, canonical scalar-relief equivalence, runtime integration, native or FPS acceptance.':
     'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
   }catch(error){failure=error;throw error;}
   finally{

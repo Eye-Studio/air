@@ -94,9 +94,11 @@ and forest inventory completed. No worker/GPU job live. Next terrain-visibility
 architecture review found missing rounded full-v4 geographic segment contract.
 New OFF alternative: rebased-terrain-query-adapter-2026-11-13.md. Existing local
 F64 terrain meshes feed unchanged static BVH via explicit frozen frames; actual
-6ray nearest/any/budgetGPU passed, owner19652terminal0/566.599ms,23testsPASS.
-Not scalar-field equivalence or a FPS fix. Next tile error/coverage and common
-visible/query/physics surface policy; do not bypass current scalar/patch masks.
+v2preparedmeshes share packetcoords, owner10612terminal0/593.238ms.
+geographic-mesh-query-2026-11-13.md: pinned real10arcminute base DEM,256m tile,
+512tri/68rays, owner27368terminal0/627.792ms.64hit/3miss/1invalid; budgetexplicit.
+16m sampling !=16m source detail. No raster/Jolt/v4/FPS equivalence. Next tile
+error/coverage and common publication; do not bypass scalar/patch masks.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.
