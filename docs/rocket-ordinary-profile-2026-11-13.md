@@ -1,5 +1,22 @@
 # Ordinary Rocket: actual browser GPU profile
 
+## Afternoon Follow-Up
+
+Actual same Chrome132696 reused2026-11-13T14:34:23.737Z; launched Rocket from
+the existing local scene menu, no reload/new tab/settings changes. UI diagnostic
+download retained as `docs/evidence/rocket-ordinary-profile-20261113/point-pair-ready-followup.json`.
+The existing summarizer accepts final-cohort with120samples: GPU74.776576ms,
+P9576.3592704ms; CPU1.400ms; atmosphere35.389440ms; trace14.942208ms;
+direct13.238272ms; glass5.373952ms. Render788x559/display1577x1119, point-pair
+ready/schema4, camera406.389m/FOV70. Photos idle after all4layers prepared.
+GPU/CPU counts exclude no phase ambiguity by themselves; simulation and exposure
+continued. Screenshot inspected; no claim of controlled A/B or current public
+performance. The local server still serves its old build, not current branch.
+Settings overlay closed after export. Chrome remains LIVE in Rocket: no parallel
+offscreen GPU/compiler until scene load has been retired or isolated explicitly.
+Read-only native UI was used where browser API was unavailable. Other tabs and
+the unrelated alarm overlay were not changed. No console inspection was available.
+
 This closes part of the missing ordinary-browser attribution, not the reported
 production3FPS regression or the broad performance goal. Existing Chrome window
 132696 was reused; no new tabs or other tabs were touched. Rocket was launched

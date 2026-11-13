@@ -103,6 +103,11 @@ bandwidth/register cause. Do not repeat completed unchanged experiments.
 
 ## Browser Workers Publication
 
+Afternoon live Chrome132696 is now ROCKET, settings closed, old4173 build.
+Actual export point-pair-ready-followup.json under rocket-ordinary-profile evidence:
+GPU74.777ms/atmosphere35.389ms/CPU1.4ms,120samples,788x559,photos idle. No
+parallel GPU/compiler while this scene is live. See ordinary-profile document.
+
 Chrome132696 last observed local4173 GROUND scene MENU; no current FPS evidence.
 Browser API unavailable in chat; native UI observation worked. No tab changes.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
