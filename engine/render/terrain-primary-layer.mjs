@@ -5,7 +5,7 @@ import { packRasterPrimaryFrame } from './raster-primary-material.mjs';
  * UV/atlas ownership comes from the imagery provider, not a synthetic height plane.
  * This does not authorize removing scalar terrain outside or inside the patch. */
 export async function createTerrainPrimaryLayer({ rhi, patch, uvs, colorURL, material,
-  makeViewProjection, signal } = {}) {
+  makeViewProjection, repeatTexture = false, signal } = {}) {
   if (typeof rhi?.uploadPrimaryMesh !== 'function' || !patch?.mesh || !patch.frame
       || typeof makeViewProjection !== 'function') throw TypeError('Resident patch, primary RHI and projection required');
   if (!(uvs instanceof Float32Array) || uvs.length !== patch.mesh.positions.length / 3 * 2
@@ -16,7 +16,7 @@ export async function createTerrainPrimaryLayer({ rhi, patch, uvs, colorURL, mat
   const vector = v => ['x', 'y', 'z'].map(k => v[k]);
   const anchor = vector(patch.frame.origin), axes = ['east', 'up', 'south'].map(k => vector(patch.frame[k]));
   signal?.throwIfAborted();
-  const handle = await rhi.uploadPrimaryMesh({ ...patch.mesh, uvs }, { colorURL });
+  const handle = await rhi.uploadPrimaryMesh({ ...patch.mesh, uvs }, { colorURL, repeatTexture });
   signal?.throwIfAborted();
   const layer = createStaticWorldLayer({ mesh: handle, anchor, axes, makeViewProjection });
   return {

@@ -12,6 +12,13 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Planet imagery UV adapter engine/terrain/planet-imagery-uv.mjs maps resident
+mesh vertices through existing localToWorld/worldToGeodetic, unwraps longitude
+around anchor, requires repeatU and rejects discontinuous polar charts rather
+than stretching whole photograph. Terrain primary layer forwards repeatTexture.
+3focused CPU tests pass. Chrome132696 observed local4173 scene MENU only; no
+FPS evidence or page mutation. Browser API unavailable, native UI observation.
+
 Presenter now accepts packet.render.primaryDraw with createForView before each
 mono/stereo/compare draw; excludes optical route, generated frames skip it.
 App commit/discard follows successful submission/failure like rigidDraw.
