@@ -1,5 +1,9 @@
 # Dry Source And Frame Dependency Audit
 
+Later RHI admission and advancing-clock GPU follow-up:
+`solar-history-normal-clock-2026-11-13.md`. The original source-only evidence
+below remains separately scoped; it is not itself a runtime measurement.
+
 ## Finding
 
 Actual assembled point-pair trace/atmosphere sources retained water waves even

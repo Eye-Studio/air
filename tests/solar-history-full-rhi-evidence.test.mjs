@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {solarHistoryHistoricalBridgePins as bridgePins} from './helpers/solar-history-historical-source-pins.mjs';
 
 test('frozen full Rocket RHI converges with exact final image and eight-buffer layout',()=>{
   const files=unzipSync(readFileSync(new URL('../docs/evidence/solar-history-full-rhi-20261113/gpu.zip',import.meta.url)));
@@ -29,7 +30,8 @@ test('frozen full Rocket RHI converges with exact final image and eight-buffer l
     'rhi/solar-cycle-history.mjs','rhi/webgpu-frame-targets.js','rhi/webgpu-pro-pipelines.js','rhi/webgpu.js','shaders/webgpu/atmosphere-solar-history.mjs']) {
     const bytes=files['source-'+path.replaceAll('/','__')];
     assert.equal(createHash('sha256').update(bytes).digest('hex'),provenance.files.find(f=>f.relativePath===path).sha256,path);
-    if(path==='shaders/webgpu/atmosphere-solar-history.mjs') {
+    if(bridgePins[path])assert.equal(createHash('sha256').update(bytes).digest('hex'),bridgePins[path]);
+    else if(path==='shaders/webgpu/atmosphere-solar-history.mjs') {
       // Historical pre-canonical-warmup capture; moving quality was not accepted.
       assert.equal(createHash('sha256').update(bytes).digest('hex'),'14717ec4e07da7483ffd97401bb97a9855f0b8ec5b91914d39ce6d5ebec8303f');
     } else assert.equal(Buffer.from(bytes).toString().replaceAll('\r\n','\n'),readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'),path);

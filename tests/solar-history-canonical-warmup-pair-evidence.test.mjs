@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {analyzeHdrPair} from '../engine/render/hdr-pair-error.mjs';
+import {solarHistoryHistoricalBridgePins as bridgePins} from './helpers/solar-history-historical-source-pins.mjs';
 
 test('canonical warmup preserves static and reset HDR with measured reuse receipts',()=>{
   const files=unzipSync(readFileSync(new URL('../docs/evidence/solar-history-canonical-warmup-pair-20261113/gpu.zip',import.meta.url)));
@@ -49,6 +50,7 @@ test('canonical warmup preserves static and reset HDR with measured reuse receip
     'rhi/solar-cycle-history.mjs','rhi/webgpu-frame-targets.js','rhi/webgpu-pro-pipelines.js','rhi/webgpu.js','shaders/webgpu/atmosphere-solar-history.mjs']){
     const source=files['source-'+path.replaceAll('/','__')];
     assert.equal(createHash('sha256').update(source).digest('hex'),provenance.files.find(f=>f.relativePath===path).sha256);
-    assert.equal(Buffer.from(source).toString().replaceAll('\r\n','\n'),readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
+    if(bridgePins[path])assert.equal(createHash('sha256').update(source).digest('hex'),bridgePins[path]);
+    else assert.equal(Buffer.from(source).toString().replaceAll('\r\n','\n'),readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
   }
 });

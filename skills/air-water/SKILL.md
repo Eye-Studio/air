@@ -5,6 +5,11 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Dry RHI admission now opt-in: ../../docs/solar-history-normal-clock-2026-11-13.md.
+dryWaterSource requires primaryWaterfalse; nonempty/nonarray scene water rejects
+before upload. Defaults unchanged. Actualadvancingclock v4RHI HDR exact with
+water disabled; no wet-water/ordinary-scene or startup gain acceptance.
+
 Dry source opt-in: ../../docs/dry-water-source-audit-2026-11-13.md. Manifest
 dryWaterSource=true (requires primaryWater=false) removes scene water branch and
 water root dependencies before pruning. Wet/default output unchanged. Future

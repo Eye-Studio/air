@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Normalclock source-bound key: ../../docs/solar-history-normal-clock-2026-11-13.md.
+Ownbank traceMain+prehistoryatmosphereMain projection keeps camera/coverage/Sun;
+actualdryv4 run144advancingclock/tick frames,72reuse tickets, exactstatic/resetHDR.
+Scope512x320stationary QA, not ordinarycamera motion or dynamic identity. No
+manual lane lists; unsupported access failsclosed. DefaultOFF.
+
 Source-read identity candidate: ../../docs/dry-water-source-audit-2026-11-13.md.
 Union actual primary traceMain+prehistory atmosphereMain; not history-modified
 entry. Limited vec4f lane projection failsclosed aliases/loopshadows. Specific

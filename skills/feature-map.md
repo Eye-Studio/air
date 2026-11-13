@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Source-bound normal-clock history: docs/solar-history-normal-clock-2026-11-13.md.
+Opt-in dryRHI admission+bankderived uniform key,144advancingclock frames,
+72reuse/HDRexact+4resetcontrols. Median12.780->10.093ms atstationary512x320;
+not ordinaryview/startup/moving acceptance. DefaultsOFF, no deployment.
+
 Dry-water graph/uniform read audit: docs/dry-water-source-audit-2026-11-13.md.
 Explicit manifest optin only, not RHI/default. Default/wet source unchanged;
 actualv4 wave deps removed/Naga. Source-derived51lane key candidate excludes

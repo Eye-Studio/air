@@ -258,6 +258,9 @@
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
+    const { dryWaterSource = false } = options;
+    if(typeof dryWaterSource!=='boolean'||dryWaterSource&&options.primaryWater!==false)
+      throw TypeError('Dry source requires primaryWater=false');
     if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
@@ -431,7 +434,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -689,7 +692,7 @@
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, orbitalGeometry, primaryWater, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -700,6 +703,7 @@
         });
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
         if(passId==='atmosphere')bank.atmosphereShadowSource=code;
+        if(passId==='trace')bank.primaryHistorySource=code;
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -1342,14 +1346,20 @@
       },
       ownsAtmosphereShadowMap(owner) { return mappedAtmosphereOwners.has(owner); },
       ownsAtmosphereSolarHistory(owner) { return solarAtmosphereOwners.has(owner); },
-      async createAtmosphereSolarHistoryPass({width,height,maxBytes}={}) {
+      async createAtmosphereSolarHistoryPass({width,height,maxBytes,projectUniforms=false}={}) {
         const bank=activeBank;requireBankOpen(bank);
+        if(typeof projectUniforms!=='boolean'||projectUniforms&&(!dryWaterSource||!bank.primaryHistorySource||!bank.pipelines.trace))
+          throw Error('Solar uniform projection requires ready dry primary source');
         if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport
           ||!bank.pipelines.atmosphere||!bank.atmosphereShadowSource)
           throw Error('Solar history requires ready ordinary dry cloudless world');
         if(typeof window.EngineAtmosphereSolarHistory?.create!=='function')throw Error('Solar history owner module required');
         return compilerAdmission.enqueue(async()=>{
           requireBankOpen(bank);
+          const projection=projectUniforms?window.EngineAtmosphereSolarHistory.createUniformProjection([
+            {source:bank.primaryHistorySource,roots:['traceMain']},
+            {source:bank.atmosphereShadowSource,roots:['atmosphereMain']},
+          ],window.EngineWgslModuleSelector):null;
           const owner=await reportStage('Atmosphere solar history',()=>window.EngineAtmosphereSolarHistory.create(device,{
             source:bank.atmosphereShadowSource,selector:window.EngineWgslModuleSelector,
             sceneLayout:sceneBindGroupLayout,atmosphereLayout:layoutForPass('atmosphere'),width,height,maxBytes}));
@@ -1361,7 +1371,11 @@
             }
             throw error;
           }
-          const prepared={...owner,encode(encoder,options){
+          const prepared={...owner,uniformProjection:projection?Object.freeze({wordCount:projection.wordCount,words:projection.words}):null,
+            packFingerprint(sceneKey,uniforms){
+              requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
+              return window.EngineAtmosphereSolarHistory.packFingerprint(sceneKey,projection?projection.pack(uniforms):uniforms);
+            },encode(encoder,options){
             requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
             return owner.encode(encoder,options);
           }};

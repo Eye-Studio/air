@@ -301,7 +301,7 @@ async function createWebGPURHI(canvas, {
     primarySurfaceEncoder = null,
     primaryPlanetRayPlaneDepth = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
-    primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
+    primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, dryWaterSource = false,
     staticSunShadows = false,
     cascadedSunShadows = false,
     lineLighting = true, glassSkyStage = false, globalRelief = false,
@@ -339,6 +339,7 @@ async function createWebGPURHI(canvas, {
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
+    if(typeof dryWaterSource!=='boolean'||dryWaterSource&&primaryWater)throw TypeError('Dry source requires primaryWater=false');
     if (typeof cloudTransport !== 'boolean') throw TypeError('cloudTransport must be boolean');
     if (typeof lazyCloudTransport !== 'boolean') throw TypeError('lazyCloudTransport must be boolean');
     if (typeof cooperativeAtmosphere !== 'boolean') throw new TypeError('cooperativeAtmosphere must be boolean');
@@ -561,6 +562,7 @@ async function createWebGPURHI(canvas, {
       signal,
       primaryTransmission,
       primaryWater,
+      dryWaterSource,
       primaryGlassDemand,
       progressiveCore,
       localShadowQueries,
@@ -1266,6 +1268,8 @@ async function createWebGPURHI(canvas, {
       },
       setScene(scene) {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
+        if(dryWaterSource&&scene.waterBodies!=null&&(!Array.isArray(scene.waterBodies)||scene.waterBodies.length))
+          throw Error('Dry source requires disabled scene water');
         if(localEmitterDemand){
           const effective=window.EngineLocalEmitterFrame.resolve(frame,scene,localEmitterFrameSnapshot);
           if(effective.frame.lineLightCount!==frame.lineLightCount)throw Error('Local emitter scene changed after frame admission');
@@ -1331,6 +1335,8 @@ async function createWebGPURHI(canvas, {
         if (!primaryWater && nextFrame.waterBodies?.length) {
           throw new Error('Scene topology requires primary water; recreate the renderer with that capability');
         }
+        if(dryWaterSource&&nextScene?.waterBodies!=null&&(!Array.isArray(nextScene.waterBodies)||nextScene.waterBodies.length))
+          throw Error('Dry source requires disabled scene water');
         if (!cloudTransport && !lazyCloudTransport && nextFrame.cloudLayer?.enabled) {
           throw new Error('Scene requires cloud transport; recreate the renderer with that capability');
         }
@@ -1639,8 +1645,11 @@ async function createWebGPURHI(canvas, {
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
           // Snapshot only after the last aerial-transition uniform rewrite.
-          if(atmosphereSolarHistory!==null)proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
-            fingerprint:window.EngineAtmosphereSolarHistory.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
+          if(atmosphereSolarHistory!==null){
+            if(!proPipelines.ownsAtmosphereSolarHistory(atmosphereSolarHistory.owner))throw Error('Solar atmosphere owner belongs to another renderer');
+            proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
+              fingerprint:atmosphereSolarHistory.owner.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
+          }
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
             ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
           proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready

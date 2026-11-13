@@ -55,14 +55,38 @@ test('owner stays bound to its renderer source bank',async()=>{
   const end=source.indexOf('      async createAtmosphereShadowMapPass(',start);
   const method=source.slice(start,end).trim().replace(/,$/,'');
   const build=new Function('bank','window',`
-    let activeBank=bank;const worldGeometry=true,primaryWater=false,cooperativeAtmosphere=false;
+    let activeBank=bank;const worldGeometry=true,primaryWater=false,cooperativeAtmosphere=false,dryWaterSource=bank.dryWaterSource===true;
     const requireBankOpen=()=>{},compilerAdmission={enqueue:work=>work()},reportStage=(n,work)=>work(),
       device={},sceneBindGroupLayout={},layoutForPass=()=>({}),solarAtmosphereOwners=new WeakSet();
     return {api:{${method}},owns:o=>solarAtmosphereOwners.has(o),switchBank:()=>{activeBank={};}};`);
   const calls=[],bank={cloudTransport:false,pipelines:{atmosphere:{}},atmosphereShadowSource:'source'};
-  const f=build(bank,{EngineWgslModuleSelector:{},EngineAtmosphereSolarHistory:{create:async(d,o)=>{
-    calls.push(o);return {encode(){calls.push('encoded');},dispose:async()=>{}};}}});
+  const api={create:async(d,o)=>{calls.push(o);return {encode(){calls.push('encoded');},dispose:async()=>{}};},
+    packFingerprint:(scene,uniforms)=>({scene,uniforms}),createUniformProjection:stages=>{
+      calls.push(stages);return {wordCount:124,words:[0,107],pack:u=>new Uint32Array([new Uint32Array(u.buffer)[0],new Uint32Array(u.buffer)[107]])};
+    }};
+  const f=build(bank,{EngineWgslModuleSelector:{},EngineAtmosphereSolarHistory:api});
   const owner=await f.api.createAtmosphereSolarHistoryPass({width:9,height:5});
   assert.equal(calls[0].width,9);assert.equal(calls[0].source,'source');assert.equal(f.owns(owner),true);
   owner.encode({},{});f.switchBank();assert.throws(()=>owner.encode({},{}),/bank changed/);
+  assert.throws(()=>owner.packFingerprint(new Uint8Array([1]),new Float32Array(124)),/bank changed/);
+  const projectedBank={...bank,dryWaterSource:true,primaryHistorySource:'trace-source',pipelines:{trace:{},atmosphere:{}}};
+  const projected=build(projectedBank,{EngineWgslModuleSelector:{},EngineAtmosphereSolarHistory:api});
+  const p=await projected.api.createAtmosphereSolarHistoryPass({width:9,height:5,projectUniforms:true});
+  assert.deepEqual(p.uniformProjection.words,[0,107]);
+  const raw=new Float32Array(124);raw[123]=99;
+  assert.deepEqual([...p.packFingerprint(new Uint8Array([1]),raw).uniforms],[0,0]);
+  const stages=calls.find(Array.isArray);assert.deepEqual(stages.map(s=>s.roots),[['traceMain'],['atmosphereMain']]);
+  const unready=build({...projectedBank,pipelines:{atmosphere:{}}},{EngineAtmosphereSolarHistory:api});
+  await assert.rejects(unready.api.createAtmosphereSolarHistoryPass({projectUniforms:true}),/ready dry primary/);
+});
+
+test('actual dry scene admission rejects wet or malformed uploads before mutation',()=>{
+  const source=readFileSync('rhi/webgpu.js','utf8');
+  const start=source.indexOf('        if(dryWaterSource&&scene.waterBodies');
+  const end=source.indexOf('        if(localEmitterDemand)',start);
+  assert.ok(start>0&&end>start);
+  const run=new Function('dryWaterSource','scene',source.slice(start,end));
+  for(const waterBodies of [undefined,null,[]])assert.doesNotThrow(()=>run(true,{waterBodies}));
+  for(const waterBodies of [[{}],{},'water',new Float32Array(0)])assert.throws(()=>run(true,{waterBodies}),/disabled scene water/);
+  assert.doesNotThrow(()=>run(false,{waterBodies:[{}]}));
 });

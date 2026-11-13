@@ -30,11 +30,12 @@ reviewed oneparagraph promoted, not unrelated research manual content.
 
 ## Performance Evidence And Next Work
 
-New source-only discovery: docs/dry-water-source-audit-2026-11-13.md. Water waves
-remained reachable with primaryWaterfalse. Explicit dryWaterSource option removes
-them; Naga/defaultwetstability pass. Source projection51lanes keepscoverage,
-excludes time/exposure/tick only specificdryclosure. NOT wired to RHI/default;
-next disabledwateradmission+bankprojection+normalclockGPU at actualview. No FPSclaim.
+Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
+scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.
+144advancingtime/tick frames,72measuredreuse tickets/HDRexact+4resetcontrols.
+Stationary512x320 cohortmedian12.780->10.093ms; process343.42s/startupNOTfixed.
+Readiness guard additionally requires readytrace (postrunCPUtested). DefaultsOFF.
+Next actual788x559view and production scene/depth identity; no ordinaryFPSclaim.
 
 Actual old4173 Rocket,788x559,ready point-pair-v3-v4/photosidle:120samples
 GPU74.776576ms/atmosphere35.389440/CPU1.4. docs/rocket-ordinary-profile-2026-11-13.md.

@@ -110,10 +110,13 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryRhi=process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HISTORY_PAIR_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HISTORY_PAIR_RHI));
   const solarHistoryPair=process.env.AIR_SOLAR_HISTORY_PAIR_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI));
+  const solarHistoryNormalClock=process.env.AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI==='1';
+  if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_PIPELINE_TIMING',
-      ...(solarHistoryPair?['AIR_SOLAR_HISTORY_PAIR_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated frozen solar history RHI probe');
+      ...(solarHistoryPair?['AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
@@ -600,7 +603,7 @@ async function run(dawn,destination,sourceRoot,origin){
     const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,
       ...(emitterDemand||aerialVolumeQa||solarHistoryRhi?{beforeRendererLoad(window){
-        if(solarHistoryRhi){
+        if(solarHistoryRhi&&!solarHistoryNormalClock){
           const original=window.EngineWebGPUUniforms;
           window.EngineWebGPUUniforms=Object.freeze({...original,writeWebGPUUniforms(options){
             return original.writeWebGPUUniforms({...options,stochasticSampleTick:0});
@@ -777,7 +780,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
         ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
-        primaryTransmission:false,primaryWater:false,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         primaryPlanetRayPlaneDepth:terrainRayPlane,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
@@ -800,10 +803,12 @@ async function run(dawn,destination,sourceRoot,origin){
           await save('mapped-atmosphere.json',{enabled:true,mapCoverage:false,scope:'Actual framegraph with disabled map/fallback only; no caster or speed acceptance'});
         }
         if(solarHistoryRhi&&!solarHistoryOwner){
-          solarHistoryOwner=await rhi.createAtmosphereSolarHistoryPass({width:512,height:320});
-          await save('solar-history-contract.json',{enabled:true,qaOnly:true,frozenStochasticTick:0,
+          solarHistoryOwner=await rhi.createAtmosphereSolarHistoryPass({width:512,height:320,projectUniforms:solarHistoryNormalClock});
+          await save('solar-history-contract.json',{enabled:true,qaOnly:true,frozenStochasticTick:solarHistoryNormalClock?null:0,
+            normalClock:solarHistoryNormalClock,uniformProjection:solarHistoryOwner.uniformProjection,
             sceneIdentity:'Authored stationary Rocket fixture, unchanged mesh/world/frame packet; includeRigid participates',
-            scope:'Actual framegraph, frozen QA only; no automatic production scene identity or moving FPS acceptance'});
+            scope:solarHistoryNormalClock?'Actual framegraph with advancing clock/tick, stationary QA geometry; no automatic production scene identity or moving FPS acceptance'
+              :'Actual framegraph, frozen QA only; no automatic production scene identity or moving FPS acceptance'});
         }
         if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
         await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
@@ -860,6 +865,7 @@ async function run(dawn,destination,sourceRoot,origin){
       };
       const draw=async(includeRigid,record=false)=>{
         const frame={...input.frame},snapshot=layer.captureFrame(),terrainSnapshot=terrainLayer?.captureFrame(),before={...counts},t=performance.now();
+        if(solarHistoryNormalClock)frame.time=submittedFrames/60;
         let submittedAt,mappedEncoder=null,mappedCompletion=null;
         const mappedEncode=mappedAtmosphereOwner?.encode;
         let solarEncoder=null,solarValidationOpen=false;
@@ -1123,7 +1129,7 @@ async function run(dawn,destination,sourceRoot,origin){
         let differences=0,maximum=0;
         for(let i=0;i<on.length;i++){if(on[i]!==reference[i])differences++;maximum=Math.max(maximum,Math.abs(on[i]-reference[i]));}
         await save('solar-history-rhi.json',{tokens:solarHistoryTokens,differences,maximum,exact:!differences,
-          errors,diagnostics,scope:'Frozen authored512x320 full RHI, fixed sampling QA; not moving image quality or ordinary browser FPS'});
+          errors,diagnostics,scope:solarHistoryNormalClock?'Normal-clock authored512x320 full RHI; not ordinary browser FPS':'Frozen authored512x320 full RHI, fixed sampling QA; not moving image quality or ordinary browser FPS'});
         assert.equal(differences,0,'Completed solar history final image must equal frozen canonical output');
       }
       if(solarHistoryPair){
@@ -1161,7 +1167,7 @@ async function run(dawn,destination,sourceRoot,origin){
         Object.assign(input.view,originalView);solarHistoryActive=false;
         await save('solar-history-pair.json',{schema:1,sequence,warmFrames:12,measuredFrames:24,cohorts,analyses,moving,
           staticQualityPassed:analyses.every(a=>a.analysis.status==='PASS'),movingQualityPassed:moving.every(a=>a.analysis.status==='PASS'),
-          errors,diagnostics,defaultActivated:false,performanceAccepted:false,
+          errors,diagnostics,defaultActivated:false,performanceAccepted:false,normalClock:solarHistoryNormalClock,
           scope:'One retained RHI/device, frozen sampling, actual camera-resident terrain if requested. Moving reset controls are quality observations, not motion qualification or ordinary browser FPS.'});
         assert.ok(analyses.every(a=>a.analysis.status==='PASS'),'Completed full-RHI linear HDR must match canonical');
       }

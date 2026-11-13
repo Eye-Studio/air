@@ -141,6 +141,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Source-bound normalclock follow-up: ../../docs/solar-history-normal-clock-2026-11-13.md.
+Explicit dryWaterSource RHI capability rejects wet/malformed scene uploads.
+Projected owner derives lanes from its own ready trace+canonicalatmo bank;
+branded pack after finalwrites. Actualv4RHI advancingtime/tick144frames,
+72reuse receipts/HDRexact+4resetcontrols, median12.780->10.093ms at512x320.
+Not ordinary788x559/movingFPS/startup/native acceptance. Both defaultsOFF;
+production complete scene/depth identity still absent. Readiness guard CPUtested.
+
 Dry dependency audit: ../../docs/dry-water-source-audit-2026-11-13.md.
 primaryWaterfalse alone retained wave graph. New manifest dryWaterSource=true
 opt-in removes it, requires explicit primaryWaterfalse and future disabled-water
