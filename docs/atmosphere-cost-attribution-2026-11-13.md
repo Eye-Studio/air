@@ -1,5 +1,15 @@
 # Atmosphere cost attribution follow-up
 
+Afternoon independent Codex review found a QA provenance mismatch: runner
+passes atmosphereQueryBudget1e-4 for atmosphereBudget/profileCapture, but current
+root RHI has no such parameter or budget transform. Delivered selected source
+has a separate policy. Do not describe root executions as budget-enabled merely
+because the requested option appears in settings. Runner now refuses requests
+when selected host lacks EngineAtmosphereQueryBudget.build before RHI creation.
+This necessary admission is NOT proof of application; module presence alone does
+not qualify a selected pipeline. One focused host test covers malformed/missing
+module and explicit request types. No GPU/FPS acceleration or policy merge.
+
 Read-only coordinator and independent Codex review of selected
 `.air-agents/startup-priority-20261112` source after the failed cache experiment.
 This is source evidence, not a new hardware profile or acceleration result.

@@ -103,6 +103,11 @@ bandwidth/register cause. Do not repeat completed unchanged experiments.
 
 ## Browser Workers Publication
 
+Independent Codex audit: root ignores atmosphereQueryBudget option whereas
+selected delivered source has policy. Runner now refuses budget/profileCapture
+requests absent module before RHI creation; module presence is not application
+proof. See atmosphere-cost-attribution document. Do not repeat root budget trial.
+
 Afternoon live Chrome132696 is now ROCKET, settings closed, old4173 build.
 Actual export point-pair-ready-followup.json under rocket-ordinary-profile evidence:
 GPU74.777ms/atmosphere35.389ms/CPU1.4ms,120samples,788x559,photos idle. No

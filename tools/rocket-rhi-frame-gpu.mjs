@@ -10,6 +10,7 @@ import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
 import {profilePassLabels} from './helpers/profile-pass-labels.mjs';
+import {requireAtmosphereBudgetModule} from './helpers/atmosphere-budget-admission.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {buildRocketPadProfileFixture} from './helpers/rocket-pad-profile-fixture.mjs';
 import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
@@ -590,6 +591,7 @@ async function run(dawn,destination,sourceRoot,origin){
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
     budgetQa?.install(host);
+    requireAtmosphereBudgetModule(host.window,atmosphereBudget||profileCapture);
     solarQa?.install(host);
     const specularShadowResourceContract=specularShadowBatch
       ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
