@@ -47,6 +47,28 @@ test('failed validation poisons reuse but queue-fenced disposal still releases r
   await owner.dispose();assert.ok(f.buffers.every(b=>b.destroyed));
 });
 
+test('resolved GPU validation error cannot publish and still waits for the queue fence',async()=>{
+ const f=fixture(),owner=f.owner(),encoder={};let finish,settled=false;
+ const error={message:'GPU validation rejected commands'};
+ f.setFence(new Promise(resolve=>{finish=resolve;}));
+ owner.encode(encoder,key(),()=>{});
+ const completion=owner.afterSubmit(encoder,Promise.resolve(error));
+ completion.then(()=>{settled=true;},()=>{settled=true;});
+ await Promise.resolve();await Promise.resolve();await Promise.resolve();
+ assert.equal(settled,false);await assert.rejects(owner.dispose(),/Finish/);
+ assert.ok(f.buffers.every(b=>!b.destroyed));
+ finish();await assert.rejects(completion,reason=>reason===error);
+ assert.throws(()=>owner.encode({},key(),()=>{}),/submission failed/);
+ await owner.dispose();assert.ok(f.buffers.every(b=>b.destroyed));
+});
+
+test('null WebGPU validation result permits history publication',async()=>{
+ const f=fixture(),owner=f.owner(),encoder={};
+ owner.encode(encoder,key(),()=>{});await owner.afterSubmit(encoder,Promise.resolve(null));
+ owner.encode(encoder,key(),({token})=>assert.equal(token.phase,1));
+ owner.discard(encoder);await owner.dispose();
+});
+
 test('dimension budget rejects before allocating GPU resources',()=>{
   const f=fixture();
   for(const options of [{width:0,height:1},{width:2,height:NaN},{width:100,height:100},

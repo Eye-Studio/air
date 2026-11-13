@@ -23,6 +23,14 @@ This is a production-admission audit, not runtime acceptance or a new GPU run.
 
 ## Next acceptance sequence
 
+Validation boundary hardened: `rhi/solar-cycle-history.mjs` now treats non-null
+resolved validation values as failure, matching native WebGPU popErrorScope
+semantics. Null/undefined indicate success. Previously only rejection failed;
+the QA driver converted GPUError explicitly, but future host callers could omit
+that conversion. Tests confirm a resolved error never publishes, still waits
+for the queue fence, prevents reuse and permits safe later disposal. Twenty
+focused lifecycle/key/dispatch tests pass. No new live GPU/FPS qualification.
+
 Target subkey implemented after this audit: tracked RHI owners now capture the
 live frame-target generation and dimensions in version SCN2 (48-byte prefix).
 The provider is constructed inside RHI, not supplied by the caller. Replacement

@@ -2,7 +2,8 @@ import {createSolarCycleLifecycle} from '../engine/render/solar-cycle-lifecycle.
 import {createGpuBufferRetirement} from './gpu-buffer-retirement.mjs';
 
 /** OFF per-view FP32 history. Caller encodes the transport pass and owns queue
- * submission/validation. Publication waits for both validation and queue fence.
+ * submission/validation. Validation resolves null/undefined on success, or
+ * resolves an error/rejects on failure. Publication waits for validation and fence.
  * Discarded encoders must never subsequently be submitted.
  */
 export function createSolarCycleHistory(device,{width,height,maxBytes=64*1024**2,packed=false}={}) {
@@ -58,7 +59,11 @@ export function createSolarCycleHistory(device,{width,height,maxBytes=64*1024**2
       live();match(encoder);
       if(!validation||typeof validation.then!=='function')throw TypeError('Explicit GPU validation promise required');
       const submitted=pending;pending=null;waiting=true;
-      const completion=retirement.completion(validation).then(()=>{
+      // popErrorScope resolves to GPUError on failure, rather than rejecting.
+      const checkedValidation=Promise.resolve(validation).then(error=>{
+        if(error!==null&&error!==undefined)throw error;
+      });
+      const completion=retirement.completion(checkedValidation).then(()=>{
         if(lost)throw failure;
         cycle.commit(submitted.token);index=1-index;
       }).catch(error=>{
