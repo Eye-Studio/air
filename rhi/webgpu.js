@@ -1787,6 +1787,7 @@ async function createWebGPURHI(canvas, {
           managedSolarOwners.add(owner);return owner;
         });
       },
+      getAtmosphereSolarHistorySubmissionStatus() { return solarSubmission?.status() ?? null; },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });
       },

@@ -12,6 +12,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Latest owned job solar-managed-full-rhi-20261114 completed child27516 exit0,
+175.981s. Actual managed RHI14frames,12phases+2reuse, displayexact canonical;
+canonical ray primary only/raster Rocket excluded. No live GPU jobs. See
+docs/solar-managed-full-rhi-2026-11-14.md for scope and archive. Next actual
+geometry mutation/reset +HDR and primary/texture admission, not another warmup
+rerun or claiming ordinaryFPS. Startup remains unresolved.
+
 No live jobs. Latest cleanup removes unreachable147-line softShadow; all42
 Direct/Specular/Glass/Glossy wet/dry modules remain byte/SHA-identical.
 docs/local-shadow-dead-code-2026-11-13.md;6relatedtestsPASS. No speedclaim.

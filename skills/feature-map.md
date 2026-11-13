@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Full-RHI managed history follow-up: docs/solar-managed-full-rhi-2026-11-14.md.
+tools/rocket-rhi-frame-gpu.mjs AIR_SOLAR_HISTORY_MANAGED_RHI=1 explicitly excludes
+raster Rocket.14canonical-primary frames,12phase+2reuse, displayed RGBA exact.
+Owner child27516 exit0/175.981s; archive replay. Not ordinary FPS/HDR/mutation.
+
 Managed solar submission: docs/solar-managed-submission-2026-11-14.md.
 rhi/solar-history-submission.mjs + webgpu.js manageSubmission:true opt-in;
 validation/fence/abort/retirement ownership and canonical waiting/failure fallback.
