@@ -7,8 +7,11 @@ import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.m
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
+import {buildFiniteParentCoordinateBounds} from '../shaders/webgpu/finite-parent-coordinate-bounds.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false,finiteParentLongitude=false}={}){
+  if(typeof finiteParentLongitude!=='boolean')throw new TypeError('Finite parent longitude option must be boolean');
+  if(finiteParentLongitude&&(!canonicalGraph||!portableAngles))throw new Error('Finite parent requires portable full-mix mode');
   if(typeof tightSmoothstep!=='boolean')throw new TypeError('Tight smoothstep option must be boolean');
   if(tightSmoothstep&&!canonicalGraph)throw new Error('Tight smoothstep requires explicit full-mix graph');
   if(typeof envelopeCover!=='boolean'||typeof refineCover!=='boolean')throw new TypeError('Cover/refine options must be boolean');
@@ -72,6 +75,7 @@ fn airReliefCoverCanSkip(i:u32)->bool {
   }
   let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector,{envelopeCover})+'\n'+stages;
   if(tightSmoothstep)source=buildTightSmoothstepBounds(source,range);
+  if(finiteParentLongitude)source=buildFiniteParentCoordinateBounds(source,window.EngineWgslModuleSelector);
   if(canonicalGraph){
     const coordinate=range(source,'airPointCoordinateBounds');
     if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');

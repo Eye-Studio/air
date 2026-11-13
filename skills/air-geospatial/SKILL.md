@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Split finitePARENT policy nowreusespointanglebranchunion withXthreshold.5;
+2188/2461contexts bounded,87520scalar channels enclosed.273unknown remain.
+No whole-ray/FPS/startup acceptance. ../../docs/relief-finite-parent-split-2026-11-14.md.
+
 Split GPUconsumer withtightweights executes4modules/5passes:1884/2461bounded,
 75360scalar channels enclosed, missingcamera allUNKNOWN. .59.. .85ms numeric
 batch notFPS,pointcompile12s unresolved. Usespointfinite/originalparentbounds.

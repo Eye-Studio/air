@@ -117,6 +117,10 @@ Splitfieldconsumer tightweights27572 exit0/23.790s/noerrors:4modules5passes,
 cameracontrol allUNKNOWN. .590.. .852ms persequence NOTpairedFPS;pointcompile
 12.095s startupstillOPEN. docs/relief-tight-split-2026-11-14.md/archive/replay.
 UsesportablePOINT butoriginalPARENT bounds, not CPUfiniteparent policy.
+FinitePARENT alignment now5028 exit0/22.924s:2188bounded/273unknown,87520scalar
+channelsenclosed each5runs,missingcamera allUNKNOWN. Existing4modules/5passes,
+otherstageexecutablecodeunchanged (comments/whitespacediffer). .85msbatchNOTFPS;
+point10.097s/parent7.828sprepare stillOPEN. docs/relief-finite-parent-split-2026-11-14.md.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

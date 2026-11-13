@@ -6,20 +6,22 @@ import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
 import {reliefSplitSources} from '../tools/relief-split-source.mjs';
 import {checkReliefSplitSamples} from '../tools/relief-split-check.mjs';
 import {decodeReliefSplitTimestamps} from '../tools/relief-split-profile.mjs';
-test('tight split consumer retains every bounded scalar channel and four generated modules',()=>{
- const a=unzipSync(readFileSync(new URL('../docs/evidence/relief-tight-split-20261114/gpu.zip',import.meta.url)));
+for(const [archive,finiteParentLongitude,bounded]of [['relief-tight-split-20261114',false,1884],['relief-finite-parent-split-20261114',true,2188]])
+test(archive+' retains every bounded scalar channel and four generated modules',()=>{
+ const a=unzipSync(readFileSync(new URL('../docs/evidence/'+archive+'/gpu.zip',import.meta.url)));
  const e=loadRocketEvidence(new URL('../docs/evidence/relief-portable-full-mix-20261112/',import.meta.url),[]);
  const parent=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
  const original=parent.blob(parent.archive.cases.attribution.files['probe/budget-candidate-atmosphere.wgsl']).toString();
  const reference=e.blob(e.archive.cases.field.files['probe/actual.bin']);
  const selector=readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8');
- const sources=reliefSplitSources(original,selector,{canonicalGraph:true,portableAngles:true,envelopeCover:true,tightSmoothstep:true});
+ const sources=reliefSplitSources(original,selector,{canonicalGraph:true,portableAngles:true,envelopeCover:true,tightSmoothstep:true,finiteParentLongitude});
  for(const [name,source]of Object.entries(sources))assert.equal(Buffer.from(a[name+'.wgsl']).toString(),source);
  const report=JSON.parse(Buffer.from(a['report.json']));assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
  assert.equal(report.tightSmoothstep,true);assert.equal(report.resourcesDestroyed,11);
+ assert.equal(report.finiteParentLongitude,finiteParentLongitude?true:undefined);
  for(let i=0;i<5;i++){
   const checked=checkReliefSplitSamples(Buffer.from(a['work-'+i+'.bin']),reference);
-  assert.deepEqual(checked,{contexts:2461,bounded:1884,unknown:577,enclosed:75360});
+  assert.deepEqual(checked,{contexts:2461,bounded,unknown:2461-bounded,enclosed:bounded*40});
   assert.deepEqual(report.samples[i].checked,checked);
   assert.deepEqual(report.samples[i].gpuMs,decodeReliefSplitTimestamps(Buffer.from(a['timestamps-'+i+'.bin'])));
  }
@@ -31,6 +33,6 @@ test('tight split consumer retains every bounded scalar channel and four generat
   if(state[2]===3)incomplete++;
   for(let k=0;k<8;k++)assert.deepEqual([negative.readFloatLE(o+k*8),negative.readFloatLE(o+k*8+4)],[1,-1]);
  }
- assert.equal(incomplete,1884);
+ assert.equal(incomplete,bounded);
  assert.equal(JSON.parse(Buffer.from(a['owner.json'])).passed,true);
 });

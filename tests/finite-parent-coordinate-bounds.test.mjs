@@ -1,0 +1,24 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {loadRocketEvidence} from './helpers/rocket-evidence-cas.mjs';
+import {reliefSplitSources} from '../tools/relief-split-source.mjs';
+import vm from 'node:vm';
+test('finite parent changes only parent executable code, preserving other stages',()=>{
+ const e=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
+ const canonical=e.blob(e.archive.cases.attribution.files['probe/budget-candidate-atmosphere.wgsl']).toString();
+ const selector=readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8');
+ const window={};vm.runInNewContext(selector,{window});
+ const executable=source=>window.EngineWgslModuleSelector.maskStageComments(source).replace(/\s/g,'');
+ const options={canonicalGraph:true,portableAngles:true,tightSmoothstep:true,envelopeCover:true};
+ const before=reliefSplitSources(canonical,selector,options),after=reliefSplitSources(canonical,selector,{...options,finiteParentLongitude:true});
+ for(const name of ['radial','point','compose'])assert.equal(executable(after[name]),executable(before[name]));
+ assert.match(after.parent,/fn airIvFiniteParentLongitude/);
+ assert.match(after.parent,/if\(x.x<0.5\)\{if\(x.y>=0.5\)/);
+ assert.match(after.parent,/airIvFiniteParentLongitude\(dir.x,dir.z\)/);
+ assert.doesNotMatch(after.parent,/\|\|!\(dir.x.x>=1.1754943508222875e-38/);
+ assert.match(after.parent,/dir.z.x<1.1754943508222875e-38/);
+ assert.match(after.parent,/dir.y.x>=1.1754943508222875e-38/);
+ assert.throws(()=>reliefSplitSources(canonical,selector,{finiteParentLongitude:true}),/portable full-mix/);
+ assert.throws(()=>reliefSplitSources(canonical,selector,{finiteParentLongitude:1}),/boolean/);
+});
