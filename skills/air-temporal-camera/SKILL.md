@@ -5,6 +5,13 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+QA presentation readiness: ../../docs/solar-managed-mutation-rhi-2026-11-14.md.
+RHI prepareUpscalePresentation explicitly waits for the existing cached spatial
+pipeline outside a frame. Ordinary lazy demand stays unchanged. Before A/B
+display comparisons freeze pipeline readiness; identical HDR can otherwise
+produce different display pixels as upscale publishes between frames. Use
+bounded Buffer.equals assertions, not megabyte-buffer deepEqual failure diffs.
+
 Normalclock source-bound key: ../../docs/solar-history-normal-clock-2026-11-13.md.
 Ownbank traceMain+prehistoryatmosphereMain projection keeps camera/coverage/Sun;
 actualdryv4 run144advancingclock/tick frames,72reuse tickets, exactstatic/resetHDR.

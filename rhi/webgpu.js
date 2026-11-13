@@ -1788,6 +1788,10 @@ async function createWebGPURHI(canvas, {
         });
       },
       getAtmosphereSolarHistorySubmissionStatus() { return solarSubmission?.status() ?? null; },
+      prepareUpscalePresentation() {
+        if(disposed||encoder)throw Error('Prepare upscale presentation outside an active frame');
+        return postPipelines.prepareUpscalePipeline();
+      },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });
       },

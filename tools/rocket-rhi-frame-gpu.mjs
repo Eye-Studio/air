@@ -52,6 +52,7 @@ import {createRetainedResourceBudget} from './helpers/retained-resource-budget.m
 import {captureObservedFrames} from './helpers/observed-frame-cohort.mjs';
 import {installLocalEmitterRhiReference} from './helpers/local-emitter-rhi-reference.mjs';
 import {createOutputHdrCapture} from './helpers/output-hdr-capture.mjs';
+import {createSolarPrimaryMutation} from './helpers/solar-primary-mutation.mjs';
 import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
 import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
 import {createAerialEligibilityCapture} from './helpers/aerial-eligibility-capture.mjs';
@@ -113,6 +114,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryRhi=process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HISTORY_MANAGED_RHI===undefined||process.env.AIR_SOLAR_HISTORY_MANAGED_RHI==='1');
   const solarHistoryManaged=process.env.AIR_SOLAR_HISTORY_MANAGED_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_HISTORY_MUTATION_RHI===undefined||process.env.AIR_SOLAR_HISTORY_MUTATION_RHI==='1');
+  const solarHistoryMutation=process.env.AIR_SOLAR_HISTORY_MUTATION_RHI==='1';
+  assert.ok(!solarHistoryMutation||solarHistoryManaged,'Primary mutation requires managed tracked history');
   assert.ok(!solarHistoryManaged||solarHistoryRhi,'Managed history requires isolated solar RHI probe');
   assert.ok(process.env.AIR_SOLAR_HISTORY_PAIR_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HISTORY_PAIR_RHI));
   const solarHistoryPair=process.env.AIR_SOLAR_HISTORY_PAIR_RHI==='1';
@@ -134,7 +138,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_PIPELINE_TIMING',
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_PIPELINE_TIMING',
       ...(solarHistoryPair?['AIR_HEADLAMP_SOURCE_VARIANT_RHI','AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
@@ -387,7 +391,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarAblation)for(const name of ['atmosphere-solar-ablation.mjs','atmosphere-solar-ablation-device.mjs'])
     await save('source-'+name,await readFile(new URL('./helpers/'+name,import.meta.url)));
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const emitterHdr=emitterDemand||solarHistoryPair?createOutputHdrCapture({save}):null;
+  const emitterHdr=emitterDemand||solarHistoryPair||solarHistoryMutation?createOutputHdrCapture({save}):null;
   const aerialVolumeQa=aerialVolume?(aerialVolumeDemand?createAerialVolumeDemandRhiQa:createAerialVolumeRhiQa)({
     config:{tilePixels:16,depthSegments:32,farDistance:1e6,depthScale:1},maxBytes:64*1024**2}):null;
   let emitterReference=null;
@@ -431,6 +435,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const renderWidth=solarHistoryObservedView?fixture.metadata.width:512,renderHeight=solarHistoryObservedView?fixture.metadata.height:320;
   const displayWidth=renderWidth*2,displayHeight=renderHeight*2;
   const input=rocketRhiFrameInput(fixture,{width:renderWidth,height:renderHeight}),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  const solarMutationControl=solarHistoryMutation?createSolarPrimaryMutation(input):null;
   if(uiLighting){
     const profile=await rocketUiLightingProfile(sourceRoot);
     Object.assign(input.frame,profile.settings);
@@ -442,7 +447,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector,mappedAtmosphereOwner=null;
-  let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi;const solarHistoryTokens=[];
+  let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi,solarFrameFingerprint=null;const solarHistoryTokens=[];
   let eligibilityCapture=null;
   let volumeSnapshot=null;
   let lookupDiagnosticCode=null;
@@ -918,6 +923,7 @@ async function run(dawn,destination,sourceRoot,origin){
         if(solarHistoryOwner&&solarHistoryActive){
           if(!solarHistoryManaged){device.pushErrorScope('validation');solarValidationOpen=true;}
           solarHistoryOwner.encode=(encoder,options)=>{
+            if(solarHistoryMutation)solarFrameFingerprint=Buffer.from(options.fingerprint);
             solarEncoder=encoder;const token=solarEncode(encoder,options);solarHistoryTokens.push(token);return token;
           };
         }
@@ -1166,6 +1172,45 @@ async function run(dawn,destination,sourceRoot,origin){
         await save('emitter-first-off.json',{firstSubmittedMs:stamp.submittedAt-creationStart,firstCompletedMs:stamp.completedAt-creationStart,modules:[...primaryModuleRecords],
           apiEvents:compilationEvents.length,reference:emitterReference.snapshot(),reflection:rhi.getReflectionCompilationStatus(),
           scope:'Actual first submitted offscreen frame, not browser display latency or cold-cache ratio'});
+      }
+      if(solarHistoryMutation){
+        const control=solarMutationControl,cohorts=[],comparisons=[];
+        assert.equal(await rhi.prepareUpscalePresentation(),true,'Compare with one ready presentation pipeline');
+        await save('source-tools__helpers__solar-primary-mutation.mjs',await readFile(new URL('./helpers/solar-primary-mutation.mjs',import.meta.url)));
+        for(const [cohort,distance] of [20,40,20].entries()){
+          const geometry=control.apply(distance),tokenStart=solarHistoryTokens.length;
+          for(let phase=0;phase<14;phase++){
+            solarHistoryActive=true;await draw(false,true);
+            const token=solarHistoryTokens.at(-1);
+            assert.equal(token.reset,phase===0);assert.equal(token.reuse,phase>=12);
+            assert.equal(token.phase,Math.min(phase,11));
+            assert.deepEqual({...rhi.getAtmosphereSolarHistorySubmissionStatus()},{pending:false,waiting:false,failed:false});
+            await save(`mutation-${cohort}-${phase}.key.bin`,solarFrameFingerprint);
+            if(phase===0||phase===13){
+              const name=`mutation-${cohort}-${phase}`,candidate=await capture(name+'-candidate');
+              const hdr=await emitterHdr.capture(device,name+'-candidate');solarHistoryActive=false;
+              await draw(false);const canonical=await capture(name+'-canonical');
+              await emitterHdr.capture(device,name+'-canonical');
+              const baseline=await readFile(join(out,name+'-canonical.hdr.bin'));
+              const bytes=await readFile(join(out,name+'-candidate.hdr.bin'));
+              const analysis=analyzeHdrPair({width:hdr.width,height:hdr.height,bytesPerRow:hdr.bytesPerRow,baseline,candidate:bytes});
+              assert.equal(analysis.status,'PASS');
+              if(phase===0)assert.ok(bytes.equals(baseline),'Reset HDR must be exact');
+              assert.ok(candidate.equals(canonical),'Mutation displayed image must match');
+              comparisons.push({cohort,phase,name,hdr,analysis});
+            }
+          }
+          cohorts.push({cohort,geometry,tokens:solarHistoryTokens.slice(tokenStart)});
+          await progress({stage:'managed-primary-mutation',completed:cohort+1,errors});
+        }
+        const first=await readFile(join(out,'mutation-0-13-candidate.hdr.bin'));
+        const changed=await readFile(join(out,'mutation-1-13-candidate.hdr.bin'));
+        const restored=await readFile(join(out,'mutation-2-13-candidate.hdr.bin'));
+        assert.ok(!first.equals(changed),'Actual geometry mutation must change HDR');assert.ok(first.equals(restored),'Restored geometry HDR must match');
+        assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        await save('managed-primary-mutation.json',{passed:true,cohorts,comparisons,errors,diagnostics,defaultActivated:false,
+          scope:'Full RHI actual canonical sphere geometry mutation/reset with stored HDR. Raster Rocket excluded, frozen clock; not ordinary browser FPS or balanced cost'});
+        return;
       }
       if(solarHistoryManaged){
         for(let i=0;i<14;i++){

@@ -17,6 +17,9 @@ while waiting/failed. Host integration tested, GPU controller tested, not full R
 Subsequent full-RHI managed run: ../../docs/solar-managed-full-rhi-2026-11-14.md.
 Canonical ray-primary/distant authored scene, no raster Rocket;14frames converge,
 displayexact. No HDR/mutation/balancedcost or ordinary FPS acceptance; startup176s.
+Real sphere-content mutation follow-up: ../../docs/solar-managed-mutation-rhi-2026-11-14.md.
+42historyframes,3resets/6reuses,6storedHDR+display comparisons pass. Generation
+only key differences. Not independent Gbuffer depth proof or ordinary FPS.
 Solar history validation accepts null/undefined success; non-null resolved GPU
 errors reject publication as do rejected promises. Always wait for queue fence.
 Post-change actual28frame GPU smoke: ../../docs/solar-history-lifecycle-gpu-2026-11-14.md.

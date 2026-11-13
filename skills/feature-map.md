@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Real sphere-content RHI mutation: docs/solar-managed-mutation-rhi-2026-11-14.md.
+tools/helpers/solar-primary-mutation.mjs + explicit driver flag;42frames,
+6HDR/display pairs,3exactresets,6reuses, generation-only keys. Full-RHI actual
+geometry, not independent Gbuffer depth identity or ordinary FPS. Upscale-ready
+API avoids lazy-presentation A/B race without changing ordinary demand defaults.
+
 Full-RHI managed history follow-up: docs/solar-managed-full-rhi-2026-11-14.md.
 tools/rocket-rhi-frame-gpu.mjs AIR_SOLAR_HISTORY_MANAGED_RHI=1 explicitly excludes
 raster Rocket.14canonical-primary frames,12phase+2reuse, displayed RGBA exact.

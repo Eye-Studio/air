@@ -192,6 +192,12 @@
       blitBindGroupLayout,
       blitPipeline,
       requestUpscalePipeline,
+      async prepareUpscalePipeline() {
+        requestUpscalePipeline();
+        await upscalePromise;
+        assertOpen();
+        return upscalePipeline !== null && !upscaleStopped;
+      },
       stopUpscaleCompilation() { upscaleStopped = true; return upscalePromise; },
       blitSampler,
     };

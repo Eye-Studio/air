@@ -12,6 +12,14 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Latest sphere-content mutation job solar-managed-mutation-ready-rhi-20261114
+completed child27452 exit0/167.476s.42historyframes/3exactresets/6reuses,
+6HDR/display comparisons pass; only tracked generation changes in554Bkeys.
+docs/solar-managed-mutation-rhi-2026-11-14.md records initial presentation-race
+failure and corrected ready-upscale run. All jobs terminal. Next positive
+primary/texture admission and balanced full-frame cost, then ordinary host;
+not another unchanged mutation rerun or synthetic FPS claim.
+
 Latest owned job solar-managed-full-rhi-20261114 completed child27516 exit0,
 175.981s. Actual managed RHI14frames,12phases+2reuse, displayexact canonical;
 canonical ray primary only/raster Rocket excluded. No live GPU jobs. See
