@@ -13,8 +13,11 @@ guard.15source pins;3tests/2Naga only, NO GPU/image/cost acceptance. Not the
 rejected parent-field elision and not a numerical certificate. No registration.
 Caller also requires BOTH existing broad distances<=1, preserving parent-only
 fallback outside support. Branch controls/preparation (NOT execution):
-../../docs/actor-plateau-controls-protocol-2026-11-13.md.12305points,80B output
-rows/actual GPU-rate formulas,8tests/Naga PASS. CPU owner21456terminal0; no GPU.
+../../docs/actor-plateau-controls-protocol-2026-11-13.md.12305points,96B output
+rows/actual GPU rates and weighted height contrast; actual QA Naga passes.
+Derived controls recompute CPU domains, explicitly not GPU certified. Historical
+80B preparation is superseded. Dawn d3d12 software adapter request returned null;
+do not retry unchanged or substitute CPU checks for real GPU execution.
 
 Currentf3b7 compiler attribution: ../../docs/current-rhi-solar-compile-2026-11-12.md.
 Dawnpipeline41.390s; standalone sameHLSL/DXC38.793s, completeDXILidentical.

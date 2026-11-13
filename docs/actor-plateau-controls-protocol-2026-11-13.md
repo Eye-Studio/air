@@ -68,6 +68,14 @@ trace distances<=1 and leaves the nonoverlap path untouched, before any GPU run.
 
 ## Interpretation
 
+Software execution availability was checked through the installed Dawn Node
+package with backend=d3d12 and requestAdapter({forceFallbackAdapter:true}).
+The request returned null and the owner exited normally; no software adapter,
+device, shader compilation or dispatch was available. This is an environment
+limitation, not a control-test failure. Do not retry the same adapter request
+unchanged or infer hardware correctness from Naga validation. The real GPU slot
+is still required; browser tab modifications remain subject to user consent.
+
 Passing these controls would prove only the observed same-input trace contract
 and branch usage. It would NOT certify derivative bounds universally, completed
 root agreement, continuous visibility, image quality, frame cost, native/Metal

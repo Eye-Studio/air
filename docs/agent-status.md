@@ -11,6 +11,11 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Software fallback availability checked: installed Dawn d3d12 forceFallbackAdapter
+returned null, owner exited0; no device/compile/dispatch. No unchanged retry.
+Latest permission question asks to return ONLY local Rocket to menu; unanswered.
+Do not manufacture more CPU-only acceptance to substitute for actual GPU controls.
+
 Fresh read-only Chrome observation: Rocket still LIVE, visible/focused, GPU37.29ms
 CPU1.10ms/FPS27.3, atmosphere13.96/trace8.98/direct7.54/glass3.67/spec2.03.
 No parallel GPU job. Popper identified missing actual height contrast in plateau
