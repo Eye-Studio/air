@@ -11,14 +11,16 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 Horizontal1592bcb17 REJECTED: aerial-horizontal-result-2026-11-13.md.
 Owner17732terminal0/504.237s,12HDR/displayPASS. Sun0horizon204->159ms, but whole
 cost/mixedgain gatesFAIL. No liveGPU/no unchangedretry/shape orcoverage tuning.
-Next distinct boundary: RGBcamera-frustum volume, not implemented. Prior whole
+Next distinct boundary: RGBcamera-frustum volume, host contract only:
+aerial-volume-contract-2026-11-13.md.6CPUtestsPASS/reviewfixes; no runtime/shader
+integration or speed claim. Prior whole
 texture transport alsoREJECTED (relief-texture-2026-11-06.md); no blindretry.
 
 Eligibilityowner4092terminal0/317.914s: aerial-eligibility-result-2026-11-13.md.
 Actual8060/40960horizonquadsvalid;12087depthfail ALL exceedrelative1%,0cap-only.
 Offlinehorizontal2x1potential81300pixelsvs32240quad; independenthash/countreview
-and9testsPASS. Next coherent2x1shader+owner candidate, NOT thresholdretry.
-Snapshotownerterminal; newshapeHDR/image/cost acceptance stillOPEN.
+and9testsPASS. Actual horizontal candidate above now REJECTED, not pending.
+Snapshotownerterminal; no further footprint/coverage tuning.
 
 Public manual MAIN91f0505e7, Deploy43331675202SUCCESS; docs/public-manual-release-2026-11-13.md.
 12sections/21source links, selected12testsPASS. Cursorair_docs realdraft+report,

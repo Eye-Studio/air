@@ -1443,3 +1443,8 @@ Evidence/limits: `docs/relief-gpu-wavefront-2026-11-12.md`; offline tests
 `tests/relief-gpu-wavefront-evidence.test.mjs`. Still OFF,~25ms cost includes
 forced empty waves, no full-RHI/image/platform acceptance or pending-as-clear.
 
+Aerial camera-volume prerequisite (OFF): `engine/render/aerial-volume-layout.mjs`,
+`tests/aerial-volume-layout.test.mjs`, `docs/aerial-volume-contract-2026-11-13.md`.
+Explicit edge/depth nodes, paired spectral texels, f32-normal/resource guards.
+6CPUtests/review fixes; no active import, WGSL, GPU or performance claim.
+

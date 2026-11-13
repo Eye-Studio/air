@@ -11,6 +11,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+OFF camera-volume prerequisite: ../../docs/aerial-volume-contract-2026-11-13.md.
+Host-only layout/depth/resource ABI,6CPUtests; no shader/RHI/FPS acceptance.
+Endpoint-relative canonical quadrature is not a cumulative cache. Specify terrain
+shadow-boundary and surface-endpoint reconstruction before interpolation; retain
+RGB S/T and canonical fallback. Horizontal footprint trial rejected; no retry.
+
 Aerial RGB repair: ../../docs/aerial-rgb-field-2026-11-12.md.
 Exact raw/runtime graphs authenticated separately; RGB uses paired horizontal
 rgba32float texels (S/valid,T), unchanged binding10/2D layout. Double coarse width,
