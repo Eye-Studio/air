@@ -36,6 +36,11 @@ candidate29.688ms, displayexact/HDRgatePASS/4resetexact. F32 cameraresidual10.46
 authoredgeometry/newresidency, NOT exactbrowser or ordinaryFPS acceptance.
 Compile95.851s direct/103.132s specular stillOPEN. DefaultsOFF. Next complete
 scene/depth identity and moving-camera cost; no repeated unchanged GPUrun.
+Offline cost attribution now independently checks all6cohorts: firstcanonical
+atmo30.14656/direct12.45184/trace11.534336ms. Popper reviewed exactmoving split:
+globalgather/cooperative already costREJECTED; no equivalent new split justified.
+Next isolate actualsameview solartraversal vsdensity, not stale reprojection.
+tools/helpers/solar-history-cost-attribution.mjs has3tests; passquantiles NOTadditive.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

@@ -30,6 +30,19 @@ open. Do not activate this path by assuming a game scene is static.
 
 ## Implementation And Evidence
 
+Offline pass attribution (`tools/helpers/solar-history-cost-attribution.mjs`)
+retains all six cohorts separately. First canonical cohort medians: atmosphere
+30.146560 ms, direct tiled light 12.451840 ms, primary trace 11.534336 ms,
+output 2.424832 ms, specular tiled light 2.162688 ms. Candidate atmosphere
+0.131072 ms. Individual pass quantiles must NOT be summed into a frame estimate.
+These timings do not isolate terrain traversal from atmospheric density work.
+Independent review found no justified new exact moving schedule: prior global
+gather and bounded cooperative schedules already exist and were cost-rejected
+(see atmosphere-bounded-cooperative-result-2026-11-12.md). Do not implement
+another equivalent split or relax history identity just to reuse moving pixels.
+Next unfilled evidence is canonical same-view solar traversal versus density
+cost, or a genuinely different acceleration structure with full coverage.
+
 `tools/helpers/observed-rocket-view.mjs` restores the F32 pose before residency.
 `tools/rocket-rhi-frame-gpu.mjs` admits the explicit observed-view flag and target.
 `tools/helpers/output-hdr-capture.mjs` aligns odd-width HDR rows (6400 bytes).

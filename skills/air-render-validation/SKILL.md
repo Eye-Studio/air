@@ -587,6 +587,9 @@ Observed-size solar replay evidence: ../../docs/solar-history-observed-view-2026
 F32 pose rebasing has10.46cm residual; authoredgeometry/streaming differ.
 Oddwidth HDR readbacks require256-byte row alignment and display row depadding.
 Preserve executed source snapshots; postrun coordinate audits are separate.
+Offline `tools/helpers/solar-history-cost-attribution.mjs` rejects truncated,
+missing or nonfinite pass samples and non-ABBAAB cohorts. Do not sum independent
+pass quantiles or equate stationary history gains with moving-camera speed.
 
 Choose checks affected by the change; these are evidence levels, not permission
 to run every command regardless of the task's budget or explicit restrictions.
