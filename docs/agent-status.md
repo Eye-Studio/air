@@ -103,6 +103,11 @@ Changed-angleGPUrootcomparison29616 exit0/8.633s:350records byteexactbaseline,
 all125candidatepositive rowsMISS/25hitcontrols preserved,noerrors. Archive+
 source reconstruction tests: docs/solar-finite-roots-2026-11-14.md. Notimage/
 continuousfieldcoverage/FPS. Next fullRHI candidate-source imagecomparison.
+ExistingfullRHI finite-angle result located:144HDR/displayexact butCOSTREJECTED;
+do NOTrepeat unchanged. Tightweights real273ray classifier now5907queries vs
+prior13363,3077verifiedleaves. Model-shell enclosed273domains allclear,
+5905queries/3076leaves;negative/contactcontrols retained. CPUwork notGPU/FPS.
+docs/solar-tight-real-rays-2026-11-14.md. Next materiallydifferentGPUconsumer.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

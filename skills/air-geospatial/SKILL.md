@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Tightweights on273actualatmosphere rays reduce classifier13363->5907queries;
+shell-enclosed modeldomains5905,controls retained. Existingfinite-anglefullRHI
+images exact butcostREJECTED, no unchangedGPUrerun. Next differentconsumer,
+not helper-only promotion. ../../docs/solar-tight-real-rays-2026-11-14.md.
+
 Whole solar-ray domain reference: ../../docs/solar-ray-domain-2026-11-13.md.
 geographic-box-containment.mjs bounds supplied body-relative AABB angles in
 positive-Z/nonpolar chart; reuse solar-caster-reach for complete shell reach.

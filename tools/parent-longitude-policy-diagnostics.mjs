@@ -4,9 +4,12 @@ import assert from 'node:assert/strict';
 import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {buildComposedReliefEnvelope} from '../engine/world/composed-relief-envelope.mjs';
 import {classifyEnvelopeRay} from '../engine/world/envelope-ray-classifier.mjs';
+import {canonicalShellInterval} from '../engine/world/canonical-shell-interval.mjs';
 
 /** Front-interval source-operation bounds; no opaque elision or GPU execution. */
-export function diagnoseParentLongitudePolicy(){
+export function diagnoseParentLongitudePolicy({tightSmoothstep=false,encloseShell=false}={}){
+  if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
+  if(typeof encloseShell!=='boolean')throw TypeError('Shell enclosure policy must be boolean');
   const source=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
   const replay=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
   const bytes=source.blob(source.archive.cases.attribution.files['probe/global-relief.bin']);
@@ -15,7 +18,7 @@ export function diagnoseParentLongitudePolicy(){
   const beforeParent=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
     supportCrossings:true,stablePointAngles:true});
   const changed=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
-    supportCrossings:true,stablePointAngles:true,finiteParentLongitude:true});
+    supportCrossings:true,stablePointAngles:true,finiteParentLongitude:true,tightSmoothstep});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={fronts:0,positive:0,negative:0,zeroIncluded:0,unknown:0,reasons:{},
     wholeRays:{clear:0,blocked:0,unknown:0,sourceClear:0,clippedSourceRays:0,queries:0,maxQueries:0,positiveLeaves:0,verificationQueries:0,reasons:{}},
@@ -23,8 +26,21 @@ export function diagnoseParentLongitudePolicy(){
     fieldPolicy:changed.fieldPolicy,parentLongitudePolicy:changed.parentLongitudePolicy,
     altitudePolicy:changed.altitudePolicy,compositionPolicy:changed.compositionPolicy,pointSupportPolicy:changed.pointSupportPolicy,
     pointAnglePolicy:changed.pointAnglePolicy,sourceArchive:source.manifest.sha256,rayArchive:replay.manifest.sha256,
+    ...(tightSmoothstep?{tightSmoothstep:true}:{}),
+    ...(encloseShell?{shellEnclosure:{bounded:0,unknown:0,reasons:{}}}:{}),
     scope:'Changed-source full-mixing CPU operation model, no opaque elision; not GPU/FPS acceptance'};
-  for(const input of inputs){
+  for(const originalInput of inputs){
+    let input=originalInput;
+    if(encloseShell&&input.name.startsWith('ray')){
+      const shell=canonicalShellInterval({...input,maximumHeight:packet[5],minT:input.requestedMinT,maxT:1e7});
+      if(shell.status!=='bounded'||shell.exit.max>1e7){
+        report.shellEnclosure.unknown++;const reason=shell.reason??'Shell endpoint exceeds supported domain';
+        report.shellEnclosure.reasons[reason]=(report.shellEnclosure.reasons[reason]??0)+1;
+        continue;
+      }
+      report.shellEnclosure.bounded++;
+      input={...input,t0:shell.t0,t1:shell.t1};
+    }
     report.wholeRays.clippedSourceRays+=Number(input.name.startsWith('ray')&&input.requestedMaxT>input.t1);
     const whole=classifyEnvelopeRay({t0:input.t0,t1:input.t1,maxQueries:128,stopAtFirstUnresolved:true,
       query:(t0,t1)=>changed.querySegment({...input,t0,t1})});
