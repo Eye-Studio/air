@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Opt-in mapped atmosphere is now routed via RHI.drawView request, source-bank/
+renderer-branded owner and replacement framegraph dispatch. Caller owns submit/
+discard/disposal before RHI teardown. Disabled-map fullRocket executed; postreview
+host guards CPU-tested only. See covered-sun-shadow-query-2026-11-13.md for scope.
 Optional atmosphere map owner: rhi/atmosphere-shadow-map-pass.mjs, explicit
 group2 +144B perviewuniforms/fallbackdepth, borrowedscene/output/map. Onepending
 encoder, submit/discard/fenceddispose. Actual6roleGPU matches qualifiedruntime

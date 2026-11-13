@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Optional mapped atmosphere: docs/covered-sun-shadow-query-2026-11-13.md.
+Shared shader/144B packet/owned pipeline, runtime-input exact GPU controls and
+RHI opt-in replacement. Source bank/renderer identities and explicit caster
+coverage required. FullRocket disabled-map fallback runs; no real-world caster
+producer, ordinary activation or performance gain yet.
+
 OFF ray-plane primary depth: docs/primary-ray-plane-depth-2026-11-13.md.
 QA helper reconstructs viewport ray and derivative-plane distance; real RTX3060Ti
 four-view zero/offset coverage exact, depth below0.125mm under unchanged2mm gate.

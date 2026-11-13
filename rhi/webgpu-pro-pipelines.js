@@ -455,6 +455,7 @@
       return transportGraphs[id] = graph;
     };
     const directPlans = new WeakMap();
+    const mappedAtmosphereOwners = new WeakSet();
     function directTransportPlan() {
       if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
       const graph = transportGraphs.direct;
@@ -697,6 +698,7 @@
           primarySkyDeferred: cooperativeAtmosphere,
         });
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
+        if(passId==='atmosphere')bank.atmosphereShadowSource=code;
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -1336,6 +1338,27 @@
         const geometry = sceneBuffers.getGeometrySnapshot();
         return indirectContinuation?.encode({...request, geometry,
           sceneEntries: sceneBindingEntries(null, geometry.relief.buffer)}) ?? false;
+      },
+      ownsAtmosphereShadowMap(owner) { return mappedAtmosphereOwners.has(owner); },
+      async createAtmosphereShadowMapPass() {
+        const bank=activeBank;requireBankOpen(bank);
+        if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport
+          ||!bank.pipelines.atmosphere||!bank.atmosphereShadowSource)
+          throw Error('Mapped atmosphere requires ready ordinary dry cloudless world');
+        if(typeof window.EngineAtmosphereShadowMap?.create!=='function')throw Error('Atmosphere shadow owner module required');
+        return compilerAdmission.enqueue(async()=>{
+          requireBankOpen(bank);
+          const owner=await reportStage('Atmosphere shadow map',()=>window.EngineAtmosphereShadowMap.create(device,{
+            source:bank.atmosphereShadowSource,selector:window.EngineWgslModuleSelector,
+            sceneLayout:sceneBindGroupLayout,atmosphereLayout:layoutForPass('atmosphere')}));
+          try{requireBankOpen(bank);if(activeBank!==bank)throw Error('Atmosphere shadow source bank changed');}
+          catch(error){await owner.dispose();throw error;}
+          const prepared={...owner,encode(encoder,options){
+            requireBankOpen(bank);if(activeBank!==bank)throw Error('Atmosphere shadow source bank changed');
+            return owner.encode(encoder,options);
+          }};
+          mappedAtmosphereOwners.add(prepared);return prepared;
+        },{isBackground:()=>false});
       },
       prepareSkyIndirect(qualification) {
         if (localEmitterDemand) throw TypeError('Local emitter demand does not admit sky indirect graphs');

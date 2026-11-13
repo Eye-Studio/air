@@ -491,6 +491,19 @@
               viewWidth, viewHeight, currentViewSlot);
             continue;
           }
+          if(passId==='atmosphere'&&proPassOptions.atmosphereShadowMap){
+            if(!proPipelines.ownsAtmosphereShadowMap?.(proPassOptions.atmosphereShadowMap.owner))
+              throw Error('Atmosphere shadow owner belongs to another renderer');
+            if(proPipelines.cooperativeAtmosphere||aerialComparison?.getStatus().state==='requested'
+              ||proPipelines.getAerialFieldRuntime?.(proPassOptions.aerialFieldView))
+              throw Error('Mapped atmosphere cannot mix with cooperative/field/comparison transport');
+            window.EngineAtmosphereShadowMap.encode(proPassOptions.atmosphereShadowMap,{
+              encoder,sceneBindGroup,atmosphereBindGroup:proPassOptions.outputBindGroup||(plan.atmosphereInput==='litColor'
+                ?proBufferBindGroups.atmosphereDirect:plan.atmosphereInput==='fxScratch'
+                  ?proBufferBindGroups.atmosphereGlass:proBufferBindGroups.atmosphere),
+              groupsX:wgX,groupsY:wgY});
+            continue;
+          }
           if (passId === 'atmosphere' && aerialComparison?.getStatus().state === 'requested') {
             try {
               const view = proPassOptions.aerialFieldView;

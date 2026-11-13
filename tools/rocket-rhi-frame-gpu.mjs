@@ -101,6 +101,10 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI),'Strict atmosphere map RHI flag');
+  const atmosphereMapRhi=process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI==='1';
+  if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
   const terrainRayPlane=process.env.AIR_TERRAIN_RAY_PLANE==='1';
   assert.ok(!terrainRayPlane||terrainPrimary,'Ray-plane requires resident primary mesh');
@@ -376,7 +380,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const tailTimingSamples=[];
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
-  let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector;
+  let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector,mappedAtmosphereOwner=null;
   let eligibilityCapture=null;
   let volumeSnapshot=null;
   let lookupDiagnosticCode=null;
@@ -749,6 +753,10 @@ async function run(dawn,destination,sourceRoot,origin){
       }
       const completePreparation=async()=>{
         await rhi.ensureReflectionPasses({skipGlossy:true,skipIndirect:true,skipSpecular:false});
+        if(atmosphereMapRhi&&!mappedAtmosphereOwner){
+          mappedAtmosphereOwner=await rhi.createAtmosphereShadowMapPass();
+          await save('mapped-atmosphere.json',{enabled:true,mapCoverage:false,scope:'Actual framegraph with disabled map/fallback only; no caster or speed acceptance'});
+        }
         if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
         await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
           ...(specularRetainedPair?{retainedOwner:'reference',specularLocalShadowQueries:false,specularShadowBatch:false}:{}),
@@ -804,21 +812,27 @@ async function run(dawn,destination,sourceRoot,origin){
       };
       const draw=async(includeRigid,record=false)=>{
         const frame={...input.frame},snapshot=layer.captureFrame(),terrainSnapshot=terrainLayer?.captureFrame(),before={...counts},t=performance.now();
-        let submittedAt;
+        let submittedAt,mappedEncoder=null,mappedCompletion=null;
+        const mappedEncode=mappedAtmosphereOwner?.encode;
+        if(mappedAtmosphereOwner){mappedAtmosphereOwner.beginFrame();mappedAtmosphereOwner.encode=(encoder,options)=>{
+          mappedEncoder=encoder;return mappedEncode(encoder,options);};}
         if(emitterReference){emitterReference.beginFrame();emitterHdr.beginFrame();}
         try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
-          rhi.drawView(input.view,terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:undefined);
+          rhi.drawView(input.view,{...(terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:{}),
+            ...(mappedAtmosphereOwner?{atmosphereShadowMap:{owner:mappedAtmosphereOwner}}:{})});
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:512,height:320},input.view);
-          rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;snapshot.commit();terrainSnapshot?.commit();
+          rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;
+          if(mappedAtmosphereOwner){assert.ok(mappedEncoder,'Mapped atmosphere must replace a real framegraph pass');mappedCompletion=mappedAtmosphereOwner.afterSubmit(mappedEncoder);mappedEncoder=null;}
+          snapshot.commit();terrainSnapshot?.commit();
         }catch(e){
           const cleanupErrors=[];
           try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
-          for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.()])
+          for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder)])
             try{close();}catch(error){cleanupErrors.push(error);}
           throw cleanupErrors.length?new AggregateError([e,...cleanupErrors],'Frame failure and cleanup errors'):e;
         }
-        finally{emitterReference?.endFrame();}
-        const submitMs=performance.now()-t;await rhi.waitForGpu();await tick();
+        finally{if(mappedAtmosphereOwner)mappedAtmosphereOwner.encode=mappedEncode;emitterReference?.endFrame();}
+        const submitMs=performance.now()-t;await mappedCompletion;await rhi.waitForGpu();await tick();
         if(budgetQa)await budgetQa.afterSubmit();
         if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
         if(primaryTailTimings)tailTimingSamples.push({frame:submittedFrames,...await tailHook.readTimings()});
@@ -1442,7 +1456,7 @@ async function run(dawn,destination,sourceRoot,origin){
         for(const owner of retainedOwners.slice().reverse())
           cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
         cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
-      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
+      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
       cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
       if(parentCacheTextures.length){
         let submittedWorkComplete=false,texturesDestroyed=0;

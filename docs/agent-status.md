@@ -12,6 +12,13 @@ Serialize all GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Latest Verified State
 
+Full Rocket mapped-framegraph QA TERMINAL0:owner10320/165685.7ms,28frames GPU
+median8.388608ms,p958.454144. Disabled map only; inspected frame, no FPS gain.
+Archive/document covered-sun-shadow-query retain executed pre-review source.
+Current host guards reject foreign renderer/bank, match output override; QA CPU
+submitMs fence contamination fixed after capture.11CPUloader/dispatch/boot tests
++inmemoryESMbundle pass. Host guard fixes not GPU-reexecuted. Workers terminal.
+
 Optional covered Sun-map lookup added in static-sun-shadow.mjs. Explicit known/
 visibility output, missing tap/domain/invalid data UNKNOWN; caller must certify
 whole upstream caster domain and generations. Old surface WGSL unchanged. Two

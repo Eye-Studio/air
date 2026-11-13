@@ -1471,7 +1471,8 @@ async function createWebGPURHI(canvas, {
         staticSunPass?.beginFrame();staticSunSnapshot=null;
         if(localEmitterDemand)return frame;
       },
-      drawView(view, { primarySurfaces = [] } = {}) {
+      drawView(view, { primarySurfaces = [],atmosphereShadowMap=null } = {}) {
+        if(atmosphereShadowMap!==null&&frame.opticalFrameRequested)throw Error('Mapped atmosphere requires ordinary view');
         if (!Array.isArray(primarySurfaces)) throw TypeError('Primary surface draw list required');
         if (primarySurfaces.length && ((!primaryMeshPass&&!primaryPlanetMeshPass) || primarySurfaceEncoder || frame.opticalFrameRequested))
           throw Error('Primary surfaces require prepared exclusive ordinary view');
@@ -1587,6 +1588,7 @@ async function createWebGPURHI(canvas, {
             && proPipelines.canUseAerialFieldSource()
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
+            atmosphereShadowMap,
             directShadowMode: uniformData[14],
             directSourceDemand: {headlampIntensity:uniformData[35],lineCount:uniformData[90]},
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
@@ -1729,6 +1731,10 @@ async function createWebGPURHI(canvas, {
           }catch(error){cover.dispose();await pass.dispose();throw error;}
         });
         await grassPreparation;
+      },
+      createAtmosphereShadowMapPass() {
+        if(disposed||!proPipelines)throw Error('Active Pro renderer required for mapped atmosphere');
+        return proPipelines.createAtmosphereShadowMapPass();
       },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });

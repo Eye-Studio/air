@@ -1,5 +1,30 @@
 # Covered Sun Shadow Query
 
+## Opt-In Framegraph Wiring
+
+Browser modules/headless host register EngineAtmosphereShadowMap. RHI exposes
+createAtmosphereShadowMapPass after ordinary dry/cloudless atmosphere readiness;
+compiler admission serializes its preparation. Source comes from the exact
+compiled active bank. Owner is branded to that renderer and checks bank identity
+on encode. Caller owns beginFrame/afterSubmit/discard/dispose; RHI only borrows
+the request supplied to drawView(view,{atmosphereShadowMap:{owner,receiver,shadowView}}).
+Prepare before frames and dispose the borrowed owner before renderer disposal.
+
+Frame targets replace the ordinary atmospheric dispatch exactly once, retaining
+input routing/output bind-group precedence. Cooperative/field/comparison mixing
+and foreign renderer owners reject; optical views reject at RHI admission.
+No request means original dispatch. No game scene enables the feature by default.
+
+Actual isolated AIR_ATMOSPHERE_SHADOW_MAP_RHI=1 Rocket owner10320exit0/165685.7ms,
+28steadyframes GPUmedian8.388608ms,p958.454144ms. Disabled map exercises actual
+fallback/dispatch/lifetime, NOT real caster coverage or an acceleration. Final
+image inspected. Archive rocket-atmosphere-map-framegraph-20261113/gpu.zip keeps
+the pre-review executed sources and scope flags. Review subsequently added
+renderer-brand validation/output-override parity and corrected QA submitMs to
+exclude owner fence waiting. These host corrections pass CPU tests but were NOT
+GPU-reexecuted; archived CPU submit time included the fence. No CPU/FPS gain.
+Eleven dispatch/loader/boot tests pass; ESM bundle passes in memory, dist unchanged.
+
 ## GPU Owner
 
 `rhi/atmosphere-shadow-map-pass.mjs` now owns explicit pipeline group2, fallback
