@@ -32,3 +32,31 @@ Sun/reflection and collision consumers; and full-frame image/cost measurement.
 The local mesh miss alone never certifies planet clearance. This map was checked
 independently by the existing Codex reviewer; no GPU or production activation
 was part of this milestone.
+
+## OFF GPU interval routing
+
+shaders/webgpu/static-surface-domain.mjs reuses the existing f32 interval core.
+It returns0UNKNOWN,1DISJOINT or2OVERLAP with outer possible and inner sufficient
+intervals, clipped to the finite requested segment. A denominator interval that
+straddles zero is never divided: the complete swept position is bounded instead.
+Only whole-slab inclusion/exclusion can resolve that case; otherwise UNKNOWN.
+Invalid/nonfinite/unsupported arithmetic also returns UNKNOWN. Outer/inner gap
+bands still need fallback. Domain meaning is exact planes with uploaded F32
+coefficients under the declared operation model, NOT original F64 tile coverage
+or a scalar-v4 replacement permission. The module is not registered by default.
+
+tools/static-surface-domain-gpu.mjs actually executes52cases on D3D12: axis
+permutations, general rotation, boundary/near-boundary, finite truncation, tiny
+direction and four invalid inputs. Final process terminal0/1172ms. Observed
+12UNKNOWN/17DISJOINT/23OVERLAP; all resolved intervals enclose the independent
+F64 reference for the uploaded coefficients, no device errors and three untouched
+tail records. Four invalid inputs remain UNKNOWN. This is sampled agreement,
+not a proof for every GPU, complete geographic coverage or a timing benchmark.
+The first expanded harness attempt had a JS scope-placement mistake; corrected
+before the final run, not a shader arithmetic change.
+
+Archive docs/evidence/static-surface-domain-20261113/gpu.zip:4647B,
+SHA256de13d54448661adb3d13eca35cb88d5c8a5be6d941243a9b09c5bec7b81f1437.
+Evidence test authenticates the archive and current executed shader prefix,
+replays every status/interval and verifies witnesses/tail. Independent reviewer
+checked face ordering, strict disjoint inequality and complete boundary fallback.

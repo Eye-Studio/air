@@ -12,6 +12,9 @@ Actual scene insertion map and finite CPU domain routing:
 ../../docs/static-surface-integration-boundary-2026-11-13.md. Late rigid drawing
 does not replace primary/atmospheric scalar work. Preserve uncovered ray segments;
 CPU partition always scalarReplacementCertified=false, not a GPU skip certificate.
+OFF GPU plane-domain interval router now executed52cases:12UNKNOWN/17DISJOINT/
+23OVERLAP, F64 uploaded-coefficient replay passes. Exact F32 planes only;
+inner/outer uncertainty bands retain fallback. No F64-geography/v4 authority.
 
 Geographic raster/query qualification is NOT accepted:
 ../../docs/geographic-raster-query-2026-11-13.md. Existing primary raster owner

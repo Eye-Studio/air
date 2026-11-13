@@ -115,6 +115,9 @@ No ordinary scene/physics/native integration. Next insertion map:
 static-surface-integration-boundary-2026-11-13.md. Late rigid pass is NOT primary
 replacement. CPU finite oriented-domain partition4tests preserves uncovered
 segments and returns scalarReplacementCertified=false; no GPU skip authority.
+OFF GPU domain router reuses interval core:52actual cases12unknown/17disjoint/
+23overlap, F64 plane-coefficient replay; archive4647B, child terminal0/1172ms.
+Not F64 geographic coverage/v4 equivalence/ordinary renderer or FPS acceptance.
 All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
