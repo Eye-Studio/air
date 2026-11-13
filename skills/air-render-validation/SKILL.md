@@ -19,6 +19,10 @@ Actual phase capture completed: docs/aerial-completion-phases-2026-11-13.md.
 Long measured tails sit in queuewait, not explicit yield; cause still unknown.
 7tests/421KBarchive; diagnostic marker refused by cost evaluator. No unchanged
 rerun or deleting tail gates; next distinguish scheduling from callback delivery.
+Tinyqueue control: docs/queue-responsiveness-control-2026-11-13.md.512clear
+submits maxwait2.775ms, no longtail; GPUtimestampdeltas all0 (not calibration).
+Only a different workload control, not engine innocence. Next heartbeat must
+observe actual realframe queue wait. Do not repeat unchanged tiny/full trials.
 
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same

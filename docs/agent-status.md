@@ -19,7 +19,7 @@ do not overlap compiler/GPU jobs.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch0656eac78; completed completion-phase archive follows it.
+Last pushed brancha260397a0; tiny queue control evidence follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -95,6 +95,10 @@ candidate slowframeGPU5.308ms/queue177.659ms/yield.111ms; explicityield is not
 dominant. Queuewait still mixes scheduling/driver/callback/hostdelays, no cause
 proven. docs/aerial-completion-phases-2026-11-13.md. Next distinguish queue-start
 from completion delivery with new evidence; no unchanged rerun or costpromotion.
+Tinyclearqueue control512submits/8.4s: maxwait2.775ms,220heartbeats, noerrors;
+allGPUtimestampdeltas0, not execution calibration. No150mstail reproduced, but
+not comparable workload. Next heartbeat INSIDE realframe wait, not another tiny
+control. docs/queue-responsiveness-control-2026-11-13.md. Allownedjobs terminal.
 
 ## Earlier Shared Terrain Work
 
