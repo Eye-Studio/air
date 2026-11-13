@@ -40,6 +40,7 @@ test('ray-plane owner packs private viewport and refuses unsupported cameras',as
   const mesh=owner.upload({positions:[0,0,2,1,0,2,0,1,2],normals:[0,0,-1,0,0,-1,0,0,-1],
     uvs:[0,0,1,0,0,1],indices:[0,1,2]}, {}, {});
   const frame=new Float32Array(104),options={frame,viewport:{x:7,y:3,width:65,height:65},
+    primaryMaterial:{roughness:.82,reflectivity:0,emission:0},
     albedoView:{},hitView:{},materialView:{},sceneHitView:{},depthView:{}};
   owner.beginFrame();owner.encode(f.encoder,mesh,options);
   const written=f.writes.find(a=>a.length===104);
