@@ -17,6 +17,8 @@ QA texture group2bindings0/1, twoRGBA32F, explicit224MiBCPU/96MiBGPUpayloadcaps.
 Not a production resource contract. FullRHI integration must retain original
 group0/1 identities, exact packet cache key and fence lifetimes. No ninthSSBO,
 default use, performance, universal numerical or mobile acceptance established.
+Corrected sample fixture observes4104distinct rectangles; earlier4104rows had
+duplicates and remain historical. Packet SHA identity !=cache format version.
 
 OFF parent-grid cache preparation: ../../docs/parent-local-grid-cache-2026-11-13.md.
 Private F32x8 records reproduce intended4x4 scans; explicit budget before scan,

@@ -69,3 +69,8 @@ Reviewer found no ownership/budget blocker in the QA owner. Invalid CPU budgets,
 device dimensions and altered packet keys are tested before texture creation.
 Actual GPU malformed-dimension/record rejection remains untested. Future RHI
 integration must use explicit unfilterable-float layouts and fence ownership.
+
+Cursor air_docs job parent-cache-docs-20261113-52bd78f2 completed70.224s/exit0,
+one allowed manual file/0violations. Coordinator integrated a shorter paragraph,
+correcting the draft's format-string-as-key wording: packet SHA identity and
+format version are separate. The manual draft is not a deployed feature.

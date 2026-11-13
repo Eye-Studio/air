@@ -12,7 +12,7 @@ No Defender/TDR/certificate/security changes, debug ports or CDP.
 ## Current Performance Work
 
 New cache GPU agreement: parent-cache-gpu-agreement-2026-11-13.md. ActualRTX
-4104scan/cache rows bitexact;279complete controlledqueries all44640bytesexact
+4104distinctscan/cache rows bitexact;279complete controlledqueries all44640bytesexact
 vs prioruncached run,24400parentadmissions.0errors, owners10584/29464 terminal0.
 Two QA textures group2(0/1),85820480Bpayload, explicit224MiBCPU/96MiBGPUcaps.
 No fullRHIcache integration/cost yet. Next extraQAgroup2 preserving original
@@ -77,6 +77,9 @@ not ours to delete. Do not repeat successful deploy/Telegram/network checks.
 Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3; cache task completed,5tests.
 Cursor air_docs last relief-progress-docs-20261113-6eef41f2 completed53.31s/
 onefile/0violations, integrated/published. One docs batch per meaningful step.
+New parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
+coordinator corrected format-vs-packet-key wording and integrated OFF draft.
+Not published. Do not mislabel format string as immutable data identity.
 Other Cursor-role breaker remains after empty190s solar review; no paid retries
 without real provider change. Inspect node tools/air-agents.mjs list first.
 Serialize GPU/compiler/Cargo/generated-source snapshot work. Keep this handoff
