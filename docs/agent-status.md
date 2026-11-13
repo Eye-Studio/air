@@ -8,11 +8,12 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
-LIVE ordinary Chrome Rocket window132696 now profiles locald70e9c (NOTmain).
-See rocket-ordinary-profile-2026-11-13.md: actual120GPU samples, V3current while
-paircompiling, CPU1.2ms/GPU24.18ms; trace6.09/direct5.57/atmos7.60ms.
-Settings closed; existingtabonly, other tabs untouched. NO parallel GPU probes.
-Next inspect SAME window for pairready+fresh120frames, export finalprofile.
+LIVE ordinary Chrome Rocket window132696 profiles locald70e9c (NOTmain), NOW
+pairready/schema4. See rocket-ordinary-profile-2026-11-13.md: actual120GPU samples,
+CPU1.1ms/GPU52.33ms; trace10.65/direct9.57/atmos24.31ms. OldV3export24.18ms.
+Not controlled A/B; world clock/exposure continued. Settingsclosed/othertabs
+untouched. NO parallel GPU probes. Current-production navigation consent pending;
+reuse SAME window. No ordinaryFPS fix or default promotion claimed.
 Cursor solar-shortcut-review-20261113-322935b1 timed_out190s/EMPTY/noedits;
 no paidretry/recovery. This is new actual browser evidence, not a FPS fix.
 

@@ -51,15 +51,46 @@ fully loaded observation reached15-20FPS; it has no retained GPU attribution.
 Neither is a controlled comparison to this capture. Automatic exposure, clock,
 simulation and background shader compilation continued throughout observations.
 
+## Completed detailed-relief observation
+
+Second actual download `point-pair-ready.json` at2026-11-13T03:40:06.505Z,
+SHA256ce3f01cf28a882c8c5fa5850db4ecdf0d201ce881e976adb501449cbace4f177.
+Core, atmosphere, base reflections and current/requested point-pair source ready;
+view schema4, camera-point active. Observed scene counter advanced from56416
+at first ready inspection to57007 before export, exceeding the120sample window.
+This is supporting UI chronology, not frame-ID-authenticated phase homogeneity.
+
+The retained120sample export measures GPU52.330496ms/P9554.9912576ms and
+CPU1.100ms/P951.905ms; RAF50.100ms/P9559.000ms. Individual pass medians:
+trace10.649600ms, direct9.568256ms, atmosphere24.313856ms, glass3.735552ms,
+specular2.031616ms. Earlier ready HUD window showed44.99ms GPU; retain both
+observations rather than selecting the faster one. Clock/exposure/simulation
+continued, so this is not controlled A/B proof that the source change caused
+the complete difference. It DOES identify atmosphere as the largest measured
+pass in this fully ready ordinary local cohort. CPU imagery/physics remain small.
+
+`tools/summarize-ordinary-rocket-profile.mjs <export.json>` validates structural
+consistency, actual CPU-encoded dimensions, capabilities, source readiness and
+120sample summaries. A ready point-pair bank with schema3 remains pending: bank
+preparation is not packet publication. Classification is readiness only, never
+FPS acceptance, synchronized readback or proof every rolling sample is homogeneous.
+Tests include both retained captures plus missing capabilities, corrupt summaries,
+source mismatch, bad encoded dimensions, uncommitted schema and atmosphere/cloud
+readiness. No runtime code, quality defaults or local build changed.
+Five focused profile tests PASS. Cursor air_docs ordinary-profile-docs-20261113-a75b3ad3
+completed53.444s/oneallowedfile/zero violations; coordinator integrated the paragraph
+with simpler Russian wording and explicit atmosphere/packet readiness requirements.
+
 ## Live state and next step
 
 Last observed window remains open on the local Rocket with settings closed,
-GPU profiling enabled, point-pair compilation active and advancing RAF counts.
+GPU profiling enabled, point-pair fully ready and advancing RAF counts.
 Do not start an offscreen hardware trial alongside it. On continuation inspect
-this same window, wait for current/requested point-pair ready and a fresh120frame
-window, then download a second profile. Do not reload/restart just because it is
-slow. Actual final pair source pass attribution and current-production3FPS
-remain OPEN; no source shortcut, default promotion or deployment follows here.
+this same window rather than reopening tabs. Current-production navigation was
+requested separately; do not treat local launch consent as blanket tab control.
+The old local final-pair pass attribution above is now captured; current-main
+production3FPS and a correct performant replacement remain OPEN. No source
+shortcut, default promotion or deployment follows from diagnostic measurements.
 
 Bounded Cursor source audit solar-shortcut-review-20261113-322935b1 timed out
 190.032s with no report or edits. No findings or recovery are claimed; no paid
