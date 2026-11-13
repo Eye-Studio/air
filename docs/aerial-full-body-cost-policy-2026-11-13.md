@@ -1,4 +1,4 @@
-# Full-Body Cost Selection: Prepared, Not Executed
+# Full-Body Cost Selection: Trial In Progress
 
 Prior demand volume passes stored HDR/display checks but fails its all-state
 cost protocol. It has strong measured ground-view benefits and weak/regressing
@@ -26,6 +26,15 @@ and no new GPU work in rejected views. Do not claim an inactive canonical view
 became faster or reinterpret the previous all-state rejection as success.
 The old verifier is not sufficient to qualify this different selection policy.
 
-Current evidence:2host tests pass, runner syntax checks. No new GPU run, ordinary
-FPS, shader startup, native parity or deployment acceptance. Next is a bounded
-live capture, with source/frame dimensions and per-state selection authenticated.
+Independent `tools/aerial-full-body-cost-evidence.mjs` validates the explicit
+receipt, balanced positive counters, actual selection/coverage and three volume
+pass presences. It normalizes pass labels only, then calls the original RGB cost
+evaluator unchanged (all-state/pair safety, drift, allocations and5%ground gain).
+It never grants quality/source/runtime acceptance. Five adversarial evaluator
+tests and two policy tests pass; runner syntax checks.
+
+GPU trial is live in `.air-agents/aerial-full-body-cost-20261113`, owner parent
+19668/child6020. First pair confirms volume active at ground coverage1 and
+canonical at horizon coverage.375; do not qualify partial timing rows as a win.
+Full repeated cost, post-cost images, source and moving-camera verification
+remain pending. No ordinary FPS, native parity or deployment acceptance.

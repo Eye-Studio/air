@@ -12,10 +12,15 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Current State
 
-All owned GPU/Git/worker handles TERMINAL. Chrome132696 restored to scene MENU
+LIVE GPU full-body cost trial: exec session73476, parent19668/child6020;
+output .air-agents/aerial-full-body-cost-20261113, selected source
+.air-agents/aerial-mixed-quarter-20261113. Last polled child exists/CPU269s,
+progress cohort1/view-horizon after compilation, no errors. Re-poll SAME session/handles; no retry
+until terminal.900sowner deadline. Other owned GPU/Git/worker handles terminal.
+Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch98a4494d6; full-body cost-policy QA preparation follows it.
+Last pushed branch3f55e46a7; full-body GPU cost trial is live, not accepted.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -80,10 +85,11 @@ need uncertainty/fallback policy and complete-source coverage before activation.
 CPU conservativeinterval prototype is tools-only:6tests, regional4/128known,
 124fallback,328msbuild. Too little admission/costly, NOT performance solution.
 See covered-sun-shadow-query doc; no default or GPU implementation. Do not promote.
-Next performance candidate: QA AIR_ROCKET_AERIAL_FULL_BODY requires actual
-demand-volume cost+freshHDR, retains canonical except bodyCoverage===1.2hosttests
-and syntax pass; NOT GPUexecuted. docs/aerial-full-body-cost-policy-2026-11-13.md.
-Old all-state volume rejection is unchanged; authenticate per-state dispatch.
+QA AIR_ROCKET_AERIAL_FULL_BODY requires demand-volume cost+freshHDR, canonical
+except bodyCoverage===1.7hosttests and syntax pass. GPUtrialLIVE; firstpairactual
+groundvolume/horizoncanonical. Separate evaluator reuses originalRGBcostgates,
+never grants quality/runtime. Full costs/images pending; old rejection unchanged.
+docs/aerial-full-body-cost-policy-2026-11-13.md. No ordinary FPS/deployment claim.
 
 ## Earlier Shared Terrain Work
 
