@@ -34,6 +34,11 @@ at400/450,0/25at350/375. Prescribedreceivers NOTactualGBuffer. CPU80msboxes+
 61msgrid tooheavyperframe. Exactprojectionaxes+origincontract fixedreviewbug.
 NoGPU/sourcecertificate; next roundedcoverageproof +cachedproducer strategy,
 not an unchanged uniform-grid GPUport. Actual150query/3variant replay retained.
+OFF intervalGPUquery nowexecutes: docs/solar-upper-grid-query-2026-11-13.md.
+160Bframe/8Bcell, outwardaxis/origin/depth packing; <=2x2footprint/allcells.
+Child29688 code0/1.385s/45syntheticresults, nofalseclear,badinputsUNKNOWN,
+tailintact. Source/coordinateorigin/generation/worldcoverage stillcallerowned;
+NOTrealterrain/atmosphere/FPS/nativecertificate. No renderer wiring.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

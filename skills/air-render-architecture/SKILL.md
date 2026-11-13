@@ -1705,6 +1705,12 @@ per-bank attribution or disk persistence. Check device identity before comparing
 
 ## Fragile Contracts
 
+Solar upper-grid numeric packet/query:
+../../docs/solar-upper-grid-query-2026-11-13.md.160Buniform/8Bcell, one readonly
+storage binding; detached snapshots/outwardpacking/intervalfootprints. Synthetic
+D3D12execution is not terrain/source freshness/native or frame-cost acceptance.
+Caller still owns coordinateOrigin, empty-cell coverage and generation lifetime.
+
 OFF headlamp source capability specialization:
 ../../docs/headlamp-shadow-specialization-2026-11-13.md. Exactselectedbranch,
 F32thresholds, atomicmatchingbank required before integration. Four source/Naga

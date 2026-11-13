@@ -1536,6 +1536,11 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+OFF upper-grid interval query: engine/world/solar-upper-grid-packet.mjs,
+shaders/webgpu/solar-upper-grid-query.mjs; tools/solar-upper-grid-query-gpu.mjs.
+docs/solar-upper-grid-query-2026-11-13.md +rawGPUreplaytest.45D3D12syntheticresults,
+positiveclear/badinputsUNKNOWN; not actualterrain/sourceidentity/GPUcertificate.
+
 CPU adaptive solar upper-grid: engine/world/adaptive-solar-relief-boxes.mjs,
 tools/solar-upper-grid-tightness.mjs, docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar projection/authenticated axes+origin; full geographic leaves retained.

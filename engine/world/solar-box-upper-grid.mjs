@@ -21,7 +21,7 @@ export function buildSolarBoxUpperGrid({boxes,sunDirection,origin=[0,0,0],coordi
     ||[minX,minY,minX+width*cellSize,minY+height*cellSize].some(v=>Math.abs(v)>1e6)
     ||!(minX+width*cellSize>minX)||!(minY+height*cellSize>minY))
     throw RangeError('Bounded finite solar grid required');
-  const [right,up,sun]=solarProjectionAxes(sunDirection),base=origin.slice();
+  const [right,up,sun]=solarProjectionAxes(sunDirection),base=origin.slice(),coordinateBase=coordinateOrigin.slice();
   const upper=new Float64Array(width*height).fill(-Infinity);let visits=0;
   const project=p=>{
     const d=p.map((x,i)=>x-base[i]),result=[dot(d,right),dot(d,up),dot(d,sun)];
@@ -35,7 +35,7 @@ export function buildSolarBoxUpperGrid({boxes,sunDirection,origin=[0,0,0],coordi
       const expected=[right,up,sun],axes=box.projectionAxes;
       if(!Array.isArray(axes)||axes.length!==3||!Array.from(axes).every((axis,i)=>vec(axis)&&axis.every((v,k)=>v===expected[i][k])))
         throw RangeError('Projected box must match exact solar axes');
-      if(!vec(box.projectionOrigin)||box.projectionOrigin.some((v,i)=>v!==coordinateOrigin[i]))
+      if(!vec(box.projectionOrigin)||box.projectionOrigin.some((v,i)=>v!==coordinateBase[i]))
         throw RangeError('Projected box coordinate origin mismatch');
       const shift=expected.map(axis=>dot(base,axis));
       for(let k=0;k<8;k++)points.push([0,1,2].map(i=>((k&(1<<i))?box.max[i]:box.min[i])-shift[i]));
@@ -52,6 +52,8 @@ export function buildSolarBoxUpperGrid({boxes,sunDirection,origin=[0,0,0],coordi
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)upper[y*width+x]=Math.max(upper[y*width+x],depth);
   }
   return Object.freeze({width,height,visits,bytes:upper.byteLength,sourceCoverageCertified:false,gpuCertified:false,
+    snapshot(){return Object.freeze({width,height,minX,minY,cellSize,axes:Object.freeze([right,up,sun]),
+      origin:Object.freeze(base.slice()),coordinateOrigin:Object.freeze(coordinateBase.slice()),upper:upper.slice()});},
     query(position){
       if(!vec(position))throw RangeError('Finite receiver required');
       if(position.some((v,i)=>Math.abs(v-base[i])>1e6))return Object.freeze({status:'unknown'});
