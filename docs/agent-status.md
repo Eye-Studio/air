@@ -11,6 +11,16 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+GPU SLOT AUTHORIZED: user said yes; ONLY local Rocket returned to menu, observed
+GROUND selection via CUA. No rootdist/server change or other tab actions.
+ACTUAL branch controls passed RTX3060Ti/owner25776terminal0/6375ms:12305points,
+4869admit/7436reject,5blend+5camera controls,0errors/5buffersdestroyed.
+Evidence actor-plateau-gpu-controls-2026-11-13.md/archive381750B/SHA c3c0602d...
+Popper implementing tools/actor-plateau-roots.mjs +tests only; coordinator owns
+tools/actor-plateau-roots-gpu.mjs. No concurrent GPU/compiler. Need return reasons
+to distinguish exhausted misses; no root/image/cost acceptance yet. Candidate OFF.
+This supersedes prior permission-pending/GPU-not-executed notes below.
+
 Software fallback availability checked: installed Dawn d3d12 forceFallbackAdapter
 returned null, owner exited0; no device/compile/dispatch. No unchanged retry.
 Latest permission question asks to return ONLY local Rocket to menu; unanswered.
