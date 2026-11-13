@@ -1490,7 +1490,7 @@ async function createWebGPURHI(canvas, {
         if(atmosphereShadowMap!==null&&frame.opticalFrameRequested)throw Error('Mapped atmosphere requires ordinary view');
         if (!Array.isArray(primarySurfaces)) throw TypeError('Primary surface draw list required');
         if(atmosphereSolarHistory?.owner?.tracksSceneContent&&(primarySurfaces.length||primarySurfaceEncoder
-          ||frame.rasterCharacterPending||frame.rasterRigidPending||refitPass&&refitEnabled))
+          ||refitPass&&refitEnabled))
           throw Error('Tracked solar history refuses untracked primary or GPU producers');
         if(atmosphereSolarHistory&&managedSolarOwners.has(atmosphereSolarHistory.owner)) {
           const status=solarSubmission.status();

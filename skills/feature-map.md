@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Late raster +solar history: docs/solar-managed-late-raster-2026-11-14.md.
+rhi/webgpu.js latepending admission based on source-order review, actualRocket
+144frames/72reuse,6HDR/displayexact,6358pixeloffwitness,8.126->6.881ms observed.
+Not near-pad/browser/flight/animatedcharacter or startup/default acceptance.
+
 SCN3 managed normal-clock cost: docs/solar-managed-clock-cost-rhi-2026-11-14.md.
 ActualRHI144samples/72reuse;51source-derived lanes fixed while rawclock/tick
 advance. HDR/displayexact; atmosphere1.507->.0655ms, frame8.061->6.619ms observed.

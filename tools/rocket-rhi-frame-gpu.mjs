@@ -119,6 +119,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryMutation=process.env.AIR_SOLAR_HISTORY_MUTATION_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HISTORY_COST_RHI===undefined||process.env.AIR_SOLAR_HISTORY_COST_RHI==='1');
   const solarHistoryCost=process.env.AIR_SOLAR_HISTORY_COST_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_HISTORY_RASTER_RHI===undefined||process.env.AIR_SOLAR_HISTORY_RASTER_RHI==='1');
+  const solarHistoryRaster=process.env.AIR_SOLAR_HISTORY_RASTER_RHI==='1';
+  assert.ok(!solarHistoryRaster||solarHistoryManaged&&solarHistoryCost,'Late raster qualification requires managed cost');
   assert.ok(!solarHistoryCost||solarHistoryManaged&&!solarHistoryMutation,'Managed cost requires isolated non-mutation history');
   assert.ok(!solarHistoryMutation||solarHistoryManaged,'Primary mutation requires managed tracked history');
   assert.ok(!solarHistoryManaged||solarHistoryRhi,'Managed history requires isolated solar RHI probe');
@@ -142,7 +145,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarHistoryNormalClock)assert.ok(solarHistoryPair||solarHistoryManaged&&solarHistoryCost,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_SOLAR_HISTORY_COST_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_PIPELINE_TIMING',
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_SOLAR_HISTORY_COST_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_RASTER_RHI','AIR_PIPELINE_TIMING',
       ...(solarHistoryPair?['AIR_HEADLAMP_SOURCE_VARIANT_RHI','AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
@@ -857,9 +860,10 @@ async function run(dawn,destination,sourceRoot,origin){
           await save('solar-history-contract.json',{enabled:true,qaOnly:true,frozenStochasticTick:solarHistoryNormalClock?null:0,
             normalClock:solarHistoryNormalClock,uniformProjection:solarHistoryOwner.uniformProjection,
             target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},observedView:solarHistoryObservedView,
-            sceneIdentity:solarHistoryManaged?'Authored stationary canonical ray scene only; raster Rocket explicitly excluded'
+            sceneIdentity:solarHistoryRaster?'Authored stationary canonical ray scene with actual late raster Rocket'
+              :solarHistoryManaged?'Authored stationary canonical ray scene only; raster Rocket explicitly excluded'
               :'Authored stationary Rocket fixture, unchanged mesh/world/frame packet; includeRigid participates',
-            ...(solarHistoryManaged?{managedSubmission:true,trackSceneContent:true,excludedRasterRocket:true}:{}),
+            ...(solarHistoryManaged?{managedSubmission:true,trackSceneContent:true,excludedRasterRocket:!solarHistoryRaster}:{}),
             scope:solarHistoryNormalClock?'Actual framegraph with advancing clock/tick, stationary QA geometry; no automatic production scene identity or moving FPS acceptance'
               :'Actual framegraph, frozen QA only; no automatic production scene identity or moving FPS acceptance'});
         }
@@ -918,7 +922,8 @@ async function run(dawn,destination,sourceRoot,origin){
       };
       const draw=async(includeRigid,record=false)=>{
         const frame={...input.frame},snapshot=layer.captureFrame(),terrainSnapshot=terrainLayer?.captureFrame(),before={...counts},t=performance.now();
-        if(solarHistoryManaged){includeRigid=false;frame.rasterRigidPending=false;assert.equal(terrainSnapshot,undefined,'Managed test admits canonical ray primary only');}
+        if(solarHistoryManaged&&!solarHistoryRaster){includeRigid=false;frame.rasterRigidPending=false;}
+        if(solarHistoryManaged)assert.equal(terrainSnapshot,undefined,'Managed test admits canonical ray primary only');
         if(solarHistoryNormalClock)frame.time=(fixture.metadata.observedView?.time??0)+submittedFrames/60;
         let submittedAt,mappedEncoder=null,mappedCompletion=null;
         const mappedEncode=mappedAtmosphereOwner?.encode;
@@ -1180,13 +1185,21 @@ async function run(dawn,destination,sourceRoot,origin){
       if(solarHistoryCost){
         assert.equal(await rhi.prepareUpscalePresentation(),true);
         await save('source-tools__helpers__solar-managed-cost-cohorts.mjs',await readFile(new URL('./helpers/solar-managed-cost-cohorts.mjs',import.meta.url)));
-        const report=await runSolarManagedCostCohorts({draw:record=>draw(false,record),select:role=>{solarHistoryActive=role==='candidate';},
+        const report=await runSolarManagedCostCohorts({draw:record=>draw(solarHistoryRaster,record),select:role=>{solarHistoryActive=role==='candidate';},
           uniformProjection:solarHistoryNormalClock?solarHistoryOwner.uniformProjection:null,
           awaitSamples,gpuSamples:samples,cpuSamples:cpu,tokens:solarHistoryTokens,getUniforms:()=>rhi.getEncodedViewUniforms(),
           capture:async name=>{const image=await capture(name),hdr=await emitterHdr.capture(device,name);return {image:{name,sha256:sha(image)},hdr};},
           readHdr:name=>readFile(join(out,name+'.hdr.bin')),progress:state=>progress({stage:'managed-cost',...state,errors})});
         assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
         assert.deepEqual({...rhi.getAtmosphereSolarHistorySubmissionStatus()},{pending:false,waiting:false,failed:false});
+        if(solarHistoryRaster){
+          solarHistoryActive=false;await draw(false);const off=await capture('managed-raster-off');
+          const on=await readFile(join(out,report.cohorts[0].image.name+'.rgba'));let changedPixels=0;
+          for(let i=0;i<on.length;i+=4)if(on[i]!==off[i]||on[i+1]!==off[i+1]||on[i+2]!==off[i+2])changedPixels++;
+          assert.ok(changedPixels>100,'Actual raster Rocket must affect the displayed frame');
+          report.rasterWitness={changedPixels};
+          report.scope='Balanced full-RHI canonical background with actual late raster Rocket, fixed camera; not ordinary browser FPS';
+        }
         await save('managed-cost-rhi.json',{...report,normalClock:solarHistoryNormalClock,errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight}});
         return;
       }

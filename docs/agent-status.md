@@ -12,6 +12,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Latest job solar-managed-raster-cost-rhi-20261114 child4752 exit0/167.566s,
+terminal. ActuallateRocket144measured/72reuse;6HDR/displayexact;offwitness6358px.
+GPU8.126->6.881ms observed, fixedcamera/advancingclock, not ordinarynear-padFPS.
+docs/solar-managed-late-raster-2026-11-14.md. Pendingrigid/character flags removed
+as unnecessary history exclusions; customprimary/refit guards remain. Next
+ordinaryhost opt-in and real browser/input/flight measurements before promotion.
+
 Latest job solar-managed-clock-cost-rhi-20261114 child4752 exit0/180.704s,
 terminal. ManagedSCN3 normalclock144measured/72reuse;raw3/123change,51ownerderived
 lanesfixed; all6HDR/displayexact. Atmosphere1.507->.0655ms; fullframe8.061->6.619ms

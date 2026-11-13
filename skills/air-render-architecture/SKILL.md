@@ -179,6 +179,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Late raster admission: ../../docs/solar-managed-late-raster-2026-11-14.md.
+Pendingrigid/character flags no longer reject background history: late composition
+follows cached integral. ActualRocket144frames/72reuse,6HDR/displayexact,
+6358pixelmodelwitness. GPU8.126->6.881ms observed, not ordinarynear-pad/browserFPS.
+Animatedcharacter onlysource-order reviewed; customprimary/refit remain refused.
+
 Managed SCN3 normal-clock follow-up: ../../docs/solar-managed-clock-cost-rhi-2026-11-14.md.
 Actual144measured/72reuse; rawtime/tick change,51owner-derived lanes stable,
 HDR/displayexact. Atmosphere1.507->.0655ms; wholeframe8.061->6.619ms observation,

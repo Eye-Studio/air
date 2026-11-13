@@ -75,9 +75,9 @@ test('tracked draw refuses known external primary and GPU producers',()=>{
  const end=source.indexOf('        if(atmosphereSolarHistory&&managedSolarOwners',start);assert.ok(start>0&&end>start);
  const guard=new Function('atmosphereSolarHistory','primarySurfaces','primarySurfaceEncoder','frame','refitPass','refitEnabled',source.slice(start,end));
  const owner={owner:{tracksSceneContent:true}};assert.doesNotThrow(()=>guard(owner,[],null,{},null,false));
- for(const [draws,encoder,frame,refit,enabled]of [[[{}],null,{},null,false],[[],()=>{}, {},null,false],
-  [[],null,{rasterCharacterPending:true},null,false],[[],null,{rasterRigidPending:true},null,false],[[],null,{}, {},true]])
+ for(const [draws,encoder,frame,refit,enabled]of [[[{}],null,{},null,false],[[],()=>{}, {},null,false],[[],null,{}, {},true]])
   assert.throws(()=>guard(owner,draws,encoder,frame,refit,enabled),/untracked primary/);
+ for(const frame of [{rasterCharacterPending:true},{rasterRigidPending:true}])assert.doesNotThrow(()=>guard(owner,[],null,frame,null,false));
  assert.doesNotThrow(()=>guard(null,[{}],()=>{},{rasterCharacterPending:true},{},true));
 });
 test('actual scene uploads invalidate a completed history cycle while identical uploads retain it',()=>{
