@@ -14,6 +14,8 @@ GroundSun0GPU340->34ms; viewhorizon11.076->11.010ms but<5%gain; tail gatesFAIL.
 Next diagnostic: actual resolve reuse/fallback REASONS+demand/validnode counts,
 and separate inactive-state fenced tails. NOTanother architecture orparameter sweep.
 AllGPUterminal; no unchanged retry/default admission/deploy. Seven-source pins.
+ZIP extraction replay agrees. air_docs aerial-demand-result-manual-20261113-8f35d9e9
+COMPLETED82.987s/0violations/6tests; two paragraphs reviewed/integrated.
 
 Volume cost REJECTED: aerial-volume-cost-result-2026-11-13.md. Owner7296terminal0/
 478.409s,12newHDR/displayPASS; comparable states but whole/mixed costFAIL.

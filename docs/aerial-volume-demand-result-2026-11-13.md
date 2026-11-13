@@ -46,6 +46,12 @@ No unchanged rerun, thresholds/coverage/grid/depth tuning, default admission or
 deployment. All owned GPU/compiler work terminal. Native/Metal, ordinary FPS,
 moving-camera quality and full goal acceptance remain OPEN.
 
+Fresh ZIP extraction independently replays the same valid rejection, including
+new HDR/display PASS. Cursor docs job aerial-demand-result-manual-20261113-8f35d9e9
+completed82.987s/exit0, only two allowed manual paragraphs/0scope violations,
+6manual tests PASS. Coordinator reviewed/clarified prior uncapped versus current
+demand result and simplified terminology; no additional paid retry or deployment.
+
 Review corrected the protocol's initial spatial-error derivation from4u to8u
 and expanded depth-error accounting. The already-admitted2pixel/1extra-slice
 safety guards and all shader/config bytes stayed unchanged during the trial.

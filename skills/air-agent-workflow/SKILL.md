@@ -5,6 +5,10 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Demand result docs batch aerial-demand-result-manual-20261113-8f35d9e9 completed
+82.987s/exit0/twoallowedparagraphs/0violations,6manualtests. Reviewed/integrated:
+../../docs/aerial-volume-demand-result-2026-11-13.md. No runtime/FPS promotion.
+
 Cost docs followup aerial-volume-cost-manual-20261113-13a08efc COMPLETED62.19s,
 oneallowedparagraph/0violations/6tests; coordinator reviewed/integrated.
 ../../docs/aerial-volume-cost-result-2026-11-13.md records actual rejected cost,
