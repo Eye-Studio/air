@@ -39,6 +39,11 @@ OFF intervalGPUquery nowexecutes: docs/solar-upper-grid-query-2026-11-13.md.
 Child29688 code0/1.385s/45syntheticresults, nofalseclear,badinputsUNKNOWN,
 tailintact. Source/coordinateorigin/generation/worldcoverage stillcallerowned;
 NOTrealterrain/atmosphere/FPS/nativecertificate. No renderer wiring.
+Retained-v4 numericGPU followup child24008 exit0/1.303s:150prescribedpositions
+match CPUboxmodel(100clear/50UNKNOWN),600bad-inputUNKNOWN,5tailsintact/noerrors.
+docs/solar-upper-real-query-2026-11-13.md; raw8MiBpacket compressedarchive/replay.
+NEXT canonicalv4 gravity-body intersection comparison withactualuniforms/field;
+notanotherboxoracle. NoGBuffer/sourcecoverage/roundedheight/FPS certificateyet.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

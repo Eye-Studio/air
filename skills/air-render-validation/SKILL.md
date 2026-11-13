@@ -582,6 +582,12 @@ Paths and commands below are relative to the repository root.
 
 ## Validation Levels
 
+Retained-v4 upper-grid numeric query:
+../../docs/solar-upper-real-query-2026-11-13.md.150CPUmodel positions matchGPU,
+600bad-inputUNKNOWN; exactpacket/rawoutput replay. This is NOT canonicalterrain
+ray agreement or sourcecoverage. Next actualuniform/v4root comparison, not a
+repeated synthetic/box-only test or renderer activation from this result.
+
 Observed-size solar replay evidence: ../../docs/solar-history-observed-view-2026-11-13.md.
 788x559 stationary dry fullRHI59.310->29.688ms is not ordinarybrowserFPS.
 F32 pose rebasing has10.46cm residual; authoredgeometry/streaming differ.

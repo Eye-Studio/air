@@ -1536,6 +1536,10 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Retained-v4 grid query GPU: docs/solar-upper-real-query-2026-11-13.md and
+tests/solar-upper-real-query-evidence.test.mjs.150modelpositions+600invalid,
+rawpacket750decision replay. Still NOT actualcanonicalterrain/raycoverage/FPS.
+
 OFF upper-grid interval query: engine/world/solar-upper-grid-packet.mjs,
 shaders/webgpu/solar-upper-grid-query.mjs; tools/solar-upper-grid-query-gpu.mjs.
 docs/solar-upper-grid-query-2026-11-13.md +rawGPUreplaytest.45D3D12syntheticresults,
