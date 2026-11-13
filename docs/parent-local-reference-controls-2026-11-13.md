@@ -45,3 +45,14 @@ and actual assembled controlled module passes Naga.
 Next: actual-runtime source compatibility, full same-frame HDR/display/geometry
 comparison and paired uninstrumented cost. Candidate stays OFF; no default,
 production release, native parity or FPS acceptance follows these query tests.
+
+Independent CPU replay confirms the result. Current raw and runtime-provider
+atmosphere modules with point-pair-v3-v4 both accept the pinned combined builder;
+the marcher pin remains b3525c92 with original select/1024 ceiling. No source
+specialization blocker was found (assembly only, not pipeline compilation).
+
+Coverage gap remains: hit controls validate domains at returned roots, but only
+actor-plateau admissions are currently counted. They do not prove parent-local
+admission during the six hit paths. Add actual parent-admission counters before
+claiming the fine-blend directional bound itself exercised; do not infer execution
+coverage from role labels or successful hits. Full-frame/cost gates remain open.

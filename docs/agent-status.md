@@ -11,6 +11,15 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Parent-local extended scalar+hit controls now ACTUALLY pass sampled gate:
+parent-local-reference-controls-2026-11-13.md.279=273realmiss+6constructedhits,
+both completed/noexhaustion/residual/classdifferences.2hitrootbitsdiffer,max.02734m.
+Reference32768 ONLY, candidate1024; source unchanged. Owner6784terminal0/16.728s.
+Archive78831B/SHAa11e44e3... Independent replay agrees; actual assembled runtime
+pointpair source admits builder (no specialization blocker). Important next gap:
+count actual parentLocal admission in hit controls; current counts onlyplateau.
+Then fullRHI HDR/display/cost, NOT more rootbit promises. No liveGPU/compiler.
+
 OFF parent-local implementation now EXISTS: parent-local-trace-2026-11-13.md.
 12tests/Naga +actual assembled QA Naga PASS. Actual owner2364terminal0/13.766s,
 RT X3060Ti:baseline273exhausted,combinedcandidate273intervalComplete;calls

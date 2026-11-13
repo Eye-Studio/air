@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Parent-local reference/controls: ../../docs/parent-local-reference-controls-2026-11-13.md.
+Actual279requests pass completed classification/residual +bracket/domain gates:
+273realmiss/6constructedhits, reference-only32768 vs candidate1024.2rootbit
+differences/max.02734m retained. Runtime pointpair assembly admits builder.
+Coverage still needs actual parent-local (not just plateau) admission counters
+on hit controls. No image/cost/default acceptance; avoid role-label inference.
+
 OFF parent-local candidate ../../docs/parent-local-trace-2026-11-13.md adds
 signed coarse+fine derivative bounds with fine contrast*weight derivative,
 domain/reach/support-entry caps and existing-safe-step guard. Canonical field
