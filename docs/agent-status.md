@@ -12,6 +12,12 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+No live jobs. Latest cleanup removes unreachable147-line softShadow; all42
+Direct/Specular/Glass/Glossy wet/dry modules remain byte/SHA-identical.
+docs/local-shadow-dead-code-2026-11-13.md;6relatedtestsPASS. No speedclaim.
+Complete-local-method candidate abandoned BEFORE GPU: softShadow alreadypruned.
+Existing emitter-absence/stage-split docs rechecked; no unchanged reruns.
+
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
 docs/headlamp-shadow-specialization-2026-11-13.md +212KBarchive/rawSHAreferences.

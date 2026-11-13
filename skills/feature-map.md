@@ -1536,6 +1536,11 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Local shadow cleanup: `docs/local-shadow-dead-code-2026-11-13.md`;
+removed unused softShadow in ray-shadow-local.js.42actual transport modules
+retain pre-cleanup byte lengths/SHA256 (fixture+local-shadow-dead-code.test.mjs).
+No active shadow changes or measured speedup; sphereSilhouetteBlock stays live.
+
 OFF local-stage startup candidate: `shaders/webgpu/headlamp-shadow-specialization.mjs`.
 Selected hard/sample4/analytic branch preserved; F32method classification.
 `docs/headlamp-shadow-specialization-2026-11-13.md`:4source/Naga tests and

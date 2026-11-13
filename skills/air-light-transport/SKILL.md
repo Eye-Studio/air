@@ -1225,6 +1225,12 @@ hit distances. Follow `../../docs/world-precision.md` for large-world changes.
 
 ## Verification
 
+Legacy softShadow had no callers and was already absent from all42dry/wet
+transport stages. Removed without changing generated module bytes:
+../../docs/local-shadow-dead-code-2026-11-13.md. Keep sphereSilhouetteBlock,
+which active headlamp analytic code uses. Do not specialize dead softShadow
+as a compiler optimization or repeat existing emitter-absence/split trials.
+
 Solar terrain attribution and conservative limits:
 ../../docs/solar-attribution-ablation-2026-11-13.md. Existing outer-height shell
 already unions actor/camera maxima; don't duplicate it. Source-only per-invocation

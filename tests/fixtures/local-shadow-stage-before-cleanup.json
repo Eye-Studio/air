@@ -1,0 +1,380 @@
+[
+  {
+    "kind": "direct",
+    "primaryWater": false,
+    "file": "direct-prepare.wgsl",
+    "bytes": 72805,
+    "sha256": "0121a15074f06b19fb15cd92ca059de174fde824c694bdf4c833300cefe92ad5",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": false,
+    "file": "direct-lighting.wgsl",
+    "bytes": 87139,
+    "sha256": "790dcdeae47c884c91826dafd5f49b337d9ebc01fa2b5094f27c38547c1c8ae3",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "direct",
+    "primaryWater": false,
+    "file": "direct-solar-visibility.wgsl",
+    "bytes": 75453,
+    "sha256": "a4e1daa6a556cc2b260883e2083bc2184bc850f74c2d54f31d73f4622741946d",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": false,
+    "file": "direct-solar-lighting.wgsl",
+    "bytes": 64707,
+    "sha256": "db8390d27859e9d95455f720cd4219290c1a9056f63cbeb2d9b01d57118fc51c",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": false,
+    "file": "direct-compose.wgsl",
+    "bytes": 20828,
+    "sha256": "bdde47a920c8afcd6d56c4d36c3650328dbb5ecb19e7342db33fe5bef319ee6a",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": false,
+    "file": "specular-prepare.wgsl",
+    "bytes": 20691,
+    "sha256": "3642551abdf4458ca81e70b6f22fb46f2409b0b9f0cef15a82c0ba4f9b40949c",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": false,
+    "file": "specular-expand.wgsl",
+    "bytes": 97007,
+    "sha256": "c80c126805e1ec56a62b265ae3e7e212ade8b7987c1a2a150939c2088d51272a",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": false,
+    "file": "specular-lighting.wgsl",
+    "bytes": 85044,
+    "sha256": "ddbe6329f3f8e19b58d92dbbfbe0b9cf20846915ea5542b670473b3c4e0587d8",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "specular",
+    "primaryWater": false,
+    "file": "specular-solar-lighting.wgsl",
+    "bytes": 88843,
+    "sha256": "af1c2f8f944467545167f6a5638ddcff428fbc77b61950fdb1c46afb0fe6d7c9",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": false,
+    "file": "specular-compose.wgsl",
+    "bytes": 22524,
+    "sha256": "5b14cb8c70e4f92cc35a36b252a9f75068c5aa0fdb1fd4dab7ace85af7d88b14",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": false,
+    "file": "glass-prepare.wgsl",
+    "bytes": 108564,
+    "sha256": "e840b89d811d984373012fef80c5c3f732d87e2370ce56bc90c0fdf10b27046e",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": false,
+    "file": "glass-expand.wgsl",
+    "bytes": 97542,
+    "sha256": "368c44100227472deac38c87aeeb3fd8f1363adba4197b5e24705f2d6b432ec2",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": false,
+    "file": "glass-lighting.wgsl",
+    "bytes": 85209,
+    "sha256": "0590d92d8820074e4b3e972e59bbc1bb433e87f043faa365ada411d05b3735bf",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "glass",
+    "primaryWater": false,
+    "file": "glass-solar-lighting.wgsl",
+    "bytes": 88931,
+    "sha256": "9b04cf8810219f12f6b51357447da5477ad250eb2c47432786ef2489ed3722ad",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": false,
+    "file": "glass-compose.wgsl",
+    "bytes": 70150,
+    "sha256": "68db4c45a2e00f2a1be85892f0e1b13abe5c027626bea6d4fcbc867cbc5a6adc",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-prepare.wgsl",
+    "bytes": 21400,
+    "sha256": "9af52d15fa27155d78721d96849e67dbd6f9750a6e94ddad5ac618ffe903a8ec",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-center.wgsl",
+    "bytes": 98214,
+    "sha256": "8a36686d0ae6183ad0121972a00a4b14fbaf127591178108a1af924bbce803b2",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-rays.wgsl",
+    "bytes": 98169,
+    "sha256": "4e81774cf5578eab70531db24007c7614940097d034f5578072e51f0c322deb2",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-expand.wgsl",
+    "bytes": 111723,
+    "sha256": "b4e5260e400e3355130e815f0f3a1fb05e55c2e4cbb8da1107f1769e426b79ce",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-lighting.wgsl",
+    "bytes": 105443,
+    "sha256": "2412a4526592c28f5fce5bb4688a167a5be55b2804391ba5c9306c9a9126780b",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": false,
+    "file": "glossy-compose.wgsl",
+    "bytes": 23771,
+    "sha256": "2192b49441655fa790239601565ca0476195c2878b5ded4e0f4160a6bc43d237",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": true,
+    "file": "direct-prepare.wgsl",
+    "bytes": 129140,
+    "sha256": "13e217b20830baa458daff9ad1384163796921c9ac0a8716e2794d52d2126e04",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": true,
+    "file": "direct-lighting.wgsl",
+    "bytes": 84464,
+    "sha256": "6d92bf651ffcf00c8776fbe13596a01ccaec400897457a3ad31c1cf19d958ed2",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "direct",
+    "primaryWater": true,
+    "file": "direct-solar-visibility.wgsl",
+    "bytes": 72756,
+    "sha256": "8856c8c78358f8b122eb03ce10ff2eaa010d93b8135282196b06e53ac111143b",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": true,
+    "file": "direct-solar-lighting.wgsl",
+    "bytes": 73724,
+    "sha256": "a13bc66c17c6b091fc4685cc21a1dcccd9e34d6888a229975dedb201a090200a",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "direct",
+    "primaryWater": true,
+    "file": "direct-compose.wgsl",
+    "bytes": 22933,
+    "sha256": "4d49a360b13e5cb9d79d0cd397ebdee513671168051bc2bb32a5f42b6b4cc5a7",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": true,
+    "file": "specular-prepare.wgsl",
+    "bytes": 20531,
+    "sha256": "709786b2dd804d55a124b80a851e62e58c0c65b4616ee591ab995826776e2c24",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": true,
+    "file": "specular-expand.wgsl",
+    "bytes": 112144,
+    "sha256": "8ab7de1249aea76aee782e3f5adf244cb7f4b191bfc6dcdea9ec82feb96fa728",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": true,
+    "file": "specular-lighting.wgsl",
+    "bytes": 85168,
+    "sha256": "132a8796fc96dd1a4c62f612ecfdf5ab64644ba4b5178629c73424a49bbf2594",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "specular",
+    "primaryWater": true,
+    "file": "specular-solar-lighting.wgsl",
+    "bytes": 88967,
+    "sha256": "c24a53b84451290e7ef2a9b5776582739c2cf0561887990ad06b325b79f2bab0",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "specular",
+    "primaryWater": true,
+    "file": "specular-compose.wgsl",
+    "bytes": 22890,
+    "sha256": "3e4a0bbe60335024ba5e82709be7d9efa4f1cf87e456b07be876c15ed8dcab56",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": true,
+    "file": "glass-prepare.wgsl",
+    "bytes": 108380,
+    "sha256": "64459011aa220bf34427075811ab9a1b1e58a4126b387290ec42b30187f58997",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": true,
+    "file": "glass-expand.wgsl",
+    "bytes": 112482,
+    "sha256": "3deb8833770795d6dc71084ee3ed653b34c7623a7a75f8b6b458f2ae69516d06",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": true,
+    "file": "glass-lighting.wgsl",
+    "bytes": 85311,
+    "sha256": "7317e32e16d063479e5d46c27d5e05d3399dfe1b9f6b11c558ba03217b19312c",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "glass",
+    "primaryWater": true,
+    "file": "glass-solar-lighting.wgsl",
+    "bytes": 89033,
+    "sha256": "2a0d3ad7614103dabd8f063614c1294d92514a0932e8134e0a3b5af269950246",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glass",
+    "primaryWater": true,
+    "file": "glass-compose.wgsl",
+    "bytes": 70749,
+    "sha256": "ded07c0178ba4ef4e94c063231571154753176bfeafd8ab90b4a74893f819cae",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-prepare.wgsl",
+    "bytes": 21400,
+    "sha256": "9af52d15fa27155d78721d96849e67dbd6f9750a6e94ddad5ac618ffe903a8ec",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-center.wgsl",
+    "bytes": 98214,
+    "sha256": "8a36686d0ae6183ad0121972a00a4b14fbaf127591178108a1af924bbce803b2",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-rays.wgsl",
+    "bytes": 98169,
+    "sha256": "4e81774cf5578eab70531db24007c7614940097d034f5578072e51f0c322deb2",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-expand.wgsl",
+    "bytes": 111723,
+    "sha256": "b4e5260e400e3355130e815f0f3a1fb05e55c2e4cbb8da1107f1769e426b79ce",
+    "softShadow": false,
+    "silhouette": false
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-lighting.wgsl",
+    "bytes": 105443,
+    "sha256": "2412a4526592c28f5fce5bb4688a167a5be55b2804391ba5c9306c9a9126780b",
+    "softShadow": false,
+    "silhouette": true
+  },
+  {
+    "kind": "glossy",
+    "primaryWater": true,
+    "file": "glossy-compose.wgsl",
+    "bytes": 23771,
+    "sha256": "2192b49441655fa790239601565ca0476195c2878b5ded4e0f4160a6bc43d237",
+    "softShadow": false,
+    "silhouette": false
+  }
+]
