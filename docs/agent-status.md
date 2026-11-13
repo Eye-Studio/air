@@ -14,6 +14,9 @@ horizon91.725-99.651%eligible reuse. ALL fallback is sampled-mask disagreement;
 3812/4243 demanded nodes ALL valid, skipped validity zero. Not timing/quality
 acceptance or deployment. Next attribute retained integrations and mask fallback,
 not missing coverage or another grid sweep. All GPU work terminal.
+CPU spatial replay: fallback in128/192/14 of1287eligible8x8horizon workgroups,
+not uniformly spread. Reproducer tools/analyze-aerial-volume-spatial.mjs,
+3testsPASS; no subgroup/timing inference or blind compaction claim.
 
 Demand volume REJECTED: aerial-volume-demand-result-2026-11-13.md.
 Owner13040terminal0/477.356s,12newHDR/displayPASS, allstates comparable.

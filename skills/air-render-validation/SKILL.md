@@ -11,6 +11,10 @@ resolve; validate hashes/ROI/strides/write alpha before counting. Five RTX frame
 and independent CPU replay: all demanded nodes valid; only mask-disagreement
 fallback. Counts are NOT GPU cost or uninstrumented image acceptance. Preserve
 canonical fallback and prior rejected cost gate; no production admission.
+CPU spatial replay tools/analyze-aerial-volume-spatial.mjs groups validated same
+bytes into image tiles; source8x8workgroups are not hardware subgroup mapping.
+Fallback occupies128/192/14 of1287eligible horizon workgroups, not all; no cost
+attribution or compaction-speedup assumption. See same result's spatial section.
 
 Demand volume REJECTED: ../../docs/aerial-volume-demand-result-2026-11-13.md.
 Owner13040terminal0/477.356s;12newHDR/displayPASS, comparable states but mixedgain/

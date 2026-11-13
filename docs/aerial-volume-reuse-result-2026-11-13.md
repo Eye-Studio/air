@@ -44,3 +44,30 @@ Coordinator retained the existing algorithm description and integrated the
 reviewed result as a separate paragraph with clearer Russian wording.
 Open limits: native/Metal parity, moving-camera quality, ordinary browser3FPS,
 inactive-state fenced tails and original broad goal acceptance.
+
+## Spatial follow-up: CPU replay, no new GPU run
+
+`node tools/analyze-aerial-volume-spatial.mjs <capture-root>` revalidates all
+binary snapshots and groups real reason pixels into view-local image tiles.
+The archived actual resolve declares8x8 compute workgroups. Other2x2/8x4/4x8
+tile shapes are spatial probes only; none authenticates hardware subgroup
+mapping, scheduling, divergence cost or time spent in a branch.
+
+| State | Eligible8x8 tiles | Fallback tiles | Mixed reuse/fallback tiles | Eligible pixels in fallback tiles |
+| --- | ---: | ---: | ---: | ---: |
+| view-ground | 2560 | 0 | 0 | 0 |
+| view-horizon | 1287 | 128 | 87 | 7704 |
+| sun-0-ground | 2560 | 0 | 0 | 0 |
+| sun-0-horizon | 1287 | 192 | 130 | 11800 |
+| sun--5-horizon | 1287 | 14 | 12 | 845 |
+
+Fallback affects9.95%,14.92%,1.09% of eligible horizon workgroups respectively,
+not nearly every eligible workgroup. This does not establish a speedup bound:
+individual visibility queries can have very different cost. Do not justify a
+blind fallback-compaction rewrite by assuming uniformly scattered failures.
+Prior measured producer cost and surface-light visibility remain relevant.
+Source helper `tools/helpers/aerial-volume-spatial-analysis.mjs` caches the same
+validated bytes for grouping; tests cover partial tiles, nonzero eye offset,
+corrupted reason data and equal pixel counts with different spatial occupancy.
+Three focused tests PASS. Full generated report is spatial-analysis.json beside
+the original capture.zip; reproduce from the unchanged archive, no compilation.

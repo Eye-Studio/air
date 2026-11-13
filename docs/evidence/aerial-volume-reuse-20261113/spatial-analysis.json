@@ -1,0 +1,520 @@
+{
+  "diagnosticOnly": true,
+  "states": [
+    {
+      "name": "view-ground",
+      "width": 512,
+      "height": 320,
+      "offset": 0,
+      "pixels": 163840,
+      "reasons": {
+        "reused": 163840,
+        "domain": 0,
+        "metricBracket": 0,
+        "invalidNode": 0,
+        "storedDepth": 0,
+        "nodeTransport": 0,
+        "maskMismatch": 0,
+        "mixedTransport": 0,
+        "outsidePrimaryScope": 0
+      },
+      "tiles": {
+        "2x2": {
+          "tileWidth": 2,
+          "tileHeight": 2,
+          "totalTiles": 40960,
+          "eligibleTiles": 40960,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 40960
+          }
+        },
+        "8x4": {
+          "tileWidth": 8,
+          "tileHeight": 4,
+          "totalTiles": 5120,
+          "eligibleTiles": 5120,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 5120
+          }
+        },
+        "4x8": {
+          "tileWidth": 4,
+          "tileHeight": 8,
+          "totalTiles": 5120,
+          "eligibleTiles": 5120,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 5120
+          }
+        },
+        "8x8": {
+          "tileWidth": 8,
+          "tileHeight": 8,
+          "totalTiles": 2560,
+          "eligibleTiles": 2560,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 2560
+          }
+        }
+      },
+      "scope": "Validated actual reason pixels grouped into view-local analysis tiles; not hardware subgroups, timing, or performance acceptance. 8x8 source workgroup mapping is not authenticated here."
+    },
+    {
+      "name": "view-horizon",
+      "width": 512,
+      "height": 320,
+      "offset": 0,
+      "pixels": 163840,
+      "reasons": {
+        "reused": 77289,
+        "domain": 0,
+        "metricBracket": 0,
+        "invalidNode": 0,
+        "storedDepth": 0,
+        "nodeTransport": 0,
+        "maskMismatch": 4267,
+        "mixedTransport": 0,
+        "outsidePrimaryScope": 82284
+      },
+      "tiles": {
+        "2x2": {
+          "tileWidth": 2,
+          "tileHeight": 2,
+          "totalTiles": 40960,
+          "eligibleTiles": 20506,
+          "fallbackTiles": 1310,
+          "mixedTiles": 262,
+          "fallbackPixels": 4267,
+          "eligiblePixelsInsideFallbackTiles": 4788,
+          "reusedPixelsInsideFallbackTiles": 521,
+          "outsidePixelsInsideFallbackTiles": 452,
+          "fallbackCountHistogram": {
+            "0": 39650,
+            "1": 2,
+            "2": 481,
+            "3": 5,
+            "4": 822
+          }
+        },
+        "8x4": {
+          "tileWidth": 8,
+          "tileHeight": 4,
+          "totalTiles": 5120,
+          "eligibleTiles": 2567,
+          "fallbackTiles": 192,
+          "mixedTiles": 87,
+          "fallbackPixels": 4267,
+          "eligiblePixelsInsideFallbackTiles": 5656,
+          "reusedPixelsInsideFallbackTiles": 1389,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 4928,
+            "8": 32,
+            "9": 1,
+            "12": 1,
+            "16": 22,
+            "21": 2,
+            "24": 83,
+            "25": 3,
+            "26": 1,
+            "31": 1,
+            "32": 46
+          }
+        },
+        "4x8": {
+          "tileWidth": 4,
+          "tileHeight": 8,
+          "totalTiles": 5120,
+          "eligibleTiles": 2572,
+          "fallbackTiles": 256,
+          "mixedTiles": 173,
+          "fallbackPixels": 4267,
+          "eligiblePixelsInsideFallbackTiles": 7704,
+          "reusedPixelsInsideFallbackTiles": 3437,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 4864,
+            "4": 66,
+            "5": 1,
+            "8": 41,
+            "9": 1,
+            "12": 19,
+            "24": 36,
+            "25": 2,
+            "26": 1,
+            "27": 1,
+            "28": 86,
+            "29": 2
+          }
+        },
+        "8x8": {
+          "tileWidth": 8,
+          "tileHeight": 8,
+          "totalTiles": 2560,
+          "eligibleTiles": 1287,
+          "fallbackTiles": 128,
+          "mixedTiles": 87,
+          "fallbackPixels": 4267,
+          "eligiblePixelsInsideFallbackTiles": 7704,
+          "reusedPixelsInsideFallbackTiles": 3437,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 2432,
+            "8": 32,
+            "9": 1,
+            "12": 1,
+            "16": 20,
+            "21": 1,
+            "24": 9,
+            "48": 17,
+            "49": 1,
+            "50": 1,
+            "53": 1,
+            "55": 1,
+            "56": 41,
+            "57": 2
+          }
+        }
+      },
+      "scope": "Validated actual reason pixels grouped into view-local analysis tiles; not hardware subgroups, timing, or performance acceptance. 8x8 source workgroup mapping is not authenticated here."
+    },
+    {
+      "name": "sun-0-ground",
+      "width": 512,
+      "height": 320,
+      "offset": 0,
+      "pixels": 163840,
+      "reasons": {
+        "reused": 163840,
+        "domain": 0,
+        "metricBracket": 0,
+        "invalidNode": 0,
+        "storedDepth": 0,
+        "nodeTransport": 0,
+        "maskMismatch": 0,
+        "mixedTransport": 0,
+        "outsidePrimaryScope": 0
+      },
+      "tiles": {
+        "2x2": {
+          "tileWidth": 2,
+          "tileHeight": 2,
+          "totalTiles": 40960,
+          "eligibleTiles": 40960,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 40960
+          }
+        },
+        "8x4": {
+          "tileWidth": 8,
+          "tileHeight": 4,
+          "totalTiles": 5120,
+          "eligibleTiles": 5120,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 5120
+          }
+        },
+        "4x8": {
+          "tileWidth": 4,
+          "tileHeight": 8,
+          "totalTiles": 5120,
+          "eligibleTiles": 5120,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 5120
+          }
+        },
+        "8x8": {
+          "tileWidth": 8,
+          "tileHeight": 8,
+          "totalTiles": 2560,
+          "eligibleTiles": 2560,
+          "fallbackTiles": 0,
+          "mixedTiles": 0,
+          "fallbackPixels": 0,
+          "eligiblePixelsInsideFallbackTiles": 0,
+          "reusedPixelsInsideFallbackTiles": 0,
+          "outsidePixelsInsideFallbackTiles": 0,
+          "fallbackCountHistogram": {
+            "0": 2560
+          }
+        }
+      },
+      "scope": "Validated actual reason pixels grouped into view-local analysis tiles; not hardware subgroups, timing, or performance acceptance. 8x8 source workgroup mapping is not authenticated here."
+    },
+    {
+      "name": "sun-0-horizon",
+      "width": 512,
+      "height": 320,
+      "offset": 0,
+      "pixels": 163840,
+      "reasons": {
+        "reused": 74807,
+        "domain": 0,
+        "metricBracket": 0,
+        "invalidNode": 0,
+        "storedDepth": 0,
+        "nodeTransport": 0,
+        "maskMismatch": 6749,
+        "mixedTransport": 0,
+        "outsidePrimaryScope": 82284
+      },
+      "tiles": {
+        "2x2": {
+          "tileWidth": 2,
+          "tileHeight": 2,
+          "totalTiles": 40960,
+          "eligibleTiles": 20506,
+          "fallbackTiles": 1947,
+          "mixedTiles": 302,
+          "fallbackPixels": 6749,
+          "eligiblePixelsInsideFallbackTiles": 7352,
+          "reusedPixelsInsideFallbackTiles": 603,
+          "outsidePixelsInsideFallbackTiles": 436,
+          "fallbackCountHistogram": {
+            "0": 39013,
+            "1": 2,
+            "2": 515,
+            "3": 3,
+            "4": 1427
+          }
+        },
+        "8x4": {
+          "tileWidth": 8,
+          "tileHeight": 4,
+          "totalTiles": 5120,
+          "eligibleTiles": 2567,
+          "fallbackTiles": 290,
+          "mixedTiles": 101,
+          "fallbackPixels": 6749,
+          "eligiblePixelsInsideFallbackTiles": 8792,
+          "reusedPixelsInsideFallbackTiles": 2043,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 4830,
+            "4": 1,
+            "6": 1,
+            "8": 62,
+            "9": 1,
+            "12": 1,
+            "14": 1,
+            "15": 1,
+            "16": 24,
+            "21": 2,
+            "24": 61,
+            "25": 1,
+            "26": 1,
+            "28": 1,
+            "32": 132
+          }
+        },
+        "4x8": {
+          "tileWidth": 4,
+          "tileHeight": 8,
+          "totalTiles": 5120,
+          "eligibleTiles": 2572,
+          "fallbackTiles": 384,
+          "mixedTiles": 260,
+          "fallbackPixels": 6749,
+          "eligiblePixelsInsideFallbackTiles": 11800,
+          "reusedPixelsInsideFallbackTiles": 5051,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 4736,
+            "4": 66,
+            "5": 1,
+            "8": 41,
+            "9": 1,
+            "12": 19,
+            "16": 61,
+            "18": 2,
+            "20": 62,
+            "23": 1,
+            "24": 10,
+            "25": 1,
+            "28": 107,
+            "29": 1,
+            "30": 1,
+            "32": 10
+          }
+        },
+        "8x8": {
+          "tileWidth": 8,
+          "tileHeight": 8,
+          "totalTiles": 2560,
+          "eligibleTiles": 1287,
+          "fallbackTiles": 192,
+          "mixedTiles": 130,
+          "fallbackPixels": 6749,
+          "eligiblePixelsInsideFallbackTiles": 11800,
+          "reusedPixelsInsideFallbackTiles": 5051,
+          "outsidePixelsInsideFallbackTiles": 488,
+          "fallbackCountHistogram": {
+            "0": 2368,
+            "8": 32,
+            "9": 1,
+            "12": 1,
+            "16": 20,
+            "21": 1,
+            "24": 9,
+            "32": 30,
+            "36": 1,
+            "38": 1,
+            "40": 30,
+            "42": 1,
+            "47": 1,
+            "48": 4,
+            "53": 1,
+            "56": 52,
+            "57": 1,
+            "58": 1,
+            "64": 5
+          }
+        }
+      },
+      "scope": "Validated actual reason pixels grouped into view-local analysis tiles; not hardware subgroups, timing, or performance acceptance. 8x8 source workgroup mapping is not authenticated here."
+    },
+    {
+      "name": "sun--5-horizon",
+      "width": 512,
+      "height": 320,
+      "offset": 0,
+      "pixels": 163840,
+      "reasons": {
+        "reused": 81271,
+        "domain": 0,
+        "metricBracket": 0,
+        "invalidNode": 0,
+        "storedDepth": 0,
+        "nodeTransport": 0,
+        "maskMismatch": 285,
+        "mixedTransport": 0,
+        "outsidePrimaryScope": 82284
+      },
+      "tiles": {
+        "2x2": {
+          "tileWidth": 2,
+          "tileHeight": 2,
+          "totalTiles": 40960,
+          "eligibleTiles": 20506,
+          "fallbackTiles": 78,
+          "mixedTiles": 8,
+          "fallbackPixels": 285,
+          "eligiblePixelsInsideFallbackTiles": 300,
+          "reusedPixelsInsideFallbackTiles": 15,
+          "outsidePixelsInsideFallbackTiles": 12,
+          "fallbackCountHistogram": {
+            "0": 40882,
+            "2": 13,
+            "3": 1,
+            "4": 64
+          }
+        },
+        "8x4": {
+          "tileWidth": 8,
+          "tileHeight": 4,
+          "totalTiles": 5120,
+          "eligibleTiles": 2567,
+          "fallbackTiles": 16,
+          "mixedTiles": 11,
+          "fallbackPixels": 285,
+          "eligiblePixelsInsideFallbackTiles": 461,
+          "reusedPixelsInsideFallbackTiles": 176,
+          "outsidePixelsInsideFallbackTiles": 51,
+          "fallbackCountHistogram": {
+            "0": 5104,
+            "8": 1,
+            "9": 1,
+            "16": 10,
+            "20": 1,
+            "24": 1,
+            "32": 2
+          }
+        },
+        "4x8": {
+          "tileWidth": 4,
+          "tileHeight": 8,
+          "totalTiles": 5120,
+          "eligibleTiles": 2572,
+          "fallbackTiles": 28,
+          "mixedTiles": 24,
+          "fallbackPixels": 285,
+          "eligiblePixelsInsideFallbackTiles": 845,
+          "reusedPixelsInsideFallbackTiles": 560,
+          "outsidePixelsInsideFallbackTiles": 51,
+          "fallbackCountHistogram": {
+            "0": 5092,
+            "4": 3,
+            "5": 1,
+            "8": 17,
+            "12": 3,
+            "24": 4
+          }
+        },
+        "8x8": {
+          "tileWidth": 8,
+          "tileHeight": 8,
+          "totalTiles": 2560,
+          "eligibleTiles": 1287,
+          "fallbackTiles": 14,
+          "mixedTiles": 12,
+          "fallbackPixels": 285,
+          "eligiblePixelsInsideFallbackTiles": 845,
+          "reusedPixelsInsideFallbackTiles": 560,
+          "outsidePixelsInsideFallbackTiles": 51,
+          "fallbackCountHistogram": {
+            "0": 2546,
+            "8": 1,
+            "9": 1,
+            "16": 8,
+            "20": 1,
+            "24": 1,
+            "48": 2
+          }
+        }
+      },
+      "scope": "Validated actual reason pixels grouped into view-local analysis tiles; not hardware subgroups, timing, or performance acceptance. 8x8 source workgroup mapping is not authenticated here."
+    }
+  ],
+  "scope": "Validated captured screen-space occupancy. 8x8 matches source workgroups; other tile shapes are spatial probes, not hardware subgroup mapping or timing attribution."
+}
