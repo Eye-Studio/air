@@ -17,7 +17,9 @@ parent-local-execution-coverage-2026-11-13.md: actual6hitparent admissions
 controls hadZEROparent coverage and remain failedcoverage evidence. Critical:
 shallowpointentry rootdelta now1.6797m (oldfieldres.04959/new.00113),bothsource
 fieldtol.05m. NOTrootdistance/imageequivalence. Need fullRHIimage/cost next.
-Popper coverage read-only review pending; no liveGPU/compiler; local menu.
+Popper review complete: no concretegeometrybug; addedsum(actor,parent)<=calls
+invariant. Finebelt controls do not independently exercise nonzero weight rate;
+retain coverage limit. No liveGPU/compiler; local menu.
 
 Parent-local extended scalar+hit controls now ACTUALLY pass sampled gate:
 parent-local-reference-controls-2026-11-13.md.279=273realmiss+6constructedhits,

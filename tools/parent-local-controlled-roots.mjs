@@ -50,6 +50,8 @@ export function checkControlledParentRoots(fixture, bytes) {
     const at = i * CONTROLLED_ROOT_STRIDE;
     const count = bytes.readUInt32LE(at + 92);
     assert.ok(count <= bytes.readUInt32LE(at + 84), 'parent admissions exceed trace calls');
+    assert.ok(count + bytes.readUInt32LE(at + 88) <= bytes.readUInt32LE(at + 84),
+      'mutually exclusive admissions exceed trace calls');
     parentAdmissions += count;
     bytes.copy(base, i * 128, at, at + 128);
     base.writeUInt32LE(0, i * 128 + 92);

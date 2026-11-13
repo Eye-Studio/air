@@ -42,3 +42,12 @@ Archive docs/evidence/parent-local-slanted-controls-20261113/capture.zip,
 Whole-process latency does not measure GPU performance. Next full-RHI HDR,
 display/geometry and paired uninstrumented cost gates remain mandatory. No
 runtime activation or production deployment.
+
+Independent review confirms source-tolerance compatibility (point-entry inward
+components about.0108), not first-root equality. Added checker invariant that
+actor+parent admissions cannot exceed trace calls because the returns are
+mutually exclusive. Existing actual rows pass this stronger check.
+Coverage limit: the fine-blend control rays keep longitude constant and remain
+inside the north weight plateau, so they do not independently demonstrate a
+nonzero along-ray blend-weight derivative. Keep this limitation explicit in
+subsequent full-frame validation; do not call sampled controls exhaustive.

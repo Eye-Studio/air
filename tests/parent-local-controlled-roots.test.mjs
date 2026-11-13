@@ -50,4 +50,7 @@ test('successful roots without actual parent-local admissions do not qualify cov
   assert.equal(result.controls[0].coverage, false);
   f.bytes.writeUInt32LE(3, CONTROLLED_ROOT_STRIDE + 92);
   assert.throws(() => checkControlledParentRoots(f.fixture, f.bytes), /exceed trace calls/);
+  f.bytes.writeUInt32LE(2, CONTROLLED_ROOT_STRIDE + 92);
+  f.bytes.writeUInt32LE(1, CONTROLLED_ROOT_STRIDE + 88);
+  assert.throws(() => checkControlledParentRoots(f.fixture, f.bytes), /mutually exclusive/);
 });
