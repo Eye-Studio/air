@@ -15,8 +15,11 @@ New cache GPU agreement: parent-cache-gpu-agreement-2026-11-13.md. ActualRTX
 4104distinctscan/cache rows bitexact;279complete controlledqueries all44640bytesexact
 vs prioruncached run,24400parentadmissions.0errors, owners10584/29464 terminal0.
 Two QA textures group2(0/1),85820480Bpayload, explicit224MiBCPU/96MiBGPUcaps.
-No fullRHIcache integration/cost yet. Next extraQAgroup2 preserving original
-groups0/1 +packet identity/lifetime; no ninthSSBO/stalecache/defaultactivation.
+FullRHIcache integration completed, COST REJECTED:
+parent-cache-full-rhi-cost-2026-11-13.md. All12states/288rawfiles exact;
+ground6.291->13.369ms, sun10ground25.887->35.979ms. Child23468 terminal0,
+436.243s, both textures destroyed after fence. Candidate pipeline APIwall30.395s.
+No promotion/repeat/sweep. Next measured attribution, not another cache guess.
 
 Parent-local +actor-plateau prototype is OFF and COST REJECTED:
 parent-local-full-rhi-cost-2026-11-13.md. Eight completed full-RHI ABBAAB states,

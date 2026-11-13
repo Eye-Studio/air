@@ -5,8 +5,10 @@ import {createPointPairRhiPair} from '../tools/helpers/point-pair-rhi-pair.mjs';
 
 const code='// pointPairReliefSource:v3-v4-parent1\nfn globalReliefField() -> f32 { return 1.0; }';
 function fixture(options={}) {
-  const saved=new Map(),compiled=[],buffers=[],passes=[],copies=[],submits=[],scopes={push:0,pop:0};let qa;
-  const device={pushErrorScope(){scopes.push++;},async popErrorScope(){scopes.pop++;if(options.popThrows)throw Error('pop failed');return options.validationError??null;},
+  const saved=new Map(),compiled=[],buffers=[],passes=[],copies=[],submits=[],layouts=[],scopes={push:0,pop:0};let qa;
+  const device={limits:{maxBindGroups:options.maxBindGroups??4},
+    createPipelineLayout(d){if(options.layoutThrows)throw Error('layout failed');const value={d};layouts.push(value);return value;},
+    pushErrorScope(){scopes.push++;},async popErrorScope(){scopes.pop++;if(options.popThrows)throw Error('pop failed');return options.validationError??null;},
     createShaderModule(d){if(options.moduleThrows)throw Error('module failed');const m={d,async getCompilationInfo(){return{messages:options.messages??[]};}};qa.module(m,d);return m;},
     async createComputePipelineAsync(d){if(options.pipelineGate)await options.pipelineGate;if(options.pipelineThrows)throw Error('pipeline failed');
       const p={d};compiled.push(p);qa.pipeline(p,d);return p;},
@@ -19,15 +21,18 @@ function fixture(options={}) {
     createTexture(){throw Error('No texture allocation allowed');},createBindGroup(){throw Error('No bind-group allocation allowed');},
   };
   qa=createPointPairRhiPair({save:async(name,value)=>{if(options.saveThrows===name)throw Error('save failed');saved.set(name,value);},
-    transform:options.transform??(s=>s.replace('return 1.0;','return 2.0;')),entryPoints:options.entryPoints??null});
+    transform:options.transform??(s=>s.replace('return 1.0;','return 2.0;')),entryPoints:options.entryPoints??null,
+    extraGroup:options.extraGroup??null});
   const add=(entry='directMain',source=code,layout={entry},label='pro-'+entry)=>{
     const module={},moduleDescriptor={label:'original-module',code:source};qa.module(module,moduleDescriptor);
-    const pipeline={entry},descriptor={label,layout,compute:{module,entryPoint:entry,constants:{SAMPLES:4}}};
+    const groupLayouts=[{entry,group:0},{entry,group:1}];
+    const pipeline={entry,getBindGroupLayout(index){assert.strictEqual(this,pipeline);return groupLayouts[index];}},
+      descriptor={label,layout,compute:{module,entryPoint:entry,constants:{SAMPLES:4}}};
     qa.pipeline(pipeline,descriptor);return{pipeline,descriptor,moduleDescriptor};
   };
-  const encoder={beginComputePass(...args){const record={args,sets:[],groups:[],dispatches:0,ended:0};passes.push(record);
-    return{setPipeline(...values){if(options.setThrows)throw Error('set failed');record.sets.push(values);return'pipeline-result';},
-      setBindGroup(...values){record.groups.push(values);return'group-result';},dispatchWorkgroups(...values){record.dispatches++;record.workgroups=values;return'dispatch-result';},
+  const encoder={beginComputePass(...args){const record={args,sets:[],groups:[],events:[],dispatches:0,ended:0};passes.push(record);
+    return{setPipeline(...values){if(options.setThrows)throw Error('set failed');record.sets.push(values);record.events.push(['pipeline',...values]);return'pipeline-result';},
+      setBindGroup(...values){if(options.bindThrows&&values[0]===2)throw Error('bind failed');record.groups.push(values);record.events.push(['group',...values]);return'group-result';},dispatchWorkgroups(...values){record.dispatches++;record.workgroups=values;return'dispatch-result';},
       end(){record.ended++;return'end-result';},get marker(){return'real-pass';}};},finish(){return'real-command';}};
   function atmosphere(pipeline,viewDescriptor) {
     const texture={format:'rgba16float',width:512,height:320,createView(){return{};}};qa.texture(texture);qa.texture(texture);
@@ -36,7 +41,7 @@ function fixture(options={}) {
     const p=qa.interceptEncoder(encoder).beginComputePass({label:'pro-atmosphere'});if(pipeline)p.setPipeline(pipeline);
     p.setBindGroup(1,group,new Uint32Array([4]),0,1);p.end();return texture;
   }
-  return{qa,device,add,encoder,atmosphere,saved,compiled,buffers,passes,copies,submits,scopes};
+  return{qa,device,add,encoder,atmosphere,saved,compiled,buffers,passes,copies,submits,scopes,layouts};
 }
 
 test('explicit layouts/constants remain identical, canonical is default, unrelated/qa pipelines retain identity',async()=>{
@@ -160,4 +165,91 @@ test('selection admission rejects malformed lists and missing selected pipeline'
   const legacy=fixture();legacy.add();await legacy.qa.prepare(legacy.device);
   for(const value of [legacy.qa.getReport(),legacy.qa.getStatus(),legacy.saved.get('point-pair-pipelines.json')])
     assert.equal(Object.hasOwn(value,'selectedEntryPoints'),false);
+});
+
+test('extra group prepares once, preserves canonical group handles and binds only affected candidates',async()=>{
+  let calls=0,destroyed=0;
+  const layout={destroy(){destroyed++;}},group={destroy(){destroyed++;}},returned={index:2,layout,group};
+  const f=fixture({entryPoints:['atmosphereMain'],extraGroup:async device=>{
+    calls++;assert.strictEqual(device,f.device);await Promise.resolve();return returned;
+  }});
+  const a=f.add('atmosphereMain'),b=f.add('atmosphereMain'),other=f.add('directMain');
+  const originalLayouts=[a.descriptor.layout,b.descriptor.layout];
+  await f.qa.prepare(f.device);
+  assert.equal(calls,1);assert.equal(f.layouts.length,2);
+  for(const [i,record]of [a,b].entries()){
+    assert.strictEqual(record.descriptor.layout,originalLayouts[i]);
+    const d=f.compiled[i].d;
+    assert.strictEqual(d.layout,f.layouts[i]);
+    assert.strictEqual(d.layout.d.bindGroupLayouts[0],record.pipeline.getBindGroupLayout(0));
+    assert.strictEqual(d.layout.d.bindGroupLayouts[1],record.pipeline.getBindGroupLayout(1));
+    assert.strictEqual(d.layout.d.bindGroupLayouts[2],layout);
+    assert.equal(d.compute.module.d.label,`qa-point-pair-${i}`);
+    assert.deepEqual(d.compute.constants,{SAMPLES:4});
+  }
+  returned.index=7;returned.layout={late:true};returned.group={late:true};
+  const encoder=f.qa.interceptEncoder(f.encoder);
+  for(const role of['canonical','candidate']){
+    f.qa.selectFrameVariant(role);const pass=encoder.beginComputePass({label:'test'});
+    pass.setPipeline(a.pipeline);pass.setPipeline(other.pipeline);pass.setPipeline(b.pipeline);
+    assert.throws(()=>f.qa.selectFrameVariant('canonical'),/open pass/);pass.end();
+  }
+  assert.deepEqual(f.passes[0].groups,[]);
+  assert.deepEqual(f.passes[1].groups,[[2,group],[2,group]]);
+  assert.deepEqual(f.passes[1].events,[['pipeline',f.compiled[0]],['group',2,group],
+    ['pipeline',other.pipeline],['pipeline',f.compiled[1]],['group',2,group]]);
+  const report=f.qa.getReport(),manifest=f.saved.get('point-pair-pipelines.json');
+  assert.equal(report.extraGroupIndex,2);assert.equal(manifest.extraGroupIndex,2);
+  for(const row of report.pipelines){assert.equal(row.layout,'explicit-shared-plus-qa-group2');assert.equal(row.extraGroupIndex,2);}
+  assert.equal(destroyed,0);assert.equal(f.buffers.length,0);
+  await assert.rejects(f.qa.prepare(f.device),/already attempted/);assert.equal(calls,1);
+});
+
+test('extra group admission rejects wrong selection, capability, source group2 and malformed callback results',async()=>{
+  for(const options of [{extraGroup:{}},{extraGroup:()=>({})},{entryPoints:null,extraGroup:()=>({})}])
+    assert.throws(()=>createPointPairRhiPair({save:async()=>{},transform:s=>s,...options}));
+  for(const value of [null,[],{index:1,layout:{},group:{}},{index:2,layout:null,group:{}},
+    {index:2,layout:{},group:null},{index:2,layout:[],group:{}},{index:2,layout:{},group:()=>{}}]){
+    let calls=0;const f=fixture({entryPoints:['atmosphereMain'],extraGroup:()=>{calls++;return value;}});f.add('atmosphereMain');
+    await assert.rejects(f.qa.prepare(f.device));assert.equal(calls,1);assert.equal(f.compiled.length,0);
+    assert.equal(f.qa.getStatus().state,'error');assert.equal(f.scopes.push,f.scopes.pop);
+  }
+  for(const missing of [false,true]){
+    let calls=0;const f=fixture({entryPoints:['atmosphereMain'],maxBindGroups:2,extraGroup:()=>{calls++;return{index:2,layout:{},group:{}};}});
+    if(missing)delete f.device.limits;
+    f.add('atmosphereMain');await assert.rejects(f.qa.prepare(f.device),/maxBindGroups/);
+    assert.equal(calls,0);assert.equal(f.compiled.length,0);
+  }
+  for(const suffix of ['\n@group(2) @binding(0) var t:texture_2d<f32>;',
+    '\n@group(2u) @binding(9) var t:texture_2d<f32>;', '\n@group(1+1) @binding(0) var t:texture_2d<f32>;']){
+    let calls=0;const f=fixture({entryPoints:['atmosphereMain'],extraGroup:()=>{calls++;return{index:2,layout:{},group:{}};}});
+    f.add('atmosphereMain',code+suffix);await assert.rejects(f.qa.prepare(f.device),/canonical literal groups/);assert.equal(calls,0);
+  }
+  const comments=fixture({entryPoints:['atmosphereMain'],extraGroup:()=>({index:2,layout:{},group:{}})});
+  comments.add('atmosphereMain',code+'\n/* @group(2) /* nested */ */\n// @group(2)');await comments.qa.prepare(comments.device);
+  assert.equal(comments.compiled.length,1);
+});
+
+test('extra callback/layout/bind failures stay explicit without retries or destroying borrowed objects',async()=>{
+  const failure=Error('callback failed');let calls=0,destroyed=0;
+  const extra=()=>{calls++;return{index:2,layout:{destroy(){destroyed++;}},group:{destroy(){destroyed++;}}};};
+  const callback=fixture({entryPoints:['atmosphereMain'],extraGroup:()=>{calls++;throw failure;}});callback.add('atmosphereMain');
+  await assert.rejects(callback.qa.prepare(callback.device),e=>e===failure);assert.equal(calls,1);
+  assert.equal(callback.scopes.push,callback.scopes.pop);assert.equal(callback.qa.getStatus().state,'error');
+  const layout=fixture({entryPoints:['atmosphereMain'],extraGroup:extra,layoutThrows:true});layout.add('atmosphereMain');
+  await assert.rejects(layout.qa.prepare(layout.device),/layout failed/);assert.equal(layout.compiled.length,0);
+  const bind=fixture({entryPoints:['atmosphereMain'],extraGroup:extra,bindThrows:true}),a=bind.add('atmosphereMain');
+  await bind.qa.prepare(bind.device);bind.qa.selectFrameVariant('candidate');
+  const pass=bind.qa.interceptEncoder(bind.encoder).beginComputePass({});
+  assert.throws(()=>pass.setPipeline(a.pipeline),/bind failed/);pass.end();
+  assert.equal(bind.qa.getStatus().state,'error');assert.equal(bind.qa.getReport().pipelines[0].setCounts.candidate,0);
+  assert.equal(destroyed,0);
+});
+
+test('null extra group preserves legacy layout metadata and creates no new pipeline layouts',async()=>{
+  const f=fixture();const a=f.add();await f.qa.prepare(f.device);
+  assert.equal(f.layouts.length,0);assert.strictEqual(f.compiled[0].d.layout,a.descriptor.layout);
+  for(const object of[f.qa.getReport(),f.qa.getStatus(),f.saved.get('point-pair-pipelines.json'),f.qa.getReport().pipelines[0]])
+    assert.equal(Object.hasOwn(object,'extraGroupIndex'),false);
+  assert.equal(f.qa.getReport().pipelines[0].layout,'explicit-shared');
 });

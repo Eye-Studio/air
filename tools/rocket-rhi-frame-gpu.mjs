@@ -8,6 +8,7 @@ import {setImmediate as tick} from 'node:timers/promises';
 import {PNG} from 'pngjs';
 import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {buildRocketPadProfileFixture} from './helpers/rocket-pad-profile-fixture.mjs';
 import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
@@ -29,6 +30,8 @@ import {createSkyCameraZeroRhiPair} from './helpers/sky-camera-zero-rhi-pair.mjs
 import {createPointPairRhiPair} from './helpers/point-pair-rhi-pair.mjs';
 import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
 import {buildParentLocalTrace} from '../shaders/webgpu/parent-local-trace.mjs';
+import {buildCachedParentLocalTrace} from '../shaders/webgpu/parent-local-cached-grid.mjs';
+import {createParentCacheTextures} from './helpers/parent-cache-textures.mjs';
 import {buildTerrainFirstSunSource} from '../shaders/webgpu/terrain-first-sun-source.mjs';
 import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
 import {buildParentZeroLongitudeSource} from '../shaders/webgpu/parent-zero-longitude-source.mjs';
@@ -138,6 +141,10 @@ async function run(dawn,destination,sourceRoot,origin){
   const finiteAnglesRhi=process.env.AIR_ROCKET_FINITE_ANGLES_RHI==='1';
   assert.ok(process.env.AIR_ROCKET_PARENT_LOCAL_TRACE===undefined||['0','1'].includes(process.env.AIR_ROCKET_PARENT_LOCAL_TRACE));
   const parentLocalTrace=process.env.AIR_ROCKET_PARENT_LOCAL_TRACE==='1';
+  assert.ok(process.env.AIR_ROCKET_PARENT_GRID_CACHE===undefined||['0','1'].includes(process.env.AIR_ROCKET_PARENT_GRID_CACHE));
+  const parentGridCache=process.env.AIR_ROCKET_PARENT_GRID_CACHE==='1';
+  assert.ok(!parentGridCache||parentLocalTrace&&cameraResidency&&!sourceMigration&&!pairBootstrap&&!singlePreview,
+    'Parent cache QA requires one immutable point-pair packet');
   assert.ok(!parentLocalTrace||pointPairElision&&pointPairAtmosphereOnly&&!terrainFirstSun&&!finiteAnglesRhi,
     'Parent-local QA requires isolated atmosphere pair and no other transform');
   assert.ok(!finiteAnglesRhi||pointPairElision&&pointPairAtmosphereOnly&&!terrainFirstSun,'Finite-angle policy requires isolated atmosphere pair');
@@ -268,11 +275,14 @@ async function run(dawn,destination,sourceRoot,origin){
     const {restoreSkyCameraAdmission}=await import(pathToFileURL(helper).href);
     zeroQa=createSkyCameraZeroRhiPair({save,restore:restoreSkyCameraAdmission});
   }
-  let pointQa;
+  let pointQa,parentCacheBinding;
+  const parentCacheTextures=[];
   if(pointPairElision){
     const context={window:{}};vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),context);
-    pointQa=createPointPairRhiPair({save,transform:source=>parentLocalTrace
-      ?buildParentLocalTrace(source,context.window.EngineWgslModuleSelector.functionRange,{actorPlateau:true})
+    pointQa=createPointPairRhiPair({save,extraGroup:parentGridCache?()=>{
+      assert.ok(parentCacheBinding,'Cache resources must be prepared before pipelines');return parentCacheBinding;
+    }:null,transform:source=>parentLocalTrace
+      ?(parentGridCache?buildCachedParentLocalTrace:buildParentLocalTrace)(source,context.window.EngineWgslModuleSelector.functionRange,{actorPlateau:true})
       :finiteAnglesRhi
       ?buildParentZeroLongitudeSource(buildPointZeroAngleSource(source,context.window.EngineWgslModuleSelector.functionRange),context.window.EngineWgslModuleSelector)
       :(terrainFirstSun?buildTerrainFirstSunSource:elideOpaquePairParent)(source,context.window.EngineWgslModuleSelector.functionRange),
@@ -550,6 +560,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(skyZero?['tools/helpers/sky-camera-zero-rhi-pair.mjs','engine/render/hdr-pair-error.mjs']:[]),
       ...(pointPairElision?['tools/helpers/point-pair-rhi-pair.mjs','shaders/webgpu/point-pair-parent-elision.mjs','shaders/webgpu/wgsl-module-selector.js','engine/render/hdr-pair-error.mjs']:[]),
       ...(parentLocalTrace?['shaders/webgpu/parent-local-trace.mjs','shaders/webgpu/actor-plateau-trace.mjs']:[]),
+      ...(parentGridCache?['shaders/webgpu/parent-local-cached-grid.mjs','engine/world/parent-local-grid-cache.mjs','tools/helpers/parent-cache-textures.mjs']:[]),
       ...(terrainFirstSun?['shaders/webgpu/terrain-first-sun-source.mjs']:[]),
       ...(finiteAnglesRhi?['shaders/webgpu/point-zero-angle-source.mjs','shaders/webgpu/parent-zero-longitude-source.mjs']:[]),
       ...(pairClocks?['tools/helpers/observed-frame-cohort.mjs','tools/gpu-clock-observer.mjs']:[]),
@@ -557,7 +568,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
-      'tools/helpers/headless-rhi-host.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
+      'tools/helpers/headless-rhi-host.mjs','tools/helpers/rhi-qa-cleanup.mjs','tools/helpers/current-earth-surface-fixture.mjs','tools/helpers/rocket-view-sweep.mjs','tools/helpers/primary-terrain-counters.mjs',
       ...(emitterDemand?['tools/helpers/local-emitter-rhi-reference.mjs','tools/helpers/output-hdr-capture.mjs',
         'rhi/local-emitter-variant-owner.mjs','rhi/local-emitter-effective-frame.mjs','shaders/webgpu/local-emitter-absence-source.mjs']:[]),
       ...(primaryTail?['tools/helpers/relief-primary-tail-rhi-hook.mjs','tools/relief-primary-tail-timings-evidence.mjs','shaders/webgpu/relief-primary-tail.mjs','shaders/webgpu/relief-root-continuation.mjs','shaders/webgpu/wgsl-module-selector.js']:[])])
@@ -605,7 +616,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(skyZero?{skyCameraZeroAdmission:true}:{}),
       ...(skyZeroLong?{skyCameraZeroLongFramePair:true}:{}),
       ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
-      ...(pointPairElision?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi&&!parentLocalTrace,...(parentLocalTrace?{parentLocalTrace:true}:{})}:{}),
+      ...(pointPairElision?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi&&!parentLocalTrace,...(parentLocalTrace?{parentLocalTrace:true}:{}),...(parentGridCache?{parentGridCache:true}:{})}:{}),
       ...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),
       ...(terrainFirstSun?{terrainFirstSun:true}:{}),
       ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{}),
@@ -634,6 +645,7 @@ async function run(dawn,destination,sourceRoot,origin){
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
+    let primaryFailure=null;
     try{
       const creationStart=performance.now();
       rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false,specularShadowBatch:false}:{})});
@@ -670,6 +682,15 @@ async function run(dawn,destination,sourceRoot,origin){
       const makeLayer=mesh=>createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
         makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
       layer=makeLayer(mesh);
+      if(parentGridCache){
+        const field=Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength);
+        const cache=createParentCacheTextures(device,field,{own:texture=>{parentCacheTextures.push(texture);return texture;}});
+        const layout=device.createBindGroupLayout({entries:[0,1].map(binding=>({binding,visibility:GPUShaderStage.COMPUTE,
+          texture:{sampleType:'unfilterable-float',viewDimension:'2d',multisampled:false}}))});
+        const group=device.createBindGroup({layout,entries:cache.textures.map((texture,binding)=>({binding,resource:texture.createView()}))});
+        parentCacheBinding=Object.freeze({index:2,layout,group});
+        await save('parent-cache-metadata.json',cache.metadata);
+      }
       if(pointQa)await pointQa.prepare(device);
       if(specularRetainedPair)retainedOwners[0].layer=layer;
       let submittedFrames=0;
@@ -756,9 +777,9 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
             ...(zeroQa?{skyCameraZeroAdmission:true,hdrAnalyses:analyses,...(skyZeroLong?{firstHdrAnalyses:firstAnalyses}:{})}:{}),
             ...(reuseQuadrature?{atmosphereQuadratureReuse:true}:{}),
-            ...(pointQa?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi&&!parentLocalTrace,...(parentLocalTrace?{parentLocalTrace:true}:{}),...(terrainFirstSun?{terrainFirstSun:true}:{}),...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),hdrAnalyses:analyses,firstHdrAnalyses:firstAnalyses,
+            ...(pointQa?{pointPairParentElision:!terrainFirstSun&&!finiteAnglesRhi&&!parentLocalTrace,...(parentLocalTrace?{parentLocalTrace:true}:{}),...(parentGridCache?{parentGridCache:true}:{}),...(terrainFirstSun?{terrainFirstSun:true}:{}),...(finiteAnglesRhi?{finiteAnglesRhi:true}:{}),hdrAnalyses:analyses,firstHdrAnalyses:firstAnalyses,
               ...(pointPairAtmosphereOnly?{pointPairAtmosphereOnly:true}:{})}:{}),
-            scope:pointQa?(parentLocalTrace?'Single RHI/device; atmosphere-only actor plateau plus parent-local bounds. Field and 1024 cap unchanged. No ordinary activation or FPS acceptance.':finiteAnglesRhi?'Single RHI/device; atmosphere-only point and parent longitude finite-angle policy, full height mixing unchanged. Same layouts/resources. Not browser FPS.':terrainFirstSun?'Single RHI/device; atmosphere Sun binary visibility uses terrain-first any-hit; view nearest roots and field math unchanged. Not browser FPS.':'Single RHI/device; observed canonical point-pair fields swap to exact-one parent elision. Same explicit layouts and scene resources, delivered atmosphere budget in both roles. Not browser FPS.'):zeroQa?'Single RHI/device; ALL observed sky-containing pipelines swap between exact-zero admission and restored canonical source. No new frame passes/resources. Delivered atmosphere budget active in both roles.':solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
+            scope:pointQa?(parentGridCache?'Single RHI/device; atmosphere parent-local bounds with precomputed grid textures in QA group2. Original groups0/1, field and cap unchanged. Not ordinary FPS.':parentLocalTrace?'Single RHI/device; atmosphere-only actor plateau plus parent-local bounds. Field and 1024 cap unchanged. No ordinary activation or FPS acceptance.':finiteAnglesRhi?'Single RHI/device; atmosphere-only point and parent longitude finite-angle policy, full height mixing unchanged. Same layouts/resources. Not browser FPS.':terrainFirstSun?'Single RHI/device; atmosphere Sun binary visibility uses terrain-first any-hit; view nearest roots and field math unchanged. Not browser FPS.':'Single RHI/device; observed canonical point-pair fields swap to exact-one parent elision. Same explicit layouts and scene resources, delivered atmosphere budget in both roles. Not browser FPS.'):zeroQa?'Single RHI/device; ALL observed sky-containing pipelines swap between exact-zero admission and restored canonical source. No new frame passes/resources. Delivered atmosphere budget active in both roles.':solarQa?'Single RHI/device; only directPrepare camera solar lookup and its per-view producer change. Delivered atmosphere budget active in both roles. Frozen complete-frame ABBAAB, not browser FPS.':
               'Single RHI and device; only the finite atmosphere pipeline changes. Frozen complete-frame ABBAAB, not ordinary browser FPS.'});
           assert.ok(cohorts.every(c=>c.image.sha256===canonical),'Paired whole-frame images must match');
           assert.ok(analyses.every(c=>c.analysis.status==='PASS'),'Camera solar whole-frame stored HDR must match');
@@ -1243,26 +1264,40 @@ async function run(dawn,destination,sourceRoot,origin){
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
-    }finally{
-      if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');
-      await save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
-        ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})});
-      if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());
-      if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}
-      if(compilationEvents)await save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents});
-      if(aerialVolumeQa)await save('aerial-volume-runtime.json',aerialVolumeQa.receipt());
-      aerialCapture?.restore();
-      closing=true;
-      try{
-        if(specularRetainedPair){
-          const failures=[];
-          for(const owner of retainedOwners.slice().reverse()){
-            try{owner.layer?.dispose();await owner.rhi.dispose();}catch(error){failures.push(String(error.stack??error));}
+    }catch(error){primaryFailure={error};}
+    finally{
+      const cleanup=[
+        ()=>{if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');},
+        ()=>save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
+          ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})}),
+        async()=>{if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());},
+        async()=>{if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}},
+        ()=>compilationEvents&&save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents}),
+        ()=>aerialVolumeQa&&save('aerial-volume-runtime.json',aerialVolumeQa.receipt()),
+        ()=>aerialCapture?.restore(),
+        ()=>{closing=true;},
+      ];
+      if(specularRetainedPair){
+        const failures=[];
+        const retainedStep=work=>async()=>{
+          try{await work();}catch(error){
+            try{failures.push(String(error?.stack??error));}catch{failures.push('Unformattable cleanup rejection');}
+            throw error;
           }
-          await save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures});
-          assert.deepEqual(failures,[],'Both retained owners must dispose');
-        }else{await budgetQa?.close();layer?.dispose();await rhi?.dispose();emitterReference?.restore();}
-      }finally{runtime?.dispose();tailHook?.dispose();try{eligibilityCapture?.dispose();volumeSnapshot?.dispose();}finally{rawDevice?.destroy();}}
+        };
+        for(const owner of retainedOwners.slice().reverse())
+          cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
+        cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
+      }else cleanup.push(()=>budgetQa?.close(),()=>layer?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
+      cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
+      if(parentCacheTextures.length){
+        let submittedWorkComplete=false,texturesDestroyed=0;
+        cleanup.push(async()=>{await rawDevice.queue.onSubmittedWorkDone();submittedWorkComplete=true;});
+        for(const texture of parentCacheTextures)cleanup.push(()=>{texture.destroy();texturesDestroyed++;});
+        cleanup.push(()=>save('parent-cache-cleanup.json',{texturesDestroyed,submittedWorkComplete}));
+      }
+      cleanup.push(()=>rawDevice?.destroy());
+      await runRhiQaCleanup(cleanup,primaryFailure);
     }
   });
 }

@@ -3,6 +3,11 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Parent-local cache full-RHI cost is rejected despite exact sampled output:
+`../../docs/parent-cache-full-rhi-cost-2026-11-13.md`. Two QA group2 textures
+preserve canonical groups0/1, but 85.8MB of precomputed scans did not recover
+baseline cost. No default registration or repeated blind cache/bound sweeps.
+
 Packed grass integration: ../../docs/forest-grass-integration-2026-11-09.md.
 One aligned dynamic-offset frame arena per view, bulk upload, borrowed rigid
 palette and depth/shadow targets. Pin buffers through actual submit/fence;
