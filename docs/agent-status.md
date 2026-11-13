@@ -30,6 +30,12 @@ reviewed oneparagraph promoted, not unrelated research manual content.
 
 ## Performance Evidence And Next Work
 
+New source-only discovery: docs/dry-water-source-audit-2026-11-13.md. Water waves
+remained reachable with primaryWaterfalse. Explicit dryWaterSource option removes
+them; Naga/defaultwetstability pass. Source projection51lanes keepscoverage,
+excludes time/exposure/tick only specificdryclosure. NOT wired to RHI/default;
+next disabledwateradmission+bankprojection+normalclockGPU at actualview. No FPSclaim.
+
 Actual old4173 Rocket,788x559,ready point-pair-v3-v4/photosidle:120samples
 GPU74.776576ms/atmosphere35.389440/CPU1.4. docs/rocket-ordinary-profile-2026-11-13.md.
 Sun cosine.266691 excludes selected abs(cosine)<.1 budget; root lacks policy.
@@ -38,16 +44,10 @@ scene GPU work/startup; do not substitute more tiny controls for a rendering fix
 
 OFF estimator/cycle numeric history: docs/atmosphere-solar-estimator-2026-11-13.md
 and docs/atmosphere-solar-cycle-2026-11-13.md retain54GPUcontrols and prior limits.
-OFF host prepare/commit/discard protocol now CPUtested; no complete production
-fingerprint. OFF pingpongGPUowner now14sixpixel GPUrecords/10hosttests;
-reviewfound allocationrollback/lossguards fixed. OFF owned actual atmosphereMain
-pass now14GPU outputpairs: complete/reset F16exact, synthetic Gbuffer only.
-Host targetdimension and prep/retirement guards reviewed/tested.
-FullRHI now PASS: docs/solar-history-full-rhi-2026-11-13.md. Actual authored
-512x320Rocket finalRGBA exact after12phases, GPUmedian6.684672ms/no pairedbaseline.
-Scene7+history2 FAILED device8; packed singlebinding fixed it (disjoint halves).
-Alluniformbytes snapshotted after finalwrites; QA tickfrozen0, caller scene key.
-No production sceneidentity/moving acceptance. Process184.45s; startup stillOPEN.
+Older owner/fullRHI evidence: docs/solar-history-full-rhi-2026-11-13.md.
+Scene7+history2 faileddevice8; packed disjointhalves fixed it. Publication waits
+validation+fence; loss/discard/retirement guards tested. Fulluniform key currently
+conservative, caller sceneidentity still required; prior captures are historical.
 Pairedfollowup docs/solar-history-pair-2026-11-13.md: partialmoving means FAIL4;
 canonicalwarmup fixed all4resetHDRexact. Actualv4 ABBAAB72measuredreuse tickets,
 staticHDRexact, median12.845->10.093ms(frozen512x320only); process334.61s.

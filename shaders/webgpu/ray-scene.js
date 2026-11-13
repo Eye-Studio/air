@@ -1,8 +1,9 @@
 (function () {
   function createRaySceneWGSL(options = {}) {
     if (!options || typeof options !== 'object' || Array.isArray(options)
-        || Object.keys(options).some(key => key !== 'orbitalGeometry')
-        || options.orbitalGeometry !== undefined && typeof options.orbitalGeometry !== 'boolean') {
+        || Object.keys(options).some(key => !['orbitalGeometry','primaryWater'].includes(key))
+        || options.orbitalGeometry !== undefined && typeof options.orbitalGeometry !== 'boolean'
+        || options.primaryWater !== undefined && typeof options.primaryWater !== 'boolean') {
       throw TypeError('Ray scene orbitalGeometry must be boolean');
     }
     const source = `
@@ -271,16 +272,30 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
   return traceSceneEx(ro, rd, 0.0);
 }
 `;
-    if (options.orbitalGeometry !== false) return source;
+    let selected=source;
+    if(options.primaryWater===false){
+      const water=`  let water = intersectWaterSurface(ro, rd);
+  if (water.x > 0.0 && (hit.t < 0.0 || water.x < hit.t)) {
+    hit = makeHit();
+    hit.t = water.x;
+    hit.normal = water.yzw;
+    hit.roughness = waterSurface[5];
+    hit.isWater = 1.0;
+  }
+`;
+      if(selected.split(water).length!==2)throw Error('Canonical scene water branch changed');
+      selected=selected.replace(water,'');
+    }
+    if (options.orbitalGeometry !== false) return selected;
     const marker = '\n  if (skipRing < 0.5 && uGravityBodyRadius() > 0.5) {';
-    const start = source.indexOf(marker);
-    const end = source.indexOf('\n  let bodyHit = intersectGravityBodyHit(ro, rd);', start);
-    if (start < 0 || end < start || source.indexOf(marker, start + 1) !== -1) {
+    const start = selected.indexOf(marker);
+    const end = selected.indexOf('\n  let bodyHit = intersectGravityBodyHit(ro, rd);', start);
+    if (start < 0 || end < start || selected.indexOf(marker, start + 1) !== -1) {
       throw Error('Canonical orbital scene branch changed');
     }
     // Scene topology only: retain the planet and every ordinary object query.
     // Intersections/shading factories and their default sources are untouched.
-    return source.slice(0, start) + source.slice(end);
+    return selected.slice(0, start) + selected.slice(end);
   }
 
   window.EngineShaderChunks = window.EngineShaderChunks || {};

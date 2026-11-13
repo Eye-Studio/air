@@ -25,7 +25,10 @@
     }
     return { height, dx, dz };
   }
-  function createRayWaterWGSL() {
+  function createRayWaterWGSL(options = {}) {
+    if(!options||typeof options!=='object'||Array.isArray(options)
+      ||Object.keys(options).some(key=>key!=='enabled')
+      ||options.enabled!==undefined&&typeof options.enabled!=='boolean')throw TypeError('Water source enabled must be boolean');
     const wgslFloat = value => Number.isInteger(value) ? `${value}.0` : String(value);
     const terms = bands.map(b => `
   {
@@ -37,7 +40,7 @@
     let amplitude = ${b.amplitude} * energy;
     sample += vec3f(amplitude * sin(phase), amplitude * k * cos(phase) * axis);
   }`).join('');
-    return `
+    const source = `
 fn waterEnabled() -> bool { return waterSurface[0] == 1.0 && waterSurface[1] > 0.5; }
 fn waterOrigin() -> vec3f { return vec3f(waterSurface[8], waterSurface[9], waterSurface[10]); }
 fn waterEast() -> vec3f { return vec3f(waterSurface[12], waterSurface[13], waterSurface[14]); }
@@ -232,6 +235,19 @@ fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f {
   return vec4f(-1.0, 0.0, 0.0, 0.0);
 }
 `;
+    if(options.enabled!==false)return source;
+    const selector=window.EngineWgslModuleSelector;
+    if(!selector)throw Error('Dry water source requires shared function selector');
+    const bodies={
+      waterEnabled:'fn waterEnabled() -> bool { return false; }',
+      waterContains:'fn waterContains(p: vec3f) -> bool { return false; }',
+      queryWaterSurface:'fn queryWaterSurface(ro: vec3f, rd: vec3f) -> WaterSurfaceQuery { if (!waterSurfaceFinite3(ro) || !waterSurfaceFinite3(rd)) { return waterSurfaceQueryInvalid(); } return waterSurfaceQueryMiss(); }',
+      intersectWaterSurface:'fn intersectWaterSurface(ro: vec3f, rd: vec3f) -> vec4f { return vec4f(-1.0, 0.0, 0.0, 0.0); }',
+    };
+    let result=source;
+    const edits=Object.entries(bodies).map(([name,text])=>({...selector.functionRange(source,name),text}));
+    for(const edit of edits.sort((a,b)=>b.start-a.start))result=result.slice(0,edit.start)+edit.text+result.slice(edit.end);
+    return result;
   }
   function createRayWaterTransportWGSL() {
     const geometry = window.EngineWaterSecondaryGeometry;

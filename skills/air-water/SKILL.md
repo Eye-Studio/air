@@ -5,6 +5,12 @@ description: "Implement Air volumetric particle liquids for movable glass vessel
 
 # Air Water
 
+Dry source opt-in: ../../docs/dry-water-source-audit-2026-11-13.md. Manifest
+dryWaterSource=true (requires primaryWater=false) removes scene water branch and
+water root dependencies before pruning. Wet/default output unchanged. Future
+host must authenticate disabled water packet/generation including secondary paths;
+primaryWaterfalse alone insufficient. No RHI/default integration or GPU acceptance.
+
 Local method3 source specialization: ../../docs/local-shadow-method-2026-11-11.md.
 Actual wet1024B/fourleaf kernel owner25264:8complete outputs exact vs fresh
 canonical saved before specialized compile; preserved status0..4/path/weight/

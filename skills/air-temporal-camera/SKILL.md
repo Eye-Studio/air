@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Source-read identity candidate: ../../docs/dry-water-source-audit-2026-11-13.md.
+Union actual primary traceMain+prehistory atmosphereMain; not history-modified
+entry. Limited vec4f lane projection failsclosed aliases/loopshadows. Specific
+dryclosure51lanes keepscoverage107/rayY119; canonicalwater retains time3. No
+runtime key uses this yet; external depth/source/resource generations mandatory.
+
 Solar reset quality: ../../docs/solar-history-pair-2026-11-13.md.
 Displaying partial deterministic means FAILED four moving resets (~5%max).
 Canonical warmup fixes tested resets exactly, capturing a phase within the

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Dry-water graph/uniform read audit: docs/dry-water-source-audit-2026-11-13.md.
+Explicit manifest optin only, not RHI/default. Default/wet source unchanged;
+actualv4 wave deps removed/Naga. Source-derived51lane key candidate excludes
+time/tick only for specific dryclosure, keepscoverage. No GPU/FPS acceptance.
+
 OFF solar paired/canonical warmup: docs/solar-history-pair-2026-11-13.md.
 Partialmoving means rejected, sourcefixed to display canonical duringwarmup.
 Actualv4pointpair ABBAAB72reuse receipts; exactstatic+4resetHDR. Frozen512x320

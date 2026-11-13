@@ -8,7 +8,7 @@
   const SHARED = [
     { fn: 'createRayHeaderWGSL', args: ['maxSpheres', 'worldGeometry'] },
     { fn: 'createRayIntersectionsWGSL', args: ['rayIntersectionsOptions'] },
-    { fn: 'createRayWaterWGSL' },
+    { fn: 'createRayWaterWGSL', args: ['waterOptions'] },
   ];
 
   const SHADING = [
@@ -410,6 +410,8 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if(params?.dryWaterSource!==undefined&&typeof params.dryWaterSource!=='boolean')throw TypeError('dryWaterSource must be boolean');
+    if(params?.dryWaterSource===true&&params?.primaryWater!==false)throw Error('Dry water source requires primaryWater=false');
     if (params?.orbitalGeometry !== undefined && typeof params.orbitalGeometry !== 'boolean') {
       throw TypeError('orbitalGeometry must be boolean');
     }
@@ -436,7 +438,9 @@
     const pointDiffuseSky = passId === 'indirect' && params?.pointDiffuseSky !== false;
     const resolvedParams = {
       ...params,
-      sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false },
+      sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false,
+        ...(params?.dryWaterSource===true?{primaryWater:false}:{}) },
+      waterOptions: params?.dryWaterSource===true?{enabled:false}:undefined,
       primarySkyDeferred: primarySkyDeferred(params),
       finishToneOptions: { resolvedRadiance: passId === 'outputResolved' || passId === 'outputResolvedReactive',
         reactiveHistory: passId === 'outputResolvedReactive' },

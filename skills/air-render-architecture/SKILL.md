@@ -141,6 +141,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Dry dependency audit: ../../docs/dry-water-source-audit-2026-11-13.md.
+primaryWaterfalse alone retained wave graph. New manifest dryWaterSource=true
+opt-in removes it, requires explicit primaryWaterfalse and future disabled-water
+packet/generation admission. Not wired to RHI/default/native. Actualv4 trace
+83279->74161chars/atmo61634->59109/Naga, no GPUcost/image acceptance. Limited
+source projection unions traceMain+canonical atmosphereMain; failclosed aliases,
+for-initializer shadows/layout changes. External depth producers remain caller-owned.
+
 Solar paired follow-up: ../../docs/solar-history-pair-2026-11-13.md.
 Partial-cycle moving controls FAILED; never promote their ~20%observed timing.
 Canonical warmup now harvests selected term within the same12query integral and
