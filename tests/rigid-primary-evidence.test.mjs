@@ -17,7 +17,11 @@ test('primary MRT evidence authenticates all raw sources/outputs and does not cl
   const bytes=read(name);assert.equal(bytes.length,pin.bytes,name);assert.equal(sha(bytes),pin.sha256,name);
  }
  assert.equal(read('material.wgsl').toString(),createRigidPrimaryWGSL());
- assert.ok(read('decode.wgsl').toString().includes(createRigidPrimaryHitDecodeWGSL()));
+ // Historical decoder predates explicit planet129; current decoder is freshly GPU-executed.
+ const typed=unzipSync(readFileSync(new URL('../docs/evidence/planet-primary-material-20261113/gpu.zip',import.meta.url)));
+ assert.ok(Buffer.from(typed['static/decode.wgsl']).toString().includes(createRigidPrimaryHitDecodeWGSL()));
+ for(const name of Object.keys(files).filter(n=>n.endsWith('.bin')))
+  assert.deepEqual(Buffer.from(typed['static/'+name]),read(name),name);
  assert.deepEqual(json('errors.json'),[]);const report=json('report.json');
  assert.equal(report.executionPassed,true);assert.equal(report.ordinaryAccepted,false);assert.equal(report.performanceAccepted,false);
  assert.match(report.scope,/Not production transport/);assert.equal(report.records.length,5);

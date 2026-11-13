@@ -12,6 +12,15 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Explicit planet primary material: planet-primary-material-2026-11-13.md.
+Flag129/albedo*.68 +canonical.82/0/0 fix body classification/color. Static128
+default shader and all actual static rawbins unchanged;52focused/Naga tests.
+Mixed owners routed via WeakMap share first-draw-only depth clear. Actual planet
+GPU control and fullRocket owner13072terminal0/154642ms,28frames8.126msmedian.
+Inspected large color boundary gone; coverage/performance/default acceptance
+still OPEN. Archive rocket-planet-material-20261113 and smalltyped materialarchive.
+Independent review: existing ignored failed GPU fence during disposal stillOPEN.
+
 QA single visible-terrain owner: primary-terrain-authority-2026-11-13.md.
 Actual owner24892terminal0/154526ms; primary omits local DDA, raster draws same
 mesh; global/secondary terrain retained. Inspected mottling gone, patch-color

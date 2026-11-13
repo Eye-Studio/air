@@ -12,6 +12,13 @@ test('static flags exclude late atmosphere and legacy raster motion', () => {
   assert.equal(RASTER_PRIMARY_STATIC_FLAGS & (16 | 64), 0);
 });
 
+test('explicit planet129 retains low gravity-body classification without legacy motion', () => {
+  const input=pixel();input[2][2]=129;
+  const decoded=decodeRasterPrimaryPixel(...input);
+  assert.equal(decoded.flags,129);assert.equal(decoded.flags&1,1);assert.equal(decoded.flags&64,0);
+  assert.deepEqual(decoded.normal,[0,.6,.8]);assert.deepEqual(decoded.color,[.2,.4,.8]);
+});
+
 test('frame packing copies 104 floats and changes only the three material words', () => {
   const frame = Float32Array.from({ length: 104 }, (_, i) => i - 52.25);
   frame[0] = -0;

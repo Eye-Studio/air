@@ -16,7 +16,7 @@ export async function createTerrainPrimaryLayer({ rhi, patch, uvs, colorURL, mat
   const vector = v => ['x', 'y', 'z'].map(k => v[k]);
   const anchor = vector(patch.frame.origin), axes = ['east', 'up', 'south'].map(k => vector(patch.frame[k]));
   signal?.throwIfAborted();
-  const handle = await rhi.uploadPrimaryMesh({ ...patch.mesh, uvs }, { colorURL, repeatTexture });
+  const handle = await rhi.uploadPrimaryMesh({ ...patch.mesh, uvs }, { colorURL, repeatTexture, planetMaterial: true });
   signal?.throwIfAborted();
   const layer = createStaticWorldLayer({ mesh: handle, anchor, axes, makeViewProjection });
   return {

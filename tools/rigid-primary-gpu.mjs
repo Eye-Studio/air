@@ -18,7 +18,9 @@ const xyz=a=>({x:a[0],y:a[1],z:a[2]});
 const linear=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4;
 
 /** Executes new unlit producer and its explicit Hit decoder, not game transport. */
-export async function run([dawn,output]){
+export async function run([dawn,output,materialMode='static']){
+ assert.ok(['static','planet'].includes(materialMode),'Explicit primary material mode');
+ const planetMaterial=materialMode==='planet',flags=planetMaterial?129:128,albedoScale=planetMaterial?.68:1;
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{
   const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
@@ -47,9 +49,9 @@ export async function run([dawn,output]){
  let p=vec2i(gid.xy);let i=(gid.y*size.x+gid.x)*3u;let a=textureLoad(hit0,p,0);let b=textureLoad(hit1,p,0);let c=textureLoad(hit2,p,0);
  if(!isStaticRasterPrimary(c.z)){result[i]=vec4f(-1.0);result[i+1u]=vec4f(-1.0);result[i+2u]=vec4f(-1.0);return;}
  let h=decodeStaticRasterPrimary(a,b,c);
- result[i]=vec4f(h.color,h.reflectivity);result[i+1u]=vec4f(h.normal,h.t);result[i+2u]=vec4f(h.roughness,h.emission,h.sphereId,1.0);
+ result[i]=vec4f(h.color,h.reflectivity);result[i+1u]=vec4f(h.normal,h.t);result[i+2u]=vec4f(h.roughness,h.emission,h.sphereId,1.0+h.isGravityBody);
 }`;
- await save('material.wgsl',createRigidPrimaryWGSL());await save('decode.wgsl',decode);
+ await save('material.wgsl',createRigidPrimaryWGSL({planetMaterial}));await save('decode.wgsl',decode);
  await save('fixture.json',{W,H,viewport,frame:Array.from(frame),controls,materialA,materialB,atlas:Array.from(atlas),fov});
  const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
  const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -60,7 +62,7 @@ export async function run([dawn,output]){
   const timer=setTimeout(()=>{errors.push('Rigid primary GPU deadline');closing=true;device.destroy();},30000);
   const read=async b=>{await b.mapAsync(GPUMapMode.READ);try{return Buffer.from(b.getMappedRange().slice(0));}finally{b.unmap();}};
   try{
-   device.pushErrorScope('validation');scoped=true;const start=performance.now();owner=await createRigidPrimaryPass(device);
+   device.pushErrorScope('validation');scoped=true;const start=performance.now();owner=await createRigidPrimaryPass(device,{planetMaterial});
    const module=device.createShaderModule({code:decode});assert.deepEqual((await module.getCompilationInfo()).messages.filter(m=>m.type==='error'),[]);
    const decodeLayout=device.createBindGroupLayout({entries:[0,1,2].map(binding=>({binding,visibility:4,texture:{sampleType:binding===0?'unfilterable-float':'float'}})).concat({binding:3,visibility:4,buffer:{type:'storage'}})});
    const decoder=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[decodeLayout]}),compute:{module,entryPoint:'main'}}),compileMs=performance.now()-start;
@@ -109,22 +111,22 @@ export async function run([dawn,output]){
      const half=(target,channel)=>new DataView(raw[target].buffer,raw[target].byteOffset,raw[target].byteLength).getFloat16(i*8+channel*2,true);
      for(let k=0;k<3;k++){assert.equal(color[k],half(1,k));assert.equal(normal[k],raw[0].readFloatLE(i*16+k*4));}
      assert.equal(distance,raw[0].readFloatLE(i*16+12));assert.equal(actual.roughness,half(2,0));assert.equal(actual.emission,half(2,1));assert.equal(actual.reflectivity,half(1,3));
-     assert.equal(half(2,2),128);assert.equal(half(2,3),-1);
-     decodeRasterPrimaryPixel([...normal,distance],[...color,actual.reflectivity],[actual.roughness,actual.emission,128,-1]);
+     assert.equal(half(2,2),flags);assert.equal(half(2,3),-1);
+     decodeRasterPrimaryPixel([...normal,distance],[...color,actual.reflectivity],[actual.roughness,actual.emission,flags,-1]);
      // Exactly half-texel nearest ties may round to either adjacent texel.
      // Only the central UV row/column have this ambiguity; all others are exact.
      const xs=dx===0?[0,1]:[dx>0?1:0],ys=dy===0?[0,1]:[dy>0?1:0];
-     assert.ok(ys.some(v=>xs.some(u=>color.every((value,k)=>Math.abs(value-linear(atlas[(v*2+u)*4+k]/255))<.001))),`sRGB atlas/UV at ${x},${y}: ${color}`);
+     assert.ok(ys.some(v=>xs.some(u=>color.every((value,k)=>Math.abs(value-linear(atlas[(v*2+u)*4+k]/255)*albedoScale)<.001))),`sRGB atlas/UV at ${x},${y}: ${color}`);
      assert.ok(Math.abs(distance-expectedDistance)<.00005,'Metric depth must match actual perspective ray');maxDistanceError=Math.max(maxDistanceError,Math.abs(distance-expectedDistance));
      assert.deepEqual(normal,[0,0,-1]);assert.ok(Math.abs(actual.roughness-material.roughness)<.001);assert.ok(Math.abs(actual.reflectivity-material.reflectivity)<.001);assert.equal(actual.emission,material.emission);
-     assert.equal(bytes.readFloatLE(offset+40),-1);assert.equal(bytes.readFloatLE(offset+44),1);surfaces++;
+     assert.equal(bytes.readFloatLE(offset+40),-1);assert.equal(bytes.readFloatLE(offset+44),planetMaterial?2:1);surfaces++;
     }
     records.push({name:c.name,surfaces,maxDistanceError});
    }
    assert.deepEqual(captured.near,captured.reverse,'Nearest geometry is independent of draw order');
    assert.deepEqual(captured.near,captured['lights-do-not-shade'],'Primary material cannot depend on illumination');
    assert.equal(await device.popErrorScope(),null);scoped=false;
-   return {executionPassed:true,adapter:adapter.info.description,compileMs,records,ordinaryAccepted:false,performanceAccepted:false,
+   return {executionPassed:true,materialMode,adapter:adapter.info.description,compileMs,records,ordinaryAccepted:false,performanceAccepted:false,
     scope:'Actual static unlit primary MRT owner and explicit Hit decoder, nearest ray occlusion, sRGB UV/material/metric probes and odd viewport controls. Not production transport/secondary visibility/native integration or game FPS.'};
   }catch(error){failure=error;throw error;}
   finally{

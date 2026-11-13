@@ -131,7 +131,7 @@ fn loadPrimaryHit(pixel: vec2i) -> Hit {
     flags.z,
     flags.w,
     // Static primary raster writes only hit0..2; hit3 belongs to the replaced hit.
-    select(h3.xy, vec2f(0.0), rigid || h2.b == 128.0),
+    select(h3.xy, vec2f(0.0), rigid || h2.b == 128.0 || h2.b == 129.0),
     select(h2.a, -1.0, rigid)
   );
 }

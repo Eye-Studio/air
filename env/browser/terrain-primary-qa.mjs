@@ -9,7 +9,7 @@ export async function createTerrainPrimaryQa({ search, enabled, scene, rhi, patc
   const uvs = createPlanetImageryUvs({ patch, world, body });
   const layer = await createTerrainPrimaryLayer({ rhi, patch, uvs,
     colorURL, repeatTexture: true,
-    material: { roughness: 1, reflectivity: .04, emission: 0 }, signal,
+    material: { roughness: .82, reflectivity: 0, emission: 0 }, signal,
     makeViewProjection(view, fov, aspect) {
       return math.mat4ViewProjRayMatch(new Float32Array(16), view.camRight, view.camUp, view.camForward, fov, aspect, 1, .1, 1e7);
     } });

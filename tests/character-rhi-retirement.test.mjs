@@ -34,7 +34,7 @@ function fixture(failingOwner) {
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
     sceneTextures: resource('textures'), targets: resource('targets'),
     emptyStatus: resource('status'), device: {...resource('device'),queue:{onSubmittedWorkDone:async()=>{retirement.push('gpu');}}}, gpuTimer: null,
-    rigidPass:null,primaryMeshPass:null,primaryMeshPreparation:null,rocketPlumePass:null,localFogPass:null,rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidTextures:new Set(),
+    rigidPass:null,primaryMeshPass:null,primaryMeshPreparation:null,primaryPlanetMeshPass:null,primaryPlanetMeshPreparation:null,rocketPlumePass:null,localFogPass:null,rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidTextures:new Set(),
     staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     rigidUploads:new Set(),rigidLifetime:{abort(){}},
     context: { unconfigure() {} },

@@ -4,6 +4,13 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Explicit planetary material: docs/planet-primary-material-2026-11-13.md.
+planetMaterial:true creates separate primary129 producer with albedo*.68;
+terrain passes canonical roughness.82/reflection0/emission0. Static128 default
+WGSL/raw outputs unchanged. CPU/shared decoder recognizes exact128/129, clears
+unwritten hit3UV and retains body classification. RHI routes handles to static/
+planet owners in one batch; never clear shared depth once per owner. Actual
+GPU controls +fullRocket image qualify material fix, not all views/FPS/default.
 RHI-owned primary API: await uploadPrimaryMesh(mesh,{colorURL,flipY,repeatTexture})
 then drawView(view,{primarySurfaces:[{mesh:handle,frame:Float32Array104,material}]}).
 Prepare uploads before beginFrame (new owner needs its frame arena initialized).

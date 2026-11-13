@@ -3,12 +3,13 @@ import {RIGID_BRDF_WGSL} from './rigid-surface.mjs';
 
 /** Static unlit primary geometry. Same 32-byte MRT budget,416B frame and mesh
  * layout as the late rigid pass, but these are MATERIAL outputs, never HDR. */
-export function createRigidPrimaryWGSL({scaledMetricDepth=false}={}){
+export function createRigidPrimaryWGSL({scaledMetricDepth=false,planetMaterial=false}={}){
  if(typeof scaledMetricDepth!=='boolean')throw TypeError('Explicit metric-depth capability required');
+ if(typeof planetMaterial!=='boolean')throw TypeError('Explicit planet material capability required');
  const marker=RIGID_BRDF_WGSL;
  if(RIGID_PRO_SURFACE_WGSL.split(marker).length!==2)throw Error('Shared rigid vertex boundary changed');
  const vertex=RIGID_PRO_SURFACE_WGSL.slice(0,RIGID_PRO_SURFACE_WGSL.indexOf(marker));
- const source=vertex+`
+ let source=vertex+`
 struct PrimaryOutput { @location(0) albedo:vec4f, @location(1) hit:vec4f, @location(2) material:vec4f, };
 @fragment fn fsMain(input:Surface)->PrimaryOutput {
  let distance=length(input.position-frame.camera.xyz);
@@ -23,6 +24,9 @@ struct PrimaryOutput { @location(0) albedo:vec4f, @location(1) hit:vec4f, @locat
  return out;
 }
 `;
+ if(planetMaterial)source=source.replace('let albedo=textureSample(colorMap,colorSampler,input.uv).rgb;',
+  'let albedo=textureSample(colorMap,colorSampler,input.uv).rgb*0.68;')
+  .replace('128.0,-1.0);','129.0,-1.0);');
  return scaledMetricDepth?source.replace('length(input.position-frame.camera.xyz)',
   '(length(input.position-frame.camera.xyz)*frame.camera.w)'):source;
 }
@@ -30,8 +34,8 @@ struct PrimaryOutput { @location(0) albedo:vec4f, @location(1) hit:vec4f, @locat
 /** Explicit Hit decoder for the new material contract. Caller declares Hit;
  * no textures/globals or change to the legacy mixed late-raster decoder. */
 export function createRigidPrimaryHitDecodeWGSL(){return `
-fn isStaticRasterPrimary(flags:f32)->bool{return (u32(flags+0.01)&128u)!=0u;}
+fn isStaticRasterPrimary(flags:f32)->bool{return flags==128.0||flags==129.0;}
 fn decodeStaticRasterPrimary(h0:vec4f,h1:vec4f,h2:vec4f)->Hit{
- return Hit(h0.w,h0.xyz,h1.xyz,h1.w,h2.x,h2.y,0.0,0.0,0.0,0.0,vec2f(0.0),-1.0);
+ return Hit(h0.w,h0.xyz,h1.xyz,h1.w,h2.x,h2.y,select(0.0,1.0,h2.z==129.0),0.0,0.0,0.0,vec2f(0.0),-1.0);
 }
 `;}

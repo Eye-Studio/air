@@ -1,4 +1,5 @@
 export const RASTER_PRIMARY_STATIC_FLAGS = 128;
+export const RASTER_PRIMARY_PLANET_FLAGS = 129;
 
 function scalar(value, name, min, max) {
   if (!Number.isFinite(value) || value < min || value > max) {
@@ -47,7 +48,8 @@ export function decodeRasterPrimaryPixel(hit0, hit1, hit2) {
   pixelVector(hit0, 'hit0');
   pixelVector(hit1, 'hit1');
   pixelVector(hit2, 'hit2');
-  if (hit2[2] !== RASTER_PRIMARY_STATIC_FLAGS) throw new RangeError('Expected static flags128 only');
+  if (hit2[2] !== RASTER_PRIMARY_STATIC_FLAGS && hit2[2] !== RASTER_PRIMARY_PLANET_FLAGS)
+    throw new RangeError('Expected explicit static128 or planet129 material');
   if (!(hit0[3] > 0)) throw new RangeError('Metric depth must be positive');
   if (Math.abs(Math.hypot(hit0[0], hit0[1], hit0[2]) - 1) > 1e-3) {
     throw new RangeError('Normal must have unit length within 1e-3');
@@ -59,6 +61,6 @@ export function decodeRasterPrimaryPixel(hit0, hit1, hit2) {
   return {
     t: hit0[3], normal: [hit0[0], hit0[1], hit0[2]],
     color: [hit1[0], hit1[1], hit1[2]], ...material,
-    flags: RASTER_PRIMARY_STATIC_FLAGS, sphereId: -1,
+    flags: hit2[2], sphereId: -1,
   };
 }

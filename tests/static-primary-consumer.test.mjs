@@ -14,7 +14,7 @@ test('static primary does not inherit UVs from the overwritten scalar hit', () =
     `return ${expression.replace(/i32\(/g, 'Math.trunc(')};`);
   for (const bits of [0, 1, 2, 4, 8, 16, 64, 80, 128, 129, 130, 144, 192]) {
     const rigid = (bits & 64) !== 0;
-    assert.equal(evaluate({ b: bits }, rigid), rigid || bits === 128, `flags ${bits}`);
+    assert.equal(evaluate({ b: bits }, rigid), rigid || bits === 128 || bits === 129, `flags ${bits}`);
   }
 });
 

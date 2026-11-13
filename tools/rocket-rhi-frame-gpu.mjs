@@ -772,7 +772,7 @@ async function run(dawn,destination,sourceRoot,origin){
         terrainLayer=await createTerrainPrimaryLayer({rhi,patch,
           uvs:createPlanetImageryUvs({patch,world:fixture.scene.world,body:fixture.scene.body}),
           colorURL:rhiOptions.groundTextureURL,repeatTexture:true,
-          material:{roughness:1,reflectivity:.04,emission:0},
+          material:{roughness:.82,reflectivity:0,emission:0},
           makeViewProjection(view,fov,aspect){return host.window.EngineCharacterMath.mat4ViewProjRayMatch(
             new Float32Array(16),view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);}});
         await save('terrain-primary.json',{vertices:patch.mesh.positions.length/3,triangles:patch.mesh.indices.length/3,

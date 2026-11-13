@@ -6,8 +6,10 @@ import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-s
 import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
 import {createRigidPrimaryWGSL} from '../shaders/webgpu/rigid-primary.mjs';
 import {packRasterPrimaryFrame} from '../engine/render/raster-primary-material.mjs';
-export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false,primaryOpaque=false,primaryMetersPerUnit=1}={}){
+export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false,primaryOpaque=false,primaryMetersPerUnit=1,primaryPlanetMaterial=false}={}){
   if(typeof primaryOpaque!=='boolean')throw TypeError('Explicit primary opaque capability required');
+  if(typeof primaryPlanetMaterial!=='boolean')throw TypeError('Explicit primary planet material capability required');
+  if(primaryPlanetMaterial&&!primaryOpaque)throw Error('Planet material requires unlit primary');
   if(primaryOpaque&&(staticSunShadows||cascadedSunShadows))throw Error('Unlit primary cannot own lighting/shadow bindings');
   if(!Number.isFinite(primaryMetersPerUnit)||primaryMetersPerUnit<2**-16||primaryMetersPerUnit>1e9||Math.fround(primaryMetersPerUnit)!==primaryMetersPerUnit)
     throw RangeError('Explicit finite F32 primary unit scale required');
@@ -26,7 +28,7 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
   ]});
   const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:(cascadedSunShadows?cascadedSunShadowReceiverEntries:staticSunShadowReceiverEntries)(2)}):null;
   const label=primaryOpaque?'rigid-primary-material':'rigid-pro-surface';
-  const module=device.createShaderModule({label,code:primaryOpaque?createRigidPrimaryWGSL({scaledMetricDepth}):createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
+  const module=device.createShaderModule({label,code:primaryOpaque?createRigidPrimaryWGSL({scaledMetricDepth,planetMaterial:primaryPlanetMaterial}):createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
   if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
   const pipeline=await device.createRenderPipelineAsync({label,layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),

@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Explicit planet primary material: `docs/planet-primary-material-2026-11-13.md`.
+Implementation: `shaders/webgpu/rigid-primary.mjs`, `rhi/rigid-primary-pass.mjs`,
+`rhi/webgpu.js`, `engine/render/terrain-primary-layer.mjs`; exact128/129 decode
+and shared-depth owner routing. Static default GPU bytes preserved, actual
+planet GPU/whole-Rocket material boundary fix retained in versioned archives.
+Coverage, failed-fence disposal, ordinary FPS and default rollout remain open.
+
 OFF actor plateau trace bound: `shaders/webgpu/actor-plateau-trace.mjs` preserves
 field and marcher, admits only both-active broad supports plus whole opaque
 actor rectangle and existing directional reach/rate guards. GPU-control driver
