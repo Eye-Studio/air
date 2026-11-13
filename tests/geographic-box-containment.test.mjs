@@ -4,6 +4,8 @@ import {geographicBoxContained as contains} from '../engine/world/geographic-box
 import {planSolarCasterReach} from '../engine/world/solar-caster-reach.mjs';
 import {readFileSync} from 'node:fs';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {canonicalShellInterval} from '../engine/world/canonical-shell-interval.mjs';
+import {canonicalVirtualRayIntervals} from '../engine/world/canonical-virtual-ray-interval.mjs';
 const domain={latitude:[22.5,23.5],longitude:[-.5,.5]};
 const r=6371400,center=[0,r*Math.sin(23*Math.PI/180),r*Math.cos(23*Math.PI/180)];
 test('entire outward caster capsule fits regional chart, not just receiver',()=>{
@@ -52,6 +54,29 @@ test('recorded clear rays have complete reference shell reach inside the prepare
     assert.equal(reach.admitted,true);
     const result=contains({...metadata.domain,min:center.map((v,k)=>v+reach.offsetBounds.min[k]),max:center.map((v,k)=>v+reach.offsetBounds.max[k])});
     assert.equal(result.contained,true);accepted++;
+  }
+  assert.equal(accepted,100);
+});
+
+test('modeled rounded optical origins use shell intervals without a fixed metre reserve',()=>{
+  const archive=name=>unzipSync(readFileSync(new URL('../docs/evidence/'+name+'/gpu.zip',import.meta.url)));
+  const a=archive('solar-exact-frame-20261113'),observed=archive('solar-history-observed-view-20261113');
+  const u=Buffer.from(a['uniforms.bin']),queries=Buffer.from(a['enabled-output.bin']);
+  const metadata=JSON.parse(Buffer.from(a['exact-frame.json'])),r=Math.fround;
+  const maximumHeight=Buffer.from(observed['global-relief.bin']).readFloatLE(20);
+  const cameraPosition=[0,1,2].map(k=>u.readFloatLE((4+k)*4)),bodyCenter=metadata.geometry.bodyCenter;
+  let accepted=0;
+  for(let i=0;i<175;i++){
+    if(!queries.readUInt32LE(i*64+16))continue;
+    const pos=[0,1,2].map(k=>queries.readFloatLE(i*64+k*4)),d=pos.map((v,k)=>r(v-bodyCenter[k]));
+    const length=r(Math.sqrt(d.reduce((sum,v)=>r(sum+r(v*v)),0)));
+    const origin=pos.map((v,k)=>r(v+r(2*r(d[k]/length))));
+    const frame={cameraPosition,bodyCenter,bodyRadius:metadata.geometry.bodyRadius,cameraHeight:u.readFloatLE(59*4),
+      maximumHeight,origin,direction:metadata.sunDirection};
+    const shell=canonicalShellInterval(frame);assert.equal(shell.status,'bounded');
+    const volume=canonicalVirtualRayIntervals({...frame,t0:shell.t0,t1:shell.t1});
+    assert.equal(contains({...metadata.domain,min:volume.map(v=>v.min),max:volume.map(v=>v.max)}).contained,true);
+    accepted++;
   }
   assert.equal(accepted,100);
 });

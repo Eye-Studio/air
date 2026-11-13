@@ -77,6 +77,11 @@ match authenticatedpre-refactor source exactly.10unit/refactortestsPASS.
 Parentarchive test remainsFAIL on preexisting unknown-directiondiagnostics;
 originaltest unchanged. docs/virtual-ray-extraction-2026-11-14.md.
 Next shellendpoint+opticalbiasintervals and use shared virtualsegment bounds.
+Shellinterval CPUmodel nowexists: canonical-shell-interval.mjs reuses stable
+quadratic/coordinateprimitives, branchuncertaintyUNKNOWN.200roundedrootcontrols
+enclosed;100modeledopticalorigins compose shell->virtualvolume->domain WITHOUT
+fixedmetrereseve. docs/canonical-shell-interval-2026-11-14.md. Notcapturedbias
+enclosure or composedGPUexecution/sourcecoverage/FPS; next actualGPUcomposition.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
