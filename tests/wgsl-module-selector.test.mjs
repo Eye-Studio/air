@@ -12,6 +12,14 @@ const selector = context.window.EngineWgslModuleSelector;
 const names = ['functionRange', 'maskStageComments', 'stageHelperRanges',
   'removeStageWrappers', 'selectStageHelperSource', 'selectStageModuleSource'];
 
+test('WGSL population count is a builtin in helper and module closures',()=>{
+  const helper='fn population(mask:u32)->u32{return countOneBits(mask);}';
+  assert.equal(selector.selectStageHelperSource(helper,'population(7u);',''),helper);
+  const source=helper+'\n@compute @workgroup_size(1) fn main(){let n=population(7u);}';
+  const selected=selector.selectStageModuleSource(source,'main');
+  assert.match(selected,/countOneBits\(mask\)/);assert.match(selected,/fn population/);
+});
+
 test('standalone owner exposes all six helpers without loading glass', () => {
   assert.equal(context.window.EngineGlassTransportBuilder, undefined);
   assert.ok(Object.isFrozen(selector));

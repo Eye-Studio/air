@@ -39,6 +39,7 @@ var<private> qaQueries:u32;
 }
 `;
   return {code:selector.selectStageModuleSource(transformed+entry,'qaSolarEstimatorMain'),
+    stageSource:transformed,selector,
     inputs:base.inputs[0].physicalUniform,resultBytes:42*16,
     scope:'All12fixed phases of actual runtime quadrature, not stochastic distribution/history/world or performance proof'};
 }

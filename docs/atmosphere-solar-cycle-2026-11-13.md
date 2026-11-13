@@ -1,0 +1,50 @@
+# Static Solar Quadrature Cycle
+
+## Scope
+
+OFF prototype, not registered in the renderer. This continues the one-query
+estimator in `atmosphere-solar-estimator-2026-11-13.md`; no production FPS claim.
+`shaders/webgpu/atmosphere-solar-cycle.mjs` accumulates linear HDR scattering
+in a 16-byte F32 sum/U32 phase mask. Transmission remains current, not averaged.
+Each estimate already contains the twelve-stratum weight.
+
+A complete twelve-phase cycle with unchanged inputs recovers the fixed
+quadrature within floating-point error. Intermediate deterministic means are
+not automatically unbiased. Rejection/reset-conditioned histories have no
+unbiasedness guarantee either.
+
+## Invariants
+
+Reset precedes validation. Invalid previous state or addition overflow clears
+and rejects; invalid incoming estimates and duplicate phases preserve valid
+history. Completion describes the returned mask, including rejected updates.
+The helper cannot authenticate camera, ray, Sun, geometry or world generations.
+It supplies no resources, RNG, reprojection or runtime history lifecycle.
+
+## Evidence
+
+`docs/evidence/atmosphere-solar-cycle-20261113/gpu.zip` contains the executed
+module, inputs, protocol, report and raw persistent-buffer readbacks:
+54 records, three rays with separate submissions for twelve phases, duplicates,
+invalid phases, explicit resets, corrupt previous states, overflow, negative
+samples, sunless and disabled atmosphere. No GPU errors were reported.
+Completed means use the predeclared relative gate `64 * 2^-23`; transmission
+is bit-exact against the current reference. Replay independently checks F32
+sums, every intermediate mean, masks, persisted bytes and output sentinels.
+Intermediate division uses a relative `2^-22` replay tolerance (plus the smallest
+F32 subnormal), because GPU reciprocal division need not equal CPU rounding.
+
+Run `node --test tests/atmosphere-solar-cycle.test.mjs
+tests/atmosphere-solar-cycle-evidence.test.mjs tests/wgsl-module-selector.test.mjs`.
+The source test also runs available Naga validation. Selector support for WGSL
+`countOneBits` is shared infrastructure, not activation of this prototype.
+
+Independent Codex review found no concrete guard defect and identified the
+intermediate-mean coverage gap, now checked by replay without another GPU run.
+
+## Remaining Acceptance
+
+Actual-frame integration, phase distribution conditional on jitter, moving
+history validity, cuts/resize/rebase invalidation, HDR range and ordinary-scene
+GPU cost remain open. Static synthetic visibility is not planetary coverage,
+moving-image quality or a twelvefold frame-rate improvement.

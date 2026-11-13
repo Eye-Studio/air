@@ -40,7 +40,10 @@ New OFF path: atmosphere-solar-estimator.mjs keeps12extinction steps, captures
 selected preupdate state and queries Sun ONCE afterloop.7syntheticruntime GPU
 cases: Tbitexact,12phase mean relerror<=4.78e-8,1vs12queries;6tests/Naga.
 docs/atmosphere-solar-estimator-2026-11-13.md. No RNG/history/RHI/performance yet.
-Next static transport-history convergence, movingquality and actual scene cost;
+Static cycle now has54 persistentGPU records and independent review; see
+docs/atmosphere-solar-cycle-2026-11-13.md. Every partialmean replaychecked.
+No movinghistory identity or productionactivation. Next actualframe ownership,
+invalidation, movingquality and actual scene cost;
 never claim12xFPS or blend nonlinear final images. Production unchanged.
 
 Full-body volume trial:4groundstates safe, wholeframe medians8.323->5.374,
