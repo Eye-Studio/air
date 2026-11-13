@@ -20,6 +20,9 @@ spherical height samples spanning tens of km without changing local mesher limit
 Zero-body F64 anchor subtraction precedes F32; dateline supported, poles rejected.
 Five CPU tests cover real DEM, curvature/winding and existing shadow upload.
 No continuous source bound, composed-v4 equivalence, GPU/runtime or FPS acceptance.
+Regional1024map GPU run at15degSun REJECTED65/128visibility comparisons despite
+identical4096triangle sets and noGPUerrors. Retain failed archive/replay; isolate
+bias/PCF footprint before activation, never enlarge receiver offsets just to pass.
 
 Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
 Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected

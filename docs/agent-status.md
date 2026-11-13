@@ -15,7 +15,7 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 All owned GPU/Git/worker handles TERMINAL. Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch4c659bfc5; regional caster geometry preparation follows it.
+Last pushed branch772c2371e; rejected regional GPU evidence follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -71,7 +71,10 @@ not current4km mesher. FiveCPUtests include rotated multi-scale domains and
 subnormal Sun normalization regression found by independent review; no source/
 GPUcoverage certification. Regional spherical caster mesh now spans>50km from
 real DEM;5CPUtests include dateline/curvature/upload. No GPU/source-completeness
-or runtime admission. Regional visibility and complete-source coverage next.
+or runtime admission. Regional GPU1024map/15degSun/+/-50m REJECTED65/128matches:
+all64below and1above disagree, noGPUerrors. Archive/test retain actual4096tri
+geometry+CPUoracle. Next isolate raster bias/PCF footprint; do not fit offsets or
+declare complete coverage. Regional visibility and complete-source coverage open.
 
 ## Earlier Shared Terrain Work
 

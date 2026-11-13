@@ -39,6 +39,25 @@ admission: sparse sampled triangles do not bound all intervening terrain, and
 objects/explicit basins remain separate. Next is regional GPU visibility and
 complete-source coverage/quality validation before replacing atmosphere queries.
 
+Regional GPU follow-up **REJECTED**: `tools/regional-sun-shadow-gpu.mjs` uses
+the real64x32 grid (2145vertices/4096triangles),1024square depth map,15degree
+Sun and64interior receiver pairs displaced+/-50m along the Sun. All CPU seed
+rays hit. RTX3060Ti run exited1 in about668ms:65of128 comparisons disagree,
+including every below-surface receiver and one above. Several map results are
+fractional where brute triangle rays are blocked. No WebGPU errors; both unknown
+controls and tail sentinels pass. This is not an accepted regional visibility
+method. Existing raster slope/depth bias and PCF footprint are hypotheses to
+isolate, not demonstrated causes; do not increase offsets or loosen gates merely
+to pass. No atmosphere/default activation or FPS claim.
+
+Archive `docs/evidence/regional-sun-shadow-20261113/gpu.zip` retains exact draw
+vertices/indices, CPU BVH/rays, receiver/matrix, raw results and failed report.
+The replay test authenticates triangle multiset equality before replaying all
+128CPU witnesses. Wrapper source was updated after execution only to retain its
+snapshots on failure; executed GPU module/map producer are retained unchanged.
+Generic GPU runner now persists failures before throwing instead of losing the
+report at the first comparison. The original small-patch archive still passes.
+
 ## Real Geographic Caster Map
 
 `tools/geographic-sun-shadow-gpu.mjs` renders the actual prepared289vertex/

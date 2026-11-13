@@ -11,24 +11,26 @@ import {createStaticSunShadowPass} from '../rhi/static-sun-shadow-pass.mjs';
 import {createCoveredStaticSunShadowLookupWGSL,staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
-export async function run([dawn,out]){
+export async function run([dawn,out],{fixture:providedFixture=null,resolution=128,offsetMeters=5,sunDirection=null}={}){
   await mkdir(out);
   const save=async(n,v)=>writeFile(join(out,n),typeof v==='string'?v:Buffer.isBuffer(v)?v:JSON.stringify(v,null,2));
-  const fixture=await buildGeographicMeshQueryFixture(await readFile('assets/world/terrain/global/relief-10min.airdem'));
-  const mesh=fixture.renderMeshes[0],sun=fixture.frame.axes[1],axes=[[1,0,0],[0,1,0],[0,0,1]];
+  const fixture=providedFixture??await buildGeographicMeshQueryFixture(await readFile('assets/world/terrain/global/relief-10min.airdem'));
+  assert.ok(Number.isFinite(offsetMeters)&&offsetMeters>0);
+  const mesh=fixture.renderMeshes[0],sun=sunDirection??fixture.frame.axes[1],axes=[[1,0,0],[0,1,0],[0,0,1]];
   const bounds={min:[Infinity,Infinity,Infinity],max:[-Infinity,-Infinity,-Infinity]};
   for(let i=0;i<mesh.positions.length;i++){const k=i%3;bounds.min[k]=Math.min(bounds.min[k],mesh.positions[i]);bounds.max[k]=Math.max(bounds.max[k],mesh.positions[i]);}
   const frame=createStaticSunShadowFrame({bounds,axes,worldSun:sun,paddingMeters:16});assert.equal(frame.enabled,true);
   const points=[],rays=[],expected=[];
   for(let i=0;i<64;i++){
     const ray=fixture.rays[i],hit=bruteStaticMesh(fixture.packet,ray);assert.ok(hit?.t>0);
-    for(const offset of [5,-5]){
+    for(const offset of [offsetMeters,-offsetMeters]){
       const p=Float32Array.from([0,1,2].map(k=>ray[k]+ray[k+4]*hit.t+sun[k]*offset));
-      const probe=Float32Array.from([...p,.001,...sun,1000]),truth=bruteStaticMesh(fixture.packet,probe);
+      const probe=Float32Array.from([...p,.001,...sun,Math.max(1000,offsetMeters*4)]),truth=bruteStaticMesh(fixture.packet,probe);
       points.push(...p,1);rays.push(...probe);expected.push({name:(offset>0?'above-':'below-')+i,known:1,visibility:truth.t>0?0:1,triangle:truth.triangle});
     }
   }
-  points.push(1e4,1e4,1e4,1,...points.slice(0,3),0);
+  const outside=providedFixture?bounds.max.map((v,k)=>v+4*Math.max(1,v-bounds.min[k])):[1e4,1e4,1e4];
+  points.push(...outside,1,...points.slice(0,3),0);
   expected.push({name:'outside-map',known:0,visibility:1},{name:'incomplete-domain',known:0,visibility:1});
   const positions=Float32Array.from(points);
   const source=createCoveredStaticSunShadowLookupWGSL()+`
@@ -41,7 +43,7 @@ struct Receiver {matrix:mat4x4f,inputToLocal:mat4x4f,params:vec4f,}
  if(id.x>=arrayLength(&positions)){return;}
  let p=positions[id.x];result[id.x]=coveredStaticSunShadowVisibility(map,receiver.matrix,p.xyz,0.0,p.w>0.5);
 }`;
-  await save('fixture.json',{metadata:fixture.metadata,bounds,sun,frame:{...frame,matrix:Array.from(frame.matrix)},expected,
+  await save('fixture.json',{metadata:fixture.metadata,bounds,sun,resolution,offsetMeters,frame:{...frame,matrix:Array.from(frame.matrix)},expected,
     packet:{nodeCount:fixture.packet.nodeCount,triangleOffset:fixture.packet.triangleOffset,triCount:fixture.packet.triCount},
     scope:'Entire local fixture mesh only. No planet-wide caster coverage or scalar-field equivalence.'});
   await save('positions.bin',Buffer.from(positions.buffer));await save('rays.bin',Buffer.from(Float32Array.from(rays).buffer));
@@ -58,7 +60,7 @@ struct Receiver {matrix:mat4x4f,inputToLocal:mat4x4f,params:vec4f,}
     device.lost.then(i=>{if(!closing)errors.push(i.message);});
     const timer=setTimeout(()=>device.destroy(),30000);
     try{
-      device.pushErrorScope('validation');shadow=await createStaticSunShadowPass(device,{resolution:128});
+      device.pushErrorScope('validation');shadow=await createStaticSunShadowPass(device,{resolution});
       const packed=packRigidVertices(mesh),vertexBuffer=buffer(packed.vertices.byteLength,32|8),indexBuffer=buffer(packed.indices.byteLength,16|8);
       await save('vertices.bin',Buffer.from(packed.vertices.buffer,packed.vertices.byteOffset,packed.vertices.byteLength));
       await save('indices.bin',Buffer.from(packed.indices.buffer,packed.indices.byteOffset,packed.indices.byteLength));
@@ -82,11 +84,11 @@ struct Receiver {matrix:mat4x4f,inputToLocal:mat4x4f,params:vec4f,}
       device.queue.submit([encoder.finish()]);await shadow.afterSubmit(encoder);pending=null;
       await read.mapAsync(GPUMapMode.READ);let raw;try{raw=Buffer.from(new Uint8Array(read.getMappedRange()));}finally{read.unmap();}
       await save('result.bin',raw);const records=expected.map((e,i)=>({...e,actual:[raw.readFloatLE(i*8),raw.readFloatLE(i*8+4)]}));
-      for(const r of records)assert.deepEqual(r.actual,[r.known,r.visibility],r.name);
-      for(let i=expected.length*8;i<bytes;i+=4)assert.equal(raw.readFloatLE(i),-7);
-      const validation=await device.popErrorScope();if(validation)errors.push(validation.message);assert.deepEqual(errors,[]);
-      const report={passed:true,records,errors,adapter:adapter.info.device,scope:'Real geographic local mesh shadow map versus CPU triangle rays, not complete planet/source coverage or performance'};
-      await save('report.json',report);return report;
+      const failures=records.filter(r=>r.actual[0]!==r.known||r.actual[1]!==r.visibility).map(r=>r.name);
+      for(let i=expected.length*8;i<bytes;i+=4)if(raw.readFloatLE(i)!==-7)failures.push('tail-'+i);
+      const validation=await device.popErrorScope();if(validation)errors.push(validation.message);
+      const report={passed:failures.length===0&&errors.length===0,records,failures,errors,adapter:adapter.info.device,scope:'Real geographic local mesh shadow map versus CPU triangle rays, not complete planet/source coverage or performance'};
+      await save('report.json',report);assert.equal(report.passed,true,JSON.stringify({failures,errors}));return report;
     }finally{if(pending)shadow?.discard(pending);try{await device.queue.onSubmittedWorkDone();await shadow?.dispose();}
       finally{closing=true;owned.reverse().forEach(r=>r.destroy());device.destroy();clearTimeout(timer);}}
   });
