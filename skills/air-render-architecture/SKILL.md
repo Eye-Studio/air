@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Cache backend agreement: ../../docs/parent-cache-gpu-agreement-2026-11-13.md.
+ActualRTX4104scanrows bitexact; cached279rootrows byte-identical to uncached.
+QA texture group2bindings0/1, twoRGBA32F, explicit224MiBCPU/96MiBGPUpayloadcaps.
+Not a production resource contract. FullRHI integration must retain original
+group0/1 identities, exact packet cache key and fence lifetimes. No ninthSSBO,
+default use, performance, universal numerical or mobile acceptance established.
+
 OFF parent-grid cache preparation: ../../docs/parent-local-grid-cache-2026-11-13.md.
 Private F32x8 records reproduce intended4x4 scans; explicit budget before scan,
 copyAtlas returns separately budgeted caller-owned memory. Real coarse+fine

@@ -11,6 +11,13 @@ No Defender/TDR/certificate/security changes, debug ports or CDP.
 
 ## Current Performance Work
 
+New cache GPU agreement: parent-cache-gpu-agreement-2026-11-13.md. ActualRTX
+4104scan/cache rows bitexact;279complete controlledqueries all44640bytesexact
+vs prioruncached run,24400parentadmissions.0errors, owners10584/29464 terminal0.
+Two QA textures group2(0/1),85820480Bpayload, explicit224MiBCPU/96MiBGPUcaps.
+No fullRHIcache integration/cost yet. Next extraQAgroup2 preserving original
+groups0/1 +packet identity/lifetime; no ninthSSBO/stalecache/defaultactivation.
+
 Parent-local +actor-plateau prototype is OFF and COST REJECTED:
 parent-local-full-rhi-cost-2026-11-13.md. Eight completed full-RHI ABBAAB states,
 96HDR+96RGBA exact matches including first frames; ground frame6.291->13.566ms,

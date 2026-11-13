@@ -10,9 +10,11 @@ export function controlledParentFixture(uniforms, records, field) {
     referenceStepLimit: 32768 };
 }
 
-export function controlledParentShader(canonical, selectorSource, count) {
+export function controlledParentShader(canonical, selectorSource, count, {
+  buildTrace = (text, range) => buildParentLocalTrace(text, range, { actorPlateau: true }),
+} = {}) {
   let source = actorPlateauRootsShader(canonical, selectorSource, count, {
-    buildTrace: (text, range) => buildParentLocalTrace(text, range, { actorPlateau: true }), referenceStepLimit: 32768,
+    buildTrace, referenceStepLimit: 32768,
   });
   const once = (from, to) => {
     assert.equal(source.split(from).length, 2, 'controlled root output anchor drift'); source = source.replace(from, to);
