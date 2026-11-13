@@ -6,6 +6,7 @@ import { evaluateAerialRgbCost } from './aerial-rgb-cost-evidence.mjs';
  * Raw source provenance and fresh image/HDR acceptance remain separate.
  */
 export function evaluateFullBodyAerialCost(report) {
+  assert.notEqual(report?.completionPhaseDiagnostic,true,'Instrumented completion timings are diagnostic, not cost qualification');
   const policy=report?.fullBodyCostPolicy;
   assert.equal(policy?.kind,'qa-full-body-cost-only','Explicit full-body policy receipt required');
   assert.equal(policy.defaultChanged,false);assert.equal(policy.qualityCertified,false);

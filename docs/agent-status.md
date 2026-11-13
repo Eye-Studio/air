@@ -18,7 +18,7 @@ All owned GPU/Git/worker handles TERMINAL. Full-body cost child6020exit0/
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch82f5da860; completed full-body rejection archive follows it.
+Last pushed branch53197061d; optional completion-phase attribution follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -89,6 +89,10 @@ safety (fenced tails and view-skyGPU P95); overallcostREJECTED.2880frames dispat
 valid;12rawHDR+12displaypairsPASS. Archive18.6MB+8tests+independentreview.
 docs/aerial-full-body-cost-policy-2026-11-13.md. No ordinary FPS/deployment claim;
 do not rerun unchanged or attribute inactive tails solely to CPU noise.
+Prepared AIR_ROCKET_COMPLETION_PHASES=1 separates mapped/queue/yield/diagnostic
+host waits while retaining fullfencedMs. Marker rejects costqualification.
+2clocktests+diagnosticrejectiontest pass; no phaseGPUcapture yet. Next attribute
+tails, do not drop old gates. Default wait order unchanged; helper tools-only.
 
 ## Earlier Shared Terrain Work
 

@@ -67,3 +67,23 @@ files/18633777bytes: exact runtime/QA sources, owner, all cost rows, HDR/display
 buffers and independent reports. Capture replay test reproduces ground gains,
 whole-trial rejection, all raw quality checks and helper identity. Eight focused
 policy/evaluator/archive tests pass. Do not rerun unchanged or widen gates.
+
+## Prepared Completion-Phase Attribution
+
+Source audit: the existing `fencedMs` clock ends after both queue completion and
+`setImmediate` yield (plus optional diagnostic readback), not at the fence alone.
+This does not prove the observed tails came from yielding. Queue latency itself
+also includes driver and host scheduling; it must not be labelled GPU duration.
+
+New opt-in `AIR_ROCKET_COMPLETION_PHASES=1` (requires full-body mode) records
+mapped wait, queue wait, event-loop yield, diagnostic readback and queue-observed
+time separately. Legacy full fencedMs and original safety thresholds remain.
+Default execution retains its original wait order without the extra helper.
+The instrumented report carries completionPhaseDiagnostic=true, which the cost
+evaluator explicitly refuses to qualify. A separate sidecar and exact helper
+source are captured. This is a new diagnostic, not an unchanged cost rerun.
+
+Two injected-clock tests distinguish a100msyield from a5msqueue wait and preserve
+failure propagation. A third test rejects diagnostic reports as cost evidence.
+Runner syntax passes; actual phase capture has NOT run. Next action is phase
+attribution, not deleting tail gates or claiming all inactive delays are noise.

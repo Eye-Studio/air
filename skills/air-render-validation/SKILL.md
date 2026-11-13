@@ -13,6 +13,9 @@ Full-body trial: docs/aerial-full-body-cost-policy-2026-11-13.md.4groundstates
 safe/gains, but6inactive safety failures => overallREJECTED.12HDR/displaypairs
 pass.2880frames dispatch authenticated; policy counts include preflight.8tests
 replay archive; no ordinary FPS/default/native acceptance. No unchanged rerun.
+Optional AIR_ROCKET_COMPLETION_PHASES records host waits separately; oldfencedMs
+includes event-loop yield. Neither queue latency nor residual is GPU execution.
+Diagnostic marker is refused by cost evaluator. Phase capture not executed yet.
 
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same

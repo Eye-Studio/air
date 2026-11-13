@@ -20,6 +20,11 @@ function fixture() {
             {selection:{requested:role==='candidate',active,coverage:{fraction:active?1:.5,includedCells:active?64:32,totalCells:64}}}};
       })}))}))};
 }
+
+test('instrumented completion diagnostics cannot qualify as a cost trial',()=>{
+  const report=fixture();report.completionPhaseDiagnostic=true;
+  assert.throws(()=>evaluate(report),/diagnostic/);
+});
 const candidate=(r,name='view-ground')=>r.cohorts[1].states.find(s=>s.name===name).frames[8];
 test('ground-only full-body policy passes original cost gates without horizon-benefit substitution',()=>{
   const report=fixture(),before=structuredClone(report),r=evaluate(report);

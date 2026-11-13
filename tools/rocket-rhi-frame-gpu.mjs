@@ -9,6 +9,7 @@ import {PNG} from 'pngjs';
 import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {installFullBodyAerialCostPolicy} from './helpers/aerial-full-body-cost-policy.mjs';
+import {measureFrameCompletion} from './helpers/frame-completion-phases.mjs';
 import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
 import {profilePassLabels} from './helpers/profile-pass-labels.mjs';
 import {requireAtmosphereBudgetModule} from './helpers/atmosphere-budget-admission.mjs';
@@ -175,6 +176,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialReuseDiagnostic=process.env.AIR_ROCKET_AERIAL_REUSE_DIAGNOSTIC==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_FULL_BODY===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_FULL_BODY));
   const aerialFullBody=process.env.AIR_ROCKET_AERIAL_FULL_BODY==='1';
+  assert.ok(process.env.AIR_ROCKET_COMPLETION_PHASES===undefined||['0','1'].includes(process.env.AIR_ROCKET_COMPLETION_PHASES));
+  const completionPhases=process.env.AIR_ROCKET_COMPLETION_PHASES==='1';
+  assert.ok(!completionPhases||aerialFullBody,'Completion-phase diagnostic requires explicit full-body trial');
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -604,6 +608,11 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('aerial-full-body-policy.json',fullBodyCostPolicy.receipt());
       await save('source-tools__helpers__aerial-full-body-cost-policy.mjs',await readFile(new URL('./helpers/aerial-full-body-cost-policy.mjs',import.meta.url)));
     }
+    if(completionPhases){
+      await save('completion-phase-diagnostic.json',{enabled:true,diagnosticOnly:true,
+        scope:'Host-observed queue/event-loop intervals; not GPU execution or cost qualification'});
+      await save('source-tools__helpers__frame-completion-phases.mjs',await readFile(new URL('./helpers/frame-completion-phases.mjs',import.meta.url)));
+    }
     budgetQa?.install(host);
     requireAtmosphereBudgetModule(host.window,atmosphereBudget||profileCapture);
     solarQa?.install(host);
@@ -842,9 +851,17 @@ async function run(dawn,destination,sourceRoot,origin){
           throw cleanupErrors.length?new AggregateError([e,...cleanupErrors],'Frame failure and cleanup errors'):e;
         }
         finally{if(mappedAtmosphereOwner)mappedAtmosphereOwner.encode=mappedEncode;emitterReference?.endFrame();}
-        const submitMs=performance.now()-t;await mappedCompletion;await rhi.waitForGpu();await tick();
-        if(budgetQa)await budgetQa.afterSubmit();
-        if(record){cpu.push({submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
+        const submitMs=performance.now()-t;
+        let completion=null;
+        if(completionPhases){
+          completion=await measureFrameCompletion({start:t,submitMs,clock:()=>performance.now(),
+            waitMapped:()=>mappedCompletion,waitQueue:()=>rhi.waitForGpu(),yieldTurn:()=>tick(),
+            afterSubmit:()=>budgetQa?.afterSubmit()});
+        }else{
+          await mappedCompletion;await rhi.waitForGpu();await tick();
+          if(budgetQa)await budgetQa.afterSubmit();
+        }
+        if(record){cpu.push({...completion,submitMs,fencedMs:performance.now()-t});counters.push(Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,v-before[k]])));}
         if(primaryTailTimings)tailTimingSamples.push({frame:submittedFrames,...await tailHook.readTimings()});
         return {submittedAt,completedAt:performance.now()};
       };
@@ -1209,6 +1226,7 @@ async function run(dawn,destination,sourceRoot,origin){
             },
           });
           await save('aerial-rgb-cost.json',{...result,states,errors,diagnostics,
+            ...(completionPhases?{completionPhaseDiagnostic:true}:{}),
             ...(fullBodyCostPolicy?{fullBodyCostPolicy:fullBodyCostPolicy.receipt()}:{}),
             scope:'Whole-RHI frozen-frame ABBAAB; not browser RAF, cold startup or streaming performance'});
           // Readbacks happen after every timed cohort, never only in the first A/B roles.
