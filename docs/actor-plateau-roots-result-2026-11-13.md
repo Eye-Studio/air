@@ -23,3 +23,24 @@ on derived12305points does not imply useful branch usage on marched samples.
 Next bounded diagnostic records terminal progress/stalls and actual plateau
 admission per ray. It must preserve the field graph and caps and cannot turn
 iteration exhaustion into a valid miss. No runtime registration is permitted.
+
+## Actual progress diagnostic
+
+Second owned RTX process25848 exited0/13021.5703ms, empty error list and five
+buffers destroyed. Current root rows128B add committed terminal t/f, trace-call,
+iteration, equal-endpoint and actual plateau-admission counters. Six source/ABI/
+checker tests pass; removable instrumentation preserves original arithmetic.
+
+Both variants again exhaust all273 rays. Each performs279825 trace calls and
+279552 loop iterations. Plateau admits43564 calls across all273 rays. Candidate
+terminal t advances farther on every ray, behind on none. Equal-endpoint counts
+are ZERO for both variants: this is not a representational tNext==t stall, so a
+stagnation early-exit would not address these observations. For example record
+2196 advances from1438.44m(original) to9994.86m(candidate), but neither completes.
+This is progress along a ray, not a measured speedup or validated first root.
+
+Archive docs/evidence/actor-plateau-progress-20261113/capture.zip,59705bytes,
+SHA25696eeb0a3b7a247b200bb8de30ff125381fc1ae64fc2b21a6f0b5ba584684a16d.
+Do not repeat the branch/stall diagnostic unchanged or raise caps to rescue it.
+Next work must address the remaining conservative composed-field domains, with
+unchanged field meaning, and independently qualify completed roots/images/cost.

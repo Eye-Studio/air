@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual plateau GPU result: ../../docs/actor-plateau-gpu-controls-2026-11-13.md
+passes12305point contracts. Full273rays remain exhausted in both variants:
+../../docs/actor-plateau-roots-result-2026-11-13.md. Actual43564admissions improve
+terminal progress on every ray but do not complete them; ZERO equal endpoints.
+Do not infer speedup, promote candidate, add stagnation guard or raise caps.
+Next remaining conservative composed-field domains; preserve field meaning.
+
 OFF overlapping-window actor plateau bound prototype:
 ../../docs/actor-plateau-trace-2026-11-13.md,
 shaders/webgpu/actor-plateau-trace.mjs. Entire local rectangle weight1/mask0,

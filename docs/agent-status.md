@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Actual completed-ray test INCONCLUSIVE: all273 rays exhaust1024steps in BOTH
+variants. Progress diagnostic owner25848terminal0/13.02s:43564plateau admissions,
+all273candidate terminalTs farther, zero equal endpoints;279825trace calls each.
+NOT a numerical stagnant-t bug; do not add ineffective stall guard or raisecaps.
+Evidence actor-plateau-roots-result-2026-11-13.md, progressarchive59705B/SHA96eeb0a3.
+Roots module+6tests now128B; worker completed, no ownedGPU process running.
+Next remaining composed-field domains, not repeated branch controls. OFFcandidate.
+
 GPU SLOT AUTHORIZED: user said yes; ONLY local Rocket returned to menu, observed
 GROUND selection via CUA. No rootdist/server change or other tab actions.
 ACTUAL branch controls passed RTX3060Ti/owner25776terminal0/6375ms:12305points,
