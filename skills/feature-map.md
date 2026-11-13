@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+OFF solar paired/canonical warmup: docs/solar-history-pair-2026-11-13.md.
+Partialmoving means rejected, sourcefixed to display canonical duringwarmup.
+Actualv4pointpair ABBAAB72reuse receipts; exactstatic+4resetHDR. Frozen512x320
+cohort median12.845->10.093ms, NOT ordinary/movingFPS or startup acceptance.
+
 OFF frozen solar history fullRHI: docs/solar-history-full-rhi-2026-11-13.md.
 Actual Rocket finaloutput exact after12phases; packed singlebinding fits scene7
 plus history1 under device8. Frozen sampling only; no paired speedup/moving or

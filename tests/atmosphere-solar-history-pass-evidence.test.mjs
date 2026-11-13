@@ -4,8 +4,9 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 
-for(const packed of [false,true])test(`${packed?'packed':'historical unpacked'} atmosphere pass converges against canonical output`,()=>{
-  const directory=packed?'atmosphere-solar-history-pass-packed-20261113':'atmosphere-solar-history-pass-20261113';
+for(const mode of ['unpacked','packed','warmup'])test(`${mode} atmosphere pass converges against canonical output`,()=>{
+  const packed=mode!=='unpacked',current=mode==='warmup';
+  const directory=current?'atmosphere-solar-history-pass-warmup-20261113':packed?'atmosphere-solar-history-pass-packed-20261113':'atmosphere-solar-history-pass-20261113';
   const files=unzipSync(readFileSync(new URL('../docs/evidence/'+directory+'/gpu.zip',import.meta.url)));
   const report=JSON.parse(Buffer.from(files['report.json']));
   assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
@@ -23,9 +24,10 @@ for(const packed of [false,true])test(`${packed?'packed':'historical unpacked'} 
     }
     assert.equal(maximum,record.maxHalfSteps);
     if(record.step<11&&maximum>0)witnessedPartialDifference=true;
-    if(record.step>=11)assert.ok(maximum<=report.halfStepGate);
+    if(current||record.step>=11)assert.ok(maximum<=report.halfStepGate);
   }
-  assert.equal(witnessedPartialDifference,true,'partial estimate must not silently bypass history');
+  assert.equal(witnessedPartialDifference,!current,'canonical warmup must not display biased partial estimates');
+  if(current)assert.equal(report.warmup,'canonical');
   const lit=Buffer.from(files['12.bin']),sunless=Buffer.from(files['13.bin']);
   assert.notDeepEqual(lit.subarray(0,16),sunless.subarray(0,16),'Sun control affects actual output');
   const historical={
@@ -34,10 +36,15 @@ for(const packed of [false,true])test(`${packed?'packed':'historical unpacked'} 
     'tools/atmosphere-solar-history-pass-gpu.mjs':'6bbf28f620e18e30fec883c3306038bcf002df111bb430fbbb235896a28d3c26',
     'tools/helpers/atmosphere-solar-history-fixture.mjs':'46705a06bd707c770bc3994655dc59c575b14cc8440193618962c93ae97a9fa4',
   };
+  const historicalPacked={...historical,
+    'shaders/webgpu/atmosphere-solar-history.mjs':'14717ec4e07da7483ffd97401bb97a9855f0b8ec5b91914d39ce6d5ebec8303f',
+    'rhi/atmosphere-solar-history-pass.mjs':'10f66caae249abe595ef5da8d26d84f39127ac0ef92709f998d6a5b238c026ee',
+    'tools/atmosphere-solar-history-pass-gpu.mjs':'42d49f3ba86d2abc22483b5d3b8aac3e5e78a4264b8ec6336a57d9e23bc30b3a',
+  };
   for(const path of Object.keys(historical)) {
     const executed=files[path.replaceAll('/','__')];
-    if(packed)assert.equal(Buffer.from(executed).toString().replaceAll('\r\n','\n'),
+    if(current)assert.equal(Buffer.from(executed).toString().replaceAll('\r\n','\n'),
       readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
-    else assert.equal(createHash('sha256').update(executed).digest('hex'),historical[path]);
+    else assert.equal(createHash('sha256').update(executed).digest('hex'),(packed?historicalPacked:historical)[path]);
   }
 });

@@ -29,6 +29,9 @@ test('frozen full Rocket RHI converges with exact final image and eight-buffer l
     'rhi/solar-cycle-history.mjs','rhi/webgpu-frame-targets.js','rhi/webgpu-pro-pipelines.js','rhi/webgpu.js','shaders/webgpu/atmosphere-solar-history.mjs']) {
     const bytes=files['source-'+path.replaceAll('/','__')];
     assert.equal(createHash('sha256').update(bytes).digest('hex'),provenance.files.find(f=>f.relativePath===path).sha256,path);
-    assert.equal(Buffer.from(bytes).toString().replaceAll('\r\n','\n'),readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'),path);
+    if(path==='shaders/webgpu/atmosphere-solar-history.mjs') {
+      // Historical pre-canonical-warmup capture; moving quality was not accepted.
+      assert.equal(createHash('sha256').update(bytes).digest('hex'),'14717ec4e07da7483ffd97401bb97a9855f0b8ec5b91914d39ce6d5ebec8303f');
+    } else assert.equal(Buffer.from(bytes).toString().replaceAll('\r\n','\n'),readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'),path);
   }
 });

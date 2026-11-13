@@ -1,5 +1,9 @@
 # Frozen Solar History Through Full RHI
 
+Follow-up: `solar-history-pair-2026-11-13.md` records paired cost, rejected
+partial-cycle moving images, and the corrected canonical-warmup result. This
+earlier capture remains pinned historical evidence, not current warmup proof.
+
 ## Result And Scope
 
 Optional, default OFF. The authored stationary Rocket scene now executes the

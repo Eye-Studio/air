@@ -62,14 +62,14 @@ export async function run([dawn,out]) {
           assert.ok(a<0x7c00&&b<0x7c00,'finite nonnegative half output');
           maxHalfSteps=Math.max(maxHalfSteps,Math.abs(a-b));
         }
-        if(step>=11)assert.ok(maxHalfSteps<=1,'completed/reset/fallback matches reference within one half step');
+        assert.ok(maxHalfSteps<=1,'canonical warmup, completed reuse and reset match reference within one half step');
         records.push({step,...token,maxHalfSteps});await writeFile(join(out,step+'.bin'),raw);
       }
       assert.throws(()=>other.encode(device.createCommandEncoder(),{sceneBindGroup,atmosphereBindGroup,
         fingerprint:key,targetWidth:2,targetHeight:3}),/full-target mono/);
       assert.deepEqual(errors,[]);
       await writeFile(join(out,'report.json'),JSON.stringify({passed:true,records,errors,halfStepGate:1,
-        scope:'Actual atmosphere entry/compositor and owned transport pass; synthetic G-buffer/world. Not full-RHI or FPS acceptance'},null,2));
+        warmup:'canonical',scope:'Actual atmosphere entry/compositor and owned transport pass; synthetic G-buffer/world. Not full-RHI or FPS acceptance'},null,2));
       await writeFile(join(out,'canonical.wgsl'),canonical);
       await writeFile(join(out,'candidate.wgsl'),fixture.selector.selectStageModuleSource(withAtmosphereSolarHistory(fixture.source,fixture.selector,{packed:true}),'atmosphereMain'));
       await writeFile(join(out,'input.bin'),Buffer.from(fixture.inputs.buffer));

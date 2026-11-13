@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Solar reset quality: ../../docs/solar-history-pair-2026-11-13.md.
+Displaying partial deterministic means FAILED four moving resets (~5%max).
+Canonical warmup fixes tested resets exactly, capturing a phase within the
+same12query integral; no13thquery. Completedreuse only is cheaper. Actualv4RHI
+72measuredreuse receipts/static+resetHDRexact; no ordinarymoving performance.
+
 Frozen solar fullRHI: ../../docs/solar-history-full-rhi-2026-11-13.md.
 Actual Rocket output exact after12phases under QA-frozen tick. Ordinary tick and
 coverage ARE in the identity, so motion/sampling changes reset conservatively;

@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical solar-history warmup: ../../docs/solar-history-pair-2026-11-13.md.
+Partialphase means FAILED moving resets; now compute/display canonical12terms
+while harvesting one weighted term in that same loop (no13thSunquery). Only
+completehistory reuses scatter with currentextinction. Actualpointpair fullRHI
+static+4resetHDRexact,72measuredreuse tickets, frozen512x320 cost12.845->10.093ms.
+DefaultOFF; no ordinaryticks/moving acceleration or startup acceptance.
+
 OFF finite solar estimator: docs/atmosphere-solar-estimator-2026-11-13.md.
 All12density/extinction updates retained, selected preupdate state saved, ONE
 solar query afterloop; avoids12expensive divergent call positions.7synthetic

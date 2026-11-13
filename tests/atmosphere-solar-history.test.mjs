@@ -38,7 +38,12 @@ test('finite history variant retains canonical functions and actual entry compos
   const extinction=selector.functionRange(code,'integrateAtmosphereSolarExtinction').text;
   assert.doesNotMatch(extinction,/opticalDepthToSun|intersectGravityBody\(|traceBody/);
   assert.match(extinction,/transView = transView \* segmentTransmittance/);
-  assert.match(code,/if\(!result.accepted\)\{return integrateAtmosphereSegment\(rd,maxDist,false\);\}/);
+  assert.match(code,/return warmup.value;/);
+  const warmup=selector.functionRange(code,'integrateAtmosphereSolarWarmup').text;
+  assert.match(warmup,/scatter = scatter \+ contribution/);
+  assert.match(warmup,/selected=contribution\*12.0/);
+  assert.equal((warmup.match(/opticalDepthToSun\(/g)||[]).length,1);
+  assert.doesNotMatch(warmup,/integrateAtmosphereSolarStratum|intersectGravityBody\(|traceBody/);
   assert.match(code,/if\(checked.complete\)/);
   const entry=selector.functionRange(code,'atmosphereMain').text;
   assert.match(entry,/solarHistoryStore\(solarPixelIndex,SolarCycleState/);

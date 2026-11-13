@@ -141,6 +141,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Solar paired follow-up: ../../docs/solar-history-pair-2026-11-13.md.
+Partial-cycle moving controls FAILED; never promote their ~20%observed timing.
+Canonical warmup now harvests selected term within the same12query integral and
+displays fullvalue. Corrected actualv4RHI ABBAAB:72measuredreuse receipts, HDRexact
+static+4resetcontrols; median12.845->10.093ms at frozen512x320. Not ordinaryFPS,
+moving acceleration or startup acceptance. DefaultOFF; fulluniform key remains.
+
 Frozen solar fullRHI: ../../docs/solar-history-full-rhi-2026-11-13.md.
 Scene7+history2 failed device8; actual pass now packed singlebinding with disjoint
 halves and owner-authenticated high16 half index. Twelve phases then finalimage

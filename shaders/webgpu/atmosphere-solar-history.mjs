@@ -15,6 +15,19 @@ export function withAtmosphereSolarHistory(source,selector,{group=2,packed=false
   // This authenticates the full RGB/sunless core before deriving either helper.
   const estimated=createAtmosphereSolarEstimatorWGSL(source,selector);
   const core=selector.functionRange(source,'integrateAtmosphereSegment').text;
+  let warmup=once(core,'fn integrateAtmosphereSegment(rd: vec3f, maxDist: f32, traceBody: bool) -> AtmosphereTransport {',
+    'fn integrateAtmosphereSolarWarmup(rd: vec3f, maxDist: f32, phase: u32) -> SolarHistoryWarmup {');
+  const warmBodyStart=warmup.indexOf('  if (traceBody) {'),warmBodyEnd=warmup.indexOf('  let path =',warmBodyStart);
+  warmup=warmup.slice(0,warmBodyStart)+warmup.slice(warmBodyEnd);
+  warmup=once(warmup,'  let localUp = normalize(uCamPos() - uBodyCenter());\n','');
+  warmup=warmup.replaceAll('return AtmosphereTransport(vec3f(0.0), vec3f(1.0));',
+    'return SolarHistoryWarmup(AtmosphereTransport(vec3f(0.0),vec3f(1.0)),AtmosphereSolarEstimate(AtmosphereTransport(vec3f(0.0),vec3f(1.0)),phase<12u));');
+  warmup=once(warmup,'  var scatter = vec3f(0.0);','  var scatter = vec3f(0.0);\n  var selected = vec3f(0.0);');
+  warmup=once(warmup,'      scatter = scatter + transView * transSun * segmentScatter * solarIrradiance(u.sunDirIntensity.w);',
+    '      let contribution = transView * transSun * segmentScatter * solarIrradiance(u.sunDirIntensity.w);\n'
+    +'      scatter = scatter + contribution;\n      if(u32(i)==phase){selected=contribution*12.0;}');
+  warmup=once(warmup,'  return AtmosphereTransport(scatter, transView);',
+    '  return SolarHistoryWarmup(AtmosphereTransport(scatter,transView),AtmosphereSolarEstimate(AtmosphereTransport(selected,transView),phase<12u));');
   const solarStart=core.indexOf('    var odSun = -1.0;');
   const solarEnd=core.indexOf('    transView = transView * segmentTransmittance;');
   if(solarStart<0||solarEnd<=solarStart)throw Error('Solar extinction anchor drift');
@@ -55,6 +68,8 @@ fn solarHistoryLoad(index:u32)->SolarCycleState{return solarHistoryPrevious[inde
 fn solarHistoryStore(index:u32,state:SolarCycleState){solarHistoryNext[index]=state;}
 `;
   return rewritten+'\n'+createAtmosphereSolarCycleWGSL()+'\n'+extinction+'\n'+changed+resources+`
+struct SolarHistoryWarmup {value:AtmosphereTransport,estimate:AtmosphereSolarEstimate,}
+${warmup}
 @group(${group}) @binding(0) var<uniform> solarHistoryFrame:vec4u;
 fn integrateAtmosphereSolarHistory(rd:vec3f,maxDist:f32,index:u32)->AtmosphereTransport {
  if(index>=solarHistoryLength()) {
@@ -73,11 +88,12 @@ fn integrateAtmosphereSolarHistory(rd:vec3f,maxDist:f32,index:u32)->AtmosphereTr
    return integrateAtmosphereSegment(rd,maxDist,false);
  }
  let phase=solarHistoryFrame.x&65535u;
- let estimate=integrateAtmosphereSolarStratum(rd,maxDist,phase);
- let result=accumulateAtmosphereSolarStratum(previous,estimate,phase,solarHistoryFrame.y!=0u);
+ // Warmup displays the canonical integral and harvests its selected term.
+ // This avoids both biased partial images and an extra thirteenth solar query.
+ let warmup=integrateAtmosphereSolarWarmup(rd,maxDist,phase);
+ let result=accumulateAtmosphereSolarStratum(previous,warmup.estimate,phase,solarHistoryFrame.y!=0u);
  solarHistoryStore(index,result.state);
- if(!result.accepted){return integrateAtmosphereSegment(rd,maxDist,false);}
- return AtmosphereTransport(result.mean,estimate.value.transmission);
+ return warmup.value;
 }
 `;
 }
