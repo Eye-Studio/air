@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive tight finite-parent GPUconsumer32budget:0/273clear,8736queries,
+5.898ms batches. REJECT usefuladmission, keep exhaustionUNKNOWN; no blind
+budgetincrease. GPUcomponentaltitude vs CPUaffineVertical difference needs
+attribution. ../../docs/relief-tight-adaptive-2026-11-14.md.
+
 Split finitePARENT policy nowreusespointanglebranchunion withXthreshold.5;
 2188/2461contexts bounded,87520scalar channels enclosed.273unknown remain.
 No whole-ray/FPS/startup acceptance. ../../docs/relief-finite-parent-split-2026-11-14.md.

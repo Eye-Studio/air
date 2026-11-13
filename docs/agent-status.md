@@ -121,6 +121,11 @@ FinitePARENT alignment now5028 exit0/22.924s:2188bounded/273unknown,87520scalar
 channelsenclosed each5runs,missingcamera allUNKNOWN. Existing4modules/5passes,
 otherstageexecutablecodeunchanged (comments/whitespacediffer). .85msbatchNOTFPS;
 point10.097s/parent7.828sprepare stillOPEN. docs/relief-finite-parent-split-2026-11-14.md.
+Adaptive consumer32budget26780 exit0/19.054s:273rays/8736queries/8batches,
+0clear/273unknown,5.89824msGPUbatchsum. Explicitnegative result, no budget
+increase/unchangedrerun. docs/relief-tight-adaptive-2026-11-14.md replaystates.
+Next diagnose GPUcomponent-altitude vs CPUaffineVertical policy mismatch;
+notproven cause. Componentbounds != complete rays. Noactivation/deploy.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

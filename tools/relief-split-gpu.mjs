@@ -24,6 +24,10 @@ async function run(dawn,out){
   assert.ok(!tightSmoothstep||canonicalGraph,'Tight smoothstep requires full-mix mode');
   assert.ok(!portableAngles||canonicalGraph,'Portable angles require full-mix mode');
   const canonicalRayDiagnostic=process.env.AIR_RELIEF_CANONICAL_RAY_DIAGNOSTIC==='1';
+  const diagnosticQueryBudget=process.env.AIR_RELIEF_QUERY_BUDGET===undefined?8:Number(process.env.AIR_RELIEF_QUERY_BUDGET);
+  assert.ok(Number.isSafeInteger(diagnosticQueryBudget)&&diagnosticQueryBudget>=1&&diagnosticQueryBudget<=128,'Bounded diagnostic query budget required');
+  assert.ok(process.env.AIR_RELIEF_QUERY_BUDGET===undefined||(canonicalRayDiagnostic&&tightSmoothstep&&finiteParentLongitude),
+    'Explicit diagnostic budget requires tight finite-parent candidate');
   assert.ok(!canonicalRayDiagnostic||(canonicalGraph&&process.env.AIR_RELIEF_WAVEFRONT==='1'),'Canonical ray diagnostic requires explicit canonical wavefront');
   if(canonicalGraph&&process.env.AIR_RELIEF_WAVEFRONT==='1')assert.ok(canonicalRayDiagnostic,'Canonical adaptive integration is not yet qualified');
   await mkdir(out);const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'}),sha=b=>createHash('sha256').update(b).digest('hex');
@@ -35,7 +39,7 @@ async function run(dawn,out){
   if(portableAngles)report.portableAngles=true;
   if(tightSmoothstep)report.tightSmoothstep=true;
   if(finiteParentLongitude)report.finiteParentLongitude=true;
-  if(canonicalRayDiagnostic)report.canonicalRayDiagnostic={maxQueries:8,maxDepth:32,minSpan:0.25,scope:'273 sampled actual Sun rays, not full frame or continuous-proof acceptance'};
+  if(canonicalRayDiagnostic)report.canonicalRayDiagnostic={maxQueries:diagnosticQueryBudget,maxDepth:32,minSpan:0.25,scope:'273 sampled actual Sun rays, not full frame or continuous-proof acceptance'};
   for(const[k,v]of Object.entries(sources))await save(k+'.wgsl',v);await save('input.bin',fixture.input);
   const snapshots={};for(const path of ['shaders/webgpu/relief-query-stages.mjs','tools/relief-split-source.mjs','tools/relief-split-check.mjs','tools/relief-split-gpu.mjs'])snapshots[path]=(await readFile(new URL('../'+path,import.meta.url))).toString();await save('sources.json',snapshots);
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);
@@ -129,7 +133,7 @@ async function run(dawn,out){
         const raw=parent('query-samples-sun-0-horizon.bin'),rays=[];
         for(let at=0;at<raw.length;at+=128)if(raw.readUInt32LE(at+124)===0x41515259)
           rays.push({origin:[0,4,8].map(k=>raw.readFloatLE(at+k)),direction:[16,20,24].map(k=>raw.readFloatLE(at+k)),lo:raw.readFloatLE(at+32),hi:raw.readFloatLE(at+36)});
-        assert.equal(rays.length,273);const maxQueries=canonicalRayDiagnostic?8:128,scheduler=createReliefWavefront(rays,{epoch:1,maxQueries}),batches=[];
+        assert.equal(rays.length,273);const maxQueries=canonicalRayDiagnostic?diagnosticQueryBudget:128,scheduler=createReliefWavefront(rays,{epoch:1,maxQueries}),batches=[];
         for(let n=0;;n++){
           const batch=scheduler.take(fixture.rows.length);if(!batch.length)break;
           const input=packReliefWavefront(batch,rays,fixture.bases),byteSize=input.length;
