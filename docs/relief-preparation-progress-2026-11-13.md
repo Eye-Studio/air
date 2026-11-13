@@ -20,3 +20,16 @@ checkouts. Explicit cancellation is tested on an optional active-bank leaf so
 the test does not accidentally inspect the fallback bank after lease release.
 Browser visual acceptance and publication remain unverified. Native UI parity
 is not established by these browser-only changes. No FPS improvement is claimed.
+
+Follow-up validation: 28 additional compiler-admission/status/lease tests pass.
+Cursor job relief-progress-docs-20261113-6eef41f2 completed in 53.31 seconds,
+changing only the allowed manual. The coordinator integrated a shorter version.
+
+Selected checkout build preparation installed 181 locked npm packages with
+scripts disabled. Existing local physics JS/WASM artifacts were copied only to
+the selected checkout; tracked physics sources match the release baseline, but
+this is not a reproducible fresh WASM build. Docker builds WASM from source.
+The next build gate reports missing terrain tiles-60s/manifest.json. Do not
+weaken asset validation or claim packaging success. A mistakenly root-targeted
+build was stopped during preflight; root dist/build-info.json retains its
+2026-11-11 timestamp. The selected build also stopped before dist replacement.
