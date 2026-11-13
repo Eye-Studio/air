@@ -6,7 +6,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 Explicit scaled-primary metric depth:
 Static primary consumer: `ray-pro-gbuffer.js` masks UVs to zero for flags128,
 because the three-target producer never writes hit3. Preserve existing bit64
-radiance/motion decode and low classification bits. Regression:
+radiance/motion decode and low classification bits. Match exact128, not arbitrary
+mixed flags. Full loader test uses poisoned stale UV; native Naga validates the
+actual consumer with its texture bindings. This is not GPU execution. Regression:
 `node --test tests/static-primary-consumer.test.mjs tests/ray-primary-gbuffer.test.mjs`.
 This closes a material-consumer hazard, not scene routing or FPS acceptance.
 ../../docs/planet-overview-raster-2026-11-13.md. Default WGSL/raw outputs unchanged;

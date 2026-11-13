@@ -14,7 +14,10 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 Static-primary consumer now clears stale hit3 UV for flags128 in shared
 ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,
-pro-pass assembly passes (not GPU compilation). No game routing/FPS claim.
+pro-pass assembly passes (not GPU compilation). Follow-up independent review
+confirmed UV hazard; exact128 admission now matches CPU contract. Full loader
+material/depth/poisoned-UV test and actual native Naga compilation pass (9 focused
+tests, zero skipped). GPU execution remains outstanding. No game routing/FPS claim.
 
 OFF far overview: planet-overview-query-2026-11-13.md. Codex specialist built
 engine/world/planet-overview-mesh.mjs using existing mapping/sampler; coordinator
