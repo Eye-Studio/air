@@ -30,6 +30,9 @@ Changed-angle/tightSmoothstep CPUcandidate now125/175positive; strictcanonical
 still0. Reuse smoothstep-polynomial-envelope for declared clamped-input graph,
 never clip output overshoot.32subdivision0rejected. Independent review scoped
 model only. ../../docs/solar-tight-polynomial-2026-11-14.md; nextGPUsourcecomparison.
+Changed-angleGPUroot comparison now350rawrecords bitexact,125positive rowsMISS
+and25hitcontrols retained. No image/sourcecoverage/FPSproof. Reuse candidate
+transformers, never sphericalgrid as source proof. ../../docs/solar-finite-roots-2026-11-14.md.
 
 Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.

@@ -99,6 +99,10 @@ monotonepolynomial+gamma16*5/FTZ reserve gives125positive/175bounded,25hitcontro
 allnonpositive. Popperreview no scopedunderbound, NOTarbitrarybuiltin proof.
 docs/solar-tight-polynomial-2026-11-14.md +CPUarchive/replay. Defaultsunchanged.
 Next actual changed-angleGPUfield/rootcomparison, not canonical claim orFPS.
+Changed-angleGPUrootcomparison29616 exit0/8.633s:350records byteexactbaseline,
+all125candidatepositive rowsMISS/25hitcontrols preserved,noerrors. Archive+
+source reconstruction tests: docs/solar-finite-roots-2026-11-14.md. Notimage/
+continuousfieldcoverage/FPS. Next fullRHI candidate-source imagecomparison.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

@@ -11,17 +11,23 @@ import {createReliefGeographicBoxProducer} from '../engine/world/relief-geograph
 import {buildAdaptiveSolarReliefBoxes} from '../engine/world/adaptive-solar-relief-boxes.mjs';
 import {buildSolarBoxUpperGrid,solarProjectionAxes} from '../engine/world/solar-box-upper-grid.mjs';
 import {packSolarUpperGrid} from '../engine/world/solar-upper-grid-packet.mjs';
+import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
+import {buildParentZeroLongitudeSource} from '../shaders/webgpu/parent-zero-longitude-source.mjs';
 const [dawn,out]=process.argv.slice(2);await mkdir(out);
 const witness=process.env.AIR_SOLAR_ROOT_WITNESS==='1',stride=witness?64:32;
 if(process.env.AIR_SOLAR_ROOT_WITNESS&&!witness)throw Error('AIR_SOLAR_ROOT_WITNESS must be 1');
 const exactFrame=process.env.AIR_SOLAR_EXACT_FRAME==='1';
 if(process.env.AIR_SOLAR_EXACT_FRAME&&(!exactFrame||!witness))throw Error('Exact frame requires explicit root witness');
+const finiteAngles=process.env.AIR_SOLAR_FINITE_ANGLES==='1';
+if(process.env.AIR_SOLAR_FINITE_ANGLES&&(!finiteAngles||!exactFrame))throw Error('Finite-angle candidate requires exact-frame witness');
 const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v,null,2));
 const unzip=async path=>unzipSync(await readFile(new URL('../docs/evidence/'+path,import.meta.url)));
 const upper=await unzip('solar-upper-real-query-20261113/gpu.zip');
 const original=await unzip('solar-ablation-observed-20261113/gpu.zip');
 const observed=await unzip('solar-history-observed-view-20261113/gpu.zip');
-const source=Buffer.from(original['ablation-canonical.wgsl']).toString();
+let source=Buffer.from(original['ablation-canonical.wgsl']).toString();
+const candidateModel=finiteAngles?JSON.parse(Buffer.from((await unzip('solar-finite-angle-tight-20261114/cpu.zip'))['result.json']))['finite-angle-tight-polynomial']:null;
+const baseline=finiteAngles?await unzip('solar-exact-frame-20261113/gpu.zip'):null;
 const uniforms=Uint32Array.from(JSON.parse(Buffer.from(observed['observed-view-repacked.json'])).repacked.words);
 let frameMetadata=null;
 if(exactFrame){
@@ -47,7 +53,9 @@ for(let i=0;i<25;i++){
   const p=[0,1,2].map(k=>baseCases.readFloatLE(i*16+k*4)),delta=p.map((v,k)=>v-f[56+k]),n=Math.hypot(...delta);
   for(let k=0;k<3;k++)cases.writeFloatLE(p[k]-100*delta[k]/n,(baseCount+i)*16+k*4);
 }
-const h=await loadRayTransport('direct'),code=buildSolarUpperCanonicalProbe(source,h.window.EngineWgslModuleSelector,{count,witness});
+const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
+if(finiteAngles)source=buildParentZeroLongitudeSource(buildPointZeroAngleSource(source,selector.functionRange),selector);
+const code=buildSolarUpperCanonicalProbe(source,selector,{count,witness});
 const queries=Buffer.alloc((count+1)*stride,0xde);for(let i=0;i<count;i++)cases.copy(queries,i*stride,i*16,i*16+16);
 const previous=witness&&!exactFrame?await unzip('solar-upper-canonical-controls-20261113/gpu.zip'):null;
 await save('probe.wgsl',code);await save('uniforms.bin',Buffer.from(uniforms.buffer));await save('queries-input.bin',queries);
@@ -84,6 +92,7 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
         const clear=raw.readUInt32LE(offset+16),hit=raw.readFloatLE(offset+20);
         assert.equal(raw.readUInt32LE(offset+24),i);assert.equal(raw.readUInt32LE(offset+28),0x534f4c52);
         if(clear>1||!Number.isFinite(hit)||name==='enabled'&&clear===1&&hit>0)failures.push(i);
+        if(finiteAngles&&name==='enabled'&&candidateModel.rows[i].positive&&hit>=0)failures.push('positive-model-hit/'+i);
         const row={index:i,clear,hit};
         if(witness){
           if(previous)assert.deepEqual(raw.subarray(offset,offset+32),Buffer.from(previous[name+'-output.bin']).subarray(i*32,i*32+32));
@@ -99,7 +108,12 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const error=await device.popErrorScope();if(error)errors.push(error.message);
     const controlsPassed=scenarios[0].rows.slice(baseCount).every(r=>r.hit>0&&r.clear===0)
       &&scenarios[1].rows.every(r=>r.hit<0);
-    await save('result.json',{scenarios,baseCount,controlsPassed,witness,stride,exactFrame,errors,terrain:'explicit empty atlas',sourceCoverageCertified:false,gpuCertified:false,
+    const candidateComparison=finiteAngles?{
+      positiveModelRows:candidateModel.positive,
+      hitClassificationChanges:scenarios[0].rows.filter(r=>(r.hit>=0)!==(Buffer.from(baseline['enabled-output.bin']).readFloatLE(r.index*64+20)>=0)).length,
+      rawRootChanges:scenarios[0].rows.filter(r=>r.hit!==Buffer.from(baseline['enabled-output.bin']).readFloatLE(r.index*64+20)).length,
+      scope:'Changed-angle sampled roots only; spherical grid is not a source enclosure and no image/FPS equivalence is proven'}:null;
+    await save('result.json',{scenarios,baseCount,controlsPassed,witness,stride,exactFrame,finiteAngles,candidateComparison,errors,terrain:'explicit empty atlas',sourceCoverageCertified:false,gpuCertified:false,
       scope:'Recorded-v4 body queries at 150 prescribed positions plus25inside controls, enabled/disabled field. No continuous world/GBuffer/full-frame or platform acceptance.'});
     assert.deepEqual(errors,[]);for(const s of scenarios)assert.deepEqual(s.failures,[]);
     assert.ok(controlsPassed,'Positive actual-terrain and disabled-field reference controls');assert.ok(scenarios[0].rows.some(r=>r.clear===1));
