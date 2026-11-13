@@ -5,6 +5,11 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Cost docs followup aerial-volume-cost-manual-20261113-13a08efc COMPLETED62.19s,
+oneallowedparagraph/0violations/6tests; coordinator reviewed/integrated.
+../../docs/aerial-volume-cost-result-2026-11-13.md records actual rejected cost,
+not shipped acceleration. This remains one bounded batch per completed milestone.
+
 Fresh bounded air_docs batch aerial-volume-manual-review-20261113-43d73e3a
 COMPLETED70.049s/exit0/oneallowedfile/0violations; source review+6manualtests.
 Coordinator integrated scope clarifications and simplified Russian terminology.

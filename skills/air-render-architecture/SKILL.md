@@ -19,6 +19,9 @@ Full-RHI follow-up ../../docs/aerial-volume-rhi-result-2026-11-13.md:12HDRpairs/
 12newHDR/displayPASS, wholecost REJECTED/viewhorizon+55%; no ordinary admission.
 Next exact current-frame finite-primary demand must include complete corner/
 upperdepth footprints; no leader-only sky culling or threshold sweep.
+F64host reference tools/helpers/aerial-volume-demand-reference.mjs has4CPUtests
+including full512x320/odd views. It does not establish GPU/F32 mapping equivalence
+or implement culling. Future skipped nodes must be invalidated each frame.
 Dawn caught orphaned entry
 attributes Naga accepted; replace authenticated attributes with function.
 Endpoint-relative canonical quadrature is not a cumulative cache. Specify terrain

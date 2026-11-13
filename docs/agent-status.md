@@ -12,8 +12,9 @@ Volume cost REJECTED: aerial-volume-cost-result-2026-11-13.md. Owner7296terminal
 478.409s,12newHDR/displayPASS; comparable states but whole/mixed costFAIL.
 Sun0ground336->42ms, viewhorizon11->17ms. Producer7.14ms vsoriginalatmos1.64ms
 in viewhorizon; no summedpassmedians/reuse-rate inference. AllGPUterminal.
-Next: exact finite-primary endpoint demand/complete spatial+depth footprint,
-NOT shape/depth/coverage tuning or unchanged retry. Not implemented yet.
+Next: exact endpoint demand. F64reference tools/helpers/aerial-volume-demand-reference.mjs
+has4CPUtests/complete footprint controls; GPU/F32bounds/culling NOT implemented.
+NOT shape/depth/coverage tuning or unchanged retry.
 Prior HDRowner23712terminal0/343.758s,12PASS: aerial-volume-rhi-result-2026-11-13.md.
 
 Horizontal1592bcb17 REJECTED: aerial-horizontal-result-2026-11-13.md.
@@ -27,6 +28,8 @@ Attribute/constantNaN failures retained; allGPUterminal. Prior whole
 texture transport alsoREJECTED (relief-texture-2026-11-06.md); no blindretry.
 Cursorair_docs aerial-volume-manual-review-20261113-43d73e3a COMPLETED70.049s,
 oneallowedmanualfile/0violations/6tests; reviewed/integrated. No paidretry.
+Cost followup air_docs aerial-volume-cost-manual-20261113-13a08efc COMPLETED62.19s,
+oneparagraph/0violations/6tests; integrated. Archive extraction replay agrees.
 
 Eligibilityowner4092terminal0/317.914s: aerial-eligibility-result-2026-11-13.md.
 Actual8060/40960horizonquadsvalid;12087depthfail ALL exceedrelative1%,0cap-only.

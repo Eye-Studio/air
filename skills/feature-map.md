@@ -1451,4 +1451,7 @@ OFF source `shaders/webgpu/aerial-volume.mjs`, owner `rhi/webgpu-aerial-volume.m
 `docs/aerial-volume-rhi-result-2026-11-13.md`,12HDRPASS. Cost/display:
 `docs/aerial-volume-cost-result-2026-11-13.md`,12newHDR/displayPASS but costREJECTED,
 viewhorizon+55%. No ordinary import/admission/FPS; exact endpoint demand next.
+Demand reference: `tools/helpers/aerial-volume-demand-reference.mjs`,4CPUtests
+cover complete spatial corners/upperdepth bracket, including qualification-size
+views. F64host only; no GPU/F32 bound/culling or speed qualification.
 

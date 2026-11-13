@@ -48,6 +48,13 @@ fresh directory; `node tools/verify-aerial-volume-cost.mjs
 <extracted>/aerial-volume-cost-hdr-20261113` must exit1 with the rejection above.
 All GPU/compiler owners terminal; no rerun unchanged.
 
+Fresh archive extraction independently replays the same valid rejection/HDR/
+display results. Cursor docs job aerial-volume-cost-manual-20261113-13a08efc
+completed62.19s/exit0, one allowed manual paragraph/no violations,6manual tests
+PASS. Coordinator reviewed and simplified wording while retaining rejection,
+scope and canonical fallback. This update is tracked research documentation,
+not a new production release or recovery claim for every Cursor role.
+
 ## Next distinct work boundary
 
 The producer currently evaluates every depth node in its camera frustum, even
@@ -59,3 +66,13 @@ surfaces cannot disappear just because a leader pixel is sky. Clear unused
 markers, preserve exact eye/frame/G-buffer provenance and canonical fallback.
 Max-depth bounds require a proved full footprint, not center-only heuristics.
 This is a new work-elimination hypothesis, NOT implemented or accepted yet.
+
+Preparation only: `tools/helpers/aerial-volume-demand-reference.mjs` now models
+the exact F64 host mapping and accumulates per-column maximum REQUIRED slice,
+including all four spatial corners and the upper depth bracket. No-demand=-1;
+positive finite endpoints within the admitted distance domain produce a prefix.
+Caller owns scene/ring/medium eligibility; do not infer it from this depth array.
+`tests/aerial-volume-demand-reference.test.mjs`:4PASS,1188small layout/input
+combinations plus complete512x320/513x321/575x319 pixel grids and sky-leader
+control. Independent corner enumeration checks coverage. This is NOT GPU/F32
+equivalence, a shader implementation, a visibility proof or a speed result.
