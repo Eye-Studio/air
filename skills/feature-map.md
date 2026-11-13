@@ -1446,5 +1446,7 @@ forced empty waves, no full-RHI/image/platform acceptance or pending-as-clear.
 Aerial camera-volume prerequisite (OFF): `engine/render/aerial-volume-layout.mjs`,
 `tests/aerial-volume-layout.test.mjs`, `docs/aerial-volume-contract-2026-11-13.md`.
 Explicit edge/depth nodes, paired spectral texels, f32-normal/resource guards.
-6CPUtests/review fixes; no active import, WGSL, GPU or performance claim.
+OFF source `shaders/webgpu/aerial-volume.mjs`, owner `rhi/webgpu-aerial-volume.mjs`;
+15tests/16Naga,2RTXpipelines/32syntheticlookup controlsPASS. No active import,
+realproducer/fullscene/HDR/cost/FPS acceptance. See same contract for raw evidence.
 

@@ -12,7 +12,10 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 # Air Render Architecture
 
 OFF camera-volume prerequisite: ../../docs/aerial-volume-contract-2026-11-13.md.
-Host-only layout/depth/resource ABI,6CPUtests; no shader/RHI/FPS acceptance.
+Source/3Downer OFF;15tests/16Naga +actual2RTXpipelines/32syntheticlookupPASS.
+Metric depth weights, pairedRGB, sampledSunmask mismatch fallback (NOT bound).
+No realproducer/fullscene/image/cost qualification. Dawn caught orphaned entry
+attributes Naga accepted; replace authenticated attributes with function.
 Endpoint-relative canonical quadrature is not a cumulative cache. Specify terrain
 shadow-boundary and surface-endpoint reconstruction before interpolation; retain
 RGB S/T and canonical fallback. Horizontal footprint trial rejected; no retry.

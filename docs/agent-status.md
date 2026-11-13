@@ -11,9 +11,10 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 Horizontal1592bcb17 REJECTED: aerial-horizontal-result-2026-11-13.md.
 Owner17732terminal0/504.237s,12HDR/displayPASS. Sun0horizon204->159ms, but whole
 cost/mixedgain gatesFAIL. No liveGPU/no unchangedretry/shape orcoverage tuning.
-Next distinct boundary: RGBcamera-frustum volume, host contract only:
-aerial-volume-contract-2026-11-13.md.6CPUtestsPASS/reviewfixes; no runtime/shader
-integration or speed claim. Prior whole
+Next distinct boundary: RGBcamera-frustum volume OFFsource/owner:
+aerial-volume-contract-2026-11-13.md.15tests/16NagaPASS; actualRTX2pipelines
+compile13.38/15.47s,32syntheticlookupcontrolsPASS. No fullscene/image/cost gate.
+Attribute/constantNaN failures retained; allGPUterminal. Prior whole
 texture transport alsoREJECTED (relief-texture-2026-11-06.md); no blindretry.
 
 Eligibilityowner4092terminal0/317.914s: aerial-eligibility-result-2026-11-13.md.
