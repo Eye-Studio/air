@@ -59,6 +59,11 @@ Coordinateaudit found0.10..0.11m mismatch between originalF64localcenter and
 actualGPUroundedbodycenter. Tightness tool accepts exactGPUlocalgeometry/Sun;
 realv4 CPUrebuild+150radii+450m25/25clear tested. Historicalarchive unchanged,
 notretroactivelyqualified. tests/solar-upper-gpu-frame.test.mjs.
+ExactframeGPU nowrun6064 exit0/5.185s: rebuilt8MiBgrid,100clear,
+150completedexits/25hits,zeroerrors;350rawrecords retained/replayed.
+Popperreview: next WHOLE biased-ray shell-segment geographiccontainment,
+notreceivercontainment; outside-domainmountaincounterexample forbidsRHI skip.
+docs/solar-root-witness-2026-11-13.md exact-framefollowup.7relatedtestsPASS.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

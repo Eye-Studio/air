@@ -40,3 +40,25 @@ all150 receiver radii plus25/25 admissions at450m. Historical default
 evidence remains reproducible unchanged. This is CPU-frame alignment only;
 the old numeric GPU archive is not retroactively qualified. Rounded terrain
 evaluation, complete ray-domain coverage and full-frame cost remain open.
+
+## Exact-frame GPU follow-up
+
+Owned D3D12 child6064 completed exit0 in5.185s after rebuilding the adaptive
+grid from the actual rounded local body center and recorded GPU-normalized Sun.
+Again150 completed shell exits and25 near hits,100 clear/zero false-clear
+sampled comparisons, disabled field175 misses, both tail sentinels intact,
+no GPU errors. Every recorded Sun matches the grid input exactly. Retained
+evidence/solar-exact-frame-20261113/gpu.zip includes actual new8MiB cell packet,
+160B frame, geometry, source, uniforms, raw350 records and terminal owner.
+This supersedes the old frame for this sampled GPU comparison only.
+
+Independent Popper review identifies the next sufficient coverage gate:
+enclose the entire biased canonical ray segment through its outer-shell tExit,
+not just its receiver. The canonical virtual vector is
+normalize(camera-bodyCenter)*(R+cameraHeight)+ro+rd*t-camera.
+All geographic directions over that segment must remain inside the producer
+rectangle; angular exit/uncertainty must force canonical fallback. A receiver
+inside the rectangle can otherwise miss a mountain just beyond its boundary.
+Rounded arithmetic/source enclosures and explicit terrain remain separate gates.
+The current numeric grid does not implement this whole-segment gate, so no
+application activation or full-scene speed claim is justified by this result.

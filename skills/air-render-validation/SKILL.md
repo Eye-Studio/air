@@ -12,6 +12,9 @@ docs/solar-root-witness-2026-11-13.md records150exits/25hits/zeroexhaustion,
 Cross-archive frame audit found0.10..0.11m F64/GPUbodycenter mismatch; rebuild
 bounds in exact rounded GPU local coordinates, not merely rounded renderOrigin.
 tests/solar-upper-gpu-frame.test.mjs retains this negative provenance witness.
+ExactframeGPU followup6064 preserves100clear/150completedexits/25hits. Next
+prove whole biased-ray segment stays in prepared geographic domain through
+canonical shell tExit; receiver containment alone misses out-of-domain mountains.
 
 Conservative shadow interval experiment remains tools-only:6CPUtests but only
 4/128regional admissions and328msCPUbuild, not a performance solution. A green
