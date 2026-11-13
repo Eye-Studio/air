@@ -12,6 +12,12 @@ Serialize all GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Latest Verified State
 
+Optional covered Sun-map lookup added in static-sun-shadow.mjs. Explicit known/
+visibility output, missing tap/domain/invalid data UNKNOWN; caller must certify
+whole upstream caster domain and generations. Old surface WGSL unchanged. Two
+CPU tests only; no Naga/GPU while Chrome Rocket live. Not wired to atmosphere.
+docs/covered-sun-shadow-query-2026-11-13.md records next fixture/integration gate.
+
 New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
 four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests
 pass including Naga and hash/raw replay/outside-viewport sentinels. Evidence:

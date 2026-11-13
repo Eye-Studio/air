@@ -45,6 +45,40 @@ fn staticSunShadowVisibility(shadowMap:texture_depth_2d,localToShadow:mat4x4f,
 }
 `; }
 
+/** Optional query contract for ray consumers. x=0 means UNKNOWN, not clear.
+ * Caller must separately certify that the map contains every relevant caster
+ * along the Sun ray, and matches the current geometry/Sun generation. */
+export function createCoveredStaticSunShadowLookupWGSL(){return createStaticSunShadowLookupWGSL()+`
+fn coveredStaticSunShadowVisibility(shadowMap:texture_depth_2d,localToShadow:mat4x4f,
+ localPosition:vec3f,biasMeters:f32,completeCasterDomain:bool)->vec2f{
+ let unknown=vec2f(0.0,1.0);
+ if(!completeCasterDomain){return unknown;}
+ let clip=localToShadow*vec4f(localPosition,1.0);
+ if(any((bitcast<vec4u>(clip)&vec4u(0x7f800000u))==vec4u(0x7f800000u))
+   ||!(clip.w>0.0)||!(clip.z>=0.0)||clip.z>clip.w){return unknown;}
+ if((bitcast<u32>(biasMeters)&0x7f800000u)==0x7f800000u||biasMeters<0.0){return unknown;}
+ let size=textureDimensions(shadowMap);
+ if(any(size<vec2u(2u))){return unknown;}
+ let q=clip.xyz/clip.w;
+ if(!all(abs(q.xy)<=vec2f(1.0))){return unknown;}
+ let uv=q.xy*vec2f(0.5,-0.5)+vec2f(0.5);
+ let base=vec2i(floor(uv*vec2f(size)-vec2f(0.5)));
+ // No border-tap substitution: every tap must be represented by the map.
+ if(any(base<vec2i(0))||any(base+vec2i(1)>=vec2i(size))){return unknown;}
+ let scale=length(vec3f(localToShadow[0].z,localToShadow[1].z,localToShadow[2].z));
+ let biasDepth=biasMeters*scale;
+ if(!(scale>0.0)||(bitcast<u32>(scale)&0x7f800000u)==0x7f800000u
+   ||(bitcast<u32>(biasDepth)&0x7f800000u)==0x7f800000u){return unknown;}
+ for(var y=0i;y<2i;y++){for(var x=0i;x<2i;x++){
+   let depth=textureLoad(shadowMap,base+vec2i(x,y),0);
+   if(!(depth>=0.0&&depth<=1.0)){return unknown;}
+ }}
+ let value=staticSunShadowVisibility(shadowMap,localToShadow,localPosition,biasMeters);
+ if(!(value>=0.0&&value<=1.0)){return unknown;}
+ return vec2f(1.0,value);
+}
+`;}
+
 export function staticSunShadowReceiverEntries(visibility){
  if(![2,4,6].includes(visibility))throw RangeError('Shadow receiver visibility');
  return[{binding:0,visibility,buffer:{type:'uniform',minBindingSize:144}},
