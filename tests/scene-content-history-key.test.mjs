@@ -40,7 +40,7 @@ test('RHI constructs the subkey rather than accepting caller substitution',()=>{
  const sceneBuffers={},created=[],packed={pack(){}};
  const window={EngineAtmosphereSolarHistory:{createSceneContentFingerprint(owner,options){assert.equal(owner,sceneBuffers);created.push(options);return packed;}}};
  const targets={state:{generation:3,targetWidth:8,targetHeight:6}};
- const api=new Function('window','sceneBuffers','targets',`const disposed=false,proPipelines={createAtmosphereSolarHistoryPass:o=>o};return {${method}};`)(window,sceneBuffers,targets);
+ const api=new Function('window','sceneBuffers','targets',`const disposed=false,proPipelines={createAtmosphereSolarHistoryPass:o=>o};let solarSubmission=null;const managedSolarOwners=new Set();return {${method}};`)(window,sceneBuffers,targets);
  assert.equal(api.createAtmosphereSolarHistoryPass().sceneContent,null);assert.equal(created.length,0);
  const options=api.createAtmosphereSolarHistoryPass({trackSceneContent:true,sceneContentMaxBytes:4096,width:8});
  assert.equal(options.sceneContent,packed);assert.equal(options.width,8);assert.equal(created.length,1);assert.equal(created[0].maxBytes,4096);
@@ -48,11 +48,13 @@ test('RHI constructs the subkey rather than accepting caller substitution',()=>{
  targets.state.generation++;assert.equal(created[0].getTargetIdentity().generation,4);
  assert.throws(()=>api.createAtmosphereSolarHistoryPass({sceneContent:packed}),/RHI-owned/);
  assert.throws(()=>api.createAtmosphereSolarHistoryPass({trackSceneContent:1}),/RHI-owned/);
+ assert.throws(()=>api.createAtmosphereSolarHistoryPass({manageSubmission:true}),/requires tracked/);
+ assert.throws(()=>api.createAtmosphereSolarHistoryPass({manageSubmission:1}),/requires tracked/);
 });
 test('tracked draw refuses known external primary and GPU producers',()=>{
  const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
  const start=source.indexOf('        if(atmosphereSolarHistory?.owner?.tracksSceneContent');
- const end=source.indexOf('        if (primarySurfaces.length',start);assert.ok(start>0&&end>start);
+ const end=source.indexOf('        if(atmosphereSolarHistory&&managedSolarOwners',start);assert.ok(start>0&&end>start);
  const guard=new Function('atmosphereSolarHistory','primarySurfaces','primarySurfaceEncoder','frame','refitPass','refitEnabled',source.slice(start,end));
  const owner={owner:{tracksSceneContent:true}};assert.doesNotThrow(()=>guard(owner,[],null,{},null,false));
  for(const [draws,encoder,frame,refit,enabled]of [[[{}],null,{},null,false],[[],()=>{}, {},null,false],

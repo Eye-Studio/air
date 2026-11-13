@@ -187,6 +187,12 @@ docs/empty-character-upload-2026-11-13.md.
 
 ## Current Content-Identity Follow-Up
 
+Managed submission implemented explicit opt-in, default OFF:
+docs/solar-managed-submission-2026-11-14.md. RHI owns validation/submit/abort and
+fenced history disposal; canonical fallback while waiting/failed.32focused tests,
+actual28frame controller GPU pass, independent review. Full-RHI managed run,
+positive canonical primary certificate/texture closure and real FPS remain OPEN.
+
 91a031ebb reduces optional scene-content comparison CPU overhead; see
 docs/scene-content-cost-2026-11-14.md. No-op queue 100k BVH median69.70->2.33ms,
 not browser/FPS evidence. Actual private helper now has exhaustive small-buffer

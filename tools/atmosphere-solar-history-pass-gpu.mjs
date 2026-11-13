@@ -8,10 +8,13 @@ import {withAtmosphereSolarHistory} from '../shaders/webgpu/atmosphere-solar-his
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import vm from 'node:vm';
 import {createSceneContentFingerprint,packSolarHistoryFingerprint} from '../rhi/atmosphere-solar-history-dispatch.mjs';
+import {createSolarHistorySubmission} from '../rhi/solar-history-submission.mjs';
 
 export async function run([dawn,out]) {
   assert.ok(process.env.AIR_SOLAR_CONTENT_MUTATION===undefined||process.env.AIR_SOLAR_CONTENT_MUTATION==='1');
   const contentMutation=process.env.AIR_SOLAR_CONTENT_MUTATION==='1';
+  assert.ok(process.env.AIR_SOLAR_MANAGED_SUBMISSION===undefined||process.env.AIR_SOLAR_MANAGED_SUBMISSION==='1');
+  const managedSubmission=process.env.AIR_SOLAR_MANAGED_SUBMISSION==='1';
   await mkdir(out);const fixture=await buildSolarHistoryFixture();
   if(contentMutation){
     const anchor='return Hit(qaPhysical.rayDistance.w,';
@@ -23,6 +26,7 @@ export async function run([dawn,out]) {
   return withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
     const device=await adapter.requestDevice(),resources=[],errors=[],records=[];
+    const submission=managedSubmission?createSolarHistorySubmission(device):null;
     const own=r=>(resources.push(r),r);let owner,other,sceneOwner,contentKey,scene,closing=false;
     device.lost.then(info=>{if(!closing)errors.push(info.message);});
     device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
@@ -71,9 +75,10 @@ export async function run([dawn,out]) {
           if(step===26)scene.centers[2]=fixture.inputs[11];
           sceneOwner.setScene({},scene);
         }else if(step===13){input[19]=0;key[0]=2;}
-        const active=owner;
-        device.queue.writeBuffer(physical,0,input);device.pushErrorScope('validation');
+        device.queue.writeBuffer(physical,0,input);
+        if(!submission)device.pushErrorScope('validation');
         const encoder=device.createCommandEncoder();
+        const active=submission?submission.begin(owner,encoder):owner;
         const fingerprint=contentMutation?packSolarHistoryFingerprint(contentKey.pack(key),input):key;
         if(contentMutation)await writeFile(join(out,step+'-key.bin'),fingerprint);
         const token=active.encode(encoder,{sceneBindGroup,atmosphereBindGroup,fingerprint,targetWidth:2,targetHeight:3});
@@ -81,7 +86,8 @@ export async function run([dawn,out]) {
         encoder.copyTextureToBuffer({texture:output},{buffer:read,offset:0,bytesPerRow:256,rowsPerImage:3},[2,3]);
         encoder.copyTextureToBuffer({texture:reference},{buffer:read,offset:768,bytesPerRow:256,rowsPerImage:3},[2,3]);
         device.queue.submit([encoder.finish()]);
-        await active.afterSubmit(encoder,device.popErrorScope().then(error=>{if(error)throw error;}));
+        if(submission)await submission.submitted(encoder);
+        else await active.afterSubmit(encoder,device.popErrorScope().then(error=>{if(error)throw error;}));
         await read.mapAsync(1);let raw;
         try{raw=Buffer.from(new Uint8Array(read.getMappedRange()));}finally{read.unmap();}
         let maxHalfSteps=0;
@@ -104,13 +110,13 @@ export async function run([dawn,out]) {
         fingerprint:key,targetWidth:2,targetHeight:3}),/full-target mono/);
       assert.deepEqual(errors,[]);
       await writeFile(join(out,'report.json'),JSON.stringify({passed:true,records,errors,halfStepGate:1,
-        ...(contentMutation?{contentMutation:true}:{}),
+        ...(contentMutation?{contentMutation:true}:{}),...(managedSubmission?{managedSubmission:true}:{}),
         warmup:'canonical',scope:contentMutation?'Actual uploaded scene content feeds synthetic primary depth and owned atmosphere history; not full scene/RHI/FPS acceptance'
           :'Actual atmosphere entry/compositor and owned transport pass; synthetic G-buffer/world. Not full-RHI or FPS acceptance'},null,2));
       await writeFile(join(out,'canonical.wgsl'),canonical);
       await writeFile(join(out,'candidate.wgsl'),fixture.selector.selectStageModuleSource(withAtmosphereSolarHistory(fixture.source,fixture.selector,{packed:true}),'atmosphereMain'));
       await writeFile(join(out,'input.bin'),Buffer.from(fixture.inputs.buffer));
-      for(const path of ['shaders/webgpu/atmosphere-solar-history.mjs','rhi/atmosphere-solar-history-pass.mjs','tools/atmosphere-solar-history-pass-gpu.mjs','tools/helpers/atmosphere-solar-history-fixture.mjs'])
+      for(const path of ['shaders/webgpu/atmosphere-solar-history.mjs','rhi/atmosphere-solar-history-pass.mjs','rhi/solar-cycle-history.mjs','rhi/solar-history-submission.mjs','tools/atmosphere-solar-history-pass-gpu.mjs','tools/helpers/atmosphere-solar-history-fixture.mjs'])
         await writeFile(join(out,path.replaceAll('/','__')),await readFile(path));
       return {passed:true,records:records.length};
     } finally {clearTimeout(watchdog);await owner?.dispose();await other?.dispose();await device.queue.onSubmittedWorkDone();sceneOwner?.dispose();resources.reverse().forEach(r=>r.destroy());closing=true;device.destroy();}

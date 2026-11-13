@@ -812,6 +812,8 @@ async function createWebGPURHI(canvas, {
         getFrame: () => primaryFrame, isClosed: () => disposed || !!signal?.aborted });
     }
     let encoder = null;
+    let solarSubmission = null;
+    const managedSolarOwners = new Set();
     let refitPublication = null;
     let refitPending = false;
     let refitEnabled = wantCharacterGpuRefit;
@@ -1133,6 +1135,7 @@ async function createWebGPURHI(canvas, {
         if (frameSubmitted) { opticalViewSpec = null; encoder = null; frame = null; return false; }
         const errors = [], attempt = work => { try { work(); } catch (error) { errors.push(error); } };
         attempt(abortOpticalView); attempt(abortOpticalCharacterInputs); attempt(abortTransmissionSample);
+        attempt(() => solarSubmission?.discard(encoder));
         attempt(() => proPipelines.discardSkyIndirect?.(encoder));
         attempt(() => localFogPass?.discard(encoder));
         attempt(() => grassPass?.discard(encoder));
@@ -1152,6 +1155,7 @@ async function createWebGPURHI(canvas, {
       dispose() {
         if (disposePromise) return disposePromise;
         disposed = true;
+        if (!frameSubmitted) solarSubmission?.discard(encoder);
         proPipelines.discardSkyIndirect?.(encoder);
         if (!frameSubmitted) localFogPass?.discard(encoder);
         if (!frameSubmitted) grassPass?.discard(encoder);
@@ -1184,6 +1188,9 @@ async function createWebGPURHI(canvas, {
           await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,primaryMeshPreparation,primaryPlanetMeshPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
           // A rejected fence is not proof that submitted users retired.
           await device.queue.onSubmittedWorkDone();
+          await solarSubmission?.drain();
+          for (const owner of managedSolarOwners) await owner.dispose();
+          managedSolarOwners.clear();
           await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
           await exposureMeter?.dispose();
@@ -1485,6 +1492,10 @@ async function createWebGPURHI(canvas, {
         if(atmosphereSolarHistory?.owner?.tracksSceneContent&&(primarySurfaces.length||primarySurfaceEncoder
           ||frame.rasterCharacterPending||frame.rasterRigidPending||refitPass&&refitEnabled))
           throw Error('Tracked solar history refuses untracked primary or GPU producers');
+        if(atmosphereSolarHistory&&managedSolarOwners.has(atmosphereSolarHistory.owner)) {
+          const status=solarSubmission.status();
+          if(status.waiting||status.failed)atmosphereSolarHistory=null;
+        }
         if (primarySurfaces.length && ((!primaryMeshPass&&!primaryPlanetMeshPass) || primarySurfaceEncoder || frame.opticalFrameRequested))
           throw Error('Primary surfaces require prepared exclusive ordinary view');
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
@@ -1652,6 +1663,10 @@ async function createWebGPURHI(canvas, {
             if(!proPipelines.ownsAtmosphereSolarHistory(atmosphereSolarHistory.owner))throw Error('Solar atmosphere owner belongs to another renderer');
             proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
               fingerprint:atmosphereSolarHistory.owner.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
+            if(managedSolarOwners.has(atmosphereSolarHistory.owner)) {
+              solarSubmission.begin(atmosphereSolarHistory.owner,encoder);
+              proDispatch.atmosphereSolarHistory.submission=solarSubmission;
+            }
           }
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
             ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
@@ -1754,14 +1769,23 @@ async function createWebGPURHI(canvas, {
         if(disposed||!proPipelines)throw Error('Active Pro renderer required for mapped atmosphere');
         return proPipelines.createAtmosphereShadowMapPass();
       },
-      createAtmosphereSolarHistoryPass({trackSceneContent=false,sceneContentMaxBytes,...options}={}) {
+      createAtmosphereSolarHistoryPass({trackSceneContent=false,sceneContentMaxBytes,manageSubmission=false,...options}={}) {
         if(disposed||!proPipelines)throw Error('Active Pro renderer required for solar history');
         if(typeof trackSceneContent!=='boolean'||options.sceneContent!==undefined)
           throw TypeError('Scene content history key must be RHI-owned');
+        if(typeof manageSubmission!=='boolean'||manageSubmission&&!trackSceneContent)
+          throw TypeError('Managed solar submission requires tracked scene content');
+        if(manageSubmission&&!solarSubmission)
+          solarSubmission=window.EngineAtmosphereSolarHistory.createSubmission(device);
         const sceneContent=trackSceneContent?window.EngineAtmosphereSolarHistory.createSceneContentFingerprint(sceneBuffers,
           {...(sceneContentMaxBytes===undefined?{}:{maxBytes:sceneContentMaxBytes}),
             getTargetIdentity:()=>({generation:targets.state.generation,width:targets.state.targetWidth,height:targets.state.targetHeight})}):null;
-        return proPipelines.createAtmosphereSolarHistoryPass({...options,sceneContent});
+        const preparation=proPipelines.createAtmosphereSolarHistoryPass({...options,sceneContent});
+        if(!manageSubmission)return preparation;
+        return Promise.resolve(preparation).then(async owner=>{
+          if(disposed){await owner.dispose();throw Error('Solar renderer closed during preparation');}
+          managedSolarOwners.add(owner);return owner;
+        });
       },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });
@@ -2059,7 +2083,12 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); frameSubmitted = true; }
-        catch (error) { staticSunPass?.discard(encoder);staticSunSnapshot=null; localFogPass?.discard(encoder); grassPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { solarSubmission?.discard(encoder); staticSunPass?.discard(encoder);staticSunSnapshot=null; localFogPass?.discard(encoder); grassPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        if(solarSubmission?.status().pending) {
+          solarSubmission.submitted(encoder).catch(error=>{
+            if(!disposed)console.error('Solar history submission failed:',error);
+          });
+        }
         if(staticSunSnapshot){
           staticSunPass.afterSubmit(encoder).catch(error=>{if(!disposed)console.error('Static Sun shadow retirement failed:',error);});
           staticSunSnapshot=null;

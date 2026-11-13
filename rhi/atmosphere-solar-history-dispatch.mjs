@@ -45,8 +45,9 @@ export function encodeAtmosphereSolarHistory(request,{encoder,sceneBindGroup,atm
   if(typeof request.owner?.encode!=='function')throw TypeError('Prepared solar atmosphere owner required');
   if(viewWidth!==targetWidth||viewHeight!==targetHeight||viewOffsetX!==0)
     throw Error('Solar atmosphere requires full-target mono view');
-  const result=request.owner.encode(encoder,{sceneBindGroup,atmosphereBindGroup,fingerprint:request.fingerprint,
-    targetWidth,targetHeight,viewOffsetX});
+  const options={sceneBindGroup,atmosphereBindGroup,fingerprint:request.fingerprint,targetWidth,targetHeight,viewOffsetX};
+  const result=request.submission
+    ?request.submission.encode(request.owner,encoder,options):request.owner.encode(encoder,options);
   if(typeof result?.then==='function') {
     result.catch?.(()=>{});throw Error('Solar atmosphere encode must be synchronous');
   }

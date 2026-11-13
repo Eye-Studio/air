@@ -11,6 +11,9 @@ Admission audit: ../../docs/solar-history-integration-gates-2026-11-14.md.
 Tracked RHI keys now include live target generation/dimensions (SCN2 prefix);
 standalone SCN1 remains compatible. Resize tests are CPU, not GPU qualification.
 Next: positive canonical primary ownership and RHI submit/abort lifecycle.
+Managed lifecycle now explicit opt-in: ../../docs/solar-managed-submission-2026-11-14.md.
+Original branded owner plus separate submission controller; canonical fallback
+while waiting/failed. Host integration tested, GPU controller tested, not full RHI.
 Solar history validation accepts null/undefined success; non-null resolved GPU
 errors reject publication as do rejected promises. Always wait for queue fence.
 Post-change actual28frame GPU smoke: ../../docs/solar-history-lifecycle-gpu-2026-11-14.md.

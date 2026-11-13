@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Managed solar submission: docs/solar-managed-submission-2026-11-14.md.
+rhi/solar-history-submission.mjs + webgpu.js manageSubmission:true opt-in;
+validation/fence/abort/retirement ownership and canonical waiting/failure fallback.
+32focused tests and28frame actual controller GPU check with synthetic depth.
+Original owner brand retained; full-RHI integration/FPS/production remain open.
+
 RHI-owned scene-content history subkey: docs/scene-content-history-key-2026-11-14.md.
 Opt-in exact upload generations append before bank-bound uniform dependencies;
 known external primary/raster/refit producers refused.23CPU/lifecycle tests,
