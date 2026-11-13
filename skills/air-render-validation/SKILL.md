@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actualeligibility: ../../docs/aerial-eligibility-result-2026-11-13.md.
+Pre-resolve5rawsnapshots/hashverified; horizon8060valid/12087depthfail, allfail1%
+relativebound, noneonly2mcap. CPU2x1potential81300pixelsvs2x2's32240, NOTGPUgain.
+No sky-onlycost claim/no unchangedplane/coverage retry. Next footprint change
+must update allocation/dispatch and earn freshHDR/finalimage/wholeframecost.
+
 OFF plane-support: ../../docs/aerial-plane-support-2026-11-13.md.
 Source08f61c88c/newgeometric eligibility,9emulatortests/16actualRGBNagaPASS.
 ChangedWGSL requires NEWHDR+finalimage+cost gates; no default/promotion.

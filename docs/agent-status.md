@@ -8,6 +8,12 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Eligibilityowner4092terminal0/317.914s: aerial-eligibility-result-2026-11-13.md.
+Actual8060/40960horizonquadsvalid;12087depthfail ALL exceedrelative1%,0cap-only.
+Offlinehorizontal2x1potential81300pixelsvs32240quad; independenthash/countreview
+and9testsPASS. Next coherent2x1shader+owner candidate, NOT thresholdretry.
+No liveGPU/build; actualnewshapeHDR/image/cost acceptance stillOPEN.
+
 Public manual MAIN91f0505e7, Deploy43331675202SUCCESS; docs/public-manual-release-2026-11-13.md.
 12sections/21source links, selected12testsPASS. Cursorair_docs realdraft+report,
 timed_out191.731s/oneallowedfile/no violations; reviewed/corrected, no paidretry.
@@ -62,7 +68,7 @@ LimbnormalP95=10.60775deg>5FAIL,24canonicalexhaustion/20othermaskdiff unresolved
 Do not repeat unchanged7images/24rays or merge whole branch. PrimaryLOD cannot
 authorize Sun/specular/refraction/atmosphere/physics LOD.
 
-## Last Verified Publication
+## Last Graphics Publication
 
 Clean selected checkout .air-agents/startup-priority-20261112,
 branch codex/shared-cache-consumers-release. Maine1cf050ed/deploy43215017634

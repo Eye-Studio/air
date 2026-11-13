@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeAerialEligibility } from '../tools/helpers/aerial-eligibility-analysis.mjs';
+import { analyzeAerialEligibility, analyzeAerialPairSupport } from '../tools/helpers/aerial-eligibility-analysis.mjs';
 
 function fixture(width = 2, height = 2) {
   const metadata = { width, height, fieldWidth: 2 * Math.ceil(width / 2), fieldHeight: Math.ceil(height / 2),
@@ -40,4 +40,26 @@ test('incomplete snapshots and unexplained valid geometry reject, transport inva
   assert.throws(() => analyzeAerialEligibility(truncated));
   const stale = fixture(); stale.field.writeFloatLE(NaN, 12);
   assert.throws(() => analyzeAerialEligibility(stale), /marker/);
+});
+
+test('depth rejection distinguishes the absolute cap from the relative bound over every member', () => {
+  const f = fixture();
+  for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) f.hit0.writeFloatLE(1000, y * 256 + x * 16 + 12);
+  f.hit0.writeFloatLE(1003, 28); f.field.writeFloatLE(-1, 12);
+  assert.equal(analyzeAerialEligibility(f).counts.depthCapOnly, 1);
+  f.hit0.writeFloatLE(1020, 256 + 28);
+  const result = analyzeAerialEligibility(f);
+  assert.equal(result.counts.depthCapOnly, 0); assert.equal(result.counts.depthRelativeRejected, 1);
+});
+
+test('pair orientation exposes row-depth gradients without weakening any threshold', () => {
+  const f = fixture(); f.field.writeFloatLE(-1, 12);
+  f.hit0.writeFloatLE(103, 256 + 12); f.hit0.writeFloatLE(103, 256 + 28);
+  const rows = analyzeAerialPairSupport(f).results;
+  assert.equal(rows.find(r => r.shape === 'quad').valid, 0);
+  assert.equal(rows.find(r => r.shape === 'horizontal').validPixels, 4);
+  assert.equal(rows.find(r => r.shape === 'vertical').validPixels, 0);
+  const odd = analyzeAerialPairSupport(fixture(3, 3)).results;
+  assert.equal(odd.find(r => r.shape === 'horizontal').partial, 3);
+  assert.equal(odd.find(r => r.shape === 'vertical').partial, 3);
 });
