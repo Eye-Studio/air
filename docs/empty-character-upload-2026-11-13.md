@@ -23,3 +23,12 @@ upload block. No shader, terrain epoch, atmosphere policy or native change.
 Selected main promotion contains only this buffer change, focused tests and
 knowledge/evidence. Broad rendering/FPS/parity goal remains open. Deployment
 and public served-byte verification must be recorded separately after CI.
+
+Runtime release36d3e0dac69af0c694a05e048f9d5e828eb01257: Deploy43465686454
+completedSUCCESS. Independent tools/verify-web-release.mjs on trusted public
+HTTPS verified that exact revision, HTML/bundles/UI assets; app.cd5543795d.js
+1889485bytes. This proves delivery only, not browser gameplay or FPS. Local4173
+was untouched. Do not repeat successful deploy/Telegram/network checks.
+Cursor air_docs batch empty-character-manual-20261113-3c8b9394 completed67.622s,
+one allowed file/0violations; coordinator simplified/reviewed its paragraph and
+validated public manual source links. Manual publication is a separate follow-up.
