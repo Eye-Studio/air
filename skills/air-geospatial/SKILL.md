@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+STOPcurrentper-ray intervalfamily tuning: safeasinpartition+tightweights+
+exactparent still0/273clear,10.9445msbatches,parentcompile12.947s. Retain
+sourceproof/UNKNOWN; no budgetincrease/unchangedretry. Need amortization or
+differentrepresentation. ../../docs/relief-tight-partition-adaptive-2026-11-14.md.
+
 Exact-parent attribution stillmedianwidthGPU/CPUparent3.245 vsalt1.014.
 Hierarchycover onlypartoflooseness. Next parentcoordinate/asin inheritedwidth
 reserve; reuse existingpartition and reviewpriortrials, noaccuracyrelaxation.

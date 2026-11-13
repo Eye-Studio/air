@@ -6,14 +6,14 @@ import {createReliefWavefront} from '../tools/relief-wavefront.mjs';
 import {decodeReliefWavefront} from '../tools/relief-wavefront-packet.mjs';
 import {decodeReliefSplitTimestamps} from '../tools/relief-split-profile.mjs';
 import {checkReliefSplitChannels} from '../tools/relief-split-check.mjs';
-for(const [archive,expectedMs]of [['relief-tight-adaptive-20261114',5.89824],['relief-exact-parent-adaptive-20261114',10.289152]])
+for(const [archive,expectedMs]of [['relief-tight-adaptive-20261114',5.89824],['relief-exact-parent-adaptive-20261114',10.289152],['relief-tight-partition-adaptive-20261114',10.944512]])
 test(archive+' retains exhausted rays as unknown without acceleration acceptance',()=>{
  const a=unzipSync(readFileSync(new URL('../docs/evidence/'+archive+'/gpu.zip',import.meta.url)));
  const json=n=>JSON.parse(Buffer.from(a[n]));
  const report=json('report.json'),rays=json('adaptive-rays.json'),scheduler=createReliefWavefront(rays,{epoch:1,maxQueries:32});
  assert.equal(rays.length,273);assert.equal(report.canonicalRayDiagnostic.maxQueries,32);
  let queries=0,gpuMs=0;
- for(let i=0;i<8;i++){
+ for(let i=0;i<report.adaptive.batches.length;i++){
   const batch=scheduler.take(2461);assert.deepEqual(batch,json('adaptive-ticket-'+i+'.json'));
   const raw=Buffer.from(a['adaptive-work-'+i+'.bin']);checkReliefSplitChannels(raw);
   for(let o=0;o<raw.length;o+=96)assert.notEqual(raw.readUInt32LE(o+64),1);

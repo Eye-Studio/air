@@ -29,4 +29,12 @@ test('finite parent changes only parent executable code, preserving other stages
  assert.match(exact.parent,/fn heightEnvelopeRect/);
  assert.throws(()=>reliefSplitSources(canonical,selector,{exactParentRange:true}),/isolated full-mix/);
  assert.throws(()=>reliefSplitSources(canonical,selector,{exactParentRange:1}),/boolean/);
+ const partitioned=reliefSplitSources(canonical,selector,{...options,finiteParentLongitude:true,exactParentRange:true,asinPartition:true});
+ for(const name of ['radial','point','compose'])assert.equal(executable(partitioned[name]),executable(exact[name]));
+ const range=window.EngineWgslModuleSelector.functionRange;
+ assert.equal(range(partitioned.parent,'airParentAsinUnpartitioned').text,
+  range(exact.parent,'airParentAsin').text.replace('airParentAsin(','airParentAsinUnpartitioned('));
+ assert.match(range(partitioned.parent,'airParentAsin').text,/k<=8u/);
+ assert.match(range(partitioned.parent,'airParentAsin').text,/previous!=value.y/);
+ assert.throws(()=>reliefSplitSources(canonical,selector,{canonicalGraph:true,asinPartition:true}),/tight finite-parent/);
 });

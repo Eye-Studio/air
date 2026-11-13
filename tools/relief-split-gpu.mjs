@@ -97,7 +97,7 @@ async function run(dawn,out){
         }
         report.samples.push({phase:i===0?'first':'steady',gpuMs:result.gpuMs,submitReadbackWallMs:result.submitReadbackWallMs,checked});
       }
-      if(!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition&&!explicitLatitude){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
+      if(tightSmoothstep||!cellTightening&&!asinUnion&&!atanReserve&&!asinPartition&&!explicitLatitude){const negative=await dispatch(true);await save('missing-camera.bin',negative.actual);
       report.missingCameraSuppressed=checkReliefMissingCamera(negative.actual,reference).suppressed;assert.equal(report.missingCameraSuppressed,canonicalGraph?1611:1094);}
       report.cellTightening=cellTightening;
       report.asinUnion=asinUnion;

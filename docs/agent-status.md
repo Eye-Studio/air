@@ -138,6 +138,12 @@ alt1.014,field1.431;2198straddling/CPUpositive. Coveronlypartoflooseness.
 docs/exact-parent-attribution-2026-11-14.md/replay. Next parentcoordinate/asin
 reserve attribution usingexistingpartitioncomponent;reviewpriortrialsfirst,
 no accuracyrelaxation or blindGPUrerun. Noactivation/FPSclaim.
+Safeasinpartition+tight+exact interaction26660 exit0/28.727s:0/273clear,
+8736queries/10batches/10.944512ms,parentprepare12.947s. Fixed2188boundssafe,
+87520channelsenclosed/negativecamera retained. docs/relief-tight-partition-adaptive-2026-11-14.md.
+STOPper-rayintervalfamily tuning/budgetincreases. Next demonstrate amortization
+or materiallydifferent source-aware representation before further GPUtrials;
+not another threshold/partition tweak. Noactivation/deploy/fullgoalclosure.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

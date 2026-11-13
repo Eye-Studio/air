@@ -20,7 +20,9 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
   if(typeof canonicalGraph!=='boolean')throw new TypeError('Canonical graph option must be boolean');
   if(typeof portableAngles!=='boolean')throw new TypeError('Portable angles option must be boolean');
   if(portableAngles&&!canonicalGraph)throw new Error('Portable angles requires canonicalGraph');
-  if(canonicalGraph&&[cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity,refineCover].some(value=>value!==false))
+  if(canonicalGraph&&asinPartition&&(!tightSmoothstep||!finiteParentLongitude))
+    throw new Error('Full-mix asin partition requires tight finite-parent bounds');
+  if(canonicalGraph&&[cellTightening,diagnostics,asinUnion,atanReserve,explicitLatitude,queueGuard,typedQueue,workIdentity,refineCover].some(value=>value!==false))
     throw new Error('Canonical split supports envelopeCover only; all other experiments must be false');
   if(refineCover&&[envelopeCover,cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity].some(value=>value!==false))
     throw new Error('Cover refinement requires exact backend and all other experiments false');
