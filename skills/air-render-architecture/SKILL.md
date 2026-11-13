@@ -179,6 +179,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Managed SCN3 normal-clock follow-up: ../../docs/solar-managed-clock-cost-rhi-2026-11-14.md.
+Actual144measured/72reuse; rawtime/tick change,51owner-derived lanes stable,
+HDR/displayexact. Atmosphere1.507->.0655ms; wholeframe8.061->6.619ms observation,
+not identical-work attribution across allpasses. Staticcamera/Sun, no rasterRocket.
+
 SCN3 balanced full-RHI cost: ../../docs/solar-managed-cost-rhi-2026-11-14.md.
 144measured/72reuse, sixABBAAB;8.454->6.685ms GPU, alluniforms/HDR/displayexact.
 Both roles track content; static/frozen canonical primary, no raster Rocket.

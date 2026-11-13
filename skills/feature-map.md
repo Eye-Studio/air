@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+SCN3 managed normal-clock cost: docs/solar-managed-clock-cost-rhi-2026-11-14.md.
+ActualRHI144samples/72reuse;51source-derived lanes fixed while rawclock/tick
+advance. HDR/displayexact; atmosphere1.507->.0655ms, frame8.061->6.619ms observed.
+Staticcamera/Sun/canonical only, not allpass causal attribution or ordinaryFPS.
+
 SCN3 managed full-frame balanced cost: docs/solar-managed-cost-rhi-2026-11-14.md.
 tools/helpers/solar-managed-cost-cohorts.mjs + explicit RHI driverflag;144samples,
 8.454->6.685ms GPU, HDR/displayexact and uniform-identical. Bothrolestracked,

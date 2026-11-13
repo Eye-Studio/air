@@ -12,6 +12,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Latest job solar-managed-clock-cost-rhi-20261114 child4752 exit0/180.704s,
+terminal. ManagedSCN3 normalclock144measured/72reuse;raw3/123change,51ownerderived
+lanesfixed; all6HDR/displayexact. Atmosphere1.507->.0655ms; fullframe8.061->6.619ms
+observation, not strict allpassidenticalwork. docs/solar-managed-clock-cost-rhi-2026-11-14.md.
+Next ordinaryhost dry-source/scene admission and raster/actor ownership; no
+unchanged normalclock rerun, no ordinaryFPS/default/deploy acceptance.
+
 Latest job solar-managed-cost-rhi-20261114 child26932 exit0/169.616s, terminal.
 SCN3 +primary guard+managed actualRHI sixABBAAB cohorts:144measured/72reuse,
 8.454->6.685ms GPU, all144uniforms/HDR/displayexact. Bothrolesretaintracking;

@@ -28,3 +28,14 @@ test('uniform drift cannot be attributed to a static history timing comparison',
  const f=fixture();let tick=0;f.options.getUniforms=()=>({words:[tick++]});
  await assert.rejects(runSolarManagedCostCohorts(f.options),/uniforms must be identical/);
 });
+test('source-projected comparison retains full clock-varying packets and rejects reachable drift',async()=>{
+ const f=fixture();let tick=0;
+ f.options.uniformProjection={wordCount:2,words:[0]};
+ f.options.getUniforms=()=>({wordCount:2,words:[42,tick++]});
+ const report=await runSolarManagedCostCohorts(f.options);
+ assert.equal(report.cohorts[0].uniforms[0].words[1],0);
+ assert.equal(report.cohorts[5].uniforms[23].words[1],143);
+ const bad=fixture();bad.options.uniformProjection={wordCount:2,words:[1]};let serial=0;
+ bad.options.getUniforms=()=>({wordCount:2,words:[42,serial++]});
+ await assert.rejects(runSolarManagedCostCohorts(bad.options),/uniforms must be identical/);
+});

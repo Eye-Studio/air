@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Current managed SCN3 clock evidence: ../../docs/solar-managed-clock-cost-rhi-2026-11-14.md.
+Actual rawwords3/123 advance,51source-bound dependencylanes fixed;72reuses and
+6HDR/displayexact pairs. Projection is primary+atmosphere, NOT allpasses;
+wholeframe timing cannot imply identical stochastic workload in other lighting.
+
 QA presentation readiness: ../../docs/solar-managed-mutation-rhi-2026-11-14.md.
 RHI prepareUpscalePresentation explicitly waits for the existing cached spatial
 pipeline outside a frame. Ordinary lazy demand stays unchanged. Before A/B

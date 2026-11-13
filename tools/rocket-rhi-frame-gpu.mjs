@@ -139,10 +139,10 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!solarHeaderCache||solarAblation,'Header cache requires isolated solar comparison');
   assert.ok(!solarAblation||solarHistoryObservedView,'Solar ablation requires isolated observed-size replay');
   if(solarHistoryObservedView)assert.ok(solarHistoryNormalClock,'Observed view requires normal-clock solar pair');
-  if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
+  if(solarHistoryNormalClock)assert.ok(solarHistoryPair||solarHistoryManaged&&solarHistoryCost,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_SOLAR_HISTORY_COST_RHI','AIR_PIPELINE_TIMING',
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_SOLAR_HISTORY_COST_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_PIPELINE_TIMING',
       ...(solarHistoryPair?['AIR_HEADLAMP_SOURCE_VARIANT_RHI','AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
@@ -1181,12 +1181,13 @@ async function run(dawn,destination,sourceRoot,origin){
         assert.equal(await rhi.prepareUpscalePresentation(),true);
         await save('source-tools__helpers__solar-managed-cost-cohorts.mjs',await readFile(new URL('./helpers/solar-managed-cost-cohorts.mjs',import.meta.url)));
         const report=await runSolarManagedCostCohorts({draw:record=>draw(false,record),select:role=>{solarHistoryActive=role==='candidate';},
+          uniformProjection:solarHistoryNormalClock?solarHistoryOwner.uniformProjection:null,
           awaitSamples,gpuSamples:samples,cpuSamples:cpu,tokens:solarHistoryTokens,getUniforms:()=>rhi.getEncodedViewUniforms(),
           capture:async name=>{const image=await capture(name),hdr=await emitterHdr.capture(device,name);return {image:{name,sha256:sha(image)},hdr};},
           readHdr:name=>readFile(join(out,name+'.hdr.bin')),progress:state=>progress({stage:'managed-cost',...state,errors})});
         assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
         assert.deepEqual({...rhi.getAtmosphereSolarHistorySubmissionStatus()},{pending:false,waiting:false,failed:false});
-        await save('managed-cost-rhi.json',{...report,errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight}});
+        await save('managed-cost-rhi.json',{...report,normalClock:solarHistoryNormalClock,errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight}});
         return;
       }
       if(solarHistoryMutation){
