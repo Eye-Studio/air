@@ -5,6 +5,12 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+OFF solar-quadrature estimator: docs/atmosphere-solar-estimator-2026-11-13.md.
+One weighted stratum is unbiased only for fixed12-term quadrature with phase
+conditionally uniform given currentray/jitter. No RNG/history/reprojection yet.
+Accumulate linear HDR scatter before nonlinear optics/exposure; deterministic
+transmission remains currentframe. Beware12xspikes/F16overflow and history cuts.
+
 Meter sample age: ../../docs/exposure-sample-age-2026-11-12.md.
 Use sampledAt (host encode) for freshness, measuredAt for completion only;
 legacy fallback via ?? preserves timestamp0. Delayed mapping must not renew

@@ -18,7 +18,7 @@ bundles/app.5332b6ef8d.js1889415bytes and exact public manual12sections/22source
 Previous runtime36d3e0dac/Deploy43465686454SUCCESS. Do not repeat successful
 deployment/Telegram/network checks. Local4173 unchanged.
 Sparse release worktree: .air-agents/empty-character-release-20261113.
-Root last pushed949fcc18b; paired-upload control/closure evidence follows it.
+Root last pushedc4a334064; OFF solar estimator numeric evidence follows it.
 
 Real shipped fix: rhi/webgpu-scene-buffers.js skips empty legacy-character prefix
 fill/upload, clears removal once, dirties BEFORE packing/upload failures. Active
@@ -35,6 +35,13 @@ GPU74.776576ms/atmosphere35.389440/CPU1.4. docs/rocket-ordinary-profile-2026-11-
 Sun cosine.266691 excludes selected abs(cosine)<.1 budget; root lacks policy.
 Do not claim authored512x320QA equals reported browser3FPS. Prioritize actual
 scene GPU work/startup; do not substitute more tiny controls for a rendering fix.
+
+New OFF path: atmosphere-solar-estimator.mjs keeps12extinction steps, captures
+selected preupdate state and queries Sun ONCE afterloop.7syntheticruntime GPU
+cases: Tbitexact,12phase mean relerror<=4.78e-8,1vs12queries;6tests/Naga.
+docs/atmosphere-solar-estimator-2026-11-13.md. No RNG/history/RHI/performance yet.
+Next static transport-history convergence, movingquality and actual scene cost;
+never claim12xFPS or blend nonlinear final images. Production unchanged.
 
 Full-body volume trial:4groundstates safe, wholeframe medians8.323->5.374,
 36.241->12.059,454.623->45.875,33.948->9.110ms;12HDR/displaypairsPASS.

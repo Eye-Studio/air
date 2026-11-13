@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF finite solar estimator: docs/atmosphere-solar-estimator-2026-11-13.md.
+All12density/extinction updates retained, selected preupdate state saved, ONE
+solar query afterloop; avoids12expensive divergent call positions.7synthetic
+GPUcases preserve Tbits/phase mean under preset gate,6tests. Phase uniformity,
+HDR/history/motion/world/performance unqualified. No default registration.
+
 Optional covered shadow query: docs/covered-sun-shadow-query-2026-11-13.md.
 New helper returns (known,visibility); missing coverage must fall back, never
 treat ordinary surface helper's outside-map1 as a certified clear Sun ray.
