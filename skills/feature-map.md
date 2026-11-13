@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+OFF actor plateau trace bound: `shaders/webgpu/actor-plateau-trace.mjs` preserves
+field and marcher, admits only both-active broad supports plus whole opaque
+actor rectangle and existing directional reach/rate guards. GPU-control driver
+`tools/actor-plateau-gpu.mjs` and fixture/checker `tools/actor-plateau-probe.mjs`
+pin actual source/data and require nontrivial observed branch/fallback/rate
+contracts. `docs/actor-plateau-controls-protocol-2026-11-13.md`:8tests/Naga,
+CPU preparation archive only, NO GPU execution/root/image/cost/default acceptance.
+
 Actual aerial reuse receipts: `shaders/webgpu/aerial-volume-diagnostic.mjs`,
 `tools/helpers/aerial-volume-snapshot.mjs` and `aerial-volume-snapshot-analysis.mjs`.
 Real resolve branch output plus pass-boundary resource copies; exact hashes,

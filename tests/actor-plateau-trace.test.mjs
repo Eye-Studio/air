@@ -12,10 +12,14 @@ const range = builder.functionRange, source = ray.createGlobalReliefWGSL();
 const result = build(source, range);
 test('only adds guarded v4 trace shortcut; original field and marcher are untouched', () => {
   const added = range(result, 'actorPlateauTrace');
-  const call = '      let plateau = actorPlateauTrace(pos, rd, tangentSpeed, d);\n'
-    + '      if (plateau.w == 1.0) { return plateau; }\n';
+  const call = '      if (distance <= 1.0 && cameraDistance <= 1.0) {\n'
+    + '        let plateau = actorPlateauTrace(pos, rd, tangentSpeed, d);\n'
+    + '        if (plateau.w == 1.0) { return plateau; }\n      }\n';
   const restored = (result.slice(0, added.start) + result.slice(added.end + 1)).replace(call, '');
   assert.equal(restored, source);
+  const trace = range(result, 'globalReliefTraceSample').text;
+  assert.ok(trace.indexOf(call) > trace.indexOf('let cameraDistance ='));
+  assert.ok(trace.indexOf(call) < trace.indexOf('if (distance <= 1.0 && cameraDistance > 1.0)'));
   for (const name of ['globalReliefField', 'globalReliefPointLocalTrace', 'intersectGlobalReliefDistance', 'globalReliefNormal'])
     assert.equal(range(result, name).text, range(source, name).text);
   const body = added.text;

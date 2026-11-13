@@ -9,8 +9,10 @@ const PINS = Object.freeze({
   globalReliefPointVector: 0x0d761739, globalReliefIntervalProduct: 0xfa20db58,
   globalReliefLatLon: 0xd27bec75,
 });
-const CALL = `      let plateau = actorPlateauTrace(pos, rd, tangentSpeed, d);
-      if (plateau.w == 1.0) { return plateau; }
+const CALL = `      if (distance <= 1.0 && cameraDistance <= 1.0) {
+        let plateau = actorPlateauTrace(pos, rd, tangentSpeed, d);
+        if (plateau.w == 1.0) { return plateau; }
+      }
 `;
 const HELPER = `fn actorPlateauTrace(pos: vec3f, rd: vec3f, tangentSpeed: f32, d: u32) -> vec4f {
   let invalid = vec4f(0.0, 0.0, 0.0, -1.0);
@@ -38,7 +40,7 @@ const HELPER = `fn actorPlateauTrace(pos: vec3f, rd: vec3f, tangentSpeed: f32, d
   let rate = min(bound * rdLen, rdLen + sqrt(max(0.0, bound * bound - 1.0)) * tangentSpeed);
   if (!(rate > 0.0 && rate < 1e20)) { return invalid; }
   let local = globalReliefPointLocalTrace(d, pos, rd, abs(field) / rate * rdLen);
-  if (!(local.z == 1.0 && local.x > 0.0 && local.x < rate / rdLen
+  if (!(local.z == 1.0 && local.x > 0.0 && local.x * rdLen < rate
     && local.y > 1.0 && local.y < 1e20)) { return invalid; }
   return vec4f(field, local.x, local.y, 1.0);
 }
@@ -66,7 +68,7 @@ export function buildActorPlateauTrace(source, functionRange) {
     ranges[name] = r;
   }
   const r = ranges.globalReliefTraceSample;
-  const anchor = '    if (globalRelief[0] == 4.0) {\n';
+  const anchor = '      let cameraDistance = globalReliefPointTraceDistance(camera, pos);\n';
   if (r.text.split(anchor).length !== 2) throw Error('Actor plateau branch drift');
   return source.slice(0, r.start) + HELPER + r.text.replace(anchor, anchor + CALL) + source.slice(r.end);
 }

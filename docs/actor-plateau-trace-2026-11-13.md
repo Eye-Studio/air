@@ -18,6 +18,10 @@ inside the actor weight-one plateau, with additional0.125cell margins, valid
 dimensions, blend width and integer1..64moat. Coordinates at the current point
 must also retain the existing local trace margin. Malformed/nonfinite values
 fail closed. The unchanged original trace function remains the fallback.
+The caller also requires BOTH existing actor/camera trace distances<=1. This
+preserves original broad-domain selection: angular plateau membership alone
+does not imply broad support, and outside support the original trace can return
+a parent-only field. Existing nonoverlap actor-local paths are left alone.
 
 The candidate calculates the original combined-bound safe distance, calls the
 existing globalReliefPointLocalTrace and accepts ONLY its finite positive,
@@ -54,3 +58,10 @@ admission counts using retained scene inputs, followed by original image/cost
 gates if useful. Preserve the prototype OFF on any failure; do not replace the
 global field, expand the step cap or claim unknown intervals are clear.
 Browser Rocket remains active; arrange an uncontended GPU slot before execution.
+
+Branch-control preparation is now implemented and independently tested:
+actor-plateau-controls-protocol-2026-11-13.md. Current caller also checks both
+existing broad distances<=1 before the plateau test, preserving original field
+selection. Hardware-computed rates are recorded rather than reconstructed with
+host-double arithmetic. Eight tests and Naga pass, CPU preparation archived;
+no actual GPU execution, performance or release admission follows yet.
