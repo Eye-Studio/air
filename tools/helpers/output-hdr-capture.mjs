@@ -36,19 +36,22 @@ export function createOutputHdrCapture({save}){
     async capture(device,name){
       assert.ok(target&&!busy,'Current frame output must be submitted before capture');
       const{texture,descriptor:d}=target;
-      assert.equal(texture.format,'rgba16float');assert.equal(texture.width,512);assert.equal(texture.height,320);
+      assert.equal(texture.format,'rgba16float');
+      const width=texture.width,height=texture.height;
+      assert.ok([width,height].every(v=>Number.isInteger(v)&&v>0&&v<=4096),'Bounded HDR capture dimensions');
+      const bytesPerRow=Math.ceil(width*8/256)*256,size=bytesPerRow*height;
       assert.equal(texture.depthOrArrayLayers??1,1);
       for(const k of ['baseMipLevel','baseArrayLayer'])assert.equal(d[k]??0,0);
       for(const k of ['mipLevelCount','arrayLayerCount'])assert.equal(d[k]??1,1);
       assert.equal(d.dimension??'2d','2d');assert.equal(d.format??'rgba16float','rgba16float');
       busy=true;let buffer;
       try{
-        buffer=device.createBuffer({label:'qa-output-hdr-readback',size:4096*320,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
-        const e=device.createCommandEncoder();e.copyTextureToBuffer({texture},{buffer,bytesPerRow:4096},[512,320]);
+        buffer=device.createBuffer({label:'qa-output-hdr-readback',size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+        const e=device.createCommandEncoder();e.copyTextureToBuffer({texture},{buffer,bytesPerRow},[width,height]);
         device.queue.submit([e.finish()]);await buffer.mapAsync(GPUMapMode.READ);
-        const bytes=Buffer.from(buffer.getMappedRange().slice(0));assert.equal(bytes.length,4096*320);
+        const bytes=Buffer.from(buffer.getMappedRange().slice(0));assert.equal(bytes.length,size);
         await save(name+'.hdr.bin',bytes);
-        return{width:512,height:320,bytesPerRow:4096,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
+        return{width,height,bytesPerRow,bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
       }finally{
         try{if(buffer&&buffer.mapState!=='unmapped')buffer.unmap();}
         finally{try{buffer?.destroy();}finally{busy=false;}}

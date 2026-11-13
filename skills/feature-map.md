@@ -1534,3 +1534,14 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 24Naga/7actualGPUoracle controls PASS;12fullRHI HDR/displayPASS but costREJECTED.
 `docs/aerial-volume-demand-result-2026-11-13.md` pins source/artifacts/nextdiagnostic.
 
+# Observed-size solar history evidence (2026-11-13)
+
+Implementation: `tools/helpers/observed-rocket-view.mjs`,
+`tools/helpers/output-hdr-capture.mjs`, `tools/rocket-rhi-frame-gpu.mjs`.
+Method: F32 camera/light replay before residency, aligned HDR readback, dry
+source-keyed completed solar history. Invariants: preserve basis/height/body,
+reject incompatible presets, canonical warmup on camera change, defaults OFF.
+Evidence and limits: `docs/solar-history-observed-view-2026-11-13.md` and
+`tests/solar-history-observed-view-evidence.test.mjs`. Stationary788x559 GPU
+59.310->29.688ms, displayexact/HDRgatePASS; not browserFPS, movingreuse or startup.
+

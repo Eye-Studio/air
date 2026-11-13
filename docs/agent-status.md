@@ -30,6 +30,13 @@ reviewed oneparagraph promoted, not unrelated research manual content.
 
 ## Performance Evidence And Next Work
 
+Observed788x559 replay now terminal332.497s/exit0. See
+docs/solar-history-observed-view-2026-11-13.md: stationary canonical59.310ms ->
+candidate29.688ms, displayexact/HDRgatePASS/4resetexact. F32 cameraresidual10.46cm;
+authoredgeometry/newresidency, NOT exactbrowser or ordinaryFPS acceptance.
+Compile95.851s direct/103.132s specular stillOPEN. DefaultsOFF. Next complete
+scene/depth identity and moving-camera cost; no repeated unchanged GPUrun.
+
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.
 144advancingtime/tick frames,72measuredreuse tickets/HDRexact+4resetcontrols.

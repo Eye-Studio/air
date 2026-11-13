@@ -582,6 +582,12 @@ Paths and commands below are relative to the repository root.
 
 ## Validation Levels
 
+Observed-size solar replay evidence: ../../docs/solar-history-observed-view-2026-11-13.md.
+788x559 stationary dry fullRHI59.310->29.688ms is not ordinarybrowserFPS.
+F32 pose rebasing has10.46cm residual; authoredgeometry/streaming differ.
+Oddwidth HDR readbacks require256-byte row alignment and display row depadding.
+Preserve executed source snapshots; postrun coordinate audits are separate.
+
 Choose checks affected by the change; these are evidence levels, not permission
 to run every command regardless of the task's budget or explicit restrictions.
 
