@@ -35,7 +35,7 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
     vertex:{module,entryPoint:'vsMain',buffers:[{arrayStride:32,attributes:[
       {shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x3'},{shaderLocation:2,offset:24,format:'float32x2'},
     ]}]},fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba16float'},{format:'rgba32float'},{format:'rgba16float'}]},
-    primitive:{topology:'triangle-list',cullMode:'back',frontFace},
+    primitive:{topology:'triangle-list',cullMode:primaryPlanetMaterial?'none':'back',frontFace},
     depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'less'}});
   const meshes=new Map(),slots=[];let next=0,closed=false,started=false;
   const emptyShadow=shadowLayout?device.createTexture({label:'rigid-sun-shadow-disabled',size:[1,1],format:'depth32float',usage:4}):null;

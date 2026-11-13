@@ -60,6 +60,8 @@ test('pass forwards capability without altering layout or caller material unifor
   assert.equal(actual[55],Math.fround(.82));assert.equal(actual[59],0);assert.equal(actual[63],0);
   assert.ok(frame.every(v=>v===0));
   const g=mock(),base=await createRigidPrimaryPass(g.device);
+  assert.equal(f.pipelines[0].primitive.cullMode,'none');
+  assert.equal(g.pipelines[0].primitive.cullMode,'back');
   assert.deepEqual(f.pipelines[0].fragment.targets,g.pipelines[0].fragment.targets);
   assert.deepEqual(f.pipelines[0].layout,g.pipelines[0].layout);
   owner.dispose();base.dispose();

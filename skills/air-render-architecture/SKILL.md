@@ -4,6 +4,11 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Planet primary is two-sided (cullMode:none), matching resident query behavior;
+static/late remain back-culled. Actual4-view real-patch GPU coverage below missed
+4225pixels before fix and0after; other view raw buffers/static controls unchanged.
+docs/terrain-primary-coverage-2026-11-13.md. Depth2mm gate STILL FAILS up to3.949mm;
+do not loosen it or infer scalar coverage/precision/default acceptance.
 Disposal fence rejection must propagate BEFORE owner/target destruction or lease
 release. Existing disposal attempt reset permits retry; seven deterministic host
 tests in character-rhi-retirement.test.mjs cover refused fence with both primary

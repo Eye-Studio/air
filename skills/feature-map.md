@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Real-patch primary coverage: docs/terrain-primary-coverage-2026-11-13.md;
+tools/terrain-primary-coverage-gpu.mjs. Planetary two-sided primitive restores
+4225underside pixels, other sampled view/static buffers unchanged. Depth2mm gate
+still fails up to3.949mm; no precision/default/FPS acceptance.
+
 Explicit planet primary material: `docs/planet-primary-material-2026-11-13.md`.
 Implementation: `shaders/webgpu/rigid-primary.mjs`, `rhi/rigid-primary-pass.mjs`,
 `rhi/webgpu.js`, `engine/render/terrain-primary-layer.mjs`; exact128/129 decode
