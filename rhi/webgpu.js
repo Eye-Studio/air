@@ -1795,6 +1795,7 @@ async function createWebGPURHI(canvas, {
         });
       },
       getAtmosphereSolarHistorySubmissionStatus() { return solarSubmission?.status() ?? null; },
+      getAtmosphereSolarHistoryCounters() { return solarSubmission?.counters() ?? null; },
       releaseAtmosphereSolarHistoryPass(owner) {
         if(disposed)return disposePromise??Promise.reject(Error('Solar renderer disposed'));
         if(encoder)throw Error('Retire solar history outside an active frame');

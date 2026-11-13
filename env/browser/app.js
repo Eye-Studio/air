@@ -245,6 +245,7 @@ listenScene(window, 'air:return-to-menu', () => {
   scope.closed = true;
   opticalGame?.dispose();
   if (window.__airOpticalGameQA?.scope === scope) delete window.__airOpticalGameQA;
+  if (window.__airSolarHistoryTrialQA?.scope === scope) delete window.__airSolarHistoryTrialQA;
   sceneLifetime.abort();
   sceneSettingOverrides?.restore();sceneSettingOverrides=null;
   if (bootPromise) window.EngineSceneMenu?.trackTeardown(bootPromise);
@@ -1881,6 +1882,9 @@ async function initRHI() {
   if(solarHistoryRequested){
     solarHistorySession=window.EngineSolarHistorySession.create({rhi,onError:error=>console.warn('Solar history trial unavailable; using canonical:',error)});
     solarRendererSessions.set(rhi,solarHistorySession);
+    const renderer=rhi,session=solarHistorySession;
+    window.__airSolarHistoryTrialQA={scope,getStatus:()=>({session:session.status(),
+      submission:renderer.getAtmosphereSolarHistorySubmissionStatus(),counters:renderer.getAtmosphereSolarHistoryCounters()})};
   }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });

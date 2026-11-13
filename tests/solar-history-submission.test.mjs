@@ -26,6 +26,23 @@ test('wrapper preserves fields/arguments and commits only through submitted', as
   assert.deepEqual(f.bridge.status(),{pending:false,waiting:false,failed:false});
 });
 
+test('diagnostic counters count only validated completion and preserve captured token flags',async()=>{
+ const f=fixture(),token={reuse:true,reset:false};f.owner.encode=()=>token;
+ f.bridge.begin(f.owner,f.encoder).encode(f.encoder,{});
+ const completion=f.bridge.submitted(f.encoder);token.reuse=false;token.reset=true;
+ assert.deepEqual(f.bridge.counters(),{committed:0,reused:0,resets:0,discarded:0});
+ f.resolve(null);await completion;
+ assert.deepEqual(f.bridge.counters(),{committed:1,reused:1,resets:0,discarded:0});
+ assert.ok(Object.isFrozen(f.bridge.counters()));
+ const aborted=fixture();aborted.bridge.begin(aborted.owner,aborted.encoder);
+ const discard=aborted.bridge.discard(aborted.encoder);aborted.resolve(null);await discard;
+ assert.deepEqual(aborted.bridge.counters(),{committed:0,reused:0,resets:0,discarded:1});
+ const failed=fixture();failed.owner.encode=()=>({reset:true,reuse:false});
+ failed.bridge.begin(failed.owner,failed.encoder).encode(failed.encoder,{});
+ const rejected=failed.bridge.submitted(failed.encoder);failed.resolve({message:'GPU error'});
+ await assert.rejects(rejected);assert.deepEqual(failed.bridge.counters(),{committed:0,reused:0,resets:0,discarded:0});
+});
+
 test('wrong encoders do not pop scope; unencoded work requires discard', async () => {
   const f=fixture(), wrapped=f.bridge.begin(f.owner,f.encoder);
   assert.throws(()=>wrapped.encode({},{}),/mismatch/);

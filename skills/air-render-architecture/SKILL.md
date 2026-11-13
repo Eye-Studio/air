@@ -179,6 +179,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Browser QA readiness/diagnostics: ../../docs/solar-history-browser-qa-ready-2026-11-14.md.
+One4196loopback sourceHTTPS process;7HTTPsources exact, no browser access/GPUproof.
+Read-only submission counters commit after validated completion; scoped trial
+getStatus captures its renderer.18host tests; rootdist/4173/public untouched.
+
 Ordinary host trial: ../../docs/solar-history-browser-session-2026-11-14.md.
 Localexplicit dryRocket query, shared engine/render session, deferredprepare,
 coalescedresize/source, fencedownerrelease and menuclose.48host tests/ESMbundle;

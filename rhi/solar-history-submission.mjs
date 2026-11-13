@@ -3,6 +3,7 @@ export function createSolarHistorySubmission(device) {
   if (typeof device?.pushErrorScope !== 'function' || typeof device?.popErrorScope !== 'function')
     throw TypeError('Validation-scope device required');
   let pending = null, waiting = null, failure = null, failed = false;
+  let committed = 0, reused = 0, resets = 0, discardedFrames = 0;
   const observe = promise => { promise.catch(() => {}); return promise; };
   const match = encoder => {
     if (!pending || pending.encoder !== encoder) throw Error('Solar submission encoder mismatch');
@@ -23,7 +24,9 @@ export function createSolarHistorySubmission(device) {
     if (frame.owner !== owner) throw Error('Solar encode owner mismatch');
     if (frame.encoded) throw Error('Solar owner already encoded');
     frame.encoded = true;
-    return owner.encode(encoder, options);
+    const token=owner.encode(encoder, options);
+    frame.reuse=token?.reuse===true;frame.reset=token?.reset===true;
+    return token;
   };
   return Object.freeze({
     encode,
@@ -54,6 +57,7 @@ export function createSolarHistorySubmission(device) {
         if (results[1].status === 'fulfilled' && results[1].value != null) errors.push(results[1].value);
         const unique = [...new Set(errors)];
         if (unique.length) throw unique.length === 1 ? unique[0] : new AggregateError(unique, 'Solar submission failed');
+        committed++;if(frame.reuse)reused++;if(frame.reset)resets++;
         return results[0].value;
       }));
     },
@@ -68,6 +72,7 @@ export function createSolarHistorySubmission(device) {
         const errors = results.filter(r => r.status === 'rejected').map(r => r.reason);
         if (results[1].status === 'fulfilled' && results[1].value != null) errors.push(results[1].value);
         if (errors.length) throw errors.length === 1 ? errors[0] : new AggregateError(errors, 'Solar discard failed');
+        discardedFrames++;
         return true;
       }));
     },
@@ -77,5 +82,6 @@ export function createSolarHistorySubmission(device) {
       if (waiting) await waiting.catch(() => {});
     },
     status() { return Object.freeze({pending: pending !== null, waiting: waiting !== null, failed}); },
+    counters() { return Object.freeze({committed,reused,resets,discarded:discardedFrames}); },
   });
 }

@@ -13,6 +13,14 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Source QA HTTPS is LIVE: loopback4196, PID20924, exec session77984. Existing
+certificate valid;7core source responses exact. Do not restart it merely because
+CIM listener query is empty; owned session/process and HTTPS were verified live.
+docs/solar-history-browser-qa-ready-2026-11-14.md. No browser access in this chat:
+inventory reported unavailable. No tab changed; GPU/FPS still unverified.
+Read-only scoped trial getStatus and validated submission counters now available.
+18focused host tests; no GPU job. Other GPU/compiler/worker handles terminal.
+
 Ordinary browser solar-history trial is implemented but NOT browser-GPU accepted:
 docs/solar-history-browser-session-2026-11-14.md. Explicit loopback
 framePerf=1&solarHistory=1 dryRocket only. Shared engine/render session prepares

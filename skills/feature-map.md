@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Solar browser QA diagnostics: docs/solar-history-browser-qa-ready-2026-11-14.md.
+rhi/solar-history-submission.mjs counters(), RHI getter and scoped app trial QA
+getStatus.18host tests.4196sourceHTTPS responds exact; browserGPU unverified.
+
 Ordinary browser solar session: docs/solar-history-browser-session-2026-11-14.md.
 engine/render/solar-history-session.mjs; env/browser app/presenter opt-in policy;
 RHI release/source-current APIs.48host tests/ESMbundle, no browserGPU acceptance.
