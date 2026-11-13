@@ -4,6 +4,9 @@ RHI-owned scene-content history subkey: docs/scene-content-history-key-2026-11-1
 Opt-in exact upload generations append before bank-bound uniform dependencies;
 known external primary/raster/refit producers refused.23CPU/lifecycle tests,
 no new GPU/image/FPS acceptance or default activation. Asset/depth scope open.
+GPU subkey mutation follow-up: docs/solar-content-mutation-2026-11-14.md,
+28synthetic-depth frames with actual scene storage reads; resets exact,2reuse.
+Not actual primary/full-RHI scene or FPS acceptance; no default activation.
 
 Source-bound normal-clock history: docs/solar-history-normal-clock-2026-11-13.md.
 Opt-in dryRHI admission+bankderived uniform key,144advancingclock frames,

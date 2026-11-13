@@ -156,6 +156,11 @@ projecteduniform key; knownexternalprimary/raster/refit producers refused.
 persists untilscene-disposal evenifpipelineprep fails; documentbudgetcost.
 docs/scene-content-history-key-2026-11-14.md. Next actualGPUmutation/reset,
 asset/depthcoverage before ordinaryscene acceptance. Fullgoal remainsOPEN.
+OwnedGPU contentmutation3756 exit0/.739s:28frames real spherebuffer drives
+syntheticdepth1000->2000->1000,gen5/6/7 resets canonicalexact,2completedreuses.
+Caller/physicaluniformkeyunchanged. docs/solar-content-mutation-2026-11-14.md
+raw28pairs/keys+source replay. Notrealprimaryintersection/fullRHI/FPS. Next
+boundedscene mutationcoverage +trackingCPUoverhead, no defaultactivation.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

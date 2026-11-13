@@ -12,6 +12,9 @@ RHI trackSceneContent opt-in nowpacks owned generation before bank-bound uniform
 key, refuses knownexternalprimary/raster/refit paths.23CPU/lifecycle tests and
 scopedreview, no GPUacceptance. Trackingpersists after prep failure untildisposal.
 ../../docs/scene-content-history-key-2026-11-14.md; assets/depthcoverage stillopen.
+GPU mutation control now28frames spherebuffer-fed syntheticdepth,genchanges
+resetexact and2completedreuses. Notrealprimary/fullRHI/FPS qualification.
+../../docs/solar-content-mutation-2026-11-14.md/rawpairs+keys+source replay.
 
 Explicit scaled-primary metric depth:
 Opt-in mapped atmosphere is now routed via RHI.drawView request, source-bank/
