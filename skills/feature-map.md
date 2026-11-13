@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+SCN3 managed full-frame balanced cost: docs/solar-managed-cost-rhi-2026-11-14.md.
+tools/helpers/solar-managed-cost-cohorts.mjs + explicit RHI driverflag;144samples,
+8.454->6.685ms GPU, HDR/displayexact and uniform-identical. Bothrolestracked,
+staticcanonical geometry only; not ordinary FPS/untrackedbaseline. Archive replay.
+
 Owned texture history identity: docs/scene-texture-history-identity-2026-11-14.md.
 rhi/webgpu-textures.js getResourceIdentity and SCN3 key in atmosphere dispatch;
 overlap/mip failures hide identity; RHI canonical readiness fallback.25host tests,

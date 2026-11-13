@@ -179,6 +179,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+SCN3 balanced full-RHI cost: ../../docs/solar-managed-cost-rhi-2026-11-14.md.
+144measured/72reuse, sixABBAAB;8.454->6.685ms GPU, alluniforms/HDR/displayexact.
+Both roles track content; static/frozen canonical primary, no raster Rocket.
+Not untracked production/moving/browser FPS. Startup170s; no default/deploy.
+
 Owned scene-texture identity: ../../docs/scene-texture-history-identity-2026-11-14.md.
 SCN3 adds imagery epoch, unavailable during all pending/superseded writers or
 failure/disposal; canonical fallback precedes key packing/scopes.25host tests

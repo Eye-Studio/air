@@ -12,6 +12,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Latest job solar-managed-cost-rhi-20261114 child26932 exit0/169.616s, terminal.
+SCN3 +primary guard+managed actualRHI sixABBAAB cohorts:144measured/72reuse,
+8.454->6.685ms GPU, all144uniforms/HDR/displayexact. Bothrolesretaintracking;
+static/frozen/distantcanonical geometry, no rasterRocket/ordinaryFPS acceptance.
+docs/solar-managed-cost-rhi-2026-11-14.md. Next normalclock selected source,
+raster/actor ownership and ordinaryhost. No unchanged cost rerun or activation.
+
 Owned texture key now SCN3; docs/scene-texture-history-identity-2026-11-14.md.
 Imagery generation/pending writers guard identity; unavailable resources select
 canonical before key/scopes.25host tests/scopedreview. All jobs terminal.

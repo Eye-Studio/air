@@ -53,6 +53,7 @@ import {captureObservedFrames} from './helpers/observed-frame-cohort.mjs';
 import {installLocalEmitterRhiReference} from './helpers/local-emitter-rhi-reference.mjs';
 import {createOutputHdrCapture} from './helpers/output-hdr-capture.mjs';
 import {createSolarPrimaryMutation} from './helpers/solar-primary-mutation.mjs';
+import {runSolarManagedCostCohorts} from './helpers/solar-managed-cost-cohorts.mjs';
 import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
 import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
 import {createAerialEligibilityCapture} from './helpers/aerial-eligibility-capture.mjs';
@@ -116,6 +117,9 @@ async function run(dawn,destination,sourceRoot,origin){
   const solarHistoryManaged=process.env.AIR_SOLAR_HISTORY_MANAGED_RHI==='1';
   assert.ok(process.env.AIR_SOLAR_HISTORY_MUTATION_RHI===undefined||process.env.AIR_SOLAR_HISTORY_MUTATION_RHI==='1');
   const solarHistoryMutation=process.env.AIR_SOLAR_HISTORY_MUTATION_RHI==='1';
+  assert.ok(process.env.AIR_SOLAR_HISTORY_COST_RHI===undefined||process.env.AIR_SOLAR_HISTORY_COST_RHI==='1');
+  const solarHistoryCost=process.env.AIR_SOLAR_HISTORY_COST_RHI==='1';
+  assert.ok(!solarHistoryCost||solarHistoryManaged&&!solarHistoryMutation,'Managed cost requires isolated non-mutation history');
   assert.ok(!solarHistoryMutation||solarHistoryManaged,'Primary mutation requires managed tracked history');
   assert.ok(!solarHistoryManaged||solarHistoryRhi,'Managed history requires isolated solar RHI probe');
   assert.ok(process.env.AIR_SOLAR_HISTORY_PAIR_RHI===undefined||['0','1'].includes(process.env.AIR_SOLAR_HISTORY_PAIR_RHI));
@@ -138,7 +142,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarHistoryNormalClock)assert.ok(solarHistoryPair,'Normal clock requires solar paired QA');
   if(solarHistoryPair)assert.ok(solarHistoryRhi,'Solar pair requires history owner');
   if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_PIPELINE_TIMING',
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_SOLAR_HISTORY_MANAGED_RHI','AIR_SOLAR_HISTORY_MUTATION_RHI','AIR_SOLAR_HISTORY_COST_RHI','AIR_PIPELINE_TIMING',
       ...(solarHistoryPair?['AIR_HEADLAMP_SOURCE_VARIANT_RHI','AIR_SOLAR_HEADER_CACHE_RHI','AIR_SOLAR_ABLATION_RHI','AIR_SOLAR_HISTORY_PAIR_RHI','AIR_SOLAR_HISTORY_NORMAL_CLOCK_RHI','AIR_SOLAR_HISTORY_OBSERVED_VIEW_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),'Isolated solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
@@ -391,7 +395,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(solarAblation)for(const name of ['atmosphere-solar-ablation.mjs','atmosphere-solar-ablation-device.mjs'])
     await save('source-'+name,await readFile(new URL('./helpers/'+name,import.meta.url)));
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
-  const emitterHdr=emitterDemand||solarHistoryPair||solarHistoryMutation?createOutputHdrCapture({save}):null;
+  const emitterHdr=emitterDemand||solarHistoryPair||solarHistoryMutation||solarHistoryCost?createOutputHdrCapture({save}):null;
   const aerialVolumeQa=aerialVolume?(aerialVolumeDemand?createAerialVolumeDemandRhiQa:createAerialVolumeRhiQa)({
     config:{tilePixels:16,depthSegments:32,farDistance:1e6,depthScale:1},maxBytes:64*1024**2}):null;
   let emitterReference=null;
@@ -1172,6 +1176,18 @@ async function run(dawn,destination,sourceRoot,origin){
         await save('emitter-first-off.json',{firstSubmittedMs:stamp.submittedAt-creationStart,firstCompletedMs:stamp.completedAt-creationStart,modules:[...primaryModuleRecords],
           apiEvents:compilationEvents.length,reference:emitterReference.snapshot(),reflection:rhi.getReflectionCompilationStatus(),
           scope:'Actual first submitted offscreen frame, not browser display latency or cold-cache ratio'});
+      }
+      if(solarHistoryCost){
+        assert.equal(await rhi.prepareUpscalePresentation(),true);
+        await save('source-tools__helpers__solar-managed-cost-cohorts.mjs',await readFile(new URL('./helpers/solar-managed-cost-cohorts.mjs',import.meta.url)));
+        const report=await runSolarManagedCostCohorts({draw:record=>draw(false,record),select:role=>{solarHistoryActive=role==='candidate';},
+          awaitSamples,gpuSamples:samples,cpuSamples:cpu,tokens:solarHistoryTokens,getUniforms:()=>rhi.getEncodedViewUniforms(),
+          capture:async name=>{const image=await capture(name),hdr=await emitterHdr.capture(device,name);return {image:{name,sha256:sha(image)},hdr};},
+          readHdr:name=>readFile(join(out,name+'.hdr.bin')),progress:state=>progress({stage:'managed-cost',...state,errors})});
+        assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        assert.deepEqual({...rhi.getAtmosphereSolarHistorySubmissionStatus()},{pending:false,waiting:false,failed:false});
+        await save('managed-cost-rhi.json',{...report,errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight}});
+        return;
       }
       if(solarHistoryMutation){
         const control=solarMutationControl,cohorts=[],comparisons=[];
