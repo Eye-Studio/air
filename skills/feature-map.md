@@ -1536,6 +1536,11 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Canonical v4 root comparison: tools/helpers/solar-upper-canonical-probe.mjs,
+tools/solar-upper-canonical-gpu.mjs; docs/solar-upper-canonical-2026-11-13.md.
+175enabled/disabled positions,100clearallMISS,25positiveinside terrain controls.
+350rawrecords replay; source/frame exact. Not continuous coverage/GBuffer/FPS.
+
 Retained-v4 grid query GPU: docs/solar-upper-real-query-2026-11-13.md and
 tests/solar-upper-real-query-evidence.test.mjs.150modelpositions+600invalid,
 rawpacket750decision replay. Still NOT actualcanonicalterrain/raycoverage/FPS.

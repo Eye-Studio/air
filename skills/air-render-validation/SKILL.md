@@ -582,6 +582,12 @@ Paths and commands below are relative to the repository root.
 
 ## Validation Levels
 
+Canonical v4 upper-grid comparison:
+../../docs/solar-upper-canonical-2026-11-13.md.100clear->canonicalMISS plus25
+positive actual-relief controls; disablingfield175MISS. Initial150allMISS was
+insufficient alone.175positions/350records do NOT prove continuoussource/ray
+coverage or frameperformance. Require positive references, source/frame identity.
+
 Retained-v4 upper-grid numeric query:
 ../../docs/solar-upper-real-query-2026-11-13.md.150CPUmodel positions matchGPU,
 600bad-inputUNKNOWN; exactpacket/rawoutput replay. This is NOT canonicalterrain

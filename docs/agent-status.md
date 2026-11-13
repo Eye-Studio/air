@@ -44,6 +44,15 @@ match CPUboxmodel(100clear/50UNKNOWN),600bad-inputUNKNOWN,5tailsintact/noerrors.
 docs/solar-upper-real-query-2026-11-13.md; raw8MiBpacket compressedarchive/replay.
 NEXT canonicalv4 gravity-body intersection comparison withactualuniforms/field;
 notanotherboxoracle. NoGBuffer/sourcecoverage/roundedheight/FPS certificateyet.
+Canonical comparison nowcompleted: docs/solar-upper-canonical-2026-11-13.md.
+Initial150allMISS lackedpositivecontrols. Strengthened10284 exit0/7.419s:
+175enabledqueries,100gridclear/allcanonicalMISS,25positiveinsidecontrolsall
+gridUNKNOWN; fieldheaderdisabled175MISS. Actualsource/frame/v4field, emptyatlas.
+350rawrecords/position/sentinel replay. Still no continuouscoverage/GBuffer/FPS
+certificate or host generationowner; no applicationactivation.
+Review: canonicalMISS mayincludeiterationexhaustion; nextrootcompletionwitness
+and explicitSun/origin compatibility beforeRHI skip. Do not infer these from
+positiveinside controls or 100sampledmatches.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
