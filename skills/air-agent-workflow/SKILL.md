@@ -5,6 +5,12 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Fresh bounded air_docs batch aerial-volume-manual-review-20261113-43d73e3a
+COMPLETED70.049s/exit0/oneallowedfile/0violations; source review+6manualtests.
+Coordinator integrated scope clarifications and simplified Russian terminology.
+See ../../docs/aerial-volume-contract-2026-11-13.md. This qualifies this docs
+batch only, not recovery of every Cursor role; no automatic paid retries.
+
 Public manual specialist: `.codex/agents/air-docs.toml`, Cursor role `air_docs`.
 Maintain `website/docs/mechanisms.md` in each meaningful feature/settings batch;
 build publishes `/docs/`. Explain actual controls, methods/data flow, costs,

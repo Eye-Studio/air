@@ -91,3 +91,9 @@ when source/evidence warrants it: `node tools/aerial-volume-gpu.mjs <dawn/index.
 <fresh-output> [full|storage-only]`. All owners terminal. Full-scene dispatch,
 HDR/final-image quality, whole-frame performance, browser/native/Metal remain
 OPEN; no deployment or FPS improvement claim.
+
+Cursor documentation job aerial-volume-manual-review-20261113-43d73e3a completed
+in70.049s/exit0, one allowed manual file/no violations. Its scoped source review
+and6manual tests passed. Coordinator reviewed the diff, retained its explicit
+primary/secondary/late-raster scope and simplified terminology in Russian.
+No automatic retries or new paid recovery claim for other Cursor roles.

@@ -16,6 +16,8 @@ aerial-volume-contract-2026-11-13.md.15tests/16NagaPASS; actualRTX2pipelines
 compile13.38/15.47s,32syntheticlookupcontrolsPASS. No fullscene/image/cost gate.
 Attribute/constantNaN failures retained; allGPUterminal. Prior whole
 texture transport alsoREJECTED (relief-texture-2026-11-06.md); no blindretry.
+Cursorair_docs aerial-volume-manual-review-20261113-43d73e3a COMPLETED70.049s,
+oneallowedmanualfile/0violations/6tests; reviewed/integrated. No paidretry.
 
 Eligibilityowner4092terminal0/317.914s: aerial-eligibility-result-2026-11-13.md.
 Actual8060/40960horizonquadsvalid;12087depthfail ALL exceedrelative1%,0cap-only.
