@@ -1,4 +1,4 @@
-# Full-Body Cost Selection: Trial In Progress
+# Full-Body Cost Selection: Ground Gains, Overall Rejected
 
 Prior demand volume passes stored HDR/display checks but fails its all-state
 cost protocol. It has strong measured ground-view benefits and weak/regressing
@@ -33,8 +33,37 @@ evaluator unchanged (all-state/pair safety, drift, allocations and5%ground gain)
 It never grants quality/source/runtime acceptance. Five adversarial evaluator
 tests and two policy tests pass; runner syntax checks.
 
-GPU trial is live in `.air-agents/aerial-full-body-cost-20261113`, owner parent
-19668/child6020. First pair confirms volume active at ground coverage1 and
-canonical at horizon coverage.375; do not qualify partial timing rows as a win.
-Full repeated cost, post-cost images, source and moving-camera verification
-remain pending. No ordinary FPS, native parity or deployment acceptance.
+## Completed Trial
+
+Owner6020 exited0 in533682.331ms, no timeout/errors/diagnostics. All2880cost
+frames validate dispatch:480active,2400canonical. Receipt5760calls includes
+2880admitted/2880rejected; these include preflight, not just GPU executions.
+Independent review confirms executed helper matches current source exactly.
+
+Pooled whole-frame GPU medians, canonical -> candidate, milliseconds:
+
+| State | Canonical | Candidate | Safety |
+| --- | ---: | ---: | --- |
+| view-ground | 8.323072 | 5.373952 | PASS |
+| sun10-ground | 36.241408 | 12.058624 | PASS |
+| sun0-ground | 454.623232 | 45.875200 | PASS |
+| sun-5-ground | 33.947648 | 9.109504 | PASS |
+
+Every ground state is active, comparable and passes original safety gates.
+Horizon/sky states use canonical transport. Six inactive states nevertheless
+fail unchanged safety gates: view-horizon, view-sky, sun10-horizon, sun0-horizon,
+sun0-sky, sun-5-sky. Failures include fenced tails and view-sky GPU P95 (up to
+1.10863paired ratio). Do not attribute them solely to CPU noise or this policy.
+Overall costAccepted=false; old all-horizon-benefit rejection remains separate.
+
+Existing source/frame/raw-HDR verifier and all12final-display comparisons PASS
+(RGB<=1LSB, exactalpha). Coordinator inspected ground sand and sunset Rocket
+frames; ground view is a sand-only downward fixture, not an interactive game
+acceptance. Moving-camera transitions, ordinary browser FPS, startup and native
+parity remain open. No deployment/default activation follows this rejection.
+
+Archive `docs/evidence/aerial-full-body-cost-20261113/capture.zip` contains205
+files/18633777bytes: exact runtime/QA sources, owner, all cost rows, HDR/display
+buffers and independent reports. Capture replay test reproduces ground gains,
+whole-trial rejection, all raw quality checks and helper identity. Eight focused
+policy/evaluator/archive tests pass. Do not rerun unchanged or widen gates.

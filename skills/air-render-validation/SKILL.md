@@ -9,9 +9,10 @@ Conservative shadow interval experiment remains tools-only:6CPUtests but only
 4/128regional admissions and328msCPUbuild, not a performance solution. A green
 strict classification check is not evidence of useful admission/cost. Retain
 both0admission and4admission reports; covered-sun-shadow-query-2026-11-13.md.
-Prepared QA full-body cost policy: docs/aerial-full-body-cost-policy-2026-11-13.md.
-No new GPU run. Policy calls include preflight and cannot prove dispatch; retain
-per-state active/pass receipts. Old volume cost rejection must stay rejected.
+Full-body trial: docs/aerial-full-body-cost-policy-2026-11-13.md.4groundstates
+safe/gains, but6inactive safety failures => overallREJECTED.12HDR/displaypairs
+pass.2880frames dispatch authenticated; policy counts include preflight.8tests
+replay archive; no ordinary FPS/default/native acceptance. No unchanged rerun.
 
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same

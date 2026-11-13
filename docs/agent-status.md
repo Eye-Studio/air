@@ -12,15 +12,13 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Current State
 
-LIVE GPU full-body cost trial: exec session73476, parent19668/child6020;
-output .air-agents/aerial-full-body-cost-20261113, selected source
-.air-agents/aerial-mixed-quarter-20261113. Last polled child exists/CPU269s,
-progress cohort1/view-horizon after compilation, no errors. Re-poll SAME session/handles; no retry
-until terminal.900sowner deadline. Other owned GPU/Git/worker handles terminal.
+All owned GPU/Git/worker handles TERMINAL. Full-body cost child6020exit0/
+533682ms; session73476 completed, no timeout/errors. Output
+.air-agents/aerial-full-body-cost-20261113, selected aerial-mixed-quarter source.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch3f55e46a7; full-body GPU cost trial is live, not accepted.
+Last pushed branch82f5da860; completed full-body rejection archive follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -85,11 +83,12 @@ need uncertainty/fallback policy and complete-source coverage before activation.
 CPU conservativeinterval prototype is tools-only:6tests, regional4/128known,
 124fallback,328msbuild. Too little admission/costly, NOT performance solution.
 See covered-sun-shadow-query doc; no default or GPU implementation. Do not promote.
-QA AIR_ROCKET_AERIAL_FULL_BODY requires demand-volume cost+freshHDR, canonical
-except bodyCoverage===1.7hosttests and syntax pass. GPUtrialLIVE; firstpairactual
-groundvolume/horizoncanonical. Separate evaluator reuses originalRGBcostgates,
-never grants quality/runtime. Full costs/images pending; old rejection unchanged.
-docs/aerial-full-body-cost-policy-2026-11-13.md. No ordinary FPS/deployment claim.
+QA full-body volume trial COMPLETE:4groundstates safe, GPUmedians8.323->5.374,
+36.241->12.059,454.623->45.875,33.948->9.110ms. BUT6inactive states fail original
+safety (fenced tails and view-skyGPU P95); overallcostREJECTED.2880frames dispatch
+valid;12rawHDR+12displaypairsPASS. Archive18.6MB+8tests+independentreview.
+docs/aerial-full-body-cost-policy-2026-11-13.md. No ordinary FPS/deployment claim;
+do not rerun unchanged or attribute inactive tails solely to CPU noise.
 
 ## Earlier Shared Terrain Work
 
