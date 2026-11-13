@@ -1536,6 +1536,11 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Geographic reference upper-box producer: engine/world/geographic-shell-box.mjs,
+engine/world/relief-geographic-boxes.mjs; docs/relief-geographic-boxes-2026-11-13.md.
+Immutable actualv4 CPU replay64boxes, reference max422.723m; tests include fine
+neighbors/dateline/poles. Not roundedGPU/complete-source/projection-tightness proof.
+
 Solar AABB upper-grid prototype: `engine/world/solar-box-upper-grid.mjs`;
 `tests/solar-box-upper-grid.test.mjs`4tests; `docs/solar-box-upper-grid-2026-11-13.md`.
 CPU/F64 one-way clearance for suppliedboxes only, UNKNOWN fallback, boundedwork.

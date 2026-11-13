@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Geographic reference upper boxes: ../../docs/relief-geographic-boxes-2026-11-13.md.
+Spherical cell/trig extrema + immutable supported packet height envelopes;
+actualv4 64cells max422.723m vs6258.655m global. Not roundedGPU/completeworld
+coverage; AABB projection may still be too loose. Preserve parent-subtracted
+v4 algebra, all interpolation neighbors and fine wrap. No renderer activation.
+
 Local geographic shadow-map evidence: docs/covered-sun-shadow-query-2026-11-13.md.
 Actual rebased289vertex/512triangle map128x128,130GPU queries pass; archive test
 checks uploaded vertex/index triangle multiset against CPU packet before replay.

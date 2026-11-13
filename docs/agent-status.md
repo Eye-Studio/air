@@ -22,6 +22,12 @@ for SUPPLIED AABBs only; no terrain/GPU certificate.4testsPASS incl2000axisray
 witnesses/100rotatedcases. Popper review no concrete scopedfalseclear; sparse
 vector validation fixed. docs/solar-box-upper-grid-2026-11-13.md.
 Next COMPLETE terrainboundproducer +outwardGPUvalidation beforeanyRHIwiring.
+Geographic referenceproducer nowexists: geographic-shell-box.mjs +
+relief-geographic-boxes.mjs. Actualv4 64cells upper422.723m vsglobal6258.655m;
+CPUprep89.8ms/query3.02ms singleobservation, NOTperframe/GPUcost.10unitchecks+
+actualfieldreplay; review no concrete neighbor/compositionbug. Still reference
+arithmetic only, no terrainpatch/object/fallback/raycoverage/GPUcertificate.
+docs/relief-geographic-boxes-2026-11-13.md; next outwardproof/projectiontightness.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
