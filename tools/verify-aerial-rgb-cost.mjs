@@ -7,8 +7,10 @@ import { evaluateAerialRgbCost, compareAerialDisplayBytes } from './aerial-rgb-c
 import { AERIAL_HDR_STATES, verifyAerialRgbStates } from './verify-aerial-rgb-rhi.mjs';
 
 const planeSupport = process.argv[3] === '--plane-support';
-const mixedQuarter = planeSupport || process.argv[3] === '--mixed-quarter';
-assert.equal(process.argv.length, mixedQuarter ? 4 : 3, 'Supply one terminal cost-capture directory and optional --mixed-quarter');
+const horizontalPairs = process.argv[3] === '--horizontal-pairs';
+const changedTransfer = planeSupport || horizontalPairs;
+const mixedQuarter = changedTransfer || process.argv[3] === '--mixed-quarter';
+assert.equal(process.argv.length, mixedQuarter ? 4 : 3, 'Supply one terminal cost-capture directory and a recognized candidate mode');
 const root = resolve(process.argv[2]), json = async name => JSON.parse(await readFile(join(root, name), 'utf8'));
 const owner = await json('owner.json');
 assert.equal(owner.passed, true); assert.equal(owner.code, 0); assert.equal(owner.deadlineExpired, false);
@@ -34,6 +36,10 @@ for (const row of sources.files) {
   }
   if (planeSupport && row.relativePath === 'shaders/webgpu/ray-aerial-field.js')
     expected = '8fdb15eedf26801b30bf11b0b956ead186ccdaf886c51ea20f172d0e2b2a26f5';
+  if (horizontalPairs && row.relativePath === 'shaders/webgpu/ray-aerial-field.js')
+    expected = '7f626037aa3434e7c47c0aca341efff1d974af8520928f4a6ad9fa3bc4c1828e';
+  if (horizontalPairs && row.relativePath === 'rhi/webgpu-aerial-field.js')
+    expected = '3d307578ae5b656097824b87249a1683d5f8282694181b41fc78c0245970b67b';
   assert.equal(row.sha256, expected, row.relativePath);
 }
 const final = await json('probe/final-progress.json');
@@ -51,12 +57,12 @@ const mixedBenefit = !mixedQuarter || result.states.filter(state => state.name.e
   state.active && state.comparable && state.candidate.medianMs <= state.canonical.medianMs * .95
   && state.paired.every(pair => pair.gpuMedianRatio < 1));
 let newHdr = null;
-if (planeSupport) {
+if (changedTransfer) {
   assert.equal(input.aerialPostCostHDR, true, 'Changed WGSL requires new HDR evidence');
   newHdr = await verifyAerialRgbStates(await json('probe/aerial-rgb-hdr.json'), name => readFile(join(root, 'probe', name)));
 }
-const accepted = result.accepted && mixedBenefit && images.every(image => image.accepted) && (!planeSupport || newHdr.hdrAccepted);
+const accepted = result.accepted && mixedBenefit && images.every(image => image.accepted) && (!changedTransfer || newHdr.hdrAccepted);
 console.log(JSON.stringify({ evidenceValid: true, costAccepted: result.accepted,
   displayAccepted: images.every(image => image.accepted),
-  mixedQuarter, mixedBenefit, planeSupport, newHdr, accepted, result, images }, null, 2));
+  mixedQuarter, mixedBenefit, planeSupport, horizontalPairs, newHdr, accepted, result, images }, null, 2));
 if (!accepted) process.exitCode = 1;

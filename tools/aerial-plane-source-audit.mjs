@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { loadHeadlessRhiHost } from './helpers/headless-rhi-host.mjs';
 
-const [sourceRoot, validator] = process.argv.slice(2);
+const [sourceRoot, validator, policy = 'plane'] = process.argv.slice(2);
 assert.ok(sourceRoot && validator, 'Supply isolated candidate checkout and WGSL validator');
+assert.ok(['plane', 'horizontal'].includes(policy));
 const host = await loadHeadlessRhiHost({ sourceRoot, gpu: {
   requestAdapter() { throw Error('Source audit must not request a GPU'); },
   getPreferredCanvasFormat() { return 'bgra8unorm'; },
@@ -18,9 +19,18 @@ for (const globalRelief of [false, true]) for (const cloudTransport of [false, t
     primarySkyDeferred: false, pruneStageFunctions: false, globalRelief, cloudTransport, lineLighting: true,
   });
   const built = field.build(source);
-  const support = selector.functionRange(built.producer, 'aerialQuadPlaneSupport').text;
-  assert.match(support, /abs\(hit.w - predicted\) <= residualLimit/);
-  assert.match(support, /abs\(hit.w - leader.w\) <= relativeLimit/);
+  if (policy === 'plane') {
+    const support = selector.functionRange(built.producer, 'aerialQuadPlaneSupport').text;
+    assert.match(support, /abs\(hit.w - predicted\) <= residualLimit/);
+    assert.match(support, /abs\(hit.w - leader.w\) <= relativeLimit/);
+  } else {
+    const entry = selector.functionRange(built.producer, 'aerialFieldMain').text;
+    assert.match(entry, /let base = vec2u\(gid.x \* 2u, gid.y\)/);
+    assert.match(entry, /y < 1u/);
+    assert.match(entry, /dot\(hit.xyz, leader.xyz\) >= 0.9999/);
+    assert.match(entry, /abs\(hit.w - leader.w\) <= tolerance/);
+    assert.doesNotMatch(built.producer, /aerialQuadPlaneSupport/);
+  }
   for (const name of ['integrateAtmosphereToResolvedSurface', 'opticalDepthToSun'])
     assert.equal(selector.functionRange(built.producer, name).text, selector.functionRange(source, name).text);
   assert.doesNotMatch(built.resolve, /aerialQuadPlaneSupport/);
@@ -32,5 +42,5 @@ for (const globalRelief of [false, true]) for (const cloudTransport of [false, t
       validated++;
     }
 }
-console.log(JSON.stringify({ validated, gpuRequested: false,
+console.log(JSON.stringify({ validated, policy, gpuRequested: false,
   scope: 'Runtime RGB full/pruned WGSL validation and unchanged integration bodies, not image or cost acceptance' }));
