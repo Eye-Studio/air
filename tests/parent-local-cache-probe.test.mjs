@@ -16,6 +16,7 @@ test('actual grid requests retain both grids and every valid rectangle corner', 
   assert.equal(fixture.cases.length, 4104); assert.equal(fixture.input.length, 4104 * 16);
   for (const name of ['coarse', 'fine']) {
     const rows = fixture.cases.filter(c => c.name === name); assert.equal(rows.length, 2052);
+    assert.equal(new Set(rows.map(c => `${c.x}/${c.y}`)).size, rows.length);
     assert.ok(rows.some(c => c.x === c.width - 4 && c.y === c.height - 4));
     assert.ok(rows.every(c => c.x >= 0 && c.y >= 0 && c.x + 3 < c.width && c.y + 3 < c.height));
   }

@@ -10,10 +10,16 @@ export function parentCacheFixture(field) {
   const f = at => field.readFloatLE(at * 4), cases = [];
   for (const grid of [{ name: 'coarse', width: f(2), height: f(3), offset: 16 },
     { name: 'fine', width: 602, height: 602, offset: f(9) }]) {
+    const seen = new Set();
     for (const [x, y] of [[0, 0], [grid.width - 4, 0], [0, grid.height - 4], [grid.width - 4, grid.height - 4]])
-      cases.push({ ...grid, x, y });
-    for (let i = 0; i < 2048; i++) cases.push({ ...grid,
-      x: (i * 7919) % (grid.width - 3), y: (i * 104729) % (grid.height - 3) });
+      { cases.push({ ...grid, x, y }); seen.add(`${x}/${y}`); }
+    for (let i = 0; seen.size < 2052; i++) {
+      assert.ok(i < (grid.width - 3) * (grid.height - 3), 'Grid sampling cycle exhausted');
+      const index = (i * 104729) % ((grid.width - 3) * (grid.height - 3));
+      const x = index % (grid.width - 3), y = Math.floor(index / (grid.width - 3));
+      if (seen.has(`${x}/${y}`)) continue;
+      seen.add(`${x}/${y}`); cases.push({ ...grid, x, y });
+    }
   }
   const input = Buffer.alloc(cases.length * 16);
   cases.forEach((c, i) => [c.x, c.y, c.width, c.offset].forEach((v, k) => input.writeUInt32LE(v, i * 16 + k * 4)));
@@ -50,7 +56,7 @@ struct QaGridOutput { originalA:vec4f, originalB:vec4f, cachedA:vec4f, cachedB:v
 
 export function checkParentCache(fixture, bytes) {
   assert.equal(bytes.length, fixture.cases.length * 64);
-  const counts = { coarse: 0, fine: 0 };
+  const counts = { coarse: 0, fine: 0 }, unique = { coarse: new Set(), fine: new Set() };
   fixture.cases.forEach((c, i) => {
     const at = i * 64;
     const values = Array.from({ length: 16 }, (_, k) => bytes.readFloatLE(at + k * 4));
@@ -59,8 +65,10 @@ export function checkParentCache(fixture, bytes) {
     assert.equal(values[7], i + 1); assert.equal(values[15], i + 1);
     assert.ok(bytes.subarray(at, at + 32).equals(bytes.subarray(at + 32, at + 64)), `cache bit mismatch row ${i}`);
     assert.ok(Object.hasOwn(counts, c.name)); counts[c.name]++;
+    unique[c.name].add(`${c.x}/${c.y}`);
   });
   assert.ok(counts.coarse > 0 && counts.fine > 0);
-  return { rows: fixture.cases.length, ...counts, bitExact: true, runtimeAdmitted: false,
+  return { rows: fixture.cases.length, ...counts, uniqueCoarse: unique.coarse.size, uniqueFine: unique.fine.size,
+    bitExact: true, runtimeAdmitted: false,
     scope: 'Observed cached/original 4x4 scan agreement; not roots, image, cost or universal numerical acceptance' };
 }

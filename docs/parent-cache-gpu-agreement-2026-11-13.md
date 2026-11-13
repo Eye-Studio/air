@@ -51,3 +51,21 @@ resource budgets and submit/fence lifetimes. That integration is NOT implemented
 Do not silently reuse stale caches or add an unsupported ninth storage buffer.
 The previous uncached full-RHI candidate remains cost-rejected. No actual cost,
 ordinary FPS, production release, native parity or mobile acceptance for cache.
+
+## Sampling coverage correction and independent review
+
+Independent review found the initial modular x/y sample sequence repeated on
+the599x599 fine rectangle domain:4104 observations contained2051 distinct
+coarse and602 distinct fine rectangles. Their bit agreement remains valid, but
+they were not4104 distinct rectangles. The original archive is retained as such.
+Fixture now samples flattened record indices without replacement and tests that
+all2052 rectangles per grid are unique, including corners.
+
+Actual corrected run owner2948 terminal0/1178.3333ms,0errors/6resourcesdestroyed:
+2052distinctcoarse+2052distinctfine allbitexact. Archive
+docs/evidence/parent-cache-grid-unique-20261113/capture.zip,169812bytes,
+SHA2569d122c55f6023f0b5d7374401b5048312c2e3224864b8080bd1eec9593b21b48.
+Reviewer found no ownership/budget blocker in the QA owner. Invalid CPU budgets,
+device dimensions and altered packet keys are tested before texture creation.
+Actual GPU malformed-dimension/record rejection remains untested. Future RHI
+integration must use explicit unfilterable-float layouts and fence ownership.
