@@ -58,6 +58,30 @@ snapshots on failure; executed GPU module/map producer are retained unchanged.
 Generic GPU runner now persists failures before throwing instead of losing the
 report at the first comparison. The original small-patch archive still passes.
 
+### Bias And Footprint Isolation
+
+Same regional geometry, matrix, positions, CPU packet/rays and lookup shader,
+with diagnostic-only raster bias0/0: RTX run exited1 in653ms,28central-ray
+disagreements remain (versus65with default2/1bias). Every remaining disagreement
+is a fractional PCF value; no fully0/1 result disagrees in this cohort. GPU errors
+remain empty. The renderer's actual default bias was NOT changed.
+
+`tools/regional-shadow-footprint-report.mjs` independently inverts the affine
+shadow matrix and casts four CPU triangle rays at PCF texel centers. Their
+weighted visibility agrees with zero-bias GPU values to maximum0.0000546642.
+This identifies footprint filtering as the remaining measured discrepancy, not
+missing DEM triangles. It does NOT prove absence of thin-occluder failures or
+universal conservative coverage. Bias separately changed the measured result;
+the zero-bias test is not an acne-safe surface rendering recommendation.
+
+Archive `docs/evidence/regional-sun-shadow-zero-20261113/gpu.zip` retains the
+failed central-ray gate and independent footprint report. Replay verifies
+unchanged geometry/query/shader buffers against the original rejection, all128
+record weights and28fractional disagreements. A diagnostic1e-4 interpolation
+check is separate from, and does not weaken, the unchanged exact visibility gate.
+Next consumer design must distinguish approximate filtered visibility from a
+certified ray decision and retain canonical fallback for uncertainty; no rollout.
+
 ## Real Geographic Caster Map
 
 `tools/geographic-sun-shadow-gpu.mjs` renders the actual prepared289vertex/

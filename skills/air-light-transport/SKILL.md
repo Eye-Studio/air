@@ -14,6 +14,10 @@ control. Optional RHI replacement executed with disabled map only, not complete
 planetary casters or an FPS win. See the document for exact archives and limits.
 Optional atmospheric consumer preserves original sky functions and extinction;
 coverage only multiplies solar scattering. Unknown always uses canonical query.
+Regional map bias isolation: default2/1produced65central-ray disagreements;
+QA0/0produced28(allfractional), while four-texel CPU PCF predicts GPU within5.47e-5.
+This separates filtered visibility from exact ray visibility; no production bias
+change or completeness certificate. Retain both rejected archives; do not fit gates.
 
 QA-only local primary authority: shaders/webgpu/primary-terrain-authority.mjs;
 docs/primary-terrain-authority-2026-11-13.md. Whole canonical body authenticated,

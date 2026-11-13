@@ -11,7 +11,8 @@ import {createStaticSunShadowPass} from '../rhi/static-sun-shadow-pass.mjs';
 import {createCoveredStaticSunShadowLookupWGSL,staticSunShadowReceiverEntries} from '../shaders/webgpu/static-sun-shadow.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
-export async function run([dawn,out],{fixture:providedFixture=null,resolution=128,offsetMeters=5,sunDirection=null}={}){
+export async function run([dawn,out],{fixture:providedFixture=null,resolution=128,offsetMeters=5,sunDirection=null,rasterBias=null}={}){
+  if(rasterBias!==null)assert.ok(Number.isInteger(rasterBias.constant)&&Number.isFinite(rasterBias.slope));
   await mkdir(out);
   const save=async(n,v)=>writeFile(join(out,n),typeof v==='string'?v:Buffer.isBuffer(v)?v:JSON.stringify(v,null,2));
   const fixture=providedFixture??await buildGeographicMeshQueryFixture(await readFile('assets/world/terrain/global/relief-10min.airdem'));
@@ -43,7 +44,7 @@ struct Receiver {matrix:mat4x4f,inputToLocal:mat4x4f,params:vec4f,}
  if(id.x>=arrayLength(&positions)){return;}
  let p=positions[id.x];result[id.x]=coveredStaticSunShadowVisibility(map,receiver.matrix,p.xyz,0.0,p.w>0.5);
 }`;
-  await save('fixture.json',{metadata:fixture.metadata,bounds,sun,resolution,offsetMeters,frame:{...frame,matrix:Array.from(frame.matrix)},expected,
+  await save('fixture.json',{metadata:fixture.metadata,bounds,sun,resolution,offsetMeters,rasterBias,frame:{...frame,matrix:Array.from(frame.matrix)},expected,
     packet:{nodeCount:fixture.packet.nodeCount,triangleOffset:fixture.packet.triangleOffset,triCount:fixture.packet.triCount},
     scope:'Entire local fixture mesh only. No planet-wide caster coverage or scalar-field equivalence.'});
   await save('positions.bin',Buffer.from(positions.buffer));await save('rays.bin',Buffer.from(Float32Array.from(rays).buffer));
@@ -60,7 +61,12 @@ struct Receiver {matrix:mat4x4f,inputToLocal:mat4x4f,params:vec4f,}
     device.lost.then(i=>{if(!closing)errors.push(i.message);});
     const timer=setTimeout(()=>device.destroy(),30000);
     try{
-      device.pushErrorScope('validation');shadow=await createStaticSunShadowPass(device,{resolution});
+      const shadowDevice=rasterBias===null?device:new Proxy(device,{get(target,key){
+        if(key==='createRenderPipelineAsync')return descriptor=>target.createRenderPipelineAsync({...descriptor,
+          depthStencil:{...descriptor.depthStencil,depthBias:rasterBias.constant,depthBiasSlopeScale:rasterBias.slope}});
+        const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;
+      }});
+      device.pushErrorScope('validation');shadow=await createStaticSunShadowPass(shadowDevice,{resolution});
       const packed=packRigidVertices(mesh),vertexBuffer=buffer(packed.vertices.byteLength,32|8),indexBuffer=buffer(packed.indices.byteLength,16|8);
       await save('vertices.bin',Buffer.from(packed.vertices.buffer,packed.vertices.byteOffset,packed.vertices.byteLength));
       await save('indices.bin',Buffer.from(packed.indices.buffer,packed.indices.byteOffset,packed.indices.byteLength));
