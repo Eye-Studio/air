@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
+Constant physical inputs yielded12ULPredT/fallback divergence despite same
+extinction source. Shared runtime80B inputs pass original exact gates onRTX3060Ti;
+retain both archives, never widen tolerances or treat source identity as bit
+identity under changed compiler graphs. Neither fixture certifies scene/FPS.
+
 Ray-plane primary depth candidate: docs/primary-ray-plane-depth-2026-11-13.md.
 Archive exact module/raw buffers and replay depth maxima, coverage and all
 outside-viewport sentinels. Zero and offset RTX3060Ti runs pass unchanged2mm

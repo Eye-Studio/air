@@ -1,5 +1,19 @@
 # Covered Sun Shadow Query
 
+## Runtime-Input Follow-Up: PASS
+
+Diagnostic changes physical inputs only:80B uniform for camera/body/ray-distance/
+atmosphere/Sun, shared by all three integrators. No atmospheric formulas, map
+transform or acceptance tolerances changed. Actual RTX3060Ti run completed0 in
+732ms: all6roles pass original bit-exact transmission/fallback and scatter gates.
+Independent replay additionally finds exact0/0.5/1scatter ratios. Archive
+`docs/evidence/atmosphere-shadow-map-runtime-20261113/gpu.zip` retains raw inputs,
+results, WGSL and sources. Six fixture/evidence tests pass including the earlier
+constant-input rejection, which remains archived and must not be repinned away.
+This supports a constant-versus-runtime compiler-evaluation explanation but is
+not a general numerical proof. Synthetic geometry, not complete caster coverage
+or ordinary game rendering/performance. No RHI/default promotion yet.
+
 ## Consumer Numerical Gate: FAILED
 
 Independent Codex specialist implemented buildAtmosphereShadowMapFixture with

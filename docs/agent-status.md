@@ -29,8 +29,11 @@ Popper fixture complete (tools/helpers/atmosphere-shadow-map-fixture.mjs,3tests)
 Actual all6role GPU execution succeeds but strict numeric gate FAILS: redT12ULP
 shift incl unknown fallback, scatter canonical controls fail; mapped-half exactly
 half mapped-lit. Archive/test in covered-sun-shadow-query document. No promotion.
-Reviewer hypothesis constant folding, not proof; next runtime-uniform physical
-inputs +sample diagnostics, no tolerance fitting. All workers/GPU terminal.
+Runtime80B physical-input follow-up passes all6roles at unchanged strict gates:
+T/fallback bit-exact, scatter0/.5/1exact. Formula unchanged; constant-input failed
+archive retained. Six fixture/evidence tests pass. Compiler-input hypothesis
+supported, not universalproof. Next actual RHI resource/pipeline integration,
+complete caster producer and full-frame cost; all workers/GPU terminal.
 
 New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
 four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests

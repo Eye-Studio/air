@@ -8,7 +8,8 @@ import { withAtmosphereShadowMap } from '../../shaders/webgpu/atmosphere-shadow-
  * values to a real 2x2 depth32float texture and dispatches one invocation.
  * This does not certify a real caster domain or scene shadow-map completeness.
  */
-export async function buildAtmosphereShadowMapFixture() {
+export async function buildAtmosphereShadowMapFixture({runtimeInputs=false}={}) {
+  if(typeof runtimeInputs!=='boolean')throw TypeError('Explicit runtime physical-input mode required');
   const scope = vm.createContext({ window: {} }), hashes = {};
   for (const file of ['wgsl-module-selector', 'ray-header', 'ray-atmosphere', 'ray-atmosphere-transport',
     'ray-pro-effects-atmos', 'ray-stars', 'ray-sky', 'ray-pass-manifest']) {
@@ -48,9 +49,17 @@ struct Hit {t:f32,isRing:f32,emission:f32,normal:vec3f,color:vec3f,}
 fn atmosphereVolumeToSurface(rd:vec3f,t:f32)->AtmosphereTransport{return integrateAtmosphereSegment(rd,t,true);}
 fn integrateClouds(rd:vec3f,t:f32)->vec4f{return vec4f(0.0);}
 `;
-  const canonical = constants + stubs + atmosphere + effects;
+  const physicalDeclaration=runtimeInputs?`
+struct QaPhysical {camera:vec4f,body:vec4f,rayDistance:vec4f,atmosphere:vec4f,sun:vec4f,}
+@group(0) @binding(1) var<uniform> qaPhysical:QaPhysical;
+`:'';
+  const physicalStubs=runtimeInputs?stubs
+    .replace('return vec3f(0.0,6372000.0,0.0);','return qaPhysical.camera.xyz;')
+    .replace('return vec3f(0.0);','return qaPhysical.body.xyz;')
+    .replace('return 6371000.0;','return qaPhysical.body.w;'):stubs;
+  const canonical = constants + physicalDeclaration + physicalStubs + atmosphere + effects;
   const mapped = withAtmosphereShadowMap(canonical, selector, { group: 2 });
-  const entry = `
+  let entry = `
 struct QaAtmosphereCase {data:vec4u,}
 @group(0) @binding(0) var<uniform> qaCase:QaAtmosphereCase;
 @group(1) @binding(0) var<storage,read_write> qaResult:array<vec4u>;
@@ -75,6 +84,12 @@ struct QaAtmosphereCase {data:vec4u,}
  qaResult[7]=vec4u(0x41534d46u,qaCase.data.y,0u,1u);
 }
 `;
+  if(runtimeInputs)entry=entry
+    .replace('u.atmosphereParams=vec4f(0.0,0.0,1.0,1.0);u.atmosphereColor=vec4f(1.0);',
+      'u.atmosphereParams=vec4f(0.0,0.0,qaPhysical.atmosphere.y,qaPhysical.atmosphere.x);u.atmosphereColor=vec4f(qaPhysical.atmosphere.z);')
+    .replace('u.sunDirIntensity=vec4f(0.0,1.0,0.0,10.0);','u.sunDirIntensity=qaPhysical.sun;')
+    .replace('let rd=vec3f(1.0,0.0,0.0);','let rd=qaPhysical.rayDistance.xyz;')
+    .replaceAll('(rd,1000.0,false)','(rd,qaPhysical.rayDistance.w,false)');
   const source = selector.selectStageModuleSource(mapped + '\n' + reference + entry, 'qaAtmosphereShadowMapMain');
   const definitions = [
     ['known-lit', true, true, false, [1,1,1,1], 1, false],
@@ -94,13 +109,14 @@ struct QaAtmosphereCase {data:vec4u,}
     frame[32] = complete ? 1 : 0; frame[33] = 0;
     roles.push(name);
     inputs.push({ name, caseUniform: new Uint32Array([blocked ? 1 : 0,index,0,0]), shadowFrame: frame,
-      shadowDepths: new Float32Array(depths) });
+      shadowDepths: new Float32Array(depths),
+      ...(runtimeInputs?{physicalUniform:new Float32Array([0,6372000,0,0,0,0,0,6371000,1,0,0,1000,1,1,1,0,0,1,0,10])}:{}) });
     expected.push({ name, referenceScatterPositive: true, transmissionBitExact: true,
       canonicalScatterZero: blocked, mappedScatterToReferenceRatio: ratio, fallbackEqual,
       probeVisibility: ratio === null ? 1 : ratio });
   }
   return { source, entryPoint: 'qaAtmosphereShadowMapMain', roles, inputs, expected,
-    metadata: { resultBytes: 128, recordLayout: ['referenceScatter','referenceTransmission','canonicalScatter',
+    metadata: { runtimeInputs,resultBytes: 128, recordLayout: ['referenceScatter','referenceTransmission','canonicalScatter',
       'canonicalTransmission','mappedScatter','mappedTransmission','probeOpticalDepthVisibility','u32MagicRoleZeroOne'],
       groups: { 0: 'binding0 uniform16B', 1: 'binding0 storage read_write128B',
         2: 'binding0 shadow uniform144B; binding1 external depth32float2x2' },

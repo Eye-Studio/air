@@ -5,8 +5,9 @@ import {pathToFileURL} from 'node:url';
 import {buildAtmosphereShadowMapFixture} from './helpers/atmosphere-shadow-map-fixture.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 
-export async function run([dawn,out]){
-  await mkdir(out);const fixture=await buildAtmosphereShadowMapFixture();
+export async function run([dawn,out,mode='constant']){
+  assert.ok(['constant','runtime'].includes(mode),'Explicit physical-input mode');
+  await mkdir(out);const fixture=await buildAtmosphereShadowMapFixture({runtimeInputs:mode==='runtime'});
   await writeFile(join(out,'probe.wgsl'),fixture.source);
   await writeFile(join(out,'fixture.json'),JSON.stringify({roles:fixture.roles,expected:fixture.expected,metadata:fixture.metadata},null,2));
   for(const path of ['shaders/webgpu/atmosphere-shadow-map.mjs','shaders/webgpu/static-sun-shadow.mjs','tools/helpers/atmosphere-shadow-map-fixture.mjs'])
@@ -37,15 +38,18 @@ export async function run([dawn,out]){
       assert.deepEqual((await module.getCompilationInfo()).messages.filter(m=>m.type==='error'),[]);
       const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint:fixture.entryPoint}});
       const caseBuffer=buffer(16,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
+      const physical=mode==='runtime'?buffer(80,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST):null;
       const frame=buffer(144,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST);
       const sentinel=new Uint32Array(40).fill(0xdecafbad);
       const output=buffer(160,GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST|GPUBufferUsage.COPY_SRC);
       const read=buffer(160,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ);
-      const groups=[device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:caseBuffer}}]}),
+      const groups=[device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer:caseBuffer}},
+        ...(physical?[{binding:1,resource:{buffer:physical}}]:[])]}),
         device.createBindGroup({layout:pipeline.getBindGroupLayout(1),entries:[{binding:0,resource:{buffer:output}}]}),
         device.createBindGroup({layout:pipeline.getBindGroupLayout(2),entries:[{binding:0,resource:{buffer:frame}},{binding:1,resource:map.createView()}]})];
       for(const [i,input]of fixture.inputs.entries()){
         device.queue.writeBuffer(caseBuffer,0,input.caseUniform);device.queue.writeBuffer(frame,0,input.shadowFrame);
+        if(physical)device.queue.writeBuffer(physical,0,input.physicalUniform);
         device.queue.writeBuffer(depths,0,input.shadowDepths);device.queue.writeBuffer(output,0,sentinel);
         const encoder=device.createCommandEncoder();
         const raster=encoder.beginRenderPass({colorAttachments:[],depthStencilAttachment:{view:map.createView(),depthLoadOp:'clear',depthStoreOp:'store',depthClearValue:1}});
@@ -72,7 +76,7 @@ export async function run([dawn,out]){
         records.push({name:input.name,referenceScatter:[0,1,2].map(f),mappedScatter:[16,17,18].map(f),transmission:[4,5,6].map(f),mappedTransmission:[20,21,22].map(f),expected});
       }
       await device.queue.onSubmittedWorkDone();const validation=await device.popErrorScope();if(validation)errors.push(validation.message);assert.deepEqual(errors,[]);
-      const report={passed:failures.length===0,executionPassed:true,failures,adapter:adapter.info.device,records,errors,scope:'Synthetic geometry, real RGB12x4 transport. Not caster completeness, ordinary rendering or performance.'};
+      const report={mode,passed:failures.length===0,executionPassed:true,failures,adapter:adapter.info.device,records,errors,scope:'Synthetic geometry, real RGB12x4 transport. Not caster completeness, ordinary rendering or performance.'};
       await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));return report;
     }finally{try{await device.queue.onSubmittedWorkDone();}finally{closing=true;resources.reverse().forEach(r=>r.destroy());device.destroy();clearTimeout(timer);}}
   });

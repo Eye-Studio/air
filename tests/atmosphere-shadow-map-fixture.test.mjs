@@ -2,6 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buildAtmosphereShadowMapFixture as build } from '../tools/helpers/atmosphere-shadow-map-fixture.mjs';
 
+test('runtime physical inputs use the same uniform camera/ray/radius/atmosphere for all graphs',async()=>{
+  const f=await build({runtimeInputs:true});
+  assert.match(f.source,/@group\(0\) @binding\(1\) var<uniform> qaPhysical/);
+  assert.match(f.source,/return qaPhysical.camera.xyz/);
+  assert.match(f.source,/return qaPhysical.body.w/);
+  assert.match(f.source,/qaReferenceSegment\(rd,qaPhysical.rayDistance.w,false\)/);
+  for(const i of f.inputs){assert.equal(i.physicalUniform.byteLength,80);assert.equal(i.physicalUniform[7],6371000);}
+  assert.equal(f.metadata.runtimeInputs,true);
+  await assert.rejects(build({runtimeInputs:1}),/Explicit/);
+});
+
 test('small fixture retains runtime RGB quadrature and compares all three transport pairs', async () => {
   const f=await build();
   assert.equal(f.entryPoint,'qaAtmosphereShadowMapMain');assert.equal(f.metadata.resultBytes,128);
