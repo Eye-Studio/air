@@ -73,7 +73,7 @@ function traceCount(text, role) {
   return text.slice(0, open) + addition(`qaRoot${role}Calls+=1u;`) + text.slice(open);
 }
 
-export function actorPlateauRootsShader(canonical, selectorSource, count) {
+export function actorPlateauRootsShader(canonical, selectorSource, count, { buildTrace = buildActorPlateauTrace } = {}) {
   assert.equal(sha(canonical), SOURCE_SHA, 'canonical root source pin');
   assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 3072);
   const window = {}; vm.runInNewContext(selectorSource, { window });
@@ -81,7 +81,13 @@ export function actorPlateauRootsShader(canonical, selectorSource, count) {
   const originalTrace = selector.functionRange(canonical, 'globalReliefTraceSample').text;
   const originalRoot = selector.functionRange(canonical, 'intersectGlobalReliefDistance').text;
   assert.equal((originalRoot.match(/globalReliefTraceSample\(/g) || []).length, 2);
-  let source = buildActorPlateauTrace(canonical, selector.functionRange);
+  assert.equal(typeof buildTrace, 'function');
+  let source = buildTrace(canonical, selector.functionRange);
+  for (const name of ['globalReliefField', 'globalReliefSampleHeight', 'globalReliefCoarseHeight',
+    'globalReliefPrimaryHeight', 'pointHeightCoordinate', 'pointHeightSample', 'intersectGlobalReliefDistance']) {
+    assert.equal(selector.functionRange(source, name).text, selector.functionRange(canonical, name).text,
+      `candidate changed canonical field or marcher: ${name}`);
+  }
   const rootRange = selector.functionRange(source, 'intersectGlobalReliefDistance');
   assert.equal(rootRange.text, originalRoot);
   source = source.slice(0, rootRange.start) + instrument(originalRoot, 'qaRootNewKind', 'New') + source.slice(rootRange.end);

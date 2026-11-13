@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF parent-local candidate ../../docs/parent-local-trace-2026-11-13.md adds
+signed coarse+fine derivative bounds with fine contrast*weight derivative,
+domain/reach/support-entry caps and existing-safe-step guard. Canonical field
+and marcher unchanged; parent-v2/poles/seams unsupported.12tests/Naga pass.
+Actual273rays now intervalComplete vs original273exhausted, calls280k->189k.
+This is INCONCLUSIVE correctness and NOT cost/FPS acceptance. Next same-original
+extended scalar reference +hit controls, then image/cost; no runtime registration.
+
 Actual plateau GPU result: ../../docs/actor-plateau-gpu-controls-2026-11-13.md
 passes12305point contracts. Full273rays remain exhausted in both variants:
 ../../docs/actor-plateau-roots-result-2026-11-13.md. Actual43564admissions improve

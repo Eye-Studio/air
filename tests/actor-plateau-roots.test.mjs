@@ -58,6 +58,10 @@ test('both instrumented marchers restore exact original caps, return expressions
     ['0:0', '0:18', '1:0', '1:1']);
   assert.throws(() => actorPlateauRootsShader(canonical + '\n', selector, 273), /pin/);
   assert.throws(() => actorPlateauRootsShader(canonical, selector, 0));
+  assert.throws(() => actorPlateauRootsShader(canonical, selector, 273, {
+    buildTrace: (source, range) => buildActorPlateauTrace(source, range)
+      .replace('var height = globalReliefSampleHeight(ll.x, ll.y);', 'var height = 0.0;'),
+  }), /changed canonical field/);
 });
 
 function output(rows) {

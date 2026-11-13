@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+OFF parent-local implementation now EXISTS: parent-local-trace-2026-11-13.md.
+12tests/Naga +actual assembled QA Naga PASS. Actual owner2364terminal0/13.766s,
+RT X3060Ti:baseline273exhausted,combinedcandidate273intervalComplete;calls
+279825->188778, noGPUerrors/5buffersdestroyed. Not roots/image/cost acceptance:
+next extended SAME ORIGINAL scalar32768 reference + independent hit controls.
+Archive68284B/SHA8b19745a...; preserve candidate caps. Popper read-only review
+pending for derivative/reach bugs. No live ownedGPU/compiler job. Local menu.
+
 Remaining-domain evidence: all273 actual candidate terminal points have actor
 andcamera weights0 in separate CPU point envelopes (no unknown). Wholecomposed
 model is unknown273/mask-domain, NOT miss certificate. Packetparentv1 coarse
