@@ -19,7 +19,7 @@ Completion-phase9376/session25850 and full-body6020/session73476 terminal.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch54557766a; actual-frame heartbeat preparation follows it.
+Last pushed branch66761b6b4; heartbeat analyzer preparation follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -99,7 +99,9 @@ Tinyclearqueue control512submits/8.4s: maxwait2.775ms,220heartbeats, noerrors;
 allGPUtimestampdeltas0, not execution calibration. No150mstail reproduced, but
 not comparable workload. Next heartbeat INSIDE realframe wait, not another tiny
 control. Actualframe heartbeat nowLIVE with costqualification disabled;2clock
-tests+historicalcapture replay pass. docs/queue-responsiveness-control-2026-11-13.md.
+tests+historicalcapture replay pass. Heartbeatanalyzer now6testsPASS, validates
+everywarm/measuredrecord and retains rawobservations/topwaits, nocausalthreshold.
+docs/queue-responsiveness-control-2026-11-13.md. Actualcapture stillLIVE.
 
 ## Earlier Shared Terrain Work
 

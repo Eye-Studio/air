@@ -38,3 +38,12 @@ Two injected-clock tests distinguish100mswait with100callbacks from100mswait
 with no callbacks and preserve cleanup/failure propagation. Existing capture
 replay and runner syntax pass. The actual capture is live under
 `.air-agents/aerial-queue-heartbeat-20261113`; no result is available yet.
+
+`tools/helpers/queue-heartbeat-analysis.mjs` first validates the whole completion
+capture, then every heartbeat record (including warm frames), timer interval,
+counts, finite gaps and containment in the measured queue phase. It retains96
+observations per state/role and the three longest waits with exact frame IDs.
+Gap/wait ratio is raw data, null for zero wait; no arbitrary responsiveness or
+causal threshold is introduced. Six observer/analyzer tests pass. Synthetic
+fixtures explicitly include the required clean GPU diagnostic/timestamp fields.
+Actual capture remains pending; instrumented timings cannot qualify cost.
