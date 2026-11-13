@@ -12,13 +12,14 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Current State
 
-All owned GPU/Git/worker handles TERMINAL. Full-body cost child6020exit0/
-533682ms; session73476 completed, no timeout/errors. Output
-.air-agents/aerial-full-body-cost-20261113, selected aerial-mixed-quarter source.
+All owned workers/Git/GPU TERMINAL. Completion-phase child9376exit0/531821ms,
+session25850completed, no timeout/errors. Output aerial-completion-phases-20261113.
+Previous full-body child6020exit0/533682ms/session73476terminal. No unchanged rerun;
+do not overlap compiler/GPU jobs.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch53197061d; optional completion-phase attribution follows it.
+Last pushed branch0656eac78; completed completion-phase archive follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -89,10 +90,11 @@ safety (fenced tails and view-skyGPU P95); overallcostREJECTED.2880frames dispat
 valid;12rawHDR+12displaypairsPASS. Archive18.6MB+8tests+independentreview.
 docs/aerial-full-body-cost-policy-2026-11-13.md. No ordinary FPS/deployment claim;
 do not rerun unchanged or attribute inactive tails solely to CPU noise.
-Prepared AIR_ROCKET_COMPLETION_PHASES=1 separates mapped/queue/yield/diagnostic
-host waits while retaining fullfencedMs. Marker rejects costqualification.
-2clocktests+diagnosticrejectiontest pass; no phaseGPUcapture yet. Next attribute
-tails, do not drop old gates. Default wait order unchanged; helper tools-only.
+Completion-phase diagnostic COMPLETE:2880frames,7tests,421KBarchive. Ground
+candidate slowframeGPU5.308ms/queue177.659ms/yield.111ms; explicityield is not
+dominant. Queuewait still mixes scheduling/driver/callback/hostdelays, no cause
+proven. docs/aerial-completion-phases-2026-11-13.md. Next distinguish queue-start
+from completion delivery with new evidence; no unchanged rerun or costpromotion.
 
 ## Earlier Shared Terrain Work
 

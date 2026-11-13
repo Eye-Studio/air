@@ -15,7 +15,10 @@ pass.2880frames dispatch authenticated; policy counts include preflight.8tests
 replay archive; no ordinary FPS/default/native acceptance. No unchanged rerun.
 Optional AIR_ROCKET_COMPLETION_PHASES records host waits separately; oldfencedMs
 includes event-loop yield. Neither queue latency nor residual is GPU execution.
-Diagnostic marker is refused by cost evaluator. Phase capture not executed yet.
+Actual phase capture completed: docs/aerial-completion-phases-2026-11-13.md.
+Long measured tails sit in queuewait, not explicit yield; cause still unknown.
+7tests/421KBarchive; diagnostic marker refused by cost evaluator. No unchanged
+rerun or deleting tail gates; next distinguish scheduling from callback delivery.
 
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same
