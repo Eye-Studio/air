@@ -6,8 +6,9 @@ import {createReliefWavefront} from '../tools/relief-wavefront.mjs';
 import {decodeReliefWavefront} from '../tools/relief-wavefront-packet.mjs';
 import {decodeReliefSplitTimestamps} from '../tools/relief-split-profile.mjs';
 import {checkReliefSplitChannels} from '../tools/relief-split-check.mjs';
-test('adaptive GPU trial retains exhausted rays as unknown and is not acceleration acceptance',()=>{
- const a=unzipSync(readFileSync(new URL('../docs/evidence/relief-tight-adaptive-20261114/gpu.zip',import.meta.url)));
+for(const [archive,expectedMs]of [['relief-tight-adaptive-20261114',5.89824],['relief-exact-parent-adaptive-20261114',10.289152]])
+test(archive+' retains exhausted rays as unknown without acceleration acceptance',()=>{
+ const a=unzipSync(readFileSync(new URL('../docs/evidence/'+archive+'/gpu.zip',import.meta.url)));
  const json=n=>JSON.parse(Buffer.from(a[n]));
  const report=json('report.json'),rays=json('adaptive-rays.json'),scheduler=createReliefWavefront(rays,{epoch:1,maxQueries:32});
  assert.equal(rays.length,273);assert.equal(report.canonicalRayDiagnostic.maxQueries,32);
@@ -23,7 +24,7 @@ test('adaptive GPU trial retains exhausted rays as unknown and is not accelerati
  assert.deepEqual(scheduler.take(2461),[]);
  const final=scheduler.snapshot();for(const ray of final)ray.leaves.sort((a,b)=>a.lo-b.lo);
  assert.deepEqual(final,json('adaptive-final.json'));assert.equal(queries,8736);
- assert.ok(Math.abs(gpuMs-5.89824)<1e-9);
+ assert.ok(Math.abs(gpuMs-expectedMs)<1e-9);
  for(const ray of final){
   assert.equal(ray.queries,32);assert.equal(ray.status,'unknown');
   assert.equal(ray.leaves[0].lo,ray.lo);assert.equal(ray.leaves.at(-1).hi,ray.hi);

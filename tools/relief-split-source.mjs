@@ -9,7 +9,9 @@ import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs
 import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
 import {buildFiniteParentCoordinateBounds} from '../shaders/webgpu/finite-parent-coordinate-bounds.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false,finiteParentLongitude=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false,finiteParentLongitude=false,exactParentRange=false}={}){
+  if(typeof exactParentRange!=='boolean')throw new TypeError('Exact parent range option must be boolean');
+  if(exactParentRange&&(!canonicalGraph||!envelopeCover))throw new Error('Exact parent range requires isolated full-mix cover backend');
   if(typeof finiteParentLongitude!=='boolean')throw new TypeError('Finite parent longitude option must be boolean');
   if(finiteParentLongitude&&(!canonicalGraph||!portableAngles))throw new Error('Finite parent requires portable full-mix mode');
   if(typeof tightSmoothstep!=='boolean')throw new TypeError('Tight smoothstep option must be boolean');
@@ -76,6 +78,12 @@ fn airReliefCoverCanSkip(i:u32)->bool {
   let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector,{envelopeCover})+'\n'+stages;
   if(tightSmoothstep)source=buildTightSmoothstepBounds(source,range);
   if(finiteParentLongitude)source=buildFiniteParentCoordinateBounds(source,window.EngineWgslModuleSelector);
+  if(exactParentRange){
+    const part=range(source,'airParentGridBilinear');
+    const anchor='heightEnvelopeCover(base,rect).xy';
+    if(part.text.split(anchor).length!==2)throw new Error('Parent cover query drift');
+    source=source.slice(0,part.start)+part.text.replace(anchor,'heightEnvelopeRect(base,rect,budget).xy')+source.slice(part.end);
+  }
   if(canonicalGraph){
     const coordinate=range(source,'airPointCoordinateBounds');
     if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');

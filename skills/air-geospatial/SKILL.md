@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parentexact hierarchy trial failedconsumer:0/273clear at32budget,10.289msbatch
+sum. Parentboundsmedianwidth.617ofcover onalignedtickets,notuniformlybetter
+duebudgetfallback. No unchangedretry/promotion. ../../docs/relief-exact-parent-adaptive-2026-11-14.md.
+
 Adaptive tight finite-parent GPUconsumer32budget:0/273clear,8736queries,
 5.898ms batches. REJECT usefuladmission, keep exhaustionUNKNOWN; no blind
 budgetincrease. GPU ALREADY affine.8736identicaltickets medianwidthGPU/CPU

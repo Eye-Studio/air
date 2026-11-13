@@ -21,4 +21,12 @@ test('finite parent changes only parent executable code, preserving other stages
  assert.match(after.parent,/dir.y.x>=1.1754943508222875e-38/);
  assert.throws(()=>reliefSplitSources(canonical,selector,{finiteParentLongitude:true}),/portable full-mix/);
  assert.throws(()=>reliefSplitSources(canonical,selector,{finiteParentLongitude:1}),/boolean/);
+ const exact=reliefSplitSources(canonical,selector,{...options,finiteParentLongitude:true,exactParentRange:true});
+ for(const name of ['radial','point','compose'])assert.equal(executable(exact[name]),executable(after[name]));
+ const parent=window.EngineWgslModuleSelector.functionRange(exact.parent,'airParentGridBilinear').text;
+ assert.match(parent,/heightEnvelopeRect\(base,rect,budget\)\.xy/);
+ assert.doesNotMatch(parent,/heightEnvelopeCover/);
+ assert.match(exact.parent,/fn heightEnvelopeRect/);
+ assert.throws(()=>reliefSplitSources(canonical,selector,{exactParentRange:true}),/isolated full-mix/);
+ assert.throws(()=>reliefSplitSources(canonical,selector,{exactParentRange:1}),/boolean/);
 });

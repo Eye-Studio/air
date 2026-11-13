@@ -128,6 +128,11 @@ CORRECTION GPUalreadyairIvAffineVertical.8736identicaltickets medianwidthGPU/CPU
 alt1.018,parent7.845.3137GPUstraddling/CPUpositive,273unknown/positive.
 Next parentcover/exactfootprint attribution, notduplicateaffine.
 docs/tight-adaptive-attribution-2026-11-14.md. Noactivation/deploy.
+Parentexact query isolation23200 exit0/22.776s:fixed2188bounds stillsafe,
+adaptive0/273clear at32budget,10.289msbatches (prior5.898).6612alignedtickets,
+parentwidthmedianexact/cover.617,butfallbackcanwiden. REJECTconsumer,notpaired
+FPS. docs/relief-exact-parent-adaptive-2026-11-14.md/sharedreplay. DefaultOFF;
+no unchangedrerun/budgetincrease. Next aligned fieldcomposition attribution.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
