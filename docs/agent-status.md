@@ -104,8 +104,10 @@ reduces residual to0.107mm, not portable proof. Fresh1m displacement detected
 all4225pixels;2mm baseline gate still false. Controls archived88106B. No GPU
 BVH canonical followup finds44seam misses/4225, not exhaustion. QA-only
 ray-aligned predicate restores4225hits;63maxnodes/0.070mmCPU difference.
-Raster gate still fails; evidence test pins payloads. Next adversarial edge/
-outside/grazing controls, native/cost, no production promotion/FPS acceptance.
+Raster gate still fails; evidence test pins payloads. Bounded101ray edge controls
+pass three axes/two-sided/outside/grazing/degenerate, all3modes, archive60940B.
+Next conservative slab/extreme geometry/native/cost and actual scene integration;
+no production promotion/FPS acceptance. All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

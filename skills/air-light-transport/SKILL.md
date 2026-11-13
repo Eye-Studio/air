@@ -11,6 +11,9 @@ misses44/4225camera rays on tile seams; QA ray-aligned predicate restores all
 without changing BVH/slabs. No epsilon/clamp, no production promotion or claim
 of universal watertightness. Existing68ray cohort missed this edge coverage.
 Raster2mm acceptance still fails; no scene/FPS acceptance.
+Actual bounded edge controls now pass101rays/three modes: three dominant axes,
+two-sided edges/vertices,0.1mm outside negatives, grazing and degenerate geometry.
+Archive/test linked in same document; not universal robustness/native/cost proof.
 
 Parent-local FULL-RHI COST REJECTED:
 ../../docs/parent-local-full-rhi-cost-2026-11-13.md.8completedstates have96HDR/

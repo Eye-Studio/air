@@ -84,3 +84,30 @@ docs/evidence/geographic-raster-bvh-20261113; evidence test authenticates payloa
 checks all statuses, witnesses, tail canaries and explicit failed raster gate.
 Before production consideration: edge/vertex rays from both sides, grazing,
 degenerate and outside-footprint negatives, native validation and measured cost.
+
+## Bounded edge controls executed
+
+Standalone query tool now accepts explicit QA `edges ray-aligned` arguments;
+default remains canonical. Three cyclic axis orientations each have33rays:
+22two-sided edge/vertex/diagonal hits, one grazing interior hit, eight just-outside
+misses (0.1mm outside footprint), one parallel miss and one truncated-segment miss.
+An additional collinear degenerate triangle has two authored misses. CPU brute
+classification and authored distances are checked before GPU dispatch.
+
+Actual D3D12 run terminal exit0/666ms. Each orientation produces23hits/10misses
+in nearest and any-hit modes; maximum nearest CPU difference0.00000010106527m.
+One-node mode produces31explicit exhausted/2root misses, never fabricated clear.
+Degenerate geometry produces2misses in all modes with one visited node and one
+tested triangle. All normal/UV/material/barycentric/facing checks and tail
+canaries pass, device errors empty. These are101rays in three query modes, not
+an exhaustive numerical certificate or game timing. Compile/upload wall times
+are not query GPU timestamps or cold-driver startup measurements.
+
+Archive docs/evidence/triangle-edge-controls-20261113/gpu.zip:60940B,
+SHA2568d63ed4b9cfb0cb689e2f147fdb9d5e663b86b2883737a88d63824582208c54d.
+The evidence test checks archive and every file pin, current candidate WGSL,
+actual statuses/witnesses/tail and all12mode/cohort records. Initial harness
+failures (typed-array flatMap, then generic positive-hit assertion on the
+deliberate all-miss degenerate cohort) were fixed without changing shader math.
+Still open: near-parallel extremes/needle geometry, conservative slabs, native
+GPU parity, full-frame cost and production surface/streaming integration.
