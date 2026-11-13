@@ -7,17 +7,18 @@ import {classifyEnvelopeRay} from '../engine/world/envelope-ray-classifier.mjs';
 import {canonicalShellInterval} from '../engine/world/canonical-shell-interval.mjs';
 
 /** Front-interval source-operation bounds; no opaque elision or GPU execution. */
-export function diagnoseParentLongitudePolicy({tightSmoothstep=false,encloseShell=false}={}){
+export function diagnoseParentLongitudePolicy({tightSmoothstep=false,encloseShell=false,affineVertical=true}={}){
   if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if(typeof encloseShell!=='boolean')throw TypeError('Shell enclosure policy must be boolean');
+  if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
   const source=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
   const replay=loadRocketEvidence(new URL('../docs/evidence/relief-classifier-20261111/',import.meta.url),[]);
   const bytes=source.blob(source.archive.cases.attribution.files['probe/global-relief.bin']);
   const packet=new Float32Array(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.length));
   const canonical=buildComposedReliefEnvelope(packet);
-  const beforeParent=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
+  const beforeParent=buildComposedReliefEnvelope(packet,{affineVertical,heightPolynomial:true,
     supportCrossings:true,stablePointAngles:true});
-  const changed=buildComposedReliefEnvelope(packet,{affineVertical:true,heightPolynomial:true,
+  const changed=buildComposedReliefEnvelope(packet,{affineVertical,heightPolynomial:true,
     supportCrossings:true,stablePointAngles:true,finiteParentLongitude:true,tightSmoothstep});
   const inputs=JSON.parse(replay.blob(replay.archive.cases.classifier.files['probe/inputs.json']));
   const report={fronts:0,positive:0,negative:0,zeroIncluded:0,unknown:0,reasons:{},

@@ -18,8 +18,8 @@ Replay re-runs scheduler transitions, validates each result's channel states,
 complete partition adjacency, exact exhausted classifications and timestamps.
 Domains are the recorded finite intervals, not universal unbounded requests.
 
-Next diagnose why GPU bounds require substantially more partitions than the
-CPUaffine-vertical model. GPU radial altitude still uses component intervals;
-the CPU's successful tight-real-ray trial used affineVertical. That is an
-identified policy difference, not yet a proven performance cause. No unchanged
-GPU retry or application/default/deployment change follows this negative result.
+Correction: actual GPU radial stage ALREADY uses airIvAffineVertical. The
+component-only hypothesis was false. Identical-ticket attribution now shows
+altitude width differs little but parent height width differs substantially:
+tight-adaptive-attribution-2026-11-14.md. No unchanged GPU retry or default/
+deployment change follows this result.

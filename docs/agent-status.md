@@ -124,8 +124,10 @@ point10.097s/parent7.828sprepare stillOPEN. docs/relief-finite-parent-split-2026
 Adaptive consumer32budget26780 exit0/19.054s:273rays/8736queries/8batches,
 0clear/273unknown,5.89824msGPUbatchsum. Explicitnegative result, no budget
 increase/unchangedrerun. docs/relief-tight-adaptive-2026-11-14.md replaystates.
-Next diagnose GPUcomponent-altitude vs CPUaffineVertical policy mismatch;
-notproven cause. Componentbounds != complete rays. Noactivation/deploy.
+CORRECTION GPUalreadyairIvAffineVertical.8736identicaltickets medianwidthGPU/CPU:
+alt1.018,parent7.845.3137GPUstraddling/CPUpositive,273unknown/positive.
+Next parentcover/exactfootprint attribution, notduplicateaffine.
+docs/tight-adaptive-attribution-2026-11-14.md. Noactivation/deploy.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
