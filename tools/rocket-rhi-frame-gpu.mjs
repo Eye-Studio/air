@@ -225,8 +225,8 @@ async function run(dawn,destination,sourceRoot,origin){
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Aerial RGB cost requires isolated near-ground twelve-state ABBAAB without comparison work');
   assert.ok(!aerialPostCostHdr||aerialRgbCost,'Post-cost HDR requires the isolated cost schedule');
-  assert.ok(!aerialVolume||aerialRgbCompare&&!aerialRgbCost&&!aerialEligibility,
-    'Volume first requires isolated HDR comparison; it is not cost-qualified');
+  assert.ok(!aerialVolume||(aerialRgbCompare||aerialRgbCost&&aerialPostCostHdr)&&!aerialEligibility,
+    'Volume requires isolated HDR comparison or paired cost with fresh post-cost HDR');
   assert.ok(!aerialEligibility||!aerialRgbCost&&!aerialRgbCompare&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
     &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
@@ -530,6 +530,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(aerialPostCostHdr?{aerialPostCostHDR:true}:{}),
       ...(aerialEligibility?{aerialEligibility:true,diagnosticOnly:true}:{}),
       ...(aerialVolumeQa?{aerialVolume:true,volumeConfig:aerialVolumeQa.receipt().config,diagnosticOnly:true}:{}),
+      ...(aerialVolumeQa&&aerialRgbCost?{aerialVolumeQualifiedHdrSha256:'a9e4aa0062b1171c69abdd6f8c6795b6da289840774f245f5b06c63c77af1991'}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
