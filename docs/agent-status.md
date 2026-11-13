@@ -12,6 +12,13 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Browser terrainPrimary QA wired via env/browser/terrain-primary-qa.mjs and
+app boot/presenter frame. Requires existing precisionQA+framePerf admission,
+terrainPrimary=1,Earth/Rocket and one actual resident patch. NASA ERP asset,
+real geographic UVs, same mesh; withdraws on patch identity change/scene close.
+Default URLs do no work. Not browser/GPU executed, rootdist/server untouched;
+scalar primary/secondary terrain deliberately remains, so no speed claim.
+
 Planet imagery UV adapter engine/terrain/planet-imagery-uv.mjs maps resident
 mesh vertices through existing localToWorld/worldToGeodetic, unwraps longitude
 around anchor, requires repeatU and rejects discontinuous polar charts rather

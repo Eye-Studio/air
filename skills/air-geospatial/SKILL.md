@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Explicit browser QA activation: env/browser/terrain-primary-qa.mjs, registered
+in modules.mjs and app boot. Requires precisionQA +framePerf and terrainPrimary=1
+on Earth/Rocket, one resident mesh. Uses NASA ERP asset+geographic UVs and real
+patch triangles. Captures only matching patch identity; stops after residency
+change, disposes on scene exit. Scalar queries retained; NOT performance solution
+or shipped default. No browser runtime acceptance yet; root4173 unchanged.
+
 Resident mesh primary adapter: engine/render/terrain-primary-layer.mjs consumes
 patch.mesh +patch.frame (same runtime terrain triangle/query/collider source),
 explicit provider UVs and assetURL/material. Calls RHI.uploadPrimaryMesh, reuses

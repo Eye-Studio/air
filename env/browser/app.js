@@ -144,6 +144,7 @@ if (!canvas) throw new Error('Canvas #glcanvas not found');
 let rhi = null;
 let rocketWorld = null;
 let forestWorld = null, forestSpec = null;
+let terrainPrimaryQa = null;
 let sceneSettingOverrides = null;
 let rhiCreationPromise = null;
 let sceneClosed = false;
@@ -264,6 +265,7 @@ listenScene(window, 'air:return-to-menu', () => {
   try{rocketWorld?.dispose();}catch(error){console.error('Rocket scene teardown failed:',error);}
   rocketWorld=null;
   forestWorld?.dispose();forestWorld=null;
+  terrainPrimaryQa?.dispose();terrainPrimaryQa=null;
   document.exitPointerLock?.();
   document.getElementById('renderStartupStatus')?.remove();
   document.getElementById('characterGpuRefitAB')?.closest('label')?.remove();
@@ -3525,6 +3527,7 @@ function render(timeMs) {
   framePacket.render.characterDraw = characterDraw;
   if (skipSceneRender) rocketRenderFrame?.discard();
   framePacket.render.rigidDraw = !skipSceneRender ? rocketRenderFrame ?? forestWorld?.captureFrame() ?? null : null;
+  framePacket.render.primaryDraw = !skipSceneRender ? terrainPrimaryQa?.captureFrame(terrainPatch) ?? null : null;
   framePacket.render.localFog = enableAtmosphere ? forestSpec?.fog ?? null : null;
   framePacket.render.skipSceneRender = skipSceneRender;
 
@@ -4130,6 +4133,12 @@ async function boot() {
     }
     window.EngineAerialComparisonQA?.attach({ location, signal: sceneLifetime.signal, rhi });
     if(rocketMission)await bootRunStep('Boot · rocket mission',createRocketMission);
+    if(precisionQA&&framePerfEnabled&&new URLSearchParams(location.search).get('terrainPrimary')==='1'){
+      const created=await bootRunStep('Boot · terrain primary QA',()=>window.EngineTerrainPrimaryQa.create({
+        search:location.search,enabled:true,scene:ACTIVE_SCENE,rhi,patch:terrainPatch,world:window.EngineWorld,
+        body:gravityBody,math:window.EngineCharacterMath,signal:sceneLifetime.signal}));
+      if(sceneClosed){created?.dispose();return;}terrainPrimaryQa=created;
+    }
     if(forestSpec)await bootRunStep('Boot · forest',async()=>{
       const created=await window.EngineForest.createWorld({rhi,forest:forestSpec,math:window.EngineCharacterMath,signal:sceneLifetime.signal});
       if(sceneClosed){created.dispose();return;}forestWorld=created;

@@ -93,6 +93,7 @@ import './planet-imagery.mjs';
 import './global-relief.mjs';
 import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
+import './terrain-primary-qa.mjs';
 window.EngineRigidPro=Object.freeze({create:createRigidProPass,createPrimary:createRigidPrimaryPass,encodePrimary:encodePrimarySurfaceBatch});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});
