@@ -12,6 +12,13 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+QA single visible-terrain owner: primary-terrain-authority-2026-11-13.md.
+Actual owner24892terminal0/154526ms; primary omits local DDA, raster draws same
+mesh; global/secondary terrain retained. Inspected mottling gone, patch-color
+boundary remains,static128bodyflag mismatch/coverage/generation gates OPEN.
+28frames8.192ms is not paired gain. Current stricter body/single-v1 guards replay
+actual GPU module exactly. No ordinary activation, no live GPU process.
+
 Actual Rocket primary-terrain run: rocket-terrain-primary-2026-11-13.md.
 Owner25696terminal0/225226ms,66049verts/131072triangles,selectedBMNGatlas,
 fullRHI28samples8.258msmedian. Image inspected: surface interference with retained

@@ -56,6 +56,7 @@ import {analyzeAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot-anal
 import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-diagnostic.mjs';
 import {createTerrainPrimaryLayer} from '../engine/render/terrain-primary-layer.mjs';
 import {createPlanetImageryUvs} from '../engine/terrain/planet-imagery-uv.mjs';
+import {withRasterPrimaryTerrain} from '../shaders/webgpu/primary-terrain-authority.mjs';
 
 function profileRocketPassDevice(device,enabled,phase=null){
   if(!enabled)return device;
@@ -99,9 +100,12 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
+  assert.ok(process.env.AIR_TERRAIN_PRIMARY_AUTHORITY===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_AUTHORITY),'Strict terrain authority flag');
+  const terrainAuthority=process.env.AIR_TERRAIN_PRIMARY_AUTHORITY==='1';
+  assert.ok(!terrainAuthority||terrainPrimary,'Terrain authority requires resident primary mesh');
   if(terrainPrimary){
     for(const[key,value]of Object.entries(process.env))
-      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_PIPELINE_TIMING'].includes(key),
+      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_TERRAIN_PRIMARY_AUTHORITY','AIR_PIPELINE_TIMING'].includes(key),
         'Terrain primary witness excludes other experiments: '+key);
     const selected=await readFile(join(sourceRoot,'rhi/webgpu.js'),'utf8');
     assert.ok(selected.includes('uploadPrimaryMesh(')&&selected.includes('primarySurfaces = []'),
@@ -354,6 +358,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const {loadHeadlessRhiHost}=await import('./helpers/headless-rhi-host.mjs');
   let fixture=await buildRocketPadProfileFixture({pointFetch:createPointProfileFetch(origin)});
+  if(terrainAuthority)assert.ok(fixture.scene.terrain?.[0]===1&&!fixture.scene.terrainPatch?.patches,
+    'QA authority requires exactly one resident v1 terrain packet');
   if(nearGround)fixture=withRocketNearGroundCamera(fixture);
   const actorFixture=fixture;
   if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
@@ -456,6 +462,15 @@ async function run(dawn,destination,sourceRoot,origin){
           const v=q[k];return typeof v==='function'?v.bind(q):v;
         }});
         device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
+          if(terrainAuthority&&k==='createShaderModule')return desc=>{
+            if(!/\bfn traceMain\(/.test(desc.code))return d.createShaderModule(desc);
+            const range=host.window.EngineWgslModuleSelector.functionRange;
+            const canonical=range(host.window.EngineShaderChunks.webgpuRay.createRayIntersectionsWGSL({worldGeometry:true,globalRelief:true}),
+              'intersectGravityBodyHit').text;
+            const code=withRasterPrimaryTerrain(desc.code,range,canonical);
+            shaderWrites.push(save('terrain-authority-original.wgsl',desc.code),save('terrain-authority-primary.wgsl',code));
+            return d.createShaderModule({...desc,code});
+          };
           if(aerialVolumeQa&&k==='createBindGroupLayout')return desc=>{
             const adapted=aerialVolumeQa.adaptBindGroupLayoutDescriptor(desc);
             return d.createBindGroupLayout(volumeSnapshot?volumeSnapshot.adaptResolveLayout(adapted):adapted);
@@ -761,7 +776,8 @@ async function run(dawn,destination,sourceRoot,origin){
           makeViewProjection(view,fov,aspect){return host.window.EngineCharacterMath.mat4ViewProjRayMatch(
             new Float32Array(16),view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);}});
         await save('terrain-primary.json',{vertices:patch.mesh.positions.length/3,triangles:patch.mesh.indices.length/3,
-          anchor:patch.anchor,frame:patch.frame,colorURL:rhiOptions.groundTextureURL,scalarRetained:true});
+          anchor:patch.anchor,frame:patch.frame,colorURL:rhiOptions.groundTextureURL,scalarRetained:!terrainAuthority,
+          secondaryScalarRetained:true});
       }
       if(parentGridCache){
         const field=Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength);

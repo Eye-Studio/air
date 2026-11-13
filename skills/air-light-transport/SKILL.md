@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+QA-only local primary authority: shaders/webgpu/primary-terrain-authority.mjs;
+docs/primary-terrain-authority-2026-11-13.md. Whole canonical body authenticated,
+one local primary DDA call omitted; footprint mask/global/secondary code unchanged.
+Requires same resident-v1 mesh before lighting every view. Actual fullRHI removes
+surface mottling but static128bodyflag/color boundary and edge coverage remain
+unaccepted. Do NOT activate ordinary rendering or claim atmosphere speedup.
+
 New geographic shared-edge regression (OFF prototype):
 ../../docs/geographic-raster-query-2026-11-13.md. Canonical GPU triangle query
 misses44/4225camera rays on tile seams; QA ray-aligned predicate restores all
