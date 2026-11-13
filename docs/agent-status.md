@@ -111,7 +111,11 @@ no production promotion/FPS acceptance. New shared RHI atomic owner:
 rebased-static-surface-2026-11-13.md. Both paths private until ready, fenced
 rollback/disposal,4mocktests. Actual paired run terminal1/710ms retains failed
 raster gate,4225hits and all3raw payloads identical to split. Archive212113B.
-No ordinary scene/physics/native integration. All owned GPU commands terminal.
+No ordinary scene/physics/native integration. Next insertion map:
+static-surface-integration-boundary-2026-11-13.md. Late rigid pass is NOT primary
+replacement. CPU finite oriented-domain partition4tests preserves uncovered
+segments and returns scalarReplacementCertified=false; no GPU skip authority.
+All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

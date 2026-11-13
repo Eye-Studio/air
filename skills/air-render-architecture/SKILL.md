@@ -8,6 +8,10 @@ New atomic raster/BVH owner, QA-only activation:
 both-path publication, borrowed materials, pending-encoder guards and fenced
 rollback/disposal. Actual paired4225ray and raster buffers match split bytes.
 No physics/scene/native/FPS acceptance; original raster2mm gate remains false.
+Actual scene insertion map and finite CPU domain routing:
+../../docs/static-surface-integration-boundary-2026-11-13.md. Late rigid drawing
+does not replace primary/atmospheric scalar work. Preserve uncovered ray segments;
+CPU partition always scalarReplacementCertified=false, not a GPU skip certificate.
 
 Geographic raster/query qualification is NOT accepted:
 ../../docs/geographic-raster-query-2026-11-13.md. Existing primary raster owner
