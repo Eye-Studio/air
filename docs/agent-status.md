@@ -12,6 +12,12 @@ Serialize all GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Latest Verified State
 
+New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
+four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests
+pass including Naga and hash/raw replay/outside-viewport sentinels. Evidence:
+docs/primary-ray-plane-depth-2026-11-13.md. Ordinary runtime unchanged; next
+gate grazing/near and full-owner integration/cost, not more unchanged sweeps.
+
 All owned GPU/exec processes terminal. Last coverage command exit1 intentionally:
 executionPassed=true,coverageAccepted=true,depthAccepted=false. No live worker.
 Actual planetary primary fix: docs/terrain-primary-coverage-2026-11-13.md.

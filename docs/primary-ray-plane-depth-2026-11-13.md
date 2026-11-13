@@ -1,0 +1,46 @@
+# Primary Ray-Plane Depth Candidate
+
+Status: QA-only, OFF in ordinary runtime. This is not a game FPS fix.
+
+## Method
+
+`tools/helpers/primary-ray-plane-depth-candidate.mjs` strictly transforms only
+the canonical metre planetary primary shader. It reconstructs the pixel-centre
+ray from projection rows, then intersects the raster triangle's derivative
+plane instead of taking the length of its interpolated position. Derivatives
+are evaluated before discard. Unsupported projection, nonfinite values,
+zero denominator or nonpositive distance retain the original depth. No epsilon
+or tolerance relaxation is used. Material and discard expressions are retained.
+
+Viewport dimensions use frame words96/97, x offset99, y offset100. The helper
+admits camera-relative perspective only. Static and scaled sources reject.
+
+## Actual Evidence
+
+RTX3060Ti/Dawn D3D12 runs are archived with exact sources, generated WGSL,
+prepared F32 mesh, CPU triangle oracle and raw MRT buffers:
+
+- `docs/evidence/terrain-primary-ray-plane-20261113/gpu.zip`: zero-origin65x65.
+- `docs/evidence/terrain-primary-ray-plane-offset-20261113/gpu.zip`:
+  viewport7,3,65,65 inside75x73 target.
+
+Both completed with execution/coverage/depth accepted and no GPU/cleanup errors.
+Top, edge, outside and underside retain exact binary coverage. Maximum observed
+depth error is below0.125mm versus previous interpolated3.949mm, with the same
+2mm gate. Offset maximum is0.123mm. Every outside-viewport pixel retains -1.
+
+`node --test --test-concurrency=1 tests/primary-ray-plane-depth-candidate.test.mjs tests/primary-ray-plane-evidence.test.mjs`
+passes6tests, including actual Naga compilation and independent raw-depth replay.
+The replay verifies all archived file hashes and recomputes the depth maximum.
+
+Reproduce with the absolute Dawn entry/output arguments to
+`tools/terrain-primary-coverage-gpu.mjs`, followed by `ray-plane offset` (or
+`ray-plane zero`). Output must not exist beforehand.
+
+## Limits And Next Gate
+
+These are four sampled base-DEM mesh views, not a continuous precision proof,
+composed-v4 equivalence, horizon/grazing/near-plane certificate or full-RHI
+performance result. Ordinary shaders, root dist and HTTPS4173 were not changed.
+Before promotion, exercise grazing/near views and the actual planetary owner
+contract; preserve default/static bytes and compare full-scene image and cost.

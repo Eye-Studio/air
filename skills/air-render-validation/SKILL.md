@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Ray-plane primary depth candidate: docs/primary-ray-plane-depth-2026-11-13.md.
+Archive exact module/raw buffers and replay depth maxima, coverage and all
+outside-viewport sentinels. Zero and offset RTX3060Ti runs pass unchanged2mm
+gate below0.125mm; four views are not horizon/near/composed-v4 certification.
+
 Primary terrain regression triage: docs/primary-terrain-regression-triage-2026-11-13.md.
 When isolated disposal VM lacks new owner locals, update null-default fixture and
 retain original failure tests; add pending-prepare/fence-before-retire control.

@@ -9,6 +9,7 @@ import { buildGeographicMeshQueryFixture } from './helpers/geographic-mesh-query
 import { createGeographicRasterCamera } from './helpers/geographic-raster-camera.mjs';
 import { bruteStaticMesh } from './static-mesh-query-gpu.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+import { withPrimaryRayPlaneDepth } from './helpers/primary-ray-plane-depth-candidate.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 const binary = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
@@ -16,7 +17,11 @@ const binary = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
 /** Coverage diagnostic, not a tile-authority or planetary-clear certificate.
  * CLI: node tools/terrain-primary-coverage-gpu.mjs ABS_DAWN_INDEX ABS_NEW_OUTPUT
  */
-export async function run([dawn, output]) {
+export async function run([dawn, output, depthMode = 'interpolated', viewportMode = 'zero']) {
+  assert.ok(['interpolated','ray-plane'].includes(depthMode), 'Explicit QA depth mode required');
+  assert.ok(['zero','offset'].includes(viewportMode), 'Explicit QA viewport mode required');
+  const viewport={x:viewportMode==='offset'?7:0,y:viewportMode==='offset'?3:0,width:65,height:65};
+  const targetWidth=65+(viewportMode==='offset'?10:0),targetHeight=65+(viewportMode==='offset'?8:0);
   assert.ok([dawn, output].every(p => typeof p === 'string' && isAbsolute(p)), 'Absolute Dawn/output paths required');
   await mkdir(output);
   const pins = {};
@@ -33,6 +38,7 @@ export async function run([dawn, output]) {
     'engine/render/raster-primary-material.mjs', 'shaders/webgpu/rigid-primary.mjs',
     'shaders/webgpu/rigid-pro-surface.mjs', 'shaders/webgpu/rigid-surface.mjs'];
   for (const file of files) await save('source-' + file.replaceAll('/', '__'), await readFile(new URL('../' + file, import.meta.url)));
+  if(depthMode==='ray-plane')await save('source-primary-ray-plane-depth-candidate.mjs',await readFile(new URL('./helpers/primary-ray-plane-depth-candidate.mjs',import.meta.url)));
   const relief = await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url));
   await save('relief.airdem', relief);
   const fixture = await buildGeographicMeshQueryFixture(relief), base = await createGeographicRasterCamera(fixture.frame);
@@ -54,6 +60,10 @@ export async function run([dawn, output]) {
     const frame = base.uniforms.slice();
     scope.window.EngineCharacterMath.mat4ViewProjRayMatch(frame, xyz(base.right), xyz(up), xyz(forward), base.fov, 1, 1, .1, 1024);
     frame.set(eye.map(v => -v), 28); frame.set(frame.slice(0, 16), 64); frame.set(frame.slice(16, 32), 80);
+    if(depthMode==='ray-plane'){
+      assert.ok([48,49,50].every(i=>frame[i]===0)&&[12,13,15].every(i=>frame[i]===0), 'QA standard camera-relative perspective required');
+      frame.set([65,65,0,viewport.x],96);frame[100]=viewport.y;
+    }
     const rays = new Float32Array(65 * 65 * 8), scale = Math.tan(base.fov * Math.PI / 360);
     for (let y = 0; y < 65; y++) for (let x = 0; x < 65; x++) {
       const dx = (x + .5 - 32.5) / 65 * scale, dy = -(y + .5 - 32.5) / 65 * scale;
@@ -71,7 +81,16 @@ export async function run([dawn, output]) {
   return withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
     assert.ok(adapter && !adapter.info.isFallbackAdapter);
-    const device = await adapter.requestDevice(), owned = [], errors = [], cleanupErrors = [], records = [];
+    const rawDevice = await adapter.requestDevice(), owned = [], errors = [], cleanupErrors = [], records = [];
+    const moduleWrites=[];
+    const device=depthMode==='ray-plane'?new Proxy(rawDevice,{get(d,key){
+      if(key==='createShaderModule')return descriptor=>{
+        assert.equal(descriptor.label,'rigid-primary-material');
+        const code=withPrimaryRayPlaneDepth(descriptor.code);
+        moduleWrites.push(save('ray-plane-depth.wgsl',code));return d.createShaderModule({...descriptor,code});
+      };
+      const value=d[key];return typeof value==='function'?value.bind(d):value;
+    }}):rawDevice;
     const own = r => (owned.push(r), r);
     let owner, closing = false, failure, scoped = false, timedOut = false;
     device.addEventListener('uncapturederror', e => errors.push(e.error.message));
@@ -80,27 +99,28 @@ export async function run([dawn, output]) {
     try {
       device.pushErrorScope('validation'); scoped = true;
       owner = await createRigidPrimaryPass(device, { planetMaterial: true });
+      await Promise.all(moduleWrites);
       const map = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
       device.queue.writeTexture({ texture: map }, new Uint8Array([128,128,128,255]), { bytesPerRow: 4 }, [1,1]);
       const sampler = device.createSampler(), handles = fixture.renderMeshes.map(mesh => owner.upload(mesh, map.createView(), sampler));
       const usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC;
-      const texture = format => own(device.createTexture({ size: [65,65], format, usage }));
+      const texture = format => own(device.createTexture({ size: [targetWidth,targetHeight], format, usage }));
       const hit = texture('rgba32float'), albedo = texture('rgba16float'), material = texture('rgba16float'), scene = texture('rgba32float');
-      const depth = own(device.createTexture({ size: [65,65], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT }));
-      const miss = new Float32Array(65 * 65 * 4);
-      for (let i = 0; i < 65 * 65; i++) miss[i * 4 + 3] = -1;
-      device.queue.writeTexture({ texture: scene }, miss, { bytesPerRow: 65 * 16 }, [65,65]);
-      const bytesPerRow = Math.ceil(65 * 16 / 256) * 256;
-      const read = own(device.createBuffer({ size: bytesPerRow * 65, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+      const depth = own(device.createTexture({ size: [targetWidth,targetHeight], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT }));
+      const miss = new Float32Array(targetWidth * targetHeight * 4);
+      for (let i = 0; i < targetWidth * targetHeight; i++) miss[i * 4 + 3] = -1;
+      device.queue.writeTexture({ texture: scene }, miss, { bytesPerRow: targetWidth * 16 }, [targetWidth,targetHeight]);
+      const bytesPerRow = Math.ceil(targetWidth * 16 / 256) * 256;
+      const read = own(device.createBuffer({ size: bytesPerRow * targetHeight, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
       for (const c of cases) {
-        device.queue.writeTexture({ texture: hit }, miss, { bytesPerRow: 65 * 16 }, [65,65]);
+        device.queue.writeTexture({ texture: hit }, miss, { bytesPerRow: targetWidth * 16 }, [targetWidth,targetHeight]);
         owner.beginFrame(); const encoder = device.createCommandEncoder();
         for (const [i, handle] of handles.entries()) owner.encode(encoder, handle, {
-          frame: c.frame, viewport: { x: 0, y: 0, width: 65, height: 65 }, hitView: hit.createView(),
+          frame: c.frame, viewport, hitView: hit.createView(),
           albedoView: albedo.createView(), materialView: material.createView(), sceneHitView: scene.createView(),
           depthView: depth.createView(), clearDepth: i === 0,
           primaryMaterial: { roughness: .82, reflectivity: 0, emission: 0 } });
-        encoder.copyTextureToBuffer({ texture: hit }, { buffer: read, bytesPerRow, rowsPerImage: 65 }, [65,65]);
+        encoder.copyTextureToBuffer({ texture: hit }, { buffer: read, bytesPerRow, rowsPerImage: targetHeight }, [targetWidth,targetHeight]);
         device.queue.submit([encoder.finish()]); await read.mapAsync(GPUMapMode.READ);
         let raw;
         try { raw = Buffer.from(new Uint8Array(read.getMappedRange())); } finally { read.unmap(); }
@@ -108,7 +128,7 @@ export async function run([dawn, output]) {
         let expectedHits = 0, rasterHits = 0, missing = 0, unexpected = 0, maxDepthErrorMeters = 0, commonHits = 0;
         const mismatches = [];
         for (let i = 0; i < 65 * 65; i++) {
-          const offset = Math.floor(i / 65) * bytesPerRow + i % 65 * 16;
+          const offset = (Math.floor(i / 65)+viewport.y) * bytesPerRow + (i % 65+viewport.x) * 16;
           const values = Array.from({ length: 4 }, (_, k) => raw.readFloatLE(offset + k * 4));
           assert.ok(values.every(Number.isFinite), 'Finite hit0 including background');
           const actual = values[3] > 0, expected = c.oracle[i]?.triangle >= 0 && c.oracle[i].t > 0;
@@ -118,7 +138,7 @@ export async function run([dawn, output]) {
           if (expected && actual) { commonHits++; maxDepthErrorMeters = Math.max(maxDepthErrorMeters, Math.abs(values[3] - c.oracle[i].t)); }
         }
         const record = { name: c.name, expectedHits, rasterHits, missing, unexpected, commonHits,
-          bytesPerRow, rowsPerImage: 65, width: 65, height: 65, format: 'rgba32float',
+          bytesPerRow, rowsPerImage: targetHeight, width: 65, height: 65, targetWidth,targetHeight,viewport, format: 'rgba32float',
           maxDepthErrorMeters: commonHits ? maxDepthErrorMeters : null,
           coverageAccepted: missing === 0 && unexpected === 0,
           depthGateMeters: .002, depthAccepted: commonHits > 0 ? maxDepthErrorMeters < .002 : null };
@@ -140,7 +160,7 @@ export async function run([dawn, output]) {
       await attempt(() => device.destroy()); clearTimeout(timer);
     }
     const executionPassed = !failure && !timedOut && errors.length === 0 && cleanupErrors.length === 0 && records.length === 4;
-    const report = { schema: 1, adapter: Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])), executionPassed,
+    const report = { schema: 1, depthMode, viewportMode, adapter: Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])), executionPassed,
       coverageAccepted: executionPassed && records.every(r => r.coverageAccepted),
       depthAccepted: executionPassed && records.every(r => r.depthAccepted !== false), records, errors, cleanupErrors,
       ...(failure ? { failure: { message: failure.message, stack: failure.stack } } : {}), source: fixture.metadata, pins,

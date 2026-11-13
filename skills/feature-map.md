@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+OFF ray-plane primary depth: docs/primary-ray-plane-depth-2026-11-13.md.
+QA helper reconstructs viewport ray and derivative-plane distance; real RTX3060Ti
+four-view zero/offset coverage exact, depth below0.125mm under unchanged2mm gate.
+Six source/Naga/raw-evidence tests; not ordinary runtime or FPS acceptance.
+
 Real-patch primary coverage: docs/terrain-primary-coverage-2026-11-13.md;
 tools/terrain-primary-coverage-gpu.mjs. Planetary two-sided primitive restores
 4225underside pixels, other sampled view/static buffers unchanged. Depth2mm gate
