@@ -59,12 +59,11 @@ export async function run([dawn, output]) {
           const error = Math.abs(distance - expected[i].t);
           maxError = Math.max(maxError, error); minError = Math.min(minError, error);
         }
-        if (!shift) assert.ok(maxError < .002, `Raster/triangle metric mismatch ${maxError}`);
-        else assert.ok(minError > .5, 'Negative control must detect displaced raster surface');
-        records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError });
+        const gatePassed = shift ? minError > .5 : maxError < .002;
+        records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, records, source: fixture.metadata, scope: 'Actual raster versus CPU brute triangle oracle, not GPU BVH, canonical v4, scene integration or FPS acceptance.' };
+      return { adapter: adapter.info.description, records, accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster versus CPU brute triangle oracle, not GPU BVH, canonical v4, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});
       owner?.dispose(); for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer);
@@ -74,4 +73,4 @@ export async function run([dawn, output]) {
   return report;
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  run(process.argv.slice(2)).then(r => console.log(JSON.stringify(r))).catch(e => { console.error(e); process.exitCode = 1; });
+  run(process.argv.slice(2)).then(r => { console.log(JSON.stringify(r)); if (!r.accepted) process.exitCode = 1; }).catch(e => { console.error(e); process.exitCode = 1; });

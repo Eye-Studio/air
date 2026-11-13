@@ -8,6 +8,9 @@ Geographic raster/query qualification is NOT accepted:
 versus same prepared triangle CPU oracle differs by3.214mm on4225pixels;
 2mm gate failed. Investigate rather than silently widening the tolerance.
 Camera uses rebased model, zero camera and existing ray-match projection.
+Diagnostic1/256pixel setup reduces sampled raster residual to0.107mm, but is
+not a portable bound/driver rounding proof. Actual1m displacement is detected
+at all4225pixels; original2mm gate remains false, archived report accepted=false.
 
 F64 LOCAL mesh to existing static BVH adapter:
 ../../docs/rebased-terrain-query-adapter-2026-11-13.md. Rebase anchor-origin
