@@ -8,8 +8,9 @@ maximum. For strictly outward Sun directions it bounds positive outer-sphere
 exit distance using receiver-ball radial/tangential extrema and host arithmetic
 slack; returns local offset bounds, not global F32 coordinates. Horizon/night
 remain unknown, and domains already wholly above the envelope return zero reach.
-Three CPU tests cover four elevations/96receiver boundary samples plus invalid,
-horizon/night and above-envelope cases. These are F64 preparation tests, not a
+Five CPU tests cover four elevations/96receiver boundary samples, rotated
+multi-scale domains, extreme Sun magnitudes, invalid, horizon/night and
+above-envelope cases. These are F64 preparation tests, not a
 GPU coverage certificate or proof that the maximum includes every source.
 
 Illustrative Earth input: camera400m, receiver radius100m, all-caster maximum
@@ -18,6 +19,25 @@ Illustrative Earth input: camera400m, receiver radius100m, all-caster maximum
 raise the mesher limit or declare the local map complete; next producer needs
 tiled/distant caster geometry and per-query coverage against its actual source.
 The planner's sourceCoverageCertified/gpuCoverageCertified both remain false.
+
+## Regional Caster Geometry
+
+`engine/world/geographic-caster-mesh.mjs` now builds a bounded spherical
+latitude/longitude grid directly from the supplied height source. It does not
+extend or bypass the precise local terrain mesher's4km contract. Each vertex
+uses zero-centered body F64 mapping, subtracts the geographic anchor before a
+single F32 local east/up/south cast. Geometry retains planetary curvature.
+Dateline sampling wraps while ERP U remains continuous; pole-touching domains
+reject. Allocation budgets are checked before sampling; missing/nonfinite
+heights, invalid frames and collapsed uploaded triangles reject.
+
+Five CPU tests include a real decoded10arcmin DEM patch exceeding50km, outward
+winding, dateline crossing, spherical sag and existing rigid vertex/shadow-frame
+packing. Combined focused suite14pass. No new GPU run or ordinary activation.
+The returned metadata explicitly denies source completeness/canonical-v4/runtime
+admission: sparse sampled triangles do not bound all intervening terrain, and
+objects/explicit basins remain separate. Next is regional GPU visibility and
+complete-source coverage/quality validation before replacing atmosphere queries.
 
 ## Real Geographic Caster Map
 

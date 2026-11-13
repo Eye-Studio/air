@@ -15,6 +15,11 @@ Normalize Sun vectors by maximum component before hypot: subnormal lengths can
 otherwise yield a non-unit direction and false zero reach. Sparse vectors reject.
 Five CPU tests include rotated domains at1km/Earth/1e10m body scales; no GPU or
 source-completeness certification follows from these arithmetic tests.
+Regional caster geometry: engine/world/geographic-caster-mesh.mjs builds actual
+spherical height samples spanning tens of km without changing local mesher limits.
+Zero-body F64 anchor subtraction precedes F32; dateline supported, poles rejected.
+Five CPU tests cover real DEM, curvature/winding and existing shadow upload.
+No continuous source bound, composed-v4 equivalence, GPU/runtime or FPS acceptance.
 
 Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
 Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected
