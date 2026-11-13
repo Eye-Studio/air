@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+const CONSTRUCTION_VERSION = 'slanted-local-height-v2';
 const unit = v => {
   const length = Math.hypot(...v);
   assert.ok(v.every(Number.isFinite) && length > 1e-12);
@@ -57,35 +58,70 @@ export function appendParentLocalHitControls(fixture, uniforms, field) {
       * (frame[4 + i] * local[0] + frame[8 + i] * local[1] + frame[12 + i] * local[2]));
     return unit(surface.map((v, i) => v - virtualOrigin[i]));
   };
+  // F64 interpolation is only an altitude construction hint, not canonical GPU
+  // sampling or a sign certificate. All heights come from the pinned packet.
+  const gridHint = (offset, width, height, x, y, periodic = false) => {
+    const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+    const at = (cx, cy) => f(offset + Math.max(0, Math.min(height - 1, cy)) * width
+      + (periodic ? ((cx % width) + width) % width : Math.max(0, Math.min(width - 1, cx))));
+    const a = at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx;
+    const b = at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx;
+    return a * (1 - fy) + b * fy;
+  };
+  const parentHint = direction => {
+    const latitude = Math.asin(direction[1]) * 180 / Math.PI;
+    const longitude = Math.atan2(direction[0], direction[2]) * 180 / Math.PI;
+    const lonN = ((longitude + 180) % 360 + 360) % 360;
+    const y = (90 - latitude) / 180 * f(3) - .5;
+    assert.ok(y >= 0 && y <= f(3) - 1, 'Construction hint excludes poles');
+    const coarse = gridHint(16, f(2), f(3), lonN / 360 * f(2) - .5, y, true);
+    const east = ((longitude + 180 - f(11) * 5) % 360 + 360) % 360;
+    const north = 90 - f(12) * 5 - latitude;
+    if (!f(9) || east <= 0 || east >= 10 || north <= 0 || north >= 10) return coarse;
+    const axis = p => { const t = Math.max(0, Math.min(1, Math.min(p, 10 - p) / .5)); return t * t * (3 - 2 * t); };
+    const fine = gridHint(f(9), 602, 602, east * 60 + .5, north * 60 + .5);
+    return coarse + (fine - coarse) * axis(east) * axis(north);
+  };
   const controls = [];
-  function add(role, suffix, startDirection, endDirection, target) {
-    const origin = position(startDirection, high), endpoint = position(endDirection, low);
+  function add(role, suffix, startDirection, endDirection, target, altitudes = [high, low]) {
+    const [startAltitude, endAltitude] = altitudes;
+    assert.ok(Number.isFinite(startAltitude) && Number.isFinite(endAltitude) && startAltitude > endAltitude);
+    const origin = position(startDirection, startAltitude), endpoint = position(endDirection, endAltitude);
     const delta = endpoint.map((v, i) => v - origin[i]), length = Math.hypot(...delta);
     const direction = unit(delta).map(Math.fround);
     const inwardComponent = -direction.reduce((s, v, i) => s + v * startDirection[i], 0);
-    assert.ok(inwardComponent > .5, 'Control must have a strong downward component');
+    assert.ok(inwardComponent > 0, 'Control must have a downward component');
     const minT = Math.fround(.01), maxT = Math.fround(length);
     assert.ok(Number.isFinite(maxT) && maxT > minT && maxT <= 1e7);
     const recordIndex = 0xffff0000 + controls.length;
     assert.ok(!ids.has(recordIndex)); ids.add(recordIndex);
-    controls.push({ name: `constructed-${role}-${suffix}`, controlRole: role,
+    controls.push({ name: `constructed-v2-${role}-${suffix}`, controlRole: role,
       constructedControl: true, captured: false, recordIndex, pixel: [0xffffffff, 0xfffffffe],
       ordinal: controls.length, origin, direction, minT, maxT,
-      construction: { method: role === 'point-support-entry' ? 'slanted inward actor-support crossing' : 'radial inward fine-tile target',
-        ...target, highAltitude: high, lowAltitude: low, inwardComponent,
+      construction: { version: CONSTRUCTION_VERSION,
+        method: role === 'point-support-entry' ? 'low-altitude slanted actor-support crossing' : 'slanted inward fine-tile target',
+        ...target, highAltitude: startAltitude, lowAltitude: endAltitude, inwardComponent,
         gpuBracketRequired: true, endpointSignsCertified: false } });
   }
   for (const [suffix, east, north] of [['west', 4.75, 4.75], ['east', 5.25, 5.25]]) {
-    const d = geo(east, north); add('fine-interior', suffix, d, d, { eastDegrees: east, northDegrees: north });
+    add('fine-interior', suffix, geo(east, north), geo(east, north + .03),
+      { eastDegrees: east, northDegrees: north, endNorthDegrees: north + .03 });
   }
   for (const [suffix, east] of [['west', .25], ['east', 9.75]]) {
-    const d = geo(east, 5); add('fine-blend', suffix, d, d, { eastDegrees: east, northDegrees: 5 });
+    add('fine-blend', suffix, geo(east, 5), geo(east, 5.03),
+      { eastDegrees: east, northDegrees: 5, endNorthDegrees: 5.03 });
   }
   const last = frame[7] - 1, gy = (frame[11] - 1) / 2, inside = frame[15] + 96;
   assert.ok(inside < last / 2);
-  for (const [suffix, from, to] of [['west', -8, inside], ['east', last + 8, last - inside]])
-    add('point-support-entry', suffix, pointDirection(from, gy), pointDirection(to, gy),
-      { intendedStartGrid: [from, gy], intendedEndGrid: [to, gy] });
+  for (const [suffix, from, to] of [['west', -8, inside], ['east', last + 8, last - inside]]) {
+    const startDirection = pointDirection(from, gy), endDirection = pointDirection(to, gy);
+    const startHeightHint = parentHint(startDirection);
+    const endHeightHint = gridHint(f(actor + 2), frame[7], frame[11], to, gy);
+    const altitudes = [Math.max(startHeightHint, endHeightHint) + 20, Math.min(startHeightHint, endHeightHint) - 20];
+    add('point-support-entry', suffix, startDirection, endDirection,
+      { intendedStartGrid: [from, gy], intendedEndGrid: [to, gy],
+        startHeightHint, endHeightHint, heightHintMargin: 20, heightHintCertified: false }, altitudes);
+  }
   const rows = Buffer.alloc(controls.length * 48);
   controls.forEach((c, i) => {
     [...c.origin, c.minT, ...c.direction, c.maxT].forEach((v, k) => rows.writeFloatLE(v, i * 48 + k * 4));
@@ -93,6 +129,7 @@ export function appendParentLocalHitControls(fixture, uniforms, field) {
   });
   return { ...fixture, input: Buffer.concat([fixture.input, rows]),
     cases: [...structuredClone(fixture.cases), ...controls], originalCount: 273, controlCount: controls.length,
+    controlConstructionVersion: CONSTRUCTION_VERSION,
     originalScope: fixture.scope,
     scope: '273 captured requests preserved plus six constructed hit candidates; GPU signs/support and completed scalar-reference hits mandatory; no CPU root or performance acceptance' };
 }

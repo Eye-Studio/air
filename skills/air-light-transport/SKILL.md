@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Execution coverage follow-up ../../docs/parent-local-execution-coverage-2026-11-13.md:
+actual QA parent-admission counter (not role-label inference). Original radial
+controls correctly fail coverage; slanted-v2 sixhitcases actuallyadmit6/6/6/6/1/1.
+Fieldresidual/classification pass, BUT shallowrootdistance delta1.6797m. Source
+5cm fieldtol is not distance tolerance; no exactroot/image/FPS claim. FullRHI
+geometry/HDR/display and paired uninstrumented cost remain required before use.
+
 Parent-local reference/controls: ../../docs/parent-local-reference-controls-2026-11-13.md.
 Actual279requests pass completed classification/residual +bracket/domain gates:
 273realmiss/6constructedhits, reference-only32768 vs candidate1024.2rootbit

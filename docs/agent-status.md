@@ -11,6 +11,14 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Coverage gap resolved with QA counters +slanted-v2 controls, NOTshader changes.
+parent-local-execution-coverage-2026-11-13.md: actual6hitparent admissions
+6/6/6/6/1/1,total24400;273miss+6hitcomplete,0errors/residualfails. Earlier6radial
+controls hadZEROparent coverage and remain failedcoverage evidence. Critical:
+shallowpointentry rootdelta now1.6797m (oldfieldres.04959/new.00113),bothsource
+fieldtol.05m. NOTrootdistance/imageequivalence. Need fullRHIimage/cost next.
+Popper coverage read-only review pending; no liveGPU/compiler; local menu.
+
 Parent-local extended scalar+hit controls now ACTUALLY pass sampled gate:
 parent-local-reference-controls-2026-11-13.md.279=273realmiss+6constructedhits,
 both completed/noexhaustion/residual/classdifferences.2hitrootbitsdiffer,max.02734m.

@@ -16,6 +16,7 @@ function fixture() {
       .forEach((v, k) => bytes.writeUInt32LE(v, at + 32 + k * 4));
     [100, .1, 100, .1].forEach((v, k) => bytes.writeFloatLE(v, at + 64 + k * 4));
     [2, 2, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1].forEach((v, k) => bytes.writeUInt32LE(v, at + 80 + k * 4));
+    bytes.writeUInt32LE(1, at + 92);
     const w = c.controlRole === 'fine-blend' ? .5 : 1;
     [3, -3, 0, 1, w, 1, w, 1].forEach((v, k) => bytes.writeFloatLE(v, at + 128 + k * 4));
   });
@@ -39,4 +40,14 @@ test('corrupt control records cannot turn invalid observations into acceptance',
   assert.throws(() => checkControlledParentRoots(f.fixture, f.bytes.subarray(4)));
   f.fixture.cases[1].controlRole = 'unknown';
   assert.throws(() => checkControlledParentRoots(f.fixture, f.bytes));
+});
+
+test('successful roots without actual parent-local admissions do not qualify coverage', () => {
+  const f = fixture();
+  f.bytes.writeUInt32LE(0, CONTROLLED_ROOT_STRIDE + 92);
+  const result = checkControlledParentRoots(f.fixture, f.bytes);
+  assert.equal(result.passed, false);
+  assert.equal(result.controls[0].coverage, false);
+  f.bytes.writeUInt32LE(3, CONTROLLED_ROOT_STRIDE + 92);
+  assert.throws(() => checkControlledParentRoots(f.fixture, f.bytes), /exceed trace calls/);
 });
