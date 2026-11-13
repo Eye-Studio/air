@@ -16,7 +16,9 @@ New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
 four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests
 pass including Naga and hash/raw replay/outside-viewport sentinels. Evidence:
 docs/primary-ray-plane-depth-2026-11-13.md. Ordinary runtime unchanged; next
-gate grazing/near and full-owner integration/cost, not more unchanged sweeps.
+gate near and full-owner integration/cost, not more unchanged sweeps. Follow-up
+75/85degree views at16m have2795/1885hits, exact coverage, depth below0.162mm;
+seven tests pass. Initial256m tilted empty frames are not depth qualification.
 
 All owned GPU/exec processes terminal. Last coverage command exit1 intentionally:
 executionPassed=true,coverageAccepted=true,depthAccepted=false. No live worker.

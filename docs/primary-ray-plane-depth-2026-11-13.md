@@ -39,6 +39,14 @@ Reproduce with the absolute Dawn entry/output arguments to
 
 ## Limits And Next Gate
 
+Follow-up grazing run: `docs/evidence/terrain-primary-ray-plane-grazing-20261113/gpu.zip`.
+The explicit fifth CLI argument `grazing` adds75/85degree tilted cameras at16m
+above the anchor. Actual hits2795/1885, no coverage mismatch, maximum errors
+0.135/0.162mm respectively. All six views pass. Initial256m tilted cameras
+missed the finite patch entirely: that run is not depth evidence. The tool now
+rejects tilted controls without real CPU hits; replay requires over1000hits.
+Seven focused tests pass. This extends sampled evidence, not a universal bound.
+
 These are four sampled base-DEM mesh views, not a continuous precision proof,
 composed-v4 equivalence, horizon/grazing/near-plane certificate or full-RHI
 performance result. Ordinary shaders, root dist and HTTPS4173 were not changed.

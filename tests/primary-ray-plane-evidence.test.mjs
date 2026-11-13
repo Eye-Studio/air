@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 
-for(const suffix of ['', '-offset'])test('ray-plane GPU depth and viewport guards'+suffix,()=>{
+for(const suffix of ['', '-offset', '-grazing'])test('ray-plane GPU depth and viewport guards'+suffix,()=>{
   const files=unzipSync(readFileSync(new URL('../docs/evidence/terrain-primary-ray-plane'+suffix+'-20261113/gpu.zip',import.meta.url)));
   const report=JSON.parse(Buffer.from(files['report.json']));
   assert.equal(report.executionPassed,true);
@@ -33,6 +33,7 @@ for(const suffix of ['', '-offset'])test('ray-plane GPU depth and viewport guard
       if(hit){hits++;max=Math.max(max,Math.abs(depth-expected.t));}
     }
     assert.equal(hits,r.expectedHits);
+    if(r.name.startsWith('tilted-'))assert.ok(hits>1000,'Nonvacuous inclined terrain control');
     if(hits){assert.ok(max<=.002);assert.equal(max,r.maxDepthErrorMeters);}
   }
 });

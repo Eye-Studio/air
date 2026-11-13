@@ -17,9 +17,10 @@ const binary = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
 /** Coverage diagnostic, not a tile-authority or planetary-clear certificate.
  * CLI: node tools/terrain-primary-coverage-gpu.mjs ABS_DAWN_INDEX ABS_NEW_OUTPUT
  */
-export async function run([dawn, output, depthMode = 'interpolated', viewportMode = 'zero']) {
+export async function run([dawn, output, depthMode = 'interpolated', viewportMode = 'zero', caseSet = 'basic']) {
   assert.ok(['interpolated','ray-plane'].includes(depthMode), 'Explicit QA depth mode required');
   assert.ok(['zero','offset'].includes(viewportMode), 'Explicit QA viewport mode required');
+  assert.ok(['basic','grazing'].includes(caseSet), 'Explicit QA camera case set required');
   const viewport={x:viewportMode==='offset'?7:0,y:viewportMode==='offset'?3:0,width:65,height:65};
   const targetWidth=65+(viewportMode==='offset'?10:0),targetHeight=65+(viewportMode==='offset'?8:0);
   assert.ok([dawn, output].every(p => typeof p === 'string' && isAbsolute(p)), 'Absolute Dawn/output paths required');
@@ -53,10 +54,20 @@ export async function run([dawn, output, depthMode = 'interpolated', viewportMod
   vm.runInNewContext(await readFile(new URL('../engine/character/math.js', import.meta.url), 'utf8'), scope);
   const xyz = a => ({ x: a[0], y: a[1], z: a[2] });
   const cases = [];
-  for (const [name, east, below] of [['top-interior', 0, false], ['east-edge', 120, false],
-    ['east-outside', 512, false], ['below', 0, true]]) {
+  const cameraCases=[['top-interior',0,false,0],['east-edge',120,false,0],
+    ['east-outside',512,false,0],['below',0,true,0]];
+  if(caseSet==='grazing')cameraCases.push(['tilted-75',0,false,75],['tilted-85',0,false,85]);
+  for (const [name, east, below, tilt] of cameraCases) {
     const eye = base.eye.map((v, k) => Math.fround((below ? -v : v) + east * fixture.frame.axes[0][k]));
     const up = base.up.map(v => below ? -v : v), forward = base.forward.map(v => below ? -v : v);
+    if(tilt){
+      const angle=tilt*Math.PI/180,c=Math.cos(angle),s=Math.sin(angle);
+      for(let k=0;k<3;k++){
+        eye[k]=Math.fround(fixture.frame.axes[1][k]*16);
+        forward[k]=base.forward[k]*c+base.up[k]*s;
+        up[k]=base.up[k]*c-base.forward[k]*s;
+      }
+    }
     const frame = base.uniforms.slice();
     scope.window.EngineCharacterMath.mat4ViewProjRayMatch(frame, xyz(base.right), xyz(up), xyz(forward), base.fov, 1, 1, .1, 1024);
     frame.set(eye.map(v => -v), 28); frame.set(frame.slice(0, 16), 64); frame.set(frame.slice(16, 32), 80);
@@ -73,6 +84,7 @@ export async function run([dawn, output, depthMode = 'interpolated', viewportMod
     // Two-sided F64 CPU predicate over the SAME prepared F32 packet. It is not
     // a watertight GPU predicate or a canonical terrain root reference.
     const oracle = Array.from({ length: 65 * 65 }, (_, i) => bruteStaticMesh(fixture.packet, rays.subarray(i * 8, i * 8 + 8)));
+    if(tilt)assert.ok(oracle.some(hit=>hit.triangle>=0&&hit.t>0), 'Tilted depth control must include real hits');
     await save(name + '-rays.bin', binary(rays)); await save(name + '-frame.bin', binary(frame));
     await save(name + '-oracle.json', oracle); await save(name + '-camera.json', { eye, right: base.right, up, forward, fov: base.fov });
     cases.push({ name, frame, oracle });
@@ -159,8 +171,8 @@ export async function run([dawn, output, depthMode = 'interpolated', viewportMod
       for (const resource of owned.reverse()) await attempt(() => resource.destroy());
       await attempt(() => device.destroy()); clearTimeout(timer);
     }
-    const executionPassed = !failure && !timedOut && errors.length === 0 && cleanupErrors.length === 0 && records.length === 4;
-    const report = { schema: 1, depthMode, viewportMode, adapter: Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])), executionPassed,
+    const executionPassed = !failure && !timedOut && errors.length === 0 && cleanupErrors.length === 0 && records.length === cameraCases.length;
+    const report = { schema: 1, depthMode, viewportMode, caseSet, adapter: Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])), executionPassed,
       coverageAccepted: executionPassed && records.every(r => r.coverageAccepted),
       depthAccepted: executionPassed && records.every(r => r.depthAccepted !== false), records, errors, cleanupErrors,
       ...(failure ? { failure: { message: failure.message, stack: failure.stack } } : {}), source: fixture.metadata, pins,
