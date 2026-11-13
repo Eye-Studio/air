@@ -87,6 +87,16 @@ test('owner stays bound to its renderer source bank',async()=>{
   assert.deepEqual([...t.packFingerprint(new Uint8Array([1]),raw).scene],[7,1]);
   ready=false;assert.throws(()=>t.packFingerprint(new Uint8Array([1]),raw),/content unavailable/);
   tracked.switchBank();assert.throws(()=>t.packFingerprint(new Uint8Array([1]),raw),/bank changed/);
+  const missingPrimary=build({...bank},{EngineAtmosphereSolarHistory:api});
+  await assert.rejects(missingPrimary.api.createAtmosphereSolarHistoryPass({sceneContent:{pack:k=>k}}),/ready canonical primary/);
+  for(const field of ['primaryHistorySource','trace']){
+    const stableBank={...projectedBank,pipelines:{...projectedBank.pipelines}};
+    const stable=build(stableBank,{EngineWgslModuleSelector:{},EngineAtmosphereSolarHistory:api});
+    const prepared=await stable.api.createAtmosphereSolarHistoryPass({sceneContent:{pack:k=>k}});
+    if(field==='trace')stableBank.pipelines.trace={};else stableBank.primaryHistorySource+=' changed';
+    assert.throws(()=>prepared.packFingerprint(new Uint8Array([1]),raw),/primary source changed/);
+    assert.throws(()=>prepared.encode({},{}),/primary source changed/);
+  }
 });
 
 test('actual dry scene admission rejects wet or malformed uploads before mutation',()=>{

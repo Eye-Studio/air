@@ -12,6 +12,12 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Positive canonical-primary guard now implemented (host-tested, not new GPU):
+docs/solar-canonical-primary-admission-2026-11-14.md. Dispatch-local actual trace
+certificate plus captured pipeline/source drift guard. External primary and
+afterPrimaryTrace callbacks refuse certification.17focused tests/review. Next
+texture/resource dependency admission +balanced full-frame cost/ordinary host.
+
 Latest sphere-content mutation job solar-managed-mutation-ready-rhi-20261114
 completed child27452 exit0/167.476s.42historyframes/3exactresets/6reuses,
 6HDR/display comparisons pass; only tracked generation changes in554Bkeys.

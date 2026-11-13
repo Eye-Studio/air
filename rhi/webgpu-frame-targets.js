@@ -437,6 +437,7 @@
         }
         const wgX = Math.ceil(viewWidth / 8);
         const wgY = Math.ceil(viewHeight / 8);
+        let canonicalPrimary = null;
         for (const passId of passOrder) {
           if(proPassOptions.deferOutput&&['output','outputDof'].includes(passId))continue;
           if (passId === 'direct') {
@@ -494,6 +495,11 @@
           if(passId==='atmosphere'&&proPassOptions.atmosphereSolarHistory){
             if(!proPipelines.ownsAtmosphereSolarHistory?.(proPassOptions.atmosphereSolarHistory.owner))
               throw Error('Solar atmosphere owner belongs to another renderer');
+            if(proPassOptions.atmosphereSolarHistory.owner.tracksSceneContent&&(!canonicalPrimary
+              ||!canonicalPrimary.pipeline
+              ||canonicalPrimary.encoder!==encoder||canonicalPrimary.pipeline!==proPipelines.pipelines.trace
+              ||canonicalPrimary.generation!==generation||canonicalPrimary.viewSlot!==currentViewSlot))
+              throw Error('Tracked solar history requires current canonical primary producer');
             if(proPassOptions.atmosphereShadowMap||proPipelines.cooperativeAtmosphere
               ||aerialComparison?.getStatus().state==='requested'
               ||proPipelines.getAerialFieldRuntime?.(proPassOptions.aerialFieldView))
@@ -573,6 +579,10 @@
             pass.dispatchWorkgroups(wgX, wgY);
           }
           pass.end();
+          if(passId==='trace'&&proPassOptions.atmosphereSolarHistory?.owner?.tracksSceneContent)
+            canonicalPrimary=proPassOptions.encodePrimarySurfaces||proPassOptions.afterPrimaryTrace?null:Object.freeze({
+            encoder,pipeline:proPipelines.pipelines.trace,generation,viewSlot:currentViewSlot,
+          });
           // Primary material producers must finish before demand observation and lighting.
           // The callback borrows targets/encoder; it must not submit or retain them.
           if (passId === 'trace' && proPassOptions.encodePrimarySurfaces) {

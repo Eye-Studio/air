@@ -1349,6 +1349,8 @@
       async createAtmosphereSolarHistoryPass({width,height,maxBytes,projectUniforms=false,sceneContent=null}={}) {
         const bank=activeBank;requireBankOpen(bank);
         if(sceneContent!==null&&typeof sceneContent?.pack!=='function')throw TypeError('Prepared RHI scene content key required');
+        if(sceneContent&&(!bank.primaryHistorySource||!bank.pipelines.trace))
+          throw Error('Tracked solar history requires ready canonical primary source');
         if(typeof projectUniforms!=='boolean'||projectUniforms&&(!dryWaterSource||!bank.primaryHistorySource||!bank.pipelines.trace))
           throw Error('Solar uniform projection requires ready dry primary source');
         if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport
@@ -1357,6 +1359,12 @@
         if(typeof window.EngineAtmosphereSolarHistory?.create!=='function')throw Error('Solar history owner module required');
         return compilerAdmission.enqueue(async()=>{
           requireBankOpen(bank);
+          const primaryPipeline=bank.pipelines.trace,primarySource=bank.primaryHistorySource;
+          const requirePrimary=()=>{
+            requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
+            if(sceneContent&&(bank.pipelines.trace!==primaryPipeline||bank.primaryHistorySource!==primarySource))
+              throw Error('Solar history canonical primary source changed');
+          };
           const projection=projectUniforms?window.EngineAtmosphereSolarHistory.createUniformProjection([
             {source:bank.primaryHistorySource,roots:['traceMain']},
             {source:bank.atmosphereShadowSource,roots:['atmosphereMain']},
@@ -1364,7 +1372,7 @@
           const owner=await reportStage('Atmosphere solar history',()=>window.EngineAtmosphereSolarHistory.create(device,{
             source:bank.atmosphereShadowSource,selector:window.EngineWgslModuleSelector,
             sceneLayout:sceneBindGroupLayout,atmosphereLayout:layoutForPass('atmosphere'),width,height,maxBytes}));
-          try{requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');}
+          try{requirePrimary();}
           catch(error){
             try{await owner.dispose();}catch(retirementError){
               const combined=new AggregateError([error,retirementError],'Solar bank retirement failed');
@@ -1374,10 +1382,10 @@
           }
           const prepared={...owner,...(sceneContent?{tracksSceneContent:true}:{}),uniformProjection:projection?Object.freeze({wordCount:projection.wordCount,words:projection.words}):null,
             packFingerprint(sceneKey,uniforms){
-              requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
+              requirePrimary();
               return window.EngineAtmosphereSolarHistory.packFingerprint(sceneContent?sceneContent.pack(sceneKey):sceneKey,projection?projection.pack(uniforms):uniforms);
             },encode(encoder,options){
-            requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
+            requirePrimary();
             return owner.encode(encoder,options);
           }};
           if(sceneContent)Object.defineProperty(prepared,'tracksSceneContent',{value:true,writable:false,configurable:false});

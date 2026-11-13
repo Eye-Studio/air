@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Positive canonical primary admission: docs/solar-canonical-primary-admission-2026-11-14.md.
+rhi/webgpu-frame-targets.js emits dispatch-local certificate after trace;
+webgpu-pro-pipelines.js guards captured primary source/pipeline.17host tests,
+scoped review; no new GPU/FPS admission. External callbacks/resources still limited.
+
 Real sphere-content RHI mutation: docs/solar-managed-mutation-rhi-2026-11-14.md.
 tools/helpers/solar-primary-mutation.mjs + explicit driver flag;42frames,
 6HDR/display pairs,3exactresets,6reuses, generation-only keys. Full-RHI actual

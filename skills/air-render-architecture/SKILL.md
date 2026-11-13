@@ -20,6 +20,10 @@ displayexact. No HDR/mutation/balancedcost or ordinary FPS acceptance; startup17
 Real sphere-content mutation follow-up: ../../docs/solar-managed-mutation-rhi-2026-11-14.md.
 42historyframes,3resets/6reuses,6storedHDR+display comparisons pass. Generation
 only key differences. Not independent Gbuffer depth proof or ordinary FPS.
+Positive primary admission: ../../docs/solar-canonical-primary-admission-2026-11-14.md.
+Dispatch-local encoder/pipeline/target/view certificate after actual trace;
+custom primary/afterPrimaryTrace refused. Captured source/pipeline drift rejects.
+Host tests/review only; previous GPU archives predate guards, no default promotion.
 Solar history validation accepts null/undefined success; non-null resolved GPU
 errors reject publication as do rejected promises. Always wait for queue fence.
 Post-change actual28frame GPU smoke: ../../docs/solar-history-lifecycle-gpu-2026-11-14.md.
