@@ -9,6 +9,10 @@ OFF static solar cycle: ../../docs/atmosphere-solar-cycle-2026-11-13.md.
 54 persistent GPU records verify F32 sums, intermediate means and guards.
 Full unchanged-input cycle only; deterministic partial means are not unbiased.
 No moving-history identity, reprojection, runtime activation or FPS acceptance.
+Owned finite-primary source/pass now preserves current extinction and canonical
+fallback;14actualGPU outputpairs converge at fullcycle with synthetic Gbuffer.
+No moving reprojection; complete frozen-input producer/framegraph still open.
+See same doc Owned Finite-Primary Pass; do not blend final nonlinear images.
 
 OFF solar-quadrature estimator: docs/atmosphere-solar-estimator-2026-11-13.md.
 One weighted stratum is unbiased only for fixed12-term quadrature with phase

@@ -150,6 +150,11 @@ Optional rhi/solar-cycle-history.mjs now owns pingpong resources;14actualGPU
 readbacks/6pixels verify discard, fullcycle, reuse and reset. Synthetic estimates
 only, no fullRHI integration. Publication awaits explicit validation+queue fence;
 confirmed loss forbids publication. Partial allocation rolls back before encode.
+OFF atmosphere-solar-history-pass.mjs now executes actual atmosphereMain with
+synthetic primary inputs:14GPU output pairs, completed/reset F16 exact; Naga.
+Requires matching fulltarget mono metadata (no offset). Prep+retirement failure
+retains AggregateError.retire retry. Sourcebank/framegraph/fingerprint and real
+scene cost still NOT wired/qualified. See solar-cycle doc Owned Finite-Primary.
 
 Cache backend agreement: ../../docs/parent-cache-gpu-agreement-2026-11-13.md.
 ActualRTX4104scanrows bitexact; cached279rootrows byte-identical to uncached.
