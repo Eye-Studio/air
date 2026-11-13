@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Whole solar-ray domain reference: ../../docs/solar-ray-domain-2026-11-13.md.
+geographic-box-containment.mjs bounds supplied body-relative AABB angles in
+positive-Z/nonpolar chart; reuse solar-caster-reach for complete shell reach.
+Receiver containment alone is insufficient.100archived capsules fit but1m
+reserve is not a derived WGSL rounding bound; no RHI/source certification.
+
 Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.
 Projected boxes MUST tag origin as well as axes; gridcoordinateOrigin matches

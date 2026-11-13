@@ -64,6 +64,11 @@ ExactframeGPU nowrun6064 exit0/5.185s: rebuilt8MiBgrid,100clear,
 Popperreview: next WHOLE biased-ray shell-segment geographiccontainment,
 notreceivercontainment; outside-domainmountaincounterexample forbidsRHI skip.
 docs/solar-root-witness-2026-11-13.md exact-framefollowup.7relatedtestsPASS.
+Whole-raydomain F64reference nowexists: geographic-box-containment.mjs reuses
+planSolarCasterReach, strictpositiveZ/nonpolar chart, uncertaintyUNKNOWN.
+100recordedclearraycapsules fit; receiverinside/segmentoutside testrejects.
+1mreferencecapsulereserve NOTderivedWGSLerrorbound. docs/solar-ray-domain-2026-11-13.md.
+Next roundedvirtualframe/rays +sourceenclosure beforeRHI; noactivation/FPSclaim.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
