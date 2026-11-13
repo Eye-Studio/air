@@ -13,6 +13,12 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Latest fix prevents generated frames retiring/recompiling prepared solar history:
+docs/solar-history-generated-frame-retention-2026-11-14.md. Regression failed
+beforefix,35focused CPU tests now pass; resize is rechecked on nextrealframe.
+4196PID20924 and updated presenter HTTPS source verified, no restart/newprocess.
+BrowserGPU still unavailable/unverified; no default/release or FPS claim.
+
 Source QA HTTPS is LIVE: loopback4196, PID20924, exec session77984. Existing
 certificate valid;7core source responses exact. Do not restart it merely because
 CIM listener query is empty; owned session/process and HTTPS were verified live.

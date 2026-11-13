@@ -608,7 +608,8 @@
 
     baseFrame.rasterCharacterPending = rasterCharacter;
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
-    options.solarHistory?.update({eligible:baseFrame.indirectViewEligible&&!skipSceneRender&&!!scene
+    // Generated frames reuse presentation only; they must not churn scene history.
+    if(!skipSceneRender)options.solarHistory?.update({eligible:baseFrame.indirectViewEligible&&!!scene
       &&!packet.render.primaryDraw&&baseFrame.cloudLayer?.enabled!==true&&!(baseFrame.renderSolverMode>0.5)
       &&Number.isSafeInteger(renderWidth)&&renderWidth>0&&renderWidth<=4096
       &&Number.isSafeInteger(renderHeight)&&renderHeight>0&&renderHeight<=4096,

@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Generated-frame history retention: ../../docs/solar-history-generated-frame-retention-2026-11-14.md.
+skipSceneRender must not update/retire scene-history session membership. Next
+real frame rechecks dimensions/source/eligibility. Actualpresenter tests caught
+retire/recompile churn;35focused CPU tests, no new GPU interpolation/FPS proof.
+
 Current managed SCN3 clock evidence: ../../docs/solar-managed-clock-cost-rhi-2026-11-14.md.
 Actual rawwords3/123 advance,51source-bound dependencylanes fixed;72reuses and
 6HDR/displayexact pairs. Projection is primary+atmosphere, NOT allpasses;

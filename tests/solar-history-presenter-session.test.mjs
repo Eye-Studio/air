@@ -37,3 +37,24 @@ test('oversized render target stays canonical instead of failing session dimensi
  assert.equal(f.session.status().ready,false);assert.equal(f.events.some(e=>e[0]==='prepare'),false);
  await f.session.close();
 });
+test('generated frames preserve prepared history and do not retire or recompile it',async()=>{
+ const f=fixture();f.present();await flush();f.events.length=0;
+ f.packet.render.skipSceneRender=true;
+ for(let i=0;i<3;i++){f.present();await flush();}
+ assert.deepEqual(f.events.map(e=>e[0]),['begin','end','begin','end','begin','end']);
+ assert.equal(f.session.status().ready,true);
+ f.packet.render.skipSceneRender=false;f.events.length=0;f.present();await flush();
+ assert.ok(f.events.find(e=>e[0]==='view')[1].atmosphereSolarHistory);
+ assert.equal(f.events.some(e=>e[0]==='prepare'||e[0]==='retire'),false);
+ await f.session.close();
+});
+test('resize during generated frames is applied before the next real view uses history',async()=>{
+ const f=fixture();f.present();await flush();f.events.length=0;f.packet.render.skipSceneRender=true;
+ Object.assign(f.packet.render.views[0],{width:220,resolutionWidth:220});
+ f.present({renderWidth:220});await flush();assert.equal(f.events.some(e=>e[0]==='retire'),false);
+ f.packet.render.skipSceneRender=false;f.events.length=0;f.present({renderWidth:220});
+ assert.equal(f.events.find(e=>e[0]==='view')[1].atmosphereSolarHistory,undefined);
+ await flush();const prepared=f.events.find(e=>e[0]==='prepare');assert.equal(prepared[1].width,220);
+ assert.ok(f.events.findIndex(e=>e[0]==='retire')<f.events.findIndex(e=>e[0]==='prepare'));
+ await f.session.close();
+});

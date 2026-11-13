@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Generated-frame history retention: docs/solar-history-generated-frame-retention-2026-11-14.md.
+env/browser/presenter.js skips scene-session update on generated frames; tests
+actualsession and next-real resize retirement.35focused tests, no browserGPU proof.
+
 Solar browser QA diagnostics: docs/solar-history-browser-qa-ready-2026-11-14.md.
 rhi/solar-history-submission.mjs counters(), RHI getter and scoped app trial QA
 getStatus.18host tests.4196sourceHTTPS responds exact; browserGPU unverified.
