@@ -141,6 +141,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Frozen solar fullRHI: ../../docs/solar-history-full-rhi-2026-11-13.md.
+Scene7+history2 failed device8; actual pass now packed singlebinding with disjoint
+halves and owner-authenticated high16 half index. Twelve phases then finalimage
+exact in authored512x320Rocket. No pairedFPS/startup/moving acceptance. Optional
+sourcebank/framegraph hook, full uniformbytes after finalwrites plus caller scene
+key. Keep historical unpacked archives distinct. DefaultOFF, no deployment.
+
 OFF frozen solar-cycle transaction: engine/render/solar-cycle-lifecycle.mjs;
 docs/atmosphere-solar-cycle-2026-11-13.md. Commit only submitted work, discard
 without phase advance. Actual owner still needs previous/next FP32 buffers and

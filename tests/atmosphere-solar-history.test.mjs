@@ -41,7 +41,7 @@ test('finite history variant retains canonical functions and actual entry compos
   assert.match(code,/if\(!result.accepted\)\{return integrateAtmosphereSegment\(rd,maxDist,false\);\}/);
   assert.match(code,/if\(checked.complete\)/);
   const entry=selector.functionRange(code,'atmosphereMain').text;
-  assert.match(entry,/solarHistoryNext\[solarPixelIndex\] = SolarCycleState/);
+  assert.match(entry,/solarHistoryStore\(solarPixelIndex,SolarCycleState/);
   assert.match(entry,/if \(!waterContains\(uCamPos\(\)\)\)/);
 });
 
@@ -56,7 +56,9 @@ test('source drift and resource collisions reject rather than silently change po
 const validator=process.env.AIR_WGSL_VALIDATOR||'native/target/debug/wgsl-validate.exe';
 test('actual primary entry plus RGB atmosphere history compiles with Naga',{skip:!existsSync(validator)},async()=>{
   const {source,selector}=await fixture();
-  const code=selector.selectStageModuleSource(withAtmosphereSolarHistory(source,selector),'atmosphereMain');
-  const result=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000});
-  assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+  for(const packed of [false,true]){
+    const code=selector.selectStageModuleSource(withAtmosphereSolarHistory(source,selector,{packed}),'atmosphereMain');
+    const result=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000});
+    assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+  }
 });

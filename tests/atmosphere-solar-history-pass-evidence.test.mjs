@@ -1,10 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 
-test('owned atmosphere pass converges against actual canonical compositor output',()=>{
-  const files=unzipSync(readFileSync(new URL('../docs/evidence/atmosphere-solar-history-pass-20261113/gpu.zip',import.meta.url)));
+for(const packed of [false,true])test(`${packed?'packed':'historical unpacked'} atmosphere pass converges against canonical output`,()=>{
+  const directory=packed?'atmosphere-solar-history-pass-packed-20261113':'atmosphere-solar-history-pass-20261113';
+  const files=unzipSync(readFileSync(new URL('../docs/evidence/'+directory+'/gpu.zip',import.meta.url)));
   const report=JSON.parse(Buffer.from(files['report.json']));
   assert.equal(report.passed,true);assert.deepEqual(report.errors,[]);
   assert.equal(report.records.length,14);assert.equal(report.halfStepGate,1);
@@ -26,7 +28,16 @@ test('owned atmosphere pass converges against actual canonical compositor output
   assert.equal(witnessedPartialDifference,true,'partial estimate must not silently bypass history');
   const lit=Buffer.from(files['12.bin']),sunless=Buffer.from(files['13.bin']);
   assert.notDeepEqual(lit.subarray(0,16),sunless.subarray(0,16),'Sun control affects actual output');
-  for(const path of ['shaders/webgpu/atmosphere-solar-history.mjs','rhi/atmosphere-solar-history-pass.mjs','tools/atmosphere-solar-history-pass-gpu.mjs','tools/helpers/atmosphere-solar-history-fixture.mjs'])
-    assert.equal(Buffer.from(files[path.replaceAll('/','__')]).toString().replaceAll('\r\n','\n'),
+  const historical={
+    'shaders/webgpu/atmosphere-solar-history.mjs':'50738a3e90779ee13de71a55c6e93c6680009269d077f84e58a68ee4ab41f284',
+    'rhi/atmosphere-solar-history-pass.mjs':'858e8e7064da70e285c66bcded3b023d3a20bfcc589dd4ac954f6406e10d9a37',
+    'tools/atmosphere-solar-history-pass-gpu.mjs':'6bbf28f620e18e30fec883c3306038bcf002df111bb430fbbb235896a28d3c26',
+    'tools/helpers/atmosphere-solar-history-fixture.mjs':'46705a06bd707c770bc3994655dc59c575b14cc8440193618962c93ae97a9fa4',
+  };
+  for(const path of Object.keys(historical)) {
+    const executed=files[path.replaceAll('/','__')];
+    if(packed)assert.equal(Buffer.from(executed).toString().replaceAll('\r\n','\n'),
       readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
+    else assert.equal(createHash('sha256').update(executed).digest('hex'),historical[path]);
+  }
 });

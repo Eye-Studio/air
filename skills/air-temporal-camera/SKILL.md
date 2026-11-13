@@ -5,6 +5,11 @@ description: "Change optical camera effects, bokeh/DOF, motion blur, temporal ac
 
 # Air Temporal Camera
 
+Frozen solar fullRHI: ../../docs/solar-history-full-rhi-2026-11-13.md.
+Actual Rocket output exact after12phases under QA-frozen tick. Ordinary tick and
+coverage ARE in the identity, so motion/sampling changes reset conservatively;
+no moving-view speedup. Fullscene/depth identity still caller-owned. DefaultOFF.
+
 OFF static solar cycle: ../../docs/atmosphere-solar-cycle-2026-11-13.md.
 54 persistent GPU records verify F32 sums, intermediate means and guards.
 Full unchanged-input cycle only; deterministic partial means are not unbiased.

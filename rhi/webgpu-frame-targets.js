@@ -491,6 +491,20 @@
               viewWidth, viewHeight, currentViewSlot);
             continue;
           }
+          if(passId==='atmosphere'&&proPassOptions.atmosphereSolarHistory){
+            if(!proPipelines.ownsAtmosphereSolarHistory?.(proPassOptions.atmosphereSolarHistory.owner))
+              throw Error('Solar atmosphere owner belongs to another renderer');
+            if(proPassOptions.atmosphereShadowMap||proPipelines.cooperativeAtmosphere
+              ||aerialComparison?.getStatus().state==='requested'
+              ||proPipelines.getAerialFieldRuntime?.(proPassOptions.aerialFieldView))
+              throw Error('Solar history cannot mix with mapped/cooperative/field/comparison transport');
+            window.EngineAtmosphereSolarHistory.encode(proPassOptions.atmosphereSolarHistory,{
+              encoder,sceneBindGroup,atmosphereBindGroup:proPassOptions.outputBindGroup||(plan.atmosphereInput==='litColor'
+                ?proBufferBindGroups.atmosphereDirect:plan.atmosphereInput==='fxScratch'
+                  ?proBufferBindGroups.atmosphereGlass:proBufferBindGroups.atmosphere),
+              targetWidth,targetHeight,viewWidth,viewHeight,viewOffsetX});
+            continue;
+          }
           if(passId==='atmosphere'&&proPassOptions.atmosphereShadowMap){
             if(!proPipelines.ownsAtmosphereShadowMap?.(proPassOptions.atmosphereShadowMap.owner))
               throw Error('Atmosphere shadow owner belongs to another renderer');

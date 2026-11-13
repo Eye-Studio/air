@@ -1,5 +1,9 @@
 # Static Solar Quadrature Cycle
 
+Later packed-resource and actual full-RHI integration supersedes the unconnected
+owner limits below: see `solar-history-full-rhi-2026-11-13.md`. Earlier unpacked
+archives remain historical evidence, not current-source GPU qualification.
+
 ## Scope
 
 OFF prototype, not registered in the renderer. This continues the one-query

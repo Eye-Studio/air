@@ -4,8 +4,8 @@ import {createAtmosphereSolarCycleWGSL} from './atmosphere-solar-cycle.mjs';
 /** OFF finite-primary source variant. Requires a complete frozen-input identity
  * and matching pingpong owner. Sky, unresolved paths and optics stay canonical.
  */
-export function withAtmosphereSolarHistory(source,selector,{group=2}={}) {
-  if(!Number.isInteger(group)||group<0||group>3)throw RangeError('Solar history bind group');
+export function withAtmosphereSolarHistory(source,selector,{group=2,packed=false}={}) {
+  if(typeof packed!=='boolean'||!Number.isInteger(group)||group<0||group>3)throw RangeError('Solar history bind group');
   if(typeof source!=='string'||new RegExp('@group\\s*\\(\\s*'+group+'\\s*\\)').test(source))
     throw Error('Solar history requires unused resource group');
   const once=(text,a,b)=>{
@@ -35,36 +35,47 @@ export function withAtmosphereSolarHistory(source,selector,{group=2}={}) {
   const entry=selector.functionRange(source,'atmosphereMain');
   let entryText=once(entry.text,'  var color = staged.rgb;',
     '  let solarPixelIndex = u32(pixel.y) * dims.x + u32(pixel.x);\n'
-    +'  let solarHistoryCompatible = solarHistoryFrame.w == dims.x && arrayLength(&solarHistoryPrevious) == dims.x * dims.y && arrayLength(&solarHistoryNext) == dims.x * dims.y;\n'
-    +'  if (solarHistoryCompatible) { solarHistoryNext[solarPixelIndex] = SolarCycleState(vec3f(0.0),0u); }\n'
+    +'  let solarHistoryCompatible = solarHistoryFrame.w == dims.x && solarHistoryLength() == dims.x * dims.y;\n'
+    +'  if (solarHistoryCompatible) { solarHistoryStore(solarPixelIndex,SolarCycleState(vec3f(0.0),0u)); }\n'
     +'  var color = staged.rgb;');
   entryText=once(entryText,'color = applyProEffectsAtmos(rd, hit, color, hit.t, true);',
     'if (solarHistoryCompatible) { color = applySolarHistoryEffectsAtmos(rd, hit, color, hit.t, true, solarPixelIndex); }\n'
     +'    else { color = applyProEffectsAtmos(rd, hit, color, hit.t, true); }');
   const rewritten=estimated.slice(0,entry.start)+entryText+estimated.slice(entry.end);
-  return rewritten+'\n'+createAtmosphereSolarCycleWGSL()+'\n'+extinction+'\n'+changed+`
-@group(${group}) @binding(0) var<uniform> solarHistoryFrame:vec4u;
+  const resources=packed?`
+@group(${group}) @binding(1) var<storage,read_write> solarHistoryData:array<SolarCycleState>;
+fn solarHistoryLength()->u32{return arrayLength(&solarHistoryData)/2u;}
+fn solarHistoryLoad(index:u32)->SolarCycleState{return solarHistoryData[(solarHistoryFrame.x>>16u)*solarHistoryLength()+index];}
+fn solarHistoryStore(index:u32,state:SolarCycleState){solarHistoryData[(1u-(solarHistoryFrame.x>>16u))*solarHistoryLength()+index]=state;}
+`:`
 @group(${group}) @binding(1) var<storage,read> solarHistoryPrevious:array<SolarCycleState>;
 @group(${group}) @binding(2) var<storage,read_write> solarHistoryNext:array<SolarCycleState>;
+fn solarHistoryLength()->u32{return min(arrayLength(&solarHistoryPrevious),arrayLength(&solarHistoryNext));}
+fn solarHistoryLoad(index:u32)->SolarCycleState{return solarHistoryPrevious[index];}
+fn solarHistoryStore(index:u32,state:SolarCycleState){solarHistoryNext[index]=state;}
+`;
+  return rewritten+'\n'+createAtmosphereSolarCycleWGSL()+'\n'+extinction+'\n'+changed+resources+`
+@group(${group}) @binding(0) var<uniform> solarHistoryFrame:vec4u;
 fn integrateAtmosphereSolarHistory(rd:vec3f,maxDist:f32,index:u32)->AtmosphereTransport {
- if(index>=arrayLength(&solarHistoryPrevious)||index>=arrayLength(&solarHistoryNext)) {
+ if(index>=solarHistoryLength()) {
    return integrateAtmosphereSegment(rd,maxDist,false);
  }
- let previous=solarHistoryPrevious[index];
+ let previous=solarHistoryLoad(index);
  if(solarHistoryFrame.z!=0u&&solarHistoryFrame.y==0u) {
    let invalid=AtmosphereSolarEstimate(AtmosphereTransport(vec3f(0.0),vec3f(1.0)),false);
    let checked=accumulateAtmosphereSolarStratum(previous,invalid,12u,false);
    if(checked.complete) {
-     solarHistoryNext[index]=checked.state;
+     solarHistoryStore(index,checked.state);
      return AtmosphereTransport(checked.mean,integrateAtmosphereSolarExtinction(rd,maxDist).transmission);
    }
    // A stale/corrupt completed history must never become an unlit surface.
-   solarHistoryNext[index]=SolarCycleState(vec3f(0.0),0u);
+   solarHistoryStore(index,SolarCycleState(vec3f(0.0),0u));
    return integrateAtmosphereSegment(rd,maxDist,false);
  }
- let estimate=integrateAtmosphereSolarStratum(rd,maxDist,solarHistoryFrame.x);
- let result=accumulateAtmosphereSolarStratum(previous,estimate,solarHistoryFrame.x,solarHistoryFrame.y!=0u);
- solarHistoryNext[index]=result.state;
+ let phase=solarHistoryFrame.x&65535u;
+ let estimate=integrateAtmosphereSolarStratum(rd,maxDist,phase);
+ let result=accumulateAtmosphereSolarStratum(previous,estimate,phase,solarHistoryFrame.y!=0u);
+ solarHistoryStore(index,result.state);
  if(!result.accepted){return integrateAtmosphereSegment(rd,maxDist,false);}
  return AtmosphereTransport(result.mean,estimate.value.transmission);
 }

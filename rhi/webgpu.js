@@ -1471,7 +1471,9 @@ async function createWebGPURHI(canvas, {
         staticSunPass?.beginFrame();staticSunSnapshot=null;
         if(localEmitterDemand)return frame;
       },
-      drawView(view, { primarySurfaces = [],atmosphereShadowMap=null } = {}) {
+      drawView(view, { primarySurfaces = [],atmosphereShadowMap=null,atmosphereSolarHistory=null } = {}) {
+        if(atmosphereSolarHistory!==null&&(frame.opticalFrameRequested||atmosphereShadowMap!==null))
+          throw Error('Solar history requires exclusive ordinary atmosphere');
         if(atmosphereShadowMap!==null&&frame.opticalFrameRequested)throw Error('Mapped atmosphere requires ordinary view');
         if (!Array.isArray(primarySurfaces)) throw TypeError('Primary surface draw list required');
         if (primarySurfaces.length && ((!primaryMeshPass&&!primaryPlanetMeshPass) || primarySurfaceEncoder || frame.opticalFrameRequested))
@@ -1589,6 +1591,7 @@ async function createWebGPURHI(canvas, {
             && window.EngineAerialFieldPolicy.chooseAerialField({ ...aerialView, enabled: true, prepared: true, bodyCoverage }));
           const proDispatch = {
             atmosphereShadowMap,
+            atmosphereSolarHistory:null,
             directShadowMode: uniformData[14],
             directSourceDemand: {headlampIntensity:uniformData[35],lineCount:uniformData[90]},
             sunLensBindGroup:sunLensOwner?.prepare(viewSlot,{view,frame,volume:staticSunCaster?.volume??null}),
@@ -1635,6 +1638,9 @@ async function createWebGPURHI(canvas, {
             lastAerialSelection = Object.freeze({ requested: proPipelines.aerialFieldEnabled,
               active, coverage, viewSlot, cameraHeight: view.cameraHeight });
           }
+          // Snapshot only after the last aerial-transition uniform rewrite.
+          if(atmosphereSolarHistory!==null)proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
+            fingerprint:window.EngineAtmosphereSolarHistory.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
             ? { ...frame.pointSkyIndirectInput, uniforms: uniformData.slice(), geometry: sceneBuffers.getGeometrySnapshot() } : null;
           proDispatch.indirectContinuation = proPipelines.getIndirectContinuationStatus?.()?.ready
@@ -1735,6 +1741,10 @@ async function createWebGPURHI(canvas, {
       createAtmosphereShadowMapPass() {
         if(disposed||!proPipelines)throw Error('Active Pro renderer required for mapped atmosphere');
         return proPipelines.createAtmosphereShadowMapPass();
+      },
+      createAtmosphereSolarHistoryPass(options) {
+        if(disposed||!proPipelines)throw Error('Active Pro renderer required for solar history');
+        return proPipelines.createAtmosphereSolarHistoryPass(options);
       },
       uploadPrimaryMesh(mesh, options = {}) {
         return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 
 test('actual history owner GPU readbacks preserve six pixel states over reset and reuse',()=>{
@@ -17,7 +18,10 @@ test('actual history owner GPU readbacks preserve six pixel states over reset an
       assert.equal(raw.readFloatLE(pixel*16+8),0);assert.equal(raw.readUInt32LE(pixel*16+12),(1<<n)-1);
     }
   }
-  for(const path of ['rhi/solar-cycle-history.mjs','engine/render/solar-cycle-lifecycle.mjs','tools/solar-cycle-history-gpu.mjs'])
+  // Historical two-binding owner at a703ca85f, not the newer packed owner.
+  assert.equal(createHash('sha256').update(files['rhi__solar-cycle-history.mjs']).digest('hex'),
+    'e041a8867e8ee99c4c0b4aa55c1258aa6ba274342c7e7bd8a5c878d2aad3a981');
+  for(const path of ['engine/render/solar-cycle-lifecycle.mjs','tools/solar-cycle-history-gpu.mjs'])
     assert.equal(Buffer.from(files[path.replaceAll('/','__')]).toString().replaceAll('\r\n','\n'),
       readFileSync(new URL('../'+path,import.meta.url),'utf8').replaceAll('\r\n','\n'));
 });

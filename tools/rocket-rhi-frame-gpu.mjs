@@ -106,6 +106,10 @@ async function run(dawn,destination,sourceRoot,origin){
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
   assert.ok(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI),'Strict atmosphere map RHI flag');
   const atmosphereMapRhi=process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI==='1';
+  assert.ok(process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI));
+  const solarHistoryRhi=process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI==='1';
+  if(solarHistoryRhi)for(const [key,value]of Object.entries(process.env))
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SOLAR_HISTORY_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated frozen solar history RHI probe');
   if(atmosphereMapRhi)for(const [key,value]of Object.entries(process.env))
     assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_ATMOSPHERE_SHADOW_MAP_RHI','AIR_PIPELINE_TIMING'].includes(key),'Isolated atmosphere map RHI probe');
   assert.ok(process.env.AIR_TERRAIN_RAY_PLANE===undefined||['0','1'].includes(process.env.AIR_TERRAIN_RAY_PLANE),'Strict ray-plane flag');
@@ -394,6 +398,7 @@ async function run(dawn,destination,sourceRoot,origin){
   if(headlamp)Object.assign(input.frame,{playerLightPos:{...input.view.camPos},playerLightDir:{...input.view.camForward},
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector,mappedAtmosphereOwner=null;
+  let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi;const solarHistoryTokens=[];
   let eligibilityCapture=null;
   let volumeSnapshot=null;
   let lookupDiagnosticCode=null;
@@ -590,7 +595,13 @@ async function run(dawn,destination,sourceRoot,origin){
     const canvas=makeCanvas();
     const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,
-      ...(emitterDemand||aerialVolumeQa?{beforeRendererLoad(window){
+      ...(emitterDemand||aerialVolumeQa||solarHistoryRhi?{beforeRendererLoad(window){
+        if(solarHistoryRhi){
+          const original=window.EngineWebGPUUniforms;
+          window.EngineWebGPUUniforms=Object.freeze({...original,writeWebGPUUniforms(options){
+            return original.writeWebGPUUniforms({...options,stochasticSampleTick:0});
+          }});
+        }
         if(emitterDemand)emitterReference=installLocalEmitterRhiReference(window);
         if(aerialVolumeQa)aerialVolumeQa.install(window);
         if(aerialReuseDiagnostic){
@@ -784,6 +795,12 @@ async function run(dawn,destination,sourceRoot,origin){
           mappedAtmosphereOwner=await rhi.createAtmosphereShadowMapPass();
           await save('mapped-atmosphere.json',{enabled:true,mapCoverage:false,scope:'Actual framegraph with disabled map/fallback only; no caster or speed acceptance'});
         }
+        if(solarHistoryRhi&&!solarHistoryOwner){
+          solarHistoryOwner=await rhi.createAtmosphereSolarHistoryPass({width:512,height:320});
+          await save('solar-history-contract.json',{enabled:true,qaOnly:true,frozenStochasticTick:0,
+            sceneIdentity:'Authored stationary Rocket fixture, unchanged mesh/world/frame packet; includeRigid participates',
+            scope:'Actual framegraph, frozen QA only; no automatic production scene identity or moving FPS acceptance'});
+        }
         if(traceCounters){await Promise.all(shaderWrites);assert.equal(instrumentedModules.length,1,'One actual trace module');await save('trace-counter-modules.json',instrumentedModules);}
         await save('prepared-status.json',{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),gpuTiming:rhi.getFrameGpuTimingStatus(),
           ...(specularRetainedPair?{retainedOwner:'reference',specularLocalShadowQueries:false,specularShadowBatch:false}:{}),
@@ -841,24 +858,41 @@ async function run(dawn,destination,sourceRoot,origin){
         const frame={...input.frame},snapshot=layer.captureFrame(),terrainSnapshot=terrainLayer?.captureFrame(),before={...counts},t=performance.now();
         let submittedAt,mappedEncoder=null,mappedCompletion=null;
         const mappedEncode=mappedAtmosphereOwner?.encode;
+        let solarEncoder=null,solarValidationOpen=false;
+        const solarEncode=solarHistoryOwner?.encode;
+        if(solarHistoryOwner&&solarHistoryActive){
+          device.pushErrorScope('validation');solarValidationOpen=true;
+          solarHistoryOwner.encode=(encoder,options)=>{
+            solarEncoder=encoder;const token=solarEncode(encoder,options);solarHistoryTokens.push(token);return token;
+          };
+        }
         if(mappedAtmosphereOwner){mappedAtmosphereOwner.beginFrame();mappedAtmosphereOwner.encode=(encoder,options)=>{
           mappedEncoder=encoder;return mappedEncode(encoder,options);};}
         if(emitterReference){emitterReference.beginFrame();emitterHdr.beginFrame();}
         try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
           rhi.drawView(input.view,{...(terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:{}),
+            ...(solarHistoryOwner&&solarHistoryActive?{atmosphereSolarHistory:{owner:solarHistoryOwner,
+              fingerprint:new Uint8Array([1,Number(includeRigid)])}}:{}),
             ...(mappedAtmosphereOwner?{atmosphereShadowMap:{owner:mappedAtmosphereOwner}}:{})});
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:512,height:320},input.view);
           rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;
           if(mappedAtmosphereOwner){assert.ok(mappedEncoder,'Mapped atmosphere must replace a real framegraph pass');mappedCompletion=mappedAtmosphereOwner.afterSubmit(mappedEncoder);mappedEncoder=null;}
+          if(solarHistoryOwner&&solarHistoryActive){
+            assert.ok(solarEncoder,'Solar history must replace a real framegraph pass');
+            const validation=device.popErrorScope().then(error=>{if(error)throw error;});solarValidationOpen=false;
+            mappedCompletion=solarHistoryOwner.afterSubmit(solarEncoder,validation);solarEncoder=null;
+          }
           snapshot.commit();terrainSnapshot?.commit();
         }catch(e){
           const cleanupErrors=[];
           try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
-          for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder)])
+          for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder),
+            ()=>solarEncoder&&solarHistoryOwner?.discard(solarEncoder),()=>solarValidationOpen&&device.popErrorScope()])
             try{close();}catch(error){cleanupErrors.push(error);}
           throw cleanupErrors.length?new AggregateError([e,...cleanupErrors],'Frame failure and cleanup errors'):e;
         }
-        finally{if(mappedAtmosphereOwner)mappedAtmosphereOwner.encode=mappedEncode;emitterReference?.endFrame();}
+        finally{if(mappedAtmosphereOwner)mappedAtmosphereOwner.encode=mappedEncode;
+          if(solarHistoryOwner)solarHistoryOwner.encode=solarEncode;emitterReference?.endFrame();}
         const submitMs=performance.now()-t;
         let completion=null;
         if(completionPhases){
@@ -1078,7 +1112,17 @@ async function run(dawn,destination,sourceRoot,origin){
       }
       for(let i=0;i<40;i++){await draw(true,i>=12);if(i%8===0)await progress({stage:'frames',completed:i+1,samples:samples.length,errors});}
       await save('timings.json',{gpu:samples,cpu,counters,stages,errors,diagnostics});
-      await draw(true);const on=await capture('rigid-on');await draw(false);const off=await capture('rigid-off');
+      await draw(true);const on=await capture('rigid-on');
+      if(solarHistoryRhi){
+        assert.ok(solarHistoryTokens.some(t=>t.reuse),'Frozen full-RHI cycle must converge before image comparison');
+        solarHistoryActive=false;await draw(true);const reference=await capture('solar-history-reference');
+        let differences=0,maximum=0;
+        for(let i=0;i<on.length;i++){if(on[i]!==reference[i])differences++;maximum=Math.max(maximum,Math.abs(on[i]-reference[i]));}
+        await save('solar-history-rhi.json',{tokens:solarHistoryTokens,differences,maximum,exact:!differences,
+          errors,diagnostics,scope:'Frozen authored512x320 full RHI, fixed sampling QA; not moving image quality or ordinary browser FPS'});
+        assert.equal(differences,0,'Completed solar history final image must equal frozen canonical output');
+      }
+      await draw(false);const off=await capture('rigid-off');
       if(emitterDemand){
         const m=fixture.scene.metadata,target=fixture.metadata.target;
         const point=(e,h,n)=>target.map((v,k)=>v+m.east[k]*e+m.up[k]*h+m.north[k]*n);
@@ -1499,7 +1543,7 @@ async function run(dawn,destination,sourceRoot,origin){
         for(const owner of retainedOwners.slice().reverse())
           cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
         cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
-      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
+      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>solarHistoryOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
       cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
       if(parentCacheTextures.length){
         let submittedWorkComplete=false,texturesDestroyed=0;

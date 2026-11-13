@@ -18,7 +18,7 @@ bundles/app.5332b6ef8d.js1889415bytes and exact public manual12sections/22source
 Previous runtime36d3e0dac/Deploy43465686454SUCCESS. Do not repeat successful
 deployment/Telegram/network checks. Local4173 unchanged.
 Sparse release worktree: .air-agents/empty-character-release-20261113.
-Root last pushedc4a334064; OFF solar estimator numeric evidence follows it.
+Root research chain now includes optional solar fullRHI; see current block below.
 
 Real shipped fix: rhi/webgpu-scene-buffers.js skips empty legacy-character prefix
 fill/upload, clears removal once, dirties BEFORE packing/upload failures. Active
@@ -46,10 +46,15 @@ OFF host prepare/commit/discard protocol now CPUtested; no complete production
 fingerprint. OFF pingpongGPUowner now14sixpixel GPUrecords/10hosttests;
 reviewfound allocationrollback/lossguards fixed. OFF owned actual atmosphereMain
 pass now14GPU outputpairs: complete/reset F16exact, synthetic Gbuffer only.
-Host targetdimension and prep/retirement guards reviewed/tested. No fullRHI yet.
+Host targetdimension and prep/retirement guards reviewed/tested.
+FullRHI now PASS: docs/solar-history-full-rhi-2026-11-13.md. Actual authored
+512x320Rocket finalRGBA exact after12phases, GPUmedian6.684672ms/no pairedbaseline.
+Scene7+history2 FAILED device8; packed singlebinding fixed it (disjoint halves).
+Alluniformbytes snapshotted after finalwrites; QA tickfrozen0, caller scene key.
+No production sceneidentity/moving acceptance. Process184.45s; startup stillOPEN.
 Reviewed finite applyProEffectsAtmos insertion.
-No movinghistory identity or productionactivation. Next actualframe ownership,
-invalidation, movingquality and actual scene cost;
+No movinghistory identity or productionactivation. Next paired actualview cost,
+HDR/movingquality and actual scene cost;
 never claim12xFPS or blend nonlinear final images. Production unchanged.
 
 Full-body volume trial:4groundstates safe, wholeframe medians8.323->5.374,

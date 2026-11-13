@@ -75,3 +75,22 @@ test('device loss between fence and validation refuses publication',async()=>{
   assert.throws(()=>owner.encode({},key(),()=>{}),/submission failed/);
   assert.ok(f.buffers.every(b=>b.destroyed));await owner.dispose();
 });
+
+test('confirmed loss still permits discarding an unsubmitted encoder and disposal',async()=>{
+  const f=fixture();let lose;f.device.lost=new Promise(resolve=>{lose=resolve;});
+  const owner=f.owner(),encoder={};owner.encode(encoder,key(),()=>{});
+  lose({message:'loss before submit'});await Promise.resolve();
+  owner.discard(encoder);await owner.dispose();assert.ok(f.buffers.every(b=>b.destroyed));
+});
+
+test('packed history uses one storage binding and disjoint alternating ranges',async()=>{
+  const f=fixture(),owner=createSolarCycleHistory(f.device,{width:2,height:3,packed:true});
+  assert.equal(owner.layout.entries.filter(e=>e.buffer.type.includes('storage')).length,1);
+  const encoder={};let first,second;
+  owner.encode(encoder,key(),r=>{first=r;});
+  assert.equal(first.previous,first.next);assert.equal(first.previousOffset,0);assert.equal(first.nextOffset,96);
+  assert.equal(first.previous.size,192);await owner.afterSubmit(encoder,Promise.resolve());
+  owner.encode(encoder,key(),r=>{second=r;});
+  assert.equal(second.previousOffset,96);assert.equal(second.nextOffset,0);
+  assert.deepEqual(f.writes.at(-1),[65537,0,0,2]);owner.discard(encoder);await owner.dispose();
+});

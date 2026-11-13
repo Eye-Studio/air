@@ -6,7 +6,7 @@ import vm from 'node:vm';
 import { transformSync } from 'esbuild';
 
 const defaultRoot = fileURLToPath(new URL('../../', import.meta.url));
-const registrations = new Set(`EngineRigidPro EngineLocalFog EngineLateRasterAtmosphere EngineAtmosphereShadowMap
+const registrations = new Set(`EngineRigidPro EngineLocalFog EngineLateRasterAtmosphere EngineAtmosphereShadowMap EngineAtmosphereSolarHistory
 EngineStaticSunShadow EngineForestCharacterLighting EngineForestGrass EngineSunLensTransmission
 EngineSkyIndirect EnginePointSkyIndirect EngineIndirectContinuation EngineReliefPreparationLease
 EngineReliefSourceCapability EngineInitialReliefPublication EngineAerialFieldPolicy EngineAdaptiveAerial

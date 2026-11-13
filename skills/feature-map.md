@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+OFF frozen solar history fullRHI: docs/solar-history-full-rhi-2026-11-13.md.
+Actual Rocket finaloutput exact after12phases; packed singlebinding fits scene7
+plus history1 under device8. Frozen sampling only; no paired speedup/moving or
+ordinarybrowser acceptance. Sourcebank/framegraph and alluniform-byte key wired;
+complete production scene/depth identity remains caller-owned/open.
+
 Real local geographic Sun map: tools/geographic-sun-shadow-gpu.mjs and
 docs/covered-sun-shadow-query-2026-11-13.md.130GPU controls, exact uploaded
 triangle-set/CPU oracle agreement; no whole-planet coverage/FPS acceptance.

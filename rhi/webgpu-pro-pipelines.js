@@ -456,6 +456,7 @@
     };
     const directPlans = new WeakMap();
     const mappedAtmosphereOwners = new WeakSet();
+    const solarAtmosphereOwners = new WeakSet();
     function directTransportPlan() {
       if (!transportGraphs.direct || !pipelines.direct) throw new Error('Direct transport pipelines not ready');
       const graph = transportGraphs.direct;
@@ -1340,6 +1341,33 @@
           sceneEntries: sceneBindingEntries(null, geometry.relief.buffer)}) ?? false;
       },
       ownsAtmosphereShadowMap(owner) { return mappedAtmosphereOwners.has(owner); },
+      ownsAtmosphereSolarHistory(owner) { return solarAtmosphereOwners.has(owner); },
+      async createAtmosphereSolarHistoryPass({width,height,maxBytes}={}) {
+        const bank=activeBank;requireBankOpen(bank);
+        if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport
+          ||!bank.pipelines.atmosphere||!bank.atmosphereShadowSource)
+          throw Error('Solar history requires ready ordinary dry cloudless world');
+        if(typeof window.EngineAtmosphereSolarHistory?.create!=='function')throw Error('Solar history owner module required');
+        return compilerAdmission.enqueue(async()=>{
+          requireBankOpen(bank);
+          const owner=await reportStage('Atmosphere solar history',()=>window.EngineAtmosphereSolarHistory.create(device,{
+            source:bank.atmosphereShadowSource,selector:window.EngineWgslModuleSelector,
+            sceneLayout:sceneBindGroupLayout,atmosphereLayout:layoutForPass('atmosphere'),width,height,maxBytes}));
+          try{requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');}
+          catch(error){
+            try{await owner.dispose();}catch(retirementError){
+              const combined=new AggregateError([error,retirementError],'Solar bank retirement failed');
+              combined.retire=()=>owner.dispose();throw combined;
+            }
+            throw error;
+          }
+          const prepared={...owner,encode(encoder,options){
+            requireBankOpen(bank);if(activeBank!==bank)throw Error('Solar history source bank changed');
+            return owner.encode(encoder,options);
+          }};
+          solarAtmosphereOwners.add(prepared);return prepared;
+        },{isBackground:()=>false});
+      },
       async createAtmosphereShadowMapPass() {
         const bank=activeBank;requireBankOpen(bank);
         if(!worldGeometry||primaryWater||cooperativeAtmosphere||bank.cloudTransport

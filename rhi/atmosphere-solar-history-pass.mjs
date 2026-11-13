@@ -7,8 +7,8 @@ import {createSolarCycleHistory} from './solar-cycle-history.mjs';
 export async function createAtmosphereSolarHistoryPass(device,{source,selector,sceneLayout,atmosphereLayout,
   width,height,maxBytes}={}) {
   if(!sceneLayout||!atmosphereLayout)throw TypeError('Solar atmosphere borrowed layouts required');
-  const code=selector.selectStageModuleSource(withAtmosphereSolarHistory(source,selector),'atmosphereMain');
-  const owner=createSolarCycleHistory(device,{width,height,maxBytes});
+  const code=selector.selectStageModuleSource(withAtmosphereSolarHistory(source,selector,{packed:true}),'atmosphereMain');
+  const owner=createSolarCycleHistory(device,{width,height,maxBytes,packed:true});
   let pipeline;
   try {
     const module=device.createShaderModule({label:'atmosphere-solar-history',code});

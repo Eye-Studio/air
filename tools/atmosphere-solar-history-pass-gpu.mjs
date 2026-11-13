@@ -71,7 +71,7 @@ export async function run([dawn,out]) {
       await writeFile(join(out,'report.json'),JSON.stringify({passed:true,records,errors,halfStepGate:1,
         scope:'Actual atmosphere entry/compositor and owned transport pass; synthetic G-buffer/world. Not full-RHI or FPS acceptance'},null,2));
       await writeFile(join(out,'canonical.wgsl'),canonical);
-      await writeFile(join(out,'candidate.wgsl'),fixture.selector.selectStageModuleSource(withAtmosphereSolarHistory(fixture.source,fixture.selector),'atmosphereMain'));
+      await writeFile(join(out,'candidate.wgsl'),fixture.selector.selectStageModuleSource(withAtmosphereSolarHistory(fixture.source,fixture.selector,{packed:true}),'atmosphereMain'));
       await writeFile(join(out,'input.bin'),Buffer.from(fixture.inputs.buffer));
       for(const path of ['shaders/webgpu/atmosphere-solar-history.mjs','rhi/atmosphere-solar-history-pass.mjs','tools/atmosphere-solar-history-pass-gpu.mjs','tools/helpers/atmosphere-solar-history-fixture.mjs'])
         await writeFile(join(out,path.replaceAll('/','__')),await readFile(path));
