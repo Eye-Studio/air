@@ -1759,7 +1759,8 @@ async function createWebGPURHI(canvas, {
         if(typeof trackSceneContent!=='boolean'||options.sceneContent!==undefined)
           throw TypeError('Scene content history key must be RHI-owned');
         const sceneContent=trackSceneContent?window.EngineAtmosphereSolarHistory.createSceneContentFingerprint(sceneBuffers,
-          sceneContentMaxBytes===undefined?{}:{maxBytes:sceneContentMaxBytes}):null;
+          {...(sceneContentMaxBytes===undefined?{}:{maxBytes:sceneContentMaxBytes}),
+            getTargetIdentity:()=>({generation:targets.state.generation,width:targets.state.targetWidth,height:targets.state.targetHeight})}):null;
         return proPipelines.createAtmosphereSolarHistoryPass({...options,sceneContent});
       },
       uploadPrimaryMesh(mesh, options = {}) {

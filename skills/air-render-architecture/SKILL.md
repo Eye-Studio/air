@@ -8,6 +8,8 @@ CPU comparison cost: ../../docs/scene-content-cost-2026-11-14.md. Exact word
 comparison replaces per-byte callbacks; 100k-triangle no-op-queue median falls
 69.70 to 2.33ms. Not real upload/FPS evidence; default remains OFF.
 Admission audit: ../../docs/solar-history-integration-gates-2026-11-14.md.
+Tracked RHI keys now include live target generation/dimensions (SCN2 prefix);
+standalone SCN1 remains compatible. Resize tests are CPU, not GPU qualification.
 Next: positive canonical primary ownership and RHI submit/abort lifecycle.
 Do not indiscriminately key albedo textures; authenticate cached closures first.
 Private exact packed-byte copies keep unchanged uploads stable; changed/throwing

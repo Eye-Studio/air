@@ -23,6 +23,14 @@ This is a production-admission audit, not runtime acceptance or a new GPU run.
 
 ## Next acceptance sequence
 
+Target subkey implemented after this audit: tracked RHI owners now capture the
+live frame-target generation and dimensions in version SCN2 (48-byte prefix).
+The provider is constructed inside RHI, not supplied by the caller. Replacement
+at identical dimensions and dimension-only changes both change the key; invalid
+metadata refuses packing. Legacy standalone SCN1 fixtures remain unchanged.
+Eleven focused dispatch/key/archive tests pass. This is not a primary-producer
+certificate, lifecycle integration or a new GPU run; those gates remain open.
+
 - Add the canonical primary producer certificate and target/view identity.
 - Couple history lifecycle to actual RHI submission and abort, with explicit
   rejection tests for wrong encoder, failed validation, failed fence, resize,

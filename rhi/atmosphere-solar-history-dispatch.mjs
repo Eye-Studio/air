@@ -1,9 +1,10 @@
 /** Replace, never add, primary atmosphere. Caller owns frozen identity and
  * submission/validation/discard; borrowed groups retain framegraph selection. */
 let nextContentOwner = 1;
-export function createSceneContentFingerprint(sceneBuffers,{maxBytes=32*1024*1024}={}) {
+export function createSceneContentFingerprint(sceneBuffers,{maxBytes=32*1024*1024,getTargetIdentity=null}={}) {
   if(typeof sceneBuffers?.enableContentTracking!=='function'||typeof sceneBuffers?.getContentIdentity!=='function')
     throw TypeError('RHI-owned content tracker required');
+  if(getTargetIdentity!==null&&typeof getTargetIdentity!=='function')throw TypeError('Target identity provider required');
   if(nextContentOwner>=Number.MAX_SAFE_INTEGER)throw Error('Content owner identity exhausted');
   sceneBuffers.enableContentTracking({maxBytes});const owner=nextContentOwner++;
   return Object.freeze({pack(sceneKey){
@@ -13,9 +14,16 @@ export function createSceneContentFingerprint(sceneBuffers,{maxBytes=32*1024*102
     const identity=sceneBuffers.getContentIdentity();
     if(!identity||!Number.isSafeInteger(identity.generation)||identity.generation<1)
       throw Error('Scene content identity unavailable or untracked GPU producer');
-    const packed=new Uint8Array(24+sceneKey.byteLength),header=new DataView(packed.buffer);
-    header.setUint32(0,0x53434e31,true);header.setUint32(4,sceneKey.byteLength,true);
-    header.setFloat64(8,owner,true);header.setFloat64(16,identity.generation,true);packed.set(sceneKey,24);
+    const target=getTargetIdentity?.();
+    if(getTargetIdentity&&(!target||!Number.isSafeInteger(target.generation)||target.generation<0
+      ||!Number.isSafeInteger(target.width)||target.width<1||!Number.isSafeInteger(target.height)||target.height<1))
+      throw Error('Render target identity unavailable');
+    const prefix=getTargetIdentity?48:24;
+    const packed=new Uint8Array(prefix+sceneKey.byteLength),header=new DataView(packed.buffer);
+    header.setUint32(0,getTargetIdentity?0x53434e32:0x53434e31,true);header.setUint32(4,sceneKey.byteLength,true);
+    header.setFloat64(8,owner,true);header.setFloat64(16,identity.generation,true);
+    if(getTargetIdentity){header.setFloat64(24,target.generation,true);header.setFloat64(32,target.width,true);header.setFloat64(40,target.height,true);}
+    packed.set(sceneKey,prefix);
     return packed;
   }});
 }
