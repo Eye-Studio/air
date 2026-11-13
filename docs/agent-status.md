@@ -82,6 +82,10 @@ quadratic/coordinateprimitives, branchuncertaintyUNKNOWN.200roundedrootcontrols
 enclosed;100modeledopticalorigins compose shell->virtualvolume->domain WITHOUT
 fixedmetrereseve. docs/canonical-shell-interval-2026-11-14.md. Notcapturedbias
 enclosure or composedGPUexecution/sourcecoverage/FPS; next actualGPUcomposition.
+ActualGPUraybounds followup28020 exit0/1.281s:175actualbiasedorigins/directions,
+350shellroots+350virtualendpoints enclosed by CPUmodel,175volumes in domain.
+docs/canonical-ray-bounds-2026-11-14.md/rawarchive/8testsPASS. CPUcheckingGPU
+outputs is NOT composedGPUintervalpredicate or continuoussourcecoverage/FPS.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.
