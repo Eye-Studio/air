@@ -41,6 +41,10 @@ atmo30.14656/direct12.45184/trace11.534336ms. Popper reviewed exactmoving split:
 globalgather/cooperative already costREJECTED; no equivalent new split justified.
 Next isolate actualsameview solartraversal vsdensity, not stale reprojection.
 tools/helpers/solar-history-cost-attribution.mjs has3tests; passquantiles NOTadditive.
+Prepared tools-only solar ablations: docs/solar-attribution-ablation-2026-11-13.md.
+Visibilitybypass retains4densitysamples; unittransmission removesopticalhelper.
+Both change lighting, NOT optimizations.3tests+NagaPASS; GPU timing NOT run.
+Next same-resource observed788x559 paired attribution, no historyreuse/qualityclaim.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

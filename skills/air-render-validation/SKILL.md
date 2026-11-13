@@ -590,6 +590,10 @@ Preserve executed source snapshots; postrun coordinate audits are separate.
 Offline `tools/helpers/solar-history-cost-attribution.mjs` rejects truncated,
 missing or nonfinite pass samples and non-ABBAAB cohorts. Do not sum independent
 pass quantiles or equate stationary history gains with moving-camera speed.
+Solar cost ablations are tools-only, deliberately incorrect lighting:
+../../docs/solar-attribution-ablation-2026-11-13.md. Naga/source tests do not
+establish GPU cost. Retain canonical view integration, independent outputs and
+balanced same-resource timings; ablation differences are not additive costs.
 
 Choose checks affected by the change; these are evidence levels, not permission
 to run every command regardless of the task's budget or explicit restrictions.
