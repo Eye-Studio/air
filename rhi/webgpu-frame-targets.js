@@ -548,13 +548,20 @@
           pass.end();
           // Primary material producers must finish before demand observation and lighting.
           // The callback borrows targets/encoder; it must not submit or retain them.
-          if (passId === 'trace') proPassOptions.encodePrimarySurfaces?.({
+          if (passId === 'trace' && proPassOptions.encodePrimarySurfaces) {
+            const result = proPassOptions.encodePrimarySurfaces({
             encoder,
             hitView: state.gbufHit0View, albedoView: state.gbufHit1View,
             materialView: state.gbufHit2View,
             targetWidth, targetHeight,
             viewport: { x: viewOffsetX, y: 0, width: viewWidth, height: viewHeight },
-          });
+            });
+            if (result && typeof result.then === 'function') {
+              // Consume rejection, but abort this frame rather than race lighting.
+              Promise.resolve(result).catch(() => {});
+              throw Error('Primary surface encoding must finish synchronously');
+            }
+          }
           if (passId === 'trace') proPassOptions.afterPrimaryTrace?.({
             hit0: state.gbufHit0View, hit2: state.gbufHit2View,
             targetWidth, targetHeight, viewWidth, viewHeight, viewOffsetX,

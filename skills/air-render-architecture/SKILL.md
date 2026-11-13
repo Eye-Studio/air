@@ -10,6 +10,11 @@ It borrows encoder, hitView/albedoView/materialView, dimensions and eye viewport
 Never submit, retain, destroy borrowed targets or silently swallow failure.
 Output-only dispatch does not invoke it. This hook alone skips no scalar work
 and has no game activation. Tests: `tests/primary-glass-demand-host.test.mjs`.
+RHI creation option `primarySurfaceEncoder` defaults null; forwards viewSlot,
+view/frame and copied uniformData. This is a synchronous borrowed encoding hook,
+not a resource owner: prepare/upload beforehand and fence caller-owned retirement.
+Thenables abort the frame before observation/light, but cannot cancel arbitrary
+caller async code; never start asynchronous work inside this callback.
 Static primary consumer: `ray-pro-gbuffer.js` masks UVs to zero for flags128,
 because the three-target producer never writes hit3. Preserve existing bit64
 radiance/motion decode and low classification bits. Match exact128, not arbitrary

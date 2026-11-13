@@ -298,6 +298,7 @@ async function createWebGPURHI(canvas, {
     layeredDof = layeredDofRequested(),
     layeredDofKernel = layeredDofKernelRequested(),
     primaryHitDiagnostics = false, primaryGlassDemand = false,
+    primarySurfaceEncoder = null,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
     staticSunShadows = false,
@@ -310,6 +311,8 @@ async function createWebGPURHI(canvas, {
     initialIndirect = true, forceIndirect = false, onStage: reportStage, signal,
     proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false,
   }) {
+    if (primarySurfaceEncoder !== null && typeof primarySurfaceEncoder !== 'function')
+      throw TypeError('Primary surface encoder must be a synchronous function or null');
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
     if(typeof localEmitterDemand!=='boolean')throw TypeError('Local emitter demand must be boolean');
     if(localEmitterDemand&&typeof window.EngineLocalEmitterFrame?.resolve!=='function')throw Error('Local emitter effective-frame module required');
@@ -1584,6 +1587,9 @@ async function createWebGPURHI(canvas, {
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
+            encodePrimarySurfaces: primarySurfaceEncoder ? inputs => primarySurfaceEncoder({
+              ...inputs, viewSlot, view, frame, uniforms: uniformData.slice(),
+            }) : undefined,
             afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
               try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }

@@ -16,7 +16,12 @@ Frame-target dispatch now exposes encodePrimarySurfaces after Trace pass.end,
 before afterPrimaryTrace observers and lighting. Borrows encoder and three
 material targets with per-eye viewport; callback failure aborts consumers and
 outputOnly never invokes it. Host tests cover both eyes, ordering and failure.
-No application registration/scene activation yet; scalar work is NOT skipped.
+RHI now forwards explicit primarySurfaceEncoder (null default) with viewSlot,
+view/frame and detached uniform snapshot. Thenable results abort before observers
+or lighting; rejection consumed. Caller must prepare pipelines/resources before
+encoding and own their fenced lifetime; do not retain encoder/borrowed targets.
+24host tests pass. No application registration/scene activation yet; scalar work
+is NOT skipped.
 
 Static-primary consumer now clears stale hit3 UV for flags128 in shared
 ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,

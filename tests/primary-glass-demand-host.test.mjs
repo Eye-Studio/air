@@ -116,6 +116,37 @@ test('failed primary producer stops consumers instead of lighting incomplete mat
   m.targets.dispose();
 });
 
+test('async primary producer aborts the frame before observers or lighting', () => {
+  const m = setup({ enabled: false }); m.targets.nextViewSlot(2);
+  assert.throws(() => m.targets.dispatchProRender(encoder(m.events), m.pipelines, {}, groups, {
+    encodePrimarySurfaces() { return Promise.reject(Error('Not ready')); },
+    afterPrimaryTrace() { assert.fail('Cannot observe asynchronous material'); },
+  }), /synchronously/);
+  assert.equal(m.events.some(e => e[0] === 'direct'), false);
+  m.targets.dispose();
+});
+
+test('RHI forwards each view and a detached uniform snapshot to explicit primary encoder', () => {
+  const text = read('rhi/webgpu.js');
+  assert.match(text, /primarySurfaceEncoder = null/);
+  assert.match(text, /typeof primarySurfaceEncoder !== 'function'/);
+  const start = text.indexOf('encodePrimarySurfaces: primarySurfaceEncoder ?');
+  const end = text.indexOf('afterPrimaryTrace:', start);
+  assert.ok(start > 0 && end > start);
+  const uniforms = new Float32Array([1, 2, 3]), calls = [];
+  const context = { primarySurfaceEncoder: input => { calls.push(input); input.uniforms[0] = 99; },
+    viewSlot: 1, view: {}, frame: {}, uniformData: uniforms };
+  vm.createContext(context);
+  const options = vm.runInContext(`({${text.slice(start, end)}})`, context);
+  const input = { encoder: {}, hitView: {}, viewport: { x: 257 } };
+  options.encodePrimarySurfaces(input);
+  assert.equal(calls.length, 1); assert.equal(calls[0].encoder, input.encoder);
+  assert.equal(calls[0].viewSlot, 1); assert.equal(calls[0].view, context.view);
+  assert.equal(calls[0].frame, context.frame); assert.equal(uniforms[0], 1);
+  context.primarySurfaceEncoder = null;
+  assert.equal(vm.runInContext(`({${text.slice(start, end)}})`, context).encodePrimarySurfaces, undefined);
+});
+
 test('preparation observation sees each current primary view after Trace ends and before transport/raster', () => {
   const m = setup({enabled:false}), e = encoder(m.events);
   for (const viewOffsetX of [0,257]) {
