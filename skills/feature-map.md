@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Actual aerial reuse receipts: `shaders/webgpu/aerial-volume-diagnostic.mjs`,
+`tools/helpers/aerial-volume-snapshot.mjs` and `aerial-volume-snapshot-analysis.mjs`.
+Real resolve branch output plus pass-boundary resource copies; exact hashes,
+strides, eye ROI and write-marker checks. Five RTX frames and independent CPU
+archive replay: all demanded nodes valid, only sampled-mask fallback. Evidence
+`docs/aerial-volume-reuse-result-2026-11-13.md`. This is diagnostic-only, not cost,
+quality, ordinary FPS or production qualification; preserve original fallback.
+
 Aerial RGB repair: `shaders/webgpu/ray-aerial-field.js`+`rhi/webgpu-aerial-field.js`
 pairedhorizontal S/valid+T texels, exactruntime source authentication, stable RGB
 Beer correction/finitevalidation/onecanonicalfallback.69tests67PASS/2skips,

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual reuse diagnostic: ../../docs/aerial-volume-reuse-result-2026-11-13.md.
+Instrument real resolve reasons, copy inputs after producer and reasons after
+resolve; validate hashes/ROI/strides/write alpha before counting. Five RTX frames
+and independent CPU replay: all demanded nodes valid; only mask-disagreement
+fallback. Counts are NOT GPU cost or uninstrumented image acceptance. Preserve
+canonical fallback and prior rejected cost gate; no production admission.
+
 Demand volume REJECTED: ../../docs/aerial-volume-demand-result-2026-11-13.md.
 Owner13040terminal0/477.356s;12newHDR/displayPASS, comparable states but mixedgain/
 tailFAIL. Viewhorizon~11ms now neutral, not>=5%gain. GroundSun0~34ms is NOTwhole

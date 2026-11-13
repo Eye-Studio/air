@@ -8,6 +8,13 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Actual reuse diagnostic PASSED five frames: aerial-volume-reuse-result-2026-11-13.md.
+Owner3216terminal0/318.390s; independent raw CPU replay agrees. Ground100%reuse;
+horizon91.725-99.651%eligible reuse. ALL fallback is sampled-mask disagreement;
+3812/4243 demanded nodes ALL valid, skipped validity zero. Not timing/quality
+acceptance or deployment. Next attribute retained integrations and mask fallback,
+not missing coverage or another grid sweep. All GPU work terminal.
+
 Demand volume REJECTED: aerial-volume-demand-result-2026-11-13.md.
 Owner13040terminal0/477.356s,12newHDR/displayPASS, allstates comparable.
 GroundSun0GPU340->34ms; viewhorizon11.076->11.010ms but<5%gain; tail gatesFAIL.
