@@ -28,7 +28,8 @@ const difference = (a, b) => {
  * post/blit. No custom lighting shader, scene activation or performance gate.
  * CLI: node tools/primary-surface-rhi-gpu.mjs ABS_DAWN_INDEX ABS_NEW_OUTPUT ABS_SOURCE_ROOT
  */
-export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence']) {
+export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence', route = 'callback']) {
+  assert.ok(['callback', 'owned'].includes(route), 'Explicit primary ownership route');
   assert.ok(['sequence', 'fixed'].includes(samplePolicy), 'Explicit QA sample policy');
   assert.ok([dawn, output, sourceRoot].every(p => typeof p === 'string' && isAbsolute(p)), 'Three absolute paths required');
   const root = await realpath(sourceRoot);
@@ -59,7 +60,7 @@ export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence'])
       errors.push('600 second bounded QA deadline'); controller.abort(); closing = true; raw?.destroy();
     }, 600000);
     const uniformSnapshots = [];
-    const report = { schema: 1, passed: false, sourceRoot: root, sourceHashes: hashes, samplePolicy,
+    const report = { schema: 1, passed: false, sourceRoot: root, sourceHashes: hashes, samplePolicy, route,
       scope: 'Full headless lab RHI integration witness only. Reflections off; no character draw, atmosphere, performance, browser or planetary coverage acceptance.' };
     const wrapEncoder = encoder => new Proxy(encoder, { get(e, key) {
       if (key === 'beginComputePass' || key === 'beginRenderPass') return descriptor => {
@@ -135,7 +136,7 @@ export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence'])
         progressiveCore: false, layeredDof: false, initialSpecular: false, initialGlossy: false, initialIndirect: false,
         signal: controller.signal,
         labTextureURLs: { floor: 'assets/lab/floor_smoked_oak.png', wall: 'assets/lab/wall_plaster.jpg' },
-        primarySurfaceEncoder(inputs) {
+        primarySurfaceEncoder: route === 'owned' ? null : function(inputs) {
           callbackCount++;
           if (!enabled) return;
           assert.ok(primary && handles.length === 2, 'Prepared primary producer required');
@@ -154,14 +155,18 @@ export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence'])
       assert.equal(rhi.getCoreCompilationStatus().state, 'ready', 'No preview/core-pending capture');
       await rhi.ensureReflectionPasses({ skipGlossy: true, skipIndirect: true, skipSpecular: true });
       assert.equal(rhi.getReflectionCompilationStatus().atmosphereReady, true, 'Stable final transport graph required');
-      primary = await primaryModule.createRigidPrimaryPass(device);
+      if(route === 'callback')primary = await primaryModule.createRigidPrimaryPass(device);
       const v = fixture.view, xyz = p => [p.x, p.y, p.z], center = xyz(v.camPos).map((x, k) => x + xyz(v.camForward)[k] * 1.5);
       const positions = Float32Array.from([[-.45,-.35],[.45,-.35],[.45,.35],[-.45,.35]].flatMap(([x,y]) =>
         center.map((c,k) => c + x * xyz(v.camRight)[k] + y * xyz(v.camUp)[k])));
       const mesh = { positions, normals: Float32Array.from(Array(4).fill(0).flatMap(() => xyz(v.camForward).map(x => -x))),
         uvs: new Float32Array([0,0,1,0,1,1,0,1]), indices: new Uint32Array([0,2,1,0,3,2]) };
       const sampler = raw.createSampler({ minFilter: 'nearest', magFilter: 'nearest' });
-      for (const color of [[220,35,25,255], [25,210,55,255]]) {
+      if(route === 'owned'){
+        for(const colorURL of ['assets/lab/floor_smoked_oak.png','assets/lab/wall_plaster.jpg'])
+          handles.push(await rhi.uploadPrimaryMesh(mesh,{colorURL}));
+      }
+      for (const color of route === 'owned' ? [] : [[220,35,25,255], [25,210,55,255]]) {
         const texture = raw.createTexture({ size: [1,1], format: 'rgba8unorm-srgb',
           usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
         owned.push(texture); raw.queue.writeTexture({ texture }, new Uint8Array(color), { bytesPerRow: 4 }, [1,1]);
@@ -177,7 +182,8 @@ export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence'])
         enabled = state.enabled; selected = state.selected;
         for (let i = 0; i < 2; i++) {
           hdrCapture.beginFrame();
-          try { rhi.beginFrame({ ...frame, playerLightIntensity: state.playerLightIntensity ?? frame.playerLightIntensity }, packet); rhi.setScene(packet); rhi.drawView(fixture.view);
+          try { rhi.beginFrame({ ...frame, playerLightIntensity: state.playerLightIntensity ?? frame.playerLightIntensity }, packet); rhi.setScene(packet);
+            rhi.drawView(fixture.view,route === 'owned'?{primarySurfaces:enabled?[{mesh:handles[selected],frame:words,material}]:[]}:undefined);
             rhi.finishView(); rhi.endFrame(); submittedFrames++;
           } catch (error) { rhi.abortFrame?.(); throw error; }
           await rhi.waitForGpu();
@@ -189,7 +195,7 @@ export async function run([dawn, output, sourceRoot, samplePolicy = 'sequence'])
       const witnesses = { red: difference(images[0], images[1]), green: difference(images[0], images[2]),
         material: difference(images[1], images[2]), repeat: difference(images[0], images[3]) };
       Object.assign(report, { witnesses, callbackCount, encodedBatches, submittedFrames });
-      assert.equal(callbackCount, 10); assert.equal(encodedBatches, 6);
+      assert.equal(callbackCount, route === 'owned'?0:10); assert.equal(encodedBatches, route === 'owned'?0:6);
       for (const key of ['red', 'green', 'material']) assert.ok(witnesses[key].changedPixels > 100, 'Nontrivial full-display ' + key + ' witness');
       let lit = 0, dark = 0;
       for (let y = 100; y < 220; y++) for (let x = 180; x < 330; x++) {

@@ -4,6 +4,16 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+RHI-owned primary API: await uploadPrimaryMesh(mesh,{colorURL,flipY,repeatTexture})
+then drawView(view,{primarySurfaces:[{mesh:handle,frame:Float32Array104,material}]}).
+Prepare uploads before beginFrame (new owner needs its frame arena initialized).
+Metre-local static geometry only in this owned default path. Mesh arrays snapshot
+before upload awaits; textures/mips/jobs share existing rigid lifetime/fence.
+Owner beginFrame once per real frame, dispose after upload drain/GPU fence.
+Cannot mix ordinary primary list with external callback or optical-frame path.
+Actual fullRHI owned-route evidence: primary-surface-owned-rhi-20261113/gpu.zip;
+material response/headlamp and exact restored display/HDR pass. Not scene
+activation, scalar terrain suppression, shadow parity or FPS acceptance.
 Pre-lighting insertion boundary: `rhi/webgpu-frame-targets.js` dispatch option
 `encodePrimarySurfaces` runs after Trace ends, before observation/direct light.
 It borrows encoder, hitView/albedoView/materialView, dimensions and eye viewport.

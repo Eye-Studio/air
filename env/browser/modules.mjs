@@ -33,6 +33,8 @@ import {attachAerialComparisonQA} from './aerial-comparison-qa.mjs';
 import '../../engine/character/index.js';
 import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
+import {createRigidPrimaryPass} from '../../rhi/rigid-primary-pass.mjs';
+import {encodePrimarySurfaceBatch} from '../../rhi/primary-surface-batch.mjs';
 import {createWebGPULocalFog} from '../../rhi/webgpu-local-fog.mjs';
 import {createLateRasterAtmospherePass} from '../../rhi/late-raster-atmosphere.mjs';
 import {estimateAtmosphereSkyBoundary,skyBoundaryLuminance} from '../../engine/render/atmosphere-sky-boundary.mjs';
@@ -91,7 +93,7 @@ import './planet-imagery.mjs';
 import './global-relief.mjs';
 import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
-window.EngineRigidPro=Object.freeze({create:createRigidProPass});
+window.EngineRigidPro=Object.freeze({create:createRigidProPass,createPrimary:createRigidPrimaryPass,encodePrimary:encodePrimarySurfaceBatch});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});
 window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver,

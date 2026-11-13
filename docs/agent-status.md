@@ -12,6 +12,15 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Production primary mesh API now available: RHI.uploadPrimaryMesh(mesh,{colorURL})
+snapshots mesh arrays before await and shares atlas/job/fenced-disposal lifecycle.
+drawView(view,{primarySurfaces:[{mesh,frame104,material}]}) uses owned pass before
+lighting; excludes external callback/optical-frame route. beginFrame resets arena.
+Browser registration reuses EngineRigidPro.createPrimary/encodePrimary.
+Actual owned-route fullRHI terminal0/6620ms,10frames,material/light witnesses,
+exact display/HDR disabled repeat,errors/cleanup[]. Archive owned-rhi20261113;
+replay checks current source. No scene uses API yet; scalar terrain NOT skipped.
+
 Full lab RHI primary callback now passes: tools/primary-surface-rhi-gpu.mjs,
 actual direct light/output/post/blit, headlamp ON/OFF, shadows/reflections OFF.
 Initial repeat failure18533pixels was comparing resolve preview vs newly ready

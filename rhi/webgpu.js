@@ -417,6 +417,7 @@ async function createWebGPURHI(canvas, {
       }
     }
     let rigidPass=null,rigidPreparation=null,rocketPlumePass=null,rocketPlumePreparation=null;
+    let primaryMeshPass=null,primaryMeshPreparation=null;
     let localFogPass=null,localFogPreparation=null,sunLensOwner=null;
     let grassPass=null,grassCover=null,grassContext=null,grassPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
@@ -1169,7 +1170,7 @@ async function createWebGPURHI(canvas, {
           let cleaned = false;
           // Pipeline compilation cannot be cancelled by the WebGPU API. Keep its
           // device alive until every already-started compiler promise settles.
-          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
+          await Promise.allSettled([dofStopped, opticalViewJob, reflectionCompilePromise, ...Object.values(optionalJobs).map(job => job.promise), outputDofPromise, compilationStopped, upscaleStopped, primaryStopped, aerialComparisonStopped, adaptiveAerialStopped, indirectTechniqueStopped, transmissionStopped, transmissionObserverJob, rigidPreparation,primaryMeshPreparation,rocketPlumePreparation,localFogPreparation,staticSunPreparation,grassPreparation,...rigidUploads]);
           await device.queue.onSubmittedWorkDone().catch(()=>{});
           await proPipelines.disposeSkyIndirect?.();
           await opticalView?.dispose();
@@ -1177,6 +1178,7 @@ async function createWebGPURHI(canvas, {
           await opticalCharacterInputs?.dispose();
           await staticSunPass?.dispose();
           rigidPass?.dispose();rocketPlumePass?.dispose();
+          primaryMeshPass?.dispose();
           await localFogPass?.dispose();
           await grassPass?.dispose();grassCover?.dispose();
           for(const texture of rigidTextures)texture.destroy();rigidTextures.clear();
@@ -1450,13 +1452,17 @@ async function createWebGPURHI(canvas, {
         }
         characterPass?.beginFrame?.({mappedUploadAllowed: frame.characterMappedUploadAllowed === true});
         rigidPass?.beginFrame();rocketPlumePass?.beginFrame();localFogPass?.beginFrame();
+        primaryMeshPass?.beginFrame();
         grassPass?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
         grassCover?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
         grassPass?.beginFrame();grassCover?.beginFrame();
         staticSunPass?.beginFrame();staticSunSnapshot=null;
         if(localEmitterDemand)return frame;
       },
-      drawView(view) {
+      drawView(view, { primarySurfaces = [] } = {}) {
+        if (!Array.isArray(primarySurfaces)) throw TypeError('Primary surface draw list required');
+        if (primarySurfaces.length && (!primaryMeshPass || primarySurfaceEncoder || frame.opticalFrameRequested))
+          throw Error('Primary surfaces require prepared exclusive ordinary view');
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
         frame.rigidComposed=false;
         // Match the f32 uniform comparisons, including conservative NaN behavior.
@@ -1587,13 +1593,17 @@ async function createWebGPURHI(canvas, {
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
-            encodePrimarySurfaces: primarySurfaceEncoder ? inputs => primarySurfaceEncoder({
+            encodePrimarySurfaces: primarySurfaceEncoder || primarySurfaces.length ? inputs => {
+              const borrowed = {
               ...inputs,
               // Snapshot before any MRT write; sampling hitView itself would alias.
               sceneHitView: targets.copyMetricDepthForCharacter(inputs.encoder),
               depthView: targets.state.characterDepthView,
               viewSlot, view, frame, uniforms: uniformData.slice(),
-            }) : undefined,
+              };
+              if (primarySurfaces.length) window.EngineRigidPro.encodePrimary(primaryMeshPass, primarySurfaces, borrowed);
+              else return primarySurfaceEncoder(borrowed);
+            } : undefined,
             afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
               try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
               catch (error) { console.error('Transmission observation encode failed:', error); requestTransmission('observer-encode'); }
@@ -1708,14 +1718,22 @@ async function createWebGPURHI(canvas, {
         });
         await grassPreparation;
       },
-      uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false}={}){
+      uploadPrimaryMesh(mesh, options = {}) {
+        return this.uploadRigidMesh(mesh, { ...options, primaryMaterial: true });
+      },
+      uploadRigidMesh(mesh,{colorURL,flipY=false,repeatTexture=false,primaryMaterial=false}={}){
         mutableRigidResources();
+        if(typeof primaryMaterial!=='boolean')throw TypeError('Primary material capability must be boolean');
+        if(primaryMaterial)mesh=Object.fromEntries(Object.entries(mesh).map(([key,value])=>
+          [key,ArrayBuffer.isView(value)?value.slice():Array.isArray(value)?value.slice():value]));
         if(typeof colorURL!=='string'||!colorURL||typeof flipY!=='boolean'||typeof repeatTexture!=='boolean')throw TypeError('Rigid atlas URL, flipY and repeatTexture required');
         const job=(async()=>{
-        if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows,cascadedSunShadows}));
-        const created=await rigidPreparation;
+        if(primaryMaterial){
+          if(!primaryMeshPreparation)primaryMeshPreparation=onStage('Primary surface',()=>window.EngineRigidPro.createPrimary(device));
+        }else if(!rigidPreparation)rigidPreparation=onStage('Rigid surface',()=>window.EngineRigidPro.create(device,{staticSunShadows,cascadedSunShadows}));
+        const created=await (primaryMaterial?primaryMeshPreparation:rigidPreparation);
         if(disposed){created.dispose();throw Error('Rigid renderer closed during creation');}
-        rigidPass=created;
+        if(primaryMaterial)primaryMeshPass=created;else rigidPass=created;
         const api=window.EngineWebGPUTextures;
         const bitmap=await api.loadBitmap(device,limitBitmapForTexture,colorURL,'RigidColor',{signal:rigidLifetime.signal,required:true});
         let entry;
@@ -1726,7 +1744,7 @@ async function createWebGPURHI(canvas, {
           mutableRigidResources();
           const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8,
             addressModeU:repeatTexture?'repeat':'clamp-to-edge',addressModeV:repeatTexture?'repeat':'clamp-to-edge'});
-          return rigidPass.upload(mesh,entry.texture.createView(),sampler);
+          return created.upload(mesh,entry.texture.createView(),sampler);
         }catch(error){if(entry){await device.queue.onSubmittedWorkDone().catch(()=>{});entry.texture.destroy();rigidTextures.delete(entry.texture);}throw error;}
         finally{bitmap?.close();}
         })();

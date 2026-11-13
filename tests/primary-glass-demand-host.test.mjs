@@ -130,13 +130,13 @@ test('RHI forwards each view and a detached uniform snapshot to explicit primary
   const text = read('rhi/webgpu.js');
   assert.match(text, /primarySurfaceEncoder = null/);
   assert.match(text, /typeof primarySurfaceEncoder !== 'function'/);
-  const start = text.indexOf('encodePrimarySurfaces: primarySurfaceEncoder ?');
+  const start = text.indexOf('encodePrimarySurfaces: primarySurfaceEncoder ||');
   const end = text.indexOf('afterPrimaryTrace:', start);
   assert.ok(start > 0 && end > start);
   const uniforms = new Float32Array([1, 2, 3]), calls = [], copies = [];
   const snapshot = {}, depth = {};
   const context = { primarySurfaceEncoder: input => { calls.push(input); input.uniforms[0] = 99; },
-    viewSlot: 1, view: {}, frame: {}, uniformData: uniforms,
+    viewSlot: 1, view: {}, frame: {}, uniformData: uniforms, primarySurfaces: [],
     targets: { state: { characterDepthView: depth }, copyMetricDepthForCharacter(encoder) {
       assert.equal(calls.length, 0, 'Snapshot must precede material writes');
       copies.push(encoder); return snapshot;
