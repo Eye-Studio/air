@@ -144,7 +144,7 @@ test('actual tracked promise releases priority on success/failure without demoti
     let resolve, reject;
     const promise = new Promise((a, b) => { resolve = a; reject = b; });
     const priority = { foreground: true, parents: new Set() };
-    const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: promise };
+    const bank = { compilePriorities: new Map([['leaf', priority]]), preparationRecords: new Map() }, compilePromises = { leaf: promise };
     const retained = [];
     const ctx = { bank, compilePromises, passId: 'leaf', priority, compilerPriorityIsForeground: isForeground,
       retainForeground(attempt) { retained.push(attempt); } };
@@ -162,7 +162,7 @@ test('actual tracked promise releases priority on success/failure without demoti
       const old = new Promise((resolve, fail) => { reject = fail; });
       const priority = { foreground: true, parents: new Set() };
       const replacement = { foreground: true, parents: new Set() };
-      const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: old };
+      const bank = { compilePriorities: new Map([['leaf', priority]]), preparationRecords: new Map() }, compilePromises = { leaf: old };
       const ctx = { bank, compilePromises, passId: 'leaf', priority,
         compilerPriorityIsForeground: isForeground, retainForeground() {} };
       vm.runInNewContext(trackedSource + '; tracked();', ctx);

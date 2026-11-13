@@ -1,0 +1,22 @@
+# Relief preparation progress
+
+Implemented in `rhi/webgpu-pro-pipelines.js` and
+`env/browser/progressive-core-status.mjs`.
+
+Each requested leaf pipeline records queued, preparing, ready, error or
+cancelled state. Immutable snapshots retain queue and preparation wall times
+after completion. These times include host scheduling and pipeline preparation;
+they are not GPU frame time or isolated driver compiler time.
+
+The compact browser label continues reporting source-bank preparation after the
+initial core is ready. It names the current leaf, localizes English/Russian,
+and distinguishes prepared-but-unpublished work from an active source bank.
+Source snapshots are polled at most once per 200 ms through existing updates;
+abort removes the label and prevents late reads. No timers, shader changes or
+compiler ordering changes are introduced.
+
+Validation: 27 bank/status tests pass in the research and selected release
+checkouts. Explicit cancellation is tested on an optional active-bank leaf so
+the test does not accidentally inspect the fallback bank after lease release.
+Browser visual acceptance and publication remain unverified. Native UI parity
+is not established by these browser-only changes. No FPS improvement is claimed.
