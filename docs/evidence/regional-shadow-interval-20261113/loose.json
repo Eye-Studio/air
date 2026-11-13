@@ -1,0 +1,934 @@
+{
+  "passed": false,
+  "known": 0,
+  "unknown": 128,
+  "buildMilliseconds": 165.4986,
+  "records": [
+    {
+      "name": "above-0",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-0",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-1",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-1",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-2",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-2",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-3",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-3",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-4",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-4",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-5",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-5",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-6",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-6",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-7",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-7",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-8",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-8",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-9",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-9",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-10",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-10",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-11",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-11",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-12",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-12",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-13",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-13",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-14",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-14",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-15",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-15",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-16",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-16",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-17",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-17",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-18",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-18",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-19",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-19",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-20",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-20",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-21",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-21",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-22",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-22",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-23",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-23",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-24",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-24",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-25",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-25",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-26",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-26",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-27",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-27",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-28",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-28",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-29",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-29",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-30",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-30",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-31",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-31",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-32",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-32",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-33",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-33",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-34",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-34",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-35",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-35",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-36",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-36",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-37",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-37",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-38",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-38",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-39",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-39",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-40",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-40",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-41",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-41",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-42",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-42",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-43",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-43",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-44",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-44",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-45",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-45",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-46",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-46",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-47",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-47",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-48",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-48",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-49",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-49",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-50",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-50",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-51",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-51",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-52",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-52",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-53",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-53",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-54",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-54",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-55",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-55",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-56",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-56",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-57",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-57",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-58",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-58",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-59",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-59",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-60",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-60",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-61",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-61",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-62",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-62",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "above-63",
+      "retainedReference": 1,
+      "reference": 1,
+      "known": false,
+      "visibility": null
+    },
+    {
+      "name": "below-63",
+      "retainedReference": 0,
+      "reference": 0,
+      "known": false,
+      "visibility": null
+    }
+  ],
+  "metadata": {
+    "resolution": 128,
+    "triangleCount": 4096,
+    "candidateCellWork": 60537,
+    "emptyCells": 643,
+    "fullCoverCells": 732,
+    "matrix": [
+      0,
+      -0.00003077529254369438,
+      -0.00001620157854631543,
+      0,
+      0,
+      0.00011485495633678511,
+      -0.000004341200110502541,
+      0,
+      0.00003588928666431457,
+      0,
+      0,
+      0,
+      0.0014352209400385618,
+      0.002760339295491576,
+      0.4998905062675476,
+      1
+    ],
+    "depthConvention": "increasing affine Z is farther along a fixed-XY caster ray",
+    "sourceCoverageCertified": false,
+    "gpuCertified": false,
+    "scope": "Supplied triangle mesh only; exact-real F32-coefficient affine model. No GPU serialization of Infinity: empty flags and finite-bound validity must be encoded explicitly by any future adapter."
+  },
+  "scope": "CPU outward intervals for retained triangle mesh only; no GPU/canonical-field/world completeness or FPS acceptance"
+}

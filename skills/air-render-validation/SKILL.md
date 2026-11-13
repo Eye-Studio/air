@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Conservative shadow interval experiment remains tools-only:6CPUtests but only
+4/128regional admissions and328msCPUbuild, not a performance solution. A green
+strict classification check is not evidence of useful admission/cost. Retain
+both0admission and4admission reports; covered-sun-shadow-query-2026-11-13.md.
+
 Mapped atmosphere numeric fixture: docs/covered-sun-shadow-query-2026-11-13.md.
 Constant physical inputs yielded12ULPredT/fallback divergence despite same
 extinction source. Shared runtime80B inputs pass original exact gates onRTX3060Ti;

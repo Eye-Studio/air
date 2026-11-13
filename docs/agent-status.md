@@ -15,7 +15,7 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 All owned GPU/Git/worker handles TERMINAL. Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch8f2fa0cfe; regional bias/footprint isolation follows it.
+Last pushed branchc210e9278; rejected CPU interval experiment follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -77,6 +77,9 @@ geometry+CPUoracle. Zero-bias repeat28disagreements, allfractional; independent
 four-texel CPU rays match GPU to5.47e-5. Archive regional-sun-shadow-zero-20261113.
 Default bias unchanged. Filtered visibility is not certified central-ray clear;
 need uncertainty/fallback policy and complete-source coverage before activation.
+CPU conservativeinterval prototype is tools-only:6tests, regional4/128known,
+124fallback,328msbuild. Too little admission/costly, NOT performance solution.
+See covered-sun-shadow-query doc; no default or GPU implementation. Do not promote.
 
 ## Earlier Shared Terrain Work
 

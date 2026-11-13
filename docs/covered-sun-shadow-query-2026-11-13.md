@@ -82,6 +82,26 @@ check is separate from, and does not weaken, the unchanged exact visibility gate
 Next consumer design must distinguish approximate filtered visibility from a
 certified ray decision and retain canonical fallback for uncertainty; no rollout.
 
+### Conservative Interval Experiment: Not A Performance Solution
+
+`tools/helpers/shadow-mesh-intervals.mjs` is deliberately diagnostic, not an
+engine feature. It uses outward F64 affine intervals over supplied F32 triangles:
+every projected AABB contributes a lower depth; only strict four-corner triangle
+coverage provides an upper depth. Query depth strictly before lower is lit,
+strictly behind upper is blocked; boundaries/uncertainty fall back. Interval
+depth planes tighten cell bounds without fitting receiver samples. Private
+arrays, explicit empty flags, bounded work and snapshot copies prevent accidental
+mutation/Infinity GPU serialization. Six CPU tests pass.
+
+On the identical retained regional128receivers, coarse triangle extrema classify
+0; depth-plane refinement classifies4correctly and leaves124unknown. CPU build
+took328.174ms in this run. This is inadequate admission and too expensive for
+per-frame work: **not accepted as the atmosphere performance fix**. Reports are
+retained under `docs/evidence/regional-shadow-interval-20261113/`; replay command:
+`node tools/regional-shadow-interval-check.mjs <report.json>`.
+Its process exit0 proves only the few classified rays, not useful performance.
+No GPU execution, source-field completeness, production registration or FPS win.
+
 ## Real Geographic Caster Map
 
 `tools/geographic-sun-shadow-gpu.mjs` renders the actual prepared289vertex/
