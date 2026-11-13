@@ -21,5 +21,8 @@ Twelve samples after three warmups, median milliseconds:
 These are Node VM setScene measurements with a no-op GPU queue, not browser
 frame times, upload costs or production FPS. A 2.3ms scan is still material;
 do not enable globally without measuring the complete real frame benefit.
-Twenty identity/history/epoch/empty-upload tests pass. Full game mutation,
+Twenty-two identity/history/epoch/empty-upload/comparison tests pass. The actual
+private comparison helper is tested across lengths 0..65, all pairs of byte
+offsets 0..3, and a single-bit mutation at every position. Separate controls
+cover distinct NaN payloads, signed zero and infinity. Full game mutation,
 asset/depth ownership and moving-camera acceleration remain unqualified.

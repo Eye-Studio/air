@@ -185,6 +185,15 @@ Local4173 unchanged. Sparse release worktree:
 Shipped empty-character upload fix saves525056bytes/absentframe, not proven FPS:
 docs/empty-character-upload-2026-11-13.md.
 
+## Current Content-Identity Follow-Up
+
+91a031ebb reduces optional scene-content comparison CPU overhead; see
+docs/scene-content-cost-2026-11-14.md. No-op queue 100k BVH median69.70->2.33ms,
+not browser/FPS evidence. Actual private helper now has exhaustive small-buffer
+offset/tail/single-bit controls and special float-bit controls;22focused tests.
+Default stays OFF. Next gate is full-RHI content mutation/depth/assets identity
+and complete frame cost, not automatic activation or another interval trial.
+
 ## Confirmed Performance Findings
 
 Observed788x559 Rocket reconstruction:
