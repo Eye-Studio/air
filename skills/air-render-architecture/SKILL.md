@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Explicit scaled-primary metric depth:
+../../docs/planet-overview-raster-2026-11-13.md. Default WGSL/raw outputs unchanged;
+scaled-primary camera.w carries exactF32 metersPerUnit, depth/occlusion staymetres.
+Actual admitted Moon-view photo/material raster and400pixel metric blocker pass.
+Default/scaled Naga validate; no game/full-frame/nativeGPU/FPS acceptance.
+
 CPU-only projected geometric LOD admission:
 ../../docs/geometry-screen-lod-2026-11-13.md. Actual projection scales/viewport,
 metre camera sphere, externally certified displacement, off-axis depth term,

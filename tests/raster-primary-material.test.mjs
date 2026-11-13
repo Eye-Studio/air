@@ -47,6 +47,14 @@ test('frame packing validates type, extent and every original finite word', () =
   }
 });
 
+test('explicit scaled-primary units occupy camera.w without changing caller data', () => {
+  const frame = new Float32Array(104), before = frame.slice();
+  const packed = packRasterPrimaryFrame(frame, material(), 1000);
+  assert.equal(packed[51], 1000); assert.deepEqual(frame, before);
+  assert.equal(packRasterPrimaryFrame(frame, material())[51], 0, 'Legacy packing is unchanged');
+  for (const scale of [0, -1, NaN, Infinity, .001]) assert.throws(() => packRasterPrimaryFrame(frame, material(), scale), RangeError);
+});
+
 test('material bounds accept endpoints and reject invalid or missing scalars without mutation', () => {
   const frame = new Float32Array(104);
   for (const value of [

@@ -31,6 +31,12 @@ owned whole base heights+triangle envelope18422.52m bound; illustrative orbit
 refuses/Moon admits.237ms CPUpreparation,403ms process. Sourceidentity guarded,
 composed/unowned rejected. Initial snapshot only, no GPU-v4/lighting/native/
 physics/runtime/FPS acceptance. All new CPU commands terminal.
+Actual material raster: planet-overview-raster-2026-11-13.md. Explicit scaled
+primary converts kilometre coordinates to METRE hitdepth; default WGSL/rawbins
+unchanged. Actual Moon-view0.363pxCPU-admission, photoatlas46217pixels,1Mm
+blocker removes400pixels. Final command terminal0/2264ms; preview inspected,
+fresh defaultGPU regression terminal0/748ms, Naga both variants. Not lighting/
+atmosphere/full game/FPS/nativeGPU or deployment. All commands terminal.
 
 Composed local bridge: composed-terrain-query-2026-11-13.md. RealRocket actor/
 camera v4 SHA77496b44...,8192triangles/4225vertices;4m sampling !=source accuracy.

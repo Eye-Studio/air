@@ -14,13 +14,18 @@ function validateMaterial(material) {
   scalar(material.reflectivity, 'reflectivity', 0, 1);
 }
 
-export function packRasterPrimaryFrame(frame, material) {
+export function packRasterPrimaryFrame(frame, material, metersPerUnit) {
   if (!(frame instanceof Float32Array) || frame.length !== 104) {
     throw new TypeError('Frame must be a Float32Array of 104 floats');
   }
   if (!frame.every(Number.isFinite)) throw new RangeError('Frame must be finite');
   validateMaterial(material);
   const packed = new Float32Array(frame);
+  if (metersPerUnit !== undefined) {
+    scalar(metersPerUnit, 'metersPerUnit', 2 ** -16, 1e9);
+    if (Math.fround(metersPerUnit) !== metersPerUnit) throw RangeError('Unit scale must be exactly F32 representable');
+    packed[51] = metersPerUnit; // camera.w, scaled-primary capability only
+  }
   packed[55] = material.roughness; // lightDirection.w
   packed[59] = material.emission; // lightRadiance.w
   packed[63] = material.reflectivity; // ambient.w

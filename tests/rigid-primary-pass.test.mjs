@@ -52,8 +52,20 @@ test('sibling views keep independent immutable material uniforms until submissio
  assert.throws(()=>owner.encode(f.encoder,id,args()),/budget/);owner.dispose();
 });
 
+test('scaled primary emits metre depth while legacy shader remains the default',async()=>{
+ const f=fixture(),owner=await createRigidPrimaryPass(f.device,{metersPerUnit:1000}),id=owner.upload(mesh,{},{});owner.beginFrame();
+ owner.encode(f.encoder,id,args());assert.equal(f.writes.find(w=>w.data.length===104).data[51],1000);
+ assert.equal(f.modules[0].code,createRigidPrimaryWGSL({scaledMetricDepth:true}));
+ assert.match(f.modules[0].code,/length\(input.position-frame.camera.xyz\)\*frame.camera.w/);
+ assert.doesNotMatch(createRigidPrimaryWGSL(),/\*frame.camera.w/);owner.dispose();
+ await assert.rejects(createRigidPrimaryPass(f.device,{metersPerUnit:.001}),/unit scale/);
+ await assert.rejects(createRigidProPass(f.device,{primaryMetersPerUnit:1000}),/unlit primary/);
+});
+
 const validator=process.env.AIR_WGSL_VALIDATOR||'native/target/debug/wgsl-validate.exe';
 test('shared unlit primary WGSL also validates through native Naga',{skip:!existsSync(validator)},()=>{
- const result=spawnSync(validator,[],{input:createRigidPrimaryWGSL(),encoding:'utf8',windowsHide:true,timeout:30000});
- assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+ for(const scaledMetricDepth of [false,true]){
+  const result=spawnSync(validator,[],{input:createRigidPrimaryWGSL({scaledMetricDepth}),encoding:'utf8',windowsHide:true,timeout:30000});
+  assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+ }
 });
