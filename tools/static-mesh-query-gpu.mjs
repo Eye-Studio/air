@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
 import {createStaticMeshQueryPacket} from '../engine/render/static-mesh-query-packet.mjs';
+import {createRebasedStaticMeshQuery} from '../engine/render/rebased-static-mesh-query.mjs';
 import {createStaticMeshQueryPass} from '../rhi/static-mesh-query-pass.mjs';
 import {createStaticMeshQueryWGSL} from '../shaders/webgpu/static-mesh-query.mjs';
 import {createForestScene} from '../engine/game/forest-scene.mjs';
@@ -36,7 +37,8 @@ export function bruteStaticMesh(packet,ray){
  return {t:triangle<0?-1:best,triangle,bary};
 }
 
-export async function run([dawn,output]){
+export async function run([dawn,output,variant]){
+ assert.ok(variant===undefined||variant==='rebased','Unknown static mesh query variant');
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
   await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
@@ -46,18 +48,36 @@ export async function run([dawn,output]){
   await save('source-'+file.replaceAll('/','__'),await readFile(new URL('../'+file,import.meta.url)));
  const h=await loadRayTransport('glass'),triangleSource=getTriangleIntersectionWGSL(h.ray.createRayCharacterWGSL());await save('executed.wgsl',createStaticMeshQueryWGSL(triangleSource));
  const scope={window:{}};for(const f of ['engine/world.js','engine/scene.js','engine/terrain/runtime-patch.js'])vm.runInNewContext(await readFile(new URL('../'+f,import.meta.url),'utf8'),scope);
- const {forest}=createForestScene({apis:scope.window,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,normalize3:scope.window.EngineWorld.normalize3,sceneSeed:42});
+ const forest=variant==='rebased'?null:createForestScene({apis:scope.window,bodyCenter:{x:0,y:0,z:0},bodyRadius:6371000,normalize3:scope.window.EngineWorld.normalize3,sceneSeed:42}).forest;
  const mesh=(m,materialIndex)=>({positions:Float32Array.from(m.positions),normals:Float32Array.from(m.normals),uvs:Float32Array.from(m.uvs),indices:Uint32Array.from(m.indices),materialIndex});
  const simple=createStaticMeshQueryPacket([quad(4,0,7),quad(6,0,11),quad(4,8,23)]);
- const start=performance.now(),large=createStaticMeshQueryPacket([mesh(forest.ground.groundMesh,0),mesh(forest.mesh,1)]),forestBuildMs=performance.now()-start;
+ const start=performance.now(),large=forest?createStaticMeshQueryPacket([mesh(forest.ground.groundMesh,0),mesh(forest.mesh,1)]):null,forestBuildMs=forest?performance.now()-start:0;
  const simpleRays=[];for(let y=0;y<12;y++)for(let x=0;x<12;x++)simpleRays.push([0,0,0,.001,...normalize([(x-5.5)*.14,(y-5.5)*.14,1]),30]);
  simpleRays.push([0,0,0,.001,0,0,1,4],[0,0,0,.001,1,0,0,30],[0,0,0,.001,...normalize([8,0,4]),30],
   [0,0,0,.001,0,0,0,30],[0,0,0,.001,0,0,1,-1],
   [NaN,0,0,.001,0,0,1,30],[0,0,0,0,0,0,1,30],[0,0,0,.001,0,0,1,Infinity],[1e9,0,0,.001,0,0,1,30]);
  const forestRays=[];for(let i=0;i<64;i++){const angle=(i+.13)*Math.PI*2/64;forestRays.push([0,2,0,.001,...normalize([Math.cos(angle),i%4===0?-.3:.01,Math.sin(angle)]),500]);}
- const cohorts=[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ const cohorts=variant==='rebased'?[]:[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ if(variant==='rebased'){
+  await save('source-engine__render__rebased-static-mesh-query.mjs',await readFile(new URL('../engine/render/rebased-static-mesh-query.mjs',import.meta.url)));
+  const source=quad(4,0,23);source.positions=Float64Array.from(source.positions);
+  for(let i=2;i<source.positions.length;i+=3)source.positions[i]=4.0125;
+  const config={meshes:[source],anchor:[1e12,-1e12,1e12],queryOrigin:[1e12,-1e12,1e12],
+   axes:[[0,0,-1],[0,1,0],[1,0,0]]};
+  const rebased=createRebasedStaticMeshQuery(config);
+  await save('rebased-source.json',{anchor:config.anchor,queryOrigin:config.queryOrigin,axes:config.axes,
+   localPositions:Array.from(source.positions),frame:rebased.frame,roundingMeters:rebased.maxObservedComponentRoundingMeters,
+   scope:'Triangle adapter only, not equality to canonical composed relief or runtime promotion'});
+  cohorts.push({name:'rebased',packet:rebased.packet,rays:[
+   [.3,.2,0,.001,1,0,0,20],[0,.3,.2,.001,1,0,0,20],
+   [0,8,0,.001,1,0,0,20],[0,0,0,.001,-1,0,0,20],
+   [0,0,0,.001,1,0,0,4.01],[0,0,0,.001,0,0,0,20]]});
+ }
  for(const c of cohorts){
   c.input=Float32Array.from(c.rays.flat());c.reference=c.rays.map((_,i)=>bruteStaticMesh(c.packet,c.input.subarray(i*8,i*8+8)));
+  if(c.name==='rebased')for(const[i,expected]of [[0,3.7125],[1,4.0125]]){
+   assert.ok(c.reference[i].triangle>=0&&Math.abs(c.reference[i].t-expected)<1e-5,'Authored centimetre plane survives trillion-metre anchor');
+  }
   await save(c.name+'-geometry.bin',Buffer.from(c.packet.data.buffer));await save(c.name+'-normals.bin',Buffer.from(c.packet.normals.buffer));
   await save(c.name+'-rays.bin',Buffer.from(c.input.buffer));await save(c.name+'-fixture.json',{nodeCount:c.packet.nodeCount,triangleOffset:c.packet.triangleOffset,triCount:c.packet.triCount,bounds:c.packet.bounds,reference:c.reference});
  }
@@ -108,12 +128,15 @@ export async function run([dawn,output]){
      for(let i=count*64;i<bytes.length;i+=4)assert.equal(bytes.readUInt32LE(i),0xdeadbeef,'Tail canaries unchanged');
      if(mode!=='budget'){assert.ok(hits>0&&misses>0);if(c.name==='simple')assert.ok(offscreen>0,'Off-screen mesh must still intersect');}
      else assert.ok(exhausted>0,'Budget exhaustion must be explicit, never fabricated miss');
-     records.push({cohort:c.name,mode,count,hits,misses,invalid,exhausted,maxNodes,maxTriangles,maxDistanceError,offscreen,compileAndUploadMs});
+     records.push({cohort:c.name,mode,count,hits,misses,invalid,exhausted,maxNodes,maxTriangles,maxDistanceError,
+      ...(c.name==='rebased'?{material23Witnesses:offscreen}:{offscreen}),compileAndUploadMs});
     }
    }
    assert.equal(await device.popErrorScope(),null);scoped=false;
    return {executionPassed:true,adapter:adapter.info.description,forestBuildMs,records,ordinaryAccepted:false,performanceAccepted:false,
-    scope:'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
+    ...(variant==='rebased'?{rebasedMeshPrototype:true}:{}),
+    scope:variant==='rebased'?'Actual standalone rebased triangle fixture only, independent authored-distance/brute-force checks, materials/UV/normals and exhausted/invalid status. No forest dispatch, canonical scalar-relief equivalence, runtime integration, native or FPS acceptance.':
+    'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
   }catch(error){failure=error;throw error;}
   finally{
    if(pending)pending.owner.discard(pending.encoder);await device.queue.onSubmittedWorkDone().catch(e=>errors.push(String(e)));

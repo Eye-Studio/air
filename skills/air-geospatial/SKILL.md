@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Existing height-grid.js already builds local F64 terrain meshes. Reuse it:
+../../docs/rebased-terrain-query-adapter-2026-11-13.md describes the new local
+mesh-to-BVH bridge. No new geographic sampler, canonical-field equivalence,
+photographic UV generation or ordinary renderer/physics activation is claimed.
+
 Finite-angle fullRHI costREJECTED/OFF: docs/finite-angles-rhi-result-2026-11-12.md.
 Oneatmospherepipeline,exact144display/144HDR,12comparablestates/5FAIL;
 ground+31.25%,Sun0horizon+6.25%. Archive254f0f7b.../17.81MB. Scalarvalidation

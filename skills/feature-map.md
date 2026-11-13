@@ -1428,6 +1428,10 @@ Candidate prerequisite, NOT game dispatch or FPS/secondary/native acceptance.
 nearest/any-hit and explicit unresolved statuses. Actual108432tri static forest
 and independent brute-force controls. Not production transport or FPS acceptance.
 
+`docs/rebased-terrain-query-adapter-2026-11-13.md`: F64 local-mesh/frame adapter
+to that packet; authored centimetre-plane GPU control. NOT scalar-field coverage
+or ordinary terrain activation. Source `engine/render/rebased-static-mesh-query.mjs`.
+
 # Dense Forest Grass Profile (2026-11-10)
 
 `docs/forest-grass-density-2026-11-10.md`: browser36tufts/m2, larger blades,

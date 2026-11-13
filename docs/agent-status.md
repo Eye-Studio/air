@@ -91,11 +91,13 @@ not ours to delete. Do not repeat successful deploy/Telegram/network checks.
 
 Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3; latest independent range replay
 and forest inventory completed. No worker/GPU job live. Next terrain-visibility
-architecture review must reuse existing hierarchy knowledge, not new blind
-bound/cache/threshold sweeps or another unchanged Nsight capture.
-Cursor air_docs last relief-progress-docs-20261113-6eef41f2 completed53.31s/
-onefile/0violations, integrated/published. One docs batch per meaningful step.
-New parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
+architecture review found missing rounded full-v4 geographic segment contract.
+New OFF alternative: rebased-terrain-query-adapter-2026-11-13.md. Existing local
+F64 terrain meshes feed unchanged static BVH via explicit frozen frames; actual
+6ray nearest/any/budgetGPU passed, owner19652terminal0/566.599ms,23testsPASS.
+Not scalar-field equivalence or a FPS fix. Next tile error/coverage and common
+visible/query/physics surface policy; do not bypass current scalar/patch masks.
+Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.
 Other Cursor-role breaker remains after empty190s solar review; no paid retries

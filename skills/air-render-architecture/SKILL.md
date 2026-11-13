@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+F64 LOCAL mesh to existing static BVH adapter:
+../../docs/rebased-terrain-query-adapter-2026-11-13.md. Rebase anchor-origin
+before rotation/addition/F32 cast; explicit right-handed frame and required UVs.
+Actual small GPU query passes, but alternative triangle geometry is NOT a
+certificate for scalar v4 relief or a scene/native/FPS integration.
+
 Parent-local cache full-RHI cost is rejected despite exact sampled output:
 `../../docs/parent-cache-full-rhi-cost-2026-11-13.md`. Two QA group2 textures
 preserve canonical groups0/1, but 85.8MB of precomputed scans did not recover
