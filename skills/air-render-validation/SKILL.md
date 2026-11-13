@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+November14 ordinary UI recheck: ../../docs/rocket-ui-recheck-2026-11-14.md.
+Browser connector absent but @oai/sky native UI works. Existing Chrome132696 is
+LIVE Rocket on old dirtyd70local4173, GPU58ms/atmo23ms/CPU1.45ms. No parallel GPU
+jobs.7profile tests pass; negative Sun/up cosine is NOT canonical blocking proof.
+Do not add a zenith mask or claim current-source/visual acceptance from this data.
+
 Canonical relief MISS must distinguish shell exit from iteration exhaustion.
 QA private-integer instrumentation preserves arithmetic and default source;
 docs/solar-root-witness-2026-11-13.md records150exits/25hits/zeroexhaustion,

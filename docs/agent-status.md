@@ -13,6 +13,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Actual UI access restored through @oai/sky, not browser connector. Existing
+Chrome132696 reused; Rocket selected, diagnostic downloaded, settings closed.
+docs/rocket-ui-recheck-2026-11-14.md:120samples/GPU58ms/CPU1.45ms/atmo23.07ms,
+Sun/up cosine-.394. Old dirtyd70 local4173 build, NOT currentbranch acceptance.
+Black scene screenshot, no console verification. Rocket now LIVE; no concurrent
+offscreen GPU/compiler jobs. Popper reviewing current night blocking path.
+
 New visibility source audit: docs/visibility-scaling-audit-2026-11-14.md.
 Grass already has bounded tile/density LOD and instancing; combined trees/static
 submission lack cluster selection in the inspected path. Independent Popper
