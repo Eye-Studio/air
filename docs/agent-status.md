@@ -12,6 +12,12 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Frame-target dispatch now exposes encodePrimarySurfaces after Trace pass.end,
+before afterPrimaryTrace observers and lighting. Borrows encoder and three
+material targets with per-eye viewport; callback failure aborts consumers and
+outputOnly never invokes it. Host tests cover both eyes, ordering and failure.
+No application registration/scene activation yet; scalar work is NOT skipped.
+
 Static-primary consumer now clears stale hit3 UV for flags128 in shared
 ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,
 pro-pass assembly passes (not GPU compilation). Follow-up independent review

@@ -76,6 +76,46 @@ function encoder(events, fail) {
 }
 const groups = { trace: {}, glass: {}, specular: {}, atmosphere: {}, atmosphereGlass: {}, output: {} };
 
+test('primary surface encoding precedes observation and lighting for each eye', () => {
+  const m = setup({ enabled: false }), e = encoder(m.events);
+  for (const x of [0, 257]) {
+    m.targets.nextViewSlot(2);
+    let encoded = 0, observed = 0;
+    m.targets.dispatchProRender(e, m.pipelines, {}, groups, {
+      viewWidth: 257, viewHeight: 129, viewOffsetX: x,
+      encodePrimarySurfaces(input) {
+        assert.deepEqual(m.events.at(-1), ['end', 'pro-trace']);
+        assert.equal(input.encoder, e);
+        const views = m.targets.getProBufferViews();
+        assert.equal(input.hitView, views.gbufHit0View);
+        assert.equal(input.albedoView, views.gbufHit1View);
+        assert.equal(input.materialView, views.gbufHit2View);
+        assert.deepEqual({ ...input.viewport }, { x, y: 0, width: 257, height: 129 });
+        assert.deepEqual([input.targetWidth, input.targetHeight], [514, 129]);
+        encoded++; m.events.push(['primary-surfaces']);
+      },
+      afterPrimaryTrace() {
+        assert.deepEqual(m.events.at(-1), ['primary-surfaces']); observed++;
+      },
+    });
+    assert.equal(encoded, 1); assert.equal(observed, 1);
+  }
+  m.targets.dispatchProRender(e, m.pipelines, {}, groups, {
+    outputOnly: true, encodePrimarySurfaces() { assert.fail('Output cannot rewrite primary material'); },
+  });
+  m.targets.dispose();
+});
+
+test('failed primary producer stops consumers instead of lighting incomplete material', () => {
+  const m = setup({ enabled: false }); m.targets.nextViewSlot(2);
+  assert.throws(() => m.targets.dispatchProRender(encoder(m.events), m.pipelines, {}, groups, {
+    encodePrimarySurfaces() { throw Error('Primary upload unavailable'); },
+    afterPrimaryTrace() { assert.fail('No observation of a failed producer'); },
+  }), /Primary upload unavailable/);
+  assert.equal(m.events.some(e => e[0] === 'direct'), false);
+  m.targets.dispose();
+});
+
 test('preparation observation sees each current primary view after Trace ends and before transport/raster', () => {
   const m = setup({enabled:false}), e = encoder(m.events);
   for (const viewOffsetX of [0,257]) {

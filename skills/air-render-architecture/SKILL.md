@@ -4,6 +4,12 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Pre-lighting insertion boundary: `rhi/webgpu-frame-targets.js` dispatch option
+`encodePrimarySurfaces` runs after Trace ends, before observation/direct light.
+It borrows encoder, hitView/albedoView/materialView, dimensions and eye viewport.
+Never submit, retain, destroy borrowed targets or silently swallow failure.
+Output-only dispatch does not invoke it. This hook alone skips no scalar work
+and has no game activation. Tests: `tests/primary-glass-demand-host.test.mjs`.
 Static primary consumer: `ray-pro-gbuffer.js` masks UVs to zero for flags128,
 because the three-target producer never writes hit3. Preserve existing bit64
 radiance/motion decode and low classification bits. Match exact128, not arbitrary
