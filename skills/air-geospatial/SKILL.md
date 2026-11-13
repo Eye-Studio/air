@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Far-only planet overview prototype:
+../../docs/planet-overview-query-2026-11-13.md. Whole coarse globe16128triangles,
+existing world mapping/base DEM, exact seams/caps, radial normals. Actual GPU
+64hit/2miss/1invalid;0.0376m CPU difference, not micrometres. Numeric unit1000m
+and1m predicate cutoff: NEVER mix with metre-local surface owner. No LOD policy,
+full-field equivalence, actual-frame/FPS/native/physics/default acceptance.
+
 Actual composed-v4 triangle bridge:
 ../../docs/composed-terrain-query-2026-11-13.md. Current actor/camera CPU sampler,
 not coarse-only Alps data, feeds existing height-grid/rebased query.8192triangles,

@@ -40,7 +40,7 @@ export function bruteStaticMesh(packet,ray){
 
 export async function run([dawn,output,variant,predicate='canonical',preparedDirectory]){
  assert.ok(['canonical','ray-aligned'].includes(predicate),'Unknown triangle predicate');
- assert.ok(variant===undefined||['rebased','geographic','edges','composed'].includes(variant),'Unknown static mesh query variant');
+ assert.ok(variant===undefined||['rebased','geographic','edges','composed','overview'].includes(variant),'Unknown static mesh query variant');
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
   await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
@@ -62,6 +62,15 @@ export async function run([dawn,output,variant,predicate='canonical',preparedDir
   [NaN,0,0,.001,0,0,1,30],[0,0,0,0,0,0,1,30],[0,0,0,.001,0,0,1,Infinity],[1e9,0,0,.001,0,0,1,30]);
  const forestRays=[];for(let i=0;i<64;i++){const angle=(i+.13)*Math.PI*2/64;forestRays.push([0,2,0,.001,...normalize([Math.cos(angle),i%4===0?-.3:.01,Math.sin(angle)]),500]);}
  const cohorts=variant?[]:[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ if(variant==='overview'){
+  const {buildPlanetOverviewQueryFixture}=await import('./helpers/planet-overview-query-fixture.mjs');
+  const fixture=await buildPlanetOverviewQueryFixture();
+  for(const file of ['engine/world/planet-overview-mesh.mjs','tools/helpers/planet-overview-query-fixture.mjs'])
+   await save('source-'+file.replaceAll('/','__'),await readFile(new URL('../'+file,import.meta.url)));
+  await save('overview-metadata.json',fixture.metadata);
+  for(const key of ['positions','normals','uvs','indices'])await save('overview-prepared-'+key+'.bin',Buffer.from(fixture.mesh[key].buffer));
+  cohorts.push({name:'overview',packet:fixture.packet,rays:fixture.rays,authored:fixture.authored});
+ }
  if(variant==='composed'){
   assert.ok(isAbsolute(preparedDirectory),'Explicit prepared composition directory required');
   const metadata=JSON.parse(await readFile(join(preparedDirectory,'report.json'),'utf8'));
@@ -147,7 +156,7 @@ export async function run([dawn,output,variant,predicate='canonical',preparedDir
   if(c.name==='rebased')for(const[i,expected]of [[0,3.7125],[1,4.0125]]){
    assert.ok(c.reference[i].triangle>=0&&Math.abs(c.reference[i].t-expected)<1e-5,'Authored centimetre plane survives trillion-metre anchor');
   }
-  if(c.name==='geographic'||c.name==='composed')for(let i=0;i<c.reference.length;i++){
+  if(['geographic','composed','overview'].includes(c.name))for(let i=0;i<c.reference.length;i++){
    const expected=c.authored[i],actual=c.reference[i];
    if(expected===null)assert.equal(actual,null);
    else if(expected<0)assert.equal(actual.triangle,-1);
@@ -216,7 +225,7 @@ export async function run([dawn,output,variant,predicate='canonical',preparedDir
    return {executionPassed:true,adapter:adapter.info.description,predicate,forestBuildMs,records,ordinaryAccepted:false,performanceAccepted:false,
     ...(variant==='rebased'?{rebasedMeshPrototype:true}:{}),
     ...(variant==='geographic'?{geographicMeshPrototype:true}:{}),
-    scope:variant==='composed'?'Actual CPU v4-composed terrain mesh queried on GPU. No GPU scalar-field equivalence, photo UV, planetary clear certificate, scene/physics/native integration or FPS acceptance.':variant==='edges'?'QA shared-edge/vertex, outside, two-sided, three dominant axes, grazing and degenerate controls. No universal watertightness, conservative slab proof, native, production or performance acceptance.':variant==='geographic'?'Actual standalone geographic triangle tile using pinned base DEM, independent mesh-height/brute-force checks and common prepared coordinates. No photo UV, full-v4 field equivalence, planetary clear certificate, raster/physics integration or FPS acceptance.':
+    scope:variant==='overview'?'Far-only whole-planet coarse triangle query, numeric units1000m and1m cutoff. Not local detail, composed-field equivalence, image, runtime/native integration or FPS.':variant==='composed'?'Actual CPU v4-composed terrain mesh queried on GPU. No GPU scalar-field equivalence, photo UV, planetary clear certificate, scene/physics/native integration or FPS acceptance.':variant==='edges'?'QA shared-edge/vertex, outside, two-sided, three dominant axes, grazing and degenerate controls. No universal watertightness, conservative slab proof, native,production or performance acceptance.':variant==='geographic'?'Actual standalone geographic triangle tile using pinned base DEM, independent mesh-height/brute-force checks and common prepared coordinates. No photo UV, full-v4 field equivalence, planetary clear certificate, raster/physics integration or FPS acceptance.':
     variant==='rebased'?'Actual standalone rebased triangle fixture only, independent authored-distance/brute-force checks, materials/UV/normals and exhausted/invalid status. No forest dispatch, canonical scalar-relief equivalence, runtime integration, native or FPS acceptance.':
     'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
   }catch(error){failure=error;throw error;}
