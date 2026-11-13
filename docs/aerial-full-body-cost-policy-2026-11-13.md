@@ -70,6 +70,12 @@ policy/evaluator/archive tests pass. Do not rerun unchanged or widen gates.
 
 ## Prepared Completion-Phase Attribution
 
+Historical preparation section below is superseded by the completed captures in
+`aerial-completion-phases-2026-11-13.md` and
+`queue-responsiveness-control-2026-11-13.md`. Both actual runs and replay tests
+exist. Do not interpret the old "has NOT run" sentence as current state or
+restart an equivalent diagnostic. Long host waits are localized, not explained.
+
 Source audit: the existing `fencedMs` clock ends after both queue completion and
 `setImmediate` yield (plus optional diagnostic readback), not at the fence alone.
 This does not prove the observed tails came from yielding. Queue latency itself

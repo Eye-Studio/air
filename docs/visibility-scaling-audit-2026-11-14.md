@@ -43,7 +43,10 @@ game Sun; see `solar-game-clock-admission-2026-11-14.md`. Do not substitute a
 stationary-cache result for ordinary Rocket/Earth performance.
 
 The prior full-body aerial-volume candidate remains rejected under its original
-all-state gates. A completion-phase diagnostic was launched separately to split
-queue waiting, event-loop yield and readback, not to relax those gates or claim
-that inactive-view tails are harmless. See
-`aerial-full-body-cost-policy-2026-11-13.md`.
+all-state gates. Completion-phase and actual-frame heartbeat diagnostics already
+completed on November13; a mistakenly repeated November14 process was stopped
+and its partial output is not evidence. Long tails are in queue waits with
+delayed host timers, not explicit event-loop yield; causality remains open. See
+`aerial-completion-phases-2026-11-13.md` and
+`queue-responsiveness-control-2026-11-13.md`. Do not repeat equivalent captures
+or relax the original safety gates.

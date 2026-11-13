@@ -18,11 +18,17 @@ Grass already has bounded tile/density LOD and instancing; combined trees/static
 submission lack cluster selection in the inspected path. Independent Popper
 review completed. This is not a fix for expensive atmosphere/ordinary FPS.
 
-LIVE completion-phase diagnostic: exec session60124, parent5304/child15028,
-output .air-agents/aerial-completion-phases-20261114. Both processes verified
-live after launch. Full-body aerial cost plus COMPLETION_PHASES flag,900s owned
-deadline. Poll SAME handle before any new GPU/compiler job; no acceptance yet.
-It distinguishes queue/yield/readback rather than rerunning unchanged timing.
+CORRECTION: completion-phase and actual-frame heartbeat diagnostics ALREADY
+completed on November13. Read docs/aerial-completion-phases-2026-11-13.md and
+docs/queue-responsiveness-control-2026-11-13.md before more attribution work.
+Long tails occur during queue wait with delayed host timers, not explicit yield;
+cause remains unknown.10archive/analysis tests replayed successfully November14.
+Mistaken duplicate session60124/parent5304/child15028 was explicitly stopped;
+session terminal exit1 and both PIDs absent. Partial output
+.air-agents/aerial-completion-phases-20261114 is NOT evidence. No live GPU job.
+Do not repeat completion-phase/heartbeat/tiny-queue trials unchanged. Next needs
+new host/native scheduling or actual ordinary-browser evidence, not another
+equivalent fixed-camera run. Prior short handoff omitted these completed results.
 
 PRIORITY: actual game rotates Sun withsimulationDate, unlike direction-fixed
 normalclock GPU fixtures. docs/solar-game-clock-admission-2026-11-14.md:

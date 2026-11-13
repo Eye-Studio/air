@@ -32,8 +32,10 @@ Long measured tails sit in queuewait, not explicit yield; cause still unknown.
 rerun or deleting tail gates; next distinguish scheduling from callback delivery.
 Tinyqueue control: docs/queue-responsiveness-control-2026-11-13.md.512clear
 submits maxwait2.775ms, no longtail; GPUtimestampdeltas all0 (not calibration).
-Only a different workload control, not engine innocence. Next heartbeat must
-observe actual realframe queue wait. Do not repeat unchanged tiny/full trials.
+Only a different workload control, not engine innocence. Actual-frame heartbeat
+ALREADY completed in the same linked document:2880records, delayed host timers
+inside long queue waits, no GC/native/scheduler cause identified. Do not repeat
+unchanged phase/heartbeat/tiny/full trials. Next needs new scheduling evidence.
 Paired525056byte upload control also lacks150mstails (768submits,6zero readbacks,
 maxwait2.666ms). docs/character-upload-queue-control-2026-11-13.md. Does not model
 engine shaders/CPUfill/heap conditions, so no actual-frame causal claim. Stop tiny
