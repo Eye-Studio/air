@@ -58,6 +58,7 @@ test('actual pinned shader retains original trace and exact tangent construction
     assert.ok(code.includes(`${prefix}Rate=min(${prefix}Rate,rdLen+sqrt(max(0.0,${prefix}Trace.y*${prefix}Trace.y-1.0))*tangentSpeed);`));
   }
   assert.ok(code.includes('vec4f(oldRate,newRate,0.0,1.0)'));
+  assert.ok(code.includes('globalReliefSampleHeight(ll.x,ll.y),globalReliefPointSample(pos).x,globalReliefPointSampleAt(camera,pos).x,1.0'));
   const bindings = [...code.matchAll(/@group\((\d+)\)\s*@binding\((\d+)\)/g)].map(m => `${m[1]}:${m[2]}`).sort();
   assert.deepEqual(bindings, ['0:0', '0:18', '1:0', '1:1']);
   assert.throws(() => actorPlateauShader(canonical.toString(), selector, 0));
@@ -67,15 +68,15 @@ test('actual pinned shader retains original trace and exact tangent construction
 function synthetic() {
   const fixture = { contexts: ['captured', 'captured', 'actor-blend', 'camera-correction'].map(name => ({ name })),
     cases: [0, 1, 2, 3].map(context => ({ context })) };
-  const bytes = Buffer.alloc(4 * 80);
+  const bytes = Buffer.alloc(4 * 96);
   const rows = [
     [10, 4, 1e30, 0, 10, 1, 20, 1, -1, -1, 1, 1, 0, 1, 1, 1],
     [10, 4, 1e30, 0, 10, 4, 1e30, 0, 2, -1, 0, 1, 0, 1, 1, 1],
     [10, 4, 1e30, 0, 10, 4, 1e30, 0, -1, -1, 0, .5, 0, 1, 1, 1],
     [10, 4, 1e30, 0, 10, 4, 1e30, 0, -1, -1, 0, 0, .5, .5, 1, 1],
   ];
-  rows.forEach((row, i) => [...row, 4, i === 0 ? 1 : 4, 0, 1]
-    .forEach((v, k) => bytes.writeFloatLE(v, i * 80 + k * 4)));
+  rows.forEach((row, i) => [...row, 4, i === 0 ? 1 : 4, 0, 1, 10, 12, 14, 1]
+    .forEach((v, k) => bytes.writeFloatLE(v, i * 96 + k * 4)));
   return { fixture, bytes };
 }
 
@@ -96,8 +97,9 @@ test('checker rejects field-bit, fallback, guard, rate, reach, control and nonfi
     [0, 15, 2], [2, 11, 1], [3, 12, 0], [1, 9, NaN],
     [0, 16, 0], [0, 17, 0], [0, 17, 4], [0, 17, 2],
     [0, 18, 1], [0, 19, 0], [1, 17, 3],
+    [0, 23, 0], [2, 21, 10], [3, 22, 10], [0, 20, NaN],
   ]) {
-    const bad = Buffer.from(bytes); bad.writeFloatLE(value, row * 80 + word * 4);
+    const bad = Buffer.from(bytes); bad.writeFloatLE(value, row * 96 + word * 4);
     assert.throws(() => checkActorPlateau(fixture, bad), `row ${row} word ${word}`);
   }
   assert.throws(() => checkActorPlateau(fixture, bytes.subarray(4)));

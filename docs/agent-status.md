@@ -11,6 +11,13 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Fresh read-only Chrome observation: Rocket still LIVE, visible/focused, GPU37.29ms
+CPU1.10ms/FPS27.3, atmosphere13.96/trace8.98/direct7.54/glass3.67/spec2.03.
+No parallel GPU job. Popper identified missing actual height contrast in plateau
+controls. Updated OFF probe to96bytes with parent/actor/camera heights+marker;
+weighted control contrasts>.001 required. Five CPU tests PASS. Old80Bprepared
+archive is superseded, not current execution evidence. Follow-up review pending.
+
 Telemetry PUBLISHED main65ef23297/Deploy43368281939SUCCESS; independent trusted
 HTTPS verifies exactrevision/dirtyfalse/app.c61a219ab7.js/newmanual. See
 relief-preparation-release-2026-11-13.md. Supersedes packaging/pending notes below.

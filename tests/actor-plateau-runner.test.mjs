@@ -25,6 +25,7 @@ test('preparation never imports Dawn; changed inputs and malformed flags fail be
     assert.equal(prepared.status, 0, prepared.stdout + prepared.stderr);
     const receipt = JSON.parse(await readFile(join(directory, 'prepared/probe/prepared.json')));
     assert.equal(receipt.preparedOnly, true); assert.equal(receipt.gpuExecuted, false); assert.equal(receipt.count, 12305);
+    assert.equal(receipt.outputStrideBytes, 96);
     await assert.rejects(access(join(directory, 'prepared/probe/actual.bin')));
     await assert.rejects(access(join(directory, 'prepared/probe/report.json')));
     const malformed = run('bad-flag', 'yes'); assert.ifError(malformed.error);

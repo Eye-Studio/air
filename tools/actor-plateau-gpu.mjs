@@ -36,11 +36,11 @@ async function run(dawn, capture, out) {
     await save('source-' + name.replaceAll('/', '__'), await readFile(new URL('../' + name, import.meta.url)));
   if (prepareOnly) {
     await save('prepared.json', { preparedOnly: true, gpuExecuted: false, pins: PINS,
-      count: fixture.cases.length, inputSha256: sha(fixture.input), shaderSha256: sha(code) });
+      count: fixture.cases.length, outputStrideBytes: 96, inputSha256: sha(fixture.input), shaderSha256: sha(code) });
     return;
   }
   const report = { passed: false, diagnosticOnly: true, errors: [], resourcesDestroyed: 0, pins: PINS,
-    inputSha256: sha(fixture.input), shaderSha256: sha(code),
+    outputStrideBytes: 96, inputSha256: sha(fixture.input), shaderSha256: sha(code),
     fieldBinding: { packetBytes: field.length, bindingBytes: 20635844,
       scope: 'Historical inferred capacity and zero tail, not independent binding readback' },
     scope: 'Same-input actual trace sampling and branch/domain controls, not completed roots, image, timing or FPS acceptance' };
@@ -61,7 +61,7 @@ async function run(dawn, capture, out) {
       };
       const ub = upload(uniforms, GPUBufferUsage.UNIFORM), ib = upload(fixture.input, GPUBufferUsage.STORAGE);
       const fb = upload(field, GPUBufferUsage.STORAGE, report.fieldBinding.bindingBytes);
-      const size = fixture.cases.length * 80;
+      const size = fixture.cases.length * 96;
       const output = upload(new Uint32Array(size / 4).fill(0x7fc00000), GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC, size);
       const readback = own(device.createBuffer({ size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
       const module = device.createShaderModule({ code });

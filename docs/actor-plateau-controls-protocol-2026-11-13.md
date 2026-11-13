@@ -6,6 +6,14 @@ original image, traversal and cost gates for any later qualification.
 
 ## Actual inputs and preparation
 
+Current control schema is now 96 bytes (six vec4s), superseding the 80-byte
+preparation archive below. The sixth vector records actual GPU parent, actor
+and camera heights plus a write marker. Named actor-blend/camera-correction
+controls require weighted height contrast >0.001, not merely nonzero weights.
+This closes a source-reviewed false-positive path where equal heights could
+pass the old checker. Existing archive remains historical, not current GPU
+acceptance. Five updated CPU fixture/runner tests pass; no new GPU execution.
+
 `tools/actor-plateau-gpu.mjs` requires the complete previously retained query
 capture, independently pinned by exact lengths and SHA256 for source, field,
 496byte uniform and query records. The source archive is
@@ -27,7 +35,7 @@ One actual pipeline writes original trace, candidate trace, branch decision,
 actor/camera broad distances, weights/mask, direction length and tangent speed.
 It additionally records the actual original/candidate marcher rates on GPU;
 strict improvement is never inferred from a JS-double reconstruction of sqrt.
-Output rows are80bytes with a written rate marker; rejected trace/rate bits
+Current output rows are96bytes with written rate and height markers; rejected trace/rate bits
 must remain exact. The source admission uses the same multiplication as the
 marcher (local.x*rdLen<rate), not rounded division followed by multiplication.
 There are no timestamps or performance claims. Five private buffers are released.

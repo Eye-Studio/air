@@ -31,7 +31,7 @@ export function actorPlateauShader(canonical, selectorSource, count) {
   assert.ok(!source.includes('actorPlateauOriginalTrace') && !source.includes('qaActorPlateauMain'));
   source += '\n' + original.text.replace('fn globalReliefTraceSample(', 'fn actorPlateauOriginalTrace(') + `
 struct QaActorPlateauCase { ro:vec4f, rd:vec4f, time:vec4f, }
-struct QaActorPlateauOutput { originalTrace:vec4f, candidateTrace:vec4f, guardInfo:vec4f, localInfo:vec4f, rateInfo:vec4f, }
+struct QaActorPlateauOutput { originalTrace:vec4f, candidateTrace:vec4f, guardInfo:vec4f, localInfo:vec4f, rateInfo:vec4f, heightInfo:vec4f, }
 @group(1) @binding(0) var<storage,read> qaActorPlateauCases:array<QaActorPlateauCase>;
 @group(1) @binding(1) var<storage,read_write> qaActorPlateauOutput:array<QaActorPlateauOutput>;
 @compute @workgroup_size(64) fn qaActorPlateauMain(@builtin(global_invocation_id) gid:vec3u) {
@@ -61,11 +61,13 @@ struct QaActorPlateauOutput { originalTrace:vec4f, candidateTrace:vec4f, guardIn
   if(globalRelief[0]>=3.0 && newTrace.w<0.5) {
     newRate=min(newRate,rdLen+sqrt(max(0.0,newTrace.y*newTrace.y-1.0))*tangentSpeed);
   }
+  let ll=globalReliefLatLon(globalReliefDirection(pos));
   qaActorPlateauOutput[gid.x]=QaActorPlateauOutput(
     oldTrace,newTrace,
     vec4f(actorDistance,cameraDistance,admitted,globalReliefPointSample(pos).y),
     vec4f(globalReliefPointActorMask(pos),globalReliefPointSampleAt(camera,pos).y,rdLen,tangentSpeed),
-    vec4f(oldRate,newRate,0.0,1.0));
+    vec4f(oldRate,newRate,0.0,1.0),
+    vec4f(globalReliefSampleHeight(ll.x,ll.y),globalReliefPointSample(pos).x,globalReliefPointSampleAt(camera,pos).x,1.0));
 }
 `;
   source = selectStageModuleSource(source, 'qaActorPlateauMain');
@@ -85,18 +87,19 @@ struct QaActorPlateauOutput { originalTrace:vec4f, candidateTrace:vec4f, guardIn
 export function checkActorPlateau(fixture, actual) {
   assert.ok(Buffer.isBuffer(actual));
   assert.ok(Array.isArray(fixture.cases) && fixture.cases.length > 0);
-  assert.equal(actual.length, fixture.cases.length * 80);
+  assert.equal(actual.length, fixture.cases.length * 96);
   const counts = { points: fixture.cases.length, admitted: 0, rejected: 0, actorBlend: 0, cameraCorrection: 0 };
   fixture.cases.forEach((c, i) => {
     const name = fixture.contexts[c.context]?.name;
     assert.equal(typeof name, 'string');
-    const at = i * 80;
-    const v = Array.from({ length: 20 }, (_, k) => actual.readFloatLE(at + k * 4));
+    const at = i * 96;
+    const v = Array.from({ length: 24 }, (_, k) => actual.readFloatLE(at + k * 4));
     assert.ok(v.every(Number.isFinite), `nonfinite row ${i}`);
     assert.equal(actual.readUInt32LE(at), actual.readUInt32LE(at + 16), `field bits row ${i}`);
     assert.ok(v[10] === 0 || v[10] === 1, `admission row ${i}`);
     assert.ok(v[14] > 0 && v[15] >= 0 && v[15] <= v[14], `ray rates row ${i}`);
     assert.equal(v[18], 0); assert.equal(v[19], 1);
+    assert.equal(v[23], 1, `height write marker row ${i}`);
     if (v[10] === 1) {
       counts.admitted++;
       assert.ok(v[8] <= 1 && v[9] <= 1);
@@ -112,10 +115,14 @@ export function checkActorPlateau(fixture, actual) {
       assert.equal(actual.readUInt32LE(at + 64), actual.readUInt32LE(at + 68), `rejected rate bits row ${i}`);
     }
     if (name === 'actor-blend') {
-      assert.ok(v[11] > .05 && v[11] < .95); assert.equal(v[10], 0); counts.actorBlend++;
+      assert.ok(v[11] > .05 && v[11] < .95);
+      assert.ok(Math.abs(v[21] - v[20]) * v[11] > .001, `active actor contrast row ${i}`);
+      assert.equal(v[10], 0); counts.actorBlend++;
     }
     if (name === 'camera-correction') {
-      assert.ok(v[13] * v[12] > .0025); assert.equal(v[10], 0); counts.cameraCorrection++;
+      assert.ok(v[13] * v[12] > .0025);
+      assert.ok(Math.abs(v[22] - v[20]) * v[13] * v[12] > .001, `active camera contrast row ${i}`);
+      assert.equal(v[10], 0); counts.cameraCorrection++;
     }
   });
   assert.ok(counts.admitted > 0 && counts.rejected > 0 && counts.actorBlend > 0 && counts.cameraCorrection > 0, 'nontrivial admission and retained controls required');
