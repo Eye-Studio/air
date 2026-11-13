@@ -44,6 +44,7 @@ import {createAerialRgbRhiCapture} from './helpers/aerial-rgb-rhi-capture.mjs';
 import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
 import {createAerialEligibilityCapture} from './helpers/aerial-eligibility-capture.mjs';
 import {analyzeAerialEligibility} from './helpers/aerial-eligibility-analysis.mjs';
+import {createAerialVolumeRhiQa} from './helpers/aerial-volume-rhi-qa.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -82,6 +83,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialPostCostHdr=process.env.AIR_ROCKET_AERIAL_POST_COST_HDR==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_ELIGIBILITY===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_ELIGIBILITY));
   const aerialEligibility=process.env.AIR_ROCKET_AERIAL_ELIGIBILITY==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_VOLUME===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_VOLUME));
+  const aerialVolume=process.env.AIR_ROCKET_AERIAL_VOLUME==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -222,6 +225,8 @@ async function run(dawn,destination,sourceRoot,origin){
       sourceMigration,primaryTail,primaryPaired,traceCounters,scratchPoison].some(Boolean),
     'Aerial RGB cost requires isolated near-ground twelve-state ABBAAB without comparison work');
   assert.ok(!aerialPostCostHdr||aerialRgbCost,'Post-cost HDR requires the isolated cost schedule');
+  assert.ok(!aerialVolume||aerialRgbCompare&&!aerialRgbCost&&!aerialEligibility,
+    'Volume first requires isolated HDR comparison; it is not cost-qualified');
   assert.ok(!aerialEligibility||!aerialRgbCost&&!aerialRgbCompare&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
     &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
@@ -231,6 +236,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const emitterHdr=emitterDemand?createOutputHdrCapture({save}):null;
+  const aerialVolumeQa=aerialVolume?createAerialVolumeRhiQa({
+    config:{tilePixels:16,depthSegments:32,farDistance:1e6,depthScale:1},maxBytes:64*1024**2}):null;
   let emitterReference=null;
   const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity,boundedCooperative,actorContext}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
@@ -347,6 +354,7 @@ async function run(dawn,destination,sourceRoot,origin){
           const v=q[k];return typeof v==='function'?v.bind(q):v;
         }});
         device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
+          if(aerialVolumeQa&&k==='createBindGroupLayout')return desc=>d.createBindGroupLayout(aerialVolumeQa.adaptBindGroupLayoutDescriptor(desc));
           if(eligibilityCapture&&k==='createTexture')return desc=>{counts.textures++;return eligibilityCapture.createTexture(desc);};
           if(eligibilityCapture&&k==='createBindGroup')return desc=>eligibilityCapture.createBindGroup(desc);
           if(eligibilityCapture&&k==='createCommandEncoder')return desc=>eligibilityCapture.createCommandEncoder(desc);
@@ -430,7 +438,10 @@ async function run(dawn,destination,sourceRoot,origin){
     const canvas=makeCanvas();
     const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,
-      ...(emitterDemand?{beforeRendererLoad(window){emitterReference=installLocalEmitterRhiReference(window);}}:{}),
+      ...(emitterDemand||aerialVolumeQa?{beforeRendererLoad(window){
+        if(emitterDemand)emitterReference=installLocalEmitterRhiReference(window);
+        if(aerialVolumeQa)aerialVolumeQa.install(window);
+      }}:{}),
       globals:{...api.globals,fetch:fileFetch,createImageBitmap,OffscreenCanvas:ResizeCanvas,
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
@@ -458,6 +469,16 @@ async function run(dawn,destination,sourceRoot,origin){
     if(specularLocalShadowQueries)assert.equal(typeof host.window.EngineSpecularShadowQueryBuilder?.createSpecularShadowQueryTransport,'function');
     host.window.EngineFramePerf={setGpuTimingCapability(value){stages.push({timing:value});},noteGpuSample(value){samples.push(value);}};
     await save('source-provenance.json',host.provenance);
+    if(aerialVolumeQa){
+      const sources=[];
+      for(const path of ['engine/render/aerial-volume-layout.mjs','shaders/webgpu/aerial-volume.mjs',
+        'rhi/webgpu-aerial-volume.mjs','tools/helpers/aerial-volume-rhi-qa.mjs']){
+        const bytes=await readFile(new URL('../'+path,import.meta.url));
+        sources.push({path,sha256:sha(bytes),bytes:bytes.length});
+        await save('volume-source-'+path.replaceAll('/','_'),bytes);
+      }
+      await save('aerial-volume-sources.json',{sources,scope:'Explicit root QA adapter over selected sourceRoot; not ordinary registration'});
+    }
     if(reuseQuadrature)await save('quadrature-builder.js',await readFile(join(root,'shaders/webgpu/ray-atmosphere-query-budget.js')));
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
@@ -508,6 +529,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(aerialRgbCost?{aerialRgbCost:true,aerialHdrEvidenceSha256:'42e96b9b7ebd923b0627b9dd8da88488234f1a002372564fd048a3cbdc9065f1'}:{}),
       ...(aerialPostCostHdr?{aerialPostCostHDR:true}:{}),
       ...(aerialEligibility?{aerialEligibility:true,diagnosticOnly:true}:{}),
+      ...(aerialVolumeQa?{aerialVolume:true,volumeConfig:aerialVolumeQa.receipt().config,diagnosticOnly:true}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
       ...(atmosphereSamples?{atmosphereQuerySamples:true}:{}),
@@ -1147,6 +1169,7 @@ async function run(dawn,destination,sourceRoot,origin){
       if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());
       if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}
       if(compilationEvents)await save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents});
+      if(aerialVolumeQa)await save('aerial-volume-runtime.json',aerialVolumeQa.receipt());
       aerialCapture?.restore();
       closing=true;
       try{
