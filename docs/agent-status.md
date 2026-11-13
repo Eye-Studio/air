@@ -122,7 +122,10 @@ Derived domain now bound to final prepared F32vertices in paired owner;
 owner requalified terminal1/734ms, same3raw outputs, raster gate still fails.
 10tests; sources/archives pinned. Not F64 geographic coverage/v4 equivalence/
 ordinary renderer or FPS acceptance. Geometry containment !=scalar completeness.
-All owned GPU commands terminal.
+Bounded tile-query cost geographic-query-cost-2026-11-13.md:16x4225coherent
+rays0.852msnearest/0.655msany median,65536nsquantum, overwrite benchmark.
+72rawpairs/389554B archive, terminal0/708ms; no atmosphere/FPS extrapolation.
+No unchanged rerun. All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

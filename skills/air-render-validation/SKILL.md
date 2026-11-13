@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Bounded geographic query cost: ../../docs/geographic-query-cost-2026-11-13.md.
+Actual16x4225ray interval median0.852msnearest/0.655msany for coherent hits;
+65536nsquantum, warmed overwrite benchmark,72raw timestamp pairs archived.
+No actual atmosphere/full-world/native/FPS extrapolation; no unchanged rerun.
+
 Actual lighter Rocket range capture:
 ../../docs/rocket-atmosphere-range-profile-2026-11-13.md.102steadyrecords,
 atmo71.798ms/Direct39.673ms instrumented means; sampler drops and only1/12
