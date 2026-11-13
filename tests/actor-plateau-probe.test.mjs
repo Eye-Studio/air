@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import { loadRocketEvidence } from './helpers/rocket-evidence-cas.mjs';
@@ -79,6 +81,15 @@ function synthetic() {
     .forEach((v, k) => bytes.writeFloatLE(v, i * 96 + k * 4)));
   return { fixture, bytes };
 }
+
+test('Naga validates the actual six-vector QA output module', t => {
+  const validator = process.env.AIR_WGSL_VALIDATOR ?? fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe', import.meta.url));
+  if (!existsSync(validator)) { t.skip('WGSL validator unavailable'); return; }
+  const input = actorPlateauShader(canonical.toString(), selector, 12305);
+  const result = spawnSync(validator, [], { input, encoding: 'utf8', timeout: 30000, windowsHide: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
 
 test('checker accepts nontrivial contract observations, not all-zero or all-rejected data', () => {
   const { fixture, bytes } = synthetic();

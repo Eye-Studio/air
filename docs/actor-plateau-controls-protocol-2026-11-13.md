@@ -12,7 +12,10 @@ and camera heights plus a write marker. Named actor-blend/camera-correction
 controls require weighted height contrast >0.001, not merely nonzero weights.
 This closes a source-reviewed false-positive path where equal heights could
 pass the old checker. Existing archive remains historical, not current GPU
-acceptance. Five updated CPU fixture/runner tests pass; no new GPU execution.
+acceptance. Six updated fixture/runner tests pass, including Naga validation
+of the actual six-vector QA module. No new GPU execution occurred. Independent
+follow-up review confirmed shader/runner/checker stride agreement. Preparation
+and execution receipts now explicitly include outputStrideBytes=96.
 
 `tools/actor-plateau-gpu.mjs` requires the complete previously retained query
 capture, independently pinned by exact lengths and SHA256 for source, field,
