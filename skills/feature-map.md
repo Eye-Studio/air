@@ -7,7 +7,7 @@ and shared-depth owner routing. Static default GPU bytes preserved, actual
 planet GPU/whole-Rocket material boundary fix retained in versioned archives.
 Coverage, ordinary FPS and default rollout remain open. Disposal refused-fence
 retention/retry now has seven host tests: docs/rhi-fence-retirement-2026-11-13.md;
-actual device-loss and upload-error retirement remain open.
+12upload-error retirement controls now pass too; actual device loss remains open.
 
 OFF actor plateau trace bound: `shaders/webgpu/actor-plateau-trace.mjs` preserves
 field and marcher, admits only both-active broad supports plus whole opaque

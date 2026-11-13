@@ -14,6 +14,12 @@ ordering and previous refit/monitor/admission/optical/view failure paths.
 
 This is deterministic host fault injection, not actual GPU device-loss recovery.
 A permanently rejected fence needs an independently confirmed device-loss policy;
-this change deliberately does not assume loss or force destruction. Upload-error
-texture retirement has a separate older swallowed-fence path and remains open.
+this change deliberately does not assume loss or force destruction.
+
+Follow-up: rigid texture upload failures now also retain the texture in the
+RHI-owned set when its retirement fence rejects, and aggregate both the original
+upload error and fence error. Successful fences still destroy/remove the texture.
+tests/rigid-upload-retirement.test.mjs covers late/static/planet uploads, mip and
+mesh-upload failures, both fence outcomes, bitmap closure and drained upload jobs.
+All12upload controls plus7disposal controls pass. Real device loss remains open.
 No shader/image/FPS or production deployment claim follows this host-only fix.

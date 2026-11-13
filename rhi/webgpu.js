@@ -1760,7 +1760,17 @@ async function createWebGPURHI(canvas, {
           const handle=created.upload(mesh,entry.texture.createView(),sampler);
           if(primaryMaterial)primaryMeshOwners.set(handle,created);
           return handle;
-        }catch(error){if(entry){await device.queue.onSubmittedWorkDone().catch(()=>{});entry.texture.destroy();rigidTextures.delete(entry.texture);}throw error;}
+        }catch(error){
+          if(entry){
+            try{await device.queue.onSubmittedWorkDone();}
+            catch(retirementError){
+              // Keep the texture in the RHI-owned set for safe scene retirement.
+              throw new AggregateError([error,retirementError],'Rigid upload failed before texture retirement');
+            }
+            entry.texture.destroy();rigidTextures.delete(entry.texture);
+          }
+          throw error;
+        }
         finally{bitmap?.close();}
         })();
         rigidUploads.add(job);job.then(()=>rigidUploads.delete(job),()=>rigidUploads.delete(job));

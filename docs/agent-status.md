@@ -12,6 +12,12 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Upload failure fence handling fixed too: tests/rigid-upload-retirement.test.mjs
+12late/static/planet x mip/upload x fence outcomes pass; failed fence retains
+texture in RHI set and preserves BOTH errors, successful fence destroys once.
+19combined lifecycle tests pass. Coverage specialist Popper now implementing
+tools/terrain-primary-coverage-gpu.mjs; no GPU started for that tool yet.
+
 RHI disposal fence fix: rhi-fence-retirement-2026-11-13.md. Failed queue fence
 now propagates before buffers/targets/lease retire; explicit retry succeeds.
 Seven host lifecycle tests pass with both primary owners. Real device loss and
