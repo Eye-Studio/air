@@ -5,12 +5,25 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Volume cost REJECTED: ../../docs/aerial-volume-cost-result-2026-11-13.md.
+Owner7296terminal0/478.409s,12newHDR/displayPASS, comparable states; viewhorizon
+GPU+55%, other pairedfence tails/mixedgainFAIL. Sun0ground336->42ms is NOTallstate
+acceptance. Producer viewhorizon7.14ms vsoriginalatmos1.64; do notsum medians or
+infer actual reuse fraction. Next exact endpoint-demand footprint proof, not
+shape/threshold tuning; no unchanged retry/default admission.
+
+Camera-volume HDR gate PASS: ../../docs/aerial-volume-rhi-result-2026-11-13.md.
+Owner23712terminal0/343.758s,12rawHDRpairs/12realpasspairs/12encodes, exactsource/
+frame/assets/packet authentication. No per-pixel reuse-rate or FPS inference.
+Comparison frames are NOT cost evidence; paired cost separately predeclared in
+../../docs/aerial-volume-cost-protocol-2026-11-13.md. No ordinary activation.
+
 Horizontal2x1 REJECTED: ../../docs/aerial-horizontal-result-2026-11-13.md.
 1592bcb17 coherentlayout/dispatch,13tests+16RGBNagaPASS,12newHDR/displayPASS;
 Sun0horizon204->159ms but originaltail/mixedgain gatesFAIL. No shape/coverage
 retry/promotion. Older whole-binding texture transport alsofailed; read that
 record before proposing storage-format sweeps. Frustum-volume architecture is
-only a next boundary, not implemented or performance/fidelity accepted.
+now has an OFF implementation and narrow HDR gate above, not performance accepted.
 
 Actualeligibility: ../../docs/aerial-eligibility-result-2026-11-13.md.
 Pre-resolve5rawsnapshots/hashverified; horizon8060valid/12087depthfail, allfail1%

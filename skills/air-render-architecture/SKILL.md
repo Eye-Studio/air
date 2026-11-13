@@ -14,7 +14,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 OFF camera-volume prerequisite: ../../docs/aerial-volume-contract-2026-11-13.md.
 Source/3Downer OFF;15tests/16Naga +actual2RTXpipelines/32syntheticlookupPASS.
 Metric depth weights, pairedRGB, sampledSunmask mismatch fallback (NOT bound).
-No realproducer/fullscene/image/cost qualification. Dawn caught orphaned entry
+Full-RHI follow-up ../../docs/aerial-volume-rhi-result-2026-11-13.md:12HDRpairs/
+12realvolumeencodes PASS. Cost followup ../../docs/aerial-volume-cost-result-2026-11-13.md:
+12newHDR/displayPASS, wholecost REJECTED/viewhorizon+55%; no ordinary admission.
+Next exact current-frame finite-primary demand must include complete corner/
+upperdepth footprints; no leader-only sky culling or threshold sweep.
+Dawn caught orphaned entry
 attributes Naga accepted; replace authenticated attributes with function.
 Endpoint-relative canonical quadrature is not a cumulative cache. Specify terrain
 shadow-boundary and surface-endpoint reconstruction before interpolation; retain

@@ -8,12 +8,21 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Volume cost REJECTED: aerial-volume-cost-result-2026-11-13.md. Owner7296terminal0/
+478.409s,12newHDR/displayPASS; comparable states but whole/mixed costFAIL.
+Sun0ground336->42ms, viewhorizon11->17ms. Producer7.14ms vsoriginalatmos1.64ms
+in viewhorizon; no summedpassmedians/reuse-rate inference. AllGPUterminal.
+Next: exact finite-primary endpoint demand/complete spatial+depth footprint,
+NOT shape/depth/coverage tuning or unchanged retry. Not implemented yet.
+Prior HDRowner23712terminal0/343.758s,12PASS: aerial-volume-rhi-result-2026-11-13.md.
+
 Horizontal1592bcb17 REJECTED: aerial-horizontal-result-2026-11-13.md.
 Owner17732terminal0/504.237s,12HDR/displayPASS. Sun0horizon204->159ms, but whole
 cost/mixedgain gatesFAIL. No liveGPU/no unchangedretry/shape orcoverage tuning.
 Next distinct boundary: RGBcamera-frustum volume OFFsource/owner:
 aerial-volume-contract-2026-11-13.md.15tests/16NagaPASS; actualRTX2pipelines
-compile13.38/15.47s,32syntheticlookupcontrolsPASS. No fullscene/image/cost gate.
+compile13.38/15.47s,32syntheticlookupcontrolsPASS. FullRHI followup above supersedes
+old openimage/cost status; cost rejected, no promotion.
 Attribute/constantNaN failures retained; allGPUterminal. Prior whole
 texture transport alsoREJECTED (relief-texture-2026-11-06.md); no blindretry.
 Cursorair_docs aerial-volume-manual-review-20261113-43d73e3a COMPLETED70.049s,
@@ -31,38 +40,24 @@ timed_out191.731s/oneallowedfile/no violations; reviewed/corrected, no paidretry
 CI/linkvalidation/buildPASS, /docs HTML/CSS/manifest exactHTTPSverified with
 selectedtools/verify-public-docs.mjs. Rootdist untouched; no repeatdelivery.
 
-NEW OFF plane-support08f61c88c: aerial-plane-support-2026-11-13.md.
-Raw2m neighbor-depth gate replaced by tangentplane residual2m+relative1% guard;
-normal/ring/fallback unchanged. Independent generated-emulator9PASS, actualRGB
-Naga16modulesPASS. Combinedowner29372terminal0/491.211s,12newHDR/displayPASS,
-costREJECTED204->188ms: aerial-plane-cost-result-2026-11-13.md. No rerun/release.
-No ownedGPUjob. Primarysky is
-Direct-owned, NOT aerialresolve; prior sky-only cost speculation is withdrawn.
+Plane08f61c88c REJECTED: aerial-plane-cost-result-2026-11-13.md,12HDR/displayPASS
+but costFAIL. No rerun/release. Primarysky is Direct-owned, NOT aerialresolve;
+prior sky-only cost speculation is withdrawn.
 
 RGB fullRHI HDR gate PASS12states: docs/aerial-rgb-rhi-result-2026-11-12.md.
 Candidateee11b9aa0=publice1cf+ONLY2RGBfiles, child10584terminal0/344.927s.
-Rawreplay0fail, archive42e96b9b.../19236537B/275files,8testsPASS. PRE-late-rigid
-only, no eligiblecoverage/cost/finalimage/defaultadmission. No repeat HDR run.
-Cost run TERMINAL0/509.425s, REJECTED: aerial-rgb-cost-result-2026-11-13.md.
-12displayPASS, groundSun0GPU354.75->104.27ms but horizon217ms stillcanonical;
-drift/tailsFAIL, no rerun/release. Authorized Rocket exited to menu; othertabs
-untouched. Ordinaryoldlocald70 movedv3/reflectioncompiling~58FPS ->reflectionready
-~48 ->v4camera-pointready~27.5.3CPUexports retained/GPUprofilingOFF, notcausalA/B:
-docs/rocket-ordinary-transition-2026-11-12.md. Quality/camera/flight unchanged.
+Rawreplay0fail, archive42e96b9b.../19236537B/275files. PRE-late-rigid only.
+Cost REJECTED: aerial-rgb-cost-result-2026-11-13.md; no rerun/release.
+Authorized Rocket exited to menu; other tabs untouched. Sparse oldlocal HUD
+observations are NOT causal A/B: docs/rocket-ordinary-transition-2026-11-12.md.
 
 RGB aerial ABI repaired in research: docs/aerial-rgb-field-2026-11-12.md.
-PairedtexelsS/T, stablechannelrescale, finiteguard/ONEcanonicalfallback;69tests
-67PASS/2optional skips +7actualNagaPASS. RTXcurrentproducer/resolvecompile14.5/
-14.7s,30storagecasesPASS/0errors,max2.7e-7. Archive64eaff71.../111583B.
-Originalread-nameprobeFAIL retained; allownedGPUjobs terminal. HDR result above
-supersedes old open-dispatch status; cost/defaultrelease stillOPEN, rootdistunchanged.
+PairedtexelsS/T, finiteguard/ONEcanonicalfallback;69tests/7Naga/30RTXstoragecases.
+No cost/default admission. Original failure retained; rootdist unchanged.
 
 Post reusemaine1cf050ed/deploy43215017634SUCCESS/exactpublicverified:
 docs/post-session-cache-2026-11-12.md. 46selectedtests/ESM/RTXreuse, notFPS.
 No repeatdelivery. Mobile355e dependencies: mobile-promotion-dependencies-2026-11-12.md.
-
-Overflow fix delivery CLOSED715e99b0b/43213006244SUCCESS/exactpublicverified:
-docs/pipeline-overflow-sharing-2026-11-12.md. Superseded by post release above.
 
 FiniteanglesREJECTED/OFF: finite-angles-rhi-result-2026-11-12.md; ground+31.25%,
 Sun0horizon+6.25%,5costFAIL. Attribution: finite-angle-pass-attribution-2026-11-12.md.
@@ -70,8 +65,7 @@ No unchangedretry/deploy; hardwarecauseunknown, sparse!=zero, never sum medians.
 
 ## Numeric Foundations (Inactive)
 
-Historical numeric details remain in the named2026-11-12 reference-motion,
-parent-longitude-policy/scalar-GPU and lod-transversality docs. All remainOFF;
+Reference-motion/parent-longitude/lod-transversality docs2026-11-12 remainOFF;
 sample bounds are not continuous first-root/visibility/FPS certification.
 
 Recovered LODb7bc5d827 is NOTmain: docs/terrain-lod-recovery-2026-11-12.md.
@@ -86,9 +80,6 @@ branch codex/shared-cache-consumers-release. Maine1cf050ed/deploy43215017634
 SUCCESS; exactpublicrevision/6bundles/4UIassets verified.46tests/ESMpass.
 docs/post-session-cache-2026-11-12.md. Previousa4ca3dffe catalog delivery:
 docs/prepared-imagery-catalog-2026-11-12.md. NOT reported3FPSfix.
-Prior closed deliveries:2b35068fa/43188145748 exposureage;
-8c32928ef/43186865024 exposurediagnostics;d66916ed8/43181344789 IOcadence;
-16539b125/43180195458 sharedpipelineconsumer cancellation.
 No repeatdeploy/poll/Telegramtests. Rootdist/local4173 unchanged, do not overwrite.
 
 ## Closed Experiments And Safety
@@ -102,13 +93,12 @@ Emitter/cooperative/exactsky/header/parent/frame candidates remainOFF; no repeat
 
 Reported ordinarybrowser Rocket3FPS and NVIDIAstartup remainOPEN. Offscreenpad
 6.55ms is not userstate/streaming/RAF evidence. Space stars need autoISO/image
-acceptance, no arbitrary boost. Authorized Rocket launch above supersedes MENU
-observation; no DEBUGport, reobserve every UI action. Other tabs untouched.
+acceptance, no arbitrary boost. Last authorized Rocket action exited to MENU;
+no DEBUGport, reobserve every UI action. Other tabs untouched.
 
 Quartercandidate9516f7a29 REJECTED: aerial-mixed-quarter-result-2026-11-13.md.
-Owner22916terminal0/482.202s,12displayPASS,allhorizonactive. Sun0horizon204->185ms;
-producer40ms/resolve103ms, fallbackclass costunproven. Othermixed gains<5%,tailsFAIL.
-No thresholdfishing/unchangedretry/release. No liveGPUowner; reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
+12displayPASS but mixedgain/tailsFAIL; no thresholdfishing/unchangedretry/release.
+No liveGPUowner; reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3.
 Cursor breaker CLOSED after paid empty timeouts; no automatic paid retry without
 recovery. Inspect air-agents list before workers. Preserve mobile355e83811 in
 research ancestry; not selectedmain. No unrelated tab input, Defender/TDR/

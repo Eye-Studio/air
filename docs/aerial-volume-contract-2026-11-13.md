@@ -92,6 +92,12 @@ when source/evidence warrants it: `node tools/aerial-volume-gpu.mjs <dawn/index.
 HDR/final-image quality, whole-frame performance, browser/native/Metal remain
 OPEN; no deployment or FPS improvement claim.
 
+Follow-up full-RHI HDR gate now PASS: aerial-volume-rhi-result-2026-11-13.md.
+12raw pairs/12real volume encodes, source/input/packet authentication and
+independent replay. Supersedes the above open full-scene-dispatch/HDR status
+only. Final display, reuse-rate attribution, whole-frame cost and ordinary
+browser/native/mobile/Metal acceptance remain OPEN; source remains OFF.
+
 Cursor documentation job aerial-volume-manual-review-20261113-43d73e3a completed
 in70.049s/exit0, one allowed manual file/no violations. Its scoped source review
 and6manual tests passed. Coordinator reviewed the diff, retained its explicit

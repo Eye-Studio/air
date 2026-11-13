@@ -1447,6 +1447,8 @@ Aerial camera-volume prerequisite (OFF): `engine/render/aerial-volume-layout.mjs
 `tests/aerial-volume-layout.test.mjs`, `docs/aerial-volume-contract-2026-11-13.md`.
 Explicit edge/depth nodes, paired spectral texels, f32-normal/resource guards.
 OFF source `shaders/webgpu/aerial-volume.mjs`, owner `rhi/webgpu-aerial-volume.mjs`;
-15tests/16Naga,2RTXpipelines/32syntheticlookup controlsPASS. No active import,
-realproducer/fullscene/HDR/cost/FPS acceptance. See same contract for raw evidence.
+15tests/16Naga,2RTXpipelines/32syntheticlookup controlsPASS. FullRHI followup:
+`docs/aerial-volume-rhi-result-2026-11-13.md`,12HDRPASS. Cost/display:
+`docs/aerial-volume-cost-result-2026-11-13.md`,12newHDR/displayPASS but costREJECTED,
+viewhorizon+55%. No ordinary import/admission/FPS; exact endpoint demand next.
 
