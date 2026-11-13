@@ -1536,6 +1536,12 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+CPU adaptive solar upper-grid: engine/world/adaptive-solar-relief-boxes.mjs,
+tools/solar-upper-grid-tightness.mjs, docs/solar-upper-grid-tightness-2026-11-13.md.
+Direct solar projection/authenticated axes+origin; full geographic leaves retained.
+Actual150query/3variant replay: adaptive25/25clear400m, uniform0/25; CPUcosthigh.
+No GPU/complete-source proof, no renderer wiring or FPS claim.
+
 Geographic reference upper-box producer: engine/world/geographic-shell-box.mjs,
 engine/world/relief-geographic-boxes.mjs; docs/relief-geographic-boxes-2026-11-13.md.
 Immutable actualv4 CPU replay64boxes, reference max422.723m; tests include fine

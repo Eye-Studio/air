@@ -28,6 +28,12 @@ CPUprep89.8ms/query3.02ms singleobservation, NOTperframe/GPUcost.10unitchecks+
 actualfieldreplay; review no concrete neighbor/compositionbug. Still reference
 arithmetic only, no terrainpatch/object/fallback/raycoverage/GPUcertificate.
 docs/relief-geographic-boxes-2026-11-13.md; next outwardproof/projectiontightness.
+Tightness nowtested: docs/solar-upper-grid-tightness-2026-11-13.md. Uniform4096
+boxes uselessnear400/450m(0/25); adaptiveBFS retainsentireroot and gives25/25
+at400/450,0/25at350/375. Prescribedreceivers NOTactualGBuffer. CPU80msboxes+
+61msgrid tooheavyperframe. Exactprojectionaxes+origincontract fixedreviewbug.
+NoGPU/sourcecertificate; next roundedcoverageproof +cachedproducer strategy,
+not an unchanged uniform-grid GPUport. Actual150query/3variant replay retained.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

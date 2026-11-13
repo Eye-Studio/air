@@ -3,9 +3,10 @@ import {geographicShellBox} from './geographic-shell-box.mjs';
 
 /** Immutable CPU reference-field producer. Full point ranges deliberately
  * over-cover unknown support/weight correlations; no GPU certificate. */
-export function createReliefGeographicBoxProducer(packet,{bodyRadius,bodyCenter=[0,0,0],renderOrigin=[0,0,0]}={}){
+export function createReliefGeographicBoxProducer(packet,{bodyRadius,bodyCenter=[0,0,0],renderOrigin=[0,0,0],projectionAxes}={}){
   // Validate geometry before allocating source hierarchies.
-  geographicShellBox({latitude:[0,0],longitude:[0,0],height:[0,0],bodyRadius,bodyCenter,renderOrigin});
+  geographicShellBox({latitude:[0,0],longitude:[0,0],height:[0,0],bodyRadius,bodyCenter,renderOrigin,projectionAxes});
+  const axes=projectionAxes?.map(axis=>axis.slice());
   const envelopes=buildPlanetHeightEnvelopes(packet),center=bodyCenter.slice(),origin=renderOrigin.slice();
   const fineTile=envelopes.components.fine?[packet[11],packet[12]]:null;
   for(const frame of Object.values(envelopes.frames))if(frame[3]!==bodyRadius)throw RangeError('Point/body radius mismatch');
@@ -41,7 +42,7 @@ export function createReliefGeographicBoxProducer(packet,{bodyRadius,bodyCenter=
           cameraRect:envelopes.components.camera?whole('camera'):undefined});
         nodesVisited+=result.nodesVisited;
         const height=[result.min,result.max];
-        boxes.push(Object.freeze({...geographicShellBox({latitude:lat,longitude:lon,height,bodyRadius,bodyCenter:center,renderOrigin:origin}),
+        boxes.push(Object.freeze({...geographicShellBox({latitude:lat,longitude:lon,height,bodyRadius,bodyCenter:center,renderOrigin:origin,projectionAxes:axes}),
           latitude:Object.freeze(lat),longitude:Object.freeze(lon),height:Object.freeze(height)}));
       }
       return Object.freeze({boxes:Object.freeze(boxes),nodesVisited,sourceCoverageCertified:false,gpuCertified:false,

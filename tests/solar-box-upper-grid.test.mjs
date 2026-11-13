@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildSolarBoxUpperGrid as build} from '../engine/world/solar-box-upper-grid.mjs';
+import {buildSolarBoxUpperGrid as build,solarProjectionAxes} from '../engine/world/solar-box-upper-grid.mjs';
 const options=()=>({boxes:[{min:[-1,-1,-1],max:[1,1,1]}],sunDirection:[0,0,1],width:16,height:16,cellSize:1,minX:-8,minY:-8});
 test('upper grid only certifies clearance above supplied occluders',()=>{
   const g=build(options());assert.equal(g.query([0,0,2]).status,'clear-for-supplied-boxes');
@@ -37,4 +37,21 @@ test('rotated rays through translated supplied boxes never certify clear',()=>{
     assert.notEqual(g.query(origin.map((x,k)=>x-sun[k]*10)).status,'clear-for-supplied-boxes');
     assert.equal(g.query(origin.map((x,k)=>x+sun[k]*10)).status,'clear-for-supplied-boxes');
   }
+});
+
+test('projected boxes require exact matching solar axes',()=>{
+  const o=options(),projectionAxes=solarProjectionAxes(o.sunDirection);
+  const box={min:[-1,-1,-1],max:[1,1,1],projectionAxes,projectionOrigin:[0,0,0]};
+  const g=build({...o,boxes:[box]});assert.equal(g.query([0,0,2]).status,'clear-for-supplied-boxes');
+  assert.notEqual(g.query([0,0,-2]).status,'clear-for-supplied-boxes');
+  assert.throws(()=>build({...o,boxes:[{...box,projectionAxes:solarProjectionAxes([1,0,0])}]}));
+  assert.throws(()=>build({...o,boxes:[{...box,projectionOrigin:[0,0,100]}],origin:[0,0,100]}),/coordinate origin/);
+  const translated={...box,min:[-1,-1,99],max:[1,1,101],projectionOrigin:[0,0,100]};
+  const translatedGrid=build({...o,boxes:[translated],coordinateOrigin:[0,0,100],origin:[0,0,100]});
+  assert.equal(translatedGrid.query([0,0,50]).status,'unknown');
+  const diagonal=[1,1,0],diagonalAxes=solarProjectionAxes(diagonal),depth=diagonalAxes[2][0]*800000+diagonalAxes[2][1]*800000;
+  const shifted=build({...o,sunDirection:diagonal,origin:[800000,800000,0],boxes:[{
+    min:[-1,-1,depth-1],max:[1,1,depth+1],projectionAxes:diagonalAxes,projectionOrigin:[0,0,0]}]});
+  assert.equal(shifted.query([800000,800000,0]).status,'unknown');
+  assert.equal(shifted.query([800000+diagonalAxes[2][0]*10,800000+diagonalAxes[2][1]*10,0]).status,'clear-for-supplied-boxes');
 });

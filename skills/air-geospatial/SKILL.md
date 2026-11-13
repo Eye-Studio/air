@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
+Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.
+Projected boxes MUST tag origin as well as axes; gridcoordinateOrigin matches
+engineframe, grid.origin is separate localshift. No roundedGPU coverage yet.
+Uniform4096boxes had0/25nearclear; adaptive25/25at400m butCPU~141msnotperframe.
+
 Geographic reference upper boxes: ../../docs/relief-geographic-boxes-2026-11-13.md.
 Spherical cell/trig extrema + immutable supported packet height envelopes;
 actualv4 64cells max422.723m vs6258.655m global. Not roundedGPU/completeworld
