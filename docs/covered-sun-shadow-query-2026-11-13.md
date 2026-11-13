@@ -1,5 +1,13 @@
 # Covered Sun Shadow Query
 
+Host packet adapter: `engine/render/atmosphere-shadow-map-receiver.mjs` reuses
+the144B static receiver packing only for a frozen host-declared complete Sun-ray
+caster domain with matching opaque geometry/Sun generation identities. Missing,
+incomplete or stale coverage yields disabled identity packet without reading
+transforms. The producer still owns the actual completeness proof; frozen tokens
+do not establish it. Two CPU tests cover stale/missing/malformed admission,
+private snapshots and F64 anchor subtraction at1e12. No ordinary registration.
+
 Optional atmospheric consumer now exists in
 `shaders/webgpu/atmosphere-shadow-map.mjs`: withAtmosphereShadowMap clones only
 the finite primary segment integrator and redirects its resolved-surface call.

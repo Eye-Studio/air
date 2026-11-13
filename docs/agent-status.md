@@ -22,6 +22,12 @@ Optional atmosphere-shadow-map.mjs now clones finite primary segment only,
 retains sky/extinction, scales scatter by PCF and falls back on unknown/invalid
 transform. Group2/144B+depth contract; two tests incl actual assembled Naga pass.
 No consumer GPU/resource integration or runtime speed evidence yet.
+Host packet adapter atmosphere-shadow-map-receiver.mjs gates shared144B packet
+on frozen complete-caster declaration and exact Sun/geometry generation tokens;
+stale/missing returns disabled, twoCPUtests pass. Producer still proves coverage.
+LIVE Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 implements bounded CPU numerical
+fixture in tools/helpers/atmosphere-shadow-map-fixture.mjs and matching test;
+noGPU/compiler. Coordinator owns actual GPU run after reviewing API. Reuse job.
 
 New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
 four-view coverage and unchanged2mm gate, max below0.125mm. Six focused tests
