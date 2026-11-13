@@ -8,6 +8,7 @@ import {setImmediate as tick} from 'node:timers/promises';
 import {PNG} from 'pngjs';
 import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
+import {installFullBodyAerialCostPolicy} from './helpers/aerial-full-body-cost-policy.mjs';
 import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
 import {profilePassLabels} from './helpers/profile-pass-labels.mjs';
 import {requireAtmosphereBudgetModule} from './helpers/atmosphere-budget-admission.mjs';
@@ -172,6 +173,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialVolumeDemand=process.env.AIR_ROCKET_AERIAL_VOLUME_DEMAND==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_REUSE_DIAGNOSTIC===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_REUSE_DIAGNOSTIC));
   const aerialReuseDiagnostic=process.env.AIR_ROCKET_AERIAL_REUSE_DIAGNOSTIC==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_FULL_BODY===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_FULL_BODY));
+  const aerialFullBody=process.env.AIR_ROCKET_AERIAL_FULL_BODY==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -324,6 +327,8 @@ async function run(dawn,destination,sourceRoot,origin){
     'Volume requires isolated HDR comparison or paired cost with fresh post-cost HDR');
   assert.ok(!aerialVolumeDemand||aerialVolume&&(aerialRgbCompare||aerialRgbCost&&aerialPostCostHdr||aerialReuseDiagnostic),
     'Demand volume requires isolated comparison or paired cost with fresh HDR');
+  assert.ok(!aerialFullBody||aerialVolumeDemand&&aerialRgbCost&&aerialPostCostHdr&&!aerialReuseDiagnostic,
+    'Full-body cost policy requires demand paired cost and fresh HDR, not a diagnostic-only run');
   assert.ok(!aerialReuseDiagnostic||aerialVolumeDemand&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
     &&![aerialRgbCost,aerialRgbCompare,aerialPostCostHdr,aerialEligibility,atmosphereBudget,emitterDemand,pointPairElision,
       cameraSolar,skyZero,atmosphereCounters,paired,headlamp,localShadowQueries,specularLocalShadowQueries,
@@ -594,6 +599,11 @@ async function run(dawn,destination,sourceRoot,origin){
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
+    const fullBodyCostPolicy=aerialFullBody?installFullBodyAerialCostPolicy(host.window):null;
+    if(fullBodyCostPolicy){
+      await save('aerial-full-body-policy.json',fullBodyCostPolicy.receipt());
+      await save('source-tools__helpers__aerial-full-body-cost-policy.mjs',await readFile(new URL('./helpers/aerial-full-body-cost-policy.mjs',import.meta.url)));
+    }
     budgetQa?.install(host);
     requireAtmosphereBudgetModule(host.window,atmosphereBudget||profileCapture);
     solarQa?.install(host);
@@ -1199,6 +1209,7 @@ async function run(dawn,destination,sourceRoot,origin){
             },
           });
           await save('aerial-rgb-cost.json',{...result,states,errors,diagnostics,
+            ...(fullBodyCostPolicy?{fullBodyCostPolicy:fullBodyCostPolicy.receipt()}:{}),
             scope:'Whole-RHI frozen-frame ABBAAB; not browser RAF, cold startup or streaming performance'});
           // Readbacks happen after every timed cohort, never only in the first A/B roles.
           for(const [index,enabled]of [false,true].entries()){

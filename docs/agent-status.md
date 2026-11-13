@@ -15,7 +15,7 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 All owned GPU/Git/worker handles TERMINAL. Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branchc210e9278; rejected CPU interval experiment follows it.
+Last pushed branch98a4494d6; full-body cost-policy QA preparation follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -80,6 +80,10 @@ need uncertainty/fallback policy and complete-source coverage before activation.
 CPU conservativeinterval prototype is tools-only:6tests, regional4/128known,
 124fallback,328msbuild. Too little admission/costly, NOT performance solution.
 See covered-sun-shadow-query doc; no default or GPU implementation. Do not promote.
+Next performance candidate: QA AIR_ROCKET_AERIAL_FULL_BODY requires actual
+demand-volume cost+freshHDR, retains canonical except bodyCoverage===1.2hosttests
+and syntax pass; NOT GPUexecuted. docs/aerial-full-body-cost-policy-2026-11-13.md.
+Old all-state volume rejection is unchanged; authenticate per-state dispatch.
 
 ## Earlier Shared Terrain Work
 
