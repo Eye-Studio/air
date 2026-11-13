@@ -11,6 +11,14 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+OFF exact-demand scheduling: ../../docs/aerial-volume-demand-protocol-2026-11-13.md.
+New builder/owner/QAadapter add small currentGbufHit0->r32uint bounds pass,
+then volume producer/unchanged resolve. Budgetbothtextures, no9thSSBO; clearS
+validity before culling. Unsupported numeric profiles retain FULLwork. 24Naga,
+7actualGPUcorner-oracle controls; fullRHI cost REJECTED despite12HDR/displayPASS:
+../../docs/aerial-volume-demand-result-2026-11-13.md. Need real reuse/fallback
+reason/node counts, not more cutoff/shape tuning. No ordinary registration.
+
 OFF camera-volume prerequisite: ../../docs/aerial-volume-contract-2026-11-13.md.
 Source/3Downer OFF;15tests/16Naga +actual2RTXpipelines/32syntheticlookupPASS.
 Metric depth weights, pairedRGB, sampledSunmask mismatch fallback (NOT bound).

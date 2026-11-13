@@ -1454,4 +1454,8 @@ viewhorizon+55%. No ordinary import/admission/FPS; exact endpoint demand next.
 Demand reference: `tools/helpers/aerial-volume-demand-reference.mjs`,4CPUtests
 cover complete spatial corners/upperdepth bracket, including qualification-size
 views. F64host only; no GPU/F32 bound/culling or speed qualification.
+OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
+`rhi/webgpu-aerial-volume-demand.mjs`, `tools/helpers/aerial-volume-demand-rhi-qa.mjs`.
+24Naga/7actualGPUoracle controls PASS;12fullRHI HDR/displayPASS but costREJECTED.
+`docs/aerial-volume-demand-result-2026-11-13.md` pins source/artifacts/nextdiagnostic.
 

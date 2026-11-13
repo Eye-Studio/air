@@ -28,16 +28,26 @@ Optimization admits32depth segments, far1000000m, scale1m, tile<=32 and view axe
 Current trial remains16pixel tiles,32segments,1000000m,1m,64MiB.
 
 For spatial support let E=viewSize-1<=65535, K=gridSize-1<=E, p an exact pixel
-integer. Resolve computes f32((p/E)*K). Normal division accuracy<=2.5ULP and
-correctly rounded multiplication give relative error <4*2^-23; mapping back to
-pixels gives absolute error <4*2^-23*65535<.032pixel. Zero/singleton axes are
+integer. Resolve computes f32((p/E)*K). Set u=2^-23 and conservatively allow
+ULP(q)<=2u*abs(q), including binade boundaries. Division error<=2.5ULP is then
+bounded by5u relative; adjacent-F32 multiplication rounding is bounded by2u.
+Their combined error is <=(1+5u)*(1+2u)-1<8u. Mapping back to pixels gives
+absolute error <8u*65535<.063pixel. Zero/singleton axes are
 explicitly exact. Integer support products <=65535^2 fit u32. Outward-rounded
 integer endpoints expanded by2pixels therefore cover every possibly touched
 spatial corner. This bound does not rely on a sampled viewport sweep.
 
 Depth expression is extracted verbatim from resolve. In the admitted profile,
-normal log/divide/multiply error is far below1slice (conservative bound2^-10 per
-evaluation); tiny/subnormal distances remain in the first bracket. One EXTRA
+normal log/divide/multiply error is far below1slice. For the log branch, the
+division-by-scale and addition perturb the positive log argument by<=8u relative;
+its log changes by<9u absolute. Builtin log contributes at most4u absolute near1,
+or6u*14 absolute over the admitted log range. Scaling by32/logRange (<2.5), plus
+the final division/multiplication roundings (<8u*33), gives <500u<2^-10 slice
+error per evaluation. The small-x five-term polynomial has truncation<=x^6/6,
+no near-zero subtraction, and a generous64u relative arithmetic allowance; its
+normalized error is smaller. Tiny/subnormal distances remain in the first bracket.
+These deliberately loose bounds cover independent evaluations, not bit equality.
+One EXTRA
 slice beyond the upper bracket covers independent allowed f32 evaluation errors
 between passes. This safety over-cover is not depth cutoff/quality tuning.
 Other depth profiles bypass culling. Accuracy source: W3C WGSL2026-11-06,

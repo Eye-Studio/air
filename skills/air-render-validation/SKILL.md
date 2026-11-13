@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Demand volume REJECTED: ../../docs/aerial-volume-demand-result-2026-11-13.md.
+Owner13040terminal0/477.356s;12newHDR/displayPASS, comparable states but mixedgain/
+tailFAIL. Viewhorizon~11ms now neutral, not>=5%gain. GroundSun0~34ms is NOTwhole
+goal/FPS acceptance. Next real lookup reason/demand-node receipts outside cost,
+plus inactive-state fence attribution; no blindarchitecture/parameter retries.
+
 Volume cost REJECTED: ../../docs/aerial-volume-cost-result-2026-11-13.md.
 Owner7296terminal0/478.409s,12newHDR/displayPASS, comparable states; viewhorizon
 GPU+55%, other pairedfence tails/mixedgainFAIL. Sun0ground336->42ms is NOTallstate

@@ -8,13 +8,19 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+Demand volume REJECTED: aerial-volume-demand-result-2026-11-13.md.
+Owner13040terminal0/477.356s,12newHDR/displayPASS, allstates comparable.
+GroundSun0GPU340->34ms; viewhorizon11.076->11.010ms but<5%gain; tail gatesFAIL.
+Next diagnostic: actual resolve reuse/fallback REASONS+demand/validnode counts,
+and separate inactive-state fenced tails. NOTanother architecture orparameter sweep.
+AllGPUterminal; no unchanged retry/default admission/deploy. Seven-source pins.
+
 Volume cost REJECTED: aerial-volume-cost-result-2026-11-13.md. Owner7296terminal0/
 478.409s,12newHDR/displayPASS; comparable states but whole/mixed costFAIL.
 Sun0ground336->42ms, viewhorizon11->17ms. Producer7.14ms vsoriginalatmos1.64ms
 in viewhorizon; no summedpassmedians/reuse-rate inference. AllGPUterminal.
-Next: exact endpoint demand. F64reference tools/helpers/aerial-volume-demand-reference.mjs
-has4CPUtests/complete footprint controls; GPU/F32bounds/culling NOT implemented.
-NOT shape/depth/coverage tuning or unchanged retry.
+Exact endpoint demand now implemented/tested above; prior open status superseded.
+F64reference tools/helpers/aerial-volume-demand-reference.mjs remains CPU-only.
 Prior HDRowner23712terminal0/343.758s,12PASS: aerial-volume-rhi-result-2026-11-13.md.
 
 Horizontal1592bcb17 REJECTED: aerial-horizontal-result-2026-11-13.md.
