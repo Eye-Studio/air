@@ -12,6 +12,12 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Regression triage primary-terrain-regression-triage-2026-11-13.md: five RHI
+retirement tests needed new primary locals in isolated VM fixture; all6nowpass,
+including pending-preparation/fence-before-primary-disposal control. Cascade
+historical reconstruction fails SAME on baseline4051fb8d6 and HEAD (pre-existing).
+Optical archive mismatches still open; no weakened hashes/current GPU claim.
+
 Independent review fixes: QA now uses actual scene groundTextureURL, not a
 different NASA atlas. planet-imagery-uv computes frame.origin-body.center before
 rotating/adding local vertices; geodetic conversion uses zero-center body.

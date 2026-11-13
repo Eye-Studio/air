@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Primary terrain regression triage: docs/primary-terrain-regression-triage-2026-11-13.md.
+When isolated disposal VM lacks new owner locals, update null-default fixture and
+retain original failure tests; add pending-prepare/fence-before-retire control.
+Do not treat historical hash failures as runtime bugs or bless them by updating
+pins blindly. Cascade reconstruction independently fails on baseline4051fb8d6;
+other optical source mismatches remain unclassified/open. Full suite not green.
+
 Full-RHI primary integration witness: tools/primary-surface-rhi-gpu.mjs and
 tests/primary-surface-rhi-evidence.test.mjs. Core ready does NOT mean final
 atmosphere graph ready: await ensureReflectionPasses with all optional features

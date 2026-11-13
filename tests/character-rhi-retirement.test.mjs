@@ -34,7 +34,7 @@ function fixture(failingOwner) {
     blitUniformBuffer: resource('blit'), sceneBuffers: resource('scene'),
     sceneTextures: resource('textures'), targets: resource('targets'),
     emptyStatus: resource('status'), device: {...resource('device'),queue:{onSubmittedWorkDone:async()=>{retirement.push('gpu');}}}, gpuTimer: null,
-    rigidPass:null,rocketPlumePass:null,localFogPass:null,rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidTextures:new Set(),
+    rigidPass:null,primaryMeshPass:null,primaryMeshPreparation:null,rocketPlumePass:null,localFogPass:null,rigidPreparation:null,rocketPlumePreparation:null,localFogPreparation:null,rigidTextures:new Set(),
     staticSunPass:null,staticSunPreparation:null,staticSunSnapshot:null,
     rigidUploads:new Set(),rigidLifetime:{abort(){}},
     context: { unconfigure() {} },
@@ -52,8 +52,20 @@ function fixture(failingOwner) {
     globalThis.rhi = ({${source.slice(start, end)}});
     globalThis.state = () => ({disposed, encoder, refitPending, refitPublication});`, context);
   return { events, retirement, hasSkyFrame: source.includes('proPipelines.disposeSkyFrame();'),
-    rhi: context.rhi, state: context.state, recover() { fail = false; } };
+    rhi: context.rhi, state: context.state, context, recover() { fail = false; } };
 }
+
+test('primary material preparation drains before the GPU fence and owned buffer retirement', async () => {
+  const f = fixture(null); let release, retired = 0;
+  f.context.primaryMeshPreparation = new Promise(resolve => { release = resolve; });
+  f.context.primaryMeshPass = { dispose() {
+    assert.ok(f.retirement.includes('gpu'), 'Borrowed resources must be fenced before mesh destruction');
+    retired++;
+  } };
+  const pending = f.rhi.dispose();
+  await Promise.resolve(); assert.equal(retired, 0); assert.equal(f.retirement.includes('gpu'), false);
+  release(); await pending; assert.equal(retired, 1);
+});
 
 for (const failed of ['refit', 'monitor', 'admission', 'optical', 'view']) {
   test(`RHI retains borrowed resources when ${failed} retirement fails and permits retry`, async () => {
