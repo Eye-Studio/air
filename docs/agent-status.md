@@ -17,7 +17,9 @@ RT X3060Ti:baseline273exhausted,combinedcandidate273intervalComplete;calls
 279825->188778, noGPUerrors/5buffersdestroyed. Not roots/image/cost acceptance:
 next extended SAME ORIGINAL scalar32768 reference + independent hit controls.
 Archive68284B/SHA8b19745a...; preserve candidate caps. Popper read-only review
-pending for derivative/reach bugs. No live ownedGPU/compiler job. Local menu.
+completed: no concrete sign/algebra bug. Next append independently sign-bracketed
+fineplateau/finebelt/pointentry hit controls to real273rays. Primarytail images
+are different requests, NOT prior oracle here. No ownedGPU/compiler. Local menu.
 
 Remaining-domain evidence: all273 actual candidate terminal points have actor
 andcamera weights0 in separate CPU point envelopes (no unknown). Wholecomposed

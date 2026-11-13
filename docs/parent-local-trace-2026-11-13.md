@@ -39,3 +39,12 @@ used in prior primary-tail evidence), explicitly reference-only, not increasing
 candidate/runtime caps. Add independently labeled hit controls; all-miss results
 alone cannot qualify intersections. Then full same-frame HDR/image and cost
 gates remain. No default change, production release or FPS acceptance yet.
+
+Independent read-only follow-up found no concrete derivative-sign/algebra bug.
+It confirms negative-latitude interval reversal, fine blend contrast term and
+entry/safe-distance caps. Prior primary-tail reference images use different
+camera-primary requests and are NOT an existing oracle for these Sun rays.
+Next append three separately labeled, sign-bracketed hit controls (fine plateau,
+active fine blend belt, parent-to-point support entry), preserving all273 real
+requests. Actual positive/negative endpoint fields and completed original
+reference hits must be observed; another exhausted reference remains inconclusive.
