@@ -11,6 +11,13 @@ No Defender/TDR/certificate/security changes or debug ports.
 
 ## Immediate Work
 
+Selected packaging barrier RESOLVED: ETOPO2592tiles +BMNG32768tiles/677237400B
+SHA verified, existing BMNG pyramid SHA reused. Complete selected build100.9s,
+app.7ce47b7ecf.js/character.3ab67b6d17.js. Selected telemetry commit65ef23297,
+33bank/status/manualtests PASS. Not pushed to main or runtime verified.
+Build provenance is baseline1d1ac05e+localchanges; rebuild after final commit
+for clean release identity. Do not overwrite root dist. Goal/FPS gates OPEN.
+
 Telemetry root b2d0d00ec/205229fe3 pushed, NOT main. 27bank/status +28lifecycle
 tests PASS. Cursor air_docs relief-progress-docs-20261113-6eef41f2 completed
 53.31s/oneallowedfile/0violations; reviewed manual paragraph integrated.

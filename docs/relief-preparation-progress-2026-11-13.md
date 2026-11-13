@@ -38,3 +38,11 @@ Selected ETOPO pack now contains all 2592 SHA-verified tiles (945686016 bytes).
 Next build gate: missing NASA BMNG tiles/manifest.json. Isolated public manual
 build succeeds with 12 sections and 26 source references; six manual tests pass.
 No complete frontend bundle or public deployment is established.
+
+Packaging follow-up: selected BMNG copy SHA verification passed for all 32768
+tiles, 677237400 bytes, pinned manifest 6a3081af4b4dfaac248a42dc119ed5d21fbd15d890da7396309e3a34d393800f.
+The existing level pyramid was also SHA-verified and reused. Selected frontend
+build completed in 100.9 seconds with app.7ce47b7ecf.js and
+character.3ab67b6d17.js; provenance is baseline 1d1ac05e plus local telemetry
+changes. This supersedes the missing-input packaging barrier above, not the
+browser visual or performance gates. Selected 33 bank/status/manual tests pass.
