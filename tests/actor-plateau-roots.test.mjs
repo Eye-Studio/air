@@ -84,6 +84,24 @@ function output(rows) {
   return { fixture, bytes };
 }
 
+test('extended original reference changes only its ceiling; candidate keeps original cap', () => {
+  const source = actorPlateauRootsShader(canonical, selector, 273, { referenceStepLimit: 32768 });
+  const strip = text => text.replace(/\/\* ROOT_KIND \*\/[\s\S]*?\/\* ROOT_KIND_END \*\/ /g, '');
+  const reference = strip(range(source, 'actorPlateauOriginalRoot').text)
+    .replace('fn actorPlateauOriginalRoot(', 'fn intersectGlobalReliefDistance(')
+    .replaceAll('actorPlateauOriginalTrace(', 'globalReliefTraceSample(')
+    .replace('select(GLOBAL_RELIEF_MAX_STEPS, 32768,', 'select(GLOBAL_RELIEF_MAX_STEPS, 1024,');
+  assert.equal(reference, range(canonical, 'intersectGlobalReliefDistance').text);
+  assert.equal(strip(range(source, 'intersectGlobalReliefDistance').text), reference);
+  assert.throws(() => actorPlateauRootsShader(canonical, selector, 273, { referenceStepLimit: 2048 }));
+  const { fixture, bytes } = output([[9, 9]]);
+  fixture.referenceStepLimit = 32768;
+  bytes.writeUInt32LE(32769, 80); bytes.writeUInt32LE(32768, 112);
+  assert.equal(checkActorPlateauRoots(fixture, bytes).status, 'inconclusive');
+  fixture.referenceStepLimit = 1024;
+  assert.throws(() => checkActorPlateauRoots(fixture, bytes));
+});
+
 test('equal iteration limits and all completed misses remain inconclusive, never root success', () => {
   for (const rows of [[[9, 9]], [[8, 8]], [[3, 3]], [[6, 6, 12, 12, .01, .01], [9, 9]]]) {
     const { fixture, bytes } = output(rows);

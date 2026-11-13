@@ -73,7 +73,9 @@ function traceCount(text, role) {
   return text.slice(0, open) + addition(`qaRoot${role}Calls+=1u;`) + text.slice(open);
 }
 
-export function actorPlateauRootsShader(canonical, selectorSource, count, { buildTrace = buildActorPlateauTrace } = {}) {
+export function actorPlateauRootsShader(canonical, selectorSource, count, {
+  buildTrace = buildActorPlateauTrace, referenceStepLimit = 1024,
+} = {}) {
   assert.equal(sha(canonical), SOURCE_SHA, 'canonical root source pin');
   assert.ok(Number.isSafeInteger(count) && count > 0 && count <= 3072);
   const window = {}; vm.runInNewContext(selectorSource, { window });
@@ -82,6 +84,7 @@ export function actorPlateauRootsShader(canonical, selectorSource, count, { buil
   const originalRoot = selector.functionRange(canonical, 'intersectGlobalReliefDistance').text;
   assert.equal((originalRoot.match(/globalReliefTraceSample\(/g) || []).length, 2);
   assert.equal(typeof buildTrace, 'function');
+  assert.ok(referenceStepLimit === 1024 || referenceStepLimit === 32768, 'Explicit original-reference ceiling required');
   let source = buildTrace(canonical, selector.functionRange);
   for (const name of ['globalReliefField', 'globalReliefSampleHeight', 'globalReliefCoarseHeight',
     'globalReliefPrimaryHeight', 'pointHeightCoordinate', 'pointHeightSample', 'intersectGlobalReliefDistance']) {
@@ -97,8 +100,12 @@ export function actorPlateauRootsShader(canonical, selectorSource, count, { buil
   const countedTrace = traceCount(candidateTrace.text.replace(accepted,
     accepted.replace('return plateau;', addition('qaRootAdmissions+=1u;') + 'return plateau;')), 'New');
   source = source.slice(0, candidateTrace.start) + countedTrace + source.slice(candidateTrace.end);
+  const referenceRoot = referenceStepLimit === 1024 ? originalRoot
+    : originalRoot.replace('select(GLOBAL_RELIEF_MAX_STEPS, 1024, globalRelief[0] >= 3.0)',
+      'select(GLOBAL_RELIEF_MAX_STEPS, 32768, globalRelief[0] >= 3.0)');
+  assert.ok(referenceStepLimit === 1024 || referenceRoot !== originalRoot, 'Original reference ceiling anchor drift');
   source += '\n' + traceCount(originalTrace.replace('fn globalReliefTraceSample(', 'fn actorPlateauOriginalTrace('), 'Old')
-    + '\n' + instrument(originalRoot.replace('fn intersectGlobalReliefDistance(', 'fn actorPlateauOriginalRoot(')
+    + '\n' + instrument(referenceRoot.replace('fn intersectGlobalReliefDistance(', 'fn actorPlateauOriginalRoot(')
       .replaceAll('globalReliefTraceSample(', 'actorPlateauOriginalTrace('), 'qaRootOldKind', 'Old') + `
 var<private> qaRootOldKind:u32;
 var<private> qaRootNewKind:u32;
@@ -150,6 +157,8 @@ struct QaRootOutput { roots:vec4f, tolerances:vec4f, status:vec4u, identity:vec4
 export function checkActorPlateauRoots(fixture, actual) {
   assert.ok(Buffer.isBuffer(actual) && fixture.cases.length > 0);
   assert.equal(actual.length, fixture.cases.length * ACTOR_PLATEAU_ROOT_STRIDE);
+  const referenceStepLimit = fixture.referenceStepLimit ?? 1024;
+  assert.ok(referenceStepLimit === 1024 || referenceStepLimit === 32768);
   const result = { rays: fixture.cases.length, oldClasses: {}, newClasses: {}, exhausted: 0,
     incomplete: 0, completedPairs: 0, hitPairs: 0, completedMissPairs: 0,
     canonicalExhaustedCandidateHit: 0, classificationDisagreements: 0, residualFailures: 0,
@@ -170,11 +179,11 @@ export function checkActorPlateauRoots(fixture, actual) {
     const [oldCalls, newCalls, admissions, , oldEqual, newEqual, , , oldSteps, newSteps] = work;
     assert.deepEqual([work[3], work[6], work[7], work[10], work[11]], [0, 0, 1, 0, 1]);
     assert.ok(admissions <= newCalls);
-    for (const [kind, calls, equal, steps, t, f] of [
-      [oldKind, oldCalls, oldEqual, oldSteps, terminal[0], terminal[1]],
-      [newKind, newCalls, newEqual, newSteps, terminal[2], terminal[3]],
+    for (const [kind, calls, equal, steps, t, f, limit] of [
+      [oldKind, oldCalls, oldEqual, oldSteps, terminal[0], terminal[1], referenceStepLimit],
+      [newKind, newCalls, newEqual, newSteps, terminal[2], terminal[3], 1024],
     ]) {
-      assert.ok(steps <= 1024 && equal <= steps);
+      assert.ok(steps <= limit && equal <= steps);
       if (kind <= 4) {
         assert.equal(calls, 0); assert.equal(steps, 0);
         assert.equal(t, Math.fround(-1e30)); assert.equal(f, Math.fround(-1e30));
@@ -182,7 +191,7 @@ export function checkActorPlateauRoots(fixture, actual) {
         assert.equal(calls, steps + 1);
         assert.ok(t >= Math.max(0, c.minT) && t <= c.maxT);
         if (kind === 5) assert.equal(steps, 0);
-        if (kind === 9) assert.equal(steps, 1024);
+        if (kind === 9) assert.equal(steps, limit);
       }
     }
     const p = result.progress;

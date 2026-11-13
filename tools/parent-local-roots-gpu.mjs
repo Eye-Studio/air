@@ -17,6 +17,9 @@ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const prepareFlag = process.env.AIR_PARENT_LOCAL_ROOTS_PREPARE_ONLY;
 assert.ok(prepareFlag === undefined || prepareFlag === '0' || prepareFlag === '1', 'Strict preparation flag required');
 const prepareOnly = prepareFlag === '1';
+const referenceFlag = process.env.AIR_PARENT_LOCAL_EXTENDED_REFERENCE;
+assert.ok(referenceFlag === undefined || referenceFlag === '0' || referenceFlag === '1', 'Strict reference flag required');
+const referenceStepLimit = referenceFlag === '1' ? 32768 : 1024;
 async function run(dawn, capture, out) {
   await mkdir(out);
   const save = (name, data) => writeFile(join(out, name), typeof data === 'string' || ArrayBuffer.isView(data)
@@ -28,22 +31,26 @@ async function run(dawn, capture, out) {
   }
   const field = inputs['global-relief.bin'], uniforms = inputs['query-uniforms-sun-0-horizon.bin'];
   const fixture = actorPlateauFixture(uniforms, inputs['query-samples-sun-0-horizon.bin'], field);
+  fixture.referenceStepLimit = referenceStepLimit;
   const selector = await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8');
-  const code = actorPlateauShader(inputs['budget-candidate-atmosphere.wgsl'].toString('utf8'), selector, fixture.cases.length);
+  const code = actorPlateauShader(inputs['budget-candidate-atmosphere.wgsl'].toString('utf8'), selector, fixture.cases.length, { referenceStepLimit });
   for (const [name, data] of Object.entries({ 'shader.wgsl': code, 'selector.js': selector,
     'input.bin': fixture.input, 'uniforms.bin': uniforms, 'cases.json': fixture.cases, 'return-classes.json': fixture.returnClasses })) await save(name, data);
   for (const name of ['tools/parent-local-roots-gpu.mjs', 'tools/parent-local-roots.mjs', 'tools/actor-plateau-roots.mjs', 'shaders/webgpu/parent-local-trace.mjs', 'shaders/webgpu/actor-plateau-trace.mjs'])
     await save('source-' + name.replaceAll('/', '__'), await readFile(new URL('../' + name, import.meta.url)));
   if (prepareOnly) {
     await save('prepared.json', { preparedOnly: true, gpuExecuted: false, pins: PINS,
-      count: fixture.cases.length, outputStrideBytes: ACTOR_PLATEAU_ROOT_STRIDE, inputSha256: sha(fixture.input), shaderSha256: sha(code) });
+      count: fixture.cases.length, referenceStepLimit, candidateStepLimit: 1024, outputStrideBytes: ACTOR_PLATEAU_ROOT_STRIDE, inputSha256: sha(fixture.input), shaderSha256: sha(code) });
     return;
   }
   const report = { passed: false, diagnosticOnly: true, errors: [], resourcesDestroyed: 0, pins: PINS,
+    referenceStepLimit, candidateStepLimit: 1024,
     outputStrideBytes: ACTOR_PLATEAU_ROOT_STRIDE, inputSha256: sha(fixture.input), shaderSha256: sha(code),
     fieldBinding: { packetBytes: field.length, bindingBytes: 20635844,
       scope: 'Historical inferred capacity and zero tail, not independent binding readback' },
-    scope: 'Same-input completed canonical-policy roots only; not image, timing, higher-cap oracle or FPS acceptance' };
+    scope: referenceStepLimit === 32768
+      ? 'Original scalar reference ceiling32768 versus candidate1024; no image, timing or FPS acceptance'
+      : 'Same-input canonical-policy roots only; no image, timing or FPS acceptance' };
   const api = await import(pathToFileURL(dawn).href); Object.assign(globalThis, api.globals);
   await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
