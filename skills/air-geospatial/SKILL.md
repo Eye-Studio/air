@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+TightSmoothstep GPUcomponent executed1001intervals/3003scalars,931tighter;
+canonicalReliefFieldShader opt-in uses shared2weight replacements, defaults
+unchanged. Not fullconsumer/FPS. ../../docs/tight-smoothstep-gpu-2026-11-14.md.
+
 Tightweights on273actualatmosphere rays reduce classifier13363->5907queries;
 shell-enclosed modeldomains5905,controls retained. Existingfinite-anglefullRHI
 images exact butcostREJECTED, no unchangedGPUrerun. Next differentconsumer,

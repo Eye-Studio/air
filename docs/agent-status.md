@@ -108,6 +108,10 @@ do NOTrepeat unchanged. Tightweights real273ray classifier now5907queries vs
 prior13363,3077verifiedleaves. Model-shell enclosed273domains allclear,
 5905queries/3076leaves;negative/contactcontrols retained. CPUwork notGPU/FPS.
 docs/solar-tight-real-rays-2026-11-14.md. Next materiallydifferentGPUconsumer.
+Tight smoothstep WGSL component nowGPUexecuted10372 exit0/.853s:
+1001intervals/3003scalarsenclosed,931tighter,tail/noerrors. Opt-in existing
+canonicalReliefFieldShader consumes2replacedweightpolynomials; defaults/scalar
+field unchanged. docs/tight-smoothstep-gpu-2026-11-14.md. Wholeconsumer/FPSopen.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

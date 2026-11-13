@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {reliefFieldGpuShader} from './relief-field-gpu-probe.mjs';
+import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
 
 const opaque = `  if(all(actor.weight==vec2f(1.0))&&all(mask==vec2f(0.0))){
     let field=airIvSub(altitude,actor.height);if(!airIvValid(field)){return airReliefUnknown();}
@@ -12,7 +13,8 @@ const opaque = `  if(all(actor.weight==vec2f(1.0))&&all(mask==vec2f(0.0))){
  * Restores original scalar functions, canonical atan2 endpoint enclosure and
  * full parent/camera polynomial evaluation. Unsupported domains stay UNKNOWN.
  * Source identity is not a numeric/GPU/visibility/runtime certificate. */
-export function canonicalReliefFieldShader(canonical, selector, {envelopeCover = false, portableAngles = false} = {}) {
+export function canonicalReliefFieldShader(canonical, selector, {envelopeCover = false, portableAngles = false,tightSmoothstep=false} = {}) {
+  assert.equal(typeof tightSmoothstep,'boolean','Tight smoothstep option must be boolean');
   assert.equal(typeof portableAngles,'boolean','Portable angles option must be boolean');
   const window = {}; vm.runInNewContext(selector, {window});
   const {functionRange, selectStageModuleSource} = window.EngineWgslModuleSelector;
@@ -31,6 +33,7 @@ export function canonicalReliefFieldShader(canonical, selector, {envelopeCover =
   const field = functionRange(source, 'airReliefFieldBounds');
   assert.equal(field.text.split(opaque).length, 2, 'Unique opaque policy block required');
   source = source.slice(0, field.start) + field.text.replace(opaque, '') + source.slice(field.end);
+  if(tightSmoothstep)source=buildTightSmoothstepBounds(source,functionRange);
   return selectStageModuleSource(source, 'qaReliefFieldMain');
 }
 

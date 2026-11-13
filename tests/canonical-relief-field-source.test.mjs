@@ -10,6 +10,17 @@ const canonical = e.blob(e.archive.cases.attribution.files['probe/budget-candida
 const selector = readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js', import.meta.url), 'utf8');
 const window = {}; vm.runInNewContext(selector, {window});
 const {functionRange} = window.EngineWgslModuleSelector;
+
+test('opt-in tight weight bounds preserve full scalar field and default source',()=>{
+ const before=canonicalReliefFieldShader(canonical,selector,{portableAngles:true});
+ assert.equal(before,canonicalReliefFieldShader(canonical,selector,{portableAngles:true,tightSmoothstep:false}));
+ const after=canonicalReliefFieldShader(canonical,selector,{portableAngles:true,tightSmoothstep:true});
+ for(const name of ['globalReliefField','pointHeightCoordinate','airReliefFieldBounds'])
+  assert.equal(functionRange(before,name).text,functionRange(after,name).text);
+ for(const name of ['airIvPointAxisWeight','airPointActorMaskBounds'])
+  assert.match(functionRange(after,name).text,/return airIvSmoothstepTight\(t\);/);
+ assert.throws(()=>canonicalReliefFieldShader(canonical,selector,{tightSmoothstep:1}),/boolean/);
+});
 test('canonical bridge preserves exact scalar functions and removes changed-angle helper', () => {
   for (const envelopeCover of [false, true]) {
     const source = canonicalReliefFieldShader(canonical, selector, {envelopeCover});
