@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Split GPUconsumer withtightweights executes4modules/5passes:1884/2461bounded,
+75360scalar channels enclosed, missingcamera allUNKNOWN. .59.. .85ms numeric
+batch notFPS,pointcompile12s unresolved. Usespointfinite/originalparentbounds.
+../../docs/relief-tight-split-2026-11-14.md; defaultunchanged/noactivation.
+
 TightSmoothstep GPUcomponent executed1001intervals/3003scalars,931tighter;
 canonicalReliefFieldShader opt-in uses shared2weight replacements, defaults
 unchanged. Not fullconsumer/FPS. ../../docs/tight-smoothstep-gpu-2026-11-14.md.

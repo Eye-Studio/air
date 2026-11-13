@@ -112,6 +112,11 @@ Tight smoothstep WGSL component nowGPUexecuted10372 exit0/.853s:
 1001intervals/3003scalarsenclosed,931tighter,tail/noerrors. Opt-in existing
 canonicalReliefFieldShader consumes2replacedweightpolynomials; defaults/scalar
 field unchanged. docs/tight-smoothstep-gpu-2026-11-14.md. Wholeconsumer/FPSopen.
+Splitfieldconsumer tightweights27572 exit0/23.790s/noerrors:4modules5passes,
+1884bounded/577unknown of2461,75360scalarchannelsenclosed each5runs. Missing
+cameracontrol allUNKNOWN. .590.. .852ms persequence NOTpairedFPS;pointcompile
+12.095s startupstillOPEN. docs/relief-tight-split-2026-11-14.md/archive/replay.
+UsesportablePOINT butoriginalPARENT bounds, not CPUfiniteparent policy.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

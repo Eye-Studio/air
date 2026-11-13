@@ -6,8 +6,11 @@ import {reliefParentDiagnosticWgsl} from '../shaders/webgpu/relief-parent-diagno
 import {parentAsinPartitionWgsl} from '../shaders/webgpu/parent-asin-partition.mjs';
 import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shaders/webgpu/parent-explicit-latitude.mjs';
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
+import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
-export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false}={}){
+export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false}={}){
+  if(typeof tightSmoothstep!=='boolean')throw new TypeError('Tight smoothstep option must be boolean');
+  if(tightSmoothstep&&!canonicalGraph)throw new Error('Tight smoothstep requires explicit full-mix graph');
   if(typeof envelopeCover!=='boolean'||typeof refineCover!=='boolean')throw new TypeError('Cover/refine options must be boolean');
   if(typeof canonicalGraph!=='boolean')throw new TypeError('Canonical graph option must be boolean');
   if(typeof portableAngles!=='boolean')throw new TypeError('Portable angles option must be boolean');
@@ -68,6 +71,7 @@ fn airReliefCoverCanSkip(i:u32)->bool {
     stages=reliefWorkIdentityWgsl+'\n@group(1) @binding(5) var<storage,read_write> splitTags:array<AirQueueIdentity>;\n'+stages;
   }
   let source=reliefFieldGpuLibrary(explicitLatitude?explicitParentLatitudeSource(canonical,range):canonical,selector,{envelopeCover})+'\n'+stages;
+  if(tightSmoothstep)source=buildTightSmoothstepBounds(source,range);
   if(canonicalGraph){
     const coordinate=range(source,'airPointCoordinateBounds');
     if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');

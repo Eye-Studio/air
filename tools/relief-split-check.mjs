@@ -6,6 +6,23 @@ const states = [
   [[4,31,3,0]],
 ];
 
+/** Changed numeric bounds must enclose every retained scalar channel, not
+ * compare equal to deliberately looser old intervals. State checks stay strict. */
+export function checkReliefSplitSamples(work,referenceActual){
+  checkReliefSplitChannels(work);
+  assert.equal(referenceActual.length,work.length/96*240);let bounded=0,enclosed=0;
+  for(let row=0;row<work.length/96;row++){
+    const at=row*96,policy=work.readUInt32LE(at+64);assert.ok(policy===0||policy===2);
+    if(!policy)continue;bounded++;
+    for(let sample=0;sample<5;sample++)for(let channel=0;channel<8;channel++){
+      const value=referenceActual.readFloatLE(row*240+80+sample*32+channel*4);
+      assert.ok(Number.isFinite(value)&&value>=work.readFloatLE(at+channel*8)&&value<=work.readFloatLE(at+channel*8+4),`Sample enclosure ${row}/${sample}/${channel}`);
+      enclosed++;
+    }
+  }
+  assert.ok(bounded>0);return {contexts:work.length/96,bounded,unknown:work.length/96-bounded,enclosed};
+}
+
 /** Structural admission independent of numerical agreement with an old graph. */
 export function checkReliefSplitChannels(work){
   assert.ok(Buffer.isBuffer(work)&&work.length>0&&work.length%96===0);

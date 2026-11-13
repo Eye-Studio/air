@@ -1,11 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {checkReliefSplit} from '../tools/relief-split-check.mjs';
+import {checkReliefSplit,checkReliefSplitSamples} from '../tools/relief-split-check.mjs';
 
 const rows = [
   [1,[4,19,2,0]], [2,[4,31,3,0]],
   [0,[4,17,0,0]], [0,[4,19,0,0]], [0,[4,23,0,0]], [0,[4,31,0,0]], [0,[4,31,3,0]],
 ];
+
+test('changed-bound checker verifies every scalar channel and rejects state or enclosure corruption',()=>{
+ const work=Buffer.alloc(96),reference=Buffer.alloc(240);
+ for(let k=0;k<8;k++){work.writeFloatLE(-1,k*8);work.writeFloatLE(1,k*8+4);}
+ work.writeUInt32LE(2,64);[4,31,3,0].forEach((v,k)=>work.writeUInt32LE(v,80+k*4));
+ assert.deepEqual(checkReliefSplitSamples(work,reference),{contexts:1,bounded:1,unknown:0,enclosed:40});
+ for(let sample=0;sample<5;sample++)for(let channel=0;channel<8;channel++){
+  const bad=Buffer.from(reference);bad.writeFloatLE(2,80+sample*32+channel*4);
+  assert.throws(()=>checkReliefSplitSamples(work,bad),/Sample enclosure/);
+ }
+ const bad=Buffer.from(work);bad.writeUInt32LE(1,92);assert.throws(()=>checkReliefSplitSamples(bad,reference));
+});
 function fixture(entries = rows) {
   const work = Buffer.alloc(entries.length * 96), reference = Buffer.alloc(entries.length * 240, 0xa5);
   entries.forEach(([policy,state],i) => {
