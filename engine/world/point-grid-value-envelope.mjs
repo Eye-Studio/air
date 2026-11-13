@@ -1,5 +1,6 @@
 import * as f from './f32-coordinate-interval.mjs';
 import {boundHeightF32Envelope} from './height-f32-envelope.mjs';
+import {boundSmoothstepPolynomial} from './smoothstep-polynomial-envelope.mjs';
 
 const zero = Object.freeze({min: 0, max: 0});
 const one = Object.freeze({min: 1, max: 1});
@@ -13,7 +14,7 @@ function mixBounds(raw) {
   return Object.freeze({min: result.min, max: result.max});
 }
 
-function axisWeight(coordinate, last, blendCells) {
+function axisWeight(coordinate, last, blendCells, tightSmoothstep) {
   const opposite = f.sub(f.interval(last, last), coordinate);
   const edge = f.interval(Math.min(coordinate.min, opposite.min), Math.min(coordinate.max, opposite.max));
   const quotient = f.div(edge, f.interval(blendCells, blendCells));
@@ -22,6 +23,7 @@ function axisWeight(coordinate, last, blendCells) {
   if (quotient.min >= 1) return one;
   if (quotient.max <= 0) return zero;
   const t = f.interval(Math.max(0, quotient.min), Math.min(1, quotient.max));
+  if(tightSmoothstep)return boundSmoothstepPolynomial(t);
   return f.mul(f.mul(t, t), f.sub(f.interval(3, 3), f.mul(f.interval(2, 2), t)));
 }
 
@@ -37,7 +39,8 @@ function axisWeight(coordinate, last, blendCells) {
  * if either intermediate leaves the scalar model's physical domain, fail closed.
  * This is not a geographic, whole-WGSL, visibility or runtime certificate.
  */
-export function boundPointGridValues({grid, coordinates, blendCells, supportCrossings = false} = {}) {
+export function boundPointGridValues({grid, coordinates, blendCells, supportCrossings = false,tightSmoothstep=false} = {}) {
+  if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if (typeof supportCrossings !== 'boolean') throw TypeError('Support crossing policy must be boolean');
   if (!grid || !Object.isFrozen(grid) || typeof grid.query !== 'function'
     || ![grid.width, grid.height].every(n => Number.isSafeInteger(n) && n >= 3 && n <= 1025)
@@ -74,7 +77,7 @@ export function boundPointGridValues({grid, coordinates, blendCells, supportCros
       return unknown('Unsupported queried height domain or grid result');
     const row = mixBounds(raw); let height = mixBounds(row);
     if (!physical(height)) return unknown('Bilinear arithmetic envelope exceeds physical height model');
-    const wx = axisWeight(insideX, lastX, blendCells), wy = axisWeight(insideY, lastY, blendCells);
+    const wx = axisWeight(insideX, lastX, blendCells,tightSmoothstep), wy = axisWeight(insideY, lastY, blendCells,tightSmoothstep);
     // Constant endpoint products are exact in the captured polynomial graph.
     let weight = wx === zero || wy === zero ? zero : wx === one && wy === one ? one : f.mul(wx, wy);
     if (crossing) {

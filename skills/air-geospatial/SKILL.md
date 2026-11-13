@@ -26,6 +26,10 @@ CRITICAL sphericalbox producer is not a canonical altitude blocker enclosure:
 cameraHeight/virtualframe counterexample retained. Existing composedfield reuse
 strict/crossingpolynomial both0/175admissions; angle uncertainty blocks all.
 Do not port unchanged or activate grid. ../../docs/solar-source-envelope-rejection-2026-11-14.md.
+Changed-angle/tightSmoothstep CPUcandidate now125/175positive; strictcanonical
+still0. Reuse smoothstep-polynomial-envelope for declared clamped-input graph,
+never clip output overshoot.32subdivision0rejected. Independent review scoped
+model only. ../../docs/solar-tight-polynomial-2026-11-14.md; nextGPUsourcecomparison.
 
 Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.

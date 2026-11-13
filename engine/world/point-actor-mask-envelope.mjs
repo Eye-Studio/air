@@ -1,4 +1,5 @@
 import * as f from './f32-coordinate-interval.mjs';
+import {boundSmoothstepPolynomial} from './smoothstep-polynomial-envelope.mjs';
 
 const zero = Object.freeze({min: 0, max: 0});
 const one = Object.freeze({min: 1, max: 1});
@@ -41,7 +42,8 @@ function length2(x, y) {
  * is never clipped: possible overshoot blocks scalar composition admission.
  * No runtime registration or universal WGSL/GPU certification is implied.
  */
-export function boundPointActorMask({coordinates, width, height, moatCells} = {}) {
+export function boundPointActorMask({coordinates, width, height, moatCells,tightSmoothstep=false} = {}) {
+  if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if (![width, height].every(n => Number.isSafeInteger(n) && n >= 3 && n <= 1025)
     || !Number.isFinite(moatCells) || Math.fround(moatCells) !== moatCells
     || !Number.isInteger(moatCells) || moatCells < 1 || moatCells > 64)
@@ -59,6 +61,7 @@ export function boundPointActorMask({coordinates, width, height, moatCells} = {}
     if (quotient.min >= 1) return bounded(one);
     if (quotient.max <= 0) return bounded(zero);
     const t = f.interval(Math.max(0, quotient.min), Math.min(1, quotient.max));
+    if(tightSmoothstep)return bounded(boundSmoothstepPolynomial(t));
     const mask = f.mul(f.mul(t, t), f.sub(f.interval(3, 3), f.mul(f.interval(2, 2), t)));
     return bounded(mask);
   } catch (error) {

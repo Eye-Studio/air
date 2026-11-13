@@ -93,6 +93,12 @@ coordinateangleuncertainty blocksall. No unchangedGPUport/trial justified.
 docs/solar-source-envelope-rejection-2026-11-14.md +rawCPUarchive/replay.
 Next bounded canonical-coordinate source policy +imagecomparison, notRHIgrid
 activation from sampledmatches. Existing grid/sourcecoverage flags remainfalse.
+Changed-anglemodel reused(existingfinitepoint/parentquotient) first0/175 due
+smoothstepcorrelation;32subdivision also0,rejected. New opt-in tightSmoothstep
+monotonepolynomial+gamma16*5/FTZ reserve gives125positive/175bounded,25hitcontrols
+allnonpositive. Popperreview no scopedunderbound, NOTarbitrarybuiltin proof.
+docs/solar-tight-polynomial-2026-11-14.md +CPUarchive/replay. Defaultsunchanged.
+Next actual changed-angleGPUfield/rootcomparison, not canonical claim orFPS.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

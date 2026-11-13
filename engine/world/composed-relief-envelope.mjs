@@ -20,7 +20,8 @@ const range=b=>[b.min,b.max];
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false,tightSmoothstep=false}={}){
+  if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
   if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
   if(typeof heightPolynomial!=='boolean')throw TypeError('Height polynomial policy must be boolean');
@@ -36,6 +37,7 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
   const frames=Object.fromEntries(pointNames.map(n=>[n,new Float32Array(planet.frames[n])]));
   const grids=Object.fromEntries(pointNames.map(n=>[n,planet.getGrid(n)]));
   return Object.freeze({version:planet.version,gpuCertified:false,
+    ...(tightSmoothstep?{smoothstepPolicy:'monotone-polynomial-16events'}:{}),
     fieldPolicy:opaqueActorElision?'point-pair-exact-one-elision':'canonical-height-polynomial',
     altitudePolicy:affineVertical?'affine-ray-vertical':'component-intervals',
     compositionPolicy:heightPolynomial?'bounded-height-polynomial':'linear-height-f32-64ops-v1',
@@ -64,12 +66,12 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
       const points={};let nodesVisited=parent.nodesVisited;
       for(const name of pointNames){
         const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame,stablePointAngles});
-        const value=boundPointGridValues({grid:grids[name],coordinates:coordinate,blendCells:frame[15],supportCrossings});
+        const value=boundPointGridValues({grid:grids[name],coordinates:coordinate,blendCells:frame[15],supportCrossings,tightSmoothstep});
         if(value.status==='unknown'||!heightPolynomial&&!value.compositionAdmissible)return unknown(`${name}: ${value.reason??'weight outside composition domain'}`);
         points[name]={coordinate,value};nodesVisited+=value.nodesVisited;
       }
       const actor=points.actor?.value??absent,camera=points.camera?.value??absent;
-      const mask=planet.version===4?boundPointActorMask({coordinates:points.actor.coordinate,width:frames.actor[7],height:frames.actor[11],moatCells})
+      const mask=planet.version===4?boundPointActorMask({coordinates:points.actor.coordinate,width:frames.actor[7],height:frames.actor[11],moatCells,tightSmoothstep})
         :Object.freeze({status:'bounded',mask:zero,compositionAdmissible:true,gpuCertified:false});
       if(mask.status==='unknown'||!heightPolynomial&&!mask.compositionAdmissible)return unknown(mask.reason??'mask outside composition domain');
       try{
