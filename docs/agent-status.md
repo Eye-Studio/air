@@ -12,14 +12,14 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Current State
 
-All owned workers/Git/GPU TERMINAL. Completion-phase child9376exit0/531821ms,
-session25850completed, no timeout/errors. Output aerial-completion-phases-20261113.
-Previous full-body child6020exit0/533682ms/session73476terminal. No unchanged rerun;
-do not overlap compiler/GPU jobs.
+LIVE heartbeat diagnostic execsession82486, parent27084/child28856, output
+aerial-queue-heartbeat-20261113, selected aerial-mixed-quarter. Lastpoll core
+compilation/noerrors. Repoll SAMEhandle; no duplicate or overlapping GPU/compiler.
+Completion-phase9376/session25850 and full-body6020/session73476 terminal.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed brancha260397a0; tiny queue control evidence follows it.
+Last pushed branch54557766a; actual-frame heartbeat preparation follows it.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -98,7 +98,8 @@ from completion delivery with new evidence; no unchanged rerun or costpromotion.
 Tinyclearqueue control512submits/8.4s: maxwait2.775ms,220heartbeats, noerrors;
 allGPUtimestampdeltas0, not execution calibration. No150mstail reproduced, but
 not comparable workload. Next heartbeat INSIDE realframe wait, not another tiny
-control. docs/queue-responsiveness-control-2026-11-13.md. Allownedjobs terminal.
+control. Actualframe heartbeat nowLIVE with costqualification disabled;2clock
+tests+historicalcapture replay pass. docs/queue-responsiveness-control-2026-11-13.md.
 
 ## Earlier Shared Terrain Work
 

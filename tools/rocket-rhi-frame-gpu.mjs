@@ -10,6 +10,7 @@ import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {installFullBodyAerialCostPolicy} from './helpers/aerial-full-body-cost-policy.mjs';
 import {measureFrameCompletion} from './helpers/frame-completion-phases.mjs';
+import {observeQueueHeartbeat} from './helpers/queue-heartbeat.mjs';
 import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
 import {profilePassLabels} from './helpers/profile-pass-labels.mjs';
 import {requireAtmosphereBudgetModule} from './helpers/atmosphere-budget-admission.mjs';
@@ -179,6 +180,9 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_COMPLETION_PHASES===undefined||['0','1'].includes(process.env.AIR_ROCKET_COMPLETION_PHASES));
   const completionPhases=process.env.AIR_ROCKET_COMPLETION_PHASES==='1';
   assert.ok(!completionPhases||aerialFullBody,'Completion-phase diagnostic requires explicit full-body trial');
+  assert.ok(process.env.AIR_ROCKET_QUEUE_HEARTBEAT===undefined||['0','1'].includes(process.env.AIR_ROCKET_QUEUE_HEARTBEAT));
+  const queueHeartbeat=process.env.AIR_ROCKET_QUEUE_HEARTBEAT==='1';
+  assert.ok(!queueHeartbeat||completionPhases,'Queue heartbeat requires instrumented completion phases');
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -613,6 +617,10 @@ async function run(dawn,destination,sourceRoot,origin){
         scope:'Host-observed queue/event-loop intervals; not GPU execution or cost qualification'});
       await save('source-tools__helpers__frame-completion-phases.mjs',await readFile(new URL('./helpers/frame-completion-phases.mjs',import.meta.url)));
     }
+    if(queueHeartbeat){
+      await save('queue-heartbeat-diagnostic.json',{enabled:true,diagnosticOnly:true,requestedIntervalMs:1});
+      await save('source-tools__helpers__queue-heartbeat.mjs',await readFile(new URL('./helpers/queue-heartbeat.mjs',import.meta.url)));
+    }
     budgetQa?.install(host);
     requireAtmosphereBudgetModule(host.window,atmosphereBudget||profileCapture);
     solarQa?.install(host);
@@ -854,9 +862,14 @@ async function run(dawn,destination,sourceRoot,origin){
         const submitMs=performance.now()-t;
         let completion=null;
         if(completionPhases){
+          let heartbeat=null;
           completion=await measureFrameCompletion({start:t,submitMs,clock:()=>performance.now(),
-            waitMapped:()=>mappedCompletion,waitQueue:()=>rhi.waitForGpu(),yieldTurn:()=>tick(),
+            waitMapped:()=>mappedCompletion,waitQueue:async()=>{
+              if(queueHeartbeat)heartbeat=await observeQueueHeartbeat({wait:()=>rhi.waitForGpu()});
+              else await rhi.waitForGpu();
+            },yieldTurn:()=>tick(),
             afterSubmit:()=>budgetQa?.afterSubmit()});
+          if(heartbeat)completion.queueHeartbeat=heartbeat;
         }else{
           await mappedCompletion;await rhi.waitForGpu();await tick();
           if(budgetQa)await budgetQa.afterSubmit();
@@ -1227,6 +1240,7 @@ async function run(dawn,destination,sourceRoot,origin){
           });
           await save('aerial-rgb-cost.json',{...result,states,errors,diagnostics,
             ...(completionPhases?{completionPhaseDiagnostic:true}:{}),
+            ...(queueHeartbeat?{queueHeartbeatDiagnostic:true}:{}),
             ...(fullBodyCostPolicy?{fullBodyCostPolicy:fullBodyCostPolicy.receipt()}:{}),
             scope:'Whole-RHI frozen-frame ABBAAB; not browser RAF, cold startup or streaming performance'});
           // Readbacks happen after every timed cohort, never only in the first A/B roles.

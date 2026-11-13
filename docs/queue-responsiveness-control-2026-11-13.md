@@ -23,3 +23,18 @@ Archive `docs/evidence/queue-responsiveness-20261113/capture.zip` retains512raw
 records and exact executed tool source (10928bytes). CPU replay authenticates
 all observations/source identity and the observed maximum. No engine changes,
 ordinary FPS, native/browser parity, quality or deployment acceptance.
+
+## Actual-Frame Observation In Progress
+
+`AIR_ROCKET_QUEUE_HEARTBEAT=1` requires the existing completion-phase diagnostic
+and full-body trial. `tools/helpers/queue-heartbeat.mjs` observes host timer gaps
+inside the real rhi.waitForGpu call, not after it. It retains callback count,
+largest observed gap and its own wait duration; raw timings do not certify a
+cause. Timer activity may itself alter callback delivery, so this remains a
+diagnostic, not a new cost qualification. The original completion helper and
+legacy fencedMs are unchanged. Invalid timer clocks/failed waits cancel timers.
+
+Two injected-clock tests distinguish100mswait with100callbacks from100mswait
+with no callbacks and preserve cleanup/failure propagation. Existing capture
+replay and runner syntax pass. The actual capture is live under
+`.air-agents/aerial-queue-heartbeat-20261113`; no result is available yet.
