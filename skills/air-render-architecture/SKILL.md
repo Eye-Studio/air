@@ -11,6 +11,13 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+OFF parent-grid cache preparation: ../../docs/parent-local-grid-cache-2026-11-13.md.
+Private F32x8 records reproduce intended4x4 scans; explicit budget before scan,
+copyAtlas returns separately budgeted caller-owned memory. Real coarse+fine
+atlas85.82MB, significant mobile cost.5tests/CPU actual128records pass; no GPU
+resource contract, numerical backend agreement or FPS acceptance. Do not put
+preparation in frame loop or activate rejected parent-local shader by default.
+
 Preparation telemetry: ../../docs/relief-preparation-release-2026-11-13.md.
 Main65ef23297 published with immutable per-bank leaf transition snapshots;
 queue/preparation wall times are NOT GPU or isolated compiler times. Status may
