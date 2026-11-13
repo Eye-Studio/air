@@ -13,6 +13,17 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+New visibility source audit: docs/visibility-scaling-audit-2026-11-14.md.
+Grass already has bounded tile/density LOD and instancing; combined trees/static
+submission lack cluster selection in the inspected path. Independent Popper
+review completed. This is not a fix for expensive atmosphere/ordinary FPS.
+
+LIVE completion-phase diagnostic: exec session60124, parent5304/child15028,
+output .air-agents/aerial-completion-phases-20261114. Both processes verified
+live after launch. Full-body aerial cost plus COMPLETION_PHASES flag,900s owned
+deadline. Poll SAME handle before any new GPU/compiler job; no acceptance yet.
+It distinguishes queue/yield/readback rather than rerunning unchanged timing.
+
 PRIORITY: actual game rotates Sun withsimulationDate, unlike direction-fixed
 normalclock GPU fixtures. docs/solar-game-clock-admission-2026-11-14.md:
 sampled120realupdates atx1 ->120keyresets/0reuse even idealcamera. Do NOT continue

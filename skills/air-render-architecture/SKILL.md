@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Visibility scaling source audit: ../../docs/visibility-scaling-audit-2026-11-14.md.
+Grass already has bounded tile/density LOD and instancing. Inspected combined
+trees/static submission lack cluster projected-error selection; no GPU acceptance.
+Geometry scaling does not solve atmospheric relief-query cost. Keep shared
+prepared asset data and per-view selection separate from backend submission.
+
 Opt-in scene-buffer content identity: ../../docs/scene-content-identity-2026-11-14.md.
 CPU comparison cost: ../../docs/scene-content-cost-2026-11-14.md. Exact word
 comparison replaces per-byte callbacks; 100k-triangle no-op-queue median falls
