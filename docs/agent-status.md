@@ -69,6 +69,9 @@ planSolarCasterReach, strictpositiveZ/nonpolar chart, uncertaintyUNKNOWN.
 100recordedclearraycapsules fit; receiverinside/segmentoutside testrejects.
 1mreferencecapsulereserve NOTderivedWGSLerrorbound. docs/solar-ray-domain-2026-11-13.md.
 Next roundedvirtualframe/rays +sourceenclosure beforeRHI; noactivation/FPSclaim.
+IntervalWGSLdomainpredicate nowexists/no bindings or transcendentals.11500
+exit0/1.028s:10syntheticcases/tail/noerrors. Callerowns WHOLEray andtangent
+boundaryintervals; canonicalenclosure stillOPEN. Archive/replay/Naga tests.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

@@ -9,6 +9,9 @@ geographic-box-containment.mjs bounds supplied body-relative AABB angles in
 positive-Z/nonpolar chart; reuse solar-caster-reach for complete shell reach.
 Receiver containment alone is insufficient.100archived capsules fit but1m
 reserve is not a derived WGSL rounding bound; no RHI/source certification.
+geographic-domain-query.mjs provides binding-free interval WGSL slope tests;
+caller must enclose whole virtual ray and tan-boundaries.10synthetic GPU cases
+pass, not canonical-source/whole-frame proof. See same domain reference.
 
 Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.
