@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
+Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected
+surface interference means visualAccepted=false. Scalar retained, no terrain
+omission witness, no speed/default/browser acceptance. Next remove duplicate
+surface ownership with coverage/Sun/reflection consistency, not just hide globe.
+
 Explicit browser QA activation: env/browser/terrain-primary-qa.mjs, registered
 in modules.mjs and app boot. Requires precisionQA +framePerf and terrainPrimary=1
 on Earth/Rocket, one resident mesh. Uses NASA ERP asset+geographic UVs and real

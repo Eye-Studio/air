@@ -54,6 +54,8 @@ import {createAerialVolumeDemandRhiQa} from './helpers/aerial-volume-demand-rhi-
 import {createAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot.mjs';
 import {analyzeAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot-analysis.mjs';
 import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-diagnostic.mjs';
+import {createTerrainPrimaryLayer} from '../engine/render/terrain-primary-layer.mjs';
+import {createPlanetImageryUvs} from '../engine/terrain/planet-imagery-uv.mjs';
 
 function profileRocketPassDevice(device,enabled,phase=null){
   if(!enabled)return device;
@@ -95,6 +97,16 @@ async function drawRocketProfileFrames(draw,{now=()=>performance.now()}={}){
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
+  const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
+  if(terrainPrimary){
+    for(const[key,value]of Object.entries(process.env))
+      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_PIPELINE_TIMING'].includes(key),
+        'Terrain primary witness excludes other experiments: '+key);
+    const selected=await readFile(join(sourceRoot,'rhi/webgpu.js'),'utf8');
+    assert.ok(selected.includes('uploadPrimaryMesh(')&&selected.includes('primarySurfaces = []'),
+      'Selected RHI must own primary mesh uploads and per-view lists');
+  }
   assert.ok(process.env.AIR_ROCKET_PROFILE_PASSES===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_PASSES),'Strict pass profiling flag');
   const profilePasses=process.env.AIR_ROCKET_PROFILE_PASSES==='1';
   assert.ok(process.env.AIR_ROCKET_PROFILE_CAPTURE===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_CAPTURE),'Strict profile capture flag');
@@ -703,7 +715,7 @@ async function run(dawn,destination,sourceRoot,origin){
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
         async onStage(label,work){stages.push({label,ms:performance.now()});await progress({stage:label,stages,errors,diagnostics});assert.equal(diagnostics.length,0,'Do not profile fallback textures');return work?.();}};
-    let primaryFailure=null;
+    let primaryFailure=null,terrainLayer=null;
     try{
       const creationStart=performance.now();
       rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false,specularShadowBatch:false}:{})});
@@ -740,6 +752,17 @@ async function run(dawn,destination,sourceRoot,origin){
       const makeLayer=mesh=>createRocketRigidLayer({mesh,bodyCenter:fixture.scene.body.center,bodyRadius:fixture.scene.body.radius,getFlight:()=>runtime.snapshot(),
         makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
       layer=makeLayer(mesh);
+      if(terrainPrimary){
+        const patch=fixture.scene.terrainPatch;
+        terrainLayer=await createTerrainPrimaryLayer({rhi,patch,
+          uvs:createPlanetImageryUvs({patch,world:fixture.scene.world,body:fixture.scene.body}),
+          colorURL:rhiOptions.groundTextureURL,repeatTexture:true,
+          material:{roughness:1,reflectivity:.04,emission:0},
+          makeViewProjection(view,fov,aspect){return host.window.EngineCharacterMath.mat4ViewProjRayMatch(
+            new Float32Array(16),view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);}});
+        await save('terrain-primary.json',{vertices:patch.mesh.positions.length/3,triangles:patch.mesh.indices.length/3,
+          anchor:patch.anchor,frame:patch.frame,colorURL:rhiOptions.groundTextureURL,scalarRetained:true});
+      }
       if(parentGridCache){
         const field=Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength);
         const cache=createParentCacheTextures(device,field,{own:texture=>{parentCacheTextures.push(texture);return texture;}});
@@ -758,13 +781,20 @@ async function run(dawn,destination,sourceRoot,origin){
         assert.equal(samples.length,submittedFrames,'Every submitted frame must retain its timing sample');
       };
       const draw=async(includeRigid,record=false)=>{
-        const frame={...input.frame},snapshot=layer.captureFrame(),before={...counts},t=performance.now();
+        const frame={...input.frame},snapshot=layer.captureFrame(),terrainSnapshot=terrainLayer?.captureFrame(),before={...counts},t=performance.now();
         let submittedAt;
         if(emitterReference){emitterReference.beginFrame();emitterHdr.beginFrame();}
-        try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);rhi.drawView(input.view);
+        try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
+          rhi.drawView(input.view,terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:undefined);
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:512,height:320},input.view);
-          rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;snapshot.commit();
-        }catch(e){await save('frame-failure.json',{message:e.message,stack:e.stack});snapshot.discard();rhi.abortFrame?.();throw e;}
+          rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;snapshot.commit();terrainSnapshot?.commit();
+        }catch(e){
+          const cleanupErrors=[];
+          try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
+          for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.()])
+            try{close();}catch(error){cleanupErrors.push(error);}
+          throw cleanupErrors.length?new AggregateError([e,...cleanupErrors],'Frame failure and cleanup errors'):e;
+        }
         finally{emitterReference?.endFrame();}
         const submitMs=performance.now()-t;await rhi.waitForGpu();await tick();
         if(budgetQa)await budgetQa.afterSubmit();
@@ -1390,7 +1420,7 @@ async function run(dawn,destination,sourceRoot,origin){
         for(const owner of retainedOwners.slice().reverse())
           cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
         cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
-      }else cleanup.push(()=>budgetQa?.close(),()=>layer?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
+      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
       cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
       if(parentCacheTextures.length){
         let submittedWorkComplete=false,texturesDestroyed=0;

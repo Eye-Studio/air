@@ -12,6 +12,14 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Actual Rocket primary-terrain run: rocket-terrain-primary-2026-11-13.md.
+Owner25696terminal0/225226ms,66049verts/131072triangles,selectedBMNGatlas,
+fullRHI28samples8.258msmedian. Image inspected: surface interference with retained
+scalar terrain; visual/performance acceptance FALSE. No terrain-off witness,
+no current browser3FPS claim/deploy. Archive10.85MB retains exact executed source.
+Runner now guards mixed profiles/source compatibility and always cleans frame
+on diagnostic-save failure; safeguards not rerun on GPU. No live GPU process.
+
 Regression triage primary-terrain-regression-triage-2026-11-13.md: five RHI
 retirement tests needed new primary locals in isolated VM fixture; all6nowpass,
 including pending-preparation/fence-before-primary-disposal control. Cascade
