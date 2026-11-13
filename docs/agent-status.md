@@ -12,6 +12,12 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24/no MetalFX p
 
 ## Current Live Work
 
+Owned texture key now SCN3; docs/scene-texture-history-identity-2026-11-14.md.
+Imagery generation/pending writers guard identity; unavailable resources select
+canonical before key/scopes.25host tests/scopedreview. All jobs terminal.
+Next SCN3 actual full-frame+balancedcost including CPU tracking, then ordinary
+host; old SCN2 archives predate texture/primary guards and do not qualify them.
+
 Positive canonical-primary guard now implemented (host-tested, not new GPU):
 docs/solar-canonical-primary-admission-2026-11-14.md. Dispatch-local actual trace
 certificate plus captured pipeline/source drift guard. External primary and

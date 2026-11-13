@@ -1661,11 +1661,13 @@ async function createWebGPURHI(canvas, {
           // Snapshot only after the last aerial-transition uniform rewrite.
           if(atmosphereSolarHistory!==null){
             if(!proPipelines.ownsAtmosphereSolarHistory(atmosphereSolarHistory.owner))throw Error('Solar atmosphere owner belongs to another renderer');
-            proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
-              fingerprint:atmosphereSolarHistory.owner.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
-            if(managedSolarOwners.has(atmosphereSolarHistory.owner)) {
-              solarSubmission.begin(atmosphereSolarHistory.owner,encoder);
-              proDispatch.atmosphereSolarHistory.submission=solarSubmission;
+            if(atmosphereSolarHistory.owner.isSceneContentReady?.()!==false) {
+              proDispatch.atmosphereSolarHistory={...atmosphereSolarHistory,
+                fingerprint:atmosphereSolarHistory.owner.packFingerprint(atmosphereSolarHistory.fingerprint,uniformData)};
+              if(managedSolarOwners.has(atmosphereSolarHistory.owner)) {
+                solarSubmission.begin(atmosphereSolarHistory.owner,encoder);
+                proDispatch.atmosphereSolarHistory.submission=solarSubmission;
+              }
             }
           }
           proDispatch.pointSkyIndirect = frame.pointSkyIndirectInput && window.EnginePointSkyIndirect.matchesFrame(frame.pointSkyIndirectInput,uniformData,view)
@@ -1779,7 +1781,8 @@ async function createWebGPURHI(canvas, {
           solarSubmission=window.EngineAtmosphereSolarHistory.createSubmission(device);
         const sceneContent=trackSceneContent?window.EngineAtmosphereSolarHistory.createSceneContentFingerprint(sceneBuffers,
           {...(sceneContentMaxBytes===undefined?{}:{maxBytes:sceneContentMaxBytes}),
-            getTargetIdentity:()=>({generation:targets.state.generation,width:targets.state.targetWidth,height:targets.state.targetHeight})}):null;
+            getTargetIdentity:()=>({generation:targets.state.generation,width:targets.state.targetWidth,height:targets.state.targetHeight}),
+            getTextureIdentity:()=>sceneTextures.getResourceIdentity()}):null;
         const preparation=proPipelines.createAtmosphereSolarHistoryPass({...options,sceneContent});
         if(!manageSubmission)return preparation;
         return Promise.resolve(preparation).then(async owner=>{

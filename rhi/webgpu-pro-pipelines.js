@@ -1381,6 +1381,7 @@
             throw error;
           }
           const prepared={...owner,...(sceneContent?{tracksSceneContent:true}:{}),uniformProjection:projection?Object.freeze({wordCount:projection.wordCount,words:projection.words}):null,
+            isSceneContentReady(){return sceneContent?.isReady?sceneContent.isReady():true;},
             packFingerprint(sceneKey,uniforms){
               requirePrimary();
               return window.EngineAtmosphereSolarHistory.packFingerprint(sceneContent?sceneContent.pack(sceneKey):sceneKey,projection?projection.pack(uniforms):uniforms);

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Owned texture history identity: docs/scene-texture-history-identity-2026-11-14.md.
+rhi/webgpu-textures.js getResourceIdentity and SCN3 key in atmosphere dispatch;
+overlap/mip failures hide identity; RHI canonical readiness fallback.25host tests,
+review. No new GPU proof/activation; raw external writes outside owner remain open.
+
 Positive canonical primary admission: docs/solar-canonical-primary-admission-2026-11-14.md.
 rhi/webgpu-frame-targets.js emits dispatch-local certificate after trace;
 webgpu-pro-pipelines.js guards captured primary source/pipeline.17host tests,

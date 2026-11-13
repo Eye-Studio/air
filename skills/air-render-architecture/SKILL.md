@@ -179,6 +179,11 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+Owned scene-texture identity: ../../docs/scene-texture-history-identity-2026-11-14.md.
+SCN3 adds imagery epoch, unavailable during all pending/superseded writers or
+failure/disposal; canonical fallback precedes key packing/scopes.25host tests
+and scopedreview, no new GPU/default/FPS acceptance. Conservative, no pixel hashes.
+
 Source-bound normalclock follow-up: ../../docs/solar-history-normal-clock-2026-11-13.md.
 Explicit dryWaterSource RHI capability rejects wet/malformed scene uploads.
 Projected owner derives lanes from its own ready trace+canonicalatmo bank;

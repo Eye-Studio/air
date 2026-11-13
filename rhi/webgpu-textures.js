@@ -337,12 +337,18 @@
     const terrainTileUniform = [0, 0, 0, 0];
     let imageryDisposed = false;
     let imageryGeneration = 0;
+    let imageryPending = 0, imageryValid = true, resourceIdentity = null;
 
     async function updateSurfaceImagery(sample) {
+      resourceIdentity = null; imageryValid = false;
+      if (imageryGeneration >= Number.MAX_SAFE_INTEGER) throw Error('Planet imagery generation exhausted');
       const generation = ++imageryGeneration;
+      imageryPending++;
+      try {
       if (imageryDisposed || signal?.aborted) throw Error('Planet imagery target disposed');
       if (!sample?.image || !sample.bounds) {
         terrainTileUniform.fill(0);
+        imageryValid = true;
         return;
       }
       const {latMin,latMax,lonMin,lonMax}=sample.bounds;
@@ -362,6 +368,10 @@
       await generateLabMipChains(device,[{texture:terrainTexture,width:1024,height:1024,mipLevelCount:11}],'rgba8unorm-srgb',{checkOpen});
       checkOpen();
       terrainTileUniform.splice(0,4,latMax,lonMin,lonMax,latMin);
+      imageryValid = true;
+      } finally {
+        imageryPending--;
+      }
     }
 
     return {
@@ -381,9 +391,15 @@
       characterRoughnessView: characterRoughnessTexture.createView(),
       terrainTileUniform,
       updateSurfaceImagery,
+      getResourceIdentity() {
+        if (imageryDisposed || signal?.aborted || imageryPending || !imageryValid) return null;
+        if (!resourceIdentity) resourceIdentity = Object.freeze({generation: imageryGeneration});
+        return resourceIdentity;
+      },
       dispose() {
         imageryDisposed = true;
-        imageryGeneration++;
+        imageryValid = false; resourceIdentity = null;
+        if (imageryGeneration < Number.MAX_SAFE_INTEGER) imageryGeneration++;
         groundTexture.destroy();
         nightTexture.destroy();
         labFloorTexture.destroy();

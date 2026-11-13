@@ -33,6 +33,22 @@ test('owned target replacement and resize invalidate content keys without scene 
  assert.equal(new DataView(initial.buffer).getFloat64(24,true),1);
 });
 
+test('owned texture epochs invalidate keys and unavailable texture state refuses history',()=>{
+ const scene={enableContentTracking(){},getContentIdentity:()=>({generation:1})};
+ let texture={generation:0};
+ const key=createSceneContentFingerprint(scene,{getTargetIdentity:()=>({generation:1,width:8,height:6}),getTextureIdentity:()=>texture});
+ const caller=new Uint8Array([1,2]),first=key.pack(caller);
+ assert.equal(key.isReady(),true);
+ assert.equal(first.length,58);assert.equal(new DataView(first.buffer).getUint32(0,true),0x53434e33);
+ assert.equal(first[56],1);assert.equal(new DataView(first.buffer).getFloat64(48,true),0);
+ assert.deepEqual(key.pack(caller),first);texture={generation:1};assert.notDeepEqual(key.pack(caller),first);
+ for(const state of [null,{generation:NaN},{generation:-1},{generation:1.5}]){
+  texture=state;if(state===null)assert.equal(key.isReady(),false);
+  assert.throws(()=>key.pack(caller),/texture identity unavailable/);
+ }
+ assert.throws(()=>createSceneContentFingerprint(scene,{getTextureIdentity:()=>({generation:0})}),/owned target identity/);
+});
+
 test('RHI constructs the subkey rather than accepting caller substitution',()=>{
  const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
  const start=source.indexOf('      createAtmosphereSolarHistoryPass('),end=source.indexOf('      uploadPrimaryMesh(',start);
@@ -40,12 +56,14 @@ test('RHI constructs the subkey rather than accepting caller substitution',()=>{
  const sceneBuffers={},created=[],packed={pack(){}};
  const window={EngineAtmosphereSolarHistory:{createSceneContentFingerprint(owner,options){assert.equal(owner,sceneBuffers);created.push(options);return packed;}}};
  const targets={state:{generation:3,targetWidth:8,targetHeight:6}};
- const api=new Function('window','sceneBuffers','targets',`const disposed=false,proPipelines={createAtmosphereSolarHistoryPass:o=>o};let solarSubmission=null;const managedSolarOwners=new Set();return {${method}};`)(window,sceneBuffers,targets);
+ const sceneTextures={getResourceIdentity:()=>({generation:7})};
+ const api=new Function('window','sceneBuffers','targets','sceneTextures',`const disposed=false,proPipelines={createAtmosphereSolarHistoryPass:o=>o};let solarSubmission=null;const managedSolarOwners=new Set();return {${method}};`)(window,sceneBuffers,targets,sceneTextures);
  assert.equal(api.createAtmosphereSolarHistoryPass().sceneContent,null);assert.equal(created.length,0);
  const options=api.createAtmosphereSolarHistoryPass({trackSceneContent:true,sceneContentMaxBytes:4096,width:8});
  assert.equal(options.sceneContent,packed);assert.equal(options.width,8);assert.equal(created.length,1);assert.equal(created[0].maxBytes,4096);
  assert.deepEqual(created[0].getTargetIdentity(),{generation:3,width:8,height:6});
  targets.state.generation++;assert.equal(created[0].getTargetIdentity().generation,4);
+ assert.deepEqual(created[0].getTextureIdentity(),{generation:7});
  assert.throws(()=>api.createAtmosphereSolarHistoryPass({sceneContent:packed}),/RHI-owned/);
  assert.throws(()=>api.createAtmosphereSolarHistoryPass({trackSceneContent:1}),/RHI-owned/);
  assert.throws(()=>api.createAtmosphereSolarHistoryPass({manageSubmission:true}),/requires tracked/);

@@ -15,11 +15,13 @@ test('managed preparation registers the actual prepared owner and owns its targe
   createSceneContentFingerprint(actual,options){assert.equal(actual,sceneBuffers);captured=options;return {};}}};
  const targets={state:{generation:4,targetWidth:20,targetHeight:12}};
  const proPipelines={createAtmosphereSolarHistoryPass:async()=>owner};
- const api=new Function('window','sceneBuffers','targets','device','proPipelines','managedSolarOwners',
-  `let solarSubmission=null;const disposed=false;return {${method}};`)(window,sceneBuffers,targets,device,proPipelines,managed);
+ const sceneTextures={getResourceIdentity:()=>({generation:2})};
+ const api=new Function('window','sceneBuffers','targets','device','proPipelines','managedSolarOwners','sceneTextures',
+  `let solarSubmission=null;const disposed=false;return {${method}};`)(window,sceneBuffers,targets,device,proPipelines,managed,sceneTextures);
  assert.equal(await api.createAtmosphereSolarHistoryPass({trackSceneContent:true,manageSubmission:true}),owner);
  assert.equal(managed.has(owner),true);assert.equal(created,1);
  assert.deepEqual(captured.getTargetIdentity(),{generation:4,width:20,height:12});
+ assert.deepEqual(captured.getTextureIdentity(),{generation:2});
  await api.createAtmosphereSolarHistoryPass({trackSceneContent:true,manageSubmission:true});assert.equal(created,1);
 });
 
@@ -64,4 +66,21 @@ test('managed dispatch preserves branded owner and routes through its matching s
  const begin=source.indexOf('solarSubmission.begin(atmosphereSolarHistory.owner,encoder)');
  assert.ok(begin>0);assert.match(source.slice(begin,begin+220),/atmosphereSolarHistory.submission=solarSubmission/);
  assert.doesNotMatch(source.slice(begin,begin+220),/atmosphereSolarHistory.owner=/);
+});
+
+test('unavailable scene resources select canonical without packing or opening a scope',()=>{
+ const start=source.indexOf('          if(atmosphereSolarHistory!==null){');
+ const end=source.indexOf('          proDispatch.pointSkyIndirect',start);assert.ok(start>0&&end>start);
+ const run=new Function('atmosphereSolarHistory','proPipelines','managedSolarOwners','solarSubmission',
+  `const proDispatch={atmosphereSolarHistory:null},uniformData=new Float32Array(124),encoder={};
+   ${source.slice(start,end)}return proDispatch.atmosphereSolarHistory;`);
+ let ready=false,packed=0,begun=0;
+ const owner={isSceneContentReady:()=>ready,packFingerprint(){packed++;return new Uint8Array([3]);}};
+ const request={owner,fingerprint:new Uint8Array([1])},managed=new Set([owner]);
+ const submission={begin(){begun++;}},pipelines={ownsAtmosphereSolarHistory:o=>o===owner};
+ assert.equal(run(request,pipelines,managed,submission),null);assert.equal(packed,0);assert.equal(begun,0);
+ assert.throws(()=>run(request,{ownsAtmosphereSolarHistory:()=>false},managed,submission),/another renderer/);
+ ready=true;const selected=run(request,pipelines,managed,submission);
+ assert.equal(selected.owner,owner);assert.equal(selected.submission,submission);
+ assert.equal(packed,1);assert.equal(begun,1);
 });
