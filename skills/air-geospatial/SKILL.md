@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Exact-parent attribution stillmedianwidthGPU/CPUparent3.245 vsalt1.014.
+Hierarchycover onlypartoflooseness. Next parentcoordinate/asin inheritedwidth
+reserve; reuse existingpartition and reviewpriortrials, noaccuracyrelaxation.
+../../docs/exact-parent-attribution-2026-11-14.md. No newGPUexecution/FPS.
+
 Parentexact hierarchy trial failedconsumer:0/273clear at32budget,10.289msbatch
 sum. Parentboundsmedianwidth.617ofcover onalignedtickets,notuniformlybetter
 duebudgetfallback. No unchangedretry/promotion. ../../docs/relief-exact-parent-adaptive-2026-11-14.md.

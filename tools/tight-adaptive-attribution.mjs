@@ -4,8 +4,10 @@ import {pathToFileURL} from 'node:url';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {loadRocketEvidence} from '../tests/helpers/rocket-evidence-cas.mjs';
 import {buildComposedReliefEnvelope} from '../engine/world/composed-relief-envelope.mjs';
-export async function attributeTightAdaptive(){
- const a=unzipSync(await readFile(new URL('../docs/evidence/relief-tight-adaptive-20261114/gpu.zip',import.meta.url)));
+export async function attributeTightAdaptive({exactParentRange=false}={}){
+ if(typeof exactParentRange!=='boolean')throw TypeError('Exact parent attribution must be explicit boolean');
+ const archive=exactParentRange?'relief-exact-parent-adaptive-20261114':'relief-tight-adaptive-20261114';
+ const a=unzipSync(await readFile(new URL('../docs/evidence/'+archive+'/gpu.zip',import.meta.url)));
  const e=loadRocketEvidence(new URL('../docs/evidence/relief-portable-full-mix-20261112/',import.meta.url),[]);
  const p=loadRocketEvidence(new URL('../docs/evidence/atmosphere-query-samples-complete-20261111/',import.meta.url),[]);
  const uniform=e.blob(e.archive.cases.field.files['probe/uniform.bin']);
@@ -35,9 +37,11 @@ export async function attributeTightAdaptive(){
  return {compared,counts,widthRatios:Object.fromEntries(widths.map((values,k)=>{
   values.sort((a,b)=>a-b);return [channels[k],{count:values.length,min:values[0]??null,median:values[Math.floor(values.length/2)]??null,max:values.at(-1)??null}];})),
   gpuAlreadyAffine:Buffer.from(a['radial.wgsl']).toString().includes('let vertical=airIvAffineVertical('),
+  ...(exactParentRange?{exactParentRange:true}:{}),
   scope:'CPU/GPU operation-model comparison on identical recorded tickets, not proof of causal frame-time gain or source/compiler equivalence'};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
- const[out]=process.argv.slice(2);await mkdir(out);const result=await attributeTightAdaptive();
+ const[out,mode]=process.argv.slice(2);if(mode!==undefined&&mode!=='--exact-parent')throw Error('Unknown attribution mode');
+ await mkdir(out);const result=await attributeTightAdaptive({exactParentRange:mode==='--exact-parent'});
  await writeFile(join(out,'result.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
 }

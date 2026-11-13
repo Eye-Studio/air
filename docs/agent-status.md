@@ -133,6 +133,11 @@ adaptive0/273clear at32budget,10.289msbatches (prior5.898).6612alignedtickets,
 parentwidthmedianexact/cover.617,butfallbackcanwiden. REJECTconsumer,notpaired
 FPS. docs/relief-exact-parent-adaptive-2026-11-14.md/sharedreplay. DefaultOFF;
 no unchangedrerun/budgetincrease. Next aligned fieldcomposition attribution.
+Exactparent attribution8736own matchedtickets:medianwidthGPU/CPUparent3.245,
+alt1.014,field1.431;2198straddling/CPUpositive. Coveronlypartoflooseness.
+docs/exact-parent-attribution-2026-11-14.md/replay. Next parentcoordinate/asin
+reserve attribution usingexistingpartitioncomponent;reviewpriortrialsfirst,
+no accuracyrelaxation or blindGPUrerun. Noactivation/FPSclaim.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

@@ -13,3 +13,12 @@ test('identical-ticket attribution rejects missing-affine hypothesis and retains
  const affine=JSON.parse(Buffer.from(a['affine-altitude.json'])).result;
  assert.equal(component.wholeRays.sourceClear,0);assert.equal(affine.wholeRays.sourceClear,273);
 });
+test('exact hierarchy still leaves parent bounds substantially wider on its own matched tickets',async()=>{
+ const a=unzipSync(readFileSync(new URL('../docs/evidence/exact-parent-attribution-20261114/cpu.zip',import.meta.url)));
+ const result=await attributeTightAdaptive({exactParentRange:true});
+ assert.deepEqual(result,JSON.parse(Buffer.from(a['result.json'])));
+ assert.equal(result.compared,8736);assert.equal(result.exactParentRange,true);
+ assert.equal(result.counts['straddling/positive'],2198);assert.equal(result.counts['unknown/positive'],273);
+ assert.ok(result.widthRatios.parent.median>3&&result.widthRatios.altitude.median<1.02);
+ await assert.rejects(()=>attributeTightAdaptive({exactParentRange:1}),TypeError);
+});
