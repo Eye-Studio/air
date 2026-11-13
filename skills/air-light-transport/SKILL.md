@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+New geographic shared-edge regression (OFF prototype):
+../../docs/geographic-raster-query-2026-11-13.md. Canonical GPU triangle query
+misses44/4225camera rays on tile seams; QA ray-aligned predicate restores all
+without changing BVH/slabs. No epsilon/clamp, no production promotion or claim
+of universal watertightness. Existing68ray cohort missed this edge coverage.
+Raster2mm acceptance still fails; no scene/FPS acceptance.
+
 Parent-local FULL-RHI COST REJECTED:
 ../../docs/parent-local-full-rhi-cost-2026-11-13.md.8completedstates have96HDR/
 96RGBAexactmatches including firstframes, yet viewgroundGPU6.291->13.566ms,

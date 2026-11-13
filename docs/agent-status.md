@@ -102,7 +102,10 @@ geographic-mesh-query-2026-11-13.md: pinned real10arcminute base DEM,256m tile,
 geographic-raster-query-2026-11-13.md. Diagnostic1/256pixel reconstruction
 reduces residual to0.107mm, not portable proof. Fresh1m displacement detected
 all4225pixels;2mm baseline gate still false. Controls archived88106B. No GPU
-BVH/scene/FPS acceptance. Next portable surface/error contract and integration.
+BVH canonical followup finds44seam misses/4225, not exhaustion. QA-only
+ray-aligned predicate restores4225hits;63maxnodes/0.070mmCPU difference.
+Raster gate still fails; evidence test pins payloads. Next adversarial edge/
+outside/grazing controls, native/cost, no production promotion/FPS acceptance.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

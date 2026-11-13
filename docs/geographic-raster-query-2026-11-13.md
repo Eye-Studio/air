@@ -54,3 +54,33 @@ shifted SHA25606bd430a1a012e613b073a2222ada000b23957e9727092c5f2ddc79ebf08c7a0.
 Three focused CPU tests pass, including analytic planar-depth interpolation.
 This is a useful explanation and detected negative control, not an accepted
 portable raster/query error contract, production terrain or FPS improvement.
+
+## GPU BVH seam regression found
+
+The expanded test dispatches all4225camera rays through the existing static BVH
+with1024node-visit budget and three untouched result-tail canaries. First attempt
+decoded the float status incorrectly as u32; corrected before interpreting data.
+The corrected canonical run has4181hits and44misses, not exhaustion. Misses lie
+mostly on centre row/column and the tile diagonal. Do not use these misses as
+planet-clear certificates. The earlier68ray cohort did not exercise these seams.
+
+A QA-only ray-aligned edge predicate, tools/helpers/ray-aligned-triangle-candidate.mjs,
+changes only triangleSource, not BVH/slabs/budgets/mesh/rays. It follows the
+dominant-axis shear approach of Woop/Benthin/Wald, JCGT2013:
+https://jcgt.org/published/0002/01/05/ . Unlike the complete paper algorithm it
+has no F64 fallback or proven conservative traversal, so is NOT claimed universally
+watertight. No barycentric epsilon, weight clamping or production replacement.
+
+Actual candidate run:4225hits, max63nodevisits, max0.0000699205107m difference
+from CPU brute oracle, all tail canaries intact. Existing hits remain within
+0.2mm of prior results; all44prior misses become hits. This isolates a useful
+predicate contribution but is not a general slab/conservatism proof. Raster/GPU
+query max difference0.003204345703125m; baseline2mm gate STILL false and overall
+accepted=false. Shifted negative control remains detected. Candidate command
+terminal exit1/846ms, no live owned job left.
+
+Raw canonical/candidate queries, candidate WGSL and actual report are tracked in
+docs/evidence/geographic-raster-bvh-20261113; evidence test authenticates payloads,
+checks all statuses, witnesses, tail canaries and explicit failed raster gate.
+Before production consideration: edge/vertex rays from both sides, grazing,
+degenerate and outside-footprint negatives, native validation and measured cost.

@@ -7,13 +7,21 @@ import { buildGeographicMeshQueryFixture } from './helpers/geographic-mesh-query
 import { createGeographicRasterCamera } from './helpers/geographic-raster-camera.mjs';
 import { bruteStaticMesh } from './static-mesh-query-gpu.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+import { createStaticMeshQueryPass } from '../rhi/static-mesh-query-pass.mjs';
+import { getTriangleIntersectionWGSL } from '../shaders/webgpu/shared-triangle.mjs';
+import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
+import { RAY_ALIGNED_TRIANGLE_CANDIDATE } from './helpers/ray-aligned-triangle-candidate.mjs';
 
-export async function run([dawn, output]) {
+export async function run([dawn, output, predicate = 'canonical']) {
+  assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
   await mkdir(output);
   const fixture = await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
   const camera = await createGeographicRasterCamera(fixture.frame), { size, rays } = camera;
   const expected = Array.from({ length: size * size }, (_, i) => bruteStaticMesh(fixture.packet, Array.from(rays.subarray(i * 8, i * 8 + 8))));
   assert.ok(expected.every(r => r && r.t > 0), 'Entire authored viewport must intersect tile');
+  const transport = await loadRayTransport('glass');
+  const triangleSource = predicate === 'canonical' ? getTriangleIntersectionWGSL(transport.ray.createRayCharacterWGSL()) : RAY_ALIGNED_TRIANGLE_CANDIDATE;
+  await writeFile(join(output, 'triangle.wgsl'), triangleSource, { flag: 'wx' });
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -21,10 +29,36 @@ export async function run([dawn, output]) {
     const device = await adapter.requestDevice(), owned = [], errors = [];
     const own = r => (owned.push(r), r);
     device.addEventListener('uncapturederror', e => errors.push(e.error.message));
-    let owner;
+    let owner, queryOwner, pendingQuery;
     const timer = setTimeout(() => device.destroy(), 30000);
     try {
       owner = await createRigidPrimaryPass(device);
+      queryOwner = await createStaticMeshQueryPass(device, { packet: fixture.packet, triangleSource,
+        maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
+      const queryBuffer = (length, usage) => own(device.createBuffer({ size: length, usage }));
+      const rayBuffer = queryBuffer(rays.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
+      const queryBytes = (size * size + 3) * 64;
+      const queryResult = queryBuffer(queryBytes, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC);
+      const queryReadback = queryBuffer(queryBytes, GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ);
+      device.queue.writeBuffer(rayBuffer, 0, rays);
+      device.queue.writeBuffer(queryResult, 0, new Uint32Array(queryBytes / 4).fill(0xdeadbeef));
+      queryOwner.beginFrame(); pendingQuery = device.createCommandEncoder();
+      queryOwner.encode(pendingQuery, { rays: rayBuffer, results: queryResult, count: size * size });
+      pendingQuery.copyBufferToBuffer(queryResult, 0, queryReadback, 0, queryBytes);
+      device.queue.submit([pendingQuery.finish()]); queryOwner.afterSubmit(pendingQuery); pendingQuery = null;
+      await queryReadback.mapAsync(GPUMapMode.READ);
+      const queryRaw = Buffer.from(queryReadback.getMappedRange().slice(0)); queryReadback.unmap();
+      await writeFile(join(output, 'gpu-query.bin'), queryRaw, { flag: 'wx' });
+      let maxGpuQueryOracleError = 0, maxNodeVisits = 0;
+      for (let i = 0; i < expected.length; i++) {
+        assert.equal(queryRaw.readFloatLE(i * 64 + 44), 1, `GPU query not a hit: ${i}`);
+        assert.equal(queryRaw.readUint32LE(i * 64 + 60), 1, 'GPU query write witness');
+        maxGpuQueryOracleError = Math.max(maxGpuQueryOracleError, Math.abs(queryRaw.readFloatLE(i * 64) - expected[i].t));
+        maxNodeVisits = Math.max(maxNodeVisits, queryRaw.readUint32LE(i * 64 + 48));
+      }
+      for (let offset = size * size * 64; offset < queryBytes; offset += 4)
+        assert.equal(queryRaw.readUint32LE(offset), 0xdeadbeef, 'GPU query tail canary');
+      assert.ok(maxGpuQueryOracleError < .0002, `GPU query/oracle mismatch ${maxGpuQueryOracleError}`);
       const usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC;
       const texture = format => own(device.createTexture({ size: [size, size], format, usage }));
       const hit = texture('rgba32float'), albedo = texture('rgba16float'), material = texture('rgba16float'), world = texture('rgba32float');
@@ -52,20 +86,24 @@ export async function run([dawn, output]) {
         await buffer.mapAsync(GPUMapMode.READ);
         const bytes = Buffer.from(buffer.getMappedRange().slice(0)); buffer.unmap();
         await writeFile(join(output, `shift-${shift}-hit.bin`), bytes, { flag: 'wx' });
-        let maxError = 0, minError = Infinity;
+        let maxError = 0, minError = Infinity, maxRasterGpuQueryError = 0;
         for (let i = 0; i < expected.length; i++) {
           const distance = bytes.readFloatLE(Math.floor(i / size) * bytesPerRow + i % size * 16 + 12);
           assert.ok(distance > 0, `Raster miss ${i}`);
           const error = Math.abs(distance - expected[i].t);
+          maxRasterGpuQueryError = Math.max(maxRasterGpuQueryError, Math.abs(distance - queryRaw.readFloatLE(i * 64)));
           maxError = Math.max(maxError, error); minError = Math.min(minError, error);
         }
         const gatePassed = shift ? minError > .5 : maxError < .002;
-        records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, gatePassed });
+        records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, maxRasterGpuQueryError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, records, accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster versus CPU brute triangle oracle, not GPU BVH, canonical v4, scene integration or FPS acceptance.' };
+      return { adapter: adapter.info.description, predicate, records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
+        accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not canonical v4, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});
+      if (pendingQuery) queryOwner?.discard(pendingQuery);
+      await queryOwner?.dispose();
       owner?.dispose(); for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer);
     }
   });

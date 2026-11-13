@@ -1,0 +1,162 @@
+{
+  "adapter": "D3D12 driver version 32.0.16.2114",
+  "predicate": "ray-aligned",
+  "records": [
+    {
+      "shiftMeters": 0,
+      "pixels": 4225,
+      "minErrorMeters": 0,
+      "maxErrorMeters": 0.003214033802692029,
+      "maxRasterGpuQueryError": 0.003204345703125,
+      "gatePassed": false
+    },
+    {
+      "shiftMeters": 1,
+      "pixels": 4225,
+      "minErrorMeters": 0.9999847412109375,
+      "maxErrorMeters": 1.1635986719528546,
+      "maxRasterGpuQueryError": 1.16363525390625,
+      "gatePassed": true
+    }
+  ],
+  "gpuQuery": {
+    "hits": 4225,
+    "maxGpuQueryOracleError": 0.00006992051066845306,
+    "maxNodeVisits": 63,
+    "tailCanaries": 3
+  },
+  "accepted": false,
+  "source": {
+    "sourceSHA256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b",
+    "sourceBytes": 9331232,
+    "sourceGrid": {
+      "width": 2160,
+      "height": 1080
+    },
+    "geographic": {
+      "lat": 46.58,
+      "lon": 10.4,
+      "halfExtent": 128,
+      "spacing": 16,
+      "radius": 6371000
+    },
+    "frame": {
+      "anchor": [
+        1000000790781.9357,
+        -999995370884.5891,
+        1000004308631.9209
+      ],
+      "axes": [
+        [
+          0.9835714708133859,
+          0,
+          -0.1805191452505596
+        ],
+        [
+          0.12407822630516972,
+          0.7263347879241292,
+          0.6760490881645898
+        ],
+        [
+          0.13111733508181028,
+          -0.6873410913449087,
+          0.7144021756614645
+        ]
+      ],
+      "queryOrigin": [
+        1000000790781.9357,
+        -999995370884.5891,
+        1000004308631.9209
+      ]
+    },
+    "verticalDatum": {
+      "input": "egm2008-orthometric",
+      "application": "authored-sphere-radial-offset",
+      "inputNote": "EGM2008 / EPSG:3855 orthometric elevations (metre), not GPS ellipsoid height",
+      "applicationNote": "Heights are applied as radial offsets on the existing spherical body model; geodeticModel stays sphere",
+      "algorithm": "egm2008-orthometric-metres"
+    },
+    "anchorHeight": 2253.061627441412,
+    "grid": {
+      "cells": 16,
+      "count": 17,
+      "vertexCount": 289,
+      "triangleCount": 512
+    },
+    "maxSampledGridMeshHeightDifferenceMeters": 0,
+    "maxSampledBaseHeightResidualMeters": 0.000013470068097376497,
+    "maxObservedComponentRoundingMeters": 0.000007588210308995258,
+    "rayRoles": [
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "interior-hit",
+      "outside-footprint",
+      "upward",
+      "truncated",
+      "invalid-direction"
+    ],
+    "scope": "Initial render/query snapshot consistency only, not GPU/raster proof. Diagnostic tile-local UVs, not photographic UVs. Grid/mesh difference is consistency only. Base DEM residual is observed at 64 CPU body-relative points, not a continuous canonical-v4 or F64 error certificate. Tile miss is not planet clear."
+  },
+  "scope": "Actual raster and GPU BVH with CPU brute triangle oracle. Not canonical v4, scene integration or FPS acceptance."
+}
