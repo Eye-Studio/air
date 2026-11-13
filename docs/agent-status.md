@@ -15,7 +15,8 @@ Serialize all GPU/compiler/Cargo/generated-source snapshot jobs.
 Optional covered Sun-map lookup added in static-sun-shadow.mjs. Explicit known/
 visibility output, missing tap/domain/invalid data UNKNOWN; caller must certify
 whole upstream caster domain and generations. Old surface WGSL unchanged. Two
-CPU tests only; no Naga/GPU while Chrome Rocket live. Not wired to atmosphere.
+CPU contracts plus actual RTX3060Ti16-case GPU lookup fixture pass; raw replay
+checks outputs/current source/tail. Not wired to atmosphere or terrain coverage.
 docs/covered-sun-shadow-query-2026-11-13.md records next fixture/integration gate.
 
 New OFF ray-plane depth candidate passes real RTX3060Ti zero/offset viewport
@@ -120,10 +121,10 @@ Radial audit: existing global marcher already rejects outer-shell misses.
 Inner sphere not admitted: packet min excludes explicit basins/patch closure,
 rounded composition and solver success unproven. No speculative shader shortcut.
 
-Afternoon live Chrome132696 is now ROCKET, settings closed, old4173 build.
+Chrome132696 was restored to scene MENU after afternoon profile, old4173 build.
 Actual export point-pair-ready-followup.json under rocket-ordinary-profile evidence:
-GPU74.777ms/atmosphere35.389ms/CPU1.4ms,120samples,788x559,photos idle. No
-parallel GPU/compiler while this scene is live. See ordinary-profile document.
+GPU74.777ms/atmosphere35.389ms/CPU1.4ms,120samples,788x559,photos idle.
+No live owned GPU/compiler jobs remain. See ordinary-profile document.
 
 Browser API unavailable in chat; native UI observation/export worked.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
