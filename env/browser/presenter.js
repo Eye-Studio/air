@@ -551,6 +551,15 @@
       rhi.drawLocalFog(packet.render.localFog,view,viewport);
     }
   }
+
+  function prepareViewPrimary(packet, view, frame) {
+    const layer = packet.render.primaryDraw;
+    if (!layer) return undefined;
+    if (typeof layer.createForView !== 'function') throw Error('Primary view layer unavailable');
+    const draws = layer.createForView(view, frame);
+    if (!Array.isArray(draws)) throw Error('Primary draw list required');
+    return { primarySurfaces: draws };
+  }
   function presentFrame(rhi, packet, options = {}) {
     if (!rhi || !packet?.render?.baseFrame) return null;
 
@@ -591,7 +600,7 @@
     const opticalFrame = packet.render.opticalFrame;
     if (opticalFrame != null) {
       if (skipSceneRender || !scene || enableStereo || compareEnabled || baseFrame.primaryViewCount !== 1
-          || rasterCharacter || packet.render.characterInRayScene !== true || packet.render.rigidDraw
+          || rasterCharacter || packet.render.characterInRayScene !== true || packet.render.rigidDraw || packet.render.primaryDraw
           || typeof rhi.stageOpticalFrame !== 'function')
         throw Error('Optical presentation requires an exclusive real mono scene packet');
       baseFrame.opticalFrameRequested = true;
@@ -630,7 +639,7 @@
           // request a preliminary Output used only by the actor's scene reads.
           const characterView = prepareViewCharacter(rhi, packet, characterDraw, item.view, baseFrame, character);
           baseFrame.rasterCharacterPending = characterView?.pending === true;
-          rhi.drawView(item.view);
+          rhi.drawView(item.view, prepareViewPrimary(packet, item.view, baseFrame));
           // Compose character before this view's finish output.
           composeViewCharacter(rhi, characterDraw, characterView, item.view, character);
           composeViewRigid(rhi,packet,item.view,baseFrame);
@@ -642,7 +651,7 @@
           if (view.viewId == null) view.viewId = `stereo:${vi}`;
           const characterView = prepareViewCharacter(rhi, packet, characterDraw, view, baseFrame, character);
           baseFrame.rasterCharacterPending = characterView?.pending === true;
-          rhi.drawView(view);
+          rhi.drawView(view, prepareViewPrimary(packet, view, baseFrame));
           composeViewCharacter(rhi, characterDraw, characterView, view, character);
           composeViewRigid(rhi,packet,view,baseFrame);
           rhi.finishView?.();

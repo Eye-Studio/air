@@ -12,6 +12,14 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Presenter now accepts packet.render.primaryDraw with createForView before each
+mono/stereo/compare draw; excludes optical route, generated frames skip it.
+App commit/discard follows successful submission/failure like rigidDraw.
+Shared engine/render/terrain-primary-layer.mjs uploads SAME resident patch mesh,
+explicit imageryUV/colorURL and material; static-world-layer handles F64 rebase.
+No scene activates it yet; no scalar skipping.19 presenter/optical/terrain CPU
+tests pass, including1e12coordinate local translation. No new GPU execution.
+
 Production primary mesh API now available: RHI.uploadPrimaryMesh(mesh,{colorURL})
 snapshots mesh arrays before await and shares atlas/job/fenced-disposal lifecycle.
 drawView(view,{primarySurfaces:[{mesh,frame104,material}]}) uses owned pass before

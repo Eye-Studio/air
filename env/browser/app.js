@@ -3677,9 +3677,10 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
+  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();framePacket.render.primaryDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
+    framePacket.render.primaryDraw?.discard();
     characterLayer?.discardOpticalGeometrySnapshot?.();
     opticalGame?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU' || error?.code === 'AIR_LOCAL_EMITTER_PENDING') {

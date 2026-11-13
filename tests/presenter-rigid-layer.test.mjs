@@ -29,3 +29,22 @@ test('bounded plume composes once per eye after opaque geometry and before optic
  assert.deepEqual(f.order,['begin','view:left','rigid:left:100','plume:left:100','finish',
   'view:right','rigid:right:100','plume:right:100','finish','end']);
 });
+
+test('primary layer prepares before each view and remains separate from late rigid geometry',()=>{
+ for(const stereo of [false,true]){
+  const f=setup(stereo),calls=[];
+  f.packet.render.primaryDraw={createForView(view){f.order.push(`primary:${view.viewId}`);return[{id:view.viewId,material:{roughness:1}}];}};
+  f.rhi.drawView=(view,options)=>{calls.push(options.primarySurfaces[0].id);f.order.push(`view:${view.viewId}`);};
+  window.EnginePresenter.presentFrame(f.rhi,f.packet,{enableStereo:stereo,renderWidth:200,renderHeight:100});
+  assert.deepEqual(calls,stereo?['left','right']:['mono']);
+  for(const id of calls)assert.ok(f.order.indexOf(`primary:${id}`)<f.order.indexOf(`view:${id}`));
+ }
+});
+
+test('generated frames never prepare primary geometry and malformed layers abort',()=>{
+ const f=setup();f.packet.render.skipSceneRender=true;
+ f.packet.render.primaryDraw={createForView(){assert.fail('Generated frame has no primary geometry');}};
+ window.EnginePresenter.presentFrame(f.rhi,f.packet);
+ f.packet.render.skipSceneRender=false;f.packet.render.primaryDraw={createForView(){return null;}};
+ assert.throws(()=>window.EnginePresenter.presentFrame(f.rhi,f.packet),/Primary draw list/);
+});

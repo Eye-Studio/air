@@ -4,6 +4,15 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Resident mesh primary adapter: engine/render/terrain-primary-layer.mjs consumes
+patch.mesh +patch.frame (same runtime terrain triangle/query/collider source),
+explicit provider UVs and assetURL/material. Calls RHI.uploadPrimaryMesh, reuses
+static-world-layer for F64 origin subtraction before F32 model upload; per-view
+frame supplies material to presenter packet.render.primaryDraw. Caller commits
+after submission/discards failure; RHI owns GPU resource lifetime. No synthetic
+height plane, implicit UV/provider guess or scalar replacement authorization.
+CPU tests terrain-primary-layer/presenter-rigid-layer; no ordinary activation yet.
+
 CPU base-radial overview LOD bound:
 ../../docs/planet-overview-lod-2026-11-13.md. Complete F32 radial coverage/link
 checks +all-triangle envelope +owned source heights give18422.52m bound for
