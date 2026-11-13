@@ -52,6 +52,11 @@ Udiffers. All124words unchangedexcept3time/123tick. Fieldbyteidentical previous
 observedarchive; new4MBarchive references it bySHA. Popper route no concretebug;
 noindependentsubstitutioncounter. Notqualityproof/productionoptimization.
 Next conservativequerycoverage: globalshellalreadyexists, do not duplicate.
+Source-only candidate withReliefHeaderInvocationCache cachesreadonlyheader
+validation perinvocation (invalid/valid distinct), no ray/value/history cache.
+docs/relief-header-invocation-cache-2026-11-13.md;3source/NagaPASS,GPUcostNOTrun.
+Compiler may alreadyCSE; no speedclaim/default. Tightparentfootprint exclusion
+still requires cheapcompletebounds and absenceofBOTHpoint supports.
 
 Latest docs/solar-history-normal-clock-2026-11-13.md: opt-in dryRHI rejectswet
 scene uploads; ownbank source projection51lanes keepscoverage/Sun/camera.

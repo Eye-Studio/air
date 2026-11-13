@@ -1225,6 +1225,12 @@ hit distances. Follow `../../docs/world-precision.md` for large-world changes.
 
 ## Verification
 
+Solar terrain attribution and conservative limits:
+../../docs/solar-attribution-ablation-2026-11-13.md. Existing outer-height shell
+already unions actor/camera maxima; don't duplicate it. Source-only per-invocation
+header cache: ../../docs/relief-header-invocation-cache-2026-11-13.md; readonly
+validation only, invalid/valid distinct, no GPU cost/equivalence acceptance yet.
+
 Use relevant controls: two lights, a blocker beyond a local emitter, a small
 blocker against a large emitter, animated limbs, floor/raised receivers, glass
 inside/outside and feature disable/re-enable. Record exact source, settings,

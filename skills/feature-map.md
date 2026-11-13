@@ -1536,6 +1536,11 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+OFF header validation candidate: `shaders/webgpu/relief-header-invocation-cache.mjs`;
+per-invocation readonly tri-state cache, unchanged packet predicate/query bodies.
+`tests/relief-header-invocation-cache.test.mjs`3source/Naga checks; no GPUcost.
+Limits/admission: `docs/relief-header-invocation-cache-2026-11-13.md`.
+
 Follow-up attribution: `docs/solar-attribution-ablation-2026-11-13.md`;
 tools-only `atmosphere-solar-ablation-device.mjs` + `solar-ablation-report.mjs`.
 Actual C/V/U atmosphere30.015488/.262144/.065536ms; same inputs exceptclock/tick.
