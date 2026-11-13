@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual composed-v4 triangle bridge:
+../../docs/composed-terrain-query-2026-11-13.md. Current actor/camera CPU sampler,
+not coarse-only Alps data, feeds existing height-grid/rebased query.8192triangles,
+actual67GPU rays pass.64point mesh/source residual max5.83mm is sampled only,
+not whole-domain/GPU-field equivalence or source resolution. No scalar suppression.
+
 Actual base DEM triangle fixture:
 ../../docs/geographic-mesh-query-2026-11-13.md. Existing height-grid triangles
 and local F64 adapter share prepared F32 geometry; GPU68ray controls pass.

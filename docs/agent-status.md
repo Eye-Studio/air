@@ -125,7 +125,11 @@ ordinary renderer or FPS acceptance. Geometry containment !=scalar completeness.
 Bounded tile-query cost geographic-query-cost-2026-11-13.md:16x4225coherent
 rays0.852msnearest/0.655msany median,65536nsquantum, overwrite benchmark.
 72rawpairs/389554B archive, terminal0/708ms; no atmosphere/FPS extrapolation.
-No unchanged rerun. All owned GPU commands terminal.
+No unchanged rerun. Next actual composed terrain bridge:
+composed-terrain-query-2026-11-13.md. RealRocketv4 SHA77496b44...,8192triangles,
+64hit/2miss/1invalid GPU, terminal0/704ms. CPU64point maxmesh/source residual
+5.83mm NOT uniform/GPU-field bound. Source/build5.43s includesIO. No replacement
+authority/ordinary integration/FPS acceptance. All owned GPU commands terminal.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.

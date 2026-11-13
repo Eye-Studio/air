@@ -38,9 +38,9 @@ export function bruteStaticMesh(packet,ray){
  return {t:triangle<0?-1:best,triangle,bary};
 }
 
-export async function run([dawn,output,variant,predicate='canonical']){
+export async function run([dawn,output,variant,predicate='canonical',preparedDirectory]){
  assert.ok(['canonical','ray-aligned'].includes(predicate),'Unknown triangle predicate');
- assert.ok(variant===undefined||['rebased','geographic','edges'].includes(variant),'Unknown static mesh query variant');
+ assert.ok(variant===undefined||['rebased','geographic','edges','composed'].includes(variant),'Unknown static mesh query variant');
  assert.ok(isAbsolute(dawn)&&isAbsolute(output));await mkdir(output);
  const pins={},save=async(name,data)=>{const bytes=Buffer.isBuffer(data)?data:Buffer.from(typeof data==='string'?data:JSON.stringify(data,null,2));
   await writeFile(join(output,name),bytes,{flag:'wx'});pins[name]={bytes:bytes.length,sha256:sha(bytes)};};
@@ -62,6 +62,33 @@ export async function run([dawn,output,variant,predicate='canonical']){
   [NaN,0,0,.001,0,0,1,30],[0,0,0,0,0,0,1,30],[0,0,0,.001,0,0,1,Infinity],[1e9,0,0,.001,0,0,1,30]);
  const forestRays=[];for(let i=0;i<64;i++){const angle=(i+.13)*Math.PI*2/64;forestRays.push([0,2,0,.001,...normalize([Math.cos(angle),i%4===0?-.3:.01,Math.sin(angle)]),500]);}
  const cohorts=variant?[]:[{name:'simple',packet:simple,rays:simpleRays},{name:'forest',packet:large,rays:forestRays}];
+ if(variant==='composed'){
+  assert.ok(isAbsolute(preparedDirectory),'Explicit prepared composition directory required');
+  const metadata=JSON.parse(await readFile(join(preparedDirectory,'report.json'),'utf8'));
+  assert.equal(metadata.sourceVersion,4);assert.equal(metadata.vertices,4225);assert.equal(metadata.triangles,8192);
+  const prepared={materialIndex:0};
+  for(const[key,Type]of [['positions',Float32Array],['normals',Float32Array],['uvs',Float32Array],['indices',Uint32Array]]){
+   const bytes=await readFile(join(preparedDirectory,key+'.bin'));
+   assert.equal(bytes.length,(key==='indices'?8192*3:key==='uvs'?4225*2:4225*3)*4,'Prepared input budget');
+   prepared[key]=new Type(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength));
+   await save('composed-prepared-'+key+'.bin',bytes);
+  }
+  const packet=createStaticMeshQueryPacket([prepared]);
+  assert.deepEqual(Buffer.from(packet.data.buffer),await readFile(join(preparedDirectory,'geometry.bin')));
+  assert.deepEqual(Buffer.from(packet.normals.buffer),await readFile(join(preparedDirectory,'normals-packet.bin')));
+  const rays=[],authored=[],up=metadata.frame.axes[1];
+  for(let i=0;i<64;i++){
+   const tri=(i*127+17)%8192,offset=packet.triangleOffset+tri*16;
+   const p=[0,1,2].map(k=>(packet.data[offset+k]+packet.data[offset+3+k]+packet.data[offset+6+k])/3);
+   rays.push([...p.map((v,k)=>v+20*up[k]),.001,...up.map(v=>-v),40]);authored.push(20);
+  }
+  const outside=[0,1,2].map(k=>metadata.frame.axes[0][k]*512+up[k]*100);
+  rays.push([...outside,.001,...up.map(v=>-v),1000]);authored.push(-1);
+  rays.push([...rays[0].slice(0,7),10]);authored.push(-1);
+  rays.push([0,0,0,.001,0,0,0,40]);authored.push(null);
+  await save('composed-metadata.json',metadata);
+  cohorts.push({name:'composed',packet,rays,authored});
+ }
  if(variant==='edges'){
   for(let axis=0;axis<3;axis++){
    const rotate=v=>[v[(0+axis)%3],v[(1+axis)%3],v[(2+axis)%3]];
@@ -120,7 +147,7 @@ export async function run([dawn,output,variant,predicate='canonical']){
   if(c.name==='rebased')for(const[i,expected]of [[0,3.7125],[1,4.0125]]){
    assert.ok(c.reference[i].triangle>=0&&Math.abs(c.reference[i].t-expected)<1e-5,'Authored centimetre plane survives trillion-metre anchor');
   }
-  if(c.name==='geographic')for(let i=0;i<c.reference.length;i++){
+  if(c.name==='geographic'||c.name==='composed')for(let i=0;i<c.reference.length;i++){
    const expected=c.authored[i],actual=c.reference[i];
    if(expected===null)assert.equal(actual,null);
    else if(expected<0)assert.equal(actual.triangle,-1);
@@ -189,7 +216,7 @@ export async function run([dawn,output,variant,predicate='canonical']){
    return {executionPassed:true,adapter:adapter.info.description,predicate,forestBuildMs,records,ordinaryAccepted:false,performanceAccepted:false,
     ...(variant==='rebased'?{rebasedMeshPrototype:true}:{}),
     ...(variant==='geographic'?{geographicMeshPrototype:true}:{}),
-    scope:variant==='edges'?'QA shared-edge/vertex, outside, two-sided, three dominant axes, grazing and degenerate controls. No universal watertightness, conservative slab proof, native, production or performance acceptance.':variant==='geographic'?'Actual standalone geographic triangle tile using pinned base DEM, independent mesh-height/brute-force checks and common prepared coordinates. No photo UV, full-v4 field equivalence, planetary clear certificate, raster/physics integration or FPS acceptance.':
+    scope:variant==='composed'?'Actual CPU v4-composed terrain mesh queried on GPU. No GPU scalar-field equivalence, photo UV, planetary clear certificate, scene/physics/native integration or FPS acceptance.':variant==='edges'?'QA shared-edge/vertex, outside, two-sided, three dominant axes, grazing and degenerate controls. No universal watertightness, conservative slab proof, native, production or performance acceptance.':variant==='geographic'?'Actual standalone geographic triangle tile using pinned base DEM, independent mesh-height/brute-force checks and common prepared coordinates. No photo UV, full-v4 field equivalence, planetary clear certificate, raster/physics integration or FPS acceptance.':
     variant==='rebased'?'Actual standalone rebased triangle fixture only, independent authored-distance/brute-force checks, materials/UV/normals and exhausted/invalid status. No forest dispatch, canonical scalar-relief equivalence, runtime integration, native or FPS acceptance.':
     'Actual standalone closest/any-hit BVH query over indexed fixtures AND full authored forest, independent brute-force metric oracle, materials/UV/normals and explicit exhausted/invalid status. Not integrated Direct/Specular/GI, native host, game image or FPS.'};
   }catch(error){failure=error;throw error;}
