@@ -37,7 +37,8 @@ test('exactly two character material expressions change; every other byte is pre
 test('actual scalar loader preserves ray character roughness/emission and existing rigid policy', () => {
   const execute = (source, bits) => {
     const fn = range(source, 'loadPrimaryHit').text;
-    const body = fn.slice(fn.indexOf('{') + 1, -1).replace(/\blet\b/g, 'const');
+    const body = fn.slice(fn.indexOf('{') + 1, -1).replace(/\blet\b/g, 'const')
+      .replace(/\bi32\(/g, 'Math.trunc(');
     const layers = [
       { w: 3, xyz: [0, 1, 0] }, { xyz: [.2, .3, .4], w: .06 },
       { r: .24, g: .75, b: bits, a: -2.6 }, { xy: [.1, .2] },

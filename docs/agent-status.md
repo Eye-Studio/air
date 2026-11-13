@@ -12,6 +12,10 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Static-primary consumer now clears stale hit3 UV for flags128 in shared
+ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,
+pro-pass assembly passes (not GPU compilation). No game routing/FPS claim.
+
 OFF far overview: planet-overview-query-2026-11-13.md. Codex specialist built
 engine/world/planet-overview-mesh.mjs using existing mapping/sampler; coordinator
 reviewed/integrated. Whole coarse globe16128triangles/8385vertices, exact seams/
