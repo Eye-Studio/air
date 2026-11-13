@@ -179,6 +179,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+IMPORTANT actualgame-clock audit: ../../docs/solar-game-clock-admission-2026-11-14.md.
+Direction-fixed normalclock fixtures are NOT ordinaryworld: app rotates Sun.
+Sampled120realupdates yield120exact resets/0reuse. Do not keep qualifying this
+stationary experiment as mainFPS fix. Host gates prep on12F32stable Sun frames,
+without key relaxation;30host tests. Next moving-world transport/startup work.
+
 Browser QA readiness/diagnostics: ../../docs/solar-history-browser-qa-ready-2026-11-14.md.
 One4196loopback sourceHTTPS process;7HTTPsources exact, no browser access/GPUproof.
 Read-only submission counters commit after validated completion; scoped trial

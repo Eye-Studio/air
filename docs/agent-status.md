@@ -13,6 +13,15 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+PRIORITY: actual game rotates Sun withsimulationDate, unlike direction-fixed
+normalclock GPU fixtures. docs/solar-game-clock-admission-2026-11-14.md:
+sampled120realupdates atx1 ->120keyresets/0reuse even idealcamera. Do NOT continue
+equivalent stationaryhistory runs as mainFPS fix. Session now waits12exactF32Sun
+stable observations beforeprepare, no dependency relaxation.30host tests/review.
+Next inspect existing moving-world estimator noise/HDR evidence and actual
+transport/startup cost; sunless elimination already exists, don't duplicate.
+Browser/sourceQA validation remains open, but this clock finding is independent.
+
 Latest fix prevents generated frames retiring/recompiling prepared solar history:
 docs/solar-history-generated-frame-retention-2026-11-14.md. Regression failed
 beforefix,35focused CPU tests now pass; resize is rechecked on nextrealframe.

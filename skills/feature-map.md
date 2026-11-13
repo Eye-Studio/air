@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actualgame-clock admission: docs/solar-game-clock-admission-2026-11-14.md.
+Source audit actualapp/HUD Sun rotation +lifecycle: sampled120resets/0reuse atx1.
+Session/presenter12stableSun observations prevent wasted preparation. No key
+relaxation. StationaryGPU15-21% results are not ordinaryFPS; change mainwork focus.
+
 Generated-frame history retention: docs/solar-history-generated-frame-retention-2026-11-14.md.
 env/browser/presenter.js skips scene-session update on generated frames; tests
 actualsession and next-real resize retirement.35focused tests, no browserGPU proof.

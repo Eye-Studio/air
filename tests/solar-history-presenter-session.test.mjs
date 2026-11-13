@@ -58,3 +58,17 @@ test('resize during generated frames is applied before the next real view uses h
  assert.ok(f.events.findIndex(e=>e[0]==='retire')<f.events.findIndex(e=>e[0]==='prepare'));
  await f.session.close();
 });
+test('presenter keeps moving Sun canonical and prepares only after exact stable real frames',async()=>{
+ const f=fixture();
+ for(let i=0;i<24;i++){
+  f.packet.render.baseFrame.sunDir={x:i*.000001,y:1,z:0};f.present();await flush();
+ }
+ assert.equal(f.events.some(e=>e[0]==='prepare'),false);
+ f.packet.render.baseFrame.sunDir={x:0,y:1,z:0};
+ for(let i=0;i<12;i++){f.present();await flush();}
+ assert.equal(f.events.filter(e=>e[0]==='prepare').length,1);
+ f.events.length=0;f.present();assert.ok(f.events.find(e=>e[0]==='view')[1].atmosphereSolarHistory);
+ f.packet.render.baseFrame.sunDir={x:.01,y:1,z:0};f.events.length=0;f.present();
+ assert.equal(f.events.find(e=>e[0]==='view')[1].atmosphereSolarHistory,undefined);
+ await flush();await f.session.close();
+});

@@ -613,7 +613,8 @@
       &&!packet.render.primaryDraw&&baseFrame.cloudLayer?.enabled!==true&&!(baseFrame.renderSolverMode>0.5)
       &&Number.isSafeInteger(renderWidth)&&renderWidth>0&&renderWidth<=4096
       &&Number.isSafeInteger(renderHeight)&&renderHeight>0&&renderHeight<=4096,
-      width:renderWidth,height:renderHeight,sourceKey:String(rhi.getReliefSourceStatus?.()?.current??'canonical')});
+      width:renderWidth,height:renderHeight,sunDirection:baseFrame.sunDir,
+      sourceKey:String(rhi.getReliefSourceStatus?.()?.current??'canonical')});
     // The staging experiment must not mix staged and direct writes across eyes.
     baseFrame.characterMappedUploadAllowed = !enableStereo && !compareEnabled;
     if (rhi.layeredDofEnabled) {

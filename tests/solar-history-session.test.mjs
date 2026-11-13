@@ -13,6 +13,18 @@ function fixture(){
 }
 const owner=()=>({current:true,isSourceCurrent(){return this.current;}});
 
+test('Sun must remain exact F32-stable before preparing; movement returns immediately to canonical',async()=>{
+ const f=fixture();
+ for(let i=0;i<120;i++)f.session.update(spec({sunDirection:{x:i*.000001,y:1,z:0}}));
+ await flush();assert.equal(f.prepares.length,0);assert.equal(f.session.status().sunStableFrames,1);
+ for(let i=0;i<11;i++)f.session.update(spec({sunDirection:{x:1,y:0,z:0}}));
+ await flush();assert.equal(f.prepares.length,0);
+ f.session.update(spec({sunDirection:{x:1,y:0,z:0}}));await flush();assert.equal(f.prepares.length,1);
+ f.prepares[0].resolve(owner());await flush();assert.equal(f.session.status().ready,true);
+ f.session.update(spec({sunDirection:{x:.999,y:0,z:0}}));assert.deepEqual(f.session.viewOptions(),{});
+ await flush();assert.equal(f.releases.length,1);f.releases[0].resolve();await flush();await f.session.close();
+});
+
 test('ready core prepares exact options; only prepared eligible views receive private stable key',async()=>{
   const f=fixture();f.setReady(false);f.session.update(spec());await flush();assert.equal(f.prepares.length,0);
   f.setReady(true);f.session.update(spec());await flush();

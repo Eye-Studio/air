@@ -6,6 +6,17 @@ export function createSolarHistorySession({rhi,onError=()=>{}}={}) {
   const key=new Uint8Array([1]),owned=new Set();
   let desired=null,active=null,activeSpec=null,job=null,closed=false,closing=null;
   let failedSpec=null,error=null,phase='idle';
+  const sunValues=new Float32Array(3),sunBits=new Uint32Array(sunValues.buffer),previousSun=new Uint32Array(3);
+  let sunStableFrames=0,observedSun=false;
+  function stableSun(direction){
+    if(direction===undefined){observedSun=false;sunStableFrames=0;return true;}
+    if(!direction||!Number.isFinite(direction.x)||!Number.isFinite(direction.y)||!Number.isFinite(direction.z))throw TypeError('Finite Sun direction required');
+    sunValues[0]=direction.x;sunValues[1]=direction.y;sunValues[2]=direction.z;
+    if(!Number.isFinite(sunValues[0])||!Number.isFinite(sunValues[1])||!Number.isFinite(sunValues[2]))throw TypeError('Finite packed Sun direction required');
+    const sameSun=observedSun&&sunBits[0]===previousSun[0]&&sunBits[1]===previousSun[1]&&sunBits[2]===previousSun[2];
+    sunStableFrames=sameSun?Math.min(12,sunStableFrames+1):1;observedSun=true;previousSun.set(sunBits);
+    return sunStableFrames>=12;
+  }
   const same=(a,b)=>a===b||!!a&&!!b&&a.width===b.width&&a.height===b.height&&a.sourceKey===b.sourceKey;
   const report=(reason,spec)=>{
     error=reason;failedSpec=spec;phase='failed';
@@ -54,13 +65,14 @@ export function createSolarHistorySession({rhi,onError=()=>{}}={}) {
     job.catch(()=>{});
   }
   return Object.freeze({
-    update({eligible,width,height,sourceKey}={}) {
+    update({eligible,width,height,sourceKey,sunDirection}={}) {
       if (closed) throw Error('Solar history session closed');
       if (typeof eligible!=='boolean') throw TypeError('Boolean solar eligibility required');
       if (eligible && (![width,height].every(v=>Number.isInteger(v)&&v>0&&v<=4096)
         ||typeof sourceKey!=='string'||!sourceKey.length))
         throw TypeError('Bounded dimensions and nonempty source key required');
-      const next=eligible&&rhi.getCoreCompilationStatus()?.state==='ready'
+      const sunReady=stableSun(sunDirection);
+      const next=eligible&&sunReady&&rhi.getCoreCompilationStatus()?.state==='ready'
         ?Object.freeze({width,height,sourceKey}):null;
       desired=next;
       if (active && (!same(activeSpec,next)||!active.isSourceCurrent())) {active=null;activeSpec=null;}
@@ -78,7 +90,7 @@ export function createSolarHistorySession({rhi,onError=()=>{}}={}) {
     },
     status() {return Object.freeze({state:closed?'closed':phase,eligible:desired!==null,
       ready:!closed&&!!active&&same(activeSpec,desired)&&active.isSourceCurrent(),
-      pending:job!==null,error,sourceKey:desired?.sourceKey??null});},
+      pending:job!==null,error,sourceKey:desired?.sourceKey??null,sunStableFrames:observedSun?sunStableFrames:null});},
     close() {
       if (closing) return closing;
       closed=true;desired=null;active=null;activeSpec=null;
