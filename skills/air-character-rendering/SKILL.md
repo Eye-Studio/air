@@ -12,6 +12,12 @@ not ordinary temporalhistory, native GPU, worldrebase or final bokeh acceptance.
 
 # Air Character Rendering
 
+Empty legacy prefix: docs/empty-character-upload-2026-11-13.md. Initial/steady
+absence skips fill/upload; removal clears once; dirty-before-write retries.
+Active mutation and separate CPU-BVH/GPU-refit paths unchanged.525056bytes saved
+per absent frame at8192tri capacity. Five CPU tests+actual five-state GPU bytes
+pass; upload reduction only, no FPS/queue-tail cause or native parity claim.
+
 Experimental packed shadow reads: ../../docs/character-shadow-packed-read-2026-11-11.md.
 Explicit ESM builder only, no registration. Same storage bytes but16B view minimum;
 reject short/tail bindings, scalar adapter/misaligned fallback retained. Configured

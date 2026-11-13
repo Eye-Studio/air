@@ -52,6 +52,9 @@
     const boxData = new Float32Array(maxBoxes * boxStrideFloats);
     const lineLightData = new Float32Array(maxLineLights * lineLightStrideFloats);
     const characterData = new Float32Array(shadowBvhOffset);
+    // WebGPU buffers start zeroed. Only the legacy prefix is tracked here;
+    // CPU BVH uploads and GPU refit own their separate range below.
+    let characterPayloadDirty = false;
     const sphereBuffer = device.createBuffer({
       size: sphereData.byteLength,
       usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -325,25 +328,32 @@
       }
       device.queue.writeBuffer(lineLightBuffer, 0, lineLightData);
 
-      characterData.fill(0);
-      if (scene.characterTris?.data && frame.characterTriCount > 0) {
-        const floatCount = Math.min(
-          scene.characterTris.data.length,
-          frame.characterTriCount * rayLod.FLOATS_PER_TRI
-        );
-        characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+      const hasLegacyCharacterPayload = frame.characterTriCount > 0 || frame.characterCapsuleCount > 0;
+      if (hasLegacyCharacterPayload || characterPayloadDirty) {
+        // Invalidate BEFORE CPU packing or upload: a throwing write may have
+        // partially modified the buffer and must not make an empty retry skip.
+        characterPayloadDirty = true;
+        characterData.fill(0);
+        if (scene.characterTris?.data && frame.characterTriCount > 0) {
+          const floatCount = Math.min(
+            scene.characterTris.data.length,
+            frame.characterTriCount * rayLod.FLOATS_PER_TRI
+          );
+          characterData.set(scene.characterTris.data.subarray(0, floatCount), 0);
+        }
+        if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
+          const capsuleFloatCount = Math.min(
+            scene.characterShadowCapsules.data.length,
+            frame.characterCapsuleCount * FLOATS_PER_SHADOW_CAPSULE
+          );
+          characterData.set(
+            scene.characterShadowCapsules.data.subarray(0, capsuleFloatCount),
+            characterTriFloatCapacity
+          );
+        }
+        device.queue.writeBuffer(characterBuffer, 0, characterData);
+        characterPayloadDirty = hasLegacyCharacterPayload;
       }
-      if (scene.characterShadowCapsules?.data && frame.characterCapsuleCount > 0) {
-        const capsuleFloatCount = Math.min(
-          scene.characterShadowCapsules.data.length,
-          frame.characterCapsuleCount * FLOATS_PER_SHADOW_CAPSULE
-        );
-        characterData.set(
-          scene.characterShadowCapsules.data.subarray(0, capsuleFloatCount),
-          characterTriFloatCapacity
-        );
-      }
-      device.queue.writeBuffer(characterBuffer, 0, characterData);
       if (shadowBvh) {
         device.queue.writeBuffer(characterBuffer,
           shadowBvhOffset * Float32Array.BYTES_PER_ELEMENT, shadowBvh.data);

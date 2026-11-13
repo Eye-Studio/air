@@ -12,14 +12,16 @@ Serialize GPU/compiler/Cargo/generated-source snapshot jobs.
 
 ## Current State
 
-LIVE heartbeat diagnostic execsession82486, parent27084/child28856, output
-aerial-queue-heartbeat-20261113, selected aerial-mixed-quarter. Lastpoll core
-compilation/noerrors. Repoll SAMEhandle; no duplicate or overlapping GPU/compiler.
-Completion-phase9376/session25850 and full-body6020/session73476 terminal.
+Allowned GPU/workers TERMINAL. Heartbeat28856/session82486exit0/537687ms;
+output aerial-queue-heartbeat-20261113; rawanalysis complete, archive pending.
+Actualframe longwait205ms has timer gap204.7ms/GPU15.5ms: host timer callbacks
+also delayed, cause not proven. Completion/fullbody jobs terminal. No overlap.
 Chrome132696 restored to scene MENU
 after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
-Last pushed branch66761b6b4; heartbeat analyzer preparation follows it.
+Last pushed branch3c02b846d. Selected main36d3e0dac now has empty-character
+upload fix ONLY; Deploy43465686454 in_progress/build frontend. Do not repush it.
+Root implementation/tests/GPU evidence follow; public served bytes still pending.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
