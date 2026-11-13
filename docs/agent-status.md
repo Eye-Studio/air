@@ -50,9 +50,11 @@ Initial150allMISS lackedpositivecontrols. Strengthened10284 exit0/7.419s:
 gridUNKNOWN; fieldheaderdisabled175MISS. Actualsource/frame/v4field, emptyatlas.
 350rawrecords/position/sentinel replay. Still no continuouscoverage/GBuffer/FPS
 certificate or host generationowner; no applicationactivation.
-Review: canonicalMISS mayincludeiterationexhaustion; nextrootcompletionwitness
-and explicitSun/origin compatibility beforeRHI skip. Do not infer these from
-positiveinside controls or 100sampledmatches.
+Root completion witness nowrun: child12320 exit0/7.361s,150shell-exits+
+25near-hits,zeroexhaustion. All100clearrows completed exits;350priorrecords
+bitexact. docs/solar-root-witness-2026-11-13.md. ActualGPU Sun recordedmatches
+fixture direction. Coordinate/generation/continuousroundedcoverage stillOPEN;
+noRHIactivation or FPSclaim. Disabledfield bypassesroot(reason0).
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

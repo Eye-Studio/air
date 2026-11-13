@@ -7,6 +7,8 @@ import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {buildSolarUpperCanonicalProbe} from './helpers/solar-upper-canonical-probe.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 const [dawn,out]=process.argv.slice(2);await mkdir(out);
+const witness=process.env.AIR_SOLAR_ROOT_WITNESS==='1',stride=witness?64:32;
+if(process.env.AIR_SOLAR_ROOT_WITNESS&&!witness)throw Error('AIR_SOLAR_ROOT_WITNESS must be 1');
 const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v,null,2));
 const unzip=async path=>unzipSync(await readFile(new URL('../docs/evidence/'+path,import.meta.url)));
 const upper=await unzip('solar-upper-real-query-20261113/gpu.zip');
@@ -21,8 +23,9 @@ for(let i=0;i<25;i++){
   const p=[0,1,2].map(k=>baseCases.readFloatLE(i*16+k*4)),delta=p.map((v,k)=>v-f[56+k]),n=Math.hypot(...delta);
   for(let k=0;k<3;k++)cases.writeFloatLE(p[k]-100*delta[k]/n,(baseCount+i)*16+k*4);
 }
-const h=await loadRayTransport('direct'),code=buildSolarUpperCanonicalProbe(source,h.window.EngineWgslModuleSelector,{count});
-const queries=Buffer.alloc((count+1)*32,0xde);for(let i=0;i<count;i++)cases.copy(queries,i*32,i*16,i*16+16);
+const h=await loadRayTransport('direct'),code=buildSolarUpperCanonicalProbe(source,h.window.EngineWgslModuleSelector,{count,witness});
+const queries=Buffer.alloc((count+1)*stride,0xde);for(let i=0;i<count;i++)cases.copy(queries,i*stride,i*16,i*16+16);
+const previous=witness?await unzip('solar-upper-canonical-controls-20261113/gpu.zip'):null;
 await save('probe.wgsl',code);await save('uniforms.bin',Buffer.from(uniforms.buffer));await save('queries-input.bin',queries);
 const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
 await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -52,18 +55,26 @@ await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
       const raw=Buffer.from(new Uint8Array(read.getMappedRange()));read.unmap();await save(name+'-output.bin',raw);
       const rows=[],failures=[];
       for(let i=0;i<count;i++){
-        assert.deepEqual(raw.subarray(i*32,i*32+16),queries.subarray(i*32,i*32+16));
-        const clear=raw.readUInt32LE(i*32+16),hit=raw.readFloatLE(i*32+20);
-        assert.equal(raw.readUInt32LE(i*32+24),i);assert.equal(raw.readUInt32LE(i*32+28),0x534f4c52);
+        const offset=i*stride;
+        assert.deepEqual(raw.subarray(offset,offset+16),queries.subarray(offset,offset+16));
+        const clear=raw.readUInt32LE(offset+16),hit=raw.readFloatLE(offset+20);
+        assert.equal(raw.readUInt32LE(offset+24),i);assert.equal(raw.readUInt32LE(offset+28),0x534f4c52);
         if(clear>1||!Number.isFinite(hit)||name==='enabled'&&clear===1&&hit>0)failures.push(i);
-        rows.push({index:i,clear,hit});
+        const row={index:i,clear,hit};
+        if(witness){
+          assert.deepEqual(raw.subarray(offset,offset+32),Buffer.from(previous[name+'-output.bin']).subarray(i*32,i*32+32));
+          assert.equal(raw.readUInt32LE(offset+44),0x5749544e);
+          row.reason=raw.readUInt32LE(offset+32);row.iterations=raw.readUInt32LE(offset+36);
+          row.sun=[0,1,2].map(k=>raw.readFloatLE(offset+48+k*4));
+        }
+        rows.push(row);
       }
-      assert.deepEqual(raw.subarray(count*32),queries.subarray(count*32));scenarios.push({name,rows,failures});
+      assert.deepEqual(raw.subarray(count*stride),queries.subarray(count*stride));scenarios.push({name,rows,failures});
     }
     const error=await device.popErrorScope();if(error)errors.push(error.message);
     const controlsPassed=scenarios[0].rows.slice(baseCount).every(r=>r.hit>0&&r.clear===0)
       &&scenarios[1].rows.every(r=>r.hit<0);
-    await save('result.json',{scenarios,baseCount,controlsPassed,errors,terrain:'explicit empty atlas',sourceCoverageCertified:false,gpuCertified:false,
+    await save('result.json',{scenarios,baseCount,controlsPassed,witness,stride,errors,terrain:'explicit empty atlas',sourceCoverageCertified:false,gpuCertified:false,
       scope:'Recorded-v4 body queries at 150 prescribed positions plus25inside controls, enabled/disabled field. No continuous world/GBuffer/full-frame or platform acceptance.'});
     assert.deepEqual(errors,[]);for(const s of scenarios)assert.deepEqual(s.failures,[]);
     assert.ok(controlsPassed,'Positive actual-terrain and disabled-field reference controls');assert.ok(scenarios[0].rows.some(r=>r.clear===1));

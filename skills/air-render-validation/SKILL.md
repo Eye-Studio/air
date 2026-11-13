@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Canonical relief MISS must distinguish shell exit from iteration exhaustion.
+QA private-integer instrumentation preserves arithmetic and default source;
+docs/solar-root-witness-2026-11-13.md records150exits/25hits/zeroexhaustion,
+350bitexactpriorrecords. Sampled completion is not continuouscoverage/FPS proof.
+
 Conservative shadow interval experiment remains tools-only:6CPUtests but only
 4/128regional admissions and328msCPUbuild, not a performance solution. A green
 strict classification check is not evidence of useful admission/cost. Retain

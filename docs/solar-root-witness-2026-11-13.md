@@ -1,0 +1,27 @@
+# Canonical relief root completion witness
+
+QA-only instrumentation adds private integer reason/iteration writes to the
+archived canonical root. Removing marked insertions restores its body exactly;
+all floating arithmetic, tolerances, step limits and returns are unchanged.
+Default probe generation remains byte-identical to the prior evidence.
+
+Owned D3D12 GPU child12320 completed exit0 in7.361s, no validation errors.
+Enabled field:150 shell exits (reason8),25 near hits (reason6), zero exhausted
+marches. All100 upper-grid clearances belong to completed shell exits.
+Disabled field:175 reason0, because the outer body routine bypasses this root.
+All350 original position/result records match prior GPU output bit-for-bit;
+both full tail sentinels survive. Seven buffers are destroyed by the driver.
+
+Actual GPU normalized Sun is [-0.8783020973205566,0.4694715738296509,
+0.0904536321759224], matching the declared tightness fixture direction.
+This does not independently prove complete cross-archive coordinate ownership
+or continuous enclosure of rounded terrain. No GBuffer/full-frame/FPS/native
+acceptance, no renderer activation and no production deployment follow.
+
+Evidence: evidence/solar-root-witness-20261113/gpu.zip, including raw inputs,
+outputs, source, executed tools, diagnostics and terminal owner. Reproduction:
+set AIR_SOLAR_ROOT_WITNESS=1 and run tools/solar-upper-canonical-gpu.mjs with
+the Dawn index.js path and a fresh output directory under a90s owned deadline.
+Tests: solar-upper-canonical-probe, solar-upper-canonical-evidence and
+solar-root-witness-evidence. Next: authenticate coordinate/generation coverage
+before wiring any optional full-RHI query skip.
