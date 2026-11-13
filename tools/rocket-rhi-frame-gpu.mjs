@@ -9,6 +9,7 @@ import {PNG} from 'pngjs';
 import {spawn} from 'node:child_process';
 import {runOwnedProcess} from './helpers/owned-process-deadline.mjs';
 import {runRhiQaCleanup} from './helpers/rhi-qa-cleanup.mjs';
+import {profilePassLabels} from './helpers/profile-pass-labels.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
 import {buildRocketPadProfileFixture} from './helpers/rocket-pad-profile-fixture.mjs';
 import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
@@ -54,8 +55,18 @@ import {createAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot.mjs';
 import {analyzeAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot-analysis.mjs';
 import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-diagnostic.mjs';
 
+function profileRocketPassDevice(device,enabled){
+  if(!enabled)return device;
+  return new Proxy(device,{get(target,key){
+    if(key==='createCommandEncoder')return (...args)=>profilePassLabels(target.createCommandEncoder(...args),'workload');
+    const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;
+  }});
+}
+
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_ROCKET_PROFILE_PASSES===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_PASSES),'Strict pass profiling flag');
+  const profilePasses=process.env.AIR_ROCKET_PROFILE_PASSES==='1';
   assert.ok(process.env.AIR_PIPELINE_TIMING===undefined||['0','1'].includes(process.env.AIR_PIPELINE_TIMING));
   const compilationEvents=process.env.AIR_PIPELINE_TIMING==='1'?[]:null;
   assert.ok(process.env.AIR_LOCAL_EMITTER_DEMAND_RHI===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_DEMAND_RHI));
@@ -368,6 +379,7 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
+        rawDevice=profileRocketPassDevice(rawDevice,profilePasses);
         if(aerialEligibility)eligibilityCapture=createAerialEligibilityCapture({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode});
         if(aerialReuseDiagnostic)volumeSnapshot=createAerialVolumeSnapshot({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode,reasonCapture:true});
         if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
@@ -565,6 +577,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(finiteAnglesRhi?['shaders/webgpu/point-zero-angle-source.mjs','shaders/webgpu/parent-zero-longitude-source.mjs']:[]),
       ...(pairClocks?['tools/helpers/observed-frame-cohort.mjs','tools/gpu-clock-observer.mjs']:[]),
       ...(compilationEvents?['tools/helpers/compilation-timeline.mjs']:[]),
+      ...(profilePasses?['tools/helpers/profile-pass-labels.mjs']:[]),
       ...(uiLighting?['tools/helpers/rocket-ui-lighting-profile.mjs']:[]),
       ...(specularRetainedPair?['tools/helpers/retained-pair-lease.mjs','tools/helpers/retained-resource-budget.mjs']:[]),
       ...(cameraResidency?['tools/helpers/rocket-camera-relief-fixture.mjs','engine/terrain/relief-camera-residency.mjs','engine/terrain/planet-relief-stream.mjs']:[]),
@@ -577,6 +590,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await save('fixture.json',fixture.metadata);await save('input-settings.json',{frame:input.frame,view:input.view,mission:input.mission,
       localShadowQueries,headlamp,lightTransitions,
       ...(emitterDemand?{localEmitterDemandRhi:true}:{}),
+      ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
@@ -769,6 +783,7 @@ async function run(dawn,destination,sourceRoot,origin){
           }
           await save('frame-pair-'+name+'.json',{schema:inclusiveFramePair?3:longFramePair?2:1,name,order,warmFramesPerCohort,
             ...(pairClocks?{pairClockObservation:true}:{}),
+            ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
             ...(longFramePair||inclusiveFramePair?{measuredFramesPerCohort}:{}),
             ...(inclusiveFramePair?{transitionInclusive:true,firstQualityReplay:{framesPerCohort:4,
               scope:'Separate untimed phase-matched first frame after pipeline switch, not cold startup or all-frame image coverage.'}}:{}),cohorts,errors,diagnostics,
@@ -1261,6 +1276,7 @@ async function run(dawn,destination,sourceRoot,origin){
       if(primaryTail){const header=await tailHook.readHeader();await save('tail-state.json',{header,stats:tailHook.stats});
         assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);assert.ok(tailHook.stats.encoded>0);}
       await save('report.json',{passed:true,...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),...(specularRetainedPair?{specularRetainedPair:true,initialOwner:'reference'}:{}),...(traceCounters?{traceCounters:true}:{}),...(primaryTail?{primaryTail:true}:{}),...(primaryTailTimings?{primaryTailTimings:true}:{}),adapter:Object.fromEntries(['vendor','architecture','device','description','isFallbackAdapter'].map(k=>[k,adapter.info[k]])),images,changed,energy,assets:assetInputs,
+        ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
         gpu:summarizeMs(samples.slice(12,40).map(x=>x.gpuFrameMs)),cpuSubmit:summarizeMs(cpu.slice(0,28).map(x=>x.submitMs)),
         scope:'Production RHI full frame to offscreen final display, real v3/mesh/atlases; no browser RAF/UI/streaming/ordinary-FPS qualification'});
       console.log(JSON.stringify({passed:true,samples:samples.length,changed,errors}));
@@ -1269,6 +1285,7 @@ async function run(dawn,destination,sourceRoot,origin){
       const cleanup=[
         ()=>{if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');},
         ()=>save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
+          ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
           ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})}),
         async()=>{if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());},
         async()=>{if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}},

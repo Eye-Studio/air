@@ -20,6 +20,12 @@ parent-cache-full-rhi-cost-2026-11-13.md. All12states/288rawfiles exact;
 ground6.291->13.369ms, sun10ground25.887->35.979ms. Child23468 terminal0,
 436.243s, both textures destroyed after fence. Candidate pipeline APIwall30.395s.
 No promotion/repeat/sweep. Next measured attribution, not another cache guess.
+Read-only independent audit: atmosphere-cost-attribution-2026-11-13.md.
+No duplicate terrain visibility per sample; different origins forbid naive
+sharing. Unoccluded upper pass excludes terrain. Prior quadrature reuse is
+not a new candidate. QA-only AIR_ROCKET_PROFILE_PASSES=1 markers prepared,
+neutral workload namespace, no owner inference.28focusedCPUtestsPASS;
+new marker path has NOT run on GPU/Nsight. Next bounded selected-source profile.
 
 Parent-local +actor-plateau prototype is OFF and COST REJECTED:
 parent-local-full-rhi-cost-2026-11-13.md. Eight completed full-RHI ABBAAB states,

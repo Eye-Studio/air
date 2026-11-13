@@ -1,0 +1,36 @@
+# Atmosphere cost attribution follow-up
+
+Read-only coordinator and independent Codex review of selected
+`.air-agents/startup-priority-20261112` source after the failed cache experiment.
+This is source evidence, not a new hardware profile or acceleration result.
+
+The finite-primary chain is applyProEffectsAtmos -> bounded/unbounded segment
+integrator -> solar visibility -> intersectGravityBody -> distance-only terrain
+intersection -> intersectGlobalReliefDistance. The bounded policy's unoccluded
+upper integral removes terrain visibility; it does not traverse terrain twice
+for the same sample. Repeated optical quadrature is separate work and already
+has a prior reuse experiment. Do not rediscover it as a new optimization.
+
+Each retained solar sample has a different origin and position-dependent bias
+direction. Shared Sun direction does not certify equal visibility, even for
+adjacent samples/pixels. Marcher positions also change. Ordinary common-expression
+elimination cannot reuse these results without a spatial validity proof.
+
+Measured cached results remain in parent-cache-full-rhi-cost-2026-11-13.md.
+They establish a cost failure, not a causal claim about register spills,
+bandwidth or a specific instruction. Earlier Nsight captures concern different
+shader/source regimes and cannot substitute for this selected atmosphere.
+
+Next diagnostic is a bounded hardware capture with pass markers over the
+unchanged selected full RHI. Keep exact module/source identities and actual
+launch settings. Compiler/startup time and instrumented GPU counters must stay
+separate from uninstrumented whole-frame median/P95 and ordinary browser FPS.
+No source, threshold, quadrature or terrain bypass is authorized by this audit.
+
+`AIR_ROCKET_PROFILE_PASSES=1` now enables QA-only pass debug groups in
+tools/rocket-rhi-frame-gpu.mjs. Default/0 preserves original device identity.
+The early device wrapper composes with later encoder observers. Marker namespace
+is AirLocalProfile/workload, explicitly NOT reference/candidate ownership.
+Settings, final reports and conditional helper snapshots retain the opt-in.
+28focused CPU tests cover forwarding, strict flag, error cleanup and pair-layout
+contracts. No GPU/Nsight capture has yet exercised this new Rocket marker path.

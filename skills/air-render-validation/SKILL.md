@@ -5,6 +5,14 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Current Rocket pass-marker preparation:
+../../docs/atmosphere-cost-attribution-2026-11-13.md. QA-only strict
+AIR_ROCKET_PROFILE_PASSES=1 adds neutral workload ranges before downstream
+observers. Default preserves device identity. CPU tests are NOT actual marker
+capture/driver/whole-frame acceptance. Older live-tab wording below is historical:
+the authorized local Rocket tab was subsequently returned to GROUND menu;
+do not infer a GPU workload is still live from these retained profile notes.
+
 Actual browser GPU attribution now retained in
 ../../docs/rocket-ordinary-profile-2026-11-13.md (oldlocald70e9c). Both actual
 exports retained: V3current/paircompiling CPU1.2ms/GPU24.18ms; pairready/schema4

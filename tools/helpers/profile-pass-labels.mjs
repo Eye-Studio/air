@@ -1,7 +1,7 @@
 /** QA-only encoder ranges. Disabled mode preserves encoder identity. */
 export function profilePassLabels(encoder, role = null, pipelineLabel = null) {
   if(role===null)return encoder;
-  if(!['reference','candidate','preparation'].includes(role))throw TypeError('Profile owner role');
+  if(!['reference','candidate','preparation','workload'].includes(role))throw TypeError('Profile owner role');
   if(pipelineLabel!==null&&typeof pipelineLabel!=='function')throw TypeError('Profile pipeline label resolver');
   return new Proxy(encoder,{get(target,key){
     if(key==='beginComputePass'||key==='beginRenderPass')return descriptor=>{

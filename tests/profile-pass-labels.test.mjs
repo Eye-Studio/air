@@ -28,3 +28,11 @@ test('optional pipeline ranges map actual objects and close before pipeline chan
   assert.deepEqual(calls,['AirLocalProfile/candidate/specular','set-a','AirLocalPipeline/candidate/p1','inner-pop',
     'set-b','AirLocalPipeline/candidate/p2','inner-pop','end','outer-pop']);
 });
+
+test('workload role labels pass identity without claiming reference/candidate ownership',()=>{
+  const calls=[],pass={end(){calls.push('end');}},encoder={
+    pushDebugGroup(label){calls.push(label);},popDebugGroup(){calls.push('pop');},beginComputePass(){return pass;}};
+  profilePassLabels(encoder,'workload').beginComputePass({label:'pro-atmosphere'}).end();
+  assert.deepEqual(calls,['AirLocalProfile/workload/pro-atmosphere','end','pop']);
+  for(const role of ['other','canonical','',false])assert.throws(()=>profilePassLabels(encoder,role),/Profile owner role/);
+});
