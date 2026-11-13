@@ -1,5 +1,26 @@
 # Covered Sun Shadow Query
 
+## Real Geographic Caster Map
+
+`tools/geographic-sun-shadow-gpu.mjs` renders the actual prepared289vertex/
+512triangle geographic fixture through createStaticSunShadowPass at128x128.
+No proxy plane replaces it. It uses rebased F32 query-frame positions and an
+orthographic Sun along the patch's geographic up.128receivers are5m above/below
+CPU triangle surface hits, plus outside-map/incomplete-domain controls.
+All130GPU known/visibility pairs match expectations; no GPU errors, untouched
+tail. Independent archive test reconstructs the exact triangle multiset from
+uploaded32B vertices/uint32indices and compares it to CPU packet triangles, then
+replays all128CPU brute rays and both unknown controls.
+
+Archive `docs/evidence/geographic-sun-shadow-20261113/gpu.zip` retains actual
+packed draw buffers, query packet/rays, matrix/receiver, sources and raw results.
+Initial777ms run passed; second610ms run adds exact geometry/receiver capture,
+not a shader/threshold change. One evidence test passes. This qualifies local
+map geometry/sign/coverage only. Entire fixture contains this mesh, not the
+planet: no whole-world caster declaration or atmosphere acceleration follows.
+Near-surface acne, arbitrary Sun angles, shadow boundaries and full source-v4
+equivalence remain separate gates. No ordinary activation or new FPS result.
+
 ## Opt-In Framegraph Wiring
 
 Browser modules/headless host register EngineAtmosphereShadowMap. RHI exposes

@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Real local geographic Sun map: tools/geographic-sun-shadow-gpu.mjs and
+docs/covered-sun-shadow-query-2026-11-13.md.130GPU controls, exact uploaded
+triangle-set/CPU oracle agreement; no whole-planet coverage/FPS acceptance.
+
 Optional mapped atmosphere: docs/covered-sun-shadow-query-2026-11-13.md.
 Shared shader/144B packet/owned pipeline, runtime-input exact GPU controls and
 RHI opt-in replacement. Source bank/renderer identities and explicit caster

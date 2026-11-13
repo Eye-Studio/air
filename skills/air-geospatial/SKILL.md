@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Local geographic shadow-map evidence: docs/covered-sun-shadow-query-2026-11-13.md.
+Actual rebased289vertex/512triangle map128x128,130GPU queries pass; archive test
+checks uploaded vertex/index triangle multiset against CPU packet before replay.
+This is local geometry/sign only, NOT complete planetary/v4 caster coverage.
+
 Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
 Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected
 surface interference means visualAccepted=false. Scalar retained, no terrain
