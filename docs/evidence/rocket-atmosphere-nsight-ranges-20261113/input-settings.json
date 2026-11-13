@@ -1,0 +1,238 @@
+{
+  "frame": {
+    "time": 0,
+    "fov": 70,
+    "aperture": 0,
+    "focusDist": 179.5250701904297,
+    "showCrosshair": 0,
+    "enableShadows": 1,
+    "shadowMethod": 3,
+    "enableReflections": 1,
+    "enableSmartReflections": 1,
+    "reflectionBlurMethod": 0,
+    "enableReflectionShadows": 1,
+    "dofMode": 0,
+    "ambientMethod": 0,
+    "exposure": 1,
+    "enableAA": 1,
+    "frameAlpha": 1,
+    "reflectionMaxDist": 100,
+    "lightIntensity": 0,
+    "glowStrength": 0.2,
+    "sphereCount": 0,
+    "lightColor": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+    },
+    "playerLightPos": {
+      "x": 0,
+      "y": 0,
+      "z": 0
+    },
+    "playerLightIntensity": 0,
+    "playerLightColor": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+    },
+    "sunDir": {
+      "x": 0,
+      "y": 0.3907311284892737,
+      "z": 0.9205048534524404
+    },
+    "sunIntensity": 36,
+    "enableSun": 1,
+    "sunAngularRadius": 0.00465,
+    "enableAtmosphere": 1,
+    "atmosphereDensity": 1,
+    "atmosphereThickness": 1,
+    "atmosphereColor": {
+      "r": 0,
+      "g": 0,
+      "b": 0
+    },
+    "proceduralMipFiltering": 1,
+    "enableLensGhosts": 1,
+    "enableLensStreak": 1,
+    "gravityBodyRadius": 6371000,
+    "orbitalGeometry": false,
+    "rasterRigidPending": true,
+    "renderWidth": 512,
+    "renderHeight": 320,
+    "primaryViewCount": 1,
+    "computePostMode": 1,
+    "computeSharpness": 0.35,
+    "motionBlurAmount": 0.35,
+    "pathDenoise": 0,
+    "indirectTechnique": "exact",
+    "resetMotionBlur": true,
+    "autoExposure": true
+  },
+  "view": {
+    "x": 0,
+    "y": 0,
+    "width": 512,
+    "height": 320,
+    "resolutionWidth": 512,
+    "resolutionHeight": 320,
+    "eyeOffsetX": 0,
+    "camPos": {
+      "x": 110,
+      "y": 92.10649504000321,
+      "z": -38.94116227701306
+    },
+    "camForward": {
+      "x": -0.6127277828417665,
+      "y": -0.6677714834312982,
+      "z": 0.4226652458503966
+    },
+    "camRight": {
+      "x": 0.7863183388224891,
+      "y": -0.5687077371195621,
+      "z": 0.24140211219413224
+    },
+    "camUp": {
+      "x": 0.07917154896333808,
+      "y": 0.48026321497311286,
+      "z": 0.8735439944149552
+    },
+    "camYaw": 0,
+    "camPitch": 0,
+    "camRoll": 0,
+    "bodyCenter": {
+      "x": 0,
+      "y": -2489482.0184918474,
+      "z": -5864852.102939712
+    },
+    "renderOrigin": {
+      "x": 0,
+      "y": -3881517.9815081526,
+      "z": 5864852.102939712
+    },
+    "cameraHeight": 343.08905603177845
+  },
+  "mission": {
+    "schema_version": 1,
+    "body": [
+      6371000,
+      398602544600000,
+      1.225,
+      8500,
+      120000
+    ],
+    "state": [
+      0,
+      2489454.243262516,
+      5864889.0407865895,
+      0,
+      0,
+      0,
+      0,
+      0.3907253494706673,
+      0.920507306478892,
+      8000,
+      0
+    ],
+    "components": [
+      1,
+      25000,
+      200000,
+      5500000,
+      310,
+      1
+    ],
+    "aerodynamics": [
+      1,
+      0.3,
+      15
+    ],
+    "right": [
+      1,
+      0,
+      0
+    ],
+    "forward": [
+      0,
+      0.3907253494706673,
+      0.920507306478892
+    ],
+    "up": [
+      0,
+      0.920507306478892,
+      -0.3907253494706673
+    ],
+    "step": 0.008333333333333333,
+    "max_angular_speed": 0.25,
+    "contact": {
+      "mass_kg": 233000,
+      "origin": [
+        0,
+        2489444.475128779,
+        5864866.028103927
+      ],
+      "pivot": [
+        0,
+        22.5,
+        0
+      ],
+      "half_size": 512
+    },
+    "render": {
+      "mesh": "assets/models/rocket/flight-mesh.json",
+      "texture": "assets/models/rocket/tripo_convert_c9d6735d-f4d1-4d25-98e6-b77bcef4dc24.fbm/tripo_rgb_d6b63b7f-db68-45e3-a299-1317a5c57829.png",
+      "flip_y": true,
+      "pivot": [
+        0,
+        22.5,
+        0
+      ],
+      "nozzles": [
+        [
+          0,
+          -22.5,
+          0
+        ],
+        [
+          3.5,
+          -22.5,
+          0
+        ],
+        [
+          -3.5,
+          -22.5,
+          0
+        ],
+        [
+          0,
+          -22.5,
+          3.5
+        ],
+        [
+          0,
+          -22.5,
+          -3.5
+        ]
+      ]
+    },
+    "camera": {
+      "distance": 160,
+      "min_distance": 40,
+      "max_distance": 2000,
+      "fov": 70
+    }
+  },
+  "localShadowQueries": false,
+  "headlamp": false,
+  "lightTransitions": false,
+  "profilePasses": true,
+  "profilePassRole": "workload",
+  "profilePassScope": "pass identity only; not candidate/reference attribution",
+  "profileCapture": true,
+  "profileAtmosphereQueryBudget": 0.0001,
+  "authoredUiLightingSubset": true,
+  "cameraResidency": true,
+  "nearGroundCamera": true,
+  "diagnosticOnly": true,
+  "scope": "Authored pad preset, not captured browser settings; steady idle, no smoke; display1024x640/render512x320"
+}

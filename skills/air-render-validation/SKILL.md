@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual lighter Rocket range capture:
+../../docs/rocket-atmosphere-range-profile-2026-11-13.md.102steadyrecords,
+atmo71.798ms/Direct39.673ms instrumented means; sampler drops and only1/12
+finite atmosphere counter rows. nan means unknown. No causal memory/register
+conclusion or ordinary FPS/image qualification. Requested100ms is NOT observed
+duration: exported interval1531.88ms. Do not rerun completed capture unchanged.
+
 Rocket Nsight startup attempts and corrected phase caps:
 ../../docs/rocket-atmosphere-profiler-startup-2026-11-13.md. Direct launch reached
 ready+8warm but hit old480s total cap, no trace export. Do not call this a GPU

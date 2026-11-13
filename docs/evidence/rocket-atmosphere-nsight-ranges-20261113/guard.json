@@ -1,0 +1,370 @@
+{
+  "profilerExit": 0,
+  "failure": null,
+  "seconds": 327.6235753,
+  "cleanupErrors": [],
+  "arguments": [
+    "--activity",
+    "GPU Trace Profiler",
+    "--exe",
+    "C:\\Program Files\\nodejs\\node.exe",
+    "--dir",
+    "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl",
+    "--no-timeout",
+    "--args",
+    "\"C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\tools\\rocket-rhi-frame-gpu.mjs\" \"C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-node-062\\node_modules\\webgpu\\index.js\" \"C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\rocket-atmosphere-nsight-ranges-20261113\\probe\" \"C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\" \"https://localhost:4173\" \"child\"",
+    "--env",
+    "AIR_ROCKET_PROFILE_PASSES=1; AIR_ROCKET_PROFILE_CAPTURE=1; AIR_ROCKET_UI_LIGHTING=1; AIR_ROCKET_CAMERA_RESIDENCY=1; AIR_ROCKET_NEAR_GROUND=1",
+    "--output-dir",
+    "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\rocket-atmosphere-nsight-ranges-20261113\\trace",
+    "--start-after-submits",
+    "100",
+    "--limit-to-submits",
+    "12",
+    "--max-duration-ms",
+    "100",
+    "--trace-timeout",
+    "60",
+    "--architecture",
+    "Ampere GA10x",
+    "--metric-set-name",
+    "Top-Level Triage",
+    "--auto-export",
+    "--set-gpu-clocks",
+    "unaltered",
+    "--collect-screenshot",
+    "0",
+    "--disable-d3d12-debug-layer",
+    "0",
+    "--disable-collect-shader-pipelines"
+  ],
+  "ready": {
+    "pid": 10656,
+    "token": "42b69bd30cabc8e47caa561b60d4f23dccd69bba33051374f1a82c79682daec0",
+    "releaseFile": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\rocket-atmosphere-nsight-ranges-20261113\\probe\\profile-release.json",
+    "profileCapture": true,
+    "profilePasses": true,
+    "profilePassRole": "workload",
+    "profilePassScope": "pass identity only; not candidate/reference attribution",
+    "state": "sun-0-horizon",
+    "warmFrames": 8,
+    "atmosphereQueryBudget": 0.0001,
+    "queueSubmitCount": 9,
+    "profilePhase": "warm",
+    "requiredSteadyPassLabel": "RocketCapture/steady/pro-atmosphere",
+    "queueSubmitCountScope": "JS queue.submit attempts only; native implicit submits are not counted or phase proof",
+    "view": {
+      "x": 0,
+      "y": 0,
+      "width": 512,
+      "height": 320,
+      "resolutionWidth": 512,
+      "resolutionHeight": 320,
+      "eyeOffsetX": 0,
+      "camPos": {
+        "x": 110,
+        "y": 92.10649504000321,
+        "z": -38.94116227701306
+      },
+      "camForward": {
+        "x": -0.6178219460253349,
+        "y": -0.7238114910739015,
+        "z": 0.30723438674543546
+      },
+      "camRight": {
+        "x": 0.7863180291774241,
+        "y": -0.5687096154193284,
+        "z": 0.24139869577139672
+      },
+      "camUp": {
+        "x": 2.7755575615628907E-17,
+        "y": 0.3907253494706673,
+        "z": 0.920507306478892
+      },
+      "camYaw": 0,
+      "camPitch": 0,
+      "camRoll": 0,
+      "bodyCenter": {
+        "x": 0,
+        "y": -2489482.0184918474,
+        "z": -5864852.102939712
+      },
+      "renderOrigin": {
+        "x": 0,
+        "y": -3881517.9815081526,
+        "z": 5864852.102939712
+      },
+      "cameraHeight": 343.08905603177845
+    },
+    "frame": {
+      "time": 0,
+      "fov": 70,
+      "aperture": 0,
+      "focusDist": 179.5250701904297,
+      "showCrosshair": 0,
+      "enableShadows": 1,
+      "shadowMethod": 3,
+      "enableReflections": 1,
+      "enableSmartReflections": 1,
+      "reflectionBlurMethod": 0,
+      "enableReflectionShadows": 1,
+      "dofMode": 0,
+      "ambientMethod": 0,
+      "exposure": 1,
+      "enableAA": 1,
+      "frameAlpha": 1,
+      "reflectionMaxDist": 100,
+      "lightIntensity": 0,
+      "glowStrength": 0.2,
+      "sphereCount": 0,
+      "lightColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "playerLightPos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "playerLightIntensity": 0,
+      "playerLightColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "sunDir": {
+        "x": -0.6178219460253349,
+        "y": -0.7238114910739015,
+        "z": 0.30723438674543546
+      },
+      "sunIntensity": 36,
+      "enableSun": 1,
+      "sunAngularRadius": 0.00465,
+      "enableAtmosphere": 1,
+      "atmosphereDensity": 1,
+      "atmosphereThickness": 1,
+      "atmosphereColor": {
+        "r": 0,
+        "g": 0,
+        "b": 0
+      },
+      "proceduralMipFiltering": 1,
+      "enableLensGhosts": 1,
+      "enableLensStreak": 1,
+      "gravityBodyRadius": 6371000,
+      "orbitalGeometry": false,
+      "rasterRigidPending": true,
+      "renderWidth": 512,
+      "renderHeight": 320,
+      "primaryViewCount": 1,
+      "computePostMode": 1,
+      "computeSharpness": 0.35,
+      "motionBlurAmount": 0.35,
+      "pathDenoise": 0,
+      "indirectTechnique": "exact",
+      "resetMotionBlur": true,
+      "autoExposure": true
+    },
+    "readiness": {
+      "core": {
+        "state": "ready",
+        "error": null
+      },
+      "reflections": {
+        "atmosphereReady": true,
+        "clouds": {
+          "capable": false,
+          "requested": false,
+          "state": "idle",
+          "error": null
+        },
+        "base": "ready",
+        "glossy": "idle",
+        "indirect": "idle",
+        "baseError": null,
+        "glossyError": null,
+        "indirectError": null
+      },
+      "relief": {
+        "current": "point-pair-v3-v4",
+        "requested": null,
+        "state": "unrequested",
+        "waitingFor": null,
+        "preparation": [
+          {
+            "id": "trace",
+            "label": "Trace · pipeline",
+            "state": "ready",
+            "queuedAt": 13091.1604,
+            "startedAt": 13245.5037,
+            "finishedAt": 18267.1518,
+            "queueMs": 154.34329999999864,
+            "preparationMs": 5021.6481,
+            "durationMs": 5175.991399999999
+          },
+          {
+            "id": "directPrepare",
+            "label": "directPrepare · pipeline",
+            "state": "ready",
+            "queuedAt": 13245.1402,
+            "startedAt": 18267.4293,
+            "finishedAt": 33108.5757,
+            "queueMs": 5022.2891,
+            "preparationMs": 14841.146400000001,
+            "durationMs": 19863.4355
+          },
+          {
+            "id": "resolve",
+            "label": "Resolve · pipeline",
+            "state": "ready",
+            "queuedAt": 13245.1766,
+            "startedAt": 33108.9433,
+            "finishedAt": 33121.8692,
+            "queueMs": 19863.7667,
+            "preparationMs": 12.925900000002002,
+            "durationMs": 19876.692600000002
+          },
+          {
+            "id": "output",
+            "label": "Output · pipeline",
+            "state": "ready",
+            "queuedAt": 13245.1888,
+            "startedAt": 33121.9788,
+            "finishedAt": 33221.2486,
+            "queueMs": 19876.789999999997,
+            "preparationMs": 99.26980000000185,
+            "durationMs": 19976.0598
+          },
+          {
+            "id": "atmosphere",
+            "label": "Atmosphere · pipeline",
+            "state": "ready",
+            "queuedAt": 13245.1989,
+            "startedAt": 33221.346,
+            "finishedAt": 47222.1949,
+            "queueMs": 19976.1471,
+            "preparationMs": 14000.848900000005,
+            "durationMs": 33976.996
+          },
+          {
+            "id": "directLighting",
+            "label": "directLighting · pipeline",
+            "state": "ready",
+            "queuedAt": 33108.8403,
+            "startedAt": 47222.4445,
+            "finishedAt": 147461.3841,
+            "queueMs": 14113.604199999994,
+            "preparationMs": 100238.9396,
+            "durationMs": 114352.54379999998
+          },
+          {
+            "id": "directSolarVisibility",
+            "label": "directSolarVisibility · pipeline",
+            "state": "ready",
+            "queuedAt": 147461.6097,
+            "startedAt": 147461.7502,
+            "finishedAt": 154926.8335,
+            "queueMs": 0.14050000000861473,
+            "preparationMs": 7465.083299999998,
+            "durationMs": 7465.223800000007
+          },
+          {
+            "id": "directSolarLighting",
+            "label": "directSolarLighting · pipeline",
+            "state": "ready",
+            "queuedAt": 154927.0605,
+            "startedAt": 154927.2385,
+            "finishedAt": 157961.7899,
+            "queueMs": 0.1780000000144355,
+            "preparationMs": 3034.5513999999966,
+            "durationMs": 3034.729400000011
+          },
+          {
+            "id": "directCompose",
+            "label": "directCompose · pipeline",
+            "state": "ready",
+            "queuedAt": 157961.9074,
+            "startedAt": 157961.9366,
+            "finishedAt": 157988.2606,
+            "queueMs": 0.029199999989941716,
+            "preparationMs": 26.32400000002235,
+            "durationMs": 26.353200000012293
+          },
+          {
+            "id": "specularPrepare",
+            "label": "specularPrepare · pipeline",
+            "state": "ready",
+            "queuedAt": 158601.0858,
+            "startedAt": 158601.1901,
+            "finishedAt": 159043.4613,
+            "queueMs": 0.104300000006333,
+            "preparationMs": 442.2711999999883,
+            "durationMs": 442.37549999999464
+          },
+          {
+            "id": "specularExpand",
+            "label": "specularExpand · pipeline",
+            "state": "ready",
+            "queuedAt": 159043.5798,
+            "startedAt": 159043.6136,
+            "finishedAt": 164780.5436,
+            "queueMs": 0.03380000000470318,
+            "preparationMs": 5736.929999999993,
+            "durationMs": 5736.963799999998
+          },
+          {
+            "id": "specularLighting",
+            "label": "specularLighting · pipeline",
+            "state": "ready",
+            "queuedAt": 164780.7627,
+            "startedAt": 164780.9186,
+            "finishedAt": 273098.6702,
+            "queueMs": 0.15590000001247972,
+            "preparationMs": 108317.75159999999,
+            "durationMs": 108317.9075
+          },
+          {
+            "id": "specularSolarLighting",
+            "label": "specularSolarLighting · pipeline",
+            "state": "ready",
+            "queuedAt": 273098.9496,
+            "startedAt": 273099.1055,
+            "finishedAt": 311058.4955,
+            "queueMs": 0.15590000001247972,
+            "preparationMs": 37959.390000000014,
+            "durationMs": 37959.54590000003
+          },
+          {
+            "id": "specularCompose",
+            "label": "specularCompose · pipeline",
+            "state": "ready",
+            "queuedAt": 311058.7379,
+            "startedAt": 311058.897,
+            "finishedAt": 311101.3796,
+            "queueMs": 0.15909999998984858,
+            "preparationMs": 42.48259999998845,
+            "durationMs": 42.6416999999783
+          }
+        ],
+        "error": null
+      }
+    },
+    "scope": "Frozen ordinary Rocket Sun0/horizon CPU inputs, delivered budget, no experimental transform. Profiling attribution only; not GPU input readback, FPS or performance acceptance."
+  },
+  "targetModules": [
+    {
+      "pid": 10656,
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\dawn-node-062\\node_modules\\webgpu\\dist\\win32-x64\\WinPixEventRuntime.dll",
+      "sha256": "81ADCFD8253C3489BE720DA7E30F16004DC9A1F02A8B418C6C3AEF4993032E6D"
+    }
+  ],
+  "clockPolicy": "unaltered",
+  "performanceAccepted": false,
+  "sourceAccepted": false,
+  "outputCapPolicy": "256MiB polled, not filesystem quota",
+  "wallCapPolicy": "preparation480s/capture-export90s/total570s",
+  "captureStartedAtSeconds": 313.6027606,
+  "sourceSampling": false,
+  "shaderPipelineCollection": false
+}

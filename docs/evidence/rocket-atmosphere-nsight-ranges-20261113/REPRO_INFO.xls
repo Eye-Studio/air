@@ -1,0 +1,39 @@
+Computer Name	METEORA
+Operating System	Windows 11 (25H2)
+Operating System Build	10.0.26300
+Processor	12th Gen Intel(R) Core(TM) i9-12900K
+RAM Usage	13860 MiB / 32505 MiB (42.6%)
+Device Name	NVIDIA GeForce RTX 3060 Ti
+Chip Name	GA104
+Driver Version	621.14
+Hardware Scheduling	Enabled
+VRAM Requested	580 MiB / 7256 MiB (8.0%)
+VRAM Committed	584 MiB / 7256 MiB (8.0%)
+VRAM Bytes Demoted	0 MiB
+Product Version	2026.3.1.0 (build 38722833) (public-release)
+Process File Name	C:\Program Files\nodejs\node.exe
+Command Line	"C:\Program Files\nodejs\node.exe" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\tools\rocket-rhi-frame-gpu.mjs" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\dawn-node-062\node_modules\webgpu\index.js" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\probe" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\startup-priority-20261112" "https://localhost:4173" "child"
+API	Direct3D 12
+Troubleshooting Collection Controls	API Timestamps, metrics, sampling oldest, instrumented, CB timestamps, FECS, warp state sampling control=31
+Start After	100 Submits
+Max Duration 	100 ms
+Limited To	12 Submits
+Allocated Event Buffer Memory (kB)	20000
+Allocated Timestamps	100000
+V-Sync Mode	Enforced Off
+GPU Clocks	Unaltered
+Force Repaint	No
+Force D3D12 Background Optimizations	No
+Max Vulkan SC Internal CBs per Queue	24
+Max Vulkan SC Internal CB Memory (kB)	16
+Collect Screenshot	No
+Time Every Action	No
+Trace Shader Bindings	Yes
+Collect Shader Pipelines	No
+Collect External Shader Debug Info	Yes
+Warp State Sampling Interval	N/A (Warp State Sampling Disabled)
+Enable NVTX Ranges	Yes
+Recompile Cached Vulkan Shader Modules	Yes
+Metric Set	Top-Level Triage
+Real-Time Shader Profiler	Disabled
+Multi-Pass Metrics	Disabled

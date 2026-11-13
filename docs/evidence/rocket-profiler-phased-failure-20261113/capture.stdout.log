@@ -1,0 +1,89 @@
+HES is not supported on architecture 'Ampere GA10x'.
+Launching process...
+Preparing to launch the GPU Trace Profiler activity on localhost...
+Launched process: node.exe (pid: 13916)
+C:/Program Files/nodejs/node.exe "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\tools\rocket-rhi-frame-gpu.mjs" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\dawn-node-062\node_modules\webgpu\index.js" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-phased-20261113\probe" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\startup-priority-20261112" "https://localhost:4173" "child"
+
+Attempting to automatically connect...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+[WebGPU session] acquire lease=1 device=1
+Attachable process detected: node.exe (pid: 13916)
+- Status: No supported graphics API detected. GPU Trace supports D3D12, OpenGL, Vulkan, Vulkan SC
+- Uptime: 4.01s
+Searching for attachable processes on localhost:49152-49215...
+Attachable process updated: node.exe (pid: 13916)
+- Status: Presenting
+- Uptime: 6.07s
+Connecting to node.exe (pid: 13916)...
+Session established. Starting activity...
+INFO: Sample duration = 175282ns; Warp State Sampling Interval = 256; GPU PMA Buffer Size (MB) = 400; SOC PMA Buffer Size (MB) = 0 
+Waiting for target ready...
+Waiting for generated GPU Trace report...
+Generating a trace after 100 submits with a max duration of 100ms, limited to 12 submits...
+[WebGPU texture] Ground: fetch
+[WebGPU texture] Night: fetch
+[WebGPU texture] CharacterColor: fetch
+[WebGPU texture] CharacterNormal: fetch
+[WebGPU texture] CharacterMetallic: fetch
+[WebGPU texture] CharacterRoughness: fetch
+[WebGPU texture] Night: body
+[WebGPU texture] Night: decode
+[WebGPU texture] CharacterRoughness: body
+[WebGPU texture] CharacterRoughness: decode
+[WebGPU texture] CharacterRoughness: resize
+[WebGPU texture] CharacterRoughness: ready
+[WebGPU texture] CharacterNormal: body
+[WebGPU texture] CharacterNormal: decode
+[WebGPU texture] CharacterNormal: resize
+[WebGPU texture] CharacterNormal: ready
+[WebGPU texture] CharacterColor: body
+[WebGPU texture] CharacterColor: decode
+[WebGPU texture] CharacterColor: resize
+[WebGPU texture] CharacterColor: ready
+[WebGPU texture] CharacterMetallic: body
+[WebGPU texture] CharacterMetallic: decode
+[WebGPU texture] CharacterMetallic: resize
+[WebGPU texture] CharacterMetallic: ready
+[WebGPU texture] Ground: body
+[WebGPU texture] Ground: decode
+[WebGPU texture] Night: resize
+[WebGPU texture] Night: ready
+[WebGPU texture] Ground: resize
+Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.
+[WebGPU texture] Ground: ready
+[WebGPU] compiling trace
+[WebGPU] ready trace (4936 ms)
+[WebGPU] compiling directPrepare
+[WebGPU] ready directPrepare (14736 ms)
+[WebGPU] compiling resolve
+[WebGPU] ready resolve (13 ms)
+[WebGPU] compiling output
+[WebGPU] ready output (134 ms)
+[WebGPU] compiling atmosphere
+[WebGPU] ready atmosphere (14443 ms)
+[WebGPU] compiling directLighting
+[WebGPU] ready directLighting (103535 ms)
+[WebGPU] compiling directSolarVisibility
+[WebGPU] ready directSolarVisibility (7497 ms)
+[WebGPU] compiling directSolarLighting
+[WebGPU] ready directSolarLighting (3009 ms)
+[WebGPU] compiling directCompose
+[WebGPU] ready directCompose (25 ms)
+[WebGPU] compiling specularPrepare
+[WebGPU] ready specularPrepare (425 ms)
+[WebGPU] compiling specularExpand
+[WebGPU] ready specularExpand (5723 ms)
+[WebGPU] compiling specularLighting
+[WebGPU] ready specularLighting (109301 ms)
+[WebGPU] compiling specularSolarLighting
+[WebGPU] ready specularSolarLighting (38312 ms)
+[WebGPU] compiling specularCompose
+[WebGPU] ready specularCompose (43 ms)
+[WebGPU texture] RigidColor: fetch
+[WebGPU texture] RigidColor: body
+[WebGPU texture] RigidColor: decode
+[WebGPU texture] RigidColor: resize
+[WebGPU texture] RigidColor: ready
+TARGET WARNING: Some periodic sampling data was dropped due to running out of resources. You can change the max trace duration and PM bandwidth limit in the activity launch dialog or on the CLI.

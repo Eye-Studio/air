@@ -28,8 +28,15 @@ neutral workload namespace, no owner inference. New attempt evidence:
 rocket-atmosphere-profiler-startup-2026-11-13.md. Detached/manualattach failed;
 direct5264/23492 reached8warm+ready, then shared480s cap fired. No trace export.
 All owned processes terminal. Long Direct146s/Spec155s operations under Nsight
-are NOT ordinary startup/FPS. Fixed prep480/capture90/total570 caps +45s/300frames
-QA loop await hardware execution; steady atmosphere GPU marker still required.
+are NOT ordinary startup/FPS. Fixed phase caps ran: full sampling failed export90s
+at406.435s; lighter range-only mode SUCCEEDED327.624s, owners3340/10656terminal0.
+rocket-atmosphere-range-profile-2026-11-13.md:102steadyrecords/12majorranges,
+atmo71.798ms/direct39.673ms mean INSTRUMENTED ranges. Sampling DROPPED;
+only1/12atmo counter rowsfinite, no causalbandwidth/register/FPS claim. Exported
+interval1531.88ms despite requested100ms. Do NOT repeat successful capture.
+Bounded evidence reader/tests preservemissingnan; allownedprocesses absent.
+Forest source inventory: forest-detail-scaling-baseline-2026-11-13.md. Grass
+has tiledinstancing/densityLOD; inspected treepath mergedmesh lacksclusterLOD.
 
 Parent-local +actor-plateau prototype is OFF and COST REJECTED:
 parent-local-full-rhi-cost-2026-11-13.md. Eight completed full-RHI ABBAAB states,
@@ -39,14 +46,9 @@ intentionally stopped after decisive costfailure, exit4294967295/407.418s.
 Four states unqualified. Archive41031374B/SHAdee1eed5... Do NOT rerun unchanged,
 sweep margins/thresholds or register candidate. Fewer field calls != lower cost.
 
-New CPU-only OFF precomputation: parent-local-grid-cache-2026-11-13.md.
-engine/world/parent-local-grid-cache.mjs +five tests; explicit budget, private
-immutable cache, caller-owned copies. Exact intended4x4 F32 gradient/height
-scan, no quantization. Real2160x1080+602 grids:85820480B atlas, planned96601296B
-build peak excluding caller/copies/GPU. Actual CPU preparation~0.6s,128 sampled
-records match independent direct scan. No GPU/storage contract/integration/FPS
-acceptance. Next explicit resource budget +actual scan/cache backend comparison,
-not another blind full-RHI run. CPU atlas dimensions do not prove GPU legality.
+OFF precomputation: parent-local-grid-cache-2026-11-13.md,85820480B atlas.
+Private immutable CPU cache/budgets and exact4x4 F32 scan; subsequent GPU and
+full-RHI results above supersede its initial unqualified integration status.
 
 ## Retained Query Evidence
 
@@ -87,7 +89,10 @@ not ours to delete. Do not repeat successful deploy/Telegram/network checks.
 
 ## Workers And Next Integration
 
-Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3; cache task completed,5tests.
+Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3; latest independent range replay
+and forest inventory completed. No worker/GPU job live. Next terrain-visibility
+architecture review must reuse existing hierarchy knowledge, not new blind
+bound/cache/threshold sweeps or another unchanged Nsight capture.
 Cursor air_docs last relief-progress-docs-20261113-6eef41f2 completed53.31s/
 onefile/0violations, integrated/published. One docs batch per meaningful step.
 New parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;

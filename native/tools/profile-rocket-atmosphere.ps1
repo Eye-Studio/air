@@ -2,7 +2,8 @@ param(
   [Parameter(Mandatory=$true)][string]$SourceRoot,
   [Parameter(Mandatory=$true)][string]$DawnModule,
   [Parameter(Mandatory=$true)][string]$OutputDirectory,
-  [Parameter(Mandatory=$true)][string]$Origin
+  [Parameter(Mandatory=$true)][string]$Origin,
+  [switch]$SourceSampling
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'owned-profiler-job.ps1')
@@ -26,9 +27,11 @@ $profileEnv='AIR_ROCKET_PROFILE_PASSES=1; AIR_ROCKET_PROFILE_CAPTURE=1; AIR_ROCK
 $launchArgs=@('--activity','GPU Trace Profiler','--exe',$node,'--dir',$repo,'--no-timeout',
   '--args',(($targetArgs | ForEach-Object {[AirOwnedProfilerJob]::Quote($_)}) -join ' '),'--env',$profileEnv,
   '--output-dir',$trace,'--start-after-submits','100','--limit-to-submits','12','--max-duration-ms','100','--trace-timeout','60',
-  '--architecture','Ampere GA10x','--metric-set-name','Top-Level Triage','--real-time-shader-profiler',
-  '--pc-samples-per-pm-interval-per-sm','4096','--auto-export','--set-gpu-clocks','unaltered',
+  '--architecture','Ampere GA10x','--metric-set-name','Top-Level Triage',
+  '--auto-export','--set-gpu-clocks','unaltered',
   '--collect-screenshot','0','--disable-d3d12-debug-layer','0')
+if($SourceSampling){$launchArgs+=@('--real-time-shader-profiler','--pc-samples-per-pm-interval-per-sm','4096')}
+else{$launchArgs+='--disable-collect-shader-pipelines'}
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $captureStartedAt=$null
 function Assert-Caps {
@@ -84,7 +87,8 @@ finally {
 $report=[pscustomobject]@{profilerExit=$code;failure=$failure;seconds=$timer.Elapsed.TotalSeconds;cleanupErrors=@($cleanup);
   arguments=$launchArgs;ready=$ready;targetModules=$modules;clockPolicy='unaltered';
   performanceAccepted=$false;sourceAccepted=$false;outputCapPolicy='256MiB polled, not filesystem quota';
-  wallCapPolicy='preparation480s/capture-export90s/total570s';captureStartedAtSeconds=$captureStartedAt}
+  wallCapPolicy='preparation480s/capture-export90s/total570s';captureStartedAtSeconds=$captureStartedAt;
+  sourceSampling=[bool]$SourceSampling;shaderPipelineCollection=[bool]$SourceSampling}
 $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $output 'guard.json') -Encoding utf8
 $report | ConvertTo-Json -Depth 8
 if($failure -or $cleanup.Count -or $code -ne 0){exit 1}

@@ -1,0 +1,119 @@
+HES is not supported on architecture 'Ampere GA10x'.
+Launching process...
+Preparing to launch the GPU Trace Profiler activity on localhost...
+Launched process: node.exe (pid: 10656)
+C:/Program Files/nodejs/node.exe "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\tools\rocket-rhi-frame-gpu.mjs" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\dawn-node-062\node_modules\webgpu\index.js" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\probe" "C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\startup-priority-20261112" "https://localhost:4173" "child"
+
+Attempting to automatically connect...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+Searching for attachable processes on localhost:49152-49215...
+Attachable process detected: node.exe (pid: 10656)
+- Status: No supported graphics API detected. GPU Trace supports D3D12, OpenGL, Vulkan, Vulkan SC
+- Uptime: 5.56s
+Searching for attachable processes on localhost:49152-49215...
+[WebGPU session] acquire lease=1 device=1
+Attachable process updated: node.exe (pid: 10656)
+- Status: Waiting for supported graphics API. GPU Trace supports D3D12, OpenGL, Vulkan, Vulkan SC
+- Uptime: 6.09s
+Searching for attachable processes on localhost:49152-49215...
+Attachable process updated: node.exe (pid: 10656)
+- Status: Presenting
+- Uptime: 8.16s
+Connecting to node.exe (pid: 10656)...
+Session established. Starting activity...
+INFO: Sample duration = 2560ns; Warp State Sampling Interval = 16; GPU PMA Buffer Size (MB) = 400; SOC PMA Buffer Size (MB) = 0 
+Waiting for target ready...
+Waiting for generated GPU Trace report...
+Generating a trace after 100 submits with a max duration of 100ms, limited to 12 submits...
+[WebGPU texture] Ground: fetch
+[WebGPU texture] Night: fetch
+[WebGPU texture] CharacterColor: fetch
+[WebGPU texture] CharacterNormal: fetch
+[WebGPU texture] CharacterMetallic: fetch
+[WebGPU texture] CharacterRoughness: fetch
+[WebGPU texture] Night: body
+[WebGPU texture] Night: decode
+[WebGPU texture] CharacterRoughness: body
+[WebGPU texture] CharacterRoughness: decode
+[WebGPU texture] CharacterRoughness: resize
+[WebGPU texture] CharacterRoughness: ready
+[WebGPU texture] CharacterNormal: body
+[WebGPU texture] CharacterNormal: decode
+[WebGPU texture] CharacterNormal: resize
+[WebGPU texture] CharacterNormal: ready
+[WebGPU texture] CharacterColor: body
+[WebGPU texture] CharacterColor: decode
+[WebGPU texture] CharacterColor: resize
+[WebGPU texture] CharacterColor: ready
+[WebGPU texture] CharacterMetallic: body
+[WebGPU texture] CharacterMetallic: decode
+[WebGPU texture] CharacterMetallic: resize
+[WebGPU texture] CharacterMetallic: ready
+[WebGPU texture] Ground: body
+[WebGPU texture] Ground: decode
+[WebGPU texture] Night: resize
+[WebGPU texture] Night: ready
+[WebGPU texture] Ground: resize
+Ground texture 16384x8192 exceeds GPU limit 8192; downscaling to 8192x4096.
+[WebGPU texture] Ground: ready
+[WebGPU] compiling trace
+[WebGPU] ready trace (5022 ms)
+[WebGPU] compiling directPrepare
+[WebGPU] ready directPrepare (14841 ms)
+[WebGPU] compiling resolve
+[WebGPU] ready resolve (13 ms)
+[WebGPU] compiling output
+[WebGPU] ready output (99 ms)
+[WebGPU] compiling atmosphere
+[WebGPU] ready atmosphere (14001 ms)
+[WebGPU] compiling directLighting
+[WebGPU] ready directLighting (100239 ms)
+[WebGPU] compiling directSolarVisibility
+[WebGPU] ready directSolarVisibility (7465 ms)
+[WebGPU] compiling directSolarLighting
+[WebGPU] ready directSolarLighting (3035 ms)
+[WebGPU] compiling directCompose
+[WebGPU] ready directCompose (26 ms)
+[WebGPU] compiling specularPrepare
+[WebGPU] ready specularPrepare (442 ms)
+[WebGPU] compiling specularExpand
+[WebGPU] ready specularExpand (5737 ms)
+[WebGPU] compiling specularLighting
+[WebGPU] ready specularLighting (108318 ms)
+[WebGPU] compiling specularSolarLighting
+[WebGPU] ready specularSolarLighting (37959 ms)
+[WebGPU] compiling specularCompose
+[WebGPU] ready specularCompose (42 ms)
+[WebGPU texture] RigidColor: fetch
+[WebGPU texture] RigidColor: body
+[WebGPU texture] RigidColor: decode
+[WebGPU texture] RigidColor: resize
+[WebGPU texture] RigidColor: ready
+TARGET WARNING: Some periodic sampling data was dropped due to running out of resources. You can change the max trace duration and PM bandwidth limit in the activity launch dialog or on the CLI.
+-- Data transfer progress (10)
+-- Data transfer progress (30)
+-- Data transfer progress (40)
+-- Data transfer progress (60)
+-- Data transfer progress (70)
+-- Data transfer progress (100)
+GPU Trace report saved to C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\node_2026_11_13_13_29_36.ngfx-gputrace
+Opening generated GPU Trace report...
+-- Loading progress (10)
+-- Loading progress (20)
+-- Loading progress (40)
+-- Loading progress (50)
+-- Loading progress (60)
+-- Loading progress (70)
+-- Loading progress (80)
+-- Loading progress (90)
+-- Loading progress (100)
+Succeeded to export data:
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\ReportGeneratorTags.txt
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\BASE_UNLOCKED\REPRO_INFO.xls
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\BASE_UNLOCKED\D3DPERF_EVENTS.xls
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\BASE_UNLOCKED\FRAME.xls
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\BASE_UNLOCKED\GPUTRACE_FRAME.xls
+    C:\Users\f-sai\.codex\worktrees\packed-light-shadow-release\gl\.air-agents\rocket-atmosphere-nsight-ranges-20261113\trace\BASE_UNLOCKED\GPUTRACE_REGIMES.xls
+Terminating process...
+Activity session destroyed, connection error encountered.

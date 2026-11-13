@@ -1,0 +1,1059 @@
+{
+  "sourceRoot": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112",
+  "files": [
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\env\\browser\\modules.mjs",
+      "relativePath": "env/browser/modules.mjs",
+      "sha256": "08d4f3f59a44b2d20c726bdb458ecc84232bedbfc4ce80af2fab3a9e28a421f2",
+      "kind": "registration-source"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\overview-relief-registration.mjs",
+      "relativePath": "shaders/webgpu/overview-relief-registration.mjs",
+      "sha256": "1defb245b92335322e3ad96d69df4601510ac8984086d39d1145103b0a0d5a0d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\overview-relief-source.mjs",
+      "relativePath": "shaders/webgpu/overview-relief-source.mjs",
+      "sha256": "7775120740c92802065c8c25397f351f08ea3bf43a25f32331fd5516f7d3c434",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\regional-relief-registration.mjs",
+      "relativePath": "shaders/webgpu/regional-relief-registration.mjs",
+      "sha256": "59967f2436f82a9a89a0105d4fde0a6893c6ccdfab03cd96e56366e71f7b82f8",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\regional-relief-source.mjs",
+      "relativePath": "shaders/webgpu/regional-relief-source.mjs",
+      "sha256": "d9207c048ce0d936791ee9ce01d833421fa84e1ee8fd8a2b8f4293e307854f39",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\single-point-relief-registration.mjs",
+      "relativePath": "shaders/webgpu/single-point-relief-registration.mjs",
+      "sha256": "c0aa6d9e0a78fc967f3a3da325101bc4e731dfb1d7721541a68f5a831b5f8299",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\single-point-relief-source.mjs",
+      "relativePath": "shaders/webgpu/single-point-relief-source.mjs",
+      "sha256": "108d7b1e48674f349d5c270851c0cc9b48458afb0fa550d06a2ac879b986c2ef",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\point-sample-fusion-registration.mjs",
+      "relativePath": "shaders/webgpu/point-sample-fusion-registration.mjs",
+      "sha256": "8ac9e2dc68f0a86a7f557d5e9b690b0b30a811504267664cd05bf0e9df4249d5",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\point-sample-fusion.mjs",
+      "relativePath": "shaders/webgpu/point-sample-fusion.mjs",
+      "sha256": "628e9a7ae0a6a6b9ad2cad1105f83facc23dcc5e129059daf9459dab67881016",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\point-parent-elision.mjs",
+      "relativePath": "shaders/webgpu/point-parent-elision.mjs",
+      "sha256": "9d9c3d969f1a4839309589ea40b6817ac4f38e58a3e59450bdfa80bd767f3bf0",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\regional-parent-elision.mjs",
+      "relativePath": "shaders/webgpu/regional-parent-elision.mjs",
+      "sha256": "d22fd259f6ebf87616937396a34302b67d00fbd2ce562f2fad9128726f6984d2",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\point-pair-relief-registration.mjs",
+      "relativePath": "shaders/webgpu/point-pair-relief-registration.mjs",
+      "sha256": "54568fc4dda8485f310a8df1c0fe8f1bcbdb61f3f699d64f49771963908d4d81",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\point-pair-relief-source.mjs",
+      "relativePath": "shaders/webgpu/point-pair-relief-source.mjs",
+      "sha256": "b334b5f724a647da0215b6d218e8cb730cabd510df8b7cabd851348b373c9b2d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\sunless-atmosphere.mjs",
+      "relativePath": "shaders/webgpu/sunless-atmosphere.mjs",
+      "sha256": "bb3631f45656a9c72c1bc94d3e7438ae38d02a989a1e0ee22648a50f6a0ab352",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\global-support-step.mjs",
+      "relativePath": "shaders/webgpu/global-support-step.mjs",
+      "sha256": "526861dc940caac75ad3d1f2f34496d61acb137130e43ae2e89006ca85719c58",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\relief-preparation-lease.mjs",
+      "relativePath": "rhi/relief-preparation-lease.mjs",
+      "sha256": "3a4a07a10fd1bbaf5336e077be2887b8f4e5bf5e8324a266595a297a6770a05d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\terrain\\relief-source-capability.mjs",
+      "relativePath": "engine/terrain/relief-source-capability.mjs",
+      "sha256": "6c466fd34c9c26a1b6d889822038eaee8890bcf1a558435e4b31da5b7d3ce229",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\terrain\\initial-relief-publication.mjs",
+      "relativePath": "engine/terrain/initial-relief-publication.mjs",
+      "sha256": "6736d1471f926cb51d5b78700738539240b353f122e8a769c8ba72a955f754de",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\aerial-field-policy.mjs",
+      "relativePath": "engine/render/aerial-field-policy.mjs",
+      "sha256": "0217d7605a3852b750f13ddd24439ab143bd952d79e68424c0d4a905928c8107",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\aerial-body-coverage.mjs",
+      "relativePath": "engine/render/aerial-body-coverage.mjs",
+      "sha256": "162b9973b0a31211779d1f7063c1374606aa850545b1b9385338ea1629829c3b",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\adaptive-aerial.mjs",
+      "relativePath": "rhi/adaptive-aerial.mjs",
+      "sha256": "9036b5c81199413c0965840e05f0b50836146cec6f7adcd8ca4ae142f494efcc",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\hdr-pair-error.mjs",
+      "relativePath": "engine/render/hdr-pair-error.mjs",
+      "sha256": "fcbdaff3cc4ac3a4ddb6ee52af825454e35d729dae9741b8f9fb4724868ffefe",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\rigid-pro-pass.mjs",
+      "relativePath": "rhi/rigid-pro-pass.mjs",
+      "sha256": "1167472e4c9644e8a731944ed414acf560ce553a79335784e1f24a44dffbcce5",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\rigid-surface-pass.mjs",
+      "relativePath": "rhi/rigid-surface-pass.mjs",
+      "sha256": "5ed29e3369bfe085f791753f70ef707ddf430fe58821ec28ec0a82617aa44b92",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\rigid-surface.mjs",
+      "relativePath": "shaders/webgpu/rigid-surface.mjs",
+      "sha256": "5eeeae028efbfb0b81a7c12e45826c527bbe14901c250f4266e61c679b7a949c",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\rigid-pro-surface.mjs",
+      "relativePath": "shaders/webgpu/rigid-pro-surface.mjs",
+      "sha256": "4699d44fd7e293b23add00ad5bcdc163dc33ebc43598e7c34f9043a9596dc59b",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\static-sun-shadow.mjs",
+      "relativePath": "shaders/webgpu/static-sun-shadow.mjs",
+      "sha256": "8da5dff8d82ee1393d3a79249e5822cce2270de87437a9f1ad514d40cb06f5a5",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\cascaded-sun-shadow-receiver.mjs",
+      "relativePath": "shaders/webgpu/cascaded-sun-shadow-receiver.mjs",
+      "sha256": "1d0e13aa8af165b72b9d9343e4c4b96badede2d40a458459b079b40830d88266",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\cascaded-sun-shadow.mjs",
+      "relativePath": "shaders/webgpu/cascaded-sun-shadow.mjs",
+      "sha256": "97056d0ebcc0877836f0b1af49534b6a2ba914372be5b3337245678d8b754f3e",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\static-sun-shadow-receiver.mjs",
+      "relativePath": "engine/render/static-sun-shadow-receiver.mjs",
+      "sha256": "4e696e728f7c0908e16e5eb7b23bff25b9e96f95a4f7d7178d9344e73f03018d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\cascaded-sun-shadow-receiver.mjs",
+      "relativePath": "engine/render/cascaded-sun-shadow-receiver.mjs",
+      "sha256": "d0f926c5680b39256e2ad484ac69d079d811951032a3bcae0df4d0b22f854f98",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-local-fog.mjs",
+      "relativePath": "rhi/webgpu-local-fog.mjs",
+      "sha256": "fbe8aa86cabddb0e6da33421c0febd56ef804a0e675a7f50950add4fc477d703",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\local-fog-compose.mjs",
+      "relativePath": "shaders/webgpu/local-fog-compose.mjs",
+      "sha256": "23fe8a6e6c9f423cc1ba8458bf2fb5dd5dd969c359a9e1dd46bb04bc9ebcb21d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\local-fog-volume.mjs",
+      "relativePath": "shaders/webgpu/local-fog-volume.mjs",
+      "sha256": "feb82225f9a557ad73c928005a05a6679f596171bac5f9f30986903d547b063d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\local-fog-lighting.mjs",
+      "relativePath": "shaders/webgpu/local-fog-lighting.mjs",
+      "sha256": "66903fdd05043dd07da7c731b002dadb338462ebc4ccf6cda5d23b56b05a0ebd",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\local-fog-ray.mjs",
+      "relativePath": "shaders/webgpu/local-fog-ray.mjs",
+      "sha256": "d6f498a7b5e20d03207eef1e9eb9d275437198e689da2227e9df7ea0319a97d7",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\gpu-buffer-retirement.mjs",
+      "relativePath": "rhi/gpu-buffer-retirement.mjs",
+      "sha256": "649ec7dbc7d08e6b797afdac4ce368a82ef49e7bf5e89fc73e1f4915bc008c54",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\local-fog-frame.mjs",
+      "relativePath": "engine/render/local-fog-frame.mjs",
+      "sha256": "b7963f3afd2eb4bf32cd198a52c0233c4fa6f70665155b13717cb1d86de0f6bf",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\late-raster-atmosphere.mjs",
+      "relativePath": "rhi/late-raster-atmosphere.mjs",
+      "sha256": "2839ac00f02a4803ee399baa25fff86bb572ce1f713c536ae1288ac51ab6a486",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\late-raster-atmosphere.mjs",
+      "relativePath": "shaders/webgpu/late-raster-atmosphere.mjs",
+      "sha256": "22575dea9fe2df9ea7384b607e5e55fa6de1a2c8388c1c0e088f2b806a919b32",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\atmosphere-sky-boundary.mjs",
+      "relativePath": "engine/render/atmosphere-sky-boundary.mjs",
+      "sha256": "8550ea3960211d102154edc1e905a9bf3479b50fa6ca040e080dd3773e63e687",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\static-sun-shadow-pass.mjs",
+      "relativePath": "rhi/static-sun-shadow-pass.mjs",
+      "sha256": "a379dd31e1529dc167b1386dd0fec20fbbcd1d65062c29705e3b7a6550ed473b",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\static-sun-shadow-frame.mjs",
+      "relativePath": "engine/render/static-sun-shadow-frame.mjs",
+      "sha256": "bf512ea75b7a5bb94f6830f38fabbe4f1b9b3e98d187fa8de68c941ea8fb36eb",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\cascaded-sun-shadow-pass.mjs",
+      "relativePath": "rhi/cascaded-sun-shadow-pass.mjs",
+      "sha256": "216550057ab6740598585eba9d72791d94207e51faf176925e15205af74213a6",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\forest-sun-shadow-focus.mjs",
+      "relativePath": "engine/render/forest-sun-shadow-focus.mjs",
+      "sha256": "87847f014152cd2793fc7d6eb1beaa878ae4bc541d54fa3722b024eb8de81137",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\focused-sun-shadow-frame.mjs",
+      "relativePath": "engine/render/focused-sun-shadow-frame.mjs",
+      "sha256": "bcd132c843a4967d56e6228541e344e04837cddab37997de8cb4fa204e3ce740",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\forest-character-lighting.mjs",
+      "relativePath": "engine/render/forest-character-lighting.mjs",
+      "sha256": "d5b8d13e4250b3de019a6d9c2a038384c89569746411e30b946663cfc96516ff",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\sun-lens-transmission.mjs",
+      "relativePath": "shaders/webgpu/sun-lens-transmission.mjs",
+      "sha256": "17f8ac429100b200d8c82c1f7a53149bfd758372bd163f2da73c061aa1ce819f",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\sun-lens-transmission.mjs",
+      "relativePath": "rhi/sun-lens-transmission.mjs",
+      "sha256": "a9bf7d1cb125153fc2fc1783da8e13ba2292da0baca4f184289fb1dd080ef1d4",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\sun-lens-transmission.mjs",
+      "relativePath": "engine/render/sun-lens-transmission.mjs",
+      "sha256": "03d606bf21606801a315b62cbcab98bbcb13ede4d163cf8153dc47bd5e95b697",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\sun-beam-transmission.mjs",
+      "relativePath": "engine/render/sun-beam-transmission.mjs",
+      "sha256": "e38e80405ed77a5c5ec24cd61b8e3e969560d2cb1a849019b7b5cd2117689efd",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\world\\local-fog-volume.mjs",
+      "relativePath": "engine/world/local-fog-volume.mjs",
+      "sha256": "e9659669522db496c1d68bfed6c76a8534c36282196a3c731b467073f057c1ae",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\forest-grass-instances.mjs",
+      "relativePath": "engine/render/forest-grass-instances.mjs",
+      "sha256": "608d38899e7035aa1774e4d26311a215cd996d7f7c5a3374423f6a3bec696840",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\forest-grass-pass.mjs",
+      "relativePath": "rhi/forest-grass-pass.mjs",
+      "sha256": "14c6698f034e5fd49d0450622d90ce1fd80b60d1d3fb2556fc7ec19688f6e959",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\forest-grass.mjs",
+      "relativePath": "shaders/webgpu/forest-grass.mjs",
+      "sha256": "57f797052f1d7515ad7edd12ba27ffd5eb0dcef2fc44e44336c77ac45ecdfdd4",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\forest-grass-view.mjs",
+      "relativePath": "engine/render/forest-grass-view.mjs",
+      "sha256": "3df327337bb37f88eb5957f3b31f4e0eef9f01669dc0682a98c2519cdd4c1d13",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\rocket-plume-pass.mjs",
+      "relativePath": "rhi/rocket-plume-pass.mjs",
+      "sha256": "1b73f1574b45808e766a55abc95352b41ba99e5e2336e3437d52cdddee38231d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\rocket-plume.mjs",
+      "relativePath": "shaders/webgpu/rocket-plume.mjs",
+      "sha256": "579149a9a2edb74fbdfcd01e0d59539d0f6637bbced4e4a2b840e8bcb90adc3f",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\exposure-meter.mjs",
+      "relativePath": "rhi/exposure-meter.mjs",
+      "sha256": "0b952fe45860f57bcce6c0522326fc3d76e32d455692f55d95625af50c192c07",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\exposure-meter.mjs",
+      "relativePath": "shaders/webgpu/exposure-meter.mjs",
+      "sha256": "b7da906b36ba59e9137c65d60498a40c4d789918de15a5bdc98e852740faf994",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\primary-glass-demand.mjs",
+      "relativePath": "rhi/primary-glass-demand.mjs",
+      "sha256": "1e79b1c728ea1e2b4134f9a0ecc66b7a3d72aba0105cd54eb4b39ed7ca0b93c8",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\primary-glass-demand.mjs",
+      "relativePath": "shaders/webgpu/primary-glass-demand.mjs",
+      "sha256": "4a1eedf5d3fbd0e54d51dbd0189b3e0b9619df18e1121b772d75b03fa8186d19",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\progressive-core.mjs",
+      "relativePath": "rhi/progressive-core.mjs",
+      "sha256": "5ce123214e359ba4cf1363c5eb73937ac309f891e48bbc2b67c0f0e74f164aa7",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\transmission-preparation.mjs",
+      "relativePath": "rhi/transmission-preparation.mjs",
+      "sha256": "c1cc000b4477aa3321d234e2f49c7af43722a0307546b94f07af2de21a65cd9d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\transmission-demand-observer.mjs",
+      "relativePath": "rhi/transmission-demand-observer.mjs",
+      "sha256": "134aa8bf76dcb4481e96c11f3ee91696e77b92347ec5e682ffea07e2db56cb3a",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\env\\browser\\water-secondary.mjs",
+      "relativePath": "env/browser/water-secondary.mjs",
+      "sha256": "56eb8fe8183ae60901a7a178b17f3da6057183c029c47cd58525e4fa94dc1783",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\water-secondary-registration.mjs",
+      "relativePath": "shaders/webgpu/water-secondary-registration.mjs",
+      "sha256": "406a5fcbc144db1440600438e5c1f5b71acad596b29204fdcd8bea0f452c9185",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\water-secondary-geometry.mjs",
+      "relativePath": "shaders/webgpu/water-secondary-geometry.mjs",
+      "sha256": "903a179eb18c4cbed7ab585a96eb1ed798817e3597e1324bcd03ee4c8d72d7fe",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\env\\browser\\character-shadow-gpu.mjs",
+      "relativePath": "env/browser/character-shadow-gpu.mjs",
+      "sha256": "1b71ab8bd0a9611b7b9105820a223f5fe3b02702b3c62d194d0864b706cf0472",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\character-shadow-refit-pass.mjs",
+      "relativePath": "rhi/character-shadow-refit-pass.mjs",
+      "sha256": "676dc9b3087bd42bdb349442cd6d5e84419096f0f43bb1e60f00fff992881a30",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\character\\shadow-gpu-plan.mjs",
+      "relativePath": "engine/character/shadow-gpu-plan.mjs",
+      "sha256": "a0fe314e4c5db53c82e362229835ceafcd57771cdac76b95d9a4af1a34b38e5e",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\character\\shadow-bvh.mjs",
+      "relativePath": "engine/character/shadow-bvh.mjs",
+      "sha256": "c8cfc76997a4fb25db88f54e78c6d4c7d69162463856a9d86d29d1152ec2fa01",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\character\\shadow-gpu-input.mjs",
+      "relativePath": "engine/character/shadow-gpu-input.mjs",
+      "sha256": "47289250fa9418c203282b48afaec2c2930880ecce2d37be56ea267a047e089d",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\water-frame-admission-pass.mjs",
+      "relativePath": "rhi/water-frame-admission-pass.mjs",
+      "sha256": "eeef9b4fbb4649b9944f712a519fca57c2a522ba31f4844c77143cd6dc137a75",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\water\\frame-admission.mjs",
+      "relativePath": "engine/water/frame-admission.mjs",
+      "sha256": "0d8c9798e1d3b80f17739d23e8ba8436263cc4a24d1dec3e4ed7799b932a799e",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\frame-buffer-admission-source.mjs",
+      "relativePath": "engine/render/frame-buffer-admission-source.mjs",
+      "sha256": "6d43ef3e4f5f15e20f57326a8271f5e4bb48ad348c68e295f8cc847181f4f60a",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\character-shadow-status-monitor.mjs",
+      "relativePath": "rhi/character-shadow-status-monitor.mjs",
+      "sha256": "ff1344d1213e567f30f45de13cb2646487e2d48514c07a35b7f5cb4f35f4736f",
+      "kind": "esm"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\settings-registry.js",
+      "relativePath": "engine/settings-registry.js",
+      "sha256": "09d2811c9c6d4bed9582a478065704106d228391fe58f0f31da946e983bea11a",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\character\\math.js",
+      "relativePath": "engine/character/math.js",
+      "sha256": "cec4063d4950e965e6972f950cae5d68a6fbd15756b18b57e1d99142f0d35b47",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\character\\ray-lod.js",
+      "relativePath": "engine/character/ray-lod.js",
+      "sha256": "cc83bb540af47bb0d1526280b38c2ecefb700270985d05a20a460fa589efa39e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\water\\wave-model.js",
+      "relativePath": "engine/water/wave-model.js",
+      "sha256": "0e9017e173291288fe7b3b35af6b84d53feb9fe47694dbe198f8dda9c77f7c33",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\terrain\\gpu-packet.js",
+      "relativePath": "engine/terrain/gpu-packet.js",
+      "sha256": "c2628caa95f8f58eecdf185bce427e7e1ff07a5407c66dd596615a81de3eba55",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\water\\gpu-packet.js",
+      "relativePath": "engine/water/gpu-packet.js",
+      "sha256": "e37d596159bfd45e7d6e058d2da41663c6df0e5b7a8f663bbd7132b242291161",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\global-relief.js",
+      "relativePath": "shaders/webgpu/global-relief.js",
+      "sha256": "b9dc58679ca16e79daf012f7d9d025ebc6379d2fe67d43d63928a4aa2f6d1fb7",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\wgsl-module-selector.js",
+      "relativePath": "shaders/webgpu/wgsl-module-selector.js",
+      "sha256": "f5e724d5e63910442ccfb67cebcd8bba98aabb70248bbf91f4f2d4f655684720",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-aerial-field.js",
+      "relativePath": "shaders/webgpu/ray-aerial-field.js",
+      "sha256": "e85bc6d5fd1b09943b0e73078463515b6f64ffc45dc562c101269ff7a91ffa4d",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-ambient.js",
+      "relativePath": "shaders/webgpu/ray-ambient.js",
+      "sha256": "43122e2967aa98cf664fff534e921e476f44a341a188b69d7e662ba4124da264",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-atmosphere-cooperative.js",
+      "relativePath": "shaders/webgpu/ray-atmosphere-cooperative.js",
+      "sha256": "a2384aa538bb7e314e2abebef1447fd1ff0aecb7d3774b6c994d5db4a4f01dde",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-atmosphere-query-budget.js",
+      "relativePath": "shaders/webgpu/ray-atmosphere-query-budget.js",
+      "sha256": "adb61d11a1782a974662a4d5f02490733d0265ebd7fb134c6d6e65e6481a3495",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-atmosphere-transport.js",
+      "relativePath": "shaders/webgpu/ray-atmosphere-transport.js",
+      "sha256": "cf2899227083d43dad04148bd327da871915043b1d5d1e120698693162b468fa",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-atmosphere.js",
+      "relativePath": "shaders/webgpu/ray-atmosphere.js",
+      "sha256": "9e3ec10c24d3a10ac79f89c355229b5102eaca29cd84e43cf542bc66c5bcfe81",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-box-materials.js",
+      "relativePath": "shaders/webgpu/ray-box-materials.js",
+      "sha256": "14932d4df55ba576857a5536c5a53111c309330267706b66876579ba3bf54aa9",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-character.js",
+      "relativePath": "shaders/webgpu/ray-character.js",
+      "sha256": "a792fbb466bade449f5bad7b4a7063736567d03ea510bc7d12601547b3609d82",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-clouds.js",
+      "relativePath": "shaders/webgpu/ray-clouds.js",
+      "sha256": "de882edd09e1e0c67dc5fbe15c1676b9b5fcda3eb3721fdb495ba5055da5ce3e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-direct-transport-builder.js",
+      "relativePath": "shaders/webgpu/ray-direct-transport-builder.js",
+      "sha256": "0a5428139ef691e88a172562de56b944c4cd8fef65f7c05829f6852e9dc03543",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-effects-atmos-entry.js",
+      "relativePath": "shaders/webgpu/ray-effects-atmos-entry.js",
+      "sha256": "66efc43035af6b1d1bfdd71f18d35997aec3bbe435dc1bf8cf37407aacb0121a",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-effects-entry.js",
+      "relativePath": "shaders/webgpu/ray-effects-entry.js",
+      "sha256": "a1bb1d5758d834bce6b6605fe3cb78e73289f6e7d07525d3b0445920b4c37487",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-effects-fast-entry.js",
+      "relativePath": "shaders/webgpu/ray-effects-fast-entry.js",
+      "sha256": "ea153a470346581d95a0ca9d3bf6fa2849c7f023acee8f056d795fa0317a1a47",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-effects-reflect-entry.js",
+      "relativePath": "shaders/webgpu/ray-effects-reflect-entry.js",
+      "sha256": "2f70ac918939dff0912d4bd0035e1c171d1c552298929b9ae5b7e6784dc26c82",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-finish-entry.js",
+      "relativePath": "shaders/webgpu/ray-finish-entry.js",
+      "sha256": "966dea6cc646bda2a6ad1736972e7bd432af003a32c5877907cbb19a58c58afb",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-finish-fast-entry.js",
+      "relativePath": "shaders/webgpu/ray-finish-fast-entry.js",
+      "sha256": "49cdd5d8dfa8417e860e2dab52a83f025ac7061e634c2bfe21c9ce92eb187b8e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-finish-tone.js",
+      "relativePath": "shaders/webgpu/ray-finish-tone.js",
+      "sha256": "6969f87174334597630c7e0351af9041720a87d776997140165fd0033fcda161",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-footprint.js",
+      "relativePath": "shaders/webgpu/ray-footprint.js",
+      "sha256": "0df7183a7e065a93a116c19952a1e75e714f11d4b003a510fce0daa7d3814240",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-fragment.js",
+      "relativePath": "shaders/webgpu/ray-fragment.js",
+      "sha256": "3ff14871291aaee9e9a738eb0e263cb3a6e1d58c3876fc16cc44b3bc77bb1d1a",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-glass-entry.js",
+      "relativePath": "shaders/webgpu/ray-glass-entry.js",
+      "sha256": "1ee6c92bdbbf6a7171717072a28a140dc79306d78e433b12d79d0204f3370920",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-glass-tile.js",
+      "relativePath": "shaders/webgpu/ray-glass-tile.js",
+      "sha256": "f024e2d8c9df4137d8e8b7971f6cedb9e4682839aef370fe505bb6f717ebc0fb",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-glass-transport-builder.js",
+      "relativePath": "shaders/webgpu/ray-glass-transport-builder.js",
+      "sha256": "d295af0011169242d86ee89ba0ab3fea65b3608029009c4193584415af0b4dcd",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-glossy-entry.js",
+      "relativePath": "shaders/webgpu/ray-glossy-entry.js",
+      "sha256": "4ec45b9b8e2822c872eb099f9aa0767405d185b2d6b5483b5792a320aed2585d",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-glossy-transport-builder.js",
+      "relativePath": "shaders/webgpu/ray-glossy-transport-builder.js",
+      "sha256": "0bb2fdd9513f7a20ec8d13a8b29c9a07e8c780b4f5370169011c1929cdb366b4",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-header.js",
+      "relativePath": "shaders/webgpu/ray-header.js",
+      "sha256": "0d0f83c0fa150d7e7d266a8af7076fb412f4bfe4a1595e2b5cdba35a8a5df69e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-indirect-entry.js",
+      "relativePath": "shaders/webgpu/ray-indirect-entry.js",
+      "sha256": "307c6627a6588225057ad6074cdf26fcdc8f56791ef4d5bf1f9f5dc54344ec25",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-intersections.js",
+      "relativePath": "shaders/webgpu/ray-intersections.js",
+      "sha256": "0cf11a6a85af5f0b57720efec7879ec3148e49284fd3c3d35b77bf2b27d74528",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-lens.js",
+      "relativePath": "shaders/webgpu/ray-lens.js",
+      "sha256": "faa473170dbd09438a0078eea0c3b91ccc2d754b89d4a5ce9a0b9003043ebc04",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-lighting-stage-builder.js",
+      "relativePath": "shaders/webgpu/ray-lighting-stage-builder.js",
+      "sha256": "b2380e50f6608bf17614a1fdcc46f96e763e5e7c94a13b9a09619a490acfe41b",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-line-lights.js",
+      "relativePath": "shaders/webgpu/ray-line-lights.js",
+      "sha256": "ccfdba217b104cd8c98c359fc753c395e2e3b1d2788616373a199632131f0734",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-liquid-sparse.js",
+      "relativePath": "shaders/webgpu/ray-liquid-sparse.js",
+      "sha256": "63d1df2fed96ebd297ef9553cc78274fa546c58cd771c127dcc19fe6ffd90d92",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-liquid.js",
+      "relativePath": "shaders/webgpu/ray-liquid.js",
+      "sha256": "3c50476c368a4a91fece4a5532bf48d1826e5e68b12bebb8843ed320483cd947",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-motion.js",
+      "relativePath": "shaders/webgpu/ray-motion.js",
+      "sha256": "1aebfb8be03cb7487faae99076bd138cb6c20e16d591955afcb563afbde28d4a",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-primary-entry.js",
+      "relativePath": "shaders/webgpu/ray-primary-entry.js",
+      "sha256": "7ca19239182834f0014542848de80e884eacc6f19e09c5c5c58eafbdc08562e6",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pro-effects-atmos.js",
+      "relativePath": "shaders/webgpu/ray-pro-effects-atmos.js",
+      "sha256": "b693e5731373e264d876a657b779148f40e8632fb7789c6e42eaebc27134cabb",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pro-effects-reflect.js",
+      "relativePath": "shaders/webgpu/ray-pro-effects-reflect.js",
+      "sha256": "5feb65c90dacd7cb9621ba4b537f46b27ddcaf9889e1ae583e713265a4eaf30f",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pro-effects.js",
+      "relativePath": "shaders/webgpu/ray-pro-effects.js",
+      "sha256": "6d112d4d893a2d464957be691c2653e05ad773d98619d3bc2660f99fd9296148",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pro-gbuffer.js",
+      "relativePath": "shaders/webgpu/ray-pro-gbuffer.js",
+      "sha256": "f4957b58c3974b06244c1d06e682cb728831752bacc391289c3eccf3e9c8446d",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pro-sample.js",
+      "relativePath": "shaders/webgpu/ray-pro-sample.js",
+      "sha256": "d910b9fe3b3b75cd8a2c33f12ad59fed7e3adec3a3bb77659b9f8203db2f2e53",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-relief-directional.js",
+      "relativePath": "shaders/webgpu/ray-relief-directional.js",
+      "sha256": "7c20d24643ba87bf8d64d38e9cc2a5f2393c77b1331083bc1fac7c885ea8c1d4",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-render.js",
+      "relativePath": "shaders/webgpu/ray-render.js",
+      "sha256": "e647158436c6a5da063b825cdd991877ca45ec24cd4967fce4aa05711752e14e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-resolve-entry.js",
+      "relativePath": "shaders/webgpu/ray-resolve-entry.js",
+      "sha256": "7ee412dec7243d24d062fd6cc6e8b152344ee3016d80a11e244978cc879445f1",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-scene.js",
+      "relativePath": "shaders/webgpu/ray-scene.js",
+      "sha256": "06c330da47b2863e1789c31aa7e53c2982c4e81a22af3074334c754341ced34b",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shade-entry.js",
+      "relativePath": "shaders/webgpu/ray-shade-entry.js",
+      "sha256": "fe0759dbf35440e8da593dbee820a85ed2cc3cf64b294a533caebde39ec4ff96",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shading-reflection.js",
+      "relativePath": "shaders/webgpu/ray-shading-reflection.js",
+      "sha256": "b55acc509743594b48c45f47c82afc62f8622fb3a52510db70f6e2faa2c2b296",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shading.js",
+      "relativePath": "shaders/webgpu/ray-shading.js",
+      "sha256": "84d7593813c01964f644a4ffd92d8dcfed2b12eac339e6c7f0559d96f2ae2e52",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shadow-directional.js",
+      "relativePath": "shaders/webgpu/ray-shadow-directional.js",
+      "sha256": "92ea60c6f69c18661b58649f13e165552c7b77f20ac8af9aa11e06923d3f204d",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shadow-local.js",
+      "relativePath": "shaders/webgpu/ray-shadow-local.js",
+      "sha256": "c89da2c9b076962f6d5d1e2ae64e8dc027e61d5930fd0b0f247f69654a2901ef",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-shadow-sampling.js",
+      "relativePath": "shaders/webgpu/ray-shadow-sampling.js",
+      "sha256": "e1cfe05326d2f88c4c41e3160d4e94608929587812eb3269c7e6bfe20913fa52",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-sky.js",
+      "relativePath": "shaders/webgpu/ray-sky.js",
+      "sha256": "a902d66d349219570b84d0a910d29d4077d3ae55b87c8e5187814d927a4aaeaf",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-specular-cooperative.js",
+      "relativePath": "shaders/webgpu/ray-specular-cooperative.js",
+      "sha256": "7fb5a012e63d0df5577db942dbcbe93d033fe0e2de83799478bce4ee9165c812",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-specular-entry.js",
+      "relativePath": "shaders/webgpu/ray-specular-entry.js",
+      "sha256": "b8691b75975ee7d41d135140957455b4b009b3e46c870a06d03d1cbe1ff9cd47",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-specular-transport-builder.js",
+      "relativePath": "shaders/webgpu/ray-specular-transport-builder.js",
+      "sha256": "0f778e60496eeb3adca13268e7a1a2da4784bdf3cb8271d2a63f5b0cd692297c",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-stars.js",
+      "relativePath": "shaders/webgpu/ray-stars.js",
+      "sha256": "e2058a9c6f6d50b56031ce8e20d4079a8f4baaf559f830ac5f99faf7f4702c3b",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-water.js",
+      "relativePath": "shaders/webgpu/ray-water.js",
+      "sha256": "5cb3f88ea37addf78ed15f20836b69275a6b3be7e03ef9acff6b47d81047df71",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\ray-pass-manifest.js",
+      "relativePath": "shaders/webgpu/ray-pass-manifest.js",
+      "sha256": "3ca359800af62aefc051187718fd36906594b5b59ded32b538adc0dfaebbf726",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\post.js",
+      "relativePath": "shaders/webgpu/post.js",
+      "sha256": "c3cb0fa0ea1a444da1c24264aa85c97141f283e1319b0c44ac57597ade6e48de",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\blit.js",
+      "relativePath": "shaders/webgpu/blit.js",
+      "sha256": "2ebd7fed5c53f094d8bc91518862dfcc0138fb86b3722cd04983450d82a5aada",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\glass-liquid-view.js",
+      "relativePath": "shaders/webgpu/glass-liquid-view.js",
+      "sha256": "58b079a9ff39c0c0c01af0df3fc309d93a07417703f2a9172834bf9be2c71b17",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu.js",
+      "relativePath": "shaders/webgpu.js",
+      "sha256": "2fa55265f9ec25631714fbf05efeaff5f3a19786769f06fc0c503d47a68e6c38",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\utils.js",
+      "relativePath": "rhi/utils.js",
+      "sha256": "fc2cd2ce9030dfce9e414317365d09b329a49242c724f3437e6501225e52c04b",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\character-debug.js",
+      "relativePath": "rhi/character-debug.js",
+      "sha256": "a3079b08301082d923f38f3affd24cfa0813b7ab9837c5204d583584aa5669cf",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\character.js",
+      "relativePath": "shaders/webgpu/character.js",
+      "sha256": "3fe707261e4767fa0e0ca82b0b91eb27af64b887873467897e41e42aeb285b04",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\character-shadow-refit.js",
+      "relativePath": "shaders/webgpu/character-shadow-refit.js",
+      "sha256": "596d4371f14825b5c982f1b4c7ab537dc2844dc3b29efd0c5516b895a806937e",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\mapped-upload-pool.js",
+      "relativePath": "rhi/mapped-upload-pool.js",
+      "sha256": "2bb20ca49176938396159def5ac4010a7373945bbc48b018343088e25ce98a7f",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\character-pass.js",
+      "relativePath": "rhi/character-pass.js",
+      "sha256": "91c245bc580599d0b5fd12d5c751309d0231e1baee2e92dc5cb75a36a1ccd4cc",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\shaders\\webgpu\\mipmap.js",
+      "relativePath": "shaders/webgpu/mipmap.js",
+      "sha256": "cc34f2b72490eadd8257f945d0479535b8287b858f1ae8b296a370a1425a04e2",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-textures.js",
+      "relativePath": "rhi/webgpu-textures.js",
+      "sha256": "22e0d6360fee19845312c736016776efc21462db876f868f1bdab7b93f9b7b6c",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-scene-buffers.js",
+      "relativePath": "rhi/webgpu-scene-buffers.js",
+      "sha256": "da8b3ee59b1ab7e8b14f24c7a68a0fe0ac8cbefdc2412b42353d4da73bcff5f8",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-pipelines.js",
+      "relativePath": "rhi/webgpu-pipelines.js",
+      "sha256": "f1da6a9b87fc99819f46763e0a4a97606e5ba25c4641617895021c08e0f586e3",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\reflection-demand.js",
+      "relativePath": "engine/render/reflection-demand.js",
+      "sha256": "623439093bd3c5af9c5fdc56d5ff40bcc425e24d51fe7095e5e2f8257d8c7562",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\character-shadow-backend.js",
+      "relativePath": "engine/render/character-shadow-backend.js",
+      "sha256": "80dccea1e3b187a81aafea7213c4cdad15ea6d8dc3954e71497675f87ec2ad91",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-pipeline-cache.js",
+      "relativePath": "rhi/webgpu-pipeline-cache.js",
+      "sha256": "824d85e3be206aa1b583e0cdb0cfb14e4c8dea9513a9fe9e85ad5172d3d1c230",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-device-session.js",
+      "relativePath": "rhi/webgpu-device-session.js",
+      "sha256": "d98b49cd6550a4d37e628dc12b9f678b7c8a23603c8dfbe1584858b84330f2c2",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-pro-pipelines.js",
+      "relativePath": "rhi/webgpu-pro-pipelines.js",
+      "sha256": "b617942807010e724c35971d4848b30ef4e7d8cc6b7f80e43e479625ea570df2",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-aerial-field.js",
+      "relativePath": "rhi/webgpu-aerial-field.js",
+      "sha256": "95dd9d772954edccee852d152ae73c7ba220a8c3de3461925e57a9f3806616e8",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-aerial-comparison.js",
+      "relativePath": "rhi/webgpu-aerial-comparison.js",
+      "sha256": "21c7bcd40fd81290e8d68bf8cb30a6838c13c75626efc108a35ae25b32e63fa5",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\glass-transport-plan.js",
+      "relativePath": "rhi/glass-transport-plan.js",
+      "sha256": "1bd596d57a0e0223feb2b3324193d2ac8b5bbff00168a095c32a03dee96a7465",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-glass-transport.js",
+      "relativePath": "rhi/webgpu-glass-transport.js",
+      "sha256": "aa6a5cb35b39e70e13b28f16526c2fc72ca9d56fd1eb91f66816165ccd36bd01",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-uniforms.js",
+      "relativePath": "rhi/webgpu-uniforms.js",
+      "sha256": "f1b5747d3516c958a9418a03c1cf1cd6d8879e61d590b7e9b738883a27108834",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-frame-targets.js",
+      "relativePath": "rhi/webgpu-frame-targets.js",
+      "sha256": "3d519a745d4c824e8bdd465dec7674d0a8c52be4aed15b735ab872e9956db813",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\frame-demand.js",
+      "relativePath": "rhi/frame-demand.js",
+      "sha256": "e4297731018e503d1f6732f3939766755cf0b2475e0891be336bd9f8e3575a72",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\engine\\render\\primary-hit-stats.js",
+      "relativePath": "engine/render/primary-hit-stats.js",
+      "sha256": "ecf3a0e05e6b4520c1cb0bccc07e80cf613da394badaa39f68e59094f50dc05a",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu-primary-readback.js",
+      "relativePath": "rhi/webgpu-primary-readback.js",
+      "sha256": "e61ca9cefda36c8e37b8cfa95865f1a54f7a976f326c6bf26e3ff0158651872d",
+      "kind": "iife"
+    },
+    {
+      "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\rhi\\webgpu.js",
+      "relativePath": "rhi/webgpu.js",
+      "sha256": "d3318379afb6cd3ed9f5a3873904fd8796137787d3a8b03a009395f8267f3879",
+      "kind": "iife"
+    }
+  ],
+  "registration": {
+    "path": "C:\\Users\\f-sai\\.codex\\worktrees\\packed-light-shadow-release\\gl\\.air-agents\\startup-priority-20261112\\env\\browser\\modules.mjs",
+    "generatedSha256": "8e8967e70dcf441aeae5b77677c82c01a16934f07de9fc8b25f86017579d4a22",
+    "statements": [
+      "window.EngineAtmosphereSkyBoundary=Object.freeze({estimate:estimateAtmosphereSkyBoundary,luminance:skyBoundaryLuminance});",
+      "window.EngineForestGrass=Object.freeze({instances:createForestGrassInstances,create:createForestGrassPass,select:selectForestGrassView});",
+      "window.EngineSunLensTransmission=Object.freeze({shader:createSunLensTransmissionWGSL,layout:sunLensLayoutDescriptor,\r\n passes:SUN_LENS_PASSES,create:createSunLensTransmissionOwner});",
+      "window.EngineRigidPro=Object.freeze({create:createRigidProPass});",
+      "window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});",
+      "window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});",
+      "window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver,\r\n createCascaded:createCascadedSunShadowPass,cascadeReceiver:packCascadedSunShadowReceiver,cameraLocal:cameraLocalForSunShadow,focusFrame:createForestSunShadowFocusFrame});",
+      "window.EngineForestCharacterLighting=Object.freeze({pack:packForestCharacterLighting,shader:createForestCharacterShader});",
+      "window.EngineReliefPreparationLease=Object.freeze({create:createReliefPreparationLease});",
+      "window.EngineReliefSourceCapability=Object.freeze({assertOverviewReliefPacket,assertRegionalReliefPacket,assertSinglePointReliefPacket,assertPointPairReliefPacket,selectReliefSourceCapability});",
+      "window.EngineInitialReliefPublication=Object.freeze({create:createInitialReliefPublication});",
+      "window.EngineAerialFieldPolicy=Object.freeze({chooseAerialField,estimateBodyCoverage:estimateAerialBodyCoverage});",
+      "window.EngineAdaptiveAerial=Object.freeze({create:createAdaptiveAerial});",
+      "window.EngineHDRPairStats=Object.freeze({analyze:analyzeHdrPair});",
+      "window.EngineRocketPlume=Object.freeze({create:createRocketPlumePass});",
+      "window.EngineExposureMeter=Object.freeze({create:createExposureMeter});",
+      "window.EnginePrimaryGlassDemand=Object.freeze({prepare:preparePrimaryGlassDemand,create:createPrimaryGlassDemandOwner});",
+      "window.EngineProgressiveCore=Object.freeze({create:createProgressiveCore});",
+      "window.EngineTransmissionPreparation=Object.freeze({create:createTransmissionPreparation});",
+      "window.EngineTransmissionDemandObserver=Object.freeze({prepare:prepareTransmissionDemandObserver,create:createTransmissionDemandObserver});",
+      "registerOverviewReliefSource(window);",
+      "registerRegionalReliefSource(window);",
+      "registerSinglePointReliefSource(window);",
+      "registerPointSampleFusion(window);",
+      "registerPointPairReliefSource(window);",
+      "registerSunlessAtmosphere(window);",
+      "registerGlobalSupportStep(window);"
+    ]
+  },
+  "limitations": "Registration only; no GPU, pipeline, frame, visual, performance or native/MetalFX acceptance."
+}

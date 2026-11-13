@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "width": 512,
+  "height": 320,
+  "radius": 6371000,
+  "origin": [
+    0,
+    -3881517.9815081526,
+    5864852.102939712
+  ],
+  "camera": [
+    110,
+    92.10649504000321,
+    -38.94116227701306
+  ],
+  "target": [
+    0,
+    -27.77522933157161,
+    36.937846877612174
+  ],
+  "cameraWorld": [
+    110,
+    -3881425.8750131126,
+    5864813.161777435
+  ],
+  "targetWorld": [
+    0,
+    -3881545.756737484,
+    5864889.0407865895
+  ],
+  "cameraHeight": 343.08905603177845,
+  "basis": {
+    "forward": [
+      -0.6127277828417665,
+      -0.6677714834312982,
+      0.4226652458503966
+    ],
+    "right": [
+      0.7863183388224891,
+      -0.5687077371195621,
+      0.24140211219413224
+    ],
+    "up": [
+      0.07917154896333808,
+      0.48026321497311286,
+      0.8735439944149552
+    ]
+  },
+  "fov": 70,
+  "params": {
+    "maxSpheres": 32,
+    "worldGeometry": true,
+    "globalRelief": true,
+    "orbitalGeometry": false,
+    "primaryWater": false,
+    "cloudTransport": false,
+    "lineLighting": true,
+    "pointDiffuseSky": true,
+    "physicalIndirect": true
+  },
+  "counts": {
+    "spheres": 31,
+    "boxes": 13
+  },
+  "packing": {
+    "maxSpheres": 32,
+    "maxBoxes": 32,
+    "sphereStrideFloats": 16,
+    "boxStrideFloats": 24
+  },
+  "receiverNames": {
+    "outside": "doorway-outside",
+    "near": "doorway-near"
+  },
+  "realdata": {
+    "source": "Copernicus GLO-30 DSM / EGM2008 + ETOPO planetary parent",
+    "pointStatus": {
+      "status": "ready",
+      "error": null,
+      "unavailable": false,
+      "resident": 1
+    },
+    "pointDetail": true,
+    "requests": [
+      {
+        "url": "/assets/world/terrain/global/relief-10min.airdem",
+        "status": 200,
+        "bytes": 9331232,
+        "sha256": "28478f92101a14891c14cebcb5025b21fa5592704e200456907b69f1504e167b"
+      },
+      {
+        "url": "/assets/world/terrain/global/tiles-60s/manifest.json",
+        "status": 200,
+        "bytes": 433973,
+        "sha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"
+      },
+      {
+        "url": "/assets/world/terrain/global/tiles-60s/35/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "fcaa961fc098df493cf8bb4805348d1a5d6c3b940d60cad11a58728ff3ee0638"
+      },
+      {
+        "url": "/assets/world/terrain/global/tiles-60s/36/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "30ae7baf6b965aee5a16f5828f63d41b09716e922f774a2753f9a5743c912a7a"
+      },
+      {
+        "url": "/assets/world/terrain/global/tiles-60s/35/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "7ad620243b07a04bf308da699c54a2874891b32616fa6bd9d6477fea111c8c4c"
+      },
+      {
+        "url": "/assets/world/terrain/global/tiles-60s/36/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "63241ad5e06b0549f3f0a94f819b71fe6e8aa51eee6de9889ab48a56fe2fd970"
+      },
+      {
+        "url": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1072.json",
+        "status": 200,
+        "bytes": 2991,
+        "sha256": "c4477ae42114a546994580ce5cbf88d57fddec5cd503b501f6e1f72db39d254f"
+      },
+      {
+        "url": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1072.bin",
+        "status": 200,
+        "bytes": 1052676,
+        "sha256": "c1b04e59d94e415522aac4d77ca150934c57545964c1cb0ffbe1d1d1d8a5c3b1"
+      }
+    ],
+    "assetMounts": {
+      "fineRoot": "C:\\Users\\f-sai\\.codex\\worktrees\\rocket-world-release\\gl\\assets\\world\\terrain\\global\\tiles-60s"
+    },
+    "sceneSeed": 4278610,
+    "reliefVersion": 4,
+    "grid": {
+      "halfExtent": 512,
+      "spacing": 4,
+      "cells": 256,
+      "count": 257,
+      "minX": -512,
+      "minZ": -512,
+      "maxX": 512,
+      "maxZ": 512
+    }
+  },
+  "scope": "Authored idle Rocket camera and finite-light capability over actual Earth data; no rocket rigid mesh, smoke, atlas, UI, presentation or ordinary FPS acceptance",
+  "preset": "rocket-pad-profile",
+  "rocketSite": {
+    "camera": [
+      110,
+      65,
+      100
+    ],
+    "vehicle": [
+      0,
+      25,
+      -40
+    ]
+  },
+  "nearGroundCamera": {
+    "clearance": 1.7,
+    "surfaceWorld": [
+      110,
+      -3881426.539256031,
+      5864811.596919184
+    ],
+    "originalCameraWorld": [
+      110,
+      -3881401.141732679,
+      5864871.429734658
+    ],
+    "scope": "Authored near-ground QA camera; not captured browser state or ordinary FPS acceptance."
+  },
+  "cameraResidency": {
+    "interest": {
+      "lat": 23.00089926955389,
+      "lon": 0.0010746353842705503,
+      "distance": 343.08905603177845,
+      "target": "camera"
+    },
+    "metresPerPixel": 0.7507298228459524,
+    "initialState": "loading",
+    "status": {
+      "residentKey": "actor|terrain/16/2880/1071",
+      "desiredKey": "actor|terrain/16/2880/1071",
+      "loadingKey": null,
+      "readyKey": null,
+      "generation": 1,
+      "error": null,
+      "disposed": false,
+      "preparingKey": null,
+      "preparedKey": null,
+      "preparationStage": "idle",
+      "cleanupError": null,
+      "primaryPointActive": true,
+      "cameraPointActive": true,
+      "cameraPointCenter": [
+        0.03138888888884139,
+        23.031111111111112
+      ]
+    },
+    "requests": [
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/manifest.json",
+        "status": 200,
+        "bytes": 433973,
+        "sha256": "d226a28249f8b763c1b38e84d71b6ed6f641fc99ff79ae040018f1f17da1b844"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/35/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "fcaa961fc098df493cf8bb4805348d1a5d6c3b940d60cad11a58728ff3ee0638"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/36/12.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "30ae7baf6b965aee5a16f5828f63d41b09716e922f774a2753f9a5743c912a7a"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/35/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "7ad620243b07a04bf308da699c54a2874891b32616fa6bd9d6477fea111c8c4c"
+      },
+      {
+        "path": "/assets/world/terrain/global/tiles-60s/36/13.airtile",
+        "status": 200,
+        "bytes": 364848,
+        "sha256": "63241ad5e06b0549f3f0a94f819b71fe6e8aa51eee6de9889ab48a56fe2fd970"
+      },
+      {
+        "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.json",
+        "status": 200,
+        "bytes": 2991,
+        "sha256": "023ce91d1db5181c1dc9bba9265c4cb512c4ea27443b0ec51f350331440ac4e8"
+      },
+      {
+        "path": "/world-data/terrain-detail/copernicus-point-v1/regions/16/2880/1071.bin",
+        "status": 200,
+        "bytes": 1052676,
+        "sha256": "f29df164e2ce684ae500a62f441ab893cf1e9798ce10c67fbc5363bf34d64e3a"
+      }
+    ],
+    "actorKey": "terrain/16/2880/1072",
+    "scope": "Actual CPU camera demand/load/composition; capture transaction is not a GPU upload or browser-state observation."
+  }
+}

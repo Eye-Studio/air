@@ -78,6 +78,12 @@ sourcefull may remain absorbing. Canonical tools/qa observer forwards options.
 
 # Air World Scenes
 
+Forest scaling source inventory:
+../../docs/forest-detail-scaling-baseline-2026-11-13.md. Existing grass tile
+instancing/density LOD is distinct from missing tree hierarchy in the traced
+selected path. Do not claim virtual geometry exists or rebuild grass blindly;
+offscreen shadow/reflection contributors require separate visibility policies.
+
 Fuller dense grass: ../../docs/rocket-smoke-fuller-grass-2026-11-10.md.
 22..65cm height/4.5..9cm half-width at unchanged36tufts/m2,32768instance and
 65536triangle caps; expand conservative tile bounds too. Standard profile RNG

@@ -25,6 +25,8 @@ test('direct capture defers submits and releases only its pid/token with unchang
   assert.ok(source.includes('$ready.queueSubmitCount -ge 100'));
   assert.ok(source.includes('$targetInfo.ParentProcessId -ne $capture.Id'));
   assert.doesNotMatch(source,/--launch-detached|--attach-pid/);
+  assert.ok(source.includes("if($SourceSampling){$launchArgs+=@('--real-time-shader-profiler'"));
+  assert.ok(source.includes("else{$launchArgs+='--disable-collect-shader-pipelines'}"));
 });
 
 test('phase budgets allow export after slow preparation but retain every hard time limit',
