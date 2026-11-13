@@ -15,6 +15,12 @@ view/frame and copied uniformData. This is a synchronous borrowed encoding hook,
 not a resource owner: prepare/upload beforehand and fence caller-owned retirement.
 Thenables abort the frame before observation/light, but cannot cancel arbitrary
 caller async code; never start asynchronous work inside this callback.
+RHI supplies `sceneHitView` from existing copyMetricDepthForCharacter before
+invoking the producer, plus borrowed depthView. Ordered reuse across eyes/late
+passes is safe; never retain. `rhi/primary-surface-batch.mjs` maps prepared
+mesh/frame104/material lists to createRigidPrimaryPass, clearing depth on first
+draw per eye (whole attachment clear), loading thereafter. Late rigid retains
+its own fresh metric snapshot/clear policy. Caller owns beginFrame and fences.
 Static primary consumer: `ray-pro-gbuffer.js` masks UVs to zero for flags128,
 because the three-target producer never writes hit3. Preserve existing bit64
 radiance/motion decode and low classification bits. Match exact128, not arbitrary

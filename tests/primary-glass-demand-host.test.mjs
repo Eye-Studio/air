@@ -133,9 +133,14 @@ test('RHI forwards each view and a detached uniform snapshot to explicit primary
   const start = text.indexOf('encodePrimarySurfaces: primarySurfaceEncoder ?');
   const end = text.indexOf('afterPrimaryTrace:', start);
   assert.ok(start > 0 && end > start);
-  const uniforms = new Float32Array([1, 2, 3]), calls = [];
+  const uniforms = new Float32Array([1, 2, 3]), calls = [], copies = [];
+  const snapshot = {}, depth = {};
   const context = { primarySurfaceEncoder: input => { calls.push(input); input.uniforms[0] = 99; },
-    viewSlot: 1, view: {}, frame: {}, uniformData: uniforms };
+    viewSlot: 1, view: {}, frame: {}, uniformData: uniforms,
+    targets: { state: { characterDepthView: depth }, copyMetricDepthForCharacter(encoder) {
+      assert.equal(calls.length, 0, 'Snapshot must precede material writes');
+      copies.push(encoder); return snapshot;
+    } } };
   vm.createContext(context);
   const options = vm.runInContext(`({${text.slice(start, end)}})`, context);
   const input = { encoder: {}, hitView: {}, viewport: { x: 257 } };
@@ -143,8 +148,12 @@ test('RHI forwards each view and a detached uniform snapshot to explicit primary
   assert.equal(calls.length, 1); assert.equal(calls[0].encoder, input.encoder);
   assert.equal(calls[0].viewSlot, 1); assert.equal(calls[0].view, context.view);
   assert.equal(calls[0].frame, context.frame); assert.equal(uniforms[0], 1);
+  assert.deepEqual(copies, [input.encoder]);
+  assert.equal(calls[0].sceneHitView, snapshot); assert.notEqual(snapshot, input.hitView);
+  assert.equal(calls[0].depthView, depth);
   context.primarySurfaceEncoder = null;
   assert.equal(vm.runInContext(`({${text.slice(start, end)}})`, context).encodePrimarySurfaces, undefined);
+  assert.equal(copies.length, 1, 'Disabled producer performs no extra depth copy');
 });
 
 test('preparation observation sees each current primary view after Trace ends and before transport/raster', () => {

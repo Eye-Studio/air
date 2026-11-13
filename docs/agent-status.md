@@ -22,6 +22,11 @@ or lighting; rejection consumed. Caller must prepare pipelines/resources before
 encoding and own their fenced lifetime; do not retain encoder/borrowed targets.
 24host tests pass. No application registration/scene activation yet; scalar work
 is NOT skipped.
+RHI hook now supplies existing metric-depth snapshot and borrowed hardware depth.
+`rhi/primary-surface-batch.mjs` connects prepared rigid-primary meshes/materials,
+clears first actual draw per eye and shares snapshot for later draws. Independent
+review confirmed ordered reuse, warned whole-attachment clears and no deferred
+borrowing.31host/owner/Naga tests pass. Still no scene or FPS acceptance.
 
 Static-primary consumer now clears stale hit3 UV for flags128 in shared
 ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,

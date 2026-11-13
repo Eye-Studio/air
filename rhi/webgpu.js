@@ -1588,7 +1588,11 @@ async function createWebGPURHI(canvas, {
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
             encodePrimarySurfaces: primarySurfaceEncoder ? inputs => primarySurfaceEncoder({
-              ...inputs, viewSlot, view, frame, uniforms: uniformData.slice(),
+              ...inputs,
+              // Snapshot before any MRT write; sampling hitView itself would alias.
+              sceneHitView: targets.copyMetricDepthForCharacter(inputs.encoder),
+              depthView: targets.state.characterDepthView,
+              viewSlot, view, frame, uniforms: uniformData.slice(),
             }) : undefined,
             afterPrimaryTrace: transmissionSampleEncoder === encoder ? dimensions => {
               try { transmissionObserver.encodeView({ slot: viewSlot, ...dimensions, waterEnabled: primaryWater }); }
