@@ -9,6 +9,7 @@ const actual = await loadRayTransport('glass');
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 function fixture() {
+  let now = 0;
   const calls = [], holds = new Map(), failures = new Map();
   const stages = { direct: actual.manifest.DIRECT_TRANSPORT_STAGES,
     glass: actual.manifest.getGlassTransportStages({ primaryWater: false }),
@@ -25,7 +26,7 @@ function fixture() {
         [`build${name[0].toUpperCase() + name.slice(1)}TransportWGSL`, (_ray, p) => graph(name, p)])),
     } };
   vm.runInNewContext(readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8'),
-    { window, GPUShaderStage: { COMPUTE: 4 }, console: { info() {} }, performance: { now: () => 0 } });
+    { window, GPUShaderStage: { COMPUTE: 4 }, console: { info() {} }, performance: { now: () => now } });
   const device = { createBindGroupLayout: x => x, createPipelineLayout: x => x };
   const create = options => window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device, {
     maxSpheres: 32, worldGeometry: true, globalRelief: true, primaryWater: false, primaryTransmission: true,
@@ -37,12 +38,55 @@ function fixture() {
       if (failures.has(descriptor.code)) throw failures.get(descriptor.code);
       return { code: descriptor.code };
     } }, ...options });
-  return { create, calls, holds, failures };
+  return { create, calls, holds, failures, setTime(value) { now = value; } };
 }
 async function eventually(predicate) {
   for (let i = 0; i < 100; i++) { if (predicate()) return; await flush(); }
   assert.fail('Bounded preparation did not settle');
 }
+
+test('source preparation exposes immutable leaf stages and retains wall time after readiness', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'single-point-v3' });
+  const hold = deferred(); f.holds.set('point-pair-v3-v4/clear:trace', hold);
+  f.setTime(10);
+  const pending = api.prepareReliefSourceCapability('point-pair-v3-v4');
+  await eventually(() => f.calls.includes('point-pair-v3-v4/clear:trace'));
+  const before = api.getReliefSourceStatus().preparation;
+  assert.ok(Object.isFrozen(before));
+  const trace = before.find(row => row.id === 'trace');
+  assert.ok(Object.isFrozen(trace)); assert.equal(trace.state, 'preparing');
+  assert.equal(trace.startedAt, 10); assert.equal(trace.queueMs, 0);
+  assert.equal(trace.preparationMs, null);
+  assert.equal(api.getReliefSourceStatus().preparation, before);
+  f.setTime(47); hold.resolve(); const tx = await pending;
+  const completed = api.getReliefSourceStatus().preparation.find(row => row.id === 'trace');
+  assert.equal(completed.state, 'ready'); assert.equal(completed.preparationMs, 37);
+  assert.equal(completed.durationMs, 37); assert.equal(trace.state, 'preparing');
+  tx.commit(); tx.dispose();
+  assert.equal(api.getReliefSourceStatus().preparation.find(row => row.id === 'trace'), completed);
+  await api.stopCompilation();
+});
+
+test('failed source leaf stays named without swallowing the original failure', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'single-point-v3' });
+  const error = new Error('fixture pipeline failure');
+  f.failures.set('point-pair-v3-v4/clear:trace', error);
+  await assert.rejects(api.prepareReliefSourceCapability('point-pair-v3-v4'), value => value === error);
+  const status = api.getReliefSourceStatus();
+  assert.equal(status.state, 'error');
+  assert.equal(status.preparation.find(row => row.id === 'trace').state, 'error');
+  await api.stopCompilation();
+});
+
+test('explicit source cancellation remains distinct from a compiler error', async () => {
+  const f = fixture(), api = await f.create({ reliefSourceCapability: 'single-point-v3' });
+  const error = Object.assign(new Error('source no longer needed'), { code: 'AIR_RELIEF_PREPARATION_CANCELLED' });
+  f.failures.set('single-point-v3/clear:outputDof', error);
+  await assert.rejects(api.ensureOutputDof(), value => value === error);
+  assert.equal(api.getReliefSourceStatus().preparation.find(row => row.id === 'outputDof').state, 'cancelled');
+  assert.equal(api.getReliefSourceStatus().error, null);
+  await api.stopCompilation();
+});
 
 test('obsolete queued source request cancels before the first GPU leaf without poisoning fallback',async()=>{
   const f=fixture(),api=await f.create({lazyPrimaryTransmission:true}),abort=new AbortController();

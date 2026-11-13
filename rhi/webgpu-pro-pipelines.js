@@ -319,7 +319,8 @@
 
     const bankKey = (capability, enabled) => `${capability}/${enabled ? 'clouds' : 'clear'}`;
     const makeBank = (enabled, capability = reliefSourceCapability) => ({ reliefSourceCapability: capability,
-      cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(), paused: false });
+      cloudTransport: enabled, pipelines: {}, compilePromises: {}, transportGraphs: {}, compilePriorities: new Map(),
+      preparationRecords: new Map(), preparationSnapshot: Object.freeze([]), paused: false });
     const banks = new Map();
     const bankFor = (capability, enabled) => {
       const key = bankKey(capability, enabled);
@@ -430,6 +431,27 @@
       return suffix ? `${label} · ${suffix}` : label;
     }
 
+    // Updated only on preparation transitions; status polling reuses this snapshot.
+    function notePreparation(bank, id, state) {
+      const prior = bank.preparationRecords.get(id);
+      if (prior?.state === state) return;
+      const now = performance.now();
+      const record = state === 'queued'
+        ? { id, label: passLabel(id, 'pipeline'), state, queuedAt: now,
+          startedAt: null, finishedAt: null, queueMs: null, preparationMs: null, durationMs: null }
+        : { ...prior, id, label: passLabel(id, 'pipeline'), state };
+      if (state === 'preparing') {
+        record.startedAt = now;
+        record.queueMs = Math.max(0, now - record.queuedAt);
+      } else if (state !== 'queued') {
+        record.finishedAt = now;
+        record.durationMs = prior ? Math.max(0, now - prior.queuedAt) : 0;
+        record.preparationMs = record.startedAt == null ? null : Math.max(0, now - record.startedAt);
+      }
+      bank.preparationRecords.set(id, Object.freeze(record));
+      bank.preparationSnapshot = Object.freeze(Array.from(bank.preparationRecords.values()));
+    }
+
     function pipelineGroupDescriptors(passId) {
       if (AERIAL_FIELD_ENTRIES[passId]) return [sceneLayoutDescriptor, { entries: AERIAL_FIELD_ENTRIES[passId] }];
       const owner = stageOwner(passId);
@@ -467,8 +489,16 @@
             bank.compilePriorities.delete(passId);
         };
         attempt.then(releasePriority, releasePriority);
-        attempt.catch(() => {
-          if (compilePromises[passId] === attempt) delete compilePromises[passId];
+        attempt.catch(error => {
+          if (compilePromises[passId] === attempt) {
+            delete compilePromises[passId];
+            if (bank.preparationRecords.has(passId)) {
+              let cancelled = compilationStopped || signal?.aborted || bank.paused;
+              // Telemetry must not replace a rejection with an error-code getter failure.
+              try { cancelled ||= error?.code === 'AIR_RELIEF_PREPARATION_CANCELLED'; } catch {}
+              notePreparation(bank, passId, cancelled ? 'cancelled' : 'error');
+            }
+          }
         });
         return attempt;
       };
@@ -494,10 +524,12 @@
 
       // Only leaf shaders enter the queue: transport families await their
       // children and must not hold the compiler slot while doing so.
+      notePreparation(bank, passId, 'queued');
       compilePromises[passId] = compilerAdmission.enqueue(async () => {
         options.assertWanted?.();
         requireBankOpen(bank);
         const started = performance.now();
+        notePreparation(bank, passId, 'preparing');
         console.info(`[WebGPU] compiling ${passId}`);
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
@@ -564,6 +596,7 @@
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
+        notePreparation(bank, passId, 'ready');
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
       }, { isBackground: () => !compilerPriorityIsForeground(priority) && (Boolean(AERIAL_FIELD_ENTRIES[passId]) || bank.reliefSourceCapability !== activeBank.reliefSourceCapability) });
@@ -988,6 +1021,7 @@
             : reliefBankReady(target) ? 'prepared' : foregroundBlocked() ? 'queued' : 'compiling',
           waitingFor: ready || !reliefRequested ? null : !transmissionObserved ? 'first-transmission-observation'
             : foregroundPreparations.size ? 'active-image' : null,
+          preparation: target.preparationSnapshot,
           error: failure ? String(failure.error?.message ?? failure.error) : null });
       },
       setCloudTransportDemand,
