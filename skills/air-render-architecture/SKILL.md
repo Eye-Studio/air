@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+New atomic raster/BVH owner, QA-only activation:
+../../docs/rebased-static-surface-2026-11-13.md. Snapshot before awaits, private
+both-path publication, borrowed materials, pending-encoder guards and fenced
+rollback/disposal. Actual paired4225ray and raster buffers match split bytes.
+No physics/scene/native/FPS acceptance; original raster2mm gate remains false.
+
 Geographic raster/query qualification is NOT accepted:
 ../../docs/geographic-raster-query-2026-11-13.md. Existing primary raster owner
 versus same prepared triangle CPU oracle differs by3.214mm on4225pixels;

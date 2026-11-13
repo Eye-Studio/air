@@ -11,9 +11,11 @@ import { createStaticMeshQueryPass } from '../rhi/static-mesh-query-pass.mjs';
 import { getTriangleIntersectionWGSL } from '../shaders/webgpu/shared-triangle.mjs';
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { RAY_ALIGNED_TRIANGLE_CANDIDATE } from './helpers/ray-aligned-triangle-candidate.mjs';
+import { createRebasedStaticSurface } from '../rhi/rebased-static-surface.mjs';
 
-export async function run([dawn, output, predicate = 'canonical']) {
+export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split']) {
   assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
+  assert.ok(['split', 'paired'].includes(ownerMode), 'Explicit surface owner mode required');
   await mkdir(output);
   const fixture = await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
   const camera = await createGeographicRasterCamera(fixture.frame), { size, rays } = camera;
@@ -29,12 +31,28 @@ export async function run([dawn, output, predicate = 'canonical']) {
     const device = await adapter.requestDevice(), owned = [], errors = [];
     const own = r => (owned.push(r), r);
     device.addEventListener('uncapturederror', e => errors.push(e.error.message));
-    let owner, queryOwner, pendingQuery;
+    let owner, queryOwner, pendingQuery, surface, pendingRaster;
     const timer = setTimeout(() => device.destroy(), 30000);
     try {
-      owner = await createRigidPrimaryPass(device);
-      queryOwner = await createStaticMeshQueryPass(device, { packet: fixture.packet, triangleSource,
-        maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
+      const map = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
+      device.queue.writeTexture({ texture: map }, new Uint8Array([128, 128, 128, 255]), { bytesPerRow: 4 }, [1, 1]);
+      const mapView = map.createView(), sampler = device.createSampler();
+      if (ownerMode === 'paired') {
+        // Prepared positions are already query-oriented: identity axes avoid a
+        // second rotation. Conversion to F64 does not invent source precision.
+        surface = await createRebasedStaticSurface(device, { geometry: {
+          anchor: fixture.frame.queryOrigin, queryOrigin: fixture.frame.queryOrigin,
+          axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+          meshes: fixture.renderMeshes.map(m => ({ ...m, positions: Float64Array.from(m.positions) })) },
+          materials: [{ colorView: mapView, sampler }], triangleSource, maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
+        queryOwner = { beginFrame: () => surface.beginFrame(), encode: (e, o) => surface.encodeQueries(e, o),
+          afterSubmit: e => surface.afterSubmit(e), discard: e => surface.discard(e) };
+        owner = { beginFrame: () => surface.beginFrame(), encode: (e, _mesh, o) => surface.encodeRaster(e, 0, o) };
+      } else {
+        owner = await createRigidPrimaryPass(device);
+        queryOwner = await createStaticMeshQueryPass(device, { packet: fixture.packet, triangleSource,
+          maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
+      }
       const queryBuffer = (length, usage) => own(device.createBuffer({ size: length, usage }));
       const rayBuffer = queryBuffer(rays.byteLength, GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST);
       const queryBytes = (size * size + 3) * 64;
@@ -63,9 +81,7 @@ export async function run([dawn, output, predicate = 'canonical']) {
       const texture = format => own(device.createTexture({ size: [size, size], format, usage }));
       const hit = texture('rgba32float'), albedo = texture('rgba16float'), material = texture('rgba16float'), world = texture('rgba32float');
       const depth = own(device.createTexture({ size: [size, size], format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT }));
-      const map = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
-      device.queue.writeTexture({ texture: map }, new Uint8Array([128, 128, 128, 255]), { bytesPerRow: 4 }, [1, 1]);
-      const mesh = owner.upload(fixture.renderMeshes[0], map.createView(), device.createSampler());
+      const mesh = surface ? 0 : owner.upload(fixture.renderMeshes[0], mapView, sampler);
       const baseline = new Float32Array(size * size * 4);
       for (let i = 0; i < size * size; i++) baseline[i * 4 + 3] = -1;
       device.queue.writeTexture({ texture: world }, baseline, { bytesPerRow: size * 16 }, [size, size]);
@@ -74,7 +90,7 @@ export async function run([dawn, output, predicate = 'canonical']) {
         device.queue.writeTexture({ texture: hit }, baseline, { bytesPerRow: size * 16 }, [size, size]);
         const frame = camera.uniforms.slice();
         for (let k = 0; k < 3; k++) frame[28 + k] += shift * fixture.frame.axes[1][k];
-        owner.beginFrame(); const encoder = device.createCommandEncoder();
+        owner.beginFrame(); const encoder = device.createCommandEncoder(); pendingRaster = surface ? encoder : null;
         owner.encode(encoder, mesh, { frame, viewport: { x: 0, y: 0, width: size, height: size },
           hitView: hit.createView(), albedoView: albedo.createView(), materialView: material.createView(),
           sceneHitView: world.createView(), depthView: depth.createView(), clearDepth: true,
@@ -83,6 +99,7 @@ export async function run([dawn, output, predicate = 'canonical']) {
         const buffer = own(device.createBuffer({ size: bytesPerRow * size, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
         encoder.copyTextureToBuffer({ texture: hit }, { buffer, bytesPerRow }, [size, size]);
         device.queue.submit([encoder.finish()]);
+        surface?.afterSubmit(encoder); pendingRaster = null;
         await buffer.mapAsync(GPUMapMode.READ);
         const bytes = Buffer.from(buffer.getMappedRange().slice(0)); buffer.unmap();
         await writeFile(join(output, `shift-${shift}-hit.bin`), bytes, { flag: 'wx' });
@@ -98,13 +115,15 @@ export async function run([dawn, output, predicate = 'canonical']) {
         records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, maxRasterGpuQueryError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, predicate, records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
+      return { adapter: adapter.info.description, predicate, ownerMode, records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
         accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not canonical v4, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});
       if (pendingQuery) queryOwner?.discard(pendingQuery);
-      await queryOwner?.dispose();
-      owner?.dispose(); for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer);
+      if (pendingRaster) surface?.discard(pendingRaster);
+      if (surface) await surface.dispose();
+      else { await queryOwner?.dispose(); owner?.dispose(); }
+      for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer);
     }
   });
   await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2), { flag: 'wx' });
