@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Optional atmosphere map owner: rhi/atmosphere-shadow-map-pass.mjs, explicit
+group2 +144B perviewuniforms/fallbackdepth, borrowedscene/output/map. Onepending
+encoder, submit/discard/fenceddispose. Actual6roleGPU matches qualifiedruntime
+buffers; no ordinaryregistration/performance. docs/covered-sun-shadow-query-2026-11-13.md.
 Optional rayPlaneDepth:true is metre planet-only, default OFF; shared shader
 and rigid owner validate camera-relative projection and pack viewport words
 96/97/99/100 on private frame. Actual six-view owned GPU matches QA raw bytes:

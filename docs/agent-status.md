@@ -21,7 +21,13 @@ docs/covered-sun-shadow-query-2026-11-13.md records next fixture/integration gat
 Optional atmosphere-shadow-map.mjs now clones finite primary segment only,
 retains sky/extinction, scales scatter by PCF and falls back on unknown/invalid
 transform. Group2/144B+depth contract; two tests incl actual assembled Naga pass.
-No consumer GPU/resource integration or runtime speed evidence yet.
+Consumer numerical/owner GPU gates now pass as below; ordinary integration and
+runtime speed evidence remain OPEN.
+Optional owner rhi/atmosphere-shadow-map-pass.mjs now implemented; two host
+lifecycle tests and actualRTX3060Ti6role GPU run pass, rawbytes equal runtime
+fixture. Owns pipeline/fallbackdepth/perviewuniforms, borrows scene/map/output;
+fenced lifecycle. Not registered ordinary framegraph, no whole-world producer
+or FPS gain. Covered-sun-shadow document links owned archive/current-source test.
 Host packet adapter atmosphere-shadow-map-receiver.mjs gates shared144B packet
 on frozen complete-caster declaration and exact Sun/geometry generation tokens;
 stale/missing returns disabled, twoCPUtests pass. Producer still proves coverage.

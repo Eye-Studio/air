@@ -1,5 +1,22 @@
 # Covered Sun Shadow Query
 
+## GPU Owner
+
+`rhi/atmosphere-shadow-map-pass.mjs` now owns explicit pipeline group2, fallback
+depth view and bounded per-view144B uniforms. Caller borrows scene/output groups
+and supplied depth map; none are destroyed. beginFrame/encode/afterSubmit or
+discard pairs the whole encoder. Slots snapshot uniforms, reject invalid affine
+frames/missing enabled view/dispatch and do not reuse across unsubmitted frames.
+Queue retirement retains owned resources after a refused fence and supports
+disposal retry. Two deterministic lifecycle tests pass.
+
+Actual RTX3060Ti owner run completed0/702ms. All6numeric roles pass unchanged
+gates; every raw result buffer equals prior runtime-input capture byte-for-byte.
+Archive `docs/evidence/atmosphere-shadow-map-owned-20261113/gpu.zip` retains the
+executed owner, shader fixture, raw outputs/report. Evidence test checks source
+identity/equality. This is an actual optional owner, not ordinary frame-graph
+registration, a complete world caster producer or whole-scene/FPS qualification.
+
 ## Runtime-Input Follow-Up: PASS
 
 Diagnostic changes physical inputs only:80B uniform for camera/body/ray-distance/

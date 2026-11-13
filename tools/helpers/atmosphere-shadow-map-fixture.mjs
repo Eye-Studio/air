@@ -115,7 +115,7 @@ struct QaAtmosphereCase {data:vec4u,}
       canonicalScatterZero: blocked, mappedScatterToReferenceRatio: ratio, fallbackEqual,
       probeVisibility: ratio === null ? 1 : ratio });
   }
-  return { source, entryPoint: 'qaAtmosphereShadowMapMain', roles, inputs, expected,
+  return { source, stageSource:canonical,entrySource:reference+entry,entryPoint: 'qaAtmosphereShadowMapMain', roles, inputs, expected,
     metadata: { runtimeInputs,resultBytes: 128, recordLayout: ['referenceScatter','referenceTransmission','canonicalScatter',
       'canonicalTransmission','mappedScatter','mappedTransmission','probeOpticalDepthVisibility','u32MagicRoleZeroOne'],
       groups: { 0: 'binding0 uniform16B', 1: 'binding0 storage read_write128B',
