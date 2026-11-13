@@ -107,6 +107,9 @@ Independent Codex audit: root ignores atmosphereQueryBudget option whereas
 selected delivered source has policy. Runner now refuses budget/profileCapture
 requests absent module before RHI creation; module presence is not application
 proof. See atmosphere-cost-attribution document. Do not repeat root budget trial.
+Afternoon CPU-encoded Sun/radial cosine0.266691 excludes selected policy's
+abs(cosine)<0.1 guard. Copying budget policy will NOT speed this observed view.
+Profile summarizer exposes condition, zero-Sun unknown; no GPU certificate.
 
 Afternoon live Chrome132696 is now ROCKET, settings closed, old4173 build.
 Actual export point-pair-ready-followup.json under rocket-ordinary-profile evidence:

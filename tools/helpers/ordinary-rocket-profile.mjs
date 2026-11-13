@@ -55,6 +55,11 @@ export function summarizeOrdinaryRocketProfile(report) {
   e.words.forEach((word, index) => view.setUint32(index * 4, word, true));
   requireValue(view.getFloat32(0, true) === c.renderWidth
     && view.getFloat32(4, true) === c.renderHeight && view.getFloat32(8, true) === 0, 'encoded dimensions/offset mismatch');
+  const word=i=>view.getFloat32(i*4,true);
+  const sun=[40,41,42].map(word),radial=[0,1,2].map(i=>word(4+i)-word(56+i));
+  const norm=Math.hypot(...sun)*Math.hypot(...radial);
+  const cosine=norm>0&&Number.isFinite(norm)&&[...sun,...radial].every(Number.isFinite)
+    ?sun.reduce((sum,v,i)=>sum+v*radial[i],0)/norm:null;
   const reasons = [];
   if (c.backend !== 'webgpu' || c.solver !== 'ray') reasons.push('preview or nonordinary backend');
   if (!r.gpuTiming.requested || !r.gpuTiming.available || !f.gpuCapability.available) reasons.push('GPU timing unavailable');
@@ -69,6 +74,9 @@ export function summarizeOrdinaryRocketProfile(report) {
     classification: reasons.length ? 'pending' : 'final-cohort',
     wholeGPU: f.gpuFrame, CPU: f.cpuTotal, RAF: f.rafInterval,
     passes: f.gpuPasses, context: c,
+    solarGeometry:{cpuStaging:true,zenithCosine:cosine,
+      horizonBudgetCondition:cosine===null?null:Math.abs(cosine)<.1,
+      scope:'Condition from selected query-budget policy only; not proof policy is applied or GPU visibility'},
     readiness: { finalCohort: reasons.length === 0, reasons, core: r.core,
       reflections: r.reflections, reliefSource: r.reliefSource, gpuTiming: r.gpuTiming },
     scope: 'Ordinary Rocket observation only; no FPS acceptance or causal comparison. Current context and CPU staging do not prove cohort phase homogeneity or GPU completion.',

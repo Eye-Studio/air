@@ -6,6 +6,16 @@ import { summarizeOrdinaryRocketProfile as summarize } from '../tools/helpers/or
 const fixture = JSON.parse(await readFile(new URL('../docs/evidence/rocket-ordinary-profile-20261113/single-point-compiling.json', import.meta.url), 'utf8'));
 const copy = () => structuredClone(fixture);
 
+test('actual afternoon encoded solar geometry excludes horizon-only budget condition',async()=>{
+  const input=JSON.parse(await readFile(new URL('../docs/evidence/rocket-ordinary-profile-20261113/point-pair-ready-followup.json',import.meta.url),'utf8'));
+  const geometry=summarize(input).solarGeometry;
+  assert.ok(Math.abs(geometry.zenithCosine-.26669122267793605)<1e-12);
+  assert.equal(geometry.horizonBudgetCondition,false);
+  for(const i of [40,41,42])input.encodedView.words[i]=0;
+  assert.equal(summarize(input).solarGeometry.zenithCosine,null);
+  assert.equal(summarize(input).solarGeometry.horizonBudgetCondition,null);
+});
+
 test('retained compiling observation is pending, detached and not acceptance', () => {
   const input = copy();
   const result = summarize(input);

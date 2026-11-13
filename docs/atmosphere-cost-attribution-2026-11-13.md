@@ -1,5 +1,13 @@
 # Atmosphere cost attribution follow-up
 
+Actual afternoon profile excludes horizon-budget acceleration: reconstructing
+Sun and camera-to-body radial vectors from retained CPU words40..42,4..6,56..58
+gives zenith cosine0.26669122267793605. Selected budget policy requires absolute
+cosine below0.1. Therefore copying that policy into root cannot accelerate this
+specific observed view. The ordinary profile summarizer now exposes that
+condition (not policy application/GPU visibility); real snapshot plus zero-Sun
+controls test it. Do not launch a budget candidate as a fix for this cohort.
+
 Afternoon independent Codex review found a QA provenance mismatch: runner
 passes atmosphereQueryBudget1e-4 for atmosphereBudget/profileCapture, but current
 root RHI has no such parameter or budget transform. Delivered selected source
