@@ -13,6 +13,8 @@ standalone SCN1 remains compatible. Resize tests are CPU, not GPU qualification.
 Next: positive canonical primary ownership and RHI submit/abort lifecycle.
 Solar history validation accepts null/undefined success; non-null resolved GPU
 errors reject publication as do rejected promises. Always wait for queue fence.
+Post-change actual28frame GPU smoke: ../../docs/solar-history-lifecycle-gpu-2026-11-14.md.
+Synthetic primary depth, not full-RHI/FPS or resolved-error GPU branch evidence.
 Do not indiscriminately key albedo textures; authenticate cached closures first.
 Private exact packed-byte copies keep unchanged uploads stable; changed/throwing
 writes and terrain/relief swaps invalidate before reuse. GPUplans or escaped
