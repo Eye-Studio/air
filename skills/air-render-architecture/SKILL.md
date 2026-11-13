@@ -141,6 +141,12 @@ discard abandoned encoders. Never alias eye arenas or destroy borrowed inputs.
 
 # Air Render Architecture
 
+OFF frozen solar-cycle transaction: engine/render/solar-cycle-lifecycle.mjs;
+docs/atmosphere-solar-cycle-2026-11-13.md. Commit only submitted work, discard
+without phase advance. Actual owner still needs previous/next FP32 buffers and
+complete input fingerprint; this host protocol alone supplies neither. Later
+queue/device failure requires invalidation, not reuse of a submitted ticket.
+
 Cache backend agreement: ../../docs/parent-cache-gpu-agreement-2026-11-13.md.
 ActualRTX4104scanrows bitexact; cached279rootrows byte-identical to uncached.
 QA texture group2bindings0/1, twoRGBA32F, explicit224MiBCPU/96MiBGPUpayloadcaps.

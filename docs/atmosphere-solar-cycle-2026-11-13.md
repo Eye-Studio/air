@@ -44,6 +44,26 @@ intermediate-mean coverage gap, now checked by replay without another GPU run.
 
 ## Remaining Acceptance
 
+`engine/render/solar-cycle-lifecycle.mjs` now supplies an OFF host transaction:
+prepare snapshots a caller-owned complete byte fingerprint; commit advances a
+submitted phase; discard leaves the last committed identity and phase intact.
+Changed identity resets, and completed static cycles request reuse rather than
+duplicate ingestion. Four host tests cover all twelve phases, retries, identity
+mutation/length changes, cross-owner tokens, invalidation and disposal.
+
+This is not itself a GPU owner. Integration must use separate previous/next
+history buffers so an unsubmitted/discarded encoder cannot overwrite committed
+state. Only successful queue submission may commit; later device/queue failures
+must invalidate history before reuse. The fingerprint producer must include
+shader bank, view, camera/ray/jitter, depth, Sun, medium, scene and world changes.
+No such complete production fingerprint producer has been wired yet.
+
+Independent architecture review identifies the insertion point as only the
+`primarySegmentResolved` calculation in `applyProEffectsAtmos`, called from
+`atmosphereMain`. Keep current transmission, finite/non-ring eligibility,
+clouds, glow, and the framegraph's selected atmosphere input/output unchanged.
+Exclude incompatible mapped/cooperative/aerial-field modes until qualified.
+
 Actual-frame integration, phase distribution conditional on jitter, moving
 history validity, cuts/resize/rebase invalidation, HDR range and ordinary-scene
 GPU cost remain open. Static synthetic visibility is not planetary coverage,
