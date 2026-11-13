@@ -12,6 +12,9 @@ reserve is not a derived WGSL rounding bound; no RHI/source certification.
 geographic-domain-query.mjs provides binding-free interval WGSL slope tests;
 caller must enclose whole virtual ray and tan-boundaries.10synthetic GPU cases
 pass, not canonical-source/whole-frame proof. See same domain reference.
+Reuse canonical-virtual-ray-interval.mjs for the existing parent-coordinate
+virtual segment graph;2462 contexts match pre-extraction exactly. Shell/bias
+intervals remain caller-owned. ../../docs/virtual-ray-extraction-2026-11-14.md.
 
 Upper-grid tightness: ../../docs/solar-upper-grid-tightness-2026-11-13.md.
 Direct solar-axis extrema +adaptive BFS cells retain full root on budgetexhaustion.

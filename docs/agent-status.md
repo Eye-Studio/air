@@ -72,6 +72,11 @@ Next roundedvirtualframe/rays +sourceenclosure beforeRHI; noactivation/FPSclaim.
 IntervalWGSLdomainpredicate nowexists/no bindings or transcendentals.11500
 exit0/1.028s:10syntheticcases/tail/noerrors. Callerowns WHOLEray andtangent
 boundaryintervals; canonicalenclosure stillOPEN. Archive/replay/Naga tests.
+Sharedvirtualray extracted from existingparentcoordinate model;2462contexts
+match authenticatedpre-refactor source exactly.10unit/refactortestsPASS.
+Parentarchive test remainsFAIL on preexisting unknown-directiondiagnostics;
+originaltest unchanged. docs/virtual-ray-extraction-2026-11-14.md.
+Next shellendpoint+opticalbiasintervals and use shared virtualsegment bounds.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

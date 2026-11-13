@@ -1,5 +1,6 @@
 import * as f from './f32-coordinate-interval.mjs';
 import {boundFiniteParentLongitude} from './parent-finite-longitude-envelope.mjs';
+import {canonicalVirtualRayIntervals,normalizeCoordinateIntervals as normalize} from './canonical-virtual-ray-interval.mjs';
 
 const point = value => f.interval(value, value);
 const finiteF32 = value => Number.isFinite(value) && Math.fround(value) === value;
@@ -7,12 +8,6 @@ const vector = value => Array.isArray(value) && value.length === 3 && Array.from
 const unknown = reason => Object.freeze({status: 'unknown', reason, gpuCertified: false});
 const fixedNormalSign = value => value.min >= 2 ** -126 || value.max <= -(2 ** -126);
 const degrees = point(Math.fround(57.295779513082322865));
-
-function normalize(value) {
-  const squared = f.dot3(value, value);
-  const length = f.sqrt(f.interval(Math.max(0, squared.min), Math.max(0, squared.max)));
-  return value.map(component => f.div(component, length));
-}
 
 function asin(value) {
   const square = f.mul(value, value);
@@ -53,11 +48,8 @@ export function boundParentRayCoordinates({cameraPosition, bodyCenter, bodyRadiu
     || !Number.isSafeInteger(height) || height < 2 || height > 2160)
     throw RangeError('Actual F32 parent camera/ray, ordered segment and ERP dimensions required');
   try {
-    const up = normalize(cameraPosition.map((v, i) => f.sub(point(v), point(bodyCenter[i]))));
-    const t = f.interval(t0, t1), radiusHeight = f.add(point(bodyRadius), point(cameraHeight));
-    const position = origin.map((v, i) => f.add(point(v), f.mul(point(direction[i]), t)));
-    const d = position.map((v, i) => f.sub(v, point(cameraPosition[i])));
-    const dir = normalize(up.map((v, i) => f.add(f.mul(v, radiusHeight), d[i])));
+    const dir = normalize(canonicalVirtualRayIntervals({cameraPosition,bodyCenter,bodyRadius,cameraHeight,
+      origin,direction,t0,t1}));
     if (dir[2].min < 2 ** -126 || !finiteLongitude&&!fixedNormalSign(dir[0]) || !fixedNormalSign(dir[1]))
       return Object.freeze({...unknown('Parent direction requires positive normal Z and fixed normal X/Y signs'),
         directionBounds:Object.freeze(dir.map(value=>Object.freeze({...value}))),
