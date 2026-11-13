@@ -42,7 +42,11 @@ test('pinned complete inputs produce 2457 ray contexts and four labeled directio
       assert.equal(f.input.readFloatLE(i * 48 + k * 4), Math.fround(context.origin[k]));
       assert.equal(f.input.readFloatLE(i * 48 + 16 + k * 4), Math.fround(context.direction[k]));
     }
-    if (context.derivedControl) assert.deepEqual(context.direction, east);
+    if (context.derivedControl) {
+      assert.deepEqual(context.direction, east);
+      assert.equal(context.controlDomain.status, 'bounded');
+      assert.equal(context.controlDomain.gpuCertified, false);
+    }
   }
 });
 

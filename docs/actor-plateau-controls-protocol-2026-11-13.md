@@ -17,6 +17,14 @@ of the actual six-vector QA module. No new GPU execution occurred. Independent
 follow-up review confirmed shader/runner/checker stride agreement. Preparation
 and execution receipts now explicitly include outputStrideBytes=96.
 
+Direction-derived controls now recompute their CPU operation-model domain after
+the direction replacement. All four remain bounded, the actor-blend weights
+remain strictly between .05 and .95, and camera weight times mask stays above
+.0025 across the new segment. Fresh domains are retained in contexts.json.
+These envelopes explicitly retain gpuCertified=false. Their parent and point
+height intervals overlap, so they do not certify contrast; the actual GPU height
+contrast checks remain mandatory. Six tests including actual QA Naga pass.
+
 `tools/actor-plateau-gpu.mjs` requires the complete previously retained query
 capture, independently pinned by exact lengths and SHA256 for source, field,
 496byte uniform and query records. The source archive is

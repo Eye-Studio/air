@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { composedReliefFixture } from './composed-relief-probe.mjs';
 import { buildActorPlateauTrace } from '../shaders/webgpu/actor-plateau-trace.mjs';
+import { buildComposedReliefEnvelope } from '../engine/world/composed-relief-envelope.mjs';
 
 /** Derived controls move along the actual packed actor east; captured rays stay exact. */
 export function actorPlateauFixture(uniforms, records, field) {
@@ -16,6 +17,20 @@ export function actorPlateauFixture(uniforms, records, field) {
     return zero ? { ...rest, direction: [...east], derivedControl: true,
       directionSource: 'packed actor east', originalDirection: [...rest.direction] } : rest;
   });
+  // Direction-derived controls need fresh domains; the original zero-ray bounds
+  // cannot qualify their new sample positions. This CPU model is not GPU proof.
+  const model = buildComposedReliefEnvelope(new Float32Array(field.buffer.slice(field.byteOffset, field.byteOffset + field.length)));
+  for (const context of result.contexts.filter(context => context.derivedControl)) {
+    const domain = model.querySegment(context);
+    assert.equal(domain.status, 'bounded', `Derived control domain: ${context.name}`);
+    if (context.name === 'actor-blend') {
+      assert.ok(domain.actor.weight.min > .05 && domain.actor.weight.max < .95);
+    }
+    if (context.name === 'camera-correction') {
+      assert.ok(domain.camera.weight.min * domain.mask.min > .0025);
+    }
+    context.controlDomain = domain;
+  }
   const input = Buffer.from(result.input);
   result.cases.forEach((c, i) => result.contexts[c.context].direction.forEach((v, k) => input.writeFloatLE(v, i * 48 + 16 + k * 4)));
   return { ...result, input, scope: '2457 actual-derived contexts and four direction-derived controls; not captured control rays or timing evidence' };
