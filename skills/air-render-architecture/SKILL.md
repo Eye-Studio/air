@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Geographic raster/query qualification is NOT accepted:
+../../docs/geographic-raster-query-2026-11-13.md. Existing primary raster owner
+versus same prepared triangle CPU oracle differs by3.214mm on4225pixels;
+2mm gate failed. Investigate rather than silently widening the tolerance.
+Camera uses rebased model, zero camera and existing ray-match projection.
+
 F64 LOCAL mesh to existing static BVH adapter:
 ../../docs/rebased-terrain-query-adapter-2026-11-13.md. Rebase anchor-origin
 before rotation/addition/F32 cast; explicit right-handed frame and required UVs.

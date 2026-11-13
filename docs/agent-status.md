@@ -97,8 +97,10 @@ F64 terrain meshes feed unchanged static BVH via explicit frozen frames; actual
 v2preparedmeshes share packetcoords, owner10612terminal0/593.238ms.
 geographic-mesh-query-2026-11-13.md: pinned real10arcminute base DEM,256m tile,
 512tri/68rays, owner27368terminal0/627.792ms.64hit/3miss/1invalid; budgetexplicit.
-16m sampling !=16m source detail. No raster/Jolt/v4/FPS equivalence. Next tile
-error/coverage and common publication; do not bypass scalar/patch masks.
+16m sampling !=16m source detail. Raster followup FAILED2mm gate: actual
+4225pixel baseline max3.214mm vsCPU triangle oracle, child terminal1/598ms.
+geographic-raster-query-2026-11-13.md. No tolerance widening/GPU BVH comparison
+or negative control acceptance. Next attribute residual; no scene/FPS claim.
 Cursor air_docs parent-cache-docs-20261113-52bd78f2 completed70.224s/onefile/0violations;
 coordinator corrected format-vs-packet-key wording and integrated OFF draft.
 Not published. Do not mislabel format string as immutable data identity.
