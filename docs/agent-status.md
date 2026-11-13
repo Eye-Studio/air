@@ -8,6 +8,13 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+NEW OFF source prototype: actor-plateau-trace-2026-11-13.md. Tightens trace bound
+inside whole actor plateau even if camera support overlaps; FIELD/MARCHER exact
+source unchanged, not rejected parent-elision.15pins/moat/rectangle/reach/strict
+directional-benefit guards.3tests/2Naga modules PASS; no actual GPU/quality/cost.
+Independent review moat/dependency-pin gaps corrected; inherited numerical bound
+assumptions remain OPEN. Next real branch/admission controls in uncontended slot.
+
 LIVE ordinary Chrome Rocket window132696 profiles locald70e9c (NOTmain), NOW
 pairready/schema4. See rocket-ordinary-profile-2026-11-13.md: actual120GPU samples,
 CPU1.1ms/GPU52.33ms; trace10.65/direct9.57/atmos24.31ms. OldV3export24.18ms.

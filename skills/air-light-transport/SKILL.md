@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF overlapping-window actor plateau bound prototype:
+../../docs/actor-plateau-trace-2026-11-13.md,
+shaders/webgpu/actor-plateau-trace.mjs. Entire local rectangle weight1/mask0,
+original field and safe distance, existing directional bound/reach, strict benefit
+guard.15source pins;3tests/2Naga only, NO GPU/image/cost acceptance. Not the
+rejected parent-field elision and not a numerical certificate. No registration.
+
 Currentf3b7 compiler attribution: ../../docs/current-rhi-solar-compile-2026-11-12.md.
 Dawnpipeline41.390s; standalone sameHLSL/DXC38.793s, completeDXILidentical.
 JumpThread/GVN/inline dominate measuredCPU passes. NOTGPU/FPS or sourcecause.
