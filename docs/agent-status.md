@@ -21,7 +21,9 @@ after the afternoon ordinary Rocket profile. No new tabs/other tabs changed.
 Browser API unavailable; native CUA observation/export worked. No pending push.
 Last pushed branch3c02b846d. Selected main36d3e0dac now has empty-character
 upload fix ONLY; Deploy43465686454 in_progress/build frontend. Do not repush it.
-Root implementation/tests/GPU evidence follow; public served bytes still pending.
+Root implementation4874705f6/tests/GPU evidence retained; public served bytes pending.
+LIVE Cursor docsjob empty-character-manual-20261113-3c8b9394, supervisor4352;
+lastpoll preparing withlivegit child13940. Do not duplicate/restart on statealone.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deploy/Telegram/network checks.
 
@@ -100,10 +102,10 @@ from completion delivery with new evidence; no unchanged rerun or costpromotion.
 Tinyclearqueue control512submits/8.4s: maxwait2.775ms,220heartbeats, noerrors;
 allGPUtimestampdeltas0, not execution calibration. No150mstail reproduced, but
 not comparable workload. Next heartbeat INSIDE realframe wait, not another tiny
-control. Actualframe heartbeat nowLIVE with costqualification disabled;2clock
-tests+historicalcapture replay pass. Heartbeatanalyzer now6testsPASS, validates
-everywarm/measuredrecord and retains rawobservations/topwaits, nocausalthreshold.
-docs/queue-responsiveness-control-2026-11-13.md. Actualcapture stillLIVE.
+control. Actualframe heartbeat COMPLETE,7tests/585KBarchive. Horizon witness
+205mswait/204.7mstimer gap/GPU15.5ms; callbacks also delayed. NoGC/native/CPUcause
+proven. docs/queue-responsiveness-control-2026-11-13.md. Olderselectedsource,
+does NOT include empty-character fix; next host/native attribution, no retry.
 
 ## Earlier Shared Terrain Work
 

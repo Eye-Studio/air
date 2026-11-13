@@ -24,7 +24,7 @@ records and exact executed tool source (10928bytes). CPU replay authenticates
 all observations/source identity and the observed maximum. No engine changes,
 ordinary FPS, native/browser parity, quality or deployment acceptance.
 
-## Actual-Frame Observation In Progress
+## Actual-Frame Observation Completed
 
 `AIR_ROCKET_QUEUE_HEARTBEAT=1` requires the existing completion-phase diagnostic
 and full-body trial. `tools/helpers/queue-heartbeat.mjs` observes host timer gaps
@@ -46,4 +46,20 @@ observations per state/role and the three longest waits with exact frame IDs.
 Gap/wait ratio is raw data, null for zero wait; no arbitrary responsiveness or
 causal threshold is introduced. Six observer/analyzer tests pass. Synthetic
 fixtures explicitly include the required clean GPU diagnostic/timestamp fields.
-Actual capture remains pending; instrumented timings cannot qualify cost.
+Actual capture completed below; instrumented timings cannot qualify cost.
+
+Child28856 exited0 in537686.787ms with no timeout/GPU errors. All2880frame
+records pass observer/phase validation. A canonical view-horizon witness at
+cohort4/frame11 has GPU15.466496ms, queue wait205.0408ms, one timer callback and
+maximum timer gap204.6813ms. Candidate view-sky cohort5/frame9 has GPU19.6608ms,
+queue199.211ms, nine callbacks and maximum gap181.9069ms. Host timer callbacks
+therefore were also delayed during those waits. This rejects a blanket claim
+that the host stayed fully responsive throughout them; it does NOT identify
+GC, native blocking, CPU scheduling or GPU/driver delivery as the cause.
+
+Archive `docs/evidence/aerial-queue-heartbeat-20261113/capture.zip` retains35
+files/585361bytes: every cost row, raw analysis, owner and exact QA sources.
+Seven observer/analyzer/capture tests pass. These runs use the older selected
+runtime and do NOT contain the subsequently prepared empty-character fix.
+Next attribution requires GC/native/host scheduling evidence, not another
+uninstrumented full trial. No cost/default/browser FPS acceptance follows.
