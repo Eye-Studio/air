@@ -85,11 +85,27 @@ test('actual strict flag, wrapper position and conditional provenance/report mar
   assert.equal(evaluate(undefined), false); assert.equal(evaluate('0'), false); assert.equal(evaluate('1'), true);
   for (const value of ['', 'false', 'true', '01', 1, null]) assert.throws(() => evaluate(value), /Strict pass profiling/);
   const timeline = source.indexOf('if(compilationEvents)rawDevice=compilationTimeline');
-  const wrapper = source.indexOf('rawDevice=profileRocketPassDevice(rawDevice,profilePasses);');
+  const wrapper = source.indexOf('rawDevice=profileRocketPassDevice(rawDevice,profilePasses,profileCapture?()=>profilePhase:null);');
   assert.ok(wrapper > timeline && wrapper < source.indexOf('if(aerialEligibility)eligibilityCapture='));
   assert.ok(wrapper < source.indexOf('device=new Proxy(rawDevice'));
   assert.ok(source.includes("...(profilePasses?['tools/helpers/profile-pass-labels.mjs']:[])"));
-  assert.equal((source.match(/profilePassRole:'workload'/g) || []).length, 4);
-  assert.equal((source.match(/profilePassScope:'pass identity only; not candidate\/reference attribution'/g) || []).length, 4);
+  const roles=(source.match(/profilePassRole:'workload'/g) || []).length;
+  assert.ok(roles>=4);
+  assert.equal((source.match(/profilePassScope:'pass identity only; not candidate\/reference attribution'/g) || []).length, roles);
   assert.doesNotMatch(adapterSource, /['"](?:reference|candidate)['"]/);
+});
+
+test('capture phase is resolved per pass without changing descriptors or ordinary profiling labels',()=>{
+  const f=fixture();let phase='startup';
+  const device=adapt(f.device,true,()=>phase),encoder=device.createCommandEncoder();
+  const descriptor=Object.freeze({label:'pro-atmosphere'});
+  for(const value of ['startup','warm','steady']){
+    phase=value;encoder.beginComputePass(descriptor).end();
+  }
+  assert.deepEqual(f.events.filter(row=>row[0]==='push').map(row=>row[1]),[
+    'AirLocalProfile/workload/RocketCapture/startup/pro-atmosphere',
+    'AirLocalProfile/workload/RocketCapture/warm/pro-atmosphere',
+    'AirLocalProfile/workload/RocketCapture/steady/pro-atmosphere']);
+  for(const row of f.events.filter(row=>row[0]==='compute'))assert.strictEqual(row[1],descriptor);
+  assert.deepEqual(descriptor,{label:'pro-atmosphere'});
 });

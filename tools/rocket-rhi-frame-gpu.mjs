@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {resolve,join,sep} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
-import {createHash} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 import {performance} from 'node:perf_hooks';
 import {setImmediate as tick} from 'node:timers/promises';
 import {PNG} from 'pngjs';
@@ -55,18 +55,58 @@ import {createAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot.mjs';
 import {analyzeAerialVolumeSnapshot} from './helpers/aerial-volume-snapshot-analysis.mjs';
 import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-diagnostic.mjs';
 
-function profileRocketPassDevice(device,enabled){
+function profileRocketPassDevice(device,enabled,phase=null){
   if(!enabled)return device;
+  if(phase!==null&&typeof phase!=='function')throw TypeError('Profile phase getter');
+  const passLabelResolver=phase===null?null:(descriptor,key)=>{
+    const current=phase();
+    if(!['startup','warm','steady'].includes(current))throw TypeError('Profile phase');
+    return `RocketCapture/${current}/${descriptor?.label??key}`;
+  };
   return new Proxy(device,{get(target,key){
-    if(key==='createCommandEncoder')return (...args)=>profilePassLabels(target.createCommandEncoder(...args),'workload');
+    if(key==='createCommandEncoder')return (...args)=>profilePassLabels(target.createCommandEncoder(...args),'workload',null,passLabelResolver);
     const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;
   }});
+}
+
+async function waitRocketProfileRelease(path,pid,token,{read=readFile,now=()=>performance.now(),sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))}={}){
+  const started=now();let previous=started;
+  for(;;){
+    const current=now();
+    assert.ok(Number.isFinite(current)&&current>=previous,'Monotonic profile gate clock required');previous=current;
+    assert.ok(current-started<60000,'Profile release timeout60s');
+    let text;
+    try{text=await read(path,'utf8');}catch(error){if(error?.code!=='ENOENT')throw error;}
+    if(text!==undefined){
+      assert.ok(typeof text==='string'&&Buffer.byteLength(text)<=4096,'Bounded UTF8 profile release required');
+      const release=JSON.parse(text);
+      assert.ok(release&&release.pid===pid&&release.token===token,'Profile release pid/token mismatch');
+      return;
+    }
+    await sleep(50);
+  }
+}
+
+async function drawRocketProfileFrames(draw,{now=()=>performance.now()}={}){
+  const started=now();let frames=0;
+  while(frames<300&&now()-started<45000){await draw(true,true);frames++;}
+  return {frames,elapsedMs:now()-started};
 }
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_ROCKET_PROFILE_PASSES===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_PASSES),'Strict pass profiling flag');
   const profilePasses=process.env.AIR_ROCKET_PROFILE_PASSES==='1';
+  assert.ok(process.env.AIR_ROCKET_PROFILE_CAPTURE===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_CAPTURE),'Strict profile capture flag');
+  const profileCapture=process.env.AIR_ROCKET_PROFILE_CAPTURE==='1';
+  if(profileCapture){
+    const required=['AIR_ROCKET_PROFILE_PASSES','AIR_ROCKET_PROFILE_CAPTURE','AIR_ROCKET_UI_LIGHTING','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_NEAR_GROUND'];
+    const allowed=new Set([...required,'AIR_PIPELINE_TIMING']);
+    assert.ok(required.every(key=>process.env[key]==='1'),'Profile capture requires pass labels and ordinary UI/resident near-ground scene');
+    for(const[key,value]of Object.entries(process.env))
+      assert.ok(!key.startsWith('AIR_')||value===undefined||value==='0'||allowed.has(key),'Profile capture disallows '+key);
+  }
+  // PROFILE_CAPTURE_ADMISSION_END
   assert.ok(process.env.AIR_PIPELINE_TIMING===undefined||['0','1'].includes(process.env.AIR_PIPELINE_TIMING));
   const compilationEvents=process.env.AIR_PIPELINE_TIMING==='1'?[]:null;
   assert.ok(process.env.AIR_LOCAL_EMITTER_DEMAND_RHI===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_DEMAND_RHI));
@@ -221,7 +261,7 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!singlePreview||uiLighting&&!pairBootstrap&&!sourceMigration,'Single preview uses ordinary actor source without bootstrap or migration');
   assert.ok(!pairBootstrap || uiLighting&&!sourceMigration,'Pair bootstrap requires authored UI lighting without source-bank migration');
   assert.ok(!sourceMigration || uiLighting,'Migration diagnostic requires authored UI lighting admission');
-  assert.ok(!uiLighting || cameraResidency && viewSweep && !paired && !headlamp && !lightTransitions && !scratchPoison
+  assert.ok(!uiLighting || cameraResidency && (viewSweep||profileCapture) && !paired && !headlamp && !lightTransitions && !scratchPoison
     && !localShadowQueries && !primaryParent && !primaryPaired && !primaryTail && !traceCounters,
     'UI lighting diagnostic requires ordinary dual-point three-view RHI, no candidates');
   assert.ok(!cameraPaired || cameraResidency&&paired&&headlamp&&localShadowQueries&&!viewSweep&&!lightTransitions&&!scratchPoison,
@@ -323,6 +363,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const primaryModuleRecords=[],primaryModuleHashes=new Set();let activePrimary=primaryParent;
   const emitterViewUniformBuffers=new WeakSet();let emitterLastUniforms=null;
   const counts={buffers:0,textures:0,writeBufferCalls:0,writeBufferBytes:0,writeTextureCalls:0};
+  let profileSubmitCount=0;
+  let profilePhase='startup';
   const retainedOwners=[];
   const retainedBudget=specularRetainedPair?createRetainedResourceBudget({limitBytes:2*1024**3}):null;
   let retainedLeaseHost=null,retainedPipelineCache=null,physicalDeviceRequests=0,borrowedDeviceReturns=0,deviceDescriptor=null;
@@ -379,12 +421,13 @@ async function run(dawn,destination,sourceRoot,origin){
         rawDevice.addEventListener('uncapturederror',e=>errors.push(e.error.message));
         rawDevice.lost.then(i=>{if(!closing||i.reason!=='destroyed')errors.push('device lost: '+i.message);});
         if(compilationEvents)rawDevice=compilationTimeline(rawDevice,{record:event=>compilationEvents.push(event)});
-        rawDevice=profileRocketPassDevice(rawDevice,profilePasses);
+        rawDevice=profileRocketPassDevice(rawDevice,profilePasses,profileCapture?()=>profilePhase:null);
         if(aerialEligibility)eligibilityCapture=createAerialEligibilityCapture({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode});
         if(aerialReuseDiagnostic)volumeSnapshot=createAerialVolumeSnapshot({device:rawDevice,save,GPUBufferUsage,GPUTextureUsage,GPUMapMode,reasonCapture:true});
         if(primaryTail)tailHook=createReliefPrimaryTailRhiHook({device:rawDevice,selector:()=>tailSelector,
           contracts:()=>host.window.EngineWebGPUProPipelines.getProResourceContracts(),save,reference:primaryTailReference,timings:primaryTailTimings});
         const queue=new Proxy(rawDevice.queue,{get(q,k){
+          if(profileCapture&&k==='submit')return (...args)=>{profileSubmitCount++;return q.submit(...args);};
           if(k==='copyExternalImageToTexture')return (src,dst,size)=>{
             let data=src.source.data;assert.ok(data,'Decoded RGBA image required');
             const w=src.source.width,h=src.source.height;
@@ -556,7 +599,7 @@ async function run(dawn,destination,sourceRoot,origin){
     if(reuseQuadrature)await save('quadrature-builder.js',await readFile(join(root,'shaders/webgpu/ray-atmosphere-query-budget.js')));
     for(const p of ['tools/rocket-rhi-frame-gpu.mjs','tools/helpers/rocket-rhi-frame-input.mjs',
       ...(nearGround?['tools/helpers/rocket-near-ground-fixture.mjs']:[]),
-      ...(sunSweep?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
+      ...(sunSweep||profileCapture?['tools/helpers/rocket-sun-elevation-sweep.mjs']:[]),
       ...(atmosphereBudget?['tools/helpers/atmosphere-budget-hdr.mjs','tools/helpers/atmosphere-budget-pair-timing.mjs']:[]),
       ...(atmosphereCounters?['tools/helpers/atmosphere-query-counters.mjs']:[]),
       ...(atmosphereSamples?['tools/helpers/atmosphere-query-samples.mjs']:[]),
@@ -591,6 +634,7 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,headlamp,lightTransitions,
       ...(emitterDemand?{localEmitterDemandRhi:true}:{}),
       ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
+      ...(profileCapture?{profileCapture:true,profileAtmosphereQueryBudget:1e-4}:{}),
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
@@ -646,7 +690,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await progress({stage:'construct',errors});
     let aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
-        ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
+        ...(atmosphereBudget||profileCapture?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
         ...(singlePreview?{progressiveCore:true,reliefSourceCapability:'single-point-v3'}:{}),
         ...(pairBootstrap?{progressiveCore:true,reliefSourcePolicy:'point-pair'}:{}),
@@ -728,6 +772,46 @@ async function run(dawn,destination,sourceRoot,origin){
         if(primaryTailTimings)tailTimingSamples.push({frame:submittedFrames,...await tailHook.readTimings()});
         return {submittedAt,completedAt:performance.now()};
       };
+      if(profileCapture){
+        const [x,y,z]=input.mission.forward;
+        const view=rocketViewSweep(input.view,{x,y,z}).find(c=>c.name==='horizon');
+        const sun=rocketSunElevationSweep(input).find(c=>c.elevation===0);
+        assert.ok(view&&sun,'Canonical Sun0/horizon state required');
+        Object.assign(input.view,view.view);input.frame.sunDir=sun.sunDir;
+        profilePhase='warm';
+        for(let i=0;i<8;i++)await draw(true);
+        await awaitSamples();await rawDevice.queue.onSubmittedWorkDone();
+        const readiness={core:rhi.getCoreCompilationStatus(),reflections:rhi.getReflectionCompilationStatus(),relief:rhi.getReliefSourceStatus()};
+        assert.equal(readiness.core.state,'ready');assert.equal(readiness.core.error,null);
+        assert.equal(readiness.reflections.base,'ready');assert.equal(readiness.reflections.baseError,null);
+        assert.equal(fixture.scene.relief[0],4);assert.equal(readiness.relief.current,'point-pair-v3-v4');
+        assert.equal(readiness.relief.error,null);
+        // An initially selected bank has no upgrade request; retain that actual
+        // status instead of inventing a source publication for this capture.
+        if(readiness.relief.requested===null)assert.ok(['unrequested','ready'].includes(readiness.relief.state));
+        else{assert.equal(readiness.relief.state,'ready');assert.equal(readiness.relief.current,readiness.relief.requested);}
+        assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        assert.ok(profileSubmitCount<100,'Profile readiness must precede submit100');
+        const token=randomBytes(32).toString('hex'),releaseFile=join(out,'profile-release.json');
+        const ready={pid:process.pid,token,releaseFile,profileCapture:true,profilePasses:true,
+          profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution',
+          state:'sun-0-horizon',warmFrames:8,atmosphereQueryBudget:1e-4,queueSubmitCount:profileSubmitCount,
+          profilePhase,requiredSteadyPassLabel:'RocketCapture/steady/pro-atmosphere',
+          queueSubmitCountScope:'JS queue.submit attempts only; native implicit submits are not counted or phase proof',
+          view:structuredClone(input.view),frame:structuredClone(input.frame),readiness,
+          scope:'Frozen ordinary Rocket Sun0/horizon CPU inputs, delivered budget, no experimental transform. Profiling attribution only; not GPU input readback, FPS or performance acceptance.'};
+        await save('profile-ready.json',ready);
+        await waitRocketProfileRelease(releaseFile,process.pid,token);
+        profilePhase='steady';
+        const measured=await drawRocketProfileFrames(draw);
+        await awaitSamples();assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        const report={...ready,...measured,profilePhase,readyQueueSubmitCount:ready.queueSubmitCount,queueSubmitCount:profileSubmitCount,
+          passed:true,diagnosticOnly:true,performanceAccepted:false,errors,diagnostics,
+          limits:{gateMs:60000,submitWindowMs:45000,maxFrames:300},
+          scope:'Nsight pass attribution workload; no new frame starts after45s/300frames, final in-flight frame is fenced. Not image or performance qualification.'};
+        await save('profile-capture.json',report);await save('report.json',report);
+        return;
+      }
       const capture=async name=>{
         if(primaryTail){const header=await tailHook.readHeader();await save('tail-'+name+'.json',{header,stats:{...tailHook.stats}});
           assert.equal(header.overflow,0);assert.equal(header.pending,0);assert.equal(header.invalid,0);}
@@ -1286,6 +1370,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ()=>{if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');},
         ()=>save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
           ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
+          ...(profileCapture?{profileCapture:true,queueSubmitCount:profileSubmitCount,profilePhase}:{}),
           ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})}),
         async()=>{if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());},
         async()=>{if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}},

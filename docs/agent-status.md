@@ -24,8 +24,12 @@ Read-only independent audit: atmosphere-cost-attribution-2026-11-13.md.
 No duplicate terrain visibility per sample; different origins forbid naive
 sharing. Unoccluded upper pass excludes terrain. Prior quadrature reuse is
 not a new candidate. QA-only AIR_ROCKET_PROFILE_PASSES=1 markers prepared,
-neutral workload namespace, no owner inference.28focusedCPUtestsPASS;
-new marker path has NOT run on GPU/Nsight. Next bounded selected-source profile.
+neutral workload namespace, no owner inference. New attempt evidence:
+rocket-atmosphere-profiler-startup-2026-11-13.md. Detached/manualattach failed;
+direct5264/23492 reached8warm+ready, then shared480s cap fired. No trace export.
+All owned processes terminal. Long Direct146s/Spec155s operations under Nsight
+are NOT ordinary startup/FPS. Fixed prep480/capture90/total570 caps +45s/300frames
+QA loop await hardware execution; steady atmosphere GPU marker still required.
 
 Parent-local +actor-plateau prototype is OFF and COST REJECTED:
 parent-local-full-rhi-cost-2026-11-13.md. Eight completed full-RHI ABBAAB states,

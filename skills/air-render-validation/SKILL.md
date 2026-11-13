@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Rocket Nsight startup attempts and corrected phase caps:
+../../docs/rocket-atmosphere-profiler-startup-2026-11-13.md. Direct launch reached
+ready+8warm but hit old480s total cap, no trace export. Do not call this a GPU
+profile or ordinary FPS fix. New prep480/capture90/total570/45s-loop needs actual
+execution; require exported steady phase markers, not JS/native submit inference.
+
 Current Rocket pass-marker preparation:
 ../../docs/atmosphere-cost-attribution-2026-11-13.md. QA-only strict
 AIR_ROCKET_PROFILE_PASSES=1 adds neutral workload ranges before downstream

@@ -36,3 +36,26 @@ test('workload role labels pass identity without claiming reference/candidate ow
   assert.deepEqual(calls,['AirLocalProfile/workload/pro-atmosphere','end','pop']);
   for(const role of ['other','canonical','',false])assert.throws(()=>profilePassLabels(encoder,role),/Profile owner role/);
 });
+
+test('optional pass resolver receives original descriptor and supports immutable phase labels',()=>{
+  const calls=[],descriptor=Object.freeze({label:'atmosphere'}),pass={end(){calls.push('end');}},encoder={
+    pushDebugGroup(label){calls.push(label);},popDebugGroup(){calls.push('pop');},
+    beginComputePass(value){assert.strictEqual(value,descriptor);return pass;}};
+  let phase='warm',reads=0;
+  const wrapped=profilePassLabels(encoder,'workload',null,(value,key)=>{
+    assert.strictEqual(value,descriptor);assert.equal(key,'beginComputePass');reads++;return `RocketCapture/${phase}/${value.label}`;
+  });
+  const first=wrapped.beginComputePass(descriptor);phase='steady';first.end();wrapped.beginComputePass(descriptor).end();
+  assert.equal(reads,2);
+  assert.deepEqual(calls,['AirLocalProfile/workload/RocketCapture/warm/atmosphere','end','pop',
+    'AirLocalProfile/workload/RocketCapture/steady/atmosphere','end','pop']);
+});
+
+test('invalid or failed pass resolver produces no open debug group or native pass',()=>{
+  const encoder={pushDebugGroup(){assert.fail('Unexpected debug group');},beginComputePass(){assert.fail('Unexpected pass');}};
+  assert.throws(()=>profilePassLabels(encoder,'workload',null,{}),/pass label resolver/);
+  const failure=Error('resolver failed');
+  assert.throws(()=>profilePassLabels(encoder,'workload',null,()=>{throw failure;}).beginComputePass({}),error=>error===failure);
+  for(const result of ['',null,42])assert.throws(()=>profilePassLabels(encoder,'workload',null,()=>result).beginComputePass({}),/pass label/);
+  assert.strictEqual(profilePassLabels(encoder,null,null,{}),encoder);
+});

@@ -1,11 +1,14 @@
 /** QA-only encoder ranges. Disabled mode preserves encoder identity. */
-export function profilePassLabels(encoder, role = null, pipelineLabel = null) {
+export function profilePassLabels(encoder, role = null, pipelineLabel = null, passLabelResolver = null) {
   if(role===null)return encoder;
   if(!['reference','candidate','preparation','workload'].includes(role))throw TypeError('Profile owner role');
   if(pipelineLabel!==null&&typeof pipelineLabel!=='function')throw TypeError('Profile pipeline label resolver');
+  if(passLabelResolver!==null&&typeof passLabelResolver!=='function')throw TypeError('Profile pass label resolver');
   return new Proxy(encoder,{get(target,key){
     if(key==='beginComputePass'||key==='beginRenderPass')return descriptor=>{
-      target.pushDebugGroup(`AirLocalProfile/${role}/${descriptor?.label??key}`);
+      const label=passLabelResolver?passLabelResolver(descriptor,key):descriptor?.label??key;
+      if(passLabelResolver&&(typeof label!=='string'||label.length===0))throw TypeError('Profile pass label');
+      target.pushDebugGroup(`AirLocalProfile/${role}/${label}`);
       let pass,inner=false;
       try{pass=target[key](descriptor);}catch(error){target.popDebugGroup();throw error;}
       return new Proxy(pass,{get(p,k){
