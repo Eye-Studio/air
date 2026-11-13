@@ -1,5 +1,24 @@
 # Covered Sun Shadow Query
 
+## Required Caster Reach
+
+`engine/world/solar-caster-reach.mjs` plans a finite local capsule from a
+body-relative receiver sphere and an explicitly supplied all-caster radial
+maximum. For strictly outward Sun directions it bounds positive outer-sphere
+exit distance using receiver-ball radial/tangential extrema and host arithmetic
+slack; returns local offset bounds, not global F32 coordinates. Horizon/night
+remain unknown, and domains already wholly above the envelope return zero reach.
+Three CPU tests cover four elevations/96receiver boundary samples plus invalid,
+horizon/night and above-envelope cases. These are F64 preparation tests, not a
+GPU coverage certificate or proof that the maximum includes every source.
+
+Illustrative Earth input: camera400m, receiver radius100m, all-caster maximum
+10km. Required conservative reach at15degrees is about37km, not the existing
+4km local mesher limit. This is not a measured game-source envelope. Do not
+raise the mesher limit or declare the local map complete; next producer needs
+tiled/distant caster geometry and per-query coverage against its actual source.
+The planner's sourceCoverageCertified/gpuCoverageCertified both remain false.
+
 ## Real Geographic Caster Map
 
 `tools/geographic-sun-shadow-gpu.mjs` renders the actual prepared289vertex/

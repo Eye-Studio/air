@@ -8,6 +8,9 @@ Local geographic shadow-map evidence: docs/covered-sun-shadow-query-2026-11-13.m
 Actual rebased289vertex/512triangle map128x128,130GPU queries pass; archive test
 checks uploaded vertex/index triangle multiset against CPU packet before replay.
 This is local geometry/sign only, NOT complete planetary/v4 caster coverage.
+solar-caster-reach.mjs plans required outward Sun-ray capsule from receiver ball
+and supplied radial maximum. Source/GPU certification remains false; horizon/
+night unknown. Do not mistake4km mesher extent for complete distant coverage.
 
 Actual primary terrain full-RHI attempt: docs/rocket-terrain-primary-2026-11-13.md.
 Real resident66049vertex mesh+BMNG atlas, execution succeeds, BUT inspected
