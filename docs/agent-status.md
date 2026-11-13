@@ -17,7 +17,11 @@ ray-pro-gbuffer.js; material/depth/bit64 policy unchanged.31 focused tests pass,
 pro-pass assembly passes (not GPU compilation). Follow-up independent review
 confirmed UV hazard; exact128 admission now matches CPU contract. Full loader
 material/depth/poisoned-UV test and actual native Naga compilation pass (9 focused
-tests, zero skipped). GPU execution remains outstanding. No game routing/FPS claim.
+tests, zero skipped). Actual shared consumer GPU execution now passes on D3D12:
+tools/static-primary-consumer-gpu.mjs, evidence/static-primary-consumer-20261113.
+Poisoned UV999/-999 becomes0/0 only for static128; ordinary control preserves
+its UV, all material/depth outputs exact, errors[]. Terminal0/681ms process,
+not a frame benchmark. No game routing/FPS claim.
 
 OFF far overview: planet-overview-query-2026-11-13.md. Codex specialist built
 engine/world/planet-overview-mesh.mjs using existing mapping/sampler; coordinator
