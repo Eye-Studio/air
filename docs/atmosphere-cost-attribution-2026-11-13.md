@@ -1,5 +1,23 @@
 # Atmosphere cost attribution follow-up
 
+## Radial Shortcut Audit
+
+Current `global-relief.js` intersectGlobalReliefDistance already intersects the
+outer shell R+globalRelief[5] before sampling; adding the same global outer-sphere
+guard is redundant. A Boolean inner-shell shortcut remains unimplemented:
+independent Codex review confirms globalRelief[4] unions parent/actor/camera
+packet minima (point-relief.mjs), not authored explicit patches/basins.
+ray-intersections.js masks global roots under replacement footprints; geometric
+crossing does not establish patch closure or the bounded solver's success.
+Do not replace visibility with positive inner-shell intersection yet.
+
+Host source review found packet extrema selected from already-F32 height nodes;
+ordinary conversion of these selected extrema is not itself a demonstrated
+inward-rounding bug. No speculative rounding edit was made. This does not
+certify rounded composition, minimum radius, or final scene surface closure.
+The earlier prerequisites in renderer-candidate-decisions-2026-10-31.md still
+apply. This audit rules out two shortcuts; it is not an acceleration result.
+
 Actual afternoon profile excludes horizon-budget acceleration: reconstructing
 Sun and camera-to-body radial vectors from retained CPU words40..42,4..6,56..58
 gives zenith cosine0.26669122267793605. Selected budget policy requires absolute

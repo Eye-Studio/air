@@ -110,14 +110,16 @@ proof. See atmosphere-cost-attribution document. Do not repeat root budget trial
 Afternoon CPU-encoded Sun/radial cosine0.266691 excludes selected policy's
 abs(cosine)<0.1 guard. Copying budget policy will NOT speed this observed view.
 Profile summarizer exposes condition, zero-Sun unknown; no GPU certificate.
+Radial audit: existing global marcher already rejects outer-shell misses.
+Inner sphere not admitted: packet min excludes explicit basins/patch closure,
+rounded composition and solver success unproven. No speculative shader shortcut.
 
 Afternoon live Chrome132696 is now ROCKET, settings closed, old4173 build.
 Actual export point-pair-ready-followup.json under rocket-ordinary-profile evidence:
 GPU74.777ms/atmosphere35.389ms/CPU1.4ms,120samples,788x559,photos idle. No
 parallel GPU/compiler while this scene is live. See ordinary-profile document.
 
-Chrome132696 last observed local4173 GROUND scene MENU; no current FPS evidence.
-Browser API unavailable in chat; native UI observation worked. No tab changes.
+Browser API unavailable in chat; native UI observation/export worked.
 Public main last verified65ef23297/Deploy43368281939SUCCESS: telemetry/manual,
 not FPS fix. Do not repeat successful deployment/Telegram/network checks.
 Reuse Popper01a1cb49-b331-7ab3-aa25-df1479f610c3 (coverage tool complete).
