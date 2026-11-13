@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Horizontal2x1 REJECTED: ../../docs/aerial-horizontal-result-2026-11-13.md.
+1592bcb17 coherentlayout/dispatch,13tests+16RGBNagaPASS,12newHDR/displayPASS;
+Sun0horizon204->159ms but originaltail/mixedgain gatesFAIL. No shape/coverage
+retry/promotion. Older whole-binding texture transport alsofailed; read that
+record before proposing storage-format sweeps. Frustum-volume architecture is
+only a next boundary, not implemented or performance/fidelity accepted.
+
 Actualeligibility: ../../docs/aerial-eligibility-result-2026-11-13.md.
 Pre-resolve5rawsnapshots/hashverified; horizon8060valid/12087depthfail, allfail1%
 relativebound, noneonly2mcap. CPU2x1potential81300pixelsvs2x2's32240, NOTGPUgain.
