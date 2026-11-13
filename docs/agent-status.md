@@ -8,6 +8,14 @@ History: docs/agent-status-history-2026-11-12-lod-reference.md.
 
 ## Latest Consumer Result
 
+LIVE ordinary Chrome Rocket window132696 now profiles locald70e9c (NOTmain).
+See rocket-ordinary-profile-2026-11-13.md: actual120GPU samples, V3current while
+paircompiling, CPU1.2ms/GPU24.18ms; trace6.09/direct5.57/atmos7.60ms.
+Settings closed; existingtabonly, other tabs untouched. NO parallel GPU probes.
+Next inspect SAME window for pairready+fresh120frames, export finalprofile.
+Cursor solar-shortcut-review-20261113-322935b1 timed_out190s/EMPTY/noedits;
+no paidretry/recovery. This is new actual browser evidence, not a FPS fix.
+
 Actual reuse diagnostic PASSED five frames: aerial-volume-reuse-result-2026-11-13.md.
 Owner3216terminal0/318.390s; independent raw CPU replay agrees. Ground100%reuse;
 horizon91.725-99.651%eligible reuse. ALL fallback is sampled-mask disagreement;

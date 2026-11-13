@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual browser GPU attribution now retained in
+../../docs/rocket-ordinary-profile-2026-11-13.md (oldlocald70e9c, V3current/pair
+compiling, CPU1.2ms/GPU24.18ms). Do not substitute preview FPS or this cohort for
+pairready acceptance. Chrome remains LIVE/profiling: reuse window132696, inspect
+readiness and allow fresh120frames before final export; no parallel GPU probe.
+
 Actual reuse diagnostic: ../../docs/aerial-volume-reuse-result-2026-11-13.md.
 Instrument real resolve reasons, copy inputs after producer and reasons after
 resolve; validate hashes/ROI/strides/write alpha before counting. Five RTX frames
