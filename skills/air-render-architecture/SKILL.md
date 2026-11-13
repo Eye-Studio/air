@@ -3,6 +3,13 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+CPU-only projected geometric LOD admission:
+../../docs/geometry-screen-lod-2026-11-13.md. Actual projection scales/viewport,
+metre camera sphere, externally certified displacement, off-axis depth term,
+outward core arithmetic. Unknown/sampled errors and near overlap keep reference.
+Current overview has no error certificate; this is not runtime LOD activation,
+shadow/reflection/physics policy, native integration or FPS acceptance.
+
 New atomic raster/BVH owner, QA-only activation:
 ../../docs/rebased-static-surface-2026-11-13.md. Snapshot before awaits, private
 both-path publication, borrowed materials, pending-encoder guards and fenced

@@ -23,6 +23,10 @@ Overview numeric unit1000m makes .001predicate cutoff1METRE. NEVER mix with
 metre-local paired owner. No continuous error, near/far ownership, field/native/
 physics/FPS acceptance. Next actual routing must preserve both local detail and
 distant fallback; do not substitute isolated tests for integration.
+CPU screen-error admission added: geometry-screen-lod-2026-11-13.md. Six tests,
+actual perspective scales/viewport and off-axis depth term; unknown/sampled
+errors keep reference. Overview still lacks a certified continuous bound, so
+this does NOT activate it. Not a shadow/reflection/physics policy or FPS result.
 
 Composed local bridge: composed-terrain-query-2026-11-13.md. RealRocket actor/
 camera v4 SHA77496b44...,8192triangles/4225vertices;4m sampling !=source accuracy.
