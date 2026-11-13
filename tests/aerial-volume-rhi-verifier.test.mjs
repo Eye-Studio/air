@@ -33,3 +33,13 @@ test('cost phase must explicitly retain fresh HDR and its prior qualified archiv
   delete f.input.aerialPostCostHDR;
   assert.throws(() => verify({ ...f, phase: 'cost' }));
 });
+
+test('demand transport requires its third actual pass, preparation and encode receipt', () => {
+  const f = fixture(); f.input.aerialVolumeDemand = true;
+  Object.assign(f.runtime, { demandCulling: true, demandCount: 12, demandPipelineCount: 1 });
+  for (const sample of f.final.samples) sample.gpuPassMs['aerial-volume-demand'] = .1;
+  assert.ok(verify({ ...f, transport: 'demand' }));
+  assert.throws(() => verify(f));
+  delete f.final.samples[0].gpuPassMs['aerial-volume-demand'];
+  assert.throws(() => verify({ ...f, transport: 'demand' }));
+});

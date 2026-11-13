@@ -33,3 +33,13 @@ test('legacy execution, missing volume pass, tails and missing mixed-view benefi
   const result = evaluateAerialVolumeCost(f);
   assert.equal(result.accepted, false); assert.equal(result.mixedBenefit, false);
 });
+
+test('demand mode adds scheduling evidence without relaxing any cost gate', () => {
+  const f = fixture();
+  for (const c of f.cohorts) for (const state of c.states) for (const frame of state.frames)
+    if (frame.aerial.selection.active) frame.gpu.gpuPassMs['aerial-volume-demand'] = .1;
+  assert.equal(evaluateAerialVolumeCost(f, { demand: true }).accepted, true);
+  assert.throws(() => evaluateAerialVolumeCost(f));
+  delete f.cohorts[1].states[0].frames[8].gpu.gpuPassMs['aerial-volume-demand'];
+  assert.throws(() => evaluateAerialVolumeCost(f, { demand: true }));
+});

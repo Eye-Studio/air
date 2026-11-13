@@ -15,9 +15,17 @@ export const AERIAL_VOLUME_SOURCES = Object.freeze({
   'rhi/webgpu-aerial-volume.mjs': '9ad78dc67a0c683ddcae879f856b4cff7cb3220e5cc9297a78ee62260fd3832b',
   'tools/helpers/aerial-volume-rhi-qa.mjs': 'd505e2513a96bc02350d26c8ca059264eeb1df27789d3750a47911fc87961b15',
 });
+export const AERIAL_DEMAND_SOURCES = Object.freeze({ ...AERIAL_VOLUME_SOURCES,
+  'shaders/webgpu/aerial-volume-demand.mjs': 'c9fd33491843c8d992783dddd345b68cd1f572cbe085e998430902c3801fe368',
+  'rhi/webgpu-aerial-volume-demand.mjs': 'ccbebb79c27f9d724240c2cdad73ec877362e32e50bf867c1917ac940331bf2a',
+  'tools/helpers/aerial-volume-demand-rhi-qa.mjs': '2a08fe4306e8f62d17154c7dac2f237ed3db54639a6a62347720638a093bb9e1',
+});
 
-export function verifyAerialVolumeRuntime({ input, runtime, final, phase = 'hdr' }) {
+export function verifyAerialVolumeRuntime({ input, runtime, final, phase = 'hdr', transport = 'volume' }) {
   assert.ok(['hdr', 'cost'].includes(phase));
+  assert.ok(['volume', 'demand'].includes(transport));
+  const demand = transport === 'demand';
+  assert.equal(input.aerialVolumeDemand, demand ? true : undefined);
   assert.equal(input.aerialVolume, true);
   if (phase === 'hdr') {
     assert.equal(input.aerialRgbHDRComparison, true); assert.equal(input.aerialRgbCost, undefined);
@@ -35,26 +43,32 @@ export function verifyAerialVolumeRuntime({ input, runtime, final, phase = 'hdr'
     assert.ok(Number.isSafeInteger(runtime[key]) && runtime[key] > 0, key);
   assert.ok(runtime.layoutAdaptationCount >= 2); assert.ok(runtime.encodeCount >= 12);
   assert.equal(runtime.producerCount, runtime.encodeCount); assert.equal(runtime.resolveCount, runtime.encodeCount);
+  if (demand) {
+    assert.equal(runtime.demandCulling, true); assert.equal(runtime.demandCount, runtime.encodeCount);
+    assert.ok(Number.isSafeInteger(runtime.demandPipelineCount) && runtime.demandPipelineCount > 0);
+  }
   const compared = final.samples.filter(sample => Object.hasOwn(sample.gpuPassMs ?? {}, 'aerial-comparison-canonical'));
   assert.ok(compared.length >= 12, 'Twelve timestamped real comparison frames required');
   for (const sample of compared) {
     assert.equal(sample.gpuPassTruncated, false);
     for (const name of ['aerial-comparison-canonical', 'aerial-volume-produce', 'aerial-volume-resolve'])
       assert.ok(Number.isFinite(sample.gpuPassMs[name]) && sample.gpuPassMs[name] >= 0, name);
+    assert.equal(Object.hasOwn(sample.gpuPassMs, 'aerial-volume-demand'), demand);
+    if (demand) assert.ok(Number.isFinite(sample.gpuPassMs['aerial-volume-demand']) && sample.gpuPassMs['aerial-volume-demand'] >= 0);
     for (const name of ['aerial-field-produce', 'aerial-field-resolve'])
       assert.equal(Object.hasOwn(sample.gpuPassMs, name), false, 'Legacy field must not masquerade as volume');
   }
   return { comparisonFrames: compared.length, successfulEncodes: runtime.encodeCount };
 }
 
-export async function verifyAerialVolumeRhi(read, { phase = 'hdr' } = {}) {
+export async function verifyAerialVolumeRhi(read, { phase = 'hdr', transport = 'volume' } = {}) {
   const json = async name => JSON.parse((await read(name)).toString('utf8'));
   const owner = await json('owner.json');
   assert.equal(owner.deadlineExpired, false); assert.equal(owner.killError, null);
   assert.ok([0, 1].includes(owner.code), 'Owned process must be terminal, not timed out');
   const input = await json('probe/input-settings.json'), final = await json('probe/final-progress.json');
   const runtime = verifyAerialVolumeRuntime({ input,
-    runtime: await json('probe/aerial-volume-runtime.json'), final, phase });
+    runtime: await json('probe/aerial-volume-runtime.json'), final, phase, transport });
   const prepared = await json('probe/prepared-status.json');
   assert.equal(prepared.core.state, 'ready'); assert.equal(prepared.reflection.base, 'ready');
   assert.equal(prepared.reliefSource.current, 'point-pair-v3-v4');
@@ -83,11 +97,12 @@ export async function verifyAerialVolumeRhi(read, { phase = 'hdr' } = {}) {
   const packet = await read('probe/global-relief.bin');
   assert.equal(createHash('sha256').update(packet).digest('hex'), files['probe/global-relief.bin'].sha256);
   const sources = await json('probe/aerial-volume-sources.json');
-  assert.deepEqual(sources.sources.map(x => x.path).sort(), Object.keys(AERIAL_VOLUME_SOURCES).sort());
+  const sourcePins = transport === 'demand' ? AERIAL_DEMAND_SOURCES : AERIAL_VOLUME_SOURCES;
+  assert.deepEqual(sources.sources.map(x => x.path).sort(), Object.keys(sourcePins).sort());
   for (const source of sources.sources) {
     const bytes = await read('probe/volume-source-' + source.path.replaceAll('/', '_'));
     assert.equal(bytes.length, source.bytes);
-    assert.equal(source.sha256, AERIAL_VOLUME_SOURCES[source.path]);
+    assert.equal(source.sha256, sourcePins[source.path]);
     assert.equal(createHash('sha256').update(bytes).digest('hex'), source.sha256);
   }
   const hdrReport = await json('probe/aerial-rgb-hdr.json');
@@ -107,7 +122,8 @@ export async function verifyAerialVolumeRhi(read, { phase = 'hdr' } = {}) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const directory = resolve(process.argv[2]);
-  const result = await verifyAerialVolumeRhi(name => readFile(join(directory, name)));
+  const result = await verifyAerialVolumeRhi(name => readFile(join(directory, name)),
+    { transport: process.argv[3] === '--demand' ? 'demand' : 'volume' });
   console.log(JSON.stringify(result, null, 2));
   if (!result.accepted) process.exitCode = 1;
 }

@@ -45,6 +45,7 @@ import {runAerialRgbCostCohorts} from './helpers/aerial-rgb-cost-cohort.mjs';
 import {createAerialEligibilityCapture} from './helpers/aerial-eligibility-capture.mjs';
 import {analyzeAerialEligibility} from './helpers/aerial-eligibility-analysis.mjs';
 import {createAerialVolumeRhiQa} from './helpers/aerial-volume-rhi-qa.mjs';
+import {createAerialVolumeDemandRhiQa} from './helpers/aerial-volume-demand-rhi-qa.mjs';
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
@@ -85,6 +86,8 @@ async function run(dawn,destination,sourceRoot,origin){
   const aerialEligibility=process.env.AIR_ROCKET_AERIAL_ELIGIBILITY==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_VOLUME===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_VOLUME));
   const aerialVolume=process.env.AIR_ROCKET_AERIAL_VOLUME==='1';
+  assert.ok(process.env.AIR_ROCKET_AERIAL_VOLUME_DEMAND===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_VOLUME_DEMAND));
+  const aerialVolumeDemand=process.env.AIR_ROCKET_AERIAL_VOLUME_DEMAND==='1';
   assert.ok(process.env.AIR_ROCKET_SUN_SWEEP===undefined||['0','1'].includes(process.env.AIR_ROCKET_SUN_SWEEP),'Strict Sun sweep flag');
   const sunSweep=process.env.AIR_ROCKET_SUN_SWEEP==='1';
   assert.ok(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET===undefined||['0','1'].includes(process.env.AIR_ROCKET_ATMOSPHERE_BUDGET),'Strict atmosphere budget flag');
@@ -227,6 +230,8 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!aerialPostCostHdr||aerialRgbCost,'Post-cost HDR requires the isolated cost schedule');
   assert.ok(!aerialVolume||(aerialRgbCompare||aerialRgbCost&&aerialPostCostHdr)&&!aerialEligibility,
     'Volume requires isolated HDR comparison or paired cost with fresh post-cost HDR');
+  assert.ok(!aerialVolumeDemand||aerialVolume&&(aerialRgbCompare||aerialRgbCost&&aerialPostCostHdr),
+    'Demand volume requires isolated comparison or paired cost with fresh HDR');
   assert.ok(!aerialEligibility||!aerialRgbCost&&!aerialRgbCompare&&nearGround&&uiLighting&&cameraResidency&&viewSweep&&sunSweep
     &&![atmosphereBudget,emitterDemand,pointPairElision,cameraSolar,skyZero,atmosphereCounters,paired,headlamp,
       localShadowQueries,specularLocalShadowQueries,specularRetainedPair,specularShadowBatch,singlePreview,pairBootstrap,
@@ -236,7 +241,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const save=(name,data)=>writeFile(join(out,name),typeof data==='string'||Buffer.isBuffer(data)?data:JSON.stringify(data,null,2),{flag:'wx'});
   const progress=data=>writeFile(join(out,'progress.json'),JSON.stringify(data,null,2));
   const emitterHdr=emitterDemand?createOutputHdrCapture({save}):null;
-  const aerialVolumeQa=aerialVolume?createAerialVolumeRhiQa({
+  const aerialVolumeQa=aerialVolume?(aerialVolumeDemand?createAerialVolumeDemandRhiQa:createAerialVolumeRhiQa)({
     config:{tilePixels:16,depthSegments:32,farDistance:1e6,depthScale:1},maxBytes:64*1024**2}):null;
   let emitterReference=null;
   const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity,boundedCooperative,actorContext}):null;
@@ -355,6 +360,13 @@ async function run(dawn,destination,sourceRoot,origin){
         }});
         device=new Proxy(rawDevice,{get(d,k){if(k==='queue')return queue;
           if(aerialVolumeQa&&k==='createBindGroupLayout')return desc=>d.createBindGroupLayout(aerialVolumeQa.adaptBindGroupLayoutDescriptor(desc));
+          if(aerialVolumeDemand&&k==='createShaderModule')return desc=>{
+            const module=d.createShaderModule(desc);aerialVolumeQa.noteModule(module,desc);return module;
+          };
+          if(aerialVolumeDemand&&k==='createPipelineLayout')return desc=>{
+            const layout=d.createPipelineLayout(desc);aerialVolumeQa.notePipelineLayout(layout,desc);return layout;
+          };
+          if(aerialVolumeDemand&&k==='createComputePipelineAsync')return desc=>aerialVolumeQa.createPipeline(d,desc);
           if(eligibilityCapture&&k==='createTexture')return desc=>{counts.textures++;return eligibilityCapture.createTexture(desc);};
           if(eligibilityCapture&&k==='createBindGroup')return desc=>eligibilityCapture.createBindGroup(desc);
           if(eligibilityCapture&&k==='createCommandEncoder')return desc=>eligibilityCapture.createCommandEncoder(desc);
@@ -472,7 +484,9 @@ async function run(dawn,destination,sourceRoot,origin){
     if(aerialVolumeQa){
       const sources=[];
       for(const path of ['engine/render/aerial-volume-layout.mjs','shaders/webgpu/aerial-volume.mjs',
-        'rhi/webgpu-aerial-volume.mjs','tools/helpers/aerial-volume-rhi-qa.mjs']){
+        'rhi/webgpu-aerial-volume.mjs','tools/helpers/aerial-volume-rhi-qa.mjs',
+        ...(aerialVolumeDemand?['shaders/webgpu/aerial-volume-demand.mjs','rhi/webgpu-aerial-volume-demand.mjs',
+          'tools/helpers/aerial-volume-demand-rhi-qa.mjs']:[])]){
         const bytes=await readFile(new URL('../'+path,import.meta.url));
         sources.push({path,sha256:sha(bytes),bytes:bytes.length});
         await save('volume-source-'+path.replaceAll('/','_'),bytes);
@@ -530,6 +544,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(aerialPostCostHdr?{aerialPostCostHDR:true}:{}),
       ...(aerialEligibility?{aerialEligibility:true,diagnosticOnly:true}:{}),
       ...(aerialVolumeQa?{aerialVolume:true,volumeConfig:aerialVolumeQa.receipt().config,diagnosticOnly:true}:{}),
+      ...(aerialVolumeDemand?{aerialVolumeDemand:true}:{}),
       ...(aerialVolumeQa&&aerialRgbCost?{aerialVolumeQualifiedHdrSha256:'a9e4aa0062b1171c69abdd6f8c6795b6da289840774f245f5b06c63c77af1991'}:{}),
       ...(atmosphereBudget?{atmosphereQueryBudget:1e-4}:{}),
       ...(atmosphereCounters?{atmosphereQueryCounters:true,diagnosticOnly:true,solarSubset:'0deg-horizon-only'}:{}),
