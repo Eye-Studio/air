@@ -1,5 +1,29 @@
 # Covered Sun Shadow Query
 
+## Consumer Numerical Gate: FAILED
+
+Independent Codex specialist implemented buildAtmosphereShadowMapFixture with
+actual RGB/zero-source12x4 quadrature and deterministic geometry; threeCPUtests
+pass. Coordinator GPU owner completed all6roles on RTX3060Ti, no GPU errors,
+but strict numerical gate FAILS (exit1). Red transmission differs12ULP in every
+role: canonical0.99044269323349, mapped0.9904434084892273. Fallback scatter and
+canonical scatter-ratio controls also fail. Do not widen gates or activate it.
+Mapped-half scatter is exactly0.5*mapped-lit in all channels; retain this separate
+invariant rather than substituting it for canonical equivalence.
+
+Archive `docs/evidence/atmosphere-shadow-map-numeric-20261113/gpu.zip` includes
+all raw result/input buffers, exact fixture/module/source and failed report.
+`tests/atmosphere-shadow-map-evidence.test.mjs` replays the rejected transmission
+witnesses and untouched tails. First owner stopped at first mismatch; second
+tool records all failures without weakening tests. No atmospheric resource
+integration, ordinary FPS or quality acceptance follows.
+
+Read-only review suggests constant-folded fixture versus texture-dependent loop
+arithmetic divergence, not demonstrated causality. Next diagnostic: supply
+physical camera/ray/radius/distance/atmosphere inputs through shared runtime
+uniforms and inspect sample-position/density/segment-transmission differences.
+Do not change integration math or fit tolerances to these observed outputs.
+
 Host packet adapter: `engine/render/atmosphere-shadow-map-receiver.mjs` reuses
 the144B static receiver packing only for a frozen host-declared complete Sun-ray
 caster domain with matching opaque geometry/Sun generation identities. Missing,
