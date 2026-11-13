@@ -6,9 +6,10 @@ export function createPlanetImageryUvs({ patch, world, body } = {}) {
   if (!positions || positions.length % 3 || !indices || indices.length % 3
       || typeof patch.localToWorld !== 'function' || typeof world?.worldToGeodetic !== 'function'
       || !Number.isFinite(patch.anchor?.lon)) throw TypeError('Resident geographic patch and world mapping required');
-  const count = positions.length / 3, result = new Float32Array(count * 2), anchor = patch.anchor.lon;
+  const count = positions.length / 3, anchor = patch.anchor.lon;
   if (count < 3 || count > 393216 || indices.length < 3 || indices.length > 393216 || Math.abs(anchor) > 180)
     throw RangeError('Bounded geographic imagery mesh required');
+  const result = new Float32Array(count * 2);
   for (let i = 0; i < count; i++) {
     const point = patch.localToWorld({ x: positions[i * 3], y: positions[i * 3 + 1], z: positions[i * 3 + 2] });
     const geo = world.worldToGeodetic(point, body);
