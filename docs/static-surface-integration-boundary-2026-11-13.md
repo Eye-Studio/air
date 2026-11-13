@@ -60,3 +60,37 @@ SHA256de13d54448661adb3d13eca35cb88d5c8a5be6d941243a9b09c5bec7b81f1437.
 Evidence test authenticates the archive and current executed shader prefix,
 replays every status/interval and verifies witnesses/tail. Independent reviewer
 checked face ordering, strict disjoint inequality and complete boundary fallback.
+
+## Derived domain connected to the prepared geometry
+
+engine/render/static-mesh-domain.mjs builds zero-centered plane domains from
+the final prepared F32 positions, not geographic coordinates guessed in shaders.
+Basis coefficients are explicitly cast to F32; each projected vertex bound
+includes8*binary64-epsilon*sum(abs(products)), then rounds the positive extent
+outward to F32, with a1mm minimum extent. F32 products fit binary64 precision;
+even minimum subnormal products (2^-298) are far above binary64 underflow.
+The reserve exceeds the small binary64 accumulation error. Plane linearity and
+triangle convexity extend vertex containment to geometric triangle interiors.
+F32 basis vectors are not an exact orthonormal inverse and must not be used as
+metric coordinates. Shader intersection predicates can still have additional
+conservative-hit requirements beyond geometric triangles.
+
+The atomic RHI owner derives this private snapshot before awaits and exposes
+only its frozen descriptor. It always retains scalarReplacementCertified=false:
+containing the triangles does not mean all scalar terrain in the volume exists
+in those triangles. Geometry changes require a new owner/domain generation.
+
+Actual linked-domain GPU capture adds67real geographic rays to the52controls:
+119total,12UNKNOWN/20DISJOINT/87OVERLAP, no errors, process terminal0/1198ms.
+All resolved intervals enclose the reference for actual uploaded coefficients.
+This exercises the domain derived from the real289vertex tile, not only manually
+authored boxes. Archive docs/evidence/static-mesh-domain-linked-20261113/gpu.zip,
+SHA2560cf7a0750e28c635a5ccbfdd6559152d716a812f0c5e31e0fff21e39374a84ae.
+
+Current owner requalification terminal1/734ms retains the failed raster2mm gate,
+4225GPU hits and exactly the prior three raw payloads. New archive
+docs/evidence/rebased-static-surface-20261113/domain.zip,
+SHA256b8224154b51e77841c10a232e867f6b6696f6bd0515057b174d1e16d03d3994d.
+The evidence tests check current owner/domain sources and exact output equality.
+Ten focused tests pass. Ordinary scene activation, full-v4 authority, physics,
+native GPU parity and full-frame cost are still open.

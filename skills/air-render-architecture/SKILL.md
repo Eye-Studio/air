@@ -15,6 +15,9 @@ CPU partition always scalarReplacementCertified=false, not a GPU skip certificat
 OFF GPU plane-domain interval router now executed52cases:12UNKNOWN/17DISJOINT/
 23OVERLAP, F64 uploaded-coefficient replay passes. Exact F32 planes only;
 inner/outer uncertainty bands retain fallback. No F64-geography/v4 authority.
+Prepared mesh domains now derive outward bounds from final F32 vertices before
+owner awaits. Real geographic domain/rays included in119GPU controls; current
+owner/raw payloads requalified unchanged. Containment !=complete scalar terrain.
 
 Geographic raster/query qualification is NOT accepted:
 ../../docs/geographic-raster-query-2026-11-13.md. Existing primary raster owner

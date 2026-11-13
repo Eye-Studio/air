@@ -28,6 +28,8 @@ test('paired owner snapshots before await and guards actual encoder submission',
   args.geometry.meshes[0].positions.fill(999); args.geometry.meshes[0].indices.fill(2);
   const surface = await promise;
   assert.equal(surface.meshCount, 1); assert.ok(Object.isFrozen(surface.frame));
+  assert.equal(surface.domain.vertexCount, 3);
+  assert.equal(surface.domain.scalarReplacementCertified, false);
   assert.ok(f.writes.every(w => !Array.from(w.data).includes(999)));
   const encoder = f.encoder(), query = { rays: { size: 32 }, results: { size: 64 }, count: 1 };
   assert.throws(() => surface.encodeQueries(encoder, query), /Begin/);

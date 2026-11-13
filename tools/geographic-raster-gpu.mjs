@@ -115,7 +115,7 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
         records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, maxRasterGpuQueryError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, predicate, ownerMode, records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
+      return { adapter: adapter.info.description, predicate, ownerMode, ...(surface ? { domain: surface.domain } : {}), records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
         accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not canonical v4, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});

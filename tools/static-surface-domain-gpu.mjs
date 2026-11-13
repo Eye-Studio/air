@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { STATIC_SURFACE_DOMAIN_WGSL } from '../shaders/webgpu/static-surface-domain.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
+import { buildGeographicMeshQueryFixture } from './helpers/geographic-mesh-query-fixture.mjs';
+import { createStaticMeshDomain } from '../engine/render/static-mesh-domain.mjs';
 
 // Independent F64 clipping of the exact uploaded F32 plane-domain coefficients.
 export function referenceRange(row) {
@@ -46,6 +48,14 @@ export async function run([dawn, output]) {
   }
   for (const [offset, value] of [[0, NaN], [7, Infinity], [24, 0], [12, Infinity]]) {
     const row = rows[0].slice(); row[offset] = value; rows.push(row); roles.push('invalid-' + offset);
+  }
+  const geographic = await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
+  const domain = createStaticMeshDomain(geographic.renderMeshes, geographic.frame.axes);
+  await writeFile(join(output, 'geographic-domain.json'), JSON.stringify(domain));
+  for (let i = 0; i < 67; i++) {
+    const row = new Float32Array(28); row.set(geographic.rays[i]); row.set(domain.center, 8);
+    domain.axes.forEach((axis, k) => row.set(axis, 12 + k * 4)); row.set(domain.halfExtents, 24);
+    rows.push(row); roles.push('geographic-' + i);
   }
   const input = Float32Array.from(rows.flatMap(r => Array.from(r)));
   const source = STATIC_SURFACE_DOMAIN_WGSL + `

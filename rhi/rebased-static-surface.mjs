@@ -1,6 +1,7 @@
 import { createRebasedStaticMeshQuery } from '../engine/render/rebased-static-mesh-query.mjs';
 import { createRigidPrimaryPass } from './rigid-primary-pass.mjs';
 import { createStaticMeshQueryPass } from './static-mesh-query-pass.mjs';
+import { createStaticMeshDomain } from '../engine/render/static-mesh-domain.mjs';
 
 /** Atomic raster/query upload of one local geometry snapshot. No scene policy,
  * physics publication, planetary-clear inference or implicit queue submission. */
@@ -8,6 +9,7 @@ export async function createRebasedStaticSurface(device, { geometry, materials, 
   maxRays = 4096, maxNodeVisits = 2048, maxBatches = 256, maxDraws = 64 } = {}) {
   // The adapter owns all prepared arrays before compilation can yield control.
   const prepared = createRebasedStaticMeshQuery(geometry);
+  const domain = createStaticMeshDomain(prepared.meshes, prepared.frame.axes);
   if (!Array.isArray(materials) || materials.length !== prepared.meshes.length
     || Array.from(materials).some(m => !m?.colorView || !m?.sampler)) throw TypeError('One borrowed material per mesh required');
   const borrowed = materials.map(m => ({ colorView: m.colorView, sampler: m.sampler }));
@@ -55,6 +57,7 @@ export async function createRebasedStaticSurface(device, { geometry, materials, 
   };
   return Object.freeze({
     frame: prepared.frame,
+    domain,
     meshCount: handles.length,
     beginFrame() {
       alive(); if (pending) throw Error('Submit or discard static surface encoder');
