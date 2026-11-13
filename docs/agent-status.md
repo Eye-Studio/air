@@ -12,6 +12,15 @@ All owned GPU commands and workers currently terminal; reobserve before work.
 
 ## Current Terrain Direction
 
+Independent review fixes: QA now uses actual scene groundTextureURL, not a
+different NASA atlas. planet-imagery-uv computes frame.origin-body.center before
+rotating/adding local vertices; geodetic conversion uses zero-center body.
+Tests preserve .01m local component at1e16body translation;7focused tests pass.
+Browser modules bundle succeeds in-memory2516726B (pre-fix size), no dist build.
+Serial full suite was deliberately stopped after multiple historical source-pin
+failures; session86374terminal1,PID8108verified/stopped,no surviving children.
+Journal .air-agents/terrain-primary-full-tests-20261113.log; NOT full-suite pass.
+
 Browser terrainPrimary QA wired via env/browser/terrain-primary-qa.mjs and
 app boot/presenter frame. Requires existing precisionQA+framePerf admission,
 terrainPrimary=1,Earth/Rocket and one actual resident patch. NASA ERP asset,

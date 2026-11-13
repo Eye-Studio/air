@@ -25,8 +25,8 @@ test('prepared QA withdraws the layer when residency identity changes or scene c
     localToWorld: p => p };
   let uploads=0;
   const qa=await createTerrainPrimaryQa({enabled:true,scene:'earth',search:'?terrainPrimary=1',patch,
-    world:{worldToGeodetic:p=>({lat:p.z,lon:p.x})},body:{},math:{},
-    rhi:{async uploadPrimaryMesh(){uploads++;return{};}}});
+    world:{worldToGeodetic:p=>({lat:p.z,lon:p.x})},body:{center:{x:0,y:0,z:0}},math:{},colorURL:'assets/scene-selected-day.jpg',
+    rhi:{async uploadPrimaryMesh(_mesh,options){assert.equal(options.colorURL,'assets/scene-selected-day.jpg');uploads++;return{};}}});
   assert.equal(uploads,1); const frame=qa.captureFrame(patch);assert.ok(frame);frame.discard();
   assert.equal(qa.captureFrame({...patch}),null);
   qa.dispose();qa.dispose();assert.equal(qa.captureFrame(patch),null);

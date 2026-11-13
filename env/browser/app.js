@@ -4136,7 +4136,7 @@ async function boot() {
     if(precisionQA&&framePerfEnabled&&new URLSearchParams(location.search).get('terrainPrimary')==='1'){
       const created=await bootRunStep('Boot · terrain primary QA',()=>window.EngineTerrainPrimaryQa.create({
         search:location.search,enabled:true,scene:ACTIVE_SCENE,rhi,patch:terrainPatch,world:window.EngineWorld,
-        body:gravityBody,math:window.EngineCharacterMath,signal:sceneLifetime.signal}));
+        body:gravityBody,math:window.EngineCharacterMath,colorURL:groundTextureURL,signal:sceneLifetime.signal}));
       if(sceneClosed){created?.dispose();return;}terrainPrimaryQa=created;
     }
     if(forestSpec)await bootRunStep('Boot · forest',async()=>{

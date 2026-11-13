@@ -20,7 +20,11 @@ after submission/discards failure; RHI owns GPU resource lifetime. No synthetic
 height plane, implicit UV/provider guess or scalar replacement authorization.
 CPU tests terrain-primary-layer/presenter-rigid-layer; no ordinary activation yet.
 Global ERP photo UVs: engine/terrain/planet-imagery-uv.mjs uses actual resident
-vertices and existing geographic mappings. Anchor-relative longitude unwrap
+vertices and existing geographic mappings. Subtract patch frame origin minus
+body center in F64 BEFORE adding rotated local vertices, convert with zero-center
+body. Never reconstruct absolute1e16world positions for UVs; centimetres vanish.
+QA uses scene-selected day-map URL, never substitutes another global photograph.
+Anchor-relative longitude unwrap
 keeps dateline patches continuous; pass repeatTexture:true to primary adapter.
 Rejects triangle chart discontinuities (not a polar texture solution), never
 substitutes diagnostic planar UVs for satellite mapping. Source imagery detail
