@@ -1,11 +1,14 @@
 import {RIGID_PRO_SURFACE_WGSL} from './rigid-pro-surface.mjs';
 import {RIGID_BRDF_WGSL} from './rigid-surface.mjs';
+import {applyPrimaryRayPlaneDepth} from './primary-ray-plane-depth.mjs';
 
 /** Static unlit primary geometry. Same 32-byte MRT budget,416B frame and mesh
  * layout as the late rigid pass, but these are MATERIAL outputs, never HDR. */
-export function createRigidPrimaryWGSL({scaledMetricDepth=false,planetMaterial=false}={}){
+export function createRigidPrimaryWGSL({scaledMetricDepth=false,planetMaterial=false,rayPlaneDepth=false}={}){
  if(typeof scaledMetricDepth!=='boolean')throw TypeError('Explicit metric-depth capability required');
  if(typeof planetMaterial!=='boolean')throw TypeError('Explicit planet material capability required');
+ if(typeof rayPlaneDepth!=='boolean')throw TypeError('Explicit ray-plane depth capability required');
+ if(rayPlaneDepth&&(!planetMaterial||scaledMetricDepth))throw Error('Ray-plane depth requires metre planetary primary');
  const marker=RIGID_BRDF_WGSL;
  if(RIGID_PRO_SURFACE_WGSL.split(marker).length!==2)throw Error('Shared rigid vertex boundary changed');
  const vertex=RIGID_PRO_SURFACE_WGSL.slice(0,RIGID_PRO_SURFACE_WGSL.indexOf(marker));
@@ -27,6 +30,7 @@ struct PrimaryOutput { @location(0) albedo:vec4f, @location(1) hit:vec4f, @locat
  if(planetMaterial)source=source.replace('let albedo=textureSample(colorMap,colorSampler,input.uv).rgb;',
   'let albedo=textureSample(colorMap,colorSampler,input.uv).rgb*0.68;')
   .replace('128.0,-1.0);','129.0,-1.0);');
+ if(rayPlaneDepth)return applyPrimaryRayPlaneDepth(source);
  return scaledMetricDepth?source.replace('length(input.position-frame.camera.xyz)',
   '(length(input.position-frame.camera.xyz)*frame.camera.w)'):source;
 }

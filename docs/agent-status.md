@@ -19,6 +19,10 @@ docs/primary-ray-plane-depth-2026-11-13.md. Ordinary runtime unchanged; next
 gate near and full-owner integration/cost, not more unchanged sweeps. Follow-up
 75/85degree views at16m have2795/1885hits, exact coverage, depth below0.162mm;
 seven tests pass. Initial256m tilted empty frames are not depth qualification.
+Shared owner now exposes explicit rayPlaneDepth:true for metre planet only;
+host validates camera-relative frame and packs viewport on private copy. Actual
+owned six-view GPU outputs equal proxy bytes. Ordinary RHI still does not enable
+it. See primary-ray-plane-depth document for owned archive and source paths.
 
 All owned GPU/exec processes terminal. Last coverage command exit1 intentionally:
 executionPassed=true,coverageAccepted=true,depthAccepted=false. No live worker.

@@ -4,7 +4,16 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { withPrimaryRayPlaneDepth as build } from '../tools/helpers/primary-ray-plane-depth-candidate.mjs';
 import { createRigidPrimaryWGSL } from '../shaders/webgpu/rigid-primary.mjs';
+import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {readFileSync} from 'node:fs';
 const original=()=>createRigidPrimaryWGSL({planetMaterial:true});
+
+test('owned opt-in emits exact GPU-qualified candidate; unsupported modes reject',()=>{
+  const files=unzipSync(readFileSync('docs/evidence/terrain-primary-ray-plane-grazing-20261113/gpu.zip'));
+  assert.equal(createRigidPrimaryWGSL({planetMaterial:true,rayPlaneDepth:true}),Buffer.from(files['ray-plane-depth.wgsl']).toString());
+  for(const options of [{rayPlaneDepth:true},{planetMaterial:true,rayPlaneDepth:1},
+    {planetMaterial:true,rayPlaneDepth:true,scaledMetricDepth:true}])assert.throws(()=>createRigidPrimaryWGSL(options));
+});
 test('only helper insertion and one depth expression change; discard/material graph retained',()=>{
   const source=original(), candidate=build(source);
   const start=candidate.indexOf('// qaPrimaryRayPlaneDepth:'),end=candidate.indexOf('@fragment fn fsMain');

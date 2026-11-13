@@ -18,7 +18,7 @@ const binary = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
  * CLI: node tools/terrain-primary-coverage-gpu.mjs ABS_DAWN_INDEX ABS_NEW_OUTPUT
  */
 export async function run([dawn, output, depthMode = 'interpolated', viewportMode = 'zero', caseSet = 'basic']) {
-  assert.ok(['interpolated','ray-plane'].includes(depthMode), 'Explicit QA depth mode required');
+  assert.ok(['interpolated','ray-plane','owned-ray-plane'].includes(depthMode), 'Explicit QA depth mode required');
   assert.ok(['zero','offset'].includes(viewportMode), 'Explicit QA viewport mode required');
   assert.ok(['basic','grazing'].includes(caseSet), 'Explicit QA camera case set required');
   const viewport={x:viewportMode==='offset'?7:0,y:viewportMode==='offset'?3:0,width:65,height:65};
@@ -37,7 +37,8 @@ export async function run([dawn, output, depthMode = 'interpolated', viewportMod
     'engine/terrain/height-grid.js', 'engine/terrain/global-relief.mjs', 'engine/terrain/global-relief-contract.mjs',
     'rhi/rigid-primary-pass.mjs', 'rhi/rigid-pro-pass.mjs', 'rhi/rigid-surface-pass.mjs',
     'engine/render/raster-primary-material.mjs', 'shaders/webgpu/rigid-primary.mjs',
-    'shaders/webgpu/rigid-pro-surface.mjs', 'shaders/webgpu/rigid-surface.mjs'];
+    'shaders/webgpu/rigid-pro-surface.mjs', 'shaders/webgpu/rigid-surface.mjs',
+    'shaders/webgpu/primary-ray-plane-depth.mjs'];
   for (const file of files) await save('source-' + file.replaceAll('/', '__'), await readFile(new URL('../' + file, import.meta.url)));
   if(depthMode==='ray-plane')await save('source-primary-ray-plane-depth-candidate.mjs',await readFile(new URL('./helpers/primary-ray-plane-depth-candidate.mjs',import.meta.url)));
   const relief = await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url));
@@ -110,7 +111,7 @@ export async function run([dawn, output, depthMode = 'interpolated', viewportMod
     const timer = setTimeout(() => { timedOut = true; errors.push('60 second GPU deadline'); closing = true; device.destroy(); }, 60000);
     try {
       device.pushErrorScope('validation'); scoped = true;
-      owner = await createRigidPrimaryPass(device, { planetMaterial: true });
+      owner = await createRigidPrimaryPass(device, { planetMaterial: true,rayPlaneDepth:depthMode==='owned-ray-plane' });
       await Promise.all(moduleWrites);
       const map = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
       device.queue.writeTexture({ texture: map }, new Uint8Array([128,128,128,255]), { bytesPerRow: 4 }, [1,1]);

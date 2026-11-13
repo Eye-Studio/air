@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 Explicit scaled-primary metric depth:
+Optional rayPlaneDepth:true is metre planet-only, default OFF; shared shader
+and rigid owner validate camera-relative projection and pack viewport words
+96/97/99/100 on private frame. Actual six-view owned GPU matches QA raw bytes:
+docs/primary-ray-plane-depth-2026-11-13.md. Not ordinary integration/FPS proof.
 Planet primary is two-sided (cullMode:none), matching resident query behavior;
 static/late remain back-culled. Actual4-view real-patch GPU coverage below missed
 4225pixels before fix and0after; other view raw buffers/static controls unchanged.

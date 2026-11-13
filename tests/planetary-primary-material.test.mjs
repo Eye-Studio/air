@@ -34,6 +34,24 @@ function mock() {
     'setVertexBuffer','setIndexBuffer','drawIndexed','end'].map(k=>[k,()=>{}]))};
   return {device,encoder,modules,pipelines,writes};
 }
+
+test('ray-plane owner packs private viewport and refuses unsupported cameras',async()=>{
+  const f=mock(),owner=await createRigidPrimaryPass(f.device,{planetMaterial:true,rayPlaneDepth:true});
+  const mesh=owner.upload({positions:[0,0,2,1,0,2,0,1,2],normals:[0,0,-1,0,0,-1,0,0,-1],
+    uvs:[0,0,1,0,0,1],indices:[0,1,2]}, {}, {});
+  const frame=new Float32Array(104),options={frame,viewport:{x:7,y:3,width:65,height:65},
+    albedoView:{},hitView:{},materialView:{},sceneHitView:{},depthView:{}};
+  owner.beginFrame();owner.encode(f.encoder,mesh,options);
+  const written=f.writes.find(a=>a.length===104);
+  assert.deepEqual(Array.from(written.slice(96,101)),[65,65,0,7,3]);
+  assert.ok(frame.every(v=>v===0));
+  frame[48]=1;assert.throws(()=>owner.encode(f.encoder,mesh,options),/camera-relative/);
+  for(const opts of [{rayPlaneDepth:true},{planetMaterial:true,rayPlaneDepth:true,metersPerUnit:1000},
+    {planetMaterial:true,rayPlaneDepth:1}]){
+    const g=mock();await assert.rejects(createRigidPrimaryPass(g.device,opts));assert.equal(g.modules.length,0);
+  }
+  owner.dispose();
+});
 test('default shader bytes preserved; planetary branch changes only explicit albedo and flag',()=>{
   assert.equal(createRigidPrimaryWGSL(),legacy);
   assert.equal(createRigidPrimaryWGSL({planetMaterial:false}),legacy);

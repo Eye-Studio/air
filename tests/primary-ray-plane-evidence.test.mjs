@@ -37,3 +37,14 @@ for(const suffix of ['', '-offset', '-grazing'])test('ray-plane GPU depth and vi
     if(hits){assert.ok(max<=.002);assert.equal(max,r.maxDepthErrorMeters);}
   }
 });
+
+test('actual owned pipeline matches qualified proxy raw outputs in all six views',()=>{
+  const load=name=>unzipSync(readFileSync(new URL('../docs/evidence/'+name+'/gpu.zip',import.meta.url)));
+  const owned=load('terrain-primary-owned-ray-plane-20261113');
+  const prior=load('terrain-primary-ray-plane-grazing-20261113');
+  const report=JSON.parse(Buffer.from(owned['report.json']));
+  assert.equal(report.depthMode,'owned-ray-plane');
+  assert.equal(report.executionPassed,true);assert.equal(report.coverageAccepted,true);assert.equal(report.depthAccepted,true);
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.cleanupErrors,[]);
+  for(const r of report.records)assert.deepEqual(owned[r.name+'-hit.bin'],prior[r.name+'-hit.bin'],r.name);
+});

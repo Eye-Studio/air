@@ -6,10 +6,12 @@ import {cascadedSunShadowReceiverEntries} from '../shaders/webgpu/cascaded-sun-s
 import {disabledCascadedSunShadowReceiver} from '../engine/render/cascaded-sun-shadow-receiver.mjs';
 import {createRigidPrimaryWGSL} from '../shaders/webgpu/rigid-primary.mjs';
 import {packRasterPrimaryFrame} from '../engine/render/raster-primary-material.mjs';
-export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false,primaryOpaque=false,primaryMetersPerUnit=1,primaryPlanetMaterial=false}={}){
+export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,staticSunShadows=false,cascadedSunShadows=false,primaryOpaque=false,primaryMetersPerUnit=1,primaryPlanetMaterial=false,primaryRayPlaneDepth=false}={}){
   if(typeof primaryOpaque!=='boolean')throw TypeError('Explicit primary opaque capability required');
   if(typeof primaryPlanetMaterial!=='boolean')throw TypeError('Explicit primary planet material capability required');
   if(primaryPlanetMaterial&&!primaryOpaque)throw Error('Planet material requires unlit primary');
+  if(typeof primaryRayPlaneDepth!=='boolean')throw TypeError('Explicit primary ray-plane depth capability required');
+  if(primaryRayPlaneDepth&&(!primaryOpaque||!primaryPlanetMaterial||primaryMetersPerUnit!==1))throw Error('Ray-plane depth requires metre planetary primary');
   if(primaryOpaque&&(staticSunShadows||cascadedSunShadows))throw Error('Unlit primary cannot own lighting/shadow bindings');
   if(!Number.isFinite(primaryMetersPerUnit)||primaryMetersPerUnit<2**-16||primaryMetersPerUnit>1e9||Math.fround(primaryMetersPerUnit)!==primaryMetersPerUnit)
     throw RangeError('Explicit finite F32 primary unit scale required');
@@ -28,7 +30,7 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
   ]});
   const shadowLayout=staticSunShadows?device.createBindGroupLayout({entries:(cascadedSunShadows?cascadedSunShadowReceiverEntries:staticSunShadowReceiverEntries)(2)}):null;
   const label=primaryOpaque?'rigid-primary-material':'rigid-pro-surface';
-  const module=device.createShaderModule({label,code:primaryOpaque?createRigidPrimaryWGSL({scaledMetricDepth,planetMaterial:primaryPlanetMaterial}):createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
+  const module=device.createShaderModule({label,code:primaryOpaque?createRigidPrimaryWGSL({scaledMetricDepth,planetMaterial:primaryPlanetMaterial,rayPlaneDepth:primaryRayPlaneDepth}):createRigidProSurfaceWGSL({staticSunShadows,cascadedSunShadows})});
   const errors=(await module.getCompilationInfo()).messages.filter(m=>m.type==='error');
   if(errors.length)throw Error(errors.map(m=>m.message).join('\n'));
   const pipeline=await device.createRenderPipelineAsync({label,layout:device.createPipelineLayout({bindGroupLayouts:[layout,...(shadowLayout?[shadowLayout]:[])]}),
@@ -77,6 +79,10 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
         if(colorView===hitView||colorView===materialView||hitView===materialView)throw Error('Primary material MRTs must be distinct');
         if(sceneHitView===colorView||sceneHitView===materialView)throw Error('Primary material cannot overwrite sampled scene depth');
         frame=packRasterPrimaryFrame(frame,primaryMaterial,scaledMetricDepth?primaryMetersPerUnit:undefined);
+        if(primaryRayPlaneDepth){
+          if([48,49,50,12,13,15].some(i=>frame[i]!==0))throw RangeError('Ray-plane depth requires camera-relative perspective');
+          frame.set([viewport.width,viewport.height,0,viewport.x],96);frame[100]=viewport.y;
+        }
       }else if(primaryMaterial!==undefined)throw Error('Primary material requires the unlit primary pass');
       const shadowPacket=shadowLayout?(sunShadow?.receiver??disabledReceiver()):null;
       if(shadowLayout&&(!(shadowPacket instanceof Float32Array)||shadowPacket.byteLength!==shadowBytes||!shadowPacket.every(Number.isFinite)))throw RangeError('Rigid shadow receiver ABI');

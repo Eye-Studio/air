@@ -2,6 +2,19 @@
 
 Status: QA-only, OFF in ordinary runtime. This is not a game FPS fix.
 
+The shared factory now accepts explicit `rayPlaneDepth:true` together with
+`planetMaterial:true` and metre units. Implementation lives in
+`shaders/webgpu/primary-ray-plane-depth.mjs`; the tools helper retains strict
+canonical-source admission. Default/static/scaled shader bytes remain unchanged.
+`rhi/rigid-pro-pass.mjs` validates camera-relative projection and packs viewport
+metadata on its private frame copy. Static, scaled and late-lit use reject the
+capability before GPU allocation. No browser RHI default enables it yet.
+
+Actual owned route, no shader proxy: archive
+`docs/evidence/terrain-primary-owned-ray-plane-20261113/gpu.zip`. All six views
+pass, raw hit buffers byte-identical to qualified proxy. Reproduce with
+`owned-ray-plane offset grazing` after the absolute Dawn/output arguments.
+
 ## Method
 
 `tools/helpers/primary-ray-plane-depth-candidate.mjs` strictly transforms only
