@@ -1225,6 +1225,11 @@ hit distances. Follow `../../docs/world-precision.md` for large-world changes.
 
 ## Verification
 
+One-way upper-grid prototype: ../../docs/solar-box-upper-grid-2026-11-13.md.
+CPU/F64 supplied-AABB clearance only, UNKNOWN fallback; numerical slack is NOT
+an outward certificate. Actual terrain producer/GPU query/fullRHI cost missing.
+Never interpret empty cells as complete world visibility or change shadow darkness.
+
 Legacy softShadow had no callers and was already absent from all42dry/wet
 transport stages. Removed without changing generated module bytes:
 ../../docs/local-shadow-dead-code-2026-11-13.md. Keep sphereSilhouetteBlock,

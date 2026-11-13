@@ -17,6 +17,11 @@ Direct/Specular/Glass/Glossy wet/dry modules remain byte/SHA-identical.
 docs/local-shadow-dead-code-2026-11-13.md;6relatedtestsPASS. No speedclaim.
 Complete-local-method candidate abandoned BEFORE GPU: softShadow alreadypruned.
 Existing emitter-absence/stage-split docs rechecked; no unchanged reruns.
+New OFF CPU/F64 solar-box-upper-grid.mjs prototype provides one-way clearance
+for SUPPLIED AABBs only; no terrain/GPU certificate.4testsPASS incl2000axisray
+witnesses/100rotatedcases. Popper review no concrete scopedfalseclear; sparse
+vector validation fixed. docs/solar-box-upper-grid-2026-11-13.md.
+Next COMPLETE terrainboundproducer +outwardGPUvalidation beforeanyRHIwiring.
 
 All owned GPU/compiler handles terminal. Actual RHI specialization child10392
 exit0/326.562s/noerrors. Direct94.400s/Specular96.444s: startup STILL unresolved.

@@ -1536,6 +1536,12 @@ OFF demand implementation: `shaders/webgpu/aerial-volume-demand.mjs`,
 
 # Observed-size solar history evidence (2026-11-13)
 
+Solar AABB upper-grid prototype: `engine/world/solar-box-upper-grid.mjs`;
+`tests/solar-box-upper-grid.test.mjs`4tests; `docs/solar-box-upper-grid-2026-11-13.md`.
+CPU/F64 one-way clearance for suppliedboxes only, UNKNOWN fallback, boundedwork.
+No terrain coverage/GPU certificate or speedclaim. Complete upperboundproducer
+and roundedGPUproof are prerequisites to renderer integration.
+
 Local shadow cleanup: `docs/local-shadow-dead-code-2026-11-13.md`;
 removed unused softShadow in ray-shadow-local.js.42actual transport modules
 retain pre-cleanup byte lengths/SHA256 (fixture+local-shadow-dead-code.test.mjs).
