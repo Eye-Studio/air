@@ -146,6 +146,10 @@ docs/atmosphere-solar-cycle-2026-11-13.md. Commit only submitted work, discard
 without phase advance. Actual owner still needs previous/next FP32 buffers and
 complete input fingerprint; this host protocol alone supplies neither. Later
 queue/device failure requires invalidation, not reuse of a submitted ticket.
+Optional rhi/solar-cycle-history.mjs now owns pingpong resources;14actualGPU
+readbacks/6pixels verify discard, fullcycle, reuse and reset. Synthetic estimates
+only, no fullRHI integration. Publication awaits explicit validation+queue fence;
+confirmed loss forbids publication. Partial allocation rolls back before encode.
 
 Cache backend agreement: ../../docs/parent-cache-gpu-agreement-2026-11-13.md.
 ActualRTX4104scanrows bitexact; cached279rootrows byte-identical to uncached.

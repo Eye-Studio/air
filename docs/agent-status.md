@@ -43,7 +43,9 @@ docs/atmosphere-solar-estimator-2026-11-13.md. No RNG/history/RHI/performance ye
 Static cycle now has54 persistentGPU records and independent review; see
 docs/atmosphere-solar-cycle-2026-11-13.md. Every partialmean replaychecked.
 OFF host prepare/commit/discard protocol now CPUtested; no complete production
-fingerprint or pingpongGPUowner. Reviewed finite applyProEffectsAtmos insertion.
+fingerprint. OFF pingpongGPUowner now14sixpixel GPUrecords/10hosttests;
+reviewfound allocationrollback/lossguards fixed. No fullRHIpass yet.
+Reviewed finite applyProEffectsAtmos insertion.
 No movinghistory identity or productionactivation. Next actualframe ownership,
 invalidation, movingquality and actual scene cost;
 never claim12xFPS or blend nonlinear final images. Production unchanged.

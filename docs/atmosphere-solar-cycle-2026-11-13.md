@@ -58,6 +58,24 @@ must invalidate history before reuse. The fingerprint producer must include
 shader bank, view, camera/ray/jitter, depth, Sun, medium, scene and world changes.
 No such complete production fingerprint producer has been wired yet.
 
+`rhi/solar-cycle-history.mjs` now owns the two separate FP32 buffers and a
+16-byte phase/reset/reuse/width uniform. It borrows an encode callback, requires
+explicit validation after submission, and publishes only after validation plus
+queue fence. There is one pending or awaiting submission per owner. A failed
+submission poisons reuse; confirmed device loss destroys resources and refuses
+publication even when validation finishes later. Partial allocation failure
+destroys only resources that have never been encoded. Budget is `32*w*h+16`
+bytes, bounded by the caller budget and device buffer limits.
+
+Actual D3D12 resource test: `tools/solar-cycle-history-gpu.mjs` produced fourteen
+six-pixel readbacks through this owner: twelve phases, complete reuse, identity
+reset, preceded by an encoded but unsubmitted/discarded update. Archived in
+`docs/evidence/solar-cycle-history-20261113/gpu.zip`; independent replay checks
+every pixel and source provenance. Estimates are synthetic here: this proves
+pingpong resource behavior, not atmospheric image quality or full-RHI cost.
+Ten host tests cover the transaction plus resource owner, including independent
+review findings on partial allocation and loss between fence and validation.
+
 Independent architecture review identifies the insertion point as only the
 `primarySegmentResolved` calculation in `applyProEffectsAtmos`, called from
 `atmosphereMain`. Keep current transmission, finite/non-ring eligibility,
