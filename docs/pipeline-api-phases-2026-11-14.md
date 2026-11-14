@@ -96,3 +96,32 @@ This is NOT a controlled improvement over the earlier231ms observation: Sun,
 time, viewport height and host activity differ. No scene navigation/reload was
 performed during these three captures; no parallel offscreen GPU job ran.
 The screenshot/image and steady all-state performance gates remain open.
+
+## Named Heavy Stages
+
+The completed export also records named relief preparation intervals. API
+operations76/94/106 each fit EXACTLY ONE complete preparation interval:
+
+| Detailed stage | Source chars | Pipeline API ms |
+|---|---:|---:|
+| directLighting | 84169 | 164647.1 |
+| glassLighting | 82238 | 175216.8 |
+| specularLighting | 82073 | 166852.9 |
+
+The evidence test authenticates unique interval containment. These are LOCAL
+lighting, not Solar stages. Current shared factory independently reproduces
+all three character counts with maxSpheres32, world/globalRelief true,
+orbitalGeometry/primaryWater/dryWaterSource/cloudTransport false, lineLighting/
+lineLightGeometry/proPrimarySkyMiss/reliefDirectionalBounds/
+solarParentDirectionalBounds true, point-pair-v3-v4 and no single-point fusion.
+No actual WGSL hash was exported, so matching lengths is supplementary evidence,
+not cryptographic source identity.
+
+Source path: splitLightingStage in ray-lighting-stage-builder.js cuts
+shadeInternal before sunDir. Local retains headlampShadow and shadeLineLights;
+ray-shadow-local.js and ray-line-lights.js both reach intersectGravityBody.
+This identifies a common heavy dependency, NOT proven driver root cause.
+Existing split-query and local-emitter candidates already have cost rejections:
+rocket-specular-shadow-query-2026-11-11.md and
+local-shadow-dead-code-2026-11-13.md link them. Do not repeat those unchanged
+experiments or enable them solely from this startup attribution.

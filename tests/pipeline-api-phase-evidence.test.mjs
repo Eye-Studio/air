@@ -67,4 +67,15 @@ test('completed capture retains all phases and accepts only the detailed ready b
   assert.equal(diagnostics.length, 36);
   assert.ok(Math.abs(pipelines.reduce((s,r) => s+r.durationMs, 0)-1298093.4) < 0.001);
   assert.ok(Math.abs(diagnostics.reduce((s,r) => s+r.durationMs, 0)-1064.6) < 0.001);
+  // Match the actual host preparation interval, not just an ambiguous entry name
+  // or source length. Each receipt must belong to exactly one detailed stage.
+  for (const [id, stage, chars] of [[76, 'directLighting', 84169],
+    [94, 'glassLighting', 82238], [106, 'specularLighting', 82073]]) {
+    const operation = records.find(r => r.id === id);
+    const owners = ready.renderer.reliefSource.preparation.filter(row =>
+      row.startedAt <= operation.startedMs
+      && row.finishedAt >= operation.startedMs + operation.durationMs);
+    assert.deepEqual(owners.map(row => row.id), [stage]);
+    assert.equal(operation.sourceChars, chars);
+  }
 });
