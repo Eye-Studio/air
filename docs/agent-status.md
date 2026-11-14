@@ -105,6 +105,16 @@ Android thread01a1ca32-d206-7393-b92f-9935215b2e6b is user-authorized for direct
 coordination (verified actual user turn via read_thread). Host
 remote-control:env_e_6a0acb7b87d48332845c63a4653d1e30.
 They own native touch/clock/Android GPU profiling; do NOT edit native files.
+Integrated remote f97fcfd9f by fast-forward. Six local Node export/layout tests
+PASS, no skips; no local GPU/native execution. Input slow-frame admission and
+host clock lifecycle fixed; compact record stays opt-in, canonical default.
+Reverse Adreno control Specular245.336->197.745ms, SurfaceFlinger408.634->
+366.936ms (2.447->2.725FPS), NOT playable. Character-BVH-only omission Direct
+122.909->44.358ms, Specular197.745->191.300ms; diagnostic, full quality restored.
+Idle-seeded topology rejected: running/jumping regress, aggregate visits+11.6%.
+Details: docs/android-mobile-input-and-frame-cost-2026-11-14.md.
+Agent now reserves OFF distance-only shadow intersection research; coordinator
+must not edit shared shadow/light helpers until that bounded task completes.
 Reported Jolt/input fix; tile256 and scalar-color-store candidates REJECTED.
 DrySpecular Metalexact, AndroidCompose30.7->14.7ms/total255->245ms, FPSnotfixed.
 Direct is ALREADY16B, not240. Bounded nativeLab sealed-dry SpecBase192->64/
