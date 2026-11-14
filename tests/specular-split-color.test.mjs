@@ -184,6 +184,13 @@ test('direct transform rejects ownership metadata drift and hidden leaf-color co
     g=>{g.files[names[1]]=g.files[names[1]].replace('  color: vec3f,\n  weight: f32,','  color: vec4f,\n  weight: f32,');},
     g=>{g.manifest.apertureSampleABI={generation:1};},
     g=>{g.manifest.shadowQueries={enabled:true};},
+    g=>{g.files[names[4]]=g.files[names[4]].replace(
+      'fn waterContains(p: vec3f) -> bool { return false; }',
+      'fn waterContains(p: vec3f) -> bool { return true; }')
+      +'\n// fn waterContains(p: vec3f) -> bool { return false; }\n';},
+    g=>{g.files[names[4]]='/* fn waterContains(p: vec3f) -> bool { return false; } */\n'
+      +g.files[names[4]].replace('fn waterContains(p: vec3f) -> bool { return false; }',
+      'fn waterContains(p: vec3f) -> bool { return true; }');},
     g=>{g.files[names[2]]=g.files[names[2]].replace('fn specularLightLeaf(leaf: SpecularContinuationLeaf, waterMode: bool) -> vec3f {',
       'fn specularLightLeaf(leaf: SpecularContinuationLeaf, waterMode: bool) -> vec3f {\n  let unreviewed = leaf.color;');},
     g=>{g.files[names[3]]=g.files[names[3]].replace('  if (hit.emission > 0.001) { return prior; }',

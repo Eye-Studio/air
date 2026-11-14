@@ -512,7 +512,9 @@ ${eligibility}  let leaf = specularStageRecords[recordIndex].leaf;
   return color;
 }`;
     const composeSource = graph.files[names[4]];
-    if (!composeSource.includes('fn waterContains(p: vec3f) -> bool { return false; }')
+    const composeCode = composeSource.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g, ' ');
+    if ((composeCode.match(/\bfn\s+waterContains\s*\(/g) || []).length !== 1
+      || normalize(functionRange(composeCode,'waterContains').text) !== normalize('fn waterContains(p: vec3f) -> bool { return false; }')
       || functionRange(composeSource,'attenuatePrimaryWater').text !== attenuationIdentity
       || functionRange(composeSource,'specularCompactReflectionColor').text !== originalReflection) throw Error('Split-color dry attenuation identity drift');
     const originalMix = functionRange(composeSource,'specularCompactMix').text;
