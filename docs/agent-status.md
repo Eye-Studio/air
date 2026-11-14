@@ -105,8 +105,14 @@ Android thread01a1ca32-d206-7393-b92f-9935215b2e6b is user-authorized for direct
 coordination (verified actual user turn via read_thread). Host
 remote-control:env_e_6a0acb7b87d48332845c63a4653d1e30.
 They own native touch/clock/Android GPU profiling; do NOT edit native files.
-Reported Jolt/input fix, Android Direct123ms/Specular248ms; testing compact
-<=512B tile256 ONLY, not Glass/Glossy/wet. No common WGSL math changes agreed.
+Reported Jolt/input fix; tile256 and scalar-color-store candidates REJECTED.
+DrySpecular Metalexact, AndroidCompose30.7->14.7ms/total255->245ms, FPSnotfixed.
+Direct is ALREADY16B, not240. Bounded nativeLab sealed-dry SpecBase192->64/
+record384->256 ABIprobe agreed ONLY isolated with typedallstage/partialedge/
+MetalfullBVH+intermediate+samephoneAB gates. Commonmath unchanged. WorkACTIVE.
+Sourceaudit browser ordinaryshadowFULL BVH, legacyreflectionLOD unreachable
+under current gate. Native oldcomment is not workloadparityproof; sent counts/
+pose/lights/method/layout comparison requirements. Skill character updated.
 Fetch/check remote before pushes, preserve their commits. No local native edits.
 
 Production delivery closed main82f9d7d6c/Deploy43466867010SUCCESS,

@@ -3,6 +3,15 @@ name: air-character-rendering
 description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
 ---
 
+Current ordinary shadow source audit (2026-11-14): browser app builds full
+shadow BVH from positions/indices through index.js buildShadowBvh/getShadowGpuInput.
+MAX_CHARACTER_SHADOW_TRIS131072 is a rejection cap, not simplification. Legacy
+ray/reflection LOD branch currently requires characterInRayScene&&!opticalActive
+while characterInRayScene=opticalActive; do not claim it accelerates ordinaryLab.
+Native comment about missing browser reflectionLOD is not current runtime proof.
+Actual browser/native packet parity still needs triangle/node counts, layout,
+pose, methods/lights and upload cadence; source agreement alone is insufficient.
+
 Previous-pose optical correspondence: `../../docs/dof-optical-motion-2026-11-08.md`.
 `engine/character/previous-geometry.mjs` copies original indexed topology and
 prior pose,64Bheader/generation/topology validation,1.926MBpacket/.788MBupdate.
