@@ -2,12 +2,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { compactDrySpecular } from '../native/tools/compact-dry-specular.mjs';
 const root = new URL('../', import.meta.url);
 const read = path => readFile(new URL(path, root), 'utf8');
-const base = 'native/shaders/generated/ray-profiles/lab/android-dry-compact/';
-const [solar, local] = await Promise.all([
-  read(base+'specular-solar-lighting.wgsl'), read(base+'specular-lighting.wgsl'),
-]);
+const h = await loadRayTransport('specular');
+const params = { maxSpheres: 32, worldGeometry: false, primaryWater: false,
+  lineLighting: true, globalSupportStep: false, dryWaterSource: true };
+const ray = h.manifest.createRuntimeRaySourceProvider(h.ray);
+const graph = compactDrySpecular(h.manifest.buildSpecularTransportWGSL(ray, params),
+  { params, builder: h.builder });
+const solar = graph.files['specular-solar-lighting.wgsl'];
+const local = graph.files['specular-lighting.wgsl'];
 function fn(source,name) {
   const start=source.indexOf(`fn ${name}(`); assert.ok(start>=0,name);
   const open=source.indexOf('{',start); let end=open+1,depth=1;
