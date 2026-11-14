@@ -23,7 +23,8 @@ resource ownership and eviction policy are unchanged.
 framePerf=1&compilePhasePerf=1 on loopback. Menu creation still acquires no GPU.
 Browser scene diagnostics include the device-session snapshot. Existing ready
 Rocket tab was NOT reloaded and does not gain instrumentation retroactively.
-No actual API-phase GPU capture, startup improvement or FPS fix is claimed.
+The initial implementation had no actual API-phase capture; see the later
+ordinary-browser observation below. No startup improvement or FPS fix is claimed.
 
 47CPU/mock checks pass across pipeline phase/host policy, pipeline cache,
 device session, actual Pro assembly cache and post cache tests. Reproduce with
@@ -33,3 +34,32 @@ Independent CPU-only selection observation on the actual79632triangle/78cluster
 forest (100warm,500measured) was median0.2143ms/P950.2991ms on this host. This
 is not GPU/whole-frame acceptance; no micro-optimization followed because the
 ordinary Rocket atmosphere is orders of magnitude more expensive.
+
+## Actual Intermediate Browser Capture
+
+`evidence/rocket-ui-recheck-20261114/current-source-api-phases-compiling.json`
+was downloaded through the existing Rocket settings button at
+2026-11-14T12:48:19.276Z. The download completed despite the browser automation
+event wait timing out. Source HTTPS4196 had been restored after connection
+refused; same user tab, compilePhasePerf enabled, no parallel GPU job.
+
+One device/acquisition, cache activeBuilds1/peak1, rejected0, dropped0.
+The28 recorded API operations include one pending pipeline. Examples:
+
+| Source / entry | WGSL diagnostics receipt | Pipeline API receipt |
+|---|---:|---:|
+| 94704chars / traceMain | 299.1ms | 5444.7ms |
+| 73073chars / directMain | 186.0ms | 13914.2ms |
+| 64862chars / atmosphereMain | 12.9ms | 6792.5ms |
+| 87397chars / directMain | 20.2ms | pending, no duration |
+
+Module construction calls were0..0.3ms. This localizes the observed waiting
+to pipeline API receipt rather than WGSL diagnostics receipt; it does NOT
+isolate driver optimization, scheduling, browser IPC or GPU contention.
+No cold-cache comparison or causal performance attribution follows.
+
+Core/reflections still compiling, detailed relief queued for active-image,
+schema3/single-point preview. GPU7.995ms is PREVIEW, not full-scene acceptance.
+Browser control then lost its debugger binding and was stopped by URL-policy
+confidence checks. No reload/retry was issued after that failure. Next action
+is read-only recovery of the same tab and a later capture, not another build.
