@@ -9,6 +9,10 @@ zero pending builds. Actual fixed-time atmosphere ON/OFF/ON GPU medians
 GPU job. docs/rocket-fixed-clock-atmosphere-2026-11-14.md owns raw/test evidence
 and limits. Next target atmospheric Sun/body visibility, NOT photo loading.
 Do not re-run startup merely to observe another identical long compile.
+RGB aerial cost trial is ALREADY rejected in aerial-rgb-cost-result-2026-11-13.md;
+quarter-coverage follow-up also rejected. A new GPU-release permission question
+was sent before finding that later result, then explicitly retracted in chat.
+No new GPU job ran; leave current ready tab intact. Do not repeat this candidate.
 
 HEAD150bffb5 adds browser-local fixed UTC worldTime profiling.22 focused CPU/docs
 tests PASS; all142 classic scripts minified in memory with zero warnings; root

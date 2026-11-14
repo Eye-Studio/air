@@ -1,5 +1,11 @@
 # Ordinary Rocket Atmospheric Field Admission Audit
 
+Prior RGB field COST gate is already executed and REJECTED:
+`aerial-rgb-cost-result-2026-11-13.md`; quarter-coverage follow-up also rejected
+in `aerial-mixed-quarter-result-2026-11-13.md`. The admission math below does not
+reopen those gates or justify another unchanged full-RHI trial. The earlier HDR
+report's open-cost wording is historical; follow the later result before acting.
+
 Actual ready UI capture is `evidence/rocket-ui-recheck-20261114/current-source-ready.json`.
 Decode packed F32 lanes using the actual uniform ABI: camera4..6, center56..58,
 radius89, height59, atmosphere48/46, basis72/76/80. Do not mistake bodyCenter.z

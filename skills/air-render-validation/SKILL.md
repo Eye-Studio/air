@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Before scheduling any candidate GPU run, locate its later *result* and rejection
+report, not only its protocol/HDR milestone. In particular RGB aerial cost is
+already REJECTED (aerial-rgb-cost-result-2026-11-13.md); quarter coverage likewise
+(aerial-mixed-quarter-result-2026-11-13.md). Earlier HDR open-gate text is stale.
+No unchanged reruns, even when current Rocket cost admission succeeds.
+
 Fixed-clock Rocket FULL schema4 atmosphere ON/OFF/ON control:
 ../../docs/rocket-fixed-clock-atmosphere-2026-11-14.md. Actual GPU medians
 34.93/19.20/35.39ms,120samples each; terrain remains active. Both atmosphere

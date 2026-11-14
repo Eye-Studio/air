@@ -1,5 +1,11 @@
 # RGB Aerial Same-Frame HDR Result
 
+LATER COST GATE CLOSED/REJECTED: `aerial-rgb-cost-result-2026-11-13.md`
+records the executed509.4s six-cohort trial, final-image PASS but cost FAIL.
+The Open Gates section below describes this earlier HDR milestone only; it is
+NOT permission to repeat an unchanged cost trial. Quarter-coverage follow-up is
+also rejected in `aerial-mixed-quarter-result-2026-11-13.md`. No default promotion.
+
 ## Executed Scope
 
 Candidateee11b9aa0 is publicmaine1cf050ed plus ONLY2RGB field files. One actual
