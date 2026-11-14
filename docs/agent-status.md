@@ -16,6 +16,14 @@ Full suite is not green; preserve historical source/evidence pins.
 
 Existing Chrome window132696, same GROUND tab, user-approved source URL:
 https://localhost:4196/?scene=rocket&framePerf=1&gpuPassPerf=1
+RESUME UPDATE: old window/server gone; Chrome extension is NOW available as
+browser3, existing usertab1570327559. It showed ERR_CONNECTION_REFUSED, so no
+running scene to preserve. Restored HTTPS source server session90086 (4196loopback,
+existing TLS and detail/point roots), reopened SAMEtab adding compilePhasePerf=1.
+Observed preview/queued schema3, terrain resident, core/reflections compiling;
+8ms preview GPU is NOT final acceptance. Other tabs untouched. Next poll THIS
+tab, inspect console and export diagnostics once detailed schema4/core ready.
+Use cua_repl browser binding rocketTab; old sky/window132696 handles obsolete.
 Source serverPID20924, exec session77984, verified live this turn. Valid TLS.
 This is live source, not immutable release provenance. Other tabs untouched.
 
