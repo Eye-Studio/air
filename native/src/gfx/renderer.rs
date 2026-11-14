@@ -1057,7 +1057,7 @@ impl GpuRenderer {
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={} diagnostic-no-character-bvh={} shadows={} shadow-method={} sun={} atmosphere={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={} diagnostic-no-character-bvh={} shadows={} shadow-method={} sun={} atmosphere={} source-mode={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
@@ -1066,7 +1066,8 @@ impl GpuRenderer {
                 settings.render_solver,
                 self.graph.as_ref().map_or(0, |g| g.revision()),
                 self.diagnostic_no_character, diagnostic_no_character_bvh,
-                settings.enable_shadows, settings.shadow_method, settings.enable_sun, settings.enable_atmosphere
+                settings.enable_shadows, settings.shadow_method, settings.enable_sun, settings.enable_atmosphere,
+                option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE").unwrap_or("canonical")
             )
         } else {
             String::new()

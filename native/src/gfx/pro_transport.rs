@@ -438,6 +438,13 @@ impl ProTransportPass {
             let source = if compact_leaf_workaround {
                 compact_leaf_source(&id, source, compact_base)?
             } else { source.to_string() };
+            if super::frame_profile::requested() {
+                use sha2::{Digest, Sha256};
+                log::info!("transport-source graph={} layout={} stage={} bytes={} sha256={:x}",
+                    graph["id"].as_str().unwrap_or("unknown"),
+                    graph["layoutKind"].as_str().unwrap_or("aos"), id, source.len(),
+                    Sha256::digest(source.as_bytes()));
+            }
             let start = std::time::Instant::now();
             progress.start(&id);
             log::info!("compiling {id} profile={}", profile.id());
