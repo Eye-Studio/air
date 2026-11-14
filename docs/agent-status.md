@@ -13,6 +13,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Atmosphere admission audit: docs/rocket-aerial-admission-2026-11-14.md.
+RecordedRocket coverage48/64=.75 passes field COSTpolicy, but app explicitly
+excludes Rocket adaptive init/toggle. Runtime2Dfield != separate3Dvolume/demand
+experiments; do not transfer their quality/cost proofs. Suspected geometryflag
+incompatibility DISPROVEN (input/producer/resolve byteidentical), no builderfix.
+6focused CPUtests pass. No new GPU trial; ordinaryatmo26.3ms unresolved.
+
 STOP treating omitLineLightGeometry as mainheavy-stage compilefix: new actual
 22module assembly comparison shows ALLlighting/solarlighting byteidentical,
 DirectALL5filesidentical. Only6prepare/expand/center/rayfiles shrink2643chars.

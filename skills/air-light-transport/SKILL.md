@@ -19,6 +19,11 @@ Actual22stage detailedgraph audit: Directall5files and ALLheavy lighting/solar
 modules remain byteidentical. Only6geometry-consuming modules shrink2643chars.
 Do not spend a long GPUtrial claiming this solves119/171/166s lightingcompile.
 QA browserflag exists but no execution; source doc owns exact changed-file set.
+OrdinaryRocket atmospheric field audit:
+../../docs/rocket-aerial-admission-2026-11-14.md. Coverage .75 passes costpolicy
+but host excludesRocket. Ordinary2Dfield and experimental3Dvolume are distinct;
+quality/cost proofs cannot transfer. Geometryflag leaves atmospherefield byte
+identical; no supposed builder compatibility fix required.6focused tests.
 
 Canonical solar-history warmup: ../../docs/solar-history-pair-2026-11-13.md.
 Partialphase means FAILED moving resets; now compute/display canonical12terms
