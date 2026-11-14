@@ -113,8 +113,16 @@ Reverse Adreno control Specular245.336->197.745ms, SurfaceFlinger408.634->
 122.909->44.358ms, Specular197.745->191.300ms; diagnostic, full quality restored.
 Idle-seeded topology rejected: running/jumping regress, aggregate visits+11.6%.
 Details: docs/android-mobile-input-and-frame-cost-2026-11-14.md.
-Agent now reserves OFF distance-only shadow intersection research; coordinator
-must not edit shared shadow/light helpers until that bounded task completes.
+Distance-only shadow probe REJECTED (no material Adreno gain); noSun source
+probe REJECTED (one-pixel full-texture exact mismatch). Runtime candidates removed.
+Earlier noSun sampled-leaf classification RETRACTED: partial tile pitch was
+incorrect; full-texture mismatch evidence remains valid, cause unestablished.
+Integrated123ab770 density diagnostic, default OFF: actual Adreno827160pixels,
+447830active (54.14%),20empty/30full/5partial tiles, no nonfinite headers.
+Nine local Node density+noSun tests PASS. No new local GPU measurement.
+Android agent now owns bounded GPU-produced exact tile-demand probe: keep
+Prepare/Compose dense, indirect Expand/Local/Solar, no CPU decision/readback.
+Need full image/lifecycle equivalence and same-phone total cost before acceptance.
 Reported Jolt/input fix; tile256 and scalar-color-store candidates REJECTED.
 DrySpecular Metalexact, AndroidCompose30.7->14.7ms/total255->245ms, FPSnotfixed.
 Direct is ALREADY16B, not240. Bounded nativeLab sealed-dry SpecBase192->64/
