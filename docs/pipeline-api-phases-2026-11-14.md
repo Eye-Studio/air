@@ -1,5 +1,20 @@
 # Pipeline API Phase Telemetry
 
+## Fixed-clock follow-up
+
+Actual `evidence/rocket-ui-recheck-20261114/fixed-clock-compiling.json` and
+`fixed-clock-core-ready.json` retain UTC13:00:00.000Z/rate0 while the same
+operation28 progresses pending to fulfilled. DirectMain87397chars completed
+63831.4ms; core ready, reflections compiling, detailed point-pair relief queued.
+Peak active builds1/rejected0. The fixed-clock runtime evidence test checks this.
+This is not cold-cache attribution, completed startup or final-frame acceptance.
+
+Read-only specialist review confirms zero initial local light does not remove
+the compiled closure: Rocket admits lineLighting for live exhaust. Existing
+demand-variant effective-frame policy suppresses pending lights, so using it
+alone would violate immediate first-exhaust illumination. Do not promote demand
+suppression as a startup fix. No new shader candidate was activated.
+
 `rhi/webgpu-pipeline-cache.js` accepts observeCompilation=false and an injectable
 clock. Opt-in snapshots add compilationPhases with at most128 API operation
 records and dropped count. Records identify createShaderModule,

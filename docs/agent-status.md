@@ -6,8 +6,10 @@ HEAD150bffb5 adds browser-local fixed UTC worldTime profiling.22 focused CPU/doc
 tests PASS; all142 classic scripts minified in memory with zero warnings; root
 dist/4173 untouched. Same Chrome tab1570327559 on browser3 now runs4196 Rocket
 with framePerf=1&gpuPassPerf=1&compilePhasePerf=1&worldTime=2026-11-14T13%3A00%3A00.000Z.
-Actual HUD16:00:00/Time x0.00 verified; console error query empty. Still PREVIEW,
-core compiling and detailed relief queued, NOT final FPS/image acceptance.
+Actual HUD16:00:00/Time x0.00 verified; console error query empty. Core now READY,
+reflections compiling, detailed relief queued. Operation28 directMain87397 took
+63831.4ms. Actual fixed-clock-compiling/core-ready.json exports retained under
+docs/evidence/rocket-ui-recheck-20261114. NOT final FPS/image acceptance.
 Preserve this live tab, no parallel GPU/compiler jobs. Source server session90086.
 Next inspect this SAME session, export diagnostics when ready, verify worldClock
 and compare only identical fixed-time/settings/view conditions. Do not restart
