@@ -8,6 +8,10 @@ Grass already has bounded tile/density LOD and instancing. Inspected combined
 trees/static submission lack cluster projected-error selection; no GPU acceptance.
 Geometry scaling does not solve atmospheric relief-query cost. Keep shared
 prepared asset data and per-view selection separate from backend submission.
+Initial shared-mesh submission primitive: ../../docs/rigid-index-ranges-2026-11-14.md.
+Optional bounded ordered indexRanges share one pass/uniform slot; empty host
+entries are removed before first-depth-clear selection.18CPU/mock tests, no
+active forest selector, native parity, GPU image or FPS acceptance.
 
 Opt-in scene-buffer content identity: ../../docs/scene-content-identity-2026-11-14.md.
 CPU comparison cost: ../../docs/scene-content-cost-2026-11-14.md. Exact word

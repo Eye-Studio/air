@@ -13,6 +13,19 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+User APPROVED switching same GROUND tab to current source4196. Navigation and
+Rocket menu launch performed via native UI; no other tabs touched. Current
+Chrome132696 LIVE on https://localhost:4196/?scene=rocket&framePerf=1&gpuPassPerf=1.
+Last observation02:59:40local: core PREVIEW compiling, atmo ready, reflections
+compiling, point-pair queued/schema3. ~100HUD FPS is NOT final rendering.
+Continue polling THIS window via @oai/sky; no offscreen GPU/compiler overlap.
+Source server20924 still live, no rootdist/4173 change. Old observations below
+are historical, not the current tab URL.
+
+Codex bounded worker implemented rigid-pro indexRanges; coordinator forwarded
+through RHI and fixed first-empty-entry depth clearing.18CPU/mock tests pass.
+docs/rigid-index-ranges-2026-11-14.md. No active selector/GPU/FPS/native claim.
+
 Actual UI access restored through @oai/sky, not browser connector. Existing
 Chrome132696 reused; Rocket selected, diagnostic downloaded, settings closed.
 docs/rocket-ui-recheck-2026-11-14.md:120samples/GPU58ms/CPU1.45ms/atmo23.07ms,

@@ -1867,12 +1867,13 @@ async function createWebGPURHI(canvas, {
       },
       drawRigidSurfaces(draws,viewport,view){
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');
+        draws=draws.filter(draw=>!Array.isArray(draw?.indexRanges)||draw.indexRanges.length>0);
         if(!draws.length)return;
         if(!rigidPass||!encoder||!frame?.proCharacterOutput||frame.skipSceneRender)throw Error('Rigid requires unfinished current view');
         ensureForestSunMap(frame,encoder,view);
         const sunShadow=sunReceiver(view,undefined,frame);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
-        for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
+        for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,indexRanges:draws[i].indexRanges,viewport,sceneHitView,
           colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
           depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow});
         if(grassPass&&frame.enableForestGrass!==false&&frame.enableForestGrass!==0){
