@@ -232,6 +232,12 @@ impl GamePlayer {
         }
     }
 
+    /// Host lifecycle boundary: suspended time and an unconsumed jump are not input.
+    pub fn pause_clock(&mut self) {
+        self.accumulator = 0.;
+        self.pending_jump = false;
+    }
+
     pub fn advance(
         &mut self,
         dt: f64,
@@ -249,11 +255,6 @@ impl GamePlayer {
         } else {
             self.pending_jump = false;
         }
-        if dt > 0.25 {
-            self.accumulator = 0.;
-            self.pending_jump = false;
-            return Ok(());
-        }
         #[cfg(not(feature = "native-jolt"))]
         {
             let _ = (dt, yaw, axes, sprint, controlled);
@@ -263,7 +264,10 @@ impl GamePlayer {
         {
             use crate::physics::jolt::sphere_obb_separation;
             self.previous_spheres = self.spheres();
-            self.accumulator += dt;
+            // A slow foreground frame still admits input. Bound total admitted
+            // time, including any remainder, to 30 fixed Jolt steps. Excess wall
+            // time is discarded; lifecycle pauses are reset explicitly by host.
+            self.accumulator = (self.accumulator + dt.min(0.25)).min(0.25);
             const STEP: f64 = 1. / 120.;
             while self.accumulator + 1e-12 >= STEP {
                 let input = MoveInput::from_axes(
@@ -906,11 +910,68 @@ mod tests {
             .advance(f64::NAN, 180., [0., 0.], false, true, false)
             .is_err());
         assert!(a.advance(-1., 180., [0., 0.], false, true, false).is_err());
-        let steps = a.successful_steps;
-        a.advance(1., 180., [1., 1.], false, true, true).unwrap();
-        assert_eq!(
-            a.successful_steps, steps,
-            "Stalled clock must not catch up an unbounded simulation"
-        );
+        assert!(a.advance(0.1, f64::INFINITY, [0., 0.], false, true, false).is_err());
+        assert!(a.advance(0.1, 180., [f64::NAN, 0.], false, true, false).is_err());
     }
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn real_jolt_slow_foreground_analog_moves_like_bounded_frame_partition() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let mut slow = GamePlayer::new(&scene).unwrap().unwrap();
+        let mut reference = GamePlayer::new(&scene).unwrap().unwrap();
+        // Real touch reducer supplies a half-radius analog drag, not keyboard input.
+        let mut touch = crate::touch::TouchReducer::new([400., 800.], 80., 0.1).unwrap();
+        assert!(touch.start(7, [88., 576.], Some(crate::touch::TouchZone::Movement)));
+        assert!(touch.move_contact(7, [128., 576.]));
+        let axes = touch.movement_axes();
+        assert!(axes[0] > 0. && axes[0] < 1. && axes[1] == 0.);
+        for player in [&mut slow, &mut reference] {
+            for _ in 0..120 { player.advance(1./120., 180., [0.,0.], false, true, false).unwrap(); }
+        }
+        let start = slow.position;
+        let steps = slow.successful_steps;
+        for _ in 0..3 {
+            slow.advance(1./3., 180., axes, false, true, false).unwrap();
+        }
+        for _ in 0..90 {
+            reference.advance(1./120., 180., axes, false, true, false).unwrap();
+        }
+        assert_eq!(slow.successful_steps - steps, 90);
+        let moved = slow.position.sub(start);
+        assert!(moved.sub(slow.up().scale(moved.dot(slow.up()))).length() > 0.1);
+        assert!(slow.position.sub(reference.position).length() < 1e-5);
+        assert!(slow.velocity.sub(reference.velocity).length() < 1e-5);
+    }
+
+    #[cfg(feature = "native-jolt")]
+    #[test]
+    fn real_jolt_pause_discards_remainder_and_jump_and_huge_gap_is_bounded() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        for _ in 0..120 { player.advance(1./120., 180., [0.,0.], false, true, false).unwrap(); }
+        assert!(player.controller.grounded);
+        let steps = player.successful_steps;
+        player.advance(1./240., 180., [0.,0.], false, true, true).unwrap();
+        assert!(player.pending_jump);
+        player.pause_clock();
+        player.pause_clock(); // Repeated suspend/focus notifications are harmless.
+        assert!(!player.pending_jump);
+        assert_eq!(player.accumulator, 0.);
+        let rest = player.position;
+        player.advance(1./240., 180., [0.,0.], false, true, false).unwrap();
+        assert_eq!(player.successful_steps, steps);
+        player.advance(1./240., 180., [0.,0.], false, true, false).unwrap();
+        assert_eq!(player.successful_steps, steps + 1);
+        assert!(player.position.sub(rest).length() < 0.01);
+        assert!(player.velocity.dot(player.up()) < 0.1, "paused jump must not fire after resume");
+        // Include a prior fractional remainder: the whole update still has <=30 steps.
+        player.advance(1./240., 180., [0.,0.], false, true, false).unwrap();
+        let before = player.successful_steps;
+        player.advance(10., 180., [0.5,0.], false, true, false).unwrap();
+        assert_eq!(player.successful_steps - before, 30);
+        let before = player.successful_steps;
+        player.advance(0., 180., [0.,0.], false, true, false).unwrap();
+        assert_eq!(player.successful_steps, before, "no deferred multi-second catch-up");
+    }
+
 }

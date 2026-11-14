@@ -630,7 +630,7 @@ impl ProFrameGraph {
             }
             let use_specular = options.encode_specular(self.profile.capabilities().primary_water);
             if use_specular {
-                specular_pass.encode(device, encoder, view, &mut r.specular)?;
+                specular_pass.encode_profiled(device, encoder, view, &mut r.specular, profile)?;
             }
             if let Some(p) = profile {
                 p.stamp(encoder, 4);

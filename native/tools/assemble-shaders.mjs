@@ -15,6 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExposureMeterWGSL } from '../../shaders/webgpu/exposure-meter.mjs';
 import vm from 'node:vm';
+import { compactDrySpecular } from './compact-dry-specular.mjs';
 import { registerWaterSecondaryGeometry } from '../../shaders/webgpu/water-secondary-registration.mjs';
 import { registerOverviewReliefSource } from '../../shaders/webgpu/overview-relief-registration.mjs';
 import { registerRegionalReliefSource } from '../../shaders/webgpu/regional-relief-registration.mjs';
@@ -605,6 +606,43 @@ for (const profile of EXPORT_PROFILES) {
       ...(graph.manifest.directionalQueries ? {queryDispatchRules:ctx.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest)} : {}),
       ...(graph.manifest.directionalQueries ? {queryDemandRules:ctx.window.EngineDirectQueryComposer.getQueryDemandRules(graph.manifest)} : {}),
     });
+    if (profile.id === 'lab' && contract.id === 'specular') {
+      // A separate source bank; native admission must certify a permanently
+      // dry SceneBuffers owner, not merely an absent primary-water surface.
+      const dryParams = { ...graphParams, dryWaterSource: true };
+      const dry = manifest.buildSpecularTransportWGSL(ray, dryParams);
+      const directory = 'android-dry-specular';
+      const dryDir = join(profileDir, directory);
+      const dryPrefix = `${filePrefix}/${directory}`;
+      mkdirSync(dryDir, { recursive: true });
+      writeStageGraphFiles(dry, stageList, dryDir, 'lab/android-dry-specular');
+      const dryStages = stageRecords(stageList, dry, dryPrefix);
+      profileSourceFiles.push(...dryStages.map(stage => stage.file));
+      graphs.push({
+        id: 'specular-dry-source',
+        params: dryParams,
+        entryPoint: dry.manifest.entryPoint,
+        bytesPerPixel: dry.manifest.bytesPerPixel,
+        stageOrder: Array.from(dry.manifest.stageOrder),
+        stages: dryStages,
+        manifest: dry.manifest,
+      });
+      const compact = compactDrySpecular(dry, { params: dryParams,
+        builder: ctx.window.EngineSpecularTransportBuilder });
+      const compactDir = join(profileDir, 'android-dry-compact');
+      const compactPrefix = `${filePrefix}/android-dry-compact`;
+      mkdirSync(compactDir, { recursive: true });
+      writeStageGraphFiles(compact, stageList, compactDir, 'lab/android-dry-compact');
+      const compactStages = stageRecords(stageList, compact, compactPrefix);
+      profileSourceFiles.push(...compactStages.map(stage => stage.file));
+      graphs.push({
+        id: 'specular-dry-compact', params: dryParams, dryCompactBase: true,
+        entryPoint: compact.manifest.entryPoint,
+        bytesPerPixel: compact.manifest.bytesPerPixel,
+        stageOrder: Array.from(compact.manifest.stageOrder),
+        stages: compactStages, manifest: compact.manifest,
+      });
+    }
   }
 
   const passes = PROFILE_ATOMIC_PASS_IDS.map((passId) => {

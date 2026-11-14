@@ -432,8 +432,8 @@ fn native_pro_frame_gpu() {
     actor_buffers.upload(&queue, &packet);
     let mut f = FrameState {
         fov: 120.,
-        render_width: 128.,
-        render_height: 96.,
+        render_width: 259.,
+        render_height: 131.,
         sphere_count: packet.sphere_count as f32,
         box_count: packet.box_count as f32,
         line_light_count: packet.line_light_count as f32,
@@ -443,7 +443,7 @@ fn native_pro_frame_gpu() {
     };
     f.apply_lab_scene();
     let actor_uniforms = actor
-        .prepare(&queue, 0.4, &eye, &authored, &f, 128, 96, true, None, None)
+        .prepare(&queue, 0.4, &eye, &authored, &f, 259, 131, true, None, None)
         .unwrap();
     actor_buffers
         .upload_character(&device, &queue, &actor.shadow.data)
@@ -453,8 +453,8 @@ fn native_pro_frame_gpu() {
         "Full BVH must grow beyond old 4096-triangle allocation"
     );
     let v = ViewState {
-        resolution_width: 128.,
-        resolution_height: 96.,
+        resolution_width: 259.,
+        resolution_height: 131.,
         cam_yaw: eye.yaw as f32,
         cam_pitch: eye.pitch as f32,
         cam_forward: Some(basis.forward.as_f32()),
@@ -467,16 +467,16 @@ fn native_pro_frame_gpu() {
     let actor_scene = pro_resources::image(
         &device,
         "actor-final-scene",
-        128,
-        96,
+        259,
+        131,
         wgpu::TextureFormat::Rgba16Float,
     )
     .unwrap();
     let actor_focus = pro_resources::image(
         &device,
         "actor-final-focus",
-        128,
-        96,
+        259,
+        131,
         wgpu::TextureFormat::Rgba16Float,
     )
     .unwrap();
@@ -577,13 +577,33 @@ fn native_pro_frame_gpu() {
     // Compile the exact embedded Android rewrite beside canonical on the same
     // device, then compare an authored full-BVH frame with active Lab emitters.
     let canonical = read_bytes(&device, &queue, &actor_scene, 8);
-    let mut candidate_graph = ShaderProfile::Lab.graph("specular").unwrap();
+    ShaderProfile::Lab.validate_dry_source_owner(actor_buffers.allows_water(), actor_buffers.water_enabled()).unwrap();
+    let water_capable = SceneBuffers::new_with_water_capability(&device, true);
+    assert!(ShaderProfile::Lab.validate_dry_source_owner(water_capable.allows_water(), water_capable.water_enabled()).is_err());
+    let canonical_specular = read_bytes(&device, &queue,
+        actor_targets.reflection.as_ref().unwrap().specular.output(), 8);
+    for variant in ["specular-dry-source", "specular-dry-compact"] {
+    let mut candidate_graph = ShaderProfile::Lab.graph(variant).unwrap();
     candidate_graph["compactLeafWorkaround"] = true.into();
+    if variant == "specular-dry-compact" {
+        let mut wrong_stride = candidate_graph.clone();
+        wrong_stride["bytesPerPixel"] = 384.into();
+        assert!(pollster::block_on(crate::gfx::pro_transport::ProTransportPass::compile_graph(
+            &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
+            &progress, wrong_stride,
+        )).is_err(), "Mixed 384/256 ABI must reject before pipeline creation");
+    }
     let candidate = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::compile_graph(
         &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
         &progress, candidate_graph,
     )).expect("Android Lab aggregate rewrite compilation");
     graph.attach(OptionalPasses::Reflections { glass: None, specular: candidate });
+    let mut rejected = device.create_command_encoder(&Default::default());
+    let stale_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
+    let error = graph.encode(&device, &mut rejected, &stale_view, &mut actor_targets, FrameOptions::default()).unwrap_err();
+    assert!(error.contains("owner and pipeline revision"));
+    queue.submit([rejected.finish()]);
+    assert_eq!(read_bytes(&device, &queue, &actor_scene, 8), canonical, "Stale ABI targets must not write scene");
     actor_targets = graph.create_targets(&device, &actor_scene, &actor_focus).unwrap();
     let query_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
     device.push_error_scope(wgpu::ErrorFilter::Validation);
@@ -596,7 +616,31 @@ fn native_pro_frame_gpu() {
     let query_bytes = read_bytes(&device, &queue, &actor_scene, 8);
     assert_eq!(canonical, query_bytes, "Android Lab aggregate rewrite must preserve authored full-BVH pixels");
     assert!(pollster::block_on(device.pop_error_scope()).is_none());
-    println!("Android Lab aggregate rewrite: bit-exact authored 128x96 full-BVH frame");
+    assert_eq!(canonical_specular, read_bytes(&device, &queue,
+        actor_targets.reflection.as_ref().unwrap().specular.output(), 8), "Dry source Specular output must preserve canonical pixels");
+    let reflection_setting = f.enable_reflections;
+    f.enable_reflections = 0.;
+    let off_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
+    let off_options = FrameOptions::from_frame(&f);
+    f.enable_reflections = reflection_setting;
+    let specular_image = actor_targets.reflection.as_ref().unwrap().specular.output();
+    let poison = 0x7e01u16.to_le_bytes().repeat(259 * 131 * 4);
+    queue.write_texture(specular_image.as_image_copy(), &poison,
+        wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(259 * 8), rows_per_image: Some(131) }, specular_image.size());
+    let mut off_encoder = device.create_command_encoder(&Default::default());
+    graph.encode_with_character(&device, &mut off_encoder, &off_view, &mut actor_targets,
+        off_options, Some(CharacterComposition { pass: &actor.pass, uniforms: &actor_uniforms, materials: &authored_textures })).unwrap();
+    queue.submit([off_encoder.finish()]);
+    assert_eq!(read_bytes(&device, &queue, actor_targets.reflection.as_ref().unwrap().specular.output(), 8), poison, "OFF must omit {variant}");
+    assert_ne!(read_bytes(&device, &queue, &actor_scene, 8), canonical, "Reflections must visibly affect the fixture for {variant}");
+    let mut on_encoder = device.create_command_encoder(&Default::default());
+    graph.encode_with_character(&device, &mut on_encoder, &query_view, &mut actor_targets,
+        FrameOptions::from_frame(&f), Some(CharacterComposition { pass: &actor.pass, uniforms: &actor_uniforms, materials: &authored_textures })).unwrap();
+    queue.submit([on_encoder.finish()]);
+    assert_eq!(read_bytes(&device, &queue, &actor_scene, 8), canonical, "ON must recover {variant}");
+    println!("Android Lab {variant}: bit-exact authored 259x131 full-BVH frame, partial tiles, stale-target rejection and OFF/ON poison controls");
+    }
+
 
     // The final Output pass must retain character velocity, not zero it via an
     // invalid shared previous-camera flag. Rebase the presented eye in f64.
@@ -611,7 +655,7 @@ fn native_pro_frame_gpu() {
     );
     let moving = actor
         .prepare(
-            &queue, 0.416, &moved_eye, &authored, &f, 128, 96, false, None, None,
+            &queue, 0.416, &moved_eye, &authored, &f, 259, 131, false, None, None,
         )
         .unwrap();
     actor_buffers
@@ -678,8 +722,8 @@ fn native_pro_frame_gpu() {
                     &eye,
                     &authored,
                     &f,
-                    128,
-                    96,
+                    259,
+                    131,
                     false,
                     None,
                     None,

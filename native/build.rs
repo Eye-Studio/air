@@ -127,6 +127,7 @@ fn main() {
         "Planet authoring export failed"
     );
     println!("cargo:rerun-if-changed=tools/assemble-shaders.mjs");
+    println!("cargo:rerun-if-changed=tools/compact-dry-specular.mjs");
     for path in [
         "tools/export-lab-scene.mjs",
         "../engine/scene-lab-room.js",
@@ -656,12 +657,18 @@ fn validate_profile_wgsl(manifest: &Path) {
             profile["traceFile"].as_str().expect("profile trace"),
             "traceMain",
         )];
+        let mut transport_strides = std::collections::HashMap::new();
         for graph in profile["graphs"].as_array().expect("profile graphs") {
             assert_eq!(graph["bytesPerPixel"], graph["manifest"]["bytesPerPixel"]);
             assert_eq!(graph["stageOrder"], graph["manifest"]["stageOrder"]);
             for stage in graph["stages"].as_array().expect("profile stages") {
+                let file = stage["file"].as_str().expect("profile stage file");
+                let stride = graph["bytesPerPixel"].as_u64().expect("transport record stride");
+                if let Some(previous) = transport_strides.insert(file, stride) {
+                    assert_eq!(previous, stride, "Conflicting transport source ABI: {file}");
+                }
                 sources.push((
-                    stage["file"].as_str().expect("profile stage file"),
+                    file,
                     stage["entryPoint"].as_str().expect("profile entry"),
                 ));
             }
@@ -680,6 +687,16 @@ fn validate_profile_wgsl(manifest: &Path) {
             let source = std::fs::read_to_string(generated.join(file)).expect("read profile WGSL");
             let module = naga::front::wgsl::parse_str(&source)
                 .unwrap_or_else(|e| panic!("parse {file}: {e}"));
+            if let Some(expected) = transport_strides.get(file) {
+                let scratch = module.global_variables.iter().map(|(_, global)| global)
+                    .find(|global| global.binding.as_ref().is_some_and(|binding| binding.group == 2 && binding.binding == 0))
+                    .unwrap_or_else(|| panic!("Missing transport scratch binding: {file}"));
+                match module.types[scratch.ty].inner {
+                    naga::TypeInner::Array { stride, .. } => assert_eq!(u64::from(stride), *expected,
+                        "WGSL/host transport record stride mismatch: {file}"),
+                    _ => panic!("Transport scratch must be a typed array: {file}"),
+                }
+            }
             naga::valid::Validator::new(
                 naga::valid::ValidationFlags::all(),
                 naga::valid::Capabilities::default(),

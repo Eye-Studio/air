@@ -154,6 +154,9 @@ impl ProTracePass {
     ) -> Result<ProTraceView, String> {
         let requirements = SceneRequirements::from_frame(frame, buffers);
         self.profile.validate(requirements)?;
+        if self.profile.uses_dry_specular_source() {
+            self.profile.validate_dry_source_owner(buffers.allows_water(), buffers.water_enabled())?;
+        }
         if !self.profile.capabilities().primary_water && buffers.allows_water() {
             return Err("Water-free profile requires a water-free scene buffer owner".into());
         }

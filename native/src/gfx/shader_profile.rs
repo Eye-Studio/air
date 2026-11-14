@@ -231,7 +231,26 @@ impl ShaderProfile {
     pub fn direct_graph(self) -> Result<serde_json::Value, String> {
         self.graph("direct")
     }
+    pub fn uses_dry_specular_source(self) -> bool {
+        cfg!(target_os = "android") && self == Self::Lab
+            && matches!(option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE"), Some("1" | "compact"))
+    }
+    /// The immutable owner capability excludes future secondary/underwater
+    /// uploads too; a currently disabled packet alone is insufficient.
+    pub fn validate_dry_source_owner(self, allows_water: bool, water_enabled: bool) -> Result<(), String> {
+        if self != Self::Lab || allows_water || water_enabled {
+            return Err("Dry Specular source requires a Lab owner with water capability and packet both disabled".into());
+        }
+        Ok(())
+    }
     pub fn graph(self, id: &str) -> Result<serde_json::Value, String> {
+        let id = if id == "specular" && self.uses_dry_specular_source() {
+            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
+                "specular-dry-compact"
+            } else { "specular-dry-source" }
+        } else {
+            id
+        };
         self.metadata()?["graphs"]
             .as_array()
             .ok_or("Missing profile graphs")?
@@ -262,6 +281,49 @@ impl ShaderProfile {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn dry_specular_source_requires_both_immutable_owner_and_packet_absence() {
+        for (allows_water, water_enabled, valid) in [
+            (false, false, true), (true, false, false),
+            (false, true, false), (true, true, false),
+        ] {
+            assert_eq!(ShaderProfile::Lab.validate_dry_source_owner(allows_water, water_enabled).is_ok(), valid);
+        }
+        for profile in [ShaderProfile::Full, ShaderProfile::WorldDry, ShaderProfile::WorldDryLit,
+            ShaderProfile::WorldDryRelief, ShaderProfile::WorldWater, ShaderProfile::Forest] {
+            assert!(profile.validate_dry_source_owner(false, false).is_err());
+            assert!(!profile.uses_dry_specular_source());
+        }
+    }
+
+    #[test]
+    fn dry_specular_source_preserves_compact_abi_and_is_explicit_opt_in() {
+        let meta = ShaderProfile::Lab.metadata().unwrap();
+        let canonical = meta["graphs"].as_array().unwrap().iter()
+            .find(|graph| graph["id"] == "specular").unwrap();
+        let dry = ShaderProfile::Lab.graph("specular-dry-source").unwrap();
+        assert_eq!(dry["params"]["dryWaterSource"], true);
+        assert_eq!(dry["params"]["primaryWater"], false);
+        assert_eq!(dry["bytesPerPixel"], canonical["bytesPerPixel"]);
+        assert_eq!(dry["manifest"], canonical["manifest"]);
+        assert_eq!(dry["stages"].as_array().unwrap().len(), 5);
+        let compact = ShaderProfile::Lab.graph("specular-dry-compact").unwrap();
+        assert_eq!(compact["dryCompactBase"], true);
+        assert_eq!(compact["manifest"]["dryCompactBase"], true);
+        assert_eq!(compact["bytesPerPixel"], 256);
+        assert_eq!(compact["manifest"]["layouts"]["SpecularStageBase"]["stride"], 64);
+        assert_eq!(compact["manifest"]["layouts"]["SpecularContinuationLeaf"], dry["manifest"]["layouts"]["SpecularContinuationLeaf"]);
+        let selected = ShaderProfile::Lab.graph("specular").unwrap();
+        assert_eq!(selected["id"], if ShaderProfile::Lab.uses_dry_specular_source() {
+            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
+                "specular-dry-compact"
+            } else { "specular-dry-source" }
+        } else { "specular" });
+        for stage in dry["stages"].as_array().unwrap() {
+            assert!(ShaderProfile::Lab.source(stage["file"].as_str().unwrap()).unwrap().contains("fn specularMain"));
+        }
+    }
 
     #[test]
     fn default_scenes_select_existing_profiles() {
@@ -350,6 +412,7 @@ mod tests {
                 "primaryWater": false,
                 "lineLighting": true,
                 "orbitalGeometry": false,
+                "globalSupportStep": false,
             })
         );
         assert_eq!(profile.direct_graph().unwrap()["bytesPerPixel"], 16);

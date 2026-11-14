@@ -72,6 +72,7 @@ struct App {
 
 impl App {
     fn suspend_surface(&mut self) {
+        if let Some(player) = self.player.as_mut() { player.pause_clock(); }
         self.input = InputState::default();
         self.ui = None;
         self.gpu = None;
@@ -441,7 +442,7 @@ impl App {
                     self.input.take_jump();
                 }
                 let moved = self.camera.pos.sub(prev_pos);
-                self.last_speed = if dt > 0.0 { moved.length() / dt } else { 0.0 };
+                self.last_speed = if frame_dt > 0.0 { moved.length() / frame_dt } else { 0.0 };
             }
             if self.gameplay_error.is_some() {
                 self.return_to_menu();
@@ -928,8 +929,12 @@ impl ApplicationHandler for App {
             WindowEvent::ScaleFactorChanged { .. } => {
                 self.input.reset_touch();
             }
+            WindowEvent::Focused(_) => {
+                if let Some(player) = self.player.as_mut() { player.pause_clock(); }
+                self.last_frame = Instant::now();
+            }
             WindowEvent::RedrawRequested => {
-                #[cfg(target_os = "ios")]
+                #[cfg(any(target_os = "ios", target_os = "android"))]
                 self.update_frame(event_loop);
                 self.render_frame(event_loop);
             }
@@ -961,7 +966,7 @@ impl ApplicationHandler for App {
             event_loop.set_control_flow(ControlFlow::WaitUntil(wake));
             return;
         }
-        #[cfg(not(target_os = "ios"))]
+        #[cfg(not(any(target_os = "ios", target_os = "android")))]
         self.update_frame(event_loop);
         #[cfg(not(target_os = "ios"))]
         if let Some(window) = &self.window {

@@ -608,6 +608,10 @@ impl GpuRenderer {
     ) -> Result<(), wgpu::SurfaceError> {
         if self.health.error().is_some() { return Err(wgpu::SurfaceError::Other); }
         let profile_start = std::time::Instant::now();
+        // Opt-in attribution build only: retain skinning/raster geometry and all
+        // primitive shadows, but omit character BVH queries. Never a quality mode.
+        let diagnostic_no_character_bvh = cfg!(target_os = "android")
+            && option_env!("AIR_ANDROID_DIAG_NO_CHARACTER_BVH") == Some("1");
         let diagnostic_settings = self.diagnostic_no_reflections.then(|| {
             let mut value = settings.clone();
             value.enable_reflections = false;
@@ -776,6 +780,7 @@ impl GpuRenderer {
             None
         };
 
+        if diagnostic_no_character_bvh { self.frame_state.character_bvh_nodes = 0; }
         let character_at = std::time::Instant::now();
         let rigid_frame = if draw_scene && ray_ready && !generated_frame {
             self.rigid
@@ -1052,7 +1057,7 @@ impl GpuRenderer {
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={} diagnostic-no-character-bvh={} shadows={} shadow-method={} sun={} atmosphere={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
@@ -1060,7 +1065,8 @@ impl GpuRenderer {
                 settings.enable_reflections,
                 settings.render_solver,
                 self.graph.as_ref().map_or(0, |g| g.revision()),
-                self.diagnostic_no_character
+                self.diagnostic_no_character, diagnostic_no_character_bvh,
+                settings.enable_shadows, settings.shadow_method, settings.enable_sun, settings.enable_atmosphere
             )
         } else {
             String::new()

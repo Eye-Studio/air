@@ -216,7 +216,8 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       ...GRAPH_IDS.flatMap((graphId) =>
         stageFileNames(manifest, graphId).map((file) => `${profile.id}/${file}`)),
       ...ATOMIC_PASS_IDS.map((passId) => `${profile.id}/ray-${passId}.wgsl`),
-    ]).sort();
+    ]).concat(['prepare', 'expand', 'lighting', 'solar-lighting', 'compose']
+      .flatMap(stage => ['android-dry-specular', 'android-dry-compact'].map(bank => `lab/${bank}/specular-${stage}.wgsl`))).sort();
     assert.deepEqual(onDisk, expectedDisk);
     assert.equal(onDisk.some((name) => /ray\.wgsl$|monolithic/.test(name)), false,
       'no monolithic profile export');
@@ -231,10 +232,12 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       assert.equal(readFileSync(join(outDir, profile.traceFile), 'utf8'),
         manifest.buildRayPassWGSL(ray, 'trace', profile.params));
 
-      assert.deepEqual(profile.graphs.map((g) => g.id), [...GRAPH_IDS]);
+      assert.deepEqual(profile.graphs.map((g) => g.id), profile.id === 'lab'
+        ? ['direct', 'glass', 'specular', 'specular-dry-source', 'specular-dry-compact', 'glossy'] : [...GRAPH_IDS]);
       assert.deepEqual(profile.passes.map((p) => p.id), [...ATOMIC_PASS_IDS]);
 
-      for (const graph of profile.graphs) {
+      // The dry side bank is checked byte-for-byte by native-dry-specular-export.
+      for (const graph of profile.graphs.filter(graph => GRAPH_IDS.includes(graph.id))) {
         const shared = manifest[BUILDERS[graph.id]](ray, graph.params ?? profile.params);
         const contractStages = Array.from(graph.id === 'glass'
           ? manifest.getGlassTransportStages(profile.params)

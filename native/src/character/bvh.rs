@@ -252,4 +252,111 @@ mod tests {
         optimized.refit(&positions,&uvs,&model);old_refit(&mut reference,&positions,&uvs,&model);
         bits_equal(&reference.data,&optimized.data,"shrunk stream");assert_eq!(optimized.transformed.as_ptr(),pointer);
     }
+    #[test]
+    #[ignore = "full-mesh CPU topology diagnostic; no GPU/performance acceptance"]
+    fn posed_topology_lab_emitter_traversal_diagnostic() {
+        fn sub(a: [f32;3], b: [f32;3]) -> [f32;3] { std::array::from_fn(|k| a[k]-b[k]) }
+        fn dot(a: [f32;3], b: [f32;3]) -> f32 { a[0]*b[0]+a[1]*b[1]+a[2]*b[2] }
+        fn cross(a: [f32;3], b: [f32;3]) -> [f32;3] {
+            [a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+        }
+        // Scalar F32 reference of ray-character.js characterBvhQuery / intersectTriangle.
+        // Count every visited node, including rejected slabs; any-hit exits immediately.
+        fn query(bvh: &Bvh, ro: [f32;3], rd: [f32;3], limit: f32, any: bool) -> (f32,u64) {
+            assert!(ro.iter().chain(rd.iter()).all(|v| v.is_finite()) && limit.is_finite());
+            let (mut node,mut best,mut found,mut visits)=(0,limit,false,0);
+            while node < bvh.node_count() {
+                visits+=1;
+                let b=node*8; let (mut near,mut far,mut overlap)=(0.001f32,best,true);
+                for k in 0..3 {
+                    let (lo,hi)=(bvh.data[b+k],bvh.data[b+4+k]);
+                    let parallel=rd[k].abs()<1e-20;
+                    let denominator=if parallel {1.} else {rd[k]};
+                    let (t0,t1)=((lo-ro[k])/denominator,(hi-ro[k])/denominator);
+                    near=near.max(if parallel {0.001} else {t0.min(t1)});
+                    far=far.min(if parallel {best} else {t0.max(t1)});
+                    overlap &= !parallel || (ro[k]>=lo && ro[k]<=hi);
+                }
+                if !overlap || near>far { node=bvh.data[b+3] as usize; continue; }
+                if let Some(tri)=bvh.nodes[node].triangle {
+                    let base=bvh.triangle_offset()+tri*16;
+                    let a: [f32;3]=bvh.data[base..base+3].try_into().unwrap();
+                    let c: [f32;3]=bvh.data[base+3..base+6].try_into().unwrap();
+                    let d: [f32;3]=bvh.data[base+6..base+9].try_into().unwrap();
+                    let (e1,e2)=(sub(c,a),sub(d,a)); let p=cross(rd,e2); let det=dot(e1,p);
+                    if det.abs()>=1e-7 {
+                        let inv=1./det; let tv=sub(ro,a); let u=dot(tv,p)*inv;
+                        if u>=0. && u<=1. {
+                            let q=cross(tv,e1); let v=dot(rd,q)*inv;
+                            if v>=0. && u+v<=1. {
+                                let t=dot(e2,q)*inv;
+                                if t>0.001 && t<best {
+                                    if any { return (t,visits); }
+                                    best=t;found=true;
+                                }
+                            }
+                        }
+                    }
+                }
+                node+=1;
+            }
+            (if found {best} else {-1.},visits)
+        }
+        fn conservative(b: &Bvh) {
+            for (i,n) in b.nodes.iter().enumerate() {
+                assert!(b.data[i*8..i*8+8].iter().all(|v| v.is_finite()));
+                assert!(n.escape>i && n.escape<=b.node_count());
+                for k in 0..3 {
+                    let (lo,hi)=(b.data[i*8+k],b.data[i*8+4+k]); assert!(lo<=hi);
+                    if let Some(tri)=n.triangle {
+                        for corner in 0..3 {
+                            let p=b.data[b.triangle_offset()+tri*16+corner*3+k];
+                            assert!(p>=lo && p<=hi);
+                        }
+                    } else {
+                        for child in [i+1,b.nodes[i+1].escape] {
+                            assert!(lo<=b.data[child*8+k] && hi>=b.data[child*8+4+k]);
+                        }
+                    }
+                }
+            }
+        }
+        let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../assets/character/baked-v5");
+        let character=Character::load(&directory).unwrap();
+        assert_eq!(character.indices.len()/3,94800,"full authored triangle inventory");
+        let scene=crate::scene::ActiveScene::new(crate::scene::GameSceneKind::LabRoom);
+        let crate::scene::ActiveScene::LabRoom(lab)=scene else {unreachable!()};
+        let feet=lab.render_origin.add(lab.player_center).sub(Vec3::new(0.,crate::player::RADIUS,0.));
+        let model=frame::model(feet,lab.render_origin,Vec3::new(0.,1.,0.),Vec3::new(0.,0.,-1.)).unwrap();
+        let mut pose=Pose::new(&character);let mut positions=Vec::new();
+        pose.sample(&character,"idle",0.,true).unwrap();pose.positions(&character,&mut positions);
+        let flat: Vec<f32>=positions.iter().flatten().copied().collect();
+        let mut bind=Bvh::new(&character.positions,&character.indices);
+        let mut posed=Bvh::new(&flat,&character.indices);
+        assert!(bind.nodes.iter().zip(&posed.nodes).any(|(a,b)| a.triangle!=b.triangle),"distinct tested topology");
+        for (clip,time,looping) in [("idle",0.371,true),("running",0.125,true),("jumping",0.2,false)] {
+            pose.sample(&character,clip,time,looping).unwrap();pose.positions(&character,&mut positions);
+            bind.refit(&positions,&character.uvs,&model);posed.refit(&positions,&character.uvs,&model);
+            bits_equal(&bind.data[bind.triangle_offset()..],&posed.data[posed.triangle_offset()..],"identical full position/UV/pad tail");
+            conservative(&bind);conservative(&posed);
+            let (mut rays,mut positives,mut any_visits,mut nearest_visits)=(0,0,[0u64;2],[0u64;2]);
+            // Actual authored Lab floor points around spawn -> five samples on each real line emitter.
+            for z in -4..=4 { for x in -4..=4 { for light in &lab.line_lights { for sample in 0..5 {
+                let ro=[lab.player_center.x as f32+x as f32*0.25,0.001,lab.player_center.z as f32+z as f32*0.25];
+                let target=std::array::from_fn(|k| light.p0[k]+(light.p1[k]-light.p0[k])*(sample as f32+0.5)/5.);
+                let delta=sub(target,ro);let distance=dot(delta,delta).sqrt();
+                let rd=delta.map(|v|v/distance);
+                let qa=query(&bind,ro,rd,distance,true);let qb=query(&posed,ro,rd,distance,true);
+                let na=query(&bind,ro,rd,distance,false);let nb=query(&posed,ro,rd,distance,false);
+                assert_eq!(qa.0>0.,qb.0>0.,"{clip} any-hit ray {rays}");
+                assert_eq!(qa.0>0.,na.0>0.);assert_eq!(qb.0>0.,nb.0>0.);
+                assert_eq!(na.0.to_bits(),nb.0.to_bits(),"{clip} nearest ray {rays}");
+                rays+=1;positives+=usize::from(qa.0>0.);
+                any_visits[0]+=qa.1;any_visits[1]+=qb.1;nearest_visits[0]+=na.1;nearest_visits[1]+=nb.1;
+            }}}}
+            assert!(positives>0 && positives<rays,"nonvacuous occluded/unoccluded rays");
+            println!("CPU topology diagnostic clip={clip} time={time} triangles={} nodes={} rays={rays} hits={positives} anyVisits_bind_posed={any_visits:?} nearestVisits_bind_posed={nearest_visits:?}; no GPU gain claim",character.indices.len()/3,bind.node_count());
+        }
+    }
+
 }

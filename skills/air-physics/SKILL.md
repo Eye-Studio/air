@@ -236,3 +236,12 @@ conditions: ensureSim requires fingerprint/rebase change; terrain uses identity/
 revision, not vertex scans. Rocket starts paused and creates pad world once.
 Per-frame authored profile fingerprints remain. This does not measure CPU cost
 or qualify contacts; never claim an idle rebuild from ensureSim calls alone.
+
+
+Physical Android input/GPU attribution (2026-11-14):
+[implementation and limits](../../docs/android-mobile-input-and-frame-cost-2026-11-14.md).
+Android redraw owns simulation clock; bounded30 real-Jolt steps prevent dt>.25
+input freeze, not GPU stalls. Canonical quality retained. Isolated dry Lab
+record256 probe remains OFF; actual Metal image equality and Adreno reverse
+control409->367ms do not mean playable FPS. Character-BVH omission is diagnostic
+only; posed-tree CPU aggregate worsened11.6%, runtime topology unchanged.

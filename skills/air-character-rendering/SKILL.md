@@ -386,3 +386,12 @@ Check mesh occlusion against the ray scene's decoded depth in the same space.
 
 Preserve working textures while fixing unrelated shadows. If only source-level
 checks were possible, do not report that the character now looks correct.
+
+
+Physical Android input/GPU attribution (2026-11-14):
+[implementation and limits](../../docs/android-mobile-input-and-frame-cost-2026-11-14.md).
+Android redraw owns simulation clock; bounded30 real-Jolt steps prevent dt>.25
+input freeze, not GPU stalls. Canonical quality retained. Isolated dry Lab
+record256 probe remains OFF; actual Metal image equality and Adreno reverse
+control409->367ms do not mean playable FPS. Character-BVH omission is diagnostic
+only; posed-tree CPU aggregate worsened11.6%, runtime topology unchanged.

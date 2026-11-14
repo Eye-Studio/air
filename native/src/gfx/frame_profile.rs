@@ -5,7 +5,7 @@ use std::{
 };
 
 const QUERIES: u32 = 12;
-const CAPACITY: u32 = 512;
+const CAPACITY: u32 = 1024;
 const BYTES: u64 = CAPACITY as u64 * 8;
 const WINDOW: usize = 120;
 const FEATURES: wgpu::Features =
@@ -28,18 +28,25 @@ pub struct FrameProfile {
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
     detail_enabled: bool,
+    detail_specular: bool,
     details: RefCell<Vec<(u32, usize)>>,
     detail_samples: Vec<[f64; 6]>,
 }
 
 pub fn requested() -> bool {
     std::env::var("AIR_FRAME_PROFILE").as_deref() == Ok("1")
+        || (cfg!(target_os = "android") && option_env!("AIR_ANDROID_FRAME_PROFILE") == Some("1"))
+}
+
+fn specular_details_requested() -> bool {
+    std::env::var("AIR_FRAME_PROFILE_SPECULAR").as_deref() == Ok("1")
+        || (cfg!(target_os = "android") && option_env!("AIR_ANDROID_FRAME_PROFILE_SPECULAR") == Some("1"))
 }
 
 pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
     if requested() && supported.contains(FEATURES) {
         FEATURES
-            | if std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") {
+            | if (std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") || specular_details_requested()) {
                 supported & wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES
             } else {
                 wgpu::Features::empty()
@@ -87,7 +94,8 @@ impl FrameProfile {
             gpu_samples: Vec::new(),
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
-            detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
+            detail_specular: specular_details_requested(),
+            detail_enabled: (std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1") || specular_details_requested())
                 && device
                     .features()
                     .contains(wgpu::Features::TIMESTAMP_QUERY_INSIDE_PASSES),
@@ -155,14 +163,16 @@ impl FrameProfile {
                 self.gpu_samples.clear();
             }
             if self.detail_samples.len() == WINDOW {
-                log::info!("frame-profile glass-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
-                    self.gpu_label, WINDOW, medians(&self.detail_samples));
+                log::info!("frame-profile {}-stages {} n={} prepare/expand/lighting/sky/solar/compose summed-tile-median-ms={:?}",
+                    if self.detail_specular { "specular" } else { "glass" }, self.gpu_label, WINDOW, medians(&self.detail_samples));
                 self.detail_samples.clear();
             }
         }
         self.details.borrow_mut().clear();
         self.slots.iter().position(|slot| slot.pending.is_none())
     }
+
+    pub fn details_for_specular(&self, specular: bool) -> bool { self.detail_specular == specular }
 
     pub fn glass_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
         let stage = glass_stage_slot(stage_id)?;
@@ -227,12 +237,12 @@ impl FrameProfile {
 
 pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {
     match id {
-        "glassPrepare" => Some(0),
-        "glassExpand" => Some(1),
-        "glassLighting" => Some(2),
+        "glassPrepare" | "specularPrepare" => Some(0),
+        "glassExpand" | "specularExpand" => Some(1),
+        "glassLighting" | "specularLighting" => Some(2),
         "glassSkyLighting" => Some(3),
-        "glassSolarLighting" => Some(4),
-        "glassCompose" => Some(5),
+        "glassSolarLighting" | "specularSolarLighting" => Some(4),
+        "glassCompose" | "specularCompose" => Some(5),
         _ => None,
     }
 }
@@ -256,6 +266,7 @@ fn timestamp_intervals(values: &[u64], period_ns: f64) -> Option<[f64; 11]> {
     if values.len() != QUERIES as usize
         || !period_ns.is_finite()
         || period_ns <= 0.
+        || values.first() == values.last()
         || values.windows(2).any(|pair| pair[1] < pair[0])
     {
         return None;
@@ -292,6 +303,8 @@ mod tests {
         assert_eq!(timestamp_intervals(&[0, 1, 2], 1.), None);
         assert_eq!(timestamp_intervals(&values, f64::NAN), None);
         assert_eq!(timestamp_intervals(&values, 0.), None);
+        assert_eq!(timestamp_intervals(&[0; QUERIES as usize], 1.), None);
+        assert_eq!(timestamp_intervals(&[100; QUERIES as usize], 1.), None);
     }
     #[test]
     fn medians_keep_groups_separate() {
@@ -327,6 +340,10 @@ mod tests {
         .iter()
         .enumerate()
         {
+            assert_eq!(glass_stage_slot(id), Some(index));
+        }
+        for (id, index) in [("specularPrepare", 0), ("specularExpand", 1),
+            ("specularLighting", 2), ("specularSolarLighting", 4), ("specularCompose", 5)] {
             assert_eq!(glass_stage_slot(id), Some(index));
         }
         assert_eq!(glass_stage_slot("unknown"), None);

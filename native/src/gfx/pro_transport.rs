@@ -17,7 +17,7 @@ struct Stage {
 
 // Compact dry records have one invocation per leaf. Materializing aggregates
 // avoids an Adreno compiler failure without changing lighting or buffer layout.
-fn compact_leaf_source(id: &str, source: &str) -> Result<String, String> {
+fn compact_leaf_source(id: &str, source: &str, compact_base: bool) -> Result<String, String> {
     let rewritten = if id == "specularLighting" || id == "specularSolarLighting" {
         let function = if id == "specularLighting" { "specularLightLeaf" } else { "specularSolarLight" };
         let old = format!("let leaf = specularStageRecords[recordIndex].leaf;\n  specularStageRecords[recordIndex].leaf.color = {function}(leaf, false);");
@@ -37,7 +37,11 @@ fn compact_leaf_source(id: &str, source: &str) -> Result<String, String> {
   let reflColor = specularCompactReflectionColor(pixel);
   return mix(base.baseColor, reflColor, base.mixFactor * 0.9 * base.reflectionFade);
 }"#;
-        if !source.contains(REFLECTION_HELPER) || !source.contains(MIX_HELPER) {
+        const DRY_COMPACT_REFLECTION_HELPER: &str = r#"fn specularCompactReflectionColor(pixel: SpecularCompactPixel) -> vec3f {
+  return pixel.leaf.color;
+}"#;
+        let reflection_helper = if compact_base { DRY_COMPACT_REFLECTION_HELPER } else { REFLECTION_HELPER };
+        if !source.contains(reflection_helper) || !source.contains(MIX_HELPER) {
             return Err("Unexpected compact Compose lighting helpers".into());
         }
         let guard = "if (recordIndex >= arrayLength(&specularStageRecords)) { return; }";
@@ -47,7 +51,10 @@ fn compact_leaf_source(id: &str, source: &str) -> Result<String, String> {
         }
         let source = source.replace("specularStageRecords[recordIndex]", "record");
         let source = source.replace(guard, &format!("{guard}\n  let record = specularStageRecords[recordIndex];"));
-        source.replace("color = specularCompactMix(record);", "let base = record.base;\n    color = base.baseColor;\n    if (!(base.applyReflection < 0.5)) {\n      var reflColor = record.leaf.color;\n      reflColor = attenuatePrimaryWater(base.reflOrigin, record.leaf.hit, reflColor);\n      reflColor = attenuatePrimaryWater(base.camPos, base.primaryHit, reflColor);\n      color = mix(base.baseColor, reflColor, base.mixFactor * 0.9 * base.reflectionFade);\n    }")
+        let attenuation = if compact_base { "" } else {
+            "reflColor = attenuatePrimaryWater(base.reflOrigin, record.leaf.hit, reflColor);\n      reflColor = attenuatePrimaryWater(base.camPos, base.primaryHit, reflColor);"
+        };
+        source.replace("color = specularCompactMix(record);", &format!("let base = record.base;\n    color = base.baseColor;\n    if (!(base.applyReflection < 0.5)) {{\n      var reflColor = record.leaf.color;\n      {attenuation}\n      color = mix(base.baseColor, reflColor, base.mixFactor * 0.9 * base.reflectionFade);\n    }}"))
     } else { source.to_string() };
     Ok(rewritten)
 }
@@ -221,8 +228,19 @@ impl ProTransportPass {
             return Err("Invalid Direct scratch stride".into());
         }
         let compact_leaf_workaround = graph["compactLeafWorkaround"].as_bool().unwrap_or(false);
-        if compact_leaf_workaround && (profile != ShaderProfile::Lab || kind != TransportKind::Specular || stride != 384) {
-            return Err("Compact leaf workaround requires dry Lab Specular384 ABI".into());
+        let compact_base = graph["dryCompactBase"].as_bool().unwrap_or(false);
+        if compact_base && (profile != ShaderProfile::Lab || kind != TransportKind::Specular
+            || graph["id"] != "specular-dry-compact"
+            || graph["params"]["dryWaterSource"] != true
+            || graph["params"]["primaryWater"] != false
+            || graph["manifest"]["layouts"]["SpecularStageBase"]["stride"] != 64
+            || graph["manifest"]["layouts"]["SpecularCompactPixel"]["stride"] != 256
+            || stride != 256) {
+            return Err("Invalid sealed dry compact Specular ABI".into());
+        }
+        if compact_leaf_workaround && (profile != ShaderProfile::Lab || kind != TransportKind::Specular
+            || stride != if compact_base { 256 } else { 384 }) {
+            return Err("Compact leaf workaround requires admitted dry Lab Specular ABI".into());
         }
         let descriptors = graph["stages"]
             .as_array()
@@ -323,7 +341,7 @@ impl ProTransportPass {
         let mut stages = Vec::new();
         for (id, source, entry, readonly, depth) in descriptors {
             let source = if compact_leaf_workaround {
-                compact_leaf_source(&id, source)?
+                compact_leaf_source(&id, source, compact_base)?
             } else { source.to_string() };
             let start = std::time::Instant::now();
             progress.start(&id);
@@ -526,7 +544,9 @@ impl ProTransportPass {
         }
         let resources = &targets.plans[&key];
         let profile = profile.filter(|p| {
-            self.stages
+            (self.kind == TransportKind::Glass || self.kind == TransportKind::Specular)
+                && p.details_for_specular(self.kind == TransportKind::Specular)
+                && self.stages
                 .iter()
                 .all(|stage| super::frame_profile::glass_stage_slot(&stage.id).is_some())
                 && p.glass_admits(resources.plan.tiles.len(), self.execution_order.len())
@@ -540,7 +560,7 @@ impl ProTransportPass {
         for tile in &resources.plan.tiles {
             for &index in &self.execution_order {
                 let stage = &self.stages[index];
-                let timing = if self.kind == TransportKind::Glass {
+                let timing = if self.kind == TransportKind::Glass || self.kind == TransportKind::Specular {
                     profile.and_then(|p| p.glass_pair(&stage.id))
                 } else {
                     None
