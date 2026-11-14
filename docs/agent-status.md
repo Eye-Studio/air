@@ -13,6 +13,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+lineLightGeometry RHI propagation/admission now implemented defaulttrue,
+no browser/native activation.13focused CPUtests+4browser ticktests pass. Actual
+uniform boundary rechecks late frame mutation. Stochastic test old drawView
+signature updated; unrelated native regex stillfails unchangedRust, not green
+whole suite. docs/line-light-geometry-source-2026-11-14.md. CurrentChrome4196
+still point-paircompiling/schema3; no reload or parallelGPU job.
+
 lineLightGeometry sourcecap implemented ONLY ray-scene/manifest, defaultsource
 unchanged vsHEAD fourtopologies,3CPU sourcetests. Not RHI/app/nativeactivated.
 docs/line-light-geometry-source-2026-11-14.md. Next all-builder propagation and

@@ -75,12 +75,13 @@ test('actual browser beginFrame tick block advances only real frames, independen
 
 test('drawView upload overrides absent/default/stale ticks after compare packet replacement and restoration', () => {
   const source = read('rhi/webgpu.js');
-  const drawView = source.slice(source.indexOf('drawView(view) {'));
+  const start=source.indexOf('      drawView(view,');assert.ok(start>=0);
+  const drawView = source.slice(start);
   const upload = drawView.match(/writeWebGPUUniforms\(\{[\s\S]*?\}\);/)?.[0];
   assert.ok(upload);
   assert.match(upload, /\bstochasticSampleTick,/);
   const invoke = new Function('writeWebGPUUniforms', 'frame', 'stochasticSampleTick', 'view',
-    'device', 'viewCameraBasis', 'uniformData', 'uniformBuffers', 'viewSlot', 'sceneTextures', upload);
+    'device', 'viewCameraBasis', 'uniformData', 'uniformBuffers', 'viewSlot', 'sceneTextures', 'lineLightGeometry', upload);
   const host = { time: 12.5 };
   const packet = { ...host };
   const serial = 73;
@@ -88,7 +89,7 @@ test('drawView upload overrides absent/default/stale ticks after compare packet 
   const observed = [];
   const writer = options => observed.push(pack(options.frame, options.view, options.stochasticSampleTick)[123]);
   const uploadPacket = frame => invoke(writer, frame, serial, {}, {}, () => {}, new Float32Array(128), [{}], 0,
-    { terrainTileUniform: [0, 0, 0, 0] });
+    { terrainTileUniform: [0, 0, 0, 0] },true);
   uploadPacket(packet);
   Object.assign(packet, { ...host, stochasticSampleTick: 0 });
   uploadPacket(packet);

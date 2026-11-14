@@ -304,7 +304,7 @@ async function createWebGPURHI(canvas, {
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, dryWaterSource = false,
     staticSunShadows = false,
     cascadedSunShadows = false,
-    lineLighting = true, glassSkyStage = false, globalRelief = false,
+    lineLighting = true, lineLightGeometry = true, glassSkyStage = false, globalRelief = false,
     cooperativeAtmosphere = false, cloudTransport = true, lazyCloudTransport = false,
     characterMappedUploads = false, characterUploadAdmission = false,
     characterGpuRefit = false, onCharacterShadowFallback = null,
@@ -348,6 +348,7 @@ async function createWebGPURHI(canvas, {
     if (typeof orbitalGeometry !== 'boolean') throw new TypeError('orbitalGeometry must be boolean');
     if (typeof globalRelief !== 'boolean') throw new TypeError('globalRelief must be boolean');
     if (typeof lineLighting !== 'boolean') throw new TypeError('lineLighting must be boolean');
+    if (typeof lineLightGeometry !== 'boolean') throw new TypeError('lineLightGeometry must be boolean');
     if (typeof initialGlossy !== 'boolean' || typeof forceGlossy !== 'boolean') throw new TypeError('Glossy settings must be boolean');
     if (typeof initialSpecular !== 'boolean') throw new TypeError('Specular settings must be boolean');
     if (typeof initialIndirect !== 'boolean' || typeof forceIndirect !== 'boolean') throw new TypeError('Indirect settings must be boolean');
@@ -579,6 +580,7 @@ async function createWebGPURHI(canvas, {
       cooperativeAtmosphere,
       cloudTransport,
       lineLighting,
+      lineLightGeometry,
       sunLensTransmission: staticSunShadows,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
@@ -1338,6 +1340,8 @@ async function createWebGPURHI(canvas, {
       },
       beginFrame(nextFrame, nextScene) {
         if (disposed || encoder) throw new Error('RHI disposed or previous frame unfinished');
+        if(!lineLightGeometry&&nextFrame.lineLightDrawGeometry)
+          throw Error('Frame requires line-light geometry; recreate the renderer with that capability');
         if(localEmitterDemand&&!nextFrame.skipSceneRender&&!nextScene&&!Object.hasOwn(nextFrame,'lineLightCount'))
           throw Error('Local emitter demand requires scene or explicit line count at frame admission');
         if(localEmitterDemand)window.EngineLocalEmitterAbsence.validate({headlamp:true,lineLights:true},
@@ -1538,6 +1542,7 @@ async function createWebGPURHI(canvas, {
         });
         writeWebGPUUniforms({
           device,
+          lineLightGeometry,
           viewCameraBasis,
           uniformData,
           frame,

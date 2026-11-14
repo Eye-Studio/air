@@ -11,6 +11,10 @@ traceSceneResult emitter intersections; line irradiance/shadows unchanged.
 3CPU source tests/default HEAD equivalence; no RHI admission/GPU/FPS validation.
 Rocket exhaust still requires lineLIGHTING. Never enable geometry-free source
 without guards against geometry-enabled frame/view packets.
+Follow-up RHI guards now exist at beginFrame and actual per-view uniformwrite;
+all direct/transport/optical builders propagate defaulttrue.13CPU+4browser tick
+checks, no app/native activation/GPU qualification. Native tick regex remains
+pre-existing failure; do not report whole suite green.
 
 Canonical solar-history warmup: ../../docs/solar-history-pair-2026-11-13.md.
 Partialphase means FAILED moving resets; now compute/display canonical12terms

@@ -6,10 +6,13 @@ the uniquely authenticated line-emitter intersection loop in traceSceneResult.
 Irradiance, line-light shading, headlamp shadows and ordinary object queries are
 unchanged. Drift, duplicate anchors and malformed flags reject.
 
-This is a source capability ONLY. It is not connected to RHI/app/native option
-admission and is not active in ordinary rendering. Before activation every
-pipeline builder must propagate it and the host must reject geometry-enabled
-packets, including per-view overrides. Rocket currently needs line lighting for
+RHI now accepts and propagates this capability through all five direct source
+builder sites, the four transport families and optical parameters. It rejects
+geometry-enabled frames before beginFrame allocation; the actual uniform writer
+rechecks immediately before staging per-view data, including late compare packet
+replacement. Truthy values reject consistently with uniform word97 packing.
+App/native activation remains absent; defaulttrue preserves ordinary rendering.
+Rocket currently needs line lighting for
 exhaust; disabling lineLighting is not an equivalent implementation.
 
 Three focused CPU source tests pass, including assembled Direct/Glass function
@@ -19,3 +22,10 @@ default generated WGSL is identical. These are source checks, not Naga/GPU
 compilation, image parity, startup improvement or FPS evidence. No GPU job ran
 alongside the current ordinary Rocket compilation. Do not enable by default or
 claim this explains the observed119second Direct preparation.
+
+Follow-up13CPU source/option/admission/encoded-packet checks pass, plus four
+browser stochastic-tick tests. The browser tick test's old drawView signature
+was repaired without dropping its packet replacement/restoration assertions.
+The same file's separate native source regex already fails against unchanged
+Rust; it remains open and is not included in the four browser checks. This is
+not a green whole suite, GPU compilation or native capability-parity claim.

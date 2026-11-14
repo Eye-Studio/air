@@ -258,6 +258,8 @@
     const pipelineCache = options.pipelineCache ?? null;
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
+    const { lineLightGeometry = true } = options;
+    if(typeof lineLightGeometry!=='boolean')throw TypeError('lineLightGeometry must be boolean');
     const { dryWaterSource = false } = options;
     if(typeof dryWaterSource!=='boolean'||dryWaterSource&&options.primaryWater!==false)
       throw TypeError('Dry source requires primaryWater=false');
@@ -434,7 +436,7 @@
     const transportGraph = (id, bank = activeBank) => {
       const { transportGraphs } = bank;
       if (transportGraphs[id]) return transportGraphs[id];
-      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
+      let graph = transports[id].build(ray, { maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLightGeometry, lineLighting, glassSkyStage, globalRelief, cooperativeAtmosphere, cloudTransport: bank.cloudTransport, proPrimarySkyMiss, reliefDirectionalBounds,
         solarParentDirectionalBounds: solarParentDirectionalBounds && bank.cloudTransport === false,
         reliefSourceCapability: bank.reliefSourceCapability,
         globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -684,7 +686,7 @@
         if (fieldStage && !bank.aerialFieldGraph) {
           if (bank.cloudTransport || bank.reliefSourceCapability !== 'full') throw Error('Aerial field source requires full clear bank');
           const source = buildRayPassWGSL(ray, 'atmosphere', { maxSpheres, worldGeometry: true, orbitalGeometry,
-            primaryWater: false, lineLighting, globalRelief, cloudTransport: false,
+            primaryWater: false, lineLightGeometry, lineLighting, globalRelief, cloudTransport: false,
             primarySkyDeferred: false, pruneStageFunctions: false });
           const graph = window.EngineAerialField.build(source);
           const select = window.EngineWgslModuleSelector.selectStageModuleSource;
@@ -692,7 +694,7 @@
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
         let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
-          maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
+          maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLightGeometry, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
             && primaryWater === false && bank.cloudTransport === false,
@@ -1290,7 +1292,7 @@
         if (typeof create !== 'function') return Promise.reject(Error('Requested indirect continuation factory unavailable'));
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
-          primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          primaryWater, lineLightGeometry, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
           globalSupportStep: false, // Continuation-generator input, not a final module.
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -1424,7 +1426,7 @@
           return Promise.reject(Error('Sky indirect qualification excludes relief/cloud capabilities'));
         if (skyIndirectPreparation) return skyIndirectPreparation;
         const canonical=buildRayPassWGSL(ray,'indirect',{maxSpheres,worldGeometry,orbitalGeometry,
-          primaryWater,lineLighting,globalRelief:false,cloudTransport:false,pruneStageFunctions:false});
+          primaryWater,lineLightGeometry,lineLighting,globalRelief:false,cloudTransport:false,pruneStageFunctions:false});
         const selector=window.EngineWgslModuleSelector;
         skyIndirect=window.EngineSkyIndirect.create({device,canonical,qualification,
           capabilities:{worldGeometry:true,globalRelief:false,cloudTransport:false},
@@ -1464,7 +1466,7 @@
         }
         const bank = activeBank;
         const canonical = buildRayPassWGSL(ray, 'indirect', { maxSpheres, worldGeometry, orbitalGeometry,
-          primaryWater, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
+          primaryWater, lineLightGeometry, lineLighting, globalRelief, cloudTransport: false, proPrimarySkyMiss,
           globalSupportStep: false, // Continuation-generator input, not a final module.
           reliefSourceCapability: bank.reliefSourceCapability,
           pointSampleFusion: pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -1524,7 +1526,7 @@
         const { width, height, capacity, maxBytes, maxInFlightFrames, features, saveSource } = options;
         return window.EngineOpticalView.create({ root: window, device, sceneLayout: sceneBindGroupLayout,
           params: { maxSpheres, worldGeometry: false, primaryWater: false, cloudTransport: false,
-            primarySkyDeferred: false, lineLighting },
+            primarySkyDeferred: false, lineLightGeometry, lineLighting },
           width, height, capacity, maxBytes, maxInFlightFrames, features, saveSource,
           admitCompile: work => foregroundScope(() => compilerAdmission.enqueue(work, { isBackground: () => false })) });
       },

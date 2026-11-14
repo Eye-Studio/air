@@ -23,6 +23,10 @@
   }
 
   function writeWebGPUUniforms(options) {
+    if(options.lineLightGeometry!==undefined&&typeof options.lineLightGeometry!=='boolean')
+      throw TypeError('lineLightGeometry must be boolean');
+    if(options.lineLightGeometry===false&&options.frame.lineLightDrawGeometry)
+      throw Error('Uniform frame requires line-light geometry capability');
     const { device, viewCameraBasis, uniformData, frame, view, buffer, terrainTileUniform } = options;
     packCoverageSampleIndex(view.coverageSampleIndex);
     const stochasticSampleTick = packStochasticSampleTick(options.stochasticSampleTick ?? frame.stochasticSampleTick);
