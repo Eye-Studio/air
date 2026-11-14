@@ -45,3 +45,26 @@ test('same-session follow-up proves pending Direct completed while Glass continu
   assert.equal(pending[0].entryPoint, 'glassMain');
   assert.equal(pending[0].sourceChars, 85466);
 });
+
+test('completed capture retains all phases and accepts only the detailed ready bank', async () => {
+  const ready = JSON.parse(await readFile(new URL('../docs/evidence/rocket-ui-recheck-20261114/current-source-api-phases-ready.json', import.meta.url), 'utf8'));
+  const cache = ready.renderer.deviceSession.cache;
+  const records = cache.compilationPhases.records;
+  assert.equal(records.length, 109);
+  assert.equal(cache.compilationPhases.dropped, 0);
+  assert.equal(cache.pending, 0);
+  assert.equal(cache.rejectedBuilds, 0);
+  assert.equal(cache.peakActiveBuilds, 1);
+  assert.ok(records.every(r => r.status === 'fulfilled' && Number.isFinite(r.durationMs)));
+  assert.equal(ready.renderer.core.state, 'ready');
+  assert.equal(ready.renderer.reflections.base, 'ready');
+  assert.equal(ready.renderer.reliefSource.state, 'ready');
+  assert.equal(ready.framePerformance.context.viewReliefSchema, 4);
+  assert.equal(ready.framePerformance.gpuFrame.count, 120);
+  const pipelines = records.filter(r => r.op === 'createComputePipelineAsync');
+  const diagnostics = records.filter(r => r.op === 'getCompilationInfo');
+  assert.equal(pipelines.length, 37);
+  assert.equal(diagnostics.length, 36);
+  assert.ok(Math.abs(pipelines.reduce((s,r) => s+r.durationMs, 0)-1298093.4) < 0.001);
+  assert.ok(Math.abs(diagnostics.reduce((s,r) => s+r.durationMs, 0)-1064.6) < 0.001);
+});

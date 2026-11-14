@@ -77,3 +77,22 @@ family is pending. This explains the active-image waiting label, not a proven
 deadlock. Do not remove the family guard without checking first-image priority,
 publication completeness and shared compiler resource ordering. Current16.65ms
 frame is schema3 without completed reflections/detail, not final all-feature FPS.
+
+## Completed Same-Session Capture
+
+`current-source-api-phases-ready.json` at13:09:24.441Z is the same uninterrupted
+session: core/reflections/detail READY, schema4, no pending/rejected builds,
+peakActiveBuilds1,109phase records/dropped0. Console error query returned empty.
+37pipeline API intervals total1298093.4ms;36diagnostics intervals total1064.6ms.
+Last recorded operation finished at page performance1310068.9ms (not a scene
+click stopwatch). Longest pipeline receipt intervals: Glass82238chars175216.8ms,
+Specular82073chars166852.9ms, Direct84169chars164647.1ms. Character count alone
+does not establish why these compile slowly; common entry names do not identify
+individual stage roles without matching their actual assembled source.
+
+Ordinary render788x531/display1577x1063,scale2,mono/free,120samples: GPUmedian
+36.306944ms/P9539.098778ms. Atmosphere about11.8ms, Direct7.3ms in the UI.
+This is NOT a controlled improvement over the earlier231ms observation: Sun,
+time, viewport height and host activity differ. No scene navigation/reload was
+performed during these three captures; no parallel offscreen GPU job ran.
+The screenshot/image and steady all-state performance gates remain open.
