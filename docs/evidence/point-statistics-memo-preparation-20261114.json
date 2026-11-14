@@ -1,0 +1,56 @@
+{
+  "prepared": true,
+  "gpuExecuted": false,
+  "count": 1458,
+  "logicalVersion": 3,
+  "descriptor": 2695220,
+  "fieldBytes": 11833716,
+  "sourceBytes": {
+    "canonical": 20168,
+    "cached": 20776,
+    "instrumented": 20990,
+    "poisoned": 20796
+  },
+  "pins": {
+    "frame.bin": {
+      "bytes": 512,
+      "sha256": "fbf54d2c1cc4b332cead94ed951048a71d4765c5fb2a4e82d70d140f9ae0d23b"
+    },
+    "logical.bin": {
+      "bytes": 11833716,
+      "sha256": "2da1976d1e3ff24285cd45ec3d4b0131bc6313a6b8c840cd7670b592ddda8fc6"
+    },
+    "records.bin": {
+      "bytes": 46656,
+      "sha256": "b1ef22e68e83fa44a195e1db567a2cd1fb521c4cb8629745e3c3287403983833"
+    },
+    "executed-host.mjs": {
+      "bytes": 10416,
+      "sha256": "a4f5e9bd2166a59f58e582afb2c4c02103ea2352ff7d4d4943d76fd67935697a"
+    },
+    "probe-generator.mjs": {
+      "bytes": 2342,
+      "sha256": "7eeb39ec3f98c50eda8769c9a812950433a664b7f243143d45b64a3a48bfbc29"
+    },
+    "memo-transform.mjs": {
+      "bytes": 2593,
+      "sha256": "48d480bd72b8ea524faf7bfb21a1396f2e515bd8a73fed43ff12ae2c5c20e96f"
+    },
+    "canonical.wgsl": {
+      "bytes": 20168,
+      "sha256": "1a5114858932c33930702f4eb005a32821f5b6efc927bfe506609cc1443bfece"
+    },
+    "cached.wgsl": {
+      "bytes": 20776,
+      "sha256": "d24df0fff690dd1705bb2eb21f0197997ae45ac9d98fecfdd2b2c4bc19d3cf6e"
+    },
+    "instrumented.wgsl": {
+      "bytes": 20990,
+      "sha256": "0f09d66f9dafe546f01e3704a9cbc5f7f24da22a48e6d655e20ba616496bce2b"
+    },
+    "poisoned.wgsl": {
+      "bytes": 20796,
+      "sha256": "a952a1f33afb8cdd86ea359ac6a529fd23d13913afca296f65d412e7e0fddcbe"
+    }
+  }
+}

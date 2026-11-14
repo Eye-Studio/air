@@ -33,6 +33,8 @@ test('GPU reader rejects stale outputs, no hits, non-reset state and vacuous poi
     x=>{for(const b of [x.instrumented,x.repeated])b.writeFloatLE(5,80);},
     x=>{x.poisoned=Buffer.from(x.canonical);},
     x=>{for(const b of [x.instrumented,x.repeated])for(const at of [48,112])b.writeFloatLE(0,at);},
+    x=>{for(const b of [x.instrumented,x.repeated])for(const at of [16,80])b.writeFloatLE(99,at);},
+    x=>{for(const b of [x.instrumented,x.repeated])for(const at of [16,80])b.writeFloatLE(NaN,at);},
     x=>{for(const b of [x.canonical,x.cached,x.instrumented,x.repeated])b.writeFloatLE(NaN,0);},
   ]) {const f=fixture();mutate(f);assert.throws(()=>verifyMemoOutputs(f,2));}
 });

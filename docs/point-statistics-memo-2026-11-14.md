@@ -53,6 +53,15 @@ tests PASS including Naga; this executable has NOT run on GPU. Duplicated query
 hits would prove mechanism use, not natural atmosphere-ray hit incidence. Initial
 fixture may be v3 only; full v4 descriptor-switch/root/frame gates remain open.
 
+Actual CPU preparation now completed using the retained real point-statistics
+fixture:1458 queries after explicit pair duplication, v3 descriptor2695220,
+11833716B field. Four generated modules20168/20776/20990/20796B all pass Naga,
+including poisoned dx. Receipt: `evidence/point-statistics-memo-preparation-20261114.json`.
+It retains source/input hashes; no GPU pipeline/dispatch occurred. The CLI's
+explicit fourth argument `prepare` exits before importing Dawn or creating a
+GPU device. This is not v4 execution, hit-incidence or cost evidence. Reader now
+also rejects nonfinite/nonmonotone counters and >one lookup/query.
+
 Next gate before runtime admission: instrument identical real query streams
 outside timed runs to establish hits/misses; compare complete F32 field/bound/
 reach outputs, ray roots and full HDR/display frames with negative controls.

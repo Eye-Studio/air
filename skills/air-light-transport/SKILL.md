@@ -17,6 +17,9 @@ only. Two invocations/repeated dispatch/reset tests are planned, NOT GPU execute
 Owned host point-statistics-memo-gpu.mjs now ready,6CPU/Naga tests PASS; pending
 GPU permission. Explicit repeated queries do not establish natural hit incidence.
 Keep descriptor-switch/full-ray/full-frame/startup/cost gates separate.
+Actual prepare-only fixture1458queries/v3/11.8MiB and4generated Naga modules
+PASS; receipt in docs/evidence/point-statistics-memo-preparation-20261114.json.
+Fourth CLI argument prepare exits before Dawn import. No GPU result yet.
 
 OFF global-first Boolean query candidate:
 ../../docs/global-first-sun-candidate-2026-11-14.md. Actual canonical positive

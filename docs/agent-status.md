@@ -17,6 +17,10 @@ logical.bin/records.bin from retained point-local-statistics probe.6focused CPU/
 Naga tests PASS. No GPU launched, permission still pending. Planned duplicated
 queries are mechanism controls, not natural ray incidence; v4 descriptor switches
 and full root/frame/cost remain unqualified.90s owned child, <=64MiB field.
+CPU prepare-only actually ran at .air-agents/point-statistics-memo-prepare-20261114:
+1458queries/v3/11.8MiB field,4generated Naga modules PASS. Receipt tracked at
+docs/evidence/point-statistics-memo-preparation-20261114.json. No GPU execution;
+same QA tab revalidated ACTIVE/ready35ms. Await existing menu permission.
 
 Delegation incident: MCP is rooted at old dev/gl, not this worktree. New review
 atmosphere-next-boundary-20261114-d082d390 actually reached running on old

@@ -36,6 +36,14 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
     const at=record*32;
     assert.equal(canonical.readFloatLE(at+12),1,'Every query result must overwrite poison');
     assert.deepEqual(instrumented.subarray(at,at+16),canonical.subarray(at,at+16));
+    const row=record%count;
+    const hits=instrumented.readFloatLE(at+16),misses=instrumented.readFloatLE(at+20);
+    assert.ok(Number.isSafeInteger(hits)&&hits>=0&&Number.isSafeInteger(misses)&&misses>=0);
+    assert.ok(hits+misses<=row+1,'At most one memo lookup per local query');
+    if(row>0) {
+      assert.ok(hits>=instrumented.readFloatLE(at-16));
+      assert.ok(misses>=instrumented.readFloatLE(at-12));
+    }
     for(let lane=0;lane<3;lane++) {
       assert.ok(Number.isFinite(canonical.readFloatLE(at+lane*4)));
       assert.ok(Number.isFinite(poisoned.readFloatLE(at+lane*4)));
@@ -50,7 +58,7 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
   return {hits,misses,changed};
 }
 
-async function run(dawn,input,destination) {
+async function run(dawn,input,destination,{prepareOnly=false}={}) {
   const out=resolve(destination);await mkdir(out);const pins={};
   const save=async(name,value)=>{
     const bytes=typeof value==='string'?Buffer.from(value):ArrayBuffer.isView(value)
@@ -78,6 +86,12 @@ async function run(dawn,input,destination) {
   const sources={canonical:plain.canonical,cached:plain.cached,instrumented:diagnostic.cached,
     poisoned:plain.cached.replace('pointStatsMemoDx = dx;','pointStatsMemoDx = vec2f(-1000.0, 1000.0);')};
   assert.notEqual(sources.poisoned,sources.cached);
+  if(prepareOnly) {
+    for(const [kind,code]of Object.entries(sources))await save(kind+'.wgsl',code);
+    const report={prepared:true,gpuExecuted:false,count,logicalVersion:field[0],descriptor,
+      fieldBytes:field.byteLength,sourceBytes:Object.fromEntries(Object.entries(sources).map(([key,code])=>[key,Buffer.byteLength(code)])),pins};
+    await save('prepare-report.json',report);console.log(JSON.stringify({...report,pins:undefined}));return;
+  }
   const api=await import(pathToFileURL(resolve(dawn)).href);Object.assign(globalThis,api.globals);
   const outputs={},errors=[],compiles=[];
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -128,7 +142,9 @@ const script=fileURLToPath(import.meta.url);
 if(process.argv[1]&&resolve(process.argv[1])===script) {
   const [dawn,input,destination,child]=process.argv.slice(2);
   assert.ok(dawn&&input&&destination);
-  if(child==='child')await run(dawn,input,destination);
+  assert.ok(child===undefined||child==='child'||child==='prepare');
+  if(child==='prepare')await run(dawn,input,destination,{prepareOnly:true});
+  else if(child==='child')await run(dawn,input,destination);
   else {
     const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
     const owner=await runOwnedProcess(process.execPath,[script,resolve(dawn),resolve(input),join(out,'probe'),'child'],{
