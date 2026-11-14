@@ -417,5 +417,186 @@ ${eligibility}  let leaf = specularStageRecords[recordIndex].leaf;
       execution: 'Water-free Specular: same five tiled stages, one opaque leaf, unchanged local/solar shade and both primary attenuation sites.',
     } };
   }
-  window.EngineSpecularTransportBuilder = Object.freeze({ functionRange, layout, declaration, generateSpecularContinuations, createTiledSpecularTransport, compactOpaqueSpecularTransport });
+
+  /** Isolated typed bank layout. No platform-specific math or host assumptions. */
+  function createSplitColorSpecularTransport(graph, params) {
+    const names = ['prepare', 'expand', 'lighting', 'solar-lighting', 'compose'].map(s => `specular-${s}.wgsl`);
+    const m = graph?.manifest;
+    if (params?.specularStorage !== 'split-color-v1' || params.worldGeometry !== false
+      || params.primaryWater !== false || params.dryWaterSource !== true || params.maxSpheres !== 32
+      || !m || m.bytesPerPixel !== 384 || m.recordType !== 'SpecularCompactPixel'
+      || m.primaryWater !== false || m.shadowQueries || m.apertureSampleABI || m.layoutKind
+      || m.entryPoint !== 'specularMain' || m.stageOrder?.join() !== 'prepare,expand,lighting,solarLighting,compose'
+      || Object.keys(graph.files || {}).join() !== names.join()) throw Error('Expected canonical dry Lab compact Specular source');
+    const allowed = new Set(['maxSpheres', 'worldGeometry', 'primaryWater', 'dryWaterSource', 'lineLighting', 'globalSupportStep', 'specularStorage']);
+    if (Object.keys(params).some(key => !allowed.has(key))
+      || (params.lineLighting !== undefined && typeof params.lineLighting !== 'boolean')
+      || (params.globalSupportStep !== undefined && params.globalSupportStep !== false)) throw Error('Unsupported split-color source capability');
+    // Authenticate consumers against the SAME shared canonical factory before
+    // pruning, so hidden/unused aliases cannot be silently discarded.
+    const canonicalParams = {...params}; delete canonicalParams.specularStorage;
+    const sharedManifest = window.EngineRayPassManifest;
+    const referenceRay = sharedManifest.createRuntimeRaySourceProvider(window.EngineShaderChunks.webgpuRay);
+    const reference = compactOpaqueSpecularTransport(window.EngineLightingStageBuilder.splitLightingStage(
+      createTiledSpecularTransport(generateSpecularContinuations(
+        sharedManifest.buildRayPassWGSL(referenceRay, 'specular', canonicalParams), {primaryWater:false})), 'specular'));
+    if (Object.keys(m).sort().join() !== Object.keys(reference.manifest).sort().join()
+      || Object.keys(m).some(key => !['layouts','tileABI'].includes(key)
+        && JSON.stringify(m[key]) !== JSON.stringify(reference.manifest[key]))) throw Error('Split-color canonical manifest contract drift');
+    if (JSON.stringify(m.layouts) !== JSON.stringify(reference.manifest.layouts)) throw Error('Split-color canonical typed layout drift');
+    for (const file of names) {
+      const actual = graph.files[file], expected = reference.files[file];
+      for (const match of actual.matchAll(/\bfn\s+(\w+)\s*\(/g)) {
+        const name = match[1], body = functionRange(actual, name).text;
+        if (/\.\s*(?:color|base|camPos|primaryHit|rd)\b|Specular(?:StageBase|Continuation|Compact)/.test(body)) {
+          let policy;
+          try { policy = functionRange(expected, name).text; } catch { throw Error(`Unknown split-color typed consumer ${name}`); }
+          if (body !== policy) throw Error(`Split-color canonical helper policy drift: ${name}`);
+        }
+      }
+    }
+    const capacity = 16384;
+    const tile = m.tileABI;
+    if (tile?.group !== 2 || tile.binding !== 1 || tile.bytes !== 16 || tile.dynamicOffset !== true
+      || tile.fields?.join() !== 'localOriginX,localOriginY,width,height'
+      || !Array.isArray(tile.defaultExtent) || tile.defaultExtent.length !== 2
+      || tile.defaultExtent.some(n => !Number.isSafeInteger(n) || n <= 0 || n > capacity)
+      || tile.defaultExtent[0] * tile.defaultExtent[1] > capacity) throw Error('Invalid split-color tile capacity');
+    if (JSON.stringify(tile) !== JSON.stringify({...reference.manifest.tileABI,defaultExtent:tile.defaultExtent})) throw Error('Split-color tile ABI drift');
+    if (m.workgroupSize?.join() !== '8,8,1') throw Error('Unsupported split-color workgroup');
+    const old = m.layouts;
+    const fields = type => old[type]?.members.map(({name, type}) => ({name, type}));
+    const baseFields = fields('SpecularStageBase');
+    const leafFields = fields('SpecularContinuationLeaf');
+    const baseContract = 'applyReflection:f32,reflectionFade:f32,mixFactor:f32,useShaded:f32,camPos:vec3f,rd:vec3f,reflOrigin:vec3f,reflDir:vec3f,primaryHit:Hit,baseColor:vec3f';
+    const leafContract = 'ro:vec3f,rd:vec3f,hit:Hit,useShaded:f32,useApprox:f32,inWater:f32,waterPath:f32,status:f32,color:vec3f,weight:f32';
+    const signature = list => list?.map(f => `${f.name}:${f.type}`).join();
+    if (signature(baseFields) !== baseContract || signature(leafFields) !== leafContract
+      || old.Hit?.stride !== 96 || old.SpecularStageBase?.stride !== 192 || old.SpecularContinuationLeaf?.stride !== 176) throw Error('Unexpected split-color input ABI');
+    const types = { f32: {size:4,alignment:4}, vec2f:{size:8,alignment:8}, vec3f:{size:12,alignment:16}, vec4f:{size:16,alignment:16}, Hit: old.Hit };
+    if (JSON.stringify(layout(baseFields, types)) !== JSON.stringify(old.SpecularStageBase)
+      || JSON.stringify(layout(leafFields, types)) !== JSON.stringify(old.SpecularContinuationLeaf)) throw Error('Invalid split-color input offsets');
+    const retainedBase = baseFields.filter(f => !['camPos','rd','primaryHit'].includes(f.name));
+    const inputFields = leafFields.filter(f => f.name !== 'color');
+    const baseLayout = layout(retainedBase, types);
+    types.SpecularStageBase = baseLayout;
+    const headerFields = [...['isSpecular','usePassThrough','atmosphereDist','pad'].map(name=>({name,type:'f32'})), {name:'base',type:'SpecularStageBase'}];
+    const headerLayout = layout(headerFields, types);
+    const inputLayout = layout(inputFields, types);
+    types[`array<SpecularHeader, ${capacity}>`] = {size:headerLayout.stride*capacity,alignment:headerLayout.alignment};
+    types[`array<SpecularLeafInput, ${capacity}>`] = {size:inputLayout.stride*capacity,alignment:inputLayout.alignment};
+    types[`array<vec4f, ${capacity}>`] = {size:16*capacity,alignment:16};
+    const scratchFields = [{name:'headers',type:`array<SpecularHeader, ${capacity}>`},
+      {name:'inputs',type:`array<SpecularLeafInput, ${capacity}>`}, {name:'colors',type:`array<vec4f, ${capacity}>`}];
+    const scratchLayout = layout(scratchFields, types);
+    if (baseLayout.stride !== 64 || headerLayout.stride !== 80 || inputLayout.stride !== 160
+      || inputLayout.members.find(f=>f.name==='weight')?.offset !== 148
+      || scratchLayout.size !== 4194304 || scratchLayout.stride !== 4194304) throw Error('Invalid split-color bank layout');
+    const once = (source, before, after) => { splitOnce(source,before); return source.replace(before,after); };
+    const decl = (source,name) => {
+      const matches = [...source.matchAll(new RegExp(`struct ${name}\\s*\\{[^}]*\\}`, 'g'))];
+      if (matches.length !== 1) throw Error(`Unexpected split-color declaration ${name} count=${matches.length} present=${source.includes('struct '+name)}`);
+      return matches[0][0];
+    };
+    const normalize = text => text.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,'');
+    const originalReflection = `fn specularCompactReflectionColor(pixel: SpecularCompactPixel) -> vec3f {
+  let base = pixel.base;
+  var color = pixel.leaf.color;
+  color = attenuatePrimaryWater(base.reflOrigin, pixel.leaf.hit, color);
+  return attenuatePrimaryWater(base.camPos, base.primaryHit, color);
+}`;
+    const attenuationIdentity = `fn attenuatePrimaryWater(ro: vec3f, hit: Hit, color: vec3f) -> vec3f {
+  if (hit.t > 0.0 && hit.isWater < 0.5 && waterContains(ro)) {
+    return color * waterAttenuation(hit.t);
+  }
+  return color;
+}`;
+    const composeSource = graph.files[names[4]];
+    if (!composeSource.includes('fn waterContains(p: vec3f) -> bool { return false; }')
+      || functionRange(composeSource,'attenuatePrimaryWater').text !== attenuationIdentity
+      || functionRange(composeSource,'specularCompactReflectionColor').text !== originalReflection) throw Error('Split-color dry attenuation identity drift');
+    const originalMix = functionRange(composeSource,'specularCompactMix').text;
+    const splitMix = once(once(once(originalMix,
+      'fn specularCompactMix(pixel: SpecularCompactPixel)', 'fn specularSplitMix(header: SpecularHeader, color: vec3f)'),
+      'let base = pixel.base;', 'let base = header.base;'),
+      'let reflColor = specularCompactReflectionColor(pixel);', 'let reflColor = color;');
+    const output = {};
+    for (let i=0;i<names.length;i++) {
+      let source = graph.files[names[i]];
+      for (const [name, type] of Object.entries(old)) {
+        const expectedDeclaration = declaration(name, type.members.map(({name,type})=>({name,type})));
+        if (normalize(decl(source,name)) !== normalize(expectedDeclaration)) throw Error(`Split-color typed declaration drift: ${name}`);
+      }
+      const baseDecl = decl(source,'SpecularStageBase');
+      if (normalize(baseDecl) !== normalize(declaration('SpecularStageBase',baseFields))) throw Error('Split-color base declaration drift');
+      source = once(source,baseDecl,declaration('SpecularStageBase',retainedBase).trimEnd());
+      const main = functionRange(source,'specularMain').text;
+      let next = once(main, 'if (recordIndex >= arrayLength(&specularStageRecords)) { return; }',
+        `if (recordIndex >= ${capacity}u) { return; }`);
+      const eligibility = '  if (specularStageRecords[recordIndex].isSpecular < 0.5 || specularStageRecords[recordIndex].base.applyReflection < 0.5) { return; }';
+      if (i===0) {
+        const prepare = functionRange(source,'specularStagePrepare').text;
+        let adapted = prepare;
+        for (const [field,value] of [['camPos','camPos'],['rd','rd'],['primaryHit','hit']]) adapted=once(adapted,`  record.${field} = ${value};\n`,'');
+        if (/\.(?:camPos|primaryHit|rd)\b/.test(adapted)) throw Error('Unexpected split-color Prepare field consumer');
+        source=once(source,prepare,adapted);
+        next=once(next,'var continuation: SpecularCompactPixel;','var continuation: SpecularHeader;');
+        next=next.replaceAll('specularStageRecords[recordIndex]','scratch.headers[recordIndex]');
+      } else if (i===1) {
+        splitOnce(next,eligibility);
+        next=once(next,'var leaf: SpecularContinuationLeaf;','var leaf: SpecularLeafInput;');
+        next=once(next,'  specularStageRecords[recordIndex].leaf = leaf;',
+          '  scratch.inputs[recordIndex] = leaf;\n  scratch.colors[recordIndex] = vec4f(vec3f(0.0), 0.0);');
+        next=next.replaceAll('specularStageRecords[recordIndex]','scratch.headers[recordIndex]');
+      } else if (i===2 || i===3) {
+        splitOnce(next,eligibility);
+        const helper = i===2?'specularLightLeaf':'specularSolarLight';
+        const original = functionRange(source,helper).text;
+        let adapted=once(original,'leaf: SpecularContinuationLeaf','leaf: SpecularLeafInput');
+        if(i===3) { adapted=once(adapted,'waterMode: bool)','waterMode: bool, prior: vec3f)'); adapted=once(adapted,'leaf.color','prior'); }
+        else if (/leaf\.color\b/.test(adapted)) throw Error('Unexpected Local color dependency');
+        source=once(source,original,adapted);
+        next=once(next,'  let leaf = specularStageRecords[recordIndex].leaf;',
+          '  let leaf = scratch.inputs[recordIndex];'+(i===3?'\n  let prior = scratch.colors[recordIndex].xyz;':''));
+        next=once(next,`  specularStageRecords[recordIndex].leaf.color = ${helper}(leaf, false);`,
+          `  scratch.colors[recordIndex] = vec4f(${helper}(leaf, false${i===3?', prior':''}), 0.0);`);
+        next=next.replaceAll('specularStageRecords[recordIndex]','scratch.headers[recordIndex]');
+      } else {
+        source=once(source,originalReflection,'');
+        source=once(source,originalMix,splitMix);
+        next=once(next,'color = specularCompactMix(specularStageRecords[recordIndex]);',
+          `let header = scratch.headers[recordIndex];
+    color = header.base.baseColor;
+    if (!(header.base.applyReflection < 0.5)) {
+      color = specularSplitMix(header, scratch.colors[recordIndex].xyz);
+    }`);
+        next=next.replaceAll('specularStageRecords[recordIndex]','scratch.headers[recordIndex]');
+      }
+      source=once(source,main,next);
+      const oldBinding=`@group(2) @binding(0) var<storage, ${i===4?'read':'read_write'}> specularStageRecords: array<SpecularCompactPixel>;`;
+      const records=declaration('SpecularHeader',headerFields)+declaration('SpecularLeafInput',inputFields)+declaration('SpecularSplitScratch',scratchFields);
+      source=once(source,oldBinding,records+`@group(2) @binding(0) var<storage, ${i===4?'read':'read_write'}> scratch: SpecularSplitScratch;`);
+      source=window.EngineWgslModuleSelector.selectStageModuleSource(source,'specularMain');
+      for (const name of ['SpecularContinuationParent','SpecularContinuationPixel','SpecularCompactPixel','SpecularContinuationLeaf']) {
+        source=once(source,decl(source,name),'');
+      }
+      for (const name of ['SpecularContinuationParent','SpecularContinuationPixel','SpecularCompactPixel','SpecularContinuationLeaf']) {
+        if (new RegExp(`\\b${name}\\b`).test(source)) throw Error(`Unexpected surviving split-color ${name} consumer`);
+      }
+      if (/specularStageRecords|arrayLength\(&scratch|\.(?:camPos|primaryHit)\b/.test(source)) throw Error('Unexpected split-color storage consumer');
+      output[names[i]]=source;
+    }
+    const banks=scratchLayout.members.map((member,i)=>({name:member.name,elementType:['SpecularHeader','SpecularLeafInput','vec4f'][i],
+      offset:member.offset,stride:[80,160,16][i],count:capacity,bytes:member.size}));
+    const manifest={...m,layoutKind:'split-color-v1',specularStorage:'split-color-v1',capacity,fixedBindingBytes:scratchLayout.size,banks,
+      layouts:{Hit:old.Hit,SpecularStageBase:baseLayout,SpecularHeader:headerLayout,SpecularLeafInput:inputLayout,SpecularSplitScratch:scratchLayout},
+      stageOwnership:{prepare:{reads:[],writes:['headers']},expand:{reads:['headers'],writes:['inputs','colors']},
+        lighting:{reads:['headers','inputs'],writes:['colors']},solarLighting:{reads:['headers','inputs','colors'],writes:['colors']},
+        compose:{reads:['headers','colors'],writes:[]}},
+      memoryExamples:m.memoryExamples.map(({width,height})=>({width,height,bytes:scratchLayout.size,MiB:scratchLayout.size/1048576})),
+      execution:'Fixed-capacity split-color-v1: five dense tiled stages; immutable header/input banks and mutable color bank; sealed dry Lab owner required.'};
+    delete manifest.bytesPerPixel; delete manifest.recordType;
+    return {...graph,files:output,manifest};
+  }
+  window.EngineSpecularTransportBuilder = Object.freeze({ functionRange, layout, declaration, generateSpecularContinuations, createTiledSpecularTransport, compactOpaqueSpecularTransport, createSplitColorSpecularTransport });
 })();

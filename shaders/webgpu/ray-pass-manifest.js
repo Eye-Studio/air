@@ -355,6 +355,7 @@
   const DRY_SPECULAR_TRANSPORT_STAGES = Object.freeze(SPECULAR_TRANSPORT_STAGES.map(stage =>
     stage.workgroupsZ === 4 ? Object.freeze({ ...stage, workgroupsZ: 1 }) : stage));
   function getSpecularTransportStages(params) {
+    validateSpecularStorage(params);
     const primaryWater = params?.primaryWater;
     if (primaryWater !== undefined && typeof primaryWater !== 'boolean')
       throw new TypeError('Specular primaryWater must be boolean');
@@ -410,6 +411,7 @@
 
   function buildRayPassWGSL(ray, passId, params) {
     validateReliefSourceCapability(params);
+    if (params?.specularStorage !== undefined) validateSpecularStorage(params);
     if(params?.dryWaterSource!==undefined&&typeof params.dryWaterSource!=='boolean')throw TypeError('dryWaterSource must be boolean');
     if(params?.dryWaterSource===true&&params?.primaryWater!==false)throw Error('Dry water source requires primaryWater=false');
     if(params?.lineLightGeometry!==undefined&&typeof params.lineLightGeometry!=='boolean')
@@ -586,7 +588,22 @@
     return finalizeStageGraph(selectedGraph, params);
   }
 
+  function validateSpecularStorage(params) {
+    if (params?.specularStorage === undefined) return false;
+    if (params.specularStorage !== 'split-color-v1') throw TypeError('Unknown specularStorage');
+    const allowed = new Set(['maxSpheres', 'worldGeometry', 'primaryWater', 'dryWaterSource',
+      'lineLighting', 'globalSupportStep', 'specularStorage']);
+    if (Object.keys(params).some(key => !allowed.has(key)) || params.maxSpheres !== 32
+      || params.worldGeometry !== false || params.primaryWater !== false || params.dryWaterSource !== true
+      || (params.lineLighting !== undefined && typeof params.lineLighting !== 'boolean')
+      || (params.globalSupportStep !== undefined && params.globalSupportStep !== false)) {
+      throw Error('split-color-v1 requires explicit dry Lab capabilities; unsupported transform');
+    }
+    return true;
+  }
+
   function buildSpecularTransportWGSL(ray, params) {
+    const splitColor = validateSpecularStorage(params);
     const builder = window.EngineSpecularTransportBuilder;
     if (!builder?.generateSpecularContinuations || !builder?.createTiledSpecularTransport) {
       throw new Error('Shared specular transport builder missing');
@@ -595,6 +612,7 @@
       buildRayPassWGSL(ray, 'specular', params), { primaryWater: params?.primaryWater }));
     const split = window.EngineLightingStageBuilder.splitLightingStage(graph, 'specular');
     let selected = params?.primaryWater === false ? builder.compactOpaqueSpecularTransport(split) : split;
+    if (splitColor) selected = builder.createSplitColorSpecularTransport(selected, params);
     if (params?.reliefDirectionalBounds === true) {
       if (params.worldGeometry !== true || params.globalRelief !== true) {
         throw new TypeError('Directional relief bounds require world relief geometry');

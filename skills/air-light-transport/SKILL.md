@@ -1313,3 +1313,11 @@ DESIGN ONLY immutable leaf / mutable color bank:
 Header80/LeafInput160/Color16 banks, fixedN16384=4MiB; CPUlayoutverified only.
 Not implemented/compiled/GPU-qualified; no speedclaim. Requires explicitbanked
 manifest/allocation/cache identity (not fakeAoSstride256); tinyviews grow to4MiB.
+
+
+SOURCE ONLY split-color-v1 milestone:
+../../docs/specular-split-color-source-2026-11-14.md. Sharedfactory explicit
+specularStorage flag createsHeader80/Input160/Color16 fixed4MiB samebinding;
+noAoSbytesPerPixel.7positive-controlledCPUtests/10completeNagamodules PASS,
+canonical13/13 inclNaga. No nativehost/exporter/browseractivation/phoneGPU/FPS
+acceptance. LiveimmutableDryownerproof and fixedallocation are FUTURE gates.

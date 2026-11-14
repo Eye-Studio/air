@@ -752,3 +752,11 @@ zero-active-zero/full259x131 final+intermediate parity passed. ActualAdreno
 Spec195.269->192.180ms, CPUencode4.295->12.410ms, presentation358.597ms unchanged.
 OuterGPUtime includescounter/barriers. Runtime removed; CPUaudit/evidence retained.
 No speedup/default/commonbuilder claim; do not repeat similar dispatch sweeps.
+
+
+SOURCE ONLY split-color-v1 milestone:
+../../docs/specular-split-color-source-2026-11-14.md. Sharedfactory explicit
+specularStorage flag createsHeader80/Input160/Color16 fixed4MiB samebinding;
+noAoSbytesPerPixel.7positive-controlledCPUtests/10completeNagamodules PASS,
+canonical13/13 inclNaga. No nativehost/exporter/browseractivation/phoneGPU/FPS
+acceptance. LiveimmutableDryownerproof and fixedallocation are FUTURE gates.
