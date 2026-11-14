@@ -11,7 +11,7 @@ builder sites, the four transport families and optical parameters. It rejects
 geometry-enabled frames before beginFrame allocation; the actual uniform writer
 rechecks immediately before staging per-view data, including late compare packet
 replacement. Truthy values reject consistently with uniform word97 packing.
-App/native activation remains absent; defaulttrue preserves ordinary rendering.
+Ordinary app/native activation remains absent; defaulttrue preserves rendering.
 Rocket currently needs line lighting for
 exhaust; disabling lineLighting is not an equivalent implementation.
 
@@ -29,3 +29,9 @@ was repaired without dropping its packet replacement/restoration assertions.
 The same file's separate native source regex already fails against unchanged
 Rust; it remains open and is not included in the four browser checks. This is
 not a green whole suite, GPU compilation or native capability-parity claim.
+
+Explicit local browser QA activation now exists only for Rocket with unique
+`framePerf=1&omitLineLightGeometry=1` on loopback. Public hosts, other scenes,
+missing or duplicate flags preserve geometry capability. One policy test and
+the two existing local-emitter host tests pass. This is not a user-facing
+setting, default activation, actual candidate GPU execution or performance result.

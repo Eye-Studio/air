@@ -13,6 +13,17 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+CURRENT Rocket source4196 finally POINTPAIR READY/schema4. Actual final export
+current-source-ready.json:120samples/GPU60.555ms/CPU.9ms/atmo26.280ms. NOT improved
+ordinaryFPS; no controlledAB. glassLighting170.82s/specularLighting165.95s.
+Allprep rowsready; settingsclose requested afterexport. SameChromeLIVE no
+parallelGPU. Async userquestion asks permission for SAMEtab explicit omitLine
+QA variant; do not navigate until reply. Oldcompiling observations historical.
+
+Browser geometry omission policy added explicit loopback Rocket only unique
+framePerf=1&omitLineLightGeometry=1. No default/public activation or actualGPU
+execution yet; tests reject duplicateflags and publichosts. See geometrydoc.
+
 lineLightGeometry RHI propagation/admission now implemented defaulttrue,
 no browser/native activation.13focused CPUtests+4browser ticktests pass. Actual
 uniform boundary rechecks late frame mutation. Stochastic test old drawView

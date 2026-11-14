@@ -33,3 +33,15 @@ test('current-source startup capture records sequential progress, not final FPS 
   assert.equal(preparation.find(p=>p.id==='glassLighting').state,'preparing');
   assert.equal(result.performanceAccepted,false);
 });
+
+test('ready current-source detailed bank retains the unresolved GPU and startup costs',async()=>{
+  const raw=JSON.parse(await readFile(new URL('../docs/evidence/rocket-ui-recheck-20261114/current-source-ready.json',import.meta.url),'utf8'));
+  const result=summarizeOrdinaryRocketProfile(raw);
+  assert.equal(result.classification,'final-cohort');assert.equal(result.context.viewReliefSchema,4);
+  assert.equal(result.wholeGPU.count,120);assert.equal(result.wholeGPU.median,60.555264);
+  assert.equal(result.passes['pro-atmosphere'].median,26.279936);
+  assert.equal(result.performanceAccepted,false);
+  const rows=raw.renderer.reliefSource.preparation;assert.ok(rows.every(r=>r.state==='ready'));
+  assert.ok(rows.find(r=>r.id==='glassLighting').preparationMs>170000);
+  assert.ok(rows.find(r=>r.id==='specularLighting').preparationMs>165000);
+});

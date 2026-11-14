@@ -1,0 +1,688 @@
+{
+  "format": "air-scene-diagnostics",
+  "version": 1,
+  "timestamp": "2026-11-14T00:18:27.516Z",
+  "notes": [
+    "encodedView is CPU staging data, NOT GPU readback or proof of GPU completion.",
+    "uiControls may differ from encodedView; profiling may be off. Existing framePerformance only; no profiling session is started."
+  ],
+  "scene": "rocket",
+  "rendererPending": false,
+  "visibility": "visible",
+  "focused": true,
+  "encodedView": {
+    "format": "cpu-f32-u32/v1",
+    "scope": "last view CPU staging, not GPU completion",
+    "wordCount": 124,
+    "words": [
+      1145372672,
+      1141620736,
+      0,
+      1150425706,
+      0,
+      0,
+      0,
+      1116471296,
+      3265384168,
+      3260125536,
+      1031127695,
+      1155940668,
+      1065353216,
+      1065353216,
+      1077936128,
+      1065353216,
+      1065353216,
+      0,
+      1065353216,
+      0,
+      0,
+      1091809595,
+      1065353216,
+      1056964608,
+      1124859904,
+      0,
+      1045220557,
+      1106771968,
+      1065353216,
+      1064682127,
+      1062668861,
+      1095761920,
+      3268454229,
+      3270410116,
+      3248354027,
+      0,
+      1065353216,
+      1064682127,
+      1063339950,
+      1033917022,
+      1059837720,
+      1055940244,
+      3205683086,
+      1108344832,
+      1065353216,
+      999851770,
+      1065353216,
+      1065353216,
+      1065353216,
+      1052938076,
+      1058977874,
+      1065353216,
+      1065353216,
+      3263789237,
+      1065353216,
+      1065353216,
+      3269197824,
+      3390567419,
+      3400727375,
+      1137390029,
+      1121714176,
+      3396134629,
+      1253243727,
+      0,
+      0,
+      1155596288,
+      1178304512,
+      1065353216,
+      1102582640,
+      3158999040,
+      1008566272,
+      1102571120,
+      3206169302,
+      3209350627,
+      1036358659,
+      0,
+      1061768242,
+      3205600995,
+      1047998748,
+      1065353216,
+      3188434153,
+      1046651415,
+      1064776395,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1254255984,
+      0,
+      1028443341,
+      3206169302,
+      3209350627,
+      1036358659,
+      1064532081,
+      0,
+      0,
+      0,
+      1207959552,
+      933057957,
+      1065353216,
+      3375129865,
+      1243083771,
+      1117705916,
+      1103101952,
+      1077936128,
+      0,
+      0,
+      0,
+      0,
+      1116471296,
+      3206169302,
+      3209350627,
+      1036358659,
+      1065353216,
+      1061768242,
+      3205600995,
+      1047998748,
+      3212836864,
+      3188434153,
+      1046651415,
+      1064776395,
+      1195126016
+    ]
+  },
+  "renderer": {
+    "core": {
+      "state": "ready",
+      "error": null
+    },
+    "reflections": {
+      "localEmitters": null,
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "reliefSource": {
+      "current": "point-pair-v3-v4",
+      "requested": "point-pair-v3-v4",
+      "state": "ready",
+      "waitingFor": null,
+      "preparation": [
+        {
+          "id": "trace",
+          "label": "Trace · pipeline",
+          "state": "ready",
+          "queuedAt": 100782.60000002384,
+          "startedAt": 353815.8000000119,
+          "finishedAt": 359825.8000000119,
+          "queueMs": 253033.19999998808,
+          "preparationMs": 6010,
+          "durationMs": 259043.19999998808
+        },
+        {
+          "id": "directPrepare",
+          "label": "directPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 359923.5,
+          "startedAt": 359923.5,
+          "finishedAt": 378831.3000000119,
+          "queueMs": 0,
+          "preparationMs": 18907.80000001192,
+          "durationMs": 18907.80000001192
+        },
+        {
+          "id": "directLighting",
+          "label": "directLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 378831.3000000119,
+          "startedAt": 378831.40000003576,
+          "finishedAt": 498193.2000000477,
+          "queueMs": 0.10000002384185791,
+          "preparationMs": 119361.80000001192,
+          "durationMs": 119361.90000003576
+        },
+        {
+          "id": "directSolarVisibility",
+          "label": "directSolarVisibility · pipeline",
+          "state": "ready",
+          "queuedAt": 498193.3000000119,
+          "startedAt": 498193.40000003576,
+          "finishedAt": 508409.60000002384,
+          "queueMs": 0.10000002384185791,
+          "preparationMs": 10216.199999988079,
+          "durationMs": 10216.300000011921
+        },
+        {
+          "id": "directSolarLighting",
+          "label": "directSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 508409.60000002384,
+          "startedAt": 508409.60000002384,
+          "finishedAt": 512526,
+          "queueMs": 0,
+          "preparationMs": 4116.399999976158,
+          "durationMs": 4116.399999976158
+        },
+        {
+          "id": "directCompose",
+          "label": "directCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 512526.2000000477,
+          "startedAt": 512526.2000000477,
+          "finishedAt": 512526.40000003576,
+          "queueMs": 0,
+          "preparationMs": 0.19999998807907104,
+          "durationMs": 0.19999998807907104
+        },
+        {
+          "id": "resolve",
+          "label": "Resolve · pipeline",
+          "state": "ready",
+          "queuedAt": 512526.5,
+          "startedAt": 512526.5,
+          "finishedAt": 512529.3000000119,
+          "queueMs": 0,
+          "preparationMs": 2.800000011920929,
+          "durationMs": 2.800000011920929
+        },
+        {
+          "id": "output",
+          "label": "Output · pipeline",
+          "state": "ready",
+          "queuedAt": 512529.40000003576,
+          "startedAt": 512529.40000003576,
+          "finishedAt": 512532.7000000477,
+          "queueMs": 0,
+          "preparationMs": 3.300000011920929,
+          "durationMs": 3.300000011920929
+        },
+        {
+          "id": "atmosphere",
+          "label": "Atmosphere · pipeline",
+          "state": "ready",
+          "queuedAt": 512532.8000000119,
+          "startedAt": 512532.8000000119,
+          "finishedAt": 522567.40000003576,
+          "queueMs": 0,
+          "preparationMs": 10034.600000023842,
+          "durationMs": 10034.600000023842
+        },
+        {
+          "id": "preview",
+          "label": "Primary albedo preview (not final shading) · pipeline",
+          "state": "ready",
+          "queuedAt": 522567.40000003576,
+          "startedAt": 522567.5,
+          "finishedAt": 522568.90000003576,
+          "queueMs": 0.09999996423721313,
+          "preparationMs": 1.4000000357627869,
+          "durationMs": 1.5
+        },
+        {
+          "id": "glassPrepare",
+          "label": "glassPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 522569,
+          "startedAt": 522569,
+          "finishedAt": 570332.3000000119,
+          "queueMs": 0,
+          "preparationMs": 47763.30000001192,
+          "durationMs": 47763.30000001192
+        },
+        {
+          "id": "glassExpand",
+          "label": "glassExpand · pipeline",
+          "state": "ready",
+          "queuedAt": 570332.5,
+          "startedAt": 570332.5,
+          "finishedAt": 579265.2000000477,
+          "queueMs": 0,
+          "preparationMs": 8932.700000047684,
+          "durationMs": 8932.700000047684
+        },
+        {
+          "id": "glassLighting",
+          "label": "glassLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 579265.2000000477,
+          "startedAt": 579265.2000000477,
+          "finishedAt": 750085.4000000358,
+          "queueMs": 0,
+          "preparationMs": 170820.19999998808,
+          "durationMs": 170820.19999998808
+        },
+        {
+          "id": "glassSolarLighting",
+          "label": "glassSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 750085.4000000358,
+          "startedAt": 750085.4000000358,
+          "finishedAt": 831455.5,
+          "queueMs": 0,
+          "preparationMs": 81370.09999996424,
+          "durationMs": 81370.09999996424
+        },
+        {
+          "id": "glassCompose",
+          "label": "glassCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 831455.7000000477,
+          "startedAt": 831455.7000000477,
+          "finishedAt": 853031.4000000358,
+          "queueMs": 0,
+          "preparationMs": 21575.69999998808,
+          "durationMs": 21575.69999998808
+        },
+        {
+          "id": "specularPrepare",
+          "label": "specularPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 853031.5,
+          "startedAt": 853031.5,
+          "finishedAt": 853193.3000000119,
+          "queueMs": 0,
+          "preparationMs": 161.80000001192093,
+          "durationMs": 161.80000001192093
+        },
+        {
+          "id": "specularExpand",
+          "label": "specularExpand · pipeline",
+          "state": "ready",
+          "queuedAt": 853193.3000000119,
+          "startedAt": 853193.3000000119,
+          "finishedAt": 862931.1000000238,
+          "queueMs": 0,
+          "preparationMs": 9737.800000011921,
+          "durationMs": 9737.800000011921
+        },
+        {
+          "id": "specularLighting",
+          "label": "specularLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 862931.2000000477,
+          "startedAt": 862931.2000000477,
+          "finishedAt": 1028883.1000000238,
+          "queueMs": 0,
+          "preparationMs": 165951.89999997616,
+          "durationMs": 165951.89999997616
+        },
+        {
+          "id": "specularSolarLighting",
+          "label": "specularSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 1028883.1000000238,
+          "startedAt": 1028883.1000000238,
+          "finishedAt": 1103908.9000000358,
+          "queueMs": 0,
+          "preparationMs": 75025.80000001192,
+          "durationMs": 75025.80000001192
+        },
+        {
+          "id": "specularCompose",
+          "label": "specularCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 1103909,
+          "startedAt": 1103909,
+          "finishedAt": 1103909.2000000477,
+          "queueMs": 0,
+          "preparationMs": 0.20000004768371582,
+          "durationMs": 0.20000004768371582
+        }
+      ],
+      "error": null
+    },
+    "gpuTiming": {
+      "requested": true,
+      "available": true,
+      "reason": null
+    }
+  },
+  "uiControls": {
+    "atmosphereColor": {
+      "r": 0.38,
+      "g": 0.62,
+      "b": 1
+    },
+    "lightColor": {
+      "r": 1,
+      "g": 0.96,
+      "b": 0.84
+    },
+    "characterPreviewAnim": "",
+    "fov": 70,
+    "aperture": 0.06,
+    "gravityK": 0.8,
+    "floorBounceGlobal": 0.6,
+    "objBounceGlobal": 0.8,
+    "reflectionMaxDist": 140,
+    "enableSun": true,
+    "sunElevation": 28,
+    "sunAzimuth": 135,
+    "sunIntensity": 36,
+    "enableAtmosphere": true,
+    "enableForestGrass": true,
+    "adaptiveAtmosphere": true,
+    "atmosphereDensity": 1,
+    "atmosphereThickness": 1,
+    "enableCloudLayer": false,
+    "cloudLayerBottom": 1800,
+    "cloudLayerTop": 12000,
+    "cloudLayerDensity": 1,
+    "lightIntensity": 0,
+    "pixelScale": 2,
+    "temporalBlend": 0.5,
+    "motionBlur": 0.35,
+    "glowStrength": 0.2,
+    "lensGhosts": true,
+    "lensStreak": true,
+    "manualFocusDist": 6,
+    "showCrosshair": true,
+    "enableShadows": true,
+    "shadowMethod": 3,
+    "characterShadowBackend": "cpu",
+    "enableReflections": true,
+    "enableSmartReflections": true,
+    "reflectionBlurMethod": 0,
+    "enableReflectionShadows": true,
+    "dofMode": 0,
+    "dofNoiseResample": true,
+    "ambientMethod": 0,
+    "autoISO": true,
+    "enableAA": true,
+    "autoFocus": true,
+    "thirdPerson": true,
+    "enableHandheld": true,
+    "enableStereo": false,
+    "stereoSeparation": 0.2,
+    "computePostMode": 1,
+    "computeSharpness": 0.35,
+    "renderSolverMode": 0,
+    "indirectTechnique": "exact",
+    "webgpuUpscaler": true,
+    "proceduralMipFiltering": true,
+    "webgpuFrameGen": false,
+    "webgpuFrameGenMode": 2,
+    "webgpuRenderFps": 30,
+    "targetFps": null
+  },
+  "framePerformance": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 58.5,
+      "p95": 67.0199999988079
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 0.9000000357627869,
+      "p95": 1.6999999910593033
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 0.5,
+      "p95": 0.800000011920929
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 0.19999998807907104,
+      "p95": 0.40000003576278687
+    },
+    "cpuShadowBvh": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuShadowGpuInput": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuRayMesh": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 0.30000001192092896,
+      "p95": 0.5049999982118604
+    },
+    "cpuPresentPhases": {
+      "begin": {
+        "count": 120,
+        "median": 0.09999996423721313,
+        "p95": 0.10000002384185791
+      },
+      "scene-upload": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000002384185791
+      },
+      "views": {
+        "count": 120,
+        "median": 0.19999998807907104,
+        "p95": 0.30000001192092896
+      },
+      "finish-submit": {
+        "count": 120,
+        "median": 0.09999996423721313,
+        "p95": 0.19999998807907104
+      }
+    },
+    "cpuCharacterPresent": {
+      "prepare": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "encode": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "history": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "cpuWorldPhases": {
+      "rocket": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.20500004291534396
+      },
+      "terrain": {
+        "count": 120,
+        "median": 0.19999998807907104,
+        "p95": 0.3999999761581421
+      },
+      "physics": {
+        "count": 120,
+        "median": 0.10000002384185791,
+        "p95": 0.20000004768371582
+      },
+      "camera-relief": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000002384185791
+      },
+      "imagery": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000002384185791
+      }
+    },
+    "context": {
+      "scene": "rocket",
+      "backend": "webgpu",
+      "solver": "ray",
+      "cameraMode": "free",
+      "reliefCurrent": "point-pair-v3-v4",
+      "reliefRequested": "point-pair-v3-v4",
+      "reliefState": "ready",
+      "renderWidth": 788,
+      "renderHeight": 559,
+      "displayWidth": 1577,
+      "displayHeight": 1119,
+      "pixelScale": 2,
+      "viewReliefSchema": 4,
+      "cameraHeight": 406.3890560148284,
+      "fov": 70,
+      "stereo": false
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 60.555264,
+      "p95": 63.3110528
+    },
+    "gpuPasses": {
+      "pro-trace": {
+        "count": 120,
+        "median": 14.516224000000001,
+        "p95": 17.1081728
+      },
+      "rigid-pro-surface": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 0.720896,
+        "p95": 1.6416768
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.32768,
+        "p95": 0.393216
+      },
+      "direct-tiled-light-transport": {
+        "count": 120,
+        "median": 10.747904,
+        "p95": 11.862016
+      },
+      "pro-atmosphere": {
+        "count": 120,
+        "median": 26.279936,
+        "p95": 27.3317888
+      },
+      "glass-tiled-light-transport": {
+        "count": 120,
+        "median": 5.177344,
+        "p95": 5.24288
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 2.424832,
+        "p95": 3.407872
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      }
+    },
+    "gpuPassTruncated": false,
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 58.69999998807907,
+      "p95": 67.60000002384186
+    },
+    "rafCount": 48173,
+    "cpuFrameCount": 48173,
+    "sceneFrameCount": 48173,
+    "fgSkipCount": 0,
+    "throttledCount": 0,
+    "backgroundSkipCount": 0,
+    "uploadBusyCount": 0,
+    "cpuUploadDeferred": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "characterRasterViews": 0,
+    "characterCullViews": 0
+  },
+  "assets": []
+}

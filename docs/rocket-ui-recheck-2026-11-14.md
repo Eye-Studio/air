@@ -68,3 +68,19 @@ pipeline preparation observations, not pure driver compilation attribution.
 Do not label the whole queue frozen or compare pending FPS to the old ready
 bank. Original detailed terrain/reflection and startup performance gates remain
 open. No new offscreen compiler/GPU work was launched alongside this scene.
+
+## Current Source Detailed Bank Ready
+
+`current-source-ready.json` at2026-11-14T00:18:27.516Z is the final UI export:
+point-pair current/requested ready, schema4, core/base/atmosphere ready. All120
+samples available. GPUmedian60.555264ms/P9563.311053ms; CPUmedian0.900000ms;
+atmosphere26.279936ms, trace14.516224ms, Direct10.747904ms. This is not a
+controlled comparison with the earlier dirty4173 capture: Sun, exposure, clock
+and source changed. It confirms the current source's ordinary detailed workload
+is still expensive. No FPS improvement or visual acceptance is claimed.
+
+Retained preparation rows all reachedready. glassLighting took170820.2ms,
+glassSolarLighting81370.1ms, specularLighting165951.9ms and
+specularSolarLighting75025.8ms. The last recorded pipeline finished at
+1103909.2ms of page performance time; this is not pure GPU execution or an
+end-to-end stopwatch from the scene click. Full original startup/FPS gates OPEN.

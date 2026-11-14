@@ -9,6 +9,12 @@ function shouldUseLocalEmitterDemand({precisionQA,hostname,search}) {
     &&params.getAll('localEmitterDemand').length===1&&params.get('localEmitterDemand')==='1'
     &&params.getAll('framePerf').length===1&&params.get('framePerf')==='1';
 }
+function shouldOmitLineLightGeometry({hostname,search,rocketMission}) {
+  const params=new URLSearchParams(search);
+  return rocketMission===true&&['localhost','127.0.0.1','[::1]'].includes(hostname)
+    &&params.getAll('framePerf').length===1&&params.get('framePerf')==='1'
+    &&params.getAll('omitLineLightGeometry').length===1&&params.get('omitLineLightGeometry')==='1';
+}
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
   if (precisionQA || params.get('progressiveCore') === '0') return false;
@@ -1796,6 +1802,7 @@ async function initRHI() {
   const solarHistoryRequested=window.EngineSolarHistorySession?.requested({hostname:location.hostname,search:location.search,
     rocketMission:!!rocketMission,water:waterBodies.length>0,orbital:!!orbitalRing,transmission:!!forcePrimaryTransmission})===true;
   const localEmitterDemand=shouldUseLocalEmitterDemand({precisionQA,hostname:location.hostname,search:location.search});
+  const lineLightGeometry=!shouldOmitLineLightGeometry({hostname:location.hostname,search:location.search,rocketMission:!!rocketMission});
   const progressiveCore = shouldUseProgressiveCore({ scene: ACTIVE_SCENE, rocketMission,
     precisionQA, hostname: location.hostname, search: location.search });
   const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission({ scene: ACTIVE_SCENE, rocketMission,
@@ -1811,6 +1818,7 @@ async function initRHI() {
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore:localEmitterDemand?false:progressiveCore,
     localEmitterDemand,
+    lineLightGeometry,
     adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
