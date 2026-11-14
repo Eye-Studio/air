@@ -1,5 +1,27 @@
 # Current Agent Handoff
 
+## Current Override (2026-11-14, fixed-clock QA)
+
+HEAD150bffb5 adds browser-local fixed UTC worldTime profiling.22 focused CPU/docs
+tests PASS; all142 classic scripts minified in memory with zero warnings; root
+dist/4173 untouched. Same Chrome tab1570327559 on browser3 now runs4196 Rocket
+with framePerf=1&gpuPassPerf=1&compilePhasePerf=1&worldTime=2026-11-14T13%3A00%3A00.000Z.
+Actual HUD16:00:00/Time x0.00 verified; console error query empty. Still PREVIEW,
+core compiling and detailed relief queued, NOT final FPS/image acceptance.
+Preserve this live tab, no parallel GPU/compiler jobs. Source server session90086.
+Next inspect this SAME session, export diagnostics when ready, verify worldClock
+and compare only identical fixed-time/settings/view conditions. Do not restart
+because a compiler observation times out. Pre-reload ordinary GPU35.55ms,
+atmosphere11.73ms is not controlled A/B against this fixed clock.
+
+Prior a47ae961 documents actual same-session pipeline attribution:37 pipeline API
+intervals sum21.6min; diagnostics sum1.065s. Full evidence and limitations in
+docs/pipeline-api-phases-2026-11-14.md. Local Direct/Glass/Specular heavy closures
+remain unresolved; neither a driver cause nor a performance fix is proven.
+Android direct coordination sent: accepted through51511b9a, STOP/idle preserved,
+no new experiments. Earlier instructions/status below are historical where they
+conflict with this override. Full goal ACTIVE/incomplete.
+
 ## Goal And Guardrails
 
 Full goal ACTIVE/incomplete: docs/platform-parity-goal.md. Ordinary Rocket/Earth
