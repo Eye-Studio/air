@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Browser progressive status now namespaces terrain queue separately from reflection
+preparation/failures via existing getReflectionCompilationStatus, throttled200ms.
+Six focused UI tests cover queued terrain plus active/failed reflections and
+compact visibility/abort. No GPU scheduling change; loaded QA tab predates this
+UI patch. Do not equate queued terrain trace with the active compiler operation.
+
 Local fixed world-clock QA: env/browser/diagnostic-clock.js accepts unique
 framePerf=1&worldTime=canonical-UTC-with-milliseconds only on loopback. App freezes
 date advancement only (not physics/animation); precisionQA clock ownership wins.

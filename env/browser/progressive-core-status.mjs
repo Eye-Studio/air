@@ -26,17 +26,37 @@ export function formatReliefPreparation(status, nowMs, language='en') {
   return null;
 }
 
+export function formatReflectionPreparation(status, language='en') {
+  if (!status) return null;
+  const ru = language.startsWith('ru');
+  const names = ru
+    ? ['\u041e\u0442\u0440\u0430\u0436\u0435\u043d\u0438\u044f', '\u0413\u043b\u044f\u043d\u0446\u0435\u0432\u044b\u0435 \u043e\u0442\u0440\u0430\u0436\u0435\u043d\u0438\u044f', '\u041d\u0435\u043f\u0440\u044f\u043c\u043e\u0439 \u0441\u0432\u0435\u0442']
+    : ['Reflections', 'Glossy reflections', 'Indirect light'];
+  const rows = ['base', 'glossy', 'indirect'].map((key, i) => {
+    if (status[key] === 'error') return `${names[i]}: ${ru?'\u043e\u0448\u0438\u0431\u043a\u0430':'failed'}`;
+    if (status[key] === 'compiling') return `${names[i]}: ${ru?'\u043f\u043e\u0434\u0433\u043e\u0442\u043e\u0432\u043a\u0430':'preparing'}`;
+    return null;
+  }).filter(Boolean);
+  return rows.length ? rows.join(' / ') : null;
+}
+
 export function attachProgressiveCoreStatus({rhi,signal,document:doc=document,language='en',compact=false,clock=()=>performance.now()}) {
   if(signal.aborted)return ()=>{};
   const label=doc.createElement('div'); label.setAttribute('role','status');
   label.style.cssText='position:fixed;left:12px;top:132px;max-width:520px;padding:8px;background:#281c10ee;color:#ffe1b1;z-index:49;font:12px monospace';
-  let sourceStatus=null,lastSourceRead=-Infinity;
+  let sourceStatus=null,reflectionStatus=null,lastSourceRead=-Infinity;
   const update=()=>{
     if(signal.aborted)return;
     const core=rhi.getCoreCompilationStatus();
     const now=clock();
-    if(now-lastSourceRead>=200) { sourceStatus=rhi.getReliefSourceStatus?.(); lastSourceRead=now; }
-    const sourceText=formatReliefPreparation(sourceStatus,now,language);
+    if(now-lastSourceRead>=200) {
+      sourceStatus=rhi.getReliefSourceStatus?.();
+      reflectionStatus=rhi.getReflectionCompilationStatus?.();
+      lastSourceRead=now;
+    }
+    const reliefText=formatReliefPreparation(sourceStatus,now,language);
+    const sourceText=[formatReflectionPreparation(reflectionStatus,language),
+      reliefText ? `${language.startsWith('ru')?'\u0420\u0435\u043b\u044c\u0435\u0444':'Terrain'}: ${reliefText}` : null].filter(Boolean).join(' \u00b7 ');
     label.hidden=compact && core.state==='ready' && !sourceText;
     if(core.state==='ready' && sourceText) { label.textContent=sourceText; return; }
     if(compact) {

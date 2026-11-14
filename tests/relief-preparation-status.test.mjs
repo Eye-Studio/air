@@ -1,6 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatReliefPreparation as format, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+import { formatReliefPreparation as format, formatReflectionPreparation, attachProgressiveCoreStatus as attach } from '../env/browser/progressive-core-status.mjs';
+
+test('reflection preparation distinguishes pending, failed and inactive subsystems', () => {
+  assert.equal(formatReflectionPreparation(null), null);
+  assert.equal(formatReflectionPreparation({base:'ready',glossy:'idle',indirect:'idle'}), null);
+  assert.equal(formatReflectionPreparation({base:'compiling',glossy:'error'}), 'Reflections: preparing / Glossy reflections: failed');
+  assert.match(formatReflectionPreparation({indirect:'compiling'}, 'ru'), /\u041d\u0435\u043f\u0440\u044f\u043c\u043e\u0439/);
+});
+
+test('queued terrain never masks active reflection preparation or its failure', () => {
+  const signal = new AbortController(); let now=0, state='compiling', label, terrain=true;
+  const doc={createElement:()=>({style:{},setAttribute(){},remove(){}}),body:{append:x=>{label=x;}}};
+  const update=attach({document:doc,signal:signal.signal,compact:true,clock:()=>now,rhi:{
+    getCoreCompilationStatus:()=>({state:'ready'}),
+    getReliefSourceStatus:()=>terrain ? ({preparation:[{id:'trace',state:'queued',queuedAt:0}]}) : null,
+    getReflectionCompilationStatus:()=>({base:state}),
+  }});
+  assert.equal(label.hidden,false);
+  assert.equal(label.textContent,'Reflections: preparing \u00b7 Terrain: Shader queued: trace (0.0 s)');
+  state='error';now=200;update();assert.match(label.textContent,/Reflections: failed/);
+  terrain=false;now=400;update();assert.equal(label.hidden,false);
+  assert.equal(label.textContent,'Reflections: failed');
+  state='ready';now=600;update();assert.equal(label.hidden,true);
+  signal.abort();
+});
 
 test('waiting, active work, failure and publication have distinct localized labels', () => {
   const status = { current: 'single-point-v3', requested: 'point-pair-v3-v4', state: 'compiling', preparation: [
