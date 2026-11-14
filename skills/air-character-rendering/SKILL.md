@@ -11,6 +11,12 @@ while characterInRayScene=opticalActive; do not claim it accelerates ordinaryLab
 Native comment about missing browser reflectionLOD is not current runtime proof.
 Actual browser/native packet parity still needs triangle/node counts, layout,
 pose, methods/lights and upload cadence; source agreement alone is insufficient.
+Topology seed differs: browser index.js initial bakeSkinnedFrame fills positions,
+then app.js character update (mixer/skeleton/bake) precedes lazy buildShadowBvh.
+Native NativeCharacter::new builds Bvh from mesh bind-pose positions and refits.
+Both retain full geometry; different seed topology may affect overlap/traversal,
+but is NOT a measured bottleneck or justification for simplification. Compare
+actual-ray node visits at identical posed geometry before changing runtime policy.
 
 Previous-pose optical correspondence: `../../docs/dof-optical-motion-2026-11-08.md`.
 `engine/character/previous-geometry.mjs` copies original indexed topology and
