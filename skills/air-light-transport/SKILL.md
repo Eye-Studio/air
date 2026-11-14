@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF invocation-local point statistics memo:
+../../docs/point-statistics-memo-2026-11-14.md. Pure tools/research transform,
+last descriptor/first.xy only, exact original4x4 reduction on miss, readonly data
+required. No new bindings/buffers/passes/history; v4 descriptors remain distinct.
+3 source/Naga checks PASS, no GPU equality/incidence/cost/startup proof. Distinct
+from rejected global precomputed stats trailer; register pressure remains risk.
+
 OFF global-first Boolean query candidate:
 ../../docs/global-first-sun-candidate-2026-11-14.md. Actual canonical positive
 global/fallback root AFTER footprint masking can skip nearest LOCAL traversal

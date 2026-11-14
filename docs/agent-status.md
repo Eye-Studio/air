@@ -2,6 +2,12 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+NEW OFF candidate: tools/research/point-statistics-memo.mjs, documented in
+docs/point-statistics-memo-2026-11-14.md. Last invocation-local4x4 statistics
+result keyed descriptor/first.xy, exact reduction on miss.3tests/Naga PASS0skip.
+No GPU run or registration; needs real hit incidence/F32/root/image/cost/startup
+gates. Distinct from rejected global6MiB stats trailer. Keep current ready tab.
+
 Delegation incident: MCP is rooted at old dev/gl, not this worktree. New review
 atmosphere-next-boundary-20261114-d082d390 actually reached running on old
 fa4e4fa1; supervisor17676/launcher15980 stopped, then verified orphan executor7452

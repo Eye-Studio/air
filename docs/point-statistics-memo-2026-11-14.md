@@ -1,0 +1,40 @@
+# Invocation-Local Point Statistics Memo
+
+OFF research source transform: `tools/research/point-statistics-memo.mjs`.
+No runtime registration, shader-bank setting, native export or default changed.
+
+`globalReliefPointLocalTrace` reduces sixteen immutable height nodes to three
+vec2 values (dx, dy, heights). Repeated calls in the same invocation can revisit
+the same descriptor/top-left window. The candidate retains ONLY the last result,
+keyed by vec3u(descriptor,first.x,first.y), in WGSL private invocation state.
+Private valid starts false for each invocation; no temporal/history reuse.
+On misses the original reduction executes byte-for-byte in its original order.
+Reach/eligibility guards still precede the cache and every directional/blend/
+ray-rate expression remains unchanged. No geometry, quadrature, tolerance,
+iteration count, normal, masking, bound or sample-density changes.
+
+Precondition: descriptor/node storage is immutable during an invocation. The
+transform requires readonly globalRelief storage, unique authenticated function
+body, valid selector ranges and collision-free private namespace. Canonical
+function drift rejects; mutable storage rejects. Source has no new binding,
+GPU allocation, global statistics trailer, dispatch or shared-memory barrier.
+Logical memo state is six floats, three uints and one bool; physical register
+allocation, spills and occupancy are unknown until measured.
+
+This is distinct from the rejected six-MiB precomputed statistics trailer in
+`actual-point-cost-2026-11-10.md`: that reads a global table on every query and
+only supported v3. This memo computes on demand and reuses invocation-local
+values, including descriptor-separated v4 calls. It is also not history or
+parent-height cache, field approximation, projection fusion or cooperative work.
+
+Three tests PASS/zero skips: original reduction and unaffected function bodies,
+namespace/storage/drift/range failures, full selected point-pair atmosphere Naga.
+These prove source admission/compilation only, NOT actual F32 GPU equality,
+cache hit incidence, driver compilation time, final image or frame-cost gain.
+
+Next gate before runtime admission: instrument identical real query streams
+outside timed runs to establish hits/misses; compare complete F32 field/bound/
+reach outputs, ray roots and full HDR/display frames with negative controls.
+Then paired complete-frame/startup tests, including actor/camera overlap, misses,
+boundary cells and descriptor switching. Reject if extra private live state or
+branches regress original cost gates. No production promotion from Naga alone.
