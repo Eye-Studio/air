@@ -1306,3 +1306,10 @@ zero-active-zero/full259x131 final+intermediate parity passed. ActualAdreno
 Spec195.269->192.180ms, CPUencode4.295->12.410ms, presentation358.597ms unchanged.
 OuterGPUtime includescounter/barriers. Runtime removed; CPUaudit/evidence retained.
 No speedup/default/commonbuilder claim; do not repeat similar dispatch sweeps.
+
+
+DESIGN ONLY immutable leaf / mutable color bank:
+../../docs/specular-split-color-design-2026-11-14.md. One existingbinding, typed
+Header80/LeafInput160/Color16 banks, fixedN16384=4MiB; CPUlayoutverified only.
+Not implemented/compiled/GPU-qualified; no speedclaim. Requires explicitbanked
+manifest/allocation/cache identity (not fakeAoSstride256); tinyviews grow to4MiB.
