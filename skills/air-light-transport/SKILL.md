@@ -1287,3 +1287,13 @@ no tolerance relaxation, no Adreno/performance result. Runtime candidate removed
 Solar is required for secondary sky even SunOFF. Actual production regression
 requires positive omission pixels (observed5) and exact final/intermediate recovery;
 full259x131 actor/partial/OFFON fixture is separate. Compiler cause unproven.
+
+
+OFF native Specular density (2026-11-14):
+../../docs/android-mobile-input-and-frame-cost-2026-11-14.md. Actual Adreno Lab
+compact256 counts447830/827160active (54.14%),20empty/30full/5partial tiles,
+activeSky0/nonfinite0. All55tiles before scratchreuse, tightpartialwidth;2KiB
+nonblocking readback, diagnosticframe excluded fromcost. Shader earlyreturns
+already omit inactive shading: counts are not FPS savings or indirect promotion.
+No compaction implemented. Earlier noSun scratchclassification withdrawn due
+wrong128pitch on65wide tile; fulltexture failure remains valid, branchunknown.

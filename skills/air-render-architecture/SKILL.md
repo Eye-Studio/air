@@ -1864,3 +1864,13 @@ input freeze, not GPU stalls. Canonical quality retained. Isolated dry Lab
 record256 probe remains OFF; actual Metal image equality and Adreno reverse
 control409->367ms do not mean playable FPS. Character-BVH omission is diagnostic
 only; posed-tree CPU aggregate worsened11.6%, runtime topology unchanged.
+
+
+OFF native Specular density (2026-11-14):
+../../docs/android-mobile-input-and-frame-cost-2026-11-14.md. Actual Adreno Lab
+compact256 counts447830/827160active (54.14%),20empty/30full/5partial tiles,
+activeSky0/nonfinite0. All55tiles before scratchreuse, tightpartialwidth;2KiB
+nonblocking readback, diagnosticframe excluded fromcost. Shader earlyreturns
+already omit inactive shading: counts are not FPS savings or indirect promotion.
+No compaction implemented. Earlier noSun scratchclassification withdrawn due
+wrong128pitch on65wide tile; fulltexture failure remains valid, branchunknown.

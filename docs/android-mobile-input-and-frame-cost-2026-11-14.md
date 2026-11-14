@@ -157,10 +157,12 @@ The first13x9 open fixture had no positive sky omission witness. Enlarging it
 to65x45 produced a positive actual-GPU omission witness. Candidate vs canonical
 then FAILED exact final equality at one pixel(52,3), maxRGBA9.536743e-7.
 Specular intermediate red differed .0014390945->.0014381409. Guard words were
-0/0. Sampled scratch classification was miss(t=-1), emission0/gravity0,
-useShaded1/status1. Scratch leaf.color was zero in both; this is not sufficient
-to prove a complete scratch-to-output mapping or compiler root cause.
-Source-sensitive GPU arithmetic is a hypothesis, not an established diagnosis.
+0/0. The initially reported scratch miss/emission/status classification is
+INVALID and withdrawn: the diagnostic used128-row pitch for a65-wide partial
+tile, while glassTileRecordIndex uses gid.y*glassTile.extent.x+gid.x. It read
+a different record. Full-texture final/intermediate comparisons are unaffected.
+The differing pixel's leaf branch is unclassified; source-sensitive GPU
+arithmetic is a hypothesis, not an established diagnosis.
 No tolerance was relaxed. Full-actor/Sun-ON candidate gates were not reached;
 no Adreno candidate run or performance result exists.
 
@@ -171,3 +173,43 @@ to visibly fail and canonical restoration to recover exact final/intermediate
 images. Full259x131 actor/partial/OFFON tests remain separate. Rejected exact
 source, GPU test and logs stay in originating chat work. Phone remains on the
 previous full-quality compact APK; no new candidate was installed.
+
+## OFF Specular active-density diagnostic
+
+AIR_ANDROID_SPECULAR_DENSITY=1 requires the isolated compact256 Lab source and
+exact manifest-derived offsets isSpecular0/base.applyReflection16/leaf.hit.t112.
+Normal builds allocate no probe resources. On the30th eligible single-view
+encode, each normal tile finishes through Compose before a read-only counter
+pass runs and scratch is reused. The five counters per tile are pixel count,
+canonical active predicate !(isSpecular<.5 || applyReflection<.5), active sky,
+active hit and unique nonfinite header/active-distance pixels. NaN/Inf are
+unsupported for any future compaction; ordered >= comparisons alone are not
+an exact replacement for the original gate. Partial tiles use extent.x pitch.
+
+Counter storage/readback is2KiB, max64tiles; shared reduction emits five atomic
+adds per64-lane group. GPU scratch is never modified. Mapping starts on a later
+encode after prior submission, uses Maintain::Poll only, and reports all tiles
+before total. The diagnostic frame has extra passes/barriers and must not be
+used as a performance A/B sample. No indirect dispatch or workload reduction
+is implemented. One frame is a pose/view sample, not an all-game density bound.
+
+CPU in-memory shared-builder audit4/4 passes: all827160pixels/55tiles visited
+exactly once, poisoned unused scratch ignored, right98/bottom76/corner98x76
+sentinels correct. Actual Metal synthetic3x2 tile plus poisoned tail gives
+[pixels6,active4,sky1,hit2,invalid2], including canonical NaN-header treatment;
+admission CPU test passes.
+
+Actual Adreno Lab compact256 capture (default spawn/idle, full actor/shadows/
+reflections): pixels827160, active447830 (54.140674%), sky0, hit447830, invalid0.
+Of55tiles,20are empty,30fully active,5partial. Each of the first four128-high
+rows is inactive (78080pixels/row); row512 has11070active/78080; rows640..1152
+are fully active; the bottom76-high row is46360/46360. Counts cover the full
+frame exactly. This is one captured view, not a moving-camera density bound.
+No indirect dispatch/compaction or speedup is established; existing inactive
+shader early returns already omit shading before leaf loads. The20empty tiles
+motivate review of tile-level demand, not automatic acceptance of a list pass.
+
+Diagnostic APK SHA256:
+a2ff10d4f7c85b108563550610e51b56185bb9f28a9901c0756e71c3e1ef7627.
+All55raw tile records and parsed report remain in originating chat work.
+The previous full-quality compact APK was restored after capture.

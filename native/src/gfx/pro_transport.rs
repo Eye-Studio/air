@@ -143,6 +143,7 @@ pub struct ProTransportPass {
     kind: TransportKind,
     specs: Vec<ImageBinding>,
     output_binding: u32,
+    density: Option<std::cell::RefCell<super::specular_density::DensityProbe>>,
 }
 struct PlanResources {
     plan: TilePlan,
@@ -225,6 +226,9 @@ impl ProTransportPass {
         graph: serde_json::Value,
     ) -> Result<Self, String> {
         let execution_order = execution_order(&graph)?;
+        let density_requested = cfg!(target_os = "android")
+            && option_env!("AIR_ANDROID_SPECULAR_DENSITY") == Some("1")
+            && profile == ShaderProfile::Lab && kind == TransportKind::Specular;
         let stride = graph["bytesPerPixel"]
             .as_u64()
             .ok_or("Missing Direct record stride")?;
@@ -245,6 +249,21 @@ impl ProTransportPass {
         if compact_leaf_workaround && (profile != ShaderProfile::Lab || kind != TransportKind::Specular
             || stride != if compact_base { 256 } else { 384 }) {
             return Err("Compact leaf workaround requires admitted dry Lab Specular ABI".into());
+        }
+        if density_requested {
+            let field = |record: &str, name: &str| -> Option<u64> {
+                graph["manifest"]["layouts"][record]["members"].as_array()?
+                    .iter().find(|m| m["name"] == name)?["offset"].as_u64()
+            };
+            if !compact_base || stride != 256
+                || field("SpecularCompactPixel", "isSpecular") != Some(0)
+                || field("SpecularCompactPixel", "base") != Some(16)
+                || field("SpecularStageBase", "applyReflection") != Some(0)
+                || field("SpecularCompactPixel", "leaf") != Some(80)
+                || field("SpecularContinuationLeaf", "hit") != Some(32)
+                || field("Hit", "t") != Some(0) {
+                return Err("Density diagnostic requires exact sealed compact256 ABI".into());
+            }
         }
         let descriptors = graph["stages"]
             .as_array()
@@ -379,6 +398,9 @@ impl ProTransportPass {
                 depth,
             });
         }
+        let density = if density_requested {
+            Some(std::cell::RefCell::new(super::specular_density::DensityProbe::new(device, stride).await?))
+        } else { None };
         Ok(Self {
             owner: Arc::new(()),
             scene_layout,
@@ -392,6 +414,7 @@ impl ProTransportPass {
             kind,
             specs,
             output_binding,
+            density,
         })
     }
     pub fn create_targets(
@@ -547,6 +570,37 @@ impl ProTransportPass {
             );
         }
         let resources = &targets.plans[&key];
+        if let Some(diagnostic) = &self.density {
+            if rect.offset_x != 0 || rect.width != targets.width || rect.height != targets.height {
+                return Err("Density diagnostic requires one full-frame view".into());
+            }
+            let mut diagnostic = diagnostic.borrow_mut();
+            diagnostic.poll(device);
+            if diagnostic.begin_frame(device, rect.width, rect.height,
+                &resources.plan.tiles, device.limits().min_uniform_buffer_offset_alignment,
+                &targets.scratch)? {
+                // Diagnostic frame only: end each tile's normal pass before
+                // reading scratch, and count before the next tile reuses it.
+                for (tile_index, tile) in resources.plan.tiles.iter().enumerate() {
+                    {
+                        let mut pass = encoder.begin_compute_pass(&wgpu::ComputePassDescriptor {
+                            label: Some("density-diagnostic-normal-tile"), timestamp_writes: None,
+                        });
+                        pass.set_bind_group(0, view.scene_bind_group(), &[]);
+                        pass.set_bind_group(1, &targets.group, &[]);
+                        for &index in &self.execution_order {
+                            let stage = &self.stages[index];
+                            pass.set_pipeline(&stage.pipeline);
+                            pass.set_bind_group(2, &resources.groups[stage.readonly as usize], &[tile.dynamic_offset]);
+                            pass.dispatch_workgroups(tile.extent[0].div_ceil(8), tile.extent[1].div_ceil(8), stage.depth);
+                        }
+                    }
+                    diagnostic.encode_tile(encoder, tile_index)?;
+                }
+                diagnostic.finish_frame(encoder)?;
+                return Ok(());
+            }
+        }
         let profile = profile.filter(|p| {
             (self.kind == TransportKind::Glass || self.kind == TransportKind::Specular)
                 && p.details_for_specular(self.kind == TransportKind::Specular)
