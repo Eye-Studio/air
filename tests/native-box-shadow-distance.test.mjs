@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const scene = await readFile(new URL('shaders/webgpu/ray-scene.js', root), 'utf8');
-const intersections = await readFile(new URL('shaders/webgpu/ray-intersections.js', root), 'utf8');
+const scene = (await readFile(new URL('shaders/webgpu/ray-scene.js', root), 'utf8')).replaceAll('\r\n', '\n');
+const intersections = (await readFile(new URL('shaders/webgpu/ray-intersections.js', root), 'utf8')).replaceAll('\r\n', '\n');
 function fn(source, name) {
   const start = source.indexOf(`fn ${name}(`);
   assert.ok(start >= 0, name);
