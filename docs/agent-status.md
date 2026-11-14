@@ -13,6 +13,14 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Independent cluster review found mutable geometry across async upload. Fixed
+forest-world to clone/build bounds before firstawait and upload same snapshot;
+new forest-cluster-upload.test.mjs mutates source vertices/indices/bounds during
+upload.42focused tests now pass; GPU/FPS stillunqualified.
+Cursor docs job forest-cluster-docs-20261114-90001474 LIVE preparing; supervisor
+13568 verifiedlive. Poll samejob, no duplicate/retry. Allowed website/docs/mechanisms.md
+only; no automatic integration. Roleair_docs,150s executor budget afterpreparation.
+
 Forest flat cluster culling wired in branch: shared mesh-clusters builder/selector,
 static world per-view ranges, forest ground unconditional/full shadow casters.
 docs/forest-cluster-culling-2026-11-14.md.41CPU/mock tests including actualforest

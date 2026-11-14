@@ -21,7 +21,7 @@ occlusion, instancing or meshoptimizer integration. Contiguous source ordering
 limits spatial tightness; draw-call overhead versus removed GPU work is unmeasured.
 Native parity, actual per-eye GPU images and ordinary forest FPS remain OPEN.
 
-41focused CPU/mock/source tests pass across cluster construction/selection,
+42focused CPU/mock/source tests pass across cluster construction/selection,
 static world/sky, forest scene/runtime, range submission and host depth clearing.
 The actual79632triangle forest is tested for full index coverage, reduced selected
 count in a perspective view, and retention of every triangle having a vertex
@@ -30,6 +30,13 @@ Reproduce with the seven test files named in the November14 coordinator command:
 `forest-scene`, `mesh-clusters`, `static-world-clusters`, `forest-runtime`,
 `static-world-sky-boundary`, `forest-grass-host`, `rigid-pro-index-ranges`
 under `tests/`, with `.test.mjs` suffix.
+
+Independent review found an asynchronous ownership gap: building bounds from
+caller-owned arrays after upload could describe different geometry. Forest host
+now clones geometry and builds clusters before its first await, then uploads
+that same snapshot. `tests/forest-cluster-upload.test.mjs` mutates source vertices,
+indices and bounds during asynchronous upload and retains the original uploaded
+geometry and selected range. It adds the eighth focused test file above.
 
 Current ordinary browser remains on Rocket4196 compiling point-pair terrain;
 do not run offscreen GPU work concurrently or reset it to test forest unnoticed.
