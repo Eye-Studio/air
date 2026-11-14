@@ -12,6 +12,10 @@ Initial shared-mesh submission primitive: ../../docs/rigid-index-ranges-2026-11-
 Optional bounded ordered indexRanges share one pass/uniform slot; empty host
 entries are removed before first-depth-clear selection.18CPU/mock tests, no
 active forest selector, native parity, GPU image or FPS acceptance.
+Follow-up branch candidate DOES attach flat forest clusters:
+../../docs/forest-cluster-culling-2026-11-14.md. Ground remains unconditional,
+shadow casters remain full mesh.41CPU/mock tests, no GPU/FPS/native acceptance.
+Do not confuse flat conservative culling with hierarchical LOD or occlusion.
 
 Opt-in scene-buffer content identity: ../../docs/scene-content-identity-2026-11-14.md.
 CPU comparison cost: ../../docs/scene-content-cost-2026-11-14.md. Exact word

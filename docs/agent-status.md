@@ -13,6 +13,17 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Forest flat cluster culling wired in branch: shared mesh-clusters builder/selector,
+static world per-view ranges, forest ground unconditional/full shadow casters.
+docs/forest-cluster-culling-2026-11-14.md.41CPU/mock tests including actualforest
+visible-vertex retention; no image/FPS/native acceptance or deployment.
+
+Current source4196 Rocket last UI: base reflections READY; point-pair now
+COMPILING, schema3 stillcurrent. Intermediate GPU30.11ms/atmo7.47ms is pending,
+not final comparison. Actual UI download current-source-queued.json retained in
+docs/evidence/rocket-ui-recheck-20261114; summarizer pending/active-image at that
+earlier timestamp. No reload/newtab. Continue samewindow, no parallelGPU jobs.
+
 User APPROVED switching same GROUND tab to current source4196. Navigation and
 Rocket menu launch performed via native UI; no other tabs touched. Current
 Chrome132696 LIVE on https://localhost:4196/?scene=rocket&framePerf=1&gpuPassPerf=1.

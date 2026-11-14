@@ -6,6 +6,7 @@ import { createForestScene } from '../engine/game/forest-scene.mjs';
 import { bakeForestBark, barkURL } from '../tools/bake-forest-bark.mjs';
 import { PNG } from 'pngjs';
 import { createHash } from 'node:crypto';
+import {buildMeshClusters,selectMeshClusterRanges} from '../engine/render/mesh-clusters.mjs';
 
 const scope = { window: {}, Math: Object.assign(Object.create(Math), { random() { throw Error('Unseeded forest randomness'); } }) };
 for (const name of ['world', 'scene', 'terrain/runtime-patch']) vm.runInNewContext(readFileSync(new URL(`../engine/${name}.js`, import.meta.url), 'utf8'), scope);
@@ -16,6 +17,24 @@ const scene = createForestScene(defaults), { forest } = scene, { mesh } = forest
 const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
 const sub = (a, b) => a.map((x, i) => x - b[i]);
 const point = index => Array.from(mesh.positions.subarray(index * 3, index * 3 + 3));
+
+test('actual forest cluster selection drops no triangle with a visible vertex',()=>{
+  const clusters=buildMeshClusters(mesh);
+  assert.ok(clusters.length>1&&clusters.length<=256);
+  assert.equal(clusters.reduce((n,c)=>n+c.indexCount,0),mesh.indices.length);
+  const projection=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,1,0,0,-.1,0]);
+  const model=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,-1.8,0,1]);
+  const ranges=selectMeshClusterRanges(clusters,projection,model);
+  const selected=ranges.reduce((n,r)=>n+r.indexCount,0);
+  assert.ok(selected>0&&selected<mesh.indices.length);
+  for(let index=0;index<mesh.indices.length;index+=3){
+    const visible=[0,1,2].some(offset=>{
+      const [x,y,z]=point(mesh.indices[index+offset]),h=y+model[13];
+      return z>=.1&&Math.abs(x)<=z&&Math.abs(h)<=z;
+    });
+    if(visible)assert.ok(ranges.some(r=>index>=r.firstIndex&&index+3<=r.firstIndex+r.indexCount),'Visible triangle '+index);
+  }
+});
 
 test('forest owns one player, no house/ring, dense bare trees and bounded single-material geometry', () => {
   assert.equal(scene.sceneMode, 'forest'); assert.equal(scene.orbitalRing, null);
