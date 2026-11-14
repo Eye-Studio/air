@@ -34,6 +34,12 @@ historical, NOT current state. Night black image is not visual acceptance.
 
 ## Immediate Next Action
 
+New OFF tools-only global-first Sun Boolean candidate, not engine activation:
+docs/global-first-sun-candidate-2026-11-14.md.3CPUtests/28800mock cases.
+Canonical positive root+mask can skip local nearest tail; global misses unchanged.
+Four pins include minT/wrapper. Needs Naga/actualquery/incidence/image/cost/startup
+gates; cloned query may compile worse. Distinct from rejectedterrain-first.
+
 User question PENDING: may reset SAME ready tab with compilePhasePerf=1 for API
 phase profiling. This replaces the earlier, now-deprioritized geometry trial.
 Do not navigate until approval. No new tab or concurrent GPU job needed.
