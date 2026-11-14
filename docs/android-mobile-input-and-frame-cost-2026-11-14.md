@@ -118,3 +118,25 @@ Bind-pose versus current-pose BVH topology CPU diagnostic kept full94800triangle
 189599nodes and exact sampled any/nearest results. Idle node visits improved,
 but running/jumping worsened; aggregate any11272->12574 (+11.6%). Runtime topology
 remains unchanged. This CPU result supplies no GPU speedup claim.
+
+## Rejected distance-only box shadow probe
+
+The isolated `box_shadow_distance.rs` candidate derived a separate helper from the exact
+authenticated material `intersectBox` slab body. It retains conditional tMin
+update, min(tMax,t2), all comparisons/selects/rejection distances, removing only
+normal/material work. Existing intersectBoxDistance is deliberately not aliased:
+its max-based update and final NaN rejection are structurally different.
+Only seven calls in five allowlisted shadow functions are rewritten, after
+checking that the local Hit is consumed solely through .t. Nearest/material
+trace, indirectSunVisibility and shared JS sources remain untouched.
+`AIR_ANDROID_BOX_SHADOW_DISTANCE=1` admits only Lab Direct/Specular graph creation;
+canonical compilation remains the default. Source drift/argument/material use
+reject rather than silently broadening the rewrite.
+
+Three Rust source-contract tests and six Node audits pass. Node executes actual
+old distance slab bodies for10000finite F32 rays and boundary/signed-zero/inside/
+tangent/threshold cases; this is not GPU arithmetic proof. NaN/Inf behavior of
+the preexisting scalar helper differs and is explicitly not accepted.
+Actual Metal259x131 Direct+Specular combined candidate preserves full final and
+intermediate images with279actor/2299shadow/280motion witnesses, partial tiles,
+OFF poison/ON recovery. Physical Adreno n120: Direct122.587/Specular195.459ms versus reverse compact control122.909/197.745ms; CPU present319.789ms. No material gain. All pipelines linked, full BVH/shadows/reflections remained ON. The early SurfaceFlinger window included menu/startup and is invalid for steady-state FPS. Candidate runtime source/flag/GPU test edits were removed; exact patch/module/APK/raw logs retained in originating chat work. The six-test CPU audit remains tracked, and the full-quality compact APK was restored.
