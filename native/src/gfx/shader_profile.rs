@@ -245,6 +245,10 @@ impl ShaderProfile {
     }
     pub fn graph(self, id: &str) -> Result<serde_json::Value, String> {
         let id = if id == "specular" && self.uses_dry_specular_source() {
+            // Research only: split-color is known unsupported on the tested
+            // Adreno810/0800.46 driver (LocalLighting ERROR_UNKNOWN/device loss).
+            // Metadata fallback is not link-failure recovery. See the dated
+            // specular-split-color-adreno receipt; do not enable normal builds.
             if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("split-color") {
                 "specular-split-color"
             } else if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {

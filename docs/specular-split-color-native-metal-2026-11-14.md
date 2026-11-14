@@ -89,3 +89,9 @@ not prove Android pipeline linking or useful frame cost. The new stores may
 still trigger Adreno compiler failure; LeafInput160/Hit96 remain aggregate shade
 inputs. Fixed4MiB small-view allocation can increase memory/startup cost. All
 normal quality/model/equation settings remain intact; no phone was changed.
+
+
+Subsequent [Adreno qualification](specular-split-color-adreno-2026-11-14.md)
+FAILED first LocalLighting link on testedAdreno810/0800.46 withERROR_UNKNOWN
+and device loss. Metal/source acceptance above is not Android support; no B
+steady-state timing exists. Candidate remains OFF, accepted APK restored.

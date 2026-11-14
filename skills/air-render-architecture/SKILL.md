@@ -1908,3 +1908,12 @@ profile suites and export3PASS,
 actualMetal fullfinal/intermediate/focus exact with positivesky/fullactor/shadow/
 motion, poisonedbanks+destinations, partial/stereo/resize/OFFON. Androidbuild/
 Adreno/performance NOT run; awaitreview. Defaults remaincanonical.
+
+
+Adreno split-color qualification REJECTED:
+../../docs/specular-split-color-adreno-2026-11-14.md. ActualsharedLocalLighting
+sha b6252a5197dbab8bc7c4d5e693596d0cea3e2dc3f8e64906c857b97470ca4a11
+failedERROR_UNKNOWN/deviceLost on testedAdreno810/0800.46; Prepare/Expandlinked,
+Solar/Composenotreached. NoBframes/FPS/imageclaim. No176adapter/retry/rewrite;
+acceptedArestored. Metadata/limitsfallback doesNOTrecoverlostdevice. No further
+similarstore sweeps. Source/Metalqualification remainsseparate, defaultOFF.

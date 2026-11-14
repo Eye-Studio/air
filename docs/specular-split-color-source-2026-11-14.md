@@ -75,3 +75,9 @@ buffers. That owner/generation admission remains required before host execution.
 Follow-up: [native host + Metal correctness](specular-split-color-native-metal-2026-11-14.md)
 adds an OFF fixed-binding host and authored Metal image/lifecycle evidence.
 The source-only scope above is historical; Android/performance gates remain open.
+
+
+Subsequent [Adreno qualification](specular-split-color-adreno-2026-11-14.md)
+FAILED first LocalLighting link on testedAdreno810/0800.46 withERROR_UNKNOWN
+and device loss. Metal/source acceptance above is not Android support; no B
+steady-state timing exists. Candidate remains OFF, accepted APK restored.
