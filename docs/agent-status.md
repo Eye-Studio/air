@@ -120,9 +120,13 @@ incorrect; full-texture mismatch evidence remains valid, cause unestablished.
 Integrated123ab770 density diagnostic, default OFF: actual Adreno827160pixels,
 447830active (54.14%),20empty/30full/5partial tiles, no nonfinite headers.
 Nine local Node density+noSun tests PASS. No new local GPU measurement.
-Android agent now owns bounded GPU-produced exact tile-demand probe: keep
-Prepare/Compose dense, indirect Expand/Local/Solar, no CPU decision/readback.
-Need full image/lifecycle equivalence and same-phone total cost before acceptance.
+Tile-demand probe CLOSED/REJECTED da083e02: full/intermediate Metal equality
+passed, but actual Adreno A/B/A presentation358.597ms unchanged; CPU encode
+~4.3->12.4ms. All counter/barrier costs included. Runtime candidate removed.
+Nineteen local Node tests across completed density/demand/slab/noSun audits PASS.
+Android task finished; do not treat it as live or wait without a new assignment.
+No more similar dispatch sweeps; next work requires architecture/cost-target
+review of active reflection processing, not claimed gain from empty tile counts.
 Reported Jolt/input fix; tile256 and scalar-color-store candidates REJECTED.
 DrySpecular Metalexact, AndroidCompose30.7->14.7ms/total255->245ms, FPSnotfixed.
 Direct is ALREADY16B, not240. Bounded nativeLab sealed-dry SpecBase192->64/
