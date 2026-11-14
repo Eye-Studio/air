@@ -1,6 +1,12 @@
 /** Document-owned device and immutable pipelines; scene resources remain scene-owned. */
 (function () {
-  function create({ cache = window.EngineWebGPUPipelineCache.create() } = {}) {
+  function compilationPhasesRequested(context = typeof location === 'undefined' ? null : location) {
+    if(!context||!['localhost','127.0.0.1','[::1]'].includes(context.hostname))return false;
+    const params=new URLSearchParams(context.search||'');
+    return params.getAll('framePerf').length===1&&params.get('framePerf')==='1'
+      &&params.getAll('compilePhasePerf').length===1&&params.get('compilePhasePerf')==='1';
+  }
+  function create({ cache = window.EngineWebGPUPipelineCache.create({observeCompilation:compilationPhasesRequested()}) } = {}) {
     let current = null;
     let acquiring = false;
     let created = 0;
@@ -79,5 +85,5 @@
     return Object.freeze({ acquire, snapshot });
   }
   const session = create();
-  window.EngineWebGPUDeviceSession = Object.freeze({ create, ...session });
+  window.EngineWebGPUDeviceSession = Object.freeze({ create, compilationPhasesRequested, ...session });
 })();

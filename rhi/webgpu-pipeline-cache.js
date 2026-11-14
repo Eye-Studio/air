@@ -13,9 +13,54 @@
     throw TypeError('Finite, serializable pipeline descriptors required');
   }
 
-  function create({ capacity = 64 } = {}) {
+  function create({ capacity = 64, observeCompilation = false, clock = () => performance.now() } = {}) {
     if (!Number.isSafeInteger(capacity) || capacity < 1) throw TypeError('Positive pipeline cache capacity required');
+    if (typeof observeCompilation !== 'boolean' || typeof clock !== 'function') throw TypeError('Compilation observation boolean and clock function required');
     const devices = new WeakMap();
+    // Host API receipt intervals, not isolated driver CPU time or GPU execution.
+    function stamp(state, phase) {
+      try {
+        const time = clock();
+        if (typeof time !== 'number' || !Number.isFinite(time)) throw 'nonfinite clock';
+        if (state.phases.last !== null && time < state.phases.last) throw 'backward clock';
+        state.phases.last = time; return time;
+      } catch (error) {
+        phase.timingError ??= error === 'nonfinite clock' || error === 'backward clock' ? error : 'clock threw';
+        return null;
+      }
+    }
+    function beginPhase(state, op, sourceChars, entryPoint = null) {
+      if (!observeCompilation) return null;
+      const phase = { id: ++state.phases.next, op, entryPoint, sourceChars, status: 'pending',
+        startedMs: null, durationMs: null, timingError: null };
+      phase.startedMs = stamp(state, phase);
+      if (state.phases.records.length === 128) { state.phases.records.shift(); state.phases.dropped++; }
+      state.phases.records.push(phase); return phase;
+    }
+    function endPhase(state, phase, status) {
+      if (!phase) return;
+      const end = stamp(state, phase); phase.status = status;
+      if (phase.timingError === null && phase.startedMs !== null && end !== null) {
+        const duration = end - phase.startedMs;
+        if (Number.isFinite(duration)) phase.durationMs = duration;
+        else phase.timingError = 'nonfinite duration';
+      }
+      if (phase.timingError !== null) { phase.startedMs = null; phase.durationMs = null; }
+    }
+    function syncPhase(state, op, sourceChars, work) {
+      const phase = beginPhase(state, op, sourceChars);
+      try { const result = work(); endPhase(state, phase, 'fulfilled'); return result; }
+      catch (error) { endPhase(state, phase, 'rejected'); throw error; }
+    }
+    async function asyncPhase(state, op, sourceChars, entryPoint, work) {
+      const phase = beginPhase(state, op, sourceChars, entryPoint);
+      try { const result = await work(); endPhase(state, phase, 'fulfilled'); return result; }
+      catch (error) { endPhase(state, phase, 'rejected'); throw error; }
+    }
+    function phaseSnapshot(state) {
+      return Object.freeze({ dropped: state?.phases.dropped ?? 0,
+        records: Object.freeze((state?.phases.records ?? []).map(phase => Object.freeze({ ...phase }))) });
+    }
     const counters = () => ({ pendingHits: 0, readyHits: 0, evictions: 0,
       uncachedBuilds: 0, activeBuilds: 0, peakActiveBuilds: 0,
       moduleRequests: 0, pipelineRequests: 0, rejectedBuilds: 0 });
@@ -24,7 +69,7 @@
       let state = devices.get(device);
       if (!state) {
         state = { entries: new Map(), inFlight: new Map(), modules: new Map(), layouts: new Map(), retired: false, hits: 0, misses: 0,
-          counters: counters() };
+          counters: counters(), ...(observeCompilation ? { phases: { records: [], dropped: 0, next: 0, last: null } } : {}) };
         devices.set(device, state);
         device.lost?.then(() => { state.retired = true; state.entries.clear(); state.inFlight.clear(); state.modules.clear(); state.layouts.clear(); });
       }
@@ -52,8 +97,12 @@
       const promise = (async () => {
         if (state.retired) throw Error('Pipeline cache device is retired');
         state.counters.moduleRequests++;
-        const module = device.createShaderModule({ code });
-        const diagnostics = await module.getCompilationInfo();
+        const module = observeCompilation
+          ? syncPhase(state, 'createShaderModule', code.length, () => device.createShaderModule({ code }))
+          : device.createShaderModule({ code });
+        const diagnostics = observeCompilation
+          ? await asyncPhase(state, 'getCompilationInfo', code.length, null, () => module.getCompilationInfo())
+          : await module.getCompilationInfo();
         const errors = diagnostics.messages.filter(message => message.type === 'error');
         if (errors.length) throw Error(errors.map(message => message.message).join('\n'));
         return module;
@@ -124,8 +173,12 @@
         if (generation.retired) throw Error('Pipeline cache device is retired');
         requireConsumer();
         state.counters.pipelineRequests++;
-        const pipeline = await device.createComputePipelineAsync({ layout: pipelineLayout,
-          compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } });
+        const pipelineDescriptor = { layout: pipelineLayout,
+          compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } };
+        const pipeline = observeCompilation
+          ? await asyncPhase(state, 'createComputePipelineAsync', code.length, admitted.entryPoint,
+            () => device.createComputePipelineAsync(pipelineDescriptor))
+          : await device.createComputePipelineAsync(pipelineDescriptor);
         if (generation.retired) throw Error('Pipeline cache device is retired');
         entry.ready = true;
         return pipeline;
@@ -151,8 +204,9 @@
       const state = devices.get(device);
       return state ? Object.freeze({ entries: state.entries.size, hits: state.hits, misses: state.misses,
         retired: state.retired, layouts: state.layouts.size, pending: [...state.entries.values()].filter(entry => !entry.ready).length,
-        ...state.counters })
-        : Object.freeze({ entries: 0, hits: 0, misses: 0, retired: false, layouts: 0, pending: 0, ...counters() });
+        ...state.counters, ...(observeCompilation ? { compilationPhases: phaseSnapshot(state) } : {}) })
+        : Object.freeze({ entries: 0, hits: 0, misses: 0, retired: false, layouts: 0, pending: 0, ...counters(),
+          ...(observeCompilation ? { compilationPhases: phaseSnapshot(null) } : {}) });
     }
     return Object.freeze({ getCompute, retire, snapshot });
   }

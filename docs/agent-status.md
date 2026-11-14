@@ -13,6 +13,14 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+New opt-in API phase telemetry implemented cache/device-session/scene export:
+docs/pipeline-api-phases-2026-11-14.md.47CPU/mock tests pass. Unique loopback
+framePerf=1&compilePhasePerf=1 only,128bounded records/noWGSL. Current readytab
+NOTreloaded, no actual instrumented GPUdata. APIintervals not puredriver/GPUtime.
+Actualforest CPUcull median.2143ms/P95.2991ms (500samples), not currentbottleneck;
+no microoptimization. Androidworker reports own realGPU Direct123ms/Specular248ms
+and boundedinputclockfix; nativefiles remain exclusively theirs, no commonmath.
+
 Atmosphere admission audit: docs/rocket-aerial-admission-2026-11-14.md.
 RecordedRocket coverage48/64=.75 passes field COSTpolicy, but app explicitly
 excludes Rocket adaptive init/toggle. Runtime2Dfield != separate3Dvolume/demand

@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Opt-in pipeline API phases: ../../docs/pipeline-api-phases-2026-11-14.md.
+Unique loopback framePerf=1&compilePhasePerf=1 enables bounded128records in
+device-session cache snapshot/scene export. Separates module construction,
+diagnostics receipt and pipeline creation; host/API intervals NOT GPU/driver
+attribution.47CPU/mock checks, no actual new-mode GPU capture. Clock failures
+cannot reject render work; fulfilled info call can still contain shader errors.
+
 November14 ordinary UI recheck: ../../docs/rocket-ui-recheck-2026-11-14.md.
 Browser connector absent but @oai/sky native UI works. Existing Chrome132696 is
 LIVE Rocket on old dirtyd70local4173, GPU58ms/atmo23ms/CPU1.45ms. No parallel GPU

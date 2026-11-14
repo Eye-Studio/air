@@ -180,6 +180,7 @@ function captureSceneDiagnostics() {
       selectedMeter: exposureDecisionMeter,
     },
     renderer: {
+      deviceSession: window.EngineWebGPUDeviceSession?.snapshot?.() ?? null,
       core: rhi?.getCoreCompilationStatus?.() ?? null,
       reflections: rhi?.getReflectionCompilationStatus?.() ?? null,
       reliefSource: rhi?.getReliefSourceStatus?.() ?? null,
