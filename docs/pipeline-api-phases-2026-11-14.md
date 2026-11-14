@@ -63,3 +63,17 @@ schema3/single-point preview. GPU7.995ms is PREVIEW, not full-scene acceptance.
 Browser control then lost its debugger binding and was stopped by URL-policy
 confidence checks. No reload/retry was issued after that failure. Next action
 is read-only recovery of the same tab and a later capture, not another build.
+
+Follow-up `current-source-api-phases-core-ready.json` at12:50:51.407Z recovers
+the SAME device/session without navigation. Operation28 (87397char Direct)
+fulfilled after81786.5ms. Subsequent Direct pipelines completed10708.2/4022/
+43.7ms; Glass108299char completed34847.9ms, Glass97277char7158.2ms; operation46
+Glass85466char remained pending. Core is READY, detailed relief remains queued,
+one active build/peak1/rejected0. UI console error read returned empty.
+
+`rhi/webgpu-pro-pipelines.js` foregroundScope retains an entire active-image
+family across awaits; compilerAdmission blocks background relief while that
+family is pending. This explains the active-image waiting label, not a proven
+deadlock. Do not remove the family guard without checking first-image priority,
+publication completeness and shared compiler resource ordering. Current16.65ms
+frame is schema3 without completed reflections/detail, not final all-feature FPS.
