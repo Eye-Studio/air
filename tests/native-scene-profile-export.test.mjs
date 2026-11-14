@@ -217,7 +217,7 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
         stageFileNames(manifest, graphId).map((file) => `${profile.id}/${file}`)),
       ...ATOMIC_PASS_IDS.map((passId) => `${profile.id}/ray-${passId}.wgsl`),
     ]).concat(['prepare', 'expand', 'lighting', 'solar-lighting', 'compose']
-      .flatMap(stage => ['android-dry-specular', 'android-dry-compact'].map(bank => `lab/${bank}/specular-${stage}.wgsl`))).sort();
+      .flatMap(stage => ['android-dry-specular', 'android-dry-compact', 'split-color'].map(bank => `lab/${bank}/specular-${stage}.wgsl`))).sort();
     assert.deepEqual(onDisk, expectedDisk);
     assert.equal(onDisk.some((name) => /ray\.wgsl$|monolithic/.test(name)), false,
       'no monolithic profile export');
@@ -233,8 +233,21 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
         manifest.buildRayPassWGSL(ray, 'trace', profile.params));
 
       assert.deepEqual(profile.graphs.map((g) => g.id), profile.id === 'lab'
-        ? ['direct', 'glass', 'specular', 'specular-dry-source', 'specular-dry-compact', 'glossy'] : [...GRAPH_IDS]);
+        ? ['direct', 'glass', 'specular', 'specular-dry-source', 'specular-dry-compact', 'specular-split-color', 'glossy'] : [...GRAPH_IDS]);
       assert.deepEqual(profile.passes.map((p) => p.id), [...ATOMIC_PASS_IDS]);
+
+      if (profile.id === 'lab') {
+        const bank=profile.graphs.find(g=>g.id==='specular-split-color');
+        assert.ok(bank);
+        assert.equal(bank.fixedBindingBytes,4194304);
+        assert.equal(bank.capacity,16384);
+        assert.equal(bank.bytesPerPixel,undefined);
+        assert.equal(bank.recordType,undefined);
+        assert.equal(bank.manifest.bytesPerPixel,undefined);
+        assert.equal(bank.manifest.recordType,undefined);
+        assert.deepEqual(bank.stages.map(s=>s.file),stageFileNames(manifest,'specular')
+          .map(file=>`ray-profiles/lab/split-color/${file}`));
+      }
 
       // The dry side bank is checked byte-for-byte by native-dry-specular-export.
       for (const graph of profile.graphs.filter(graph => GRAPH_IDS.includes(graph.id))) {

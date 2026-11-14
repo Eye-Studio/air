@@ -572,6 +572,13 @@ impl ProFrameGraph {
         {
             return Err("Pro frame targets must match graph owner and pipeline revision".into());
         }
+        // Authenticate captured absence/owner requirements before recording ANY
+        // primary or lighting writes, including when reflections are disabled.
+        self.direct.validate_view(view)?;
+        if let Some((glass, specular)) = &self.reflection {
+            if let Some(glass) = glass { glass.validate_view(view)?; }
+            specular.validate_view(view)?;
+        }
         let rigid_view = if let Some(rigid) = &rigid {
             if targets.rigid.is_none() {
                 let (width, height) = targets.primary.dimensions();

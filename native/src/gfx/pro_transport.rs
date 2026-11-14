@@ -4,7 +4,7 @@ use super::pro_resources::{self, ImageBinding};
 use super::pro_trace::{ProTraceTargets, ProTraceView};
 use super::shader_profile::ShaderProfile;
 use super::shader_progress::ShaderProgress;
-use super::transport_tile_plan::{plan, TilePlan};
+use super::transport_tile_plan::{plan, plan_fixed, TilePlan};
 use std::{collections::HashMap, num::NonZeroU64, sync::Arc};
 use wgpu::util::DeviceExt;
 
@@ -13,6 +13,25 @@ struct Stage {
     pipeline: wgpu::ComputePipeline,
     readonly: bool,
     depth: u32,
+}
+fn has_fixed_layout(graph: &serde_json::Value) -> bool {
+    [graph, &graph["manifest"]].iter().any(|value|
+        ["layoutKind", "fixedBindingBytes", "banks"].iter().any(|key| value.get(*key).is_some()))
+}
+fn graph_with_fixed_fallback(mut graph: serde_json::Value, profile: ShaderProfile,
+    kind: TransportKind, max_binding: u64, max_buffer: u64) -> Result<serde_json::Value, String> {
+    if has_fixed_layout(&graph) {
+        if profile != ShaderProfile::Lab || kind != TransportKind::Specular {
+            return Err("Fixed Specular source cannot select another scene/transport".into());
+        }
+        let supported = super::split_color_layout::SplitColorLayout::parse(&graph)
+            .map(|layout| layout.bytes <= max_binding && layout.bytes <= max_buffer).unwrap_or(false);
+        if !supported {
+            log::warn!("Split-color capability/limit mismatch; using canonical compact source");
+            graph = profile.graph("specular-dry-compact")?;
+        }
+    }
+    Ok(graph)
 }
 
 // Compact dry records have one invocation per leaf. Materializing aggregates
@@ -130,6 +149,24 @@ impl TransportKind {
 pub type ProDirectPass = ProTransportPass;
 pub type ProDirectTargets = ProTransportTargets;
 
+enum ScratchLayout {
+    Records(u64),
+    Fixed(super::split_color_layout::SplitColorLayout),
+}
+impl ScratchLayout {
+    fn binding_minimum(&self) -> u64 {
+        match self { Self::Records(stride) => *stride, Self::Fixed(layout) => layout.bytes }
+    }
+    fn plan(&self, width: u32, height: u32, tile: u32, limits: &wgpu::Limits) -> Result<TilePlan, String> {
+        match self {
+            Self::Records(stride) => plan(width, height, tile, *stride,
+                limits.min_uniform_buffer_offset_alignment, limits.max_storage_buffer_binding_size as u64, limits.max_buffer_size),
+            Self::Fixed(layout) => plan_fixed(width, height, tile, layout.bytes, layout.capacity,
+                limits.min_uniform_buffer_offset_alignment, limits.max_storage_buffer_binding_size as u64, limits.max_buffer_size),
+        }
+    }
+}
+
 pub struct ProTransportPass {
     owner: Arc<()>,
     scene_layout: wgpu::BindGroupLayout,
@@ -137,7 +174,7 @@ pub struct ProTransportPass {
     scratch_layouts: [wgpu::BindGroupLayout; 2],
     stages: Vec<Stage>,
     execution_order: Vec<usize>,
-    stride: u64,
+    storage: ScratchLayout,
     output_format: wgpu::TextureFormat,
     profile: ShaderProfile,
     kind: TransportKind,
@@ -162,12 +199,34 @@ pub struct ProTransportTargets {
     plans: HashMap<(u32, u32), PlanResources>,
 }
 impl ProTransportTargets {
+    #[cfg(test)]
+    pub(super) fn scratch_bytes(&self) -> u64 { self.scratch.size() }
+    #[cfg(test)]
+    pub(super) fn poison_scratch(&self, queue: &wgpu::Queue, bits: u32) {
+        queue.write_buffer(&self.scratch, 0, &bits.to_le_bytes().repeat(self.scratch.size() as usize / 4));
+    }
     pub fn output(&self) -> &wgpu::Texture {
         &self.output
     }
 }
 
 impl ProTransportPass {
+    #[cfg(test)]
+    pub(super) fn is_split_color(&self) -> bool { matches!(self.storage, ScratchLayout::Fixed(_)) }
+    pub(super) fn validate_view(&self, view: &ProTraceView) -> Result<(), String> {
+        self.profile.validate(view.requirements())?;
+        if !self.profile.capabilities().primary_water && view.water_mutable() {
+            return Err("Water-free Direct requires a water-free buffer owner".into());
+        }
+        if matches!(self.storage, ScratchLayout::Fixed(_)) {
+            let requirements = view.requirements();
+            if view.profile() != ShaderProfile::Lab || requirements.world_geometry || requirements.primary_water
+                || view.water_mutable() {
+                return Err("Split-color requires captured immutable dry Lab owner".into());
+            }
+        }
+        Ok(())
+    }
     #[cfg(test)]
     pub(super) fn omit_solar_negative_control(&mut self) {
         self.execution_order.retain(|&i| self.stages[i].id != "specularSolarLighting");
@@ -212,8 +271,10 @@ impl ProTransportPass {
         if !device.features().contains(Self::required_features()) {
             return Err("Device does not meet shared Direct storage requirements".into());
         }
-        let mut graph = profile.graph(kind.id())?;
-        if cfg!(target_os = "android") && profile == ShaderProfile::Lab && kind == TransportKind::Specular {
+        let mut graph = graph_with_fixed_fallback(profile.graph(kind.id())?, profile, kind,
+            u64::from(device.limits().max_storage_buffer_binding_size), device.limits().max_buffer_size)?;
+        if cfg!(target_os = "android") && profile == ShaderProfile::Lab && kind == TransportKind::Specular
+            && graph["layoutKind"] != "split-color-v1" {
             graph["compactLeafWorkaround"] = true.into();
         }
         Self::compile_graph(device, profile, kind, progress, graph).await
@@ -229,12 +290,23 @@ impl ProTransportPass {
         let density_requested = cfg!(target_os = "android")
             && option_env!("AIR_ANDROID_SPECULAR_DENSITY") == Some("1")
             && profile == ShaderProfile::Lab && kind == TransportKind::Specular;
-        let stride = graph["bytesPerPixel"]
-            .as_u64()
-            .ok_or("Missing Direct record stride")?;
-        if stride == 0 || stride % 16 != 0 {
-            return Err("Invalid Direct scratch stride".into());
-        }
+        let banked = has_fixed_layout(&graph);
+        let storage = if banked {
+            if profile != ShaderProfile::Lab || kind != TransportKind::Specular {
+                return Err("Split-color requires Lab Specular".into());
+            }
+            let layout = super::split_color_layout::SplitColorLayout::parse(&graph)?;
+            if layout.bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+                || layout.bytes > device.limits().max_buffer_size {
+                return Err("Split-color fixed binding exceeds device limits".into());
+            }
+            ScratchLayout::Fixed(layout)
+        } else {
+            let stride = graph["bytesPerPixel"].as_u64().ok_or("Missing Direct record stride")?;
+            if stride == 0 || stride % 16 != 0 { return Err("Invalid Direct scratch stride".into()); }
+            ScratchLayout::Records(stride)
+        };
+        let stride = graph["bytesPerPixel"].as_u64();
         let compact_leaf_workaround = graph["compactLeafWorkaround"].as_bool().unwrap_or(false);
         let compact_base = graph["dryCompactBase"].as_bool().unwrap_or(false);
         if compact_base && (profile != ShaderProfile::Lab || kind != TransportKind::Specular
@@ -243,11 +315,11 @@ impl ProTransportPass {
             || graph["params"]["primaryWater"] != false
             || graph["manifest"]["layouts"]["SpecularStageBase"]["stride"] != 64
             || graph["manifest"]["layouts"]["SpecularCompactPixel"]["stride"] != 256
-            || stride != 256) {
+            || stride != Some(256)) {
             return Err("Invalid sealed dry compact Specular ABI".into());
         }
         if compact_leaf_workaround && (profile != ShaderProfile::Lab || kind != TransportKind::Specular
-            || stride != if compact_base { 256 } else { 384 }) {
+            || banked || stride != Some(if compact_base { 256 } else { 384 })) {
             return Err("Compact leaf workaround requires admitted dry Lab Specular ABI".into());
         }
         if density_requested {
@@ -255,7 +327,7 @@ impl ProTransportPass {
                 graph["manifest"]["layouts"][record]["members"].as_array()?
                     .iter().find(|m| m["name"] == name)?["offset"].as_u64()
             };
-            if !compact_base || stride != 256
+            if !compact_base || stride != Some(256)
                 || field("SpecularCompactPixel", "isSpecular") != Some(0)
                 || field("SpecularCompactPixel", "base") != Some(16)
                 || field("SpecularStageBase", "applyReflection") != Some(0)
@@ -334,7 +406,7 @@ impl ProTransportPass {
                                 read_only: readonly,
                             },
                             has_dynamic_offset: false,
-                            min_binding_size: NonZeroU64::new(stride),
+                            min_binding_size: NonZeroU64::new(storage.binding_minimum()),
                         },
                         count: None,
                     },
@@ -399,7 +471,7 @@ impl ProTransportPass {
             });
         }
         let density = if density_requested {
-            Some(std::cell::RefCell::new(super::specular_density::DensityProbe::new(device, stride).await?))
+            Some(std::cell::RefCell::new(super::specular_density::DensityProbe::new(device, stride.ok_or("Density requires records")?).await?))
         } else { None };
         Ok(Self {
             owner: Arc::new(()),
@@ -408,7 +480,7 @@ impl ProTransportPass {
             scratch_layouts,
             stages,
             execution_order,
-            stride,
+            storage,
             output_format,
             profile,
             kind,
@@ -440,15 +512,7 @@ impl ProTransportPass {
         }
         let (width, height) = primary.dimensions();
         let limits = device.limits();
-        let base = plan(
-            width,
-            height,
-            tile_extent,
-            self.stride,
-            limits.min_uniform_buffer_offset_alignment,
-            limits.max_storage_buffer_binding_size as u64,
-            limits.max_buffer_size,
-        )?;
+        let base = self.storage.plan(width, height, tile_extent, &limits)?;
         let output = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("pro-direct-lit"),
             size: wgpu::Extent3d {
@@ -510,24 +574,13 @@ impl ProTransportPass {
         if !Arc::ptr_eq(&self.owner, &targets.owner) {
             return Err("Direct targets belong to another pipeline owner".into());
         }
-        self.profile.validate(view.requirements())?;
-        if !self.profile.capabilities().primary_water && view.water_mutable() {
-            return Err("Water-free Direct requires a water-free buffer owner".into());
-        }
+        self.validate_view(view)?;
         let rect = view.rectangle();
         rect.validate(targets.width, targets.height)?;
         let key = (rect.width, rect.height);
         if !targets.plans.contains_key(&key) {
             let limits = device.limits();
-            let next = plan(
-                rect.width,
-                rect.height,
-                targets.tile_extent,
-                self.stride,
-                limits.min_uniform_buffer_offset_alignment,
-                limits.max_storage_buffer_binding_size as u64,
-                limits.max_buffer_size,
-            )?;
+            let next = self.storage.plan(rect.width, rect.height, targets.tile_extent, &limits)?;
             if next.scratch_bytes > targets.scratch.size() {
                 return Err("Direct view exceeds owned scratch".into());
             }
@@ -649,6 +702,28 @@ impl ProTransportPass {
 #[cfg(test)]
 #[path = "pro_transport_schedule_tests.rs"]
 mod schedule_tests;
+
+#[cfg(test)]
+mod fixed_fallback_tests {
+    use super::*;
+    #[test]
+    fn fixed_graph_admission_and_dense_fallback_are_explicit_before_allocation() {
+        let graph = ShaderProfile::Lab.graph("specular-split-color").unwrap();
+        let resolve = |g, binding, buffer| graph_with_fixed_fallback(g, ShaderProfile::Lab,
+            TransportKind::Specular, binding, buffer).unwrap();
+        assert_eq!(resolve(graph.clone(),4194304,4194304)["id"], "specular-split-color");
+        for (binding, buffer) in [(4194303,4194304),(4194304,4194303)] {
+            let fallback = resolve(graph.clone(),binding,buffer);
+            assert_eq!(fallback["id"], "specular-dry-compact");
+            assert_eq!(fallback["bytesPerPixel"],256);
+            assert!(fallback.get("layoutKind").is_none());
+        }
+        let mut malformed = graph.clone(); malformed["manifest"]["banks"][1]["offset"] = 0.into();
+        assert_eq!(resolve(malformed,4194304,4194304)["id"], "specular-dry-compact");
+        assert!(graph_with_fixed_fallback(graph, ShaderProfile::WorldDry, TransportKind::Specular,
+            4194304,4194304).is_err());
+    }
+}
 
 #[cfg(test)]
 #[path = "pro_direct_gpu_tests.rs"]

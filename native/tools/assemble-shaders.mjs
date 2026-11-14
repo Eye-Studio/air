@@ -642,6 +642,23 @@ for (const profile of EXPORT_PROFILES) {
         stageOrder: Array.from(compact.manifest.stageOrder),
         stages: compactStages, manifest: compact.manifest,
       });
+      const splitParams = { ...dryParams, specularStorage: 'split-color-v1' };
+      const splitColor = manifest.buildSpecularTransportWGSL(ray, splitParams);
+      const splitDir = join(profileDir, 'split-color');
+      const splitPrefix = `${filePrefix}/split-color`;
+      mkdirSync(splitDir, { recursive: true });
+      writeStageGraphFiles(splitColor, stageList, splitDir, 'lab/split-color');
+      const splitStages = stageRecords(stageList, splitColor, splitPrefix);
+      profileSourceFiles.push(...splitStages.map(stage => stage.file));
+      graphs.push({
+        id: 'specular-split-color', params: splitParams,
+        layoutKind: splitColor.manifest.layoutKind, specularStorage: splitColor.manifest.specularStorage,
+        fixedBindingBytes: splitColor.manifest.fixedBindingBytes, capacity: splitColor.manifest.capacity,
+        banks: splitColor.manifest.banks, stageOwnership: splitColor.manifest.stageOwnership,
+        entryPoint: splitColor.manifest.entryPoint,
+        stageOrder: Array.from(splitColor.manifest.stageOrder),
+        stages: splitStages, manifest: splitColor.manifest,
+      });
     }
   }
 
@@ -722,5 +739,5 @@ console.log(
 console.log(
   'Native profiles:',
   profileRecords.map((p) =>
-    `${p.id}:` + p.graphs.map((g) => `${g.id}@${g.bytesPerPixel}B`).join('+')).join(', '),
+    `${p.id}:` + p.graphs.map((g) => `${g.id}@${g.fixedBindingBytes !== undefined ? `fixed${g.fixedBindingBytes}` : g.bytesPerPixel}B`).join('+')).join(', '),
 );

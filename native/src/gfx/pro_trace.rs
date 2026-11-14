@@ -115,8 +115,10 @@ pub struct ProTraceView {
     _uniform: wgpu::Buffer,
     requirements: SceneRequirements,
     water_mutable: bool,
+    profile: ShaderProfile,
 }
 impl ProTraceView {
+    pub(crate) fn profile(&self) -> ShaderProfile { self.profile }
     pub(crate) fn requirements(&self) -> SceneRequirements {
         self.requirements
     }
@@ -200,6 +202,7 @@ impl ProTracePass {
             _uniform: uniform,
             requirements,
             water_mutable: buffers.allows_water(),
+            profile: self.profile,
         })
     }
     pub async fn new(device: &wgpu::Device) -> Result<Self, String> {

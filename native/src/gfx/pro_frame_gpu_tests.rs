@@ -2,6 +2,13 @@ use super::*;
 use crate::gfx::{scene_buffers::SceneBuffers, textures::SceneTextures, uniforms::ViewState};
 use crate::scene::{pack_scene_gpu, SphereInstance};
 
+fn poison_half_image(queue: &wgpu::Queue, texture: &wgpu::Texture) {
+    let bytes = 0x7e01u16.to_le_bytes().repeat((texture.width()*texture.height()*4) as usize);
+    queue.write_texture(texture.as_image_copy(), &bytes, wgpu::TexelCopyBufferLayout {
+        offset: 0, bytes_per_row: Some(texture.width()*8), rows_per_image: Some(texture.height()),
+    }, texture.size());
+}
+
 pub(super) fn read_bytes(
     device: &wgpu::Device,
     queue: &wgpu::Queue,
@@ -188,7 +195,7 @@ fn native_pro_frame_gpu() {
         },
     ];
     buffers.upload(&queue, &pack_scene_gpu(&spheres, &[], &[]));
-    let frame = FrameState {
+    let mut frame = FrameState {
         fov: 60.0,
         sphere_count: 2.0,
         box_count: 0.0,
@@ -402,6 +409,83 @@ fn native_pro_frame_gpu() {
     assert!(read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8) == sky_intermediate);
     println!("No-Sun secondary sky: {sky_changes} positive omission pixels and exact canonical recovery");
 
+    // Actual shared fixed-bank pipelines, with a positive sky witness above.
+    let split_pass = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::compile_graph(
+        &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
+        &progress, ShaderProfile::Lab.graph("specular-split-color").unwrap(),
+    )).expect("Split-color shared source pipeline compilation");
+    assert!(split_pass.is_split_color());
+    graph.attach(OptionalPasses::Reflections { glass: None, specular: split_pass });
+    reflected_targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    assert_eq!(reflected_targets.reflection.as_ref().unwrap().specular.scratch_bytes(), 4194304);
+    for poison in [0x7fc00000, 0xa5a5a5a5] {
+        reflected_targets.reflection.as_ref().unwrap().specular.poison_scratch(&queue, poison);
+        poison_half_image(&queue, &scene);
+        poison_half_image(&queue, reflected_targets.reflection.as_ref().unwrap().specular.output());
+        let mut encoder = device.create_command_encoder(&Default::default());
+        graph.encode(&device, &mut encoder, &view, &mut reflected_targets, FrameOptions::default()).unwrap();
+        queue.submit([encoder.finish()]);
+        assert!(read_bytes(&device, &queue, &scene, 8) == sky_reference, "Split-color positive sky final must be exact after poison");
+        assert!(read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8) == sky_intermediate,
+            "Split-color positive sky intermediate must be exact after poison");
+    }
+    println!("Split-color sky: final/intermediate exact with NaN/A5 poisoned inactive banks; small view allocation4MiB");
+
+    // Compare both complete images after alternating viewport widths, stereo
+    // offsets, camera positions and a real target resize. No cached pixel mask.
+    for (width, height, eye_parts) in [
+        (65u32, 45u32, vec![(0u32,32u32,-0.1f32),(32,33,0.1)]),
+        (37,19,vec![(0,37,0.25)]),
+        (65,45,vec![(0,65,0.0)]),
+    ] {
+        frame.render_width = width as f32; frame.render_height = height as f32;
+        let pair_scene = pro_resources::image(&device, "split-view-scene", width, height, wgpu::TextureFormat::Rgba16Float).unwrap();
+        let pair_focus = pro_resources::image(&device, "split-view-focus", width, height, wgpu::TextureFormat::Rgba16Float).unwrap();
+        let mut reference = None;
+        for variant in ["specular", "specular-split-color"] {
+            let pass = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::compile_graph(
+                &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
+                &progress, ShaderProfile::Lab.graph(variant).unwrap())).unwrap();
+            assert_eq!(pass.is_split_color(), variant == "specular-split-color");
+            graph.attach(OptionalPasses::Reflections { glass: None, specular: pass });
+            let mut pair_targets = graph.create_targets(&device, &pair_scene, &pair_focus).unwrap();
+            if variant == "specular-split-color" {
+                poison_half_image(&queue, &pair_scene);
+                poison_half_image(&queue, pair_targets.reflection.as_ref().unwrap().specular.output());
+            }
+            for &(offset, eye_width, shift) in &eye_parts {
+                let eye = ViewState {
+                    orbital_coordinates: None, ray_y_sign: camera.ray_y_sign,
+                    coverage_sample_index: camera.coverage_sample_index,
+                    resolution_width: eye_width as f32, resolution_height: height as f32,
+                    eye_offset_x: offset as f32, cam_pos: [shift,0.,0.],
+                    cam_yaw: camera.cam_yaw, cam_pitch: camera.cam_pitch, cam_roll: camera.cam_roll,
+                    body_center: camera.body_center, camera_height: camera.camera_height,
+                    render_origin: camera.render_origin,
+                    cam_forward: camera.cam_forward, cam_right: camera.cam_right, cam_up: camera.cam_up,
+                };
+                let eye_view = graph.trace.capture_view(&device, &frame, &eye, &buffers, &textures).unwrap();
+                if variant == "specular-split-color" {
+                    pair_targets.reflection.as_ref().unwrap().specular.poison_scratch(&queue, 0x7fc00000);
+                }
+                let mut encoder = device.create_command_encoder(&Default::default());
+                graph.encode(&device, &mut encoder, &eye_view, &mut pair_targets, FrameOptions::default()).unwrap();
+                queue.submit([encoder.finish()]);
+            }
+            let images = (read_bytes(&device, &queue, &pair_scene, 8),
+                read_bytes(&device, &queue, pair_targets.reflection.as_ref().unwrap().specular.output(), 8));
+            if let Some(expected) = &reference { assert!(&images == expected, "Split-color resize/stereo/view images differ {width}x{height}"); }
+            else { reference = Some(images); }
+        }
+    }
+    frame.render_width = 65.; frame.render_height = 45.;
+    reflected_targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode(&device, &mut encoder, &view, &mut reflected_targets, FrameOptions::default()).unwrap();
+    queue.submit([encoder.finish()]);
+    assert!(read_bytes(&device, &queue, &scene, 8) == sky_reference);
+    println!("Split-color resize/stereo/view-change: complete final/intermediate exact; no stale color after poisoned views");
+
     // OFF must omit Specular commands, not merely take a shader passthrough.
     // Compare with the full pipeline under the same OFF uniforms, then recover ON.
     let reflected_bytes = read_bytes(&device, &queue, &scene, 8);
@@ -608,11 +692,13 @@ fn native_pro_frame_gpu() {
     ShaderProfile::Lab.validate_dry_source_owner(actor_buffers.allows_water(), actor_buffers.water_enabled()).unwrap();
     let water_capable = SceneBuffers::new_with_water_capability(&device, true);
     assert!(ShaderProfile::Lab.validate_dry_source_owner(water_capable.allows_water(), water_capable.water_enabled()).is_err());
+    assert!(graph.trace.capture_view(&device, &f, &v, &water_capable, &authored_textures).is_err(),
+        "Mutable water owner must reject before any frame encoder writes");
     let canonical_specular = read_bytes(&device, &queue,
         actor_targets.reflection.as_ref().unwrap().specular.output(), 8);
-    for variant in ["specular-dry-source", "specular-dry-compact"] {
+    for variant in ["specular-dry-source", "specular-dry-compact", "specular-split-color"] {
     let mut candidate_graph = ShaderProfile::Lab.graph(variant).unwrap();
-    candidate_graph["compactLeafWorkaround"] = true.into();
+    if variant != "specular-split-color" { candidate_graph["compactLeafWorkaround"] = true.into(); }
     if variant == "specular-dry-compact" {
         let mut wrong_stride = candidate_graph.clone();
         wrong_stride["bytesPerPixel"] = 384.into();
@@ -625,6 +711,7 @@ fn native_pro_frame_gpu() {
         &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular,
         &progress, candidate_graph,
     )).expect("Android Lab aggregate rewrite compilation");
+    assert_eq!(candidate.is_split_color(), variant == "specular-split-color");
     graph.attach(OptionalPasses::Reflections { glass: None, specular: candidate });
     let mut rejected = device.create_command_encoder(&Default::default());
     let stale_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
@@ -633,6 +720,12 @@ fn native_pro_frame_gpu() {
     queue.submit([rejected.finish()]);
     assert_eq!(read_bytes(&device, &queue, &actor_scene, 8), canonical, "Stale ABI targets must not write scene");
     actor_targets = graph.create_targets(&device, &actor_scene, &actor_focus).unwrap();
+    if variant == "specular-split-color" {
+        assert_eq!(actor_targets.reflection.as_ref().unwrap().specular.scratch_bytes(), 4194304);
+        actor_targets.reflection.as_ref().unwrap().specular.poison_scratch(&queue, 0x7fc00000);
+        poison_half_image(&queue, &actor_scene);
+        poison_half_image(&queue, actor_targets.reflection.as_ref().unwrap().specular.output());
+    }
     let query_view = graph.trace.capture_view(&device, &f, &v, &actor_buffers, &authored_textures).unwrap();
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     let mut encoder = device.create_command_encoder(&Default::default());
@@ -740,6 +833,25 @@ fn native_pro_frame_gpu() {
         "Final optical input lost actor screen velocity: {moving_pixels}"
     );
     println!("Final optical focus retains motion at {moving_pixels} actor pixels");
+    let moving_banked = (read_bytes(&device, &queue, &actor_scene, 8),
+        read_bytes(&device, &queue, actor_targets.reflection.as_ref().unwrap().specular.output(), 8),
+        read_bytes(&device, &queue, &actor_focus, 8));
+    let canonical_pass = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::new_for_graph(
+        &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular)).unwrap();
+    graph.attach(OptionalPasses::Reflections { glass: None, specular: canonical_pass });
+    actor_targets = graph.create_targets(&device, &actor_scene, &actor_focus).unwrap();
+    poison_half_image(&queue, &actor_scene);
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode_with_character(&device, &mut encoder, &captured, &mut actor_targets,
+        FrameOptions::default(), Some(CharacterComposition {
+            pass: &actor.pass, uniforms: &moving, materials: &authored_textures,
+        })).unwrap();
+    queue.submit([encoder.finish()]);
+    assert!((read_bytes(&device, &queue, &actor_scene, 8),
+        read_bytes(&device, &queue, actor_targets.reflection.as_ref().unwrap().specular.output(), 8),
+        read_bytes(&device, &queue, &actor_focus, 8)) == moving_banked,
+        "Moving full actor final/intermediate/focus must match canonical");
+    println!("Split-color moving full actor: canonical final/intermediate/focus exact with positive velocity witness");
     if std::env::var_os("AIR_CHARACTER_CPU_BENCH").is_some() {
         let start = std::time::Instant::now();
         for i in 0..20 {

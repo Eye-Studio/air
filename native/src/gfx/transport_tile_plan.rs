@@ -41,14 +41,40 @@ pub fn plan(
     max_storage_binding: u64,
     max_buffer_size: u64,
 ) -> Result<TilePlan, String> {
+    plan_memory(width, height, tile_extent, ScratchMemory::Records(record_stride),
+        uniform_alignment, max_storage_binding, max_buffer_size)
+}
+
+#[derive(Clone, Copy)]
+enum ScratchMemory {
+    Records(u64),
+    Fixed { bytes: u64, capacity: u32 },
+}
+
+/// Fixed bank allocation is independent of view size; capacity bounds each tile.
+/// This is deliberately not represented as a fictitious per-pixel record stride.
+pub fn plan_fixed(
+    width: u32, height: u32, tile_extent: u32, fixed_bytes: u64, capacity: u32,
+    uniform_alignment: u32, max_storage_binding: u64, max_buffer_size: u64,
+) -> Result<TilePlan, String> {
+    plan_memory(width, height, tile_extent, ScratchMemory::Fixed { bytes: fixed_bytes, capacity },
+        uniform_alignment, max_storage_binding, max_buffer_size)
+}
+
+fn plan_memory(
+    width: u32, height: u32, tile_extent: u32, memory: ScratchMemory,
+    uniform_alignment: u32, max_storage_binding: u64, max_buffer_size: u64,
+) -> Result<TilePlan, String> {
     if width == 0 || height == 0 {
         return Err("width and height must be non-zero".into());
     }
-    if record_stride == 0 {
-        return Err("record_stride must be non-zero".into());
-    }
-    if record_stride % 16 != 0 {
-        return Err("record_stride must be a multiple of 16".into());
+    match memory {
+        ScratchMemory::Records(0) => return Err("record_stride must be non-zero".into()),
+        ScratchMemory::Records(stride) if stride % 16 != 0 =>
+            return Err("record_stride must be a multiple of 16".into()),
+        ScratchMemory::Fixed { bytes, capacity } if bytes == 0 || bytes % 16 != 0 || capacity == 0 =>
+            return Err("fixed binding must be non-zero, 16-byte aligned, with non-zero capacity".into()),
+        _ => (),
     }
     if tile_extent < 1 || tile_extent > 128 {
         return Err("tile_extent must be in 1..=128".into());
@@ -102,10 +128,18 @@ pub fn plan(
 
     let tile_w = width.min(tile_extent);
     let tile_h = height.min(tile_extent);
-    let scratch_bytes = u64::from(tile_w)
-        .checked_mul(u64::from(tile_h))
-        .and_then(|px| px.checked_mul(record_stride))
-        .ok_or_else(|| "scratch_bytes overflow".to_string())?;
+    let tile_pixels = u64::from(tile_w).checked_mul(u64::from(tile_h))
+        .ok_or_else(|| "tile footprint overflow".to_string())?;
+    let scratch_bytes = match memory {
+        ScratchMemory::Records(stride) => tile_pixels.checked_mul(stride)
+            .ok_or_else(|| "scratch_bytes overflow".to_string())?,
+        ScratchMemory::Fixed { bytes, capacity } => {
+            if tile_pixels > u64::from(capacity) {
+                return Err("tile footprint exceeds fixed bank capacity".into());
+            }
+            bytes
+        }
+    };
     if scratch_bytes > max_storage_binding {
         return Err(format!(
             "scratch_bytes {scratch_bytes} exceeds max_storage_binding {max_storage_binding}"
@@ -325,4 +359,36 @@ mod tests {
         let r = plan(3, 1, 1, 16, align, BIG, u64::MAX);
         assert!(r.is_err(), "expected dynamic_offset overflow");
     }
+    #[test]
+    fn fixed_bank_small_views_do_not_shrink_binding_or_change_tiling() {
+        for (w,h) in [(65,45),(610,1356),(305,678)] {
+            let fixed=plan_fixed(w,h,128,4_194_304,16_384,256,BIG,BIG).unwrap();
+            let aos=plan_ok(w,h,128,256,256);
+            assert_eq!(fixed.scratch_bytes,4_194_304);
+            assert_eq!(fixed.tiles,aos.tiles);
+            assert_eq!(fixed.parameter_bytes,aos.parameter_bytes);
+        }
+        let small=plan_fixed(65,45,128,4_194_304,16_384,256,BIG,BIG).unwrap();
+        assert_eq!(small.tiles.len(),1);
+        assert_eq!(small.tiles[0].extent,[65,45]);
+        assert_ne!(small.scratch_bytes,plan_ok(65,45,128,256,256).scratch_bytes);
+        let phone=plan_fixed(610,1356,128,4_194_304,16_384,256,BIG,BIG).unwrap();
+        assert_eq!(phone.tiles.len(),55);
+        assert_eq!(phone.tiles.last().unwrap().extent,[98,76]);
+    }
+
+    #[test]
+    fn fixed_bank_rejects_capacity_limits_and_pathological_plans_before_allocation() {
+        assert!(plan_fixed(128,128,128,4_194_304,16_383,256,BIG,BIG).is_err());
+        assert!(plan_fixed(65,45,128,4_194_304,16_384,256,4_194_303,BIG).is_err());
+        assert!(plan_fixed(65,45,128,4_194_304,16_384,256,BIG,4_194_303).is_err());
+        for (bytes,cap) in [(0,16384),(15,16384),(16,0)] {
+            assert!(plan_fixed(1,1,128,bytes,cap,256,BIG,BIG).is_err());
+        }
+        assert!(plan_fixed(1001,1001,1,16,1,16,BIG,u64::MAX).is_err());
+        assert!(plan_fixed(u32::MAX,u32::MAX,128,16,16384,256,BIG,BIG).is_err());
+        assert!(plan_fixed(3,1,1,16,1,1<<31,BIG,u64::MAX).is_err());
+        assert!(plan_fixed(257,129,128,16,16384,256,BIG,6*256-1).is_err());
+    }
+
 }

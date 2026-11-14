@@ -233,7 +233,7 @@ impl ShaderProfile {
     }
     pub fn uses_dry_specular_source(self) -> bool {
         cfg!(target_os = "android") && self == Self::Lab
-            && matches!(option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE"), Some("1" | "compact"))
+            && matches!(option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE"), Some("1" | "compact" | "split-color"))
     }
     /// The immutable owner capability excludes future secondary/underwater
     /// uploads too; a currently disabled packet alone is insufficient.
@@ -245,7 +245,9 @@ impl ShaderProfile {
     }
     pub fn graph(self, id: &str) -> Result<serde_json::Value, String> {
         let id = if id == "specular" && self.uses_dry_specular_source() {
-            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
+            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("split-color") {
+                "specular-split-color"
+            } else if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
                 "specular-dry-compact"
             } else { "specular-dry-source" }
         } else {
@@ -316,12 +318,33 @@ mod tests {
         assert_eq!(compact["manifest"]["layouts"]["SpecularContinuationLeaf"], dry["manifest"]["layouts"]["SpecularContinuationLeaf"]);
         let selected = ShaderProfile::Lab.graph("specular").unwrap();
         assert_eq!(selected["id"], if ShaderProfile::Lab.uses_dry_specular_source() {
-            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
+            if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("split-color") {
+                "specular-split-color"
+            } else if option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE") == Some("compact") {
                 "specular-dry-compact"
             } else { "specular-dry-source" }
         } else { "specular" });
         for stage in dry["stages"].as_array().unwrap() {
             assert!(ShaderProfile::Lab.source(stage["file"].as_str().unwrap()).unwrap().contains("fn specularMain"));
+        }
+    }
+
+    #[test]
+    fn split_color_side_graph_has_fixed_binding_and_no_aos_stride() {
+        let graph = ShaderProfile::Lab.graph("specular-split-color").unwrap();
+        assert_eq!(graph["layoutKind"], "split-color-v1");
+        assert_eq!(graph["fixedBindingBytes"], 4194304);
+        assert_eq!(graph["capacity"], 16384);
+        assert!(graph.get("bytesPerPixel").is_none() && graph.get("recordType").is_none());
+        assert_eq!(graph["stages"].as_array().unwrap().len(), 5);
+        for stage in graph["stages"].as_array().unwrap() {
+            let file = stage["file"].as_str().unwrap();
+            assert!(file.starts_with("ray-profiles/lab/split-color/"));
+            assert!(ShaderProfile::Lab.source(file).unwrap().contains("scratch: SpecularSplitScratch"));
+        }
+        for profile in [ShaderProfile::Full, ShaderProfile::WorldDry, ShaderProfile::WorldDryLit,
+            ShaderProfile::WorldDryRelief, ShaderProfile::WorldWater, ShaderProfile::Forest] {
+            assert!(profile.graph("specular-split-color").is_err());
         }
     }
 

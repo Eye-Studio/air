@@ -629,6 +629,80 @@ fn emit_post_abi(manifest: &Path) {
     println!("cargo:warning=Derived native post ABI from shared WGSL and validated tile layout");
 }
 
+fn validate_fixed_split_color(module: &naga::Module, manifest: &serde_json::Value, file: &str) {
+    assert_eq!(manifest["layoutKind"], "split-color-v1", "Unknown fixed layout: {file}");
+    assert_eq!(manifest["specularStorage"], "split-color-v1");
+    assert_eq!(manifest["capacity"], 16384);
+    assert_eq!(manifest["fixedBindingBytes"], 4194304);
+    assert!(manifest.get("bytesPerPixel").is_none() && manifest.get("recordType").is_none());
+    let scratch = module.global_variables.iter().map(|(_, global)| global)
+        .find(|global| global.binding.as_ref().is_some_and(|binding| binding.group == 2 && binding.binding == 0))
+        .unwrap_or_else(|| panic!("Missing split-color binding: {file}"));
+    assert_eq!(module.types[scratch.ty].name.as_deref(), Some("SpecularSplitScratch"));
+    let naga::TypeInner::Struct { members, span } = &module.types[scratch.ty].inner else {
+        panic!("Split-color binding must be fixed struct: {file}");
+    };
+    assert_eq!(*span, 4194304, "Actual split-color binding span: {file}");
+    assert_eq!(members.len(), 3);
+    let banks = manifest["banks"].as_array().expect("Split-color bank metadata");
+    assert_eq!(banks.len(), 3);
+    for (index, (name, offset, stride, element)) in [
+        ("headers", 0u32, 80u32, "SpecularHeader"),
+        ("inputs", 1310720, 160, "SpecularLeafInput"),
+        ("colors", 3932160, 16, "vec4f"),
+    ].into_iter().enumerate() {
+        let member = &members[index];
+        assert_eq!(member.name.as_deref(), Some(name));
+        assert_eq!(member.offset, offset, "Actual bank offset: {file}/{name}");
+        let naga::TypeInner::Array { base, size, stride: actual_stride } = &module.types[member.ty].inner else {
+            panic!("Split-color bank must be fixed typed array: {file}/{name}");
+        };
+        assert!(matches!(size, naga::ArraySize::Constant(count) if count.get() == 16384), "Fixed bank capacity: {file}/{name}");
+        assert_eq!(*actual_stride, stride, "Actual bank element stride: {file}/{name}");
+        if element == "vec4f" {
+            assert!(matches!(&module.types[*base].inner, naga::TypeInner::Vector { size: naga::VectorSize::Quad, scalar }
+                if scalar.kind == naga::ScalarKind::Float && scalar.width == 4));
+        } else {
+            assert_eq!(module.types[*base].name.as_deref(), Some(element));
+        }
+        let meta = &banks[index];
+        assert_eq!(meta["name"], name);
+        assert_eq!(meta["offset"], offset);
+        assert_eq!(meta["stride"], stride);
+        assert_eq!(meta["count"], 16384);
+        assert_eq!(meta["bytes"], stride * 16384);
+        assert_eq!(meta["elementType"], element);
+    }
+    for (name, expected_size) in [("Hit", 96u32), ("SpecularStageBase", 64),
+        ("SpecularHeader", 80), ("SpecularLeafInput", 160), ("SpecularSplitScratch", 4194304)] {
+        let (_, ty) = module.types.iter().find(|(_, ty)| ty.name.as_deref() == Some(name))
+            .unwrap_or_else(|| panic!("Missing split-color type: {file}/{name}"));
+        let naga::TypeInner::Struct { members, span } = &ty.inner else { panic!("Non-struct {name}"); };
+        assert_eq!(*span, expected_size, "Actual typed span: {file}/{name}");
+        let meta = &manifest["layouts"][name];
+        assert_eq!(meta["size"], expected_size);
+        assert_eq!(meta["stride"], expected_size);
+        let fields = meta["members"].as_array().expect("Typed field metadata");
+        assert_eq!(members.len(), fields.len());
+        for (member, field) in members.iter().zip(fields) {
+            assert_eq!(member.name.as_deref(), field["name"].as_str());
+            assert_eq!(u64::from(member.offset), field["offset"].as_u64().expect("Typed field offset"));
+            let field_type = field["type"].as_str().expect("Typed field type");
+            match field_type {
+                "f32" => assert!(matches!(&module.types[member.ty].inner, naga::TypeInner::Scalar(scalar)
+                    if scalar.kind == naga::ScalarKind::Float && scalar.width == 4)),
+                "vec2f" | "vec3f" | "vec4f" => {
+                    let expected = match field_type { "vec2f" => naga::VectorSize::Bi, "vec3f" => naga::VectorSize::Tri, _ => naga::VectorSize::Quad };
+                    assert!(matches!(&module.types[member.ty].inner, naga::TypeInner::Vector { size, scalar }
+                        if *size == expected && scalar.kind == naga::ScalarKind::Float && scalar.width == 4));
+                }
+                array if array.starts_with("array<") => assert_eq!(name, "SpecularSplitScratch"),
+                named => assert_eq!(module.types[member.ty].name.as_deref(), Some(named)),
+            }
+        }
+    }
+}
+
 fn validate_profile_wgsl(manifest: &Path) {
     let generated = manifest.join("shaders/generated");
     let catalog: serde_json::Value = serde_json::from_str(
@@ -658,14 +732,38 @@ fn validate_profile_wgsl(manifest: &Path) {
             "traceMain",
         )];
         let mut transport_strides = std::collections::HashMap::new();
+        let mut fixed_bank_manifests = std::collections::HashMap::new();
         for graph in profile["graphs"].as_array().expect("profile graphs") {
-            assert_eq!(graph["bytesPerPixel"], graph["manifest"]["bytesPerPixel"]);
+            let fixed = graph["layoutKind"].as_str() == Some("split-color-v1");
+            if fixed {
+                assert_eq!(id, "lab");
+                assert_eq!(graph["id"], "specular-split-color");
+                assert!(graph.get("bytesPerPixel").is_none() && graph.get("recordType").is_none());
+                assert_eq!(graph["params"]["worldGeometry"], false);
+                assert_eq!(graph["params"]["primaryWater"], false);
+                assert_eq!(graph["params"]["dryWaterSource"], true);
+                assert_eq!(graph["params"]["specularStorage"], "split-color-v1");
+                for key in ["layoutKind", "specularStorage", "fixedBindingBytes", "capacity", "banks", "stageOwnership"] {
+                    assert_eq!(graph[key], graph["manifest"][key], "Fixed metadata mirror {key}");
+                }
+                assert_eq!(graph["stages"].as_array().unwrap().len(), 5);
+            } else {
+                assert!(graph.get("layoutKind").is_none(), "Unsupported native transport layout");
+                assert_eq!(graph["bytesPerPixel"], graph["manifest"]["bytesPerPixel"]);
+            }
             assert_eq!(graph["stageOrder"], graph["manifest"]["stageOrder"]);
             for stage in graph["stages"].as_array().expect("profile stages") {
                 let file = stage["file"].as_str().expect("profile stage file");
-                let stride = graph["bytesPerPixel"].as_u64().expect("transport record stride");
-                if let Some(previous) = transport_strides.insert(file, stride) {
-                    assert_eq!(previous, stride, "Conflicting transport source ABI: {file}");
+                if fixed {
+                    assert!(file.starts_with("ray-profiles/lab/split-color/"));
+                    assert_eq!(stage["entryPoint"], "specularMain");
+                    assert_eq!(stage.get("workgroupsZ").and_then(|v| v.as_u64()).unwrap_or(1), 1);
+                    assert!(fixed_bank_manifests.insert(file, &graph["manifest"]).is_none());
+                } else {
+                    let stride = graph["bytesPerPixel"].as_u64().expect("transport record stride");
+                    if let Some(previous) = transport_strides.insert(file, stride) {
+                        assert_eq!(previous, stride, "Conflicting transport source ABI: {file}");
+                    }
                 }
                 sources.push((
                     file,
@@ -687,6 +785,9 @@ fn validate_profile_wgsl(manifest: &Path) {
             let source = std::fs::read_to_string(generated.join(file)).expect("read profile WGSL");
             let module = naga::front::wgsl::parse_str(&source)
                 .unwrap_or_else(|e| panic!("parse {file}: {e}"));
+            if let Some(manifest) = fixed_bank_manifests.get(file) {
+                validate_fixed_split_color(&module, manifest, file);
+            }
             if let Some(expected) = transport_strides.get(file) {
                 let scratch = module.global_variables.iter().map(|(_, global)| global)
                     .find(|global| global.binding.as_ref().is_some_and(|binding| binding.group == 2 && binding.binding == 0))

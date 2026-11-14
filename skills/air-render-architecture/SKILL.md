@@ -1898,3 +1898,13 @@ specularStorage flag createsHeader80/Input160/Color16 fixed4MiB samebinding;
 noAoSbytesPerPixel.7positive-controlledCPUtests/10completeNagamodules PASS,
 canonical13/13 inclNaga. No nativehost/exporter/browseractivation/phoneGPU/FPS
 acceptance. LiveimmutableDryownerproof and fixedallocation are FUTURE gates.
+
+
+OFF split-color native/Metal milestone:
+../../docs/specular-split-color-native-metal-2026-11-14.md. ExplicitFixed4MiB
+allocation/Nagaactualspan+banktypes, source/owner/revisionidentity and dryview
+preflight beforewrites; nofake256stride/noLeaf176 workaround. CPUadmission/planner/
+profile suites and export3PASS,
+actualMetal fullfinal/intermediate/focus exact with positivesky/fullactor/shadow/
+motion, poisonedbanks+destinations, partial/stereo/resize/OFFON. Androidbuild/
+Adreno/performance NOT run; awaitreview. Defaults remaincanonical.

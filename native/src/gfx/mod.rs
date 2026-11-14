@@ -25,6 +25,7 @@ mod uniforms;
 mod pro_trace;
 mod pro_transport;
 mod specular_density;
+mod split_color_layout;
 mod pro_resources;
 mod pro_image_pass;
 mod shader_progress;

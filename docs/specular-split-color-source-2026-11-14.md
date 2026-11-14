@@ -70,3 +70,8 @@ register/aliasing cost. No speed claim is made from source or memory size.
 
 The factory's dry-source parameter checks are NOT attestation of live GPU scene
 buffers. That owner/generation admission remains required before host execution.
+
+
+Follow-up: [native host + Metal correctness](specular-split-color-native-metal-2026-11-14.md)
+adds an OFF fixed-binding host and authored Metal image/lifecycle evidence.
+The source-only scope above is historical; Android/performance gates remain open.
