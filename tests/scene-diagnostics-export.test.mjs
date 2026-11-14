@@ -67,6 +67,19 @@ test('markup keeps diagnostics in Backend and defer-loads the isolated helper be
   assert.ok(helper > 0 && helper < html.indexOf('<script src="env/browser/app.js'));
 });
 
+test('clock export records fixed UTC provenance but never arbitrary caller fields', async t => {
+  const f = fixture(); t.after(() => f.close());
+  f.snapshot.worldClock = { mode: 'fixed-qa', utcISO: '2026-11-14T01:53:16.000Z', rate: 0,
+    query: 'secret=hidden' };
+  f.bind(); f.button.click();
+  const report = JSON.parse(await f.blobs[0].text());
+  assert.deepEqual(report.worldClock, { mode: 'fixed-qa', utcISO: '2026-11-14T01:53:16.000Z', rate: 0 });
+  assert.doesNotMatch(JSON.stringify(report), /secret|"query"/);
+  f.snapshot.worldClock.rate = 1;
+  f.button.click();
+  assert.equal(f.blobs.length, 1, 'fixed QA clock must never export an advancing rate');
+});
+
 test('bind is inert; explicit click exports versioned values, raw u32 bits and no page URL/query', async t => {
   const f = fixture(); t.after(() => f.close());
   const before = JSON.stringify(f.snapshot);

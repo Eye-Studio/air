@@ -44,6 +44,16 @@
     return { format: value.format, scope: 'last view CPU staging, not GPU completion', wordCount: value.wordCount, words };
   }
 
+  function worldClock(value) {
+    if (value == null) return null;
+    if (!['fixed-qa', 'precision-qa', 'advancing'].includes(value.mode)
+      || typeof value.utcISO !== 'string' || !Number.isFinite(Date.parse(value.utcISO))
+      || new Date(value.utcISO).toISOString() !== value.utcISO
+      || !Number.isFinite(value.rate) || value.rate < 0
+      || value.mode === 'fixed-qa' && value.rate !== 0) throw Error('Invalid world clock');
+    return { mode: value.mode, utcISO: value.utcISO, rate: value.rate };
+  }
+
   function bind({ button, status, signal, capture }) {
     if (!button || typeof capture !== 'function') return () => {};
     bindings.get(button)?.();
@@ -88,6 +98,7 @@
           encodedView: encodedView(snapshot.encodedView),
           renderer: snapshot.renderer ?? null,
           uiControls: snapshot.uiControls ?? null,
+          worldClock: worldClock(snapshot.worldClock),
           framePerformance: snapshot.framePerformance ?? null,
           assets: (snapshot.assets ?? []).map(path => new URL(path, 'https://diagnostics.invalid/').pathname),
         };

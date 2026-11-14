@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Local fixed world-clock QA: env/browser/diagnostic-clock.js accepts unique
+framePerf=1&worldTime=canonical-UTC-with-milliseconds only on loopback. App freezes
+date advancement only (not physics/animation); precisionQA clock ownership wins.
+Scene export records sanitized worldClock mode/UTC/rate.16CPU policy/host/export
+checks PASS; no GPU runtime or deterministic whole-game claim. Current loaded
+tab predates this helper: do not claim it is fixed-time until reloaded/verified.
+
 Opt-in pipeline API phases: ../../docs/pipeline-api-phases-2026-11-14.md.
 Unique loopback framePerf=1&compilePhasePerf=1 enables bounded128records in
 device-session cache snapshot/scene export. Separates module construction,

@@ -187,6 +187,8 @@ function captureSceneDiagnostics() {
       gpuTiming: rhi?.getFrameGpuTimingStatus?.() ?? null,
     },
     uiControls: window.EngineSettingsRegistry.readInitialState({}),
+    worldClock: { mode: diagnosticClock ? 'fixed-qa' : precisionQA ? 'precision-qa' : 'advancing',
+      utcISO: simulationDate.toISOString(), rate: timeScale },
     framePerformance: window.EngineFramePerf?.snapshotActive(document) ?? null,
     visibility: document.visibilityState,
     focused: document.hasFocus(),
@@ -1036,9 +1038,12 @@ let virtualISO = 100;
 let virtualApertureMm = 6.25;
 let virtualFocalMm = 35;
 const collisionAudioEvents = [];
-let simulationDate = new Date();
-let timeScale = 1;
-let targetTimeScale = 1;
+const diagnosticClock = precisionQA ? null : window.EngineDiagnosticClock?.read({
+  hostname: location.hostname, search: location.search,
+});
+let simulationDate = diagnosticClock ? new Date(diagnosticClock.timestampMs) : new Date();
+let timeScale = diagnosticClock ? 0 : 1;
+let targetTimeScale = diagnosticClock ? 0 : 1;
 let playerLightEnabled = false;
 let wasTemporalAccumActive = false;
 let forceResetAccumulation = false;
@@ -2193,7 +2198,7 @@ function render(timeMs) {
   if (dt > 0.05) dt = 0.05;
   const characterDt = precisionQA && precisionQAView !== 'lab-turn' ? 0 : dt;
   if (precisionQA) dt = 0;
-  if (dt > 0) {
+  if (dt > 0 && !diagnosticClock) {
     timeScale = expApproach(timeScale, targetTimeScale, 3.0, dt);
     simulationDate = new Date(simulationDate.getTime() + dt * timeScale * 1000);
   }

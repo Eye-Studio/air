@@ -12,6 +12,7 @@ function context(rhi){
       {src:'https://example.invalid/character.aa55bb66cc.js'},
       {src:'https://foreign.invalid/app.99999.js'}, {src:'chrome-extension://private/installHook.js'}]};
   const value={rhi,rhiCreationPromise:null,rocketMission:true,ACTIVE_SCENE:'earth',document:doc,URL,
+    diagnosticClock:null,precisionQA:false,simulationDate:new Date('2026-11-14T01:53:16.000Z'),timeScale:1,
     exposureDecisionSource:'uninitialized',exposureDecisionLuma:null,exposureDecisionMeter:null,
     exposureDecisionTarget:null,exposureDecisionFrameTime:null,currentExposure:1,
     exposureSceneLuma:.18,virtualFStop:5.6,virtualISO:100,autoISO:true,gpuExposureEnabled:true,
@@ -27,6 +28,15 @@ test('report host reads encoded values separately from UI and never creates a pr
   assert.deepEqual(Array.from(report.assets),['/app.ab12cd34ef.js','/character.aa55bb66cc.js']);
   assert.deepEqual(calls,['controls','existing-session']);
   assert.ok(!JSON.stringify(report).includes('do-not-export'));assert.ok(!JSON.stringify(report).includes('hidden'));
+});
+
+test('host reports the actual fixed clock and ordinary rate independently of UI',()=>{
+  const {value}=context(null);
+  assert.equal(value.captureSceneDiagnostics().worldClock.mode,'advancing');
+  value.diagnosticClock={paused:true}; value.timeScale=0;
+  const clock=value.captureSceneDiagnostics().worldClock;
+  assert.equal(clock.mode,'fixed-qa');assert.equal(clock.rate,0);
+  assert.equal(clock.utcISO,'2026-11-14T01:53:16.000Z');
 });
 test('pending renderer is explicit rather than invented zero timing or GPU data',()=>{
   const {value}=context(null);value.rhiCreationPromise={pending:true};
