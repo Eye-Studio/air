@@ -2,6 +2,15 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+Delegation incident: MCP is rooted at old dev/gl, not this worktree. New review
+atmosphere-next-boundary-20261114-d082d390 actually reached running on old
+fa4e4fa1; supervisor17676/launcher15980 stopped, then verified orphan executor7452
+and its tree stopped via owned PID taskkill. Result NOT used; no automatic retry.
+Earlier commentary claiming pre-executor stop was explicitly corrected. Guard
+a4c21e88 requires expectedRoot/full expectedHead on NEW MCP server code, checks
+before job and executor. Existing server NOT restarted/updated; use guarded
+current-worktree CLI until intentionally reconnected.13 focused tests PASS.
+
 LATEST: same live tab now FULLY READY/schema4/point-pair, all109APIrecords and
 zero pending builds. Actual fixed-time atmosphere ON/OFF/ON GPU medians
 34.9307/19.2020/35.3894ms; atmosphere11.7965/.0655/11.5343ms, Direct6.9468/2.9491/
