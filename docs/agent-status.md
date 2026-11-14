@@ -12,6 +12,11 @@ Ordered probe factory tools/helpers/point-statistics-memo-probe.mjs now ready,
 moving ONLY localhost4196 QA Rocket to menu for this NEW memo test (not old
 rejected aerial field). Do not run parallel GPU or assume approval. First real
 test still needs owned host/input/readback/reset+hit/miss/negative controls.
+Host NOW implemented: tools/point-statistics-memo-gpu.mjs, inputs frame.bin/
+logical.bin/records.bin from retained point-local-statistics probe.6focused CPU/
+Naga tests PASS. No GPU launched, permission still pending. Planned duplicated
+queries are mechanism controls, not natural ray incidence; v4 descriptor switches
+and full root/frame/cost remain unqualified.90s owned child, <=64MiB field.
 
 Delegation incident: MCP is rooted at old dev/gl, not this worktree. New review
 atmosphere-next-boundary-20261114-d082d390 actually reached running on old

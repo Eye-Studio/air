@@ -42,6 +42,17 @@ candidate instrumented/uninstrumented modules all pass Naga. Four tests total,
 zero skips. No hit count or reset equivalence has been measured on GPU.
 Counter-instrumented sources must never supply performance acceptance samples.
 
+Owned executable `tools/point-statistics-memo-gpu.mjs <dawn module> <input dir>
+<new output dir>` now prepares frame.bin/logical.bin/records.bin inputs, repeats
+adjacent queries explicitly, writes raw inputs/WGSL/readbacks and executed helper
+bytes with SHA256 receipts.90s owned-child deadline, <=64MiB field, <=4096queries,
+two invocations and repeated instrumented dispatch. Poison fills prove writes;
+altered cached dx must change finite output. Reader rejects unequal results,
+non-reset state, absent hits/fills and vacuous negative control. Six focused
+tests PASS including Naga; this executable has NOT run on GPU. Duplicated query
+hits would prove mechanism use, not natural atmosphere-ray hit incidence. Initial
+fixture may be v3 only; full v4 descriptor-switch/root/frame gates remain open.
+
 Next gate before runtime admission: instrument identical real query streams
 outside timed runs to establish hits/misses; compare complete F32 field/bound/
 reach outputs, ray roots and full HDR/display frames with negative controls.

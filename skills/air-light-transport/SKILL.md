@@ -14,6 +14,9 @@ from rejected global precomputed stats trailer; register pressure remains risk.
 Ordered QA source helper now exists (point-statistics-memo-probe.mjs),4tests/
 Naga PASS0skip.8F32 input and8output words/query/invocation; counters diagnostic
 only. Two invocations/repeated dispatch/reset tests are planned, NOT GPU executed.
+Owned host point-statistics-memo-gpu.mjs now ready,6CPU/Naga tests PASS; pending
+GPU permission. Explicit repeated queries do not establish natural hit incidence.
+Keep descriptor-switch/full-ray/full-frame/startup/cost gates separate.
 
 OFF global-first Boolean query candidate:
 ../../docs/global-first-sun-candidate-2026-11-14.md. Actual canonical positive
