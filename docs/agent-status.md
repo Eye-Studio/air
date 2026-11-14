@@ -24,6 +24,12 @@ mcp__node_repl. Persistent globals sky,airWindow,airState. Read bundled
 computer-use skill/guidance/API/confirmations before UI work after compaction.
 Observe fresh state, one action, refresh. Never print screenshot base64; emitImage.
 
+Later SAME-tab observation14bb3faa: visible/focused,120samples GPU231.05ms,
+atmosphere160.99ms,Direct49.15ms,Specular2.36ms,CPU1.85ms. No navigation or
+settings changes. Advancing game Sun/time means NOT a controlled source A/B.
+Atmosphere is CURRENT bottleneck; earlier60.555/26.280ms capture is historical.
+See docs/rocket-aerial-admission-2026-11-14.md later-observation section.
+
 Rocket detailed bank now READY/schema4, all preparation rows ready. Settings
 closed after export. Actual UI capture current-source-ready.json under
 docs/evidence/rocket-ui-recheck-20261114:120samples, GPU60.555ms/CPU.9ms,
@@ -127,11 +133,16 @@ Nineteen local Node tests across completed density/demand/slab/noSun audits PASS
 Android task finished; do not treat it as live or wait without a new assignment.
 No more similar dispatch sweeps; next work requires architecture/cost-target
 review of active reflection processing, not claimed gain from empty tile counts.
-Reported Jolt/input fix; tile256 and scalar-color-store candidates REJECTED.
-DrySpecular Metalexact, AndroidCompose30.7->14.7ms/total255->245ms, FPSnotfixed.
-Direct is ALREADY16B, not240. Bounded nativeLab sealed-dry SpecBase192->64/
-record384->256 ABIprobe agreed ONLY isolated with typedallstage/partialedge/
-MetalfullBVH+intermediate+samephoneAB gates. Commonmath unchanged. WorkACTIVE.
+Shared split-color factoryfbef68f8/authfix9fd45e53/nativehostf6e350c7 integrated.
+Independent10Node+10Naga modules/exportPASS; Metal full/intermediate/movingactor/
+poison/stereo/resize gatesPASS. ActualAdreno810 driver0800.46 LocalLighting
+linkERROR_UNKNOWN+deviceLost: qualificationREJECTED51511b9a, noBsteadyframe/FPS.
+Phone restoredA,120frames/noVulkanloss, exact10shaderIDs match A1;2.789FPS.
+Known unsupported testeddevice, opt-in only/no default/promotion/driverretry.
+docs/specular-split-color-adreno-2026-11-14.md. Android work STOPPED.
+Do not start another store/layout variant; next ordinarybrowser atmosphere gate
+awaits user approval to reset SAMEtab with compilePhasePerf (question reissued
+after current161ms observation). No permission response yet; preserve readytab.
 Sourceaudit browser ordinaryshadowFULL BVH, legacyreflectionLOD unreachable
 under current gate. Native oldcomment is not workloadparityproof; sent counts/
 pose/lights/method/layout comparison requirements. Skill character updated.
