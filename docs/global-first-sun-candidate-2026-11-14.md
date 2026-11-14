@@ -1,7 +1,7 @@
 # Global-First Boolean Sun Candidate
 
 OFF research transform: `tools/research/global-first-sun.mjs`. No runtime,
-shader-factory, native or browser registration. No GPU/compiler job ran.
+shader-factory, native or browser registration. No GPU pipeline/dispatch ran.
 
 Canonical opticalDepthToSun consumes only whether the body-query distance is
 positive. Its current distance query first evaluates the actual global relief
@@ -25,14 +25,17 @@ reapplication reject. This is not a sphere-envelope approximation or removal of
 terrain. It differs from the cost-rejected terrain-first query, which reversed
 query order to skip global work on local hits; that rejection remains intact.
 
-Three CPU tests pass. Actual generated point-pair WGSL functions are preserved
+Four CPU tests pass. Actual generated point-pair WGSL functions are preserved
 except the named call and appended clone. A limited WGSL-body-to-JS execution
 test enumerates28800 mocked root/mask/local combinations, preserving Boolean
 answers and prefix query counts and verifying conditional local elimination.
 The root queries are mocked: this is control-flow evidence, NOT actual planetary
 intersections, F32 GPU equivalence, Naga compilation, whole-frame quality or FPS.
 
-Next gates: shader validation, actual canonical/candidate query outputs and
+The full selected atmosphereMain module now passes the existing Naga validator
+(CPU only, no GPU device), with zero skipped tests. This is not GPU equivalence.
+
+Next gates: actual canonical/candidate query outputs and
 local-skip incidence on real rays, then full-frame HDR/image/moving-world cost
 and startup impact. It cannot save expensive GLOBAL misses. A cloned query may
 increase compiler work; reject if savings do not offset this. Do not widen old

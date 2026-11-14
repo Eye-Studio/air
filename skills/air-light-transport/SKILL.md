@@ -9,8 +9,9 @@ OFF global-first Boolean query candidate:
 ../../docs/global-first-sun-candidate-2026-11-14.md. Actual canonical positive
 global/fallback root AFTER footprint masking can skip nearest LOCAL traversal
 for opticalDepthToSun only. Not a sphere surrogate or rejected terrain-first
-order. Four source pins include positive minT/wrapper.3CPUtests/28800mock cases;
-no Naga/GPU/incidence/cost/startup acceptance. Never use for nearest roots/normals.
+order. Four source pins include positive minT/wrapper.4CPUtests/28800mock cases;
+selected atmosphereMain NagaPASS, no GPU/incidence/cost/startup acceptance.
+Never use for nearest roots/normals.
 
 Inactive line-emitter GEOMETRY source capability:
 ../../docs/line-light-geometry-source-2026-11-14.md. Removes only canonical

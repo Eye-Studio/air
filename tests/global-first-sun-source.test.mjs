@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {buildGlobalFirstSunSource as build} from '../tools/research/global-first-sun.mjs';
+import {existsSync} from 'node:fs';
+import {spawnSync} from 'node:child_process';
 
 const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
 const source=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),'atmosphere',{
@@ -9,6 +11,15 @@ const source=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvid
   reliefSourceCapability:'point-pair-v3-v4'});
 const changed=build(source,selector.functionRange);
 const early='  if (sphereT > 0.0) { out.t = sphereT; return out; }\n';
+const validator=process.env.AIR_WGSL_VALIDATOR||'native/target/debug/wgsl-validate.exe';
+
+test('actual point-pair atmosphere candidate validates as a full selected Naga module', {skip:!existsSync(validator)},()=>{
+  const selected=selector.selectStageModuleSource(changed,'atmosphereMain');
+  assert.match(selected,/fn globalFirstSunOcclusionHit\(/);
+  const result=spawnSync(validator,[],{input:selected,encoding:'utf8',windowsHide:true,timeout:30000});
+  assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+  assert.match(result.stdout,/PASS Naga/);
+});
 
 test('actual runtime point-pair source changes only optical call and appended exact clone',()=>{
   const helper=selector.functionRange(changed,'globalFirstSunOcclusionHit');

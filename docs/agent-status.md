@@ -34,6 +34,12 @@ historical, NOT current state. Night black image is not visual acceptance.
 
 ## Immediate Next Action
 
+Global-first candidate now4CPUtests/NagaPASS on selected atmosphereMain,zero
+skips. No GPU dispatch/quality/incidence/cost proof. Next meaningful runtime
+step awaits existing user approval for SAMEtab compilePhasePerf restart. Keep
+readytab intact,no parallelGPU. Do not create more narrow prototypes as a
+substitute for the actual GPU acceptance/profiling gate.
+
 New OFF tools-only global-first Sun Boolean candidate, not engine activation:
 docs/global-first-sun-candidate-2026-11-14.md.3CPUtests/28800mock cases.
 Canonical positive root+mask can skip local nearest tail; global misses unchanged.
