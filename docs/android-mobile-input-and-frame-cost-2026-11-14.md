@@ -213,3 +213,51 @@ Diagnostic APK SHA256:
 a2ff10d4f7c85b108563550610e51b56185bb9f28a9901c0756e71c3e1ef7627.
 All55raw tile records and parsed report remain in originating chat work.
 The previous full-quality compact APK was restored after capture.
+
+## Rejected exact GPU tile-demand probe
+
+The now-removed AIR_ANDROID_SPECULAR_TILE_DEMAND=1 (or isolated test graph
+tileDemandProbe:true) candidate created a separate GPU-demand owner only for exact dry compact256 Lab ABI and
+five-stage/depth1 order. Prepare and Compose remain dense. After Prepare, a64-lane
+read-only header reduction evaluates the exact canonical gate and writes12-byte
+indirect arguments. They are GPU-cleared before EVERY tile; zero active produces
+zero dimensions, any active produces the original full-tile8x8 dispatch. Expand,
+Local and Solar consume these arguments; no static camera mask, CPU readback,
+queue wait or lighting/source-equation change. Scratch addresses use tight
+extent.x. Storage-to-indirect ordering is explicit between compute passes.
+
+Pipeline/ABI/capacity mismatch retains canonical dense dispatch. Plan resources
+are owned by the existing target/pipeline generation and captured dimensions;
+existing stale owner/revision admission rejects before writes. The experiment
+adds per-tile passes, reductions and barriers: outer Specular GPU timestamps
+include ALL of that cost. Fine-grained per-stage timestamps are omitted for
+this branch; do not substitute their absence for zero stage cost.
+
+CPU4Node+3Rust tests pass zero/full/partial98x76/NaN/stereo-local coordinates,
+reset/invalid owner and capacity models/guards. Actual Metal one-encoder
+zero-active-zero indirect consumer gives[0,1,0,0]. Full259x131 production frame
+matches canonical final AND intermediate Specular bytes, with positive fullactor
+279/floor-shadow2299/motion280 witnesses, partial tails, stale targets and OFF
+poison/ON recovery. Tests assert that compact256 really selects indirect owner
+and dry384 selects dense ABI fallback; a silently disabled probe cannot qualify.
+Actual stereo rendered images are not covered by these CPU coordinate controls.
+Actual Adreno B120 warmed frames: Direct123.171/Specular192.180ms, CPU
+encode12.410/submit.653/present308.670ms. A-before: Direct122.474/Specular195.269,
+CPU encode4.295/present320.071ms. SurfaceFlinger A124intervals median358.596823ms
+(2.78864713FPS), B125intervals358.596771ms(2.78864753FPS): no presentation gain.
+All added GPU counter/barrier costs are included; the smaller Specular median
+alone does not qualify acceleration. CPU encoding grew by about8.1ms/frame.
+APK SHA256:a02bdb7c79618d1e454c81235d182b23e4605455c4283b6d2e9deac80f5ac5ff.
+
+The candidate's runtime owner/flag/indirect branch/GPU test deltas were removed;
+exact patch/module/APK/logs retained in originating chat work. The four-test
+in-memory CPU specification remains as tests/native-specular-tile-demand.test.mjs,
+not a production feature or performance result. Prior full-quality compact APK
+was restored for reverse control. No common builder/default was changed.
+
+Reverse A120 control: Direct122.574/Specular193.956ms, CPUencode4.765/
+present317.963ms; SurfaceFlinger124intervals358.596771ms/2.78864753FPS.
+Presentation remains the same as B; small Specular differences lie within these
+sequential idle-animation samples and do not qualify a useful gain. Runtime
+removal and restored phone close this bounded experiment. No further dispatch
+candidates were started; next work needs a larger architectural cost target.

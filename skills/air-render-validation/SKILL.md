@@ -743,3 +743,12 @@ nonblocking readback, diagnosticframe excluded fromcost. Shader earlyreturns
 already omit inactive shading: counts are not FPS savings or indirect promotion.
 No compaction implemented. Earlier noSun scratchclassification withdrawn due
 wrong128pitch on65wide tile; fulltexture failure remains valid, branchunknown.
+
+
+Exact GPU tile-demand probe REJECTED (2026-11-14):
+../../docs/android-mobile-input-and-frame-cost-2026-11-14.md. DensePrepare/Compose,
+GPUany+perTile12Breset, indirectExpand/Local/Solar. CPU4Node+3Rust and actualMetal
+zero-active-zero/full259x131 final+intermediate parity passed. ActualAdreno
+Spec195.269->192.180ms, CPUencode4.295->12.410ms, presentation358.597ms unchanged.
+OuterGPUtime includescounter/barriers. Runtime removed; CPUaudit/evidence retained.
+No speedup/default/commonbuilder claim; do not repeat similar dispatch sweeps.
