@@ -13,13 +13,25 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+Actual startup bottlenecks retained current-source-compiling.json in
+rocket-ui-recheck-20261114: Trace253squeue/6sprepare, directLighting119.36s,
+glassPrepare47.76s, glassLightingpreparing. Not hung; sequentialprogress, not
+finalFPS. SameChrome4196LIVE, no parallelGPU. Popper source-auditing those stages.
+Source4196 is live served code, not immutablebuild; no exactreleaseprovenanceclaim.
+Popper read-only startup audit: Rocket needs lineLIGHTING for exhaust, but
+app uploads lineLightDrawGeometry:false while ray-scene retains guarded emitter
+geometry loop. Candidate capability could remove geometry ONLY, not irradiance
+or shadows; reject incompatible packets. Not implemented/compile-cost proven;
+do not repeat rejected local-emitter-absence lighting removal. See app.js1854,
+2830,3503 and shaders/webgpu/ray-scene.js155. No new GPU job while ChromeLIVE.
+
 Independent cluster review found mutable geometry across async upload. Fixed
 forest-world to clone/build bounds before firstawait and upload same snapshot;
 new forest-cluster-upload.test.mjs mutates source vertices/indices/bounds during
 upload.42focused tests now pass; GPU/FPS stillunqualified.
-Cursor docs job forest-cluster-docs-20261114-90001474 LIVE preparing; supervisor
-13568 verifiedlive. Poll samejob, no duplicate/retry. Allowed website/docs/mechanisms.md
-only; no automatic integration. Roleair_docs,150s executor budget afterpreparation.
+Cursor docs job forest-cluster-docs-20261114-90001474 FAILED during snapshot:
+sourcechanged,no workerlaunched.13568absent. No paidretry. Coordinator added one
+source-checked candidate paragraph to website/docs/mechanisms.md instead.
 
 Forest flat cluster culling wired in branch: shared mesh-clusters builder/selector,
 static world per-view ranges, forest ground unconditional/full shadow casters.

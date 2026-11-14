@@ -20,3 +20,16 @@ test('actual November14 night Rocket observation remains GPU-limited evidence, n
   assert.equal(result.readiness.finalCohort,true);
   assert.equal(result.observationOnly,true);
 });
+
+test('current-source startup capture records sequential progress, not final FPS acceptance',async()=>{
+  const raw=JSON.parse(await readFile(new URL('../docs/evidence/rocket-ui-recheck-20261114/current-source-compiling.json',import.meta.url),'utf8'));
+  const result=summarizeOrdinaryRocketProfile(raw),preparation=raw.renderer.reliefSource.preparation;
+  assert.equal(result.classification,'pending');
+  assert.equal(result.context.viewReliefSchema,3);
+  assert.equal(result.context.reliefState,'compiling');
+  const direct=preparation.find(p=>p.id==='directLighting'),glass=preparation.find(p=>p.id==='glassPrepare');
+  assert.equal(direct.state,'ready');assert.ok(direct.preparationMs>119000&&direct.preparationMs<120000);
+  assert.equal(glass.state,'ready');assert.ok(glass.preparationMs>47000&&glass.preparationMs<48000);
+  assert.equal(preparation.find(p=>p.id==='glassLighting').state,'preparing');
+  assert.equal(result.performanceAccepted,false);
+});

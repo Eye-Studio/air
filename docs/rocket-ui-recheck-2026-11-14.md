@@ -51,3 +51,20 @@ neither all scattering samples nor relief occlusion. No zenith mask or rejected
 spherical-envelope shortcut is justified by this observation. Seven profile and
 capture-replay tests pass. Next compare current-source behavior/settings before
 claiming the old-build cost survives unchanged.
+
+## Current Source Startup Follow-Up
+
+User approved navigation of the same tab to source HTTPS4196. No rootdist or4173
+replacement; source is served live, not an immutable release build. Early preview
+~100FPS is not final rendering. Subsequent `current-source-queued.json` records
+GPU24.90ms but single-point schema3, point-pair queued for active-image and base
+reflections compiling. The summarizer correctly classifies it pending.
+
+`current-source-compiling.json` at2026-11-14T00:09:23.253Z shows base reflections
+ready and detailed bank progressing sequentially. Trace spent253033ms queued
+and6010ms preparing; directLighting then took119361.8ms, glassPrepare47763.3ms.
+glassLighting is preparing, not failed or complete. These are browser host
+pipeline preparation observations, not pure driver compilation attribution.
+Do not label the whole queue frozen or compare pending FPS to the old ready
+bank. Original detailed terrain/reflection and startup performance gates remain
+open. No new offscreen compiler/GPU work was launched alongside this scene.
