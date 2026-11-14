@@ -5,6 +5,16 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Worktree guard: every new MCP start must pass expectedRoot (absolute CURRENT
+source worktree) and expectedHead (full40hex HEAD). tools/air-agents.mjs rejects
+path/HEAD mismatch before job creation and rechecks during snapshot and just
+before executor spawn. No automatic redirect/retry. A server started from a
+different checkout is NOT current-source merely because its tool name matches.
+Existing MCP processes/tool schemas need reconnect/restart to load this change;
+until then use the current-worktree CLI with the same explicit guards. Do not
+edit another checkout or restart servers silently to pretend it is active.
+Guard does not freeze dirty files; existing snapshot content checks still apply.
+
 Empty-character public manual batch empty-character-manual-20261113-3c8b9394
 completed67.622s/exit0/oneallowedfile/0violations. Coordinator simplified one
 paragraph and promoted only it, not research manual sections. Runtime36d3e0dac

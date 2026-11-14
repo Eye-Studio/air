@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { validateRequest, changedFiles, cursorPermissions, baseline, pruneSnapshotFiles } from '../tools/air-agents.mjs';
+import { validateRequest, assertDelegationContext, changedFiles, cursorPermissions, baseline, pruneSnapshotFiles } from '../tools/air-agents.mjs';
 
 test('snapshot removes HEAD files absent from a nested source index', async () => {
   const cwd = await mkdtemp(path.join(tmpdir(), 'air-snapshot-'));
@@ -63,6 +63,31 @@ test('worker permissions permit tests without broad approval bypass', () => {
 });
 
 const request = { key: 'sample-review', role: 'air_validator', task: 'Review the presentation pipeline.' };
+
+test('explicit delegation context rejects wrong worktree and changed HEAD before execution', async () => {
+  const a=await mkdtemp(path.join(tmpdir(),'air-context-'));
+  const b=await mkdtemp(path.join(tmpdir(),'air-context-'));
+  const head='a'.repeat(40);
+  let reads=0;
+  const readHead=async()=>{reads++;return head;};
+  try {
+    const guarded=validateRequest({...request,expectedRoot:a,expectedHead:head});
+    await assertDelegationContext(guarded,{workspaceRoot:a,readHead});
+    assert.equal(reads,1);
+    await assert.rejects(assertDelegationContext(guarded,{workspaceRoot:b,readHead}),/worktree mismatch/);
+    assert.equal(reads,1);
+    await assert.rejects(assertDelegationContext({...guarded,expectedHead:'b'.repeat(40)},
+      {workspaceRoot:a,readHead}),/HEAD changed/);
+    for(const fields of [{expectedRoot:a},{expectedHead:head},{expectedRoot:'relative',expectedHead:head},
+      {expectedRoot:a,expectedHead:'short'}]) assert.throws(()=>validateRequest({...request,...fields}));
+  } finally {
+    for(const dir of [a,b]) {
+      assert.ok(path.resolve(dir).startsWith(path.resolve(tmpdir())+path.sep));
+      assert.ok(path.basename(dir).startsWith('air-context-'));
+      await rm(dir,{recursive:true,force:true});
+    }
+  }
+});
 test('delegation rejects path escape and unbounded requests', () => {
   for (const file of ['../a', '/a', 'C:/a', 'a\\b', '.git/config', '.air-agents/job', 'a/../../b']) {
     assert.throws(() => validateRequest({ ...request, mode: 'edit', allowedFiles: [file] }));
@@ -84,10 +109,17 @@ test('MCP handshake and tool discovery use clean JSON-RPC stdout', async () => {
     JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n' +
     JSON.stringify({ jsonrpc: '2.0', id: 2, method: 'tools/list' }) + '\n' +
     JSON.stringify({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'cursor_status', arguments: { id: '../escape' } } }) + '\n' +
-    JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'cursor_start', arguments: { key: 'bad' } } }) + '\n');
+    JSON.stringify({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'cursor_start', arguments: { key: 'bad' } } }) + '\n' +
+    JSON.stringify({ jsonrpc: '2.0', id: 5, method: 'tools/call', params: { name: 'cursor_start', arguments: {
+      ...request, expectedRoot:tmpdir(), expectedHead:'a'.repeat(40),
+    } } }) + '\n');
   await collected;
   assert.equal(results[0].result.serverInfo.name, 'air-cursor');
   assert.deepEqual(results[1].result.tools.map(t => t.name), ['cursor_start', 'cursor_status', 'cursor_list']);
   assert.equal(results[2].result.isError, true);
   assert.equal(results[3].result.isError, true);
+  assert.equal(results[4].result.isError, true);
+  assert.match(results[4].result.content[0].text,/worktree mismatch.*no worker launched/);
+  assert.ok(results[1].result.tools[0].inputSchema.required.includes('expectedRoot'));
+  assert.ok(results[1].result.tools[0].inputSchema.required.includes('expectedHead'));
 });
