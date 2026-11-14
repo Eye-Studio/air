@@ -7,6 +7,11 @@ docs/point-statistics-memo-2026-11-14.md. Last invocation-local4x4 statistics
 result keyed descriptor/first.xy, exact reduction on miss.3tests/Naga PASS0skip.
 No GPU run or registration; needs real hit incidence/F32/root/image/cost/startup
 gates. Distinct from rejected global6MiB stats trailer. Keep current ready tab.
+Ordered probe factory tools/helpers/point-statistics-memo-probe.mjs now ready,
+4tests/Naga PASS0skip. No GPU execution. Fresh question pending for temporarily
+moving ONLY localhost4196 QA Rocket to menu for this NEW memo test (not old
+rejected aerial field). Do not run parallel GPU or assume approval. First real
+test still needs owned host/input/readback/reset+hit/miss/negative controls.
 
 Delegation incident: MCP is rooted at old dev/gl, not this worktree. New review
 atmosphere-next-boundary-20261114-d082d390 actually reached running on old

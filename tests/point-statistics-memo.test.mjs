@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
 import { memoizePointStatistics } from '../tools/research/point-statistics-memo.mjs';
+import { createPointStatisticsMemoProbe } from '../tools/helpers/point-statistics-memo-probe.mjs';
 
 const h = await loadRayTransport('direct');
 const selector = h.window.EngineWgslModuleSelector;
@@ -51,4 +52,23 @@ test('full selected point-pair atmosphere memo module passes Naga', {skip:!exist
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr+result.stdout);
   assert.match(result.stdout,/PASS Naga/);
+});
+
+test('ordered QA probe separates invocation-private counters from untimed exact outputs', {skip:!existsSync(validator)}, () => {
+  for (const instrument of [false,true]) {
+    const probe=createPointStatisticsMemoProbe(source,selector,{instrument});
+    assert.equal(probe.instrumented,instrument);
+    assert.equal(probe.inputWords,8);assert.equal(probe.outputWords,8);
+    for(const code of [probe.canonical,probe.cached]) {
+      assert.match(code,/let offset = gid.x \* count \* 2u/);
+      assert.match(code,/globalReliefPointLocalTrace\(u32\(p.w\), p.xyz, ray.xyz, ray.w\)/);
+      const result=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000});
+      assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+    }
+    if(instrument) {
+      assert.match(probe.cached,/pointStatsProbeHits \+= 1u/);
+      assert.match(probe.cached,/pointStatsProbeMisses \+= 1u/);
+    } else assert.doesNotMatch(probe.cached,/pointStatsProbeHits|pointStatsProbeMisses/);
+  }
+  assert.throws(()=>createPointStatisticsMemoProbe(source,selector,{instrument:1}),/boolean/);
 });

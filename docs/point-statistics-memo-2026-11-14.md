@@ -32,6 +32,16 @@ namespace/storage/drift/range failures, full selected point-pair atmosphere Naga
 These prove source admission/compilation only, NOT actual F32 GPU equality,
 cache hit incidence, driver compilation time, final image or frame-cost gain.
 
+The QA source factory `tools/helpers/point-statistics-memo-probe.mjs` now emits
+an ordered stream probe:8F32 input words/query (position/descriptor and direction/
+safe distance),8output words/query/invocation (actual vec3 result+valid lane,
+then cumulative hit/miss counters). Each invocation owns a disjoint complete
+stream output range. Planned execution dispatches two invocations and repeats
+the dispatch to check reset; these are not yet executed controls. Canonical and
+candidate instrumented/uninstrumented modules all pass Naga. Four tests total,
+zero skips. No hit count or reset equivalence has been measured on GPU.
+Counter-instrumented sources must never supply performance acceptance samples.
+
 Next gate before runtime admission: instrument identical real query streams
 outside timed runs to establish hits/misses; compare complete F32 field/bound/
 reach outputs, ray roots and full HDR/display frames with negative controls.

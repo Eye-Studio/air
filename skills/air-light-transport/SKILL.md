@@ -11,6 +11,9 @@ last descriptor/first.xy only, exact original4x4 reduction on miss, readonly dat
 required. No new bindings/buffers/passes/history; v4 descriptors remain distinct.
 3 source/Naga checks PASS, no GPU equality/incidence/cost/startup proof. Distinct
 from rejected global precomputed stats trailer; register pressure remains risk.
+Ordered QA source helper now exists (point-statistics-memo-probe.mjs),4tests/
+Naga PASS0skip.8F32 input and8output words/query/invocation; counters diagnostic
+only. Two invocations/repeated dispatch/reset tests are planned, NOT GPU executed.
 
 OFF global-first Boolean query candidate:
 ../../docs/global-first-sun-candidate-2026-11-14.md. Actual canonical positive
