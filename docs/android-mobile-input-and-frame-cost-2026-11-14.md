@@ -140,3 +140,34 @@ the preexisting scalar helper differs and is explicitly not accepted.
 Actual Metal259x131 Direct+Specular combined candidate preserves full final and
 intermediate images with279actor/2299shadow/280motion witnesses, partial tiles,
 OFF poison/ON recovery. Physical Adreno n120: Direct122.587/Specular195.459ms versus reverse compact control122.909/197.745ms; CPU present319.789ms. No material gain. All pipelines linked, full BVH/shadows/reflections remained ON. The early SurfaceFlinger window included menu/startup and is invalid for steady-state FPS. Candidate runtime source/flag/GPU test edits were removed; exact patch/module/APK/raw logs retained in originating chat work. The six-test CPU audit remains tracked, and the full-quality compact APK was restored.
+
+## Rejected no-Sun Solar source probe
+
+No stage skip: specularLightLeaf returns zero on sky misses while
+specularSolarLight restores getSkyColor. Removing the stage would remove stars
+even with Sun OFF. The isolated candidate removed only the exact authenticated
+solar-enabled block inside shadeSolarInternal; emissive/prior, gravity night
+tail and all sky/unshaded/water/status branches remained byte-identical.
+A separate labeled pipeline was selected only by finite captured GPU words
+atmosphereParams.x<=.5 AND packed intensity==0, with immutable dry/nonworld Lab
+admission. Each encode selected canonical for Sun ON; defaults stayed canonical.
+Two Rust source tests/five Node audits passed, not GPU acceptance.
+
+The first13x9 open fixture had no positive sky omission witness. Enlarging it
+to65x45 produced a positive actual-GPU omission witness. Candidate vs canonical
+then FAILED exact final equality at one pixel(52,3), maxRGBA9.536743e-7.
+Specular intermediate red differed .0014390945->.0014381409. Guard words were
+0/0. Sampled scratch classification was miss(t=-1), emission0/gravity0,
+useShaded1/status1. Scratch leaf.color was zero in both; this is not sufficient
+to prove a complete scratch-to-output mapping or compiler root cause.
+Source-sensitive GPU arithmetic is a hypothesis, not an established diagnosis.
+No tolerance was relaxed. Full-actor/Sun-ON candidate gates were not reached;
+no Adreno candidate run or performance result exists.
+
+Runtime helper/dual-pipeline/flag/snapshot fields were removed. The bounded
+source/branch audit remains in tests/native-no-sun-solar.test.mjs. Production
+Metal regression now uses the65x45 open mirror view, requires Solar omission
+to visibly fail and canonical restoration to recover exact final/intermediate
+images. Full259x131 actor/partial/OFFON tests remain separate. Rejected exact
+source, GPU test and logs stay in originating chat work. Phone remains on the
+previous full-quality compact APK; no new candidate was installed.

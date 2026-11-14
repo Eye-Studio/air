@@ -167,6 +167,10 @@ impl ProTransportTargets {
 }
 
 impl ProTransportPass {
+    #[cfg(test)]
+    pub(super) fn omit_solar_negative_control(&mut self) {
+        self.execution_order.retain(|&i| self.stages[i].id != "specularSolarLighting");
+    }
     pub fn required_features() -> wgpu::Features {
         wgpu::Features::TEXTURE_ADAPTER_SPECIFIC_FORMAT_FEATURES
     }

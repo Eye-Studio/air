@@ -1278,3 +1278,12 @@ execution, ordinary browser visuals and performance are separate gates.
 Follow `../air-render-validation/SKILL.md`; never infer FPS from iteration
 counts, fewer source bytes or a compile-only pipeline. Update the routed
 knowledge under the Feature Knowledge Contract before closing a milestone.
+
+
+No-Sun Solar source probe REJECTED (2026-11-14):
+../../docs/android-mobile-input-and-frame-cost-2026-11-14.md. Removing only solar
+if-block passed CPU proof but Metal65x45 sky miss differed one pixel/9.536743e-7;
+no tolerance relaxation, no Adreno/performance result. Runtime candidate removed.
+Solar is required for secondary sky even SunOFF. Actual production regression
+requires positive omission pixels (observed5) and exact final/intermediate recovery;
+full259x131 actor/partial/OFFON fixture is separate. Compiler cause unproven.

@@ -151,16 +151,16 @@ fn native_pro_frame_gpu() {
     let scene = pro_resources::image(
         &device,
         "frame-scene",
-        13,
-        9,
+        65,
+        45,
         wgpu::TextureFormat::Rgba16Float,
     )
     .unwrap();
     let focus = pro_resources::image(
         &device,
         "frame-focus",
-        13,
-        9,
+        65,
+        45,
         wgpu::TextureFormat::Rgba16Float,
     )
     .unwrap();
@@ -194,8 +194,8 @@ fn native_pro_frame_gpu() {
         box_count: 0.0,
         line_light_count: 0.0,
         gravity_body_radius: 0.0,
-        render_width: 13.0,
-        render_height: 9.0,
+        render_width: 65.0,
+        render_height: 45.0,
         ambient_method: 1.0,
         enable_atmosphere: 0.0,
         enable_sun: 0.0,
@@ -217,8 +217,8 @@ fn native_pro_frame_gpu() {
         orbital_coordinates: None,
         ray_y_sign: -1.0,
         coverage_sample_index: 0,
-        resolution_width: 13.0,
-        resolution_height: 9.0,
+        resolution_width: 65.0,
+        resolution_height: 45.0,
         eye_offset_x: 0.0,
         cam_pos: [0.0; 3],
         cam_yaw: 0.0,
@@ -255,7 +255,7 @@ fn native_pro_frame_gpu() {
     );
 
     // Poison primary visibility so even a trace-only partial encode is observable.
-    let poison = 0x7fc00001u32.to_le_bytes().repeat(13 * 9 * 4);
+    let poison = 0x7fc00001u32.to_le_bytes().repeat(65 * 45 * 4);
     queue.write_texture(
         wgpu::TexelCopyTextureInfo {
             texture: &targets.primary.textures()[0],
@@ -266,8 +266,8 @@ fn native_pro_frame_gpu() {
         &poison,
         wgpu::TexelCopyBufferLayout {
             offset: 0,
-            bytes_per_row: Some(13 * 16),
-            rows_per_image: Some(9),
+            bytes_per_row: Some(65 * 16),
+            rows_per_image: Some(45),
         },
         targets.primary.textures()[0].size(),
     );
@@ -348,7 +348,7 @@ fn native_pro_frame_gpu() {
         &reflected_targets.primary.textures()[0],
         16,
     );
-    let center = 4 * 13 + 6;
+    let center = 22 * 65 + 32;
     // Primary hit0 stores normal.xyz and metric distance in alpha.
     let hit_distance =
         f32::from_le_bytes(hits[center * 16 + 12..center * 16 + 16].try_into().unwrap());
@@ -372,7 +372,35 @@ fn native_pro_frame_gpu() {
         pollster::block_on(device.pop_error_scope()).is_none(),
         "Reflection frame GPU validation failed"
     );
-    println!("Lab core/reflections: {changed}/117 changed pixels; center {:?} -> {:?}; foreign-owner and stale-revision admission passed", base[center], reflected[center]);
+    println!("Lab core/reflections: {changed}/2925 changed pixels; center {:?} -> {:?}; foreign-owner and stale-revision admission passed", base[center], reflected[center]);
+
+    // Open mirror fixture includes positive secondary sky misses. Solar is
+    // required even with Sun disabled: Local intentionally leaves sky black.
+    let sky_reference = read_bytes(&device, &queue, &scene, 8);
+    let sky_intermediate = read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8);
+    let mut negative = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::new_for_graph(
+        &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular)).unwrap();
+    negative.omit_solar_negative_control();
+    graph.attach(OptionalPasses::Reflections { glass: None, specular: negative });
+    reflected_targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode(&device, &mut encoder, &view, &mut reflected_targets, FrameOptions::default()).unwrap();
+    queue.submit([encoder.finish()]);
+    let omitted = read_bytes(&device, &queue, &scene, 8);
+    let omitted_intermediate = read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8);
+    assert!(omitted_intermediate != sky_intermediate, "Solar omission must alter actual intermediate image");
+    let sky_changes = omitted.chunks_exact(8).zip(sky_reference.chunks_exact(8)).filter(|(a,b)| a != b).count();
+    assert!(sky_changes > 0, "No-Sun fixture must positively witness secondary sky restoration");
+    let canonical = pollster::block_on(crate::gfx::pro_transport::ProTransportPass::new_for_graph(
+        &device, ShaderProfile::Lab, crate::gfx::pro_transport::TransportKind::Specular)).unwrap();
+    graph.attach(OptionalPasses::Reflections { glass: None, specular: canonical });
+    reflected_targets = graph.create_targets(&device, &scene, &focus).unwrap();
+    let mut encoder = device.create_command_encoder(&Default::default());
+    graph.encode(&device, &mut encoder, &view, &mut reflected_targets, FrameOptions::default()).unwrap();
+    queue.submit([encoder.finish()]);
+    assert!(read_bytes(&device, &queue, &scene, 8) == sky_reference, "Canonical restoration must recover exact sky pixels");
+    assert!(read_bytes(&device, &queue, reflected_targets.reflection.as_ref().unwrap().specular.output(), 8) == sky_intermediate);
+    println!("No-Sun secondary sky: {sky_changes} positive omission pixels and exact canonical recovery");
 
     // OFF must omit Specular commands, not merely take a shader passthrough.
     // Compare with the full pipeline under the same OFF uniforms, then recover ON.
@@ -385,12 +413,12 @@ fn native_pro_frame_gpu() {
     queue.submit([encoder.finish()]);
     let off_reference = read_bytes(&device, &queue, &scene, 8);
     finite_rgba(&off_reference, "full OFF reference");
-    let poison_specular = 0x7e01u16.to_le_bytes().repeat(13 * 9 * 4);
+    let poison_specular = 0x7e01u16.to_le_bytes().repeat(65 * 45 * 4);
     device.push_error_scope(wgpu::ErrorFilter::Validation);
     {
         let image = reflected_targets.reflection.as_ref().unwrap().specular.output();
         queue.write_texture(image.as_image_copy(), &poison_specular,
-            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(13 * 8), rows_per_image: Some(9) }, image.size());
+            wgpu::TexelCopyBufferLayout { offset: 0, bytes_per_row: Some(65 * 8), rows_per_image: Some(45) }, image.size());
     }
     for _ in 0..2 {
         let mut encoder = device.create_command_encoder(&Default::default());

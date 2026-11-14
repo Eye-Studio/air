@@ -724,3 +724,12 @@ input freeze, not GPU stalls. Canonical quality retained. Isolated dry Lab
 record256 probe remains OFF; actual Metal image equality and Adreno reverse
 control409->367ms do not mean playable FPS. Character-BVH omission is diagnostic
 only; posed-tree CPU aggregate worsened11.6%, runtime topology unchanged.
+
+
+No-Sun Solar source probe REJECTED (2026-11-14):
+../../docs/android-mobile-input-and-frame-cost-2026-11-14.md. Removing only solar
+if-block passed CPU proof but Metal65x45 sky miss differed one pixel/9.536743e-7;
+no tolerance relaxation, no Adreno/performance result. Runtime candidate removed.
+Solar is required for secondary sky even SunOFF. Actual production regression
+requires positive omission pixels (observed5) and exact final/intermediate recovery;
+full259x131 actor/partial/OFFON fixture is separate. Compiler cause unproven.
