@@ -13,6 +13,13 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+STOP treating omitLineLightGeometry as mainheavy-stage compilefix: new actual
+22module assembly comparison shows ALLlighting/solarlighting byteidentical,
+DirectALL5filesidentical. Only6prepare/expand/center/rayfiles shrink2643chars.
+Four linegeometry source tests pass; docs/line-light-geometry-source-2026-11-14.md.
+No GPUtrial wasrun. Pendinguserpermission question nowdeprioritized by newevidence;
+do not resetreadytab automatically whenreplyarrives. NativeAndroidagent informed.
+
 CURRENT Rocket source4196 finally POINTPAIR READY/schema4. Actual final export
 current-source-ready.json:120samples/GPU60.555ms/CPU.9ms/atmo26.280ms. NOT improved
 ordinaryFPS; no controlledAB. glassLighting170.82s/specularLighting165.95s.

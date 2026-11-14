@@ -15,6 +15,10 @@ Follow-up RHI guards now exist at beginFrame and actual per-view uniformwrite;
 all direct/transport/optical builders propagate defaulttrue.13CPU+4browser tick
 checks, no app/native activation/GPU qualification. Native tick regex remains
 pre-existing failure; do not report whole suite green.
+Actual22stage detailedgraph audit: Directall5files and ALLheavy lighting/solar
+modules remain byteidentical. Only6geometry-consuming modules shrink2643chars.
+Do not spend a long GPUtrial claiming this solves119/171/166s lightingcompile.
+QA browserflag exists but no execution; source doc owns exact changed-file set.
 
 Canonical solar-history warmup: ../../docs/solar-history-pair-2026-11-13.md.
 Partialphase means FAILED moving resets; now compute/display canonical12terms

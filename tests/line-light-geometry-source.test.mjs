@@ -55,3 +55,24 @@ test('manifest propagates exact capability without suppressing actual direct/gla
     for(const value of [0,null,'false'])assert.throws(()=>h.manifest.buildRayPassWGSL(ray,id,{...params,lineLightGeometry:value}),/boolean/);
   }
 });
+
+test('actual detailed transport graphs leave expensive lighting stages byte-identical',async()=>{
+  const h=await loadRayTransport('direct'),ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
+  const params={maxSpheres:32,worldGeometry:true,orbitalGeometry:false,primaryWater:false,cloudTransport:false,
+    globalRelief:true,lineLighting:true,reliefSourceCapability:'point-pair-v3-v4'};
+  const expected={Direct:[],Glass:['glass-prepare.wgsl','glass-expand.wgsl'],Specular:['specular-expand.wgsl'],
+    Glossy:['glossy-center.wgsl','glossy-rays.wgsl','glossy-expand.wgsl']};
+  for(const [family,changedFiles]of Object.entries(expected)){
+    const build=h.manifest['build'+family+'TransportWGSL'];
+    const canonical=build(ray,params),candidate=build(ray,{...params,lineLightGeometry:false});
+    assert.deepEqual(candidate.manifest,canonical.manifest);
+    assert.deepEqual(Object.keys(candidate.files),Object.keys(canonical.files));
+    assert.deepEqual(Object.keys(canonical.files).filter(file=>canonical.files[file]!==candidate.files[file]),changedFiles);
+    for(const file of Object.keys(canonical.files)){
+      if(changedFiles.includes(file)){
+        assert.ok(candidate.files[file].length<canonical.files[file].length);
+        assert.doesNotMatch(candidate.files[file],/\bfn\s+intersectLineLight\s*\(/);
+      }else assert.equal(candidate.files[file],canonical.files[file]);
+    }
+  }
+});

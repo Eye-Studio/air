@@ -35,3 +35,22 @@ Explicit local browser QA activation now exists only for Rocket with unique
 missing or duplicate flags preserve geometry capability. One policy test and
 the two existing local-emitter host tests pass. This is not a user-facing
 setting, default activation, actual candidate GPU execution or performance result.
+
+## Stage Reachability Result
+
+All22actual detailed transport modules were built with world/point-pair relief,
+dry clear sky, lineLIGHTING enabled and orbital geometry disabled. Their
+manifests/resources/stage order match. Direct's five files are ALL byte-identical.
+Glass changes prepare/expand only; Specular changes expand only; Glossy changes
+center/rays/expand only. Each changed file loses2643source characters including
+the now-unreachable intersectLineLight definition. ALL lighting and solar-lighting
+files remain byte-identical, including the119/171/166second ordinary bottlenecks.
+
+This does not justify another long GPU trial as a fix for those unchanged heavy
+stages. The pending permission question for a geometry-only browser trial is
+therefore deprioritized; do not reset the ready tab automatically on approval
+without considering this new evidence. Four focused source tests retain the
+exact changed-file set and reject accidental lighting-source changes. Source
+identity is not timing evidence, but it rules out claiming that this capability
+simplifies those unchanged module bodies. Preparation-stage benefits remain
+unmeasured, not disproven. Do not repeat equivalent local-emitter/headlamp trials.
