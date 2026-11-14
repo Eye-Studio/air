@@ -2,6 +2,14 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+LATEST USER APPROVAL: allowed ONLY QA Rocket4196 -> menu for new memo GPU test.
+Menu verified; actual owned GPU child18580 terminal0/1.466s, no errors.1458real
+v3 queries, BYTEEXACT canonical/cached, independent invocations/repeated dispatch
+match,1099hits/53fills; poisoned dx changes2304words.9focused tests PASS. Archive
+docs/evidence/point-statistics-memo-gpu-20261114.zip. No natural incidence/v4
+descriptor switch/root/frame/cost qualification. Candidate OFF. Old pending
+permission statements below superseded. GPU owner terminal, no retry needed.
+
 NEW OFF candidate: tools/research/point-statistics-memo.mjs, documented in
 docs/point-statistics-memo-2026-11-14.md. Last invocation-local4x4 statistics
 result keyed descriptor/first.xy, exact reduction on miss.3tests/Naga PASS0skip.

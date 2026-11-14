@@ -1,5 +1,28 @@
 # Invocation-Local Point Statistics Memo
 
+## Actual GPU Mechanism Gate
+
+RTX/Dawn D3D12 owned child18580 completed0 in1466.0ms total, no timeout or GPU
+errors.1458 explicitly repeated real v3 queries per invocation, two invocations,
+then repeated instrumented dispatch. Uninstrumented outputs match canonical
+BYTE-FOR-BYTE; instrumented result lanes also match, both invocation streams
+and the repeated dispatch match completely.1099hits/53fills per invocation;
+306queries return before the memo. Poisoned cached dx changes2304result words,
+all checked values finite. This is a nonvacuous local-query mechanism gate.
+
+Archive `evidence/point-statistics-memo-gpu-20261114.zip`:10415666B,
+SHA25624d0d22ade3b792ba2728c597f0203e804063f9110be569e689aa5f68b2ca46f.
+The packer and three evidence tests independently check all input/source/output
+hashes, regenerate four executed shaders and recompute readback results. Nine
+focused tests PASS. Earlier not-executed paragraphs below describe preparation.
+
+The actual fixture is v3 only, NOT executed v4 descriptor-switch coverage.
+Artificial duplication and repeated directions cannot establish natural ray
+hit rate. No roots/full HDR/display images/frame cost/driver cold-start gate
+has passed. Pipeline API readiness340/127ms here is not portable compilation
+proof or a performance gain. Candidate stays OFF; next real v4 switch and
+complete ray/frame/cost gates remain required.
+
 OFF research source transform: `tools/research/point-statistics-memo.mjs`.
 No runtime registration, shader-bank setting, native export or default changed.
 

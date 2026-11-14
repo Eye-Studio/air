@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual invocation-local memo mechanism GPU gate now PASS: see
+../../docs/point-statistics-memo-2026-11-14.md top section/archive.1458real v3
+queries, two invocations/repeated dispatch exact,1099hits/53fills,2304poison
+witness words.9focused tests. Explicit duplication is NOT natural incidence;
+v4 descriptor switch/root/full-frame/cost/startup still OPEN. OFF candidate.
+
 OFF invocation-local point statistics memo:
 ../../docs/point-statistics-memo-2026-11-14.md. Pure tools/research transform,
 last descriptor/first.xy only, exact original4x4 reduction on miss, readonly data
