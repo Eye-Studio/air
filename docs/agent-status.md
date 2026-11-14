@@ -13,6 +13,18 @@ docs/primary-terrain-regression-triage-2026-11-13.md. Native wgpu24; no MetalFX 
 
 ## Current Work
 
+lineLightGeometry sourcecap implemented ONLY ray-scene/manifest, defaultsource
+unchanged vsHEAD fourtopologies,3CPU sourcetests. Not RHI/app/nativeactivated.
+docs/line-light-geometry-source-2026-11-14.md. Next all-builder propagation and
+frame/view admission guards before any opt-in GPU qualification; never turn off
+Rocket lineLIGHTING/exhaust. CurrentChrome4196still detailedbankcompiling/schema3.
+
+Android task01a1ca32-d206-7393-b92f-9935215b2e6b coordinated via explicit user
+authorization verified with read_thread. Sent HEAD0e038496 and no-native-edit
+scope. Android worker owns touchinput/native profiling; no common shader math
+changes without coordination. Their host remote-control:env_e_6a0acb7b87d48332845c63a4653d1e30.
+Fetch/check remote before futurepush; currentworker informed pending3shaderfiles.
+
 Actual startup bottlenecks retained current-source-compiling.json in
 rocket-ui-recheck-20261114: Trace253squeue/6sprepare, directLighting119.36s,
 glassPrepare47.76s, glassLightingpreparing. Not hung; sequentialprogress, not

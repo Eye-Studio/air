@@ -1,9 +1,10 @@
 (function () {
   function createRaySceneWGSL(options = {}) {
     if (!options || typeof options !== 'object' || Array.isArray(options)
-        || Object.keys(options).some(key => !['orbitalGeometry','primaryWater'].includes(key))
+        || Object.keys(options).some(key => !['orbitalGeometry','primaryWater','lineLightGeometry'].includes(key))
         || options.orbitalGeometry !== undefined && typeof options.orbitalGeometry !== 'boolean'
-        || options.primaryWater !== undefined && typeof options.primaryWater !== 'boolean') {
+        || options.primaryWater !== undefined && typeof options.primaryWater !== 'boolean'
+        || options.lineLightGeometry !== undefined && typeof options.lineLightGeometry !== 'boolean') {
       throw TypeError('Ray scene orbitalGeometry must be boolean');
     }
     const source = `
@@ -273,6 +274,22 @@ fn traceScene(ro: vec3f, rd: vec3f) -> Hit {
 }
 `;
     let selected=source;
+    if(options.lineLightGeometry===false){
+      const lineGeometry=`  for (var i = 0; i < lineLightCount(); i = i + 1) {
+    if (uLineLightDrawGeometry() < 0.5) { break; }
+    let lineHit = intersectLineLight(ro, rd, lineLights[i]);
+    if (lineHit.t > 0.0 && (hit.t < 0.0 || lineHit.t < hit.t)) {
+      hit = lineHit;
+      hit.isRing = 0.0;
+    }
+  }
+`;
+      if(selected.split(lineGeometry).length!==2
+        ||(selected.match(/\bintersectLineLight\s*\(/g)??[]).length!==1
+        ||(selected.match(/\buLineLightDrawGeometry\s*\(/g)??[]).length!==1)
+        throw Error('Canonical scene line-light geometry branch changed');
+      selected=selected.replace(lineGeometry,'');
+    }
     if(options.primaryWater===false){
       const water=`  let water = intersectWaterSurface(ro, rd);
   if (water.x > 0.0 && (hit.t < 0.0 || water.x < hit.t)) {

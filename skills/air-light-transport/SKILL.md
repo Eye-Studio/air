@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Inactive line-emitter GEOMETRY source capability:
+../../docs/line-light-geometry-source-2026-11-14.md. Removes only canonical
+traceSceneResult emitter intersections; line irradiance/shadows unchanged.
+3CPU source tests/default HEAD equivalence; no RHI admission/GPU/FPS validation.
+Rocket exhaust still requires lineLIGHTING. Never enable geometry-free source
+without guards against geometry-enabled frame/view packets.
+
 Canonical solar-history warmup: ../../docs/solar-history-pair-2026-11-13.md.
 Partialphase means FAILED moving resets; now compute/display canonical12terms
 while harvesting one weighted term in that same loop (no13thSunquery). Only

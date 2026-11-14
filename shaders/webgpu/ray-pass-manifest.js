@@ -412,6 +412,8 @@
     validateReliefSourceCapability(params);
     if(params?.dryWaterSource!==undefined&&typeof params.dryWaterSource!=='boolean')throw TypeError('dryWaterSource must be boolean');
     if(params?.dryWaterSource===true&&params?.primaryWater!==false)throw Error('Dry water source requires primaryWater=false');
+    if(params?.lineLightGeometry!==undefined&&typeof params.lineLightGeometry!=='boolean')
+      throw TypeError('lineLightGeometry must be boolean');
     if (params?.orbitalGeometry !== undefined && typeof params.orbitalGeometry !== 'boolean') {
       throw TypeError('orbitalGeometry must be boolean');
     }
@@ -439,6 +441,7 @@
     const resolvedParams = {
       ...params,
       sceneOptions: { orbitalGeometry: params?.orbitalGeometry !== false,
+        lineLightGeometry: params?.lineLightGeometry !== false,
         ...(params?.dryWaterSource===true?{primaryWater:false}:{}) },
       waterOptions: params?.dryWaterSource===true?{enabled:false}:undefined,
       primarySkyDeferred: primarySkyDeferred(params),
