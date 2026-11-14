@@ -1,0 +1,1812 @@
+{
+  "format": "air-scene-diagnostics",
+  "version": 1,
+  "timestamp": "2026-11-14T13:44:30.483Z",
+  "notes": [
+    "encodedView is CPU staging data, NOT GPU readback or proof of GPU completion.",
+    "uiControls may differ from encodedView; profiling may be off. Existing framePerformance only; no profiling session is started."
+  ],
+  "scene": "rocket",
+  "rendererPending": false,
+  "visibility": "visible",
+  "focused": true,
+  "encodedView": {
+    "format": "cpu-f32-u32/v1",
+    "scope": "last view CPU staging, not GPU completion",
+    "wordCount": 124,
+    "words": [
+      1145372672,
+      1141161984,
+      0,
+      1149623615,
+      0,
+      0,
+      0,
+      1116471296,
+      3265384168,
+      3260125536,
+      1031127695,
+      1155940668,
+      1065353216,
+      1065353216,
+      1077936128,
+      1065353216,
+      1065353216,
+      0,
+      1065353216,
+      0,
+      0,
+      1065572449,
+      1065353216,
+      1056964608,
+      1124859904,
+      0,
+      1045220557,
+      1106771968,
+      1065353216,
+      1064682127,
+      1062668861,
+      1095761920,
+      3268405038,
+      3270390545,
+      3248388019,
+      0,
+      1065353216,
+      1064682127,
+      1063339950,
+      1079667160,
+      3208956890,
+      1055940244,
+      1054761073,
+      1108344832,
+      1065353216,
+      999851770,
+      1065353216,
+      1065353216,
+      1065353216,
+      1052938076,
+      1058977874,
+      1065353216,
+      1065353216,
+      3263789237,
+      1065353216,
+      1065353216,
+      3269197824,
+      3390567419,
+      3400727375,
+      1137390029,
+      1121714176,
+      3396134629,
+      1253243727,
+      0,
+      0,
+      1155596288,
+      1178304512,
+      1065353216,
+      1102582640,
+      3158999040,
+      1008566272,
+      1102571120,
+      3206169302,
+      3209350627,
+      1036358659,
+      0,
+      1061768242,
+      3205600995,
+      1047998748,
+      1065353216,
+      3188434153,
+      1046651415,
+      1064776395,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1254255984,
+      0,
+      1028443341,
+      3206169302,
+      3209350627,
+      1036358659,
+      1064532081,
+      0,
+      0,
+      0,
+      1207959552,
+      933057957,
+      1065353216,
+      3375129865,
+      1243083771,
+      1117705916,
+      1103101952,
+      1077936128,
+      0,
+      0,
+      0,
+      0,
+      1116471296,
+      3206169302,
+      3209350627,
+      1036358659,
+      1065353216,
+      1061768242,
+      3205600995,
+      1047998748,
+      3212836864,
+      3188434153,
+      1046651415,
+      1064776395,
+      1188145152
+    ]
+  },
+  "renderer": {
+    "deviceSession": {
+      "devicesCreated": 1,
+      "acquisitions": 1,
+      "acquiring": false,
+      "deviceId": 1,
+      "leased": true,
+      "cache": {
+        "entries": 37,
+        "hits": 6,
+        "misses": 37,
+        "retired": false,
+        "layouts": 12,
+        "pending": 0,
+        "pendingHits": 0,
+        "readyHits": 6,
+        "evictions": 0,
+        "uncachedBuilds": 0,
+        "activeBuilds": 0,
+        "peakActiveBuilds": 1,
+        "moduleRequests": 36,
+        "pipelineRequests": 37,
+        "rejectedBuilds": 0,
+        "compilationPhases": {
+          "dropped": 0,
+          "records": [
+            {
+              "id": 1,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 94704,
+              "status": "fulfilled",
+              "startedMs": 5021.200000000186,
+              "durationMs": 0.39999999990686774,
+              "timingError": null
+            },
+            {
+              "id": 2,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 94704,
+              "status": "fulfilled",
+              "startedMs": 5021.600000000093,
+              "durationMs": 253.5,
+              "timingError": null
+            },
+            {
+              "id": 3,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "traceMain",
+              "sourceChars": 94704,
+              "status": "fulfilled",
+              "startedMs": 5275.100000000093,
+              "durationMs": 3985.600000000093,
+              "timingError": null
+            },
+            {
+              "id": 4,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 6695,
+              "status": "fulfilled",
+              "startedMs": 9264.399999999907,
+              "durationMs": 0,
+              "timingError": null
+            },
+            {
+              "id": 5,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 6695,
+              "status": "fulfilled",
+              "startedMs": 9264.399999999907,
+              "durationMs": 1,
+              "timingError": null
+            },
+            {
+              "id": 6,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "previewMain",
+              "sourceChars": 6695,
+              "status": "fulfilled",
+              "startedMs": 9265.399999999907,
+              "durationMs": 11.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 7,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 31976,
+              "status": "fulfilled",
+              "startedMs": 9285,
+              "durationMs": 0.10000000009313226,
+              "timingError": null
+            },
+            {
+              "id": 8,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 31976,
+              "status": "fulfilled",
+              "startedMs": 9285.100000000093,
+              "durationMs": 6,
+              "timingError": null
+            },
+            {
+              "id": 9,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "outputMain",
+              "sourceChars": 31976,
+              "status": "fulfilled",
+              "startedMs": 9291.200000000186,
+              "durationMs": 133.5,
+              "timingError": null
+            },
+            {
+              "id": 10,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 18193,
+              "status": "fulfilled",
+              "startedMs": 9428.700000000186,
+              "durationMs": 0.09999999962747097,
+              "timingError": null
+            },
+            {
+              "id": 11,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 18193,
+              "status": "fulfilled",
+              "startedMs": 9428.799999999814,
+              "durationMs": 4.400000000372529,
+              "timingError": null
+            },
+            {
+              "id": 12,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "postMain",
+              "sourceChars": 18193,
+              "status": "fulfilled",
+              "startedMs": 9433.200000000186,
+              "durationMs": 207.6999999997206,
+              "timingError": null
+            },
+            {
+              "id": 13,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 7483,
+              "status": "fulfilled",
+              "startedMs": 9641.899999999907,
+              "durationMs": 0,
+              "timingError": null
+            },
+            {
+              "id": 14,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 7483,
+              "status": "fulfilled",
+              "startedMs": 9641.899999999907,
+              "durationMs": 1.2000000001862645,
+              "timingError": null
+            },
+            {
+              "id": 15,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "tileMaxMain",
+              "sourceChars": 7483,
+              "status": "fulfilled",
+              "startedMs": 9643.100000000093,
+              "durationMs": 20.199999999720603,
+              "timingError": null
+            },
+            {
+              "id": 16,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "tileNeighborMaxMain",
+              "sourceChars": 7483,
+              "status": "fulfilled",
+              "startedMs": 9664.100000000093,
+              "durationMs": 23.600000000093132,
+              "timingError": null
+            },
+            {
+              "id": 17,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 73073,
+              "status": "fulfilled",
+              "startedMs": 11668.700000000186,
+              "durationMs": 0.2999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 18,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 73073,
+              "status": "fulfilled",
+              "startedMs": 11669,
+              "durationMs": 182.29999999981374,
+              "timingError": null
+            },
+            {
+              "id": 19,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 73073,
+              "status": "fulfilled",
+              "startedMs": 11851.299999999814,
+              "durationMs": 10666.200000000186,
+              "timingError": null
+            },
+            {
+              "id": 20,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 8049,
+              "status": "fulfilled",
+              "startedMs": 22520.100000000093,
+              "durationMs": 0,
+              "timingError": null
+            },
+            {
+              "id": 21,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 8049,
+              "status": "fulfilled",
+              "startedMs": 22520.100000000093,
+              "durationMs": 4.699999999720603,
+              "timingError": null
+            },
+            {
+              "id": 22,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "resolveMain",
+              "sourceChars": 8049,
+              "status": "fulfilled",
+              "startedMs": 22525.299999999814,
+              "durationMs": 7.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 23,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 64862,
+              "status": "fulfilled",
+              "startedMs": 22557.100000000093,
+              "durationMs": 0.19999999972060323,
+              "timingError": null
+            },
+            {
+              "id": 24,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 64862,
+              "status": "fulfilled",
+              "startedMs": 22557.299999999814,
+              "durationMs": 11.700000000186265,
+              "timingError": null
+            },
+            {
+              "id": 25,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "atmosphereMain",
+              "sourceChars": 64862,
+              "status": "fulfilled",
+              "startedMs": 22569,
+              "durationMs": 6343.700000000186,
+              "timingError": null
+            },
+            {
+              "id": 26,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 87397,
+              "status": "fulfilled",
+              "startedMs": 28914.299999999814,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 27,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 87397,
+              "status": "fulfilled",
+              "startedMs": 28914.5,
+              "durationMs": 16.600000000093132,
+              "timingError": null
+            },
+            {
+              "id": 28,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 87397,
+              "status": "fulfilled",
+              "startedMs": 28931.100000000093,
+              "durationMs": 63831.39999999991,
+              "timingError": null
+            },
+            {
+              "id": 29,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 75711,
+              "status": "fulfilled",
+              "startedMs": 92763.29999999981,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 30,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 75711,
+              "status": "fulfilled",
+              "startedMs": 92763.5,
+              "durationMs": 15.600000000093132,
+              "timingError": null
+            },
+            {
+              "id": 31,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 75711,
+              "status": "fulfilled",
+              "startedMs": 92779.1000000001,
+              "durationMs": 5757.899999999907,
+              "timingError": null
+            },
+            {
+              "id": 32,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 64965,
+              "status": "fulfilled",
+              "startedMs": 98538.29999999981,
+              "durationMs": 0.3000000002793968,
+              "timingError": null
+            },
+            {
+              "id": 33,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 64965,
+              "status": "fulfilled",
+              "startedMs": 98538.6000000001,
+              "durationMs": 12.199999999720603,
+              "timingError": null
+            },
+            {
+              "id": 34,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 64965,
+              "status": "fulfilled",
+              "startedMs": 98550.79999999981,
+              "durationMs": 2345.5,
+              "timingError": null
+            },
+            {
+              "id": 35,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 20825,
+              "status": "fulfilled",
+              "startedMs": 100900.20000000019,
+              "durationMs": 0.39999999990686774,
+              "timingError": null
+            },
+            {
+              "id": 36,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 20825,
+              "status": "fulfilled",
+              "startedMs": 100900.6000000001,
+              "durationMs": 2.7999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 37,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 20825,
+              "status": "fulfilled",
+              "startedMs": 100903.3999999999,
+              "durationMs": 25.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 38,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 108299,
+              "status": "fulfilled",
+              "startedMs": 101282.29999999981,
+              "durationMs": 0.5,
+              "timingError": null
+            },
+            {
+              "id": 39,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 108299,
+              "status": "fulfilled",
+              "startedMs": 101282.79999999981,
+              "durationMs": 29.90000000037253,
+              "timingError": null
+            },
+            {
+              "id": 40,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 108299,
+              "status": "fulfilled",
+              "startedMs": 101312.79999999981,
+              "durationMs": 21489,
+              "timingError": null
+            },
+            {
+              "id": 41,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 97277,
+              "status": "fulfilled",
+              "startedMs": 122803.29999999981,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 42,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 97277,
+              "status": "fulfilled",
+              "startedMs": 122803.5,
+              "durationMs": 20.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 43,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 97277,
+              "status": "fulfilled",
+              "startedMs": 122823.6000000001,
+              "durationMs": 4397.699999999721,
+              "timingError": null
+            },
+            {
+              "id": 44,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 85466,
+              "status": "fulfilled",
+              "startedMs": 127222.79999999981,
+              "durationMs": 0.40000000037252903,
+              "timingError": null
+            },
+            {
+              "id": 45,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 85466,
+              "status": "fulfilled",
+              "startedMs": 127223.20000000019,
+              "durationMs": 16.299999999813735,
+              "timingError": null
+            },
+            {
+              "id": 46,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 85466,
+              "status": "fulfilled",
+              "startedMs": 127239.5,
+              "durationMs": 63817.60000000009,
+              "timingError": null
+            },
+            {
+              "id": 47,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 89188,
+              "status": "fulfilled",
+              "startedMs": 191057.8999999999,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 48,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 89188,
+              "status": "fulfilled",
+              "startedMs": 191058.1000000001,
+              "durationMs": 16.299999999813735,
+              "timingError": null
+            },
+            {
+              "id": 49,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 89188,
+              "status": "fulfilled",
+              "startedMs": 191074.3999999999,
+              "durationMs": 33104.30000000028,
+              "timingError": null
+            },
+            {
+              "id": 50,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 70407,
+              "status": "fulfilled",
+              "startedMs": 224180.1000000001,
+              "durationMs": 1.2999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 51,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 70407,
+              "status": "fulfilled",
+              "startedMs": 224181.3999999999,
+              "durationMs": 13.700000000186265,
+              "timingError": null
+            },
+            {
+              "id": 52,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 70407,
+              "status": "fulfilled",
+              "startedMs": 224195.1000000001,
+              "durationMs": 7745.299999999814,
+              "timingError": null
+            },
+            {
+              "id": 53,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 20687,
+              "status": "fulfilled",
+              "startedMs": 232350.3999999999,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 54,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 20687,
+              "status": "fulfilled",
+              "startedMs": 232350.6000000001,
+              "durationMs": 10,
+              "timingError": null
+            },
+            {
+              "id": 55,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 20687,
+              "status": "fulfilled",
+              "startedMs": 232360.7000000002,
+              "durationMs": 33.39999999990687,
+              "timingError": null
+            },
+            {
+              "id": 56,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 111329,
+              "status": "fulfilled",
+              "startedMs": 232395.1000000001,
+              "durationMs": 0.5,
+              "timingError": null
+            },
+            {
+              "id": 57,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 111329,
+              "status": "fulfilled",
+              "startedMs": 232395.6000000001,
+              "durationMs": 25.699999999720603,
+              "timingError": null
+            },
+            {
+              "id": 58,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 111329,
+              "status": "fulfilled",
+              "startedMs": 232421.2999999998,
+              "durationMs": 4666.800000000279,
+              "timingError": null
+            },
+            {
+              "id": 59,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 85301,
+              "status": "fulfilled",
+              "startedMs": 237088.7000000002,
+              "durationMs": 0.2999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 60,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 85301,
+              "status": "fulfilled",
+              "startedMs": 237089,
+              "durationMs": 15.899999999906868,
+              "timingError": null
+            },
+            {
+              "id": 61,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 85301,
+              "status": "fulfilled",
+              "startedMs": 237104.8999999999,
+              "durationMs": 64665.80000000028,
+              "timingError": null
+            },
+            {
+              "id": 62,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 94094,
+              "status": "fulfilled",
+              "startedMs": 301778.1000000001,
+              "durationMs": 2,
+              "timingError": null
+            },
+            {
+              "id": 63,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 94094,
+              "status": "fulfilled",
+              "startedMs": 301780.1000000001,
+              "durationMs": 19,
+              "timingError": null
+            },
+            {
+              "id": 64,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 94094,
+              "status": "fulfilled",
+              "startedMs": 301799.2000000002,
+              "durationMs": 34942.59999999963,
+              "timingError": null
+            },
+            {
+              "id": 65,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 22520,
+              "status": "fulfilled",
+              "startedMs": 336742.3999999999,
+              "durationMs": 0,
+              "timingError": null
+            },
+            {
+              "id": 66,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 22520,
+              "status": "fulfilled",
+              "startedMs": 336742.3999999999,
+              "durationMs": 20.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 67,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 22520,
+              "status": "fulfilled",
+              "startedMs": 336762.5,
+              "durationMs": 40.89999999990687,
+              "timingError": null
+            },
+            {
+              "id": 68,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 91764,
+              "status": "fulfilled",
+              "startedMs": 336869.2999999998,
+              "durationMs": 0.7000000001862645,
+              "timingError": null
+            },
+            {
+              "id": 69,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 91764,
+              "status": "fulfilled",
+              "startedMs": 336870,
+              "durationMs": 23.100000000093132,
+              "timingError": null
+            },
+            {
+              "id": 70,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "traceMain",
+              "sourceChars": 91764,
+              "status": "fulfilled",
+              "startedMs": 336893.1000000001,
+              "durationMs": 5934.299999999814,
+              "timingError": null
+            },
+            {
+              "id": 71,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 69845,
+              "status": "fulfilled",
+              "startedMs": 343075.7999999998,
+              "durationMs": 0.40000000037252903,
+              "timingError": null
+            },
+            {
+              "id": 72,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 69845,
+              "status": "fulfilled",
+              "startedMs": 343076.2000000002,
+              "durationMs": 14.699999999720603,
+              "timingError": null
+            },
+            {
+              "id": 73,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 69845,
+              "status": "fulfilled",
+              "startedMs": 343091,
+              "durationMs": 17601,
+              "timingError": null
+            },
+            {
+              "id": 74,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 84169,
+              "status": "fulfilled",
+              "startedMs": 360695.6000000001,
+              "durationMs": 0.8999999999068677,
+              "timingError": null
+            },
+            {
+              "id": 75,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 84169,
+              "status": "fulfilled",
+              "startedMs": 360696.5,
+              "durationMs": 17.200000000186265,
+              "timingError": null
+            },
+            {
+              "id": 76,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 84169,
+              "status": "fulfilled",
+              "startedMs": 360713.7000000002,
+              "durationMs": 117653.5,
+              "timingError": null
+            },
+            {
+              "id": 77,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 72483,
+              "status": "fulfilled",
+              "startedMs": 478368,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 78,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 72483,
+              "status": "fulfilled",
+              "startedMs": 478368.2000000002,
+              "durationMs": 13.699999999720603,
+              "timingError": null
+            },
+            {
+              "id": 79,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 72483,
+              "status": "fulfilled",
+              "startedMs": 478381.8999999999,
+              "durationMs": 8986.80000000028,
+              "timingError": null
+            },
+            {
+              "id": 80,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 61737,
+              "status": "fulfilled",
+              "startedMs": 487372.2000000002,
+              "durationMs": 1,
+              "timingError": null
+            },
+            {
+              "id": 81,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 61737,
+              "status": "fulfilled",
+              "startedMs": 487373.2000000002,
+              "durationMs": 12.199999999720603,
+              "timingError": null
+            },
+            {
+              "id": 82,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "directMain",
+              "sourceChars": 61737,
+              "status": "fulfilled",
+              "startedMs": 487385.5,
+              "durationMs": 3752,
+              "timingError": null
+            },
+            {
+              "id": 83,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 61634,
+              "status": "fulfilled",
+              "startedMs": 491173.2999999998,
+              "durationMs": 0.10000000009313226,
+              "timingError": null
+            },
+            {
+              "id": 84,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 61634,
+              "status": "fulfilled",
+              "startedMs": 491173.3999999999,
+              "durationMs": 11.399999999906868,
+              "timingError": null
+            },
+            {
+              "id": 85,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "atmosphereMain",
+              "sourceChars": 61634,
+              "status": "fulfilled",
+              "startedMs": 491184.7999999998,
+              "durationMs": 9284.30000000028,
+              "timingError": null
+            },
+            {
+              "id": 86,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 105359,
+              "status": "fulfilled",
+              "startedMs": 500722.3999999999,
+              "durationMs": 0.6000000000931323,
+              "timingError": null
+            },
+            {
+              "id": 87,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 105359,
+              "status": "fulfilled",
+              "startedMs": 500723.1000000001,
+              "durationMs": 29.199999999720603,
+              "timingError": null
+            },
+            {
+              "id": 88,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 105359,
+              "status": "fulfilled",
+              "startedMs": 500752.2999999998,
+              "durationMs": 30566,
+              "timingError": null
+            },
+            {
+              "id": 89,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 94337,
+              "status": "fulfilled",
+              "startedMs": 531319.1000000001,
+              "durationMs": 0.10000000009313226,
+              "timingError": null
+            },
+            {
+              "id": 90,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 94337,
+              "status": "fulfilled",
+              "startedMs": 531319.2000000002,
+              "durationMs": 17.5,
+              "timingError": null
+            },
+            {
+              "id": 91,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 94337,
+              "status": "fulfilled",
+              "startedMs": 531336.7000000002,
+              "durationMs": 5778.5999999996275,
+              "timingError": null
+            },
+            {
+              "id": 92,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 82238,
+              "status": "fulfilled",
+              "startedMs": 537118.2999999998,
+              "durationMs": 0.40000000037252903,
+              "timingError": null
+            },
+            {
+              "id": 93,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 82238,
+              "status": "fulfilled",
+              "startedMs": 537118.7000000002,
+              "durationMs": 20.399999999906868,
+              "timingError": null
+            },
+            {
+              "id": 94,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 82238,
+              "status": "fulfilled",
+              "startedMs": 537139.1000000001,
+              "durationMs": 165522.49999999953,
+              "timingError": null
+            },
+            {
+              "id": 95,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 85960,
+              "status": "fulfilled",
+              "startedMs": 702662.7999999998,
+              "durationMs": 1,
+              "timingError": null
+            },
+            {
+              "id": 96,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 85960,
+              "status": "fulfilled",
+              "startedMs": 702663.7999999998,
+              "durationMs": 18,
+              "timingError": null
+            },
+            {
+              "id": 97,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 85960,
+              "status": "fulfilled",
+              "startedMs": 702681.7999999998,
+              "durationMs": 78422.29999999981,
+              "timingError": null
+            },
+            {
+              "id": 98,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 67179,
+              "status": "fulfilled",
+              "startedMs": 781104.9000000004,
+              "durationMs": 0.2999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 99,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 67179,
+              "status": "fulfilled",
+              "startedMs": 781105.2000000002,
+              "durationMs": 13.399999999441206,
+              "timingError": null
+            },
+            {
+              "id": 100,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "glassMain",
+              "sourceChars": 67179,
+              "status": "fulfilled",
+              "startedMs": 781118.5999999996,
+              "durationMs": 20763.700000000186,
+              "timingError": null
+            },
+            {
+              "id": 101,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 103193,
+              "status": "fulfilled",
+              "startedMs": 802261.2999999998,
+              "durationMs": 0.2999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 102,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 103193,
+              "status": "fulfilled",
+              "startedMs": 802261.5999999996,
+              "durationMs": 28,
+              "timingError": null
+            },
+            {
+              "id": 103,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 103193,
+              "status": "fulfilled",
+              "startedMs": 802289.5999999996,
+              "durationMs": 9785.5,
+              "timingError": null
+            },
+            {
+              "id": 104,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 82073,
+              "status": "fulfilled",
+              "startedMs": 812076.5,
+              "durationMs": 0.20000000018626451,
+              "timingError": null
+            },
+            {
+              "id": 105,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 82073,
+              "status": "fulfilled",
+              "startedMs": 812076.7000000002,
+              "durationMs": 16.59999999962747,
+              "timingError": null
+            },
+            {
+              "id": 106,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 82073,
+              "status": "fulfilled",
+              "startedMs": 812093.2999999998,
+              "durationMs": 162738.5,
+              "timingError": null
+            },
+            {
+              "id": 107,
+              "op": "createShaderModule",
+              "entryPoint": null,
+              "sourceChars": 90554,
+              "status": "fulfilled",
+              "startedMs": 974834.2999999998,
+              "durationMs": 0.7999999998137355,
+              "timingError": null
+            },
+            {
+              "id": 108,
+              "op": "getCompilationInfo",
+              "entryPoint": null,
+              "sourceChars": 90554,
+              "status": "fulfilled",
+              "startedMs": 974835.0999999996,
+              "durationMs": 19.100000000558794,
+              "timingError": null
+            },
+            {
+              "id": 109,
+              "op": "createComputePipelineAsync",
+              "entryPoint": "specularMain",
+              "sourceChars": 90554,
+              "status": "fulfilled",
+              "startedMs": 974854.2000000002,
+              "durationMs": 73249.79999999981,
+              "timingError": null
+            }
+          ]
+        }
+      }
+    },
+    "core": {
+      "state": "ready",
+      "error": null
+    },
+    "reflections": {
+      "localEmitters": null,
+      "atmosphereReady": true,
+      "clouds": {
+        "capable": false,
+        "requested": false,
+        "state": "idle",
+        "error": null
+      },
+      "base": "ready",
+      "glossy": "idle",
+      "indirect": "idle",
+      "baseError": null,
+      "glossyError": null,
+      "indirectError": null
+    },
+    "reliefSource": {
+      "current": "point-pair-v3-v4",
+      "requested": "point-pair-v3-v4",
+      "state": "ready",
+      "waitingFor": null,
+      "preparation": [
+        {
+          "id": "trace",
+          "label": "Trace · pipeline",
+          "state": "ready",
+          "queuedAt": 101281.20000000019,
+          "startedAt": 336804,
+          "finishedAt": 342827.5,
+          "queueMs": 235522.7999999998,
+          "preparationMs": 6023.5,
+          "durationMs": 241546.2999999998
+        },
+        {
+          "id": "directPrepare",
+          "label": "directPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 343074.8999999999,
+          "startedAt": 343074.8999999999,
+          "finishedAt": 360692.2000000002,
+          "queueMs": 0,
+          "preparationMs": 17617.30000000028,
+          "durationMs": 17617.30000000028
+        },
+        {
+          "id": "directLighting",
+          "label": "directLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 360692.2999999998,
+          "startedAt": 360692.2999999998,
+          "finishedAt": 478367.2999999998,
+          "queueMs": 0,
+          "preparationMs": 117675,
+          "durationMs": 117675
+        },
+        {
+          "id": "directSolarVisibility",
+          "label": "directSolarVisibility · pipeline",
+          "state": "ready",
+          "queuedAt": 478367.3999999999,
+          "startedAt": 478367.3999999999,
+          "finishedAt": 487368.7999999998,
+          "queueMs": 0,
+          "preparationMs": 9001.399999999907,
+          "durationMs": 9001.399999999907
+        },
+        {
+          "id": "directSolarLighting",
+          "label": "directSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 487369.1000000001,
+          "startedAt": 487369.1000000001,
+          "finishedAt": 491137.7999999998,
+          "queueMs": 0,
+          "preparationMs": 3768.6999999997206,
+          "durationMs": 3768.6999999997206
+        },
+        {
+          "id": "directCompose",
+          "label": "directCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 491138.7999999998,
+          "startedAt": 491138.7999999998,
+          "finishedAt": 491139.2999999998,
+          "queueMs": 0,
+          "preparationMs": 0.5,
+          "durationMs": 0.5
+        },
+        {
+          "id": "resolve",
+          "label": "Resolve · pipeline",
+          "state": "ready",
+          "queuedAt": 491139.5,
+          "startedAt": 491139.5,
+          "finishedAt": 491147.7999999998,
+          "queueMs": 0,
+          "preparationMs": 8.299999999813735,
+          "durationMs": 8.299999999813735
+        },
+        {
+          "id": "output",
+          "label": "Output · pipeline",
+          "state": "ready",
+          "queuedAt": 491148.2000000002,
+          "startedAt": 491148.2000000002,
+          "finishedAt": 491155.2999999998,
+          "queueMs": 0,
+          "preparationMs": 7.099999999627471,
+          "durationMs": 7.099999999627471
+        },
+        {
+          "id": "atmosphere",
+          "label": "Atmosphere · pipeline",
+          "state": "ready",
+          "queuedAt": 491155.5,
+          "startedAt": 491155.5,
+          "finishedAt": 500469.2999999998,
+          "queueMs": 0,
+          "preparationMs": 9313.799999999814,
+          "durationMs": 9313.799999999814
+        },
+        {
+          "id": "preview",
+          "label": "Primary albedo preview (not final shading) · pipeline",
+          "state": "ready",
+          "queuedAt": 500469.6000000001,
+          "startedAt": 500469.7999999998,
+          "finishedAt": 500473.6000000001,
+          "queueMs": 0.19999999972060323,
+          "preparationMs": 3.8000000002793968,
+          "durationMs": 4
+        },
+        {
+          "id": "glassPrepare",
+          "label": "glassPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 500473.7999999998,
+          "startedAt": 500473.7999999998,
+          "finishedAt": 531318.2999999998,
+          "queueMs": 0,
+          "preparationMs": 30844.5,
+          "durationMs": 30844.5
+        },
+        {
+          "id": "glassExpand",
+          "label": "glassExpand · pipeline",
+          "state": "ready",
+          "queuedAt": 531318.3999999999,
+          "startedAt": 531318.3999999999,
+          "finishedAt": 537115.6000000001,
+          "queueMs": 0,
+          "preparationMs": 5797.200000000186,
+          "durationMs": 5797.200000000186
+        },
+        {
+          "id": "glassLighting",
+          "label": "glassLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 537116.3999999999,
+          "startedAt": 537116.3999999999,
+          "finishedAt": 702661.7000000002,
+          "queueMs": 0,
+          "preparationMs": 165545.30000000028,
+          "durationMs": 165545.30000000028
+        },
+        {
+          "id": "glassSolarLighting",
+          "label": "glassSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 702661.7999999998,
+          "startedAt": 702661.7999999998,
+          "finishedAt": 781104.2000000002,
+          "queueMs": 0,
+          "preparationMs": 78442.40000000037,
+          "durationMs": 78442.40000000037
+        },
+        {
+          "id": "glassCompose",
+          "label": "glassCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 781104.2999999998,
+          "startedAt": 781104.4000000004,
+          "finishedAt": 801882.4000000004,
+          "queueMs": 0.10000000055879354,
+          "preparationMs": 20778,
+          "durationMs": 20778.10000000056
+        },
+        {
+          "id": "specularPrepare",
+          "label": "specularPrepare · pipeline",
+          "state": "ready",
+          "queuedAt": 801882.5,
+          "startedAt": 801882.5,
+          "finishedAt": 802259.9000000004,
+          "queueMs": 0,
+          "preparationMs": 377.40000000037253,
+          "durationMs": 377.40000000037253
+        },
+        {
+          "id": "specularExpand",
+          "label": "specularExpand · pipeline",
+          "state": "ready",
+          "queuedAt": 802260.0999999996,
+          "startedAt": 802260.0999999996,
+          "finishedAt": 812075.2999999998,
+          "queueMs": 0,
+          "preparationMs": 9815.200000000186,
+          "durationMs": 9815.200000000186
+        },
+        {
+          "id": "specularLighting",
+          "label": "specularLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 812075.5,
+          "startedAt": 812075.5,
+          "finishedAt": 974832.2000000002,
+          "queueMs": 0,
+          "preparationMs": 162756.7000000002,
+          "durationMs": 162756.7000000002
+        },
+        {
+          "id": "specularSolarLighting",
+          "label": "specularSolarLighting · pipeline",
+          "state": "ready",
+          "queuedAt": 974832.2999999998,
+          "startedAt": 974832.2999999998,
+          "finishedAt": 1048104.0999999996,
+          "queueMs": 0,
+          "preparationMs": 73271.79999999981,
+          "durationMs": 73271.79999999981
+        },
+        {
+          "id": "specularCompose",
+          "label": "specularCompose · pipeline",
+          "state": "ready",
+          "queuedAt": 1048104.2000000002,
+          "startedAt": 1048104.2000000002,
+          "finishedAt": 1048105.2000000002,
+          "queueMs": 0,
+          "preparationMs": 1,
+          "durationMs": 1
+        }
+      ],
+      "error": null
+    },
+    "gpuTiming": {
+      "requested": true,
+      "available": true,
+      "reason": null
+    }
+  },
+  "uiControls": {
+    "atmosphereColor": {
+      "r": 0.38,
+      "g": 0.62,
+      "b": 1
+    },
+    "lightColor": {
+      "r": 1,
+      "g": 0.96,
+      "b": 0.84
+    },
+    "characterPreviewAnim": "",
+    "fov": 70,
+    "aperture": 0.06,
+    "gravityK": 0.8,
+    "floorBounceGlobal": 0.6,
+    "objBounceGlobal": 0.8,
+    "reflectionMaxDist": 140,
+    "enableSun": true,
+    "sunElevation": 28,
+    "sunAzimuth": 135,
+    "sunIntensity": 36,
+    "enableAtmosphere": true,
+    "enableForestGrass": true,
+    "adaptiveAtmosphere": true,
+    "atmosphereDensity": 1,
+    "atmosphereThickness": 1,
+    "enableCloudLayer": false,
+    "cloudLayerBottom": 1800,
+    "cloudLayerTop": 12000,
+    "cloudLayerDensity": 1,
+    "lightIntensity": 0,
+    "pixelScale": 2,
+    "temporalBlend": 0.5,
+    "motionBlur": 0.35,
+    "glowStrength": 0.2,
+    "lensGhosts": true,
+    "lensStreak": true,
+    "manualFocusDist": 6,
+    "showCrosshair": true,
+    "enableShadows": true,
+    "shadowMethod": 3,
+    "characterShadowBackend": "cpu",
+    "enableReflections": true,
+    "enableSmartReflections": true,
+    "reflectionBlurMethod": 0,
+    "enableReflectionShadows": true,
+    "dofMode": 0,
+    "dofNoiseResample": true,
+    "ambientMethod": 0,
+    "autoISO": true,
+    "enableAA": true,
+    "autoFocus": true,
+    "thirdPerson": true,
+    "enableHandheld": true,
+    "enableStereo": false,
+    "stereoSeparation": 0.2,
+    "computePostMode": 1,
+    "computeSharpness": 0.35,
+    "renderSolverMode": 0,
+    "indirectTechnique": "exact",
+    "webgpuUpscaler": true,
+    "proceduralMipFiltering": true,
+    "webgpuFrameGen": false,
+    "webgpuFrameGenMode": 2,
+    "webgpuRenderFps": 30,
+    "targetFps": null
+  },
+  "worldClock": {
+    "mode": "fixed-qa",
+    "utcISO": "2026-11-14T13:00:00.000Z",
+    "rate": 0
+  },
+  "framePerformance": {
+    "visibilityState": "visible",
+    "documentFocused": true,
+    "rafInterval": {
+      "count": 120,
+      "median": 41.5,
+      "p95": 42.11000000052154
+    },
+    "cpuTotal": {
+      "count": 120,
+      "median": 1.599999999627471,
+      "p95": 2.804999999795109
+    },
+    "cpuSim": {
+      "count": 120,
+      "median": 0.7000000001862645,
+      "p95": 1.400000000372529
+    },
+    "cpuCharacter": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPacket": {
+      "count": 120,
+      "median": 0.39999999944120646,
+      "p95": 0.7000000001862645
+    },
+    "cpuShadowBvh": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuShadowGpuInput": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "cpuRayMesh": {
+      "count": 120,
+      "median": 0,
+      "p95": 0
+    },
+    "cpuPresent": {
+      "count": 120,
+      "median": 0.5,
+      "p95": 1.0049999999813732
+    },
+    "cpuPresentPhases": {
+      "begin": {
+        "count": 120,
+        "median": 0.09999999962747097,
+        "p95": 0.20000000018626451
+      },
+      "scene-upload": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000000055879354
+      },
+      "views": {
+        "count": 120,
+        "median": 0.25,
+        "p95": 0.5999999996740372
+      },
+      "finish-submit": {
+        "count": 120,
+        "median": 0.10000000055879354,
+        "p95": 0.20500000016763775
+      }
+    },
+    "cpuCharacterPresent": {
+      "prepare": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "encode": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      },
+      "history": {
+        "count": 120,
+        "median": 0,
+        "p95": 0
+      }
+    },
+    "cpuWorldPhases": {
+      "rocket": {
+        "count": 120,
+        "median": 0.20000000018626451,
+        "p95": 0.3050000006798652
+      },
+      "terrain": {
+        "count": 120,
+        "median": 0.2999999998137355,
+        "p95": 0.6050000005401668
+      },
+      "physics": {
+        "count": 120,
+        "median": 0.19999999925494194,
+        "p95": 0.2999999998603016
+      },
+      "camera-relief": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.10000000055879354
+      },
+      "imagery": {
+        "count": 120,
+        "median": 0.09999999962747097,
+        "p95": 0.19999999930150808
+      }
+    },
+    "context": {
+      "scene": "rocket",
+      "backend": "webgpu",
+      "solver": "ray",
+      "cameraMode": "free",
+      "reliefCurrent": "point-pair-v3-v4",
+      "reliefRequested": "point-pair-v3-v4",
+      "reliefState": "ready",
+      "renderWidth": 788,
+      "renderHeight": 531,
+      "displayWidth": 1577,
+      "displayHeight": 1063,
+      "pixelScale": 2,
+      "viewReliefSchema": 4,
+      "cameraHeight": 406.3890560148284,
+      "fov": 70,
+      "stereo": false
+    },
+    "gpuFrame": {
+      "count": 120,
+      "median": 34.930688,
+      "p95": 39.4559488
+    },
+    "gpuPasses": {
+      "pro-trace": {
+        "count": 120,
+        "median": 8.126464,
+        "p95": 13.847756799999999
+      },
+      "rigid-pro-surface": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      },
+      "pro-output": {
+        "count": 120,
+        "median": 1.703936,
+        "p95": 1.96608
+      },
+      "post-pass-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "beginRenderPass": {
+        "count": 120,
+        "median": 0.262144,
+        "p95": 0.262144
+      },
+      "direct-tiled-light-transport": {
+        "count": 120,
+        "median": 6.946816,
+        "p95": 7.736524799999999
+      },
+      "pro-atmosphere": {
+        "count": 120,
+        "median": 11.79648,
+        "p95": 13.044940800000001
+      },
+      "glass-tiled-light-transport": {
+        "count": 120,
+        "median": 3.538944,
+        "p95": 4.128768
+      },
+      "specular-tiled-light-transport": {
+        "count": 120,
+        "median": 1.6384,
+        "p95": 2.2315007999999996
+      },
+      "post-tile-max-0": {
+        "count": 120,
+        "median": 0.065536,
+        "p95": 0.065536
+      },
+      "post-tile-neighbor-0": {
+        "count": 120,
+        "median": 0,
+        "p95": 0.065536
+      }
+    },
+    "gpuPassTruncated": false,
+    "gpuCapability": {
+      "available": true,
+      "reason": null
+    },
+    "sceneInterval": {
+      "count": 120,
+      "median": 41.3000000002794,
+      "p95": 43.9050000003539
+    },
+    "rafCount": 26836,
+    "cpuFrameCount": 26836,
+    "sceneFrameCount": 26836,
+    "fgSkipCount": 0,
+    "throttledCount": 0,
+    "backgroundSkipCount": 0,
+    "uploadBusyCount": 0,
+    "cpuUploadDeferred": {
+      "count": 0,
+      "median": null,
+      "p95": null
+    },
+    "characterRasterViews": 0,
+    "characterCullViews": 0
+  },
+  "assets": []
+}

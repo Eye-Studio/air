@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Fixed-clock Rocket FULL schema4 atmosphere ON/OFF/ON control:
+../../docs/rocket-fixed-clock-atmosphere-2026-11-14.md. Actual GPU medians
+34.93/19.20/35.39ms,120samples each; terrain remains active. Both atmosphere
+and Direct costs change. Atmosphere restored; no FPS fix/default quality cut.
+Do not mistake intermediate schema3 readiness or this one control for broad
+performance acceptance. Raw exports and two evidence tests retained.
+
 Browser progressive status now namespaces terrain queue separately from reflection
 preparation/failures via existing getReflectionCompilationStatus, throttled200ms.
 Six focused UI tests cover queued terrain plus active/failed reflections and

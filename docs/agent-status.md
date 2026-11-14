@@ -2,6 +2,14 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+LATEST: same live tab now FULLY READY/schema4/point-pair, all109APIrecords and
+zero pending builds. Actual fixed-time atmosphere ON/OFF/ON GPU medians
+34.9307/19.2020/35.3894ms; atmosphere11.7965/.0655/11.5343ms, Direct6.9468/2.9491/
+6.8813ms. Atmosphere restored ON/settings closed, no new navigation or concurrent
+GPU job. docs/rocket-fixed-clock-atmosphere-2026-11-14.md owns raw/test evidence
+and limits. Next target atmospheric Sun/body visibility, NOT photo loading.
+Do not re-run startup merely to observe another identical long compile.
+
 HEAD150bffb5 adds browser-local fixed UTC worldTime profiling.22 focused CPU/docs
 tests PASS; all142 classic scripts minified in memory with zero warnings; root
 dist/4173 untouched. Same Chrome tab1570327559 on browser3 now runs4196 Rocket
