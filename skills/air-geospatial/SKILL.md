@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive paired ray-plane sampleddepth now PASS:
+../../docs/adaptive-relief-ray-plane-2026-11-15.md. Existing method forwarded
+through shared owner with defaultfalse flags;4225pixels/.115mm,2mmgateunchanged.
+27focusedtests/rawreplay. No ordinary/range/firstroot/physics/FPS certification.
+
 Retained adaptive raster diagnostic: same raster result doc below; unsnapped
 projection/ray13um,1/256pixel setup lowers GPU RMS28x/max.485mm. No newGPUrun
 or runtime edit;18focused tests retain failed2mm gate, not precision/FPSproof.

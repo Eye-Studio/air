@@ -6,7 +6,11 @@ import { createStaticMeshDomain } from '../engine/render/static-mesh-domain.mjs'
 /** Atomic raster/query upload of one local geometry snapshot. No scene policy,
  * physics publication, planetary-clear inference or implicit queue submission. */
 export async function createRebasedStaticSurface(device, { geometry, materials, triangleSource,
-  maxRays = 4096, maxNodeVisits = 2048, maxBatches = 256, maxDraws = 64 } = {}) {
+  maxRays = 4096, maxNodeVisits = 2048, maxBatches = 256, maxDraws = 64,
+  planetMaterial = false, rayPlaneDepth = false } = {}) {
+  if (typeof planetMaterial !== 'boolean' || typeof rayPlaneDepth !== 'boolean')
+    throw TypeError('Explicit static surface raster capabilities required');
+  if (rayPlaneDepth && !planetMaterial) throw Error('Ray-plane depth requires planetary primary');
   // The adapter owns all prepared arrays before compilation can yield control.
   const prepared = createRebasedStaticMeshQuery(geometry);
   const domain = createStaticMeshDomain(prepared.meshes, prepared.frame.axes);
@@ -42,7 +46,7 @@ export async function createRebasedStaticSurface(device, { geometry, materials, 
   const handles = [];
   try {
     query = await createStaticMeshQueryPass(device, { packet: prepared.packet, triangleSource, maxRays, maxNodeVisits, maxBatches });
-    raster = await createRigidPrimaryPass(device, { maxDraws });
+    raster = await createRigidPrimaryPass(device, { maxDraws, planetMaterial, rayPlaneDepth });
     for (const [i, mesh] of prepared.meshes.entries()) handles.push(raster.upload(mesh, borrowed[i].colorView, borrowed[i].sampler));
   } catch (error) {
     try { await cleanup(); } catch (cleanupError) {

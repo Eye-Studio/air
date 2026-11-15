@@ -1704,3 +1704,7 @@ Adaptive raster rejection: `docs/adaptive-relief-raster-gpu-2026-11-15.md`;
 4225pixels covered,2.985mm exceeds2mm;17replay/control tests preserve FAIL.
 No runtime activation or FPS acceptance; diagnose retained setup first.
 
+Adaptive ray-plane qualification: `docs/adaptive-relief-ray-plane-2026-11-15.md`;
+paired owner opt-in forwards existing shader method, defaultfalse.4225pixels
+max.115mm passes2mm;27focusedtests. No runtime/fullworld/FPS admission.
+

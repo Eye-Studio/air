@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adaptive paired ray-plane gate PASS (not ordinary activation):
+../../docs/adaptive-relief-ray-plane-2026-11-15.md. Child19560terminal0,
+4225pixels depthmax.115mm vs2mm,1mcontroldetected;27focusedtests and rawreplay.
+Existing shared method, no gatewaiver. Singleviewport not roots/coverage/FPSproof.
+
 Adaptive retained-raster setup diagnosis (same result doc below): unsnapped
 software interpolation agrees with brute rays13um; diagnostic1/256pixel setup
 reduces actualGPU RMS28x/max.485mm. No new GPU run.18focused tests preserve

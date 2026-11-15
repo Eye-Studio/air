@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+docs/adaptive-relief-ray-plane-2026-11-15.md: paired owner explicit opt-in uses
+existing shared ray-plane method. Child19560 terminal0/2511ms;4225pixels,
+depthmax.115mm below unchanged2mm gate,1mcontrol detected,27focused testsPASS.
+Exact raw/shader archive retained. Defaultsfalse/no ordinary activation/FPSclaim.
+Next generation-owned preparation/publication +full-frame cost/coverage gates.
+
+## Prior Interpolated Raster Gate
 docs/adaptive-relief-raster-gpu-2026-11-15.md: actual paired raster/BVH,
 child5880 terminal1/2540ms numerical gate FAIL, no live GPU owner.4225pixels
 covered, query max82micrometres, raster max2.985mm exceeds unchanged2mm gate.

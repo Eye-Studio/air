@@ -13,11 +13,14 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { RAY_ALIGNED_TRIANGLE_CANDIDATE } from './helpers/ray-aligned-triangle-candidate.mjs';
 import { createRebasedStaticSurface } from '../rhi/rebased-static-surface.mjs';
 import { buildAdaptiveReliefQueryFixture } from './helpers/adaptive-relief-query-fixture.mjs';
+import {createRigidPrimaryWGSL} from '../shaders/webgpu/rigid-primary.mjs';
 
-export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split', geometry = 'geographic']) {
+export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split', geometry = 'geographic', depthMode = 'interpolated']) {
   assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
   assert.ok(['split', 'paired'].includes(ownerMode), 'Explicit surface owner mode required');
   assert.ok(['geographic', 'adaptive'].includes(geometry), 'Explicit geometry fixture required');
+  assert.ok(['interpolated', 'ray-plane'].includes(depthMode), 'Explicit depth mode required');
+  const rayPlaneDepth = depthMode === 'ray-plane';
   await mkdir(output);
   const adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
   const fixture = adaptive ? { ...adaptive, frame: adaptive.metadata.frame }
@@ -33,6 +36,7 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
   const transport = await loadRayTransport('glass');
   const triangleSource = predicate === 'canonical' ? getTriangleIntersectionWGSL(transport.ray.createRayCharacterWGSL()) : RAY_ALIGNED_TRIANGLE_CANDIDATE;
   await writeFile(join(output, 'triangle.wgsl'), triangleSource, { flag: 'wx' });
+  await writeFile(join(output, 'raster.wgsl'), createRigidPrimaryWGSL({planetMaterial:rayPlaneDepth,rayPlaneDepth}), { flag: 'wx' });
   const api = await import(pathToFileURL(dawn)); Object.assign(globalThis, api.globals);
   const report = await withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
@@ -53,12 +57,13 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
           anchor: fixture.frame.queryOrigin, queryOrigin: fixture.frame.queryOrigin,
           axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
           meshes: fixture.renderMeshes.map(m => ({ ...m, positions: Float64Array.from(m.positions) })) },
-          materials: [{ colorView: mapView, sampler }], triangleSource, maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
+          materials: [{ colorView: mapView, sampler }], triangleSource, maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1,
+          planetMaterial:rayPlaneDepth,rayPlaneDepth });
         queryOwner = { beginFrame: () => surface.beginFrame(), encode: (e, o) => surface.encodeQueries(e, o),
           afterSubmit: e => surface.afterSubmit(e), discard: e => surface.discard(e) };
         owner = { beginFrame: () => surface.beginFrame(), encode: (e, _mesh, o) => surface.encodeRaster(e, 0, o) };
       } else {
-        owner = await createRigidPrimaryPass(device);
+        owner = await createRigidPrimaryPass(device,{planetMaterial:rayPlaneDepth,rayPlaneDepth});
         queryOwner = await createStaticMeshQueryPass(device, { packet: fixture.packet, triangleSource,
           maxRays: size * size, maxNodeVisits: 1024, maxBatches: 1 });
       }
@@ -124,7 +129,7 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
         records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, maxRasterGpuQueryError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, predicate, ownerMode, geometry, ...(surface ? { domain: surface.domain } : {}), records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
+      return { adapter: adapter.info.description, predicate, ownerMode, geometry, depthMode, ...(surface ? { domain: surface.domain } : {}), records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
         accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not continuous scalar equivalence, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});

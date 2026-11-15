@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Paired static surface explicit planetMaterial/rayPlaneDepth forwarding:
+../../docs/adaptive-relief-ray-plane-2026-11-15.md. Defaultsfalse; invalid
+combination rejects before allocation, existing disposal preserved. Actual
+adaptive raster depth.115mm/4225pixels passes2mm.27focused tests. Not scene
+activation, scalar replacement certification, native parity or FPS acceptance.
+
 Visibility scaling source audit: ../../docs/visibility-scaling-audit-2026-11-14.md.
 Grass already has bounded tile/density LOD and instancing. Inspected combined
 trees/static submission lack cluster projected-error selection; no GPU acceptance.

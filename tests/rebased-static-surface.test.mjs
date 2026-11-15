@@ -23,6 +23,15 @@ function fixture() {
 Object.assign(globalThis, { GPUBufferUsage: { STORAGE: 128, COPY_DST: 8, UNIFORM: 64 } });
 const options = () => ({ geometry: geometry(), materials: [{ colorView: {}, sampler: {} }], triangleSource });
 
+test('paired ray-plane capability is explicit and rejects invalid policy before allocation',async()=>{
+  const f=fixture();
+  await assert.rejects(createRebasedStaticSurface(f.device,{...options(),rayPlaneDepth:true}),/planetary/);
+  await assert.rejects(createRebasedStaticSurface(f.device,{...options(),planetMaterial:1}),/capabilities/);
+  assert.equal(f.buffers.length,0);
+  const surface=await createRebasedStaticSurface(f.device,{...options(),planetMaterial:true,rayPlaneDepth:true});
+  await surface.dispose();assert.ok(f.buffers.every(b=>b.dead===1));
+});
+
 test('paired owner snapshots before await and guards actual encoder submission', async () => {
   const f = fixture(), args = options(), promise = createRebasedStaticSurface(f.device, args);
   args.geometry.meshes[0].positions.fill(999); args.geometry.meshes[0].indices.fill(2);
