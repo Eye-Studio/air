@@ -8,6 +8,13 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF sky query reset candidate: docs/direct-sky-query-initialization-2026-11-16.md.
+Mask guard then13slot clear removal, all5shared bodyaliases.8CPUtests/6NagaPASS;
+actualconsumer-onlyGPU156cases/26stalereadsavoided/26livepreserved/errors0,
+child12268terminal0/.539s. FirstNaNconstantsetupfailed/Tint; retained, fixed by
+runtime poison input.11testsPASS. Fullproducer/graph/image/originalDirectcost
+OPEN. Worker CLOSED. QA nowMENU beforeprobe, allstandaloneGPUterminal.
+
 docs/rocket-lazy-transmission-2026-11-16.md and sanitized receipts cover the
 SAME authorized existing QA Rocket launch. Current v4 source READY,
 viewSchema4/camera-point active, core READY/base reflections READY. No pending
@@ -24,16 +31,16 @@ v4 directLighting141.282s/specularLighting143.304s/specularSolarLighting67.541s.
 These are API waits, not isolated compiler CPU. Observed clocks420MHz graphics/
 405MHz memory; no normal-clock FPS or balanced cold-cache speedup inference.
 
-QA Chrome tab1570327630/browser3, https://localhost:4196, Rocket, settings CLOSED.
+QA Chrome tab1570327630/browser3, https://localhost:4196, currently MENU.
 Camera pitched to sky/back; no visible Glass found, positive gate NOTpassed.
 Rocket controls restoredON, engineOFF/time0/height406.4m; pitch notexactinitial.
 Idle-status text now distinguishes not-requested from opaque pending;3testsPASS,
 not yet loaded in current tab. Do not repeat blind sky sweep.
-Same launch remains open, but ALL observed source preparation is complete.
+That launch completed source preparation and was then retired through menu.
 No owned standalone GPU process or worker remains live. Other tabs untouched.
-Do not close/restart Chrome or move unrelated tabs. Next verify visible Glass
-demand/publication in this existing ready view, then qualify a DISTINCT compiler
-architecture change. Do not repeat unchanged startup or call telemetry a fix.
+Do not close/restart Chrome or move unrelated tabs. Positive Glass needs a
+controlled visible fixture, not another blind sky sweep. Next qualify changed
+sky-query full producer/graph/cost. No unchanged startup or telemetry-as-fix.
 
 ## Rejected Paths
 docs/opaque-actor-bound-result-2026-11-16.md: samples12.239M to8.761M but

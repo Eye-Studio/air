@@ -18,7 +18,7 @@ export async function runTerrainStorageProbe(dawn,{source,entryPoint,uniforms,fi
       const o=upload(new Uint32Array(outputBytes/4).fill(0xdeadbeef),GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_SRC);
       const rb=own(device.createBuffer({size:outputBytes,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ}));
       const module=device.createShaderModule({code:source}),diagnostics=(await module.getCompilationInfo()).messages.map(m=>({type:m.type,message:m.message}));
-      assert.ok(!diagnostics.some(m=>m.type==='error'));const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
+      assert.ok(!diagnostics.some(m=>m.type==='error'),JSON.stringify(diagnostics));const pipeline=await device.createComputePipelineAsync({layout:'auto',compute:{module,entryPoint}});
       const group=(index,entries)=>device.createBindGroup({layout:pipeline.getBindGroupLayout(index),entries:entries.map(([binding,buffer])=>({binding,resource:{buffer}}))});
       const encoder=device.createCommandEncoder(),pass=encoder.beginComputePass();pass.setPipeline(pipeline);
       pass.setBindGroup(0,group(0,[[0,u],[18,f]]));pass.setBindGroup(1,group(1,[[30,i],[31,o]]));

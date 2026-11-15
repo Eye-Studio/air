@@ -3,6 +3,13 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+OFF masked sky-query initialization:
+../../docs/direct-sky-query-initialization-2026-11-16.md. Removing13slot clear
+alone is UNSAFE (stale state1). Candidate adds expected-bit guard before reads
+in all5bodyaliases, preserves counted full stores;8CPUtests/6Naga modules.
+156case actualGPU consumer-only probe:26stale reads prevented/26live preserved.
+Fullproducer/graph/image/originalcanonical cost OPEN; do not activate from probe.
+
 Rowattribution: ../../docs/seeded-fallback-bands-2026-11-15.md. Remainingcost
 isupper/horizon; uppermixesnegative+farpositive, notpuresky. Need cohortproof
 before far-field redesign. Splitguards/passcosts aren't additive; no FPSclaim.
