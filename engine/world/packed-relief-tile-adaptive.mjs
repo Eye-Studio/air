@@ -12,7 +12,10 @@ for(const w of weights)Object.freeze(w);Object.freeze(weights);
  * triangle. Finite sample acceptance is NOT continuous-error certification. */
 export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitude,initialSegments=8,
   targetErrorMeters=.05,maxTriangles=32768,maxSampleCalls=250000,maxRounds=8,
-  maxIterations=12,tolerance=1e-4,maxLocalMeters=65536}={}){
+  maxIterations=12,tolerance=1e-4,maxLocalMeters=65536,triangleErrorLimit=null}={}){
+  if(triangleErrorLimit!==null&&typeof triangleErrorLimit!=='function')throw TypeError('Explicit local triangle error policy required');
+  if(triangleErrorLimit?.viewKey!==undefined&&(typeof triangleErrorLimit.viewKey!=='string'||triangleErrorLimit.viewKey.length>4096))
+    throw TypeError('Bounded local error policy identity required');
   if(!Number.isSafeInteger(initialSegments)||initialSegments<1||initialSegments>128
     ||(initialSegments&(initialSegments-1))!==0||!Number.isSafeInteger(maxTriangles)
     ||maxTriangles<2*initialSegments*initialSegments||maxTriangles>131072
@@ -24,9 +27,10 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
     throw TypeError('Explicit reference surface required');
   const sample=surface.samplePosition.bind(surface),trainingTarget=Math.max(tolerance,targetErrorMeters*.8);
   let calls=0,sampler,validation=null,edgeCacheHits=0;
-  const vertices=[],triErrors=new Map(),edgeValues=new Map(),midpoints=new Map(),parameters=new Map(),rounds=[];let triangles=[];
+  const vertices=[],triErrors=new Map(),triLimits=new Map(),edgeValues=new Map(),midpoints=new Map(),parameters=new Map(),rounds=[];let triangles=[];
   const result=(status,reason,tile=null)=>Object.freeze({status,reason,tile,rounds:Object.freeze(rounds.map(Object.freeze)),
     totalSampleCalls:calls,targetErrorMeters,trainingTargetErrorMeters:trainingTarget,validation,edgeCacheHits,
+    ...(triangleErrorLimit?{errorPolicy:'triangle-local',...(triangleErrorLimit.viewKey?{errorPolicyKey:triangleErrorLimit.viewKey}:{})}:{}),
     referenceOnly:true,runtimeAdmitted:false,gpuCertified:false,interiorErrorCertified:false});
   function vertex(u,v){
     const key=u+':'+v;if(parameters.has(key))return parameters.get(key);
@@ -38,9 +42,17 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
     return midpoints.get(key);
   }
   const triKey=t=>t.join(',');
+  function limit(t){
+    if(!triangleErrorLimit)return targetErrorMeters;
+    const key=triKey(t);if(triLimits.has(key))return triLimits.get(key);
+    const value=triangleErrorLimit({triangle:Object.freeze(t.map(i=>Object.freeze(vertices[i].p.slice()))),frame:sampler.frame});
+    if(!Number.isFinite(value)||value<tolerance||value>100)throw RangeError('Bounded local triangle error required');
+    triLimits.set(key,value);return value;
+  }
   function error(t){
     const key=triKey(t);if(triErrors.has(key))return triErrors.get(key);
     let maximum=0;
+    const threshold=triangleErrorLimit?Math.max(tolerance,limit(t)*.8):trainingTarget;
     for(const w of weights){
       const endpoints=t.map((id,k)=>[id,w[k]]).filter(p=>p[1]!==0).sort((a,b)=>a[0]-b[0]);
       let value;
@@ -55,7 +67,7 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
       maximum=Math.max(maximum,value);
       // Failed triangles are split anyway; only accepted triangles need the
       // complete stencil. Cached unchanged triangles retain their full result.
-      if(maximum>trainingTarget)break;
+      if(maximum>threshold)break;
     }
     triErrors.set(key,maximum);return maximum;
   }
@@ -78,17 +90,23 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
       const length=Math.hypot(...sums.subarray(i*3,i*3+3));if(!(length>0&&Number.isFinite(length)))throw RangeError('Invalid adaptive normal');
       for(let k=0;k<3;k++)normals[i*3+k]=sums[i*3+k]/length;
     }
-    let holdoutMax=0,aboveTarget=0;
+    let holdoutMax=0,aboveTarget=0,maxNormalizedResidual=0;
     for(const t of triangles)for(const w of [[.2,.2,.6],[.2,.6,.2],[.6,.2,.2]]){
       const p=[0,1,2].map(k=>w.reduce((sum,v,j)=>sum+v*vertices[t[j]].p[k],0));
-      const value=Math.abs(sampler.residual(p));holdoutMax=Math.max(holdoutMax,value);if(value>targetErrorMeters)aboveTarget++;
+      const value=Math.abs(sampler.residual(p)),target=limit(t);holdoutMax=Math.max(holdoutMax,value);
+      maxNormalizedResidual=Math.max(maxNormalizedResidual,value/target);if(value>target)aboveTarget++;
     }
-    validation=Object.freeze({stencil:'three-offset-interior',samples:triangles.length*3,maxResidualMeters:holdoutMax,aboveTarget});
+    validation=Object.freeze({stencil:'three-offset-interior',samples:triangles.length*3,maxResidualMeters:holdoutMax,aboveTarget,
+      ...(triangleErrorLimit?{maxNormalizedResidual}: {})});
     if(aboveTarget)return null;
+    const localLimits=triangleErrorLimit?Float64Array.from(triangles,limit):null;
     return Object.freeze({mesh:{positions,normals,uvs,indices},parameterCoordinates:uv,frame:sampler.frame,
+      ...(localLimits?{triangleErrorLimits:localLimits}:{}),
       metadata:Object.freeze({...sampler.statistics(),vertexCount:vertices.length,triangleCount:triangles.length,
         maxSampledInteriorResidualMeters:maximum,holdoutMaxResidualMeters:holdoutMax,
         interiorStencil:'centroid-quarter-grid',interiorSamplesPerAcceptedTriangle:weights.length,metersPerUnit:1,
+        ...(triangleErrorLimit?{errorPolicy:'triangle-local',minimumErrorLimitMeters:localLimits.reduce((a,b)=>Math.min(a,b),Infinity),
+          maximumErrorLimitMeters:localLimits.reduce((a,b)=>Math.max(a,b),0),minimumLimitTriangles:localLimits.filter(v=>v===targetErrorMeters).length}:{}),
         referenceOnly:true,runtimeAdmitted:false,gpuCertified:false,interiorErrorCertified:false,
         scope:'Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate.'})});
   }
@@ -105,10 +123,10 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
       let maximum=0,bad=0;const split=new Set();
       for(const t of triangles){
         const value=error(t);maximum=Math.max(maximum,value);
-        if(value>trainingTarget){bad++;for(let k=0;k<3;k++)split.add(edge(t[k],t[(k+1)%3]));}
+        if(value>(triangleErrorLimit?Math.max(tolerance,limit(t)*.8):trainingTarget)){bad++;for(let k=0;k<3;k++)split.add(edge(t[k],t[(k+1)%3]));}
       }
       rounds.push({round,triangleCount:triangles.length,vertexCount:vertices.length,badTriangles:bad,maxResidualMeters:maximum,totalSampleCalls:calls});
-      if(bad===0){const tile=finish(maximum);return result(tile?'sampled-target-met':'validation-failed',tile?null:'holdout',tile);}
+      if(bad===0){const tile=finish(maximum);return result(tile?(triangleErrorLimit?'sampled-local-target-met':'sampled-target-met'):'validation-failed',tile?null:'holdout',tile);}
       if(round===maxRounds-1)return result('budget-exhausted','rounds');
       let count=0;
       for(const t of triangles)count+=1+[0,1,2].filter(k=>split.has(edge(t[k],t[(k+1)%3]))).length;
@@ -117,6 +135,7 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
       for(const t of triangles){
         const flags=[0,1,2].map(k=>split.has(edge(t[k],t[(k+1)%3]))),amount=flags.filter(Boolean).length;
         if(amount===0){next.push(t);continue;}triErrors.delete(triKey(t));
+        triLimits.delete(triKey(t));
         if(amount===3){
           const [a,b,c]=t,ab=midpoint(a,b),bc=midpoint(b,c),ca=midpoint(c,a);next.push([a,ab,ca],[ab,b,bc],[ca,bc,c],[ab,bc,ca]);
         }else{

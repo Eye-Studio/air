@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Projected LOD newcriterion, not waiver: ../../docs/adaptive-terrain-view-lod-2026-11-15.md.
+CPU13678tri/198623calls/41034holdouts with localallowances, maxraw.2297m;
+uniform5cm failure unchanged.26tests verify topology/defaultarchives/statusblock
+and actualdoubled-FOV projection inequality for known displacements. Scalarfield
+proxy/continuousscreenerror unproven; no GPU/FPSclaim. Immutableviewkey carried,
+but host/sourceidentity enforcement remainsgate. Independentreviewclosed.
+
 Preparation budget failure is now attributed, not a GPU hang:
 ../../docs/adaptive-terrain-stencil-cost-2026-11-15.md.237129trainingcalls+
 61794requiredholdouts exceed250000. Cheapprobeorder saves3437only, rejected

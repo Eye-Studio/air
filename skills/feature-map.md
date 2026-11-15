@@ -1727,3 +1727,7 @@ RHI helper errors preserve round/sample cause; descriptor shared with replay.
 Cheapfirstcandidate rejected/removed,18tests replay. Next inclusive viewLOD,
 not unchanged stencil search or multiplied per-tile budgets.
 
+Projected terrain LOD: `engine/world/terrain-projected-error.mjs`, optional
+triangle policy in adaptive builder; `docs/adaptive-terrain-view-lod-2026-11-15.md`.
+CPUcandidate only/newstatusblockspublication, not uniform5cm/GPU/FPS acceptance.
+

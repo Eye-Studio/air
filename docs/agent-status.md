@@ -7,6 +7,16 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Projected LOD CPUcandidate passes DIFFERENTlocalcriterion; see
+docs/adaptive-terrain-view-lod-2026-11-15.md. Sameactualview/domain13678tri/
+198623calls including41034holdouts,10610tri retain5cm, farmaxlimit.3877m.
+Maxrawholdout.2297m/maxnormalized.9168; NOTuniform5cm.26focusedtestsPASS,
+conformingwhole-tile topology. New sampled-local-target-met status blocks old
+GPUpublication. No GPU/FPS/worker/physics admission; reviewclosed/nofindings.
+Immutableviewkey added after review gap; hostenforcement/sourceidentity stillopen.
+Next actualroot/projectedimage/GPU/fullframe gates, not activation.
+
+## Preparation Budget Attribution
 Preparation cost attributed: docs/adaptive-terrain-stencil-cost-2026-11-15.md.
 Actualtarget20598tri already passes13training probes,237129calls before61794
 holdouts =>250000cap fails. Cheapfirst variant saves3437calls only/stillfails;

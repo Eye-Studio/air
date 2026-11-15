@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+OFF projected LOD candidate: ../../docs/adaptive-terrain-view-lod-2026-11-15.md.
+Newtrianglelocalpolicy retains13+3probes/caps/defaultpath; statusdistinctblocks
+uniformpublication. Realview13678tri/198623calls vs uniformbudgetfailure;
+10610tri5cm,farallowance.3877m/rawholdout.2297m, NOTuniform5cm.26tests.
+Projectioninequality assumes known displacement; scalarresidual is proxyonly.
+Immutableviewkey carried, hostenforcement/sourceidentity/root/image/GPU/fullframe
+stillneeded before activation; never physicsclear. Reviewclosed/sourceonly.
+
 Adaptive totalbudget attribution: ../../docs/adaptive-terrain-stencil-cost-2026-11-15.md.
 20598tri/237129trainingcalls leaves12871 for61794holdouts. Cheapfirst13probe
 variant saves3437calls/stillfails; removedfromengine.18tests replay archived
