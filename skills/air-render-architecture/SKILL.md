@@ -3,6 +3,11 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Primaryterrain attribution: ../../docs/seeded-pass-attribution-2026-11-15.md.
+Fallback dominates terrain-only compute (~98.6%); coveredoptimization notnext.
+Timestamp observer QA splits passes/bind replay, leaves owner unchanged.
+No fullRHI/production timing inference; exactobjectbuffers missingfromarchive.
+
 RHI QA integration: ../../docs/seeded-terrain-full-rhi-2026-11-15.md.
 CompletedrealABBAAB finalimagesstable but costNOTaccepted (drift/no reliablewin).
 Zero recurringallocations/+640Bwrites. Need covered/fallback cost attribution

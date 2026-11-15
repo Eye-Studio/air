@@ -12,10 +12,12 @@ import {rasterFrame} from './view-lod-raster-gpu.mjs';
 import {createRebasedStaticSurface} from '../rhi/rebased-static-surface.mjs';
 import {RAY_ALIGNED_TRIANGLE_CANDIDATE} from './helpers/ray-aligned-triangle-candidate.mjs';
 import {checkRasterSeedTerrain} from './helpers/raster-seed-terrain-result.mjs';
+import {createSeededPassAttribution} from './helpers/seeded-pass-attribution.mjs';
 
 async function run(dawn,out,mode){
   await mkdir(out);const f=await buildSeededPrimaryFixture(),window={};
-  const terrain=mode==='terrain'||mode==='frustum'?await buildViewLodRayFixture({errorPolicy:mode==='frustum'?'frustum':'projected'}):null;
+  const attribution=mode==='attribution',passObserver=attribution?createSeededPassAttribution():null,timingRecords=[];
+  const terrain=['terrain','frustum','attribution'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
   const width=terrain?.metadata.view.width??4,height=terrain?.metadata.view.height??2;
   const stride=Math.ceil(width*16/256)*256,planeBytes=stride*height;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
@@ -35,7 +37,9 @@ async function run(dawn,out,mode){
   const api=await import(pathToFileURL(dawn));Object.assign(globalThis,api.globals);const errors=[];let report;
   await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});assert.ok(adapter&&!adapter.info.isFallbackAdapter);
-    const device=await adapter.requestDevice(),owned=[];let owner,surface,closing=false,pendingSurface=null;
+    if(attribution)assert.ok(adapter.features.has('timestamp-query'),'Hardware timestamps required for attribution');
+    const native=await adapter.requestDevice(attribution?{requiredFeatures:['timestamp-query']}:{});
+    const device=passObserver?passObserver.wrap(native):native,owned=[];let owner,surface,closing=false,pendingSurface=null;
     const lost=device.lost.then(info=>{if(!closing)errors.push(info.message);});
     device.addEventListener('uncapturederror',e=>errors.push(e.error.message));const own=r=>(owned.push(r),r);
     const upload=(data,usage)=>{const b=own(device.createBuffer({size:data.byteLength,usage:usage|8}));device.queue.writeBuffer(b,0,data);return b;};
@@ -73,22 +77,33 @@ async function run(dawn,out,mode){
         sceneHitView=own(device.createTexture({size:[width,height],format:'rgba32float',usage:4})).createView();
       }
       const rb=own(device.createBuffer({size:planeBytes*4,usage:9}));
-      async function draw(name,seeded){
-        const encoder=device.createCommandEncoder();
-        if(seeded===null){const pass=encoder.beginComputePass();pass.setPipeline(canonical);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,primaryGroup);pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));pass.end();}
-        else{owner.beginFrame();assert.equal(owner.encode({encoder,sceneBindGroup:sceneGroup,primaryBindGroup:primaryGroup,
+      const queries=attribution?own(device.createQuerySet({type:'timestamp',count:4})):null;
+      const queryOutput=attribution?own(device.createBuffer({size:32,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC})):null;
+      const queryRead=attribution?own(device.createBuffer({size:32,usage:9})):null;
+      async function draw(name,seeded,capture=true){
+        const encoder=device.createCommandEncoder(),labels=[];
+        const descriptor=label=>{const i=labels.length;labels.push(label);return {label,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}};};
+        const seedEncoder=attribution&&seeded!==null?passObserver.encoder(encoder,descriptor):encoder;
+        if(seeded===null){const pass=encoder.beginComputePass(attribution?descriptor('canonical-primary'):undefined);pass.setPipeline(canonical);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,primaryGroup);pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));pass.end();}
+        else{owner.beginFrame();assert.equal(owner.encode({encoder:seedEncoder,sceneBindGroup:sceneGroup,primaryBindGroup:primaryGroup,
           uniforms:u,targetWidth:width,targetHeight:height,viewport:{x:0,y:0,width,height},sourceGeneration:1,targetGeneration:1,viewSlot:0,
           encodeSeed(input){if(!seeded)return;
-            if(surface){surface.beginFrame();pendingSurface=encoder;
-              surface.encodeRaster(encoder,0,{frame:words,viewport:input.viewport,clearDepth:false,
+            if(surface){surface.beginFrame();pendingSurface=seedEncoder;
+              surface.encodeRaster(seedEncoder,0,{frame:words,viewport:input.viewport,clearDepth:false,
                 hitView:input.hit,albedoView:input.albedo,materialView:input.material,depthView:input.depth,sceneHitView,
                 primaryMaterial:{roughness:.82,reflectivity:0,emission:0}});return;}
             const values=[[.2,.3,.4,0],[0,1,0,10],[.82,0,129,-1]];
             const pass=encoder.beginRenderPass({colorAttachments:['albedo','hit','material'].map((n,i)=>({view:input[n],loadOp:'clear',storeOp:'store',clearValue:values[i]}))});pass.end();
           }}),true);}
-        textures.forEach((texture,i)=>encoder.copyTextureToBuffer({texture},{buffer:rb,offset:i*planeBytes,bytesPerRow:stride},[width,height]));
-        device.queue.submit([encoder.finish()]);if(seeded!==null)owner.afterSubmit(encoder);
-        if(pendingSurface){surface.afterSubmit(encoder);pendingSurface=null;}
+        if(capture)textures.forEach((texture,i)=>encoder.copyTextureToBuffer({texture},{buffer:rb,offset:i*planeBytes,bytesPerRow:stride},[width,height]));
+        if(attribution){encoder.resolveQuerySet(queries,0,labels.length*2,queryOutput,0);encoder.copyBufferToBuffer(queryOutput,0,queryRead,0,labels.length*16);}
+        device.queue.submit([encoder.finish()]);if(seeded!==null)owner.afterSubmit(seedEncoder);
+        if(pendingSurface){surface.afterSubmit(seedEncoder);pendingSurface=null;}
+        if(attribution){await queryRead.mapAsync(1);try{
+          const data=Buffer.from(queryRead.getMappedRange());timingRecords.push({name,passes:labels.map((label,i)=>{
+            const begin=data.readBigUInt64LE(i*16),end=data.readBigUInt64LE(i*16+8);assert.ok(end>=begin);return{label,begin:String(begin),end:String(end),ms:Number(end-begin)/1e6};})});
+        }finally{queryRead.unmap();}}
+        if(!capture)return;
         await rb.mapAsync(1);let bytes;try{bytes=Buffer.from(rb.getMappedRange().slice(0));}finally{rb.unmap();}
         await save(name+'.bin',bytes);return bytes;
       }
@@ -100,6 +115,11 @@ async function run(dawn,out,mode){
         assert.equal(covered.readFloatLE(at+8),0);assert.equal(t,10);
       }
       const terrainResult=terrain?checkRasterSeedTerrain({...terrain.metadata.view,references:terrain.metadata.references,input:terrain.input},baseline,fallback,covered):null;
+      if(attribution){
+        for(let i=0;i<8;i++){await draw('warm-reference-'+i,null,false);await draw('warm-seeded-'+i,true,false);}
+        for(let i=0;i<24;i++){await draw('reference-'+i,null,false);await draw('seeded-'+i,true,false);}
+        await save('pass-timings.json',{records:timingRecords,scope:'Terrain-only primary; white textures and disabled objects. Seed dispatches separated by extra pass boundaries; not full RHI or FPS.'});
+      }
       report={canonicalFallbackExact:true,...(terrain?{...terrainResult,width,height}:{coveredPixels:8}),errors,ordinaryAccepted:false,adapter:adapter.info.description};
     }finally{
       if(pendingSurface)surface.discard(pendingSurface);await surface?.dispose();
@@ -108,7 +128,7 @@ async function run(dawn,out,mode){
     }
   });await save('report.json',report);assert.deepEqual(errors,[]);
 }
-const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum'].includes(mode));
+const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution'].includes(mode));
 if(child==='child')await run(resolve(dawn),resolve(destination),mode);
 else{const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),mode,'child'],{deadlineMs:90000,onOutput:(n,b)=>logs[n].push(b)});

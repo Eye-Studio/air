@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {zipSync,unzipSync,strToU8} from 'three/examples/jsm/libs/fflate.module.js';
@@ -15,5 +15,9 @@ for(const name of ['canonical.bin','fallback.bin','field.bin','canonical.wgsl'])
 for(const path of ['owner.json','probe/covered.bin','probe/uniforms.bin','probe/raster-frame.bin','probe/positions.bin',
   'probe/normals.bin','probe/uvs.bin','probe/indices.bin','probe/terrain-metadata.json','probe/report.json'])files[path]=readFileSync(join(directory,path));
 files['terrain-frustum-error.mjs']=readFileSync(new URL('../engine/world/terrain-frustum-error.mjs',import.meta.url));
+if(existsSync(join(directory,'probe/pass-timings.json'))){
+  files['probe/pass-timings.json']=readFileSync(join(directory,'probe/pass-timings.json'));
+  files['seeded-pass-attribution.mjs']=readFileSync(new URL('./helpers/seeded-pass-attribution.mjs',import.meta.url));
+}
 files['manifest.json']=strToU8(JSON.stringify({inheritedArchiveSHA256:hash(inherited),references},null,2));
 const bytes=zipSync(files,{level:9});writeFileSync(output,bytes,{flag:'wx'});console.log(JSON.stringify({sha256:hash(bytes),bytes:bytes.length}));

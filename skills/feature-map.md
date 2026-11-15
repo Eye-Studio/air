@@ -1744,6 +1744,10 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Primary passattribution: `tools/helpers/seeded-pass-attribution.mjs`,
+`docs/seeded-pass-attribution-2026-11-15.md`. Actualterrain-onlytimestamps
+covered.0655/fallback4.522ms; next uncoveredcohort. NOTfullRHI/FPS acceptance.
+
 FullRHIseeded QA: `tools/helpers/seeded-primary-rhi-capture.mjs`,
 `docs/seeded-terrain-full-rhi-2026-11-15.md`. SixrealimageABBAABcohorts,
 stablevariantimages but performanceNOTaccepted/drifting. No default/deploy;

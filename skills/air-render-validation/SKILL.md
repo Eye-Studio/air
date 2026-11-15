@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Primaryterrain attribution: ../../docs/seeded-pass-attribution-2026-11-15.md.
+24alternatingpairs actualu64timestamps: covered.0655ms/fallback4.522, ~98.6%
+ofseedcompute. Whitecontrols/objectsOFF, extra passboundaries; excludesraster/
+atmo/lighting. NOTfullFPS. Next uncoveredcohort, not unchangedprobe. FullRHI
+archive missesactual object/patchbytes; do not invent replay from metadata.
+
 Full-RHI seeded QA contract: ../../docs/seeded-terrain-full-rhi-2026-11-15.md.
 Finalfourthrun29884terminal0/288.15s/errors0, sixABBAAB realimagecohorts.
 Variantimagesstable/1309changed; timingsdrift/inconsistentdirection =>NOwin.

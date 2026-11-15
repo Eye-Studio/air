@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Primaryterrain costattribution: docs/seeded-pass-attribution-2026-11-15.md.
+Child29852terminal0/23.88s/errors0;24alternatingpairs. Compute medians canonical
+4.981ms/covered.0655/fallback4.522. Terrain-only/objectsOFF/whitecontrols;
+raster/lighting/atmoexcluded. Fallback~98.6% ofseedcompute, NOTfullFPSproof.
+Rawu64timestamps+exactprioroutput retained. Next uncovered/distantraycohort,
+not coveredstage/unchangedprobe. Exactfullreplay needs captured object/patch
+buffers (31spheres13boxes), not archivedmetadata or zero-filled active slots.
+
 FullRHIseeded ABBAAB complete NOTperformanceaccepted:
 docs/seeded-terrain-full-rhi-2026-11-15.md. Child29884terminal0/288.15s/errors0,
 six16framecohorts, actualRocket/imagery/downstreampasses. Withinvariantimages
