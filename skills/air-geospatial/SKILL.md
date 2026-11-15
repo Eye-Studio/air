@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Realadaptive tile inseedowner: ../../docs/raster-seed-terrain-2026-11-15.md.
+Samev4packet raster/canonical,512x320,113471changed/50369untouchedallMRTs.
+130rasterrefs.244mm/normalp95.420deg; scalardepth4.229m unaccepted. White
+texturecontrol/objectsOFF, no realimagery/liveworld/FPS/physics acceptance.
+
 Densecanonical normal/depth: ../../docs/view-lod-dense-gpu-2026-11-15.md.
 163840rays/113471tilepixels allcanonicalhits,17219otherhits+1exhausted outside
 needfallback. Normals p95.420/max1.477deg PASS, depth4.229m NOTaccepted;

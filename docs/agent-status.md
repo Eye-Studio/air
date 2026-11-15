@@ -7,6 +7,12 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Realterrain seededowner: docs/raster-seed-terrain-2026-11-15.md. Child17536
+terminal0/23.63s/errors0,512x320 realv4tile;113471changed/50369allMRTunchanged.
+130geometricrays rastermax.244mm,normalp95.420/max1.477deg. Scalardepth4.229m
+stillOPEN. InitialdummyobjectsNaNs caught; correctedabsentcounts0. No livegame,
+litimage/FPS/native/deploy acceptance. Next realview/sourcepublish+fullRHIcost.
+
 Seed resourceowner/framegraph opt-in: docs/raster-seed-owner-2026-11-15.md.
 Child24328terminal0/38.57s/errors0, actualowner realprimaryentries4x2; emptyseed
 all4Gbufferscanonicalexact, syntheticseed8pixels normal/depth10. Framegraph

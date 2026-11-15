@@ -1744,6 +1744,11 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Realterrain seedowner: `tools/raster-seed-owner-gpu.mjs` terrainmode,
+`tools/helpers/raster-seed-terrain-result.mjs`,
+`docs/raster-seed-terrain-2026-11-15.md`.113471real tilepixels, outsideMRTexact;
+scalar4.229m discrepancy staysOPEN; notordinaryscene/FPS/physics admission.
+
 Seed resourceowner/framegraph: `rhi/raster-seed-primary-pass.mjs`,
 `rhi/webgpu-frame-targets.js`, `docs/raster-seed-owner-2026-11-15.md`.
 ActualGPU4x2 realentries + mockframegraph ordering; opt-in, not livegame/FPS.

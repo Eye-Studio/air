@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Realterrain seededowner: ../../docs/raster-seed-terrain-2026-11-15.md.
+Actual512x320 113471changed/50369allMRTunchanged;130refs raster.244mm,
+normalp95.420/max1.477deg, scalardepth4.229m remainsOPEN. Initialdummyobject
+counts producedNaNs despite depthcheck; correctedfixturecounts0 and allfloat
+validation. No fullscene/imagery/FPS acceptance; don't repeat unchangedprobe.
+
 Seed resourceowner actualGPU: ../../docs/raster-seed-owner-2026-11-15.md.
 Child24328terminal0/38.57s/errors0, real primaryentries (notmaskkernels),4x2
 emptyseed all4MRTcanonicalexact/syntheticseed8pixels depth10. Owner source/raw
