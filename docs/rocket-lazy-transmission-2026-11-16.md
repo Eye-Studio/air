@@ -2,6 +2,28 @@
 
 Working-branch candidate, not live accepted or deployed.
 
+## Partial Live Gate
+
+Actual existing QA tab reloaded current sources and launched Rocket once.
+`docs/evidence/rocket-lazy-live-20261116.json` records core READY, base reflections
+READY and no glassMain pipeline request. The small transmissionFallback stage
+compiled in12.7ms; the demand observer executed. At this snapshot pair trace
+was pending, so this is not final source-bank or complete visual acceptance.
+UI image inspection showed Rocket, terrain, house and spheres; no console errors
+were returned. Moving-camera visible-glass publication remains untested.
+
+New stageId evidence identifies directLighting87,397chars:72183.6ms API wait.
+Thus demand-driven Glass does NOT solve this distinct long compiler operation.
+No cold-cache speed ratio follows from comparing sequential launches. A separate
+nvidia-smi observation read420MHz graphics/405MHz memory/21.64W. The captured
+RAF and GPU intervals cannot certify normal-clock foreground game FPS.
+
+Independent Codex source review found no actionable Rocket-specific defect;
+observer-after-primary, conservative failure demand, initialized fallback and
+real-frame publication were checked. No independent GPU test was performed.
+The QA tab remains running the SAME candidate, pair preparation progressing;
+do not restart it merely because the turn ended.
+
 The reference eventually completed core preparation. Sanitized receipt:
 `docs/evidence/rocket-live-core-ready-20261116.json`. The87,397-character
 directMain API call finished in71533.2ms. Later glassMain calls took25501.5,

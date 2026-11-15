@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Partial live lazyRocket: ../../docs/rocket-lazy-transmission-2026-11-16.md.
+Core/baseREADY,noGlassMain,stageId directLighting72.184s. Pairbank stillpending;
+sameQAjob remainslive. Do not restart onturnboundary or claim fullFPS/positive
+glass acceptance. Low420/405MHz clock observation is not a speedup certificate.
+
 Live Rocket startup receipt: ../../docs/rocket-live-startup-2026-11-16.md.
 Compute API receipts now carry Pro leaf stageId, separate from shared entryPoint;
 diagnosticStageId is NOT a pipeline-cache key or shader permutation. Old receipts

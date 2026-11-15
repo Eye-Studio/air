@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Partial liveRocketlazy gate: docs/rocket-lazy-transmission-2026-11-16.md.
+SameQA reload+one launch, coreREADY/baseREADY/noGlassMain, fallback12.7ms,
+observerexecuted; screenshotRocket/house/spheres/terrain,consoleerrors0.
+ActualstageId directLighting87397chars72.184s =>separatecompileproblemOPEN.
+QA remainsRUNNING samecandidate withpair preparation pending; do NOTrestart.
+No stableFPS/coldcache speedratio/positiveglass/native/deploy acceptance.
+Nvidia420MHz/memory405MHz observed;reviewnoactionablefindings,workerclosed.
+
 Rocket lazy admission candidate: docs/rocket-lazy-transmission-2026-11-16.md.
 Dry mono Rocket inheritsEarth demand-basedGlass policy;49testsPASS, noWGSL
 change. NOTliveaccepted/deployed. ReferencecoreReady/direct87397chars71.533s;
