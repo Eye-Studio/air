@@ -181,6 +181,7 @@ body.menu-mode #glcanvas,
 body.menu-mode #hudTop,
 body.menu-mode #cameraHud,
 body.menu-mode #fpsHud,
+body.menu-mode #terrainDebugHud,
 body.menu-mode #clockHud,
 body.menu-mode #compareLabels,
 body.menu-mode #bootLoader {

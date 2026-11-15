@@ -3,6 +3,11 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Menu HUD invariant: `styles.css` hides `terrainDebugHud` with other scene HUDs
+under `body.menu-mode`; removing menu mode restores visibility, without clearing
+network errors. `tests/ground-menu-design.test.mjs` checks computed visibility
+in both states. This is UI lifecycle coverage, not browser/GPU acceptance.
+
 Rocket startup: ../../docs/rocket-pair-bootstrap-2026-11-11.md. OrdinaryRocket
 nowuses existingprogressivepreview, QA/optouts and adaptivefieldpolicy unchanged.
 Actualspecializedv3/32word preview includesrealmesh beforecore; fullfeatures

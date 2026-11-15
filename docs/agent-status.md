@@ -7,6 +7,15 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Actor-bound candidates REJECTED: docs/opaque-actor-bound-result-2026-11-16.md.
+Cached child28120 terminal0/38.18s;24pairs canonical4.325/fallback6.423ms.
+No activation/deploy/unchanged rerun. QA4196 already in menu; DOM reports
+Terrain DEM:error/Failed to fetch, not yet diagnosed.
+Current HTTPS4196 overview GET returns200/9331232bytes/29ms with TLS validation.
+Original fetch failure remains unclassified. Fixed stale terrain HUD visible in
+menu via existing CSS menu-mode policy;7menu testsPASS including computed
+visibility restore. No browser reload/deploy/performance claim.
+
 Full-range work: docs/seeded-root-work-2026-11-15.md. Child9012terminal0/33.08s/
 errors0/allpriorMRTexact. Uncovered12239052traceSamplecalls: negative31685pixels
 6.702M/median106/p951025; positive18682pixels5.537M/median222/p95753. Seeded

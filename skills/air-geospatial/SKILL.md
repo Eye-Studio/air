@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actor slope-bound candidates rejected for runtime cost:
+../../docs/opaque-actor-bound-result-2026-11-16.md. Cached fallback6.423ms vs
+canonical4.325ms in24pairs despite fewer samples. OFF; no unchanged reruns,
+first-root/F32 qualification or FPS acceptance. Preserve cheap broad phase.
+
 Guardedprimaryfrustum OFF: ../../docs/terrain-frustum-preparation-2026-11-15.md.
 terrain-frustum-error keeps5cm unless entiretriangle beyond commonplane+1mguard.
 CPU6868tri/99605calls/all13+3probes/capsunchanged;362offscreen1m NOTuniform5cm.

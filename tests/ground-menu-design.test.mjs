@@ -85,6 +85,21 @@ for (const scene of ['orbit', 'glass-liquid']) test(`${scene} return removes sce
   dom.window.close();
 });
 
+test('terrain diagnostic is hidden in menu and restored for the next scene', () => {
+  const dom = menu();
+  const { window } = dom;
+  const style = window.document.createElement('style');
+  style.textContent = source('styles.css');
+  window.document.head.append(style);
+  const hud = window.document.getElementById('terrainDebugHud');
+  hud.textContent = 'Terrain DEM: error · Failed to fetch';
+  window.EngineSceneMenu.show();
+  assert.equal(window.getComputedStyle(hud).visibility, 'hidden');
+  window.EngineSceneMenu.hide();
+  assert.notEqual(window.getComputedStyle(hud).visibility, 'hidden');
+  dom.window.close();
+});
+
 test('landing is separate semantic HTML with local asset slots and no renderer imports', () => {
   const dom = new JSDOM(source('website/index.html'), { url: 'https://localhost/' });
   const doc = dom.window.document;
