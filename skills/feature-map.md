@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Bounded tileLOD: docs/packed-relief-tile-lod-2026-11-15.md.
+engine/world/packed-relief-tile-lod.mjs; edge-alias/work-failure/realv4 tests.
+5cmreal target FAILED at128segments; nulltile, no runtime/GPU/FPS activation.
+
 Composed geometry preparation: docs/packed-relief-tile-2026-11-15.md.
 engine/world/packed-relief-tile.mjs; tests/packed-relief-tile.test.mjs. Shared
 rebased mesh/BVH adapter input, bounded radial solves, sampled interior residual.

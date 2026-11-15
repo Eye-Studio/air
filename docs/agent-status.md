@@ -2,6 +2,12 @@
 
 ## Latest Override (2026-11-15)
 
+OFF bounded tileLOD: docs/packed-relief-tile-lod-2026-11-15.md. Centroid+edge
+stencil catches centroidalias control. Whole-tile8..128segments ends .1366m
+vs .05m target,219252calls/nulltile; NO capraise or targetwaiver.35testsPASS.
+Next LOCALadaptive/conforming edges; uniform strategy insufficient undercaps.
+NoGPUjobs/ordinaryregistration/deploy; Cursorlimit remains unavailable.
+
 Next composed-tile stage OFF: docs/packed-relief-tile-2026-11-15.md. New bounded
 F64local tile solver +shared rebasedBVH adapter compatibility. Real289verts/
 512tris:vertexresidual5.75e-8m BUTcentroidmax.628m/RMS.123m, notruntimeadmitted.

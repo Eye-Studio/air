@@ -1,11 +1,14 @@
 const vector=v=>Array.isArray(v)&&v.length===3&&Array.from(v).every(Number.isFinite);
 const dot=(a,b)=>a.reduce((s,v,k)=>s+v*b[k],0);
 const radians=Math.PI/180;
+const STENCILS=Object.freeze({centroid:Object.freeze([[1/3,1/3,1/3]]),
+  'centroid-edges':Object.freeze([[1/3,1/3,1/3],[.5,.5,0],[0,.5,.5],[.5,0,.5]])});
+for(const stencil of Object.values(STENCILS))for(const weights of stencil)Object.freeze(weights);
 
 /** OFF composed-field geometry preparation. A vertex residual is NOT an
  * interior triangle error bound, complete caster coverage or runtime admission. */
 export function buildPackedReliefTile({surface,frame,latitude,longitude,
-  latitudeSegments=16,longitudeSegments=16,maxIterations=12,tolerance=1e-4,maxLocalMeters=65536}={}){
+  latitudeSegments=16,longitudeSegments=16,maxIterations=12,tolerance=1e-4,maxLocalMeters=65536,interiorStencil='centroid'}={}){
   if(typeof surface?.samplePosition!=='function'||surface.referenceOnly!==true||surface.runtimeAdmitted!==false)
     throw TypeError('Explicit reference surface required');
   if(!vector(frame?.cameraPosition)||!vector(frame?.bodyCenter)||!Number.isFinite(frame.bodyRadius)
@@ -21,6 +24,8 @@ export function buildPackedReliefTile({surface,frame,latitude,longitude,
     ||!Number.isFinite(tolerance)||tolerance<1e-7||tolerance>1e-3
     ||!Number.isFinite(maxLocalMeters)||maxLocalMeters<=0||maxLocalMeters>65536)
     throw RangeError('Bounded tile work and residual policy required');
+  if(!['centroid','centroid-edges'].includes(interiorStencil))throw RangeError('Known interior sample stencil required');
+  const stencil=STENCILS[interiorStencil];
   const context=Object.freeze({cameraPosition:Object.freeze(frame.cameraPosition.slice()),bodyCenter:Object.freeze(frame.bodyCenter.slice()),
     bodyRadius:frame.bodyRadius,cameraHeight:frame.cameraHeight});
   const lat=latitude.slice(),lon=longitude.slice(),sample=surface.samplePosition.bind(surface);
@@ -70,11 +75,13 @@ export function buildPackedReliefTile({surface,frame,latitude,longitude,
     const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
     if(!(Math.hypot(...n)>0))throw RangeError('Collapsed composed terrain triangle');
     for(const id of ids)for(let k=0;k<3;k++)sums[id*3+k]+=n[k];
-    const local=[0,1,2].map(k=>(positions[a+k]+positions[b+k]+positions[c+k])/3);
-    const centroid=anchor.map((v,k)=>v+axes.reduce((sum,axis,j)=>sum+axis[k]*local[j],0));
-    const residual=sample(centroid,context)?.field;calls++;
-    if(!Number.isFinite(residual))throw RangeError('Nonfinite triangle interior residual');
-    maxInteriorResidual=Math.max(maxInteriorResidual,Math.abs(residual));interiorSquareSum+=residual*residual;
+    for(const weight of stencil){
+      const local=[0,1,2].map(k=>positions[a+k]*weight[0]+positions[b+k]*weight[1]+positions[c+k]*weight[2]);
+      const point=anchor.map((v,k)=>v+axes.reduce((sum,axis,j)=>sum+axis[k]*local[j],0));
+      const residual=sample(point,context)?.field;calls++;
+      if(!Number.isFinite(residual))throw RangeError('Nonfinite triangle interior residual');
+      maxInteriorResidual=Math.max(maxInteriorResidual,Math.abs(residual));interiorSquareSum+=residual*residual;
+    }
   }
   for(let i=0;i<vertices;i++){
     const n=Array.from(sums.subarray(i*3,i*3+3)),length=Math.hypot(...n);
@@ -86,8 +93,8 @@ export function buildPackedReliefTile({surface,frame,latitude,longitude,
     metadata:Object.freeze({latitude:Object.freeze(lat),longitude:Object.freeze(lon),latitudeSegments:h,longitudeSegments:w,
       vertexCount:vertices,triangleCount:indices.length/3,sampleCalls:calls,maxIterationsUsed:iterationsUsed,
       maxVertexFieldResidualMeters:maxResidual,vertexToleranceMeters:tolerance,metersPerUnit:1,
-      interiorSampleCount:indices.length/3,maxSampledInteriorResidualMeters:maxInteriorResidual,
-      rmsSampledInteriorResidualMeters:Math.sqrt(interiorSquareSum/(indices.length/3)),
+      interiorStencil,interiorSampleCount:indices.length/3*stencil.length,maxSampledInteriorResidualMeters:maxInteriorResidual,
+      rmsSampledInteriorResidualMeters:Math.sqrt(interiorSquareSum/(indices.length/3*stencil.length)),
       referenceOnly:true,runtimeAdmitted:false,gpuCertified:false,interiorErrorCertified:false,
       scope:'F64 composed reference vertices and area-weighted mesh normals; not continuous scalar-field, root, raster, shadow or physics equivalence.'})});
 }

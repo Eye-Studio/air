@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Bounded dyadic tileLOD OFF: ../../docs/packed-relief-tile-lod-2026-11-15.md.
+Centroid+3edge probes, strict totalcall/segment limits, nulltile on failure.
+Realv4 8..128segments/219252calls leaves .1366m vs .05m target: FAILED, not
+runtimequalified. Do not capraise/relabel; next LOCALconforming refinement,
+not more globaluniform sweeps. Sampledtarget is not allpoints/geometric proof.
+
 Composed tile preparation OFF: ../../docs/packed-relief-tile-2026-11-15.md.
 engine/world/packed-relief-tile.mjs solves reference vertices in canonical
 virtual frame, bounded CPU work, F64 local positions/mesh normals/ERP UVs.
