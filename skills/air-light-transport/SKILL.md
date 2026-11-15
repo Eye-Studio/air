@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual v4 descriptor-switch memo gate PASS:144controlled queries/2real513-fields,
+72hits/72fills each; exact cached results/reset; descriptor-omission control
+changes96words (poisoned dx288). See point-statistics-memo doc top/archive.
+16focused+docs tests. No full roots/frames/natural incidence/cost acceptance.
+
 Actual invocation-local memo mechanism GPU gate now PASS: see
 ../../docs/point-statistics-memo-2026-11-14.md top section/archive.1458real v3
 queries, two invocations/repeated dispatch exact,1099hits/53fills,2304poison

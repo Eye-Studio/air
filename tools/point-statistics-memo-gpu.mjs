@@ -7,6 +7,7 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { createPointStatisticsMemoProbe } from './helpers/point-statistics-memo-probe.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { runOwnedProcess } from './helpers/owned-process-deadline.mjs';
+import { buildMemoPairRecords } from './helpers/point-statistics-memo-pair-fixture.mjs';
 
 export function buildMemoRecords(input, descriptor) {
   if (!(input instanceof Float32Array) || !input.length || input.length % 8
@@ -24,7 +25,7 @@ export function buildMemoRecords(input, descriptor) {
   return records;
 }
 
-export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, poisoned }, count) {
+export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, poisoned, aliased }, count) {
   assert.ok(Number.isSafeInteger(count) && count>0 && count<=4096);
   const size=count*32*2;
   for(const value of [canonical,cached,instrumented,repeated,poisoned]) assert.ok(Buffer.isBuffer(value)&&value.length===size);
@@ -55,7 +56,16 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
   assert.ok(Number.isSafeInteger(hits)&&hits>0,'Actual repeated-cell cache hit required');
   assert.ok(Number.isSafeInteger(misses)&&misses>0,'Actual cache fill required');
   assert.ok(changed>0,'Poisoned statistics must change actual local results');
-  return {hits,misses,changed};
+  let aliasChanged=0;
+  if(aliased) {
+    assert.ok(Buffer.isBuffer(aliased)&&aliased.length===size);
+    for(let record=0;record<count*2;record++)for(let lane=0;lane<3;lane++) {
+      const at=record*32+lane*4;assert.ok(Number.isFinite(aliased.readFloatLE(at)));
+      if(aliased.readUInt32LE(at)!==canonical.readUInt32LE(at))aliasChanged++;
+    }
+    assert.ok(aliasChanged>0,'Descriptor-omission control must expose a real cache collision');
+  }
+  return {hits,misses,changed,...(aliased?{aliasChanged}:{})};
 }
 
 async function run(dawn,input,destination,{prepareOnly=false}={}) {
@@ -67,16 +77,18 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
     pins[name]={bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex')};
   };
   const floats=async name=>{const b=await readFile(join(input,name));assert.equal(b.length%4,0);return new Float32Array(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength));};
-  const frame=await floats('frame.bin'),field=await floats('logical.bin'),original=await floats('records.bin');
+  const frame=await floats('frame.bin'),field=await floats('logical.bin');
   assert.equal(frame.byteLength,512);assert.ok(field.byteLength<=64*1024*1024);
   assert.ok(field[0]===3||field[0]===4);const descriptor=field[15];
   assert.ok(descriptor+40<field.length);
-  const records=buildMemoRecords(original,descriptor),count=records.length/8;
+  const pair=field[0]===4;
+  const records=pair?buildMemoPairRecords(field):buildMemoRecords(await floats('records.bin'),descriptor),count=records.length/8;
   await save('frame.bin',frame);await save('logical.bin',field);await save('records.bin',records);
   for(const [name,url]of [
     ['executed-host.mjs',import.meta.url],
     ['probe-generator.mjs',new URL('./helpers/point-statistics-memo-probe.mjs',import.meta.url)],
     ['memo-transform.mjs',new URL('./research/point-statistics-memo.mjs',import.meta.url)],
+    ['pair-fixture.mjs',new URL('./helpers/point-statistics-memo-pair-fixture.mjs',import.meta.url)],
   ]) await save(name,await readFile(new URL(url)));
   const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
   const source=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),'atmosphere',{
@@ -84,7 +96,8 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
     primaryWater:false,cloudTransport:false,reliefSourceCapability:'point-pair-v3-v4'});
   const plain=createPointStatisticsMemoProbe(source,selector),diagnostic=createPointStatisticsMemoProbe(source,selector,{instrument:true});
   const sources={canonical:plain.canonical,cached:plain.cached,instrumented:diagnostic.cached,
-    poisoned:plain.cached.replace('pointStatsMemoDx = dx;','pointStatsMemoDx = vec2f(-1000.0, 1000.0);')};
+    poisoned:plain.cached.replace('pointStatsMemoDx = dx;','pointStatsMemoDx = vec2f(-1000.0, 1000.0);'),
+    ...(pair?{aliased:plain.cached.replace('vec3u(d, first.x, first.y)','vec3u(0u, first.x, first.y)')}:{})};
   assert.notEqual(sources.poisoned,sources.cached);
   if(prepareOnly) {
     for(const [kind,code]of Object.entries(sources))await save(kind+'.wgsl',code);
@@ -133,7 +146,7 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
     } finally {await device.queue.onSubmittedWorkDone();resources.reverse().forEach(b=>b.destroy());closing=true;device.destroy();await lost;}
   });
   assert.deepEqual(errors,[]);const verified=verifyMemoOutputs(outputs,count);
-  await save('report.json',{passed:true,count,...verified,errors,compiles,pins,
+  await save('report.json',{passed:true,count,logicalVersion:field[0],...verified,errors,compiles,pins,
     scope:'Repeated real v3/v4 field local-query stream; not natural ray incidence, complete roots, full-frame equality or FPS'});
   console.log(JSON.stringify({passed:true,count,...verified}));
 }

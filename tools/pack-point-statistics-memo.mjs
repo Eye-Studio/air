@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { zipSync } from 'three/examples/jsm/libs/fflate.module.js';
 import { verifyMemoOutputs } from './point-statistics-memo-gpu.mjs';
+import { buildMemoPairRecords } from './helpers/point-statistics-memo-pair-fixture.mjs';
 
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 export async function verifyPointMemoEvidence(read) {
@@ -18,12 +19,19 @@ export async function verifyPointMemoEvidence(read) {
   }
   const outputs={};
   for(const name of ['canonical','cached','instrumented','repeated','poisoned']) outputs[name]=Buffer.from(await read('probe/'+name+'.bin'));
+  if(report.logicalVersion===4)outputs.aliased=Buffer.from(await read('probe/aliased.bin'));
   const checked=verifyMemoOutputs(outputs,report.count);
   for(const name of ['hits','misses','changed'])assert.equal(checked[name],report[name]);
+  if(report.logicalVersion===4)assert.equal(checked.aliasChanged,report.aliasChanged);
   const field=Buffer.from(await read('probe/logical.bin'));
-  assert.equal(field.readFloatLE(0),3,'This captured fixture is v3, not v4 acceptance');
+  assert.equal(field.readFloatLE(0),report.logicalVersion??3);
   assert.equal((await read('probe/records.bin')).length,report.count*32);
-  return {passed:true,count:report.count,...checked,scope:'v3 local-query mechanism only; no frame/cost acceptance'};
+  if(report.logicalVersion===4) {
+    const packet=new Float32Array(field.buffer.slice(field.byteOffset,field.byteOffset+field.byteLength));
+    const records=buildMemoPairRecords(packet);
+    assert.deepEqual(Buffer.from(await read('probe/records.bin')),Buffer.from(records.buffer));
+  }
+  return {passed:true,count:report.count,...checked,scope:'Local-query mechanism only; no full-root/frame/cost acceptance'};
 }
 
 const script=fileURLToPath(import.meta.url);

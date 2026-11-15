@@ -2,6 +2,15 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+LATEST v4 memo gate: actual two513 fields/144queries, owned17588 terminal0/1.43s,
+zero errors; exact/reset PASS,72hits/72fills, poisoned288words and descriptor-
+omission96word witness.16tests incldocs PASS. Full-ray/frame/cost still OPEN.
+Read docs/point-statistics-memo-2026-11-14.md TOP, not older pending statements.
+Chrome runtime reset: old tab1570327559 obsolete; same user QA now1570327630,
+browser3, rocketTab rebound via cua_repl. It showed failed-fetch (source4196
+not listening), moved to menu for approved memo test. Restarted ONLY source4196
+using existing PFX/asset roots, exec session3203 now live.4173 untouched.
+
 LATEST USER APPROVAL: allowed ONLY QA Rocket4196 -> menu for new memo GPU test.
 Menu verified; actual owned GPU child18580 terminal0/1.466s, no errors.1458real
 v3 queries, BYTEEXACT canonical/cached, independent invocations/repeated dispatch

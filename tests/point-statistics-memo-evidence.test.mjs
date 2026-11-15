@@ -32,3 +32,15 @@ test('failed owner and modified exact output cannot become accepted evidence',as
   const changed=Buffer.from(await read('probe/cached.bin'));changed.writeFloatLE(123,0);
   await assert.rejects(verifyPointMemoEvidence(async name=>name==='probe/cached.bin'?changed:read(name)));
 });
+
+test('actual v4 descriptor-switch receipt exposes an omitted-descriptor collision',async()=>{
+  const archive=await readFile(new URL('../docs/evidence/point-statistics-memo-pair-gpu-20261115.zip',import.meta.url));
+  assert.equal(createHash('sha256').update(archive).digest('hex'),'d562c0a5882c0ff08a534534e9817978b17cd2575db7aa0a81337713b0c3585f');
+  const pair=unzipSync(archive),readPair=async name=>{assert.ok(pair[name],name);return pair[name];};
+  const result=await verifyPointMemoEvidence(readPair);
+  assert.equal(Buffer.from(pair['probe/aliased.wgsl']).toString('utf8'),
+    Buffer.from(files['probe/cached.wgsl']).toString('utf8').replace('vec3u(d, first.x, first.y)','vec3u(0u, first.x, first.y)'));
+  assert.deepEqual([result.count,result.hits,result.misses,result.changed,result.aliasChanged],[144,72,72,288,96]);
+  const alias=Buffer.from(pair['probe/aliased.bin']);
+  assert.notDeepEqual(alias,Buffer.from(pair['probe/canonical.bin']));
+});

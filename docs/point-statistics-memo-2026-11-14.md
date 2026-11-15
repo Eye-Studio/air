@@ -1,5 +1,24 @@
 # Invocation-Local Point Statistics Memo
 
+## Actual v4 Descriptor-Switch Gate
+
+Owned D3D12 child17588 completed0/1430.1ms, zero GPU errors. Captured real Rocket
+v4 packet from rocket-ui-lighting-gpu-20261111,12886552B/two513-square fields.
+144controlled queries per invocation alternate actor/actor/camera/camera/actor/
+actor over24interior/edge windows. Canonical and cached results BYTEEXACT;
+two invocations and repeated instrumented dispatch agree.72hits/72fills each.
+Poisoned dx changes288result words; removing descriptor from the key changes
+96words. Thus the test detects a real cross-descriptor alias, not just a textual
+key check. No complete-root/frame/cost qualification follows.
+
+Archive `evidence/point-statistics-memo-pair-gpu-20261115.zip`:11125293B,
+SHA256d562c0a5882c0ff08a534534e9817978b17cd2575db7aa0a81337713b0c3585f.
+Evidence replay validates the logical packet, regenerates the exact ordered
+query stream, checks all captured bytes and alias-source mutation, and recomputes
+readbacks.16focused tests including public docs PASS. No cost trial has run.
+The prior v3-only limit below is superseded ONLY for this primitive stream;
+natural atmosphere rays, moving frames, root equality and register cost stay OPEN.
+
 ## Actual GPU Mechanism Gate
 
 RTX/Dawn D3D12 owned child18580 completed0 in1466.0ms total, no timeout or GPU
