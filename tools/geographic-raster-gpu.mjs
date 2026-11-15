@@ -14,13 +14,15 @@ import { RAY_ALIGNED_TRIANGLE_CANDIDATE } from './helpers/ray-aligned-triangle-c
 import { createRebasedStaticSurface } from '../rhi/rebased-static-surface.mjs';
 import { buildAdaptiveReliefQueryFixture } from './helpers/adaptive-relief-query-fixture.mjs';
 import {createRigidPrimaryWGSL} from '../shaders/webgpu/rigid-primary.mjs';
+import {createTerrainSurfacePublication} from '../rhi/terrain-surface-publication.mjs';
 
 export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split', geometry = 'geographic', depthMode = 'interpolated']) {
   assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
-  assert.ok(['split', 'paired'].includes(ownerMode), 'Explicit surface owner mode required');
+  assert.ok(['split', 'paired', 'published'].includes(ownerMode), 'Explicit surface owner mode required');
   assert.ok(['geographic', 'adaptive'].includes(geometry), 'Explicit geometry fixture required');
   assert.ok(['interpolated', 'ray-plane'].includes(depthMode), 'Explicit depth mode required');
   const rayPlaneDepth = depthMode === 'ray-plane';
+  assert.ok(ownerMode !== 'published' || geometry === 'adaptive' && rayPlaneDepth, 'Published QA requires adaptive ray-plane geometry');
   await mkdir(output);
   const adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
   const fixture = adaptive ? { ...adaptive, frame: adaptive.metadata.frame }
@@ -50,10 +52,15 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
       const map = own(device.createTexture({ size: [1, 1], format: 'rgba8unorm-srgb', usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST }));
       device.queue.writeTexture({ texture: map }, new Uint8Array([128, 128, 128, 255]), { bytesPerRow: 4 }, [1, 1]);
       const mapView = map.createView(), sampler = device.createSampler();
-      if (ownerMode === 'paired') {
+      if (ownerMode === 'paired' || ownerMode === 'published') {
         // Prepared positions are already query-oriented: identity axes avoid a
         // second rotation. Conversion to F64 does not invent source precision.
-        surface = await createRebasedStaticSurface(device, { geometry: {
+        if(ownerMode === 'published'){
+          surface=createTerrainSurfacePublication(device,{materials:[{colorView:mapView,sampler}],triangleSource,
+            maxRays:size*size,maxNodeVisits:1024,maxBatches:1});
+          assert.equal((await surface.stage({generation:1,result:fixture.cpuPreparation})).status,'prepared');
+          assert.equal(surface.publish(),true);
+        }else surface = await createRebasedStaticSurface(device, { geometry: {
           anchor: fixture.frame.queryOrigin, queryOrigin: fixture.frame.queryOrigin,
           axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
           meshes: fixture.renderMeshes.map(m => ({ ...m, positions: Float64Array.from(m.positions) })) },
@@ -135,7 +142,7 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
       await device.queue.onSubmittedWorkDone().catch(() => {});
       if (pendingQuery) queryOwner?.discard(pendingQuery);
       if (pendingRaster) surface?.discard(pendingRaster);
-      if (surface) await surface.dispose();
+      if (surface) { await surface.dispose(); await surface.whenIdle?.(); }
       else { await queryOwner?.dispose(); owner?.dispose(); }
       for (const r of owned.reverse()) r.destroy(); device.destroy(); clearTimeout(timer);
     }

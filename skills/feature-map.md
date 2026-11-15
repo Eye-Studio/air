@@ -1713,3 +1713,7 @@ Terrain worker preparation: `engine/world/packed-relief-preparation-owner.mjs`,
 pending, stale generation suppression. See `docs/packed-relief-preparation-owner-2026-11-15.md`.
 ActualNodeworker7tests, not browser/GPU/physics/FPS acceptance.
 
+GPU terrain generation publication: `rhi/terrain-surface-publication.mjs`;
+`docs/terrain-surface-publication-2026-11-15.md`. OFF, actualGPU singlegeneration
+depth/query preserved,29focusedtests/multiswapmockonly. No scene/physics/FPSclaim.
+

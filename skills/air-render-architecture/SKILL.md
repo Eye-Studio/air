@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Opt-in terrain GPU publication: ../../docs/terrain-surface-publication-2026-11-15.md.
+rhi/terrain-surface-publication.mjs serial latestgeneration preparation/frameboundary
+swap/fenced retirement+explicitfailure retry. Emptyframecancel reviewfix tested.
+Actual1generationGPU depth/query preserved;29focusedtests, multi-swapmockonly.
+Host rebasing/BVH still synchronous; no worker-browser-GPU/physics/FPS admission.
+
 Terrain CPU generation owner OFF: ../../docs/packed-relief-preparation-owner-2026-11-15.md.
 Oneactive+onelatestpending job, copied source/frame, workertransfers, latestonly
 CPUready, invalidation/deadline/disposal. Does not atomically publish GPU/physics;

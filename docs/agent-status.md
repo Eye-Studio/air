@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+GPU generation publication now opt-in: docs/terrain-surface-publication-2026-11-15.md.
+Oneactive/latestpending, frameboundaryswap, stale retirement, explicitfenceretry.
+Actual child6860terminal0/2546ms,4225pixels/.115mm; depth/query identical to prior
+qualified archive, normals<1e-6notbitexact.29focusedtestsPASS. Reviewer found
+emptyframecancel wedge; fixed/regressiontested; reviewerclosed. No liveGPUjob.
+No scene integration/worker-browser-GPU/physics/fullframeFPS/deploy acceptance.
+
+## CPU Worker Gate
 Generation-owned CPU preparation candidate now implemented; see
 docs/packed-relief-preparation-owner-2026-11-15.md. Oneactive+onelatestpending,
 copied packet/descriptor, transferredresults, latestonly ready, timeout/disposal.

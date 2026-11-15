@@ -26,7 +26,7 @@ export function buildAdaptiveReliefQueryFixture(){
   rays.push([...rays[0].slice(0,4),...up,40]);authoredDistances.push(-1);
   rays.push([...rays[0].slice(0,7),10]);authoredDistances.push(-1);
   rays.push([0,0,0,.001,0,0,0,40]);authoredDistances.push(null);
-  return {packet:prepared.packet,renderMeshes:prepared.meshes,rays,authoredDistances,metadata:{
+  return {packet:prepared.packet,renderMeshes:prepared.meshes,rays,authoredDistances,cpuPreparation:result,metadata:{
     sourceVersion:4,sourceSHA256:createHash('sha256').update(raw).digest('hex'),
     sourceArchives:{composed:e.manifest.sha256,field:p.manifest.sha256},frame:prepared.frame,
     tile:tile.metadata,lod:{...result,tile:undefined},maxObservedComponentRoundingMeters:prepared.maxObservedComponentRoundingMeters,

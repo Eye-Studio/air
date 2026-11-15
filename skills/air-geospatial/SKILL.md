@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPU generation publication OFF: ../../docs/terrain-surface-publication-2026-11-15.md.
+Actual single-generation stage/publish/raster/query/fencedretire passes .115mm;
+29tests include stale/frameboundary/failure/retry/emptycancel. Multiswapmockonly,
+host rebasing/BVH remains synchronous; no scene/physics/FPS/fullplanet admission.
+
 Browserworker follow-up in preparation-owner doc: actualIABChromium157 module
 entry/trustedHTTPS, real12.9MBpacket/16974tri/246359samples,844ms/52heartbeats.
 UIreceipt transcribed, not GPUcapture. Hostgraph bundles in-memory; no ordinary
