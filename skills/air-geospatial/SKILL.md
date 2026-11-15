@@ -4,6 +4,14 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Packed composed surface reference: ../../docs/packed-relief-surface-reference-2026-11-15.md.
+engine/world/packed-relief-surface.mjs owns v1/v3/v4 parent-v1 snapshot and
+samples coarse/fine/actor/masked additive camera graph with canonical virtual
+frame and shared point projection.12305retainedGPU observations/sourcepins:
+field residual max8.77mm, NOT exact WGSL/allpoints/triangle/root proof. No
+render/query/physics activation. Use this instead of calling base-only meshes
+canonical-v4 terrain. Cursor weeklylimit failure, no retry; coordinator local.
+
 STOPcurrentper-ray intervalfamily tuning: safeasinpartition+tightweights+
 exactparent still0/273clear,10.9445msbatches,parentcompile12.947s. Retain
 sourceproof/UNKNOWN; no budgetincrease/unchangedretry. Need amortization or

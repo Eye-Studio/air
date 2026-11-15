@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Composed packed surface reference: docs/packed-relief-surface-reference-2026-11-15.md.
+engine/world/packed-relief-surface.mjs; tests/packed-relief-surface.test.mjs.
+Owned shared world-data snapshot, parent/fine/actor/camera F64 graph,12305saved
+GPU observations max8.77mm field residual. NOT triangle coverage/FPS/activation.
+
 Qualified atmosphere source sync: docs/qualified-atmosphere-source-sync-2026-11-15.md.
 Restores shipped builder frommain into divergent research source; browser/native
 dry-relief admission, explicit canonical optout, numeric GPU/Naga verification.

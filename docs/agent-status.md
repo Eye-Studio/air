@@ -2,6 +2,15 @@
 
 ## Latest Override (2026-11-15)
 
+Next geometry foundation: docs/packed-relief-surface-reference-2026-11-15.md.
+New owned CPUF64 packed v1/v3/v4 surface sampler; no runtime/query/physics
+activation.5tests incl12305source-pinned retainedGPU rows (maxfield8.77mm) PASS.
+Cursor3f70f431 executed17.546s then weeklylimit/exit1/0changes; no retry.
+Coordinator local implementation; CodexGibbs found header-admission gap, fixed
+using shared regional/point-pair validators and L=0 controls for1/3/4.17testsPASS.
+Cursor weeklylimit unavailable; no automaticretry/upgrade/providerfallback.
+No GPU jobs running. Source-sync milestone below alreadycommitted e41bfa45e.
+
 Source-sync milestone: docs/qualified-atmosphere-source-sync-2026-11-15.md.
 Research branch lacked shipped50f712/de514atmosphere admission; restored shared
 builder/RHI/browser/native export. Canonical348ms is NOT production-with-budget.
