@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Guardedfrustum CPU+GPU: ../../docs/terrain-frustum-preparation-2026-11-15.md.
+Child27204terminal0/23.90s/errors0, realprimary113473changed/50367allMRTexact;
+130refs.549mm,normalp95.615/max1.339deg. Depth1.074m remainsOPEN. Sourceview
+replay/strictguard/rotatedtests; no litimage/steadyGPU/FPS acceptance. Archive
+inherits oldcanonical/field withcheckedSHA refs, not missingunknown inputs.
+
 Realterrain seededowner: ../../docs/raster-seed-terrain-2026-11-15.md.
 Actual512x320 113471changed/50369allMRTunchanged;130refs raster.244mm,
 normalp95.420/max1.477deg, scalardepth4.229m remainsOPEN. Initialdummyobject

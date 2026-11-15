@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Guardedprimaryfrustum OFF: ../../docs/terrain-frustum-preparation-2026-11-15.md.
+terrain-frustum-error keeps5cm unless entiretriangle beyond commonplane+1mguard.
+CPU6868tri/99605calls/all13+3probes/capsunchanged;362offscreen1m NOTuniform5cm.
+GPUprimary130refs.549mm/normalsPASS; scalardepth1.074m stillopen. Viewkeynot
+hostauthority, continuousbounds/unseenphysics/sceneFPS unproven. Cosine/exact
+cache alternatives rejected; do not repeat unchanged probes.
+
 Realadaptive tile inseedowner: ../../docs/raster-seed-terrain-2026-11-15.md.
 Samev4packet raster/canonical,512x320,113471changed/50369untouchedallMRTs.
 130rasterrefs.244mm/normalp95.420deg; scalardepth4.229m unaccepted. White

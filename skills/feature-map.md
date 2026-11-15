@@ -1744,6 +1744,11 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Guardedfrustum viewpolicy: `engine/world/terrain-frustum-error.mjs`,
+`docs/terrain-frustum-preparation-2026-11-15.md`.6868tri/99605calls with5cm
+visible+1mguardedoffscreen; actualGPUprimaryPASS, depth1.074m remainsOPEN.
+No continuous/physics/livegame/FPS admission; exactcache/cosine alternatives rejected.
+
 Realterrain seedowner: `tools/raster-seed-owner-gpu.mjs` terrainmode,
 `tools/helpers/raster-seed-terrain-result.mjs`,
 `docs/raster-seed-terrain-2026-11-15.md`.113471real tilepixels, outsideMRTexact;

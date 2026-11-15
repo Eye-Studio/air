@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Guardedfrustum5cm-visible policy OFF: docs/terrain-frustum-preparation-2026-11-15.md.
+CPU99605calls including20604holdouts/6868tri;6506visible5cm/362offscreen1m.
+Caps/probesunchanged, independentreviewno findings+boundarytests. GPUchild27204
+terminal0/23.90s/errors0,113473changed/50367allMRTexact,130refs.549mm; normal
+p95.615/max1.339deg. Scalardepth1.074m stillOPEN, no litimage/steadyFPS/native.
+Cosinefilter/exactcache rejected (4.19%coverage/.140m;2hits/250k). No reruns.
+
 Realterrain seededowner: docs/raster-seed-terrain-2026-11-15.md. Child17536
 terminal0/23.63s/errors0,512x320 realv4tile;113471changed/50369allMRTunchanged.
 130geometricrays rastermax.244mm,normalp95.420/max1.477deg. Scalardepth4.229m

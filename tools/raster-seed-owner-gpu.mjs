@@ -15,7 +15,7 @@ import {checkRasterSeedTerrain} from './helpers/raster-seed-terrain-result.mjs';
 
 async function run(dawn,out,mode){
   await mkdir(out);const f=await buildSeededPrimaryFixture(),window={};
-  const terrain=mode==='terrain'?await buildViewLodRayFixture():null;
+  const terrain=mode==='terrain'||mode==='frustum'?await buildViewLodRayFixture({errorPolicy:mode==='frustum'?'frustum':'projected'}):null;
   const width=terrain?.metadata.view.width??4,height=terrain?.metadata.view.height??2;
   const stride=Math.ceil(width*16/256)*256,planeBytes=stride*height;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
@@ -108,7 +108,7 @@ async function run(dawn,out,mode){
     }
   });await save('report.json',report);assert.deepEqual(errors,[]);
 }
-const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain'].includes(mode));
+const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum'].includes(mode));
 if(child==='child')await run(resolve(dawn),resolve(destination),mode);
 else{const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),mode,'child'],{deadlineMs:90000,onOutput:(n,b)=>logs[n].push(b)});

@@ -5,6 +5,7 @@ import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import vm from 'node:vm';
 import {loadRocketEvidence} from '../../tests/helpers/rocket-evidence-cas.mjs';
 import {createTerrainProjectedError} from '../../engine/world/terrain-projected-error.mjs';
+import {createTerrainFrustumError} from '../../engine/world/terrain-frustum-error.mjs';
 import {createPackedReliefSurface} from '../../engine/world/packed-relief-surface.mjs';
 import {prepareAdaptivePackedReliefTile} from '../../engine/world/packed-relief-tile-adaptive.mjs';
 import {createRebasedStaticMeshQuery} from '../../engine/render/rebased-static-mesh-query.mjs';
@@ -12,7 +13,8 @@ import {describeAdaptiveReliefRhiPatch} from './adaptive-relief-rhi-patch.mjs';
 import {bruteStaticMesh} from '../static-mesh-query-gpu.mjs';
 import {loadRayTransport} from '../../tests/helpers/ray-transport.mjs';
 
-export async function buildViewLodRayFixture(){
+export async function buildViewLodRayFixture({errorPolicy='projected'}={}){
+  assert.ok(['projected','frustum'].includes(errorPolicy));
   const zip=readFileSync(new URL('../../docs/evidence/adaptive-terrain-full-rhi-20261115.zip',import.meta.url));
   assert.equal(createHash('sha256').update(zip).digest('hex'),'b2645948fe78da1717f1ab7eeb948e421a82677a0355d42713beefefe57cf9d5');
   const files=unzipSync(zip),json=n=>JSON.parse(Buffer.from(files['probe/'+n]));
@@ -26,7 +28,8 @@ export async function buildViewLodRayFixture(){
   const descriptor=describeAdaptiveReliefRhiPatch({frame:u,metadata:m,scene:{relief:packet}});
   const view={cameraPosition:xyz(s.view.camPos),forward:xyz(s.view.camForward),right:xyz(s.view.camRight),up:xyz(s.view.camUp),
     width:s.view.width,height:s.view.height,fov:s.frame.fov,pixels:.25,minimumMeters:.05,maximumMeters:1};
-  const result=prepareAdaptivePackedReliefTile({...descriptor,surface:createPackedReliefSurface(packet),triangleErrorLimit:createTerrainProjectedError(view)});
+  const result=prepareAdaptivePackedReliefTile({...descriptor,surface:createPackedReliefSurface(packet),
+    triangleErrorLimit:(errorPolicy==='frustum'?createTerrainFrustumError:createTerrainProjectedError)(view)});
   assert.equal(result.status,'sampled-local-target-met');
   const tile=result.tile,mesh=createRebasedStaticMeshQuery({meshes:[{...tile.mesh,materialIndex:0}],...tile.frame,queryOrigin:tile.frame.anchor});
   const rows=[],references=[],surface=createPackedReliefSurface(packet),scale=Math.tan(view.fov*Math.PI/360);

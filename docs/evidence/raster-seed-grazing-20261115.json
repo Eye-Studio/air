@@ -1,0 +1,89 @@
+{
+  "archiveSHA256": "8b00d93566c84c003dcccfdcbac26806f795f963354fc3b076f824f9a9d23b15",
+  "changed": 113471,
+  "rows": [
+    {
+      "minCosine": 0,
+      "maxNormalDisplacement": 0.3299632736353199,
+      "retained": 113471,
+      "retainedFraction": 1,
+      "medianDepthDifference": 0.1255950927734375,
+      "p95DepthDifference": 0.59283447265625,
+      "maxDepthDifference": 4.2294921875
+    },
+    {
+      "minCosine": 0.05,
+      "maxNormalDisplacement": 0.3299632736353199,
+      "retained": 113471,
+      "retainedFraction": 1,
+      "medianDepthDifference": 0.1255950927734375,
+      "p95DepthDifference": 0.59283447265625,
+      "maxDepthDifference": 4.2294921875
+    },
+    {
+      "minCosine": 0.1,
+      "maxNormalDisplacement": 0.23160186379732636,
+      "retained": 109271,
+      "retainedFraction": 0.9629861374271841,
+      "medianDepthDifference": 0.122894287109375,
+      "p95DepthDifference": 0.477935791015625,
+      "maxDepthDifference": 2.24591064453125
+    },
+    {
+      "minCosine": 0.15,
+      "maxNormalDisplacement": 0.18159075513347328,
+      "retained": 97262,
+      "retainedFraction": 0.8571529289421966,
+      "medianDepthDifference": 0.1165313720703125,
+      "p95DepthDifference": 0.32012939453125,
+      "maxDepthDifference": 1.121673583984375
+    },
+    {
+      "minCosine": 0.2,
+      "maxNormalDisplacement": 0.1510021438483696,
+      "retained": 84461,
+      "retainedFraction": 0.7443399635149069,
+      "medianDepthDifference": 0.1112823486328125,
+      "p95DepthDifference": 0.248565673828125,
+      "maxDepthDifference": 0.66412353515625
+    },
+    {
+      "minCosine": 0.3,
+      "maxNormalDisplacement": 0.10202579482271013,
+      "retained": 58337,
+      "retainedFraction": 0.5141137383119916,
+      "medianDepthDifference": 0.10382080078125,
+      "p95DepthDifference": 0.1735382080078125,
+      "maxDepthDifference": 0.337890625
+    },
+    {
+      "minCosine": 0.4,
+      "maxNormalDisplacement": 0.07354689904413819,
+      "retained": 31458,
+      "retainedFraction": 0.27723383067039153,
+      "medianDepthDifference": 0.096588134765625,
+      "p95DepthDifference": 0.127655029296875,
+      "maxDepthDifference": 0.17724609375
+    },
+    {
+      "minCosine": 0.5,
+      "maxNormalDisplacement": 0.07354689904413819,
+      "retained": 4752,
+      "retainedFraction": 0.04187854165381463,
+      "medianDepthDifference": 0.0876007080078125,
+      "p95DepthDifference": 0.11761474609375,
+      "maxDepthDifference": 0.1398773193359375
+    },
+    {
+      "minCosine": 0.7,
+      "maxNormalDisplacement": 0,
+      "retained": 0,
+      "retainedFraction": 0,
+      "medianDepthDifference": null,
+      "p95DepthDifference": null,
+      "maxDepthDifference": null
+    }
+  ],
+  "scope": "Archived single-view attribution only. Cosine rejection is not a depth or first-root certificate.",
+  "ordinaryAccepted": false
+}

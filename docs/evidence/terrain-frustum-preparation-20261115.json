@@ -1,0 +1,139 @@
+{
+  "archiveSHA256": "b2645948fe78da1717f1ab7eeb948e421a82677a0355d42713beefefe57cf9d5",
+  "baseline": {
+    "status": "budget-exhausted",
+    "reason": "sample-calls",
+    "queries": 250000,
+    "exactCacheHits": 2,
+    "actualSourceCalls": 249998
+  },
+  "candidate": {
+    "status": "sampled-local-target-met",
+    "reason": null,
+    "tile": {
+      "metadata": {
+        "sampleCalls": 99605,
+        "maxVertexFieldResidualMeters": 1.1128366850243765e-7,
+        "maxIterationsUsed": 2,
+        "vertexCount": 3487,
+        "triangleCount": 6868,
+        "maxSampledInteriorResidualMeters": 0.6636006473775637,
+        "holdoutMaxResidualMeters": 0.5463607440035503,
+        "interiorStencil": "centroid-quarter-grid",
+        "interiorSamplesPerAcceptedTriangle": 13,
+        "metersPerUnit": 1,
+        "errorPolicy": "triangle-local",
+        "minimumErrorLimitMeters": 0.05,
+        "maximumErrorLimitMeters": 1,
+        "minimumLimitTriangles": 6506,
+        "referenceOnly": true,
+        "runtimeAdmitted": false,
+        "gpuCertified": false,
+        "interiorErrorCertified": false,
+        "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+      },
+      "frame": {
+        "anchor": [
+          -6.883757165167338e-12,
+          -37.54336653416976,
+          13.925156282261014
+        ],
+        "axes": [
+          [
+            1,
+            0,
+            -3.0024147286947383e-13
+          ],
+          [
+            2.763744690571398e-13,
+            0.39072535282272164,
+            0.9205073050560543
+          ],
+          [
+            1.1731195541893877e-13,
+            -0.9205073050560543,
+            0.39072535282272164
+          ]
+        ]
+      }
+    },
+    "rounds": [
+      {
+        "round": 0,
+        "triangleCount": 128,
+        "vertexCount": 81,
+        "badTriangles": 45,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 968
+      },
+      {
+        "round": 1,
+        "triangleCount": 273,
+        "vertexCount": 158,
+        "badTriangles": 162,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 1676
+      },
+      {
+        "round": 2,
+        "triangleCount": 779,
+        "vertexCount": 419,
+        "badTriangles": 519,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 4944
+      },
+      {
+        "round": 3,
+        "triangleCount": 2499,
+        "vertexCount": 1291,
+        "badTriangles": 764,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 23226
+      },
+      {
+        "round": 4,
+        "triangleCount": 5594,
+        "vertexCount": 2850,
+        "badTriangles": 260,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 62194
+      },
+      {
+        "round": 5,
+        "triangleCount": 6768,
+        "vertexCount": 3437,
+        "badTriangles": 19,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 77653
+      },
+      {
+        "round": 6,
+        "triangleCount": 6868,
+        "vertexCount": 3487,
+        "badTriangles": 0,
+        "maxResidualMeters": 0.6636006473775637,
+        "totalSampleCalls": 79001
+      }
+    ],
+    "totalSampleCalls": 99605,
+    "targetErrorMeters": 0.05,
+    "trainingTargetErrorMeters": 0.04000000000000001,
+    "validation": {
+      "stencil": "three-offset-interior",
+      "samples": 20604,
+      "maxResidualMeters": 0.5463607440035503,
+      "aboveTarget": 0,
+      "maxNormalizedResidual": 0.9149290353923334
+    },
+    "edgeCacheHits": 38897,
+    "errorPolicy": "triangle-local",
+    "errorPolicyKey": "terrain-frustum-error-v1:terrain-projected-error-v1:[[110,116.83977547334507,19.326794946566224],[[0.7863188811532256,-0.5687086172826412,0.24139827209490528],[-0.13637126361778068,0.22132144679964638,0.9656188148776935],[-0.6025823558661748,-0.7922040935358626,0.0964737196535565]],512,320,70,0.25,0.05,1]",
+    "referenceOnly": true,
+    "runtimeAdmitted": false,
+    "gpuCertified": false,
+    "interiorErrorCertified": false
+  },
+  "policyKey": "terrain-frustum-error-v1:terrain-projected-error-v1:[[110,116.83977547334507,19.326794946566224],[[0.7863188811532256,-0.5687086172826412,0.24139827209490528],[-0.13637126361778068,0.22132144679964638,0.9656188148776935],[-0.6025823558661748,-0.7922040935358626,0.0964737196535565]],512,320,70,0.25,0.05,1]",
+  "ordinaryAccepted": false,
+  "scope": "CPU sampled frustum policy only, not continuous, GPU, first-root, physics or FPS acceptance."
+}
