@@ -5,7 +5,7 @@ import {bruteStaticMesh} from '../static-mesh-query-gpu.mjs';
 
 /** QA adapter for the actual frame's packed field. Origin is added in F64 only
  * after local preparation; original source/camera snapshot must travel together. */
-export function buildAdaptiveReliefRhiPatch(fixture){
+export function describeAdaptiveReliefRhiPatch(fixture){
   const packet=fixture.scene.relief,u=fixture.frame;
   assert.equal(packet[0],4,'Adaptive RHI requires actual composed-v4 residency');
   const target=fixture.metadata?.target;
@@ -16,11 +16,15 @@ export function buildAdaptiveReliefRhiPatch(fixture){
   const direction=target.map((v,k)=>v-center[k]),radius=Math.hypot(...direction);
   assert.ok(radius>0&&Number.isFinite(radius));
   const lat=Math.asin(direction[1]/radius)*180/Math.PI,lon=Math.atan2(direction[0],direction[2])*180/Math.PI;
-  const descriptor={generation:1,packet,frame:{cameraPosition:Array.from(u.slice(4,7)),
+  return {generation:1,packet,frame:{cameraPosition:Array.from(u.slice(4,7)),
     bodyCenter:Array.from(u.slice(56,59)),bodyRadius:u[89],cameraHeight:u[59]},
     latitude:[lat-.005,lat+.005],longitude:[lon-.005,lon+.005]};
+}
+
+export function buildAdaptiveReliefRhiPatch(fixture){
+  const descriptor=describeAdaptiveReliefRhiPatch(fixture),packet=descriptor.packet,u=fixture.frame,target=fixture.metadata.target;
   const {result}=preparePackedReliefRequest(descriptor);
-  assert.equal(result.status,'sampled-target-met','Adaptive RHI finite-sample admission');
+  if(result.status!=='sampled-target-met')throw new Error('Adaptive RHI finite-sample admission: '+result.status+'/'+result.reason,{cause:result});
   assert.equal(result.validation.aboveTarget,0);
   const tile=result.tile,origin=fixture.scene.metadata.origin;
   assert.ok(Array.isArray(origin)&&origin.length===3&&origin.every(Number.isFinite));

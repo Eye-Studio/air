@@ -1722,3 +1722,8 @@ Adaptive full-RHI non-admission: `docs/adaptive-terrain-rhi-2026-11-15.md`;
 Offviewtrial8.978ms is NOTFPSproof; correctedview budgetfails,21replaytests.
 Next spatialtiling/LOD, no capraise or offview substitution.
 
+Preparation budget attribution: `docs/adaptive-terrain-stencil-cost-2026-11-15.md`;
+RHI helper errors preserve round/sample cause; descriptor shared with replay.
+Cheapfirstcandidate rejected/removed,18tests replay. Next inclusive viewLOD,
+not unchanged stencil search or multiplied per-tile budgets.
+

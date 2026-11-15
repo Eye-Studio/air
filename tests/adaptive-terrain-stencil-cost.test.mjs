@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import {describeAdaptiveReliefRhiPatch} from '../tools/helpers/adaptive-relief-rhi-patch.mjs';
+import {prepareAdaptivePackedReliefTile} from '../engine/world/packed-relief-tile-adaptive.mjs';
+import {createPackedReliefSurface} from '../engine/world/packed-relief-surface.mjs';
+const unpack=(name,hash)=>{
+  const bytes=readFileSync(new URL('../docs/evidence/'+name,import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),hash);return unzipSync(bytes);
+};
+const files=unpack('adaptive-terrain-stencil-cost-20261115.zip','04f936bac9b175980e0289c419e08cb43755f835dd526ee4c7ea3fdd4a3b0189');
+const old=unpack('adaptive-terrain-full-rhi-20261115.zip','b2645948fe78da1717f1ab7eeb948e421a82677a0355d42713beefefe57cf9d5');
+const json=(f,n)=>JSON.parse(Buffer.from(f[n]));
+const metadata=json(old,'probe/fixture.json'),settings=json(old,'probe/input-settings.json');
+const packet=new Float32Array(Uint8Array.from(old['probe/global-relief.bin']).buffer),u=new Float32Array(124),vec=p=>[p.x,p.y,p.z];
+u.set(vec(settings.view.camPos),4);u.set(vec(settings.view.bodyCenter),56);u[59]=settings.view.cameraHeight;
+u[89]=settings.frame.gravityBodyRadius??metadata.radius;u.set(vec(settings.view.camForward),72);
+const descriptor=describeAdaptiveReliefRhiPatch({frame:u,metadata,scene:{relief:packet}});
+const options={...descriptor,surface:createPackedReliefSurface(packet)};
+test('real-view failure is sample budget during independent validation, not triangle count',()=>{
+  const actual=prepareAdaptivePackedReliefTile(options),expected=json(files,'adaptive-terrain-budget-diagnostic-20261115.json').preparation;
+  assert.deepEqual(JSON.parse(JSON.stringify(actual)),expected);
+  const last=actual.rounds.at(-1);assert.equal(last.triangleCount,20598);assert.equal(last.badTriangles,0);
+  assert.equal(last.totalSampleCalls,237129);assert.equal(actual.totalSampleCalls,250000);
+  assert.equal(actual.reason,'sample-calls');assert.equal(actual.tile,null);
+  assert.ok(250000-last.totalSampleCalls<last.triangleCount*3);
+});
+test('archived cheap-first candidate preserves topology but still fails the same total budget',async()=>{
+  let source=Buffer.from(files['adaptive-terrain-progressive-stencil-final-20261115.mjs']).toString();
+  source=source.replace("'./packed-relief-tile-sampler.mjs'",JSON.stringify(new URL('../engine/world/packed-relief-tile-sampler.mjs',import.meta.url).href));
+  const candidate=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+  const actual=candidate.prepareAdaptivePackedReliefTile({...options,progressiveStencil:true});
+  assert.deepEqual(JSON.parse(JSON.stringify(actual)),json(files,'adaptive-terrain-progressive-stencil-final-20261115.json').preparation);
+  assert.equal(actual.rounds.at(-1).triangleCount,20598);assert.equal(actual.rounds.at(-1).totalSampleCalls,233692);
+  assert.equal(actual.reason,'sample-calls');assert.equal(actual.tile,null);
+  const canonical=readFileSync(new URL('../engine/world/packed-relief-tile-adaptive.mjs',import.meta.url),'utf8');
+  assert.ok(!canonical.includes('progressiveStencil'),'Rejected capability must not remain in engine');
+});

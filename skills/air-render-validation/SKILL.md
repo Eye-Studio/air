@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Preparation budget failure is now attributed, not a GPU hang:
+../../docs/adaptive-terrain-stencil-cost-2026-11-15.md.237129trainingcalls+
+61794requiredholdouts exceed250000. Cheapprobeorder saves3437only, rejected
+and removed;18tests replay exact archivedmodule and raw originalview. Do not
+raise cap/reduceholdouts/call incompletevalidation a5cm pass. No GPUrun.
+
 Adaptive fullRHI trial excludesFPSacceptance:
 ../../docs/adaptive-terrain-rhi-2026-11-15.md. Actual28frames8.978ms BUT patch
 3kmoffview; imagecheck caught wrongcentre. Corrected actualtarget CPUreplay

@@ -10,5 +10,6 @@ let report;
 try{
   const result=buildAdaptiveReliefRhiPatch({frame:u,metadata,scene:{relief:packet,metadata:{origin:metadata.origin}}});
   report={preparationAccepted:true,metadata:result.metadata};
-}catch(e){report={preparationAccepted:false,error:String(e?.message??e),scope:'CPU-only exact retained full-RHI source/view; no GPU rerun.'};}
+}catch(e){report={preparationAccepted:false,error:String(e?.message??e),preparation:e?.cause,
+  scope:'CPU-only exact retained full-RHI source/view; no GPU rerun.'};}
 await writeFile(resolve(output),JSON.stringify(report,null,2),{flag:'wx'});console.log(JSON.stringify(report));

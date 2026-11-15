@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive totalbudget attribution: ../../docs/adaptive-terrain-stencil-cost-2026-11-15.md.
+20598tri/237129trainingcalls leaves12871 for61794holdouts. Cheapfirst13probe
+variant saves3437calls/stillfails; removedfromengine.18tests replay archived
+candidate/currentfailure. No capraise/holdoutreduction/probeordersweep. Next
+visibleLOD/sharededgepartitions/inclusivebudget, not perchildbudgetmultiplication.
+
 Full-RHI adaptive NOTadmitted: ../../docs/adaptive-terrain-rhi-2026-11-15.md.
 8.978ms trial patch3kmoffview (actorcentre), notspeedproof. Currenthelper selects
 actualtarget/virtualbodyframe, requirescentralrayhit, prepares BEFOREGPUcompile.

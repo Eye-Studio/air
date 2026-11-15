@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Preparation cost attributed: docs/adaptive-terrain-stencil-cost-2026-11-15.md.
+Actualtarget20598tri already passes13training probes,237129calls before61794
+holdouts =>250000cap fails. Cheapfirst variant saves3437calls only/stillfails;
+removedfromengine, archived/replayed.18focusedtestsPASS. Next viewdependentLOD/
+spatialpartitions/sharededges+inclusivebudget, not capraise/probeordersweep.
+
+## Full RHI Trial
 Full-RHI adaptive trial NOT admitted: docs/adaptive-terrain-rhi-2026-11-15.md.
 Child7724terminal0/299239ms,28frames median8.978ms but patch was3km offview;
 imageinspection caught actorcentre/viewtarget mismatch. Current helper uses
