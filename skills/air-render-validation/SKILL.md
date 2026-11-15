@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adaptive uploadedmesh versus actualGPUfield:
+../../docs/adaptive-relief-field-gpu-2026-11-15.md. Child22224 terminal0/2.510s,
+152766probes and biascontrol, rawreplay+Naga.51focused testsPASS. Currentinput
+positions rounded once toF32, CPU reference uses samepositions. This does not
+validate raster/firstroots/continuouserror/nativeGPU or FPS; keep flagsfalse.
+
 Actual adaptive localmesh query qualification:
 ../../docs/adaptive-relief-query-gpu-2026-11-15.md.47focused tests include exact
 prepared-array rebuild, brute-force raw query replay, normals/UV/status/tails,

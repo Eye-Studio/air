@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+docs/adaptive-relief-field-gpu-2026-11-15.md: uploadedF32mesh versus unchanged
+canonicalGPUfield. Child22224 terminal0/2509.55ms/noerrors; no liveGPU owner.
+152766probes, onmeshmax.04474m, CPU/GPUmax.000292m;50922eachsigncorrect.
+Outputbiascontrolfails;51focused rawreplay/Naga/tile/query/publicdocs testsPASS.
+Next actual raster/continuouscoverage/firstroots+generationowner, notactivation.
+No ordinaryapp/nativewindow/FPS/deploy acceptance. Rawarchive retained.
+
+## Geometry Query Gate
 docs/adaptive-relief-query-gpu-2026-11-15.md owns the new actual adaptive-v4
 geometry query gate. Child13356 terminal0/1724.16ms/noerrors; no live GPU owner.
 Nearest/any:64hits3miss1invalid; one-node:66explicitexhausted1miss1invalid.

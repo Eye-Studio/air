@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Adaptive fieldGPU: docs/adaptive-relief-field-gpu-2026-11-15.md;
+tools/helpers/adaptive-relief-field-fixture.mjs and owned GPUtool.152766actual
+F32samples/rawarchive/replay, <5cmonmesh, signcontrols; no whole-scene admission.
+
 Adaptive actualgeometry GPUqueries: docs/adaptive-relief-query-gpu-2026-11-15.md.
 tools/helpers/adaptive-relief-query-fixture.mjs, static-mesh-query-gpu adaptive,
 owned wrapper +rawarchive replaytests. No scalar/raster/fullframe/FPS admission.

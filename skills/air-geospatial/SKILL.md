@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Uploaded adaptive mesh/GPUfield gate:
+../../docs/adaptive-relief-field-gpu-2026-11-15.md.152766F32probes, unchangedv4
+field/uniform, onmeshmax.04474m/CPU-GPU.000292m;50922each signs correct; +1m
+outputcontrolfails. NOT continuous/root/normal/raster/patch/physics/FPS proof.
+replacementAccepted remainsfalse; next raster+coverage/generationownership.
+
 Adaptive realv4 GPUquery gate: ../../docs/adaptive-relief-query-gpu-2026-11-15.md.
 Shared preparedF32geometry/BVH,64hits3miss1invalid in nearest/any; nodebudget
 66explicitexhausted/1miss/1invalid. Maxnearestoracle error4.61micrometres.
