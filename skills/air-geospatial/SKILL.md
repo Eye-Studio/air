@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actualview LOD/canonicalGPU rays: ../../docs/view-lod-roots-gpu-2026-11-15.md.
+187rays/130common,fieldratio.603/CPUGPU.074mm,biasedcontrolfails. Depth2.550m
+atgrazingcos.0808 observedNOTaccepted.17tests/raw/Naga. Local57misses never
+planetclear;34canonicalmisses uninstrumented/ambiguous. Next raster/image and
+view/sourceenforcement/fullframe. No ordinary/physics/FPS admission.
+
 OFF projected LOD candidate: ../../docs/adaptive-terrain-view-lod-2026-11-15.md.
 Newtrianglelocalpolicy retains13+3probes/caps/defaultpath; statusdistinctblocks
 uniformpublication. Realview13678tri/198623calls vs uniformbudgetfailure;

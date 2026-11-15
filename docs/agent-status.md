@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Actualview canonicalGPU rays: docs/view-lod-roots-gpu-2026-11-15.md. Child27476
+terminal0/21.656s/noerrors;187rays/130meshHits allcanonicalpositive,57meshMisses/
+34canonicalmiss ambiguous. Fieldratio.603/CPUGPU.074mm/controlfails. Depthmax
+2.550m atgrazingcos.0808 remainsOPEN, notroot/image acceptance.17tests/raw/Naga.
+Next actualviewraster/projectedimage, identityenforcement/fullframe, notactivation.
+
+## Projected LOD CPU Gate
 Projected LOD CPUcandidate passes DIFFERENTlocalcriterion; see
 docs/adaptive-terrain-view-lod-2026-11-15.md. Sameactualview/domain13678tri/
 198623calls including41034holdouts,10610tri retain5cm, farmaxlimit.3877m.
@@ -41,16 +48,10 @@ emptyframecancel wedge; fixed/regressiontested; reviewerclosed. No liveGPUjob.
 No scene integration/worker-browser-GPU/physics/fullframeFPS/deploy acceptance.
 
 ## CPU Worker Gate
-Generation-owned CPU preparation candidate now implemented; see
-docs/packed-relief-preparation-owner-2026-11-15.md. Oneactive+onelatestpending,
-copied packet/descriptor, transferredresults, latestonly ready, timeout/disposal.
-7tests include actualNodeworker retainedv4:16974tri/246359calls/0failedholdouts.
-Browserentry now actually executed in IABChromium157/trustedHTTPS:844ms,
-52heartbeats/maxgap17ms, real12.9MB packet intact/16974tri/246359samples.
-Transcribed UIreceipt retained; not installedChrome or GPU/FPS evidence.
-No scene registration/GPUupload/physics/FPS acceptance.
-Independent Codex lifecycle review completed/no concrete findings; workerclosed.
-23focused owner/adaptive/surface/publicmanual testsPASS; no GPU job live.
+docs/packed-relief-preparation-owner-2026-11-15.md: oneactive/latestpending,
+snapshots/transfers/staleresults/deadline/disposal. ActualNode andIABworker pass;
+IAB844ms/52heartbeats/17msmaxgap. No scene/GPU/physics/FPS acceptance.
+23focusedtests/reviewcomplete; no liveworker.
 
 ## Paired Depth Gate
 docs/adaptive-relief-ray-plane-2026-11-15.md: paired owner explicit opt-in uses
@@ -64,21 +65,12 @@ docs/adaptive-relief-raster-gpu-2026-11-15.md retains failed2.985mm/2mm gate,
 subpixel diagnosis and controls; ray-plane follow-up above passes, notactivation.
 
 ## Scalar Field Gate
-docs/adaptive-relief-field-gpu-2026-11-15.md: uploadedF32mesh versus unchanged
-canonicalGPUfield. Child22224 terminal0/2509.55ms/noerrors; no liveGPU owner.
-152766probes, onmeshmax.04474m, CPU/GPUmax.000292m;50922eachsigncorrect.
-Outputbiascontrolfails;51focused rawreplay/Naga/tile/query/publicdocs testsPASS.
-Continuouscoverage/firstroots remain open; later raster/owners described above.
-No ordinaryapp/nativewindow/FPS/deploy acceptance. Rawarchive retained.
+docs/adaptive-relief-field-gpu-2026-11-15.md:152766probes/.04474mmax,
+CPUGPU.292mm/signcontrols/51tests. Not continuous/root/FPS qualification.
 
 ## Geometry Query Gate
-docs/adaptive-relief-query-gpu-2026-11-15.md owns the new actual adaptive-v4
-geometry query gate. Child13356 terminal0/1724.16ms/noerrors; no live GPU owner.
-Nearest/any:64hits3miss1invalid; one-node:66explicitexhausted1miss1invalid.
-Nearest-vs-brute max4.61micrometres, normals/material/UV/facing and tails valid.
-47focused tests PASS, including raw archive replay/negative controls/moduleNaga.
-Archive docs/evidence/adaptive-relief-query-20261115.zip pins actual inputs/code.
-This is NOT scalar-field, raster, off-tile/world coverage, nativeGPU or FPS proof.
+docs/adaptive-relief-query-gpu-2026-11-15.md:64hits3miss1invalid,
+one-node66explicitexhausted,4.61um/brute,47tests/raw/Naga. No planetclear/FPSproof.
 
 ## Geometry Preparation
 Shared source: packed-relief-surface.mjs +packed-relief-tile-sampler.mjs.

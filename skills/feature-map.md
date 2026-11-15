@@ -1731,3 +1731,7 @@ Projected terrain LOD: `engine/world/terrain-projected-error.mjs`, optional
 triangle policy in adaptive builder; `docs/adaptive-terrain-view-lod-2026-11-15.md`.
 CPUcandidate only/newstatusblockspublication, not uniform5cm/GPU/FPS acceptance.
 
+View LOD canonical GPU rays: `tools/view-lod-roots-gpu.mjs`,
+`docs/view-lod-roots-gpu-2026-11-15.md`; finitefield/coveragepass,2.550m grazing
+depthdifference NOTroot/image/FPS acceptance.17raw/Naga/control tests.
+

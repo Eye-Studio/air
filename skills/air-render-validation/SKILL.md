@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actualview canonicalGPU ray check: ../../docs/view-lod-roots-gpu-2026-11-15.md.
+Currentcanonicaltrace source (oldfieldonly archive was pruned),187rays and1m
+biasedfieldcontrol.130localhits allpositivecanonical; rawfieldgate passes but
+depthmax2.550m isNOTaccepted/hidden.17tests rebuildraw/currentWGSL/Naga and
+postrun grazinganalysis. No firstroot/normal/projectedimage/FPS or planetclear.
+
 Projected LOD newcriterion, not waiver: ../../docs/adaptive-terrain-view-lod-2026-11-15.md.
 CPU13678tri/198623calls/41034holdouts with localallowances, maxraw.2297m;
 uniform5cm failure unchanged.26tests verify topology/defaultarchives/statusblock
