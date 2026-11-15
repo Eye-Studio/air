@@ -8,9 +8,10 @@ import {readPointPairRhiEvidence} from './point-pair-rhi-evidence.mjs';
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-export async function archivePointPairRhi(input, output,{finiteAnglesRhi=false}={}) {
+export async function archivePointPairRhi(input, output,{finiteAnglesRhi=false,pointStatisticsMemo=false}={}) {
   assert.equal(typeof finiteAnglesRhi,'boolean');
-  const result = await readPointPairRhiEvidence(input,{finiteAnglesRhi});
+  assert.equal(typeof pointStatisticsMemo,'boolean');assert.ok(!pointStatisticsMemo||!finiteAnglesRhi);
+  const result = await readPointPairRhiEvidence(input,{finiteAnglesRhi,pointStatisticsMemo});
   const files = {}, blobs = {};
   async function walk(prefix = '') {
     for (const entry of await readdir(join(input, prefix), {withFileTypes:true})) {
@@ -28,7 +29,7 @@ export async function archivePointPairRhi(input, output,{finiteAnglesRhi=false}=
   await walk();
   const archive = {schema:1, parents:[], cases:{rhi:{files}}, blobs};
   // Revalidate through the archive port, not through the original directory.
-  const replay = await readPointPairRhiEvidence('', {finiteAnglesRhi,read:async name => {
+  const replay = await readPointPairRhiEvidence('', {finiteAnglesRhi,pointStatisticsMemo,read:async name => {
     const ref = files[name]; assert.ok(ref, 'Missing archived evidence: ' + name);
     const bytes = Buffer.from(blobs[ref.sha256].base64, 'base64');
     assert.equal(bytes.length,ref.bytes); assert.equal(sha(bytes),ref.sha256);
@@ -48,6 +49,6 @@ export async function archivePointPairRhi(input, output,{finiteAnglesRhi=false}=
 }
 
 if(process.argv[1] && import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
-  assert.ok(process.argv.length===4||process.argv.length===5&&process.argv[4]==='--finite-angles');
-  console.log(JSON.stringify(await archivePointPairRhi(resolve(process.argv[2]),resolve(process.argv[3]),{finiteAnglesRhi:process.argv[4]==='--finite-angles'})));
+  assert.ok(process.argv.length===4||process.argv.length===5&&['--finite-angles','--point-stats-memo'].includes(process.argv[4]));
+  console.log(JSON.stringify(await archivePointPairRhi(resolve(process.argv[2]),resolve(process.argv[3]),{finiteAnglesRhi:process.argv[4]==='--finite-angles',pointStatisticsMemo:process.argv[4]==='--point-stats-memo'})));
 }

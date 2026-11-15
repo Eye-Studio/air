@@ -1,5 +1,15 @@
 # Current Agent Handoff
 
+## Latest Override (2026-11-15)
+
+Full-RHI memo trial TERMINAL and REJECTED. Child8484 exit0/577.516s/noGPUerrors;
+12states ABBAAB,144display+144HDR exact comparisons. Cost fails, notably Sun0
+horizon214.565->234.160ms. Canonical Sun0ground atmosphere348.455ms dominates
+351.601ms frame with resident terrain/photos. No register-cause claim.
+See docs/point-statistics-memo-rhi-result-2026-11-15.md and retained CAS archive.
+11focused archive/policy/public-docs tests PASS. No defaults or deploy. QA4196
+remains menu; other tabs untouched. Earlier pending-trial entries are historical.
+
 ## Current Override (2026-11-14, fixed-clock QA)
 
 NEXT full-RHI memo trial prepared: docs/point-statistics-memo-rhi-protocol-2026-11-15.md.

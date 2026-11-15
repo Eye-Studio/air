@@ -1,5 +1,13 @@
 # Invocation-Local Point Statistics Memo
 
+## Final Full-RHI Decision: REJECTED
+
+The complete 12-state trial has now executed. HDR/display comparisons are
+exact, but whole-frame cost fails: Sun 0 horizon 214.564864 -> 234.160128 ms.
+Candidate remains OFF. Earlier open-frame statements below are historical.
+See `point-statistics-memo-rhi-result-2026-11-15.md` for retained raw evidence,
+replay, negative controls and scope. Do not rerun unchanged or relax gates.
+
 ## Actual Global-Relief Root Gate
 
 Owned child5764/D3D12 completed0/12.444s, zero errors.432controlled rays per
