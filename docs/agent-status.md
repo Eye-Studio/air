@@ -24,7 +24,11 @@ v4 directLighting141.282s/specularLighting143.304s/specularSolarLighting67.541s.
 These are API waits, not isolated compiler CPU. Observed clocks420MHz graphics/
 405MHz memory; no normal-clock FPS or balanced cold-cache speedup inference.
 
-QA Chrome tab1570327630/browser3, https://localhost:4196, Rocket, settings OPEN.
+QA Chrome tab1570327630/browser3, https://localhost:4196, Rocket, settings CLOSED.
+Camera pitched to sky/back; no visible Glass found, positive gate NOTpassed.
+Rocket controls restoredON, engineOFF/time0/height406.4m; pitch notexactinitial.
+Idle-status text now distinguishes not-requested from opaque pending;3testsPASS,
+not yet loaded in current tab. Do not repeat blind sky sweep.
 Same launch remains open, but ALL observed source preparation is complete.
 No owned standalone GPU process or worker remains live. Other tabs untouched.
 Do not close/restart Chrome or move unrelated tabs. Next verify visible Glass

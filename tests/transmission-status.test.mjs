@@ -10,7 +10,10 @@ test('transmission status labels opaque fallback, exposes explicit retry and ret
     retryTransmissionPreparation(){calls++;state='compiling';return Promise.resolve();}};
   const update=attachTransmissionStatus({rhi,signal:abort.signal,document:doc});
   const panel=doc.querySelector('[role=status]'),label=panel.querySelector('span'),button=panel.querySelector('button');
-  for(const next of ['unrequested','compiling','prepared','error']){
+  assert.match(label.textContent,/not requested/);
+  assert.doesNotMatch(label.textContent,/temporarily opaque|ready/);
+  assert.equal(button.hidden,true);
+  for(const next of ['compiling','prepared','error']){
     state=next;update();assert.match(label.textContent,/temporarily opaque; not final/);
     assert.equal(button.hidden,next!=='error');
   }
@@ -22,6 +25,16 @@ test('transmission status labels opaque fallback, exposes explicit retry and ret
   await new Promise(resolve=>setImmediate(resolve));assert.equal(calls,1);assert.equal(label.textContent,before);
   attachTransmissionStatus({rhi:null,signal:abort.signal,document:doc})();
   assert.equal(doc.body.children.length,0);dom.window.close();
+});
+
+test('Russian idle state distinguishes absent request from opaque fallback',()=>{
+  const dom=new JSDOM('<body></body>'),abort=new dom.window.AbortController();
+  attachTransmissionStatus({signal:abort.signal,document:dom.window.document,language:'ru',
+    rhi:{getTransmissionCompilationStatus:()=>({state:'unrequested',error:null})}});
+  assert.match(dom.window.document.body.textContent,/не запрошены/);
+  assert.doesNotMatch(dom.window.document.body.textContent,/временно непрозрачны|Преломления готовы/);
+  assert.equal(dom.window.document.querySelector('button').hidden,true);
+  abort.abort();dom.window.close();
 });
 
 test('Russian transmission status and retry have localized text',()=>{

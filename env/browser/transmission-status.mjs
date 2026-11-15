@@ -12,6 +12,9 @@ export function attachTransmissionStatus({rhi,signal,document:doc=document,langu
     const stateText = ru ? ({unrequested:'ожидание видимой поверхности',compiling:'компиляция',prepared:'готово к включению',error:'ошибка',closed:'закрыто'}[status.state] ?? status.state) : status.state;
     label.textContent = status.state === 'ready'
       ? ru ? 'Преломления готовы' : 'Primary transmission ready'
+      : status.state === 'unrequested'
+        ? ru ? 'Преломления: не запрошены. Подготовка начнётся при обнаружении подходящей поверхности.'
+          : 'Primary transmission: not requested. Preparation starts when an eligible surface is detected.'
       : ru ? `Преломления: ${stateText}. Стекло и вода временно непрозрачны; это не окончательный вид. ${status.error ?? ''}`
         : `Primary transmission: ${status.state}. Glass/water temporarily opaque; not final rendering. ${status.error ?? ''}`;
     retry.hidden = status.state !== 'error';

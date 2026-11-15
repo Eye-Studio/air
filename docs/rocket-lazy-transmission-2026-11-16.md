@@ -2,6 +2,20 @@
 
 Working-branch candidate, not live accepted or deployed.
 
+## Camera Sweep And Idle Status
+
+Same ready QA view pitched from launchpad to sky and back, without restart.
+No visible glass was found; positive-demand qualification is NOT complete.
+Rocket controls restored ON, engine OFF/time0, height406.4m/sourcev4 READY.
+Camera pitch differs from initial framing; settings closed. Do not repeat a
+blind sky sweep or report it as a positive Glass witness.
+
+Idle UI now says transmission is not requested; it no longer asserts temporary
+opacity before a request. Compiling/prepared/error keep the fallback warning,
+ready stays separate. No observer/preparation/rendering logic changed, and a
+negative demand remains NOT a rendering certificate.3 EN/RU status testsPASS.
+Live tab still has the old module; no reload solely for this text change.
+
 ## V4 Publication Completed
 
 The SAME launch subsequently reached source point-pair-v3-v4 READY, viewSchema4,

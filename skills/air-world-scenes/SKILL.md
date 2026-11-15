@@ -4,6 +4,9 @@ description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordina
 ---
 
 Rocket lazy Glass candidate: ../../docs/rocket-lazy-transmission-2026-11-16.md.
+Idle UI says not-requested; pending/error retain opaque-fallback warning.
+3 EN/RU testsPASS, no negative-demand rendering certificate. Existing QA sky
+sweep found no visible glass: positive gate OPEN, do not repeat blind sweep.
 Dry mono Rocket inherits Earth demand policy;49testsPASS, no changed WGSL.
 Not yet live accepted/deployed. Preserve water/VR/compare/precision/opt-out gates.
 
