@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Live Rocket startup receipt: ../../docs/rocket-live-startup-2026-11-16.md.
+Previewcorecompiling/DEMresident, directMain87397chars pending. GPU65.634ms
+andRAF1004.3ms are separate observations, NOTsteadyFPS or a cause certificate.
+Use downloaded diagnostics when UI event observation times out; never repeat
+the click before checking actual Downloads. No duplicate outer-shell candidate.
+
 Rootwork counts: ../../docs/seeded-root-work-2026-11-15.md. Actualfullrange
 1989terminalexhaustions vs priorbounded4000m1unknown; don't conflatemisses.
 RawMRTexact/12.239MtraceSamples. Privatecounter affectscost so NOTtimingproof;

@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Live startup: docs/rocket-live-startup-2026-11-16.md, sanitized downloadedCPU
+receipt. Rocket788x559, residentDEM, previewcorecompiling,106GPU samples65.634ms;
+RAF1004.3ms NOTsteadyFPS. directMain87397chars PENDING; otherdirect73073chars
+12.936s. Pairqueued waitingactiveimage. Next isolatependingdirectvariant before
+moreboundmicrotests. CUA download succeeded but eventtimeout reset session;
+reattachsameQA twice Debuggerunattached. Scene left running, othertabsuntouched.
+
 Actor-bound candidates REJECTED: docs/opaque-actor-bound-result-2026-11-16.md.
 Cached child28120 terminal0/38.18s;24pairs canonical4.325/fallback6.423ms.
 No activation/deploy/unchanged rerun. QA4196 already in menu; DOM reports
