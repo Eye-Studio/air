@@ -11,7 +11,10 @@ Generation-owned CPU preparation candidate now implemented; see
 docs/packed-relief-preparation-owner-2026-11-15.md. Oneactive+onelatestpending,
 copied packet/descriptor, transferredresults, latestonly ready, timeout/disposal.
 7tests include actualNodeworker retainedv4:16974tri/246359calls/0failedholdouts.
-Browserentry not executed, no scene registration/GPUupload/physics/FPS acceptance.
+Browserentry now actually executed in IABChromium157/trustedHTTPS:844ms,
+52heartbeats/maxgap17ms, real12.9MB packet intact/16974tri/246359samples.
+Transcribed UIreceipt retained; not installedChrome or GPU/FPS evidence.
+No scene registration/GPUupload/physics/FPS acceptance.
 Independent Codex lifecycle review completed/no concrete findings; workerclosed.
 23focused owner/adaptive/surface/publicmanual testsPASS; no GPU job live.
 

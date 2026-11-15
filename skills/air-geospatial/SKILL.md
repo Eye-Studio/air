@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Browserworker follow-up in preparation-owner doc: actualIABChromium157 module
+entry/trustedHTTPS, real12.9MBpacket/16974tri/246359samples,844ms/52heartbeats.
+UIreceipt transcribed, not GPUcapture. Hostgraph bundles in-memory; no ordinary
+scene/GPUupload/physics/FPS qualification. UserChrome left inmenu.
+
 OFF generation-owned CPU preparation:
 ../../docs/packed-relief-preparation-owner-2026-11-15.md. Shared workerpayload,
 oneactive+onelatestpending, snapshots/transfers, latestonly ready,10sdeadline,

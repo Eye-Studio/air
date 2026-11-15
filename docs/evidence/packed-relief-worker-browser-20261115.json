@@ -1,0 +1,23 @@
+{
+  "provenance": "Transcribed from CUA accessibility output of the local qualification page; not an exported GPU capture.",
+  "browserHost": "Codex in-app browser",
+  "accepted": true,
+  "secureContext": true,
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+  "packetSHA256": "77496b4408c059158c80ce6f82631562203888cc6d8d82dfc859688df1a1f945",
+  "packetBytes": 12886552,
+  "callerPacketStillOwned": true,
+  "triangles": 16974,
+  "sampleCalls": 246359,
+  "holdout": {
+    "stencil": "three-offset-interior",
+    "samples": 50922,
+    "maxResidualMeters": 0.044868148430225574,
+    "aboveTarget": 0
+  },
+  "generation": 1,
+  "elapsedMs": 844.0999999940395,
+  "heartbeats": 52,
+  "maxGapMs": 17,
+  "scope": "Browser module-worker and CPU transfer only; no GPU, image or FPS acceptance."
+}

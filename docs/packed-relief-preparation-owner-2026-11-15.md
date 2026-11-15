@@ -56,3 +56,27 @@ Independent Codex validator read-only review completed without concrete findings
 in the scoped lifecycle/protocol files and reran7/7owner tests.23focused owner,
 adaptive, surface and public-manual tests pass. Reviewer closed after reporting;
 no browser or GPU qualification was performed by that review.
+
+## Browser module execution follow-up
+
+The actual browser module entry now executed over trusted local HTTPS in the
+Codex in-app Chromium157 browser, not the user's installed Chrome tab. Explicit
+QA page `tests/packed-relief-worker-browser.html` starts no scene or GPU. Prepare
+its authenticated retained source with:
+
+```text
+node tools/packed-relief-worker-fixture.mjs .air-agents/packed-relief-worker-browser-20261115
+```
+
+Click its run button: the page hashes the12,886,552byte packet, starts the actual
+browser host/worker, and validates returned typed geometry/generation/flags.
+Observed result:16974triangles,246359sample calls,50922holdouts/zero failures;
+caller packet still owned. Preparation elapsed844.1ms;52main-thread timer
+callbacks occurred, maximum interval17ms in this run. These are one-run host
+observations, not a frame-time budget, performance guarantee or browser FPS.
+`docs/evidence/packed-relief-worker-browser-20261115.json` explicitly records
+its provenance as a transcription of the observed accessibility output, not a
+raw GPU capture. A source/receipt check and in-memory esbuild worker-graph test
+do not replace that runtime observation. Scene integration, full-frame cost,
+native host and GPU/physics generation publication remain open. Existing Chrome
+QA tab remained in its menu; other user tabs were not changed.
