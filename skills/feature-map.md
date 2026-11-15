@@ -1744,3 +1744,7 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Covered primary primitive: `shaders/webgpu/raster-seeded-primary.mjs`,
+`docs/raster-seeded-primary-2026-11-15.md`;6primitive+10invalidGPUcases/18tests,
+source/secondaryunchanged, objecttieprecedence fixed. OFF; no fallback/RHI/FPS.
+

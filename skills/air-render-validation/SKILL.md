@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Seeded covered-primary GPU behavior:
+../../docs/raster-seeded-primary-2026-11-15.md. Actualcanonicalobjectcode on
+synthetic spheres/box: foreground/behind/ties,10invalid seeds unresolved;18
+source/raw/control/Naga/manual tests. Child13940terminal0/739.6ms notcompiletime
+or FPS. CharacterOFF/dummyassets; no RHI/fallback/texture/sourceview admission.
+Reviewtieissue fixed and locallyGPUtested, not secondreview. No defaultchange.
+
 Dense actualview canonical normal/depth gate:
 ../../docs/view-lod-dense-gpu-2026-11-15.md. Terminal-onlyreturn marker makes
 1exhausted outside tile explicit, neverclear.113471rasterpixels allcanonicalhits,

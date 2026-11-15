@@ -3,6 +3,13 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Covered primary stage OFF: ../../docs/raster-seeded-primary-2026-11-15.md.
+SharedWGSL appends object-only clone, canonical/secondarysource unchanged.
+Selectedstage excludesplanetqueries; invalidseed returnsresolvedfalse, canonical
+fallback must be separate/disjoint. No RHIscheduling/seedtargets/hostidentity
+or nativeactivation. ActualGPU6primitive+10invalidcases/18tests/Naga. Equaldepth
+objectswin afterreviewfix; no livecharacter/FPSclaim. Next resource+maskcontract.
+
 DenseLOD architectural audit: ../../docs/view-lod-dense-gpu-2026-11-15.md.
 Currentwebgpu-frame-targets encodePrimarySurfaces runs AFTERtrace dispatch;
 addingtile doesn'tskip scalarprimarywork. Next explicitrasterfirst/preseed and

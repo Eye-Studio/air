@@ -5,6 +5,14 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Covered-pixel primary primitive OFF:
+../../docs/raster-seeded-primary-2026-11-15.md. withRasterSeededPrimary appends
+object-only clone; original traceScene/secondary functions byteunchanged. Dry/
+nonorbital only. Objectsfirst thenstrictlycloserterrain preserves exact ties;
+reviewcaughtinitialreversal, GPU6primitive+10invalidcases nowPASS/18tests/Naga.
+Invalidseed resolvedfalse, neverclear; needsseparatecanonicalfallback/masks.
+Charactercode retained but visibilityOFF inGPUfixture, no liveimage/FPSproof.
+
 Research source synchronization: ../../docs/qualified-atmosphere-source-sync-2026-11-15.md.
 This branch lacked already-shipped finite atmosphere admission50f712/de514.
 Canonical348ms is NOT a measurement of production with that admission. The
