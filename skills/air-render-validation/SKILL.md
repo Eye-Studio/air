@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Seed resourceowner actualGPU: ../../docs/raster-seed-owner-2026-11-15.md.
+Child24328terminal0/38.57s/errors0, real primaryentries (notmaskkernels),4x2
+emptyseed all4MRTcanonicalexact/syntheticseed8pixels depth10. Owner source/raw
+archive pinned; framegraphhook orderingmockonly. No realtile/livegame/FPSclaim.
+Pipeline preparation/processduration is NOT steadystateGPUtime. Next complete
+viewqualifiedterrain+scene integration and image/cost, not unchangedmicroprobe.
+
 Seeded covered-primary GPU behavior:
 ../../docs/raster-seeded-primary-2026-11-15.md. Actualcanonicalobjectcode on
 synthetic spheres/box: foreground/behind/ties,10invalid seeds unresolved;18

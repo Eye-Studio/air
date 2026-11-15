@@ -1744,6 +1744,10 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Seed resourceowner/framegraph: `rhi/raster-seed-primary-pass.mjs`,
+`rhi/webgpu-frame-targets.js`, `docs/raster-seed-owner-2026-11-15.md`.
+ActualGPU4x2 realentries + mockframegraph ordering; opt-in, not livegame/FPS.
+
 Seed frame/disjoint dispatch: `engine/render/raster-seed-frame.mjs`,
 `shaders/webgpu/raster-seed-dispatch.mjs`,
 `docs/raster-seed-dispatch-2026-11-15.md`. Ten actualGPU maskcases,12tests;

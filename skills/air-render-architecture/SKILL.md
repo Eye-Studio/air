@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Seed resource owner/framegraph opt-in: ../../docs/raster-seed-owner-2026-11-15.md.
+Per-view fixedtargets/224Bmetadata, explicitsubmit/discard/fencedretirement.
+drawView encodeSeededPrimary replacestrace only on synctrue; falsecanonical.
+No lateprimary/optics/trackedsolar mix. ActualGPUowner4x2 emptyfallback4MRTexact,
+syntheticseed8pixels depth10; framegraphmockonly, no ordinaryterrain/FPSclaim.
+
 Seed admission/split modules OFF: ../../docs/raster-seed-dispatch-2026-11-15.md.
 Owned frame descriptor and shared224B reader, two disjoint selectedmodules.
 ActualGPU10maskcases/exactlyonce/canaries,12tests/Naga. Review coverage/sign

@@ -7,6 +7,12 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Seed resourceowner/framegraph opt-in: docs/raster-seed-owner-2026-11-15.md.
+Child24328terminal0/38.57s/errors0, actualowner realprimaryentries4x2; emptyseed
+all4Gbufferscanonicalexact, syntheticseed8pixels normal/depth10. Framegraph
+orderingmocktested, no livegame/terrainproducer/FPS/native/deploy acceptance.
+Next realviewqualifiedterrain+immutable scenedepth, wholeframeimage/cost.
+
 Seed frame/dispatch contract OFF: docs/raster-seed-dispatch-2026-11-15.md.
 Child19620terminal0/750.3ms/errors0, tenGPUmaskcases exactlyonce+canaries.
 Review coverage-index/ray-sign key omission fixed andGPUretested.

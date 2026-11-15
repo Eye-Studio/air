@@ -405,6 +405,10 @@
       },
       getOpticalOutputTargets() { return { scene: sceneTexture, focus: focusTexture }; },
       dispatchProRender(encoder, proPipelines, sceneBindGroup, proBufferBindGroups, proPassOptions = {}) {
+        if (proPassOptions.encodeSeededPrimary !== undefined && typeof proPassOptions.encodeSeededPrimary !== 'function')
+          throw TypeError('Seeded primary encoder must be a function');
+        if (proPassOptions.encodeSeededPrimary && proPassOptions.encodePrimarySurfaces)
+          throw Error('Seeded primary cannot mix with late primary surface producers');
         if (proPassOptions.outputBindGroup && !proPassOptions.outputOnly) throw Error('Resolved DOF binding requires output-only dispatch');
         if(proPassOptions.deferOutput!==undefined&&typeof proPassOptions.deferOutput!=='boolean')throw TypeError('Pro deferOutput must be boolean');
         if(proPassOptions.deferOutput&&proPassOptions.outputOnly)throw Error('Cannot defer output-only dispatch');
@@ -561,26 +565,42 @@
             throw Error('Indirect resources unavailable and canonical fallback not ready; discard frame');
           if(proPipelines.hasSunLens?.(passId)&&!proPassOptions.sunLensBindGroup)
             throw Error('Sun lens transmission binding required');
-          const pass = encoder.beginComputePass({ label: `pro-${passId}` });
-          pass.setPipeline(proPipelines.pipelines[passId]);
-          pass.setBindGroup(0, sceneBindGroup);
-          const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
-          pass.setBindGroup(1, proPassOptions.outputBindGroup || (atmospherePass && plan.atmosphereInput === 'litColor'
-            ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'
-              ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]));
-          if(proPipelines.hasSunLens?.(passId)){
-            pass.setBindGroup(2,proPassOptions.sunLensBindGroup);
+          let seededPrimary = false;
+          if (passId === 'trace' && proPassOptions.encodeSeededPrimary) {
+            const result = proPassOptions.encodeSeededPrimary({
+              encoder, sceneBindGroup, primaryBindGroup: proBufferBindGroups.trace,
+              targetWidth, targetHeight, targetGeneration: generation, viewSlot: currentViewSlot,
+              viewport: { x: viewOffsetX, y: 0, width: viewWidth, height: viewHeight },
+            });
+            if (result && typeof result.then === 'function') {
+              Promise.resolve(result).catch(() => {});
+              throw Error('Seeded primary encoding must finish synchronously');
+            }
+            if (typeof result !== 'boolean') throw TypeError('Seeded primary must report whether it encoded');
+            seededPrimary = result;
           }
-          if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
-            const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
-              viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);
-            pass.dispatchWorkgroups(grid.groupsX, grid.groupsY, grid.groupsZ);
-          } else {
-            pass.dispatchWorkgroups(wgX, wgY);
+          if (!seededPrimary) {
+            const pass = encoder.beginComputePass({ label: `pro-${passId}` });
+            pass.setPipeline(proPipelines.pipelines[passId]);
+            pass.setBindGroup(0, sceneBindGroup);
+            const atmospherePass = passId === 'atmosphere' || passId === 'atmosphereClouds';
+            pass.setBindGroup(1, proPassOptions.outputBindGroup || (atmospherePass && plan.atmosphereInput === 'litColor'
+              ? proBufferBindGroups.atmosphereDirect : atmospherePass && plan.atmosphereInput === 'fxScratch'
+                ? proBufferBindGroups.atmosphereGlass : proBufferBindGroups[atmospherePass ? 'atmosphere' : passId]));
+            if(proPipelines.hasSunLens?.(passId)){
+              pass.setBindGroup(2,proPassOptions.sunLensBindGroup);
+            }
+            if (passId === 'atmosphere' && proPipelines.cooperativeAtmosphere) {
+              const grid = window.EngineShaderChunks.webgpuRay.getAtmosphereCooperativeDispatch(
+                viewWidth, viewHeight, device.limits.maxComputeWorkgroupsPerDimension);
+              pass.dispatchWorkgroups(grid.groupsX, grid.groupsY, grid.groupsZ);
+            } else {
+              pass.dispatchWorkgroups(wgX, wgY);
+            }
+            pass.end();
           }
-          pass.end();
           if(passId==='trace'&&proPassOptions.atmosphereSolarHistory?.owner?.tracksSceneContent)
-            canonicalPrimary=proPassOptions.encodePrimarySurfaces||proPassOptions.afterPrimaryTrace?null:Object.freeze({
+            canonicalPrimary=seededPrimary||proPassOptions.encodePrimarySurfaces||proPassOptions.afterPrimaryTrace?null:Object.freeze({
             encoder,pipeline:proPipelines.pipelines.trace,generation,viewSlot:currentViewSlot,
           });
           // Primary material producers must finish before demand observation and lighting.

@@ -1493,7 +1493,12 @@ async function createWebGPURHI(canvas, {
         staticSunPass?.beginFrame();staticSunSnapshot=null;
         if(localEmitterDemand)return frame;
       },
-      drawView(view, { primarySurfaces = [],atmosphereShadowMap=null,atmosphereSolarHistory=null } = {}) {
+      drawView(view, { primarySurfaces = [],atmosphereShadowMap=null,atmosphereSolarHistory=null,encodeSeededPrimary=null } = {}) {
+        if (encodeSeededPrimary !== null && typeof encodeSeededPrimary !== 'function')
+          throw TypeError('Seeded primary encoder must be a function or null');
+        if (encodeSeededPrimary && (primarySurfaces.length || primarySurfaceEncoder || frame.opticalFrameRequested
+          || atmosphereSolarHistory?.owner?.tracksSceneContent))
+          throw Error('Seeded primary requires an exclusive ordinary view without tracked solar history');
         if(atmosphereSolarHistory!==null&&(frame.opticalFrameRequested||atmosphereShadowMap!==null))
           throw Error('Solar history requires exclusive ordinary atmosphere');
         if(atmosphereShadowMap!==null&&frame.opticalFrameRequested)throw Error('Mapped atmosphere requires ordinary view');
@@ -1640,6 +1645,9 @@ async function createWebGPURHI(canvas, {
             skipGlossy: !glossyRequested || !proPipelines.hasGlossyPass(),
             skipIndirect: !indirectRequested || !proPipelines.hasIndirectPass(),
             skipSpecular: !specularRequested,
+            encodeSeededPrimary: encodeSeededPrimary ? inputs => encodeSeededPrimary({
+              ...inputs, uniforms: uniformData.slice(), view, frame,
+            }) : undefined,
             encodePrimarySurfaces: primarySurfaceEncoder || primarySurfaces.length ? inputs => {
               const borrowed = {
               ...inputs,
