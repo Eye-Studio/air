@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Seed frame/dispatch contract OFF: docs/raster-seed-dispatch-2026-11-15.md.
+Child19620terminal0/750.3ms/errors0, tenGPUmaskcases exactlyonce+canaries.
+Review coverage-index/ray-sign key omission fixed andGPUretested.
+12source/raw/control/Nagatests. Source/targetepochsCPUonly, notgeometryauthority.
+No ordinaryRHI scheduling or actualfullscene/FPS acceptance. Next real seed
+production+owner lifecycle+fullframe integration, not another unchangedmaskrun.
+
 Covered-pixel primary WGSL primitive OFF: docs/raster-seeded-primary-2026-11-15.md.
 Original/secondarysource untouched; selectedstage hasobjects/character but NO
 planetquery/fallbackdependency. Invalidseed=>resolvedfalse, needsseparatefallback.

@@ -31,7 +31,7 @@ export async function buildSeededPrimaryFixture(){
   const declarations=[...source.matchAll(/@group\(0\)\s*@binding\((\d+)\)\s*var(?:<([^>]+)>)?\s+(\w+)\s*:\s*([^;]+);/g)]
     .filter(m=>selector.maskStageComments(source.replace(m[0],'')).split(/\W+/).includes(m[3]))
     .map(m=>({binding:Number(m[1]),address:m[2]??null,name:m[3],type:m[4]}));
-  return {source,uniforms,spheres,boxes,declarations,count:16,expected:[[4,0,0,1],[10,1,-1,1],[5,0,-1,1],[10,1,-1,1],...Array.from({length:10},()=>[-1,0,-1,0]),[4,0,0,1],[5,0,-1,1]]};
+  return {source,canonicalSource:canonical,uniforms,spheres,boxes,declarations,count:16,expected:[[4,0,0,1],[10,1,-1,1],[5,0,-1,1],[10,1,-1,1],...Array.from({length:10},()=>[-1,0,-1,0]),[4,0,0,1],[5,0,-1,1]]};
 }
 export function checkSeededPrimary(f,bytes){
   assert.equal(bytes.length,(f.count+3)*16);

@@ -17,8 +17,14 @@ export function withRasterSeededPrimary(source,functionRange){
   // Canonical objects win equal-distance ties: apply the terrain only afterward.
   const clone=original.slice(0,at)+'  if (hit.t < 0.0 || seed.t < hit.t) { hit = seed; }\n  return SceneTraceResult(hit, seed.t);\n}';
   const seeded=clone.replace(header,'fn traceOpaqueSceneSeededResult(ro: vec3f, rd: vec3f, skipRing: f32, seed: Hit) -> SceneTraceResult {');
-  return source+'\n'+seeded+`
-struct RasterCoveredPrimaryResult { hit:Hit, resolved:bool, };
+  return source+'\n'+seeded+'\nstruct RasterCoveredPrimaryResult { hit:Hit, resolved:bool, };'+RASTER_SEED_VALIDATION_WGSL+`fn traceCoveredPrimaryWithTerrainSeed(ro:vec3f,rd:vec3f,seed:Hit,seedAdmitted:bool)->RasterCoveredPrimaryResult{
+ if(!seedAdmitted||!rasterSeedValid(seed)){return RasterCoveredPrimaryResult(makeHit(),false);}
+ return RasterCoveredPrimaryResult(traceOpaqueSceneSeededResult(ro,rd,0.0,seed).hit,true);
+}
+`;
+}
+
+export const RASTER_SEED_VALIDATION_WGSL=`
 fn rasterSeedFinite(value:f32)->bool{return (bitcast<u32>(value)&0x7f800000u)!=0x7f800000u;}
 fn rasterSeedFinite3(value:vec3f)->bool{return all((bitcast<vec3u>(value)&vec3u(0x7f800000u))!=vec3u(0x7f800000u));}
 fn rasterSeedValid(seed:Hit)->bool{
@@ -31,9 +37,4 @@ fn rasterSeedValid(seed:Hit)->bool{
   &&rasterSeedFinite(seed.uv.x)&&rasterSeedFinite(seed.uv.y)
   &&seed.isGravityBody==1.0&&seed.isCharacter==0.0&&seed.isRing==0.0&&seed.isWater==0.0&&seed.sphereId == -1.0;
 }
-fn traceCoveredPrimaryWithTerrainSeed(ro:vec3f,rd:vec3f,seed:Hit,seedAdmitted:bool)->RasterCoveredPrimaryResult{
- if(!seedAdmitted||!rasterSeedValid(seed)){return RasterCoveredPrimaryResult(makeHit(),false);}
- return RasterCoveredPrimaryResult(traceOpaqueSceneSeededResult(ro,rd,0.0,seed).hit,true);
-}
 `;
-}

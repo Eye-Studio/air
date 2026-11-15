@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Seed admission/split modules OFF: ../../docs/raster-seed-dispatch-2026-11-15.md.
+Owned frame descriptor and shared224B reader, two disjoint selectedmodules.
+ActualGPU10maskcases/exactlyonce/canaries,12tests/Naga. Review coverage/sign
+key omission fixed+GPUretested. EpochsCPUonly; descriptor
+is not geometryauthority. No ordinaryRHI seedproduction/scheduling/FPS claim.
+
 Covered primary stage OFF: ../../docs/raster-seeded-primary-2026-11-15.md.
 SharedWGSL appends object-only clone, canonical/secondarysource unchanged.
 Selectedstage excludesplanetqueries; invalidseed returnsresolvedfalse, canonical
