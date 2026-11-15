@@ -3,6 +3,13 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+DenseLOD architectural audit: ../../docs/view-lod-dense-gpu-2026-11-15.md.
+Currentwebgpu-frame-targets encodePrimarySurfaces runs AFTERtrace dispatch;
+addingtile doesn'tskip scalarprimarywork. Next explicitrasterfirst/preseed and
+canonicalfallback/objectocclusion/sourceviewidentity, not silentcallbackmove.
+Dense113471tilepixels allcanonicalhits,17219otherhits+1unknown needfallback.
+Atmosphere/secondarycost separate; no fullsceneimage/FPS acceptance.
+
 Opt-in terrain GPU publication: ../../docs/terrain-surface-publication-2026-11-15.md.
 rhi/terrain-surface-publication.mjs serial latestgeneration preparation/frameboundary
 swap/fenced retirement+explicitfailure retry. Emptyframecancel reviewfix tested.

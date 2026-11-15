@@ -1739,3 +1739,8 @@ Actualview LOD raster: `tools/view-lod-raster-gpu.mjs`,
 `docs/view-lod-raster-gpu-2026-11-15.md`;.244mm placement/187samples PASS,
 21tests/raw/Naga, NOTcanonicalimage/FPS;2.550m grazingroot issue staysopen.
 
+Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
+`docs/view-lod-dense-gpu-2026-11-15.md`;163840rays/25tests, normals PASS,
+depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
+next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
+

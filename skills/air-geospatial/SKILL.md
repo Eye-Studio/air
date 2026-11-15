@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Densecanonical normal/depth: ../../docs/view-lod-dense-gpu-2026-11-15.md.
+163840rays/113471tilepixels allcanonicalhits,17219otherhits+1exhausted outside
+needfallback. Normals p95.420/max1.477deg PASS, depth4.229m NOTaccepted;
+worstpixel raster/brute.262mm.25raw/Naga tests; no fullimage/FPS/physicsclaim.
+RHI rastercallback isAFTERtrace; needrasterfirstpreseed to removeprimarywork,
+with source/viewenforcement. Atmospherecost remains separate.
+
 Actualview raster/triangle placement PASS:
 ../../docs/view-lod-raster-gpu-2026-11-15.md.130hits57misses/187samples,
 .244mm<2mm;1mcontroldepth/edgechangevalid.21raw/Naga tests. Finite tile

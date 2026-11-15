@@ -7,6 +7,15 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Densecanonical GPU normal/depth gate: docs/view-lod-dense-gpu-2026-11-15.md.
+Child19352terminal0/17.425s/noerrors.163840rays,113471rasterpixels allcanonical
+hits;17219otherhits needfallback,1exhausted at324,64OUTSIDEtile. Normals p95.420/
+max1.477deg pass; depthmax4.229m remainsnotaccepted. Worstpixel raster/brute.262mm.
+Prior187positive depthsbitexact;25raw/Naga/controltestsPASS. RHI rasterhook is
+AFTERtrace: simplyaddingtile won'tsave primarywork. Next explicit rasterfirst/
+preseed+fallback/viewsourceidentity/fullsceneimage+cost; atmospherecost separate.
+
+## Sampled Raster Gate
 Actualview raster placement PASS: docs/view-lod-raster-gpu-2026-11-15.md.
 Child19320terminal0/1.760s/noerrors,512x320/130hits57misses match187samples,
 max.244mm<2mm.1mcontrol retained130hits/adds2edgepixels/minchange1.962m.

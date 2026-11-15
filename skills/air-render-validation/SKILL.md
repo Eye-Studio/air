@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Dense actualview canonical normal/depth gate:
+../../docs/view-lod-dense-gpu-2026-11-15.md. Terminal-onlyreturn marker makes
+1exhausted outside tile explicit, neverclear.113471rasterpixels allcanonicalhits,
+normals p95.420/max1.477deg, depthmax4.229m staysOPEN. Prior187depthsbitexact.
+25tests/rawNaga/fullvisualtexels. Falsecolour NOT final lit/projectedfeature/FPS
+proof; callbackaftertrace doesnot saveprimarycost. No unchanged repeat.
+
 Actualview LOD raster gate PASS: ../../docs/view-lod-raster-gpu-2026-11-15.md.
 187coverage samples/130hits depth.244mmvs2mm. Shiftcontrol legitimately adds
 2edgepixels; unshifted gate unchanged.21tests/raw/fullnormaltexels/Naga.
