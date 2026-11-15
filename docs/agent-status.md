@@ -2,6 +2,12 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+NEXT full-RHI memo trial prepared: docs/point-statistics-memo-rhi-protocol-2026-11-15.md.
+Separate sevenflag admission, atmosphereMain only, no old budget. Independent
+Codex validator found/fixed legacy reader mismatch; --point-stats-memo now checks
+same raw/source/HDR/display gates, original drift/timing, material gain+fences.
+37focused+docs tests PASS. No full-RHI memo GPU run yet at this handoff point.
+
 LATEST GLOBAL ROOT memo gate: owned5764 terminal0/12.444s/noerrors.432rays per
 invocation on realv4; canonical/cached roots BYTEEXACT, reset/independence PASS.
 288positive/576miss sentinel outputs across2invocations,88hits/8fills each.

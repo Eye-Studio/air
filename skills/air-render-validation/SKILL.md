@@ -5,6 +5,16 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+New memo complete-frame QA protocol (NOT executed yet):
+../../docs/point-statistics-memo-rhi-protocol-2026-11-15.md. Strict seven-flag
+admission excludes old atmosphere budget/parent candidates. Same-RHI observer
+swaps atmosphereMain only, inclusive ABBAAB plus stored HDR/display and first
+frame controls.23policy/observer tests PASS; no whole-frame result from this.
+Independent validator review found legacy reader required parent-elision/budget.
+Reader now has strict --point-stats-memo mode, same raw image/HDR/source checks,
+all inherited timing/drift gates plus5%material-state gain/fence regression.
+Inherited10%Sun0/horizon gate retained.37focused+docs tests PASS; GPU not run yet.
+
 Before scheduling any candidate GPU run, locate its later *result* and rejection
 report, not only its protocol/HDR milestone. In particular RGB aerial cost is
 already REJECTED (aerial-rgb-cost-result-2026-11-13.md); quarter coverage likewise
