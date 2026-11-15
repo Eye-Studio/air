@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Local conforming preparation OFF: ../../docs/packed-relief-adaptive-2026-11-15.md.
+packed-relief-tile-adaptive.mjs uses red/green sharededge propagation,13probes,
+20%samplingreserve+independent3probe validation and strictsamecaps. Realv4:
+16974tri/246359calls,50922holdouts max.04487m/0above5cm. NOT continuous/GPU/
+root/physics or FPS certification. Common sampler extracted fromuniformcode.
+Next GPUquery/raster/coverage +async prepared-generation owner, notactivation.
+
 Bounded dyadic tileLOD OFF: ../../docs/packed-relief-tile-lod-2026-11-15.md.
 Centroid+3edge probes, strict totalcall/segment limits, nulltile on failure.
 Realv4 8..128segments/219252calls leaves .1366m vs .05m target: FAILED, not

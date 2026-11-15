@@ -2,6 +2,13 @@
 
 ## Latest Override (2026-11-15)
 
+Local adaptive CPUstage OFF: docs/packed-relief-adaptive-2026-11-15.md.
+Shared sampler extracted; red/green split propagation,13probe+reserve+holdout.
+Realv4 final16974tri8625vertices246359calls under SAME32768/250000caps.
+50922holdouts max.044868m/0above5cm.40testsPASS; Sagan source review clean.
+First4probe+unreserved13probe candidates FAILEDholdout, retaineddoc witnesses.
+NoGPU/runtime/FPS proof. Next GPUquery/raster/coverage+asyncgenerationowner.
+
 OFF bounded tileLOD: docs/packed-relief-tile-lod-2026-11-15.md. Centroid+edge
 stencil catches centroidalias control. Whole-tile8..128segments ends .1366m
 vs .05m target,219252calls/nulltile; NO capraise or targetwaiver.35testsPASS.

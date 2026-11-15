@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Local terrain refinement: docs/packed-relief-adaptive-2026-11-15.md.
+packed-relief-tile-adaptive.mjs +shared packed-relief-tile-sampler.mjs. Realv4
+16974tri/246359calls passes finite5cm+50922holdouts; flagsnonruntime. NoFPSclaim.
+
 Bounded tileLOD: docs/packed-relief-tile-lod-2026-11-15.md.
 engine/world/packed-relief-tile-lod.mjs; edge-alias/work-failure/realv4 tests.
 5cmreal target FAILED at128segments; nulltile, no runtime/GPU/FPS activation.
