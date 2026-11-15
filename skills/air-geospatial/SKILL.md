@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+OFF generation-owned CPU preparation:
+../../docs/packed-relief-preparation-owner-2026-11-15.md. Shared workerpayload,
+oneactive+onelatestpending, snapshots/transfers, latestonly ready,10sdeadline,
+invalidation/disposal/no failedjobretry.7tests include actualNodeworker realv4.
+Browserentry/scene/GPUupload/physicspublication/FPS remain OPEN; canonicalfallback.
+
 Adaptive paired ray-plane sampleddepth now PASS:
 ../../docs/adaptive-relief-ray-plane-2026-11-15.md. Existing method forwarded
 through shared owner with defaultfalse flags;4225pixels/.115mm,2mmgateunchanged.

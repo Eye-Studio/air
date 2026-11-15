@@ -7,6 +7,15 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Generation-owned CPU preparation candidate now implemented; see
+docs/packed-relief-preparation-owner-2026-11-15.md. Oneactive+onelatestpending,
+copied packet/descriptor, transferredresults, latestonly ready, timeout/disposal.
+7tests include actualNodeworker retainedv4:16974tri/246359calls/0failedholdouts.
+Browserentry not executed, no scene registration/GPUupload/physics/FPS acceptance.
+Independent Codex lifecycle review completed/no concrete findings; workerclosed.
+23focused owner/adaptive/surface/publicmanual testsPASS; no GPU job live.
+
+## Paired Depth Gate
 docs/adaptive-relief-ray-plane-2026-11-15.md: paired owner explicit opt-in uses
 existing shared ray-plane method. Child19560 terminal0/2511ms;4225pixels,
 depthmax.115mm below unchanged2mm gate,1mcontrol detected,27focused testsPASS.

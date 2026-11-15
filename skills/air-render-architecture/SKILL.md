@@ -3,6 +3,11 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Terrain CPU generation owner OFF: ../../docs/packed-relief-preparation-owner-2026-11-15.md.
+Oneactive+onelatestpending job, copied source/frame, workertransfers, latestonly
+CPUready, invalidation/deadline/disposal. Does not atomically publish GPU/physics;
+browserentry notexecuted, no scene registration or FPSclaim.7tests/realNodeworker.
+
 Paired static surface explicit planetMaterial/rayPlaneDepth forwarding:
 ../../docs/adaptive-relief-ray-plane-2026-11-15.md. Defaultsfalse; invalid
 combination rejects before allocation, existing disposal preserved. Actual

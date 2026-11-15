@@ -1708,3 +1708,8 @@ Adaptive ray-plane qualification: `docs/adaptive-relief-ray-plane-2026-11-15.md`
 paired owner opt-in forwards existing shader method, defaultfalse.4225pixels
 max.115mm passes2mm;27focusedtests. No runtime/fullworld/FPS admission.
 
+Terrain worker preparation: `engine/world/packed-relief-preparation-owner.mjs`,
+`env/browser/packed-relief-preparation.mjs`; explicit OFF host, oneactive/latest
+pending, stale generation suppression. See `docs/packed-relief-preparation-owner-2026-11-15.md`.
+ActualNodeworker7tests, not browser/GPU/physics/FPS acceptance.
+
