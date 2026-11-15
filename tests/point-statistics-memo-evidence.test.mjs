@@ -44,3 +44,20 @@ test('actual v4 descriptor-switch receipt exposes an omitted-descriptor collisio
   const alias=Buffer.from(pair['probe/aliased.bin']);
   assert.notDeepEqual(alias,Buffer.from(pair['probe/canonical.bin']));
 });
+
+test('actual full global-relief root gate preserves positive roots and miss sentinels',async()=>{
+  const archive=await readFile(new URL('../docs/evidence/point-statistics-memo-roots-gpu-20261115.zip',import.meta.url));
+  assert.equal(createHash('sha256').update(archive).digest('hex'),'1003dcd8313d4506aae51fdd0a71660e48476b459ab3ed76537f91675df903c1');
+  const rootFiles=unzipSync(archive);
+  const result=await verifyPointMemoEvidence(async name=>{assert.ok(rootFiles[name],name);return rootFiles[name];});
+  assert.deepEqual([result.count,result.positiveRoots,result.missedRoots,result.hits,result.misses],[432,288,576,88,8]);
+  const h=await loadRayTransport('direct'),selector=h.window.EngineWgslModuleSelector;
+  const source=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),'atmosphere',{
+    maxSpheres:32,worldGeometry:true,orbitalGeometry:false,globalRelief:true,
+    primaryWater:false,cloudTransport:false,reliefSourceCapability:'point-pair-v3-v4'});
+  const plain=createPointStatisticsMemoProbe(source,selector,{queryMode:'roots'});
+  const diagnostic=createPointStatisticsMemoProbe(source,selector,{queryMode:'roots',instrument:true});
+  for(const [name,code]of Object.entries({canonical:plain.canonical,cached:plain.cached,instrumented:diagnostic.cached,
+    poisoned:plain.cached.replace('let local = vec3f(root, 0.0, 0.0);','let local = vec3f(0.0);')}))
+    assert.equal(Buffer.from(rootFiles['probe/'+name+'.wgsl']).toString('utf8'),code);
+});

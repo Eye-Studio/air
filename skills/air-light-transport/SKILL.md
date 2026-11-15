@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Actual memo GLOBAL-RELIEF scalar-root gate PASS:432controlled real-v4 rays per
+invocation, unchanged marcher; roots/reset exact.288positive/576miss outputs
+across2invocations,88hits/8fills each.18focused+docs tests. Read point-statistics-
+memo doc TOP. No exhaustion certification, explicit-patch/body composition,
+full-frame, natural incidence, startup or cost acceptance; candidate OFF.
+
 Actual v4 descriptor-switch memo gate PASS:144controlled queries/2real513-fields,
 72hits/72fills each; exact cached results/reset; descriptor-omission control
 changes96words (poisoned dx288). See point-statistics-memo doc top/archive.

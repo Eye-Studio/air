@@ -2,6 +2,14 @@
 
 ## Current Override (2026-11-14, fixed-clock QA)
 
+LATEST GLOBAL ROOT memo gate: owned5764 terminal0/12.444s/noerrors.432rays per
+invocation on realv4; canonical/cached roots BYTEEXACT, reset/independence PASS.
+288positive/576miss sentinel outputs across2invocations,88hits/8fills each.
+Root-output-zero control changes864words.18focused+docs tests PASS, archive at
+docs/evidence/point-statistics-memo-roots-gpu-20261115.zip. No full-body/frame/cost
+qualification. Keep QA menu idle for remaining approved memo-test batch; no
+live GPU owner after terminal5764. Source4196session3203, old4173 untouched.
+
 LATEST v4 memo gate: actual two513 fields/144queries, owned17588 terminal0/1.43s,
 zero errors; exact/reset PASS,72hits/72fills, poisoned288words and descriptor-
 omission96word witness.16tests incldocs PASS. Full-ray/frame/cost still OPEN.

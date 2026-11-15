@@ -5,8 +5,9 @@ import { memoizePointStatistics } from '../research/point-statistics-memo.mjs';
  * Output: two vec4f per query (actual local result, cumulative cache counters).
  * Dispatch two invocations and repeat the dispatch to test private-state reset.
  * Counter-instrumented shaders are excluded from performance measurements. */
-export function createPointStatisticsMemoProbe(source, selector, { instrument = false } = {}) {
+export function createPointStatisticsMemoProbe(source, selector, { instrument = false, queryMode = 'local' } = {}) {
   if (typeof instrument !== 'boolean') throw TypeError('Explicit instrumentation boolean required');
+  if (!['local','roots'].includes(queryMode)) throw TypeError('Explicit local or roots query mode required');
   const entryPoint = 'pointStatsProbeMain';
   if (/\bpointStatsProbe\w*\b/.test(selector.maskStageComments(source))) throw Error('Probe namespace collision');
   let cached = memoizePointStatistics(source, selector);
@@ -29,7 +30,7 @@ fn ${entryPoint}(@builtin(global_invocation_id) gid: vec3u) {
   for (var i = 0u; i < count; i += 1u) {
     let p = pointStatsProbeInputs[i * 2u];
     let ray = pointStatsProbeInputs[i * 2u + 1u];
-    let local = globalReliefPointLocalTrace(u32(p.w), p.xyz, ray.xyz, ray.w);
+    ${queryMode==='roots'?'let root = intersectGlobalReliefDistance(p.xyz, ray.xyz, 0.01, ray.w);\n    let local = vec3f(root, 0.0, 0.0);':'let local = globalReliefPointLocalTrace(u32(p.w), p.xyz, ray.xyz, ray.w);'}
     pointStatsProbeResults[offset + i * 2u] = vec4f(local, 1.0);
     pointStatsProbeResults[offset + i * 2u + 1u] = ${metrics};
   }

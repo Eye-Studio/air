@@ -19,3 +19,18 @@ export function buildMemoPairRecords(field) {
   }
   return new Float32Array(rows);
 }
+
+export function buildMemoRootRecords(field) {
+  const pairs=buildMemoPairRecords(field),rows=[];
+  for(let at=0;at<pairs.length;at+=8) {
+    const up=Array.from(pairs.subarray(at+4,at+7));
+    const norm=Math.hypot(...up);for(let i=0;i<3;i++)up[i]/=norm;
+    const p=Array.from(pairs.subarray(at,at+3)),d=pairs[at+3];
+    const frame=field.subarray(d+4,d+36),east=Array.from(frame.subarray(4,7));
+    const tangent=east.map((x,i)=>x+up[i]*0.02),len=Math.hypot(...tangent);
+    for(const direction of [up,up.map(x=>-x),tangent.map(x=>x/len)]) {
+      rows.push(...p.map((x,i)=>x+up[i]*2000),d,...direction,50000);
+    }
+  }
+  return new Float32Array(rows);
+}

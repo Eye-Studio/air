@@ -1,5 +1,25 @@
 # Invocation-Local Point Statistics Memo
 
+## Actual Global-Relief Root Gate
+
+Owned child5764/D3D12 completed0/12.444s, zero errors.432controlled rays per
+invocation over the same real v4 packet: origins2km above sampled windows,
+up/down/nearly tangent directions, canonical minT.01/maxT50000. The complete
+unchanged intersectGlobalReliefDistance executes. Canonical/cached scalar roots
+BYTEEXACT, as do independent invocations and repeated dispatch. Across two
+invocations:288positive roots/576canonical miss sentinels;88memo hits/8fills per
+invocation. Miss sentinel equality is NOT proof against iteration exhaustion.
+The negative control replaces the returned root with zero and changes864words;
+it is an output-control test, not a claim that changed slope must move a root.
+
+Archive `evidence/point-statistics-memo-roots-gpu-20261115.zip`:11132405B,
+SHA2561003dcd8313d4506aae51fdd0a71660e48476b459ab3ed76537f91675df903c1.
+Replay rebuilds the ordered rays, checks raw inputs/outputs and regenerates all
+four exact executed shaders.18focused+docs tests PASS. This closes this finite
+global-relief root matrix only: composed explicit local patches/body roots,
+full HDR/display frames, natural ray incidence, startup and whole-frame cost
+remain OPEN. Candidate remains OFF; no acceleration or deployment claim.
+
 ## Actual v4 Descriptor-Switch Gate
 
 Owned D3D12 child17588 completed0/1430.1ms, zero GPU errors. Captured real Rocket

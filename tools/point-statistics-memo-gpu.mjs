@@ -7,7 +7,7 @@ import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { createPointStatisticsMemoProbe } from './helpers/point-statistics-memo-probe.mjs';
 import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { runOwnedProcess } from './helpers/owned-process-deadline.mjs';
-import { buildMemoPairRecords } from './helpers/point-statistics-memo-pair-fixture.mjs';
+import { buildMemoPairRecords, buildMemoRootRecords } from './helpers/point-statistics-memo-pair-fixture.mjs';
 
 export function buildMemoRecords(input, descriptor) {
   if (!(input instanceof Float32Array) || !input.length || input.length % 8
@@ -25,14 +25,15 @@ export function buildMemoRecords(input, descriptor) {
   return records;
 }
 
-export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, poisoned, aliased }, count) {
+export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, poisoned, aliased }, count, {queryMode='local'}={}) {
+  assert.ok(['local','roots'].includes(queryMode));
   assert.ok(Number.isSafeInteger(count) && count>0 && count<=4096);
   const size=count*32*2;
   for(const value of [canonical,cached,instrumented,repeated,poisoned]) assert.ok(Buffer.isBuffer(value)&&value.length===size);
   assert.deepEqual(cached,canonical,'Uninstrumented memo must preserve every output byte');
   assert.deepEqual(instrumented,repeated,'Private state must reset on repeated dispatch');
   assert.deepEqual(instrumented.subarray(0,size/2),instrumented.subarray(size/2),'Invocations must own independent private state');
-  let changed=0;
+  let changed=0,positiveRoots=0,missedRoots=0;
   for(let record=0;record<count*2;record++) {
     const at=record*32;
     assert.equal(canonical.readFloatLE(at+12),1,'Every query result must overwrite poison');
@@ -40,7 +41,7 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
     const row=record%count;
     const hits=instrumented.readFloatLE(at+16),misses=instrumented.readFloatLE(at+20);
     assert.ok(Number.isSafeInteger(hits)&&hits>=0&&Number.isSafeInteger(misses)&&misses>=0);
-    assert.ok(hits+misses<=row+1,'At most one memo lookup per local query');
+    if(queryMode==='local')assert.ok(hits+misses<=row+1,'At most one memo lookup per local query');
     if(row>0) {
       assert.ok(hits>=instrumented.readFloatLE(at-16));
       assert.ok(misses>=instrumented.readFloatLE(at-12));
@@ -49,6 +50,10 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
       assert.ok(Number.isFinite(canonical.readFloatLE(at+lane*4)));
       assert.ok(Number.isFinite(poisoned.readFloatLE(at+lane*4)));
       if(canonical.readUInt32LE(at+lane*4)!==poisoned.readUInt32LE(at+lane*4)) changed++;
+    }
+    if(queryMode==='roots') {
+      const root=canonical.readFloatLE(at);
+      if(root>0)positiveRoots++;else if(root===-1)missedRoots++;else assert.fail('Invalid canonical root sentinel');
     }
   }
   const final=(count-1)*32;
@@ -65,10 +70,11 @@ export function verifyMemoOutputs({ canonical, cached, instrumented, repeated, p
     }
     assert.ok(aliasChanged>0,'Descriptor-omission control must expose a real cache collision');
   }
-  return {hits,misses,changed,...(aliased?{aliasChanged}:{})};
+  if(queryMode==='roots')assert.ok(positiveRoots>0&&missedRoots>0,'Positive roots and canonical miss sentinels required');
+  return {hits,misses,changed,...(aliased?{aliasChanged}:{}),...(queryMode==='roots'?{positiveRoots,missedRoots}:{})};
 }
 
-async function run(dawn,input,destination,{prepareOnly=false}={}) {
+async function run(dawn,input,destination,{prepareOnly=false,queryMode='local'}={}) {
   const out=resolve(destination);await mkdir(out);const pins={};
   const save=async(name,value)=>{
     const bytes=typeof value==='string'?Buffer.from(value):ArrayBuffer.isView(value)
@@ -82,7 +88,8 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
   assert.ok(field[0]===3||field[0]===4);const descriptor=field[15];
   assert.ok(descriptor+40<field.length);
   const pair=field[0]===4;
-  const records=pair?buildMemoPairRecords(field):buildMemoRecords(await floats('records.bin'),descriptor),count=records.length/8;
+  assert.ok(queryMode!=='roots'||pair,'Root gate requires the real v4 fixture');
+  const records=queryMode==='roots'?buildMemoRootRecords(field):pair?buildMemoPairRecords(field):buildMemoRecords(await floats('records.bin'),descriptor),count=records.length/8;
   await save('frame.bin',frame);await save('logical.bin',field);await save('records.bin',records);
   for(const [name,url]of [
     ['executed-host.mjs',import.meta.url],
@@ -94,14 +101,15 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
   const source=h.manifest.buildRayPassWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),'atmosphere',{
     maxSpheres:32,worldGeometry:true,orbitalGeometry:false,globalRelief:true,
     primaryWater:false,cloudTransport:false,reliefSourceCapability:'point-pair-v3-v4'});
-  const plain=createPointStatisticsMemoProbe(source,selector),diagnostic=createPointStatisticsMemoProbe(source,selector,{instrument:true});
+  const plain=createPointStatisticsMemoProbe(source,selector,{queryMode}),diagnostic=createPointStatisticsMemoProbe(source,selector,{instrument:true,queryMode});
   const sources={canonical:plain.canonical,cached:plain.cached,instrumented:diagnostic.cached,
-    poisoned:plain.cached.replace('pointStatsMemoDx = dx;','pointStatsMemoDx = vec2f(-1000.0, 1000.0);'),
-    ...(pair?{aliased:plain.cached.replace('vec3u(d, first.x, first.y)','vec3u(0u, first.x, first.y)')}:{})};
+    poisoned:queryMode==='roots'?plain.cached.replace('let local = vec3f(root, 0.0, 0.0);','let local = vec3f(0.0);'):
+      plain.cached.replace('pointStatsMemoDx = dx;','pointStatsMemoDx = vec2f(-1000.0, 1000.0);'),
+    ...(pair&&queryMode==='local'?{aliased:plain.cached.replace('vec3u(d, first.x, first.y)','vec3u(0u, first.x, first.y)')}:{})};
   assert.notEqual(sources.poisoned,sources.cached);
   if(prepareOnly) {
     for(const [kind,code]of Object.entries(sources))await save(kind+'.wgsl',code);
-    const report={prepared:true,gpuExecuted:false,count,logicalVersion:field[0],descriptor,
+    const report={prepared:true,gpuExecuted:false,count,queryMode,logicalVersion:field[0],descriptor,
       fieldBytes:field.byteLength,sourceBytes:Object.fromEntries(Object.entries(sources).map(([key,code])=>[key,Buffer.byteLength(code)])),pins};
     await save('prepare-report.json',report);console.log(JSON.stringify({...report,pins:undefined}));return;
   }
@@ -145,22 +153,24 @@ async function run(dawn,input,destination,{prepareOnly=false}={}) {
       assert.equal(await device.popErrorScope(),null);
     } finally {await device.queue.onSubmittedWorkDone();resources.reverse().forEach(b=>b.destroy());closing=true;device.destroy();await lost;}
   });
-  assert.deepEqual(errors,[]);const verified=verifyMemoOutputs(outputs,count);
-  await save('report.json',{passed:true,count,logicalVersion:field[0],...verified,errors,compiles,pins,
-    scope:'Repeated real v3/v4 field local-query stream; not natural ray incidence, complete roots, full-frame equality or FPS'});
+  assert.deepEqual(errors,[]);const verified=verifyMemoOutputs(outputs,count,{queryMode});
+  await save('report.json',{passed:true,count,queryMode,logicalVersion:field[0],...verified,errors,compiles,pins,
+    scope:queryMode==='roots'?'Controlled real v4 global-relief roots; no explicit local patch/body composition, natural incidence, frame equality or FPS':
+      'Repeated real v3/v4 field local-query stream; not natural ray incidence, complete roots, full-frame equality or FPS'});
   console.log(JSON.stringify({passed:true,count,...verified}));
 }
 
 const script=fileURLToPath(import.meta.url);
 if(process.argv[1]&&resolve(process.argv[1])===script) {
-  const [dawn,input,destination,child]=process.argv.slice(2);
+  const [dawn,input,destination,child,queryMode='local']=process.argv.slice(2);
   assert.ok(dawn&&input&&destination);
-  assert.ok(child===undefined||child==='child'||child==='prepare');
-  if(child==='prepare')await run(dawn,input,destination,{prepareOnly:true});
-  else if(child==='child')await run(dawn,input,destination);
+  assert.ok(child===undefined||child==='run'||child==='child'||child==='prepare');
+  assert.ok(['local','roots'].includes(queryMode));
+  if(child==='prepare')await run(dawn,input,destination,{prepareOnly:true,queryMode});
+  else if(child==='child')await run(dawn,input,destination,{queryMode});
   else {
     const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
-    const owner=await runOwnedProcess(process.execPath,[script,resolve(dawn),resolve(input),join(out,'probe'),'child'],{
+    const owner=await runOwnedProcess(process.execPath,[script,resolve(dawn),resolve(input),join(out,'probe'),'child',queryMode],{
       deadlineMs:90000,onOutput(stream,data){logs[stream].push(data);}});
     for(const [name,parts]of Object.entries(logs))await writeFile(join(out,name+'.log'),Buffer.concat(parts),{flag:'wx'});
     await writeFile(join(out,'owner.json'),JSON.stringify(owner,null,2),{flag:'wx'});

@@ -72,3 +72,15 @@ test('ordered QA probe separates invocation-private counters from untimed exact 
   }
   assert.throws(()=>createPointStatisticsMemoProbe(source,selector,{instrument:1}),/boolean/);
 });
+
+test('root QA executes the complete canonical global-relief marcher with unchanged bounds', {skip:!existsSync(validator)},()=>{
+  const probe=createPointStatisticsMemoProbe(source,selector,{queryMode:'roots',instrument:true});
+  for(const code of [probe.canonical,probe.cached]) {
+    assert.match(code,/intersectGlobalReliefDistance\(p.xyz, ray.xyz, 0.01, ray.w\)/);
+    assert.equal(selector.functionRange(code,'intersectGlobalReliefDistance').text,
+      selector.functionRange(source,'intersectGlobalReliefDistance').text);
+    const result=spawnSync(validator,[],{input:code,encoding:'utf8',windowsHide:true,timeout:30000});
+    assert.ifError(result.error);assert.equal(result.status,0,result.stderr+result.stdout);
+  }
+  assert.throws(()=>createPointStatisticsMemoProbe(source,selector,{queryMode:'unknown'}),/query mode/);
+});
