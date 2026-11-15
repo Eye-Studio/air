@@ -4,6 +4,7 @@ import vm from 'node:vm';
 import {readFileSync} from 'node:fs';
 import {loadRayTransport} from './helpers/ray-transport.mjs';
 import {createRasterSeedPrimaryPass} from '../rhi/raster-seed-primary-pass.mjs';
+import {encodeCapturedSeedPrimary} from '../tools/helpers/seeded-primary-rhi-capture.mjs';
 const h=await loadRayTransport('glass'),window={};
 vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
 const source=h.manifest.buildRayPassWGSL(h.ray,'trace',{maxSpheres:32,worldGeometry:true,globalRelief:true,
@@ -74,4 +75,23 @@ test('failed disposal fence retains resources and permits explicit retry',async(
   s.options.device.queue.onSubmittedWorkDone=()=>++calls===1?Promise.reject(Error('fence')):Promise.resolve();
   await assert.rejects(owner.dispose(),/fence/);assert.equal(s.log.includes('destroy'),false);
   await owner.dispose();assert.equal(s.log.filter(x=>x==='destroy').length,10);
+});
+
+test('headless VM frame must be copied across its realm before strict seed admission',async()=>{
+  const s=await setup(),owner=await s.create(),input=frame();
+  const foreign=vm.runInNewContext('Float32Array.from(words)',{words:Array.from(input.uniforms)});
+  assert.equal(foreign instanceof Float32Array,false);owner.beginFrame();
+  assert.equal(owner.encode(args(s,{...input,uniforms:foreign})),false);
+  assert.equal(owner.encode(args(s,{...input,uniforms:Float32Array.from(foreign)})),true);
+  owner.afterSubmit(s.encoder);s.release();await owner.dispose();
+});
+
+test('actual QA bridge separates game frame metadata and marshals the seed frame DTO',async()=>{
+  const s=await setup(),owner=await s.create(),f=frame();
+  const foreign=vm.runInNewContext('Float32Array.from(words)',{words:Array.from(f.uniforms)});
+  const inputs={...args(s),...f,uniforms:foreign,frame:{fov:70,aperture:0,rasterRigidPending:true}};
+  owner.beginFrame();let called=false;
+  assert.equal(owner.encode(inputs),false,'Game frame metadata is not the seed descriptor');
+  assert.equal(encodeCapturedSeedPrimary(owner,inputs,()=>{called=true;},1),true);
+  assert.equal(called,true);owner.afterSubmit(s.encoder);s.release();await owner.dispose();
 });

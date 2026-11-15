@@ -68,7 +68,15 @@ import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-dia
 import {createTerrainPrimaryLayer} from '../engine/render/terrain-primary-layer.mjs';
 import {createPlanetImageryUvs} from '../engine/terrain/planet-imagery-uv.mjs';
 import {withRasterPrimaryTerrain} from '../shaders/webgpu/primary-terrain-authority.mjs';
-import {buildAdaptiveReliefRhiPatch} from './helpers/adaptive-relief-rhi-patch.mjs';
+import {buildAdaptiveReliefRhiPatch,describeAdaptiveReliefRhiPatch} from './helpers/adaptive-relief-rhi-patch.mjs';
+import {createTerrainFrustumError} from '../engine/world/terrain-frustum-error.mjs';
+import {createPackedReliefSurface} from '../engine/world/packed-relief-surface.mjs';
+import {prepareAdaptivePackedReliefTile} from '../engine/world/packed-relief-tile-adaptive.mjs';
+import {createRebasedStaticSurface} from '../rhi/rebased-static-surface.mjs';
+import {createRasterSeedPrimaryPass} from '../rhi/raster-seed-primary-pass.mjs';
+import {RAY_ALIGNED_TRIANGLE_CANDIDATE} from './helpers/ray-aligned-triangle-candidate.mjs';
+import {rasterFrame} from './view-lod-raster-gpu.mjs';
+import {createSeededPrimaryRhiCapture,encodeCapturedSeedPrimary} from './helpers/seeded-primary-rhi-capture.mjs';
 
 function profileRocketPassDevice(device,enabled,phase=null){
   if(!enabled)return device;
@@ -110,6 +118,14 @@ async function drawRocketProfileFrames(draw,{now=()=>performance.now()}={}){
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
+  const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
+  if(seededTerrain){
+    assert.equal(process.env.AIR_ROCKET_CAMERA_RESIDENCY,'1','Seeded terrain requires actual camera residency');
+    for(const[key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
+      ||['AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING'].includes(key),'Isolated seeded terrain probe: '+key);
+  }
+  const seedCapture=seededTerrain?createSeededPrimaryRhiCapture():null;
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
   assert.ok(process.env.AIR_TERRAIN_ADAPTIVE_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_ADAPTIVE_RHI),'Strict adaptive terrain RHI flag');
@@ -457,6 +473,15 @@ async function run(dawn,destination,sourceRoot,origin){
   const renderWidth=solarHistoryObservedView?fixture.metadata.width:512,renderHeight=solarHistoryObservedView?fixture.metadata.height:320;
   const displayWidth=renderWidth*2,displayHeight=renderHeight*2;
   const input=rocketRhiFrameInput(fixture,{width:renderWidth,height:renderHeight}),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
+  let seedTile=null;
+  if(seededTerrain){
+    const descriptor=describeAdaptiveReliefRhiPatch(fixture),v=input.view,xyz=p=>[p.x,p.y,p.z];
+    const policy=createTerrainFrustumError({cameraPosition:xyz(v.camPos),forward:xyz(v.camForward),right:xyz(v.camRight),up:xyz(v.camUp),
+      width:renderWidth,height:renderHeight,fov:input.frame.fov,minimumMeters:.05,maximumMeters:1});
+    const result=prepareAdaptivePackedReliefTile({...descriptor,surface:createPackedReliefSurface(fixture.scene.relief),triangleErrorLimit:policy});
+    await save('seed-terrain-preparation.json',{...result,tile:result.tile?{metadata:result.tile.metadata,frame:result.tile.frame}:null});
+    assert.equal(result.status,'sampled-local-target-met','Reject unqualified seed geometry before GPU compilation');seedTile=result.tile;
+  }
   const solarMutationControl=solarHistoryMutation?createSolarPrimaryMutation(input):null;
   if(uiLighting){
     const profile=await rocketUiLightingProfile(sourceRoot);
@@ -470,6 +495,7 @@ async function run(dawn,destination,sourceRoot,origin){
     playerLightIntensity:25,playerLightColor:{r:1,g:.9,b:.75}});
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector,mappedAtmosphereOwner=null;
   let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi,solarFrameFingerprint=null;const solarHistoryTokens=[];
+  let seedOwner=null,seedSurface=null,seedBlankDepth=null,seedWords=null,seedEnabled=false,seedEncoder=null,seedSurfaceEncoder=null,seedFrameOpen=false,seedViewWords=null;
   let eligibilityCapture=null;
   let volumeSnapshot=null;
   let lookupDiagnosticCode=null;
@@ -655,7 +681,8 @@ async function run(dawn,destination,sourceRoot,origin){
             }
             return retainedBudget?retainedBudget.create(descriptor=>d[k](descriptor),k==='createTexture'?'texture':'buffer',args[0]):d[k](...args);
           };
-          const v=d[k];return typeof v==='function'?v.bind(d):v;}});return device;
+          const v=d[k];return typeof v==='function'?v.bind(d):v;}});
+        if(seedCapture)device=seedCapture.wrap(device);return device;
       }} )};
     const makeCanvas=()=>{
       let ownedTexture=null;
@@ -850,7 +877,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
         ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
-        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock||seededTerrain,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         primaryPlanetRayPlaneDepth:terrainRayPlane,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
@@ -959,13 +986,27 @@ async function run(dawn,destination,sourceRoot,origin){
         if(mappedAtmosphereOwner){mappedAtmosphereOwner.beginFrame();mappedAtmosphereOwner.encode=(encoder,options)=>{
           mappedEncoder=encoder;return mappedEncode(encoder,options);};}
         if(emitterReference)emitterReference.beginFrame();emitterHdr?.beginFrame();
+        if(seedEnabled){seedOwner.beginFrame();seedFrameOpen=true;}
         try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
           rhi.drawView(input.view,{...(terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:{}),
+            ...(seedEnabled?{encodeSeededPrimary(inputs){
+              for(const at of [4,5,6,7,56,57,58,59,60,61,62,72,73,74,76,77,78,80,81,82,89])
+                assert.equal(inputs.uniforms[at],seedViewWords[at],'Frozen seeded view/source frame drift');
+              seedEncoder=inputs.encoder;
+              return encodeCapturedSeedPrimary(seedOwner,inputs,target=>{
+                seedSurface.beginFrame();seedSurfaceEncoder=target.encoder;
+                seedSurface.encodeRaster(target.encoder,0,{frame:seedWords,viewport:target.viewport,clearDepth:false,
+                  hitView:target.hit,albedoView:target.albedo,materialView:target.material,depthView:target.depth,
+                  sceneHitView:seedBlankDepth.createView(),primaryMaterial:{roughness:.82,reflectivity:0,emission:0}});
+              },1);
+            }}:{}),
             ...(solarHistoryOwner&&solarHistoryActive?{atmosphereSolarHistory:{owner:solarHistoryOwner,
               fingerprint:new Uint8Array([1,Number(includeRigid)])}}:{}),
             ...(mappedAtmosphereOwner?{atmosphereShadowMap:{owner:mappedAtmosphereOwner}}:{})});
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:renderWidth,height:renderHeight},input.view);
           rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;
+          if(seedEnabled){assert.ok(seedEncoder&&seedSurfaceEncoder,'Real framegraph must consume seed surface');
+            seedOwner.afterSubmit(seedEncoder);seedSurface.afterSubmit(seedSurfaceEncoder);seedFrameOpen=false;seedEncoder=null;seedSurfaceEncoder=null;}
           if(mappedAtmosphereOwner){assert.ok(mappedEncoder,'Mapped atmosphere must replace a real framegraph pass');mappedCompletion=mappedAtmosphereOwner.afterSubmit(mappedEncoder);mappedEncoder=null;}
           if(solarHistoryOwner&&solarHistoryActive&&!solarHistoryManaged){
             assert.ok(solarEncoder,'Solar history must replace a real framegraph pass');
@@ -977,6 +1018,7 @@ async function run(dawn,destination,sourceRoot,origin){
           const cleanupErrors=[];
           try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
           for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder),
+            ()=>seedSurfaceEncoder&&seedSurface?.discard(seedSurfaceEncoder),()=>seedFrameOpen&&seedOwner?.discard(seedEncoder),
             ()=>!solarHistoryManaged&&solarEncoder&&solarHistoryOwner?.discard(solarEncoder),()=>solarValidationOpen&&device.popErrorScope()])
             try{close();}catch(error){cleanupErrors.push(error);}
           throw cleanupErrors.length?new AggregateError([e,...cleanupErrors],'Frame failure and cleanup errors'):e;
@@ -1055,6 +1097,36 @@ async function run(dawn,destination,sourceRoot,origin){
           await save(name+'.png',PNG.sync.write({width:canvas.width,height:canvas.height,data:image}));images.push({name,sha256:sha(image)});return image;
         }finally{read.destroy();}
       };
+      if(seededTerrain){
+        await draw(true);await awaitSamples();
+        const actual=seedCapture.snapshot(),encoded=rhi.getEncodedViewUniforms();
+        assert.ok(encoded?.words?.length===124);seedViewWords=new Float32Array(Uint32Array.from(encoded.words).buffer);
+        const xyz=p=>[p.x,p.y,p.z],v=input.view;
+        for(let k=0;k<3;k++)assert.equal(seedViewWords[4+k],Math.fround(xyz(v.camPos)[k]),'Actual raster camera must match prepared view');
+        assert.equal(seedViewWords[10],0,'Seeded QA requires pinhole primary');assert.equal(seedViewWords[107],0,'Seeded QA requires centered samples');
+        seedWords=await rasterFrame({tile:seedTile,input:seedViewWords.slice(4,7),metadata:{view:{right:xyz(v.camRight),up:xyz(v.camUp),forward:xyz(v.camForward),
+          fov:input.frame.fov,width:renderWidth,height:renderHeight}}});
+        seedSurface=await createRebasedStaticSurface(device,{geometry:{meshes:[{...seedTile.mesh,materialIndex:0}],...seedTile.frame,queryOrigin:seedTile.frame.anchor},
+          materials:[{colorView:actual.groundTextureView,sampler:actual.groundSampler}],triangleSource:RAY_ALIGNED_TRIANGLE_CANDIDATE,
+          planetMaterial:true,rayPlaneDepth:true,maxRays:1,maxBatches:1});
+        seedBlankDepth=device.createTexture({size:[renderWidth,renderHeight],format:'rgba32float',usage:GPUTextureUsage.TEXTURE_BINDING});
+        seedOwner=await createRasterSeedPrimaryPass({device,source:actual.source,selector:host.window.EngineWgslModuleSelector,
+          sceneBindGroupLayout:actual.sceneBindGroupLayout,primaryBindGroupLayout:actual.primaryBindGroupLayout,targetWidth:renderWidth,targetHeight:renderHeight});
+        await save('seeded-actual-primary.wgsl',actual.source);await save('seeded-view-uniforms.bin',Buffer.from(seedViewWords.buffer));await save('seeded-raster-frame.bin',Buffer.from(seedWords.buffer));
+        const sequence=[false,true,true,false,false,true],cohorts=[];
+        for(const[index,enabled]of sequence.entries()){
+          seedEnabled=enabled;for(let i=0;i<8;i++)await draw(true);await awaitSamples();
+          const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+          for(let i=0;i<16;i++)await draw(true,true);await awaitSamples();await capture('seeded-cohort-'+index);
+          cohorts.push({index,enabled,gpu:samples.slice(start),cpu:cpu.slice(cpuStart),counters:counters.slice(counterStart),image:images.at(-1)});
+        }
+        assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        await save('report.json',{seededTerrain:true,sequence,cohorts,errors,diagnostics,assets:assetInputs,
+          target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},preparation:seedTile.metadata,
+          performanceAccepted:false,ordinaryAccepted:false,
+          scope:'Same-owner ABBAAB full RHI Rocket with real imagery and canonical atmosphere/secondary queries. Frozen view, not browser RAF or continuous terrain/physics acceptance.'});
+        return;
+      }
       const captureAtmosphereFramePair=async name=>{
         if(!atmosphereFramePair)return;
         const order=['canonical','candidate','candidate','canonical','canonical','candidate'],cohorts=[];
@@ -1802,7 +1874,7 @@ async function run(dawn,destination,sourceRoot,origin){
         for(const owner of retainedOwners.slice().reverse())
           cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
         cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
-      }else cleanup.push(()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>solarHistoryOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
+      }else cleanup.push(()=>seedOwner?.dispose(),()=>seedSurface?.dispose(),()=>seedBlankDepth?.destroy(),()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>solarHistoryOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
       cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
       if(parentCacheTextures.length){
         let submittedWorkComplete=false,texturesDestroyed=0;

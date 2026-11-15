@@ -3,6 +3,14 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+RHI QA integration: ../../docs/seeded-terrain-full-rhi-2026-11-15.md.
+CompletedrealABBAAB finalimagesstable but costNOTaccepted (drift/no reliablewin).
+Zero recurringallocations/+640Bwrites. Need covered/fallback cost attribution
+before redesign; localrastercoverage alone doesn'tprove wholeframe acceleration.
+Pipelinecache creates compatible butdistinct BGL objects; observers need exact
+structuraldescriptor matching. HeadlessVM borrowedF32 must be copied to owner
+realm; strict admission stays. Failed initialreceipts aren't frameacceptance.
+
 Seed resource owner/framegraph opt-in: ../../docs/raster-seed-owner-2026-11-15.md.
 Per-view fixedtargets/224Bmetadata, explicitsubmit/discard/fencedretirement.
 drawView encodeSeededPrimary replacestrace only on synctrue; falsecanonical.

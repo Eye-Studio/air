@@ -7,6 +7,15 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+FullRHIseeded ABBAAB complete NOTperformanceaccepted:
+docs/seeded-terrain-full-rhi-2026-11-15.md. Child29884terminal0/288.15s/errors0,
+six16framecohorts, actualRocket/imagery/downstreampasses. Withinvariantimages
+exact;1309/655360displaypixels differ/max37. Timings drift10.027/9.503/9.503/
+8.913/8.913/8.454ms; pooledreference8.913/candidate9.503, NO reliablewin.
+No perframeallocation; +2writes/640B. Diagnosticatmobudget0 NOTbrowser1e-4.
+ThreeearlierQAinteropfailures fixed/tested; no livejobs. Next attributedprimary
+covered/fallback cost+distantwork, NOT unchangedABBAAB/default/deploy/FPSclaim.
+
 Guardedfrustum5cm-visible policy OFF: docs/terrain-frustum-preparation-2026-11-15.md.
 CPU99605calls including20604holdouts/6868tri;6506visible5cm/362offscreen1m.
 Caps/probesunchanged, independentreviewno findings+boundarytests. GPUchild27204
@@ -21,34 +30,16 @@ stillOPEN. InitialdummyobjectsNaNs caught; correctedabsentcounts0. No livegame,
 litimage/FPS/native/deploy acceptance. Next realview/sourcepublish+fullRHIcost.
 
 Seed resourceowner/framegraph opt-in: docs/raster-seed-owner-2026-11-15.md.
-Child24328terminal0/38.57s/errors0, actualowner realprimaryentries4x2; emptyseed
-all4Gbufferscanonicalexact, syntheticseed8pixels normal/depth10. Framegraph
-orderingmocktested, no livegame/terrainproducer/FPS/native/deploy acceptance.
-Next realviewqualifiedterrain+immutable scenedepth, wholeframeimage/cost.
-
-Seed frame/dispatch contract OFF: docs/raster-seed-dispatch-2026-11-15.md.
-Child19620terminal0/750.3ms/errors0, tenGPUmaskcases exactlyonce+canaries.
-Review coverage-index/ray-sign key omission fixed andGPUretested.
-12source/raw/control/Nagatests. Source/targetepochsCPUonly, notgeometryauthority.
-No ordinaryRHI scheduling or actualfullscene/FPS acceptance. Next real seed
-production+owner lifecycle+fullframe integration, not another unchangedmaskrun.
-
-Covered-pixel primary WGSL primitive OFF: docs/raster-seeded-primary-2026-11-15.md.
-Original/secondarysource untouched; selectedstage hasobjects/character but NO
-planetquery/fallbackdependency. Invalidseed=>resolvedfalse, needsseparatefallback.
-Reviewfoundequaldepthtie reversal; fixedobjectsfirst, actualGPU6primitive+10
-invalid casesPASS,child13940terminal0/739.6ms/noerrors,18focusedtests/Naga.
-Character visibilityOFF/dummybindings, no livecharacter/RHIscheduling/FPSclaim.
-Next immutable seedresource/view/source contract+disjointmask/fallback, fullscene.
+Earlier primitive/contract evidence: docs/raster-seeded-primary-2026-11-15.md,
+docs/raster-seed-dispatch-2026-11-15.md. Preserve objecttiepriority and exact
+coverage/ray-sign framekey. EpochsCPUonly, not geometryauthority. All earlier
+jobs terminal; don't rerun unchanged microgates or infer native/FPS acceptance.
 
 ## Dense Canonical Gate
 Densecanonical GPU normal/depth gate: docs/view-lod-dense-gpu-2026-11-15.md.
-Child19352terminal0/17.425s/noerrors.163840rays,113471rasterpixels allcanonical
-hits;17219otherhits needfallback,1exhausted at324,64OUTSIDEtile. Normals p95.420/
-max1.477deg pass; depthmax4.229m remainsnotaccepted. Worstpixel raster/brute.262mm.
-Prior187positive depthsbitexact;25raw/Naga/controltestsPASS. RHI rasterhook is
-AFTERtrace: simplyaddingtile won'tsave primarywork. Next explicit rasterfirst/
-preseed+fallback/viewsourceidentity/fullsceneimage+cost; atmospherecost separate.
+163840rays/113471rasterpixels allcanonicalhits;17219otherhits+1unknownneedfallback.
+NormalsPASS/depth4.229m unaccepted. OldrastercallbackAFTERtrace cannot accelerate;
+new explicitpreseed fullRHI result above stillNOreliablewin. Atmosphere separate.
 
 ## Sampled Raster Gate
 docs/view-lod-raster-gpu-2026-11-15.md:.244mm/2mm,130hits57misses at187pixels,
@@ -56,10 +47,8 @@ docs/view-lod-raster-gpu-2026-11-15.md:.244mm/2mm,130hits57misses at187pixels,
 CPUGPU.074mm; prior2.550mdepth now superseded by dense4.229m maximum above.
 
 ## Projected LOD CPU Gate
-docs/adaptive-terrain-view-lod-2026-11-15.md:13678tri/198623calls including41034
-holdouts,10610tri5cm/farmaxlimit.3877m. Rawholdout.2297m NOTuniform5cm.
-26tests/conformingwhole-tile. New sampled-local-target-met blocks oldpublication;
-immutableviewkey carried, host/sourceenforcement stillopen.
+docs/adaptive-terrain-view-lod-2026-11-15.md:13678tri/198623calls, NOTuniform5cm.
+sampled-local-target-met blocks oldpublication; host/sourceidentity stillopen.
 
 ## Preparation Budget Attribution
 docs/adaptive-terrain-stencil-cost-2026-11-15.md: uniform20598tri/237129training
@@ -68,8 +57,7 @@ calls leaves12871for61794holdouts. Cheapfirst saves3437only, rejected/removed;
 
 ## Full RHI Trial
 docs/adaptive-terrain-rhi-2026-11-15.md:8.978ms trial patch was3kmOFFVIEW,
-NOTFPSproof. Helper now actualtarget/centralraygate beforeGPUcompile;
-uniform correctedview failscaps. Preserve rawarchive; no unchangedfullGPUrerun.
+NOTFPSproof. Uniform correctedview failscaps; no unchangedfullGPUrerun.
 
 ## GPU Publication Gate
 docs/terrain-surface-publication-2026-11-15.md: opt-in frameboundaryswap,

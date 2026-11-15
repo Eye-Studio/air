@@ -1744,6 +1744,11 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+FullRHIseeded QA: `tools/helpers/seeded-primary-rhi-capture.mjs`,
+`docs/seeded-terrain-full-rhi-2026-11-15.md`. SixrealimageABBAABcohorts,
+stablevariantimages but performanceNOTaccepted/drifting. No default/deploy;
+next covered/fallback attribution, not unchangedfullrerun.
+
 Guardedfrustum viewpolicy: `engine/world/terrain-frustum-error.mjs`,
 `docs/terrain-frustum-preparation-2026-11-15.md`.6868tri/99605calls with5cm
 visible+1mguardedoffscreen; actualGPUprimaryPASS, depth1.074m remainsOPEN.

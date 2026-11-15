@@ -43,7 +43,7 @@ The owner source is archived exactly. Framegraph ordering is mock-tested,
 whereas the actual GPU owner was invoked directly, not through a live game.
 No inference about full-scene lighting, atmosphere, camera optics or FPS follows.
 
-Tests: `raster-seed-primary-pass` (7), `raster-seed-framegraph` (5), and
+Tests: `raster-seed-primary-pass` (9, including explicit VM-realm marshalling and game-frame/seed-DTO separation), `raster-seed-framegraph` (5), and
 `raster-seed-owner-evidence` (3). Existing admission, public documentation and
 earlier GPU evidence tests remain part of the focused regression batch.
 

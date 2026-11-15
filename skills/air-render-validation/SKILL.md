@@ -5,6 +5,19 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Full-RHI seeded QA contract: ../../docs/seeded-terrain-full-rhi-2026-11-15.md.
+Finalfourthrun29884terminal0/288.15s/errors0, sixABBAAB realimagecohorts.
+Variantimagesstable/1309changed; timingsdrift/inconsistentdirection =>NOwin.
+No default/deploy acceptance; next labelprimarydispatches/distantfallbackwork,
+not unchangedfullrerun. Atmobudget0 diagnostic, notbrowserdelivered1e-4.
+Observer must match compatible layout DESCRIPTORS, not GPUobjectidentity:
+pipelinecache duplicatesBGLs. StrictseedF32 admission refuses headlessVM arrays;
+copy them explicitly acrossrealm boundary, do not weaken owner or count a
+false-return canonicalframe as seeded. Initialtwo ownedattempts terminalfailed;
+neither qualifies candidate image/FPS. Keep returnedrealcohorts separate.
+Thirdattempt found gameframe/seedDTO namecollision; explicit adapter+realowner
+mock nowrequires rastercallback. Never spread renderer.frame into seed options.
+
 Guardedfrustum CPU+GPU: ../../docs/terrain-frustum-preparation-2026-11-15.md.
 Child27204terminal0/23.90s/errors0, realprimary113473changed/50367allMRTexact;
 130refs.549mm,normalp95.615/max1.339deg. Depth1.074m remainsOPEN. Sourceview
