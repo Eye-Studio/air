@@ -2,6 +2,12 @@
 
 ## Latest Override (2026-11-15)
 
+Next hardware fixture prepared: docs/rocket-canonical-ground-profile-2026-11-15.md.
+Strict PROFILE_CANONICAL_GROUND selects Sun0ground WITHOUT old budget; default
+historical profile unchanged. CPU tests only; no GPU profile launched. Independent
+Codex review found no justified fresh exact optimization; hardware attribution
+still missing. Prior range capture has only1/12valid counter rows/no sourcePC.
+
 Full-RHI memo trial TERMINAL and REJECTED. Child8484 exit0/577.516s/noGPUerrors;
 12states ABBAAB,144display+144HDR exact comparisons. Cost fails, notably Sun0
 horizon214.565->234.160ms. Canonical Sun0ground atmosphere348.455ms dominates

@@ -24,12 +24,22 @@ test('capture admission requires all five flags and rejects every other enabled 
   assert.equal(admission({...env(),AIR_ROCKET_PROFILE_CAPTURE:'0'}),false);
   for(const value of ['', 'true', '01', 1])assert.throws(()=>admission({...env(),AIR_ROCKET_PROFILE_CAPTURE:value}),/Strict/);
   const keys=new Set([...source.matchAll(/process\.env\.(AIR_[A-Z0-9_]+)/g)].map(m=>m[1]));
-  for(const key of keys)if(!required.includes(key)&&key!=='AIR_PIPELINE_TIMING'){
+  for(const key of keys)if(!required.includes(key)&&key!=='AIR_PIPELINE_TIMING'&&key!=='AIR_ROCKET_PROFILE_CANONICAL_GROUND'){
     assert.throws(()=>admission({...env(),[key]:'1'}),/disallows/,key);
     assert.equal(admission({...env(),[key]:'0'}),true);
   }
   assert.throws(()=>admission({...env(),AIR_FUTURE_CANDIDATE:'1'}),/disallows/);
   assert.equal(admission({AIR_ROCKET_PROFILE_CAPTURE:'0',AIR_FUTURE_CANDIDATE:'1'}),false);
+});
+
+test('canonical ground capture is explicit, capture-dependent and omits the old budget',()=>{
+  assert.equal(admission({...env(),AIR_ROCKET_PROFILE_CANONICAL_GROUND:'1'}),true);
+  assert.throws(()=>admission({AIR_ROCKET_PROFILE_CAPTURE:'0',AIR_ROCKET_PROFILE_CANONICAL_GROUND:'1'}),/requires capture/);
+  for(const value of ['', 'true', '01', 1])assert.throws(()=>admission({...env(),AIR_ROCKET_PROFILE_CANONICAL_GROUND:value}),/Strict/);
+  assert.ok(source.includes("profileCanonicalGround?'ground':'horizon'"));
+  assert.ok(source.includes("profileCanonicalGround?'sun-0-ground':'sun-0-horizon'"));
+  assert.ok(source.includes('atmosphereBudget||(profileCapture&&!profileCanonicalGround)?{atmosphereQueryBudget:1e-4}:{}'));
+  assert.ok(source.includes('profileAtmosphereQueryBudget:profileCanonicalGround?null:1e-4'));
 });
 
 test('release gate polls missing file and accepts only exact numeric pid and cryptographic token',async()=>{
@@ -85,8 +95,8 @@ test('runner selects real sweep shapes, fences eight warm draws, gates before st
   assert.ok(branch.includes("requiredSteadyPassLabel:'RocketCapture/steady/pro-atmosphere'"));
   assert.ok(branch.includes('native implicit submits are not counted or phase proof'));
   assert.ok(branch.includes("await save('report.json',report);\n        return;"));
-  assert.ok(source.includes('...(atmosphereBudget||profileCapture?{atmosphereQueryBudget:1e-4}:{})'));
-  assert.ok(source.includes('cameraResidency && (viewSweep||profileCapture)'));
+  assert.ok(source.includes('...(atmosphereBudget||(profileCapture&&!profileCanonicalGround)?{atmosphereQueryBudget:1e-4}:{})'));
+  assert.ok(source.includes('cameraResidency && (viewSweep||profileCapture||solarHistoryPair)'));
 });
 
 test('profile-only queue counter increments before native submit with exact receiver/arguments, including thrown calls',()=>{
@@ -113,6 +123,6 @@ test('ready publication is below submit100 and records the actual queue count',(
   for(const count of [0,16,99])vm.runInNewContext(match[0],{assert,profileSubmitCount:count});
   for(const count of [100,101])assert.throws(()=>vm.runInNewContext(match[0],{assert,profileSubmitCount:count}),/precede submit100/);
   assert.ok(source.indexOf(match[0])<source.indexOf("await save('profile-ready.json'"));
-  assert.ok(source.includes('atmosphereQueryBudget:1e-4,queueSubmitCount:profileSubmitCount'));
+  assert.ok(source.includes('atmosphereQueryBudget:profileCanonicalGround?null:1e-4,queueSubmitCount:profileSubmitCount'));
   assert.ok(source.includes('readyQueueSubmitCount:ready.queueSubmitCount,queueSubmitCount:profileSubmitCount'));
 });

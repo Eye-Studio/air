@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Memo full-RHI trial is now REJECTED, superseding older open-frame statements
+below. Read ../../docs/point-statistics-memo-rhi-result-2026-11-15.md. Exact
+images do not imply speed: Sun0ground canonical atmosphere348.455ms, memo slower.
+No unchanged retry. Canonical hardware fixture admission is documented in
+../../docs/rocket-canonical-ground-profile-2026-11-15.md; preparation only.
+
 Actual memo GLOBAL-RELIEF scalar-root gate PASS:432controlled real-v4 rays per
 invocation, unchanged marcher; roots/reset exact.288positive/576miss outputs
 across2invocations,88hits/8fills each.18focused+docs tests. Read point-statistics-

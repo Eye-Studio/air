@@ -169,9 +169,12 @@ async function run(dawn,destination,sourceRoot,origin){
   const profilePasses=process.env.AIR_ROCKET_PROFILE_PASSES==='1';
   assert.ok(process.env.AIR_ROCKET_PROFILE_CAPTURE===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_CAPTURE),'Strict profile capture flag');
   const profileCapture=process.env.AIR_ROCKET_PROFILE_CAPTURE==='1';
+  assert.ok(process.env.AIR_ROCKET_PROFILE_CANONICAL_GROUND===undefined||['0','1'].includes(process.env.AIR_ROCKET_PROFILE_CANONICAL_GROUND),'Strict canonical ground profile flag');
+  const profileCanonicalGround=process.env.AIR_ROCKET_PROFILE_CANONICAL_GROUND==='1';
+  assert.ok(!profileCanonicalGround||profileCapture,'Canonical ground profile requires capture');
   if(profileCapture){
     const required=['AIR_ROCKET_PROFILE_PASSES','AIR_ROCKET_PROFILE_CAPTURE','AIR_ROCKET_UI_LIGHTING','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_NEAR_GROUND'];
-    const allowed=new Set([...required,'AIR_PIPELINE_TIMING']);
+    const allowed=new Set([...required,'AIR_PIPELINE_TIMING','AIR_ROCKET_PROFILE_CANONICAL_GROUND']);
     assert.ok(required.every(key=>process.env[key]==='1'),'Profile capture requires pass labels and ordinary UI/resident near-ground scene');
     for(const[key,value]of Object.entries(process.env))
       assert.ok(!key.startsWith('AIR_')||value===undefined||value==='0'||allowed.has(key),'Profile capture disallows '+key);
@@ -694,7 +697,7 @@ async function run(dawn,destination,sourceRoot,origin){
       await save('source-tools__helpers__queue-heartbeat.mjs',await readFile(new URL('./helpers/queue-heartbeat.mjs',import.meta.url)));
     }
     budgetQa?.install(host);
-    requireAtmosphereBudgetModule(host.window,atmosphereBudget||profileCapture);
+    requireAtmosphereBudgetModule(host.window,atmosphereBudget||(profileCapture&&!profileCanonicalGround));
     solarQa?.install(host);
     const specularShadowResourceContract=specularShadowBatch
       ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
@@ -771,7 +774,7 @@ async function run(dawn,destination,sourceRoot,origin){
       localShadowQueries,headlamp,lightTransitions,
       ...(emitterDemand?{localEmitterDemandRhi:true}:{}),
       ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
-      ...(profileCapture?{profileCapture:true,profileAtmosphereQueryBudget:1e-4}:{}),
+      ...(profileCapture?{profileCapture:true,profileCanonicalGround,profileAtmosphereQueryBudget:profileCanonicalGround?null:1e-4}:{}),
       ...(specularLocalShadowQueries?{specularLocalShadowQueries:true,diagnosticOnly:true}:{}),
       ...(specularLightControls?{specularLightControls:true,diagnosticOnly:true}:{}),
       ...(specularRetainedPair?{specularRetainedPair:true,diagnosticOnly:true}:{}),
@@ -829,7 +832,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await progress({stage:'construct',errors});
     let aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
-        ...(atmosphereBudget||profileCapture?{atmosphereQueryBudget:1e-4}:{}),
+        ...(atmosphereBudget||(profileCapture&&!profileCanonicalGround)?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
         ...(singlePreview?{progressiveCore:true,reliefSourceCapability:'single-point-v3'}:{}),
         ...(pairBootstrap?{progressiveCore:true,reliefSourcePolicy:'point-pair'}:{}),
@@ -990,7 +993,7 @@ async function run(dawn,destination,sourceRoot,origin){
       };
       if(profileCapture){
         const [x,y,z]=input.mission.forward;
-        const view=rocketViewSweep(input.view,{x,y,z}).find(c=>c.name==='horizon');
+        const view=rocketViewSweep(input.view,{x,y,z}).find(c=>c.name===(profileCanonicalGround?'ground':'horizon'));
         const sun=rocketSunElevationSweep(input).find(c=>c.elevation===0);
         assert.ok(view&&sun,'Canonical Sun0/horizon state required');
         Object.assign(input.view,view.view);input.frame.sunDir=sun.sunDir;
@@ -1011,11 +1014,13 @@ async function run(dawn,destination,sourceRoot,origin){
         const token=randomBytes(32).toString('hex'),releaseFile=join(out,'profile-release.json');
         const ready={pid:process.pid,token,releaseFile,profileCapture:true,profilePasses:true,
           profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution',
-          state:'sun-0-horizon',warmFrames:8,atmosphereQueryBudget:1e-4,queueSubmitCount:profileSubmitCount,
+          state:profileCanonicalGround?'sun-0-ground':'sun-0-horizon',warmFrames:8,atmosphereQueryBudget:profileCanonicalGround?null:1e-4,queueSubmitCount:profileSubmitCount,
           profilePhase,requiredSteadyPassLabel:'RocketCapture/steady/pro-atmosphere',
           queueSubmitCountScope:'JS queue.submit attempts only; native implicit submits are not counted or phase proof',
           view:structuredClone(input.view),frame:structuredClone(input.frame),readiness,
-          scope:'Frozen ordinary Rocket Sun0/horizon CPU inputs, delivered budget, no experimental transform. Profiling attribution only; not GPU input readback, FPS or performance acceptance.'};
+          scope:profileCanonicalGround
+            ?'Frozen canonical Rocket Sun0/ground CPU inputs, no atmosphere budget or candidate transform. Profiling attribution only; not GPU input readback, FPS or performance acceptance.'
+            :'Frozen ordinary Rocket Sun0/horizon CPU inputs, delivered budget, no experimental transform. Profiling attribution only; not GPU input readback, FPS or performance acceptance.'};
         await save('profile-ready.json',ready);
         await waitRocketProfileRelease(releaseFile,process.pid,token);
         profilePhase='steady';
