@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Same lazyRocket launch now completed v4 publication:
+../../docs/rocket-lazy-transmission-2026-11-16.md. SourceREADY/viewSchema4,
+core/baseREADY,no pendingAPI/noGlassMain. Pair Direct local141.282s/Specular
+local143.304s STILL severe. No repeatedstartup/normalclockFPS/positiveglass
+acceptance. QA open, settings open; no preparation job remains pending.
+
 Partial live lazyRocket: ../../docs/rocket-lazy-transmission-2026-11-16.md.
 Core/baseREADY,noGlassMain,stageId directLighting72.184s. Pairbank stillpending;
 sameQAjob remainslive. Do not restart onturnboundary or claim fullFPS/positive

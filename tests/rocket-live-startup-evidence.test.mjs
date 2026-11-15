@@ -4,6 +4,21 @@ import { readFileSync } from 'node:fs';
 const receipt = JSON.parse(readFileSync(new URL('../docs/evidence/rocket-live-startup-20261116.json', import.meta.url)));
 const ready = JSON.parse(readFileSync(new URL('../docs/evidence/rocket-live-core-ready-20261116.json', import.meta.url)));
 const lazy = JSON.parse(readFileSync(new URL('../docs/evidence/rocket-lazy-live-20261116.json', import.meta.url)));
+const v4 = JSON.parse(readFileSync(new URL('../docs/evidence/rocket-lazy-v4-ready-20261116.json', import.meta.url)));
+
+test('same lazy launch publishes pair v4 and drains preparation without starting Glass', () => {
+  assert.equal(v4.renderer.reliefSource.current, 'point-pair-v3-v4');
+  assert.equal(v4.renderer.reliefSource.state, 'ready');
+  assert.equal(v4.framePerformance.context.viewReliefSchema, 4);
+  assert.equal(v4.renderer.core.state, 'ready');
+  assert.equal(v4.renderer.reflections.base, 'ready');
+  const phases = v4.renderer.deviceSession.cache.compilationPhases.records;
+  assert.equal(phases.some(p => p.status === 'pending'), false);
+  assert.equal(phases.some(p => p.entryPoint === 'glassMain'), false);
+  const local = phases.filter(p => p.stageId === 'directLighting').at(-1);
+  assert.ok(Math.abs(local.durationMs - 141282.2) < 0.001);
+  assert.equal(v4.renderer.deviceSession.cache.compilationPhases.dropped, 0);
+});
 
 test('live lazy Rocket reaches base-ready without requesting Glass in the recorded view', () => {
   assert.equal(lazy.renderer.core.state, 'ready');

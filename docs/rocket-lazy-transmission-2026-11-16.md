@@ -2,6 +2,23 @@
 
 Working-branch candidate, not live accepted or deployed.
 
+## V4 Publication Completed
+
+The SAME launch subsequently reached source point-pair-v3-v4 READY, viewSchema4,
+camera-point active, core READY and base reflections READY. Sanitized terminal
+preparation receipt: `docs/evidence/rocket-lazy-v4-ready-20261116.json`.
+There are no pending compilation API records or glassMain requests in this
+receipt. Pair preparation finished679462.9ms after page-relative timing origin;
+that is not browser launch latency or a balanced speedup comparison.
+
+Pair directLighting API wait141282.2ms, specularLighting143303.8ms and
+specularSolarLighting67540.6ms confirm long compilation remains severe. These
+are actual labelled stages, not guesses from source length. No repeated launch
+was used to make this completion happen. Positive visible-glass/moving-camera
+qualification and normal-clock FPS still remain open. QA scene is still open,
+settings panel open, all observed source preparations complete; no owned worker
+or standalone GPU process is running. Do not repeat this startup unchanged.
+
 ## Partial Live Gate
 
 Actual existing QA tab reloaded current sources and launched Rocket once.
