@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Fallbackrow cohort: ../../docs/seeded-fallback-bands-2026-11-15.md. Upper3.604ms,
+horizon3.342/lower0, rawMRTexact+3Nagamodules. Extra passboundaries/guards mean
+costs NOTadditive. Upper has1084farpositivehits; negativesNOTskycertificate.
+Next separate negative/positivecohorts, not truncation/unchangedbandrerun.
+
 Primaryterrain attribution: ../../docs/seeded-pass-attribution-2026-11-15.md.
 24alternatingpairs actualu64timestamps: covered.0655ms/fallback4.522, ~98.6%
 ofseedcompute. Whitecontrols/objectsOFF, extra passboundaries; excludesraster/

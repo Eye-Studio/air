@@ -3,6 +3,10 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Rowattribution: ../../docs/seeded-fallback-bands-2026-11-15.md. Remainingcost
+isupper/horizon; uppermixesnegative+farpositive, notpuresky. Need cohortproof
+before far-field redesign. Splitguards/passcosts aren't additive; no FPSclaim.
+
 Primaryterrain attribution: ../../docs/seeded-pass-attribution-2026-11-15.md.
 Fallback dominates terrain-only compute (~98.6%); coveredoptimization notnext.
 Timestamp observer QA splits passes/bind replay, leaves owner unchanged.

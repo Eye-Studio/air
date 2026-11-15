@@ -19,5 +19,10 @@ if(existsSync(join(directory,'probe/pass-timings.json'))){
   files['probe/pass-timings.json']=readFileSync(join(directory,'probe/pass-timings.json'));
   files['seeded-pass-attribution.mjs']=readFileSync(new URL('./helpers/seeded-pass-attribution.mjs',import.meta.url));
 }
+if(existsSync(join(directory,'probe/fallback-bands.json'))){
+  files['probe/fallback-bands.json']=readFileSync(join(directory,'probe/fallback-bands.json'));
+  for(let i=0;i<3;i++)files[`probe/seed-fallback-${i}.wgsl`]=readFileSync(join(directory,`probe/seed-fallback-${i}.wgsl`));
+  files['seeded-fallback-bands.mjs']=readFileSync(new URL('./helpers/seeded-fallback-bands.mjs',import.meta.url));
+}
 files['manifest.json']=strToU8(JSON.stringify({inheritedArchiveSHA256:hash(inherited),references},null,2));
 const bytes=zipSync(files,{level:9});writeFileSync(output,bytes,{flag:'wx'});console.log(JSON.stringify({sha256:hash(bytes),bytes:bytes.length}));

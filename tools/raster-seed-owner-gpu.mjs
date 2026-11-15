@@ -13,12 +13,14 @@ import {createRebasedStaticSurface} from '../rhi/rebased-static-surface.mjs';
 import {RAY_ALIGNED_TRIANGLE_CANDIDATE} from './helpers/ray-aligned-triangle-candidate.mjs';
 import {checkRasterSeedTerrain} from './helpers/raster-seed-terrain-result.mjs';
 import {createSeededPassAttribution} from './helpers/seeded-pass-attribution.mjs';
+import {createSeededFallbackBands} from './helpers/seeded-fallback-bands.mjs';
 
 async function run(dawn,out,mode){
   await mkdir(out);const f=await buildSeededPrimaryFixture(),window={};
-  const attribution=mode==='attribution',passObserver=attribution?createSeededPassAttribution():null,timingRecords=[];
-  const terrain=['terrain','frustum','attribution'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
+  const bands=mode==='bands',attribution=mode==='attribution'||bands,timingRecords=[];
+  const terrain=['terrain','frustum','attribution','bands'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
   const width=terrain?.metadata.view.width??4,height=terrain?.metadata.view.height??2;
+  const passObserver=bands?createSeededFallbackBands({height}):attribution?createSeededPassAttribution():null;
   const stride=Math.ceil(width*16/256)*256,planeBytes=stride*height;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
   const selector=window.EngineWgslModuleSelector,source=selector.selectStageModuleSource(f.canonicalSource,'traceMain');
@@ -65,6 +67,8 @@ async function run(dawn,out,mode){
       const canonical=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[sceneLayout,primaryLayout]}),
         compute:{module:device.createShaderModule({code:source}),entryPoint:'traceMain'}});
       owner=await createRasterSeedPrimaryPass({device,source:f.canonicalSource,selector,sceneBindGroupLayout:sceneLayout,primaryBindGroupLayout:primaryLayout,targetWidth:width,targetHeight:height});
+      if(bands){for(const r of passObserver.snapshot())await save(r.label+'.wgsl',r.source);
+        await save('fallback-bands.json',passObserver.snapshot().map(({source,...r})=>r));}
       let words,sceneHitView;
       if(terrain){
         words=await rasterFrame(terrain);await save('raster-frame.bin',words);
@@ -77,9 +81,10 @@ async function run(dawn,out,mode){
         sceneHitView=own(device.createTexture({size:[width,height],format:'rgba32float',usage:4})).createView();
       }
       const rb=own(device.createBuffer({size:planeBytes*4,usage:9}));
-      const queries=attribution?own(device.createQuerySet({type:'timestamp',count:4})):null;
-      const queryOutput=attribution?own(device.createBuffer({size:32,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC})):null;
-      const queryRead=attribution?own(device.createBuffer({size:32,usage:9})):null;
+      const queryBytes=bands?64:32;
+      const queries=attribution?own(device.createQuerySet({type:'timestamp',count:queryBytes/8})):null;
+      const queryOutput=attribution?own(device.createBuffer({size:queryBytes,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC})):null;
+      const queryRead=attribution?own(device.createBuffer({size:queryBytes,usage:9})):null;
       async function draw(name,seeded,capture=true){
         const encoder=device.createCommandEncoder(),labels=[];
         const descriptor=label=>{const i=labels.length;labels.push(label);return {label,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}};};
@@ -128,7 +133,7 @@ async function run(dawn,out,mode){
     }
   });await save('report.json',report);assert.deepEqual(errors,[]);
 }
-const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution'].includes(mode));
+const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution','bands'].includes(mode));
 if(child==='child')await run(resolve(dawn),resolve(destination),mode);
 else{const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),mode,'child'],{deadlineMs:90000,onOutput:(n,b)=>logs[n].push(b)});

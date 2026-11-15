@@ -7,22 +7,21 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Fallbackrow attribution: docs/seeded-fallback-bands-2026-11-15.md. Child21316
+terminal0/76.75s/errors0/same90scap. FullpriorMRTexact;3WGSLNagaPASS. Median
+upper3.604ms/horizon3.342/lower0; splitcosts NOTadditive/NOTfullFPS. Upperhas
+31684negative+1084farhits(median5.37km), horizon1negative+17598hits(1.31km).
+Next negative-result vspositive-distancecohorts; don't assume certifiedsky,
+truncatefarwork, optimizecovered or repeatunchangedbands. No liveGPUjobs.
+
 Primaryterrain costattribution: docs/seeded-pass-attribution-2026-11-15.md.
-Child29852terminal0/23.88s/errors0;24alternatingpairs. Compute medians canonical
-4.981ms/covered.0655/fallback4.522. Terrain-only/objectsOFF/whitecontrols;
-raster/lighting/atmoexcluded. Fallback~98.6% ofseedcompute, NOTfullFPSproof.
-Rawu64timestamps+exactprioroutput retained. Next uncovered/distantraycohort,
-not coveredstage/unchangedprobe. Exactfullreplay needs captured object/patch
-buffers (31spheres13boxes), not archivedmetadata or zero-filled active slots.
+Terrain-onlymedians canonical4.981/covered.0655/fallback4.522ms, NOTfullFPS.
+Exactfullreplay needs object/patchbuffers (31spheres13boxes), notmetadata/zeros.
 
 FullRHIseeded ABBAAB complete NOTperformanceaccepted:
-docs/seeded-terrain-full-rhi-2026-11-15.md. Child29884terminal0/288.15s/errors0,
-six16framecohorts, actualRocket/imagery/downstreampasses. Withinvariantimages
-exact;1309/655360displaypixels differ/max37. Timings drift10.027/9.503/9.503/
-8.913/8.913/8.454ms; pooledreference8.913/candidate9.503, NO reliablewin.
-No perframeallocation; +2writes/640B. Diagnosticatmobudget0 NOTbrowser1e-4.
-ThreeearlierQAinteropfailures fixed/tested; no livejobs. Next attributedprimary
-covered/fallback cost+distantwork, NOT unchangedABBAAB/default/deploy/FPSclaim.
+docs/seeded-terrain-full-rhi-2026-11-15.md. Child29884terminal0, realimages
+stable but GPUtimingsdrift/no reliablewin. Diagnosticatmobudget0 NOTbrowser1e-4.
+No recurringallocations/+640Bwrites. No unchangedABBAAB/default/deploy/FPSclaim.
 
 Guardedfrustum5cm-visible policy OFF: docs/terrain-frustum-preparation-2026-11-15.md.
 CPU99605calls including20604holdouts/6868tri;6506visible5cm/362offscreen1m.
