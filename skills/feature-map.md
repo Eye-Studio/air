@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Adaptive actualgeometry GPUqueries: docs/adaptive-relief-query-gpu-2026-11-15.md.
+tools/helpers/adaptive-relief-query-fixture.mjs, static-mesh-query-gpu adaptive,
+owned wrapper +rawarchive replaytests. No scalar/raster/fullframe/FPS admission.
+
 Local terrain refinement: docs/packed-relief-adaptive-2026-11-15.md.
 packed-relief-tile-adaptive.mjs +shared packed-relief-tile-sampler.mjs. Realv4
 16974tri/246359calls passes finite5cm+50922holdouts; flagsnonruntime. NoFPSclaim.

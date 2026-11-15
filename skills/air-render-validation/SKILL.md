@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual adaptive localmesh query qualification:
+../../docs/adaptive-relief-query-gpu-2026-11-15.md.47focused tests include exact
+prepared-array rebuild, brute-force raw query replay, normals/UV/status/tails,
+negative controls and actualmoduleNaga. Child13356 terminal0/1.724s/noerrors.
+This is NOT actualscalarfield/raster/fullworld/nativeGPU/FPS acceptance; no
+timing-query cost run. Never turn localmiss or exhausted into planetclear.
+
 Memo complete-frame trial is now REJECTED:
 ../../docs/point-statistics-memo-rhi-result-2026-11-15.md. All12states/raw HDR/
 display/first frames exact, but cost fails; Sun0horizon214.565 ->234.160ms.

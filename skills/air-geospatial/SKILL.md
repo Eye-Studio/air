@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive realv4 GPUquery gate: ../../docs/adaptive-relief-query-gpu-2026-11-15.md.
+Shared preparedF32geometry/BVH,64hits3miss1invalid in nearest/any; nodebudget
+66explicitexhausted/1miss/1invalid. Maxnearestoracle error4.61micrometres.
+ActualRGBA/raster/scalarfield/offtilecoverage/physics/nativeGPU/FPS stillOPEN.
+Archive rawreplay/sourcepins/Naga/falseclear controls; no runtimepromotion.
+
 Local conforming preparation OFF: ../../docs/packed-relief-adaptive-2026-11-15.md.
 packed-relief-tile-adaptive.mjs uses red/green sharededge propagation,13probes,
 20%samplingreserve+independent3probe validation and strictsamecaps. Realv4:
