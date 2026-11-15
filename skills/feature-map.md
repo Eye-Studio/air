@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Composed geometry preparation: docs/packed-relief-tile-2026-11-15.md.
+engine/world/packed-relief-tile.mjs; tests/packed-relief-tile.test.mjs. Shared
+rebased mesh/BVH adapter input, bounded radial solves, sampled interior residual.
+Realcoarsetile .628m centroid error blocksruntime; no FPS/GPU/physics acceptance.
+
 Composed packed surface reference: docs/packed-relief-surface-reference-2026-11-15.md.
 engine/world/packed-relief-surface.mjs; tests/packed-relief-surface.test.mjs.
 Owned shared world-data snapshot, parent/fine/actor/camera F64 graph,12305saved

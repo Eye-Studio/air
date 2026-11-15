@@ -2,6 +2,13 @@
 
 ## Latest Override (2026-11-15)
 
+Next composed-tile stage OFF: docs/packed-relief-tile-2026-11-15.md. New bounded
+F64local tile solver +shared rebasedBVH adapter compatibility. Real289verts/
+512tris:vertexresidual5.75e-8m BUTcentroidmax.628m/RMS.123m, notruntimeadmitted.
+30tile/surface/adapter/packet/publicdocs testsPASS. Erdosreview found callback
+frame mutation; owned context/vectors frozen,3explicit rejectioncontrols PASS.
+NoGPUjobs, no ordinaryscenechange. Next error-drivenLOD/coverage, not activation.
+
 Next geometry foundation: docs/packed-relief-surface-reference-2026-11-15.md.
 New owned CPUF64 packed v1/v3/v4 surface sampler; no runtime/query/physics
 activation.5tests incl12305source-pinned retainedGPU rows (maxfield8.77mm) PASS.

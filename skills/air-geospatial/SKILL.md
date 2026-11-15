@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Composed tile preparation OFF: ../../docs/packed-relief-tile-2026-11-15.md.
+engine/world/packed-relief-tile.mjs solves reference vertices in canonical
+virtual frame, bounded CPU work, F64 local positions/mesh normals/ERP UVs.
+Real289vertex/512tri tile has tinyvertex residual BUT .628m centroid max:
+NOT an accepted scalar replacement. Keep interiorErrorCertified/runtime false,
+require error-drivenLOD/coverage and shared renderer/query/physics gates next.
+
 Packed composed surface reference: ../../docs/packed-relief-surface-reference-2026-11-15.md.
 engine/world/packed-relief-surface.mjs owns v1/v3/v4 parent-v1 snapshot and
 samples coarse/fine/actor/masked additive camera graph with canonical virtual
