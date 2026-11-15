@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Fullrange primaryexhaustion: ../../docs/seeded-root-work-2026-11-15.md.
+1989negativepixels rows58-64 terminalexhaust, notsky. 12.239M traceSamplecalls
+outside113473seedpixels; both negative/positive expensive. Existing4000m cohort
+1unknown isNOTfullrangecertificate. Next conservative spatialheightbounds;
+never truncate1024loops or clearnegatives. QAflags leavecanonicalreturns intact.
+
 Covered-pixel primary primitive OFF:
 ../../docs/raster-seeded-primary-2026-11-15.md. withRasterSeededPrimary appends
 object-only clone; original traceScene/secondary functions byteunchanged. Dry/

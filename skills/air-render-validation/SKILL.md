@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Rootwork counts: ../../docs/seeded-root-work-2026-11-15.md. Actualfullrange
+1989terminalexhaustions vs priorbounded4000m1unknown; don't conflatemisses.
+RawMRTexact/12.239MtraceSamples. Privatecounter affectscost so NOTtimingproof;
+exhaustionflag marksfinalreturn only, 1025samplesalone can bepositive laststep.
+
 Fallbackrow cohort: ../../docs/seeded-fallback-bands-2026-11-15.md. Upper3.604ms,
 horizon3.342/lower0, rawMRTexact+3Nagamodules. Extra passboundaries/guards mean
 costs NOTadditive. Upper has1084farpositivehits; negativesNOTskycertificate.

@@ -14,16 +14,17 @@ import {RAY_ALIGNED_TRIANGLE_CANDIDATE} from './helpers/ray-aligned-triangle-can
 import {checkRasterSeedTerrain} from './helpers/raster-seed-terrain-result.mjs';
 import {createSeededPassAttribution} from './helpers/seeded-pass-attribution.mjs';
 import {createSeededFallbackBands} from './helpers/seeded-fallback-bands.mjs';
+import {createSeededRootWork} from './helpers/seeded-root-work.mjs';
 
 async function run(dawn,out,mode){
   await mkdir(out);const f=await buildSeededPrimaryFixture(),window={};
-  const bands=mode==='bands',attribution=mode==='attribution'||bands,timingRecords=[];
-  const terrain=['terrain','frustum','attribution','bands'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
+  const work=mode==='work',bands=mode==='bands',attribution=mode==='attribution'||bands,timingRecords=[];
+  const terrain=['terrain','frustum','attribution','bands','work'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
   const width=terrain?.metadata.view.width??4,height=terrain?.metadata.view.height??2;
-  const passObserver=bands?createSeededFallbackBands({height}):attribution?createSeededPassAttribution():null;
   const stride=Math.ceil(width*16/256)*256,planeBytes=stride*height;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
   const selector=window.EngineWgslModuleSelector,source=selector.selectStageModuleSource(f.canonicalSource,'traceMain');
+  const passObserver=work?createSeededRootWork({width,height,selector}):bands?createSeededFallbackBands({height}):attribution?createSeededPassAttribution():null;
   const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'});
   await save('canonical.wgsl',source);
   const u=terrain?new Float32Array(Uint8Array.from(terrain.uniforms).buffer):new Float32Array(124);
@@ -67,6 +68,7 @@ async function run(dawn,out,mode){
       const canonical=await device.createComputePipelineAsync({layout:device.createPipelineLayout({bindGroupLayouts:[sceneLayout,primaryLayout]}),
         compute:{module:device.createShaderModule({code:source}),entryPoint:'traceMain'}});
       owner=await createRasterSeedPrimaryPass({device,source:f.canonicalSource,selector,sceneBindGroupLayout:sceneLayout,primaryBindGroupLayout:primaryLayout,targetWidth:width,targetHeight:height});
+      if(work)await save('root-work.wgsl',passObserver.source);
       if(bands){for(const r of passObserver.snapshot())await save(r.label+'.wgsl',r.source);
         await save('fallback-bands.json',passObserver.snapshot().map(({source,...r})=>r));}
       let words,sceneHitView;
@@ -81,6 +83,7 @@ async function run(dawn,out,mode){
         sceneHitView=own(device.createTexture({size:[width,height],format:'rgba32float',usage:4})).createView();
       }
       const rb=own(device.createBuffer({size:planeBytes*4,usage:9}));
+      const workRead=work?own(device.createBuffer({size:width*height*4,usage:9})):null;
       const queryBytes=bands?64:32;
       const queries=attribution?own(device.createQuerySet({type:'timestamp',count:queryBytes/8})):null;
       const queryOutput=attribution?own(device.createBuffer({size:queryBytes,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC})):null;
@@ -88,7 +91,7 @@ async function run(dawn,out,mode){
       async function draw(name,seeded,capture=true){
         const encoder=device.createCommandEncoder(),labels=[];
         const descriptor=label=>{const i=labels.length;labels.push(label);return {label,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:i*2,endOfPassWriteIndex:i*2+1}};};
-        const seedEncoder=attribution&&seeded!==null?passObserver.encoder(encoder,descriptor):encoder;
+        const seedEncoder=(attribution||work)&&seeded!==null?passObserver.encoder(encoder,descriptor):encoder;
         if(seeded===null){const pass=encoder.beginComputePass(attribution?descriptor('canonical-primary'):undefined);pass.setPipeline(canonical);pass.setBindGroup(0,sceneGroup);pass.setBindGroup(1,primaryGroup);pass.dispatchWorkgroups(Math.ceil(width/8),Math.ceil(height/8));pass.end();}
         else{owner.beginFrame();assert.equal(owner.encode({encoder:seedEncoder,sceneBindGroup:sceneGroup,primaryBindGroup:primaryGroup,
           uniforms:u,targetWidth:width,targetHeight:height,viewport:{x:0,y:0,width,height},sourceGeneration:1,targetGeneration:1,viewSlot:0,
@@ -101,9 +104,11 @@ async function run(dawn,out,mode){
             const pass=encoder.beginRenderPass({colorAttachments:['albedo','hit','material'].map((n,i)=>({view:input[n],loadOp:'clear',storeOp:'store',clearValue:values[i]}))});pass.end();
           }}),true);}
         if(capture)textures.forEach((texture,i)=>encoder.copyTextureToBuffer({texture},{buffer:rb,offset:i*planeBytes,bytesPerRow:stride},[width,height]));
+        if(work)encoder.copyBufferToBuffer(passObserver.buffer,0,workRead,0,workRead.size);
         if(attribution){encoder.resolveQuerySet(queries,0,labels.length*2,queryOutput,0);encoder.copyBufferToBuffer(queryOutput,0,queryRead,0,labels.length*16);}
         device.queue.submit([encoder.finish()]);if(seeded!==null)owner.afterSubmit(seedEncoder);
         if(pendingSurface){surface.afterSubmit(seedEncoder);pendingSurface=null;}
+        if(work){await workRead.mapAsync(1);try{await save(name+'-work.bin',Buffer.from(workRead.getMappedRange().slice(0)));}finally{workRead.unmap();}}
         if(attribution){await queryRead.mapAsync(1);try{
           const data=Buffer.from(queryRead.getMappedRange());timingRecords.push({name,passes:labels.map((label,i)=>{
             const begin=data.readBigUInt64LE(i*16),end=data.readBigUInt64LE(i*16+8);assert.ok(end>=begin);return{label,begin:String(begin),end:String(end),ms:Number(end-begin)/1e6};})});
@@ -129,11 +134,11 @@ async function run(dawn,out,mode){
     }finally{
       if(pendingSurface)surface.discard(pendingSurface);await surface?.dispose();
       if(owner)await owner.dispose();const error=await device.popErrorScope();if(error)errors.push(error.message);
-      await device.queue.onSubmittedWorkDone().catch(e=>errors.push(String(e)));for(const r of owned.reverse())r.destroy();closing=true;device.destroy();await lost;
+      await device.queue.onSubmittedWorkDone().catch(e=>errors.push(String(e)));if(work)passObserver.dispose();for(const r of owned.reverse())r.destroy();closing=true;device.destroy();await lost;
     }
   });await save('report.json',report);assert.deepEqual(errors,[]);
 }
-const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution','bands'].includes(mode));
+const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution','bands','work'].includes(mode));
 if(child==='child')await run(resolve(dawn),resolve(destination),mode);
 else{const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),mode,'child'],{deadlineMs:90000,onOutput:(n,b)=>logs[n].push(b)});

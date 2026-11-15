@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Full-range work: docs/seeded-root-work-2026-11-15.md. Child9012terminal0/33.08s/
+errors0/allpriorMRTexact. Uncovered12239052traceSamplecalls: negative31685pixels
+6.702M/median106/p951025; positive18682pixels5.537M/median222/p95753. Seeded
+113473pixels0calls. 1989terminalexhaustions rows58-64 =>unresolved NOTsky;
+bounded4000m previous1unknown doesn'tcertifyfullrange. No tolerance/capchange.
+Next conservative regionalheight/spatial bounds orfarfieldtraversal, NOTclear
+negatives/shorterloops/unchangedcohortprobes. No FPS/default/deploy acceptance.
+
 Fallbackrow attribution: docs/seeded-fallback-bands-2026-11-15.md. Child21316
 terminal0/76.75s/errors0/same90scap. FullpriorMRTexact;3WGSLNagaPASS. Median
 upper3.604ms/horizon3.342/lower0; splitcosts NOTadditive/NOTfullFPS. Upperhas

@@ -1744,6 +1744,10 @@ Dense canonical LOD: `tools/view-lod-dense-gpu.mjs`,
 depth4.229m notaccepted/1explicitunknown outside tile. RHIhook aftertrace;
 next rasterfirst+fallback/sourceviewidentity/fullscene cost, not currentactivation.
 
+Fullrange rootwork: `tools/helpers/seeded-root-work.mjs`,
+`docs/seeded-root-work-2026-11-15.md`. 12.239M samples/1989terminalexhaustions,
+MRTunchanged; negatives NOTcertifiedsky. No timing/default/FPS acceptance.
+
 Fallbackrow attribution: `tools/helpers/seeded-fallback-bands.mjs`,
 `docs/seeded-fallback-bands-2026-11-15.md`. Upper/horizon costly; lowercovered.
 ExactMRTreplay/Naga; splitcostnotadditive/negativeNOTcertifiedsky. No FPSclaim.

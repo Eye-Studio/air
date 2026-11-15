@@ -24,5 +24,10 @@ if(existsSync(join(directory,'probe/fallback-bands.json'))){
   for(let i=0;i<3;i++)files[`probe/seed-fallback-${i}.wgsl`]=readFileSync(join(directory,`probe/seed-fallback-${i}.wgsl`));
   files['seeded-fallback-bands.mjs']=readFileSync(new URL('./helpers/seeded-fallback-bands.mjs',import.meta.url));
 }
+if(existsSync(join(directory,'probe/root-work.wgsl'))){
+  files['probe/root-work.wgsl']=readFileSync(join(directory,'probe/root-work.wgsl'));
+  for(const name of ['canonical','fallback','covered'])files[`probe/${name}-work.bin`]=readFileSync(join(directory,`probe/${name}-work.bin`));
+  files['seeded-root-work.mjs']=readFileSync(new URL('./helpers/seeded-root-work.mjs',import.meta.url));
+}
 files['manifest.json']=strToU8(JSON.stringify({inheritedArchiveSHA256:hash(inherited),references},null,2));
 const bytes=zipSync(files,{level:9});writeFileSync(output,bytes,{flag:'wx'});console.log(JSON.stringify({sha256:hash(bytes),bytes:bytes.length}));
