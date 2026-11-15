@@ -3,6 +3,10 @@ name: air-world-scenes
 description: "Develop Air game scenes (lab, orbit, Earth), planet-scale coordinates, orbital glass torus/ribs, spawn placement, collision, and free/third-person camera controls."
 ---
 
+Rocket lazy Glass candidate: ../../docs/rocket-lazy-transmission-2026-11-16.md.
+Dry mono Rocket inherits Earth demand policy;49testsPASS, no changed WGSL.
+Not yet live accepted/deployed. Preserve water/VR/compare/precision/opt-out gates.
+
 Menu HUD invariant: `styles.css` hides `terrainDebugHud` with other scene HUDs
 under `body.menu-mode`; removing menu mode restores visibility, without clearing
 network errors. `tests/ground-menu-design.test.mjs` checks computed visibility

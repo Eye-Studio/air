@@ -475,10 +475,12 @@ test('malformed capability cannot silently prune transmission', async () => {
 
 test('opaque capability rejects incompatible later topology before any frame work', () => {
   const rhi = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
-  const start = rhi.indexOf('      beginFrame(nextFrame) {') + '      beginFrame(nextFrame) {'.length;
-  const end = rhi.indexOf('        frame = nextFrame;', start);
+  const header = '      beginFrame(nextFrame, nextScene) {';
+  assert.ok(rhi.includes(header));
+  const start = rhi.indexOf(header) + header.length;
+  const end = rhi.indexOf('        frame = localEmitterDemand ? {...nextFrame} : nextFrame;', start);
   assert.ok(start > 0 && end > start);
-  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', 'primaryWater = true', 'cloudTransport = true', 'orbitalGeometry = true', rhi.slice(start, end));
+  const guard = new Function('nextFrame', 'primaryTransmission', 'disposed = false', 'encoder = null', 'worldGeometry = true', 'primaryWater = true', 'cloudTransport = true', 'orbitalGeometry = true', 'lineLightGeometry = true', 'localEmitterDemand = false', 'dryWaterSource = false', 'lazyCloudTransport = false', 'nextScene = undefined', rhi.slice(start, end));
   guard({ gravityBodyRadius: 0, waterBodies: [] }, false);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, true), /disposed/);
   assert.throws(() => guard({ gravityBodyRadius: 0 }, false, false, {}), /unfinished/);

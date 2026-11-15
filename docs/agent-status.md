@@ -7,6 +7,13 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Rocket lazy admission candidate: docs/rocket-lazy-transmission-2026-11-16.md.
+Dry mono Rocket inheritsEarth demand-basedGlass policy;49testsPASS, noWGSL
+change. NOTliveaccepted/deployed. ReferencecoreReady/direct87397chars71.533s;
+glass66.46s/specular70.342s; pairwaitedactiveimage. Secondreceipt retained.
+QA returnedMENU viaUI, othersuntouched. Next livecandidate reentry/stageId/
+demand/image/timing, not repeatunchangedreference.
+
 Pro leaf compute telemetry now includes stageId (shared directMain was ambiguous).
 41 cache/observation/host testsPASS; no shader/cachekey/scheduling change. Needs
 fresh live receipt; do not retroactively label87397chars from size alone.
