@@ -2,6 +2,20 @@
 
 ## Latest Override (2026-11-15)
 
+Source-sync milestone: docs/qualified-atmosphere-source-sync-2026-11-15.md.
+Research branch lacked shipped50f712/de514atmosphere admission; restored shared
+builder/RHI/browser/native export. Canonical348ms is NOT production-with-budget.
+34focused incl4Naga/0skip +2nativeexport tests PASS, assemblyPASS. NumericGPU18632
+terminal0/727.66ms/noerrors. Actual-RHI76090/20188 TERMINAL0/335.612s/noerrors.
+All12rawHDR pairs EXACT, executed source rebuilt exactly; no live GPU owner.
+Sun0ground2.8836ms frame/.1966ms atmo; horizon95.2238/56.0988ms STILL unresolved.
+Retained17.5MB CAS evidence, source/HDR/owner corruption controls. No paired
+speedup/browserFPS/native runtime claim; oldcanonical348ms excluded shippedbudget.
+Cursor job4363ba9c FAILED beforeexecutor (source changed during snapshot), no
+paid retry. Coordinator localport;38focused tests inclNaga/archive/nativeexports
+PASS, offlineCargoPASS33.83s/195profilemodules.143classicJS in-memoryminifyPASS.
+Rootdist/4173 untouched; no production deployment/new performance acceptance.
+
 Canonical ground Nsight TERMINAL FAILURE: exec81075 exit1/546.022s,
 capture/export90s cap, cleanupErrors empty, profiler2768/target12212 absent.
 Ready at455.907s/Sun0ground/nullbudget; trace EMPTY. No hardware attribution.

@@ -37,6 +37,9 @@ test('closing shader admission prevents pipeline submission after shader validat
   const context = {
     compilePromises: {}, pipelines: {}, transports: {},
     AERIAL_FIELD_ENTRIES: {},hasSunLens:()=>false,
+    localEmitterDemand: false, localShadowQueries: false, dryWaterSource: false,
+    lineLightGeometry: true, atmosphereQueryBudget: 0,
+    notePreparation() {},
     createCompilerAdmission, compilerPriorityIsForeground, retainForeground: promise => promise,
     pipelineCache: null, proPrimarySkyMiss: false, primarySkyQueries: false, pointSampleFusion: true, globalSupportStep: true, onStage:undefined,
     signal: undefined, primaryTransmission: true, primaryWater: true, worldGeometry: true, orbitalGeometry: true, lineLighting: true, globalRelief: false, cooperativeAtmosphere: false, spatialAtmosphere: false, cloudTransport: true, skyFrame: false, skyViewLut: false, reliefFrame: false,
@@ -49,7 +52,7 @@ test('closing shader admission prevents pipeline submission after shader validat
     ensurePipelineLayout: () => ({}),
   };
   vm.runInNewContext(`let compilationStopped = false;
-    const activeBank = { pipelines, compilePromises, cloudTransport: true, compilePriorities: new Map() };
+    const activeBank = { pipelines, compilePromises, cloudTransport: true, compilePriorities: new Map(), preparationRecords: new Map() };
     const requireBankOpen = () => { if (compilationStopped) throw Error('Pro renderer disposed'); };
     const compilerAdmission = createCompilerAdmission({ canStartBackground: () => true, assertOpen: requireBankOpen });
     ${source.slice(start, end)}

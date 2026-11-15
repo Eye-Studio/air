@@ -207,7 +207,8 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
     assert.deepEqual(sourceIndex.map((m) => m[1]), expectedSourcePaths);
     assert.ok(sourceIndex.every((m) => m[1] === m[2]), 'Rust source and include path must agree');
 
-    const { ray: rawRay, manifest } = await loadRayTransport('direct');
+    const h = await loadRayTransport('direct');
+    const { ray: rawRay, manifest } = h;
     const ray = manifest.createRuntimeRaySourceProvider(rawRay);
     const profileRoot = join(outDir, 'ray-profiles');
     const onDisk = listFilesRecursive(profileRoot).sort();
@@ -287,9 +288,15 @@ test('native scene profiles export exact full Pro graphs, atomics, sources and s
       for (const pass of profile.passes) {
         assert.equal(pass.file, `ray-profiles/${profile.id}/ray-${pass.id}.wgsl`);
         assert.equal(pass.entryPoint, String(passInfos[pass.id].entryPoints.compute));
+        let expected = manifest.buildRayPassWGSL(ray, pass.id, profile.params);
+        if (pass.id === 'atmosphere' && profile.params.worldGeometry === true && profile.params.globalRelief === true
+            && profile.params.primaryWater === false && profile.params.cloudTransport !== true && profile.params.cooperativeAtmosphere !== true) {
+          expected = h.window.EngineAtmosphereQueryBudget.build(expected, h.window.EngineAtmosphereQueryBudget.DEFAULT_ERROR);
+          expected = h.window.EngineWgslModuleSelector.selectStageModuleSource(expected, pass.entryPoint);
+        }
         assert.equal(
           readFileSync(join(outDir, pass.file), 'utf8'),
-          manifest.buildRayPassWGSL(ray, pass.id, profile.params),
+          expected,
         );
       }
     }

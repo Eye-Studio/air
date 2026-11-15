@@ -289,7 +289,7 @@ async function createWebGPURHI(canvas, {
     maxSpheres, maxBoxes = 32, maxLineLights = 8,
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
-    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false,
+    progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
     localShadowQueries = false,
     localEmitterDemand = false,
     primarySkyQueries = false,
@@ -316,6 +316,8 @@ async function createWebGPURHI(canvas, {
       throw TypeError('Primary surface encoder must be a synchronous function or null');
     if(typeof primaryPlanetRayPlaneDepth!=='boolean')throw TypeError('Planet ray-plane depth must be boolean');
     if (typeof adaptiveAerialField !== 'boolean') throw TypeError('Adaptive aerial field must be boolean');
+    if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
+      throw TypeError('Atmosphere query budget must be in 0..1e-4');
     if(typeof localEmitterDemand!=='boolean')throw TypeError('Local emitter demand must be boolean');
     if(localEmitterDemand&&typeof window.EngineLocalEmitterFrame?.resolve!=='function')throw Error('Local emitter effective-frame module required');
     if(localEmitterDemand&&typeof window.EngineLocalEmitterAbsence?.validate!=='function')throw Error('Local emitter uniform contract required');
@@ -581,7 +583,7 @@ async function createWebGPURHI(canvas, {
       cloudTransport,
       lineLighting,
       lineLightGeometry,
-      sunLensTransmission: staticSunShadows,
+      sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.

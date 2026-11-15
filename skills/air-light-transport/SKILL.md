@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Research source synchronization: ../../docs/qualified-atmosphere-source-sync-2026-11-15.md.
+This branch lacked already-shipped finite atmosphere admission50f712/de514.
+Canonical348ms is NOT a measurement of production with that admission. The
+byte-identical builder is restored, browser dry-relief default1e-4/URL0 optout,
+same native export. Keep diagnostic default0 and compare actual shader/settings.
+Do not present restoration as a fresh production acceleration or full-goal fix.
+
 Memo full-RHI trial is now REJECTED, superseding older open-frame statements
 below. Read ../../docs/point-statistics-memo-rhi-result-2026-11-15.md. Exact
 images do not imply speed: Sun0ground canonical atmosphere348.455ms, memo slower.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Qualified atmosphere source sync: docs/qualified-atmosphere-source-sync-2026-11-15.md.
+Restores shipped builder frommain into divergent research source; browser/native
+dry-relief admission, explicit canonical optout, numeric GPU/Naga verification.
+Canonical memo348ms did NOT include the already-published admission. Real source
+compatibility/current full-RHI qualification remains separately recorded.
+
 Actualgame-clock admission: docs/solar-game-clock-admission-2026-11-14.md.
 Source audit actualapp/HUD Sun rotation +lifecycle: sampled120resets/0reuse atx1.
 Session/presenter12stableSun observations prevent wasted preparation. No key

@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "parents": [],
+  "bytes": 17527423,
+  "sha256": "f1c7d7a57fad6cb0223853e4024c3776c3b794409c9de2f0cbf34e06c6e548d8",
+  "result": {
+    "pairs": [
+      {
+        "name": "view-ground",
+        "exact": true
+      },
+      {
+        "name": "view-horizon",
+        "exact": true
+      },
+      {
+        "name": "view-sky",
+        "exact": true
+      },
+      {
+        "name": "sun-10-ground",
+        "exact": true
+      },
+      {
+        "name": "sun-10-horizon",
+        "exact": true
+      },
+      {
+        "name": "sun-10-sky",
+        "exact": true
+      },
+      {
+        "name": "sun-0-ground",
+        "exact": true
+      },
+      {
+        "name": "sun-0-horizon",
+        "exact": true
+      },
+      {
+        "name": "sun-0-sky",
+        "exact": true
+      },
+      {
+        "name": "sun--5-ground",
+        "exact": true
+      },
+      {
+        "name": "sun--5-horizon",
+        "exact": true
+      },
+      {
+        "name": "sun--5-sky",
+        "exact": true
+      }
+    ],
+    "states": [
+      {
+        "name": "view-ground",
+        "frameMs": 6.488064,
+        "atmosphereMs": 3.080192
+      },
+      {
+        "name": "view-horizon",
+        "frameMs": 11.4688,
+        "atmosphereMs": 1.6384
+      },
+      {
+        "name": "view-sky",
+        "frameMs": 15.07328,
+        "atmosphereMs": 0.065536
+      },
+      {
+        "name": "sun-10-ground",
+        "frameMs": 27.52512,
+        "atmosphereMs": 21.692416
+      },
+      {
+        "name": "sun-10-horizon",
+        "frameMs": 21.95456,
+        "atmosphereMs": 11.599872
+      },
+      {
+        "name": "sun-10-sky",
+        "frameMs": 5.308416,
+        "atmosphereMs": 0
+      },
+      {
+        "name": "sun-0-ground",
+        "frameMs": 2.883584,
+        "atmosphereMs": 0.196608
+      },
+      {
+        "name": "sun-0-horizon",
+        "frameMs": 95.223808,
+        "atmosphereMs": 56.098816
+      },
+      {
+        "name": "sun-0-sky",
+        "frameMs": 33.882112,
+        "atmosphereMs": 0
+      },
+      {
+        "name": "sun--5-ground",
+        "frameMs": 2.818048,
+        "atmosphereMs": 0.262144
+      },
+      {
+        "name": "sun--5-horizon",
+        "frameMs": 15.40096,
+        "atmosphereMs": 0.131072
+      },
+      {
+        "name": "sun--5-sky",
+        "frameMs": 13.041664,
+        "atmosphereMs": 0
+      }
+    ],
+    "allHdrExact": true,
+    "sourceCompatible": true,
+    "performanceAccepted": false,
+    "limits": "Current-source compatibility and same-frame HDR only; sequential costs are not paired speedup, ordinary browser FPS or native runtime acceptance."
+  }
+}

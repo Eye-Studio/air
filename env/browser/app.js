@@ -1825,6 +1825,10 @@ async function initRHI() {
     progressiveCore:localEmitterDemand?false:progressiveCore,
     localEmitterDemand,
     lineLightGeometry,
+    atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
+      && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
+      && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
+      ? window.EngineAtmosphereQueryBudget.DEFAULT_ERROR : 0,
     adaptiveAerialField: ACTIVE_SCENE === 'earth' && !rocketMission && !precisionQA
       && (adaptiveAtmosphereCheckbox.checked || framePerfEnabled
         && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)

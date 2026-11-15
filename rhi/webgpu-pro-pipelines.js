@@ -256,6 +256,9 @@
 
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
+    const { atmosphereQueryBudget = 0 } = options;
+    if (!Number.isFinite(atmosphereQueryBudget) || atmosphereQueryBudget < 0 || atmosphereQueryBudget > 1e-4)
+      throw TypeError('Atmosphere query budget must be in 0..1e-4');
     const pointSampleFusion = options.pointSampleFusion !== false;
     const { globalSupportStep = true } = options;
     const { lineLightGeometry = true } = options;
@@ -703,6 +706,12 @@
           cooperativeAtmosphere: cooperativeAtmosphere && passId !== 'atmosphereClouds',
           primarySkyDeferred: cooperativeAtmosphere,
         });
+        if (atmosphereQueryBudget > 0 && passId === 'atmosphere' && worldGeometry && !primaryWater
+            && !bank.cloudTransport && !cooperativeAtmosphere) {
+          if (!window.EngineAtmosphereQueryBudget?.build) throw Error('Atmosphere query-budget builder required');
+          code = window.EngineAtmosphereQueryBudget.build(code, atmosphereQueryBudget);
+          code = window.EngineWgslModuleSelector.selectStageModuleSource(code, PASSES.atmosphere.entryPoints.compute);
+        }
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
         if(passId==='atmosphere')bank.atmosphereShadowSource=code;
         if(passId==='trace')bank.primaryHistorySource=code;
