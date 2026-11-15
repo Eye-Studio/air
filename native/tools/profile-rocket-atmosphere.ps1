@@ -3,7 +3,8 @@ param(
   [Parameter(Mandatory=$true)][string]$DawnModule,
   [Parameter(Mandatory=$true)][string]$OutputDirectory,
   [Parameter(Mandatory=$true)][string]$Origin,
-  [switch]$SourceSampling
+  [switch]$SourceSampling,
+  [switch]$CanonicalGround
 )
 $ErrorActionPreference='Stop'
 . (Join-Path $PSScriptRoot 'owned-profiler-job.ps1')
@@ -24,13 +25,14 @@ $ngfx=(Resolve-Path -LiteralPath 'C:/Program Files/NVIDIA Corporation/Nsight Gra
 $node=(Get-Command node -CommandType Application | Select-Object -First 1).Source
 $targetArgs=@((Join-Path $repo 'tools/rocket-rhi-frame-gpu.mjs'),$dawn,$probe,$root,$Origin,'child')
 $profileEnv='AIR_ROCKET_PROFILE_PASSES=1; AIR_ROCKET_PROFILE_CAPTURE=1; AIR_ROCKET_UI_LIGHTING=1; AIR_ROCKET_CAMERA_RESIDENCY=1; AIR_ROCKET_NEAR_GROUND=1'
+if($CanonicalGround){$profileEnv+='; AIR_ROCKET_PROFILE_CANONICAL_GROUND=1'}
 $launchArgs=@('--activity','GPU Trace Profiler','--exe',$node,'--dir',$repo,'--no-timeout',
   '--args',(($targetArgs | ForEach-Object {[AirOwnedProfilerJob]::Quote($_)}) -join ' '),'--env',$profileEnv,
   '--output-dir',$trace,'--start-after-submits','100','--limit-to-submits','12','--max-duration-ms','100','--trace-timeout','60',
   '--architecture','Ampere GA10x','--metric-set-name','Top-Level Triage',
   '--auto-export','--set-gpu-clocks','unaltered',
   '--collect-screenshot','0','--disable-d3d12-debug-layer','0')
-if($SourceSampling){$launchArgs+=@('--real-time-shader-profiler','--pc-samples-per-pm-interval-per-sm','4096')}
+if($SourceSampling){$launchArgs+=@('--real-time-shader-profiler','--pc-samples-per-pm-interval-per-sm',$(if($CanonicalGround){'32768'}else{'4096'}))}
 else{$launchArgs+='--disable-collect-shader-pipelines'}
 $timer=[Diagnostics.Stopwatch]::StartNew()
 $captureStartedAt=$null
@@ -58,6 +60,7 @@ try {
     Start-Sleep -Milliseconds 500
   }
   $ready=Get-Content -Raw -LiteralPath $readyPath | ConvertFrom-Json
+  if($CanonicalGround -and ($ready.state -cne 'sun-0-ground' -or $null -ne $ready.atmosphereQueryBudget)){throw 'Canonical ground readiness mismatch'}
   $targetPid=$ready.pid
   $targetInfo=Get-CimInstance Win32_Process -Filter "ProcessId=$targetPid"
   if($targetPid -le 0 -or $targetInfo.ParentProcessId -ne $capture.Id -or -not $targetInfo.CommandLine.Contains($probe)){throw 'Owned target identity mismatch'}
@@ -88,7 +91,8 @@ $report=[pscustomobject]@{profilerExit=$code;failure=$failure;seconds=$timer.Ela
   arguments=$launchArgs;ready=$ready;targetModules=$modules;clockPolicy='unaltered';
   performanceAccepted=$false;sourceAccepted=$false;outputCapPolicy='256MiB polled, not filesystem quota';
   wallCapPolicy='preparation480s/capture-export90s/total570s';captureStartedAtSeconds=$captureStartedAt;
-  sourceSampling=[bool]$SourceSampling;shaderPipelineCollection=[bool]$SourceSampling}
+  sourceSampling=[bool]$SourceSampling;shaderPipelineCollection=[bool]$SourceSampling;
+  canonicalGround=[bool]$CanonicalGround;samplingIntervalCycles=$(if($SourceSampling){if($CanonicalGround){32768}else{4096}}else{$null})}
 $report | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $output 'guard.json') -Encoding utf8
 $report | ConvertTo-Json -Depth 8
 if($failure -or $cleanup.Count -or $code -ne 0){exit 1}

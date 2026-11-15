@@ -56,3 +56,10 @@ ConvertTo-Json -InputObject $result -Compress
     assert.deepEqual(JSON.parse(run.stdout),['pass','Profiler preparation wall cap480s','pass','pass',
       'Profiler total wall cap570s','Profiler capture/export wall cap90s']);
   });
+
+test('canonical ground uses a lower sampling rate and checks actual unbudgeted readiness',()=>{
+  assert.ok(source.includes("if($CanonicalGround){$profileEnv+='; AIR_ROCKET_PROFILE_CANONICAL_GROUND=1'}"));
+  assert.ok(source.includes("if($CanonicalGround){'32768'}else{'4096'}"));
+  assert.ok(source.includes("$ready.state -cne 'sun-0-ground' -or $null -ne $ready.atmosphereQueryBudget"));
+  assert.ok(source.includes('canonicalGround=[bool]$CanonicalGround'));
+});

@@ -2,6 +2,13 @@
 
 ## Latest Override (2026-11-15)
 
+Canonical ground Nsight TERMINAL FAILURE: exec81075 exit1/546.022s,
+capture/export90s cap, cleanupErrors empty, profiler2768/target12212 absent.
+Ready at455.907s/Sun0ground/nullbudget; trace EMPTY. No hardware attribution.
+Receipt docs/evidence/rocket-canonical-ground-profiler-failure-20261115.zip.
+No unchanged retry/cap increase. 18launcher/capture/public-docs tests PASS.
+Browser tabs/driver/security unchanged. Read canonical-ground-profile doc TOP.
+
 Next hardware fixture prepared: docs/rocket-canonical-ground-profile-2026-11-15.md.
 Strict PROFILE_CANONICAL_GROUND selects Sun0ground WITHOUT old budget; default
 historical profile unchanged. CPU tests only; no GPU profile launched. Independent
