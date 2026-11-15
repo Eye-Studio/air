@@ -1735,3 +1735,7 @@ View LOD canonical GPU rays: `tools/view-lod-roots-gpu.mjs`,
 `docs/view-lod-roots-gpu-2026-11-15.md`; finitefield/coveragepass,2.550m grazing
 depthdifference NOTroot/image/FPS acceptance.17raw/Naga/control tests.
 
+Actualview LOD raster: `tools/view-lod-raster-gpu.mjs`,
+`docs/view-lod-raster-gpu-2026-11-15.md`;.244mm placement/187samples PASS,
+21tests/raw/Naga, NOTcanonicalimage/FPS;2.550m grazingroot issue staysopen.
+

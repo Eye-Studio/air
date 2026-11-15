@@ -67,7 +67,7 @@ export async function buildViewLodRayFixture(){
  qaLodResults[gid.x]=vec4f(t,rootField,meshField,1.0);
 }`,'qaLodViewRoots');
   const mutant=source.replace('vec4f(t,rootField,meshField,1.0)','vec4f(t,rootField,meshField+1.0,1.0)');assert.notEqual(source,mutant);
-  return {source,mutant,uniforms:Buffer.from(u.buffer),field,input:Float32Array.from(rows),count,
+  return {source,mutant,uniforms:Buffer.from(u.buffer),field,input:Float32Array.from(rows),count,tile,mesh,
     metadata:{view,references,lod:{...result,tile:{metadata:tile.metadata}},
       fieldTargetSlackMeters:.01,cpuGpuFieldToleranceMeters:.01,ordinaryAccepted:false,
       sourceSHA256:createHash('sha256').update(source).digest('hex'),

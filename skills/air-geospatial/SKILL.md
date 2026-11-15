@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actualview raster/triangle placement PASS:
+../../docs/view-lod-raster-gpu-2026-11-15.md.130hits57misses/187samples,
+.244mm<2mm;1mcontroldepth/edgechangevalid.21raw/Naga tests. Finite tile
+falsecolour inspected, notcanonical image/FPS;2.550m grazingdifference remains.
+No source/view enforcement/ordinary/physics admission. Don't repeat this gate.
+
 Actualview LOD/canonicalGPU rays: ../../docs/view-lod-roots-gpu-2026-11-15.md.
 187rays/130common,fieldratio.603/CPUGPU.074mm,biasedcontrolfails. Depth2.550m
 atgrazingcos.0808 observedNOTaccepted.17tests/raw/Naga. Local57misses never

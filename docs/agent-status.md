@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Actualview raster placement PASS: docs/view-lod-raster-gpu-2026-11-15.md.
+Child19320terminal0/1.760s/noerrors,512x320/130hits57misses match187samples,
+max.244mm<2mm.1mcontrol retained130hits/adds2edgepixels/minchange1.962m.
+113471fullcoveredpixels falsecolournormals inspected, NOTdensecanonicalimage.
+21focused raw/Naga/projection testsPASS.2.550m canonicalgrazingdepth remainsOPEN.
+Next canonicalprojectedimage+view/sourceenforcement/fullframe, notactivation.
+
+## Canonical Ray Gate
 Actualview canonicalGPU rays: docs/view-lod-roots-gpu-2026-11-15.md. Child27476
 terminal0/21.656s/noerrors;187rays/130meshHits allcanonicalpositive,57meshMisses/
 34canonicalmiss ambiguous. Fieldratio.603/CPUGPU.074mm/controlfails. Depthmax

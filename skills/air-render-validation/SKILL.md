@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actualview LOD raster gate PASS: ../../docs/view-lod-raster-gpu-2026-11-15.md.
+187coverage samples/130hits depth.244mmvs2mm. Shiftcontrol legitimately adds
+2edgepixels; unshifted gate unchanged.21tests/raw/fullnormaltexels/Naga.
+Falsecolour is not final lit/canonical image; prior2.550m grazingrootdifference
+stillOPEN. No ordinaryscene/FPS/physics/deploy claim; next canonicalimagegate.
+
 Actualview canonicalGPU ray check: ../../docs/view-lod-roots-gpu-2026-11-15.md.
 Currentcanonicaltrace source (oldfieldonly archive was pruned),187rays and1m
 biasedfieldcontrol.130localhits allpositivecanonical; rawfieldgate passes but
