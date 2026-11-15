@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Full-RHI adaptive NOTadmitted: ../../docs/adaptive-terrain-rhi-2026-11-15.md.
+8.978ms trial patch3kmoffview (actorcentre), notspeedproof. Currenthelper selects
+actualtarget/virtualbodyframe, requirescentralrayhit, prepares BEFOREGPUcompile.
+Exact retainedview now budget-exhausted at same32768tri/250000calls.21tests
+preserve rejection. Next bounded visible-region tiling/LOD; no capraise/offview
+substitution/unchangedGPUretry. Actualarchive+correctedCPUreplay retained.
+
 GPU generation publication OFF: ../../docs/terrain-surface-publication-2026-11-15.md.
 Actual single-generation stage/publish/raster/query/fencedretire passes .115mm;
 29tests include stale/frameboundary/failure/retry/emptycancel. Multiswapmockonly,

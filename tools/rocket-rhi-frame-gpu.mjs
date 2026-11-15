@@ -68,6 +68,7 @@ import {instrumentAerialVolumeResolve} from '../shaders/webgpu/aerial-volume-dia
 import {createTerrainPrimaryLayer} from '../engine/render/terrain-primary-layer.mjs';
 import {createPlanetImageryUvs} from '../engine/terrain/planet-imagery-uv.mjs';
 import {withRasterPrimaryTerrain} from '../shaders/webgpu/primary-terrain-authority.mjs';
+import {buildAdaptiveReliefRhiPatch} from './helpers/adaptive-relief-rhi-patch.mjs';
 
 function profileRocketPassDevice(device,enabled,phase=null){
   if(!enabled)return device;
@@ -111,6 +112,11 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
+  assert.ok(process.env.AIR_TERRAIN_ADAPTIVE_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_ADAPTIVE_RHI),'Strict adaptive terrain RHI flag');
+  const adaptiveTerrain=process.env.AIR_TERRAIN_ADAPTIVE_RHI==='1';
+  assert.ok(!adaptiveTerrain||terrainPrimary&&process.env.AIR_TERRAIN_RAY_PLANE==='1'
+    &&process.env.AIR_ROCKET_CAMERA_RESIDENCY==='1'&&process.env.AIR_TERRAIN_PRIMARY_AUTHORITY!=='1',
+    'Adaptive primary requires ray-plane, composed residency and retained scalar authority');
   assert.ok(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI),'Strict atmosphere map RHI flag');
   const atmosphereMapRhi=process.env.AIR_ATMOSPHERE_SHADOW_MAP_RHI==='1';
   assert.ok(process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI===undefined||['0','1'].includes(process.env.AIR_ATMOSPHERE_SOLAR_HISTORY_RHI));
@@ -159,7 +165,8 @@ async function run(dawn,destination,sourceRoot,origin){
   assert.ok(!terrainAuthority||terrainPrimary,'Terrain authority requires resident primary mesh');
   if(terrainPrimary){
     for(const[key,value]of Object.entries(process.env))
-      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_TERRAIN_PRIMARY_AUTHORITY','AIR_TERRAIN_RAY_PLANE','AIR_PIPELINE_TIMING'].includes(key),
+      assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_TERRAIN_PRIMARY_RHI','AIR_TERRAIN_PRIMARY_AUTHORITY','AIR_TERRAIN_RAY_PLANE','AIR_PIPELINE_TIMING',
+        ...(adaptiveTerrain?['AIR_TERRAIN_ADAPTIVE_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_NEAR_GROUND','AIR_ROCKET_UI_LIGHTING']:[])].includes(key),
         'Terrain primary witness excludes other experiments: '+key);
     const selected=await readFile(join(sourceRoot,'rhi/webgpu.js'),'utf8');
     assert.ok(selected.includes('uploadPrimaryMesh(')&&selected.includes('primarySurfaces = []'),
@@ -445,6 +452,8 @@ async function run(dawn,destination,sourceRoot,origin){
   if(nearGround)fixture=withRocketNearGroundCamera(fixture);
   const actorFixture=fixture;
   if(cameraResidency)fixture=await withRocketCameraRelief(fixture,origin);
+  // Reject unsupported adaptive preparation before any GPU pipeline compilation.
+  const adaptivePrepared=adaptiveTerrain?buildAdaptiveReliefRhiPatch(fixture):null;
   const renderWidth=solarHistoryObservedView?fixture.metadata.width:512,renderHeight=solarHistoryObservedView?fixture.metadata.height:320;
   const displayWidth=renderWidth*2,displayHeight=renderHeight*2;
   const input=rocketRhiFrameInput(fixture,{width:renderWidth,height:renderHeight}),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
@@ -901,9 +910,11 @@ async function run(dawn,destination,sourceRoot,origin){
         makeViewProjection(view,fov,aspect){const result=new Float32Array(16);host.window.EngineCharacterMath.mat4ViewProjRayMatch(result,view.camRight,view.camUp,view.camForward,fov,aspect,1,.1,1e7);return result;}});
       layer=makeLayer(mesh);
       if(terrainPrimary){
-        const patch=fixture.scene.terrainPatch;
+        const adaptive=adaptivePrepared;
+        const patch=adaptive?.patch??fixture.scene.terrainPatch;
+        if(adaptive)await save('adaptive-terrain.json',adaptive.metadata);
         terrainLayer=await createTerrainPrimaryLayer({rhi,patch,
-          uvs:createPlanetImageryUvs({patch,world:fixture.scene.world,body:fixture.scene.body}),
+          uvs:adaptive?.uvs??createPlanetImageryUvs({patch,world:fixture.scene.world,body:fixture.scene.body}),
           colorURL:rhiOptions.groundTextureURL,repeatTexture:true,
           material:{roughness:.82,reflectivity:0,emission:0},
           makeViewProjection(view,fov,aspect){return host.window.EngineCharacterMath.mat4ViewProjRayMatch(

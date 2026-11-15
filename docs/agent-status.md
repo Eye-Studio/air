@@ -7,6 +7,15 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Full-RHI adaptive trial NOT admitted: docs/adaptive-terrain-rhi-2026-11-15.md.
+Child7724terminal0/299239ms,28frames median8.978ms but patch was3km offview;
+imageinspection caught actorcentre/viewtarget mismatch. Current helper uses
+actualtarget+centralraygate BEFORE GPUcompile. Exactretainedview CPUreplay now
+budget-exhausted under unchanged32768tri/250000calls. No FPS claim/capraise.
+21focused replay/adapter/layer/manual testsPASS; rawarchive kept. Next bounded
+visible-region tiling/LOD, not offviewpatch or unchangedfullGPUrun. Reviewclosed.
+
+## GPU Publication Gate
 GPU generation publication now opt-in: docs/terrain-surface-publication-2026-11-15.md.
 Oneactive/latestpending, frameboundaryswap, stale retirement, explicitfenceretry.
 Actual child6860terminal0/2546ms,4225pixels/.115mm; depth/query identical to prior
@@ -34,22 +43,15 @@ Exact raw/shader archive retained. Defaultsfalse/no ordinary activation/FPSclaim
 Next generation-owned preparation/publication +full-frame cost/coverage gates.
 
 ## Prior Interpolated Raster Gate
-docs/adaptive-relief-raster-gpu-2026-11-15.md: actual paired raster/BVH,
-child5880 terminal1/2540ms numerical gate FAIL, no live GPU owner.4225pixels
-covered, query max82micrometres, raster max2.985mm exceeds unchanged2mm gate.
-Shifted1m control detected;17focused raw replay/negative/publicdocs testsPASS.
-Retained-pixel diagnosis now complete: unsnapped interpolation/ray13um;
-1/256pixel setup lowers GPU residual RMS28x/max.485mm, no missingpixels.
-18focused testsPASS. Supports setup attribution, not portableproof/gaterelaxation.
-Existing ray-plane-depth experiment must be audited before any new GPU test.
-No unchangedrun, runtime activation/FPS/deploy claim.
+docs/adaptive-relief-raster-gpu-2026-11-15.md retains failed2.985mm/2mm gate,
+subpixel diagnosis and controls; ray-plane follow-up above passes, notactivation.
 
 ## Scalar Field Gate
 docs/adaptive-relief-field-gpu-2026-11-15.md: uploadedF32mesh versus unchanged
 canonicalGPUfield. Child22224 terminal0/2509.55ms/noerrors; no liveGPU owner.
 152766probes, onmeshmax.04474m, CPU/GPUmax.000292m;50922eachsigncorrect.
 Outputbiascontrolfails;51focused rawreplay/Naga/tile/query/publicdocs testsPASS.
-Next actual raster/continuouscoverage/firstroots+generationowner, notactivation.
+Continuouscoverage/firstroots remain open; later raster/owners described above.
 No ordinaryapp/nativewindow/FPS/deploy acceptance. Rawarchive retained.
 
 ## Geometry Query Gate

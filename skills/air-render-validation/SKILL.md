@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adaptive fullRHI trial excludesFPSacceptance:
+../../docs/adaptive-terrain-rhi-2026-11-15.md. Actual28frames8.978ms BUT patch
+3kmoffview; imagecheck caught wrongcentre. Corrected actualtarget CPUreplay
+budgetfails beforeGPUcompile, capsunchanged.21tests authenticate frames/timings
+and preserve rejection. Never accept drawcalls as visibleterrain coverage.
+
 Adaptive paired ray-plane gate PASS (not ordinary activation):
 ../../docs/adaptive-relief-ray-plane-2026-11-15.md. Child19560terminal0,
 4225pixels depthmax.115mm vs2mm,1mcontroldetected;27focusedtests and rawreplay.

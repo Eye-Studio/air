@@ -1717,3 +1717,8 @@ GPU terrain generation publication: `rhi/terrain-surface-publication.mjs`;
 `docs/terrain-surface-publication-2026-11-15.md`. OFF, actualGPU singlegeneration
 depth/query preserved,29focusedtests/multiswapmockonly. No scene/physics/FPSclaim.
 
+Adaptive full-RHI non-admission: `docs/adaptive-terrain-rhi-2026-11-15.md`;
+`tools/helpers/adaptive-relief-rhi-patch.mjs` uses actualtarget/centralraygate.
+Offviewtrial8.978ms is NOTFPSproof; correctedview budgetfails,21replaytests.
+Next spatialtiling/LOD, no capraise or offview substitution.
+
