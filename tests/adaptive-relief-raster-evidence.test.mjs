@@ -6,6 +6,7 @@ import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
 import {buildAdaptiveReliefQueryFixture} from '../tools/helpers/adaptive-relief-query-fixture.mjs';
 import {createGeographicRasterCamera} from '../tools/helpers/geographic-raster-camera.mjs';
 import {bruteStaticMesh} from '../tools/static-mesh-query-gpu.mjs';
+import {interpolateProjectedMesh} from '../tools/geographic-raster-residual.mjs';
 
 const zip=readFileSync(new URL('../docs/evidence/adaptive-relief-raster-20261115.zip',import.meta.url));
 assert.equal(createHash('sha256').update(zip).digest('hex'),'89128b6395631d66f90dd5d5fd31ffd9232f5b4a30d2c068acc759df01a2656e');
@@ -52,4 +53,24 @@ test('missing pixels, nonfinite data and query tail corruption cannot pass repla
   const missing=Buffer.from(read('probe/shift-0-hit.bin'));missing.writeFloatLE(-1,12);assert.throws(()=>verify({0:missing}));
   const nan=Buffer.from(read('probe/shift-0-hit.bin'));nan.writeFloatLE(NaN,12);assert.throws(()=>verify({0:nan}));
   const query=Buffer.from(read('probe/gpu-query.bin'));query.writeUInt32LE(0,query.length-4);assert.throws(()=>verify({query}));
+});
+test('retained adaptive raster residual tracks subpixel setup rather than a metre placement shift',()=>{
+  const bytes=read('probe/shift-0-hit.bin'),stride=Math.ceil(size*16/256)*256;
+  const results=[0,256].map(subpixel=>{
+    const distances=interpolateProjectedMesh(fixture.renderMeshes[0],camera,subpixel);
+    let max=0,squared=0,maxVsRay=0;
+    for(let i=0;i<distances.length;i++){
+      assert.ok(Number.isFinite(distances[i]));
+      const actual=bytes.readFloatLE(Math.floor(i/size)*stride+i%size*16+12);
+      const error=Math.abs(actual-distances[i]);max=Math.max(max,error);squared+=error*error;
+      maxVsRay=Math.max(maxVsRay,Math.abs(expected[i].t-distances[i]));
+    }
+    return {max,rms:Math.sqrt(squared/distances.length),maxVsRay};
+  });
+  assert.ok(results[0].maxVsRay<.00002);
+  assert.ok(results[0].max>.0029&&results[0].max<.0031);
+  assert.ok(results[1].max<.0005);
+  assert.ok(results[1].rms<results[0].rms/20);
+  // Diagnostic agreement does not waive the original numerical admission gate.
+  assert.equal(report.accepted,false);
 });

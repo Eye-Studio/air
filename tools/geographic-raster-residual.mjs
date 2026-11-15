@@ -3,6 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { buildGeographicMeshQueryFixture } from './helpers/geographic-mesh-query-fixture.mjs';
 import { createGeographicRasterCamera } from './helpers/geographic-raster-camera.mjs';
 import { bruteStaticMesh } from './static-mesh-query-gpu.mjs';
+import { buildAdaptiveReliefQueryFixture } from './helpers/adaptive-relief-query-fixture.mjs';
 
 // Diagnostic software interpolation only: not a replacement rasterizer or a
 // portable bound on an implementation's subpixel setup arithmetic.
@@ -36,8 +37,11 @@ export function interpolateProjectedMesh(mesh, camera, subpixel = 0) {
   return distances;
 }
 
-export async function run(file) {
-  const fixture = await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
+export async function run(file, geometry = 'geographic') {
+  if (!['geographic', 'adaptive'].includes(geometry)) throw RangeError('Explicit geometry fixture required');
+  const adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
+  const fixture = adaptive ? { ...adaptive, frame: adaptive.metadata.frame }
+    : await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
   const camera = await createGeographicRasterCamera(fixture.frame), bytes = await readFile(file);
   const { size, rays } = camera, stride = Math.ceil(size * 16 / 256) * 256;
   if (bytes.length !== stride * size) throw RangeError('Unexpected raster payload size');
@@ -56,4 +60,4 @@ export async function run(file) {
   });
 }
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url)
-  run(process.argv[2]).then(r => console.log(JSON.stringify(r, null, 2))).catch(e => { console.error(e); process.exitCode = 1; });
+  run(process.argv[2], process.argv[3]).then(r => console.log(JSON.stringify(r, null, 2))).catch(e => { console.error(e); process.exitCode = 1; });

@@ -11,8 +11,11 @@ docs/adaptive-relief-raster-gpu-2026-11-15.md: actual paired raster/BVH,
 child5880 terminal1/2540ms numerical gate FAIL, no live GPU owner.4225pixels
 covered, query max82micrometres, raster max2.985mm exceeds unchanged2mm gate.
 Shifted1m control detected;17focused raw replay/negative/publicdocs testsPASS.
-Next diagnose retained raster setup/interpolation vs placement, no unchangedrun
-or gate relaxation. No runtime activation/FPS/deploy claim.
+Retained-pixel diagnosis now complete: unsnapped interpolation/ray13um;
+1/256pixel setup lowers GPU residual RMS28x/max.485mm, no missingpixels.
+18focused testsPASS. Supports setup attribution, not portableproof/gaterelaxation.
+Existing ray-plane-depth experiment must be audited before any new GPU test.
+No unchangedrun, runtime activation/FPS/deploy claim.
 
 ## Scalar Field Gate
 docs/adaptive-relief-field-gpu-2026-11-15.md: uploadedF32mesh versus unchanged

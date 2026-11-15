@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adaptive retained-raster setup diagnosis (same result doc below): unsnapped
+software interpolation agrees with brute rays13um; diagnostic1/256pixel setup
+reduces actualGPU RMS28x/max.485mm. No new GPU run.18focused tests preserve
+the original failed2mm gate. Attribution support, not portableproof/FPSfix.
+Existing primary-ray-plane-depth is OFF; inspect prior evidence before retry.
+
 Adaptive raster numerical gate FAILED:
 ../../docs/adaptive-relief-raster-gpu-2026-11-15.md.4225actual paired-owner
 pixels covered, raster2.985mm exceeds2mm; query82um,1m control detected.

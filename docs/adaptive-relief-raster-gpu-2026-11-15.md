@@ -46,3 +46,25 @@ rebuilds current inputs, independently recomputes distances and the failed gate,
 and rejects missing pixels, NaN and corrupt canaries.17focused raster/query/
 field/public-manual tests passed. A successful replay of a rejected candidate
 does not make the candidate accepted.
+
+## Retained-pixel setup diagnosis
+
+No new GPU run: `tools/geographic-raster-residual.mjs` now accepts explicit
+`adaptive` geometry, rebuilding the exact captured input. Software perspective
+interpolation without screen snapping differs from the brute ray by at most
+0.0000128245m, but differs from the GPU raster by0.0029909965m maximum and
+0.0008166456m RMS. With diagnostic1/256pixel screen-vertex rounding, the
+GPU residual falls to0.0004853701m maximum /0.0000288976m RMS (28.26x RMS
+reduction), with no missing pixels. Its difference from the exact ray grows to
+0.0029503752m. This supports subpixel setup as the main source of this retained
+error; it is not a portable driver precision proof, a continuous bound, or a
+reason to waive the2mm gate. The regression test preserves that failed gate.
+
+```text
+node tools/geographic-raster-residual.mjs <shift-0-hit.bin> adaptive
+```
+
+18focused raster/query/field/public-manual tests pass after this diagnostic.
+Existing `primary-ray-plane-depth.mjs` is an OFF experiment, not newly invented
+or automatically qualified by this result. Check its prior evidence before any
+GPU proposal. No runtime shader arithmetic or default was changed here.

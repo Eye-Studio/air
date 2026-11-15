@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Retained adaptive raster diagnostic: same raster result doc below; unsnapped
+projection/ray13um,1/256pixel setup lowers GPU RMS28x/max.485mm. No newGPUrun
+or runtime edit;18focused tests retain failed2mm gate, not precision/FPSproof.
+
 Adaptive raster gate FAILED, not admitted:
 ../../docs/adaptive-relief-raster-gpu-2026-11-15.md. Actual paired rigid raster
 and BVH cover4225pixels, but2.985mm exceeds unchanged2mm gate. Query82um;
