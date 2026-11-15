@@ -730,7 +730,7 @@
           // Cache owns module diagnostics and pipeline creation; hits do neither again.
           pipeline = await report(passLabel(passId, 'pipeline'), () => {
             requireBankOpen(bank);
-            return pipelineCache.getCompute(device, { code, entryPoint,
+            return pipelineCache.getCompute(device, { code, entryPoint, diagnosticStageId: passId,
               bindGroups: pipelineGroupDescriptors(passId), assertOpen: () => requireBankOpen(bank) });
           });
         } else {

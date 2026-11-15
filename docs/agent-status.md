@@ -7,6 +7,10 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+Pro leaf compute telemetry now includes stageId (shared directMain was ambiguous).
+41 cache/observation/host testsPASS; no shader/cachekey/scheduling change. Needs
+fresh live receipt; do not retroactively label87397chars from size alone.
+
 Live startup: docs/rocket-live-startup-2026-11-16.md, sanitized downloadedCPU
 receipt. Rocket788x559, residentDEM, previewcorecompiling,106GPU samples65.634ms;
 RAF1004.3ms NOTsteadyFPS. directMain87397chars PENDING; otherdirect73073chars

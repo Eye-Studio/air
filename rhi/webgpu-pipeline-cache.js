@@ -52,8 +52,9 @@
       try { const result = work(); endPhase(state, phase, 'fulfilled'); return result; }
       catch (error) { endPhase(state, phase, 'rejected'); throw error; }
     }
-    async function asyncPhase(state, op, sourceChars, entryPoint, work) {
+    async function asyncPhase(state, op, sourceChars, entryPoint, work, stageId = null) {
       const phase = beginPhase(state, op, sourceChars, entryPoint);
+      if (phase && stageId !== null) phase.stageId = stageId;
       try { const result = await work(); endPhase(state, phase, 'fulfilled'); return result; }
       catch (error) { endPhase(state, phase, 'rejected'); throw error; }
     }
@@ -113,7 +114,9 @@
       state.modules.set(code, promise);
       return promise;
     }
-    function getCompute(device, { code, entryPoint, bindGroups, constants = {}, assertOpen } = {}) {
+    function getCompute(device, { code, entryPoint, bindGroups, constants = {}, assertOpen, diagnosticStageId } = {}) {
+      const stageId = typeof diagnosticStageId === 'string' && /^[a-zA-Z][a-zA-Z0-9_-]{0,63}$/.test(diagnosticStageId)
+        ? diagnosticStageId : null;
       const state = record(device);
       if (typeof code !== 'string' || !code || typeof entryPoint !== 'string' || !entryPoint
         || !Array.isArray(bindGroups) || bindGroups.length > (device.limits?.maxBindGroups ?? 4)) {
@@ -177,7 +180,7 @@
           compute: { module, entryPoint: admitted.entryPoint, constants: admitted.constants } };
         const pipeline = observeCompilation
           ? await asyncPhase(state, 'createComputePipelineAsync', code.length, admitted.entryPoint,
-            () => device.createComputePipelineAsync(pipelineDescriptor))
+            () => device.createComputePipelineAsync(pipelineDescriptor), stageId)
           : await device.createComputePipelineAsync(pipelineDescriptor);
         if (generation.retired) throw Error('Pipeline cache device is retired');
         entry.ready = true;

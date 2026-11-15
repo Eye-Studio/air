@@ -17,4 +17,5 @@ test('compilation phase telemetry requires unique loopback profiling flags befor
     {search:'?framePerf=1&framePerf=1&compilePhasePerf=1'}])assert.equal(requested({...base,...override}),false);
   assert.equal(requested(null),false);
   assert.match(read('env/browser/app.js'),/deviceSession: window\.EngineWebGPUDeviceSession\?\.snapshot\?\.\(\) \?\? null/);
+  assert.match(read('rhi/webgpu-pro-pipelines.js'),/getCompute\(device, \{ code, entryPoint, diagnosticStageId: passId,/);
 });

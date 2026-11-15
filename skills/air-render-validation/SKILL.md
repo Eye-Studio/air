@@ -6,6 +6,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 # Air Render Validation
 
 Live Rocket startup receipt: ../../docs/rocket-live-startup-2026-11-16.md.
+Compute API receipts now carry Pro leaf stageId, separate from shared entryPoint;
+diagnosticStageId is NOT a pipeline-cache key or shader permutation. Old receipts
+without stageId cannot be relabelled from size alone.41 focused tests, no live
+stage-labelled receipt yet. Module validation remains shared across consumers.
 Previewcorecompiling/DEMresident, directMain87397chars pending. GPU65.634ms
 andRAF1004.3ms are separate observations, NOTsteadyFPS or a cause certificate.
 Use downloaded diagnostics when UI event observation times out; never repeat

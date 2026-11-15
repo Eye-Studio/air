@@ -38,6 +38,18 @@ test('actual API phases have separate durations and detached pending snapshots',
   assert.ok(records.every(r=>r.sourceChars===6&&!('code' in r)&&!('source' in r)));
 });
 
+test('stage identity disambiguates shared entry names without changing cache identity',async()=>{
+  const cache=create({observeCompilation:true,clock:()=>0}),d=device();
+  await cache.getCompute(d,{...request('one','directMain'),diagnosticStageId:'directSolar'});
+  await cache.getCompute(d,{...request('two','directMain'),diagnosticStageId:'directSky'});
+  await cache.getCompute(d,{...request('one','directMain'),diagnosticStageId:'differentCaller'});
+  const records=phases(cache,d).records.filter(r=>r.op==='createComputePipelineAsync');
+  assert.deepEqual(Array.from(records,r=>r.stageId),['directSolar','directSky']);
+  assert.equal(cache.snapshot(d).pipelineRequests,2);
+  await cache.getCompute(d,{...request('three'),diagnosticStageId:'https://private.invalid/path?token=secret'});
+  assert.equal('stageId' in phases(cache,d).records.at(-1),false);
+});
+
 test('module/API failures retain rejected phase without changing rejection identity',async()=>{
   for(const op of ['createShaderModule','getCompilationInfo','createComputePipelineAsync']){
     const error=Error(op),d=device();

@@ -34,3 +34,12 @@ transport responsibilities, then measure the completed graph in this same view.
 Do not repeat unchanged bound microbenchmarks or equate preview cost with final
 FPS. Source review independently confirmed existing global outer-shell rejection
 in global-relief.js; no duplicate sphere-admission candidate is warranted.
+
+Follow-up instrumentation: Pro leaf compilation now passes its actual passId as
+diagnosticStageId. Observed compute-pipeline receipts include stageId when the
+value is a bounded ASCII identifier. It is deliberately excluded from pipeline
+cache identity and shader code. Module receipts remain shared and unlabelled.
+The old saved receipt cannot be retroactively assigned a stage. This source
+change still requires a new live receipt before naming the pending variant.
+41 focused tests cover observation, cache sharing and host forwarding; no GPU
+speedup or shorter compilation is claimed by adding the diagnostic field.
