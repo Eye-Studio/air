@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Adaptive raster gate FAILED, not admitted:
+../../docs/adaptive-relief-raster-gpu-2026-11-15.md. Actual paired rigid raster
+and BVH cover4225pixels, but2.985mm exceeds unchanged2mm gate. Query82um;
+shifted1m control detected. Retained raw input/output replay17testsPASS is not
+candidate acceptance. Diagnose setup/interpolation before changing arithmetic;
+no unchanged GPU rerun, threshold relaxation or runtime/FPS claim.
+
 Uploaded adaptive mesh/GPUfield gate:
 ../../docs/adaptive-relief-field-gpu-2026-11-15.md.152766F32probes, unchangedv4
 field/uniform, onmeshmax.04474m/CPU-GPU.000292m;50922each signs correct; +1m

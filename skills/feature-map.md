@@ -1699,3 +1699,8 @@ Evidence and limits: `docs/solar-history-observed-view-2026-11-13.md` and
 `tests/solar-history-observed-view-evidence.test.mjs`. Stationary788x559 GPU
 59.310->29.688ms, displayexact/HDRgatePASS; not browserFPS, movingreuse or startup.
 
+Adaptive raster rejection: `docs/adaptive-relief-raster-gpu-2026-11-15.md`;
+`tools/adaptive-relief-raster-gpu.mjs` uses actual paired raster/BVH owner.
+4225pixels covered,2.985mm exceeds2mm;17replay/control tests preserve FAIL.
+No runtime activation or FPS acceptance; diagnose retained setup first.
+

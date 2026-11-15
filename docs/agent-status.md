@@ -7,6 +7,14 @@ not success of a frozen component. No FPS fix or full platform parity is claimed
 Historical handoff: docs/agent-status-history-2026-11-15-before-adaptive-query.md.
 
 ## Latest Verified Milestone
+docs/adaptive-relief-raster-gpu-2026-11-15.md: actual paired raster/BVH,
+child5880 terminal1/2540ms numerical gate FAIL, no live GPU owner.4225pixels
+covered, query max82micrometres, raster max2.985mm exceeds unchanged2mm gate.
+Shifted1m control detected;17focused raw replay/negative/publicdocs testsPASS.
+Next diagnose retained raster setup/interpolation vs placement, no unchangedrun
+or gate relaxation. No runtime activation/FPS/deploy claim.
+
+## Scalar Field Gate
 docs/adaptive-relief-field-gpu-2026-11-15.md: uploadedF32mesh versus unchanged
 canonicalGPUfield. Child22224 terminal0/2509.55ms/noerrors; no liveGPU owner.
 152766probes, onmeshmax.04474m, CPU/GPUmax.000292m;50922eachsigncorrect.

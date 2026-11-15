@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Adaptive raster numerical gate FAILED:
+../../docs/adaptive-relief-raster-gpu-2026-11-15.md.4225actual paired-owner
+pixels covered, raster2.985mm exceeds2mm; query82um,1m control detected.
+17raw-replay/negative/field/query/manual testsPASS preserves rejection, not
+runtime acceptance. Child5880 terminal1/no deadline; don't retry unchanged or
+relax gate. Next retained setup/interpolation versus placement diagnosis.
+
 Adaptive uploadedmesh versus actualGPUfield:
 ../../docs/adaptive-relief-field-gpu-2026-11-15.md. Child22224 terminal0/2.510s,
 152766probes and biascontrol, rawreplay+Naga.51focused testsPASS. Currentinput

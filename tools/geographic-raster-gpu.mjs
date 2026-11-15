@@ -12,13 +12,22 @@ import { getTriangleIntersectionWGSL } from '../shaders/webgpu/shared-triangle.m
 import { loadRayTransport } from '../tests/helpers/ray-transport.mjs';
 import { RAY_ALIGNED_TRIANGLE_CANDIDATE } from './helpers/ray-aligned-triangle-candidate.mjs';
 import { createRebasedStaticSurface } from '../rhi/rebased-static-surface.mjs';
+import { buildAdaptiveReliefQueryFixture } from './helpers/adaptive-relief-query-fixture.mjs';
 
-export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split']) {
+export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split', geometry = 'geographic']) {
   assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
   assert.ok(['split', 'paired'].includes(ownerMode), 'Explicit surface owner mode required');
+  assert.ok(['geographic', 'adaptive'].includes(geometry), 'Explicit geometry fixture required');
   await mkdir(output);
-  const fixture = await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
+  const adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
+  const fixture = adaptive ? { ...adaptive, frame: adaptive.metadata.frame }
+    : await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
   const camera = await createGeographicRasterCamera(fixture.frame), { size, rays } = camera;
+  await writeFile(join(output, 'fixture.json'), JSON.stringify({ geometry, metadata: fixture.metadata,
+    frame: fixture.frame, size, packet: { ...fixture.packet, data: undefined } }, null, 2), { flag: 'wx' });
+  for (const [name, data] of Object.entries({ packet: fixture.packet.data, rays, uniforms: camera.uniforms,
+    positions: fixture.renderMeshes[0].positions, indices: fixture.renderMeshes[0].indices }))
+    await writeFile(join(output, name + '.bin'), data, { flag: 'wx' });
   const expected = Array.from({ length: size * size }, (_, i) => bruteStaticMesh(fixture.packet, Array.from(rays.subarray(i * 8, i * 8 + 8))));
   assert.ok(expected.every(r => r && r.t > 0), 'Entire authored viewport must intersect tile');
   const transport = await loadRayTransport('glass');
@@ -115,8 +124,8 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
         records.push({ shiftMeters: shift, pixels: expected.length, minErrorMeters: minError, maxErrorMeters: maxError, maxRasterGpuQueryError, gatePassed });
       }
       await device.queue.onSubmittedWorkDone(); assert.deepEqual(errors, []);
-      return { adapter: adapter.info.description, predicate, ownerMode, ...(surface ? { domain: surface.domain } : {}), records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
-        accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not canonical v4, scene integration or FPS acceptance.' };
+      return { adapter: adapter.info.description, predicate, ownerMode, geometry, ...(surface ? { domain: surface.domain } : {}), records, gpuQuery: { hits: expected.length, maxGpuQueryOracleError, maxNodeVisits, tailCanaries: 3 },
+        accepted: records.every(r => r.gatePassed), source: fixture.metadata, scope: 'Actual raster and GPU BVH with CPU brute triangle oracle. Not continuous scalar equivalence, scene integration or FPS acceptance.' };
     } finally {
       await device.queue.onSubmittedWorkDone().catch(() => {});
       if (pendingQuery) queryOwner?.discard(pendingQuery);
