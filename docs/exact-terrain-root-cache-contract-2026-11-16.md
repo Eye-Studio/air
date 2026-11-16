@@ -120,6 +120,14 @@ physical source immutability. Ordinary RHI does not import/select this owner.
 
 ## Remaining Integration Gates
 
+`rhi/exact-terrain-root-pipelines.mjs` now adapts the shared shader factories to
+actual scene/primary layouts. It creates warm, seed and advance pipelines;
+cold bind groups use private writer buffers and explicit dispatch dimensions.
+Warm root/metadata groups are cached by object identity, while current-frame
+scene/primary groups are rebound each draw. Three mocked tests verify routing,
+group reuse and refusal on compiler errors. This adapter does not submit work,
+authenticate source generations or publish cache results. No GPU run yet.
+
 Use at most two16B-per-pixel root textures and a bounded4096-record pending
 scratch. At512x320 this is about5.44MiB per view including controls/staging,
 under an explicit8MiB candidate cap (excluding borrowed source/normal frame

@@ -25,6 +25,9 @@ beforeseed, fence+validateallcompleted beforepublish; never treatpendingassky.
 OFFresidentowner `rhi/exact-terrain-root-cache.mjs`10mocktests+4keytests:
 twoimmutabletextures,32Bonlyreadiness,privatecolduniform,source/readerleases,
 failedfence quarantine. NoactualGPU/sourcebinding/image/cost acceptance.
+Pipelineadapter `rhi/exact-terrain-root-pipelines.mjs`3mocktests; privatecold
+bindings+cachedwarmrootgroups/currentframe scene/primary. No submissions or
+sourcegeneration authority, no actualGPU/cacheframe-cost proof.
 
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from

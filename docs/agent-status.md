@@ -120,9 +120,11 @@ Sharedkey-only factor completed4tests+10CPUowner regressions PASS.
 Coldproducer seed/advance+32Bledger validation implemented3tests/Naga;
 atomicSubselector support fixed, existingPropasses assemblyPASS (notGPU).
 OFFGPUresidentowner completed10mocktests+4sharedkeytests PASS;2slots/32Bledger/
-fencedleases/privateuniform, noactualGPUvalidation. Worker now fullRHIQAhelper
-andisolatedflag, complete-reference/warmABBAAB andcoldchunkledger, noGPUrun.
-Coordinator reviews before ONEactualfullframe trial; original480sdeadline.
+fencedleases/privateuniform, noactualGPUvalidation. LargefullRHIassignment stopped
+afterAPItracing, NOhelper/harness edits. Coordinator pipelineadapter3mocktestsPASS.
+Worker now smallerlifecyclehelper ONLY: coldfill<=4chunks,warmencode/fence/discard,
+immutableprivatefield, no benchmark/harness/GPU. Fullframe trial remainsopen;
+original480sdeadline mustnotincrease. Submission01a1e5c7-342c-7792-945a-bf4ab231a1f7.
 Coordinator actualsourceprojection25/124lanes/100B audited+2testsPASS;
 docs/exact-terrain-root-cache-contract-2026-11-16.md. No cacheGPU/FPS proof.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:
