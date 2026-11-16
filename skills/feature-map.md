@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+GPU orderedroot witness: `tools/conforming-depth-root-witness-gpu.mjs`,helper,
+8tests/Naga; `docs/conforming-depth-root-witness-2026-11-16.md`. Actual4hits
+bitexact/4pending1024, no miss; quality/runtime admission remains OFF.
+
 Recorded field witnesses: `tools/conforming-depth-field-witnesses.mjs`,
 2CPUtests and36actualF64queries/8pixels, trackedreceipt; no solves/GPU.
 `docs/conforming-depth-field-witnesses-2026-11-16.md`; no rootacceptance.

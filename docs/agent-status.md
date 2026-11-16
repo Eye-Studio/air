@@ -105,8 +105,11 @@ See docs/conforming-terrain-depth-2026-11-16.md. No activeGPU child/no repeat.
 Depthrawarchive42files/15843921bytes preserved;7archive-backedtests PASS.
 Priorrootseed review completed: localNewton/residual alone cannot exclude
 earlier root; no uniform+.05meshshift. Worker implementing isolated8pixelGPU
-orderedroot witness tool/tests withscalar parity controls, noGPUexecution.
-Submission01a1e58b-5584-7aa0-9120-c04f9a0497b0. Coordinator owns one actualrun.
+orderedroot witness completed: correctedowner11688 PASS5.598s,8tests/Naga.
+Firstowner24988 failedIO field.bin collision retained; output-kind names fixed.
+4recordedhits exact,4pending1024/0miss; GPUfieldmatchesF64scale.
+See docs/conforming-depth-root-witness-2026-11-16.md. No activeGPU child.
+Worker implementing ONE savedpendingtail1024, no prefixrerun/GPUexecution.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:
 docs/conforming-depth-field-witnesses-2026-11-16.md; rawreceipt tracked.
 Canonical residuals~.0495m,candidate[-.60135,.50594]m; grazing explainsdepth

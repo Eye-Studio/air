@@ -1,0 +1,346 @@
+{
+  "passed": true,
+  "errors": [],
+  "cleanupErrors": [],
+  "executed": [
+    "scalar",
+    "seed",
+    "field"
+  ],
+  "firstRootCertified": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "runtimeActivated": false,
+  "cpuSourceQueries": 0,
+  "restorationRuns": 0,
+  "preparationRuns": 0,
+  "scope": "Eight archived pixels only. Original ordered bounded root, no mesh-start, Newton, tolerance shift, continuation tails or performance benchmark.",
+  "inputs": {
+    "archiveSHA256": "d01bdfea26f5ef6858de947b12596f4407047b53b63c92df853fefa43dd0a82b",
+    "fieldWitnessSHA256": "31a97f2ae94755e735f2cabf35e524baf6ccac07bcf0ea6bad941e0558cb98ec",
+    "sourceSHA256": "e0e6b70d2c86fd7358011af67d8743b38e2026dc0e21cf4d918af30cef726a32",
+    "packetSHA256": "af4ac1fa0a4b1e079281edb9604ec38c427f7aabe0aadcd84480b8ed0a1f3b67",
+    "masked124FrameSHA256": "7352224929d40a74deba9579801a47a84b0ec49117f475cf83ab7be1a9f99c62"
+  },
+  "records": [
+    {
+      "index": 31409,
+      "x": 177,
+      "y": 61,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 6571.36962890625,
+      "candidate": 6626.2373046875
+    },
+    {
+      "index": 32680,
+      "x": 424,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4858.642578125,
+      "candidate": 4805.01025390625
+    },
+    {
+      "index": 32679,
+      "x": 423,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4855.48095703125,
+      "candidate": 4803.681640625
+    },
+    {
+      "index": 32681,
+      "x": 425,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4857.56005859375,
+      "candidate": 4806.3349609375
+    },
+    {
+      "index": 31407,
+      "x": 175,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6632.9697265625
+    },
+    {
+      "index": 31408,
+      "x": 176,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6629.568359375
+    },
+    {
+      "index": 31413,
+      "x": 181,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6613.1123046875
+    },
+    {
+      "index": 31414,
+      "x": 182,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6609.93994140625
+    }
+  ],
+  "abi": {
+    "count": 8,
+    "inputBytes": 16,
+    "resultBytes": 144,
+    "deadlineMs": 90000
+  },
+  "ownership": "Private immutable packet/uniform/pixel uploads once; no RHI or frontend acquisition.",
+  "fieldProbeScope": "Original globalReliefField evaluated independently at recorded nonnegative depths on GPU-reconstructed rays; not the root loop internal arithmetic context or first-root proof.",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "scalarControl": {
+    "successfulControls": 4,
+    "records": [
+      {
+        "recorded": 6571.36962890625,
+        "actual": 6571.36962890625,
+        "recordedStatus": "nonnegative",
+        "scalarStatus": "nonnegative",
+        "successfulControlMatched": true
+      },
+      {
+        "recorded": 4858.642578125,
+        "actual": 4858.642578125,
+        "recordedStatus": "nonnegative",
+        "scalarStatus": "nonnegative",
+        "successfulControlMatched": true
+      },
+      {
+        "recorded": 4855.48095703125,
+        "actual": 4855.48095703125,
+        "recordedStatus": "nonnegative",
+        "scalarStatus": "nonnegative",
+        "successfulControlMatched": true
+      },
+      {
+        "recorded": 4857.56005859375,
+        "actual": 4857.56005859375,
+        "recordedStatus": "nonnegative",
+        "scalarStatus": "nonnegative",
+        "successfulControlMatched": true
+      },
+      {
+        "recorded": -1,
+        "actual": -1,
+        "recordedStatus": "negative-sentinel-budget-ambiguous",
+        "scalarStatus": "negative-sentinel-budget-ambiguous",
+        "successfulControlMatched": null
+      },
+      {
+        "recorded": -1,
+        "actual": -1,
+        "recordedStatus": "negative-sentinel-budget-ambiguous",
+        "scalarStatus": "negative-sentinel-budget-ambiguous",
+        "successfulControlMatched": null
+      },
+      {
+        "recorded": -1,
+        "actual": -1,
+        "recordedStatus": "negative-sentinel-budget-ambiguous",
+        "scalarStatus": "negative-sentinel-budget-ambiguous",
+        "successfulControlMatched": null
+      },
+      {
+        "recorded": -1,
+        "actual": -1,
+        "recordedStatus": "negative-sentinel-budget-ambiguous",
+        "scalarStatus": "negative-sentinel-budget-ambiguous",
+        "successfulControlMatched": null
+      }
+    ]
+  },
+  "scalarSHA256": "ec4b1cdc0662fd8db9ec181818f0d18a900c1163a4216d6b3709e6873ab8d62a",
+  "seedControl": {
+    "counts": {
+      "pending": 4,
+      "hit": 4,
+      "miss": 0,
+      "invalid": 0
+    },
+    "records": [
+      {
+        "status": "hit",
+        "steps": 915,
+        "result": 6571.36962890625,
+        "cursor": 6571.33544921875,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "hit",
+        "steps": 966,
+        "result": 4858.642578125,
+        "cursor": 4858.6083984375,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "hit",
+        "steps": 997,
+        "result": 4855.48095703125,
+        "cursor": 4855.44677734375,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "hit",
+        "steps": 914,
+        "result": 4857.56005859375,
+        "cursor": 4857.52587890625,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "pending",
+        "steps": 1024,
+        "result": -1,
+        "cursor": 6613.48291015625,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "pending",
+        "steps": 1024,
+        "result": -1,
+        "cursor": 6589.39599609375,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "pending",
+        "steps": 1024,
+        "result": -1,
+        "cursor": 6574.74462890625,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      },
+      {
+        "status": "pending",
+        "steps": 1024,
+        "result": -1,
+        "cursor": 6578.298828125,
+        "scope": "Negative scalar sentinel is not a physical miss; continuation cursor is not a first-root certificate"
+      }
+    ]
+  },
+  "seedSHA256": "8fbe9818a522ef1ec6f5061233a76f6accc43c9e5d6b3055ba0d58276958f33a",
+  "fieldWitnesses": [
+    {
+      "index": 31409,
+      "x": 177,
+      "y": 61,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 6571.36962890625,
+      "candidate": 6626.2373046875,
+      "canonicalField": 0.049530029296875,
+      "candidateField": -0.348052978515625,
+      "canonicalSampled": true,
+      "candidateSampled": true,
+      "canonicalHitTolerance": 0.05000000074505806
+    },
+    {
+      "index": 32680,
+      "x": 424,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4858.642578125,
+      "candidate": 4805.01025390625,
+      "canonicalField": 0.0496826171875,
+      "candidateField": 0.46295166015625,
+      "canonicalSampled": true,
+      "candidateSampled": true,
+      "canonicalHitTolerance": 0.05000000074505806
+    },
+    {
+      "index": 32679,
+      "x": 423,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4855.48095703125,
+      "candidate": 4803.681640625,
+      "canonicalField": 0.049957275390625,
+      "candidateField": 0.50604248046875,
+      "canonicalSampled": true,
+      "candidateSampled": true,
+      "canonicalHitTolerance": 0.05000000074505806
+    },
+    {
+      "index": 32681,
+      "x": 425,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4857.56005859375,
+      "candidate": 4806.3349609375,
+      "canonicalField": 0.049774169921875,
+      "candidateField": 0.47247314453125,
+      "canonicalSampled": true,
+      "candidateSampled": true,
+      "canonicalHitTolerance": 0.05000000074505806
+    },
+    {
+      "index": 31407,
+      "x": 175,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6632.9697265625,
+      "canonicalField": null,
+      "candidateField": -0.400848388671875,
+      "canonicalSampled": false,
+      "candidateSampled": true,
+      "canonicalHitTolerance": null
+    },
+    {
+      "index": 31408,
+      "x": 176,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6629.568359375,
+      "canonicalField": null,
+      "candidateField": -0.6009521484375,
+      "canonicalSampled": false,
+      "candidateSampled": true,
+      "canonicalHitTolerance": null
+    },
+    {
+      "index": 31413,
+      "x": 181,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6613.1123046875,
+      "canonicalField": null,
+      "candidateField": -0.1219482421875,
+      "canonicalSampled": false,
+      "candidateSampled": true,
+      "canonicalHitTolerance": null
+    },
+    {
+      "index": 31414,
+      "x": 182,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6609.93994140625,
+      "canonicalField": null,
+      "candidateField": -0.118408203125,
+      "canonicalSampled": false,
+      "candidateSampled": true,
+      "canonicalHitTolerance": null
+    }
+  ],
+  "fieldSHA256": "69d5021ae1c4a5d1e34fd96f210f42ac94f80d2e40fc9f96e426c54356cc4ae5",
+  "rootInvocations": 16,
+  "maxOrderedStepsPerRoot": 1024,
+  "independentFieldEntryEvaluations": 12,
+  "fenced": true,
+  "buffersDestroyed": 5
+}

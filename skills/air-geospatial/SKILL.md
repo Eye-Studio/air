@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual8pixelGPU root witness:
+../../docs/conforming-depth-root-witness-2026-11-16.md.4recordedhits exact,
+4pending1024/0completedmiss. GPUfieldresidual confirms CPUscale; not meshtruth.
+Do NOT call exhausted negative sentinel sky. Next savedpendingtail only,
+no prefixrerun/mesh-start/Newton/tolerance waiver. FirstIOcollision retained.
+
 Byte-pinned conforming JSON authority receipts use exact-path -text in
 `.gitattributes`; tests/conforming-receipt-bytes.test.mjs pins all3 hashes.
 Never let checkout CRLF conversion invalidate capture/repair/witness authority.
