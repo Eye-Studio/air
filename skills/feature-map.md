@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Restored conforming fullRHI: `docs/conforming-terrain-full-rhi-2026-11-16.md`.
+ExplicitQAflag in `tools/rocket-rhi-frame-gpu.mjs`,8.15% pooledGPU saving;
+horizonLDRdifferences/coverage/depth unqualified, ordinary admission OFF.
+
 Current conforming RHI identity: `tools/helpers/conforming-terrain-rhi-seed.mjs`,
 `tools/conforming-terrain-rhi-preflight.mjs`,8 synthetic tests and actual CPU
 preflight; `docs/conforming-terrain-rhi-identity-2026-11-16.md`. Exact source,

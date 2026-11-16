@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Completed conforming fullRHI: ../../docs/conforming-terrain-full-rhi-2026-11-16.md.
+ABBAAB16measured/cohort,8warm, GPUmedian8.84736->8.126464ms; driftvisible.
+LDR4521pixels/max90 differs nearhorizon; not HDR/depth/firstroot/coverage proof.
+No hitmask saved; host counters cannot infer fallback. No unchanged GPUrepeat.
+
 Conforming terrain GPUdepth: ../../docs/conforming-relief-gpu-2026-11-16.md.
 OneactualD3D12pairedRHI4225pixels/.120496mmdepth/2mmgate,shift1mcontrol,
 3canaries/57maxnodes. Raw17filearchive plusindependentbrute/corruptnegative tests.

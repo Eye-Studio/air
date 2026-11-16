@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Restoredmesh fullRHI completed: ../../docs/conforming-terrain-full-rhi-2026-11-16.md.
+Sameowner ABBAAB GPUmedian8.84736->8.126464ms, but4521LDRpixels differ,
+max90 nearhorizon; no depth/coverage capture. Do NOT activate or repeat unchanged.
+Next explicit depth/coverage and horizon-root diagnosis, not another mesh census.
+
 Current Rocket CPU identity passed for restored4666-triangle seed:
 ../../docs/conforming-terrain-rhi-identity-2026-11-16.md. Hostfixture128 words
 is not archived zeroed124 source mask; accept only124/128 physical shapes,

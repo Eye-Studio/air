@@ -90,9 +90,11 @@ CPU identity gate PASSED currentHTTPS fixture after physical128/zeroed124
 adapter correction;8synthetic tests plus7restore/publicmanual checks PASS.
 See docs/conforming-terrain-rhi-identity-2026-11-16.md. No GPU run in this gate.
 Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 COMPLETED fullRHI QA-only wiring;
-6wiring tests and node--check passed. Coordinator fullRHI live session74059,
-output .air-agents/conforming-terrain-full-rhi-20261116,480second owneddeadline.
-Poll SAME session; no restart on observation timeout. No results yet.
+6wiring tests and node--check passed. FullRHI session74059 TERMINAL exit0,
+296434.502ms/no deadline expiry; output .air-agents/conforming-terrain-full-rhi-20261116.
+GPUmedian8.84736->8.126464ms, but4521LDRpixels differ/max90 nearhorizon.
+See docs/conforming-terrain-full-rhi-2026-11-16.md; no activation/repeat.
+Worker now archiving/replaying raw evidence, no GPU. No active GPU child.
 NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
 tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
 vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.
