@@ -9,6 +9,14 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Closedgatepreflight: docs/research-gate-preflight-2026-11-16.md.
+Newtools/research-gate-preflight.mjs +3testsPASS; canonicalworkflow onequery
+before newcandidate, no-hit notnoveltyproof. Nativeprobe BUILD53.05s only,
+NO GPUrun: missingnativecache report recovered frome16a5f7c1; CLOSED extra
+NVIDIAbenefit (load148ms vsdriverwarm134ms). Do notretry/nativeport asfix.
+Noactiveworkers/child. Browserdebuggerunattached aftersuccessfuldownload;
+preserveexistingtab/compiler, noChromeclose orrestart permission.
+
 Actual browser API receipt: docs/browser-preparation-api-2026-11-16.md.
 Diagnosticdownload succeeded; waitforevent timeout resetCUA, thengetTab reported
 Debuggerunattached. Do notreset/reloadlivecompiler. QAsettingsmayremainopen.

@@ -5,6 +5,13 @@ description: "Coordinate substantial Air workspace work with bounded Cursor dele
 
 # Air Economical Delegation
 
+Before assigning a new performance/compiler candidate, run one targeted
+`node tools/research-gate-preflight.mjs <specific English mechanism terms>`.
+This reads the retained closed-decision ledger, not chronological chat logs.
+Inspect matching rejection evidence before implementation/GPU work. A missing
+referenced report is not an untried candidate: recover it from Git history.
+No-hit is not novelty proof. Do not rerun this unchanged preflight each turn.
+
 Worktree guard: every new MCP start must pass expectedRoot (absolute CURRENT
 source worktree) and expectedHead (full40hex HEAD). tools/air-agents.mjs rejects
 path/HEAD mismatch before job creation and rechecks during snapshot and just
