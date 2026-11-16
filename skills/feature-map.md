@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Correlated actor-cell Taylor: `engine/world/actor-cell-triangle-taylor.mjs`,
+unit+evidence tests, `docs/actor-cell-taylor-2026-11-16.md`.17focused tests.
+Saved16:14unknown,1within FINALtarget but not .8training,1failsfinal.
+No runtime/WGSL/root/physics/FPS admission; source-generation gates remain.
+
 Actor-cell residual: `engine/world/actor-cell-triangle-residual.mjs`, matching
 tests, `docs/actor-cell-residual-2026-11-16.md`. Owned packet/internal actor texels,
 conservative corner-height/altitude subtraction.11combined tests; +/-7.2m ranges

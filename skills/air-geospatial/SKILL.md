@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Correlated Hessian residual: ../../docs/actor-cell-taylor-2026-11-16.md;
+actor-cell-triangle-taylor.mjs, private2D interval AD/full graph. Barycentric
+deviation Muu/8+Mvv/8+Muv/4 plus same-graph vertex hull. Saved16:14unknown,
+index10 +/- .089704m within .099897final NOT .8training, index13 .179355FAIL.
+17focused tests including receipt; no Math/WGSL/source generation/root/physics/
+runtime/FPS admission. Do not promote final-target success as builder admission.
+
 Actor-cell residual component: ../../docs/actor-cell-residual-2026-11-16.md.
 Owned schema-validated packet, internal frame/texels, bilinear rectangle corners.
 Independent altitude/height subtraction loses correlation: retained2domains
