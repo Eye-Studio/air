@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Completed browser burst: ../../docs/fenced-browser-burst-result-2026-11-16.md.
+240submitted/last120aggregates, fullGPU39.3216ms; Specular16.515/atmos8.323/
+primary6.160. CPU23.9/BVHsubset7.05ms. No rawtimestampquantile replay, clocks,
+pairedgain/HDR/ordinaryFPS. No unchangedburst repeat forbettertail.
+
 Fenced browser QA burst: ../../docs/fenced-browser-gpu-burst-2026-11-16.md.
 240cap/oneGPUfence, successdedupmicrotask/nonSubmittedtimer/completionRAF.
 ExternalRAFguard preventsfork; abortchecks.6scheduler tests not actualburst.

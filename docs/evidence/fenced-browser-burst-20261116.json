@@ -1,0 +1,38 @@
+{
+  "kind": "derived-visible-burst-report",
+  "scope": "bounded submitted GPU frames, not foreground FPS",
+  "frames": 240,
+  "cohort": "rolling last 120 statistics from the completed 240-frame run; no per-frame timestamp archive",
+  "context": {
+    "scene": "earth", "backend": "webgpu", "solver": "ray", "cameraMode": "free",
+    "reliefCurrent": "full", "reliefState": "ready", "viewReliefSchema": 3,
+    "renderWidth": 788, "renderHeight": 559, "displayWidth": 1577, "displayHeight": 1119,
+    "pixelScale": 2, "fov": 70, "stereo": false
+  },
+  "gpuFrame": {"count": 120, "median": 39.3216, "p95": 39.452672},
+  "gpuPasses": {
+    "pro-trace": {"count": 120, "median": 6.160384, "p95": 6.160384},
+    "pro-output": {"count": 120, "median": 1.048576, "p95": 1.048576},
+    "beginRenderPass": {"count": 120, "median": 0.262144, "p95": 0.32767999999999997},
+    "post-pass-0": {"count": 120, "median": 0.065536, "p95": 0.065536},
+    "Primary sky view prepare 0": {"count": 120, "median": 0.065536, "p95": 0.131072},
+    "direct-tiled-light-transport": {"count": 120, "median": 4.194304, "p95": 4.25984},
+    "pro-atmosphere": {"count": 120, "median": 8.323072, "p95": 8.323072},
+    "post-tile-max-0": {"count": 120, "median": 0.065536, "p95": 0.065536},
+    "post-tile-neighbor-0": {"count": 120, "median": 0, "p95": 0.065536},
+    "glass-tiled-light-transport": {"count": 120, "median": 2.62144, "p95": 2.62144},
+    "specular-tiled-light-transport": {"count": 120, "median": 16.515072, "p95": 16.646144}
+  },
+  "cpuTotal": {"count": 120, "median": 23.899999991059303, "p95": 44.610000011324836},
+  "cpuCharacter": {"count": 120, "median": 9.800000011920929, "p95": 26.144999994337557},
+  "cpuPacket": {"count": 120, "median": 7.450000002980232, "p95": 15.799999983608721},
+  "cpuShadowBvh": {"count": 120, "median": 7.049999997019768, "p95": 15.320000010728833},
+  "sceneInterval": {"count": 120, "median": 71.59999999403954, "p95": 95.70499999523159},
+  "gpuPassTruncated": false,
+  "gpuCapability": {"available": true, "reason": null},
+  "counters": {"rafCount": 770, "cpuFrameCount": 770, "sceneFrameCount": 770,
+    "fgSkipCount": 0, "throttledCount": 0, "backgroundSkipCount": 0, "uploadBusyCount": 0},
+  "gameFpsAccepted": false,
+  "performanceImprovementAccepted": false,
+  "imageEquivalenceAccepted": false
+}

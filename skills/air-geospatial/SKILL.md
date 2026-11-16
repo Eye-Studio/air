@@ -4,6 +4,18 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Partitioned CPU preparation: ../../docs/partitioned-terrain-preparation-2026-11-16.md.
+Onefixed4x4/same10km/viewpolicy;15tiles/52443calls/2685tris, tile9callshareFAIL.
+Allattemptsaccounted,8roundsPERTILE/128allowance explicit; no share recycling.
+Mostacceptedoffscreen,57minimumlimittris; NOTviewportcoverage/seams/root/GPU/FPS.
+Nextmissingtile/source andseam/publication, notcapraise/seedsweep/activation.
+
+Normal-prefix consumer is now COST REJECTED, superseding the component's
+"next consumer" directions below: ../../docs/normal-prefix-consumer-protocol-2026-11-16.md.
+Actual19admitted but both19pending; aggregate7passes median+12.5%/P95+12.727%.
+No unchanged prefix/component repeat or default skip. Next terrain direction
+is bounded spatial preparation/subdivision, not another fixed-ray prefix sweep.
+
 Canonical normal-prefix GPU: ../../docs/primary-normal-prefix-gpu-2026-11-16.md.
 Existing split4pipelines/5dispatches on NEW19domains, actualv4; five19full/
 19positive stable runs enclose760 untouched-original scalar channels each.
