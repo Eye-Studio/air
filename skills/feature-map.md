@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Matched sky RHI: `docs/primary-sky-view-matched-rhi-2026-11-16.md`;
+`tools/helpers/primary-sky-view-rhi-pair.mjs` exact-source same-device swap and
+identity-checked producer suppression. Three v3 states/ABBAAB, raw18images and
+96resolved GPU samples per role/state; same intermediate quality/data. Source
+reference uses extended layout, invalid producer per-pass timestamps excluded.
+No v4/browser/native/default acceptance; previous v4 timing failure retained.
+
 Primary sky view QA integration: `docs/primary-sky-view-rhi-integration-2026-11-16.md`.
 `rhi/webgpu-pro-pipelines.js` bank-local admitted producer, wrapped DirectPrepare
 G3uniform; `rhi/webgpu.js` submit/discard/fenced lifecycle; explicit loopback QA

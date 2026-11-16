@@ -3,6 +3,14 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+MatchedactualRHI sky v3: ../../docs/primary-sky-view-matched-rhi-2026-11-16.md.
+3frozenviews ABBAAB/96samplesperrole/state,18exactfinalimages/no recurrentbuffer/
+texture/imageupload;medianANDP95<=1.05 pass, sky~7-9% GPU improvement. Original
+source recompiled with compatibleextendedG3layout, not separateoffRHI. Producer
+perpass timestamps suppressed/unwritten INVALID; only fullframebookends valid.
+Actual v4/browser/stereo/moving/native and defaultpolicy stillopen, priorfailure
+retained. Helpertools-only; don't repeat unchanged v3matrix or claim globalFPS.
+
 Actual sky view QA routing: ../../docs/primary-sky-view-rhi-integration-2026-11-16.md.
 RHIoptionfalse default; banklocal admittedleaf/checklist and G3uniform, original
 encoder submit/discard/fence hooks. LocalframePerf+primarySkyViewState on clear

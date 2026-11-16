@@ -8,41 +8,24 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-Actual mainRHI QA integration implemented, flagprimarySkyViewState defaultfalse.
-docs/primary-sky-view-rhi-integration-2026-11-16.md.24targetedtests/assemblyPASS.
-RealrocketRHI child17928terminal0/149.9s, core/baseREADY/errors0, finalimagechecked,
-6358rigidpixels;28warmGPUmedian6.947ms/P957.012ms at authored512x320. NOTmatched
-reference, ordinarybrowserFPS or coldcache. First26708TLS preGPUfailure retained;
-systemCA Nodeflag resolvesHTTPSwithout disablingTLS. No UI tabs changed.
-Newleaf visiblechecklist/admission, banklocalsource,3views/fencedlifecycle;
-strictlocalQAclear/dryonly; native/default unchanged. Next matchedactualRHI
-images+moving/stereo/bank and browsercost, not repeat successfulsmoke. Allterminal.
+MatchedactualRHI v3 matrix PASS:docs/primary-sky-view-matched-rhi-2026-11-16.md.
+Child18492terminal0/160.62s/errors0;3viewsABBAAB8warm32measured (96/role/state),
+18exactRGBAimages/no measured buffers/textures/imageuploads; median/P95gatePASS.
+Ground6.226->6.160ms, sky2.097->1.901, oppositeSun2.818->2.621. Reference original
+source uses compatibleextendedG3layout, not independentdefault-offRHI. Suppressed
+producer perpass timestamps INVALID; fullframebookendsvalid. No browserFPS/coldcache.
+9mocktests; actualfrozenAPI wrapperfix beforeGPU. Next v4camera-pair/browser/
+stereo/moving/banks; retain priorv4failure, no repeat v3success or defaultdeploy.
 
-OFF sky-rich actualDirect owner gate PASS:61440/61440actualG0sky,16exactF16frames,
-day3.932->3.211ms/oppositeSun9.601->8.782ms inclproducer+Direct; errors0.
-Child7444terminal0/130.15s. Stale184320RGBchanges/omitted184320nonfinite; owner
-rejects acquire beforeprepare, controls deliberatelybypass. Archive/replay in
-docs/primary-sky-view-owner-2026-11-16.md. No repeat successful probe.
-Next actual frontend opt-in lifecycle +ordinaryfullframecost. Earlier surface
-method1.5failure retained; no global FPS/native/default/deploy acceptance.
-
-OFF primary-sky-view-owner actualDirect integration:64exactF16images/errors0,
-oppositeSun8/8sky changed, child18976terminal0/130.36s. Surface-heavy8skyonly.
-Earlier6204terminal1 nightpositive assertion invalid; day56exact but method1.5
-costFAIL10.682->12.943ms retained. Secondrunbudgetpasses, NOTstable acceptance.
-docs/primary-sky-view-owner-2026-11-16.md. Sameencoderproducer+fullDirect timestamp
-includesbothpasses;16B/view owner9mock+3source/syntheticGPU alreadyqualified.
-Next current sky-rich owner graph+actualstale/omission controls, not unchanged
-timingrepeat or pickingfavorable run. Prior sky-rich nightregression remains.
-No mainRHI/native/default/deploy/FPS acceptance. Allworker/GPUowners terminal.
-
-OFF relief-window-separation-hoist: fullDirect56exactF16images/errors0,
-child25444terminal0/258.1s. Mixed small timing changes, all within nonregression
-budget but NO reliable acceleration; localcompiler still48s/prepare63s.
-docs/relief-window-separation-hoist-2026-11-16.md. Prior432v4roots exact/control144.
-No unchanged hoist sweeps or FPS/default claim. Version/invalid/cohorts/native
-and whole-game gates remain open; no measured benefit justifies integration.
-All owned GPU jobs terminal. Next material bottleneck, not tiny invariant moves.
+Earlier qualification (all terminal; do not repeat):
+docs/primary-sky-view-rhi-integration-2026-11-16.md: localQA flag defaultfalse,
+clear/dryonly,3viewslots/banklocalcompile/fencedlifecycle; fullRHI smoke passed.
+SystemCA Nodeflag resolvesHTTPS without disablingTLS. No UI tabs changed.
+docs/primary-sky-view-owner-2026-11-16.md:64surface-heavy +16sky-rich exactF16
+images, actualstale/omission controls; surface v4 method1.5costFAIL retained.
+Second surface run passing does not erase first. No global/native/default claim.
+docs/relief-window-separation-hoist-2026-11-16.md:432v4roots/56Directimages exact
+but no reliable speedup; remainsOFF, no unchanged tiny-hoist sweeps.
 
 OFF grouping candidates REJECTED despite exactimages:
 docs/direct-emitter-pairs-2026-11-16.md(all8modes slower) and

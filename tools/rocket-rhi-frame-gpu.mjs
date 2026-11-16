@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {memoizePointStatistics} from './research/point-statistics-memo.mjs';
+import {createPrimarySkyViewRhiPair} from './helpers/primary-sky-view-rhi-pair.mjs';
 import {readPointStatsMemoRhiRequest} from './helpers/point-statistics-memo-rhi-policy.mjs';
 import {createHeadlampSourceDevice} from './helpers/headlamp-source-device.mjs';
 import {createSolarAblationDevice} from './helpers/atmosphere-solar-ablation-device.mjs';
@@ -120,8 +121,11 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   assert.ok(process.env.AIR_PRIMARY_SKY_VIEW_RHI===undefined||['0','1'].includes(process.env.AIR_PRIMARY_SKY_VIEW_RHI));
   const primarySkyViewState=process.env.AIR_PRIMARY_SKY_VIEW_RHI==='1';
+  assert.ok(process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI===undefined||['0','1'].includes(process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI));
+  const primarySkyPair=process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI==='1';
+  assert.ok(!primarySkyPair||primarySkyViewState,'Paired route requires the actual sky view RHI capability');
   if(primarySkyViewState)for(const[key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_PRIMARY_SKY_VIEW_RHI','AIR_PIPELINE_TIMING'].includes(key),
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_PRIMARY_SKY_VIEW_RHI','AIR_PRIMARY_SKY_VIEW_PAIR_RHI','AIR_PIPELINE_TIMING'].includes(key),
       'Primary sky view RHI requires an isolated route: '+key);
   assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
@@ -438,6 +442,7 @@ async function run(dawn,destination,sourceRoot,origin){
   let emitterReference=null;
   const budgetQa=atmosphereBudget&&!pointPairElision?createAtmosphereBudgetHDR({save,pairedTiming:atmospherePair,reuseQuadrature,attributeQueries:atmosphereCounters,attributeSamples:atmosphereSamples,gatherRequests,tiledGather,scalarQueries,fixedSlots,horizonRepair,measureStages,queryCapacity,boundedCooperative,actorContext}):null;
   const solarQa=cameraSolar?createCameraSolarRhiPair({save,primaryDemand:cameraSolarDemand,costPolicy:cameraSolarCost}):null;
+  const primarySkyQa=primarySkyPair?createPrimarySkyViewRhiPair({save}):null;
   let zeroQa;
   if(skyZero){
     const helper=resolve(sourceRoot,'tests/helpers/historical-sky-camera-admission.mjs');
@@ -632,12 +637,12 @@ async function run(dawn,destination,sourceRoot,origin){
           };
           if(emitterHdr&&k==='createCommandEncoder')return desc=>emitterHdr.interceptEncoder(d.createCommandEncoder(desc));
           if(emitterHdr&&k==='createTexture')return desc=>{counts.textures++;const texture=d.createTexture(desc);emitterHdr.texture(texture);return texture;};
-          if((budgetQa||pointQa)&&k==='createShaderModule')return desc=>{const module=d.createShaderModule(desc);budgetQa?.module(module,desc);solarQa?.module(module,desc);zeroQa?.module(module,desc);pointQa?.module(module,desc);return module;};
-          if((budgetQa||pointQa)&&k==='createComputePipelineAsync')return async desc=>{const pipeline=await d.createComputePipelineAsync(desc);budgetQa?.pipeline(pipeline,desc);solarQa?.pipeline(pipeline,desc);zeroQa?.pipeline(pipeline,desc);pointQa?.pipeline(pipeline,desc);return pipeline;};
+          if((budgetQa||pointQa||primarySkyQa)&&k==='createShaderModule')return desc=>{const module=d.createShaderModule(desc);budgetQa?.module(module,desc);solarQa?.module(module,desc);zeroQa?.module(module,desc);pointQa?.module(module,desc);primarySkyQa?.module(module,desc);return module;};
+          if((budgetQa||pointQa||primarySkyQa)&&k==='createComputePipelineAsync')return async desc=>{const pipeline=await d.createComputePipelineAsync(desc);budgetQa?.pipeline(pipeline,desc);solarQa?.pipeline(pipeline,desc);zeroQa?.pipeline(pipeline,desc);pointQa?.pipeline(pipeline,desc);primarySkyQa?.pipeline(pipeline,desc);return pipeline;};
           if((budgetQa||pointQa)&&k==='createBindGroup')return desc=>{const group=d.createBindGroup(desc);budgetQa?.group(group,desc);solarQa?.group(group,desc);zeroQa?.group(group,desc);pointQa?.group(group,desc);return group;};
-          if((budgetQa||pointQa)&&k==='createCommandEncoder')return desc=>{
+          if((budgetQa||pointQa||primarySkyQa)&&k==='createCommandEncoder')return desc=>{
             const original=d.createCommandEncoder(desc),encoder=budgetQa?budgetQa.interceptEncoder(original):original;
-            return pointQa?pointQa.interceptEncoder(encoder):solarQa?solarQa.interceptEncoder(encoder):zeroQa?zeroQa.interceptEncoder(encoder):encoder;
+            return primarySkyQa?primarySkyQa.interceptEncoder(encoder):pointQa?pointQa.interceptEncoder(encoder):solarQa?solarQa.interceptEncoder(encoder):zeroQa?zeroQa.interceptEncoder(encoder):encoder;
           };
           if((solarQa||zeroQa||pointQa)&&k==='createTexture')return desc=>{
             counts.textures++;const texture=d.createTexture(desc);(pointQa??solarQa??zeroQa).texture(texture);return texture;
@@ -740,6 +745,7 @@ async function run(dawn,destination,sourceRoot,origin){
     budgetQa?.install(host);
     requireAtmosphereBudgetModule(host.window,atmosphereBudget||(profileCapture&&!profileCanonicalGround));
     solarQa?.install(host);
+    primarySkyQa?.install(host.window);
     const specularShadowResourceContract=specularShadowBatch
       ? host.window.EngineSpecularShadowBatchBuilder.getResourceContract() : null;
     const specularShadowStorage=specularShadowBatch
@@ -932,6 +938,7 @@ async function run(dawn,destination,sourceRoot,origin){
       if(aerialReuseDiagnostic){assert.ok(lookupDiagnosticCode);await save('aerial-diagnostic-resolve.wgsl',lookupDiagnosticCode);}
       if(budgetQa)await budgetQa.prepare(device,host);
       if(solarQa)await solarQa.prepare(device);
+      if(primarySkyQa)await primarySkyQa.prepare(device);
       if(zeroQa)await zeroQa.prepare(device);
       const meshPath=input.mission.render.mesh,meshBytes=await readFile(join(root,meshPath));
       await save('mesh-input.json',{path:meshPath,bytes:meshBytes.length,sha256:sha(meshBytes)});
@@ -1104,6 +1111,56 @@ async function run(dawn,destination,sourceRoot,origin){
           await save(name+'.png',PNG.sync.write({width:canvas.width,height:canvas.height,data:image}));images.push({name,sha256:sha(image)});return image;
         }finally{read.destroy();}
       };
+      if(primarySkyPair){
+        const originalView=structuredClone(input.view),originalSun={...input.frame.sunDir};
+        const xyz=a=>({x:a[0],y:a[1],z:a[2]});
+        const norm=a=>{const n=Math.hypot(...a);return a.map(v=>v/n);};
+        const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+        const worldUp=fixture.scene.metadata.up,north=fixture.scene.metadata.north;
+        const forward=norm(worldUp.map((v,i)=>v+north[i]*.3)),right=norm(cross(worldUp,forward));
+        const skyView={...originalView,camForward:xyz(forward),camRight:xyz(right),camUp:xyz(norm(cross(forward,right)))};
+        const states=[{name:'ground',view:originalView,sun:originalSun},
+          {name:'sky',view:skyView,sun:originalSun},
+          {name:'sky-opposite-sun',view:skyView,sun:Object.fromEntries(Object.entries(originalSun).map(([k,v])=>[k,-v]))}];
+        const order=['canonical','candidate','candidate','canonical','canonical','candidate'],cohorts=[];
+        try{
+          for(const state of states){
+            Object.assign(input.view,state.view);input.frame.sunDir=state.sun;
+            await save('sky-pair-state-'+state.name+'.json',state);
+            for(const[index,role]of order.entries()){
+              primarySkyQa.select(role);
+              for(let i=0;i<8;i++)await draw(true);await awaitSamples();
+              const start=samples.length,cpuStart=cpu.length,counterStart=counters.length;
+              for(let i=0;i<32;i++)await draw(true,true);await awaitSamples();
+              await capture('sky-pair-'+state.name+'-'+index+'-'+role);
+              cohorts.push({state:state.name,index,role,gpu:samples.slice(start),cpu:cpu.slice(cpuStart),
+                counters:counters.slice(counterStart),image:images.at(-1)});
+              await save('sky-pair-cohort-'+state.name+'-'+index+'.json',cohorts.at(-1));
+              await progress({stage:'primary-sky-pair',state:state.name,index,role,errors,diagnostics});
+            }
+          }
+          await save('sky-pair-receipt.json',await primarySkyQa.receipt());
+          const summaries=states.map(state=>{
+            const rows=cohorts.filter(x=>x.state===state.name);
+            const timing=role=>summarizeMs(rows.filter(x=>x.role===role).flatMap(x=>x.gpu.map(s=>s.gpuFrameMs)));
+            const canonical=timing('canonical'),candidate=timing('candidate');
+            const imagesExact=rows.every(x=>x.image.sha256===rows[0].image.sha256);
+            const noRecurringGpuAllocations=rows.every(x=>x.counters.every(c=>c.buffers===0&&c.textures===0&&c.writeTextureCalls===0));
+            return{state:state.name,canonical,candidate,imagesExact,noRecurringGpuAllocations,
+              costAccepted:candidate.medianMs<=canonical.medianMs*1.05&&candidate.p95Ms<=canonical.p95Ms*1.05};
+          });
+          const imagesExact=summaries.every(s=>s.imagesExact);
+          await save('report.json',{passed:imagesExact&&errors.length===0&&diagnostics.length===0,
+            primarySkyViewState:true,primarySkyPair:true,order,cohorts,summaries,
+            performanceAccepted:summaries.every(s=>s.imagesExact&&s.noRecurringGpuAllocations&&s.costAccepted),
+            errors,diagnostics,warmFramesPerCohort:8,measuredFramesPerCohort:32,ordinaryAccepted:false,
+            scope:'Same-device actual-RHI original DirectPrepare versus opted-in sky owner, producer omitted only for original. Full-frame bookends; canonical producer per-pass timestamps invalid. Frozen matched views, not browser FPS/startup/native acceptance.'});
+          for(const state of states){const rows=cohorts.filter(x=>x.state===state.name);
+            assert.ok(rows.every(x=>x.image.sha256===rows[0].image.sha256),'Matched sky owner final images must agree');}
+          assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+        }finally{primarySkyQa.select('candidate');Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
+        return;
+      }
       if(seededTerrain){
         await draw(true);await awaitSamples();
         const actual=seedCapture.snapshot(),encoded=rhi.getEncodedViewUniforms();
@@ -1882,7 +1939,7 @@ async function run(dawn,destination,sourceRoot,origin){
           cleanup.push(retainedStep(()=>owner.layer?.dispose()),retainedStep(()=>owner.rhi.dispose()));
         cleanup.push(()=>save('retained-cleanup.json',{lease:retainedLeaseHost.snapshot(),budget:retainedBudget.snapshot(),failures}));
       }else cleanup.push(()=>seedOwner?.dispose(),()=>seedSurface?.dispose(),()=>seedBlankDepth?.destroy(),()=>budgetQa?.close(),()=>terrainLayer?.dispose(),()=>layer?.dispose(),()=>mappedAtmosphereOwner?.dispose(),()=>solarHistoryOwner?.dispose(),()=>rhi?.dispose(),()=>emitterReference?.restore());
-      cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose());
+      cleanup.push(()=>runtime?.dispose(),()=>tailHook?.dispose(),()=>eligibilityCapture?.dispose(),()=>volumeSnapshot?.dispose(),()=>primarySkyQa?.restore());
       if(parentCacheTextures.length){
         let submittedWorkComplete=false,texturesDestroyed=0;
         cleanup.push(async()=>{await rawDevice.queue.onSubmittedWorkDone();submittedWorkComplete=true;});
