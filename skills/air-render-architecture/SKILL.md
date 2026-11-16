@@ -35,6 +35,12 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Heavy Glass/source history:
+  `../../docs/combined-qa-heavy-leaves-2026-11-16.md`. Missing historical Glass
+  split report restored from4546cdee9: totalcompile no win/GPUworse. Do not
+  duplicate it. Shadow and optical-depth roots differ in bias; not duplicates.
+  Live optional compilation progressing is not a terminal compiler hang.
+
 - Combined sky/progressive/emitter lifecycle:
   `../../docs/progressive-emitter-sky-view-2026-11-16.md`. Existing producer
   readiness gates core; same-encoder per-view16B before Direct consumer.

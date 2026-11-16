@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Live optionalprep stillprogressing: docs/combined-qa-heavy-leaves-2026-11-16.md.
+glassPrepare134.379s/glassSolar211.812s; later specularSolar62.5selapsed.
+No restart/newskytest whilepending. Recovered missinghistoricalGlass splitdoc
+from4546cdee9, candidatecbc4e16d: totalcompile107.951->110.823s/GPU42.795->43.745ms
+REJECTED. No duplicateGlasssplit. No genuinelynew wholeclosurefix fromaudit.
+No worker/child active; browser currentcombinedEarthQA keepscompiling.
+
 Combined sky/progressive/emitter lifecycle:
 docs/progressive-emitter-sky-view-2026-11-16.md.3newtests actualsplit/owners/
 Directplan withmockGPU;42focusedPASS,10combinedrechecked inclproducerordering.
