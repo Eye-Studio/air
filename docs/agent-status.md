@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Opt-in progressive/emitter implementation:
+docs/progressive-emitter-publication-2026-11-16.md.44testsPASS actualfactory+
+hostblocks/mockedGPU. Previewimmutable3passes; atomicrealframe core+OFFfallback,
+pendingON uniform/lens masking; optional/bank/generated/abortcoverage. Defaults
+unchanged/noGPU/startup/FPS/nativeacceptance. Previous costFAIL retained. Next
+changedroute GPU/startup/imagequalification, not oldordinarycohort repeat.
+
 Browser follow-up: docs/rocket-browser-preparation-followup-2026-11-16.md.
 CPU startup spike settled120samples total3.3/physics1/camera-relief.1ms;
 do NOT pursuephysics as steady215ms. RAF~1004ms/GPU P8 420MHz disqualifyFPS.

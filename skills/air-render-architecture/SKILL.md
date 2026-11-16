@@ -35,6 +35,12 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Opt-in progressive/emitter integration:
+  `../../docs/progressive-emitter-publication-2026-11-16.md`. Preview immutable
+  three-pass view; real-frame core+complete emitter fallback publication.
+  Effective OFF uniforms/lens while ON pending; abort drains.44 lifecycle tests,
+  no GPU/startup/FPS/default/native acceptance. Previous cost rejection retained.
+
 - Primary cancellation ownership: `../../docs/primary-mesh-retirement-2026-11-16.md`.
   Explicit idle detach then successful queue fence before mesh/atlas destruction.
   Failed fences retain resources; never apply to shadow/grass-borrowed nonprimary

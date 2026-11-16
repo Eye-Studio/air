@@ -285,8 +285,8 @@
     const { localEmitterDemand = false } = options;
     if (typeof localEmitterDemand !== 'boolean') throw TypeError('Local emitter demand must be boolean');
     if (localEmitterDemand && (secondaryTransportOrigins || options.localShadowQueries || options.primarySkyQueries
-      || options.primarySolarQueries || progressiveCore || primaryGlassDemand))
-      throw TypeError('Local emitter demand requires ordinary non-progressive transport graphs');
+      || options.primarySolarQueries || primaryGlassDemand))
+      throw TypeError('Local emitter demand requires compatible ordinary transport graphs');
     if (localEmitterDemand && (typeof window.EngineLocalEmitterAbsence?.build !== 'function'
       || typeof window.EngineLocalEmitterVariantOwner?.create !== 'function'))
       throw Error('Shared local emitter source and lifecycle modules required');
@@ -385,6 +385,7 @@
     let { pipelines, transportGraphs } = activeBank;
     let compilationStopped = false;
     let localEmitterOwner = null, localEmitterSnapshot = null, localEmitterView = null, localEmitterViewBank = null;
+    let previewPipelines = null;
     const emitterOff = Object.freeze({ headlamp: false, lineLights: false });
     let skyIndirect = null, skyIndirectPreparation = null;
     let pointSkyIndirect = null, pointSkyPreparation = null, pointSkyBank = null, pointSkyPolicy = null;
@@ -636,7 +637,7 @@
       }, { isBackground: () => false });
     }
 
-    function beginLocalEmitterFrame({ realFrame, headlamp, lineLights }) {
+    function captureLocalEmitterFrame({ realFrame, headlamp, lineLights }) {
       if (!localEmitterOwner) return null;
       const requiredPasses = [...(activeBank.localEmitterSources?.keys() ?? [])].filter(id => activeBank.pipelines[id]);
       localEmitterSnapshot = localEmitterOwner.beginFrame({ realFrame, bank: activeBank,
@@ -650,11 +651,20 @@
       return localEmitterSnapshot;
     }
 
+    function beginLocalEmitterFrame(request) {
+      if (localEmitterOwner) requireBankOpen(activeBank);
+      if (corePreparation && !corePreparation.isReady()) return null;
+      return captureLocalEmitterFrame(request);
+    }
+
     function dispatchPipelines() {
+      if (corePreparation && !corePreparation.isReady()) return previewPipelines;
       return localEmitterOwner ? localEmitterViewBank === activeBank ? localEmitterView ?? {} : {} : pipelines;
     }
 
     function emitterPipelineView() {
+      if (localEmitterOwner) requireBankOpen(activeBank);
+      if (corePreparation && !corePreparation.isReady()) return previewPipelines;
       if (!localEmitterOwner) return pipelines;
       requireBankOpen(activeBank);
       if (!localEmitterSnapshot?.usable || localEmitterViewBank !== activeBank)
@@ -838,6 +848,7 @@
       ? window.EngineProgressiveCore.create({ prepare: prepareCanonicalCore, signal }) : null;
     if (corePreparation) {
       for (const id of ['trace', 'preview', 'output']) await compilePass(id);
+      previewPipelines = Object.freeze({ trace: pipelines.trace, preview: pipelines.preview, output: pipelines.output });
     } else await prepareCanonicalCore();
 
     function whenCorePrepared() { return corePreparation?.whenPrepared() ?? Promise.resolve(); }
@@ -1201,7 +1212,7 @@
         || activeBank.reliefSourceCapability === 'point-pair-v3-v4');
     }
 
-    if (localEmitterOwner) {
+    if (localEmitterOwner && !corePreparation) {
       beginLocalEmitterFrame({ realFrame: true, ...emitterOff });
       await localEmitterOwner.whenPrepared();
       beginLocalEmitterFrame({ realFrame: true, ...emitterOff });
@@ -1334,7 +1345,21 @@
       needsTransmissionRealFrame() { return transmissionPreparation?.needsRealFrame() ?? false; },
       isTransmissionReady,
       prepareTransmissionObserver,
-      publishCore() { return corePreparation?.beginFrame() ?? false; },
+      publishCore({ realFrame = true, headlamp = false, lineLights = false } = {}) {
+        if (typeof realFrame !== 'boolean') throw TypeError('Core publication requires real-frame status');
+        if (!realFrame || !corePreparation || corePreparation.getStatus().state !== 'prepared') return false;
+        if (localEmitterOwner) {
+          requireBankOpen(activeBank);
+          if (corePassOrder.some(id => !activeBank.pipelines[id])) return false;
+          const leaves = [...(activeBank.localEmitterSources?.keys() ?? [])].filter(id => activeBank.pipelines[id]);
+          if (!leaves.length) return false;
+          // Ready OFF handles are published atomically with core, never by a
+          // compiler callback. Pending ON variants keep this frame effective-OFF.
+          const snapshot = captureLocalEmitterFrame({ realFrame: true, headlamp, lineLights });
+          if (!snapshot?.usable) return false;
+        }
+        return corePreparation.beginFrame();
+      },
       requestCoreCompilation() { return corePreparation?.start() ?? Promise.resolve(); },
       getCoreStatus() { return corePreparation?.getStatus() ?? { state: 'ready', error: null }; },
       isCoreReady() { return !corePreparation || corePreparation.isReady(); },

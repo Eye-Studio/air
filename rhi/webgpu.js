@@ -815,7 +815,7 @@ async function createWebGPURHI(canvas, {
     checkOpen();
 
     let frame = null;
-    let localEmitterFrameSnapshot = null;
+    let localEmitterFrameSnapshot = null, localEmitterFrameActive = false;
     let stochasticSampleTick = 0;
     let primaryFrame = null, primaryViews = null, primaryFrameSerial = 0;
     let lastAerialSelection = null;
@@ -1297,7 +1297,7 @@ async function createWebGPURHI(canvas, {
         if (disposed || !encoder) throw new Error('Character scene requires active RHI frame');
         if(dryWaterSource&&scene.waterBodies!=null&&(!Array.isArray(scene.waterBodies)||scene.waterBodies.length))
           throw Error('Dry source requires disabled scene water');
-        if(localEmitterDemand){
+        if(localEmitterDemand&&localEmitterFrameActive){
           const effective=window.EngineLocalEmitterFrame.resolve(frame,scene,localEmitterFrameSnapshot);
           if(effective.frame.lineLightCount!==frame.lineLightCount)throw Error('Local emitter scene changed after frame admission');
           scene=effective.scene;
@@ -1382,6 +1382,7 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = localEmitterDemand ? {...nextFrame} : nextFrame;
+        localEmitterFrameActive = false;
         frameSubmitted = false;
         opticalScenePublished = false;
         opticalFrameInput = null;
@@ -1401,10 +1402,13 @@ async function createWebGPURHI(canvas, {
           frame.resetMotionBlur = true;
           exposureMeter?.invalidate();
         }
-        if (!frame.skipSceneRender && proPipelines.publishCore()) {
+        if (!frame.skipSceneRender && proPipelines.publishCore({ realFrame: true,
+          headlamp: Math.fround(frame.playerLightIntensity??0)>Math.fround(.001),
+          lineLights: (nextScene?.lineLightCount??frame.lineLightCount??0)>0 })) {
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;
           frame.skipSceneRender = false;
+          if(localEmitterDemand)exposureMeter?.invalidate();
         }
         if (!proPipelines.isCoreReady()) {
           if (frame.skipSceneRender) throw Error('Progressive core requires a real scene packet');
@@ -1426,16 +1430,17 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
-        if(localEmitterDemand){
+        if(localEmitterDemand&&proPipelines.isCoreReady()){
           localEmitterFrameSnapshot=proPipelines.beginLocalEmitterFrame({realFrame:!frame.skipSceneRender,
             headlamp:Math.fround(frame.playerLightIntensity??0)>Math.fround(.001),
             lineLights:(nextScene?.lineLightCount??frame.lineLightCount??0)>0});
           try{
             const effective=window.EngineLocalEmitterFrame.resolve(frame,nextScene,localEmitterFrameSnapshot);
             frame=effective.frame;
+            localEmitterFrameActive=true;
           }catch(error){frame=null;throw error;}
           if(localEmitterFrameSnapshot.requiresHistoryReset)exposureMeter?.invalidate();
-        }
+        }else if(localEmitterDemand){localEmitterFrameSnapshot=null;}
         const indirectRequestedByGame = frame.indirectTechnique === 'reconstructed';
         if (!indirectExtentGate && indirectRequestedByGame && !frame.skipSceneRender)
           indirectExtentGate = window.EngineIndirectTechniqueDemand.createExtentGate(device.limits);

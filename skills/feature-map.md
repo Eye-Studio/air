@@ -679,6 +679,11 @@ admission. docs/rocket-specular-shadow-query-2026-11-11.md records sharedtail
 V3 demand omission captures fourthowner4848, stillhard6.32%/idleP95 8.82%reject;
 analyticcostgap shrinks3.50%/1.32%. AllGPUownersclosed, no promotion/3FPSclaim.
 
+Opt-in progressive/emitter publication: docs/progressive-emitter-publication-2026-11-16.md.
+Factory publishCore captures complete current-bank fallback at real boundary;
+host skips resolver during preview.44mockedGPU lifecycle tests, no GPU/FPS or
+default activation. Prior local-emitter cost rejection remains authoritative.
+
 Rocket progressive startup: app shouldUseProgressiveCore ordinaryRocket route,
 existing specialized/adaptivefieldpolicy unchanged. Pairpreference REJECTED by
 canonicalactorfallbackcost despiteexactimages; optionalAPI remainsroot-only.

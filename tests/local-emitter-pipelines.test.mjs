@@ -131,6 +131,6 @@ test('wet Glass and uncached variants reuse original explicit layout objects',as
 test('default stays canonical and incompatible modes reject',async()=>{
   const f=await fixture({localEmitterDemand:false});assert.equal(f.api.getLocalEmitterStatus(),null);
   assert.ok(f.api.pipelines.directLighting.code.includes('fn headlampShadow('));await f.api.stopCompilation();
-  for(const flag of ['localShadowQueries','primarySkyQueries','secondaryTransportOrigins','progressiveCore','primaryGlassDemand'])
-    await assert.rejects(fixture({[flag]:true}),/ordinary non-progressive/);
+  for(const flag of ['localShadowQueries','primarySkyQueries','secondaryTransportOrigins','primaryGlassDemand'])
+    await assert.rejects(fixture({[flag]:true}),/compatible ordinary/);
 });
