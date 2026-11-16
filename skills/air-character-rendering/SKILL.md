@@ -3,6 +3,17 @@ name: air-character-rendering
 description: "Debug astronaut FBX import, UV/material mapping, CPU/GPU skinning, ray/raster character agreement, depth occlusion, and animated shadow silhouettes in Eye-Studio/air."
 ---
 
+Exact CPU shadow refit reuse candidate (2026-11-16): isolated, not integrated
+into character/index.js. exact-shadow-refit-cache.mjs compares Float32 bits (positions, UV, model),
+not animation clocks or hashes. Any change runs the original full BVH refit;
+invalidate before a miss because failures may partially modify the packet.
+Packets remain character-owned and borrowed read-only; this is not a generic
+mutable-output cache. Tests: tests/exact-shadow-refit-cache.test.mjs plus
+character-cpu-refit.test.mjs (18 passing). Synthetic 30000-triangle CPU probe:
+static .7482 -> .1209ms median, changing matrix .7572 -> 1.0175ms (+34%).
+Ordinary integration rejected for moving overhead. Not astronaut/GPU/FPS proof;
+do not claim the recorded 7.05ms BVH cost is saved.
+
 Current ordinary shadow source audit (2026-11-14): browser app builds full
 shadow BVH from positions/indices through index.js buildShadowBvh/getShadowGpuInput.
 MAX_CHARACTER_SHADOW_TRIS131072 is a rejection cap, not simplification. Legacy

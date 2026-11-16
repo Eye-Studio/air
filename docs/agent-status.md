@@ -7,6 +7,12 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- CPU shadow exact-input reuse isolated; ordinary integration REJECTED.
+  Synthetic 30000tris static .7482->.1209ms, moving model .7572->1.0175ms (+34%).
+  Character owner restored to original refit; 18 focused tests pass.
+  Source/tests: engine/character/exact-shadow-refit-cache.mjs and
+  tests/exact-shadow-refit-cache.test.mjs. No runtime speedup/overhead acceptance
+  yet; no astronaut/runtime/FPS gain. Do not infer saved 7ms from cache hits.
 - Actual bounded Chrome burst COMPLETED once: docs/fenced-browser-burst-result-2026-11-16.md.
   240submitted, LAST120aggregate receipt only; fullGPU39.3216ms/P9539.452672.
   Specular16.515ms (>40%), atmosphere8.323, primary6.160, Direct4.194, Glass2.621.
@@ -55,10 +61,11 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
   New partial CPU tiles do not overturn root/image/FPS acceptance requirements.
 
 ## Runtime And Safety Boundaries
-QA Chrome browser3/tab1570327630 remains on sourceHTTPS4196, combined Earth
-planet-shadows flags +manualgpuBurst. Burst COMPLETE/button re-enabled, no active
-GPUchild/worker/build. Other tabs unchanged; do not close Chrome or restart it.
-Latest Codex worker Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed.
+QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
+Other tabs unchanged; do not close Chrome or restart it.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 assigned tile9-only bounded CPU
+diagnostic (submission01a1e4f6-f608-79a3-a026-e5abad5489ab), same budgets/policy,
+diagnosticLimit16/last64 existing samples, no GPU or added samples/cap raises.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.
