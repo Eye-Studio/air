@@ -27,6 +27,7 @@ docs/evidence/pooled-terrain-seams-20261116/terrain-meshes.json -text
 docs/evidence/conforming-terrain-centroid-repair-20261116.json -text
 docs/evidence/conforming-depth-field-witnesses-20261116.json -text
 docs/evidence/conforming-depth-root-witness-20261116.json -text
+docs/evidence/conforming-depth-root-tail-20261116.json -text
 docs/evidence/point-pair-relief-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/point-pair-frame-cost-2026-10-31/** -text whitespace=cr-at-eol
 docs/evidence/point-pair-v4-2026-10-31/** -text whitespace=cr-at-eol

@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Saved4pendingGPUtail completed:
+../../docs/conforming-depth-root-tail-2026-11-16.md. All4hit1055/1189/1042/1052
+steps;4terminalstates byteunchanged. No prefixrerun; no unchangedchunkrepeat.
+Meshroot/FPS admission stillOFF; priorfullRHI tailcostrejection not overturned.
+
 Actual8pixelGPU root witness:
 ../../docs/conforming-depth-root-witness-2026-11-16.md.4recordedhits exact,
 4pending1024/0completedmiss. GPUfieldresidual confirms CPUscale; not meshtruth.

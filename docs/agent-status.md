@@ -109,7 +109,11 @@ orderedroot witness completed: correctedowner11688 PASS5.598s,8tests/Naga.
 Firstowner24988 failedIO field.bin collision retained; output-kind names fixed.
 4recordedhits exact,4pending1024/0miss; GPUfieldmatchesF64scale.
 See docs/conforming-depth-root-witness-2026-11-16.md. No activeGPU child.
-Worker implementing ONE savedpendingtail1024, no prefixrerun/GPUexecution.
+Savedpendingtail completed owner21164 PASS3.258s,7tests/Naga; all4 hit after
+18..165extra steps, completed4bytes unchanged. Rawstates/guards+receipt tracked.
+See docs/conforming-depth-root-tail-2026-11-16.md; no unchangedrepeat.
+Worker read-only productintegration/cost decision vs priorfullRHI tailrejection;
+no edits/GPU/queries. Submission01a1e599-e50a-7021-a294-ec8c37298678.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:
 docs/conforming-depth-field-witnesses-2026-11-16.md; rawreceipt tracked.
 Canonical residuals~.0495m,candidate[-.60135,.50594]m; grazing explainsdepth

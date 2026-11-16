@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
+actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.
+Tracked rawstates/guards/receipt; no runtime/FPS acceptance or prefixrerun.
+
 GPU orderedroot witness: `tools/conforming-depth-root-witness-gpu.mjs`,helper,
 8tests/Naga; `docs/conforming-depth-root-witness-2026-11-16.md`. Actual4hits
 bitexact/4pending1024, no miss; quality/runtime admission remains OFF.

@@ -1,0 +1,309 @@
+{
+  "passed": true,
+  "errors": [],
+  "cleanupErrors": [],
+  "dispatches": 1,
+  "rootPrefixReruns": 0,
+  "scalarReruns": 0,
+  "fieldProbeReruns": 0,
+  "cpuSourceQueries": 0,
+  "restorationRuns": 0,
+  "preparationRuns": 0,
+  "firstRootCertified": false,
+  "meshCertified": false,
+  "qualityAccepted": false,
+  "performanceAccepted": false,
+  "runtimeActivated": false,
+  "scope": "One saved-state continuation chunk for four pending rays; four completed hits are immutable controls. No initial traversal, mesh-start, field probes, retry owner or general terrain qualification.",
+  "provenance": {
+    "archiveSHA256": "d01bdfea26f5ef6858de947b12596f4407047b53b63c92df853fefa43dd0a82b",
+    "fieldWitnessSHA256": "31a97f2ae94755e735f2cabf35e524baf6ccac07bcf0ea6bad941e0558cb98ec",
+    "sourceSHA256": "e0e6b70d2c86fd7358011af67d8743b38e2026dc0e21cf4d918af30cef726a32",
+    "packetSHA256": "af4ac1fa0a4b1e079281edb9604ec38c427f7aabe0aadcd84480b8ed0a1f3b67",
+    "masked124FrameSHA256": "7352224929d40a74deba9579801a47a84b0ec49117f475cf83ab7be1a9f99c62",
+    "previousStateSHA256": "8fbe9818a522ef1ec6f5061233a76f6accc43c9e5d6b3055ba0d58276958f33a",
+    "previousReceiptSHA256": "144d678a3be90b028d7590bc21736d5b0b79763605fedb0566a3ca4d60f402c5",
+    "stateArraySHA256": "c9a45ebb4edface68c8f8826c53d6af4b82540e6f644f485a07c137aae9eab1e"
+  },
+  "previousCounts": {
+    "pending": 4,
+    "hit": 4,
+    "miss": 0,
+    "invalid": 0
+  },
+  "records": [
+    {
+      "index": 31409,
+      "x": 177,
+      "y": 61,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 6571.36962890625,
+      "candidate": 6626.2373046875
+    },
+    {
+      "index": 32680,
+      "x": 424,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4858.642578125,
+      "candidate": 4805.01025390625
+    },
+    {
+      "index": 32679,
+      "x": 423,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4855.48095703125,
+      "candidate": 4803.681640625
+    },
+    {
+      "index": 32681,
+      "x": 425,
+      "y": 63,
+      "reason": "largest-shared-depth-delta",
+      "canonical": 4857.56005859375,
+      "candidate": 4806.3349609375
+    },
+    {
+      "index": 31407,
+      "x": 175,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6632.9697265625
+    },
+    {
+      "index": 31408,
+      "x": 176,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6629.568359375
+    },
+    {
+      "index": 31413,
+      "x": 181,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6613.1123046875
+    },
+    {
+      "index": 31414,
+      "x": 182,
+      "y": 61,
+      "reason": "first-canonical-negative-transition",
+      "canonical": -1,
+      "candidate": 6609.93994140625
+    }
+  ],
+  "abi": {
+    "count": 8,
+    "stateBytes": 96,
+    "guardBytes": 16,
+    "chunkSteps": 1024,
+    "deadlineMs": 90000
+  },
+  "ownership": "Private immutable original packet/camera/pixel/prefix-state uploads made once, with no RHI acquisition.",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "nextStateSHA256": "33a428f58168c7bad7b73357b34c31a847537588f1ab1dcb9e698de95203cf0a",
+  "guardSHA256": "50a4469e8d76a1eb5b59c1de033f4e833d6c08e22c10fea219cd7fca05f4de82",
+  "result": {
+    "before": {
+      "pending": 4,
+      "hit": 4,
+      "miss": 0,
+      "invalid": 0
+    },
+    "after": {
+      "pending": 0,
+      "hit": 8,
+      "miss": 0,
+      "invalid": 0
+    },
+    "records": [
+      {
+        "index": 0,
+        "previousStatus": "hit",
+        "status": "hit",
+        "previousSteps": 915,
+        "steps": 915,
+        "previousCursor": 6571.33544921875,
+        "cursor": 6571.33544921875,
+        "result": 6571.36962890625,
+        "advanced": false,
+        "terminalStateUnchanged": true,
+        "pixel": {
+          "index": 31409,
+          "x": 177,
+          "y": 61,
+          "reason": "largest-shared-depth-delta",
+          "canonical": 6571.36962890625,
+          "candidate": 6626.2373046875
+        },
+        "candidateMinusTailHit": 54.86767578125
+      },
+      {
+        "index": 1,
+        "previousStatus": "hit",
+        "status": "hit",
+        "previousSteps": 966,
+        "steps": 966,
+        "previousCursor": 4858.6083984375,
+        "cursor": 4858.6083984375,
+        "result": 4858.642578125,
+        "advanced": false,
+        "terminalStateUnchanged": true,
+        "pixel": {
+          "index": 32680,
+          "x": 424,
+          "y": 63,
+          "reason": "largest-shared-depth-delta",
+          "canonical": 4858.642578125,
+          "candidate": 4805.01025390625
+        },
+        "candidateMinusTailHit": -53.63232421875
+      },
+      {
+        "index": 2,
+        "previousStatus": "hit",
+        "status": "hit",
+        "previousSteps": 997,
+        "steps": 997,
+        "previousCursor": 4855.44677734375,
+        "cursor": 4855.44677734375,
+        "result": 4855.48095703125,
+        "advanced": false,
+        "terminalStateUnchanged": true,
+        "pixel": {
+          "index": 32679,
+          "x": 423,
+          "y": 63,
+          "reason": "largest-shared-depth-delta",
+          "canonical": 4855.48095703125,
+          "candidate": 4803.681640625
+        },
+        "candidateMinusTailHit": -51.79931640625
+      },
+      {
+        "index": 3,
+        "previousStatus": "hit",
+        "status": "hit",
+        "previousSteps": 914,
+        "steps": 914,
+        "previousCursor": 4857.52587890625,
+        "cursor": 4857.52587890625,
+        "result": 4857.56005859375,
+        "advanced": false,
+        "terminalStateUnchanged": true,
+        "pixel": {
+          "index": 32681,
+          "x": 425,
+          "y": 63,
+          "reason": "largest-shared-depth-delta",
+          "canonical": 4857.56005859375,
+          "candidate": 4806.3349609375
+        },
+        "candidateMinusTailHit": -51.22509765625
+      },
+      {
+        "index": 4,
+        "previousStatus": "pending",
+        "status": "hit",
+        "previousSteps": 1024,
+        "steps": 1055,
+        "previousCursor": 6613.48291015625,
+        "cursor": 6614.76611328125,
+        "result": 6614.80029296875,
+        "advanced": true,
+        "terminalStateUnchanged": null,
+        "pixel": {
+          "index": 31407,
+          "x": 175,
+          "y": 61,
+          "reason": "first-canonical-negative-transition",
+          "canonical": -1,
+          "candidate": 6632.9697265625
+        },
+        "candidateMinusTailHit": 18.16943359375
+      },
+      {
+        "index": 5,
+        "previousStatus": "pending",
+        "status": "hit",
+        "previousSteps": 1024,
+        "steps": 1189,
+        "previousCursor": 6589.39599609375,
+        "cursor": 6597.525390625,
+        "result": 6597.5595703125,
+        "advanced": true,
+        "terminalStateUnchanged": null,
+        "pixel": {
+          "index": 31408,
+          "x": 176,
+          "y": 61,
+          "reason": "first-canonical-negative-transition",
+          "canonical": -1,
+          "candidate": 6629.568359375
+        },
+        "candidateMinusTailHit": 32.0087890625
+      },
+      {
+        "index": 6,
+        "previousStatus": "pending",
+        "status": "hit",
+        "previousSteps": 1024,
+        "steps": 1042,
+        "previousCursor": 6574.74462890625,
+        "cursor": 6575.35205078125,
+        "result": 6575.38623046875,
+        "advanced": true,
+        "terminalStateUnchanged": null,
+        "pixel": {
+          "index": 31413,
+          "x": 181,
+          "y": 61,
+          "reason": "first-canonical-negative-transition",
+          "canonical": -1,
+          "candidate": 6613.1123046875
+        },
+        "candidateMinusTailHit": 37.72607421875
+      },
+      {
+        "index": 7,
+        "previousStatus": "pending",
+        "status": "hit",
+        "previousSteps": 1024,
+        "steps": 1052,
+        "previousCursor": 6578.298828125,
+        "cursor": 6579.2890625,
+        "result": 6579.3232421875,
+        "advanced": true,
+        "terminalStateUnchanged": null,
+        "pixel": {
+          "index": 31414,
+          "x": 182,
+          "y": 61,
+          "reason": "first-canonical-negative-transition",
+          "canonical": -1,
+          "candidate": 6609.93994140625
+        },
+        "candidateMinusTailHit": 30.61669921875
+      }
+    ],
+    "continuedRays": 4,
+    "unchangedTerminalControls": 4,
+    "chunkSteps": 1024,
+    "firstRootCertified": false,
+    "meshCertified": false,
+    "qualityAccepted": false,
+    "performanceAccepted": false
+  },
+  "fenced": true,
+  "buffersDestroyed": 7
+}
