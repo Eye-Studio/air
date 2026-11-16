@@ -9,6 +9,14 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Browser follow-up: docs/rocket-browser-preparation-followup-2026-11-16.md.
+CPU startup spike settled120samples total3.3/physics1/camera-relief.1ms;
+do NOT pursuephysics as steady215ms. RAF~1004ms/GPU P8 420MHz disqualifyFPS.
+directLighting completed68.661s; specularLighting nextpending, no restart.
+Herschel read-only audits emitterabsence/progressive publication compatibility;
+existingguard rejects combination. Previousabsence costFAIL/95sstartup retained.
+Poll sameworker; noblindguard removal/defaultactivation/unchangedGPU rerun.
+
 ActualChromeQA boot fixed: docs/rigid-retirement-browser-scope-2026-11-16.md.
 Retirement creation outside try passed undefined block-scoped idle guard;
 moved inside. Reload reached Rocket preview/Jolt collider, not finalreadiness.
