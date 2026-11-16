@@ -1,0 +1,2509 @@
+{
+  "status": "geometry-analyzed-reference-only",
+  "neighborPairs": 24,
+  "analyzedNeighborPairs": 24,
+  "internalCorners": 9,
+  "analyzedInternalCorners": 9,
+  "neighbors": [
+    {
+      "a": 0,
+      "b": 1,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.777415196472285e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 1,
+      "b": 2,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.3494233918319736e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 2,
+      "b": 3,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.32513312742550854,
+        "max": 0.3251331274317074
+      },
+      "knotMismatch": {
+        "aOnlyCount": 1,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [
+          0.6875
+        ],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 4,
+      "b": 5,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.3282014222625692,
+        "max": 0.32820142226764765
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": [
+          0.0625
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 5,
+      "b": 6,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 17,
+      "maxSeparationMeters": {
+        "min": 0.02254597667406002,
+        "max": 0.0225459766752235
+      },
+      "knotMismatch": {
+        "aOnlyCount": 1,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [
+          0.9921875
+        ],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 6,
+      "b": 7,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.0648777375198664,
+        "max": 0.06487773752173774
+      },
+      "knotMismatch": {
+        "aOnlyCount": 1,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [
+          0.6875
+        ],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 8,
+      "b": 9,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 11,
+      "maxSeparationMeters": {
+        "min": 0.4708553298969196,
+        "max": 0.4708553298985607
+      },
+      "knotMismatch": {
+        "aOnlyCount": 1,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [
+          0.0625
+        ],
+        "bOnlyFirst16": [
+          0.1875
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 9,
+      "b": 10,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 48,
+      "maxSeparationMeters": {
+        "min": 0.6065357367796241,
+        "max": 0.6065357367812615
+      },
+      "knotMismatch": {
+        "aOnlyCount": 20,
+        "bOnlyCount": 3,
+        "aOnlyFirst16": [
+          0.0234375,
+          0.0546875,
+          0.0703125,
+          0.1640625,
+          0.2265625,
+          0.265625,
+          0.28125,
+          0.296875,
+          0.3125,
+          0.328125,
+          0.34375,
+          0.359375,
+          0.390625,
+          0.40625,
+          0.4375,
+          0.46875
+        ],
+        "bOnlyFirst16": [
+          0.1171875,
+          0.1953125,
+          0.203125
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 10,
+      "b": 11,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.5968905693963243e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 12,
+      "b": 13,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.3416969146626516e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 13,
+      "b": 14,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.3106106863127807e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 14,
+      "b": 15,
+      "sideA": "east",
+      "sideB": "west",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.4030175691204418e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 0,
+      "b": 4,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 4.106912426365956e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 1,
+      "b": 5,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.04352272399955964,
+        "max": 0.04352272400515416
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": [
+          0.0625
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 2,
+      "b": 6,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.5968905693963243e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 3,
+      "b": 7,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 4.3439679699401525e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 4,
+      "b": 8,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.7444670089939398,
+        "max": 0.7444670089951418
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": [
+          0.9375
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 5,
+      "b": 9,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 38,
+      "maxSeparationMeters": {
+        "min": 0.26005693436721977,
+        "max": 0.2600569343684503
+      },
+      "knotMismatch": {
+        "aOnlyCount": 7,
+        "bOnlyCount": 6,
+        "aOnlyFirst16": [
+          0.90234375,
+          0.91015625,
+          0.91796875,
+          0.92578125,
+          0.93359375,
+          0.95703125,
+          0.96484375
+        ],
+        "bOnlyFirst16": [
+          0.6875,
+          0.8125,
+          0.84375,
+          0.859375,
+          0.8828125,
+          0.94140625
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 6,
+      "b": 10,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 18,
+      "maxSeparationMeters": {
+        "min": 0.005078159077148132,
+        "max": 0.005078159078349704
+      },
+      "knotMismatch": {
+        "aOnlyCount": 2,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [
+          0.02734375,
+          0.03515625
+        ],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 7,
+      "b": 11,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.4859108264778314,
+        "max": 0.48591082647903977
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": [
+          0.1875
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 8,
+      "b": 12,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 4.124184931064762e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 9,
+      "b": 13,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 10,
+      "maxSeparationMeters": {
+        "min": 0.1003096106426722,
+        "max": 0.100309610648327
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 1,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": [
+          0.8125
+        ]
+      },
+      "matchingKnotPartition": false
+    },
+    {
+      "a": 10,
+      "b": 14,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.32813241773339e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    },
+    {
+      "a": 11,
+      "b": 15,
+      "sideA": "south",
+      "sideB": "north",
+      "status": "analyzed",
+      "unionKnotCount": 9,
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 4.3275727672776824e-12
+      },
+      "knotMismatch": {
+        "aOnlyCount": 0,
+        "bOnlyCount": 0,
+        "aOnlyFirst16": [],
+        "bOnlyFirst16": []
+      },
+      "matchingKnotPartition": true
+    }
+  ],
+  "corners": [
+    {
+      "row": 1,
+      "column": 1,
+      "tiles": [
+        0,
+        1,
+        4,
+        5
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.6165997063532984e-12
+      }
+    },
+    {
+      "row": 1,
+      "column": 2,
+      "tiles": [
+        1,
+        2,
+        5,
+        6
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.1341298272515194e-12
+      }
+    },
+    {
+      "row": 1,
+      "column": 3,
+      "tiles": [
+        2,
+        3,
+        6,
+        7
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.5968905693963243e-12
+      }
+    },
+    {
+      "row": 2,
+      "column": 1,
+      "tiles": [
+        4,
+        5,
+        8,
+        9
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.33240944887888e-12
+      }
+    },
+    {
+      "row": 2,
+      "column": 2,
+      "tiles": [
+        5,
+        6,
+        9,
+        10
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 5.3290705182007495e-14,
+        "max": 2.7083914146264503e-12
+      }
+    },
+    {
+      "row": 2,
+      "column": 3,
+      "tiles": [
+        6,
+        7,
+        10,
+        11
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 2.975301728152531e-12
+      }
+    },
+    {
+      "row": 3,
+      "column": 1,
+      "tiles": [
+        8,
+        9,
+        12,
+        13
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.5806842215660325e-12
+      }
+    },
+    {
+      "row": 3,
+      "column": 2,
+      "tiles": [
+        9,
+        10,
+        13,
+        14
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.4276157365824643e-12
+      }
+    },
+    {
+      "row": 3,
+      "column": 3,
+      "tiles": [
+        10,
+        11,
+        14,
+        15
+      ],
+      "status": "analyzed",
+      "maxSeparationMeters": {
+        "min": 0,
+        "max": 3.6165997063532984e-12
+      }
+    }
+  ],
+  "maxSeparationMeters": {
+    "min": 0.7444670089939398,
+    "max": 0.7444670089951418
+  },
+  "mismatchedNeighborPartitions": 12,
+  "unmatchedKnotOccurrences": 48,
+  "scalarSourceQueries": 0,
+  "meshBoundaryTopologyValid": true,
+  "sourceAuthenticityProven": false,
+  "currentGenerationProven": false,
+  "seamsAccepted": false,
+  "coverageAccepted": false,
+  "continuousAccepted": false,
+  "firstRootAccepted": false,
+  "physicsAccepted": false,
+  "gpuCertified": false,
+  "fpsAccepted": false,
+  "runtimeAdmitted": false,
+  "scope": "Outward exact-real polyline separation bounds and knot mismatch diagnostics, not continuous source-field/GPU seam acceptance",
+  "files": {
+    "binary": "terrain-meshes.bin",
+    "binarySHA256": "b537f64cc765b48edea6d47c7a914e87ca15bffea923275cc6b0229946d7a7e1",
+    "manifest": "terrain-meshes.json",
+    "manifestSHA256": "c444c1479c66519c3abd475ed979e677ee57815052f150abd9cec35d8ea015b1"
+  },
+  "preparation": {
+    "status": "prepared-reference-only",
+    "attempts": 16,
+    "partition": {
+      "columns": 4,
+      "rows": 4,
+      "order": "north-to-south rows; west-to-east columns"
+    },
+    "budget": {
+      "maxSampleCalls": 250000,
+      "maxTriangles": 32768
+    },
+    "perTileBudget": {
+      "initialSegments": 8,
+      "targetErrorMeters": 0.05,
+      "maxSampleCalls": null,
+      "maxTriangles": 2048,
+      "maxRounds": 8,
+      "maxIterations": 12,
+      "tolerance": 0.0001,
+      "maxLocalMeters": 65536
+    },
+    "allocation": "Remaining equal source-call shares from actual debits, no retry; fixed full triangle reservations, no recycling",
+    "callAllocation": "remaining-equal",
+    "sampleCallAllowanceRule": "floor((250000-totalActualCalls)/(16-index))",
+    "view": {
+      "cameraPosition": [
+        110,
+        116.83977547334507,
+        19.326794946566224
+      ],
+      "forward": [
+        -0.6025823558661748,
+        -0.7922040935358626,
+        0.0964737196535565
+      ],
+      "right": [
+        0.7863188811532256,
+        -0.5687086172826412,
+        0.24139827209490528
+      ],
+      "up": [
+        -0.13637126361778068,
+        0.22132144679964638,
+        0.9656188148776935
+      ],
+      "width": 512,
+      "height": 320,
+      "fov": 70,
+      "pixels": 0.25,
+      "minimumMeters": 0.05,
+      "maximumMeters": 1
+    },
+    "viewKey": "terrain-view-error-v1:terrain-projected-error-v1:[[110,116.83977547334507,19.326794946566224],[[0.7863188811532256,-0.5687086172826412,0.24139827209490528],[-0.13637126361778068,0.22132144679964638,0.9656188148776935],[-0.6025823558661748,-0.7922040935358626,0.0964737196535565]],512,320,70,0.25,0.05,1]",
+    "extent": {
+      "latitude": [
+        22.954674420375632,
+        23.044606580967503
+      ],
+      "longitude": [
+        -0.04884923784213015,
+        0.04884923787653528
+      ]
+    },
+    "totalSampleCalls": 64317,
+    "outputTriangles": 4546,
+    "totalTriangleAllowanceCharged": 32768,
+    "failedTriangleAllowanceCharged": 0,
+    "totalRounds": 50,
+    "roundCountScope": "Completed rounds including failed attempts; interrupted phases not exposed by builder",
+    "totalRoundAllowance": 128,
+    "totalRoundTriangleVisits": 14501,
+    "completedHoldoutSamples": 13638,
+    "preparedTiles": 16,
+    "missing": [],
+    "rows": [
+      {
+        "index": 0,
+        "row": 0,
+        "column": 0,
+        "latitude": [
+          23.022123540819535,
+          23.044606580967503
+        ],
+        "longitude": [
+          -0.04884923784213015,
+          -0.02442461891246379
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1684,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 15625,
+        "sourceCallsRemainingBefore": 250000,
+        "outputTriangles": 128,
+        "lastCompletedRoundTriangles": 128,
+        "completedRounds": 1,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.6367007562654408,
+            "totalSampleCalls": 1300
+          }
+        ],
+        "holdoutSamples": 384,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 384,
+          "maxResidualMeters": 0.4900892015132854,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.4900892015132854
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1684,
+            "maxVertexFieldResidualMeters": 6.585588607777026e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 81,
+            "triangleCount": 128,
+            "maxSampledInteriorResidualMeters": 0.6367007562654408,
+            "holdoutMaxResidualMeters": 0.4900892015132854,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -3749.261956249686,
+              3413.4845032556914,
+              -1455.0647719278932
+            ],
+            "axes": [
+              [
+                0.9999997955614295,
+                0,
+                0.0006394349844261138
+              ],
+              [
+                -0.0005884574133050841,
+                0.3912670999545695,
+                0.9202769747260949
+              ],
+              [
+                -0.00025018987196590085,
+                -0.9202771628662426,
+                0.3912670199644829
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 1,
+        "row": 0,
+        "column": 1,
+        "latitude": [
+          23.022123540819535,
+          23.044606580967503
+        ],
+        "longitude": [
+          -0.02442461891246379,
+          1.720256576076551e-11
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1684,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 16554,
+        "sourceCallsRemainingBefore": 248316,
+        "outputTriangles": 128,
+        "lastCompletedRoundTriangles": 128,
+        "completedRounds": 1,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.6443959993828798,
+            "totalSampleCalls": 1300
+          }
+        ],
+        "holdoutSamples": 384,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 384,
+          "maxResidualMeters": 0.5838753945119493,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.5838753945119493
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1684,
+            "maxVertexFieldResidualMeters": 6.593620582862059e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 81,
+            "triangleCount": 128,
+            "maxSampledInteriorResidualMeters": 0.6443959993828798,
+            "holdoutMaxResidualMeters": 0.5838753945119493,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -1249.7541961308782,
+              3413.7538107461296,
+              -1453.3658337295055
+            ],
+            "axes": [
+              [
+                0.9999999772846027,
+                0,
+                0.00021314500751967301
+              ],
+              [
+                -0.00019615248279930862,
+                0.3912670999545695,
+                0.9202771419617812
+              ],
+              [
+                -0.00008339662896201737,
+                -0.9202771628662426,
+                0.39126709106678187
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 2,
+        "row": 0,
+        "column": 2,
+        "latitude": [
+          23.022123540819535,
+          23.044606580967503
+        ],
+        "longitude": [
+          1.720256576076551e-11,
+          0.024424618946868926
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1769,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 17616,
+        "sourceCallsRemainingBefore": 246632,
+        "outputTriangles": 133,
+        "lastCompletedRoundTriangles": 133,
+        "completedRounds": 2,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.8775501369773338,
+            "totalSampleCalls": 1299
+          },
+          {
+            "round": 1,
+            "triangleCount": 133,
+            "vertexCount": 84,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7427978900353764,
+            "totalSampleCalls": 1370
+          }
+        ],
+        "holdoutSamples": 399,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 399,
+          "maxResidualMeters": 0.6155761810308036,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.6155761810308036
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1769,
+            "maxVertexFieldResidualMeters": 6.023867626936408e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 84,
+            "triangleCount": 133,
+            "maxSampledInteriorResidualMeters": 0.7427978900353764,
+            "holdoutMaxResidualMeters": 0.6155761810308036,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              1249.7541953708796,
+              3413.752296556253,
+              -1453.3693951703608
+            ],
+            "axes": [
+              [
+                0.9999999772846025,
+                0,
+                -0.00021314500812015587
+              ],
+              [
+                0.00019615248335191928,
+                0.3912670999545695,
+                0.9202771419617811
+              ],
+              [
+                0.00008339662919696655,
+                -0.9202771628662426,
+                0.3912670910667818
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 3,
+        "row": 0,
+        "column": 3,
+        "latitude": [
+          23.022123540819535,
+          23.044606580967503
+        ],
+        "longitude": [
+          0.024424618946868926,
+          0.04884923787653528
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1781,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 18835,
+        "sourceCallsRemainingBefore": 244863,
+        "outputTriangles": 134,
+        "lastCompletedRoundTriangles": 134,
+        "completedRounds": 2,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.9578339946019696,
+            "totalSampleCalls": 1297
+          },
+          {
+            "round": 1,
+            "triangleCount": 134,
+            "vertexCount": 84,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7335344977149134,
+            "totalSampleCalls": 1379
+          }
+        ],
+        "holdoutSamples": 402,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 402,
+          "maxResidualMeters": 0.7414089231353955,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.7414089231353955
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1781,
+            "maxVertexFieldResidualMeters": 4.1898999825207284e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 84,
+            "triangleCount": 134,
+            "maxSampledInteriorResidualMeters": 0.7335344977149134,
+            "holdoutMaxResidualMeters": 0.7414089231353955,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              3749.2634839473185,
+              3414.5002745902166,
+              -1452.6756342509761
+            ],
+            "axes": [
+              [
+                0.999999795561429,
+                0,
+                -0.0006394349850265966
+              ],
+              [
+                0.0005884574138576947,
+                0.3912670999545695,
+                0.9202769747260946
+              ],
+              [
+                0.00025018987220085,
+                -0.9202771628662426,
+                0.3912670199644827
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 4,
+        "row": 1,
+        "column": 0,
+        "latitude": [
+          22.999640500671568,
+          23.022123540819535
+        ],
+        "longitude": [
+          -0.04884923784213015,
+          -0.02442461891246379
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1845,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 20256,
+        "sourceCallsRemainingBefore": 243082,
+        "outputTriangles": 138,
+        "lastCompletedRoundTriangles": 138,
+        "completedRounds": 2,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 2,
+            "maxResidualMeters": 0.895264339677226,
+            "totalSampleCalls": 1297
+          },
+          {
+            "round": 1,
+            "triangleCount": 138,
+            "vertexCount": 86,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7546702606629765,
+            "totalSampleCalls": 1431
+          }
+        ],
+        "holdoutSamples": 414,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 414,
+          "maxResidualMeters": 0.7761166361912615,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.7761166361912615
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1845,
+            "maxVertexFieldResidualMeters": 6.585588607777026e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 86,
+            "triangleCount": 138,
+            "maxSampledInteriorResidualMeters": 0.7546702606629765,
+            "holdoutMaxResidualMeters": 0.7761166361912615,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -3749.8876751475914,
+              1112.8089285590686,
+              -476.51529430411756
+            ],
+            "axes": [
+              [
+                0.9999997955614295,
+                0,
+                0.0006394349844261138
+              ],
+              [
+                -0.0005885555432726311,
+                0.390905950250263,
+                0.9204304382522949
+              ],
+              [
+                -0.0002499589402103521,
+                -0.9204306264238163,
+                0.3909058703340093
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 5,
+        "row": 1,
+        "column": 1,
+        "latitude": [
+          22.999640500671568,
+          23.022123540819535
+        ],
+        "longitude": [
+          -0.02442461891246379,
+          1.720256576076551e-11
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 5200,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 21930,
+        "sourceCallsRemainingBefore": 241237,
+        "outputTriangles": 365,
+        "lastCompletedRoundTriangles": 365,
+        "completedRounds": 6,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 3,
+            "maxResidualMeters": 0.8643238059968894,
+            "totalSampleCalls": 1281
+          },
+          {
+            "round": 1,
+            "triangleCount": 140,
+            "vertexCount": 89,
+            "badTriangles": 3,
+            "maxResidualMeters": 0.7048906172316265,
+            "totalSampleCalls": 1429
+          },
+          {
+            "round": 2,
+            "triangleCount": 151,
+            "vertexCount": 96,
+            "badTriangles": 8,
+            "maxResidualMeters": 0.7048906172316265,
+            "totalSampleCalls": 1521
+          },
+          {
+            "round": 3,
+            "triangleCount": 179,
+            "vertexCount": 113,
+            "badTriangles": 23,
+            "maxResidualMeters": 0.7048906172316265,
+            "totalSampleCalls": 1747
+          },
+          {
+            "round": 4,
+            "triangleCount": 255,
+            "vertexCount": 156,
+            "badTriangles": 26,
+            "maxResidualMeters": 0.7048906172316265,
+            "totalSampleCalls": 2639
+          },
+          {
+            "round": 5,
+            "triangleCount": 365,
+            "vertexCount": 216,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7048906172316265,
+            "totalSampleCalls": 4105
+          }
+        ],
+        "holdoutSamples": 1095,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 1095,
+          "maxResidualMeters": 0.6909545847776712,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.7842448287315487
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 5200,
+            "maxVertexFieldResidualMeters": 6.912188155183685e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 216,
+            "triangleCount": 365,
+            "maxSampledInteriorResidualMeters": 0.7048906172316265,
+            "holdoutMaxResidualMeters": 0.6909545847776712,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.05,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 8,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -1249.9626414528195,
+              1112.8235825793818,
+              -475.41509666107595
+            ],
+            "axes": [
+              [
+                0.9999999772846027,
+                0,
+                0.00021314500751967301
+              ],
+              [
+                -0.00019618519279044168,
+                0.390905950250263,
+                0.920430605515869
+              ],
+              [
+                -0.00008331965170557723,
+                -0.9204306264238163,
+                0.390905941370679
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 6,
+        "row": 1,
+        "column": 2,
+        "latitude": [
+          22.999640500671568,
+          23.022123540819535
+        ],
+        "longitude": [
+          1.720256576076551e-11,
+          0.024424618946868926
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 4253,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 23603,
+        "sourceCallsRemainingBefore": 236037,
+        "outputTriangles": 297,
+        "lastCompletedRoundTriangles": 297,
+        "completedRounds": 6,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 8,
+            "maxResidualMeters": 0.950939941689569,
+            "totalSampleCalls": 1274
+          },
+          {
+            "round": 1,
+            "triangleCount": 165,
+            "vertexCount": 101,
+            "badTriangles": 4,
+            "maxResidualMeters": 1.0901390045211201,
+            "totalSampleCalls": 1755
+          },
+          {
+            "round": 2,
+            "triangleCount": 183,
+            "vertexCount": 111,
+            "badTriangles": 8,
+            "maxResidualMeters": 0.8056874851886278,
+            "totalSampleCalls": 1952
+          },
+          {
+            "round": 3,
+            "triangleCount": 215,
+            "vertexCount": 129,
+            "badTriangles": 11,
+            "maxResidualMeters": 0.7714026302718935,
+            "totalSampleCalls": 2319
+          },
+          {
+            "round": 4,
+            "triangleCount": 256,
+            "vertexCount": 152,
+            "badTriangles": 10,
+            "maxResidualMeters": 0.7714026302718935,
+            "totalSampleCalls": 2819
+          },
+          {
+            "round": 5,
+            "triangleCount": 297,
+            "vertexCount": 174,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7714026302718935,
+            "totalSampleCalls": 3362
+          }
+        ],
+        "holdoutSamples": 891,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 891,
+          "maxResidualMeters": 0.8987637994572992,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.9328514181765968
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 4253,
+            "maxVertexFieldResidualMeters": 9.247730758943362e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 174,
+            "triangleCount": 297,
+            "maxSampledInteriorResidualMeters": 0.7714026302718935,
+            "holdoutMaxResidualMeters": 0.8987637994572992,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.05,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 45,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              1249.962775217961,
+              1113.0901149786077,
+              -474.78751711919904
+            ],
+            "axes": [
+              [
+                0.9999999772846025,
+                0,
+                -0.00021314500812015587
+              ],
+              [
+                0.00019618519334314448,
+                0.390905950250263,
+                0.9204306055158689
+              ],
+              [
+                0.00008331965194030955,
+                -0.9204306264238163,
+                0.39090594137067897
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 7,
+        "row": 1,
+        "column": 3,
+        "latitude": [
+          22.999640500671568,
+          23.022123540819535
+        ],
+        "longitude": [
+          0.024424618946868926,
+          0.04884923787653528
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 2042,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 25753,
+        "sourceCallsRemainingBefore": 231784,
+        "outputTriangles": 150,
+        "lastCompletedRoundTriangles": 150,
+        "completedRounds": 4,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 2,
+            "maxResidualMeters": 0.897311197299075,
+            "totalSampleCalls": 1297
+          },
+          {
+            "round": 1,
+            "triangleCount": 138,
+            "vertexCount": 86,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.9622898830706959,
+            "totalSampleCalls": 1428
+          },
+          {
+            "round": 2,
+            "triangleCount": 144,
+            "vertexCount": 89,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.8063952784082744,
+            "totalSampleCalls": 1510
+          },
+          {
+            "round": 3,
+            "triangleCount": 150,
+            "vertexCount": 92,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7678458871434941,
+            "totalSampleCalls": 1592
+          }
+        ],
+        "holdoutSamples": 450,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 450,
+          "maxResidualMeters": 0.8152851516538817,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.8152851516538817
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 2042,
+            "maxVertexFieldResidualMeters": 6.986215339566115e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 92,
+            "triangleCount": 150,
+            "maxSampledInteriorResidualMeters": 0.7678458871434941,
+            "holdoutMaxResidualMeters": 0.8152851516538817,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              3749.8894628063204,
+              1113.9962532934733,
+              -473.7196095008403
+            ],
+            "axes": [
+              [
+                0.999999795561429,
+                0,
+                -0.0006394349850265966
+              ],
+              [
+                0.0005885555438253339,
+                0.390905950250263,
+                0.9204304382522944
+              ],
+              [
+                0.00024995894044508443,
+                -0.9204306264238163,
+                0.39090587033400914
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 8,
+        "row": 2,
+        "column": 0,
+        "latitude": [
+          22.9771574605236,
+          22.999640500671568
+        ],
+        "longitude": [
+          -0.04884923784213015,
+          -0.02442461891246379
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1912,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 28717,
+        "sourceCallsRemainingBefore": 229742,
+        "outputTriangles": 142,
+        "lastCompletedRoundTriangles": 142,
+        "completedRounds": 2,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 3,
+            "maxResidualMeters": 0.8647018221518579,
+            "totalSampleCalls": 1292
+          },
+          {
+            "round": 1,
+            "triangleCount": 142,
+            "vertexCount": 89,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.748898734938507,
+            "totalSampleCalls": 1486
+          }
+        ],
+        "holdoutSamples": 426,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 426,
+          "maxResidualMeters": 0.6599420897236428,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.6853062658858237
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1912,
+            "maxVertexFieldResidualMeters": 9.269473366657621e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 89,
+            "triangleCount": 142,
+            "maxSampledInteriorResidualMeters": 0.748898734938507,
+            "holdoutMaxResidualMeters": 0.6599420897236428,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.7873058733454493,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -3750.5127414029585,
+              -1188.3007864076644,
+              501.01352849043906
+            ],
+            "axes": [
+              [
+                0.9999997955614295,
+                0,
+                0.0006394349844261138
+              ],
+              [
+                -0.0005886535826142942,
+                0.39054474035419084,
+                0.9205837600504571
+              ],
+              [
+                -0.0002497279699660827,
+                -0.9205839482533235,
+                0.3905446605117824
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 9,
+        "row": 2,
+        "column": 1,
+        "latitude": [
+          22.9771574605236,
+          22.999640500671568
+        ],
+        "longitude": [
+          -0.02442461891246379,
+          1.720256576076551e-11
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 27499,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 32547,
+        "sourceCallsRemainingBefore": 227830,
+        "outputTriangles": 1861,
+        "lastCompletedRoundTriangles": 1861,
+        "completedRounds": 7,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 41,
+            "maxResidualMeters": 0.838350396435942,
+            "totalSampleCalls": 1107
+          },
+          {
+            "round": 1,
+            "triangleCount": 275,
+            "vertexCount": 160,
+            "badTriangles": 85,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 2649
+          },
+          {
+            "round": 2,
+            "triangleCount": 587,
+            "vertexCount": 322,
+            "badTriangles": 123,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 6059
+          },
+          {
+            "round": 3,
+            "triangleCount": 1062,
+            "vertexCount": 568,
+            "badTriangles": 124,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 11652
+          },
+          {
+            "round": 4,
+            "triangleCount": 1586,
+            "vertexCount": 838,
+            "badTriangles": 50,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 18314
+          },
+          {
+            "round": 5,
+            "triangleCount": 1807,
+            "vertexCount": 950,
+            "badTriangles": 11,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 21194
+          },
+          {
+            "round": 6,
+            "triangleCount": 1861,
+            "vertexCount": 977,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7657862267541304,
+            "totalSampleCalls": 21916
+          }
+        ],
+        "holdoutSamples": 5583,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 5583,
+          "maxResidualMeters": 0.700690286806207,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.8493914193887232
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 27499,
+            "maxVertexFieldResidualMeters": 1.1296771162960795e-7,
+            "maxIterationsUsed": 2,
+            "vertexCount": 977,
+            "triangleCount": 1861,
+            "maxSampledInteriorResidualMeters": 0.7657862267541304,
+            "holdoutMaxResidualMeters": 0.700690286806207,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.09102724405191646,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -1250.1710937197895,
+              -1188.093409424182,
+              502.5682239923626
+            ],
+            "axes": [
+              [
+                0.9999999772846027,
+                0,
+                0.00021314500751967301
+              ],
+              [
+                -0.0001962178725729449,
+                0.39054474035419084,
+                0.9205839273418933
+              ],
+              [
+                -0.00008324266161956275,
+                -0.9205839482533235,
+                0.3905447314828119
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 10,
+        "row": 2,
+        "column": 2,
+        "latitude": [
+          22.9771574605236,
+          22.999640500671568
+        ],
+        "longitude": [
+          1.720256576076551e-11,
+          0.024424618946868926
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 5608,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 33388,
+        "sourceCallsRemainingBefore": 200331,
+        "outputTriangles": 392,
+        "lastCompletedRoundTriangles": 392,
+        "completedRounds": 6,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 3,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 1276
+          },
+          {
+            "round": 1,
+            "triangleCount": 139,
+            "vertexCount": 88,
+            "badTriangles": 7,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 1378
+          },
+          {
+            "round": 2,
+            "triangleCount": 164,
+            "vertexCount": 103,
+            "badTriangles": 18,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 1587
+          },
+          {
+            "round": 3,
+            "triangleCount": 226,
+            "vertexCount": 139,
+            "badTriangles": 28,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 2282
+          },
+          {
+            "round": 4,
+            "triangleCount": 340,
+            "vertexCount": 200,
+            "badTriangles": 11,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 3740
+          },
+          {
+            "round": 5,
+            "triangleCount": 392,
+            "vertexCount": 226,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7861112736316045,
+            "totalSampleCalls": 4432
+          }
+        ],
+        "holdoutSamples": 1176,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 1176,
+          "maxResidualMeters": 0.7960764347575378,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.7960764347575378
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 5608,
+            "maxVertexFieldResidualMeters": 1.527851622995513e-7,
+            "maxIterationsUsed": 2,
+            "vertexCount": 226,
+            "triangleCount": 392,
+            "maxSampledInteriorResidualMeters": 0.7861112736316045,
+            "holdoutMaxResidualMeters": 0.7960764347575378,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.05,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 4,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              1250.17136898672,
+              -1187.5455289422534,
+              503.8596764514223
+            ],
+            "axes": [
+              [
+                0.9999999772846025,
+                0,
+                -0.00021314500812015587
+              ],
+              [
+                0.00019621787312573978,
+                0.39054474035419084,
+                0.9205839273418932
+              ],
+              [
+                0.00008324266185407818,
+                -0.9205839482533235,
+                0.3905447314828118
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 11,
+        "row": 2,
+        "column": 3,
+        "latitude": [
+          22.9771574605236,
+          22.999640500671568
+        ],
+        "longitude": [
+          0.024424618946868926,
+          0.04884923787653528
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1866,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 38944,
+        "sourceCallsRemainingBefore": 194723,
+        "outputTriangles": 139,
+        "lastCompletedRoundTriangles": 139,
+        "completedRounds": 3,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.9954540652473725,
+            "totalSampleCalls": 1296
+          },
+          {
+            "round": 1,
+            "triangleCount": 133,
+            "vertexCount": 84,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.8158139948438361,
+            "totalSampleCalls": 1367
+          },
+          {
+            "round": 2,
+            "triangleCount": 139,
+            "vertexCount": 87,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7968187057326759,
+            "totalSampleCalls": 1449
+          }
+        ],
+        "holdoutSamples": 417,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 417,
+          "maxResidualMeters": 0.6055853600215073,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.6055853600215073
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1866,
+            "maxVertexFieldResidualMeters": 6.245119266168331e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 87,
+            "triangleCount": 139,
+            "maxSampledInteriorResidualMeters": 0.7968187057326759,
+            "holdoutMaxResidualMeters": 0.6055853600215073,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              3750.51418306757,
+              -1187.34430803312,
+              503.26811897940934
+            ],
+            "axes": [
+              [
+                0.999999795561429,
+                0,
+                -0.0006394349850265966
+              ],
+              [
+                0.000588653583167089,
+                0.39054474035419084,
+                0.9205837600504566
+              ],
+              [
+                0.00024972797020059807,
+                -0.9205839482533235,
+                0.3905446605117822
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 12,
+        "row": 3,
+        "column": 0,
+        "latitude": [
+          22.954674420375632,
+          22.9771574605236
+        ],
+        "longitude": [
+          -0.04884923784213015,
+          -0.02442461891246379
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1684,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 48214,
+        "sourceCallsRemainingBefore": 192857,
+        "outputTriangles": 128,
+        "lastCompletedRoundTriangles": 128,
+        "completedRounds": 1,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7470414189631356,
+            "totalSampleCalls": 1300
+          }
+        ],
+        "holdoutSamples": 384,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 384,
+          "maxResidualMeters": 0.8597401708657912,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.8597401708657912
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1684,
+            "maxVertexFieldResidualMeters": 7.153880687837955e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 81,
+            "triangleCount": 128,
+            "maxSampledInteriorResidualMeters": 0.7470414189631356,
+            "holdoutMaxResidualMeters": 0.8597401708657912,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -3751.137394707647,
+              -3489.685208708979,
+              1477.896545839496
+            ],
+            "axes": [
+              [
+                0.9999997955614295,
+                0,
+                0.0006394349844261138
+              ],
+              [
+                -0.0005887515313149771,
+                0.39018347032197226,
+                0.920736940096973
+              ],
+              [
+                -0.0002494969612686574,
+                -0.9207371283311554,
+                0.3901833905534213
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 13,
+        "row": 3,
+        "column": 1,
+        "latitude": [
+          22.954674420375632,
+          22.9771574605236
+        ],
+        "longitude": [
+          -0.02442461891246379,
+          1.720256576076551e-11
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1828,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 63724,
+        "sourceCallsRemainingBefore": 191173,
+        "outputTriangles": 137,
+        "lastCompletedRoundTriangles": 137,
+        "completedRounds": 2,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 2,
+            "maxResidualMeters": 0.719667681585463,
+            "totalSampleCalls": 1294
+          },
+          {
+            "round": 1,
+            "triangleCount": 137,
+            "vertexCount": 86,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.719667681585463,
+            "totalSampleCalls": 1417
+          }
+        ],
+        "holdoutSamples": 411,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 411,
+          "maxResidualMeters": 0.8416249525263879,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.8416249525263879
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1828,
+            "maxVertexFieldResidualMeters": 7.022140380286146e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 86,
+            "triangleCount": 137,
+            "maxSampledInteriorResidualMeters": 0.719667681585463,
+            "holdoutMaxResidualMeters": 0.8416249525263879,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 0.7798689188051612,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              -1250.379319760795,
+              -3489.4616348571144,
+              1479.4901735074818
+            ],
+            "axes": [
+              [
+                0.9999999772846027,
+                0,
+                0.00021314500751967301
+              ],
+              [
+                -0.00019625052214178624,
+                0.39018347032197226,
+                0.9207371074162457
+              ],
+              [
+                -0.00008316565871582889,
+                -0.9207371283311554,
+                0.3901834614587997
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 14,
+        "row": 3,
+        "column": 2,
+        "latitude": [
+          22.954674420375632,
+          22.9771574605236
+        ],
+        "longitude": [
+          1.720256576076551e-11,
+          0.024424618946868926
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1684,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 94672,
+        "sourceCallsRemainingBefore": 189345,
+        "outputTriangles": 128,
+        "lastCompletedRoundTriangles": 128,
+        "completedRounds": 1,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7870797913537899,
+            "totalSampleCalls": 1300
+          }
+        ],
+        "holdoutSamples": 384,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 384,
+          "maxResidualMeters": 0.9456435216440582,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.9456435216440582
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1684,
+            "maxVertexFieldResidualMeters": 6.869066737635876e-8,
+            "maxIterationsUsed": 2,
+            "vertexCount": 81,
+            "triangleCount": 128,
+            "maxSampledInteriorResidualMeters": 0.7870797913537899,
+            "holdoutMaxResidualMeters": 0.9456435216440582,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              1250.379397862953,
+              -3489.306354591623,
+              1479.856596775353
+            ],
+            "axes": [
+              [
+                0.9999999772846025,
+                0,
+                -0.00021314500812015587
+              ],
+              [
+                0.0001962505226946731,
+                0.39018347032197226,
+                0.9207371074162456
+              ],
+              [
+                0.00008316565895012737,
+                -0.9207371283311554,
+                0.3901834614587997
+              ]
+            ]
+          }
+        }
+      },
+      {
+        "index": 15,
+        "row": 3,
+        "column": 3,
+        "latitude": [
+          22.954674420375632,
+          22.9771574605236
+        ],
+        "longitude": [
+          0.024424618946868926,
+          0.04884923787653528
+        ],
+        "status": "sampled-local-target-met",
+        "reason": null,
+        "successful": true,
+        "sampleCalls": 1978,
+        "triangleAllowanceCharged": 2048,
+        "sampleCallAllowance": 187661,
+        "sourceCallsRemainingBefore": 187661,
+        "outputTriangles": 146,
+        "lastCompletedRoundTriangles": 146,
+        "completedRounds": 4,
+        "rounds": [
+          {
+            "round": 0,
+            "triangleCount": 128,
+            "vertexCount": 81,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.8065420725978356,
+            "totalSampleCalls": 1297
+          },
+          {
+            "round": 1,
+            "triangleCount": 134,
+            "vertexCount": 84,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.8520056076923197,
+            "totalSampleCalls": 1376
+          },
+          {
+            "round": 2,
+            "triangleCount": 140,
+            "vertexCount": 87,
+            "badTriangles": 1,
+            "maxResidualMeters": 0.9573937866895221,
+            "totalSampleCalls": 1458
+          },
+          {
+            "round": 3,
+            "triangleCount": 146,
+            "vertexCount": 90,
+            "badTriangles": 0,
+            "maxResidualMeters": 0.7259773944555263,
+            "totalSampleCalls": 1540
+          }
+        ],
+        "holdoutSamples": 438,
+        "holdoutCountScope": "completed",
+        "validation": {
+          "stencil": "three-offset-interior",
+          "samples": 438,
+          "maxResidualMeters": 0.730779638925469,
+          "aboveTarget": 0,
+          "maxNormalizedResidual": 0.730779638925469
+        },
+        "tile": {
+          "metadata": {
+            "sampleCalls": 1978,
+            "maxVertexFieldResidualMeters": 1.2531000948001747e-7,
+            "maxIterationsUsed": 2,
+            "vertexCount": 90,
+            "triangleCount": 146,
+            "maxSampledInteriorResidualMeters": 0.7259773944555263,
+            "holdoutMaxResidualMeters": 0.730779638925469,
+            "interiorStencil": "centroid-quarter-grid",
+            "interiorSamplesPerAcceptedTriangle": 13,
+            "metersPerUnit": 1,
+            "errorPolicy": "triangle-local",
+            "minimumErrorLimitMeters": 1,
+            "maximumErrorLimitMeters": 1,
+            "minimumLimitTriangles": 0,
+            "referenceOnly": true,
+            "runtimeAdmitted": false,
+            "gpuCertified": false,
+            "interiorErrorCertified": false,
+            "scope": "Conforming in-tile red/green mesh and finite field samples only; no adjacent-tile, continuous-error, root or physics certificate."
+          },
+          "frame": {
+            "anchor": [
+              3751.1385959500485,
+              -3488.889109563548,
+              1479.7751438468695
+            ],
+            "axes": [
+              [
+                0.999999795561429,
+                0,
+                -0.0006394349850265966
+              ],
+              [
+                0.0005887515318678639,
+                0.39018347032197226,
+                0.9207369400969726
+              ],
+              [
+                0.0002494969615029558,
+                -0.9207371283311554,
+                0.39018339055342116
+              ]
+            ]
+          }
+        }
+      }
+    ],
+    "referenceOnly": true,
+    "runtimeAdmitted": false,
+    "seamsAccepted": false,
+    "coverageAccepted": false,
+    "continuousAccepted": false,
+    "firstRootAccepted": false,
+    "physicsAccepted": false,
+    "gpuCertified": false,
+    "fpsAccepted": false,
+    "ordinaryAccepted": false,
+    "scope": "Independent CPU finite-sample tiles only; not seams, complete coverage, continuous/root accuracy, GPU qualification or FPS.",
+    "archiveSHA256": "b2645948fe78da1717f1ab7eeb948e421a82677a0355d42713beefefe57cf9d5",
+    "packetSHA256": "af4ac1fa0a4b1e079281edb9604ec38c427f7aabe0aadcd84480b8ed0a1f3b67",
+    "packetBytes": 12886552,
+    "sourceVersion": 4,
+    "preparationFrameSHA256": "7352224929d40a74deba9579801a47a84b0ec49117f475cf83ab7be1a9f99c62",
+    "preparationFrame": {
+      "cameraPosition": [
+        110,
+        116.83977508544922,
+        19.32679557800293
+      ],
+      "bodyCenter": [
+        0,
+        -2489482,
+        -5864852
+      ],
+      "bodyRadius": 6371000,
+      "cameraHeight": 406.3890686035156
+    },
+    "authoredExtent": {
+      "halfExtentMeters": 5000,
+      "approximateWidthMeters": 10000,
+      "approximateHeightMeters": 10000,
+      "centerLatitude": 22.999640500671568,
+      "centerLongitude": 1.720256923021246e-11,
+      "latitude": [
+        22.954674420375632,
+        23.044606580967503
+      ],
+      "longitude": [
+        -0.04884923784213015,
+        0.04884923787653528
+      ]
+    }
+  },
+  "capturePublished": true,
+  "seamAnalysisCompleted": true,
+  "readbackVerified": true,
+  "geometryBytes": 247872
+}

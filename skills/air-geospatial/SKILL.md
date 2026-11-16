@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actual pooled seam failure: ../../docs/pooled-terrain-seams-2026-11-16.md.
+Persistent binary/manifest/report at docs/evidence/pooled-terrain-seams-20261116;
+247872bytes/16tiles/4546tris. DECODE for future tests, no unchanged reprepare.
+24neighbors/9corners,12knot mismatches, maxgap.744467009m pair4/8; corners~3.62pm.
+No sourcequeries added; no seam/root/GPU/FPS admission. Next conforming boundary
+refinement must invalidate affected finite-field validation, not hide withskirts.
+
 Pooled source-call scheduling: ../../docs/pooled-terrain-preparation-2026-11-16.md.
 Explicit remaining-equal mode; historical default unchanged. ONErun16/16tiles,
 64317calls/4546tris/13638holdouts/50rounds, same250000calls/32768reservations.

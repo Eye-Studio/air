@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Persistent terrain/seams: `tools/terrain-mesh-capture.mjs`, `terrain-mesh-seams.mjs`,
+`pooled-terrain-seam-probe.mjs`, synthetic+actualreceipt tests;
+`docs/pooled-terrain-seams-2026-11-16.md`. Actual16meshes retained247872B;
+24neighborseams/12mismatches/maxgap.744467m, no admission. Decode capture instead
+of reprepare. Boundary refinement invalidates affected source-error receipts.
+
 Pooled terrain preparation: `tools/pooled-terrain-preparation-probe.mjs`, shared
 partition scheduler explicitremaining-equal, tests+receipt;
 `docs/pooled-terrain-preparation-2026-11-16.md`.16/16CPUtiles/64317calls/4546tris,
