@@ -55,5 +55,53 @@ Naga validation is complete; required next gates are same-device raw sample-stat
 visibility comparison across headlamp/line modes, zero/inactive/error lanes;
 then complete image and inclusive frame-cost comparison with real terrain and
 animated character. Startup and ordinary browser FPS remain separate gates.
-No GPU pipeline, dispatch, image, frame-time or native runtime acceptance has
-been performed for this changed candidate. No production source imports it.
+No production source imports this candidate.
+
+## Actual GPU State Gate
+
+The changed candidate executed on RTX 3060 Ti / D3D12, two separately owned
+bounded children: E1 PID19420 exit0/4.890s and E9 PID4996 exit0/10.242s,
+neither deadline expired. These elapsed times are complete probe durations,
+not frame times or controlled cold compilation comparisons. No browser tab,
+server, production deployment or security setting changed.
+
+Each role covers 21 synthetic primary-hit cases at 13x7, with identical poison
+initialization and separate legacy/fused scratch buffers. All 21 complete
+91x240-byte buffers per role are bit exact. All valid-case RGB words also match
+the original unsplit local-light reference exactly. Both GPU error lists empty.
+
+| Witness | E1 (headlamp only) | E9 (line capability) |
+| --- | ---: | ---: |
+| Blocked final sample lanes | 1420 | 213 |
+| Clear final sample lanes | 1164 | 251 |
+| Body-off changed color channels | 168 | 204 |
+| Triangle-BVH-off changed color channels | 27 | 179 |
+| Additional line-light channels | 0 | 204 |
+
+Independent verifier `tests/direct-shadow-phase-fusion-evidence.test.mjs`
+recomputes scratch/color equality, query errors and every witness from raw
+bytes, and rebuilds the executed fused/body/character WGSL from current source.
+The existing historical query evidence tests still pass, unchanged.
+
+Archive `docs/evidence/direct-shadow-phase-fusion-20261116.zip`: 528292 bytes,
+SHA-256 `d00cfa3541a2778436806a1195b257b32bcf518ba0714f17faaabb8c041e3e5c`.
+It retains 267 files: owners, reports, inputs, raw outputs, executed WGSL and
+the changed harness/transform source snapshots. Reproduction uses separate
+fresh output directories:
+
+```text
+node tools/direct-local-query-bounded.mjs <dawn-index> <fresh-output> unlit-fused
+node tools/direct-local-query-bounded.mjs <dawn-index> <fresh-output> lit-fused
+```
+
+Independent worker review found no dispatch/readback false-positive, but
+confirmed limits: globalRelief=false; synthetic hits and local-stage subset
+only (no directPrepare/solar/compose); E9 final lanes represent only emitter8,
+although earlier visibility values remain and E1 independently witnesses head
+lanes. Invalid-state/count injection occurs in reduction, so it tests reducer
+rejection, not malformed input entering the fused query. Missing individual
+body/character phase controls are explicitly excluded because those dispatches
+no longer exist. No detailed-terrain/full-scene/native/image/frame-cost or
+startup acceptance follows. Next qualify actual detailed-field query results,
+then complete real-RHI images and inclusive cost; do not repeat this unchanged
+synthetic cohort as performance evidence.

@@ -9,7 +9,10 @@ OFF ordered local-query fusion: ../../docs/direct-shadow-phase-fusion-2026-11-16
 `direct-shadow-phase-fusion.mjs` merges body/character/body per lane without
 changing query formulas/240B ABI. E9 dispatches50->32; E1 10->8, NOT GPU timing.
 19 focused tests/7 Naga modules/1960 state cases. No host imports or activation;
-next raw GPU states/visibility then full image+cost, not unchanged split rerun.
+Actual RTX E1/E9:42fullscratch exact/validRGBexact/errors0, rawarchive pinned;
+synthetic globalRelief=false/local subset only. E9 final lanes onlyemitter8;
+invalid injection at reducer, not fused input. Next detailedfield thenfullRHI
+image+cost; no unchanged synthetic rerun or activation.
 
 OFF window-separation hoist: ../../docs/relief-window-separation-hoist-2026-11-16.md.
 Invariant v4 supportseparation once per admittedrootray, boolparam cloned sample;

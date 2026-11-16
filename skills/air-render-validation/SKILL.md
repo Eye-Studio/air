@@ -5,6 +5,13 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Orderedphasefusion actual state gate:
+../../docs/direct-shadow-phase-fusion-2026-11-16.md. RTX E1/E9 21cases each,
+full240B scratch exact/validRGB exact/errors0; independent rawreplay/source
+rebuild. Synthetic globalRelief=false/localsubset, E9 final samples emitter8,
+invalidstates injectedatreducer. No fullscene/image/FPS/startup/native claim.
+Next detailedfield then realRHIcost, not unchanged synthetic rerun.
+
 Cellprefixcomparison: ../../docs/primary-cell-prefix-2026-11-16.md. Same19rays,
 CPUpositive28.43868m < extractedGPUconservative29.59417mminimum. Rejectprepass;
 not actualoverrelax/fullroot/liveframecost. Helper/rate/source/rawbytes/Naga

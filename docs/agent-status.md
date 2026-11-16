@@ -8,6 +8,14 @@ at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Phasefusion state gate now actualRTX: same doc. E1child19420exit0/4.890s,
+E9child4996exit0/10.242s;42fullscratch exact/validRGBexact/errors0. Rawarchive
+528292B+independent replay/source rebuild.16focused evidence/manual testsPASS.
+Independentworkerreview: synthetic globalRelief=false/localsubset only; E9
+finallanes emitter8, reducerinvalidcontrols notqueryinvalidinputs. Next detailed
+field query then actualRHIimages/cost. No FPS/startup/native/activation claim;
+no ownedGPUjob remains live, no unchanged syntheticrepeat. Browser untouched.
+
 Changed OFF local-shadow candidate: docs/direct-shadow-phase-fusion-2026-11-16.md.
 WorkerHerschel implemented pure guarded legacy graph transform; coordinator
 reviewed and added7Naga modules. 19focused tests/1960state cases PASS.
