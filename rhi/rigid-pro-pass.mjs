@@ -39,9 +39,10 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
     ]}]},fragment:{module,entryPoint:'fsMain',targets:[{format:'rgba16float'},{format:'rgba32float'},{format:'rgba16float'}]},
     primitive:{topology:'triangle-list',cullMode:primaryPlanetMaterial?'none':'back',frontFace},
     depthStencil:{format:'depth32float',depthWriteEnabled:true,depthCompare:'less'}});
-  const meshes=new Map(),slots=[];let next=0,closed=false,started=false;
+  const meshes=new Map(),retired=new Set(),slots=[];let next=0,closed=false,started=false;
   const emptyShadow=shadowLayout?device.createTexture({label:'rigid-sun-shadow-disabled',size:[1,1],format:'depth32float',usage:4}):null;
   const alive=()=>{if(closed)throw Error('Rigid Pro disposed');};
+  const releaseRetired=mesh=>{if(retired.delete(mesh))mesh.buffers.forEach(b=>b.destroy());};
   return {
     // Prior encoders must have been submitted/discarded. Queue writes then order
     // after prior submissions; no full GPU fence is needed just to reuse uniforms.
@@ -53,6 +54,16 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
     material(handle){
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
       return Object.freeze({colorMap:mesh.colorView,sampler:mesh.sampler});
+    },
+    // Detach synchronously; this API is NOT a GPU fence. Before release(), the
+    // caller MUST fence submitted users and discard every unsubmitted user,
+    // including previously borrowed shadowGeometry buffers. Never submit those
+    // discarded commands later. Material views/samplers remain caller-owned.
+    // Pass disposal also owns unreleased retirees and needs the caller's fence.
+    retire(handle){
+      alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
+      meshes.delete(handle);retired.add(mesh);
+      return Object.freeze({release(){releaseRetired(mesh);}});
     },
     upload(mesh,colorView,sampler){
       alive();const data=packRigidVertices(mesh),buffers=[];
@@ -120,6 +131,6 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
         else pass.drawIndexed(mesh.count);
       }finally{pass.end();}
     },
-    dispose(){if(closed)return;closed=true;for(const mesh of meshes.values())mesh.buffers.forEach(b=>b.destroy());meshes.clear();for(const slot of slots){slot.buffer.destroy();slot.shadowBuffer?.destroy();}slots.length=0;emptyShadow?.destroy();},
+    dispose(){if(closed)return;closed=true;for(const mesh of meshes.values())mesh.buffers.forEach(b=>b.destroy());meshes.clear();for(const mesh of retired)releaseRetired(mesh);for(const slot of slots){slot.buffer.destroy();slot.shadowBuffer?.destroy();}slots.length=0;emptyShadow?.destroy();},
   };
 }

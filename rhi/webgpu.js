@@ -459,6 +459,8 @@ async function createWebGPURHI(canvas, {
     }
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
+    const rigidMeshRetirement=window.EngineRigidPro.createRetirement({device,textures:rigidTextures,
+      pending:rigidUploads,assertIdle:mutableRigidResources});
     if(signal?.aborted)rigidLifetime.abort();
     else signal?.addEventListener('abort',()=>rigidLifetime.abort(),{once:true,signal:rigidLifetime.signal});
     try {
@@ -1871,7 +1873,7 @@ async function createWebGPURHI(canvas, {
           const sampler=device.createSampler({minFilter:'linear',magFilter:'linear',mipmapFilter:'linear',maxAnisotropy:8,
             addressModeU:repeatTexture?'repeat':'clamp-to-edge',addressModeV:repeatTexture?'repeat':'clamp-to-edge'});
           const handle=created.upload(mesh,entry.texture.createView(),sampler);
-          if(primaryMaterial)primaryMeshOwners.set(handle,created);
+          if(primaryMaterial){primaryMeshOwners.set(handle,created);rigidMeshRetirement.track(handle,created,entry.texture);}
           return handle;
         }catch(error){
           if(entry){
@@ -1888,6 +1890,10 @@ async function createWebGPURHI(canvas, {
         })();
         rigidUploads.add(job);job.then(()=>rigidUploads.delete(job),()=>rigidUploads.delete(job));
         return job;
+      },
+      releasePrimaryMesh(handle){
+        if(disposed)return Promise.resolve(false);
+        const job=rigidMeshRetirement.release(handle);primaryMeshOwners.delete(handle);return job;
       },
       drawRigidSurfaces(draws,viewport,view){
         if(!Array.isArray(draws))throw TypeError('Rigid draw list required');

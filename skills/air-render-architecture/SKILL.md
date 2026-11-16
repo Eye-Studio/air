@@ -35,6 +35,11 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Primary cancellation ownership: `../../docs/primary-mesh-retirement-2026-11-16.md`.
+  Explicit idle detach then successful queue fence before mesh/atlas destruction.
+  Failed fences retain resources; never apply to shadow/grass-borrowed nonprimary
+  meshes. Source-equivalence and lifecycle tests are not GPU/FPS acceptance.
+
 - Terrain depth attribution: `../../docs/frustum-depth-residual-2026-11-16.md`.
   All113,473archived GPU samples stay in5cm field band despite1.0738m depth gap.
   View-local source/view pin: `../../docs/terrain-view-publication-2026-11-16.md`.

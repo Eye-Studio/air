@@ -7,6 +7,12 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+
+Primary cancellation lifetime: docs/primary-mesh-retirement-2026-11-16.md.
+Idle detach/fenced mesh+atlas destruction; failure retains for explicitretry.
+Nonprimary shadow/grass borrowers excluded. 27Node lifecycle/source tests;
+no newGPU/runtime/FPS acceptance or production release. HistoricalGPU source
+pins left unchanged despite pre-existing source drift. QA4196 observed inmenu.
 BoundedCPUcover: docs/cpu-height-cover-2026-11-16.md. queryCover reusesSAMEpyramid,
 <=8nodepairs, explicitkindcover. ComposedCPUheightQuery:'cover'optin; exactdefault
 unchanged. Independentworker5brute tests; archivedGPUparity876normalequal/

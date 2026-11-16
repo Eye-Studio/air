@@ -21,3 +21,27 @@ test('terrain primary uploads resident mesh and retains local large-world transf
   assert.equal(draws[0].material.roughness,.9); frame.commit(); layer.dispose();
   assert.throws(()=>layer.captureFrame(),/disposed/);
 });
+
+function setup(){
+  return {patch:{mesh:{positions:new Float64Array(9)},frame:{origin:{x:0,y:0,z:0},east:{x:1,y:0,z:0},up:{x:0,y:1,z:0},south:{x:0,y:0,z:1}}},
+    uvs:new Float32Array(6),material:{roughness:.9,emission:0,reflectivity:0},makeViewProjection:()=>new Float32Array(16)};
+}
+test('abort during upload retires the returned unclaimed handle before rejecting setup',async()=>{
+  const controller=new AbortController(),reason=Error('left scene'),handle={};let released=0;
+  const promise=createTerrainPrimaryLayer({...setup(),signal:controller.signal,rhi:{
+    async uploadPrimaryMesh(){controller.abort(reason);return handle;},
+    async releasePrimaryMesh(value){assert.equal(value,handle);released++;},
+  }});
+  await assert.rejects(promise,error=>error===reason);assert.equal(released,1);
+});
+test('pre-aborted or nonfinite frame rejects without uploading; cleanup failure retains original cause',async()=>{
+  const controller=new AbortController();controller.abort();let uploads=0;
+  const rhi={async uploadPrimaryMesh(){uploads++;return{};}};
+  await assert.rejects(createTerrainPrimaryLayer({...setup(),rhi,signal:controller.signal}));assert.equal(uploads,0);
+  const bad=setup();bad.patch.frame.origin.x=NaN;
+  await assert.rejects(createTerrainPrimaryLayer({...bad,rhi}),/Finite terrain/);assert.equal(uploads,0);
+  const next=new AbortController(),reason=Error('scene aborted'),failure=Error('fence failure');
+  await assert.rejects(createTerrainPrimaryLayer({...setup(),signal:next.signal,rhi:{
+    async uploadPrimaryMesh(){next.abort(reason);return{};},async releasePrimaryMesh(){throw failure;},
+  }}),error=>error instanceof AggregateError&&error.errors[0]===reason&&error.errors[1]===failure);
+});

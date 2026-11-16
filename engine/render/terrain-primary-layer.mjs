@@ -15,17 +15,28 @@ export async function createTerrainPrimaryLayer({ rhi, patch, uvs, colorURL, mat
     reflectivity: material.reflectivity });
   const vector = v => ['x', 'y', 'z'].map(k => v[k]);
   const anchor = vector(patch.frame.origin), axes = ['east', 'up', 'south'].map(k => vector(patch.frame[k]));
+  if(![anchor,...axes].every(v=>v.every(Number.isFinite)))throw TypeError('Finite terrain primary frame required');
   signal?.throwIfAborted();
   const handle = await rhi.uploadPrimaryMesh({ ...patch.mesh, uvs }, { colorURL, repeatTexture, planetMaterial: true });
-  signal?.throwIfAborted();
-  const layer = createStaticWorldLayer({ mesh: handle, anchor, axes, makeViewProjection });
-  return {
-    captureFrame() {
-      const frame = layer.captureFrame();
-      return { createForView(view, input) {
-        return frame.createForView(view, input).map(draw => ({ ...draw, material: immutableMaterial }));
-      }, commit: () => frame.commit(), discard: () => frame.discard() };
-    },
-    dispose: () => layer.dispose(),
-  };
+  try {
+    signal?.throwIfAborted();
+    const layer = createStaticWorldLayer({ mesh: handle, anchor, axes, makeViewProjection });
+    return {
+      captureFrame() {
+        const frame = layer.captureFrame();
+        return { createForView(view, input) {
+          return frame.createForView(view, input).map(draw => ({ ...draw, material: immutableMaterial }));
+        }, commit: () => frame.commit(), discard: () => frame.discard() };
+      },
+      dispose: () => layer.dispose(),
+    };
+  } catch(error) {
+    try {
+      if(typeof rhi.releasePrimaryMesh!=='function')throw Error('RHI primary mesh retirement unavailable');
+      await rhi.releasePrimaryMesh(handle);
+    } catch(retirementError) {
+      throw new AggregateError([error,retirementError],'Terrain primary setup failed before mesh retirement');
+    }
+    throw error;
+  }
 }

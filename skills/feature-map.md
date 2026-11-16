@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Primary upload cancellation: `rhi/rigid-mesh-retirement.mjs`,
+`rhi/rigid-pro-pass.mjs::retire`, `rhi/webgpu.js::releasePrimaryMesh` and
+`engine/render/terrain-primary-layer.mjs`. Idle detach + successful queue fence;
+nonprimary borrowers excluded. Lifecycle/source tests and limits:
+`docs/primary-mesh-retirement-2026-11-16.md`. No GPU/FPS qualification.
+
 BoundedCPUheightcover: `engine/world/height-envelope.mjs::queryCover`, opt-in
 `engine/world/composed-relief-envelope.mjs` heightQuery:'cover';
 `docs/cpu-height-cover-2026-11-16.md`, independent brute + archivedGPUparity tests.

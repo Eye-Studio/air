@@ -39,6 +39,7 @@ import '../../engine/character/index.js';
 import './glass-liquid.mjs';
 import {createRigidProPass} from '../../rhi/rigid-pro-pass.mjs';
 import {createRigidPrimaryPass} from '../../rhi/rigid-primary-pass.mjs';
+import {createRigidMeshRetirement} from '../../rhi/rigid-mesh-retirement.mjs';
 import {createAtmosphereShadowMapPass} from '../../rhi/atmosphere-shadow-map-pass.mjs';
 import {createAtmosphereSolarHistoryPass} from '../../rhi/atmosphere-solar-history-pass.mjs';
 import {createSolarHistorySubmission} from '../../rhi/solar-history-submission.mjs';
@@ -113,7 +114,7 @@ import './global-relief.mjs';
 import './geographic-view.mjs';
 import './geographic-camera-qa.mjs';
 import './terrain-primary-qa.mjs';
-window.EngineRigidPro=Object.freeze({create:createRigidProPass,createPrimary:createRigidPrimaryPass,encodePrimary:encodePrimarySurfaceBatch});
+window.EngineRigidPro=Object.freeze({create:createRigidProPass,createPrimary:createRigidPrimaryPass,encodePrimary:encodePrimarySurfaceBatch,createRetirement:createRigidMeshRetirement});
 window.EngineLocalFog=Object.freeze({create:createWebGPULocalFog});
 window.EngineLateRasterAtmosphere=Object.freeze({create:createLateRasterAtmospherePass});
 window.EngineStaticSunShadow=Object.freeze({create:createStaticSunShadowPass,frame:createStaticSunShadowFrame,receiver:packStaticSunShadowReceiver,
