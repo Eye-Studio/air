@@ -36,3 +36,12 @@ acquisition and matching without Dawn. The seed keeps its preparation-relative
 anchor; the seeded raster route must not add render origin again.
 Next: full production-RHI coverage/fallback image and cost comparison, preserving
 canonical secondary rays. No runtime registration or deployment yet.
+
+The explicit QA flag `AIR_CONFORMING_TERRAIN_RHI=1` in
+`tools/rocket-rhi-frame-gpu.mjs` now selects this restored mesh instead of old
+seed preparation. It requires `AIR_ROCKET_CAMERA_RESIDENCY=1`, excludes other
+experimental modes, verifies the actual encoded124-word source mask and camera
+basis, and retains per-encode frozen-view guards. Six wiring tests pass.
+The existing same-owner ABBAAB protocol remains8 warm/16 measured frames per
+cohort with a480-second owned deadline. This wiring alone proves no image or
+performance result; the full GPU run is a separate gate.

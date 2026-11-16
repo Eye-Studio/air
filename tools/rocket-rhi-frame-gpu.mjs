@@ -125,12 +125,16 @@ async function run(dawn,destination,sourceRoot,origin){
   const primarySkyViewState=primarySkyMode.enabled,primarySkyPair=primarySkyMode.pair;
   assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
-  if(seededTerrain){
+  assert.ok(process.env.AIR_CONFORMING_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_CONFORMING_TERRAIN_RHI),'Strict conforming terrain RHI flag');
+  const conformingTerrain=process.env.AIR_CONFORMING_TERRAIN_RHI==='1';
+  assert.ok(!conformingTerrain||!seededTerrain,'Conforming terrain excludes old seeded terrain');
+  const seededPrimary=seededTerrain||conformingTerrain;
+  if(seededPrimary){
     assert.equal(process.env.AIR_ROCKET_CAMERA_RESIDENCY,'1','Seeded terrain requires actual camera residency');
     for(const[key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
-      ||['AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING'].includes(key),'Isolated seeded terrain probe: '+key);
+      ||[conformingTerrain?'AIR_CONFORMING_TERRAIN_RHI':'AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING'].includes(key),'Isolated seeded terrain probe: '+key);
   }
-  const seedCapture=seededTerrain?createSeededPrimaryRhiCapture():null;
+  const seedCapture=seededPrimary?createSeededPrimaryRhiCapture():null;
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
   assert.ok(process.env.AIR_TERRAIN_ADAPTIVE_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_ADAPTIVE_RHI),'Strict adaptive terrain RHI flag');
@@ -489,8 +493,13 @@ async function run(dawn,destination,sourceRoot,origin){
   const renderWidth=solarHistoryObservedView?fixture.metadata.width:512,renderHeight=solarHistoryObservedView?fixture.metadata.height:320;
   const displayWidth=renderWidth*2,displayHeight=renderHeight*2;
   const input=rocketRhiFrameInput(fixture,{width:renderWidth,height:renderHeight}),errors=[],diagnostics=[],samples=[],stages=[],images=[],cpu=[],counters=[];
-  let seedTile=null;
-  if(seededTerrain){
+  let seedTile=null,conformingSeedIdentity=null;
+  if(conformingTerrain){
+    const {buildConformingTerrainRhiSeed}=await import('./helpers/conforming-terrain-rhi-seed.mjs');
+    const restored=buildConformingTerrainRhiSeed(fixture,input);
+    seedTile=restored.seedTile;conformingSeedIdentity=restored.report;
+    await save('conforming-seed-identity.json',conformingSeedIdentity);
+  }else if(seededTerrain){
     const descriptor=describeAdaptiveReliefRhiPatch(fixture),v=input.view,xyz=p=>[p.x,p.y,p.z];
     const policy=createTerrainFrustumError({cameraPosition:xyz(v.camPos),forward:xyz(v.camForward),right:xyz(v.camRight),up:xyz(v.camUp),
       width:renderWidth,height:renderHeight,fov:input.frame.fov,minimumMeters:.05,maximumMeters:1});
@@ -900,7 +909,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
         ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
-        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock||seededTerrain,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock||seededPrimary,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         primaryPlanetRayPlaneDepth:terrainRayPlane,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
@@ -1018,6 +1027,8 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(seedEnabled?{encodeSeededPrimary(inputs){
               for(const at of [4,5,6,7,56,57,58,59,60,61,62,72,73,74,76,77,78,80,81,82,89])
                 assert.equal(inputs.uniforms[at],seedViewWords[at],'Frozen seeded view/source frame drift');
+              if(conformingTerrain)for(const at of [10,107])
+                assert.equal(inputs.uniforms[at],seedViewWords[at],'Frozen conforming pinhole/centered view drift');
               seedEncoder=inputs.encoder;
               return encodeCapturedSeedPrimary(seedOwner,inputs,target=>{
                 seedSurface.beginFrame();seedSurfaceEncoder=target.encoder;
@@ -1173,13 +1184,24 @@ async function run(dawn,destination,sourceRoot,origin){
         }finally{primarySkyQa.select('candidate');Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
         return;
       }
-      if(seededTerrain){
+      if(seededPrimary){
         await draw(true);await awaitSamples();
         const actual=seedCapture.snapshot(),encoded=rhi.getEncodedViewUniforms();
         assert.ok(encoded?.words?.length===124);seedViewWords=new Float32Array(Uint32Array.from(encoded.words).buffer);
         const xyz=p=>[p.x,p.y,p.z],v=input.view;
         for(let k=0;k<3;k++)assert.equal(seedViewWords[4+k],Math.fround(xyz(v.camPos)[k]),'Actual raster camera must match prepared view');
         assert.equal(seedViewWords[10],0,'Seeded QA requires pinhole primary');assert.equal(seedViewWords[107],0,'Seeded QA requires centered samples');
+        if(conformingTerrain){
+          const actualSourceMask=new Float32Array(124);
+          actualSourceMask.set(seedViewWords.slice(4,7),4);actualSourceMask.set(seedViewWords.slice(56,59),56);
+          actualSourceMask[59]=seedViewWords[59];actualSourceMask[89]=seedViewWords[89];
+          assert.equal(sha(Buffer.from(actualSourceMask.buffer)),conformingSeedIdentity.masked124FrameSHA256,
+            'Actual encoded source frame must match archived conforming authority');
+          assert.equal(seedViewWords[7],Math.fround(input.frame.fov),'Actual conforming FOV must match archived view');
+          for(const [offset,name]of [[72,'camForward'],[76,'camRight'],[80,'camUp']])for(let k=0;k<3;k++)
+            assert.equal(seedViewWords[offset+k],Math.fround(xyz(v[name])[k]),'Actual conforming basis must match archived view');
+          await save('conforming-encoded-source-mask.bin',Buffer.from(actualSourceMask.buffer));
+        }
         seedWords=await rasterFrame({tile:seedTile,input:seedViewWords.slice(4,7),metadata:{view:{right:xyz(v.camRight),up:xyz(v.camUp),forward:xyz(v.camForward),
           fov:input.frame.fov,width:renderWidth,height:renderHeight}}});
         seedSurface=await createRebasedStaticSurface(device,{geometry:{meshes:[{...seedTile.mesh,materialIndex:0}],...seedTile.frame,queryOrigin:seedTile.frame.anchor},
@@ -1198,6 +1220,7 @@ async function run(dawn,destination,sourceRoot,origin){
         }
         assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
         await save('report.json',{seededTerrain:true,sequence,cohorts,errors,diagnostics,assets:assetInputs,
+          ...(conformingTerrain?{conformingTerrain:true,conformingSeedIdentity}:{}),
           target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},preparation:seedTile.metadata,
           performanceAccepted:false,ordinaryAccepted:false,
           scope:'Same-owner ABBAAB full RHI Rocket with real imagery and canonical atmosphere/secondary queries. Frozen view, not browser RAF or continuous terrain/physics acceptance.'});

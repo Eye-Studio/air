@@ -89,7 +89,10 @@ Other tabs unchanged; do not close Chrome or restart it.
 CPU identity gate PASSED currentHTTPS fixture after physical128/zeroed124
 adapter correction;8synthetic tests plus7restore/publicmanual checks PASS.
 See docs/conforming-terrain-rhi-identity-2026-11-16.md. No GPU run in this gate.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 RUNNING fullRHI QA-only wiring:
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 COMPLETED fullRHI QA-only wiring;
+6wiring tests and node--check passed. Coordinator fullRHI live session74059,
+output .air-agents/conforming-terrain-full-rhi-20261116,480second owneddeadline.
+Poll SAME session; no restart on observation timeout. No results yet.
 NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
 tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
 vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.
@@ -99,7 +102,7 @@ coordinator then ONE currentCPUpreflight, noDawn/GPU/sourceprep/census/solver.
 ExplicitAIR_CONFORMING_TERRAIN_RHI restore path, oldseeded cohort/encode reused;
 no sourceprep/census/solve. Coordinator owns next fullRHI run after review.
 Submission01a1e563-ff1f-7843-b9ec-bca713bce1c8; reject mismatch/no repin.
-18restore/CPUfixture/rawreplay/publicmanual tests pass. No activeGPU child.
+18restore/CPUfixture/rawreplay/publicmanual tests passed before new fullRHI run.
 Then full-RHI covered/fallback integration with originalABBAAB/deadline, not another microgate.
 Do not repeat old small-localtile fullRHI experiment; new capture is16tiles/4666tris.
 Dawn entry .air-agents/dawn-node-062/node_modules/webgpu/index.js.
