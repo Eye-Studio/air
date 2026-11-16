@@ -3,6 +3,11 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+OFF local-emitter batching: ../../docs/direct-emitter-batch-2026-11-16.md.
+Legacy240B records unchanged; E9 uses2160B/logicalpixel and dispatchZ selection,
+five local stages once, ordered visibility gather. E1 exact.7CPUtests/27full
+Naga modules PASS; no GPU/performance acceptance.128tile33.75MiB vs old15MiB.
+
 OFF masked sky-query initialization:
 Full controlled Direct gate now REJECTED:7modes all1.6-2.4x slower than original,
 56exact finiteF16 images/poisonstate1/8sky pixels, child23312terminal0/117.17s.

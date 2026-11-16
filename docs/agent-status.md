@@ -8,6 +8,11 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF local-emitter batch worker COMPLETED; coordinator reviewed/7CPUtestsPASS,
+27fullmodules NagaPASS. docs/direct-emitter-batch-2026-11-16.md.
+E9 uses2160B/logicalpixel/128tile33.75MiB versus old15MiB. No host activation.
+Next fullGPU parity/cost versus original Direct; no FPS claim. Worker terminal.
+
 Sky reset FULL DIRECT REJECTED: docs/direct-sky-query-initialization-2026-11-16.md.
 Child23312terminal0/117.17s,56exactimages/7modes, allcostfail1.6-2.4x original.
 Stale state1+NaN poison, floor/house/8sky witnesses; not sky-rich coverage.
