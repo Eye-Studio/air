@@ -48,6 +48,33 @@ test('work limits return null tiles and never hide an actual source failure',()=
   assert.equal(held.rounds.at(-1).badTriangles,0);assert.equal(held.status,'budget-exhausted');
   assert.equal(held.reason,'sample-calls');assert.equal(held.tile,null);assert.equal(held.validation,null);assert.equal(held.totalSampleCalls,cap);
 });
+
+test('nonuniform seed owns strict knots and keeps conforming topology and budgets',()=>{
+  const knots={u:[0,.1,.5,.9,1],v:[0,.2,.5,.8,1]},original=structuredClone(knots);
+  const input=options(true),sample=input.surface.samplePosition;
+  input.surface.samplePosition=(...args)=>{knots.u[1]=.3;return sample(...args);};
+  const r=prepareAdaptivePackedReliefTile({...input,initialParameters:knots,targetErrorMeters:.01});
+  assert.equal(r.status,'sampled-target-met');closed(r.tile);
+  assert.equal(r.rounds[0].triangleCount,32);
+  assert.equal(r.initialParameterKey,'terrain-seed-v1:'+JSON.stringify([original.u,original.v]));
+  assert.ok(r.totalSampleCalls<=250000);assert.ok(r.tile.metadata.triangleCount<=32768);
+  for(const u of [[0,.2,.2,.8,1],[0,.2,NaN,.8,1],[0,.2,.8,1],[-1,.2,.5,.8,1]])
+    assert.throws(()=>prepareAdaptivePackedReliefTile({...options(),initialParameters:{u,v:original.v}}),/seed knots/);
+});
+
+test('bounded diagnostics preserve source work and immutable failure topology',()=>{
+  const input={...options(true),maxRounds:1,targetErrorMeters:.001};
+  const baseline=prepareAdaptivePackedReliefTile(input);
+  const diagnostic=prepareAdaptivePackedReliefTile({...input,diagnosticLimit:2});
+  assert.deepEqual(diagnostic.rounds,baseline.rounds);
+  assert.equal(diagnostic.totalSampleCalls,baseline.totalSampleCalls);
+  assert.equal(diagnostic.status,baseline.status);assert.equal(diagnostic.tile,null);
+  assert.equal(diagnostic.unresolved.length,2);
+  assert.ok(Object.isFrozen(diagnostic.unresolved[0].positions[0]));
+  assert.equal('unresolved' in baseline,false);
+  for(const diagnosticLimit of [-1,65,1.5,NaN])
+    assert.throws(()=>prepareAdaptivePackedReliefTile({...input,diagnosticLimit}),/Diagnostic limit/);
+});
 test('real v4 adaptive result retains the declared target and caps',()=>{
   const root=n=>new URL('../docs/evidence/'+n+'/',import.meta.url);
   const e=loadRocketEvidence(root('composed-relief-controls-20261111'),[]),p=loadRocketEvidence(root('atmosphere-query-samples-complete-20261111'),[]);

@@ -22,8 +22,9 @@ const budget=Object.freeze({initialSegments:8,targetErrorMeters:.05,maxTriangles
  * Same authenticated field and preparation frame as the existing frustum probe.
  * CLI prints JSON only; it does not write an evidence file or activate a host.
  */
-export function prepareFarTerrainProbe({viewAware=false}={}){
+export function prepareFarTerrainProbe({viewAware=false,diagnosticLimit=0,gradedSeed=false}={}){
   if(typeof viewAware!=='boolean')throw TypeError('Explicit view-aware policy switch required');
+  if(typeof gradedSeed!=='boolean'||gradedSeed&&!viewAware)throw TypeError('Graded seed requires explicit view-aware policy');
   const archive=readFileSync(new URL('../docs/evidence/adaptive-terrain-full-rhi-20261115.zip',import.meta.url));
   assert.equal(sha(archive),archiveSHA256,'Authenticated terrain preparation fixture');
   const files=unzipSync(archive),json=name=>JSON.parse(Buffer.from(files['probe/'+name]));
@@ -42,8 +43,10 @@ export function prepareFarTerrainProbe({viewAware=false}={}){
   const view={cameraPosition:xyz(v.camPos),forward:xyz(v.camForward),right:xyz(v.camRight),up:xyz(v.camUp),
     width:v.width,height:v.height,fov:settings.frame.fov,pixels:.25,minimumMeters:.05,maximumMeters:1};
   const policy=(viewAware?createTerrainViewError:createTerrainProjectedError)(view);
+  const knots=[0,.25,.45,.49,.5,.51,.55,.75,1];
+  const initialParameters=gradedSeed?{u:knots,v:knots}:null;
   const result=prepareAdaptivePackedReliefTile({...descriptor,...budget,
-    surface:createPackedReliefSurface(packet),triangleErrorLimit:policy});
+    surface:createPackedReliefSurface(packet),triangleErrorLimit:policy,diagnosticLimit,initialParameters});
   const last=result.rounds.at(-1);
   const report=freeze({archiveSHA256,packetSHA256:sha(packetBytes),packetBytes:packetBytes.byteLength,
     sourceVersion:packet[0],preparationFrameSHA256:sha(new Uint8Array(u.buffer)),
@@ -51,7 +54,8 @@ export function prepareFarTerrainProbe({viewAware=false}={}){
     authoredExtent:{halfExtentMeters,approximateWidthMeters:10000,approximateHeightMeters:10000,
       centerLatitude,centerLongitude,latitude:descriptor.latitude.slice(),longitude:descriptor.longitude.slice(),
       definition:'Spherical target-centred angular rectangle; longitude span corrected by centre latitude cosine.'},
-    budget:{...budget},attempts:1,status:result.status,reason:result.reason,
+    budget:{...budget},initialParameters,initialParameterKey:result.initialParameterKey??null,
+    attempts:1,status:result.status,reason:result.reason,
     totalSampleCalls:result.totalSampleCalls,rounds:result.rounds,
     triangleCount:result.tile?.metadata.triangleCount??last?.triangleCount??null,
     vertexCount:result.tile?.metadata.vertexCount??last?.vertexCount??null,
@@ -59,6 +63,7 @@ export function prepareFarTerrainProbe({viewAware=false}={}){
     holdoutSamples:result.validation?.samples??(last?.badTriangles===0?null:0),
     holdoutCountScope:result.validation?'completed':last?.badTriangles===0?'incomplete; partial count not exposed':'not-started',
     validation:result.validation,tile:result.tile?{metadata:result.tile.metadata,frame:result.tile.frame}:null,
+    ...(result.unresolved?{unresolved:result.unresolved}:{}),
     referenceOnly:true,runtimeAdmitted:false,coverageAccepted:false,continuousAccepted:false,
     firstRootAccepted:false,physicsAccepted:false,fpsAccepted:false,ordinaryAccepted:false,
     scope:'CPU finite-sample preparation only; extent is not raster coverage, continuous/first-root accuracy, GPU qualification or FPS evidence.'});

@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Remaining refinement: ../../docs/terrain-refinement-demand-2026-11-16.md.
+Optional0..64diagnostics addnosamples;11near-targetfailures include2abovetarget.
+ONEgradedseed128initialtri/capsunchanged REJECTED8rounds/49865calls/4229tri;
+noholdouts/tile. Strictownedseedknots optional, defaultuniformunchanged.
+No seed sweep/capraise or fewerbadtriangles-as-acceptance.
+
 Combined view demand: ../../docs/terrain-view-demand-2026-11-16.md. OFF composed
 frustum/projected policy reduces behind-camera preparation, NOT live FPS.
 Same10km/v4/budgets33428calls/2840tri, still8roundfailure/11bad/noholdouts.

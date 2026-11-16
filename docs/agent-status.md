@@ -7,6 +7,12 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Refinement demand: docs/terrain-refinement-demand-2026-11-16.md. Optionalbounded
+diagnostics noextrasamples;11 failures cluster near target,2alreadyabovetarget.
+ONEgradedseed same128initialtri/allcaps FAILS8rounds,49865calls/4229tri/2bad;
+moreworkthanuniformview33428. No seed sweep/capraise/GPU/defaultactivation.
+Generic strict ownedknots+diagnostics tested; neither is runtime qualification.
+
 Combined view demand: docs/terrain-view-demand-2026-11-16.md. Guarded outside
 uses frustum maximum, visible/straddling uses original projected metric. OFF.
 Same10km/v4/budgets:33428calls/2840tri vs96582/21589, but FAILS8rounds with11

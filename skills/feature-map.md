@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Adaptive refinement diagnostics/owned seed knots:
+`engine/world/packed-relief-tile-adaptive.mjs`,
+`docs/terrain-refinement-demand-2026-11-16.md` and adaptive/farprobe tests.
+Default unchanged; one gradedcandidate stillfails andcostsmore, OFF.
+
 Combined primary-view demand: `engine/world/terrain-view-error.mjs`,
 `docs/terrain-view-demand-2026-11-16.md`, `tests/terrain-view-error.test.mjs`.
 OFF: guarded outside coarsening plus projected visible metric. Fixed10kmprobe

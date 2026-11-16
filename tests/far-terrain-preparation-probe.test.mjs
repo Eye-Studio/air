@@ -93,3 +93,20 @@ test('composed view policy reduces offscreen work but preserves failed round gat
   assert.equal(candidate.holdoutSamples,0);assert.equal(candidate.runtimeAdmitted,false);
   assert.equal(candidate.fpsAccepted,false);
 });
+
+test('one graded seed remains rejected and unresolved diagnostics cost no source samples',()=>{
+  const baseline=prepareFarTerrainProbe({viewAware:true,diagnosticLimit:16}).report;
+  assert.equal(baseline.totalSampleCalls,33428);assert.equal(baseline.unresolved.length,11);
+  assert.ok(baseline.unresolved.every(t=>t.parameters.every(([u,v])=>u>.48&&u<.5&&v>.5&&v<.51)));
+  assert.equal(baseline.unresolved.filter(t=>t.observedResidualMeters>t.errorLimitMeters).length,2);
+  const graded=prepareFarTerrainProbe({viewAware:true,gradedSeed:true,diagnosticLimit:16}).report;
+  assert.deepEqual(graded.budget,report.budget);
+  assert.equal(graded.rounds[0].triangleCount,128);
+  assert.equal(graded.status,'budget-exhausted');assert.equal(graded.reason,'rounds');
+  assert.equal(graded.totalSampleCalls,49865);assert.equal(graded.triangleCount,4229);
+  assert.equal(graded.unresolved.length,2);
+  assert.ok(graded.unresolved.every(t=>t.observedResidualMeters>t.errorLimitMeters));
+  assert.equal(graded.tile,null);assert.equal(graded.validation,null);
+  assert.equal(graded.holdoutSamples,0);assert.equal(graded.fpsAccepted,false);
+  assert.notEqual(graded.initialParameterKey,null);
+});

@@ -12,7 +12,10 @@ for(const w of weights)Object.freeze(w);Object.freeze(weights);
  * triangle. Finite sample acceptance is NOT continuous-error certification. */
 export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitude,initialSegments=8,
   targetErrorMeters=.05,maxTriangles=32768,maxSampleCalls=250000,maxRounds=8,
-  maxIterations=12,tolerance=1e-4,maxLocalMeters=65536,triangleErrorLimit=null}={}){
+  maxIterations=12,tolerance=1e-4,maxLocalMeters=65536,triangleErrorLimit=null,diagnosticLimit=0,
+  initialParameters=null}={}){
+  if(!Number.isSafeInteger(diagnosticLimit)||diagnosticLimit<0||diagnosticLimit>64)
+    throw RangeError('Diagnostic limit must be 0..64');
   if(triangleErrorLimit!==null&&typeof triangleErrorLimit!=='function')throw TypeError('Explicit local triangle error policy required');
   if(triangleErrorLimit?.viewKey!==undefined&&(typeof triangleErrorLimit.viewKey!=='string'||triangleErrorLimit.viewKey.length>4096))
     throw TypeError('Bounded local error policy identity required');
@@ -25,12 +28,25 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
     throw RangeError('Bounded adaptive geometry policy required');
   if(typeof surface?.samplePosition!=='function'||surface.referenceOnly!==true||surface.runtimeAdmitted!==false)
     throw TypeError('Explicit reference surface required');
+  let seed=null;
+  if(initialParameters!==null){
+    seed={};
+    for(const axis of ['u','v']){
+      const knots=initialParameters?.[axis];
+      if(!Array.isArray(knots)||knots.length!==initialSegments+1||knots[0]!==0||knots.at(-1)!==1
+        ||!knots.every((value,i)=>Number.isFinite(value)&&(!i||value>knots[i-1])))
+        throw RangeError('Strict normalized seed knots matching initial segments required');
+      seed[axis]=knots.slice();
+    }
+  }
   const sample=surface.samplePosition.bind(surface),trainingTarget=Math.max(tolerance,targetErrorMeters*.8);
   let calls=0,sampler,validation=null,edgeCacheHits=0;
-  const vertices=[],triErrors=new Map(),triLimits=new Map(),edgeValues=new Map(),midpoints=new Map(),parameters=new Map(),rounds=[];let triangles=[];
+  const vertices=[],triErrors=new Map(),triLimits=new Map(),edgeValues=new Map(),midpoints=new Map(),parameters=new Map(),rounds=[];let triangles=[],unresolved=[];
   const result=(status,reason,tile=null)=>Object.freeze({status,reason,tile,rounds:Object.freeze(rounds.map(Object.freeze)),
     totalSampleCalls:calls,targetErrorMeters,trainingTargetErrorMeters:trainingTarget,validation,edgeCacheHits,
+    ...(seed?{initialParameterKey:'terrain-seed-v1:'+JSON.stringify([seed.u,seed.v])}:{}),
     ...(triangleErrorLimit?{errorPolicy:'triangle-local',...(triangleErrorLimit.viewKey?{errorPolicyKey:triangleErrorLimit.viewKey}:{})}:{}),
+    ...(diagnosticLimit?{unresolved:Object.freeze(unresolved)}:{}),
     referenceOnly:true,runtimeAdmitted:false,gpuCertified:false,interiorErrorCertified:false});
   function vertex(u,v){
     const key=u+':'+v;if(parameters.has(key))return parameters.get(key);
@@ -115,15 +131,24 @@ export function prepareAdaptivePackedReliefTile({surface,frame,latitude,longitud
       if(calls>=maxSampleCalls)throw new BudgetStop('sample-calls');calls++;return sample(p,f);
     }},frame,latitude,longitude,maxIterations,tolerance,maxLocalMeters});
     const n=initialSegments,grid=[];
-    for(let y=0;y<=n;y++)for(let x=0;x<=n;x++)grid.push(vertex(x/n,y/n));
+    for(let y=0;y<=n;y++)for(let x=0;x<=n;x++)grid.push(vertex(seed?seed.u[x]:x/n,seed?seed.v[y]:y/n));
     for(let y=0;y<n;y++)for(let x=0;x<n;x++){
       const a=grid[y*(n+1)+x],b=grid[y*(n+1)+x+1],c=grid[(y+1)*(n+1)+x],d=grid[(y+1)*(n+1)+x+1];triangles.push([a,c,b],[b,c,d]);
     }
     for(let round=0;round<maxRounds;round++){
+      unresolved=[];
       let maximum=0,bad=0;const split=new Set();
       for(const t of triangles){
         const value=error(t);maximum=Math.max(maximum,value);
-        if(value>(triangleErrorLimit?Math.max(tolerance,limit(t)*.8):trainingTarget)){bad++;for(let k=0;k<3;k++)split.add(edge(t[k],t[(k+1)%3]));}
+        if(value>(triangleErrorLimit?Math.max(tolerance,limit(t)*.8):trainingTarget)){
+          bad++;
+          if(unresolved.length<diagnosticLimit)unresolved.push(Object.freeze({
+            round,observedResidualMeters:value,errorLimitMeters:limit(t),
+            parameters:Object.freeze(t.map(i=>Object.freeze([vertices[i].u,vertices[i].v]))),
+            positions:Object.freeze(t.map(i=>Object.freeze(vertices[i].p.slice()))),
+          }));
+          for(let k=0;k<3;k++)split.add(edge(t[k],t[(k+1)%3]));
+        }
       }
       rounds.push({round,triangleCount:triangles.length,vertexCount:vertices.length,badTriangles:bad,maxResidualMeters:maximum,totalSampleCalls:calls});
       if(bad===0){const tile=finish(maximum);return result(tile?(triangleErrorLimit?'sampled-local-target-met':'sampled-target-met'):'validation-failed',tile?null:'holdout',tile);}
