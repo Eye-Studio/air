@@ -104,3 +104,11 @@ This is source inspection, not an executed depth/coverage diagnostic. The next
 run should capture a bounded canonical/candidate pair with raw depth, normal,
 flags and seed inputs, not repeat ABBAAB performance cohorts. Diagnostic copy
 costs must never be represented as ordinary performance.
+
+The isolated `tools/helpers/conforming-primary-depth-capture.mjs` observer is
+implemented with four CPU tests: unarmed pass-through, ordered two-role capture,
+foreign-realm/subview copies surviving detachment, exact padded sizes, shared
+buffer refusal and ownership/lifecycle checks. It copies before unmapping and
+preserves the original analyzer input/result. This helper is not yet a completed
+GPU depth capture. Seed validation must capture albedo/emission as well as
+hit/material; those channels participate in `rasterSeedValid`.

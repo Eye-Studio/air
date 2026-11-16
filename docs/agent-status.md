@@ -96,8 +96,10 @@ GPUmedian8.84736->8.126464ms, but4521LDRpixels differ/max90 nearhorizon.
 See docs/conforming-terrain-full-rhi-2026-11-16.md; no activation/repeat.
 Raw41file archive docs/evidence/conforming-full-rhi-20261116.zip preserved;
 6offline evidence+6manual tests PASS. No active GPU child.
-Worker read-only design for bounded depth/coverage pair using existing
-primaryHitDiagnostics; no edits/GPU. Submission01a1e577-9931-79e0-be0e-3b8dc769d03d.
+Coordinator rawprimary observer implemented4CPUtests PASS; notGPUverified.
+Worker now depth-onlyQA wiring using existingprimaryHitDiagnostics plus
+strict3seedtexture readback helper/tests; onecanonical/candidate pair, noABBAAB.
+NoGPU/acquisition/build. Submission01a1e57a-32b0-7772-a1a6-1dd381f80417.
 NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
 tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
 vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.

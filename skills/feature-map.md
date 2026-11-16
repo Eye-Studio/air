@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Primary diagnostic raw capture: `tools/helpers/conforming-primary-depth-capture.mjs`,
+4CPU lifecycle/copy/realm tests. Existingstats observer, no GPU execution yet;
+depth-only seed integration under development, not runtime behavior.
+
 Restored conforming fullRHI: `docs/conforming-terrain-full-rhi-2026-11-16.md`.
 ExplicitQAflag in `tools/rocket-rhi-frame-gpu.mjs`,8.15% pooledGPU saving;
 horizonLDRdifferences/coverage/depth unqualified, ordinary admission OFF.
