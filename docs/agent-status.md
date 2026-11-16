@@ -8,13 +8,15 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-OFF primary-sky-view-owner implemented:9mock+3source tests, actualsyntheticGPU
-twoeyes/twoframes/canaries/stalereject/errors0 child13660terminal0/.547s.
-docs/primary-sky-view-owner-2026-11-16.md.16B/view storage+uniform; sameencoder/
-frame/source identity, no crossframevalidity, fenceddispose. No mainRHI imports.
-Next actual split-sky graph/owner image+stalecontrols/current contracts; no repeat
-synthetictest as optics/FPS proof. Prior isolated sky split day/night cost mixed.
-Worker terminal. Full ordinary performance and compilation remain unresolved.
+OFF primary-sky-view-owner actualDirect integration:64exactF16images/errors0,
+oppositeSun8/8sky changed, child18976terminal0/130.36s. Surface-heavy8skyonly.
+Earlier6204terminal1 nightpositive assertion invalid; day56exact but method1.5
+costFAIL10.682->12.943ms retained. Secondrunbudgetpasses, NOTstable acceptance.
+docs/primary-sky-view-owner-2026-11-16.md. Sameencoderproducer+fullDirect timestamp
+includesbothpasses;16B/view owner9mock+3source/syntheticGPU alreadyqualified.
+Next current sky-rich owner graph+actualstale/omission controls, not unchanged
+timingrepeat or pickingfavorable run. Prior sky-rich nightregression remains.
+No mainRHI/native/default/deploy/FPS acceptance. Allworker/GPUowners terminal.
 
 OFF relief-window-separation-hoist: fullDirect56exactF16images/errors0,
 child25444terminal0/258.1s. Mixed small timing changes, all within nonregression

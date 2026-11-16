@@ -53,3 +53,48 @@ Archive `docs/evidence/primary-sky-view-owner-gpu-20261116.zip`, SHA256
 All worker/GPU handles terminal. Next attach this owner to a controlled actual
 split-sky graph with current source contracts and same-view image/stale controls;
 do not repeat this successful synthetic test as optical acceptance.
+
+## Controlled Actual Direct Integration
+
+The test route `sky-view-owner-cost` in `tools/direct-shadow-frame-gpu.mjs`
+uses the current generated prepare shader, actual owner and original Direct
+resource contracts. Only prepare gains the group3 uniform; unchanged local/
+solar/compose sources reuse their existing pipeline layouts. The owner dispatch
+runs before the tiled graph on the SAME encoder. GPU timestamps begin in the
+producer pass and end after complete Direct, including the pass boundary.
+Each measured frame prepares fresh view state, closes after actual queue.submit
+and disposes after a fence. No main frontend/default activation.
+
+First child6204 terminal1/130.436s: all56day images match, but a generic positive
+energy assertion incorrectly rejects the opposite-Sun/no-light state. This run
+also FAILS the existing cost budget at method1.5(10.682->12.943ms). Retain this
+failure; a later setup correction does not erase or repin it.
+
+Corrected child18976 terminal0/130.355s/errors0. The night state alone permits
+zero energy, keeping finite/nonnegative/alpha1/full-image equality checks.
+All64F16 images match original Direct exactly; the captured primary contains
+only8sky pixels, all8change between opposite-Sun states. Thus this is a
+surface-heavy fullDirect gate, NOT a sky-rich image/performance qualification.
+
+| Method | Original ms | Owner split ms |
+| --- | ---: | ---: |
+| 0 | 8.913 | 8.651 |
+| 0.5 | 23.953 | 21.463 |
+| 1.5 | 11.403 | 11.305 |
+| 2 | 7.733 | 7.668 |
+| 2.5 | 3.572 | 3.473 |
+| 3 | 3.572 | 3.473 |
+| Headlamp off | 1.835 | 1.704 |
+
+The second run passes +10%+0.15ms for all7day modes, but the earlier failure
+means stable performance acceptance is still OPEN. Do not select the favorable
+run, average across runs or repeat unchanged to obtain green. Prior isolated
+sky-rich evidence also retained a night regression. Actual stale/omitted data
+controls and a current sky-rich owner graph are remaining gates, along with
+native/browser integration and normal-clock whole-game cost/startup.
+
+Archive `docs/evidence/direct-sky-view-owner-cost-20261116.zip`, SHA256
+`63cb5bf5a985ad51f3839d73cb850444c9c04da77b1cdf75ac0a4f1447e28665`.
+It retains both runs, actual source/contracts/scene/primary/frame bytes and
+u64timestamps; replay verifies64images and preserves the first failed gate.
+All GPU owners terminal. No FPS, cold-cache startup or deployment claim.

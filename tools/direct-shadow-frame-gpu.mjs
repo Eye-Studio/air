@@ -21,12 +21,15 @@ import {specializeRegionalDirect,assertRegionalReliefPacket} from './research/re
 import {buildMaskedSkyResetGraph,skyResetPoison} from './helpers/direct-sky-reset-fixture.mjs';
 import {batchDirectLocalEmitters} from '../shaders/webgpu/direct-local-emitter-batch.mjs';
 import {hoistDirectWindowSeparation} from './helpers/relief-window-separation-graph.mjs';
+import {splitPrimarySkyViewWGSL} from '../shaders/webgpu/primary-sky-view-split.mjs';
+import {createPrimarySkyViewOwner} from '../rhi/primary-sky-view-owner.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  assert.ok(['sky-view-owner-cost','window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  const skyViewPolicy=variant==='sky-view-owner-cost';
   const windowSeparationPolicy=variant==='window-separation-cost';
   const emitterBatchPolicy=variant==='emitter-batch-cost';
   const candidateOnly=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY==='1';
@@ -81,7 +84,9 @@ export async function run([dawn, output, variant='canonical']) {
   const batchTransform=emitterPairs
     ?(await import('../shaders/webgpu/direct-local-emitter-pairs.mjs')).pairDirectLocalEmitters
     :batchDirectLocalEmitters;
-  const candidate=windowSeparationPolicy?hoistDirectWindowSeparation(base,h.window.EngineWgslModuleSelector)
+  const skySplit=skyViewPolicy?splitPrimarySkyViewWGSL(base.files['direct-prepare.wgsl'],h.window.EngineWgslModuleSelector):null;
+  const candidate=skyViewPolicy?{...base,files:{...base.files,'direct-prepare.wgsl':skySplit.consumer}}
+    :windowSeparationPolicy?hoistDirectWindowSeparation(base,h.window.EngineWgslModuleSelector)
     :emitterBatchPolicy?batchTransform(laneGraph,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
     :skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
@@ -135,7 +140,7 @@ export async function run([dawn, output, variant='canonical']) {
     const adapter=await gpu.requestAdapter({powerPreference:'high-performance'});
     assert.ok(adapter&&!adapter.info.isFallbackAdapter&&adapter.features.has('timestamp-query'));
     const device=await adapter.requestDevice({requiredFeatures:['timestamp-query'],requiredLimits:{maxStorageTexturesPerShaderStage:8}});
-    const owned=[],owners=[],own=x=>(owned.push(x),x);
+    const owned=[],owners=[],skyOwners=[],own=x=>(owned.push(x),x);
     let closing=false,scoped=false;
     device.addEventListener('uncapturederror',e=>errors.push(e.error.message));
     const lost=device.lost.then(info=>{if(!closing||info.reason!=='destroyed')errors.push(info.message);});
@@ -210,13 +215,28 @@ export async function run([dawn, output, variant='canonical']) {
         vm.runInNewContext(await readFile(new URL('../rhi/'+file,import.meta.url),'utf8'),context);
       const transportPipelineLayouts=Object.fromEntries(['write','read'].map(key=>[key,
         device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layouts[key]]})]));
+      const skyLayouts=skyViewPolicy?{
+        storage:device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'storage',minBindingSize:16}}]}),
+        uniform:device.createBindGroupLayout({entries:[{binding:0,visibility:4,buffer:{type:'uniform',minBindingSize:16}}]}),
+        empty:device.createBindGroupLayout({entries:[]}),
+      }:null;
       const banks={};
       for(const [name,graph] of Object.entries(graphs)){
         const catalog=graph.manifest.stageCatalog??h.manifest.DIRECT_TRANSPORT_STAGES;
         const stages=graph.manifest.executionStageIds?h.window.EngineDirectShadowQueryBuilder.executionStages(graph):catalog;
         const pipelines={};
         for(const stage of catalog)pipelines[stage.id]=await compile(name+'-'+stage.id,graph.files[stage.file],
-          transportPipelineLayouts[stage.readonly?'read':'write'],'directMain');
+          skyViewPolicy&&name==='candidate'&&stage.id==='directPrepare'
+            ?device.createPipelineLayout({bindGroupLayouts:[sceneLayout,effectsLayout,layouts.write,skyLayouts.uniform]})
+            :transportPipelineLayouts[stage.readonly?'read':'write'],'directMain');
+        let skyOwner,skyProducer;
+        if(skyViewPolicy&&name==='candidate'){
+          skyProducer=await compile('sky-view-producer',skySplit.producer,
+            device.createPipelineLayout({bindGroupLayouts:[sceneLayout,skyLayouts.empty,skyLayouts.empty,skyLayouts.storage]}),skySplit.producerEntryPoint);
+          const empty=device.createBindGroup({layout:skyLayouts.empty,entries:[]});
+          skyOwner=createPrimarySkyViewOwner({device,storageLayout:skyLayouts.storage,uniformLayout:skyLayouts.uniform,
+            emptyGroups:[empty,empty],maxViews:1});skyOwners.push(skyOwner);
+        }
         let scratch;
         const diagnosticDevice={limits:device.limits,createBindGroup:descriptor=>device.createBindGroup(descriptor),
           createBuffer(descriptor){const isScratch=descriptor.label==='direct-tile-scratch';
@@ -232,7 +252,7 @@ export async function run([dawn, output, variant='canonical']) {
         owners.push(owner);assert.ok(scratch);
         const poisonWords=skyResetPolicy&&name==='candidate'?skyResetPoison(scratch.size):new Uint32Array(scratch.size/4).fill(0x7fc01234);
         if(skyResetPolicy)await save(name+'-scratch-poison.bin',poisonWords);
-        banks[name]={owner,pipelines,scratch,stages,poison:buffer(poisonWords,GPUBufferUsage.COPY_SRC),
+        banks[name]={owner,pipelines,scratch,stages,skyOwner,skyProducer,poison:buffer(poisonWords,GPUBufferUsage.COPY_SRC),
           scratchRead:buffer(scratch.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)};
       }
       const outputTexture=targets.get(4),row=width*8;
@@ -243,8 +263,10 @@ export async function run([dawn, output, variant='canonical']) {
       const timeResolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
       const timeRead=buffer(16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
       const modeOutputs=new Map();
-      for(const mode of emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]:depthPolicy||windowSeparationPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
+      const originalSun=frame.slice(40,43);
+      for(const mode of skyViewPolicy?[0,.5,1.5,2,2.5,3,-1,-3]:emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]:depthPolicy||windowSeparationPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
         frame[14]=Math.max(mode,0);frame[35]=mode<0?0:4;
+        if(skyViewPolicy)frame.set(originalSun.map(v=>mode===-3?-v:v),40);
         if(emitterBatchPolicy)frame[90]=mode===-2?0:8;
         device.queue.writeBuffer(resources.get(0),0,frame);
         if(reference&&reference['mode-'+mode+'-frame.bin'])assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
@@ -255,21 +277,37 @@ export async function run([dawn, output, variant='canonical']) {
           const encoder=device.createCommandEncoder();
           encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
           encoder.copyBufferToBuffer(b.poison,0,b.scratch,0,b.scratch.size);
-          let passes=0;const actualDispatches=[];
+          let passes=0,skyGroup;const actualDispatches=[];
           const timedEncoder={beginComputePass(descriptor){passes++;return encoder.beginComputePass({...descriptor,
             timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});}};
+          if(b.skyOwner)timedEncoder.beginComputePass=descriptor=>{
+            passes++;
+            const pass=encoder.beginComputePass({...descriptor,timestampWrites:{querySet:queries,
+              ...(passes===1?{beginningOfPassWriteIndex:0}:{endOfPassWriteIndex:1})}});
+            return{setPipeline(p){pass.setPipeline(p);if(p===b.pipelines.directPrepare)pass.setBindGroup(3,skyGroup);},
+              setBindGroup:(...args)=>pass.setBindGroup(...args),dispatchWorkgroups:(...args)=>pass.dispatchWorkgroups(...args),end:()=>pass.end()};
+          };
           if(depthPolicy)timedEncoder.beginComputePass=descriptor=>{
             passes++;const pass=encoder.beginComputePass({...descriptor,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});
             return {setPipeline:p=>pass.setPipeline(p),setBindGroup:(...a)=>pass.setBindGroup(...a),end:()=>pass.end(),
               dispatchWorkgroups:(...a)=>{actualDispatches.push(a);pass.dispatchWorkgroups(...a);}};
           };
-          const start=performance.now();b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,
+          const start=performance.now();
+          if(b.skyOwner){
+            b.skyOwner.beginFrame({});
+            const request={slot:0,viewToken:{},sourceToken:{},pipeline:b.skyProducer,sceneGroup};
+            b.skyOwner.prepare(timedEncoder,request);
+            skyGroup=b.skyOwner.acquire({...request,encoder:timedEncoder});
+          }
+          b.owner.encode(timedEncoder,b.pipelines,sceneGroup,effectsGroup,width,height,0,
             {shadowMode:frame[14],sourceDemand:{headlampIntensity:frame[35],lineCount:frame[90]}});
-          const encodeMs=performance.now()-start;assert.equal(passes,1);
+          const encodeMs=performance.now()-start;assert.equal(passes,b.skyOwner?2:1);
           encoder.copyTextureToBuffer({texture:outputTexture},{buffer:outputRead,bytesPerRow:row},[width,height]);
           encoder.copyBufferToBuffer(b.scratch,0,b.scratchRead,0,b.scratch.size);
           encoder.resolveQuerySet(queries,0,2,timeResolve,0);encoder.copyBufferToBuffer(timeResolve,0,timeRead,0,16);
-          const submitStart=performance.now();device.queue.submit([encoder.finish()]);const submitMs=performance.now()-submitStart;
+          const submitStart=performance.now();device.queue.submit([encoder.finish()]);
+          if(b.skyOwner)b.skyOwner.submitted();
+          const submitMs=performance.now()-submitStart;
           const bytes=await readBuffer(outputRead),timestamps=await readBuffer(timeRead),scratchBytes=await readBuffer(b.scratchRead);
           const gpuMs=Number(timestamps.readBigUInt64LE(8)-timestamps.readBigUInt64LE(0))/1e6;
           assert.ok(Number.isFinite(gpuMs)&&gpuMs>0);
@@ -278,10 +316,11 @@ export async function run([dawn, output, variant='canonical']) {
             const v=decodeHalf(bytes.readUInt16LE(i*8+c*2));assert.ok(Number.isFinite(v)&&v>=0);
             if(c===3)assert.equal(v,1);else if(v>1e-5)positive++;
           }
-          assert.ok(positive>100);
+          // Opposite-Sun/no-local-light fixture may legitimately be black.
+          if(!skyViewPolicy||mode!==-3)assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy&&!emitterBatchPolicy&&!windowSeparationPolicy)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy&&!emitterBatchPolicy&&!windowSeparationPolicy&&!skyViewPolicy)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');
@@ -318,6 +357,11 @@ export async function run([dawn, output, variant='canonical']) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
+      if(skyViewPolicy){
+        let changed=0;const night=modeOutputs.get(-3);
+        for(let i=0;i<pixels;i++)if(!off.subarray(i*8,i*8+6).equals(night.subarray(i*8,i*8+6)))changed++;
+        assert.ok(changed>100);await save('sky-view-sun-witness.json',{changedPixels:changed});
+      }
       if(emitterBatchPolicy){
         let lineWitnessChannels=0;
         const dark=modeOutputs.get(-2);
@@ -514,6 +558,7 @@ export async function run([dawn, output, variant='canonical']) {
       }
       assert.equal(await device.popErrorScope(),null);scoped=false;assert.deepEqual(errors,[]);
     }finally{
+      for(const skyOwner of skyOwners){try{skyOwner.discard();}catch{}await skyOwner.dispose();}
       await device.queue.onSubmittedWorkDone();for(const owner of owners)owner.dispose();
       if(scoped){const error=await device.popErrorScope();await save('failed-validation.json',{error:error?.message,errors});}
       for(const resource of owned.reverse())resource.destroy();closing=true;device.destroy();await lost;

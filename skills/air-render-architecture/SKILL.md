@@ -9,6 +9,10 @@ no crossframevalidity; same-slotmutationreject, allocationrollback/fenceddispose
 9mock+3source tests; actualsynthetic2eyes/2frames GPU/errors0, no skyimage/FPS
 or host/native activation. Next controlled actualsplit-sky graph; don't repeat
 synthetic probe as optics acceptance. Token identity is not immutable-byte proof.
+ActualcontrolledDirect owner now64exactF16frames/oppositeSun8sky/errors0; both
+passes includedtiming. Firstdayrun method1.5budgetFAIL retained; secondpasses
+but no stablecostacceptance. Next current sky-rich+stale/omission, not selecting
+goodrun or unchangedtimingrepeat. No browser/native/default/FPS claim.
 
 OFF paired-emitter candidate: ../../docs/direct-emitter-pairs-2026-11-16.md.
 2legacy240B records/480B logicalpixel,5rounds,30MiB256tile; odd inactive9 guards
