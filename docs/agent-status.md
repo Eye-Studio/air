@@ -9,6 +9,15 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Normal-prefix GPU component PASS (not skip/FPS authority):
+docs/primary-normal-prefix-gpu-2026-11-16.md. Child12212exit0/21.280s/errors0;
+five19full/19positive runs stable, each encloses760 originalscalar channels.
+Missingcamera suppresses19;9buffers fenced/destroyed. Actualv4/new19domains,
+originalscalar untouched; packagingadapter guarded/finalhelpers exact.110KBv2
+archive reconstructs field/hierarchy to actualuploadhashes, rawstates/WGSL replay.
+Next REALconsumer gather/bounds/UNKNOWNfallback/root withsource-viewownership,
+images/netcost, not unchangedcomponent repeat. Pipelinepoint8.434s; startupopen.
+
 Canonical domain-prefix CPU feasibility:
 docs/primary-normal-prefix-feasibility-2026-11-16.md. Same19GPUrays, midpoint
 before estimatedaxis crossing; unchanged angles/fullmix/noelision.19prefix

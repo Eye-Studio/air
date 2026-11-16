@@ -18,7 +18,7 @@ import {heightEnvelopeCoverWgsl} from '../shaders/webgpu/height-envelope-cover.m
 import {buildPointZeroAngleSource} from '../shaders/webgpu/point-zero-angle-source.mjs';
 import {elideOpaquePairParent} from '../shaders/webgpu/point-pair-parent-elision.mjs';
 export function reliefFieldGpuFixture(field,original){
-  assert.equal(original.length,2461);const f=new Float32Array(field.buffer.slice(field.byteOffset,field.byteOffset+field.length));
+  assert.ok(Array.isArray(original)&&Number.isInteger(original.length)&&original.length>=1&&original.length<=2461,'Fixture count must be 1..2461');const f=new Float32Array(field.buffer.slice(field.byteOffset,field.byteOffset+field.length));
   const world=buildPlanetHeightEnvelopes(f);assert.equal(world.version,4);assert.ok(f[9]>0);
   const actor=f[15],camera=f[actor+37],specs=[[16,f[2],f[3],true],[f[9],602,602,false],[f[actor+2],f[actor+11],f[actor+15],false],[f[camera+2],f[camera+11],f[camera+15],false]];
   const packets=[],bases=[];let words=0;

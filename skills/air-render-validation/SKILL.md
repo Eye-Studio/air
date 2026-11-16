@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Normalprefix actualGPU component: ../../docs/primary-normal-prefix-gpu-2026-11-16.md.
+Raw760channels/5boundruns/states/negativecamera replay; scalarcapture reused,
+copied80B adapterheader is NOTindependentboundproof. Originalscalar functions
+unchanged.110KBarchive derived field/hierarchy mustmatchactualupload hashes.
+9buffers fenced; no continuous/GPUfield/FPS certificate or samecohortrepeat.
+
 Canonical normal-prefix CPU: ../../docs/primary-normal-prefix-feasibility-2026-11-16.md.
 19positive > extractedconservativeGPUreach, NOTactualoverrelaxedprogress/FPS.
 Count analyzer152control+19prefix fields/19proposalcoords; proposalfalsecerts.

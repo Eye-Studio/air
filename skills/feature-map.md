@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Normal-prefix GPU component: `tools/primary-normal-prefix-gpu.mjs`, source and
+raw evidence tests; `docs/primary-normal-prefix-gpu-2026-11-16.md`. NEW19domains,
+original scalar/760channels enclosed/5stable boundruns, negativecamera19.
+Not consumer/continuous visibility/FPS acceptance; next realconsumer/netcost.
+
 Normal-domain prefix proposal: `engine/world/parent-normal-prefix-proposal.mjs`,
 `tools/primary-normal-prefix-feasibility.mjs`, corresponding tests and
 `docs/primary-normal-prefix-feasibility-2026-11-16.md`.19CPUpositive canonical

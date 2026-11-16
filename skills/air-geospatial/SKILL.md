@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Canonical normal-prefix GPU: ../../docs/primary-normal-prefix-gpu-2026-11-16.md.
+Existing split4pipelines/5dispatches on NEW19domains, actualv4; five19full/
+19positive stable runs enclose760 untouched-original scalar channels each.
+Missingcamera suppresses19. NoGPUclearance/FPS certificate; nextactualconsumer
+gather/bounds/UNKNOWNfallback/root +source/view/netcost, notcomponentrerun.
+
 Canonical domain-prefix: ../../docs/primary-normal-prefix-feasibility-2026-11-16.md.
 Pure proposal before axis-cross estimate is NOTskipauthority; existing fullmix
 CPUfield admits19prefixes59.82..333.70m > archivedconservative29.594m. Noangle
