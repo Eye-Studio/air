@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF ordered local-query fusion: ../../docs/direct-shadow-phase-fusion-2026-11-16.md.
+`direct-shadow-phase-fusion.mjs` merges body/character/body per lane without
+changing query formulas/240B ABI. E9 dispatches50->32; E1 10->8, NOT GPU timing.
+19 focused tests/7 Naga modules/1960 state cases. No host imports or activation;
+next raw GPU states/visibility then full image+cost, not unchanged split rerun.
+
 OFF window-separation hoist: ../../docs/relief-window-separation-hoist-2026-11-16.md.
 Invariant v4 supportseparation once per admittedrootray, boolparam cloned sample;
 same expression/rootsteps/retry/tolerance, originalsample unchanged.3CPU/8Naga,

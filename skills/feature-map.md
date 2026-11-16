@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+OFF ordered shadow phases: `shaders/webgpu/direct-shadow-phase-fusion.mjs`,
+`tests/direct-shadow-phase-fusion.test.mjs`,
+`docs/direct-shadow-phase-fusion-2026-11-16.md`. Same query math/240B ABI,
+E9 50->32 launches; Naga/state oracles only, GPU/image/cost acceptance OPEN.
+
 Primary upload cancellation: `rhi/rigid-mesh-retirement.mjs`,
 `rhi/rigid-pro-pass.mjs::retire`, `rhi/webgpu.js::releasePrimaryMesh` and
 `engine/render/terrain-primary-layer.mjs`. Idle detach + successful queue fence;

@@ -8,6 +8,13 @@ at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Changed OFF local-shadow candidate: docs/direct-shadow-phase-fusion-2026-11-16.md.
+WorkerHerschel implemented pure guarded legacy graph transform; coordinator
+reviewed and added7Naga modules. 19focused tests/1960state cases PASS.
+Body/character/body fused perlane; E9 dispatch50->32, E1 10->8, same240Bscratch.
+No hostimports/GPU/pipeline/image/cost acceptance. Next actual rawstate+visibility
+thenfullRHIcost; NOT unchanged rejectedloop/querysplit. OrdinaryFPS stillOPEN.
+
 Primary cancellation lifetime: docs/primary-mesh-retirement-2026-11-16.md.
 Idle detach/fenced mesh+atlas destruction; failure retains for explicitretry.
 Nonprimary shadow/grass borrowers excluded. 27Node lifecycle/source tests;
