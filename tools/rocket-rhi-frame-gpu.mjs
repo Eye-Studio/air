@@ -127,12 +127,15 @@ async function run(dawn,destination,sourceRoot,origin){
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
   assert.ok(process.env.AIR_CONFORMING_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_CONFORMING_TERRAIN_RHI),'Strict conforming terrain RHI flag');
   const conformingTerrain=process.env.AIR_CONFORMING_TERRAIN_RHI==='1';
+  assert.ok(process.env.AIR_CONFORMING_TERRAIN_DEPTH===undefined||['0','1'].includes(process.env.AIR_CONFORMING_TERRAIN_DEPTH),'Strict conforming depth flag');
+  const conformingDepth=process.env.AIR_CONFORMING_TERRAIN_DEPTH==='1';
+  assert.ok(!conformingDepth||conformingTerrain&&process.env.AIR_ROCKET_CAMERA_RESIDENCY==='1','Conforming depth requires conforming terrain and camera residency');
   assert.ok(!conformingTerrain||!seededTerrain,'Conforming terrain excludes old seeded terrain');
   const seededPrimary=seededTerrain||conformingTerrain;
   if(seededPrimary){
     assert.equal(process.env.AIR_ROCKET_CAMERA_RESIDENCY,'1','Seeded terrain requires actual camera residency');
     for(const[key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
-      ||[conformingTerrain?'AIR_CONFORMING_TERRAIN_RHI':'AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING'].includes(key),'Isolated seeded terrain probe: '+key);
+      ||[conformingTerrain?'AIR_CONFORMING_TERRAIN_RHI':'AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING',...(conformingDepth?['AIR_CONFORMING_TERRAIN_DEPTH']:[])].includes(key),'Isolated seeded terrain probe: '+key);
   }
   const seedCapture=seededPrimary?createSeededPrimaryRhiCapture():null;
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
@@ -521,6 +524,13 @@ async function run(dawn,destination,sourceRoot,origin){
   let device,rawDevice,closing=false,canvasTexture,rhi,layer,runtime,selector,counterTarget,tailHook,tailSelector,mappedAtmosphereOwner=null;
   let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi,solarFrameFingerprint=null;const solarHistoryTokens=[];
   let seedOwner=null,seedSurface=null,seedBlankDepth=null,seedWords=null,seedEnabled=false,seedEncoder=null,seedSurfaceEncoder=null,seedFrameOpen=false,seedViewWords=null;
+  let primaryDepthCapture=null,seedTextureCapture=null;
+  if(conformingDepth){
+    const {createConformingSeedTextureCapture}=await import('./helpers/conforming-seed-texture-capture.mjs');
+    const {createConformingPrimaryDepthCapture}=await import('./helpers/conforming-primary-depth-capture.mjs');
+    seedTextureCapture=createConformingSeedTextureCapture({width:renderWidth,height:renderHeight});
+    primaryDepthCapture=createConformingPrimaryDepthCapture({width:renderWidth,height:renderHeight});
+  }
   let eligibilityCapture=null;
   let volumeSnapshot=null;
   let lookupDiagnosticCode=null;
@@ -707,7 +717,8 @@ async function run(dawn,destination,sourceRoot,origin){
             return retainedBudget?retainedBudget.create(descriptor=>d[k](descriptor),k==='createTexture'?'texture':'buffer',args[0]):d[k](...args);
           };
           const v=d[k];return typeof v==='function'?v.bind(d):v;}});
-        if(seedCapture)device=seedCapture.wrap(device);return device;
+        if(seedCapture)device=seedCapture.wrap(device);
+        if(seedTextureCapture)device=seedTextureCapture.wrap(device);return device;
       }} )};
     const makeCanvas=()=>{
       let ownedTexture=null;
@@ -747,6 +758,7 @@ async function run(dawn,destination,sourceRoot,origin){
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
+    if(primaryDepthCapture)primaryDepthCapture.install(host.window);
     const fullBodyCostPolicy=aerialFullBody?installFullBodyAerialCostPolicy(host.window):null;
     if(fullBodyCostPolicy){
       await save('aerial-full-body-policy.json',fullBodyCostPolicy.receipt());
@@ -899,6 +911,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await progress({stage:'construct',errors});
     let aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
+        ...(conformingDepth?{primaryHitDiagnostics:true}:{}),
         primarySkyViewState,
         ...(atmosphereBudget||(profileCapture&&!profileCanonicalGround)?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
@@ -1186,6 +1199,20 @@ async function run(dawn,destination,sourceRoot,origin){
       }
       if(seededPrimary){
         await draw(true);await awaitSamples();
+        const depthSnapshots=[];
+        const capturePrimaryDepth=async role=>{
+          primaryDepthCapture.arm(role);
+          let snapshot;
+          try{snapshot=await rhi.getPrimaryHitSnapshot();}
+          catch(error){primaryDepthCapture.abort(error);throw error;}
+          const raw=primaryDepthCapture.take(role),files={};
+          for(const name of ['hit0','hit1','hit2']){files[name]='primary-'+role+'-'+name+'.bin';await save(files[name],raw[name]);}
+          const record={role,serial:snapshot.serial,generation:snapshot.generation,width:raw.width,height:raw.height,
+            hit0BytesPerRow:raw.hit0BytesPerRow,hit1BytesPerRow:raw.hit2BytesPerRow,hit2BytesPerRow:raw.hit2BytesPerRow,
+            formats:{hit0:'rgba32float',hit1:'rgba16float',hit2:'rgba16float'},files,snapshot};
+          depthSnapshots.push(record);await save('primary-'+role+'-layout.json',record);
+        };
+        if(conformingDepth)await capturePrimaryDepth('canonical');
         const actual=seedCapture.snapshot(),encoded=rhi.getEncodedViewUniforms();
         assert.ok(encoded?.words?.length===124);seedViewWords=new Float32Array(Uint32Array.from(encoded.words).buffer);
         const xyz=p=>[p.x,p.y,p.z],v=input.view;
@@ -1211,6 +1238,24 @@ async function run(dawn,destination,sourceRoot,origin){
         seedOwner=await createRasterSeedPrimaryPass({device,source:actual.source,selector:host.window.EngineWgslModuleSelector,
           sceneBindGroupLayout:actual.sceneBindGroupLayout,primaryBindGroupLayout:actual.primaryBindGroupLayout,targetWidth:renderWidth,targetHeight:renderHeight});
         await save('seeded-actual-primary.wgsl',actual.source);await save('seeded-view-uniforms.bin',Buffer.from(seedViewWords.buffer));await save('seeded-raster-frame.bin',Buffer.from(seedWords.buffer));
+        if(conformingDepth){
+          seedEnabled=true;await draw(true);await awaitSamples();await capturePrimaryDepth('candidate');
+          assert.ok(depthSnapshots[1].serial>depthSnapshots[0].serial,'Primary serial must advance');
+          assert.equal(depthSnapshots[1].generation,depthSnapshots[0].generation,'Primary generation must remain stable');
+          const seedTextures=[];
+          for(const {raw,...layout}of await seedTextureCapture.capture()){
+            const file='seed-'+layout.name+'.bin';await save(file,raw);seedTextures.push({...layout,file,bytes:raw.length,
+              serial:depthSnapshots[1].serial,generation:depthSnapshots[1].generation});
+          }
+          await save('seed-texture-layout.json',seedTextures);
+          assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
+          await save('report.json',{conformingTerrain:true,conformingTerrainDepth:true,conformingSeedIdentity,
+            primary:depthSnapshots,seedTextures,errors,diagnostics,assets:assetInputs,
+            target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},preparation:seedTile.metadata,
+            performanceAccepted:false,ordinaryAccepted:false,coverageAccepted:false,qualityAccepted:false,
+            scope:'Two full-RHI draws, canonical then seeded candidate. Raw depth/normal/flags and borrowed seed texture readback only; no coverage, FPS, continuous or physical-miss acceptance.'});
+          return;
+        }
         const sequence=[false,true,true,false,false,true],cohorts=[];
         for(const[index,enabled]of sequence.entries()){
           seedEnabled=enabled;for(let i=0;i<8;i++)await draw(true);await awaitSamples();
@@ -1967,6 +2012,8 @@ async function run(dawn,destination,sourceRoot,origin){
         ()=>compilationEvents&&save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents}),
         ()=>aerialVolumeQa&&save('aerial-volume-runtime.json',aerialVolumeQa.receipt()),
         ()=>aerialCapture?.restore(),
+        ()=>primaryDepthCapture?.close(),
+        ()=>seedTextureCapture?.close(),
         ()=>{closing=true;},
       ];
       if(specularRetainedPair){

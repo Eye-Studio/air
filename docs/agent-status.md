@@ -98,9 +98,11 @@ Raw41file archive docs/evidence/conforming-full-rhi-20261116.zip preserved;
 6offline evidence+6manual tests PASS. No active GPU child.
 Coordinator rawprimary observer implemented5CPUtests PASS; notGPUverified.
 Abortaftersettledreadback handles failurebeforeanalyzercallback; thenclose.
-Worker now depth-onlyQA wiring using existingprimaryHitDiagnostics plus
-strict3seedtexture readback helper/tests; onecanonical/candidate pair, noABBAAB.
-NoGPU/acquisition/build. Submission01a1e57a-32b0-7772-a1a6-1dd381f80417.
+DepthonlyQA wiring completed19tests/node--check PASS. Coordinator session85608
+LIVE .air-agents/conforming-terrain-depth-20261116,480second owneddeadline.
+Poll same session; do not restart on observationtimeout. Onecanonical/candidate
+pair withprimary+3seedtextures, noABBAAB/performanceclaim. Worker now CPU analyzer
+with synthetictests only; no active-source edits/GPU/acquisition.
 NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
 tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
 vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.

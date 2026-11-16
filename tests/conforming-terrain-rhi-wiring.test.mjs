@@ -99,3 +99,35 @@ test('same production capture/covered-fallback owner, prep-relative raster and A
   const expression=source.slice(source.indexOf('{deadlineMs:')+12).split(',onOutput')[0];
   assert.equal(new Function('process','return '+expression)({env:{AIR_CONFORMING_TERRAIN_RHI:'1',AIR_ROCKET_CAMERA_RESIDENCY:'1'}}),480000);
 });
+
+test('depth route requires conforming camera route and keeps all experiment exclusions',()=>{
+  const env={AIR_CONFORMING_TERRAIN_RHI:'1',AIR_ROCKET_CAMERA_RESIDENCY:'1',AIR_CONFORMING_TERRAIN_DEPTH:'1'};
+  assert.equal(admission(env).conformingTerrain,true);
+  assert.throws(()=>admission({AIR_CONFORMING_TERRAIN_DEPTH:'1'}),/requires conforming/);
+  assert.throws(()=>admission({...env,AIR_CONFORMING_TERRAIN_DEPTH:'yes'}),/Strict conforming depth/);
+  assert.throws(()=>admission({...env,AIR_TERRAIN_ADAPTIVE_RHI:'1'}),/Isolated seeded/);
+  assert.match(source,/\.\.\.\(conformingDepth\?\{primaryHitDiagnostics:true\}:\{\}\)/);
+});
+
+test('primary snapshot copies raw streams after request and aborts only settled rejection',async()=>{
+  const start=source.indexOf('        const capturePrimaryDepth=async role=>{'),end=source.indexOf("        if(conformingDepth)await capturePrimaryDepth('canonical');",start);
+  const events=[],saved=[],snapshots=[],error=Error('read failed');let fail=false;
+  const capture={arm:r=>events.push('arm:'+r),abort:e=>{assert.equal(e,error);events.push('abort');},take:r=>{
+    events.push('take');return {width:512,height:320,hit0BytesPerRow:8192,hit2BytesPerRow:4096,hit0:Buffer.alloc(1),hit1:Buffer.alloc(1),hit2:Buffer.alloc(1)};}};
+  const fn=new AsyncFunction('primaryDepthCapture','rhi','save','depthSnapshots',source.slice(start,end)+'return capturePrimaryDepth;');
+  const run=await fn(capture,{async getPrimaryHitSnapshot(){events.push('request');if(fail)throw error;events.push('settled');return {serial:1,generation:2};}},async(n,b)=>saved.push([n,b]),snapshots);
+  await run('canonical');assert.deepEqual(events,['arm:canonical','request','settled','take']);assert.equal(saved.length,4);
+  assert.equal(snapshots[0].generation,2);fail=true;await assert.rejects(()=>run('candidate'),e=>e===error);
+  assert.deepEqual(events.slice(-3),['arm:candidate','request','abort']);
+});
+
+test('depth candidate returns before ABBAAB and readback/observer cleanup precedes seed disposal',()=>{
+  const branch=source.slice(source.indexOf('      if(seededPrimary){'),source.indexOf('      const captureAtmosphereFramePair='));
+  assert.ok(branch.indexOf("capturePrimaryDepth('canonical')")<branch.indexOf('seedWords=await rasterFrame'));
+  const depth=branch.slice(branch.indexOf('        if(conformingDepth){\n          seedEnabled=true;'),branch.indexOf('        const sequence='));
+  assert.equal((depth.match(/await draw\(true\)/g)||[]).length,1);
+  assert.ok(depth.indexOf("capturePrimaryDepth('candidate')")<depth.indexOf('seedTextureCapture.capture()'));
+  assert.match(depth,/coverageAccepted:false,qualityAccepted:false/);assert.match(depth,/return;/);
+  assert.ok(source.indexOf('()=>primaryDepthCapture?.close()')<source.indexOf('cleanup.push(()=>seedOwner?.dispose()'));
+  assert.ok(source.indexOf('()=>seedTextureCapture?.close()')<source.indexOf('cleanup.push(()=>seedOwner?.dispose()'));
+});

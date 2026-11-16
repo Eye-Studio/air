@@ -116,3 +116,12 @@ If the GPU snapshot request rejects before the analyzer is called, await its
 settlement, abort the observer and then close it. Abort disarms the request and
 permanently refuses further captures; cleanup restores the original analyzer
 without replacing the original GPU error with an armed-observer error.
+
+Depth-only wiring now exists under `AIR_CONFORMING_TERRAIN_DEPTH=1`, requiring
+the conforming/camera-residency flags. It returns before the performance cohort
+loop. The seed observer adds COPY_SRC only to the three exact seed texture
+labels after checking format, extent and original usage; unrelated descriptors
+pass through. Its five tests cover owned byte copies, strict descriptors,
+all-settled mapping failures and cleanup without destroying borrowed textures.
+Together with five primary observer and nine wiring tests,19 checks passed.
+Actual diagnostic execution and offline interpretation remain separate gates.
