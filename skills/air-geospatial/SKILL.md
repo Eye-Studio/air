@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Whole-triangle reference prerequisite: ../../docs/triangle-reference-enclosure-2026-11-16.md;
+engine/world/triangle-reference-coordinate-envelope.mjs. Outward real-reference
+AABB coordinate/altitude enclosure, not Math.atan2/WGSL/interpolation agreement.
+Supplied frame must still be authenticated as actor before composed-field use.
+Six tests pass; retained16triangles yield14unknown single-cell/2bounded without
+field queries. AABB unknown is not proof of actual cell crossing. No runtime/FPS.
+
 Tile9 diagnostic (2026-11-16): ../../docs/partitioned-terrain-demand-2026-11-16.md;
 one attempt/same15625calls, no added field queries,16partial-round4 records.
 Observed vertices inside point/fine supports; last64 actorWeight1/mask0.

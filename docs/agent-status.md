@@ -7,10 +7,18 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Whole-triangle real-reference enclosure added, no application import:
+  docs/triangle-reference-enclosure-2026-11-16.md.6focused tests; saved16triangles
+  yield14unknown single-cell/2bounded,0fieldqueries. Not actual-crossing proof or
+  interpolation/Math.atan2/WGSL/root/FPS admission. Need full residual bound next.
 - Tile9 demand diagnostic completed ONCE: docs/partitioned-terrain-demand-2026-11-16.md.
   Same15625cap/rounds,16partial-round4 records,last64 actorWeight1/mask0, inside
   supports. No support-edge discontinuity/convergence proof.11focused tests pass.
   Next inspect source-cell-aligned geometry/error bounds, not budget/seed sweeps.
+- Source-cell audit: existing reference coordinate helpers bound one affine ray,
+  not whole triangles. |D|/4 alone excludes nonlinear projection/altitude error.
+  Need whole-triangle real-reference enclosure first; Math.atan2/WGSL agreement,
+  interpolation remainder and runtime admission remain separate.
 - CPU shadow exact-input reuse isolated; ordinary integration REJECTED.
   Synthetic 30000tris static .7482->.1209ms, moving model .7572->1.0175ms (+34%).
   Character owner restored to original refit; 18 focused tests pass.
@@ -67,8 +75,8 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed tile9 diagnostic; assigned
-read-only source-cell alignment/error-bound design, no edits or probe runs.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed triangle-reference helper;
+no active worker/GPU probe. Reuse worker for next independent bounded task.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

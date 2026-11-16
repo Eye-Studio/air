@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Whole-triangle reference enclosure: `engine/world/triangle-reference-coordinate-envelope.mjs`,
+matching tests, `docs/triangle-reference-enclosure-2026-11-16.md`. Owned supplied
+frame/vertices, outward AABB exact-real coordinate/altitude bounds.6tests;
+retained16tile9 diagnostics:14unknown single-cell/2bounded,0fieldqueries.
+No actual crossing/interpolation/Math.atan2/WGSL/root/runtime/FPS certificate.
+
 Tile9 preparation demand: `tools/partitioned-terrain-demand.mjs`, matching tests,
 `docs/partitioned-terrain-demand-2026-11-16.md` and retained JSON. One unchanged-cap
 diagnostic,16partial-round4 records/last64 inside actor support,weight1/mask0.
