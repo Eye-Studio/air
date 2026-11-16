@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actualdepthpair completed: ../../docs/conforming-terrain-depth-2026-11-16.md.
+132003/163840seedcovered; uncovered237hits identical,1809nearerobjects correct.
+104canonicalnegative->hit,maxalongraydelta54.8677m; no physicalmiss/roottruth.
+7analyzer tests+actualCPUreplay. No unchangeddepth/perf rerun. Next bounded
+source-residual/root diagnosis, not tolerance waiver or fullmesh census.
+
 Depthdiagnostic preparation: tools/helpers/conforming-primary-depth-capture.mjs
 is QA-only synchronous mapped-byte clone;5CPUtests, not GPU qualification.
 After rejected readbacksettles, abort thenclose restoresoriginalanalyzer;

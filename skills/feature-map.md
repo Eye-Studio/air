@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Depth pair analysis: `tools/analyze-conforming-terrain-depth.mjs`,7synthetic
+tests plus actualGPUrawCPUreplay; `docs/conforming-terrain-depth-2026-11-16.md`.
+80.57%seedcoverage, fallback exact on237hits; coveredroot differences OPEN.
+
 Primary diagnostic raw capture: `tools/helpers/conforming-primary-depth-capture.mjs`,
 5CPU lifecycle/copy/realm tests. Depth-only QA wiring and strict3seedtexture
 readback now19focusedtests; active diagnostic result not yet qualified.
