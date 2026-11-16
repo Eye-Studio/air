@@ -1,4 +1,11 @@
 ---
+
+Tile9 diagnostic (2026-11-16): docs/partitioned-terrain-demand-2026-11-16.md;
+one attempt/same15625calls, no added field queries,16partial-round4 records.
+Observed vertices inside point/fine supports; last64 actorWeight1/mask0.
+Do not assert discontinuity or convergence failure from repeated residuals.
+No tile/coverage/root/GPU/FPS admission. Next inspect source-cell error bounds;
+no unchanged retry, cap raise or seed sweep. Tests do not repeat the real run.
 name: air-geospatial
 description: "Implement Air world-layer geography, GPS/latitude/longitude, planetary terrain and imagery streaming, permanent geographic assets and celestial reference frames. Use for Earth/Sun/Moon domain data, not generic shading."
 ---

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Tile9 preparation demand: `tools/partitioned-terrain-demand.mjs`, matching tests,
+`docs/partitioned-terrain-demand-2026-11-16.md` and retained JSON. One unchanged-cap
+diagnostic,16partial-round4 records/last64 inside actor support,weight1/mask0.
+No extra field queries; source-edge failure not established. No coverage/root/
+GPU/physics/FPS admission. Next source-cell/error-bound audit, not cap/seed sweep.
+
 Exact CPU shadow refit cache COST REJECTION:
 `engine/character/exact-shadow-refit-cache.mjs` (isolated, no application import),
 `tools/exact-shadow-refit-cache-probe.mjs`, `tests/exact-shadow-refit-cache.test.mjs`;

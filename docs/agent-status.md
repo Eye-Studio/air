@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Tile9 demand diagnostic completed ONCE: docs/partitioned-terrain-demand-2026-11-16.md.
+  Same15625cap/rounds,16partial-round4 records,last64 actorWeight1/mask0, inside
+  supports. No support-edge discontinuity/convergence proof.11focused tests pass.
+  Next inspect source-cell-aligned geometry/error bounds, not budget/seed sweeps.
 - CPU shadow exact-input reuse isolated; ordinary integration REJECTED.
   Synthetic 30000tris static .7482->.1209ms, moving model .7572->1.0175ms (+34%).
   Character owner restored to original refit; 18 focused tests pass.
@@ -63,9 +67,8 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 assigned tile9-only bounded CPU
-diagnostic (submission01a1e4f6-f608-79a3-a026-e5abad5489ab), same budgets/policy,
-diagnosticLimit16/last64 existing samples, no GPU or added samples/cap raises.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed tile9 diagnostic; assigned
+read-only source-cell alignment/error-bound design, no edits or probe runs.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.
