@@ -9,15 +9,16 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
-Phasefusion pointcost REJECTED:
-docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md. Actual ready v3
-11.83MB/fullDirect/640 warm+steady F16 exact/errors0; child17904 exit0/119.595s.
-Hard0 median+5.96%, inclusiveP95+7.42%; .5 warmmax+5.19%. Other6 modes pass,
-NOT activation. New query API wait12.279s. Raw CAS archive11.99MB independently
-replays timestamps/images/modules. No live GPU job or unchanged rerun.
-Next DIFFERENT hypothesis hardmodeZ1 vs Z5 guard-only lanes, not measured cause.
-No actor/native/Rocketv4/gameFPS; legacy lane baseline remains unqualified
-against ordinary rendering. Summary alone is not raw evidence acceptance.
+Hard-depth phasefusion narrow gate PASS:
+docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md. Child9624exit0/113.558s,
+640F16 exact/errors0/readyv3. All8 fixed5%gates pass; hardmedian19.792->18.481ms
+vs legacy lanes ONLY. 20480actualdispatches replayed; hardZ1/othersZ5, F32mode.
+No shader changes. 290KBdelta archive retains all1346files via priorCAS base.
+Next ordinary Direct/RHI comparison, actor/Rocketv4/motion/platform coverage;
+NOT repeated frozen cohort or activation. Higher-mode gains not depth attribution.
+Prior fixed-depth cost rejection remains intact:
+docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md (hard0/.5FAIL).
+No live GPUjob or worker. No gameFPS/startup/native/actor acceptance.
 
 Earlier synthetic E1/E9 gate passed:
 docs/direct-shadow-phase-fusion-2026-11-16.md.42 fullscratch/validRGB exact,

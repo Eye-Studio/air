@@ -7,7 +7,7 @@ import {createPointProfileFetch} from '../tools/helpers/point-profile-fetch.mjs'
 // Never import GPU CLI entrypoints: these checks do not create a device or fetch.
 const source=await readFile(new URL('../tools/direct-shadow-frame-gpu.mjs',import.meta.url),'utf8');
 const wrapper=await readFile(new URL('../tools/direct-shadow-phase-fusion-cost-gpu.mjs',import.meta.url),'utf8');
-const start=source.indexOf("  const fusionPolicy=variant==='phase-fusion-cost';");
+const start=source.indexOf("  const fusionDepthPolicy=variant==='phase-fusion-hard-depth-cost';");
 const end=source.indexOf('  const skyResetPolicy=',start);
 assert.ok(start>=0&&end>start);
 const policy=source.slice(start,end)+'\nresult={fusionPolicy,emitterBatchPolicy,candidateOnly,legacyBatchReference,emitterPairs};';
@@ -19,6 +19,7 @@ function evaluate(variant,env={},pointOrigin='https://localhost:4196'){
 test('fusion forces isolated two-role lane comparison and rejects conflicting flags',()=>{
   const expected={fusionPolicy:true,emitterBatchPolicy:true,candidateOnly:false,legacyBatchReference:true,emitterPairs:false};
   assert.deepEqual(evaluate('phase-fusion-cost'),expected);
+  assert.deepEqual(evaluate('phase-fusion-hard-depth-cost'),expected);
   assert.deepEqual(evaluate('phase-fusion-cost',{AIR_EMITTER_BATCH_REFERENCE:'legacy-query'}),expected);
   for(const env of [{AIR_EMITTER_BATCH_CANDIDATE_ONLY:'1'},{AIR_EMITTER_BATCH_PAIRS:'1'},
     {AIR_EMITTER_BATCH_REFERENCE:'canonical'}])assert.throws(()=>evaluate('phase-fusion-cost',env));
@@ -60,9 +61,19 @@ test('full owner comparison retains exact outputs, all modes and all warm timing
 });
 
 test('bounded wrapper forwards the origin and preserves one owned 300 second process',()=>{
-  assert.ok(wrapper.includes("'phase-fusion-cost',origin]"));
+  assert.ok(wrapper.includes('variant,origin]'));
+  assert.ok(wrapper.includes("variant='phase-fusion-cost'"));
+  assert.ok(wrapper.includes("['phase-fusion-cost','phase-fusion-hard-depth-cost'].includes(variant)"));
   assert.ok(wrapper.includes('deadlineMs:300000'));
   assert.ok(wrapper.includes('createPointProfileFetch(origin)'));
   assert.ok(wrapper.includes("join(out,'owner.json')"));
   assert.ok(wrapper.includes('if(!owner.passed)process.exitCode=1'));
+});
+
+test('hard depth admission is once per candidate bank and records actual dispatches only on new route',()=>{
+  assert.ok(source.includes("fusionDepthPolicy&&name==='candidate'?{resolveDispatchDepths:createDirectShadowPhaseFusionDepthResolver(laneGraph,graph,h.window.EngineWgslModuleSelector)}"));
+  assert.ok(source.includes("if(depthPolicy||fusionDepthPolicy&&name==='candidate')timedEncoder.beginComputePass"));
+  assert.ok(source.includes('actualDispatches.push(a);pass.dispatchWorkgroups(...a)'));
+  assert.ok(source.includes("...(depthPolicy||fusionDepthPolicy&&name==='candidate'?{dispatches:actualDispatches}:{})"));
+  assert.ok(source.includes('assert.equal(records.length,640'));
 });

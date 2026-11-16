@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Hard-depth phasefusion OFF: `shaders/webgpu/direct-shadow-phase-fusion-depth.mjs`,
+source-bound rules/F32mode; corresponding tests and
+`docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md`.640F16exact/all8
+costgatesPASS vslegacy,20480launches replayed. OrdinaryRHI/actor/v4/FPS OPEN.
+
 Rejected phasefusion realpoint cost: `tools/direct-shadow-phase-fusion-cost-gpu.mjs`,
 `tools/helpers/direct-shadow-phase-fusion-cost-summary.mjs`, independent evidence
 test; `docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md`.640F16exact,

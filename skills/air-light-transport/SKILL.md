@@ -5,6 +5,13 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Hard-depth changedpolicy narrow PASS:
+../../docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md. Source-bound
+rules useF32mode<.5 queryZ1 elseZ5; nonfinitefullfallback. SameWGSL/240B.
+Actualv3/640F16exact/20480launches replayed/all8costgatesPASS vslegacy ONLY.
+Hardmedian-6.62%; no causalclaim for othermodes wherepolicyinactive. Prior
+fixeddepthrejection retained. Next ordinaryRHI+actor/v4, no unchanged rerun.
+
 Phasefusion pointcost REJECTED: ../../docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md.
 Actualv3/fullDirect640F16exact/errors0 but hard0median+5.96%/.5warmmax+5.19%.
 NewqueryAPIwait12.279s. Noactivation/unchangedrerun; sixpassingmodes notclosure.

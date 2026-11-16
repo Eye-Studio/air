@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Hard-depth phasefusion: ../../docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md.
+640F16exact, rawtimestamps and20480dispatches independently replayed, samefixed
+gates all8PASS vslegacy. Noordinary/native/actor/v4/gameFPS acceptance. Delta
+CAS requires authenticated priorfailedarchive; preserve rejection, do not repin.
+Higher-mode improvements are not caused by hard-only depth change. No repeat.
+
 Pointphasefusioncost: ../../docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md.
 640raw warm/steady F16images exact + timestamps independently replayed. Fixed
 5%median/P95 inclusive+steady/warmmax rejects0/.5. Quantization65.536us and

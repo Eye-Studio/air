@@ -24,17 +24,19 @@ import {hoistDirectWindowSeparation} from './helpers/relief-window-separation-gr
 import {splitPrimarySkyViewWGSL} from '../shaders/webgpu/primary-sky-view-split.mjs';
 import {createPrimarySkyViewOwner} from '../rhi/primary-sky-view-owner.mjs';
 import {fuseDirectShadowQueryPhases} from '../shaders/webgpu/direct-shadow-phase-fusion.mjs';
+import {createDirectShadowPhaseFusionDepthResolver} from '../shaders/webgpu/direct-shadow-phase-fusion-depth.mjs';
 import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical', pointOrigin]) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['phase-fusion-cost','sky-view-owner-cost','window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  assert.ok(['phase-fusion-hard-depth-cost','phase-fusion-cost','sky-view-owner-cost','window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
   const skyViewPolicy=variant==='sky-view-owner-cost';
   const skyRich=skyViewPolicy&&process.env.AIR_SKY_VIEW_OWNER_SKY_RICH==='1';
   const windowSeparationPolicy=variant==='window-separation-cost';
-  const fusionPolicy=variant==='phase-fusion-cost';
+  const fusionDepthPolicy=variant==='phase-fusion-hard-depth-cost';
+  const fusionPolicy=fusionDepthPolicy||variant==='phase-fusion-cost';
   if(fusionPolicy){
     assert.ok([undefined,'','0'].includes(process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY),'Fusion requires both roles');
     assert.ok([undefined,'','legacy-query'].includes(process.env.AIR_EMITTER_BATCH_REFERENCE),'Fusion requires legacy-query reference');
@@ -139,6 +141,8 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
   await save('direct-params.json',params);
   if(fusionPolicy)await save('source-shaders__webgpu__direct-shadow-phase-fusion.mjs',
     await readFile(new URL('../shaders/webgpu/direct-shadow-phase-fusion.mjs',import.meta.url)));
+  if(fusionDepthPolicy)await save('source-shaders__webgpu__direct-shadow-phase-fusion-depth.mjs',
+    await readFile(new URL('../shaders/webgpu/direct-shadow-phase-fusion-depth.mjs',import.meta.url)));
   if(skyResetPolicy)for(const path of ['shaders/webgpu/direct-sky-query-initialization.mjs','tools/helpers/direct-sky-reset-fixture.mjs'])
     await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   await save('fixture.json',metadata); await save('geometry.json',scene.geometry);
@@ -276,6 +280,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
         const dispatchRules=depthPolicy?h.window.EngineDirectQueryComposer.getQueryDispatchRules(graph.manifest):null;
         const demandRules=demandPolicy?h.window.EngineDirectQueryComposer.getQueryDemandRules(graph.manifest):null;
         const owner=h.window.EngineWebGPUGlassTransport.createWebGPUTransport({device:diagnosticDevice,layouts,
+          ...(fusionDepthPolicy&&name==='candidate'?{resolveDispatchDepths:createDirectShadowPhaseFusionDepthResolver(laneGraph,graph,h.window.EngineWgslModuleSelector)}:{}),
           ...(depthPolicy&&(name==='candidate'||demandPolicy)?{resolveDispatchDepths:mode=>h.window.EngineDirectQueryComposer.resolveQueryDispatchDepths(dispatchRules,mode)}:{}),
           ...(demandPolicy&&name==='candidate'?{optionalStageIds:demandRules.optionalStageIds,
             resolveDispatchMask:demand=>h.window.EngineDirectQueryComposer.resolveQueryDispatchMask(demandRules,demand)}:{}),
@@ -318,7 +323,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
             return{setPipeline(p){pass.setPipeline(p);if(p===b.pipelines.directPrepare)pass.setBindGroup(3,skyGroup);},
               setBindGroup:(...args)=>pass.setBindGroup(...args),dispatchWorkgroups:(...args)=>pass.dispatchWorkgroups(...args),end:()=>pass.end()};
           };
-          if(depthPolicy)timedEncoder.beginComputePass=descriptor=>{
+          if(depthPolicy||fusionDepthPolicy&&name==='candidate')timedEncoder.beginComputePass=descriptor=>{
             passes++;const pass=encoder.beginComputePass({...descriptor,timestampWrites:{querySet:queries,beginningOfPassWriteIndex:0,endOfPassWriteIndex:1}});
             return {setPipeline:p=>pass.setPipeline(p),setBindGroup:(...a)=>pass.setBindGroup(...a),end:()=>pass.end(),
               dispatchWorkgroups:(...a)=>{actualDispatches.push(a);pass.dispatchWorkgroups(...a);}};
@@ -379,7 +384,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
           }
           if(sample>=0||fusionPolicy){await save(`mode-${mode}-${name}-${sample}.bin`,bytes);
             await save(`mode-${mode}-${name}-${sample}-timestamps.bin`,timestamps);
-            records.push({mode,name,sample,gpuMs,encodeMs,submitMs,positive,exact:true,...(depthPolicy?{dispatches:actualDispatches}:{})});
+            records.push({mode,name,sample,gpuMs,encodeMs,submitMs,positive,exact:true,...(depthPolicy||fusionDepthPolicy&&name==='candidate'?{dispatches:actualDispatches}:{})});
             await writeFile(join(output,'records.json'),JSON.stringify(records,null,2));}
         }
         modeOutputs.set(mode,expected);
@@ -636,7 +641,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
   await save('report.json',{scope:'Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS',
     variant,skyRich,candidateOnly,legacyBatchReference,emitterPairs,canonicalParityVerified:!candidateOnly&&!legacyBatchReference,
     ...(fusionPolicy?{fusionPolicy,baseline:'legacy-query-lanes',warmupSamplesPerRoleMode:12,measuredSamplesPerRoleMode:28,
-      fixtureRealdata:metadata.realdata,globalRelief:params.globalRelief}:{}),width,height,passed:true,errors,compiles,records,stageProfiles,pins,
+      fixtureRealdata:metadata.realdata,globalRelief:params.globalRelief}:{}),...(fusionDepthPolicy?{fusionDepthPolicy}:{}),width,height,passed:true,errors,compiles,records,stageProfiles,pins,
     diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback outside owner timing. Stage profiles split passes and are diagnostic only.'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(process.argv.slice(2));
