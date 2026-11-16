@@ -34,3 +34,20 @@ publication, preparation and cancellation. The previous absence full-RHI
 qualification still failed its warm-max cost gate and took about95s to first
 submit; see `local-emitter-rhi-result-2026-11-12.md`. This is an integration
 lead, not permission for default activation or an unchanged GPU rerun.
+
+## Combined publication audit
+
+Independent source review found that removing the compatibility guard alone
+would fail: progressive construction has only trace/preview/output, whereas
+the eager emitter initialization near factory line1204 calls beginFrame with
+an empty required Direct-pass set, rejected by the existing variant owner.
+
+The integration must defer emitter initialization until core leaves are
+prepared, bypass emitter resolution for preview, and publish complete core
+and bank-matched emitter handles together at a real-frame boundary. Compiler
+completion is not publication. Pending ON variants require complete OFF
+handles plus effective OFF uniforms; generated/stereo views must reuse the
+same snapshot. Late optional leaves, bank switches and abort/drain ownership
+must remain guarded. Existing progressive-core and emitter-owner suites test
+these independently; combined transition coverage is missing. This is the
+next implementation boundary, not another isolated shader primitive.
