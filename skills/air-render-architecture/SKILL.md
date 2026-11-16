@@ -38,8 +38,8 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 - Combined browser admission/boot dependency cycle:
   `../../docs/progressive-emitter-browser-2026-11-16.md`. Explicit loopback
   precision flags only. Never await core-dependent reflection warmup before
-  first preview submission. Actual Chrome preview reached; canonical transition
-  and timing acceptance remain separate, cache-warm waits are not cold results.
+  first preview submission. Actual Chrome left preview, Direct/atmosphere execute;
+  ON/images/reflection/cost remain open. Cache-warm waits are not cold results.
 
 - Opt-in progressive/emitter integration:
   `../../docs/progressive-emitter-publication-2026-11-16.md`. Preview immutable

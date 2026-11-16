@@ -13,9 +13,13 @@ Actual combinedChrome QA: docs/progressive-emitter-browser-2026-11-16.md.
 Hostforcedfalse removed onlyexplicitloopback precisionflagcombination. Browser
 caught79%bootcycle: reflectionwarmup awaitedcore beforefirstpreview. Skip eager
 warmup onlycorestatepreview; boot test added. Reloadnow68previewframes/errors0;
-fullsource directPrepare completed66.815s thenatmosphere pending. Notcomparable
-toearlierRocketv3leaf. Canonicaltransition/timing stillpending; don'trestart.
-QA4196 nowplanet-shadows combinedroute, notRocket. No liveworker/GPUchild.
+fullsource directPrepare66.815s/atmosphere24.115s/directLighting64ms. Later same
+run LEFTPREVIEW;27Direct+atmosphere samples/errors0, glassPrepare stillpending.
+Notcomparable toearlierRocketv3leaf. ON/images/reflections/cost remainopen.
+QA4196 nowplanet-shadows combinedroute, notRocket. Herschel auditCOMPLETE:
+remainingprepare sameview Sunvisibility/transmission+perrayscattering. Existing
+16BprimarySkyViewState compatible; next combinedproducerreadiness/lifecycle,
+notnewsplit. Older surface/night costs retained; no automaticpromotion. Nojobs.
 
 Opt-in progressive/emitter implementation:
 docs/progressive-emitter-publication-2026-11-16.md.44testsPASS actualfactory+

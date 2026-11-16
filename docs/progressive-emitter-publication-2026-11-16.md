@@ -33,8 +33,11 @@ changes, disposal before/during core and ON preparation, effective uniform/lens
 masking and exposure/history reset. Existing ordinary emitter and progressive
 tests remain passing; other incompatible modes remain rejected.
 
-No actual GPU compilation, image comparison, browser startup timing, ordinary
-FPS, native parity or deployment acceptance was performed for this combination.
+At this source-test milestone no actual GPU compilation, image comparison,
+browser startup timing, ordinary FPS, native parity or deployment acceptance
+was performed. The later real Chrome preparation/publication observation is
+recorded separately in `progressive-emitter-browser-2026-11-16.md`; it does not
+add image, cost, native or deployment acceptance.
 The previous emitter full-RHI cost rejection and roughly95s first-submit result
 remain valid (`local-emitter-rhi-result-2026-11-12.md`). Do not reinterpret these
 lifecycle tests as overturning that rejection. Next qualification must exercise

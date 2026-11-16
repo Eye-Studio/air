@@ -36,5 +36,33 @@ DirectPrepare completed in66,815ms, resolve18ms, then atmosphere preparation
 started. This run uses full-source precision relief, unlike the earlier
 single-point Rocket observation: do not compare these different leaves/scenes
 as a startup speedup. The long preparation is still unresolved. The live QA
-tab remains on this exact combined Earth route for the next readiness check;
-do not restart its pending compilation solely because observation ended.
+tab remains on this exact combined Earth route; do not restart pending
+compilation solely because observation ended.
+
+## Canonical publication observed
+
+The same unchanged live run subsequently left PREVIEW: the marker disappeared,
+atmosphere became ready, and actual direct-tiled-light-transport plus atmosphere
+GPU pass samples appeared (27 observed samples at that point). Console errors
+remained empty. Optional glassPrepare was still compiling, so this does not
+qualify reflection completion or final image equivalence.
+
+The absence-policy directLighting pipeline API wait was64ms; atmosphere24,115ms.
+This proves preparation/publication progress for this route, not an isolated
+compiler causal experiment or a cold-start ratio against the different Rocket
+source. Shader preparation as a whole is still slow. Pending ON transitions,
+lights-on image controls, completed reflections and ordinary CPU/GPU cost
+acceptance remain open. RAF still roughly1s excludes an ordinaryFPS claim.
+
+## Next distinct integration boundary
+
+Independent review traced remaining DirectPrepare work through
+getPrimarySkyColorFromProMiss into same-view Sun visibility/transmission and
+per-ray atmospheric scattering. Existing primarySkyViewState already factors
+the common view values into a16B producer and is not excluded by progressive
+or emitter guards. Do not implement another split. Combined lifecycle coverage
+must prove producer readiness before Direct publication. Frozen v3/v4 matched
+RHI results are in `primary-sky-view-matched-rhi-2026-11-16.md`; older
+surface/night cost regressions and missing moving/stereo/browser acceptance
+remain relevant. The larger primarySkyQueries route is incompatible with
+emitter demand and is not a substitute for this producer.
