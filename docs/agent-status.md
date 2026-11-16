@@ -4,9 +4,14 @@
 Goal ACTIVE/incomplete; preserve ALL gates in docs/platform-parity-goal.md.
 Priority ordinary Earth/Rocket FPS, multi-minute NVIDIA startup and shared
 browser/native source. No end-to-end fix claimed. Older detailed handoff is
-retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
+retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a gap.
 
 ## Latest Evidence
+- Changedmesh census: docs/conforming-terrain-field-validation-2026-11-16.md.
+  ONErun74624newqueries/138941generationtotal.1trainingfail(face1492,tile7/tri137,
+  sample5,.945250289m>.8threshold/final1m),0holdoutfails. No waivedmargin.
+  Next bounded interior centroid sourceprojection preservesboundaryedges;
+  debit failedcensus before further validation. No unchangedcensus retry.
 - Capture-only conformity completed: docs/conforming-terrain-boundary-2026-11-16.md.
   Actual4664tris/2397verts,286cross-tile pairededges,0newsourcequeries/preparation.
   ALLoldsourcevalidations invalidated. No GPU/root/physics/FPS/runtime admission.
@@ -18,56 +23,14 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
   Next conforming boundary refinement with affected error receipts invalidated.
 - Pooled preparation ONErunSUCCESS16/16: docs/pooled-terrain-preparation-2026-11-16.md.
   64317calls/4546tris/13638holdouts/50rounds, same250000calls/32768reservations.
-  Tile9=27499calls/1861tris/7rounds. No persisted meshes (metadataonly), no seam/
-  continuous/root/GPU/FPS admission. Next changed seam+mesh persistence harness.
-- Same-plane subdomains: docs/actor-subdomain-certificate-2026-11-16.md.
-  Saved16:1unknown/15bounded/60childassessments/0final ortrainingpasses.6newtests.
-  STOP depth/certificate retry. Next shared GLOBAL resource scheduling for actual
-  mesh refinement with TOTAL250000calls/32768triangles unchanged, no retry sweep.
-- Piecewise C0: docs/actor-piecewise-gradient-2026-11-16.md. Saved16allbounded,
-  ZERO finalpasses; oldTaylor fullresult SHA preserved through kernel extraction.
-  No scalarqueries/prepare/GPU/runtime/FPS. Next bounded same-plane subdomain
-  certificate must prove exactcoverage, not silently round midpoint vertices.
-- Correlated Taylor: docs/actor-cell-taylor-2026-11-16.md. Saved16 domains:
-  14unknown; index10 +/- .089704m <.099897FINAL but >.8training; index13FAIL.
-  17focused tests incl retained evidence,0new fieldqueries/preparation/GPU.
-  No app import/WGSL/Math/sourcegeneration/root/physics/FPS acceptance.
-- Actor-cell residual component: docs/actor-cell-residual-2026-11-16.md.
-  Owned/schema-validated packet and internal texels,11combined tests. Retained
-  2domains +/-7.2m vs .1m target: no useful admission. Need correlated remainder,
-  not raised limits. No app import/GPU/FPS acceptance; worker completed.
-- Whole-triangle real-reference enclosure added, no application import:
-  docs/triangle-reference-enclosure-2026-11-16.md.6focused tests; saved16triangles
-  yield14unknown single-cell/2bounded,0fieldqueries. Not actual-crossing proof or
-  interpolation/Math.atan2/WGSL/root/FPS admission. Need full residual bound next.
-- Tile9 demand diagnostic completed ONCE: docs/partitioned-terrain-demand-2026-11-16.md.
-  Same15625cap/rounds,16partial-round4 records,last64 actorWeight1/mask0, inside
-  supports. No support-edge discontinuity/convergence proof.11focused tests pass.
-  Next inspect source-cell-aligned geometry/error bounds, not budget/seed sweeps.
-- Source-cell audit: existing reference coordinate helpers bound one affine ray,
-  not whole triangles. |D|/4 alone excludes nonlinear projection/altitude error.
-  Need whole-triangle real-reference enclosure first; Math.atan2/WGSL agreement,
-  interpolation remainder and runtime admission remain separate.
-- CPU shadow exact-input reuse isolated; ordinary integration REJECTED.
-  Synthetic 30000tris static .7482->.1209ms, moving model .7572->1.0175ms (+34%).
-  Character owner restored to original refit; 18 focused tests pass.
-  Source/tests: engine/character/exact-shadow-refit-cache.mjs and
-  tests/exact-shadow-refit-cache.test.mjs. No runtime speedup/overhead acceptance
-  yet; no astronaut/runtime/FPS gain. Do not infer saved 7ms from cache hits.
+  Tile9=27499calls/1861tris/7rounds. Initial metadata-only run is superseded by
+  saved actual meshes above; do not reprepare. No runtime/FPS admission.
 - Actual bounded Chrome burst COMPLETED once: docs/fenced-browser-burst-result-2026-11-16.md.
   240submitted, LAST120aggregate receipt only; fullGPU39.3216ms/P9539.452672.
   Specular16.515ms (>40%), atmosphere8.323, primary6.160, Direct4.194, Glass2.621.
   CPU23.9ms, character9.8/BVH7.05 overlapping subsets. Render788x559/mono/full
   precision Earth, actor and requested reflections ready. Not raw-frame replay,
   paired speedup, clocks, ordinaryFPS or native acceptance. Do not repeat it.
-- Partitioned CPU terrain: docs/partitioned-terrain-preparation-2026-11-16.md.
-  One fixed4x4/same authenticated10km/v4/view-aware policy; 15tiles,52443calls,
-  2685outputtris/8055holdouts. Tile9 hit15625share after4completed rounds/1062tris.
-  All attempts charged against250000calls/32768triangle allowances;8rounds per
-  tile explicitly128total allowance,47actual. No retries or share recycling.
-  Most ready tiles offscreen;57triangles use .05m floor. NOT94%screen coverage.
-  No seams/continuous/root/GPU/physics/FPS admission. Next diagnose missing9,
-  then prove seam/view publication and actual coverage/cost; no cap/seed sweep.
 
 ## Current Implementation
 - Progressive/emitter core publication: docs/progressive-emitter-publication-2026-11-16.md.
@@ -88,6 +51,11 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
   Loaded test page predates readiness guards, but actual run awaited full readiness.
 
 ## Closed Candidates And Known Limits
+- CPU shadow exact-cache moving regression+34%, no app import:
+  docs/exact-shadow-refit-cache-rejection-2026-11-16.md. Do not repeat/promote.
+- Whole-triangle/actor-cell/Taylor/piecewise/subdomain helpers remain isolated.
+  Subdomain saved16 gave0finalpasses; do not retry depth/certificate work.
+  docs/actor-subdomain-certificate-2026-11-16.md; detailed predecessors in feature-map.
 - Normal-prefix GPU consumer COSTFAIL: docs/normal-prefix-consumer-protocol-2026-11-16.md.
   19admitted but both19pending;7passes median+12.5%/P95+12.727%. No repeat/activation.
 - Glass split rejection recovered: docs/glass-solar-scene-validation-2026-10-30.md.
@@ -104,11 +72,10 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 RUNNING NEW tools/conforming-terrain-field-validation.mjs
-and tests: original13training+3holdout per4664faces, recomputedviewlimits;
-74624newqueries +64317prior=138941<=250000. Synthetic only until review;
-NO actualfixture run/GPU/runtime/preparation authorized yet. Sourceerrorsfatal.
-Submission01a1e52e-dd41-7100-9833-2f2fe35a90e0.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed fieldvalidation.
+Assigned READ-ONLY minimal interior-centroid sourceprojection design, no edits/
+runs yet. Expected +2faces=>4666,74656nextcensus +138941prior +<=12solve calls
+fits original250000. No recursive depth/cap retry or threshold changes.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

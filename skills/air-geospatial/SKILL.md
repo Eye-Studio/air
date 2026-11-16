@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Changedmesh finite census: ../../docs/conforming-terrain-field-validation-2026-11-16.md.
+4664faces/13training+3holdout=74624newqueries;generationtotal138941/250000.
+ONEtrainingfail face1492/tile7/tri137/sample5:.945250289m>.8 threshold,final1m;
+0holdoutfails. Do not waive trainingmargin/rerun unchanged. Next bounded interior
+centroid sourceprojection preserving edges; debit failedcensus in later budget.
+No continuous/root/physics/GPU/runtime/FPS admission.7synthetic+1receipt tests.
+
 Capture-only conformity: ../../docs/conforming-terrain-boundary-2026-11-16.md.
 Shared worldframe/geometricIDs, unionknots+centroidfans/no skirts. Actualcapture
 4546->4664tris/2397verts/286cross-tile pairededges,0sourcequeries/preparation.

@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Conforming source census: `tools/conforming-terrain-field-validation.mjs`,
+synthetic+receipt tests; `docs/conforming-terrain-field-validation-2026-11-16.md`.
+4664faces/74624newqueries/138941generationtotal;1trainingfail/0holdoutfail.
+Strict .8training remains; no runtime/FPS. Next bounded interior centroid repair,
+preserving boundaryedges and debiting failedcensus, no unchanged rerun.
+
 Boundary conformity: `engine/world/conforming-terrain-boundary.mjs`, synthetic+
 actualreceipt tests, `tools/conforming-terrain-boundary-probe.mjs`;
 `docs/conforming-terrain-boundary-2026-11-16.md`. Actual4664tris/2397verts,
