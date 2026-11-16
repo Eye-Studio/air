@@ -27,10 +27,52 @@ the Direct closure's texel-copy proxy correspondingly halves2,016->1,008.
 Exact source-boundary guards reject changed policies. No defaults/quality,
 bindings, sample counts, roots or scene configuration change.
 
-Five source/graph/Naga tests pass. Numeric GPU agreement at seams/poles and
-actual v3/v4 fields, full shader compile API comparison and full-frame cost
+Five source/graph/Naga tests pass. The GPU sampler qualification below closes
+only seam/pole sampling; full shader compile comparison and full-frame cost
 remain OPEN. Do not present static copies as driver instruction counts. Do not
 activate or deploy before those gates; this is not another unchanged hoist run.
+
+## Actual Sampler GPU Qualification
+
+`tools/coarse-relief-row-sharing-gpu.mjs` uses the shared owned D3D12 storage
+probe. Child2288 exited0/1.105s/errors0/diagnostics0. Both recorded v3 and v4
+packets passed65,440bit-exact finite results, including a global integer-degree
+grid, precise polar-transition neighbours, both poles, seam neighbours and
+wrapped longitudes. A shifted-longitude control changed64,690samples per packet.
+The two packets share the same2160x1080coarse field: this proves compatibility
+with both packet containers, not independent geographic datasets or point-root
+agreement. No browser or native renderer was changed.
+
+Archive `docs/evidence/coarse-relief-row-sharing-gpu-20261116.zip`, SHA256
+`e1fb6098efbd951c3d51a4df682794b33310bd9f6bd953a6e6a7c3188a7447c7`, retains
+raw input/output/fields/WGSL/source and terminal owner receipt. Replay test
+recomputes equality, finite values, geographic coverage and positive controls.
+The runtime/full-frame gate remains OPEN; the compile candidate was rejected below.
+
+## Compile Candidate Rejected
+
+First owner596 exited1 before GPU: historical harness expected an older source
+hash. The new route pins current Specular source
+`da435d94f653844a1d4443cc305ae01dc26741d65afdd62f2ffe383406a6c9c7` separately;
+old probe pins remain unchanged. Corrected child27248 exited0/240.906s with
+no diagnostics/validation/device errors, one3060Ti/D3D12 device, production
+explicit layouts and standard8storageBuffers/8storageTextures.
+
+| Full Specular local stage | Module + pipeline API ms |
+| --- | ---: |
+| Original82,077bytes | 101,298.8104 |
+| Shared row81,807bytes | 111,434.4375 |
+
+The candidate is about10% slower in this serial observation. Cache/order and
+contention prevent a universal regression claim, but there is NO evidence of
+compile improvement. REJECT for activation; no unchanged retry, no full-RHI
+trial for this candidate and no default/native/production changes. The successful
+sampler agreement is retained, not substituted for the failed purpose.
+
+Compile archive `docs/evidence/coarse-relief-row-sharing-compile-20261116.zip`,
+SHA256 `848fd0aa345e62045da91860895573c5f13719142758431ed76937e3fe45ed35`,
+includes failed setup, current full WGSL, layouts, driver snapshots, diagnostics,
+API intervals and terminal owner. Replay recomputes both totals and rejection.
 
 ## Independent Specular Review
 

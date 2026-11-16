@@ -5,8 +5,9 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 
 Source attribution: ../../docs/lighting-call-pressure-2026-11-16.md. Static
 call pressure is NOT compilerIR/work. OFF coarse first-row sharing8->4sites
-passes source/Naga only; require real seam/pole/v3/v4 GPU equality before compile
-trial. Independent Specular review points to separate visibility arena while
+passes65,440exactGPU samples per v3/v4packet, but compileREJECT101.299soriginal
+vs111.434scandidate. No unchanged retry/fullRHItrial. Independent Specular review
+points to separate visibility arena while
 preserving384B continuations, not rejected448B/576B layouts. No activation.
 
 MatchedactualRHI sky v3: ../../docs/primary-sky-view-matched-rhi-2026-11-16.md.

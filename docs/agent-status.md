@@ -8,12 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-New source attribution/OFF candidate: docs/lighting-call-pressure-2026-11-16.md.
+Source attribution/OFF candidate REJECTED: docs/lighting-call-pressure-2026-11-16.md.
 Canonical Direct133reachablefunctions/87KB but5M staticcall-expansionproxy,
 NOTcompilerIR. Coarse first-row sharing halves8->4texel callsites without
 changing interpolation;5source/Naga testsPASS. NumericGPU/compile/fullframe
-gatesOPEN, unregistered/no default activation. Next actual seam/pole/v3/v4
-agreement before compile trial; no staticcount-to-speed claim. Herschel's
+samplerGPU65,440exact per v3/v4packet/control64,690changed. Compile child27248
+terminal0/240.906s: original101.299s vs candidate111.434s, no errors. Reject
+activation; no unchanged retry/fullRHI trial. Next structural visibility arena,
+NOTmore tiny sampler rewrites; no staticcount-to-speed claim. Herschel's
 read-only Specular review terminal: separatevisibilityarena remains structural
 nextstep, not previously rejected448B/576B continuation layouts.
 

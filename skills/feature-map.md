@@ -3,8 +3,9 @@
 Local-light source attribution: `docs/lighting-call-pressure-2026-11-16.md`.
 `tools/helpers/wgsl-call-pressure.mjs` exact syntactic-call proxy, not compilerIR
 or runtimecost. OFF `shaders/webgpu/coarse-relief-row-sharing.mjs` shares first
-coarseDEMrow across poles/interior,8->4texelsites; numericGPU/compile/costOPEN.
-No default activation; independent Specular visibility-arena boundary recorded.
+coarseDEMrow across poles/interior,8->4texelsites;65,440exactGPU samples per
+v3/v4packet. Compile REJECT:101.299soriginal vs111.434scandidate. No unchanged
+retry/default activation; independent Specular visibility-arena boundary next.
 
 Matched sky RHI: `docs/primary-sky-view-matched-rhi-2026-11-16.md`;
 `tools/helpers/primary-sky-view-rhi-pair.mjs` exact-source same-device swap and

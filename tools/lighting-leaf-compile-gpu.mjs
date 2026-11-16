@@ -23,11 +23,15 @@ async function run(dawn,out,root){
   const headlampLoop=process.env.AIR_HEADLAMP_QUERY_LOOP==='1';
   assert.ok(process.env.AIR_LOCAL_EMITTER_ABSENCE===undefined||['0','1'].includes(process.env.AIR_LOCAL_EMITTER_ABSENCE));
   const absence=process.env.AIR_LOCAL_EMITTER_ABSENCE==='1';
+  assert.ok(process.env.AIR_COARSE_ROW_SHARING===undefined||['0','1'].includes(process.env.AIR_COARSE_ROW_SHARING));
+  const coarseRows=process.env.AIR_COARSE_ROW_SHARING==='1';
+  assert.ok(!coarseRows||!execute&&!wet&&!specialize&&!visibilityLoop&&!headlampLoop&&!absence,
+    'Coarse row sharing requires an isolated dry compile probe');
   assert.ok(!absence||execute&&!specialize&&!visibilityLoop&&!headlampLoop,'Emitter absence requires isolated execution');
   assert.ok(!headlampLoop||execute&&!specialize&&!visibilityLoop,'Headlamp query loop requires isolated execution');
   assert.ok(!visibilityLoop||execute&&!specialize&&!wet,'Visibility loop requires isolated dry execution');
   const kind=process.env.AIR_LOCAL_EMITTER_KIND??'specular';assert.ok(['direct','specular'].includes(kind));
-  assert.ok(kind!=='direct'||!wet&&execute&&(specialize||visibilityLoop||headlampLoop||absence),'Direct probe requires isolated dry execution');
+  assert.ok(kind!=='direct'||coarseRows||!wet&&execute&&(specialize||visibilityLoop||headlampLoop||absence),'Direct probe requires isolated dry execution');
   assert.ok(!specialize||execute,'Method probe requires execution');
   await mkdir(out);
   const save=(name,value)=>writeFile(join(out,name),typeof value==='string'||ArrayBuffer.isView(value)?value:JSON.stringify(value,null,2),{flag:'wx'});
@@ -41,19 +45,25 @@ async function run(dawn,out,root){
   const ray=h.manifest.createRuntimeRaySourceProvider(h.ray);
   const canonical=h.manifest[kind==='direct'?'buildDirectTransportWGSL':'buildSpecularTransportWGSL'](ray,params);
   const localFile=kind+'-lighting.wgsl',entryPoint=kind+'Main',code=canonical.files[localFile];
-  assert.equal(sha(code),kind==='direct'?'2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd'
+  assert.equal(sha(code),coarseRows&&kind==='specular'?'da435d94f653844a1d4443cc305ae01dc26741d65afdd62f2ffe383406a6c9c7':kind==='direct'?'2ed0bde53b501c175a9e6f910bdec049e9ecb779b4aedae3e178a71b2a969cbd'
     :wet?'93ef9d0c164349aeb540c1469d7d24631c0b4853701e8ab94b4b8db2c79844b1'
     :'8a37de050cf6020e23576727a20b0e0c30048214c5b3939da9de0ec2cadaca42','Must reproduce canonical source');
   if(wet)for(const[name,value]of [['INACTIVE',0],['OPAQUE',1],['SKY',2],['EXHAUSTED',3],['UNSUPPORTED',4]])
     assert.ok(code.includes(`const WATER_SEC_${name}: u32 = ${value}u;`),'Water status contract');
-  const candidate=specialize||visibilityLoop||headlampLoop||absence?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
+  const candidate=specialize||visibilityLoop||headlampLoop||absence||coarseRows?canonical:h.window.EngineLightingStageBuilder.splitLocalEmitterStages(canonical,kind);
   assert.equal(candidate.manifest.bytesPerPixel,canonical.manifest.bytesPerPixel);
   assert.deepEqual(candidate.manifest.layouts,canonical.manifest.layouts);
   for(const [name,source]of Object.entries(canonical.files))if(name!==localFile)
     assert.equal(candidate.files[name],source,'Unrelated transport source must remain unchanged: '+name);
   const files=Object.entries(candidate.files).filter(([name])=>name===localFile||!(name in canonical.files));
-  assert.equal(files.length,specialize||visibilityLoop||headlampLoop||absence?1:3,'Expected local stages');
+  assert.equal(files.length,specialize||visibilityLoop||headlampLoop||absence||coarseRows?1:3,'Expected local stages');
   let programs=[['canonical',code],...files],reference=null;
+  if(coarseRows){
+    const {shareCoarseReliefRows}=await import('../shaders/webgpu/coarse-relief-row-sharing.mjs');
+    programs=[['canonical',code],['coarse-row-sharing',shareCoarseReliefRows(code,h.window.EngineWgslModuleSelector)]];
+    await save('coarse-relief-row-sharing.mjs',await readFile(new URL('../shaders/webgpu/coarse-relief-row-sharing.mjs',import.meta.url)));
+    await save('driver.mjs',await readFile(fileURLToPath(import.meta.url)));
+  }
   if(absence){
     const {buildLocalEmitterAbsenceSource,validateLocalEmitterAbsenceUniforms}=await import('../shaders/webgpu/local-emitter-absence-source.mjs');
     const policy={headlamp:false,lineLights:false};
