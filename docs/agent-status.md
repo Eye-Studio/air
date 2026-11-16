@@ -9,6 +9,14 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Actual combinedChrome QA: docs/progressive-emitter-browser-2026-11-16.md.
+Hostforcedfalse removed onlyexplicitloopback precisionflagcombination. Browser
+caught79%bootcycle: reflectionwarmup awaitedcore beforefirstpreview. Skip eager
+warmup onlycorestatepreview; boot test added. Reloadnow68previewframes/errors0;
+fullsource directPrepare completed66.815s thenatmosphere pending. Notcomparable
+toearlierRocketv3leaf. Canonicaltransition/timing stillpending; don'trestart.
+QA4196 nowplanet-shadows combinedroute, notRocket. No liveworker/GPUchild.
+
 Opt-in progressive/emitter implementation:
 docs/progressive-emitter-publication-2026-11-16.md.44testsPASS actualfactory+
 hostblocks/mockedGPU. Previewimmutable3passes; atomicrealframe core+OFFfallback,

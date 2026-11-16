@@ -17,7 +17,9 @@ function shouldOmitLineLightGeometry({hostname,search,rocketMission}) {
 }
 function shouldUseProgressiveCore({ scene, rocketMission, precisionQA, hostname, search }) {
   const params = new URLSearchParams(search);
-  if (precisionQA || params.get('progressiveCore') === '0') return false;
+  if (precisionQA) return shouldUseLocalEmitterDemand({precisionQA,hostname,search})
+    && params.getAll('progressiveCore').length === 1 && params.get('progressiveCore') === '1';
+  if (params.get('progressiveCore') === '0') return false;
   if (scene === 'earth') return true;
   return params.get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
@@ -1823,7 +1825,7 @@ async function initRHI() {
   });
   updateRHIStatus('starting...');
   rhiCreationPromise = window.createRHI(canvas, {
-    progressiveCore:localEmitterDemand?false:progressiveCore,
+    progressiveCore,
     localEmitterDemand,
     primarySkyViewState:window.EnginePrimarySkyViewPolicy.requested({hostname:location.hostname,search:location.search,
       world:sceneMode!=='lab-room'||forceWorldGeometry,water:waterBodies.length>0||forcePrimaryTransmission,
@@ -4142,7 +4144,9 @@ async function boot() {
       }
     }
     if (precisionQA) {
-      await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
+      // Progressive compilation starts only after the first submitted preview.
+      if (rhi.getCoreCompilationStatus?.()?.state !== 'preview')
+        await bootRunStep('Boot · reflection pipeline warmup', () => rhi.ensureReflectionPasses?.());
       setupPrecisionQA();
       if (gpuBurstQA) {
         if (typeof rhi.waitForGpu !== 'function') throw Error('GPU burst requires an explicit submitted-work fence');
