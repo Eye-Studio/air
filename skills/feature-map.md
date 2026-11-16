@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Parent UNKNOWN diagnostics: `engine/world/composed-relief-envelope.mjs`
+parentDiagnostics; `tools/primary-parent-domain-diagnostics.mjs`, matching tests,
+`docs/primary-parent-domain-diagnostics-2026-11-16.md`.19rays CPUreplay all152
+fixedX intervals straddle normal zero; noadmission/FPS/GPUexecution claim.
+
 Unfinished canonical Direct comparison: explicit harness variant +
 `tests/direct-shadow-phase-fusion-canonical-evidence.test.mjs`;
 `docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md`.300s deadline

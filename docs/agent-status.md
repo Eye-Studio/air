@@ -9,6 +9,14 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Parent-domain diagnostics retained/replayed:
+docs/primary-parent-domain-diagnostics-2026-11-16.md. Optional frozen bounded
+snapshots, default shape/math/queries unchanged. Existing19GPUrays CPU replay:
+152UNKNOWN all fixedX/normal-range zero-straddling; Y/Z supported, Zmin.9026.
+NOT exactzero/subnormal-only or physicalcrossing proof.13focused testsPASS;
+new21KB reportarchive, no GPU/network/browserrun. Next justified zero-inclusive
+angle domain/spec model, not guardremoval/budgetincrease/oldGPUcorpusrepeat.
+
 Canonical Direct comparison hit preparation deadline:
 docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Child10888 killed
 at300s, lastcompile baseline-directLighting; primary11.734s/prepare39.646s done.

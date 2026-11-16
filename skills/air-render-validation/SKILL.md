@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Parent-domain replay: ../../docs/primary-parent-domain-diagnostics-2026-11-16.md.
+ExistingGPUcamera bytes + CPUmodel only,19rays/152queries classifications exact.
+AllfixedX intervalsstraddlezero/normalrange, notscalarphysicalcrossing proof.
+NewGPUexecution=false. DefaultUNKNOWN/shape/budget unchanged, no guardrelaxation.
+
 Canonical phasefusion compare deadline:
 ../../docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Authenticated
 SIGKILL300s atbaselineDirectLighting, NOframes/report/candidatepipelines. Test

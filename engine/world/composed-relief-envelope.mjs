@@ -14,13 +14,24 @@ const zero=Object.freeze({min:0,max:0});
 const absent=Object.freeze({status:'bounded',height:zero,weight:zero,compositionAdmissible:true,nodesVisited:0,gpuCertified:false});
 const range=b=>[b.min,b.max];
 
+function copyParentDiagnostic(coordinates){
+  const bounds=coordinates.directionBounds,axes=coordinates.failedAxes;
+  if(!Array.isArray(bounds)||bounds.length!==3||!Array.isArray(axes)||axes.length<1||axes.length>3
+    ||!Array.from(bounds).every(b=>b&&Number.isFinite(b.min)&&Number.isFinite(b.max)&&b.min<=b.max)
+    ||!Array.from(axes).every(axis=>['positiveZ','fixedX','fixedY'].includes(axis))
+    ||new Set(axes).size!==axes.length)return null;
+  return Object.freeze({directionBounds:Object.freeze(bounds.map(b=>Object.freeze({min:b.min,max:b.max}))),
+    failedAxes:Object.freeze([...axes])});
+}
+
 /** CPU operation-model composition only. Unknowns and out-of-contract weight
  * bounds cannot become ray misses; no runtime traversal registration exists.
  * Height pyramids and frame metadata are immutable snapshots of one packet.
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false,tightSmoothstep=false,heightQuery='exact'}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false,tightSmoothstep=false,heightQuery='exact',parentDiagnostics=false}={}){
+  if(typeof parentDiagnostics!=='boolean')throw TypeError('Parent diagnostics policy must be boolean');
   if(!['exact','cover'].includes(heightQuery))throw TypeError('Exact or cover height query policy required');
   if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
@@ -69,7 +80,11 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
       }
       const coordinates=boundParentRayCoordinates({...args,width:parentGrid.width,height:parentGrid.height,finiteLongitude:finiteParentLongitude});
       const parent=boundParentGridHeight({parentGrid,fineGrid,fineTile,northPole,southPole,coordinates});
-      if(parent.status==='unknown')return unknown(parent.reason);
+      if(parent.status==='unknown'){
+        // Diagnostic snapshots cannot affect admission or trigger another coordinate query.
+        const diagnostic=parentDiagnostics&&coordinates.status==='unknown'?copyParentDiagnostic(coordinates):null;
+        return diagnostic?Object.freeze({...unknown(parent.reason),parentDiagnostic:diagnostic}):unknown(parent.reason);
+      }
       const points={};let nodesVisited=parent.nodesVisited;
       for(const name of pointNames){
         const frame=frames[name],coordinate=boundPointRayCoordinates({...args,frame,stablePointAngles});

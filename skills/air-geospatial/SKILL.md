@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Parent domain diagnostics: ../../docs/primary-parent-domain-diagnostics-2026-11-16.md.
+ComposedCPU parentDiagnostics optin retains3bounds/<=3axes frozen, noextraquery.
+Existing19rays CPUreplay152UNKNOWN all fixedX normal-range zero-straddling;
+Y/Zsupported/Zmin.9026. Not physicalcrossing/FTZ-cause proof. Defaultunchanged,
+noGPUrerun/FPS/admission. Next justified zero-inclusive atan2 domain, not bypass.
+
 BoundedCPUheightcover: ../../docs/cpu-height-cover-2026-11-16.md. Existingpyramid
 queryCover<=8nodepairs/kindcover; nosecondtree. ComposedheightQuery:'cover'optin,
 exactdefaultunchanged.876archivedGPUnormalequal/146subnormalCPUinsideGPUFTZ,
