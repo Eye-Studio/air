@@ -122,6 +122,8 @@ atomicSubselector support fixed, existingPropasses assemblyPASS (notGPU).
 OFFGPUresidentowner completed10mocktests+4sharedkeytests PASS;2slots/32Bledger/
 fencedleases/privateuniform, noactualGPUvalidation. LargefullRHIassignment stopped
 afterAPItracing, NOhelper/harness edits. Coordinator pipelineadapter3mocktestsPASS.
+ActualNVIDIA3pipelinecreation PASS owner10784/8.656s; APIwall1.440..2.832s,
+0dispatches. docs/exact-terrain-cache-pipelines-2026-11-16.md; no unchangedrepeat.
 Worker now smallerlifecyclehelper ONLY: coldfill<=4chunks,warmencode/fence/discard,
 immutableprivatefield, no benchmark/harness/GPU. Fullframe trial remainsopen;
 original480sdeadline mustnotincrease. Submission01a1e5c7-342c-7792-945a-bf4ab231a1f7.

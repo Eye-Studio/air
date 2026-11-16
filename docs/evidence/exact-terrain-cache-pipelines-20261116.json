@@ -1,0 +1,49 @@
+{
+  "passed": true,
+  "errors": [],
+  "pipelineEvents": [
+    {
+      "label": "exact-terrain-warm",
+      "wallMs": 2191.9686
+    },
+    {
+      "label": "exact-terrain-seed",
+      "wallMs": 2831.8403000000003
+    },
+    {
+      "label": "exact-terrain-advance",
+      "wallMs": 1439.6765999999998
+    }
+  ],
+  "gpuDispatches": 0,
+  "frameQualityAccepted": false,
+  "performanceAccepted": false,
+  "scope": "Actual driver pipeline creation only; no dispatch, frame, cold-fill, warm-hit or performance acceptance.",
+  "adapter": {
+    "vendor": "nvidia",
+    "architecture": "ampere",
+    "device": "nvidia-geforce-rtx-3060-ti",
+    "description": "D3D12 driver version 32.0.16.2114"
+  },
+  "requiredLimits": {
+    "maxUniformBuffersPerShaderStage": 2,
+    "maxStorageBuffersPerShaderStage": 7,
+    "maxSampledTexturesPerShaderStage": 11,
+    "maxSamplersPerShaderStage": 1,
+    "maxStorageTexturesPerShaderStage": 4
+  },
+  "compilation": [
+    {
+      "label": "exact-terrain-warm",
+      "messages": []
+    },
+    {
+      "label": "exact-terrain-seed",
+      "messages": []
+    },
+    {
+      "label": "exact-terrain-advance",
+      "messages": []
+    }
+  ]
+}

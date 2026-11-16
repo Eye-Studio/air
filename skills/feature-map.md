@@ -13,6 +13,8 @@ Residentowner `rhi/exact-terrain-root-cache.mjs`10mocktests+4keytests;
 OFF/not ordinaryRHI imported, actualfullframeGPU/cold/warm/Sun gates OPEN.
 Pipelineadapter `rhi/exact-terrain-root-pipelines.mjs`3mocks, sharedfactories;
 actualscene/primarylayouts andownedcoldresources, noGPUexecution yet.
+Actual3pipelinecreation `tools/exact-terrain-cache-pipelines-gpu.mjs` PASS
+RTX3060Ti; docs/exact-terrain-cache-pipelines-2026-11-16.md;0dispatches/noFPSgate.
 
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.

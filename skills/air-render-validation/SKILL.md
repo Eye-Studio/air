@@ -5,6 +5,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actualcachepipelinecreation: ../../docs/exact-terrain-cache-pipelines-2026-11-16.md.
+RTX3060Ti3pipelines PASS/0validationerrors, warm2.192s/seed2.832s/advance1.440s
+APIwall.0dispatches; notcoldcachecompiler/FPS/startup/image proof. No repeat.
+
 Actualdepthpair completed: ../../docs/conforming-terrain-depth-2026-11-16.md.
 132003/163840seedcovered; uncovered237hits identical,1809nearerobjects correct.
 104canonicalnegative->hit,maxalongraydelta54.8677m; no physicalmiss/roottruth.

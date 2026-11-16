@@ -126,7 +126,10 @@ cold bind groups use private writer buffers and explicit dispatch dimensions.
 Warm root/metadata groups are cached by object identity, while current-frame
 scene/primary groups are rebound each draw. Three mocked tests verify routing,
 group reuse and refusal on compiler errors. This adapter does not submit work,
-authenticate source generations or publish cache results. No GPU run yet.
+authenticate source generations or publish cache results. Actual NVIDIA pipeline
+creation has since passed for all3 stages: see
+`docs/exact-terrain-cache-pipelines-2026-11-16.md`. No dispatch/image/cache-cost
+result yet; pipeline creation is not full-renderer startup acceptance.
 
 Use at most two16B-per-pixel root textures and a bounded4096-record pending
 scratch. At512x320 this is about5.44MiB per view including controls/staging,
