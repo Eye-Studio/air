@@ -1344,7 +1344,6 @@ async function run(dawn,destination,sourceRoot,origin){
           scope:'Actual progressive pair-capable RHI, actor v3/32word preview then v4/64word packet; no ordinary browser RAF/FPS or cold-cache comparison'});
         if(pairV3FastPathHook){
           const snapshot=pairV3FastPathHook.snapshot();assert.ok(snapshot.changedSources>0);
-          await save('pair-v3-fast-path-sources.json',snapshot);
           await save('pair-v3-fast-path-transform.mjs',await readFile(new URL('../shaders/webgpu/point-pair-v3-fast-path.mjs',import.meta.url)));
           await save('pair-v3-fast-path-hook.mjs',await readFile(new URL('./helpers/point-pair-v3-fast-path-rhi.mjs',import.meta.url)));
         }
@@ -1935,9 +1934,11 @@ async function run(dawn,destination,sourceRoot,origin){
       const cleanup=[
         ()=>{if(scratchPoison)assert.equal(poisonedScratch.length,1,'Exactly one actual Direct scratch poisoned');},
         ()=>save('final-progress.json',{stages,assets:assetInputs,errors,diagnostics,samples,counters,cpu,
+          ...(pairV3FastPathHook?{primaryFailure:primaryFailure?String(primaryFailure.error?.stack??primaryFailure.error):null}:{}),
           ...(profilePasses?{profilePasses:true,profilePassRole:'workload',profilePassScope:'pass identity only; not candidate/reference attribution'}:{}),
           ...(profileCapture?{profileCapture:true,queueSubmitCount:profileSubmitCount,profilePhase}:{}),
           ...(scratchPoison?{poisonedScratch}:{}),...(primaryTailTimings?{tailTimingSamples}: {})}),
+        ()=>pairV3FastPathHook&&save('pair-v3-fast-path-sources.json',pairV3FastPathHook.snapshot()),
         async()=>{if(pointQa)await save('point-pair-runtime.json',await pointQa.snapshot());},
         async()=>{if(emitterDemand){await Promise.all(shaderWrites);await save('emitter-runtime.json',{reference:emitterReference?.snapshot(),modules:primaryModuleRecords});}},
         ()=>compilationEvents&&save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents}),

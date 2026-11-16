@@ -6,8 +6,9 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 
 OFF pair-v3fastpath: ../../docs/point-pair-v3-fast-path-2026-11-16.md. Runtimev3
 reuses exact existing singlefusion; v4fallback/root unchanged.432exactGPUroots
-andtraceSamples per v3/v4packet/control144changed. ActualRHIfallbackcost/compile
-OPEN; prior pair-firststartup rejection stillholds, no policyflip or rerun.
+andtraceSamples per v3/v4packet/control144changed. ActualRHI startup REJECTED:
+420s preparationdeadline/DirectLighting268.755s; framecost unqualified. No
+policyflip, raiseddeadline or unchangedrerun; prior pair-first rejection holds.
 
 Actor slope-bound candidates rejected for runtime cost:
 ../../docs/opaque-actor-bound-result-2026-11-16.md. Cached fallback6.423ms vs

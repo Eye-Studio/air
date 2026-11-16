@@ -69,12 +69,26 @@ changed sources immediately after initial creation, before complete reflections.
 Both failures retained in
 `docs/evidence/pair-v3-fast-path-late-hook-rejection-20261116.zip`, SHA256
 `b3dbc37be1741675895811446b230cdb9418d80a0508d76cdbb8337774ed8b3e`.
-Corrected run `.air-agents/pair-v3-fast-path-full-rhi-early-20261116` is LIVE
-parent8728/child30328/session70028. Poll it; no unchanged restart.
-At283.89s the core still compiles DirectLighting; trace10.617s,
-DirectPrepare41.698s and atmosphere16.515s API preparation recorded. This
-already remains a severe startup problem, not an acceleration result. Keep
-waiting on the actual process rather than inventing completion or restarting.
+Corrected run `.air-agents/pair-v3-fast-path-full-rhi-early-20261116` completed
+child30328/exit1/679.146s. Internal420s bootstrap preparation deadline failed;
+outer owner deadline did NOT expire. Remaining time includes cleanup waiting
+for in-flight work. DirectLighting API wait268.755s, DirectPrepare41.698s,
+trace10.617s and atmosphere16.515s. No device/validation errors, but no full
+actor/control/v4 image matrix or frame-cost acceptance.
+
+REJECT activation. No unchanged retry or increased deadline. Added dynamic v3
+helpers preserved numeric roots but did not yield acceptable startup. This
+observation is not matched cold-cache compiler CPU causality. The earlier
+approximately100s stage waits are separate runs, not a formal speedup ratio.
+
+Archive `docs/evidence/pair-v3-fast-path-compile-rejection-20261116.zip`, SHA256
+`4d2a12eaaed4acb7cf420ad3e6fefc5f47bc2b1a82af37025b041128e5a28b6c`, retains
+terminal owner, loaded source provenance with early hook, preview, raw timings,
+progress and failure logs. The original harness saved transformed sources only
+after successful bootstrap, so this failed run lacks their runtime receipt.
+Do not reconstruct it after the fact and label it captured. Future diagnostic
+cleanup now saves the source snapshot and primary error even on failure; no
+rerun was made just for this logging correction. Unused comparison tool removed.
 
 ## Still Open
 

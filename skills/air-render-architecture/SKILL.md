@@ -33,7 +33,8 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 - Pair-first startup remains rejected; new OFF compatible-v3 fast path:
   `../../docs/point-pair-v3-fast-path-2026-11-16.md`.432exact roots/samples each
-  v3/v4, but full-RHI fallback cost and compile budget remain unqualified.
+  v3/v4, but actualRHI420s preparation deadline FAILS/DirectLighting268.755s.
+  REJECT activation; no unchanged retry or raised deadline. Frame-cost unqualified.
   Manifest injection must precede Pro IIFE capture, not just renderer creation.
   The late-hook run failed its zero-change guard and cannot qualify the candidate.
 
