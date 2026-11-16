@@ -7,6 +7,15 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+View-local publication pin added: docs/terrain-view-publication-2026-11-16.md.
+stageViewQualified + beginFrame(context) refuses source/view mismatch; raster
+rechecksmutation, invaliduntildiscard; secondaryqueries explicitlyforbidden.
+CPU/mockedownershiptests only, no newGPU/APIactivation/ordinaryhostbinding.
+Bounded10kmprojectedtile CPUprobe FAILStrianglebudget at96582calls; lastcompleted
+21589tri/10913verts, holdoutsNOTstarted. No raisedcaps/sweep. Larger-single-tile
+route not accepted. Prior seededfullRHI alreadycostunaccepted; fallback98.6%
+remains mainissue, notcoveredstage. Next far spatialsubdivision/safetraversal.
+
 New terrain attribution: docs/frustum-depth-residual-2026-11-16.md.
 Existing1.0738m scalar-vs-raster depth gap is NOT automatically meshheight error.
 Actual archivedfield GPU atall113,473changedpixels: scalar|maxF|.0499878m,
@@ -36,7 +45,9 @@ helpers and byte-identical v4fallback/root. This does not waive startup failure.
 
 ## Current Runtime / Other Decisions
 Existing QA Rocket at localhost4196 reached core/base/pair/schema4/cameraPOINT
-READY without reload. It remains user-owned; do not close/restart other tabs.
+READY, then user-authorized menu transition was verified through CUA. It is now
+in the scene menu; do not close/restart other tabs. Focused publication/probe/
+frustum/public-docs/architecture suite passed26tests; no live GPU test.
 Background/mixed rolling RAF is NOT ordinary steadyFPS. Source diagnostics now
 export activebank preparation rows (docs/pipeline-preparation-export-2026-11-16.md);
 that live page predates the new getter, so new runtime-export acceptance is open.

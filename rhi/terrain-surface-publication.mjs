@@ -1,4 +1,5 @@
 import {createRebasedStaticSurface} from './rebased-static-surface.mjs';
+import {captureTerrainViewPreparation} from '../engine/render/terrain-view-preparation.mjs';
 
 /** Opt-in CPU-generation -> paired GPU owner. publish() is a frame-boundary
  * operation; encoding never switches owners mid-frame. No planet-clear policy. */
@@ -24,7 +25,7 @@ export function createTerrainSurfacePublication(device,{materials,triangleSource
         const surface=await createSurface(device,{...limits,materials,triangleSource,planetMaterial:true,rayPlaneDepth:true,
           geometry:{meshes:[{...tile.mesh,materialIndex:0}],anchor:tile.frame.anchor,
             axes:tile.frame.axes,queryOrigin:tile.frame.anchor}});
-        const value={generation:job.generation,surface};
+        const value={generation:job.generation,surface,qualification:job.qualification};
         if(closed||job.generation!==generation){release(value);settle(job,closed?'disposed':'superseded');}
         else{prepared=value;settle(job,'prepared');}
       }catch(e){settle(job,closed?'disposed':job.generation!==generation?'superseded':'failed',String(e?.message??e).slice(0,256));}
@@ -32,30 +33,39 @@ export function createTerrainSurfacePublication(device,{materials,triangleSource
     })();track(task);
   }
   const requireFrame=()=>{if(closed||!frame)throw Error('Begin terrain surface frame first');return frame.surface;};
+  function stage(value,qualification=null){
+    if(closed)throw Error('Terrain surface publication disposed');
+    const result=value?.result,g=value?.generation;
+    if(!Number.isSafeInteger(g)||g<=generation||result?.status!==(qualification?'sampled-local-target-met':'sampled-target-met')||!result.tile
+      ||result.referenceOnly!==true||result.runtimeAdmitted!==false||result.gpuCertified!==false
+      ||result.interiorErrorCertified!==false)throw TypeError('Fresh qualified CPU terrain generation required');
+    const tile=structuredClone(result.tile);generation=g;release(prepared);prepared=null;
+    if(pending)settle(pending,'superseded');
+    const promise=new Promise(resolve=>{pending={generation:g,tile,qualification,resolve};});start();return promise;
+  }
   return Object.freeze({
-    stage(value){
-      if(closed)throw Error('Terrain surface publication disposed');
-      const result=value?.result,g=value?.generation;
-      if(!Number.isSafeInteger(g)||g<=generation||result?.status!=='sampled-target-met'||!result.tile
-        ||result.referenceOnly!==true||result.runtimeAdmitted!==false||result.gpuCertified!==false
-        ||result.interiorErrorCertified!==false)throw TypeError('Fresh qualified CPU terrain generation required');
-      // Own all mutable CPU arrays before asynchronous pipeline preparation.
-      const tile=structuredClone(result.tile);generation=g;release(prepared);prepared=null;
-      if(pending)settle(pending,'superseded');
-      const promise=new Promise(resolve=>{pending={generation:g,tile,resolve};});start();return promise;
-    },
+    stage(value){return stage(value);},
+    stageViewQualified(value,context){return stage(value,captureTerrainViewPreparation(value?.result,context));},
     publish(){
       if(closed||frame||!prepared)return false;
       const previous=current;current=prepared;prepared=null;release(previous);return true;
     },
-    beginFrame(){
+    beginFrame(context){
       if(closed||frame)throw Error('Terrain surface frame unavailable');
       if(!current)return false;
-      current.surface.beginFrame();frame={...current,encodingAttempted:false};return true;
+      if(current.qualification&&!current.qualification.matches(context))return false;
+      current.surface.beginFrame();frame={...current,context,encodingAttempted:false};return true;
     },
-    encodeRaster(encoder,index,options){const surface=requireFrame();frame.encodingAttempted=true;surface.encodeRaster(encoder,index,options);},
-    encodeQueries(encoder,options){const surface=requireFrame();frame.encodingAttempted=true;surface.encodeQueries(encoder,options);},
-    afterSubmit(encoder){requireFrame().afterSubmit(encoder);frame=null;},
+    encodeRaster(encoder,index,options){const surface=requireFrame();
+      if(frame.viewInvalidated||frame.qualification&&!frame.qualification.matches(frame.context)){
+        frame.viewInvalidated=true;throw Error('Terrain view changed; discard frame');
+      }
+      frame.encodingAttempted=true;surface.encodeRaster(encoder,index,options);},
+    encodeQueries(encoder,options){const surface=requireFrame();
+      if(frame.qualification)throw Error('View-local terrain cannot replace canonical secondary queries');
+      frame.encodingAttempted=true;surface.encodeQueries(encoder,options);},
+    afterSubmit(encoder){const surface=requireFrame();if(frame.viewInvalidated)throw Error('Discard invalidated terrain view');
+      surface.afterSubmit(encoder);frame=null;},
     discard(encoder){const surface=requireFrame();if(frame.encodingAttempted)surface.discard(encoder);frame=null;},
     invalidate(){
       if(closed)return;

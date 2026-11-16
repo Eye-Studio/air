@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+View-local terrain: `docs/terrain-view-publication-2026-11-16.md`;
+`engine/render/terrain-view-preparation.mjs` + existing publication owner new
+stageViewQualified gate. Mutable view rejection/secondaryquery prohibition;
+no ordinary activation/GPU certificate. `tools/far-terrain-preparation-probe.mjs`
+one10kmprojectedpatch FAILStrianglebudget; exact counts in five CPUtests.
+
 Terrain residual attribution: `docs/frustum-depth-residual-2026-11-16.md`;
 `tools/analyze-frustum-depth-residual.mjs` authenticated archived CPU attribution,
 `tools/frustum-depth-residual-gpu.mjs` exact archived GPUfield atboth depths.

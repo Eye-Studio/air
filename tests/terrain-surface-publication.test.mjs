@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createTerrainSurfacePublication} from '../rhi/terrain-surface-publication.mjs';
+import {createTerrainFrustumError} from '../engine/world/terrain-frustum-error.mjs';
+import {captureTerrainViewPreparation} from '../engine/render/terrain-view-preparation.mjs';
 const payload=g=>({generation:g,result:{status:'sampled-target-met',referenceOnly:true,runtimeAdmitted:false,
   gpuCertified:false,interiorErrorCertified:false,tile:{frame:{anchor:[0,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]]},
     mesh:{positions:new Float64Array([0,0,0,1,0,0,0,0,1]),normals:new Float32Array(9),uvs:new Float32Array(6),indices:new Uint32Array([0,1,2])}}}});
@@ -15,6 +17,43 @@ function harness(){
   }
   return {owner,requests,surfaces,complete};
 }
+
+const view=()=>({cameraPosition:[0,0,0],forward:[0,0,1],right:[1,0,0],up:[0,1,0],width:100,height:100,fov:90});
+function localPayload(g,context){
+  const value=payload(g);Object.assign(value.result,{status:'sampled-local-target-met',errorPolicy:'triangle-local',
+    errorPolicyKey:createTerrainFrustumError(context.view).viewKey});return value;
+}
+test('view-local publication rejects stale source/view and cannot replace secondary queries',async()=>{
+  const {owner,requests,complete}=harness(),context={sourceIdentity:{},sourceGeneration:4,view:view()};
+  try{
+    const value=localPayload(1,context);
+    assert.throws(()=>owner.stage(value),/qualified/);assert.equal(requests.length,0);
+    assert.throws(()=>owner.stageViewQualified(value,{...context,view:{...view(),fov:80}}),/different view/);
+    const pending=owner.stageViewQualified(value,context);value.result.tile.mesh.positions.fill(99);
+    assert.equal(requests[0].args.geometry.meshes[0].positions[0],0);
+    const surface=complete(0);await pending;assert.equal(owner.publish(),true);
+    for(const changed of [undefined,{...context,sourceIdentity:{}},{...context,sourceGeneration:5},
+      {...context,view:{...view(),width:200}},{...context,view:{...view(),cameraPosition:[1,0,0]}}])
+      assert.equal(owner.beginFrame(changed),false);
+    assert.deepEqual(surface.calls,[]);assert.equal(owner.beginFrame(context),true);
+    assert.throws(()=>owner.encodeQueries({},{}),/canonical secondary/);
+    context.view.fov=80;assert.throws(()=>owner.encodeRaster({},0,{}),/changed/);
+    context.view=view();assert.throws(()=>owner.encodeRaster({},0,{}),/changed/);
+    assert.throws(()=>owner.afterSubmit({}),/Discard/);
+    owner.discard();assert.deepEqual(surface.calls,['begin']);
+    context.view=view();assert.equal(owner.beginFrame(context),true);
+    owner.encodeRaster({},0,{});owner.afterSubmit({});assert.deepEqual(surface.calls,['begin','begin','raster','submit']);
+  }finally{owner.dispose();await owner.whenIdle();}
+});
+test('view preparation pins policy metadata without promoting CPU geometry',()=>{
+  const context={sourceIdentity:{},sourceGeneration:1,view:view()},value=localPayload(1,context);
+  const captured=captureTerrainViewPreparation(value.result,context);assert.ok(Object.isFrozen(captured));
+  context.view.cameraPosition[0]=10;assert.equal(captured.matches(context),false);
+  assert.throws(()=>captureTerrainViewPreparation(value.result,{...context,sourceIdentity:new Float32Array(4)}),/identity/);
+  assert.throws(()=>captureTerrainViewPreparation(value.result,{...context,sourceGeneration:0}),/identity/);
+  assert.throws(()=>captureTerrainViewPreparation(value.result,{...context,policy:'constructor'}),/known/);
+  assert.equal(value.result.runtimeAdmitted,false);assert.equal(value.result.interiorErrorCertified,false);
+});
 test('paired generation snapshots CPU arrays and publishes only at a frame boundary',async()=>{
   const {owner,requests,complete}=harness();try{
     const a=payload(1),p=owner.stage(a);a.result.tile.mesh.positions.fill(99);

@@ -37,7 +37,8 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 - Terrain depth attribution: `../../docs/frustum-depth-residual-2026-11-16.md`.
   All113,473archived GPU samples stay in5cm field band despite1.0738m depth gap.
-  No changed solver/limits; continuous/firstroot/full-image/cost/ownership OPEN.
+  View-local source/view pin: `../../docs/terrain-view-publication-2026-11-16.md`.
+  Mocks only; actualRHI binding/continuous/firstroot/image/cost remain OPEN.
 
 - Pair-first startup remains rejected; new OFF compatible-v3 fast path:
   `../../docs/point-pair-v3-fast-path-2026-11-16.md`.432exact roots/samples each

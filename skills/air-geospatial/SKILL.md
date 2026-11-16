@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+View-local publication/largepatch: ../../docs/terrain-view-publication-2026-11-16.md.
+NewstageViewQualified pins CPUerrorPolicyKey/sourceidentity+generation; mocks only,
+not ordinaryRHIauthority.10kmprojectedprobe FAILStrianglebudget96582calls;
+lastcompleted21589tri/holdoutsNOTstarted. No capsraised or unchangedretry. Prior
+fullRHIlocaltile alreadycostunaccepted; remainingfallback dominates, notcovered.
+
 Frustum depth attribution: ../../docs/frustum-depth-residual-2026-11-16.md.
 All113,473archivedchangedpixels onGPU have |F|<=5cm atboth scalar/rasterdepths;
 maxima.0499878/.0463257m, controlallchanged/errors0.1.0738m raydepthgap includes
