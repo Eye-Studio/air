@@ -31,6 +31,10 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Pair-first startup remains rejected; new OFF compatible-v3 fast path:
+  `../../docs/point-pair-v3-fast-path-2026-11-16.md`.432exact roots/samples each
+  v3/v4, but full-RHI fallback cost and compile budget remain unqualified.
+
 - Pipeline queue export: `../../docs/pipeline-preparation-export-2026-11-16.md`.
   `renderer.preparation` is an active-bank CPU snapshot only; no GPU completion
   or compiler-CPU claim. Do not restart an existing compilation for a receipt.

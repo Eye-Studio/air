@@ -8,6 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+QA same launch now core/base/pair/schema4/cameraPOINT READY, no reload. Second
+SpecularLighting observed136.7s, queuedtrace106.4s; no steadyFPS inference.
+New OFF compatible-v3fastpath: docs/point-pair-v3-fast-path-2026-11-16.md.
+Codexworker terminal,7candidate testsPASS; broader17tests/Naga128variants.
+GPU child14180terminal0/27.229s:432exactroots+traceSamples eachv3/v4,144hit/
+288miss/control144changed/errors0. Next actualRHI fallbackv3 vs specializedv3
+andv4cost/compile; no defaultpairpreference/registration or unchangedbootstrap.
+
 ExistingQA Rocket launched, preview/corecompiling/v4queued;788x559render,
 1577x1119display/freecamera. Mixed foreground/background samples, NOTsteadyFPS.
 CPUexport now adds activebank preparation rows through read-only getter:
