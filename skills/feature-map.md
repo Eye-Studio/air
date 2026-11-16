@@ -1,5 +1,13 @@
 # Air Feature And Implementation Map
 
+Exact CPU shadow refit cache COST REJECTION:
+`engine/character/exact-shadow-refit-cache.mjs` (isolated, no application import),
+`tools/exact-shadow-refit-cache-probe.mjs`, `tests/exact-shadow-refit-cache.test.mjs`;
+`docs/exact-shadow-refit-cache-rejection-2026-11-16.md`. Bitwise input invariants,
+failure invalidation and byte parity pass; synthetic moving-matrix median +34%.
+No ordinary activation/astronaut/full-frame/GPU/FPS acceptance; do not rerun
+unchanged or promote static-only timings as general performance improvement.
+
 Normal-prefix GPU component: `tools/primary-normal-prefix-gpu.mjs`, source and
 raw evidence tests; `docs/primary-normal-prefix-gpu-2026-11-16.md`. NEW19domains,
 original scalar/760channels enclosed/5stable boundruns, negativecamera19.
