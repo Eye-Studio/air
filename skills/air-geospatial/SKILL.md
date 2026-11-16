@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Pooled source-call scheduling: ../../docs/pooled-terrain-preparation-2026-11-16.md.
+Explicit remaining-equal mode; historical default unchanged. ONErun16/16tiles,
+64317calls/4546tris/13638holdouts/50rounds, same250000calls/32768reservations.
+Tile9=27499calls/1861tris/7rounds. Metadata receipt only, meshes not persisted.
+No seams/continuous/root/runtime/FPS. Next changed seam+mesh capture harness,
+not unchanged success rerun. Per-triangle policy remains .25px/.05min/1mmax.
+
 Same-plane certificate result: ../../docs/actor-subdomain-certificate-2026-11-16.md.
 ExactBigInt9midpointchecks/fixed4children; saved16:1unknown/15bounded/60assessments,
 ZERO final/trainingpasses.6newtests. Stop depth/certificate repetition; actual

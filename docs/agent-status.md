@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Pooled preparation ONErunSUCCESS16/16: docs/pooled-terrain-preparation-2026-11-16.md.
+  64317calls/4546tris/13638holdouts/50rounds, same250000calls/32768reservations.
+  Tile9=27499calls/1861tris/7rounds. No persisted meshes (metadataonly), no seam/
+  continuous/root/GPU/FPS admission. Next changed seam+mesh persistence harness.
 - Same-plane subdomains: docs/actor-subdomain-certificate-2026-11-16.md.
   Saved16:1unknown/15bounded/60childassessments/0final ortrainingpasses.6newtests.
   STOP depth/certificate retry. Next shared GLOBAL resource scheduling for actual
@@ -91,9 +95,8 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed subdomain helper.
-Assigned READ-ONLY shared-global-budget partition design, no edits/runs yet;
-source diagnosis complete enough to evaluate allocation, not arbitrary capraises.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed pooled scheduler.
+Assigned READ-ONLY seam-validation/mesh-capture harness design; no edits/runsyet.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

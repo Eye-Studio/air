@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Pooled terrain preparation: `tools/pooled-terrain-preparation-probe.mjs`, shared
+partition scheduler explicitremaining-equal, tests+receipt;
+`docs/pooled-terrain-preparation-2026-11-16.md`.16/16CPUtiles/64317calls/4546tris,
+global budgetsunchanged. Metadataonly, no seams/continuous/GPU/root/FPS admission.
+
 Same-plane subdomain certificate: `engine/world/actor-triangle-subdomain-certificate.mjs`,
 matching6tests, `docs/actor-subdomain-certificate-2026-11-16.md`. Saved16:
 1unknown/15bounded/60childassessments/0finalpasses. No depth retry/runtime/FPS;

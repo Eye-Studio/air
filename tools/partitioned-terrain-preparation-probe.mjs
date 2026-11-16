@@ -40,10 +40,14 @@ export function loadPartitionedTerrainFixture(){
 
 /** One fixed partition, CPU reference preparation only. Independent tile edges
  * are not stitched or qualified as continuous coverage. Failed attempts consume
- * their entire reserved triangle allowance; unused shares are never recycled.
+ * their entire reserved triangle allowance. Source calls optionally use a
+ * remaining-equal pool; triangle reservations are never recycled.
  */
-export function preparePartitionedTerrain({descriptor,surface,view,prepareTile=prepareAdaptivePackedReliefTile,...extra}={}){
+export function preparePartitionedTerrain({descriptor,surface,view,prepareTile=prepareAdaptivePackedReliefTile,
+  callAllocation='fixed-equal',...extra}={}){
   if(Object.keys(extra).length||typeof prepareTile!=='function')throw TypeError('Fixed partition configuration required');
+  if(!['fixed-equal','remaining-equal'].includes(callAllocation))throw TypeError('Explicit supported call allocation required');
+  const pooled=callAllocation==='remaining-equal';
   for(const axis of ['latitude','longitude']){
     const a=descriptor?.[axis];if(!Array.isArray(a)||a.length!==2||!Array.from(a).every(Number.isFinite)||!(a[1]>a[0]))
       throw TypeError('Ordered finite partition extent required');
@@ -68,13 +72,15 @@ export function preparePartitionedTerrain({descriptor,surface,view,prepareTile=p
   const rows=[],tiles=[];let totalSampleCalls=0,totalRounds=0,totalRoundTriangleVisits=0;
   for(let y=0;y<4;y++)for(let x=0;x<4;x++){
     const index=y*4+x,extent={latitude:[ys[y+1],ys[y]],longitude:[xs[x],xs[x+1]]};
+    const remainingCalls=TOTAL.maxSampleCalls-totalSampleCalls;
+    const sampleCap=pooled?Math.floor(remainingCalls/(16-index)):PER_TILE.maxSampleCalls;
     let calls=0;
     const counted={referenceOnly:true,runtimeAdmitted:false,samplePosition(...args){
-      if(calls>=PER_TILE.maxSampleCalls||totalSampleCalls>=TOTAL.maxSampleCalls)throw RangeError('Partition sample budget exceeded');
+      if(calls>=sampleCap||totalSampleCalls>=TOTAL.maxSampleCalls)throw RangeError('Partition sample budget exceeded');
       calls++;totalSampleCalls++;return surface.samplePosition(...args);
     }};
     const result=prepareTile({...descriptor,...extent,frame:structuredClone(frame),surface:counted,
-      ...PER_TILE,triangleErrorLimit:policy});
+      ...PER_TILE,maxSampleCalls:sampleCap,triangleErrorLimit:policy});
     assert.ok(['budget-exhausted','validation-failed','sampled-local-target-met'].includes(result.status));
     assert.equal(result.referenceOnly,true);assert.equal(result.runtimeAdmitted,false);assert.equal(result.gpuCertified,false);
     assert.equal(result.errorPolicyKey,policy.viewKey);
@@ -96,6 +102,7 @@ export function preparePartitionedTerrain({descriptor,surface,view,prepareTile=p
     const last=result.rounds.at(-1),holdoutSamples=result.validation?.samples??(last?.badTriangles>0?0:null);
     rows.push({index,row:y,column:x,...extent,status:result.status,reason:result.reason??null,successful,
       sampleCalls:calls,triangleAllowanceCharged:PER_TILE.maxTriangles,
+      ...(pooled?{sampleCallAllowance:sampleCap,sourceCallsRemainingBefore:remainingCalls}:{}),
       outputTriangles:successful?triangles:0,lastCompletedRoundTriangles:last?.triangleCount??null,
       completedRounds:result.rounds.length,rounds:result.rounds,holdoutSamples,
       holdoutCountScope:result.validation?'completed':holdoutSamples===0?'not-started':'unavailable/partial; calls included',
@@ -105,7 +112,10 @@ export function preparePartitionedTerrain({descriptor,surface,view,prepareTile=p
   assert.ok(totalSampleCalls<=TOTAL.maxSampleCalls&&charged<=TOTAL.maxTriangles&&outputTriangles<=charged);
   const report=freeze({status:tiles.length===16?'prepared-reference-only':tiles.length?'partial-reference-only':'no-tiles-prepared',
     attempts:16,partition:{columns:4,rows:4,order:'north-to-south rows; west-to-east columns'},
-    budget:{...TOTAL},perTileBudget:{...PER_TILE},allocation:'Fixed equal shares, no transfer/retry; failed attempts charged full triangle allowance',
+    budget:{...TOTAL},perTileBudget:{...PER_TILE,...(pooled?{maxSampleCalls:null}:{})},
+    allocation:pooled?'Remaining equal source-call shares from actual debits, no retry; fixed full triangle reservations, no recycling'
+      :'Fixed equal shares, no transfer/retry; failed attempts charged full triangle allowance',
+    ...(pooled?{callAllocation,sampleCallAllowanceRule:'floor((250000-totalActualCalls)/(16-index))'}:{}),
     view:viewSnapshot,viewKey:policy.viewKey,extent:{latitude,longitude},
     totalSampleCalls,outputTriangles,totalTriangleAllowanceCharged:charged,
     failedTriangleAllowanceCharged:rows.filter(r=>!r.successful).length*PER_TILE.maxTriangles,
