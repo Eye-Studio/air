@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Current Rocket CPU identity passed for restored4666-triangle seed:
+../../docs/conforming-terrain-rhi-identity-2026-11-16.md. Hostfixture128 words
+is not archived zeroed124 source mask; accept only124/128 physical shapes,
+preserve exact masked regions/hash and packet/view/origin/stream gates.
+Restoration adds0queries; acquisition may query. No fullframe/FPS admission.
+
 Restored conforming GPUdepth PASS: ../../docs/conforming-relief-gpu-2026-11-16.md.
 Savedpoint replay0queries/solves/preparation/census; field/fullstream hashespin.
 ActualD3D12pairedRHI4666tris,4225coverage,depth.120496mm<2mm,control1mdetected.

@@ -86,11 +86,21 @@ retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a 
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed archive/replay.
-Assigned READ-ONLY full-RHI restoredmesh integration design, no edits/runsyet.
-Pin actualfixture packet/frame/view/origin; reject mismatches, no repinning.
+CPU identity gate PASSED currentHTTPS fixture after physical128/zeroed124
+adapter correction;8synthetic tests plus7restore/publicmanual checks PASS.
+See docs/conforming-terrain-rhi-identity-2026-11-16.md. No GPU run in this gate.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 RUNNING fullRHI QA-only wiring:
+NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
+tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
+vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.
+Currentfixture uses originalprofile+cameraresidency builders/HTTPS acquisition;
+meshrestore0queries, but don't claim entirefixture noqueries. Synthetictests ONLY;
+coordinator then ONE currentCPUpreflight, noDawn/GPU/sourceprep/census/solver.
+ExplicitAIR_CONFORMING_TERRAIN_RHI restore path, oldseeded cohort/encode reused;
+no sourceprep/census/solve. Coordinator owns next fullRHI run after review.
+Submission01a1e563-ff1f-7843-b9ec-bca713bce1c8; reject mismatch/no repin.
 18restore/CPUfixture/rawreplay/publicmanual tests pass. No activeGPU child.
-Next full-RHI covered/fallback integration DESIGN, not another microgate.
+Then full-RHI covered/fallback integration with originalABBAAB/deadline, not another microgate.
 Do not repeat old small-localtile fullRHI experiment; new capture is16tiles/4666tris.
 Dawn entry .air-agents/dawn-node-062/node_modules/webgpu/index.js.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.

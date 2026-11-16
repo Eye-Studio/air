@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Current conforming RHI identity: `tools/helpers/conforming-terrain-rhi-seed.mjs`,
+`tools/conforming-terrain-rhi-preflight.mjs`,8 synthetic tests and actual CPU
+preflight; `docs/conforming-terrain-rhi-identity-2026-11-16.md`. Exact source,
+masked124 frame/view/origin/streams matched; physical128 fixture supported.
+No GPU/fullframe/FPS acceptance; acquisition query count not instrumented.
+
 Conforming GPU depth: `tools/conforming-relief-raster-gpu.mjs`, explicit QA mode,
 restorer/shared pure centroidkernel/fixture, packer+rawreplay tests;
 `docs/conforming-relief-gpu-2026-11-16.md`.4666tris/4225pixels/.120496mmdepth,
