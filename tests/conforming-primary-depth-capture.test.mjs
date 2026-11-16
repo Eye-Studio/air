@@ -54,3 +54,11 @@ test('installation, ownership and active-request lifecycle are explicit',()=>{
   assert.throws(()=>f.capture.close(),/ownership/);f.host.EnginePrimaryHitStats=replacement;f.capture.close();
   assert.throws(()=>f.capture.arm('candidate'));
 });
+
+test('settled readback rejection can abort an armed capture and restore without hiding the original error',()=>{
+  const f=fixture(),error=new Error('GPU map rejected');f.capture.arm('canonical');
+  f.capture.abort(error);assert.throws(()=>f.capture.take('canonical'),/healthy/);
+  assert.throws(()=>f.capture.arm('candidate'),/healthy/);
+  f.capture.close();assert.equal(f.host.EnginePrimaryHitStats,f.api);
+  assert.throws(()=>f.capture.abort(error),/Open/);
+});

@@ -50,6 +50,11 @@ export function createConformingPrimaryDepthCapture({width=512,height=320}={}){
       assert.ok(!failure&&!armed&&!closed,'Completed healthy diagnostic required');
       assert.ok(snapshots.has(role),'Requested primary capture missing');return snapshots.get(role);
     },
+    abort(reason=new Error('Primary diagnostic aborted')){
+      // The caller must first await settlement of its GPU readback request.
+      assert.ok(!closed,'Open diagnostic observer required');
+      failure=reason instanceof Error?reason:new Error(String(reason));armed=null;
+    },
     close(){
       if(closed)return;
       assert.ok(!armed,'Cannot close an armed primary capture');

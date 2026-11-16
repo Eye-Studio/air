@@ -96,7 +96,8 @@ GPUmedian8.84736->8.126464ms, but4521LDRpixels differ/max90 nearhorizon.
 See docs/conforming-terrain-full-rhi-2026-11-16.md; no activation/repeat.
 Raw41file archive docs/evidence/conforming-full-rhi-20261116.zip preserved;
 6offline evidence+6manual tests PASS. No active GPU child.
-Coordinator rawprimary observer implemented4CPUtests PASS; notGPUverified.
+Coordinator rawprimary observer implemented5CPUtests PASS; notGPUverified.
+Abortaftersettledreadback handles failurebeforeanalyzercallback; thenclose.
 Worker now depth-onlyQA wiring using existingprimaryHitDiagnostics plus
 strict3seedtexture readback helper/tests; onecanonical/candidate pair, noABBAAB.
 NoGPU/acquisition/build. Submission01a1e57a-32b0-7772-a1a6-1dd381f80417.

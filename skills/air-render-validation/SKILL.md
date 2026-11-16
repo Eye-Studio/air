@@ -6,7 +6,9 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 # Air Render Validation
 
 Depthdiagnostic preparation: tools/helpers/conforming-primary-depth-capture.mjs
-is QA-only synchronous mapped-byte clone;4CPUtests, not GPU qualification.
+is QA-only synchronous mapped-byte clone;5CPUtests, not GPU qualification.
+After rejected readbacksettles, abort thenclose restoresoriginalanalyzer;
+never restore duringpendingmappedread or maskoriginalGPUfailure.
 See ../../docs/conforming-terrain-full-rhi-2026-11-16.md. Seedcoverage requires
 hit+material+albedo/emission and exactframe admission, not positive depth alone.
 

@@ -106,9 +106,13 @@ flags and seed inputs, not repeat ABBAAB performance cohorts. Diagnostic copy
 costs must never be represented as ordinary performance.
 
 The isolated `tools/helpers/conforming-primary-depth-capture.mjs` observer is
-implemented with four CPU tests: unarmed pass-through, ordered two-role capture,
+implemented with five CPU tests: unarmed pass-through, ordered two-role capture,
 foreign-realm/subview copies surviving detachment, exact padded sizes, shared
 buffer refusal and ownership/lifecycle checks. It copies before unmapping and
 preserves the original analyzer input/result. This helper is not yet a completed
 GPU depth capture. Seed validation must capture albedo/emission as well as
 hit/material; those channels participate in `rasterSeedValid`.
+If the GPU snapshot request rejects before the analyzer is called, await its
+settlement, abort the observer and then close it. Abort disarms the request and
+permanently refuses further captures; cleanup restores the original analyzer
+without replacing the original GPU error with an armed-observer error.
