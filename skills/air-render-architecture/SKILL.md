@@ -7,8 +7,11 @@ OFF local-emitter batching: ../../docs/direct-emitter-batch-2026-11-16.md.
 Legacy240B records unchanged; E9 uses2160B/logicalpixel and dispatchZ selection,
 five local stages once, ordered visibility gather. E1 exact.7CPUtests/27full
 Naga modules PASS; no GPU/performance acceptance.128tile33.75MiB vs old15MiB.
-Fullattempt timeout300s original baseline-directLighting before candidate/images;
-primary11s/prepare41s APIwall. No unchanged rerun; next local compile boundary.
+Originalbaseline timeout300s; candidateonly127s and serialqueryAB178.7s complete.
+64exactF16images/errors0/8line+headlamp witnesses, no originalDirect parity/cost.
+Localcandidate lighting68ms APIwait but sky/solar dominate; no coldcache claim.
+REJECTED cost7/8modes even versus serialquery. Next compact storage/tile overhead,
+not unchanged batching or memorybudget increases. Allowners terminal.
 
 OFF masked sky-query initialization:
 Full controlled Direct gate now REJECTED:7modes all1.6-2.4x slower than original,

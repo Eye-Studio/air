@@ -8,13 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-OFF local-emitter batch worker COMPLETED; coordinator reviewed/7CPUtestsPASS,
-27fullmodules NagaPASS. docs/direct-emitter-batch-2026-11-16.md.
-E9 uses2160B/logicalpixel/128tile33.75MiB versus old15MiB. No host activation.
-Bounded GPU attempt TERMINAL timeout300s on original baseline-directLighting,
-before candidate or images. Primary11s/prepare41s APIwall. Archive/test in doc.
-Next original local-light compiler boundary, not unchanged rerun/budget increase.
-No FPS claim. Worker terminal; standalone owner14344terminal/SIGKILL.
+OFF local-emitter batch REJECTED warmcost:7/8modes fail even serialquery budget.
+docs/direct-emitter-batch-2026-11-16.md. Candidateonly127s/serialAB178.7s terminal,
+64exactF16images/errors0/positive8line+headlamp witnesses. No originalDirect
+parity/cost: baselineoriginal timedout300s on directLighting. Localcandidate
+lighting68ms APIwait but sky/solar still dominate startup. No cold-cache claim.
+E9 uses2160B/pixel/33.75MiB128tile versus old15MiB256tile. Next compact storage/
+tile overhead, not unchanged batching/reset sweeps or memory-budget increase.
+8CPUtests/27Naga/independent static review. Allworker/GPUowners terminal.
 
 Sky reset FULL DIRECT REJECTED: docs/direct-sky-query-initialization-2026-11-16.md.
 Child23312terminal0/117.17s,56exactimages/7modes, allcostfail1.6-2.4x original.

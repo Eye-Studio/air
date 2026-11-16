@@ -27,6 +27,9 @@ export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
   assert.ok(['emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
   const emitterBatchPolicy=variant==='emitter-batch-cost';
+  const candidateOnly=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY==='1';
+  const legacyBatchReference=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_REFERENCE==='legacy-query';
+  assert.ok(!(candidateOnly&&legacyBatchReference),'Choose one emitter batch qualification route');
   const skyResetPolicy=variant==='directional-sky-reset-cost';
   const regionalPolicy=variant==='default-regional-cost';
   const overviewPolicy=variant==='default-overview-cost';
@@ -84,7 +87,7 @@ export async function run([dawn, output, variant='canonical']) {
     :phasePolicy?phaseGraph
     :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
     :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
-  const graphs=retainedBaseline&&!cost?{candidate}:{baseline:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
+  const graphs=candidateOnly||retainedBaseline&&!cost?{candidate}:{baseline:legacyBatchReference?laneGraph:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
@@ -240,7 +243,7 @@ export async function run([dawn, output, variant='canonical']) {
         if(reference&&reference['mode-'+mode+'-frame.bin'])assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
-        for(let sample=-1;sample<4;sample++)for(const name of retainedBaseline&&!cost?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
+        for(let sample=-1;sample<4;sample++)for(const name of candidateOnly||retainedBaseline&&!cost?['candidate']:sample%2===0?['baseline','candidate']:['candidate','baseline']){
           const b=banks[name];b.owner.beginFrame();await progress({phase:'dispatch',name,mode,sample});
           const encoder=device.createCommandEncoder();
           encoder.copyBufferToTexture({buffer:outputPoison,bytesPerRow:row},{texture:outputTexture},[width,height]);
@@ -511,7 +514,7 @@ export async function run([dawn, output, variant='canonical']) {
   });
   assert.deepEqual(errors,[]);
   await save('report.json',{scope:'Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS',
-    variant,width,height,passed:true,errors,compiles,records,stageProfiles,pins,
+    variant,candidateOnly,legacyBatchReference,canonicalParityVerified:!candidateOnly&&!legacyBatchReference,width,height,passed:true,errors,compiles,records,stageProfiles,pins,
     diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback outside owner timing. Stage profiles split passes and are diagnostic only.'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(process.argv.slice(2));
