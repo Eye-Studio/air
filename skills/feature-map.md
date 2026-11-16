@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+BoundedCPUheightcover: `engine/world/height-envelope.mjs::queryCover`, opt-in
+`engine/world/composed-relief-envelope.mjs` heightQuery:'cover';
+`docs/cpu-height-cover-2026-11-16.md`, independent brute + archivedGPUparity tests.
+Samepyramid/<=8nodepairs, rawtexels only, notfieldclear/defaultactivation/FPS.
+
 Cellpitchprefix vs scalarreach: `tools/primary-relief-prefix-probe.mjs`, matching
 evidence test, `docs/primary-cell-prefix-2026-11-16.md`.19positive CPU28.44m
 prefixes are SHORTERthan extractedGPU29.59mconservative steps; candidateOFF.

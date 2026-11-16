@@ -7,6 +7,13 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+BoundedCPUcover: docs/cpu-height-cover-2026-11-16.md. queryCover reusesSAMEpyramid,
+<=8nodepairs, explicitkindcover. ComposedCPUheightQuery:'cover'optin; exactdefault
+unchanged. Independentworker5brute tests; archivedGPUparity876normalequal/
+146subnormalCPUinsideGPUFTZ, all1022nodecountsmatch. NoGPUrerun/FPS claim.
+Next usefulMULTIcellregion/netcost, not rejectedcellprefixrerun. Coordinate
+UNKNOWN stillstands; do not activateconsumer because rawtexelquery is bounded.
+
 Cellpitchprefix REJECTED: docs/primary-cell-prefix-2026-11-16.md. Same19rays,
 oneCPUqueryeach gives28.43868m positive; extractedcanonicalGPUconservativefirst
 reach29.59417..29.59425m alreadylonger. Not actualoverrelaxedstep/fullroot.
@@ -29,11 +36,8 @@ docs/canonical-relief-split-2026-11-12.md,1611full850UNKNOWN,16.147sprepare,
 10.486msGPUtail. Next actualconsumer gather->bounds->fallback->resolve cost/
 epoch/image qualification, NOT more duplicate primitives/fixedcohort reruns.
 
-Canonicalpointbounds: docs/canonical-point-bounds-2026-11-16.md. Rawatan2 wrapper
-2184bounded/2UNKNOWN/10920enclosed,all10930scalarrecords exactoriginal. GPU2524
-exit0/3.146s/errors0/3resourcesfreed; Naga+oldreceipt testsPASS. No repeated
-coordinatecorpus. Next canonicalfield WITHOUTelision, not duplicateradialbounds
-(alreadyGPUqualified). No runtime/default/FPS admission or liveGPUworker.
+Canonicalpointstandalone: docs/canonical-point-bounds-2026-11-16.md. Existing
+wholefield/split alsohavepolicy. RawcorpusPASS, no repeat/duplicate or FPSclaim.
 
 Earlier arithmetic/stagnation: docs/f32-interval-core-gpu-2026-11-16.md and
 docs/seeded-root-stagnation-2026-11-16.md. FinitecorecorpusPASS,zeroadvance

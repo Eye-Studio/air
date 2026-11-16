@@ -20,7 +20,8 @@ const range=b=>[b.min,b.max];
  * opaqueActorElision explicitly models the OFF-by-default elided shader,
  * never the historical canonical mix graph. Both paths share these pyramids.
  */
-export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false,tightSmoothstep=false}={}){
+export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,affineVertical=false,heightPolynomial=false,supportCrossings=false,stablePointAngles=false,finiteParentLongitude=false,tightSmoothstep=false,heightQuery='exact'}={}){
+  if(!['exact','cover'].includes(heightQuery))throw TypeError('Exact or cover height query policy required');
   if(typeof tightSmoothstep!=='boolean')throw TypeError('Tight smoothstep policy must be boolean');
   if(typeof opaqueActorElision!=='boolean')throw TypeError('Opaque actor policy must be boolean');
   if(typeof affineVertical!=='boolean')throw TypeError('Affine vertical policy must be boolean');
@@ -28,15 +29,21 @@ export function buildComposedReliefEnvelope(packet,{opaqueActorElision=false,aff
   if(typeof supportCrossings!=='boolean')throw TypeError('Support crossing policy must be boolean');
   if(typeof stablePointAngles!=='boolean')throw TypeError('Stable point angle policy must be boolean');
   if(typeof finiteParentLongitude!=='boolean')throw TypeError('Finite parent longitude policy must be boolean');
-  const planet=buildPlanetHeightEnvelopes(packet),parentGrid=planet.getGrid('parent');
-  const fineGrid=planet.components.fine?planet.getGrid('fine'):null;
+  const planet=buildPlanetHeightEnvelopes(packet);
+  const getGrid=name=>{
+    const grid=planet.getGrid(name);
+    return heightQuery==='exact'?grid:Object.freeze({...grid,query:grid.queryCover});
+  };
+  const parentGrid=getGrid('parent');
+  const fineGrid=planet.components.fine?getGrid('fine'):null;
   const fineTile=fineGrid?[packet[11],packet[12]]:null,northPole=packet[7],southPole=packet[8];
   const moatCells=planet.version===4?packet[packet[15]+38]:null;
   if(planet.version===4&&(!Number.isInteger(moatCells)||moatCells<1||moatCells>64))throw RangeError('Producer actor moat required');
   const pointNames=['actor','camera'].filter(n=>planet.components[n]);
   const frames=Object.fromEntries(pointNames.map(n=>[n,new Float32Array(planet.frames[n])]));
-  const grids=Object.fromEntries(pointNames.map(n=>[n,planet.getGrid(n)]));
+  const grids=Object.fromEntries(pointNames.map(n=>[n,getGrid(n)]));
   return Object.freeze({version:planet.version,gpuCertified:false,
+    ...(heightQuery==='cover'?{heightQueryPolicy:'conservative-cover'}:{}),
     ...(tightSmoothstep?{smoothstepPolicy:'monotone-polynomial-16events'}:{}),
     fieldPolicy:opaqueActorElision?'point-pair-exact-one-elision':'canonical-height-polynomial',
     altitudePolicy:affineVertical?'affine-ray-vertical':'component-intervals',

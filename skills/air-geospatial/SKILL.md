@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+BoundedCPUheightcover: ../../docs/cpu-height-cover-2026-11-16.md. Existingpyramid
+queryCover<=8nodepairs/kindcover; nosecondtree. ComposedheightQuery:'cover'optin,
+exactdefaultunchanged.876archivedGPUnormalequal/146subnormalCPUinsideGPUFTZ,
+all1022nodecountsmatch; independentbrutecovers. NoGPUrerun/fieldclear/FPSclaim.
+Widerbounds mayloseadmission; source/coordinate/UNKNOWN gates stayunchanged.
+
 Cellpitchprefix REJECTED: ../../docs/primary-cell-prefix-2026-11-16.md.
 19CPUpositiveprefixes28.43868m shorterthan extractedcanonicalGPUconservative
 reach29.59417..29.59425m. Not overrelaxedstep/fullroot/GPUfieldcertificate.

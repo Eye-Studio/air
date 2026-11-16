@@ -87,7 +87,7 @@ export function buildHeightEnvelope({data, width, height, periodicX = false} = {
   const root = levels.at(-1);
   const global = Object.freeze({min: root.min[0], max: root.max[0]});
   const clamp = (v, size) => Math.max(0, Math.min(size - 1, v));
-  function query({x0, y0, x1, y1} = {}) {
+  function normalizeQuery({x0, y0, x1, y1} = {}) {
     if (![x0, y0, x1, y1].every(Number.isSafeInteger) || x0 >= x1 || y0 >= y1)
       throw RangeError('Nonempty half-open integer texel rectangle required');
     const bottom = clamp(y0, height), top = clamp(y1 - 1, height) + 1;
@@ -98,6 +98,10 @@ export function buildHeightEnvelope({data, width, height, periodicX = false} = {
       const left = ((x0 % width) + width) % width, right = left + (x1 - x0);
       ranges = right <= width ? [[left, right]] : [[left, width], [0, right - width]];
     }
+    return {bottom,top,ranges};
+  }
+  function query(rectangle) {
+    const {bottom,top,ranges}=normalizeQuery(rectangle);
     let min = Infinity, max = -Infinity, nodesVisited = 0;
     function visit(levelIndex, x, y, left, right) {
       nodesVisited++;
@@ -119,5 +123,23 @@ export function buildHeightEnvelope({data, width, height, periodicX = false} = {
     // Extrema are original finite F32 values, so no additional rounding is needed.
     return Object.freeze({min, max, nodesVisited});
   }
-  return Object.freeze({width, height, periodicX, global, query});
+  /** Conservative raw-texel cover, NOT exact extrema or a field certificate.
+   * A span >= each rectangle extent touches at most 2x2 nodes. Periodic X
+   * produces at most two ranges, hence at most eight actual node reads. */
+  function queryCover(rectangle){
+    const {bottom,top,ranges}=normalizeQuery(rectangle);
+    let min=Infinity,max=-Infinity,nodesVisited=0;
+    for(const [left,right]of ranges){
+      let index=0,span=1;
+      while(span<right-left||span<top-bottom){index++;span*=2;}
+      const level=levels[index];
+      for(let y=Math.floor(bottom/span);y<=Math.floor((top-1)/span);y++)
+        for(let x=Math.floor(left/span);x<=Math.floor((right-1)/span);x++){
+          const at=y*level.width+x;nodesVisited++;
+          min=Math.min(min,level.min[at]);max=Math.max(max,level.max[at]);
+        }
+    }
+    return Object.freeze({min,max,nodesVisited,kind:'cover'});
+  }
+  return Object.freeze({width, height, periodicX, global, query, queryCover});
 }
