@@ -51,3 +51,33 @@ and recomputes root/control counts. Owners terminal; no default activation.
 Version1-3/invalid and varied overlap/separation cohorts, full frames/cost and
 native backend acceptance remain open. Do not infer broad root correctness
 or acceleration from this one captured v4 stream.
+
+## Complete Controlled Direct Result
+
+Child25444 completed258.095s/errors0. All56F16 images match original five-stage
+Direct byte-for-byte, finite/alpha1, seven modes and four alternating pairs.
+Same16B scratch ABI, tiles, schedule and formulas; only root-source hoist differs.
+No actor/post/presentation or full ordinary game frame is included.
+
+| Method | Original ms | Hoist ms |
+| --- | ---: | ---: |
+| 0 | 8.847 | 8.716 |
+| 0.5 | 20.513 | 21.529 |
+| 1.5 | 11.108 | 11.174 |
+| 2 | 10.519 | 10.617 |
+| 2.5 | 3.408 | 3.342 |
+| 3 | 3.408 | 3.310 |
+| Headlamp off | 1.802 | 1.638 |
+
+All modes remain inside the existing non-regression budget(+10%+0.15ms), but
+small mixed-direction changes do NOT establish reliable acceleration. Do not
+promote this as the FPS solution or repeat unchanged timing sweeps.
+Candidate localLighting API wait48.230s versus original26.873s; candidate
+prepare62.870s/solarVisibility29.514s remain severe. Compile order/cache effects
+are not balanced, so these are observations, not a cold-compiler comparison.
+
+Archive `docs/evidence/direct-window-separation-cost-20261116.zip`, SHA256
+`035d775436c99a05c4033a97de1e8bb1f6b26f60488df92687c6e903148574d3`.
+Replay recomputes56timestamps and image equality. Both root/fullDirect owners
+terminal. Remains OFF: no useful measured benefit to justify integration,
+versions/invalid/variedcohort and whole-game/native gates still open.

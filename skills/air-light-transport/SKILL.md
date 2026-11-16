@@ -10,6 +10,9 @@ Invariant v4 supportseparation once per admittedrootray, boolparam cloned sample
 same expression/rootsteps/retry/tolerance, originalsample unchanged.3CPU/8Naga,
 actual432v4roots exact/144positive/288miss/control144/errors0. Narrow captured
 stream only; v1..3/invalid/variedcohorts/fullcost unproven. Read-only bindings.
+FullDirect56exactF16images/errors0, mixed small timing changes within budget
+but no reliable speedup; compilation stillsevere. RemainsOFF/no unchanged hoist
+sweeps. Wholegame/native/version/cohort gates open, not an FPSfix.
 
 Fullrange primaryexhaustion: ../../docs/seeded-root-work-2026-11-15.md.
 1989negativepixels rows58-64 terminalexhaust, notsky. 12.239M traceSamplecalls

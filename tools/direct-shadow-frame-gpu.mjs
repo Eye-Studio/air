@@ -20,12 +20,14 @@ import {assertOverviewReliefPacket} from '../engine/terrain/relief-source-capabi
 import {specializeRegionalDirect,assertRegionalReliefPacket} from './research/regional-relief-source.mjs';
 import {buildMaskedSkyResetGraph,skyResetPoison} from './helpers/direct-sky-reset-fixture.mjs';
 import {batchDirectLocalEmitters} from '../shaders/webgpu/direct-local-emitter-batch.mjs';
+import {hoistDirectWindowSeparation} from './helpers/relief-window-separation-graph.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  assert.ok(['window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  const windowSeparationPolicy=variant==='window-separation-cost';
   const emitterBatchPolicy=variant==='emitter-batch-cost';
   const candidateOnly=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY==='1';
   const legacyBatchReference=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_REFERENCE==='legacy-query';
@@ -79,7 +81,8 @@ export async function run([dawn, output, variant='canonical']) {
   const batchTransform=emitterPairs
     ?(await import('../shaders/webgpu/direct-local-emitter-pairs.mjs')).pairDirectLocalEmitters
     :batchDirectLocalEmitters;
-  const candidate=emitterBatchPolicy?batchTransform(laneGraph,{functionRange:h.builder.functionRange,
+  const candidate=windowSeparationPolicy?hoistDirectWindowSeparation(base,h.window.EngineWgslModuleSelector)
+    :emitterBatchPolicy?batchTransform(laneGraph,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
     :skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
@@ -240,7 +243,7 @@ export async function run([dawn, output, variant='canonical']) {
       const timeResolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
       const timeRead=buffer(16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
       const modeOutputs=new Map();
-      for(const mode of emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]:depthPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
+      for(const mode of emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]:depthPolicy||windowSeparationPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
         frame[14]=Math.max(mode,0);frame[35]=mode<0?0:4;
         if(emitterBatchPolicy)frame[90]=mode===-2?0:8;
         device.queue.writeBuffer(resources.get(0),0,frame);
@@ -278,7 +281,7 @@ export async function run([dawn, output, variant='canonical']) {
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy&&!emitterBatchPolicy)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy&&!emitterBatchPolicy&&!windowSeparationPolicy)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');

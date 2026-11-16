@@ -8,12 +8,13 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-OFF relief-window-separation-hoist: actual432v4roots exact/144positive/288miss,
-short-raycontrol changes144; errors0/child16180terminal0/16.47s. First22124
-controlsetup failed(retained), not parity failure.3CPU/8Naga+GPUreplaytest.
-docs/relief-window-separation-hoist-2026-11-16.md. Sameformula/rootpolicy,
-onceperray boolparam/no privatecache. Next v1..3/invalid and overlap/separate
-cohorts, then fullframe/cost. No FPS/compiler/native/default acceptance.
+OFF relief-window-separation-hoist: fullDirect56exactF16images/errors0,
+child25444terminal0/258.1s. Mixed small timing changes, all within nonregression
+budget but NO reliable acceleration; localcompiler still48s/prepare63s.
+docs/relief-window-separation-hoist-2026-11-16.md. Prior432v4roots exact/control144.
+No unchanged hoist sweeps or FPS/default claim. Version/invalid/cohorts/native
+and whole-game gates remain open; no measured benefit justifies integration.
+All owned GPU jobs terminal. Next material bottleneck, not tiny invariant moves.
 
 OFF paired-emitter candidate REJECTED:8modes all slower than serialquery graph,
 64exactF16images/errors0/positive lights, child30080terminal0/197.33s.
