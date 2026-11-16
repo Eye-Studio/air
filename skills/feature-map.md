@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Primaryexhaustion consumer feasibility:
+`tools/primary-relief-segment-feasibility.mjs`, matching raw evidence test and
+`docs/primary-segment-feasibility-2026-11-16.md`. Actual19GPUrays -> CPUmodel
+0clear/19UNKNOWN, noqueueactivation or performance acceptance. Nextprefix/domain.
+
 Sharedcanonicalrawanglepolicy: `useCanonicalPointCoordinateBounds` reused by
 standalone/monolithic/split builders; `tests/canonical-point-bounds-source.test.mjs`,
 `docs/canonical-point-policy-refactor-2026-11-16.md`. All archivedWGSL unchanged.

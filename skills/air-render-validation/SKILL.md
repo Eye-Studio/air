@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Primaryfeasibility: ../../docs/primary-segment-feasibility-2026-11-16.md.
+GPUonlycaptures19exactcamera/shellrays; existingCPUmodel152queries0clear19unknown.
+No fieldGPUwork/newtimingclaim. Parentnormal-sign domain blocksallattempts.
+Naga/rawcamera/source/CPUreplay+negativecontrols; no blindconsumerintegration.
+
 Sharedcanonicalpolicy: ../../docs/canonical-point-policy-refactor-2026-11-16.md.
 NoGPUrerun:27tests rebuild exact archivedstandalone/monolith/split/default/
 portable/tight/finiteparent/partitionWGSL. HistoricalJSsnapshot is historical;

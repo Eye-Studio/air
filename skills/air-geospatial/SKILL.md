@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Primaryconsumerfeasibility: ../../docs/primary-segment-feasibility-2026-11-16.md.
+Actual19GPUcamera/shellrays, CPUcanonical8querieseach:0clear/19unknown/152calls.
+Allparentnormal-sign admissionfails, no positiveprefix. Do NOT activatewhole
+intervalqueue/raisebudget/repeat. Need boundedprefix/domain or otherprovenskip;
+not GPUfieldcertificate/fullcohort/FPS. CanonicalSun0/273is separateworkload.
+
 Sharedpolicy/current-statecorrection: ../../docs/canonical-point-policy-refactor-2026-11-16.md.
 Canonicalwholefield+split ALREADYexist; standalonepointtest isolates, notinvents.
 Threebuilders shareguardedrawangletransform; actualarchivedWGSLexact. Next

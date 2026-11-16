@@ -7,6 +7,13 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Primaryconsumerfeasibility REJECTSblindqueue: docs/primary-segment-feasibility-2026-11-16.md.
+ActualGPUcamera/shell for19fixedexhaustedpixels,child29632exit0/1.257s/errors0.
+CPUcanonicalmodel8queries/ray=>152/0clear/19UNKNOWN; allparentfixednormalX/Y
+admissionfailure, no positiveprefix. NotGPUfieldcertificate/timing. No budgets
+raised, repeat/fullqueueactivation. Next boundedprefix/domain strategy, NOT
+whole-shell repeatedbisection. Fourtests+Naga/rawarchive pass; no liveGPUjob.
+
 Sharedcanonicalpolicy: docs/canonical-point-policy-refactor-2026-11-16.md.
 Threebuilders reuseoneguardedtransform; archivedstandalone/monolith/split/default/
 portable/tight/finiteparent/partitionWGSLexact.27focusedtestsPASS; noGPUrerun.
