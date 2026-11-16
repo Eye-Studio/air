@@ -15,3 +15,18 @@ test('byte-pinned conforming JSON receipts disable checkout newline conversion',
     assert.equal(createHash('sha256').update(readFileSync(new URL('../'+path,import.meta.url))).digest('hex'),hash,path);
   }
 });
+
+test('saved GPU root states match the successful receipt and retain four bounded pending rays',()=>{
+  const bytes=readFileSync(new URL('../docs/evidence/conforming-depth-root-state-20261116.bin',import.meta.url));
+  const report=JSON.parse(readFileSync(new URL('../docs/evidence/conforming-depth-root-witness-20261116.json',import.meta.url)));
+  assert.equal(report.passed,true);assert.equal(bytes.length,8*144);
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),report.seedSHA256);
+  let pending=0,hits=0;
+  for(let i=0;i<8;i++){
+    const status=bytes.readUInt32LE(i*144+128),steps=bytes.readUInt32LE(i*144+132);
+    assert.ok(status===0||status===1);assert.ok(steps<=1024);
+    if(status===0){pending++;assert.equal(steps,1024);}
+    else{hits++;assert.equal(bytes.readFloatLE(i*144+32),report.records[i].canonical);}
+  }
+  assert.equal(pending,4);assert.equal(hits,4);
+});
