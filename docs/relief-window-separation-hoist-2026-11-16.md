@@ -1,6 +1,6 @@
 # Relief Window Separation Hoist
 
-Status OFF, source/Naga qualification only. No GPU or performance acceptance.
+Status OFF, narrow v4 GPU root gate passed. No full-frame/performance acceptance.
 
 The v4 point-pair trace sample recomputes whether actor/camera supports are
 separate on every march step. This depends on read-only descriptors, planet
@@ -23,8 +23,31 @@ Exporter: `node tools/export-relief-window-separation.mjs ABS_NEW_OUTPUT ABS_VAL
 The first exporter attempt omitted maxSpheres and correctly failed Naga on
 `array<Sphere, undefined>`; fixed export explicitly supplies32. No GPU executed.
 
-Actual v1/v2/v3/v4 root parity, overlapping/separate window fixtures, boundary
+Actual v1/v2/v3 and broader v4 root parity, overlapping/separate fixtures, boundary
 cases, full frame/cost and native/backend acceptance remain open. Do not claim
 an FPS/compiler improvement or activate from source validation alone.
 This is distinct from the previously rejected private point-statistics memo
 and grouping-only light variants; do not repeat their unchanged probes.
+
+## Actual V4 Root Gate
+
+Child16180 completed16.470s/errors0.432 controlled rays over the real captured
+v4 point-pair packet:144positive roots/288misses, all candidate output bytes
+equal canonical. The finite short-ray control changes144root words. Both
+pipelines execute the full canonical marcher; no step/tolerance reduction.
+This probe does not measure GPU timestamp cost or full-frame FPS.
+
+First child22124 failed20.489s because the negative-control text replacement
+modified an unrelated earlier return, leaving the root output unchanged. Its
+canonical/candidate results already matched, but that run was not accepted.
+The corrected control changes the exact test entry maxT from50000 to0.01;
+the failed setup is retained rather than repinned as success.
+
+Evidence `docs/evidence/relief-window-separation-gpu-20261116.zip`, SHA256
+`c7beb93705a996832e973f375fe117e4f3f35dd8642c80204716e8f0b0630b58`.
+Archive contains actual packet/frame/query bytes, all three full WGSL sources,
+outputs/diagnostics and owner receipts. Replay authenticates input/source pins
+and recomputes root/control counts. Owners terminal; no default activation.
+Version1-3/invalid and varied overlap/separation cohorts, full frames/cost and
+native backend acceptance remain open. Do not infer broad root correctness
+or acceleration from this one captured v4 stream.
