@@ -8,6 +8,12 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF relief-window-separation-hoist source candidate:3CPUtests/8fullDirectNaga
+PASS, no GPU. docs/relief-window-separation-hoist-2026-11-16.md.
+Read-only v4 support separation once per admittedray vs eachstep; sameformula,
+cloned sample, no privatecache, rootpolicy unchanged. Next actual v1..4 roots/
+overlap/separate cases then fullcost. Not FPS/compiler acceptance.
+
 OFF paired-emitter candidate REJECTED:8modes all slower than serialquery graph,
 64exactF16images/errors0/positive lights, child30080terminal0/197.33s.
 docs/direct-emitter-pairs-2026-11-16.md.480B/pixel/30MiB256tile,8CPU+15owner/

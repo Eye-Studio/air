@@ -5,6 +5,11 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+OFF window-separation hoist: ../../docs/relief-window-separation-hoist-2026-11-16.md.
+Invariant v4 supportseparation once per admittedrootray, boolparam cloned sample;
+same expression/rootsteps/retry/tolerance, originalsample unchanged.3CPU/8Naga,
+no GPU/rootparity/fullcost acceptance. Read-only descriptors/frames required.
+
 Fullrange primaryexhaustion: ../../docs/seeded-root-work-2026-11-15.md.
 1989negativepixels rows58-64 terminalexhaust, notsky. 12.239M traceSamplecalls
 outside113473seedpixels; both negative/positive expensive. Existing4000m cohort

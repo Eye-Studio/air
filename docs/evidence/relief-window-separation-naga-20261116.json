@@ -1,0 +1,62 @@
+{
+  "records": [
+    {
+      "file": "single-direct-prepare.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 78206,
+      "sha256": "b1d28020adcf703f495fdfe75100f4f208c1c0bdc79f1b4e8991b8b3527b9372"
+    },
+    {
+      "file": "single-direct-lighting.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 78872,
+      "sha256": "240fcb4b7d8a4e746e171142f79dcc8901cb99a3b8094eaf753758550fb12cef"
+    },
+    {
+      "file": "single-direct-solar-visibility.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 75267,
+      "sha256": "e1af438566a3f98efbee07e4e0106d748846a2186a24a9a94f64633d2408b969"
+    },
+    {
+      "file": "single-direct-solar-lighting.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 67528,
+      "sha256": "8262a2cfd077594a5ce4ff02aac2a96a09754b421f5839963c9a61dd20e673c4"
+    },
+    {
+      "file": "lines-direct-prepare.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 78224,
+      "sha256": "fb5eea35f48447bc349ff417c6f355435eb255de60e7696d75f6dd02cbd1f92b"
+    },
+    {
+      "file": "lines-direct-lighting.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 86971,
+      "sha256": "7d4f16c1cd992758573cf5987b8dfe7b9de213cda245ede9dd8e337abeddf74c"
+    },
+    {
+      "file": "lines-direct-solar-visibility.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 75285,
+      "sha256": "23cea3a95e533ecc8af156f7c63eb8415a9ff04385f50b8f9660494cc33b0b12"
+    },
+    {
+      "file": "lines-direct-solar-lighting.wgsl",
+      "status": 0,
+      "stdout": "PASS Naga; no GPU pipeline or dispatch executed\n",
+      "bytes": 67546,
+      "sha256": "ebf0b4f455221480857717e3a78f824870126445773542a1a826c1d90bc08bd1"
+    }
+  ],
+  "gpuExecuted": false,
+  "runtimeActivated": false
+}
