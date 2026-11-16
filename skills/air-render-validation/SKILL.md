@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual CPU API export: ../../docs/browser-preparation-api-2026-11-16.md.
+Derivedrendereronly receipt17moduleinfoscomplete/1pipelinepending;97s pipeline
+wait vs<100ms validation,0evictions. Preservependingnull; not isolatedcompiler
+CPU/GPU/FPS evidence. Downloadwait timeout didnotmean downloadfailed; no retry.
+
 Browser startup scope regression: ../../docs/rigid-retirement-browser-scope-2026-11-16.md.
 RHI owner creation must share idle-guard lexical block. ActualChrome boot now
 passes to preview. Earlycompile CPUphysics/camera-relief dominate; notsteadyFPS.

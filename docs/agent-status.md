@@ -9,6 +9,14 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Actual browser API receipt: docs/browser-preparation-api-2026-11-16.md.
+Diagnosticdownload succeeded; waitforevent timeout resetCUA, thengetTab reported
+Debuggerunattached. Do notreset/reloadlivecompiler. QAsettingsmayremainopen.
+Derivedrendereronly receipt retained,17moduleinfosdone/1pipelinepending;
+glassPreparepipeline97.2075s, validation<100ms, evictions0/peakbuild1.
+No broken-cache evidence; newdocument/device cachecold. Runtimeexportgateclosed,
+notGPU/FPS. Nextrecoverexistingtabconnection andinspect pendingcompile, no retry.
+
 Actual combinedsky browser execution:
 docs/progressive-emitter-sky-browser-2026-11-16.md. Baselinebase reflectionsREADY
 beforeonenavigation addingprimarySkyViewState. NewrouteleftPREVIEW/errors0;

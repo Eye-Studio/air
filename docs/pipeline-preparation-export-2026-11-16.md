@@ -1,5 +1,9 @@
 # Pipeline Preparation In Scene Diagnostics
 
+Runtime export follow-up: `browser-preparation-api-2026-11-16.md` now verifies
+the actual download and active-bank preparation snapshot. Earlier unverified
+runtime-export limitation below is historical; GPU/FPS limits remain unchanged.
+
 Actual existing QA Rocket launch was observed at788x559render/1577x1119display,
 scale2/freecamera. Preview rendered while core compiled; v3 active/v4 queued,
 DEMcollider resident and imagery prepared. No user tabs other than QA changed.
