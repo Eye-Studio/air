@@ -8,8 +8,11 @@ MatchedactualRHI sky v3: ../../docs/primary-sky-view-matched-rhi-2026-11-16.md.
 texture/imageupload;medianANDP95<=1.05 pass, sky~7-9% GPU improvement. Original
 source recompiled with compatibleextendedG3layout, not separateoffRHI. Producer
 perpass timestamps suppressed/unwritten INVALID; only fullframebookends valid.
-Actual v4/browser/stereo/moving/native and defaultpolicy stillopen, priorfailure
-retained. Helpertools-only; don't repeat unchanged v3matrix or claim globalFPS.
+Actual v4 camera-resident matrix also passes:18exactimages/96samples per role
+and state, ground8.847->8.782ms/sky3.146->2.490/opposite12.059->11.731.
+Browser/stereo/moving/native and defaultpolicy stillopen, priorDirect-onlyfailure
+retained. Don't repeat frozen v3/v4 matrices or claim globalFPS/startupfix:
+actual DirectLighting/SpecularLighting API waits remain about100s each.
 
 Actual sky view QA routing: ../../docs/primary-sky-view-rhi-integration-2026-11-16.md.
 RHIoptionfalse default; banklocal admittedleaf/checklist and G3uniform, original
