@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Piecewise C0: docs/actor-piecewise-gradient-2026-11-16.md. Saved16allbounded,
+  ZERO finalpasses; oldTaylor fullresult SHA preserved through kernel extraction.
+  No scalarqueries/prepare/GPU/runtime/FPS. Next bounded same-plane subdomain
+  certificate must prove exactcoverage, not silently round midpoint vertices.
 - Correlated Taylor: docs/actor-cell-taylor-2026-11-16.md. Saved16 domains:
   14unknown; index10 +/- .089704m <.099897FINAL but >.8training; index13FAIL.
   17focused tests incl retained evidence,0new fieldqueries/preparation/GPU.
@@ -83,11 +87,9 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 COMPLETED correlated residual helper:
-NEW actor-cell-triangle-taylor.mjs + matching tests only; private2D second-order
-interval graph, no runtime/GPU/preparation rerun. Submission01a1e506-fb4b-70e2-8cee-f77840885d21.
-Coordinator checked Hessian variance bound Huu/8+Hvv/8+Huv/4; require same-graph
-outward vertex residuals. Existing reference-interval-jet is1D first-order only.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed piecewise gradient.
+Assigned READ-ONLY design of one-level same-plane subdomain certification,
+exact midpoint/coverage proof required. No edits/probes authorized for that task.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

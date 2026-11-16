@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Piecewise actor gradient: `engine/world/actor-triangle-piecewise-gradient.mjs`,
+shared reference kernel, unit/evidence tests; `docs/actor-piecewise-gradient-2026-11-16.md`.
+Saved16allbounded but0finalpasses; no runtime/FPS. Taylor pre-refactor fullresult
+hash preserved. max16cells checked before iteration, C0 not Hessian across jumps.
+
 Correlated actor-cell Taylor: `engine/world/actor-cell-triangle-taylor.mjs`,
 unit+evidence tests, `docs/actor-cell-taylor-2026-11-16.md`.17focused tests.
 Saved16:14unknown,1within FINALtarget but not .8training,1failsfinal.

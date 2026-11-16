@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Piecewise C0 gradient bounds: ../../docs/actor-piecewise-gradient-2026-11-16.md.
+Shared actor-triangle-reference-kernel.mjs; strict coordinate API default unchanged.
+max16cells incl one-sided limits; R0+hull(0,Gu,Gv) intersect vertex-hull + gradient
+width deviation. Saved16 allbounded1/2/4cells, ZERO final passes. OldTaylor full
+receipt hash preserved. No scalarqueries/runtime/FPS admission. Next bounded
+same-plane subdomains require exact coverage, not rounded-midpoint assumptions.
+
 Correlated Hessian residual: ../../docs/actor-cell-taylor-2026-11-16.md;
 actor-cell-triangle-taylor.mjs, private2D interval AD/full graph. Barycentric
 deviation Muu/8+Mvv/8+Muv/4 plus same-graph vertex hull. Saved16:14unknown,

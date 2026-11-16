@@ -21,7 +21,8 @@ const shared=v=>typeof SharedArrayBuffer!=='undefined'&&v?.buffer instanceof Sha
  * source heights, first roots, or physics. No source packet is sampled.
  */
 export function boundTriangleReferenceCoordinates({frame,vertices,cameraPosition,bodyCenter,
-  bodyRadius,cameraHeight}={}){
+  bodyRadius,cameraHeight}={}, {singleCell=true}={}){
+  if(typeof singleCell!=='boolean')return unknown('Single-cell policy must be boolean');
   if(!(frame instanceof Float32Array)||frame.length!==32||shared(frame))return unknown('Owned packed point frame required');
   const v=new Float32Array(frame);
   const points=Array.isArray(vertices)&&vertices.length===3
@@ -51,7 +52,7 @@ export function boundTriangleReferenceCoordinates({frame,vertices,cameraPosition
     if(cx.min<v[15]||cx.max>v[7]-1-v[15]||cy.min<v[15]||cy.max>v[11]-1-v[15])
       return unknown('Actor plateau not enclosed over triangle AABB');
     const cellX=Math.floor(cx.min),cellY=Math.floor(cy.min);
-    if(cellX!==Math.floor(cx.max)||cellY!==Math.floor(cy.max))return unknown('Single source cell not enclosed');
+    if(singleCell&&(cellX!==Math.floor(cx.max)||cellY!==Math.floor(cy.max)))return unknown('Single source cell not enclosed');
     const radial=camera.map((x,k)=>f.sub(p(x),p(center[k])));
     const length=f.sqrt(selfDot(radial));
     const up=radial.map(x=>f.div(x,length));
@@ -66,6 +67,8 @@ export function boundTriangleReferenceCoordinates({frame,vertices,cameraPosition
       domain:'Entire convex triangle enclosed by world-space AABB; exact-real supplied-frame graph',
       aabb:Object.freeze(aabb),coordinates:Object.freeze({x:cx,y:cy}),
       cell:Object.freeze({x:cellX,y:cellY}),actorPlateau:true,actorMaskZero:true,
+      ...(!singleCell?{cellRange:Object.freeze({x0:Math.max(0,Math.ceil(cx.min)-1),x1:Math.min(v[7]-1,Math.floor(cx.max)+1),
+        y0:Math.max(0,Math.ceil(cy.min)-1),y1:Math.min(v[11]-1,Math.floor(cy.max)+1)})}:{}),
       altitude,arithmetic:'outward-f64-real-reference-v1'});
   }catch(error){
     if(!(error instanceof RangeError))throw error;
