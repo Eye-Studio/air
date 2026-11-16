@@ -269,6 +269,14 @@
     if (typeof globalSupportStep !== 'boolean') throw TypeError('globalSupportStep must be boolean');
     const { maxSpheres, sceneBuffers, sceneTextures, onStage, signal, primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true, lineLighting = true, glassSkyStage = false, globalRelief = false, cooperativeAtmosphere = false, cloudTransport = true } = options;
     const { proPrimarySkyMiss = worldGeometry === true && cooperativeAtmosphere === false } = options;
+    const { primarySkyViewState = false } = options;
+    if (typeof primarySkyViewState !== 'boolean' || primarySkyViewState && (!worldGeometry || primaryWater
+      || !proPrimarySkyMiss || cooperativeAtmosphere || cloudTransport || options.primarySkyQueries
+      || options.primarySolarQueries || options.localShadowQueries || options.secondaryTransportOrigins))
+      throw TypeError('Primary sky view state requires ordinary dry clear scalar world Direct');
+    if (primarySkyViewState && (typeof window.EnginePrimarySkyView?.split !== 'function'
+      || typeof window.EnginePrimarySkyView?.createOwner !== 'function'))
+      throw Error('Shared primary sky view source and owner required');
     const { reliefDirectionalBounds = globalRelief && worldGeometry && !primaryWater } = options;
     const { solarParentDirectionalBounds = reliefDirectionalBounds && !primaryWater } = options;
     const { primaryGlassDemand = false } = options;
@@ -452,6 +460,12 @@
           :window.EngineDirectQueryComposer.composeSkySolarTransport(graph)
         :window.EngineDirectSkyQueryBuilder.createSkyQueryDirectTransport(graph);
       if(secondaryTransportOrigins)graph=window.EngineSecondaryTransportOrigins.apply(graph,window.EngineWgslModuleSelector);
+      if (id === 'direct' && primarySkyViewState) {
+        if (bank.cloudTransport) throw Error('Primary sky view state cannot prepare a cloud bank');
+        const split = window.EnginePrimarySkyView.split(graph.files['direct-prepare.wgsl'], window.EngineWgslModuleSelector);
+        bank.primarySkyViewSource = split.producer;
+        graph = {...graph, files:{...graph.files, 'direct-prepare.wgsl':split.consumer}};
+      }
       if (Object.keys(graph.files).join() !== transportStages(id, bank).map(stage => stage.file).join()) {
         throw new Error(`${id} shader graph does not match its dispatch stages`);
       }
@@ -489,6 +503,39 @@
     ] }]));
     const transportLayouts = Object.fromEntries(Object.entries(transportLayoutDescriptors)
       .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)]));
+    const primarySkyDescriptors = primarySkyViewState ? {
+      empty:{entries:[]},
+      storage:{entries:[{binding:0, visibility:COMPUTE, buffer:{type:'storage', minBindingSize:16}}]},
+      uniform:{entries:[{binding:0, visibility:COMPUTE, buffer:{type:'uniform', minBindingSize:16}}]},
+    } : null;
+    const primarySkyLayouts = primarySkyViewState ? Object.fromEntries(Object.entries(primarySkyDescriptors)
+      .map(([key, descriptor]) => [key, device.createBindGroupLayout(descriptor)])) : null;
+    let primarySkyOwner = null, primarySkyEncoder = null, primarySkyDisposed = false;
+    function closePrimarySkyView(encoder, discard) {
+      if (!primarySkyEncoder) return;
+      if (encoder !== primarySkyEncoder) throw Error('Primary sky view frame encoder mismatch');
+      if (discard) primarySkyOwner.discard(); else primarySkyOwner.submitted();
+      primarySkyEncoder = null;
+    }
+    function preparePrimarySkyView(encoder, sceneGroup, slot) {
+      requireBankOpen(activeBank);
+      if (!encoder || typeof encoder !== 'object' || typeof encoder.beginComputePass !== 'function'
+          || !sceneGroup || typeof sceneGroup !== 'object' || !Number.isInteger(slot) || slot < 0 || slot >= 3)
+        throw TypeError('Primary sky view requires an encoder, scene group and slot 0..2');
+      if (primarySkyDisposed) throw Error('Primary sky view owner disposed');
+      if (!activeBank.pipelines.primarySkyViewPrepare || !activeBank.primarySkyViewSource)
+        throw Error('Primary sky view producer is not ready for active bank');
+      if (primarySkyEncoder && primarySkyEncoder !== encoder) throw Error('Primary sky view frame encoder mismatch');
+      if (!primarySkyOwner) primarySkyOwner = window.EnginePrimarySkyView.createOwner({device,
+        storageLayout:primarySkyLayouts.storage, uniformLayout:primarySkyLayouts.uniform,
+        emptyGroups:[0,1].map(() => device.createBindGroup({layout:primarySkyLayouts.empty, entries:[]})), maxViews:3});
+      if (!primarySkyEncoder) {
+        primarySkyOwner.beginFrame({}); primarySkyEncoder = encoder;
+      }
+      const tokens = {slot, viewToken:sceneGroup, sourceToken:activeBank};
+      primarySkyOwner.prepare(encoder, {...tokens, pipeline:activeBank.pipelines.primarySkyViewPrepare, sceneGroup});
+      return primarySkyOwner.acquire({...tokens, encoder});
+    }
 
     const reportStage = (label, work) => {
       if (typeof onStage !== 'function') {
@@ -507,11 +554,16 @@
 
     function ensurePipelineLayout(passId) {
       if (!pipelineLayouts[passId]) {
+        if (primarySkyViewState && passId === 'primarySkyViewPrepare') {
+          return pipelineLayouts[passId] = device.createPipelineLayout({bindGroupLayouts:
+            [sceneBindGroupLayout, primarySkyLayouts.empty, primarySkyLayouts.empty, primarySkyLayouts.storage]});
+        }
         const owner = stageOwner(passId);
         const stage = owner?.[1].stages.find(stage => stage.id === passId);
         pipelineLayouts[passId] = device.createPipelineLayout({
           bindGroupLayouts: [sceneBindGroupLayout, layoutForPass(passId), ...(
-            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensLayout]:[])],
+            stage ? [transportLayouts[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensLayout]:[]),
+            ...(primarySkyViewState && passId === 'directPrepare' ? [primarySkyLayouts.uniform] : [])],
         });
       }
       return pipelineLayouts[passId];
@@ -544,12 +596,15 @@
     }
 
     function pipelineGroupDescriptors(passId) {
+      if (primarySkyViewState && passId === 'primarySkyViewPrepare') return [sceneLayoutDescriptor,
+        primarySkyDescriptors.empty, primarySkyDescriptors.empty, primarySkyDescriptors.storage];
       if (AERIAL_FIELD_ENTRIES[passId]) return [sceneLayoutDescriptor, { entries: AERIAL_FIELD_ENTRIES[passId] }];
       const owner = stageOwner(passId);
       const stage = owner?.[1].stages.find(stage => stage.id === passId);
       const key = PASS_LAYOUT_KEY[passId] || PASS_LAYOUT_KEY[owner?.[0]] || owner?.[0];
       return [sceneLayoutDescriptor, { entries: PRO_BUFFER_LAYOUT_ENTRIES[key] },
-        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensDescriptor]:[])];
+        ...(stage ? [transportLayoutDescriptors[stage.readonly ? 'read' : 'write']] : hasSunLens(passId)?[sunLensDescriptor]:[]),
+        ...(primarySkyViewState && passId === 'directPrepare' ? [primarySkyDescriptors.uniform] : [])];
     }
 
     async function prepareEmitterVariant(bank, passId, policy) {
@@ -610,6 +665,8 @@
     async function compilePass(passId, options = {}, bank = activeBank) {
       options.assertWanted?.();
       requireBankOpen(bank);
+      if (passId === 'primarySkyViewPrepare' && (!primarySkyViewState || bank.cloudTransport))
+        throw Error('Primary sky view producer is unavailable');
       const { pipelines, compilePromises } = bank;
       if (primarySkyQueries && stageOwner(passId)?.[0] === 'direct'
           && !transportStages('direct', bank).some(stage => stage.id === passId))
@@ -655,6 +712,8 @@
       if (transports[passId]) {
         compilePromises[passId] = (async () => {
           transportGraph(passId, bank);
+          if (passId === 'direct' && primarySkyViewState) await compilePass('primarySkyViewPrepare',
+            {...options, foregroundFamily:priority}, bank);
           const stages = transportStages(passId, bank);
           for (const stage of stages) await compilePass(stage.id,
             { ...options, foregroundFamily: priority }, bank);
@@ -696,7 +755,9 @@
           bank.aerialFieldGraph = { aerialFieldProduce: select(graph.producer, 'aerialFieldMain'),
             aerialFieldResolve: select(graph.resolve, PASSES.atmosphere.entryPoints.compute) };
         }
-        let code = fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
+        if (passId === 'primarySkyViewPrepare') transportGraph('direct', bank);
+        let code = passId === 'primarySkyViewPrepare' ? bank.primarySkyViewSource
+          : fieldStage ? bank.aerialFieldGraph[passId] : stage ? transportGraph(owner[0], bank).files[stage.file] : buildRayPassWGSL(ray, effectivePass, {
           maxSpheres, worldGeometry, orbitalGeometry, primaryWater, dryWaterSource, lineLightGeometry, lineLighting, globalRelief, cloudTransport: bank.cloudTransport, proPrimarySkyMiss,
           reliefSourceCapability: bank.reliefSourceCapability,
           globalSupportStep: globalSupportStep && pointSampleFusion && bank.reliefSourceCapability === 'single-point-v3'
@@ -715,7 +776,8 @@
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
         if(passId==='atmosphere')bank.atmosphereShadowSource=code;
         if(passId==='trace')bank.primaryHistorySource=code;
-        const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
+        const entryPoint = passId === 'primarySkyViewPrepare' ? 'primarySkyViewPrepareMain'
+          : passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
         if (localEmitterDemand && /\bfn\s+shade(?:Local)?Internal\s*\(/.test(code)) {
@@ -830,6 +892,7 @@
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
+      if (enabled && primarySkyViewState) throw Error('Primary sky view state cannot enable cloud transport');
       if (compilationStopped) throw new Error('Pro renderer disposed');
       const previousDemand = cloudDemand;
       cloudDemand = enabled;
@@ -1240,6 +1303,13 @@
         return Promise.allSettled([emitterStopped, skyIndirectPreparation, pointSkyPreparation, indirectContinuationPreparation, corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
           cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
+      afterPrimarySkyViewSubmit(encoder) { closePrimarySkyView(encoder, false); },
+      discardPrimarySkyView(encoder) { closePrimarySkyView(encoder, true); },
+      disposePrimarySkyView() {
+        if (primarySkyEncoder) throw Error('Close the primary sky view frame before disposal');
+        primarySkyDisposed = true;
+        return primarySkyOwner?.dispose() ?? Promise.resolve();
+      },
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();
         retainForeground(result); transmissionObserved = true; compilerAdmission.notify(); return result;
@@ -1559,12 +1629,44 @@
       },
       createDirectTransportResources(targetWidth, targetHeight) {
         const plan = directTransportPlan();
-        return window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
+        const canonical = window.EngineWebGPUGlassTransport.createWebGPUTransport({ device, layouts: transportLayouts,
           stages: plan.stages, label: 'direct',
           ...(plan.dispatchRules ? {resolveDispatchDepths:mode=>window.EngineDirectQueryComposer.resolveQueryDispatchDepths(plan.dispatchRules,mode)} : {}),
           ...(plan.demandRules ? {optionalStageIds:plan.demandRules.optionalStageIds,
             resolveDispatchMask:demand=>window.EngineDirectQueryComposer.resolveQueryDispatchMask(plan.demandRules,demand)} : {}),
           recordStride: plan.recordStride, targetWidth, targetHeight });
+        if (!primarySkyViewState) return canonical;
+        let disposed = false;
+        return {...canonical,
+          beginFrame(...args) {
+            if (disposed) throw Error('Direct resources disposed');
+            return canonical.beginFrame(...args);
+          },
+          dispose() { if (!disposed) { disposed = true; canonical.dispose(); } },
+          encode(encoder, viewPipelines, scene, effects, width, height, slot, options) {
+            if (disposed) throw Error('Direct resources disposed');
+            if (viewPipelines?.directPrepare !== activeBank.pipelines.directPrepare)
+              throw Error('Primary sky view DirectPrepare does not match active bank');
+            const group = preparePrimarySkyView(encoder, scene, slot);
+            const preparePipeline = activeBank.pipelines.directPrepare;
+            const proxy = new Proxy(encoder, {get(target, key) {
+              if (key === 'beginComputePass') return (...args) => {
+                const pass = target.beginComputePass(...args);
+                return new Proxy(pass, {get(object, method) {
+                  if (method === 'setPipeline') return pipeline => {
+                    object.setPipeline(pipeline);
+                    if (pipeline === preparePipeline) object.setBindGroup(3, group);
+                  };
+                  const value = Reflect.get(object, method, object);
+                  return typeof value === 'function' ? value.bind(object) : value;
+                }});
+              };
+              const value = Reflect.get(target, key, target);
+              return typeof value === 'function' ? value.bind(target) : value;
+            }});
+            return canonical.encode(proxy, viewPipelines, scene, effects, width, height, slot, options);
+          },
+        };
       },
       getDirectTransportPlanKey() { return directTransportPlan().key; },
       createGlassTransportResources(targetWidth, targetHeight) {

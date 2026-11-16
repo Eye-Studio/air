@@ -1,5 +1,12 @@
 # Air Feature And Implementation Map
 
+Primary sky view QA integration: `docs/primary-sky-view-rhi-integration-2026-11-16.md`.
+`rhi/webgpu-pro-pipelines.js` bank-local admitted producer, wrapped DirectPrepare
+G3uniform; `rhi/webgpu.js` submit/discard/fenced lifecycle; explicit loopback QA
+policy in `env/browser/primary-sky-view-policy.mjs`. Default source/layouts stay
+unchanged. Actual full-RHI rocket smoke/raw image/timing/source replay, NOT a
+matched image/FPS or native acceptance. Three view slots; clear/dry worlds only.
+
 Adaptive fieldGPU: docs/adaptive-relief-field-gpu-2026-11-15.md;
 tools/helpers/adaptive-relief-field-fixture.mjs and owned GPUtool.152766actual
 F32samples/rawarchive/replay, <5cmonmesh, signcontrols; no whole-scene admission.

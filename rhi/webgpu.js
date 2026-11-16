@@ -293,6 +293,7 @@ async function createWebGPURHI(canvas, {
     localShadowQueries = false,
     localEmitterDemand = false,
     primarySkyQueries = false,
+    primarySkyViewState = false,
     secondaryTransportOrigins = false,
     primarySolarQueries = false,
     layeredDof = layeredDofRequested(),
@@ -338,6 +339,9 @@ async function createWebGPURHI(canvas, {
       throw TypeError('Primary sky queries require an independent dry scalar world Direct graph');
     if (typeof primarySolarQueries !== 'boolean' || primarySolarQueries && !primarySkyQueries)
       throw TypeError('Primary solar queries require primary sky queries');
+    if(typeof primarySkyViewState!=='boolean'||primarySkyViewState&&(!worldGeometry||primaryWater
+      ||!proPrimarySkyMiss||cooperativeAtmosphere||cloudTransport||primarySkyQueries||primarySolarQueries||localShadowQueries||secondaryTransportOrigins))
+      throw TypeError('Primary sky view state requires a clear dry ordinary world graph');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
     if (typeof primaryHitDiagnostics !== 'boolean') throw new TypeError('Primary hit diagnostics must be boolean');
     if (typeof primaryWater !== 'boolean') throw new TypeError('primaryWater must be boolean');
@@ -570,6 +574,7 @@ async function createWebGPURHI(canvas, {
       progressiveCore,
       localShadowQueries,
       primarySkyQueries,
+      primarySkyViewState,
       secondaryTransportOrigins,
       primarySolarQueries,
       lazyPrimaryTransmission,
@@ -1143,6 +1148,7 @@ async function createWebGPURHI(canvas, {
         attempt(abortOpticalView); attempt(abortOpticalCharacterInputs); attempt(abortTransmissionSample);
         attempt(() => solarSubmission?.discard(encoder));
         attempt(() => proPipelines.discardSkyIndirect?.(encoder));
+        attempt(() => proPipelines.discardPrimarySkyView?.(encoder));
         attempt(() => localFogPass?.discard(encoder));
         attempt(() => grassPass?.discard(encoder));
         attempt(() => { staticSunPass?.discard(encoder);staticSunSnapshot=null; });
@@ -1163,6 +1169,7 @@ async function createWebGPURHI(canvas, {
         disposed = true;
         if (!frameSubmitted) solarSubmission?.discard(encoder);
         proPipelines.discardSkyIndirect?.(encoder);
+        if(!frameSubmitted)proPipelines.discardPrimarySkyView?.(encoder);
         if (!frameSubmitted) localFogPass?.discard(encoder);
         if (!frameSubmitted) grassPass?.discard(encoder);
         if (!frameSubmitted) { staticSunPass?.discard(encoder);staticSunSnapshot=null; }
@@ -1199,6 +1206,7 @@ async function createWebGPURHI(canvas, {
           for (const owner of managedSolarOwners) await owner.dispose();
           managedSolarOwners.clear();
           await proPipelines.disposeSkyIndirect?.();
+          await proPipelines.disposePrimarySkyView?.();
           await opticalView?.dispose();
           await exposureMeter?.dispose();
           await opticalCharacterInputs?.dispose();
@@ -2129,7 +2137,8 @@ async function createWebGPURHI(canvas, {
         // Bookend end after production work; resolve/copy stay on this encoder.
         const timingSlot = gpuTimer ? gpuTimer.endEncoder(encoder) : -1;
         try { device.queue.submit([encoder.finish()]); frameSubmitted = true; }
-        catch (error) { solarSubmission?.discard(encoder); staticSunPass?.discard(encoder);staticSunSnapshot=null; localFogPass?.discard(encoder); grassPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        catch (error) { solarSubmission?.discard(encoder); staticSunPass?.discard(encoder);staticSunSnapshot=null; localFogPass?.discard(encoder); grassPass?.discard(encoder); proPipelines.discardSkyIndirect?.(encoder); proPipelines.discardPrimarySkyView?.(encoder); targets.abortAerialComparison?.(error); abortTransmissionSample(); exposureMeter?.abort(encoder); characterPass?.abort?.(encoder); abortOpticalView(); abortOpticalCharacterInputs(); if (dofOwner?.getStatus().frameOpen) dofOwner.discardFrame(); if (dofHistory?.frameOpen) dofHistory.discardFrame(); throw error; }
+        proPipelines.afterPrimarySkyViewSubmit?.(encoder);
         if(solarSubmission?.status().pending) {
           solarSubmission.submitted(encoder).catch(error=>{
             if(!disposed)console.error('Solar history submission failed:',error);

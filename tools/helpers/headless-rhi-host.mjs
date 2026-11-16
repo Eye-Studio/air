@@ -14,7 +14,7 @@ EngineIndirectTechniqueDemand EngineHDRPairStats EngineRocketPlume EngineExposur
 EngineOpticalCharacterInputs EngineOpticalView EngineOpticalFrameInput EngineWebGPUApertureIntegration
 EngineApertureSamples EngineDofHistory EnginePrimaryGlassDemand EngineProgressiveCore
 EngineTransmissionPreparation EngineTransmissionDemandObserver EngineAtmosphereSkyBoundary
-EngineLocalEmitterAbsence EngineLocalEmitterVariantOwner EngineLocalEmitterFrame`.split(/\s+/));
+EngineLocalEmitterAbsence EngineLocalEmitterVariantOwner EngineLocalEmitterFrame EnginePrimarySkyView`.split(/\s+/));
 
 const prelude = [
   'engine/settings-registry.js', 'engine/character/math.js', 'engine/character/ray-lod.js',

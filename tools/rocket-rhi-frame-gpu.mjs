@@ -118,6 +118,11 @@ async function drawRocketProfileFrames(draw,{now=()=>performance.now()}={}){
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
+  assert.ok(process.env.AIR_PRIMARY_SKY_VIEW_RHI===undefined||['0','1'].includes(process.env.AIR_PRIMARY_SKY_VIEW_RHI));
+  const primarySkyViewState=process.env.AIR_PRIMARY_SKY_VIEW_RHI==='1';
+  if(primarySkyViewState)for(const[key,value]of Object.entries(process.env))
+    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_PRIMARY_SKY_VIEW_RHI','AIR_PIPELINE_TIMING'].includes(key),
+      'Primary sky view RHI requires an isolated route: '+key);
   assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
   if(seededTerrain){
@@ -845,6 +850,7 @@ async function run(dawn,destination,sourceRoot,origin){
       ...(atmospherePair?{atmospherePairedTiming:true}:{}),
       ...(atmosphereFramePair?{atmosphereFramePairedTiming:true}:{}),
       ...(cameraSolar?{cameraSolarMetadata:true}:{}),
+      ...(primarySkyViewState?{primarySkyViewState:true}:{}),
       ...(cameraSolarDemand?{cameraSolarPrimaryDemand:true}:{}),
       ...(cameraSolarCost?{cameraSolarCostPolicy:'grazing-v3'}:{}),
       ...(skyZero?{skyCameraZeroAdmission:true}:{}),
@@ -868,6 +874,7 @@ async function run(dawn,destination,sourceRoot,origin){
     await progress({stage:'construct',errors});
     let aerialCapture=aerialRgbCompare?createAerialRgbRhiCapture({window:host.window,save}):null;
     const rhiOptions={...fixture.metadata.params,reliefSourceCapability:cameraResidency&&!sourceMigration?'point-pair-v3-v4':'single-point-v3',reliefSourcePolicy:'adaptive',
+        primarySkyViewState,
         ...(atmosphereBudget||(profileCapture&&!profileCanonicalGround)?{atmosphereQueryBudget:1e-4}:{}),
         ...(cameraSolar?{cameraSolarMetadata:true}:{}),
         ...(singlePreview?{progressiveCore:true,reliefSourceCapability:'single-point-v3'}:{}),

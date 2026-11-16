@@ -51,6 +51,7 @@ test('registers actual production factories without requesting an adapter or imp
     ['EngineWebGPUTextures', 'createWebGPUSceneTextures'], ['EngineWebGPUPipelines', 'createWebGPUPostPipelines'],
     ['EngineWebGPUProPipelines', 'createWebGPUProRenderPipelines'], ['EngineOpticalView', 'create'],
     ['EngineWebGPUDof', 'create'], ['EngineExposureMeter', 'create'], ['EngineProgressiveCore', 'create'],
+    ['EnginePrimarySkyView', 'split'], ['EnginePrimarySkyView', 'createOwner'],
     ['EngineTerrainGpuPacket', 'pack'], ['EngineTerrainGpuPacket', 'createUploadState'],
     ['EngineTerrainGpuPacket', 'createCollectionUploadState'], ['EngineCharacterMath', 'mat4ViewProjRayMatch'],
   ]) assert.equal(typeof host.window[namespace]?.[method], 'function', namespace);

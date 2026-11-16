@@ -8,6 +8,16 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+Actual mainRHI QA integration implemented, flagprimarySkyViewState defaultfalse.
+docs/primary-sky-view-rhi-integration-2026-11-16.md.24targetedtests/assemblyPASS.
+RealrocketRHI child17928terminal0/149.9s, core/baseREADY/errors0, finalimagechecked,
+6358rigidpixels;28warmGPUmedian6.947ms/P957.012ms at authored512x320. NOTmatched
+reference, ordinarybrowserFPS or coldcache. First26708TLS preGPUfailure retained;
+systemCA Nodeflag resolvesHTTPSwithout disablingTLS. No UI tabs changed.
+Newleaf visiblechecklist/admission, banklocalsource,3views/fencedlifecycle;
+strictlocalQAclear/dryonly; native/default unchanged. Next matchedactualRHI
+images+moving/stereo/bank and browsercost, not repeat successfulsmoke. Allterminal.
+
 OFF sky-rich actualDirect owner gate PASS:61440/61440actualG0sky,16exactF16frames,
 day3.932->3.211ms/oppositeSun9.601->8.782ms inclproducer+Direct; errors0.
 Child7444terminal0/130.15s. Stale184320RGBchanges/omitted184320nonfinite; owner

@@ -1824,6 +1824,9 @@ async function initRHI() {
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore:localEmitterDemand?false:progressiveCore,
     localEmitterDemand,
+    primarySkyViewState:window.EnginePrimarySkyViewPolicy.requested({hostname:location.hostname,search:location.search,
+      world:sceneMode!=='lab-room'||forceWorldGeometry,water:waterBodies.length>0||forcePrimaryTransmission,
+      clouds:cloudLayer.enabled===true}),
     lineLightGeometry,
     atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA

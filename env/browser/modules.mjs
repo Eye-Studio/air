@@ -1,4 +1,9 @@
 import './game-audio.mjs';
+import {splitPrimarySkyViewWGSL} from '../../shaders/webgpu/primary-sky-view-split.mjs';
+import {createPrimarySkyViewOwner} from '../../rhi/primary-sky-view-owner.mjs';
+import {primarySkyViewRequested} from './primary-sky-view-policy.mjs';
+window.EnginePrimarySkyView=Object.freeze({split:splitPrimarySkyViewWGSL,createOwner:createPrimarySkyViewOwner});
+window.EnginePrimarySkyViewPolicy=Object.freeze({requested:primarySkyViewRequested});
 import {browserStaticAssets} from '../../engine/assets/browser-static-assets.mjs';
 window.EngineStaticAssets=browserStaticAssets;
 import './character-shadow-gpu.mjs';
