@@ -8,6 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF sky-rich actualDirect owner gate PASS:61440/61440actualG0sky,16exactF16frames,
+day3.932->3.211ms/oppositeSun9.601->8.782ms inclproducer+Direct; errors0.
+Child7444terminal0/130.15s. Stale184320RGBchanges/omitted184320nonfinite; owner
+rejects acquire beforeprepare, controls deliberatelybypass. Archive/replay in
+docs/primary-sky-view-owner-2026-11-16.md. No repeat successful probe.
+Next actual frontend opt-in lifecycle +ordinaryfullframecost. Earlier surface
+method1.5failure retained; no global FPS/native/default/deploy acceptance.
+
 OFF primary-sky-view-owner actualDirect integration:64exactF16images/errors0,
 oppositeSun8/8sky changed, child18976terminal0/130.36s. Surface-heavy8skyonly.
 Earlier6204terminal1 nightpositive assertion invalid; day56exact but method1.5
@@ -26,37 +34,13 @@ No unchanged hoist sweeps or FPS/default claim. Version/invalid/cohorts/native
 and whole-game gates remain open; no measured benefit justifies integration.
 All owned GPU jobs terminal. Next material bottleneck, not tiny invariant moves.
 
-OFF paired-emitter candidate REJECTED:8modes all slower than serialquery graph,
-64exactF16images/errors0/positive lights, child30080terminal0/197.33s.
-docs/direct-emitter-pairs-2026-11-16.md.480B/pixel/30MiB256tile,8CPU+15owner/
-27Naga. No originalDirect parity/cost or cold-cache startup acceptance.
-Mode0 serial varies33.62ms priorrun vs5.898ms now: no crossrun speedup inference.
-No more unchanged grouping sweeps; next actual per-ray reads/work or sky prep.
-Allworkers/standaloneGPU terminal; QA remainsMENU, other tabs untouched.
-
-OFF local-emitter batch REJECTED warmcost:7/8modes fail even serialquery budget.
-docs/direct-emitter-batch-2026-11-16.md. Candidateonly127s/serialAB178.7s terminal,
-64exactF16images/errors0/positive8line+headlamp witnesses. No originalDirect
-parity/cost: baselineoriginal timedout300s on directLighting. Localcandidate
-lighting68ms APIwait but sky/solar still dominate startup. No cold-cache claim.
-E9 uses2160B/pixel/33.75MiB128tile versus old15MiB256tile. Next compact storage/
-tile overhead, not unchanged batching/reset sweeps or memory-budget increase.
-8CPUtests/27Naga/independent static review. Allworker/GPUowners terminal.
-
-Sky reset FULL DIRECT REJECTED: docs/direct-sky-query-initialization-2026-11-16.md.
-Child23312terminal0/117.17s,56exactimages/7modes, allcostfail1.6-2.4x original.
-Stale state1+NaN poison, floor/house/8sky witnesses; not sky-rich coverage.
-6newfixture/summary/evidence testsPASS. No activation/deploy/unchanged reset
-sweep. Next graph-wide batching/compaction, not more tiny reset deletions.
-All owned GPUjobs terminal, QA remainsMENU. Last interrupted turn had read-only
-exploration, no hidden abandoned run; this resumed test completed normally.
-
-OFF sky query reset candidate: docs/direct-sky-query-initialization-2026-11-16.md.
-Mask guard then13slot clear removal, all5shared bodyaliases.8CPUtests/6NagaPASS;
-actualconsumer-onlyGPU156cases/26stalereadsavoided/26livepreserved/errors0,
-child12268terminal0/.539s. FirstNaNconstantsetupfailed/Tint; retained, fixed by
-runtime poison input.11testsPASS. Fullproducer/graph/image/originalDirectcost
-OPEN. Worker CLOSED. QA nowMENU beforeprobe, allstandaloneGPUterminal.
+OFF grouping candidates REJECTED despite exactimages:
+docs/direct-emitter-pairs-2026-11-16.md(all8modes slower) and
+docs/direct-emitter-batch-2026-11-16.md(7/8fail). No unchanged grouping sweeps,
+memory-budget increases or crossrun speedup inference; allhandles terminal.
+Sky reset FULL Direct REJECTED(all7modes1.6-2.4x slower):
+docs/direct-sky-query-initialization-2026-11-16.md. Maskguard is necessary for
+stale state1+NaN safety, not enough for speed. No more tiny reset-store probes.
 
 docs/rocket-lazy-transmission-2026-11-16.md and sanitized receipts cover the
 SAME authorized existing QA Rocket launch. Current v4 source READY,
@@ -69,21 +53,14 @@ Independent Codex source review: no actionable Rocket-specific defect, CLOSED.
 No production activation. Positive visible-glass/moving-camera, comparative
 final image, native/mobile and FPS acceptance remain OPEN.
 
-StageId telemetry identifies severe compiler cost: v3 directLighting72.184s;
-v4 directLighting141.282s/specularLighting143.304s/specularSolarLighting67.541s.
-These are API waits, not isolated compiler CPU. Observed clocks420MHz graphics/
-405MHz memory; no normal-clock FPS or balanced cold-cache speedup inference.
+StageId API waits: localDirect141s/Specular143s/SolarSpecular68s; observedGPU
+420/405MHz. Not isolatedcompilerCPU, normal-clock FPS or cold-cache comparison.
 
 QA Chrome tab1570327630/browser3, https://localhost:4196, currently MENU.
-Camera pitched to sky/back; no visible Glass found, positive gate NOTpassed.
-Rocket controls restoredON, engineOFF/time0/height406.4m; pitch notexactinitial.
-Idle-status text now distinguishes not-requested from opaque pending;3testsPASS,
-not yet loaded in current tab. Do not repeat blind sky sweep.
-That launch completed source preparation and was then retired through menu.
-No owned standalone GPU process or worker remains live. Other tabs untouched.
-Do not close/restart Chrome or move unrelated tabs. Positive Glass needs a
-controlled visible fixture, not another blind sky sweep. Next qualify changed
-sky-query full producer/graph/cost. No unchanged startup or telemetry-as-fix.
+PriorRocket controlsON/engineOFF/time0/height406.4m; pitch notexactinitial.
+No visibleGlass found; positivegateOPEN. Do not repeat blindsky/startup sweep.
+No owned GPU/worker live. Do not closeChrome or move unrelatedtabs. Use a
+controlled visibleGlass fixture, not telemetry/status text as an FPSfix.
 
 ## Rejected Paths
 docs/opaque-actor-bound-result-2026-11-16.md: samples12.239M to8.761M but

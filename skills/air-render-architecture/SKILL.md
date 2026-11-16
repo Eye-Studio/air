@@ -13,6 +13,10 @@ ActualcontrolledDirect owner now64exactF16frames/oppositeSun8sky/errors0; both
 passes includedtiming. Firstdayrun method1.5budgetFAIL retained; secondpasses
 but no stablecostacceptance. Next current sky-rich+stale/omission, not selecting
 goodrun or unchangedtimingrepeat. No browser/native/default/FPS claim.
+Current sky-rich owner gate PASS:all61440sky/16exactF16/errors0, day3.932->3.211ms
+oppositeSun9.601->8.782ms fullDirectinclproducer. Actualstale/omission controls
+affectall184320RGBchannels, beforeprepareacquire rejects. Earlier surfacefailure
+stillretained. Next frontendopt-in/fullframe, not repeat or globalFPS claim.
 
 OFF paired-emitter candidate: ../../docs/direct-emitter-pairs-2026-11-16.md.
 2legacy240B records/480B logicalpixel,5rounds,30MiB256tile; odd inactive9 guards

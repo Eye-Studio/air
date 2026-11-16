@@ -98,3 +98,30 @@ Archive `docs/evidence/direct-sky-view-owner-cost-20261116.zip`, SHA256
 It retains both runs, actual source/contracts/scene/primary/frame bytes and
 u64timestamps; replay verifies64images and preserves the first failed gate.
 All GPU owners terminal. No FPS, cold-cache startup or deployment claim.
+
+## Current Sky-Rich And Semantic Controls
+
+Changed fixture route `AIR_SKY_VIEW_OWNER_SKY_RICH=1` points the actual primary
+camera upward, preserving source, real field and scene buffers. Actual G0
+confirms61440/61440sky misses. The house/floor witness report is expected to
+fail its own irrelevant geometry requirements; the route instead verifies
+actual sky coverage, all finite/alpha1 output and opposite-Sun response.
+No geometry/field miss is replaced or forced by the harness.
+
+Child7444 completed130.150s/errors0. All16F16 frames match original Direct,
+four alternating pairs in each of two opposite-Sun states. Producer-plus-whole
+Direct timestamps: day3.932160->3.211264ms; opposite-Sun9.601024->8.781824ms.
+These are controlled Direct improvements, not whole-frame/game/normal-clock
+or broad startup acceptance, and do not erase the earlier surface-heavy failure.
+
+The owner rejects acquire before preparation in both controls. Deliberately
+bypassing that protection with the last night bind group changes all184320RGB
+channels of the current day image, remaining finite. Bypassing with an unprepared
+NaN uniform changes all184320channels to nonfinite values. Raw control images
+are retained; this demonstrates real data dependency, not only token checks.
+
+Archive `docs/evidence/direct-sky-view-owner-sky-rich-20261116.zip`, SHA256
+`0ea1828784554e8ea285e074b73702bcb67066faa968cd9bd77e01f966fbb051`.
+Replay recomputes16timestamps, all frame bytes, sky coverage and both controls.
+Owner terminal. No unchanged rerun needed. Next actual frontend opt-in lifecycle
+integration and ordinary full-frame cost; main/native/default remain unchanged.
