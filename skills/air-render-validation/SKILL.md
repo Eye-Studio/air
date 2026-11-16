@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Fenced browser QA burst: ../../docs/fenced-browser-gpu-burst-2026-11-16.md.
+240cap/oneGPUfence, successdedupmicrotask/nonSubmittedtimer/completionRAF.
+ExternalRAFguard preventsfork; abortchecks.6scheduler tests not actualburst.
+Microtask/GPUretirement not presentation/input-yield/ordinaryFPS guarantee.
+
 Actual CPU API export: ../../docs/browser-preparation-api-2026-11-16.md.
 Derivedrendereronly receipt17moduleinfoscomplete/1pipelinepending;97s pipeline
 wait vs<100ms validation,0evictions. Preservependingnull; not isolatedcompiler

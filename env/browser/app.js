@@ -70,6 +70,7 @@ let updateTransmissionPreparation = null;
 const gpuBurstQA = precisionQA && framePerfEnabled && new URLSearchParams(location.search).get('gpuBurst') === '1';
 const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get('gpuBurstStart') === 'manual';
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
+let gpuBurstFencePending = false;
 const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -237,6 +238,16 @@ function scheduleSceneRenderTimer() {
     sceneRenderTimer = null;
     if (!sceneClosed) render(performance.now());
   }, 0);
+}
+let sceneBurstContinuationPending = false;
+function scheduleSceneFencedBurst() {
+  if (sceneClosed || gpuBurstStopped || sceneBurstContinuationPending) return;
+  sceneBurstContinuationPending = true;
+  // Diagnostic only: the preceding submitted frame has already retired.
+  queueMicrotask(() => {
+    sceneBurstContinuationPending = false;
+    if (!sceneClosed && !gpuBurstStopped) render(performance.now());
+  });
 }
 const rendererClosures = new WeakMap();
 function disposeSceneRhi(renderer) {
@@ -2133,6 +2144,7 @@ function syncFreeCameraAngles() {
 
 function render(timeMs) {
   if (sceneClosed) return;
+  if (gpuBurstQA && !gpuBurstStopped && gpuBurstFencePending) return;
   updateCloudTransportStatus();
   updateAdaptiveAtmosphereStatus();
   updateIndirectTechniqueStatus();
@@ -2140,10 +2152,14 @@ function render(timeMs) {
   updateCorePreparation?.();
   updateTransmissionPreparation?.();
   let gpuBurstSubmitted = false;
-  if (gpuBurstQA && !gpuBurstStopped) {
+  if (gpuBurstQA && !gpuBurstStopped
+    && rhi?.getCoreCompilationStatus?.()?.state === 'ready'
+    && rhi?.getReflectionCompilationStatus?.()?.base === 'ready') {
+    gpuBurstFencePending = true;
     // Run only one submitted frame at a time. The microtask waits until this
     // synchronous render has submitted, not merely until the preceding frame.
     Promise.resolve().then(() => rhi?.waitForGpu?.()).then(() => {
+      gpuBurstFencePending = false;
       if (sceneClosed) return;
       if (!gpuBurstSubmitted) { scheduleSceneRenderTimer(); return; }
       gpuBurstFrames++;
@@ -2161,8 +2177,9 @@ function render(timeMs) {
         const run = document.getElementById('gpuBurstRun');
         if (run) run.disabled = false;
         scheduleSceneFrame();
-      } else scheduleSceneRenderTimer();
+      } else scheduleSceneFencedBurst();
     }).catch(error => {
+      gpuBurstFencePending = false;
       if (sceneClosed) return;
       gpuBurstStopped = true;
       const status = document.getElementById('gpuBurstStatus');
@@ -4161,6 +4178,11 @@ async function boot() {
           run.style.cssText = 'position:fixed;top:100px;right:12px;z-index:51';
           listenScene(run, 'click', () => {
             if (!gpuBurstStopped || sceneClosed) return;
+            if (rhi.getCoreCompilationStatus?.()?.state !== 'ready'
+              || rhi.getReflectionCompilationStatus?.()?.base !== 'ready') {
+              status.textContent = 'GPU burst waiting: core and base reflections must be ready';
+              return;
+            }
             gpuBurstFrames = 0; gpuBurstStopped = false; run.disabled = true;
             document.getElementById('gpuBurstReport')?.remove();
             status.textContent = 'GPU burst armed: diagnostic, not browser FPS';

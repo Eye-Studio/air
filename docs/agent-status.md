@@ -9,6 +9,15 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+FencedQA scheduler: docs/fenced-browser-gpu-burst-2026-11-16.md. Successful
+submittedfence ->dedupmicrotask, nonSubmittedtimer/completionRAF/240capunchanged.
+Fencependingrenderguard fixesexternalRAFfork.6burst/24focusedtestsPASS; noactual
+burst yet. SameQA tab once navigated addinggpuBurst1/gpuBurstStartmanual after
+previousbase reflectionsREADY/errors0. Currentbootpending; waitfullreadiness
+thenmanualbutton once, no reload. Loadedpage predateslaterreadinessguards;
+source nowgatesmanual+auto oncore/baseREADY, testscoverearlywait. Herschel
+followupreviewCOMPLETE/noblocker. Noactiveworker/GPUchild. Actualburstunrun.
+
 Closedgatepreflight: docs/research-gate-preflight-2026-11-16.md.
 Newtools/research-gate-preflight.mjs +3testsPASS; canonicalworkflow onequery
 before newcandidate, no-hit notnoveltyproof. Nativeprobe BUILD53.05s only,
