@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Cellprefixcomparison: ../../docs/primary-cell-prefix-2026-11-16.md. Same19rays,
+CPUpositive28.43868m < extractedGPUconservative29.59417mminimum. Rejectprepass;
+not actualoverrelax/fullroot/liveframecost. Helper/rate/source/rawbytes/Naga
+replayed, workerreview confirmed scopes. No repeatedpitchsweep or FPS claim.
+
 Primaryfeasibility: ../../docs/primary-segment-feasibility-2026-11-16.md.
 GPUonlycaptures19exactcamera/shellrays; existingCPUmodel152queries0clear19unknown.
 No fieldGPUwork/newtimingclaim. Parentnormal-sign domain blocksallattempts.

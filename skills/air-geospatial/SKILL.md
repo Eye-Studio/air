@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Cellpitchprefix REJECTED: ../../docs/primary-cell-prefix-2026-11-16.md.
+19CPUpositiveprefixes28.43868m shorterthan extractedcanonicalGPUconservative
+reach29.59417..29.59425m. Not overrelaxedstep/fullroot/GPUfieldcertificate.
+No pitchsweep/repeat/prepassactivation. Need MULTIcell/region safeprogress+
+netcost vs scalar, not a sign-only success. FPS/startupOPEN.
+
 Primaryconsumerfeasibility: ../../docs/primary-segment-feasibility-2026-11-16.md.
 Actual19GPUcamera/shellrays, CPUcanonical8querieseach:0clear/19unknown/152calls.
 Allparentnormal-sign admissionfails, no positiveprefix. Do NOT activatewhole

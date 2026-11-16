@@ -7,6 +7,13 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Cellpitchprefix REJECTED: docs/primary-cell-prefix-2026-11-16.md. Same19rays,
+oneCPUqueryeach gives28.43868m positive; extractedcanonicalGPUconservativefirst
+reach29.59417..29.59425m alreadylonger. Not actualoverrelaxedstep/fullroot.
+Child11668exit0/3.886s/errors0; rawarchive17KB/Naga/replay+workerreview. No
+prefixlengthsweep/activation/repeat. Need MULTIcell/region bounds with netcost,
+not another cheaperspan-than-scalar prepass. FPS/startup stillOPEN.
+
 Primaryconsumerfeasibility REJECTSblindqueue: docs/primary-segment-feasibility-2026-11-16.md.
 ActualGPUcamera/shell for19fixedexhaustedpixels,child29632exit0/1.257s/errors0.
 CPUcanonicalmodel8queries/ray=>152/0clear/19UNKNOWN; allparentfixednormalX/Y
@@ -28,15 +35,9 @@ exit0/3.146s/errors0/3resourcesfreed; Naga+oldreceipt testsPASS. No repeated
 coordinatecorpus. Next canonicalfield WITHOUTelision, not duplicateradialbounds
 (alreadyGPUqualified). No runtime/default/FPS admission or liveGPUworker.
 
-ArithmeticGPUgate: docs/f32-interval-core-gpu-2026-11-16.md. Child30400exit0/
-793.925ms/errors0,680cases671valid9invalid; coreunchanged. Actualraw/source/
-inputbits archived22KB. Finitecorpus not universal/wholefield/visibility/FPS.
-Next compose SAMEcanonical altitude/coordinates/heights, unknown stays unknown.
-
-GPUstagnation hypothesisDISPROVED: docs/seeded-root-stagnation-2026-11-16.md.
-Child4432exit0/34.541s/errors0;0tNext==t pixels, same1989exhaustions/12.239M
-samples/all4MRTexact.9tests+NagaPASS. No minstep/clearmiss/capraise/repeat.
-31KBdeduplicatedarchive pins actualrawbuffers. No liveGPUjob or FPS claim.
+Earlier arithmetic/stagnation: docs/f32-interval-core-gpu-2026-11-16.md and
+docs/seeded-root-stagnation-2026-11-16.md. FinitecorecorpusPASS,zeroadvance
+hypothesisDISPROVED. No universalfieldclaim/minstep/capraise/repeat.
 
 Refinement demand: docs/terrain-refinement-demand-2026-11-16.md. Optionalbounded
 diagnostics noextrasamples;11 failures cluster near target,2alreadyabovetarget.

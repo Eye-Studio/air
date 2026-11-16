@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Cellpitchprefix vs scalarreach: `tools/primary-relief-prefix-probe.mjs`, matching
+evidence test, `docs/primary-cell-prefix-2026-11-16.md`.19positive CPU28.44m
+prefixes are SHORTERthan extractedGPU29.59mconservative steps; candidateOFF.
+
 Primaryexhaustion consumer feasibility:
 `tools/primary-relief-segment-feasibility.mjs`, matching raw evidence test and
 `docs/primary-segment-feasibility-2026-11-16.md`. Actual19GPUrays -> CPUmodel
