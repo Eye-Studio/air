@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Byte-pinned conforming JSON authority receipts use exact-path -text in
+`.gitattributes`; tests/conforming-receipt-bytes.test.mjs pins all3 hashes.
+Never let checkout CRLF conversion invalidate capture/repair/witness authority.
+
 Bounded recorded-ray source witnesses:
 ../../docs/conforming-depth-field-witnesses-2026-11-16.md.8pixels/36F64queries,
 0solves;ledger213635. Canonicalresidual~.0495m,candidate[-.60135,.50594]m.

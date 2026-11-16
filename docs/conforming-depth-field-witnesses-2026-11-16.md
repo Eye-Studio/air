@@ -44,3 +44,9 @@ conservative retry and1024-step budget, with explicit pending/hit/miss states.
 Local Newton convergence and a uniform+.05m mesh shift are not safe corrections:
 neither proves that no earlier root was skipped. This gate is under preparation,
 not an executed GPU result or permission to activate mesh hits.
+
+Exact-byte receipts for the capture manifest, repair receipt and these field
+witnesses now have explicit `-text` Git attributes. Working and committed bytes
+were independently compared and match all pinned SHA-256 values. A regression
+test guards attributes and hashes so Windows checkout conversion cannot break
+these authorities when the repository is cloned on another host.
