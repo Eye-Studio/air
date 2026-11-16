@@ -3,6 +3,47 @@
 OFF. No browser/native composer or host imports this transform. Original goal
 and the failed full Direct cost gate remain open; this is not an FPS fix.
 
+## Complete Direct Result: Rejected
+
+New mode `directional-sky-reset-cost` in tools/direct-shadow-frame-gpu.mjs
+compiles the original five-stage Direct baseline IN PROCESS, not a repinned
+historical reference. Candidate uses the guarded reset transform over the
+storage-optimized query graph. Immutable ordinary factories remain unchanged.
+Candidate scratch starts with NaN coordinates AND stale state1 in every query
+slot before each draw. Masks/readiness must suppress stale lanes.
+
+Owned D3D12 child23312 exited0 in117168.17ms, below unchanged300s deadline.
+Seven modes, four measured pairs each: all56 F16 images byte-exact against
+original canonical, finite, alpha1. Error scope empty. Primary witnesses include
+20223floor/33797house/8sky pixels. This is NOT broad sky-rich view coverage.
+
+Median GPU milliseconds, original -> candidate:
+
+| Method | Original | Candidate | Existing Budget Passed |
+| --- | ---: | ---: | --- |
+| Hard0 | 8.061 | 16.351 | No |
+| .5 | 13.926 | 28.082 | No |
+| 1.5 | 8.651 | 13.926 | No |
+| 2 | 8.323 | 13.599 | No |
+| 2.5 | 3.408 | 6.783 | No |
+| Analytic3 | 3.408 | 6.750 | No |
+| Headlamp off | 1.769 | 4.260 | No |
+
+Budget remains candidate median <= original*1.10+.15ms in EVERY mode. No
+startup/cold-cache/population/game FPS claim. Separate per-dispatch profiles
+change pass boundaries; their costs are diagnostic, not an additive frame
+decomposition. Removing sky reset traffic cannot rescue this surface-heavy
+graph. Do not repeat reset-store sweeps or relax the budget. Next investigate
+query batching/compaction and graph-wide dispatch/storage cost, not more tiny
+clear-store deletions. Ordinary source and production remain unchanged.
+
+Archive `docs/evidence/direct-sky-reset-cost-20261116.zip`,31443878bytes,
+SHA256 `f90f292d7f1166b8b5ecc535560ae25fef1329573b9531741b4a538827cc6409`.
+Retains sources, scene/primary packets, poison, full scratch,56images, raw
+timestamps, owner and reports.6 tests verify setup/summary/evidence; images
+and timing rejection are independently recomputed. Selective ZIP decoding keeps
+225MB of full scratch out of routine evidence-test memory. All owned jobs terminal.
+
 ## Change And Invariants
 `shaders/webgpu/direct-sky-query-initialization.mjs` adds an expected-bit guard
 before phase1 query state/origin reads in all five identical body aliases, then

@@ -18,21 +18,23 @@ import {boundDefaultLocalRelief} from './research/default-local-segment.mjs';
 import {parameterizeDefaultLocalRelief} from './research/default-local-parameter.mjs';
 import {assertOverviewReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
 import {specializeRegionalDirect,assertRegionalReliefPacket} from './research/regional-relief-source.mjs';
+import {buildMaskedSkyResetGraph,skyResetPoison} from './helpers/direct-sky-reset-fixture.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost'].includes(variant));
+  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  const skyResetPolicy=variant==='directional-sky-reset-cost';
   const regionalPolicy=variant==='default-regional-cost';
   const overviewPolicy=variant==='default-overview-cost';
   const parameterPolicy=variant==='default-parameter-cost';
   const defaultSegmentPolicy=variant==='default-segment-cost'||parameterPolicy||overviewPolicy||regionalPolicy;
   const segmentPolicy=variant==='directional-segment-cost',phasePolicy=variant==='directional-phase-cost'||segmentPolicy;
-  const storagePolicy=variant==='directional-storage-cost'||phasePolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
+  const storagePolicy=variant==='directional-storage-cost'||phasePolicy||skyResetPolicy,initPolicy=variant==='directional-init-cost'||storagePolicy;
   const demandPolicy=variant==='directional-demand'||initPolicy,depthPolicy=variant==='directional-depth'||demandPolicy,cost=variant==='directional-cost'||depthPolicy;
   const directional=variant==='directional-combined'||cost,localPool=variant==='local-combined'||directional;
-  const combinedPool=['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant);
+  const combinedPool=skyResetPolicy||['combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant);
   const retainedBaseline = ['sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost'].includes(variant);
   await mkdir(output);
   const pins = {}, save = async (name, value) => {
@@ -67,7 +69,7 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
-  const candidate=regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
+  const candidate=skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
     :overviewPolicy?h.manifest.buildDirectTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),
       {...params,reliefSourceCapability:'overview-v1'})
@@ -88,6 +90,8 @@ export async function run([dawn, output, variant='canonical']) {
         new TextDecoder().decode(reference[(retainedBaseline?'baseline-':'candidate-')+stage.id+'.wgsl']));
   }
   await save('direct-params.json',params);
+  if(skyResetPolicy)for(const path of ['shaders/webgpu/direct-sky-query-initialization.mjs','tools/helpers/direct-sky-reset-fixture.mjs'])
+    await save('source-'+path.replaceAll('/','__'),await readFile(new URL('../'+path,import.meta.url)));
   await save('fixture.json',metadata); await save('geometry.json',scene.geometry);
   await save('frame.bin',frame); await save('contracts.json',p.contracts);
   for(const [name,graph] of Object.entries(graphs))await save(name+'-manifest.json',graph.manifest);
@@ -203,7 +207,9 @@ export async function run([dawn, output, variant='canonical']) {
             resolveDispatchMask:demand=>h.window.EngineDirectQueryComposer.resolveQueryDispatchMask(demandRules,demand)}:{}),
           recordStride:graph.manifest.bytesPerPixel,targetWidth:width,targetHeight:height,stages,label:'direct'});
         owners.push(owner);assert.ok(scratch);
-        banks[name]={owner,pipelines,scratch,stages,poison:buffer(new Uint32Array(scratch.size/4).fill(0x7fc01234),GPUBufferUsage.COPY_SRC),
+        const poisonWords=skyResetPolicy&&name==='candidate'?skyResetPoison(scratch.size):new Uint32Array(scratch.size/4).fill(0x7fc01234);
+        if(skyResetPolicy)await save(name+'-scratch-poison.bin',poisonWords);
+        banks[name]={owner,pipelines,scratch,stages,poison:buffer(poisonWords,GPUBufferUsage.COPY_SRC),
           scratchRead:buffer(scratch.size,GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ)};
       }
       const outputTexture=targets.get(4),row=width*8;
@@ -250,7 +256,7 @@ export async function run([dawn, output, variant='canonical']) {
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');

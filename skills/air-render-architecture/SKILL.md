@@ -4,6 +4,10 @@ description: "Design or change RHI, GPU resource contracts, render passes, and n
 ---
 
 OFF masked sky-query initialization:
+Full controlled Direct gate now REJECTED:7modes all1.6-2.4x slower than original,
+56exact finiteF16 images/poisonstate1/8sky pixels, child23312terminal0/117.17s.
+No unchanged reset-store sweeps/budget relaxation. Query batching/compaction
+and graph dispatch/storage cost are next, NOT smaller clear deletions.
 ../../docs/direct-sky-query-initialization-2026-11-16.md. Removing13slot clear
 alone is UNSAFE (stale state1). Candidate adds expected-bit guard before reads
 in all5bodyaliases, preserves counted full stores;8CPUtests/6Naga modules.

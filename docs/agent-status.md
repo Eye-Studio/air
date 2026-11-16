@@ -8,6 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+Sky reset FULL DIRECT REJECTED: docs/direct-sky-query-initialization-2026-11-16.md.
+Child23312terminal0/117.17s,56exactimages/7modes, allcostfail1.6-2.4x original.
+Stale state1+NaN poison, floor/house/8sky witnesses; not sky-rich coverage.
+6newfixture/summary/evidence testsPASS. No activation/deploy/unchanged reset
+sweep. Next graph-wide batching/compaction, not more tiny reset deletions.
+All owned GPUjobs terminal, QA remainsMENU. Last interrupted turn had read-only
+exploration, no hidden abandoned run; this resumed test completed normally.
+
 OFF sky query reset candidate: docs/direct-sky-query-initialization-2026-11-16.md.
 Mask guard then13slot clear removal, all5shared bodyaliases.8CPUtests/6NagaPASS;
 actualconsumer-onlyGPU156cases/26stalereadsavoided/26livepreserved/errors0,
