@@ -124,9 +124,12 @@ fencedleases/privateuniform, noactualGPUvalidation. LargefullRHIassignment stopp
 afterAPItracing, NOhelper/harness edits. Coordinator pipelineadapter3mocktestsPASS.
 ActualNVIDIA3pipelinecreation PASS owner10784/8.656s; APIwall1.440..2.832s,
 0dispatches. docs/exact-terrain-cache-pipelines-2026-11-16.md; no unchangedrepeat.
-Worker now smallerlifecyclehelper ONLY: coldfill<=4chunks,warmencode/fence/discard,
-immutableprivatefield, no benchmark/harness/GPU. Fullframe trial remainsopen;
-original480sdeadline mustnotincrease. Submission01a1e5c7-342c-7792-945a-bf4ab231a1f7.
+Lifecyclehelper complete8mocktests; coordinatorfullharnessQAflag/hook ready,
+3new+9legacywiringtestsPASS,node--checkPASS. ActualfullRHI session26486 LIVE,
+.air-agents/exact-terrain-cache-full-rhi-20261116, original480s deadline.
+PollSAMEsession/no restartonobservationtimeout. Cold<=4chunks thenstrictref/warm
+ABBAAB+Sunimagegate, keyprobesCPUonly. Worker read-onlyintegrationreview,
+no activecodeedits/GPU. Submission01a1e5d1-8a3a-7d80-b509-0275c6e68f13.
 Coordinator actualsourceprojection25/124lanes/100B audited+2testsPASS;
 docs/exact-terrain-root-cache-contract-2026-11-16.md. No cacheGPU/FPS proof.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:

@@ -86,7 +86,7 @@ test('every candidate encode retains frozen source/view/pinhole guards',()=>{
 });
 
 test('same production capture/covered-fallback owner, prep-relative raster and ABBAAB480s protocol are reused',()=>{
-  assert.match(source,/const seedCapture=seededPrimary\?createSeededPrimaryRhiCapture\(\):null/);
+  assert.match(source,/const seedCapture=seededPrimary\|\|exactTerrainRhi\?createSeededPrimaryRhiCapture\(\):null/);
   const start=source.indexOf('      if(seededPrimary){'),end=source.indexOf('      const captureAtmosphereFramePair=',start),branch=source.slice(start,end);
   assert.match(branch,/source:actual\.source/);assert.match(branch,/sceneBindGroupLayout:actual\.sceneBindGroupLayout/);
   assert.match(branch,/meshes:\[\{\.\.\.seedTile\.mesh,materialIndex:0\}\],\.\.\.seedTile\.frame,queryOrigin:seedTile\.frame\.anchor/);

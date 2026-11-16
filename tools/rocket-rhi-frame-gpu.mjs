@@ -123,6 +123,13 @@ const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
   const primarySkyMode=readPrimarySkyViewRhiMode(process.env);
   const primarySkyViewState=primarySkyMode.enabled,primarySkyPair=primarySkyMode.pair;
+  assert.ok(process.env.AIR_EXACT_TERRAIN_CACHE_RHI===undefined||['0','1'].includes(process.env.AIR_EXACT_TERRAIN_CACHE_RHI));
+  const exactTerrainRhi=process.env.AIR_EXACT_TERRAIN_CACHE_RHI==='1',exactSceneFields=new WeakMap();
+  if(exactTerrainRhi){
+    assert.equal(process.env.AIR_ROCKET_CAMERA_RESIDENCY,'1');
+    for(const [key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
+      ||['AIR_EXACT_TERRAIN_CACHE_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING'].includes(key),'Isolated exact terrain cache: '+key);
+  }
   assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
   assert.ok(process.env.AIR_CONFORMING_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_CONFORMING_TERRAIN_RHI),'Strict conforming terrain RHI flag');
@@ -137,7 +144,7 @@ async function run(dawn,destination,sourceRoot,origin){
     for(const[key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
       ||[conformingTerrain?'AIR_CONFORMING_TERRAIN_RHI':'AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING',...(conformingDepth?['AIR_CONFORMING_TERRAIN_DEPTH']:[])].includes(key),'Isolated seeded terrain probe: '+key);
   }
-  const seedCapture=seededPrimary?createSeededPrimaryRhiCapture():null;
+  const seedCapture=seededPrimary||exactTerrainRhi?createSeededPrimaryRhiCapture():null;
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
   assert.ok(process.env.AIR_TERRAIN_ADAPTIVE_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_ADAPTIVE_RHI),'Strict adaptive terrain RHI flag');
@@ -525,6 +532,7 @@ async function run(dawn,destination,sourceRoot,origin){
   let solarHistoryOwner=null,solarHistoryActive=solarHistoryRhi,solarFrameFingerprint=null;const solarHistoryTokens=[];
   let seedOwner=null,seedSurface=null,seedBlankDepth=null,seedWords=null,seedEnabled=false,seedEncoder=null,seedSurfaceEncoder=null,seedFrameOpen=false,seedViewWords=null;
   let primaryDepthCapture=null,seedTextureCapture=null;
+  let exactTerrainQa=null,exactTerrainMode='off',exactReference=null;
   if(conformingDepth){
     const {createConformingSeedTextureCapture}=await import('./helpers/conforming-seed-texture-capture.mjs');
     const {createConformingPrimaryDepthCapture}=await import('./helpers/conforming-primary-depth-capture.mjs');
@@ -718,7 +726,15 @@ async function run(dawn,destination,sourceRoot,origin){
           };
           const v=d[k];return typeof v==='function'?v.bind(d):v;}});
         if(seedCapture)device=seedCapture.wrap(device);
-        if(seedTextureCapture)device=seedTextureCapture.wrap(device);return device;
+        if(seedTextureCapture)device=seedTextureCapture.wrap(device);
+        if(exactTerrainRhi)device=new Proxy(device,{get(target,key){
+          if(key==='createBindGroup')return descriptor=>{
+            const group=target.createBindGroup(descriptor),field=descriptor.entries.find(e=>e.binding===18)?.resource?.buffer;
+            if(field)exactSceneFields.set(group,field);return group;
+          };
+          const value=Reflect.get(target,key,target);return typeof value==='function'?value.bind(target):value;
+        }});
+        return device;
       }} )};
     const makeCanvas=()=>{
       let ownedTexture=null;
@@ -922,7 +938,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ...(specularLocalShadowQueries?{specularLocalShadowQueries:true}:{}),
         ...(specularShadowBatch?{specularShadowBatch:true}:{}),
         primaryParentDirectionalBounds:primaryParent,
-        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock||seededPrimary,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
+        primaryTransmission:false,primaryWater:false,dryWaterSource:solarHistoryNormalClock||seededPrimary||exactTerrainRhi,orbitalGeometry:false,cloudTransport:false,layeredDof:false,
         primaryPlanetRayPlaneDepth:terrainRayPlane,
         groundTextureURL:'assets/earth_bmng_august_16384.jpg',nightTextureURL:'assets/earth_black_marble_8192.jpg',
         initialSpecular:true,initialGlossy:false,initialIndirect:false,
@@ -1035,8 +1051,17 @@ async function run(dawn,destination,sourceRoot,origin){
           mappedEncoder=encoder;return mappedEncode(encoder,options);};}
         if(emitterReference)emitterReference.beginFrame();emitterHdr?.beginFrame();
         if(seedEnabled){seedOwner.beginFrame();seedFrameOpen=true;}
+        let exactScope=false,exactSubmitted=false;
+        if(exactTerrainMode==='warm'){exactTerrainQa.beginWarmFrame();device.pushErrorScope('validation');exactScope=true;}
         try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
           rhi.drawView(input.view,{...(terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:{}),
+            ...(exactTerrainMode!=='off'?{encodeSeededPrimary(inputs){
+              if(exactTerrainMode==='warm')return exactTerrainQa.encodeWarmPrimary(inputs);
+              const pass=inputs.encoder.beginComputePass({label:'exact-terrain-extended-reference'});
+              try{pass.setPipeline(exactReference);pass.setBindGroup(0,inputs.sceneBindGroup);pass.setBindGroup(1,inputs.primaryBindGroup);
+                pass.dispatchWorkgroups(Math.ceil(inputs.viewport.width/8),Math.ceil(inputs.viewport.height/8),1);}finally{pass.end();}
+              return true;
+            }}:{}),
             ...(seedEnabled?{encodeSeededPrimary(inputs){
               for(const at of [4,5,6,7,56,57,58,59,60,61,62,72,73,74,76,77,78,80,81,82,89])
                 assert.equal(inputs.uniforms[at],seedViewWords[at],'Frozen seeded view/source frame drift');
@@ -1055,6 +1080,9 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(mappedAtmosphereOwner?{atmosphereShadowMap:{owner:mappedAtmosphereOwner}}:{})});
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:renderWidth,height:renderHeight},input.view);
           rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;
+          exactSubmitted=true;
+          if(exactTerrainMode==='warm'){const validation=device.popErrorScope();exactScope=false;
+            mappedCompletion=exactTerrainQa.afterWarmSubmit(validation);}
           if(seedEnabled){assert.ok(seedEncoder&&seedSurfaceEncoder,'Real framegraph must consume seed surface');
             seedOwner.afterSubmit(seedEncoder);seedSurface.afterSubmit(seedSurfaceEncoder);seedFrameOpen=false;seedEncoder=null;seedSurfaceEncoder=null;}
           if(mappedAtmosphereOwner){assert.ok(mappedEncoder,'Mapped atmosphere must replace a real framegraph pass');mappedCompletion=mappedAtmosphereOwner.afterSubmit(mappedEncoder);mappedEncoder=null;}
@@ -1066,6 +1094,8 @@ async function run(dawn,destination,sourceRoot,origin){
           snapshot.commit();terrainSnapshot?.commit();
         }catch(e){
           const cleanupErrors=[];
+          if(exactScope)try{await device.popErrorScope();}catch(error){cleanupErrors.push(error);}
+          if(exactTerrainMode==='warm'&&!exactSubmitted)try{await exactTerrainQa.discardWarm();}catch(error){cleanupErrors.push(error);}
           try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
           for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder),
             ()=>seedSurfaceEncoder&&seedSurface?.discard(seedSurfaceEncoder),()=>seedFrameOpen&&seedOwner?.discard(seedEncoder),
@@ -1196,6 +1226,59 @@ async function run(dawn,destination,sourceRoot,origin){
           assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);
         }finally{primarySkyQa.select('candidate');Object.assign(input.view,originalView);input.frame.sunDir=originalSun;}
         return;
+      }
+      if(exactTerrainRhi){
+        await draw(true);await awaitSamples();
+        const actual=seedCapture.snapshot(),encoded=rhi.getEncodedViewUniforms();assert.equal(encoded.words.length,124);
+        const words=new Float32Array(Uint32Array.from(encoded.words).buffer);assert.equal(words[10],0);assert.equal(words[107],0);
+        const {createExactTerrainCacheRhiQa}=await import('./helpers/exact-terrain-cache-rhi-qa.mjs');
+        const sourceIdentity={},shaderBankIdentity={},viewSlotIdentity={},sourceKey=Uint8Array.from(Buffer.from(sha(Buffer.from(fixture.scene.relief.buffer,fixture.scene.relief.byteOffset,fixture.scene.relief.byteLength))));
+        exactTerrainQa=createExactTerrainCacheRhiQa({device,packet:Float32Array.from(fixture.scene.relief),
+          sourceFrames:Float32Array.from(input.packet.globalReliefPointFrame),sourceKey,rayKey:Uint8Array.from(Buffer.from(sha(actual.source))),
+          samplePhase:new Uint8Array([0]),sourceIdentity,sourceGeneration:1,shaderBankIdentity,viewSlotIdentity,width:renderWidth,height:renderHeight,save,
+          sourceLeaseProvider(request){const field=request.kind==='cold'?request.fieldBuffer:exactSceneFields.get(request.sceneBindGroup);
+            assert.ok(field,'Actual scene field binding required');
+            return {source:request.source,sourceGeneration:request.sourceGeneration,shaderBank:request.shaderBank,sourceKey:request.sourceKey,
+              sourceFrames:request.sourceFrames,field,release(){}};
+          }});
+        await exactTerrainQa.prepare({source:actual.source,selector:host.window.EngineWgslModuleSelector,
+          resourceContracts:host.window.EngineWebGPUProPipelines.getProResourceContracts(),
+          sceneBindGroupLayout:actual.sceneBindGroupLayout,primaryBindGroupLayout:actual.primaryBindGroupLayout});
+        const coldStart=performance.now(),viewport={x:0,y:0,width:renderWidth,height:renderHeight};
+        const cold=await exactTerrainQa.coldFill({uniforms:words,viewport,maxAdvances:4}),coldWallMs=performance.now()-coldStart;
+        const range=host.window.EngineWgslModuleSelector.functionRange(actual.source,'intersectGlobalReliefDistance');
+        const replaced=range.text.replace(/^  let stepLimit = [^;\n]+;$/m,'  let stepLimit = 32768;');
+        assert.notEqual(replaced,range.text,'Private extended-reference bound anchor');
+        const referenceSource=actual.source.slice(0,range.start)+replaced+actual.source.slice(range.end);
+        await save('exact-terrain-reference.wgsl',referenceSource);
+        device.pushErrorScope('validation');
+        try{const module=device.createShaderModule({label:'exact-terrain-reference',code:referenceSource});
+          const info=await module.getCompilationInfo();assert.ok(!info.messages.some(m=>m.type==='error'));
+          exactReference=await device.createComputePipelineAsync({label:'exact-terrain-reference',
+            layout:device.createPipelineLayout({bindGroupLayouts:[actual.sceneBindGroupLayout,actual.primaryBindGroupLayout]}),compute:{module,entryPoint:'traceMain'}});
+        }finally{assert.equal(await device.popErrorScope(),null);}
+        const sequence=[false,true,true,false,false,true],cohorts=[];
+        for(const [index,enabled]of sequence.entries()){
+          exactTerrainMode=enabled?'warm':'reference';for(let i=0;i<8;i++)await draw(true);await awaitSamples();
+          const start=samples.length,hostStart=cpu.length,counterStart=counters.length;
+          for(let i=0;i<16;i++)await draw(true,true);await awaitSamples();await capture('exact-terrain-cohort-'+index);
+          cohorts.push({index,enabled,gpu:samples.slice(start),cpu:cpu.slice(hostStart),counters:counters.slice(counterStart),image:images.at(-1)});
+        }
+        const originalSun=input.frame.sunDir;let sunPair;
+        try{input.frame.sunDir={x:-originalSun.z,y:originalSun.y,z:originalSun.x};
+          exactTerrainMode='reference';await draw(true);await awaitSamples();await capture('exact-terrain-sun-reference');const reference=images.at(-1);
+          exactTerrainMode='warm';await draw(true);await awaitSamples();await capture('exact-terrain-sun-warm');sunPair={reference,candidate:images.at(-1)};
+        }finally{input.frame.sunDir=originalSun;}
+        const camera=words.slice();camera[4]+=1;const phase=words.slice();phase[107]=1;
+        const probes={camera:exactTerrainQa.probeKey({uniforms:camera,viewport}),phase:exactTerrainQa.probeKey({uniforms:phase,viewport}),
+          sourceGeneration:exactTerrainQa.probeKey({uniforms:words,viewport,physical:{sourceGeneration:2}})};
+        const imageEquality=cohorts.every(c=>c.image.sha256===cohorts[0].image.sha256)&&sunPair.reference.sha256===sunPair.candidate.sha256;
+        await save('report.json',{exactTerrainCache:true,sequence,cohorts,cold,coldWallMs,probes,sunPair,imageEquality,
+          cache:exactTerrainQa.status(),errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},
+          performanceAccepted:false,ordinaryAccepted:false,scope:'Full RHI frozen Rocket with bounded extended scalar reference; not an analytic root oracle, moving-camera or platform acceptance.'});
+        assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);assert.ok(imageEquality,'Cache and bounded-extended reference images must match');
+        assert.notEqual(sunPair.reference.sha256,cohorts[0].image.sha256,'Sun control must change the image');
+        assert.ok(Object.values(probes).every(p=>p.accepted===false));return;
       }
       if(seededPrimary){
         await draw(true);await awaitSamples();
@@ -2012,6 +2095,7 @@ async function run(dawn,destination,sourceRoot,origin){
         ()=>compilationEvents&&save('compilation-timeline.json',{scope:'QA API wall intervals, not isolated driver CPU or cold-cache proof',events:compilationEvents}),
         ()=>aerialVolumeQa&&save('aerial-volume-runtime.json',aerialVolumeQa.receipt()),
         ()=>aerialCapture?.restore(),
+        async()=>{if(exactTerrainQa){await exactTerrainQa.dispose();await save('exact-terrain-cleanup.json',exactTerrainQa.status());}},
         ()=>primaryDepthCapture?.close(),
         ()=>seedTextureCapture?.close(),
         ()=>{closing=true;},

@@ -120,6 +120,25 @@ physical source immutability. Ordinary RHI does not import/select this owner.
 
 ## Remaining Integration Gates
 
+The isolated lifecycle helper now exists in
+`tools/helpers/exact-terrain-cache-rhi-qa.mjs`: one private field upload,
+at most four explicit cold advances, exact warm-key refusal, actual scene-group
+source lease ports and submission/discard/fenced cleanup. Eight mocked tests
+pass; these do not prove the caller's physical source lease claims.
+
+The harness has an explicit `AIR_EXACT_TERRAIN_CACHE_RHI=1` mode requiring
+camera residency and excluding other experiments. It captures actual primary
+source/layouts, borrows actual scene binding18 through a descriptor observer,
+and routes primary callbacks through the helper rather than raster seed owners.
+The frozen fixture keeps source data immutable; this is not ordinary streaming.
+Private QA reference changes only the root step ceiling to32768 and is called
+bounded-extended, not an analytic root oracle. ABBAAB retains8 warm/16 measured
+frames per cohort, then a changed-Sun reference/candidate pair. Camera/phase/
+source-generation probes are CPU key checks, not actual new GPU publications.
+Image equality and changed-Sun image controls must pass. Original480s owned
+deadline remains. Three wiring tests and nine legacy conforming wiring tests
+pass; actual full-frame execution remains a separate gate.
+
 `rhi/exact-terrain-root-pipelines.mjs` now adapts the shared shader factories to
 actual scene/primary layouts. It creates warm, seed and advance pipelines;
 cold bind groups use private writer buffers and explicit dispatch dimensions.

@@ -28,6 +28,9 @@ failedfence quarantine. NoactualGPU/sourcebinding/image/cost acceptance.
 Pipelineadapter `rhi/exact-terrain-root-pipelines.mjs`3mocktests; privatecold
 bindings+cachedwarmrootgroups/currentframe scene/primary. No submissions or
 sourcegeneration authority, no actualGPU/cacheframe-cost proof.
+QA lifecyclehelper8mocks +explicitfullRHIflag3wiringtests nowexists; noordinary
+registration. Boundedextended32768reference is notfirst-zerooracle. Cold<=4
+advances, ABBAAB8warm16measured/Sun controls; original480sdeadline unchanged.
 
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from
