@@ -18,6 +18,10 @@ OFF warmconsumer `shaders/webgpu/exact-terrain-root-consumer.mjs`3tests/Naga:
 completedrgba32uint roottexture +144B projectedframe metadata; no marchingloop.
 Invalidentry nooutput requires HOSTframe rejection; sourcegeneration still
 leasedowner responsibility. No actualGPU/image/cost/native acceptance.
+Sharedkey factored to `engine/render/exact-terrain-root-key.mjs`4tests;
+coldproducer `shaders/webgpu/exact-terrain-root-producer.mjs`3tests/Naga.
+112Bpendingrecords/32Bledger, explicitonechunk; noGPUexecution. Clearledger
+beforeseed, fence+validateallcompleted beforepublish; never treatpendingassky.
 
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from

@@ -29,6 +29,7 @@ fn exactTerrainLoad(pixel:vec2i,dims:vec2u)->bool {
  if(exactTerrainMeta.extent.z==0u||exactTerrainMeta.extent.w!=1u
    ||any(exactTerrainMeta.extent.xy!=dims)||any(textureDimensions(exactTerrainRoots)!=dims)
    ||any(exactTerrainMeta.viewport!=vec4u(u32(u.resolutionEyeTime.z),0u,vec2u(uResolution())))
+   ||any(exactTerrainMeta.viewport.xy>dims)||any(exactTerrainMeta.viewport.zw>dims)
    ||any(pixel<vec2i(exactTerrainMeta.viewport.xy))
    ||any(vec2u(pixel)>=exactTerrainMeta.viewport.xy+exactTerrainMeta.viewport.zw)
    ||uAperture()!=0.0||${checks}){return false;}

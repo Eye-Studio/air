@@ -1,9 +1,10 @@
+import {createExactTerrainRootKeyCapture} from './exact-terrain-root-key.mjs';
+
 const LIMIT=64*1024*1024,MAX_WAITING=4;
 const fail=(ok,message)=>{if(!ok)throw TypeError('Exact terrain root cache: '+message);};
 const object=v=>v!==null&&typeof v==='object';
 const owned=(a,type)=>Object.prototype.toString.call(a)==='[object '+type+']'
   &&Object.prototype.toString.call(a.buffer)==='[object ArrayBuffer]';
-const sameBytes=(a,b)=>a.length===b.length&&a.every((n,i)=>n===b[i]);
 const integer=(n,min,max)=>Number.isSafeInteger(n)&&!Object.is(n,-0)&&n>=min&&n<=max;
 const flags=Object.freeze({terrainOnly:true,gpuCompletionProven:false,sourceAuthenticityProven:false,
   currentGenerationProven:false,firstRootCertified:false,runtimeAdmitted:false});
@@ -21,40 +22,19 @@ const flags=Object.freeze({terrainOnly:true,gpuCompletionProven:false,sourceAuth
  */
 export function createExactTerrainRootCache({projection,maxBytes=16*1024*1024}={}){
   fail(integer(maxBytes,1,LIMIT),'bounded byte budget');
-  fail(projection&&typeof projection.pack==='function'&&integer(projection.wordCount,4,256)
-    &&Array.isArray(projection.words)&&projection.words.length>0,'source-derived projection required');
-  const words=Array.from(projection.words),wordCount=projection.wordCount,pack=projection.pack.bind(projection);
-  fail(words.every((n,i)=>integer(n,0,wordCount-1)&&(i===0||words[i-1]<n)),'ordered unique projection words');
+  const keys=createExactTerrainRootKeyCapture({projection});
   const tickets=new WeakMap(),waiting=new Set(),sourceGenerations=new WeakMap();
   let generation=0,key=null,current=null,active=null,closed=false,closing=null;
   const live=()=>fail(!closed,'disposed');
   const advance=()=>{fail(generation<Number.MAX_SAFE_INTEGER,'generation exhausted');return ++generation;};
   function snapshot(context){
-    fail(context&&object(context.source)&&object(context.shaderBank)&&object(context.view),'opaque source/bank/view identities');
-    fail(integer(context.sourceGeneration,1,Number.MAX_SAFE_INTEGER),'exact source generation');
-    const {width,height,viewport,eye,uniforms,sourceFrames}=context;
-    fail(integer(width,1,4096)&&integer(height,1,4096)&&integer(eye,0,3),'dimensions and eye');
-    fail(Array.isArray(viewport)&&viewport.length===4&&Array.from(viewport).every(n=>Number.isSafeInteger(n)&&!Object.is(n,-0))
-      &&viewport[0]>=0&&viewport[1]>=0&&viewport[2]>0&&viewport[3]>0
-      &&viewport[0]+viewport[2]<=width&&viewport[1]+viewport[3]<=height,'exact viewport');
-    fail(owned(uniforms,'Float32Array')&&uniforms.length===wordCount&&uniforms.every(Number.isFinite),'finite exact F32 frame, no coercion');
-    fail(owned(sourceFrames,'Float32Array')&&integer(sourceFrames.length,1,256)&&sourceFrames.every(Number.isFinite),'finite physical source-frame words');
-    for(const [name,limit]of [['sourceKey',4096],['rayKey',4096],['samplePhase',256]])
-      fail(owned(context[name],'Uint8Array')&&integer(context[name].length,1,limit),'bounded owned '+name);
-    const count=viewport[2]*viewport[3],bytes=36+words.length*4+sourceFrames.byteLength+context.sourceKey.length+context.rayKey.length+context.samplePhase.length;
+    const {count,bytes}=keys.measure(context);
     // Reserve bounded temporary projection/key copies as well as retained data.
     const resident=(key?.bytes??0)+(active?.data||current?.data?key.count*5:0);
     fail(bytes*3+count*5<=maxBytes&&resident+bytes*2<=maxBytes,'key and complete terrain payload exceed byte budget');
-    const selected=pack(uniforms),raw=new Uint32Array(uniforms.buffer,uniforms.byteOffset,wordCount);
-    fail(owned(selected,'Uint32Array')&&selected.length===words.length
-      &&selected.every((n,i)=>n===raw[words[i]]),'projection must preserve exact selected F32 bits');
-    return {source:context.source,shaderBank:context.shaderBank,view:context.view,sourceGeneration:context.sourceGeneration,
-      width,height,eye,viewport:viewport.slice(),count,bytes,frame:Uint32Array.from(selected),
-      sourceFrames:new Uint8Array(new Uint8Array(sourceFrames.buffer,sourceFrames.byteOffset,sourceFrames.byteLength)),
-      sourceKey:Uint8Array.from(context.sourceKey),rayKey:Uint8Array.from(context.rayKey),samplePhase:Uint8Array.from(context.samplePhase)};
+    return keys.capture(context);
   }
-  const same=(a,b)=>!!a&&!!b&&['source','shaderBank','view','sourceGeneration','width','height','eye'].every(k=>a[k]===b[k])
-    &&['viewport','frame','sourceFrames','sourceKey','rayKey','samplePhase'].every(k=>sameBytes(a[k],b[k]));
+  const same=keys.equals;
   function revoke(){
     if(current){current.phase='canceled';current.data=null;current=null;}
     if(active){active.data=null;active=null;}key=null;
@@ -75,7 +55,7 @@ export function createExactTerrainRootCache({projection,maxBytes=16*1024*1024}={
     return {counts:Object.freeze(counts),overflow,complete,data:complete?{distances:Float32Array.from(distances),statuses:Uint8Array.from(statuses)}:null};
   }
   return Object.freeze({
-    projection:Object.freeze({words:Object.freeze(words.slice()),wordCount}),maxBytes,...flags,
+    projection:keys.projection,maxBytes,...flags,
     prepare(context,encoder){
       live();fail(object(encoder),'original encoder identity');const next=snapshot(context);
       const seen=sourceGenerations.get(next.source);fail(seen===undefined||next.sourceGeneration>=seen,'source generation must not rewind');

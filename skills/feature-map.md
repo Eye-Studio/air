@@ -6,6 +6,9 @@ CPUowner `engine/render/exact-terrain-root-cache.mjs` implemented10tests;
 no RHI/GPU/FPS integration or performanceclaim, GPUresident adapter stillrequired.
 Warmconsumer `shaders/webgpu/exact-terrain-root-consumer.mjs`,3tests/Naga;
 freshscene/materials, cachedterrain-distance only, no actualGPU/image/costgate.
+Sharedkey `engine/render/exact-terrain-root-key.mjs`4tests+10ownerregressions;
+coldproducer `shaders/webgpu/exact-terrain-root-producer.mjs`3tests/Naga,
+no ordinaryRHIregistration or cacheGPU/performanceacceptance.
 
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.

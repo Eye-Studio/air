@@ -71,7 +71,32 @@ No actual GPU pipeline/image/cost result or runtime registration yet. A shader
 epoch/frame match cannot prove source-resource generation: the leased owner
 and its immutable source binding remain mandatory.
 
-## GPU Owner Plan And Open Gates
+## Shared Key Factor
+
+`engine/render/exact-terrain-root-key.mjs` now factors private key capture,
+measurement/equality and projected-word copies out of the CPU owner. Four new
+tests plus the ten existing owner tests pass; no pixel payload is part of this
+key-only module. The GPU owner can therefore share key semantics without using
+the CPU completion-array API.
+
+## Cold Producer Candidate
+
+`shaders/webgpu/exact-terrain-root-producer.mjs` builds two isolated stages from
+the generic production source: canonical seed and explicit pending-only advance.
+The seed clears each covered output texel, records completed hit/miss results,
+and appends unfinished states to112B records. The advance uses one1024-step
+chunk, verifies epoch/view/ray identity and skips completed records. It updates
+the32B initialized/completed/pending/invalid/overflow/count/epoch/view ledger.
+Only all-initialized/all-completed with zero pending/invalid/overflow and exact
+identity can pass the CPU readiness check. Caller must clear the ledger before
+seed and fence/read it after submission; validation is not GPU authenticity.
+
+Three tests cover stage structure, ledger refusal and Naga on both actual-source
+stages. The WGSL dependency selector now recognizes the standard `atomicSub`
+builtin; all existing Pro passes still assemble. This is not pipeline execution
+or frame-cost evidence. No ordinary frame graph imports these candidates.
+
+## Resident Resources Still Required
 
 Use at most two16B-per-pixel root textures and a bounded4096-record pending
 scratch. At512x320 this is about5.44MiB per view including controls/staging,
