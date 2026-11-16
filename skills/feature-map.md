@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Portable interval core actualGPUcorpus: `tools/f32-interval-core-gpu.mjs`,
+`tests/f32-interval-core-gpu-evidence.test.mjs`,
+`docs/f32-interval-core-gpu-2026-11-16.md`.680casespass, notfieldskipauthority.
+
 GPUroot zero-advance diagnostic: `tools/helpers/seeded-root-work.mjs`,
 `tools/raster-seed-owner-gpu.mjs` mode stagnation;
 `docs/seeded-root-stagnation-2026-11-16.md` and raw evidence test.

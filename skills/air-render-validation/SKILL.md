@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+ArithmeticGPUcorpus: ../../docs/f32-interval-core-gpu-2026-11-16.md,680cases
+671valid9invalid,child30400exit0/errors0. Rawinputs/outputs/executedWGSL archived;
+negativeoracles narrowedbounds/invalidpromotion/truncation reject, Naga checked.
+Not universalcompiler, wholefield, visibility, pipelinecompiletime or FPS.
+
 Rootstagnation hypothesis DISPROVED: ../../docs/seeded-root-stagnation-2026-11-16.md.
 Actual512x320/fullrange/v4,child4432exit0/34.541s/errors0;zero tNext==t,
 same1989exhaustions/12.239Mcalls/4MRTexact. Bit30QAflag only, defaultWGSLexact.

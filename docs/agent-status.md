@@ -7,6 +7,11 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+ArithmeticGPUgate: docs/f32-interval-core-gpu-2026-11-16.md. Child30400exit0/
+793.925ms/errors0,680cases671valid9invalid; coreunchanged. Actualraw/source/
+inputbits archived22KB. Finitecorpus not universal/wholefield/visibility/FPS.
+Next compose SAMEcanonical altitude/coordinates/heights, unknown stays unknown.
+
 GPUstagnation hypothesisDISPROVED: docs/seeded-root-stagnation-2026-11-16.md.
 Child4432exit0/34.541s/errors0;0tNext==t pixels, same1989exhaustions/12.239M
 samples/all4MRTexact.9tests+NagaPASS. No minstep/clearmiss/capraise/repeat.

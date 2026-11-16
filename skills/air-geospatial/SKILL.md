@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+ArithmeticGPUcorpus: ../../docs/f32-interval-core-gpu-2026-11-16.md. Existing
+WGSLcore680cases/671valid9invalid/errors0; sourceunchanged, rawinput/outputpinned.
+Finite arithmetic only, not canonicalfield/segmentclear/FPS. Next wholegraph.
+
 GPUrootstagnation: ../../docs/seeded-root-stagnation-2026-11-16.md. Zero f32
 zero-advance pixels atsame1989exhaustions/12.239Mcalls/MRTexact. No minimumstep
 fix or unchangedrerun. AdaptiveCPUbuilder is NOT ordinarysceneperframe work.
