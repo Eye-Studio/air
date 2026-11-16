@@ -36,6 +36,10 @@ P95:10.158080 ->8.192000ms. Do not average cohort medians or omit cohort0.
 Chronological drift is visible; clocks were not controlled. This is not an
 ordinary browser FPS measurement. CPU submission is higher in candidate
 cohorts; GPU savings alone do not establish total CPU or presentation savings.
+Pooled submit medians:1.0084 ->1.3745ms; fenced medians:10.1164 ->9.7100ms.
+Fenced time includes waiting/yielding, not browser presentation. Measured
+buffer writes rise7/6656B ->9/7296B per frame; no new buffers, textures or
+texture uploads were recorded in measured frames.
 
 ## Image Evidence And Limits
 
@@ -52,10 +56,22 @@ Candidate hash:e8242a8bf344cd608e907738923fee80d1c498f9c36e6380fb7d45b2aa8a2939.
 The harness does not save a seed-hit mask or covered/fallback counts. Host
 allocation/upload counters cannot substitute for coverage or scalar-query
 work. The old small-tile98.6% fallback result must not be transferred here.
-Warm-frame timestamps, HDR/depth comparisons and actual first-root agreement
-are not established by the retained measured cohorts. No activation/deployment.
+The final progress receipt also retains48 warm GPU samples and one initial
+frame, independently cross-checked against measured cohort slices. Raw timestamp
+ticks, HDR/depth comparisons and actual first-root agreement are not available.
+No activation/deployment.
 
 ## Next Gate
+
+Versioned raw archive: `docs/evidence/conforming-full-rhi-20261116.zip`,
+41files/11605672bytes, SHA-256
+`d1ae32461dec18401bcdfd734d49f00ec30364599dd2e7e5dc5cef9468e4346a`.
+`tools/pack-conforming-full-rhi-evidence.mjs` bounds archive expansion, pins
+per-file hashes and independently replays actual source/view identity, raw
+timing slices, warm samples, host counters, PNG/RGBA equality and differences.
+It checks terminal owner, released device lease and drained build cache.
+Six tests include corrupted raw data and a false summary with coherent archive
+hashes. Analysis performs no GPU execution, source queries or mesh restoration.
 
 Preserve the completed raw run, independently replay timing/image evidence and
 investigate horizon differences with explicit primary depth/coverage evidence.
@@ -64,3 +80,27 @@ limits. Moving-camera streaming, ordinary browser/native cost and multi-minute
 NVIDIA startup remain open. Implementation: `tools/rocket-rhi-frame-gpu.mjs`,
 `tools/helpers/conforming-terrain-rhi-seed.mjs`; six wiring tests cover mode
 isolation and actual encoded-frame guards, not runtime image acceptance.
+
+### Diagnostic Route Located In Current Sources
+
+Use existing `primaryHitDiagnostics` and `getPrimaryHitSnapshot()` in
+`rhi/webgpu.js`, backed by `rhi/webgpu-primary-readback.js` and
+`rhi/webgpu-frame-targets.js`. The latter already grants COPY_SRC only when
+explicitly requested. `EnginePrimaryHitStats.analyze` receives hit0 distance
+in channel w, hit0 normal in xyz, and hit2 half-float flags; the public snapshot
+returns summaries, not the full raw arrays. A QA-only observer must clone the
+borrowed mapped bytes synchronously before unmapping if raw comparisons are
+required. Never retain mapped aliases or reinterpret summary counts as depths.
+
+Seed coverage additionally needs explicit hit/material readback: the seed
+owner currently allocates these textures with TEXTURE_BINDING|RENDER_ATTACHMENT
+only, with no COPY_SRC. A separately gated diagnostic observer can request copy
+usage and retain the owned texture handles; do not change normal runtime usage
+or expose borrowed callback views after their frame. Validate the actual
+material tag and `rasterSeedValid` predicates, not only positive depth. Preserve
+the source-frame/viewport guard and canonical object occlusion semantics.
+
+This is source inspection, not an executed depth/coverage diagnostic. The next
+run should capture a bounded canonical/candidate pair with raw depth, normal,
+flags and seed inputs, not repeat ABBAAB performance cohorts. Diagnostic copy
+costs must never be represented as ordinary performance.

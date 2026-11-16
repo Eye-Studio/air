@@ -9,6 +9,9 @@ Completed conforming fullRHI: ../../docs/conforming-terrain-full-rhi-2026-11-16.
 ABBAAB16measured/cohort,8warm, GPUmedian8.84736->8.126464ms; driftvisible.
 LDR4521pixels/max90 differs nearhorizon; not HDR/depth/firstroot/coverage proof.
 No hitmask saved; host counters cannot infer fallback. No unchanged GPUrepeat.
+Raw41file archive + offline verifier6tests nowretain warm145sample ledger,
+source/viewpins, PNG/RGBA/repeatability, cleanup and corruptsummary negatives.
+CPUsubmit1.0084->1.3745ms; fenced10.1164->9.7100ms is not browserFPS.
 
 Conforming terrain GPUdepth: ../../docs/conforming-relief-gpu-2026-11-16.md.
 OneactualD3D12pairedRHI4225pixels/.120496mmdepth/2mmgate,shift1mcontrol,

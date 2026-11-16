@@ -94,13 +94,16 @@ Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 COMPLETED fullRHI QA-only wiring;
 296434.502ms/no deadline expiry; output .air-agents/conforming-terrain-full-rhi-20261116.
 GPUmedian8.84736->8.126464ms, but4521LDRpixels differ/max90 nearhorizon.
 See docs/conforming-terrain-full-rhi-2026-11-16.md; no activation/repeat.
-Worker now archiving/replaying raw evidence, no GPU. No active GPU child.
+Raw41file archive docs/evidence/conforming-full-rhi-20261116.zip preserved;
+6offline evidence+6manual tests PASS. No active GPU child.
+Worker read-only design for bounded depth/coverage pair using existing
+primaryHitDiagnostics; no edits/GPU. Submission01a1e577-9931-79e0-be0e-3b8dc769d03d.
 NEWtools/helpers/conforming-terrain-rhi-seed.mjs/tests + standalone
 tools/conforming-terrain-rhi-preflight.mjs. Exactcurrentpacket/frame/view/origin
 vs archivedauthority; prep-relativeanchor NOoriginaddition inseeded route.
 Currentfixture uses originalprofile+cameraresidency builders/HTTPS acquisition;
-meshrestore0queries, but don't claim entirefixture noqueries. Synthetictests ONLY;
-coordinator then ONE currentCPUpreflight, noDawn/GPU/sourceprep/census/solver.
+meshrestore0queries, but don't claim entirefixture noqueries. CurrentCPU gate
+already passed; no repeat acquisition/sourceprep/census/solver needed.
 ExplicitAIR_CONFORMING_TERRAIN_RHI restore path, oldseeded cohort/encode reused;
 no sourceprep/census/solve. Coordinator owns next fullRHI run after review.
 Submission01a1e563-ff1f-7843-b9ec-bca713bce1c8; reject mismatch/no repin.
