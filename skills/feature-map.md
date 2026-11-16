@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+ActualfullRHIcache: `docs/exact-terrain-cache-full-rhi-2026-11-16.md`;
+163840complete,bitexactLDR/Sun controls, GPU19.464->8.454ms vsboundedextendedref.
+Instrumentationlimits retained; NOTprodgain/ordinaryactivation/native proof.
+
 OFF exactterrain-root reuse: `engine/render/exact-terrain-root-projection.mjs`,
 2actualsource dependency tests; `docs/exact-terrain-root-cache-contract-2026-11-16.md`.
 CPUowner `engine/render/exact-terrain-root-cache.mjs` implemented10tests;

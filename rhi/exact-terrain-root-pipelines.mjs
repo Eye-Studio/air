@@ -8,14 +8,16 @@ const object=x=>x!==null&&typeof x==='object';
  * warm scene/primary groups are current-frame borrowed bindings. No submission,
  * source authentication, publication or ordinary frame-graph registration. */
 export async function createExactTerrainRootPipelines({device,source,selector,resourceContracts,
-  sceneBindGroupLayout,primaryBindGroupLayout}={}){
+  sceneBindGroupLayout,primaryBindGroupLayout,onSource=()=>{}}={}){
   require(device&&sceneBindGroupLayout&&primaryBindGroupLayout&&resourceContracts?.sceneLayout
     &&resourceContracts.layouts?.primary,'device and actual scene/primary contracts');
   const warm=createExactTerrainRootConsumer(source,selector);
   const cold=createExactTerrainRootProducer(source,selector,[{entries:resourceContracts.sceneLayout},
     {entries:resourceContracts.layouts.primary},{entries:[]}]);
   const messages=[];
+  require(typeof onSource==='function','source recorder callback');
   async function pipeline(stage,layouts,label){
+    await onSource({label,code:stage.code,entryPoint:stage.entryPoint});
     const module=device.createShaderModule({label,code:stage.code});
     const info=await module.getCompilationInfo();messages.push({label,messages:Array.from(info.messages,m=>({type:m.type,message:m.message}))});
     require(!info.messages.some(m=>m.type==='error'),'shader compilation '+label);

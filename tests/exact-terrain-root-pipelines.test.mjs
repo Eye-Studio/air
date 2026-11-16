@@ -21,8 +21,9 @@ function mock(error=false){
 const options=m=>({device:m.device,source:f.source,selector:h.window.EngineWgslModuleSelector,resourceContracts,
   sceneBindGroupLayout:{actual:'scene'},primaryBindGroupLayout:{actual:'primary'}});
 test('three pipelines use actual source/contracts and warm groups reuse current frame scene bindings',async()=>{
-  const m=mock(),p=await createExactTerrainRootPipelines(options(m));
+  const m=mock(),sources=[],p=await createExactTerrainRootPipelines({...options(m),onSource:s=>sources.push(s)});
   assert.equal(m.events.filter(x=>x[0]==='pipeline').length,3);assert.equal(p.metadataBytes,144);
+  assert.equal(sources.length,3);assert.ok(sources.every(s=>s.code.includes(s.entryPoint)));
   const input={encoder:m.encoder,sceneBindGroup:{scene:1},primaryBindGroup:{output:1},rootView:{root:1},metadataBuffer:{meta:1},viewport:{width:512,height:320}};
   p.encodeRead(input);const count=m.events.filter(x=>x[0]==='group').length;
   const nextScene={scene:2};p.encodeRead({...input,sceneBindGroup:nextScene});

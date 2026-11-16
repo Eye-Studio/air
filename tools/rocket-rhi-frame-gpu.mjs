@@ -125,6 +125,7 @@ async function run(dawn,destination,sourceRoot,origin){
   const primarySkyViewState=primarySkyMode.enabled,primarySkyPair=primarySkyMode.pair;
   assert.ok(process.env.AIR_EXACT_TERRAIN_CACHE_RHI===undefined||['0','1'].includes(process.env.AIR_EXACT_TERRAIN_CACHE_RHI));
   const exactTerrainRhi=process.env.AIR_EXACT_TERRAIN_CACHE_RHI==='1',exactSceneFields=new WeakMap();
+  let exactSubmitObserver=null;
   if(exactTerrainRhi){
     assert.equal(process.env.AIR_ROCKET_CAMERA_RESIDENCY,'1');
     for(const [key,value]of Object.entries(process.env))assert.ok(!key.startsWith('AIR_')||value!=='1'
@@ -145,6 +146,10 @@ async function run(dawn,destination,sourceRoot,origin){
       ||[conformingTerrain?'AIR_CONFORMING_TERRAIN_RHI':'AIR_SEEDED_TERRAIN_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_PIPELINE_TIMING',...(conformingDepth?['AIR_CONFORMING_TERRAIN_DEPTH']:[])].includes(key),'Isolated seeded terrain probe: '+key);
   }
   const seedCapture=seededPrimary||exactTerrainRhi?createSeededPrimaryRhiCapture():null;
+  if(exactTerrainRhi){
+    const {createEncoderSubmitObserver}=await import('./helpers/encoder-submit-observer.mjs');
+    exactSubmitObserver=createEncoderSubmitObserver();
+  }
   assert.ok(process.env.AIR_TERRAIN_PRIMARY_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_PRIMARY_RHI),'Strict terrain primary RHI flag');
   const terrainPrimary=process.env.AIR_TERRAIN_PRIMARY_RHI==='1';
   assert.ok(process.env.AIR_TERRAIN_ADAPTIVE_RHI===undefined||['0','1'].includes(process.env.AIR_TERRAIN_ADAPTIVE_RHI),'Strict adaptive terrain RHI flag');
@@ -727,6 +732,7 @@ async function run(dawn,destination,sourceRoot,origin){
           const v=d[k];return typeof v==='function'?v.bind(d):v;}});
         if(seedCapture)device=seedCapture.wrap(device);
         if(seedTextureCapture)device=seedTextureCapture.wrap(device);
+        if(exactTerrainRhi)device=exactSubmitObserver.wrap(device);
         if(exactTerrainRhi)device=new Proxy(device,{get(target,key){
           if(key==='createBindGroup')return descriptor=>{
             const group=target.createBindGroup(descriptor),field=descriptor.entries.find(e=>e.binding===18)?.resource?.buffer;
@@ -1051,12 +1057,13 @@ async function run(dawn,destination,sourceRoot,origin){
           mappedEncoder=encoder;return mappedEncode(encoder,options);};}
         if(emitterReference)emitterReference.beginFrame();emitterHdr?.beginFrame();
         if(seedEnabled){seedOwner.beginFrame();seedFrameOpen=true;}
-        let exactScope=false,exactSubmitted=false;
-        if(exactTerrainMode==='warm'){exactTerrainQa.beginWarmFrame();device.pushErrorScope('validation');exactScope=true;}
-        try{const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
+        let exactScope=false,exactEncoder=null;
+        try{
+          if(exactTerrainMode==='warm'){exactTerrainQa.beginWarmFrame();device.pushErrorScope('validation');exactScope=true;}
+          const effective=rhi.beginFrame(frame,input.packet)??frame;rhi.setScene(input.packet);
           rhi.drawView(input.view,{...(terrainSnapshot?{primarySurfaces:terrainSnapshot.createForView(input.view,effective)}:{}),
             ...(exactTerrainMode!=='off'?{encodeSeededPrimary(inputs){
-              if(exactTerrainMode==='warm')return exactTerrainQa.encodeWarmPrimary(inputs);
+              if(exactTerrainMode==='warm'){exactEncoder=inputs.encoder;return exactTerrainQa.encodeWarmPrimary(inputs);}
               const pass=inputs.encoder.beginComputePass({label:'exact-terrain-extended-reference'});
               try{pass.setPipeline(exactReference);pass.setBindGroup(0,inputs.sceneBindGroup);pass.setBindGroup(1,inputs.primaryBindGroup);
                 pass.dispatchWorkgroups(Math.ceil(inputs.viewport.width/8),Math.ceil(inputs.viewport.height/8),1);}finally{pass.end();}
@@ -1080,7 +1087,6 @@ async function run(dawn,destination,sourceRoot,origin){
             ...(mappedAtmosphereOwner?{atmosphereShadowMap:{owner:mappedAtmosphereOwner}}:{})});
           if(includeRigid)rhi.drawRigidSurfaces(snapshot.createForView(input.view,effective),{x:0,y:0,width:renderWidth,height:renderHeight},input.view);
           rhi.finishView();rhi.endFrame();submittedAt=performance.now();submittedFrames++;
-          exactSubmitted=true;
           if(exactTerrainMode==='warm'){const validation=device.popErrorScope();exactScope=false;
             mappedCompletion=exactTerrainQa.afterWarmSubmit(validation);}
           if(seedEnabled){assert.ok(seedEncoder&&seedSurfaceEncoder,'Real framegraph must consume seed surface');
@@ -1094,8 +1100,15 @@ async function run(dawn,destination,sourceRoot,origin){
           snapshot.commit();terrainSnapshot?.commit();
         }catch(e){
           const cleanupErrors=[];
-          if(exactScope)try{await device.popErrorScope();}catch(error){cleanupErrors.push(error);}
-          if(exactTerrainMode==='warm'&&!exactSubmitted)try{await exactTerrainQa.discardWarm();}catch(error){cleanupErrors.push(error);}
+          let exactValidation=Promise.resolve(null);
+          if(exactScope)try{exactValidation=device.popErrorScope();exactScope=false;}catch(error){cleanupErrors.push(error);}
+          if(exactTerrainMode==='warm'&&exactTerrainQa.status().warmState)try{
+            if(exactEncoder&&exactSubmitObserver.wasSubmitted(exactEncoder)){
+              if(exactTerrainQa.status().warmState==='encoded')await exactTerrainQa.afterWarmSubmit(exactValidation);
+              else await mappedCompletion;
+            }else await exactTerrainQa.discardWarm();
+          }catch(error){cleanupErrors.push(error);}
+          try{await exactValidation;}catch(error){cleanupErrors.push(error);}
           try{await save('frame-failure.json',{message:e.message,stack:e.stack});}catch(error){cleanupErrors.push(error);}
           for(const close of [()=>snapshot.discard(),()=>terrainSnapshot?.discard(),()=>rhi.abortFrame?.(),()=>mappedEncoder&&mappedAtmosphereOwner?.discard(mappedEncoder),
             ()=>seedSurfaceEncoder&&seedSurface?.discard(seedSurfaceEncoder),()=>seedFrameOpen&&seedOwner?.discard(seedEncoder),
@@ -1241,22 +1254,27 @@ async function run(dawn,destination,sourceRoot,origin){
             return {source:request.source,sourceGeneration:request.sourceGeneration,shaderBank:request.shaderBank,sourceKey:request.sourceKey,
               sourceFrames:request.sourceFrames,field,release(){}};
           }});
+        await save('exact-terrain-original.wgsl',actual.source);const prepareStart=performance.now();
         await exactTerrainQa.prepare({source:actual.source,selector:host.window.EngineWgslModuleSelector,
           resourceContracts:host.window.EngineWebGPUProPipelines.getProResourceContracts(),
-          sceneBindGroupLayout:actual.sceneBindGroupLayout,primaryBindGroupLayout:actual.primaryBindGroupLayout});
+          sceneBindGroupLayout:actual.sceneBindGroupLayout,primaryBindGroupLayout:actual.primaryBindGroupLayout,
+          onSource:async({label,code})=>save(label+'.wgsl',code)});
+        const prepareWallMs=performance.now()-prepareStart;
         const coldStart=performance.now(),viewport={x:0,y:0,width:renderWidth,height:renderHeight};
         const cold=await exactTerrainQa.coldFill({uniforms:words,viewport,maxAdvances:4}),coldWallMs=performance.now()-coldStart;
         const range=host.window.EngineWgslModuleSelector.functionRange(actual.source,'intersectGlobalReliefDistance');
         const replaced=range.text.replace(/^  let stepLimit = [^;\n]+;$/m,'  let stepLimit = 32768;');
         assert.notEqual(replaced,range.text,'Private extended-reference bound anchor');
-        const referenceSource=actual.source.slice(0,range.start)+replaced+actual.source.slice(range.end);
+        const referenceSource=(actual.source.slice(0,range.start)+replaced+actual.source.slice(range.end))
+          .replace('fn traceMain(','fn exactTerrainReferenceMain(');
         await save('exact-terrain-reference.wgsl',referenceSource);
         device.pushErrorScope('validation');
         try{const module=device.createShaderModule({label:'exact-terrain-reference',code:referenceSource});
           const info=await module.getCompilationInfo();assert.ok(!info.messages.some(m=>m.type==='error'));
           exactReference=await device.createComputePipelineAsync({label:'exact-terrain-reference',
-            layout:device.createPipelineLayout({bindGroupLayouts:[actual.sceneBindGroupLayout,actual.primaryBindGroupLayout]}),compute:{module,entryPoint:'traceMain'}});
+            layout:device.createPipelineLayout({bindGroupLayouts:[actual.sceneBindGroupLayout,actual.primaryBindGroupLayout]}),compute:{module,entryPoint:'exactTerrainReferenceMain'}});
         }finally{assert.equal(await device.popErrorScope(),null);}
+        assert.equal(seedCapture.snapshot().source,actual.source,'Private reference must not poison original trace observation');
         const sequence=[false,true,true,false,false,true],cohorts=[];
         for(const [index,enabled]of sequence.entries()){
           exactTerrainMode=enabled?'warm':'reference';for(let i=0;i<8;i++)await draw(true);await awaitSamples();
@@ -1273,7 +1291,7 @@ async function run(dawn,destination,sourceRoot,origin){
         const probes={camera:exactTerrainQa.probeKey({uniforms:camera,viewport}),phase:exactTerrainQa.probeKey({uniforms:phase,viewport}),
           sourceGeneration:exactTerrainQa.probeKey({uniforms:words,viewport,physical:{sourceGeneration:2}})};
         const imageEquality=cohorts.every(c=>c.image.sha256===cohorts[0].image.sha256)&&sunPair.reference.sha256===sunPair.candidate.sha256;
-        await save('report.json',{exactTerrainCache:true,sequence,cohorts,cold,coldWallMs,probes,sunPair,imageEquality,
+        await save('report.json',{exactTerrainCache:true,sequence,cohorts,cold,prepareWallMs,coldWallMs,coldTotalWallMs:prepareWallMs+coldWallMs,probes,sunPair,imageEquality,
           cache:exactTerrainQa.status(),errors,diagnostics,target:{width:renderWidth,height:renderHeight,displayWidth,displayHeight},
           performanceAccepted:false,ordinaryAccepted:false,scope:'Full RHI frozen Rocket with bounded extended scalar reference; not an analytic root oracle, moving-camera or platform acceptance.'});
         assert.deepEqual(errors,[]);assert.deepEqual(diagnostics,[]);assert.ok(imageEquality,'Cache and bounded-extended reference images must match');

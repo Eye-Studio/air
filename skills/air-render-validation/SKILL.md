@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Actual fullRHI exactcache: ../../docs/exact-terrain-cache-full-rhi-2026-11-16.md.
+All163840completed,3tails1989->473->2->0;6LDRimages+changedSunpair bitexact.
+GPU19.464192->8.454144ms vsEXTENDED32768ref, NOToldprod1024gain. Cold105.42ms
+excludesprepare; reviewsubmit/refobserver fixes AFTERrun. No unchangedrepeat;
+ordinary/moving/sourcepublication/native/startup andinclusivecost remainOPEN.
+
 Actualcachepipelinecreation: ../../docs/exact-terrain-cache-pipelines-2026-11-16.md.
 RTX3060Ti3pipelines PASS/0validationerrors, warm2.192s/seed2.832s/advance1.440s
 APIwall.0dispatches; notcoldcachecompiler/FPS/startup/image proof. No repeat.
