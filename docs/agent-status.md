@@ -51,6 +51,15 @@ is historical, not current guidance. Original no-character world result cannot
 qualify real near-ground WORLD/actor/browser workload.
 
 ## Operational Boundaries
+NativeChrome CUA activation was stopped because tool could not determine URL;
+no window/tab switch occurred. Do not bypass that policy through another input
+route. Work without foreground UI can continue; ordinary FPS remains unverified.
+
+Installer now copies supporting files and supports exact -Name scope; all-file
+conflicts preflight before copying, extra personal files never deleted. Tested
+scoped architecture refresh with -Update; installed SKILL.md/history.md hashes
+match canonical. Other personal skills untouched. tests/project-skill-installer.test.mjs.
+
 Cursor quota exhausted; no paid retries/upgrades. Codex Herschel completed
 bounded source implementation/review; no live assignment. Inspect agent list
 before another worker. Preserve original cost/delegation preferences.

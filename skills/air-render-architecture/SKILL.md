@@ -5,6 +5,10 @@ description: "Design or change Air RHI, GPU resource contracts, render passes an
 
 # Air Render Architecture
 
+In personal installations, repository links resolve from this skill's canonical
+`skills/air-render-architecture/` directory in the active Air checkout, not from
+the personal skills directory. Local `history.md` is installed alongside it.
+
 ## Current State First
 
 Read `../../docs/agent-status.md` and relevant current implementation before

@@ -23,6 +23,11 @@ before making changes in its area; do not load every skill for every task.
 
 Install personal copies with `./tools/install-project-skills.ps1`.
 Edit canonical sources here, then explicitly use `-Update` to refresh copies.
+The installer includes supporting files, not only SKILL.md. Use
+`-Name air-render-architecture -Update` for a scoped refresh; unknown names and
+conflicting destination files are checked before copying. Extra personal files
+are never deleted. Resolve repository links from the active canonical skill
+directory, not from the personal installation directory.
 
 Keep reusable knowledge in canonical skills, not only chat history. Use
 `skills/feature-map.md` to locate implementations and evidence. After a feature

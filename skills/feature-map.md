@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Skill distribution: `tools/install-project-skills.ps1` copies supporting files
+and supports exact `-Name` scope; preflights all conflicts before writes, no
+deletion of personal extras. `tests/project-skill-installer.test.mjs` covers
+references, selection, explicit updates, repeat install and directory conflicts.
+
 OFF pair-v3 fastpath: `docs/point-pair-v3-fast-path-2026-11-16.md`;
 `shaders/webgpu/point-pair-v3-fast-path.mjs` exact existing singlefusion helpers
 under runtimev3 guard; v4sample/root preserved.432exactGPUroots+samples eachv3/v4,
