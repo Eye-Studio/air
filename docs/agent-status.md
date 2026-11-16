@@ -9,13 +9,16 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
-Parent-domain diagnostics retained/replayed:
-docs/primary-parent-domain-diagnostics-2026-11-16.md. Optional frozen bounded
-snapshots, default shape/math/queries unchanged. Existing19GPUrays CPU replay:
-152UNKNOWN all fixedX/normal-range zero-straddling; Y/Z supported, Zmin.9026.
-NOT exactzero/subnormal-only or physicalcrossing proof.13focused testsPASS;
-new21KB reportarchive, no GPU/network/browserrun. Next justified zero-inclusive
-angle domain/spec model, not guardremoval/budgetincrease/oldGPUcorpusrepeat.
+Canonical domain-prefix CPU feasibility:
+docs/primary-normal-prefix-feasibility-2026-11-16.md. Same19GPUrays, midpoint
+before estimatedaxis crossing; unchanged angles/fullmix/noelision.19prefix
+fieldqueries positive/spans59.82..333.70m vs archivedconservative29.594m.
+NOT actualoverrelax/progress/FPS. Querycost230..302nodes; analyzer171fieldqueries
+including152control, plus19proposalcoords.13testsPASS/6KBv2evidence, noGPU.
+WGSL rawatan2normaly domain blocks simplezero-inclusiveguard removal. Next
+existing splitGPU field on theseNEWdomains, thenrealconsumer netcost. No
+primitive duplication/oldGPUcorpus repeat/defaultactivation. Parent diagnostics:
+docs/primary-parent-domain-diagnostics-2026-11-16.md,152fixedXstraddles/YZsafe.
 
 Canonical Direct comparison hit preparation deadline:
 docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Child10888 killed

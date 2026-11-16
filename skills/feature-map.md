@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Normal-domain prefix proposal: `engine/world/parent-normal-prefix-proposal.mjs`,
+`tools/primary-normal-prefix-feasibility.mjs`, corresponding tests and
+`docs/primary-normal-prefix-feasibility-2026-11-16.md`.19CPUpositive canonical
+prefixes59.82..333.70m, no GPUfield/skip/FPS authority; actualcostgate OPEN.
+
 Parent UNKNOWN diagnostics: `engine/world/composed-relief-envelope.mjs`
 parentDiagnostics; `tools/primary-parent-domain-diagnostics.mjs`, matching tests,
 `docs/primary-parent-domain-diagnostics-2026-11-16.md`.19rays CPUreplay all152

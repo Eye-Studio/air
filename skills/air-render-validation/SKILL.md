@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Canonical normal-prefix CPU: ../../docs/primary-normal-prefix-feasibility-2026-11-16.md.
+19positive > extractedconservativeGPUreach, NOTactualoverrelaxedprogress/FPS.
+Count analyzer152control+19prefix fields/19proposalcoords; proposalfalsecerts.
+No newGPU/network/runtime. Next existingfieldGPU on NEWdomains, not oldcorpus.
+
 Parent-domain replay: ../../docs/primary-parent-domain-diagnostics-2026-11-16.md.
 ExistingGPUcamera bytes + CPUmodel only,19rays/152queries classifications exact.
 AllfixedX intervalsstraddlezero/normalrange, notscalarphysicalcrossing proof.

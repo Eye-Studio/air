@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Canonical domain-prefix: ../../docs/primary-normal-prefix-feasibility-2026-11-16.md.
+Pure proposal before axis-cross estimate is NOTskipauthority; existing fullmix
+CPUfield admits19prefixes59.82..333.70m > archivedconservative29.594m. Noangle
+substitution; specnormaly domain rules out simply broadening rawatan2 nearzero.
+19prefix+152control fieldqueries/19proposalcoords,230..302nodes/query; noGPU/FPS.
+Next reuse splitGPUfield for NEWdomains thennetcost, not primitive/corpusrepeat.
+
 Parent domain diagnostics: ../../docs/primary-parent-domain-diagnostics-2026-11-16.md.
 ComposedCPU parentDiagnostics optin retains3bounds/<=3axes frozen, noextraquery.
 Existing19rays CPUreplay152UNKNOWN all fixedX normal-range zero-straddling;
