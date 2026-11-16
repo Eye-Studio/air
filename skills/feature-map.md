@@ -7,6 +7,8 @@ Recorded field witnesses: `tools/conforming-depth-field-witnesses.mjs`,
 Depth pair analysis: `tools/analyze-conforming-terrain-depth.mjs`,7synthetic
 tests plus actualGPUrawCPUreplay; `docs/conforming-terrain-depth-2026-11-16.md`.
 80.57%seedcoverage, fallback exact on237hits; coveredroot differences OPEN.
+Depthraw42filearchive+`tools/pack-conforming-depth-evidence.mjs`,7actualreplay
+andcorruptiontests; no newGPU trial or rootacceptance.
 
 Primary diagnostic raw capture: `tools/helpers/conforming-primary-depth-capture.mjs`,
 5CPU lifecycle/copy/realm tests. Depth-only QA wiring and strict3seedtexture

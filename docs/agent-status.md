@@ -102,7 +102,9 @@ DepthonlyQA session85608 TERMINAL exit0/292431.880ms,no deadline expiry.
 ActualCPUanalyzer passed7synthetic+actualreplay:132003covered/31837uncovered;
 uncovered237hits exactlysame;104negative->hit,maxalongraydelta54.8677m.
 See docs/conforming-terrain-depth-2026-11-16.md. No activeGPU child/no repeat.
-Worker archiving rawdepthpair+actualreplaytests, noGPU/sourcequeries/restore.
+Depthrawarchive42files/15843921bytes preserved;7archive-backedtests PASS.
+Worker read-only priorrootseed/canonicaltermination review; no edits/queries/GPU.
+Submission01a1e589-b744-7121-99a6-aaa927880db4.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:
 docs/conforming-depth-field-witnesses-2026-11-16.md; rawreceipt tracked.
 Canonical residuals~.0495m,candidate[-.60135,.50594]m; grazing explainsdepth

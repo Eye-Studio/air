@@ -10,6 +10,8 @@ Actualdepthpair completed: ../../docs/conforming-terrain-depth-2026-11-16.md.
 104canonicalnegative->hit,maxalongraydelta54.8677m; no physicalmiss/roottruth.
 7analyzer tests+actualCPUreplay. No unchangeddepth/perf rerun. Next bounded
 source-residual/root diagnosis, not tolerance waiver or fullmesh census.
+Raw42filedeptharchive+7independentreplay/corruptiontests now preserved;
+`tools/pack-conforming-depth-evidence.mjs`, noGPU/sourcequeries inreplay.
 
 Depthdiagnostic preparation: tools/helpers/conforming-primary-depth-capture.mjs
 is QA-only synchronous mapped-byte clone;5CPUtests, not GPU qualification.

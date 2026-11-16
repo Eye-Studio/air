@@ -38,7 +38,12 @@ The previous LDR horizon differences are therefore not waived.
 `node tools/analyze-conforming-terrain-depth.mjs <completed-run>/probe <new-output.json>`
 
 No GPU/source queries/restoration in this offline analysis. Raw run remains
-in its original owned output; archiving is a separate delivery step.
+in its owned output and versioned42file archive
+`docs/evidence/conforming-depth-20261116.zip` (15843921bytes), SHA-256
+`d01bdfea26f5ef6858de947b12596f4407047b53b63c92df853fefa43dd0a82b`.
+`tools/pack-conforming-depth-evidence.mjs` independently replays the analyzer,
+checks terminal/cleanup/source/layout identity and bounds ZIP expansion.
+Seven archive-backed tests reject raw corruption and coherent false summaries.
 Do not rerun the unchanged depth pair or full performance cohorts.
 
 Next investigate a bounded selection of transition/extreme pixels against the
