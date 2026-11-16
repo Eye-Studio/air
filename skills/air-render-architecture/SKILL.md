@@ -14,6 +14,10 @@ CPUowner `engine/render/exact-terrain-root-cache.mjs` completed10tests:
 prepare/submit/fence/publish/acquire, stale/cancel/bytebudget/dispose gates.
 Callerports do notproveGPU/sourceauthority. NextGPUresidentlease adapter,
 not per-frame O(pixel)root readback/upload; persistentviewslot identity required.
+OFF warmconsumer `shaders/webgpu/exact-terrain-root-consumer.mjs`3tests/Naga:
+completedrgba32uint roottexture +144B projectedframe metadata; no marchingloop.
+Invalidentry nooutput requires HOSTframe rejection; sourcegeneration still
+leasedowner responsibility. No actualGPU/image/cost/native acceptance.
 
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from

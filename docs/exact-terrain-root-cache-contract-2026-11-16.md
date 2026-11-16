@@ -52,7 +52,37 @@ bulk result copies. The typed-byte budget excludes JS overhead and borrowed
 resources. Future GPU integration needs leased resident resources, not repeated
 full-root readback/upload. No GPU/cache execution or performance claim follows.
 
-## Integration Gates
+## Warm Consumer Candidate
+
+`shaders/webgpu/exact-terrain-root-consumer.mjs` now builds a primary-only
+consumer for dry planetary source. A sampled `rgba32uint` texture carries
+distance bits, explicit completed hit/miss status and two zero reserved words.
+The144B metadata contains extent/viewport/epoch and25 projected frame lanes.
+Source-derived bit comparisons preserve signed-zero and phase identity.
+Pending/invalid entries, wrong dimensions/viewport, nonzero reserved fields,
+unsupported aperture or mismatched frame reads return without primary writes.
+The host must reject such a frame, not present stale targets.
+
+The original scene/object composition and current terrain normal/material work
+remain; only the terrain distance function reads the completed cached distance.
+The selected warm source contains no terrain marching loop. Three tests cover
+source structure, metadata and Naga validation of the actual-source consumer.
+No actual GPU pipeline/image/cost result or runtime registration yet. A shader
+epoch/frame match cannot prove source-resource generation: the leased owner
+and its immutable source binding remain mandatory.
+
+## GPU Owner Plan And Open Gates
+
+Use at most two16B-per-pixel root textures and a bounded4096-record pending
+scratch. At512x320 this is about5.44MiB per view including controls/staging,
+under an explicit8MiB candidate cap (excluding borrowed source/normal frame
+targets). Cold writer runs one seed and explicit bounded pending chunks, not
+an automatic loop. Only a32B readiness ledger should cross to CPU; full roots
+remain GPU-resident. Overflow refuses publication, not a larger hidden budget.
+Writer/reader leases retire after their exact submitted fences; discard only
+applies to never-submitted encoders. An active reader texture cannot be reused
+as writer storage. Source uniforms must remain immutable for the producer;
+caller promises alone cannot establish that ordinary RHI bindings are pinned.
 
 The cache key additionally requires physical relief/frame generation, shader
 bank/source identity, viewport/eye/sample identity and resource ownership.

@@ -114,8 +114,10 @@ Savedpendingtail completed owner21164 PASS3.258s,7tests/Naga; all4 hit after
 See docs/conforming-depth-root-tail-2026-11-16.md; no unchangedrepeat.
 Review selected distinct OFF exactterrain-root reuse candidate, notrecurring
 fullframetail. BoundedCPUowner completed10tests+2actualprojectiontests PASS;
-no RHI/GPU integration. Worker design-only GPUresidentowner/consumer split,
-boundedleases/no bulkhit readback, no edits/GPU; no actual cachecost proof.
+no RHI/GPU integration. Warmconsumer implemented3tests/Naga; selectedsource
+hasnoterrainmarchloop, objects/materials fresh; noactualGPUvalidation.
+Worker extracting sharedkey-only module+CPUowner reuse beforeGPUowner;
+no coldproducer/RHI edits/GPU. Submission01a1e5a9-6d37-7542-8a98-c875bd325bc9.
 Coordinator actualsourceprojection25/124lanes/100B audited+2testsPASS;
 docs/exact-terrain-root-cache-contract-2026-11-16.md. No cacheGPU/FPS proof.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:

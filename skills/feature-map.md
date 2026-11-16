@@ -4,6 +4,8 @@ OFF exactterrain-root reuse: `engine/render/exact-terrain-root-projection.mjs`,
 2actualsource dependency tests; `docs/exact-terrain-root-cache-contract-2026-11-16.md`.
 CPUowner `engine/render/exact-terrain-root-cache.mjs` implemented10tests;
 no RHI/GPU/FPS integration or performanceclaim, GPUresident adapter stillrequired.
+Warmconsumer `shaders/webgpu/exact-terrain-root-consumer.mjs`,3tests/Naga;
+freshscene/materials, cachedterrain-distance only, no actualGPU/image/costgate.
 
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.
