@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Capture-only conformity: ../../docs/conforming-terrain-boundary-2026-11-16.md.
+Shared worldframe/geometricIDs, unionknots+centroidfans/no skirts. Actualcapture
+4546->4664tris/2397verts/286cross-tile pairededges,0sourcequeries/preparation.
+ALLsource-error checks invalidated; no runtime/GPU/root/physics/FPS admission.
+Next original13training+3holdout stencils with recomputed view limits and
+explicit remaining global source budget. Decode original capture, no reprepare.
+
 Actual pooled seam failure: ../../docs/pooled-terrain-seams-2026-11-16.md.
 Persistent binary/manifest/report at docs/evidence/pooled-terrain-seams-20261116;
 247872bytes/16tiles/4546tris. DECODE for future tests, no unchanged reprepare.
@@ -14,9 +21,9 @@ refinement must invalidate affected finite-field validation, not hide withskirts
 Pooled source-call scheduling: ../../docs/pooled-terrain-preparation-2026-11-16.md.
 Explicit remaining-equal mode; historical default unchanged. ONErun16/16tiles,
 64317calls/4546tris/13638holdouts/50rounds, same250000calls/32768reservations.
-Tile9=27499calls/1861tris/7rounds. Metadata receipt only, meshes not persisted.
-No seams/continuous/root/runtime/FPS. Next changed seam+mesh capture harness,
-not unchanged success rerun. Per-triangle policy remains .25px/.05min/1mmax.
+Tile9=27499calls/1861tris/7rounds. That initial run retained metadata only;
+the later seam capture above now retains actual meshes. No source preparation
+repeat. Per-triangle policy remains .25px/.05min/1mmax; no runtime/FPS admission.
 
 Same-plane certificate result: ../../docs/actor-subdomain-certificate-2026-11-16.md.
 ExactBigInt9midpointchecks/fixed4children; saved16:1unknown/15bounded/60assessments,

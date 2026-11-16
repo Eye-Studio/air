@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Capture-only conformity completed: docs/conforming-terrain-boundary-2026-11-16.md.
+  Actual4664tris/2397verts,286cross-tile pairededges,0newsourcequeries/preparation.
+  ALLoldsourcevalidations invalidated. No GPU/root/physics/FPS/runtime admission.
+  Next recompute viewlimits + original13training/3holdout source samples.
 - ACTUAL seam+persistence run: docs/pooled-terrain-seams-2026-11-16.md.
   docs/evidence/pooled-terrain-seams-20261116 has binary247872B+manifest+report.
   DECODE futuregeometry, no unchanged reprepare.24neighbors/9corners,12mismatches,
@@ -100,10 +104,11 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed capture/seam tools.
-Assigned READ-ONLY conforming boundary refinement design using saved capture;
-no edits/runs yet, no more preparation authorized. Original sample checks stale
-after geometry changes; future source validation must be explicit/accounted.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 RUNNING NEW tools/conforming-terrain-field-validation.mjs
+and tests: original13training+3holdout per4664faces, recomputedviewlimits;
+74624newqueries +64317prior=138941<=250000. Synthetic only until review;
+NO actualfixture run/GPU/runtime/preparation authorized yet. Sourceerrorsfatal.
+Submission01a1e52e-dd41-7100-9833-2f2fe35a90e0.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

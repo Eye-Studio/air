@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Boundary conformity: `engine/world/conforming-terrain-boundary.mjs`, synthetic+
+actualreceipt tests, `tools/conforming-terrain-boundary-probe.mjs`;
+`docs/conforming-terrain-boundary-2026-11-16.md`. Actual4664tris/2397verts,
+286cross-tile pairededges/no sourcequeries. ALLsourcechecks invalidated;
+no runtime/GPU/FPS. Next finite-source revalidation under remaining budget.
+
 Persistent terrain/seams: `tools/terrain-mesh-capture.mjs`, `terrain-mesh-seams.mjs`,
 `pooled-terrain-seam-probe.mjs`, synthetic+actualreceipt tests;
 `docs/pooled-terrain-seams-2026-11-16.md`. Actual16meshes retained247872B;
