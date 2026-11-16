@@ -20,6 +20,24 @@ test('validates explicit GPU, globals and source root', async () => {
   await assert.rejects(loadHeadlessRhiHost({ gpu: noGpu(), sourceRoot: '' }), /sourceRoot/);
   await assert.rejects(loadHeadlessRhiHost({ gpu: noGpu(), sourceRoot: new URL('.', import.meta.url).pathname + '/missing-checkout' }));
 });
+test('pipeline factory captures the early source hook before renderer loading without GPU execution',async()=>{
+  const events=[];
+  const host=await loadHeadlessRhiHost({gpu:noGpu(),sourceRoot:root,globals:{GPUShaderStage:{COMPUTE:4}},
+    beforePipelineFactoryLoad(window){
+      events.push('pipeline');assert.equal(window.EngineWebGPUProPipelines,undefined);
+      const original=window.EngineRayPassManifest;
+      window.EngineRayPassManifest=Object.freeze({...original,buildRayPassWGSL(){throw Error('early-source-hook');}});
+    },beforeRendererLoad(){events.push('renderer');}});
+  assert.deepEqual(events,['pipeline','renderer']);assert.equal(host.provenance.qaHooks.beforePipelineFactoryLoad,true);
+  const device={createBindGroupLayout:d=>d,createPipelineLayout:d=>d};
+  await assert.rejects(host.window.EngineWebGPUProPipelines.createWebGPUProRenderPipelines(device,{
+    maxSpheres:32,sceneBuffers:{},sceneTextures:{},worldGeometry:false,orbitalGeometry:false,
+    primaryWater:false,primaryTransmission:false,cloudTransport:false,
+    pipelineCache:{async getCompute(){throw Error('Source hook should run before cache');}},
+  }),/early-source-hook/);
+  await assert.rejects(loadHeadlessRhiHost({gpu:noGpu(),beforePipelineFactoryLoad:42}),/Synchronous/);
+  await assert.rejects(loadHeadlessRhiHost({gpu:noGpu(),beforePipelineFactoryLoad:async()=>{}}),/synchronous/);
+});
 
 test('explicit extra shader loading is provenance-tracked and rejects non-shader paths', async () => {
   const host=await loadHeadlessRhiHost({gpu:noGpu(),sourceRoot:root,

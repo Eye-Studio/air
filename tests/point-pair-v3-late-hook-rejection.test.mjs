@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
+import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+test('late source injection remains rejected, never candidate runtime acceptance',async()=>{
+  const bytes=await readFile(new URL('../docs/evidence/pair-v3-fast-path-late-hook-rejection-20261116.zip',import.meta.url));
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),'b3dbc37be1741675895811446b230cdb9418d80a0508d76cdbb8337774ed8b3e');
+  const files=unzipSync(bytes),b=n=>Buffer.from(files[n]),json=n=>JSON.parse(b(n));
+  const first='pair-v3-fast-path-full-rhi-20261116/';
+  assert.equal(json(first+'owner.json').code,1);assert.match(b(first+'stderr.log').toString(),/UI lighting diagnostic requires/);
+  const late='pair-v3-fast-path-full-rhi-views-20261116/';
+  assert.equal(json(late+'owner.json').code,1);assert.equal(json(late+'owner.json').deadlineExpired,false);
+  assert.match(b(late+'stderr.log').toString(),/snapshot\.changedSources>0/);
+  assert.equal(files[late+'probe/pair-v3-fast-path-sources.json'],undefined);
+  const actor=json(late+'probe/bootstrap-actor-control.json');
+  assert.equal(actor.core.state,'ready');assert.equal(actor.reflection.base,'ready');
+  assert.equal(actor.source.current,'point-pair-v3-v4');assert.equal(actor.gpu.length,40);
+  assert.ok(b(late+'probe/bootstrap-actor-ready.rgba').length>0);
+  assert.equal(files[late+'probe/report.json'],undefined);
+});

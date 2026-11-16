@@ -8,9 +8,15 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-LIVE fullRHI v3fastpath: parent24988/child29420, unifiedsession87253,
-.air-agents/pair-v3-fast-path-full-rhi-views-20261116. At150.82s/coreREADY,
-specularLightingpreparing/sourcepair-unrequested. POLL SAME HANDLE, no restart.
+LIVE corrected fullRHI v3fastpath: parent8728/child30328/session70028,
+.air-agents/pair-v3-fast-path-full-rhi-early-20261116. POLL SAME HANDLE.
+Prior29420terminal1/293.545s: hook installed AFTER Pro capturedmanifest;
+guard detectedZEROchangedSources. NOTcandidate runtime/cost acceptance.
+NewbeforePipelineFactoryLoad + actualfactory/noGPU sentinel proveearlycapture;
+earlychangedSourcesguard added. Bothfailedsetupsarchived/replayed.
+Corrected run at283.89s stillDirectLightingpreparing/corecompiling; no startup
+speedup. New compare-pair-v3-fast-path-rhi.mjs is preparatory/untracked, not yet
+run against complete images; historical cost ratios must NOT qualify promotion.
 First13744failed PRE-GPU due missing viewSweep; corrected invocation includes
 AIR_PAIR_V3_FAST_PATH_RHI/ROCKET_CAMERA_RESIDENCY/ROCKET_UI_LIGHTING/
 ROCKET_PAIR_BOOTSTRAP/ROCKET_BOOTSTRAP_ACTOR_CONTROL/ROCKET_VIEW_SWEEP all1,

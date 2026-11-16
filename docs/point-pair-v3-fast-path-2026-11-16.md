@@ -57,9 +57,24 @@ UI lighting, pair bootstrap, actor-control hold and the three-view sweep.
 Other enabled experimental flags reject before GPU. First owner13744 exited1
 before GPU because the command omitted the required view-sweep mode; its log
 is retained. Corrected run `.air-agents/pair-v3-fast-path-full-rhi-views-20261116`
-is the SAME live job, parent24988/child29420, unified session87253. At150.82s
-coreREADY, specularLighting preparing, source pair/unrequested. No new bank
-request or restart. This is live progress, not runtime/cost acceptance.
+completed child29420/exit1/293.545s, no deadline. It reached actor/core/baseREADY
+and committed v4, then the guard found ZERO changed sources. The manifest was
+wrapped AFTER Pro's IIFE captured its builder functions. This is NOT candidate
+runtime acceptance; prior factory-unit tests did not exercise that capture.
+
+New `beforePipelineFactoryLoad` runs specifically before Pro's IIFE, earlier than
+existing `beforeRendererLoad`. Default loading order is unchanged. A real-factory
+noGPU sentinel test proves captured builder identity. Runner also requires
+changed sources immediately after initial creation, before complete reflections.
+Both failures retained in
+`docs/evidence/pair-v3-fast-path-late-hook-rejection-20261116.zip`, SHA256
+`b3dbc37be1741675895811446b230cdb9418d80a0508d76cdbb8337774ed8b3e`.
+Corrected run `.air-agents/pair-v3-fast-path-full-rhi-early-20261116` is LIVE
+parent8728/child30328/session70028. Poll it; no unchanged restart.
+At283.89s the core still compiles DirectLighting; trace10.617s,
+DirectPrepare41.698s and atmosphere16.515s API preparation recorded. This
+already remains a severe startup problem, not an acceleration result. Keep
+waiting on the actual process rather than inventing completion or restarting.
 
 ## Still Open
 

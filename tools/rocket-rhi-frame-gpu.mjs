@@ -710,7 +710,11 @@ async function run(dawn,destination,sourceRoot,origin){
     };
     const canvas=makeCanvas();
     const hostConsole={...console,warn(...args){diagnostics.push(args.map(String).join(' '));console.warn(...args);}};
+    let pairV3FastPathHook=null;
     const host=await loadHeadlessRhiHost({gpu:gpuPort,sourceRoot:root,
+      ...(pairV3FastPathRhi?{beforePipelineFactoryLoad(window){
+        pairV3FastPathHook=installPointPairV3FastPathRhi(window);
+      }}:{}),
       ...(emitterDemand||aerialVolumeQa||solarHistoryRhi?{beforeRendererLoad(window){
         if(solarHistoryRhi&&!solarHistoryNormalClock){
           const original=window.EngineWebGPUUniforms;
@@ -734,7 +738,6 @@ async function run(dawn,destination,sourceRoot,origin){
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
-    const pairV3FastPathHook=pairV3FastPathRhi?installPointPairV3FastPathRhi(host.window):null;
     const fullBodyCostPolicy=aerialFullBody?installFullBodyAerialCostPolicy(host.window):null;
     if(fullBodyCostPolicy){
       await save('aerial-full-body-policy.json',fullBodyCostPolicy.receipt());
@@ -906,6 +909,8 @@ async function run(dawn,destination,sourceRoot,origin){
     try{
       const creationStart=performance.now();
       rhi=await host.create(canvas,{...rhiOptions,...(specularRetainedPair?{specularLocalShadowQueries:false,specularShadowBatch:false}:{})});
+      if(pairV3FastPathRhi)assert.ok(pairV3FastPathHook?.snapshot().changedSources>0,
+        'Source injection must be captured before initial RHI preparation');
       if(specularRetainedPair)retainedOwners.push({name:'reference',rhi,layer:null});
       rhi.uploadGlobalRelief(sourceMigration||pairBootstrap||singlePreview?actorFixture.scene.relief:fixture.scene.relief);rhi.resize(displayWidth,displayHeight,renderWidth,renderHeight);
       if(sourceMigration||pairBootstrap||singlePreview){

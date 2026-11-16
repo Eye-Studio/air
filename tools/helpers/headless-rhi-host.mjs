@@ -43,8 +43,9 @@ function object(value, name) {
  * globals supplies Dawn constants and host services to BOTH ESM and IIFE code.
  * sourceRoot is a complete checkout; no missing source falls back to this checkout.
  */
-export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot, extraIifeFiles = [], beforeRendererLoad } = {}) {
+export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defaultRoot, extraIifeFiles = [], beforeRendererLoad, beforePipelineFactoryLoad } = {}) {
   if(beforeRendererLoad!==undefined&&typeof beforeRendererLoad!=='function')throw TypeError('Synchronous beforeRendererLoad hook required');
+  if(beforePipelineFactoryLoad!==undefined&&typeof beforePipelineFactoryLoad!=='function')throw TypeError('Synchronous beforePipelineFactoryLoad hook required');
   object(gpu, 'gpu');
   if (typeof gpu.requestAdapter !== 'function' || typeof gpu.getPreferredCanvasFormat !== 'function') {
     throw TypeError('gpu requires requestAdapter and getPreferredCanvasFormat');
@@ -135,6 +136,10 @@ export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defa
     throw TypeError('Extra IIFE files must be explicit shader modules');
   for (const file of extraIifeFiles) iife(file);
   for (const file of rhiFiles) {
+    if(file==='rhi/webgpu-pro-pipelines.js'&&beforePipelineFactoryLoad){
+      const result=beforePipelineFactoryLoad(window);
+      if(result&&typeof result.then==='function')throw TypeError('beforePipelineFactoryLoad must be synchronous');
+    }
     if(file==='rhi/webgpu.js'&&beforeRendererLoad){
       const result=beforeRendererLoad(window);
       if(result&&typeof result.then==='function')throw TypeError('beforeRendererLoad must be synchronous');
@@ -143,7 +148,10 @@ export async function loadHeadlessRhiHost({ gpu, globals = {}, sourceRoot = defa
   }
   if (typeof window.EngineWebGPURHI?.createWebGPURHI !== 'function') throw Error('Production WebGPU RHI factory missing');
   const provenance = Object.freeze({ sourceRoot: root,
-    ...(beforeRendererLoad?{qaHooks:Object.freeze({beforeRendererLoad:true})}:{}),
+    ...(beforeRendererLoad||beforePipelineFactoryLoad?{qaHooks:Object.freeze({
+      ...(beforeRendererLoad?{beforeRendererLoad:true}:{}),
+      ...(beforePipelineFactoryLoad?{beforePipelineFactoryLoad:true}:{}),
+    })}:{}),
     files: Object.freeze([...records.values()]),
     registration: Object.freeze({ path: manifest.path, generatedSha256: hash(registrationSource),
       statements: Object.freeze(statements) }),
