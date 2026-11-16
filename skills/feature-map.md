@@ -5,7 +5,11 @@ Matched sky RHI: `docs/primary-sky-view-matched-rhi-2026-11-16.md`;
 identity-checked producer suppression. Three v3 states/ABBAAB, raw18images and
 96resolved GPU samples per role/state; same intermediate quality/data. Source
 reference uses extended layout, invalid producer per-pass timestamps excluded.
-No v4/browser/native/default acceptance; previous v4 timing failure retained.
+V4 camera-resident matrix also passes18images/96samples per role/state; residency
+flag guarded by `tools/helpers/primary-sky-view-rhi-policy.mjs`. Shared archive
+verifier preserves v3 and validates v4 publication. No browser/native/default
+acceptance; previous Direct-only v4 timing failure retained. Direct/Specular
+pipeline API waits still about100s each, so no startup-fix claim.
 
 Primary sky view QA integration: `docs/primary-sky-view-rhi-integration-2026-11-16.md`.
 `rhi/webgpu-pro-pipelines.js` bank-local admitted producer, wrapped DirectPrepare

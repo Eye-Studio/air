@@ -8,14 +8,22 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
-MatchedactualRHI v3 matrix PASS:docs/primary-sky-view-matched-rhi-2026-11-16.md.
+MatchedactualRHI v3/v4 matrices PASS:docs/primary-sky-view-matched-rhi-2026-11-16.md.
+V4 child11652terminal0/320.715s, actual12.89MBcamera-residentpacket/errors0.
+18exactimages/96samples per role/state/no measuredGPUallocations; allcostgatesPASS.
+Ground8.847->8.782ms, sky3.146->2.490, opposite12.059->11.731.
+DirectLighting100.264s/SpecularLighting99.259s STILL unresolved startup waits.
+Next browser/motion/stereo/banks and dominant compile costs; do not rerun frozen
+v3/v4 matrices. No default/native/FPS/cold-cache acceptance. QA verified in menu.
+
+Prior v3 result:
 Child18492terminal0/160.62s/errors0;3viewsABBAAB8warm32measured (96/role/state),
 18exactRGBAimages/no measured buffers/textures/imageuploads; median/P95gatePASS.
 Ground6.226->6.160ms, sky2.097->1.901, oppositeSun2.818->2.621. Reference original
 source uses compatibleextendedG3layout, not independentdefault-offRHI. Suppressed
 producer perpass timestamps INVALID; fullframebookendsvalid. No browserFPS/coldcache.
 9mocktests; actualfrozenAPI wrapperfix beforeGPU. Next v4camera-pair/browser/
-stereo/moving/banks; retain priorv4failure, no repeat v3success or defaultdeploy.
+stereo/moving/banks; retain priorv4failure, no repeat frozen success or defaultdeploy.
 
 Earlier qualification (all terminal; do not repeat):
 docs/primary-sky-view-rhi-integration-2026-11-16.md: localQA flag defaultfalse,

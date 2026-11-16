@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Matched actualRHI v3/v4 qualification:
+../../docs/primary-sky-view-matched-rhi-2026-11-16.md. V4 actualcamera-resident
+12.89MBpacket,18exactfinalimages/96samples per role/state, costgatesPASS. No
+unchanged frozen reruns: next browser/motion/stereo/banks and100s Direct/Specular
+compile waits. Shared archive verifier retains v3 checks; no default/FPS claim.
+
 Same lazyRocket launch now completed v4 publication:
 ../../docs/rocket-lazy-transmission-2026-11-16.md. SourceREADY/viewSchema4,
 core/baseREADY,no pendingAPI/noGlassMain. Pair Direct local141.282s/Specular

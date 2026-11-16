@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {memoizePointStatistics} from './research/point-statistics-memo.mjs';
 import {createPrimarySkyViewRhiPair} from './helpers/primary-sky-view-rhi-pair.mjs';
+import {readPrimarySkyViewRhiMode} from './helpers/primary-sky-view-rhi-policy.mjs';
 import {readPointStatsMemoRhiRequest} from './helpers/point-statistics-memo-rhi-policy.mjs';
 import {createHeadlampSourceDevice} from './helpers/headlamp-source-device.mjs';
 import {createSolarAblationDevice} from './helpers/atmosphere-solar-ablation-device.mjs';
@@ -119,14 +120,8 @@ async function drawRocketProfileFrames(draw,{now=()=>performance.now()}={}){
 
 const sha=b=>createHash('sha256').update(b).digest('hex');
 async function run(dawn,destination,sourceRoot,origin){
-  assert.ok(process.env.AIR_PRIMARY_SKY_VIEW_RHI===undefined||['0','1'].includes(process.env.AIR_PRIMARY_SKY_VIEW_RHI));
-  const primarySkyViewState=process.env.AIR_PRIMARY_SKY_VIEW_RHI==='1';
-  assert.ok(process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI===undefined||['0','1'].includes(process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI));
-  const primarySkyPair=process.env.AIR_PRIMARY_SKY_VIEW_PAIR_RHI==='1';
-  assert.ok(!primarySkyPair||primarySkyViewState,'Paired route requires the actual sky view RHI capability');
-  if(primarySkyViewState)for(const[key,value]of Object.entries(process.env))
-    assert.ok(!key.startsWith('AIR_')||value!=='1'||['AIR_PRIMARY_SKY_VIEW_RHI','AIR_PRIMARY_SKY_VIEW_PAIR_RHI','AIR_PIPELINE_TIMING'].includes(key),
-      'Primary sky view RHI requires an isolated route: '+key);
+  const primarySkyMode=readPrimarySkyViewRhiMode(process.env);
+  const primarySkyViewState=primarySkyMode.enabled,primarySkyPair=primarySkyMode.pair;
   assert.ok(process.env.AIR_SEEDED_TERRAIN_RHI===undefined||['0','1'].includes(process.env.AIR_SEEDED_TERRAIN_RHI));
   const seededTerrain=process.env.AIR_SEEDED_TERRAIN_RHI==='1';
   if(seededTerrain){
