@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+One-shot centroid repair PASSED finite stencils:
+../../docs/conforming-terrain-centroid-repair-2026-11-16.md. face1492 only,
+2solvequeries/+1vertex/+2faces=>4666; originalvertices/edges unchanged.
+All13+3 samples pass;64317+74624failed+2solve+74656new=213599<=250000.
+Do NOT rerun solve/census/preparation. Savedreceipt retains newpoint+geometryhash;
+next zero-query restore then GPU/RHI, not runtime/continuous/root/FPS acceptance.
+
 Changedmesh finite census: ../../docs/conforming-terrain-field-validation-2026-11-16.md.
 4664faces/13training+3holdout=74624newqueries;generationtotal138941/250000.
 ONEtrainingfail face1492/tile7/tri137/sample5:.945250289m>.8 threshold,final1m;

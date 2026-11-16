@@ -1,3 +1,5 @@
+import {solvePackedReliefRadial} from './packed-relief-radial-solve.mjs';
+
 const vector=v=>Array.isArray(v)&&v.length===3&&Array.from(v).every(Number.isFinite);
 const dot=(a,b)=>a.reduce((sum,v,k)=>sum+v*b[k],0),rad=Math.PI/180;
 
@@ -23,14 +25,9 @@ export function createPackedReliefTileSampler({surface,frame,latitude,longitude,
   const up=radial.map(v=>v/length),center=context.cameraPosition.map((v,k)=>v-up[k]*(context.bodyRadius+context.cameraHeight));
   let calls=0,maxResidual=0,iterationsUsed=0;
   function solve(phi,lambda){
-    const p=phi*rad,l=lambda*rad,direction=[Math.cos(p)*Math.sin(l),Math.sin(p),Math.cos(p)*Math.cos(l)];let height=0;
-    for(let iteration=1;iteration<=maxIterations;iteration++){
-      const position=center.map((v,k)=>v+direction[k]*(context.bodyRadius+height)),result=sample(position,context);calls++;
-      if(!Number.isFinite(result?.field))throw RangeError('Nonfinite composed surface residual');
-      if(Math.abs(result.field)<=tolerance){maxResidual=Math.max(maxResidual,Math.abs(result.field));iterationsUsed=Math.max(iterationsUsed,iteration);return position;}
-      height-=result.field;if(!Number.isFinite(height)||Math.abs(height)>1e5)throw RangeError('Unsupported radial surface iterate');
-    }
-    throw RangeError('Composed terrain vertex did not converge');
+    const result=solvePackedReliefRadial({sample(position,context){const value=sample(position,context);calls++;return value;},
+      context,center,latitude:phi,longitude:lambda,maxIterations,tolerance});
+    maxResidual=Math.max(maxResidual,Math.abs(result.field));iterationsUsed=Math.max(iterationsUsed,result.iterations);return result.position;
   }
   const phi=(lat[0]+lat[1])/2*rad,lambda=(lon[0]+lon[1])/2*rad;
   const axes=[[Math.cos(lambda),0,-Math.sin(lambda)],

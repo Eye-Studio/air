@@ -22,7 +22,7 @@ const require=(ok,message)=>{if(!ok)throw RangeError('Conforming field validatio
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
 const vector=v=>Array.isArray(v)&&v.length===3&&Array.from(v).every(Number.isFinite);
 const shared=v=>typeof SharedArrayBuffer!=='undefined'&&v?.buffer instanceof SharedArrayBuffer;
-function fieldGeometryHash(result){
+export function fieldGeometryHash(result){
   const hash=createHash('sha256').update(JSON.stringify(result.frame));
   for(const [array,size,set]of [[result.mesh.positions,8,'setFloat64'],[result.mesh.indices,4,'setUint32'],
     [result.inputTileIndices,1,'setUint8'],[result.inputTriangleIndices,4,'setUint32']]){
@@ -37,7 +37,7 @@ function fieldGeometryHash(result){
  * existing pinned fixture loader. Neither identity matching nor finite sample
  * passes establish current publication, continuous error, roots or GPU parity.
  */
-export function validateConformingTerrainField({conforming:result,fixture,preparation,inputHashes}={}){
+export function validateConformingTerrainField({conforming:result,fixture,preparation,inputHashes,extraDebits=null}={}){
   require(result&&fixture&&preparation&&inputHashes,'explicit geometry, fixture and capture receipt');
   for(const key of ['captureManifestSHA256','captureBinarySHA256'])require(/^[0-9a-f]{64}$/.test(inputHashes[key]),'input hash '+key);
   const packet=fixture.packet;
@@ -56,12 +56,27 @@ export function validateConformingTerrainField({conforming:result,fixture,prepar
   require(preparation.budget?.maxSampleCalls===250000&&preparation.budget.maxTriangles===32768
     &&Number.isSafeInteger(debit)&&debit>=0&&debit<=250000&&preparation.perTileBudget?.tolerance===1e-4,'original budget/tolerance ledger');
   require(preparation.gpuCertified===false&&preparation.runtimeAdmitted===false&&preparation.continuousAccepted===false,'reference-only preparation');
+  let extraQueries=0;
+  if(extraDebits!==null){
+    const old=extraDebits.failedCensus,solves=extraDebits.centroidSolves;
+    require(old&&solves&&Object.keys(extraDebits).length===2,'explicit failed-census and solve debits');
+    for(const hash of [old.reportSHA256,old.fieldGeometrySHA256,solves.receiptSHA256])require(/^[0-9a-f]{64}$/.test(hash),'extra-debit receipt hash');
+    require(Number.isSafeInteger(old.triangles)&&old.triangles>0&&old.triangles<=32768&&old.sourceQueries===old.triangles*16,
+      'complete prior census debit');
+    require(Number.isSafeInteger(solves.failedFaces)&&solves.failedFaces>0&&solves.failedFaces<=old.triangles
+      &&Number.isSafeInteger(solves.sourceQueries)&&solves.sourceQueries>=solves.failedFaces&&solves.sourceQueries<=12*solves.failedFaces,
+      'bounded actual centroid-solve debit');
+    require(result.metadata?.repairAttempt===1&&result.metadata.failedCensusSHA256===old.reportSHA256
+      &&result.metadata.failedFieldGeometrySHA256===old.fieldGeometrySHA256&&result.metadata.sourceQueries===solves.sourceQueries,
+      'repair ledger matches geometry metadata');
+    extraQueries=old.sourceQueries+solves.sourceQueries;
+  }else require(result.metadata?.repairAttempt===undefined,'repair geometry requires explicit extra debit ledger');
   const {positions,indices}=result.mesh??{},count=indices?.length/3;
   require(positions instanceof Float64Array&&!shared(positions)&&positions.length%3===0&&positions.length<=3*131072
     &&indices instanceof Uint32Array&&!shared(indices)&&Number.isInteger(count)&&count>0&&count<=32768,'bounded F64 mesh/U32 faces');
   require(positions.every(Number.isFinite)&&indices.every(x=>x<positions.length/3),'finite geometry/index bounds');
   require(vector(result.frame?.anchor)&&Array.isArray(result.frame.axes)&&result.frame.axes.length===3&&result.frame.axes.every(vector),'explicit finite shared frame');
-  require(result.metadata?.sourceErrorValidation==='invalidated-for-all-output-triangles'&&result.metadata.sourceQueries===0
+  require(result.metadata?.sourceErrorValidation==='invalidated-for-all-output-triangles'&&(extraDebits!==null||result.metadata.sourceQueries===0)
     &&result.metadata.runtimeAdmitted===false&&result.metadata.gpuCertified===false,'unvalidated conformity input');
   require(result.validationInvalidated instanceof Uint8Array&&!shared(result.validationInvalidated)
     &&result.validationInvalidated.length===count&&result.validationInvalidated.every(x=>x===1),'all face receipts invalidated');
@@ -70,7 +85,8 @@ export function validateConformingTerrainField({conforming:result,fixture,prepar
   for(let i=0;i<count;i++)require(result.inputTileIndices[i]<16
     &&result.inputTriangleIndices[i]<(preparation.rows?.[result.inputTileIndices[i]]?.outputTriangles??0),'input face lineage bounds');
   const plannedCalls=count*allWeights.length;
-  require(plannedCalls<=250000-debit,'full 16-sample plan exceeds remaining global call budget');
+  if(extraDebits!==null)require(count===extraDebits.failedCensus.triangles+2*extraDebits.centroidSolves.failedFaces,'one-shot three-child topology debit');
+  require(plannedCalls<=250000-debit-extraQueries,'full 16-sample plan exceeds remaining global call budget');
   // Source construction and all sampling occur only after full-plan admission.
   const surface=createPackedReliefSurface(packet),faces=[],failures=[];
   let calls=0,trainingFailures=0,holdoutFailures=0,trainingFailedFaces=0,holdoutFailedFaces=0,maxAbsField=0;
@@ -86,7 +102,7 @@ export function validateConformingTerrainField({conforming:result,fixture,prepar
       const local=[0,1,2].map(k=>w.reduce((sum,v,j)=>sum+v*triangle[j][k],0));
       const world=result.frame.anchor.map((x,k)=>x+result.frame.axes.reduce((sum,axis,j)=>sum+axis[k]*local[j],0));
       require(world.every(Number.isFinite),'finite sample reconstruction');
-      require(calls<plannedCalls&&debit+calls<250000,'independent immediate source-call cap');calls++;
+      require(calls<plannedCalls&&debit+extraQueries+calls<250000,'independent immediate source-call cap');calls++;
       // Any source exception/nonfinite value is fatal, never a missing sample.
       const field=surface.samplePosition(world,fixture.descriptor.frame).field;
       require(Number.isFinite(field),'finite sampled source field');
@@ -111,11 +127,12 @@ export function validateConformingTerrainField({conforming:result,fixture,prepar
       preparationFrameSHA256:fixture.provenance.preparationFrameSHA256,fieldGeometrySHA256:fieldGeometryHash(result)},
     fieldGeometryHashFormat:'frame-JSON then positions-F64LE/indices-U32LE/inputTile-U8/inputTriangle-U32LE',
     viewKey:policy.viewKey,sourceVersion:packet[0],preparationFrame:structuredClone(fixture.descriptor.frame),view:structuredClone(fixture.view),
-    originalPreparationCalls:debit,newSourceQueries:calls,totalSourceCalls:debit+calls,maxSourceCalls:250000,
+    originalPreparationCalls:debit,newSourceQueries:calls,totalSourceCalls:debit+extraQueries+calls,maxSourceCalls:250000,
+    ...(extraDebits!==null?{extraSourceQueries:extraQueries,extraDebits:structuredClone(extraDebits)}:{}),
     triangles:count,maxTriangles:32768,trainingSamples:count*13,holdoutSamples:count*3,
     trainingWeights:weights,holdoutWeights:CONFORMING_HOLDOUT_WEIGHTS,trainingFailures,holdoutFailures,
     trainingFailedFaces,holdoutFailedFaces,failedFaces:faces.filter(f=>f.trainingFailures||f.holdoutFailures).length,
-    maxAbsField,faces,failures,allSamplesEvaluated:true,vertexSamples:0,sourceSolves:0,preparationRuns:0,
+    maxAbsField,faces,failures,allSamplesEvaluated:true,vertexSamples:0,sourceSolves:extraDebits?.centroidSolves.failedFaces??0,preparationRuns:0,
     currentLimitsRecomputed:true,inheritedLimitsUsed:false,sourceErrorValidation:'finite-stencils-only',
     sourceAuthenticityProven:false,currentGenerationProven:false,continuousAccepted:false,firstRootAccepted:false,
     physicsAccepted:false,gpuCertified:false,runtimeAdmitted:false,fpsAccepted:false,ordinaryAccepted:false,

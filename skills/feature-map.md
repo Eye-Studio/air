@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Centroid repair: `tools/conforming-terrain-centroid-repair.mjs`, shared
+`engine/world/packed-relief-radial-solve.mjs`, extraction/unit/receipt tests;
+`docs/conforming-terrain-centroid-repair-2026-11-16.md`. Actual4666faces allfinite
+stencilspass,213599total incl failedcensus. No solve/census rerun; savedpoint/hash
+supports next zeroqueryrestore/GPU gate. No runtime/root/continuous/FPS admission.
+
 Conforming source census: `tools/conforming-terrain-field-validation.mjs`,
 synthetic+receipt tests; `docs/conforming-terrain-field-validation-2026-11-16.md`.
 4664faces/74624newqueries/138941generationtotal;1trainingfail/0holdoutfail.

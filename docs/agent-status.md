@@ -7,6 +7,11 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a gap.
 
 ## Latest Evidence
+- ONErepair+census PASS: docs/conforming-terrain-centroid-repair-2026-11-16.md.
+  face1492/2solvequeries/+1vertex/+2faces=>4666,all13+3stencilspass.
+  64317prep+74624failed+2solve+74656new=213599<=250000. Originaledges/verts unchanged.
+  NO MORE solve/census/preparation. Complete savedreceipt includes newpoint/hash;
+  next zeroqueryrestore then actual GPU/RHI. No continuous/root/physics/FPS claim.
 - Changedmesh census: docs/conforming-terrain-field-validation-2026-11-16.md.
   ONErun74624newqueries/138941generationtotal.1trainingfail(face1492,tile7/tri137,
   sample5,.945250289m>.8threshold/final1m),0holdoutfails. No waivedmargin.
@@ -72,10 +77,9 @@ retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a 
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed fieldvalidation.
-Assigned READ-ONLY minimal interior-centroid sourceprojection design, no edits/
-runs yet. Expected +2faces=>4666,74656nextcensus +138941prior +<=12solve calls
-fits original250000. No recursive depth/cap retry or threshold changes.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed repair.
+Assigned READ-ONLY zero-query geometryrestore/sharedGPUadapter design, no edits/
+runs yet. Savedrepairpoint must reproduce saved fieldGeometrySHA256 exactly.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.
