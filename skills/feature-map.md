@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+OFF exactterrain-root reuse: `engine/render/exact-terrain-root-projection.mjs`,
+2actualsource dependency tests; `docs/exact-terrain-root-cache-contract-2026-11-16.md`.
+CPUowner underdevelopment; no RHI/GPU/FPS integration or performanceclaim.
+
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.
 Tracked rawstates/guards/receipt; no runtime/FPS acceptance or prefixrerun.

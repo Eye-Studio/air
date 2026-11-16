@@ -5,6 +5,12 @@ description: "Design or change Air RHI, GPU resource contracts, render passes an
 
 # Air Render Architecture
 
+OFF terrain-root reuse contract:
+../../docs/exact-terrain-root-cache-contract-2026-11-16.md. Source-derived25lane
+ray/field projection excludesSun/time for capturedsource, preserves exactbits.
+Resource/frame/sourcegeneration+shaderbank+viewport are separatemandatorykeys.
+No RHI/GPU/cachecost acceptance; do not cache currentobjects/finalscenehits.
+
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from
 the personal skills directory. Local `history.md` is installed alongside it.
