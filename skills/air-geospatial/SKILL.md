@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Actor-cell residual component: ../../docs/actor-cell-residual-2026-11-16.md.
+Owned schema-validated packet, internal frame/texels, bilinear rectangle corners.
+Independent altitude/height subtraction loses correlation: retained2domains
+give roughly +/-7.2m vs .1m targets. No admission; next correlated remainder,
+not raised limits.5tests plus6coordinate tests; no runtime/GPU/FPS claim.
+
 Whole-triangle reference prerequisite: ../../docs/triangle-reference-enclosure-2026-11-16.md;
 engine/world/triangle-reference-coordinate-envelope.mjs. Outward real-reference
 AABB coordinate/altitude enclosure, not Math.atan2/WGSL/interpolation agreement.

@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Actor-cell residual component: docs/actor-cell-residual-2026-11-16.md.
+  Owned/schema-validated packet and internal texels,11combined tests. Retained
+  2domains +/-7.2m vs .1m target: no useful admission. Need correlated remainder,
+  not raised limits. No app import/GPU/FPS acceptance; worker completed.
 - Whole-triangle real-reference enclosure added, no application import:
   docs/triangle-reference-enclosure-2026-11-16.md.6focused tests; saved16triangles
   yield14unknown single-cell/2bounded,0fieldqueries. Not actual-crossing proof or

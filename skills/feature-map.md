@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Actor-cell residual: `engine/world/actor-cell-triangle-residual.mjs`, matching
+tests, `docs/actor-cell-residual-2026-11-16.md`. Owned packet/internal actor texels,
+conservative corner-height/altitude subtraction.11combined tests; +/-7.2m ranges
+fail .1m target on2saved domains. No runtime admission; retain correlation next.
+
 Whole-triangle reference enclosure: `engine/world/triangle-reference-coordinate-envelope.mjs`,
 matching tests, `docs/triangle-reference-enclosure-2026-11-16.md`. Owned supplied
 frame/vertices, outward AABB exact-real coordinate/altitude bounds.6tests;
