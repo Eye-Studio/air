@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Normalprefix consumer cost REJECTED:
+../../docs/normal-prefix-consumer-protocol-2026-11-16.md. ActualRTX7passes vs1,
+80rawticks replayed, median+12.5%/P95+12.727%. Both19pending despite19admissions;
+not19physicalmisses. Five fallback controls exact. No unchangedrepeat/activation.
+
 Normalprefix actualGPU component: ../../docs/primary-normal-prefix-gpu-2026-11-16.md.
 Raw760channels/5boundruns/states/negativecamera replay; scalarcapture reused,
 copied80B adapterheader is NOTindependentboundproof. Originalscalar functions

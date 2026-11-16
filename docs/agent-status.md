@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Consumer cost REJECTED: docs/normal-prefix-consumer-protocol-2026-11-16.md.
+Child28968exit0/37.095s/errors0.19admit but both19pending; all7candidate passes
+3.538944ms vs1baseline3.145728ms (+12.5%), P95+12.727%; fixed5%gateFAIL.
+12tests inclNaga/raw80ticks/fullfallback. Noactivation/repeat. Herschel reviewing
+numeric progress read-only; poll samehandle. No live GPU job. Next decide from
+actual cursor progress, not another bound component or unchanged cost trial.
+
 Normal-prefix GPU component PASS (not skip/FPS authority):
 docs/primary-normal-prefix-gpu-2026-11-16.md. Child12212exit0/21.280s/errors0;
 five19full/19positive runs stable, each encloses760 originalscalar channels.
