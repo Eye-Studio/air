@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Terrain residual attribution: `docs/frustum-depth-residual-2026-11-16.md`;
+`tools/analyze-frustum-depth-residual.mjs` authenticated archived CPU attribution,
+`tools/frustum-depth-residual-gpu.mjs` exact archived GPUfield atboth depths.
+All113,473changedpixels within5cm, scalarmax.0499878/mesh.0463257m; fullcoverage
+andcontrol replay. No root/mesh/target change; firstroot/continuous/imagecost OPEN.
+
 Skill distribution: `tools/install-project-skills.ps1` copies supporting files
 and supports exact `-Name` scope; preflights all conflicts before writes, no
 deletion of personal extras. `tests/project-skill-installer.test.mjs` covers

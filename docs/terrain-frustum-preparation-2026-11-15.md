@@ -3,6 +3,12 @@
 Status: OFF research. Original whole-goal performance, first-root, continuous
 surface, physics and platform gates remain open. No ordinary game activation.
 
+Later attribution: [GPU surface residuals](frustum-depth-residual-2026-11-16.md)
+qualifies all113,473changed pixels within the existing5cm surface band for BOTH
+depths. The1.0738m depth difference remains, partly reflecting scalar stopping
+tolerance on grazing rays; it alone is not a1m mesh-height error. No ordinary,
+continuous/first-root, full-image or cost acceptance is implied.
+
 ## Decisions From Retained Evidence
 
 `tools/analyze-seeded-terrain-grazing.mjs` replays the previous full-primary

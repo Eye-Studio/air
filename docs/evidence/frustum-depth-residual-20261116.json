@@ -1,0 +1,510 @@
+{
+  "sourceArchives": {
+    "parent": "8b00d93566c84c003dcccfdcbac26806f795f963354fc3b076f824f9a9d23b15",
+    "frustum": "eac5d1eaa6fab7228f4ba87b1e80a0fa9b6ab9317a124b44ce111d3787d6a081"
+  },
+  "changed": 113473,
+  "aboveDepth5cm": 111668,
+  "aboveNormal5cm": 26452,
+  "maxNormalDisplacement": 0.09282697811108162,
+  "worst": [
+    {
+      "x": 225,
+      "y": 89,
+      "scalar": 930.0936889648438,
+      "mesh": 931.16748046875,
+      "depthDifference": 1.07379150390625,
+      "cosine": 0.06628326282585381,
+      "normalDisplacement": 0.0711744044735868,
+      "scalarF64": {
+        "parentHeight": 341.46031004936793,
+        "actorHeight": 341.92841424360495,
+        "actorWeight": 1,
+        "cameraHeight": 341.9284147380542,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.92841424360495,
+        "altitude": 341.9772701961461,
+        "field": 0.04885595254114605
+      },
+      "meshF64": {
+        "parentHeight": 341.4604306685052,
+        "actorHeight": 341.9219918653833,
+        "actorWeight": 1,
+        "cameraHeight": 341.9219923922485,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.9219918653833,
+        "altitude": 341.9029849804843,
+        "field": -0.019006884898999488
+      }
+    },
+    {
+      "x": 255,
+      "y": 101,
+      "scalar": 680.8858642578125,
+      "mesh": 681.94287109375,
+      "depthDifference": 1.0570068359375,
+      "cosine": 0.08134120875243177,
+      "normalDisplacement": 0.08597821369473958,
+      "scalarF64": {
+        "parentHeight": 341.45427215638216,
+        "actorHeight": 341.60167440977415,
+        "actorWeight": 1,
+        "cameraHeight": 341.601675616361,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.60167440977415,
+        "altitude": 341.65122157863823,
+        "field": 0.049547168864080504
+      },
+      "meshF64": {
+        "parentHeight": 341.45443521095746,
+        "actorHeight": 341.57925753590126,
+        "actorWeight": 1,
+        "cameraHeight": 341.57925882663665,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.57925753590126,
+        "altitude": 341.55077863688393,
+        "field": -0.028478899017329695
+      }
+    },
+    {
+      "x": 269,
+      "y": 101,
+      "scalar": 682.4031982421875,
+      "mesh": 683.437744140625,
+      "depthDifference": 1.0345458984375,
+      "cosine": 0.07623075063469213,
+      "normalDisplacement": 0.0788642104039326,
+      "scalarF64": {
+        "parentHeight": 341.4652723653014,
+        "actorHeight": 341.48682149112597,
+        "actorWeight": 1,
+        "cameraHeight": 341.48682416361476,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.48682149112597,
+        "altitude": 341.53484758119816,
+        "field": 0.04802609007219871
+      },
+      "meshF64": {
+        "parentHeight": 341.46544841015356,
+        "actorHeight": 341.4666896244835,
+        "actorWeight": 1,
+        "cameraHeight": 341.4666923814818,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.4666896244835,
+        "altitude": 341.4365814149267,
+        "field": -0.03010820955677218
+      }
+    },
+    {
+      "x": 226,
+      "y": 89,
+      "scalar": 929.9959716796875,
+      "mesh": 931.0222778320312,
+      "depthDifference": 1.02630615234375,
+      "cosine": 0.06618373228576925,
+      "normalDisplacement": 0.06792477162995667,
+      "scalarF64": {
+        "parentHeight": 341.4613599719151,
+        "actorHeight": 341.92541586686144,
+        "actorWeight": 1,
+        "cameraHeight": 341.92541641526907,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.92541586686144,
+        "altitude": 341.9750219633648,
+        "field": 0.04960609650333936
+      },
+      "meshF64": {
+        "parentHeight": 341.4614764389544,
+        "actorHeight": 341.9193421272521,
+        "actorWeight": 1,
+        "cameraHeight": 341.91934270670885,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.9193421272521,
+        "altitude": 341.9040118376222,
+        "field": -0.015330289629901017
+      }
+    },
+    {
+      "x": 256,
+      "y": 101,
+      "scalar": 681.0601806640625,
+      "mesh": 682.0791625976562,
+      "depthDifference": 1.01898193359375,
+      "cosine": 0.0806213984062027,
+      "normalDisplacement": 0.0821517484369845,
+      "scalarF64": {
+        "parentHeight": 341.4550696340687,
+        "actorHeight": 341.5850531779796,
+        "actorWeight": 1,
+        "cameraHeight": 341.58505449566206,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.5850531779796,
+        "altitude": 341.63465701604434,
+        "field": 0.04960383806474056
+      },
+      "meshF64": {
+        "parentHeight": 341.4552279823516,
+        "actorHeight": 341.563518080373,
+        "actorWeight": 1,
+        "cameraHeight": 341.56351947932774,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.563518080373,
+        "altitude": 341.53782744645787,
+        "field": -0.02569063391513282
+      }
+    },
+    {
+      "x": 214,
+      "y": 91,
+      "scalar": 877.38671875,
+      "mesh": 878.3952026367188,
+      "depthDifference": 1.00848388671875,
+      "cosine": 0.07463077696875554,
+      "normalDisplacement": 0.07526393602629076,
+      "scalarF64": {
+        "parentHeight": 341.4432703787319,
+        "actorHeight": 341.95857728224473,
+        "actorWeight": 1,
+        "cameraHeight": 341.9585776170893,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.95857728224473,
+        "altitude": 342.00764157993274,
+        "field": 0.049064297688005354
+      },
+      "meshF64": {
+        "parentHeight": 341.4433725799688,
+        "actorHeight": 341.9581287747531,
+        "actorWeight": 1,
+        "cameraHeight": 341.9581291298218,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.9581287747531,
+        "altitude": 341.9337095673823,
+        "field": -0.024419207370783624
+      }
+    },
+    {
+      "x": 202,
+      "y": 92,
+      "scalar": 857.3567504882812,
+      "mesh": 858.3590087890625,
+      "depthDifference": 1.00225830078125,
+      "cosine": 0.0816677215846465,
+      "normalDisplacement": 0.08185215186410401,
+      "scalarF64": {
+        "parentHeight": 341.42946884818014,
+        "actorHeight": 341.77475425839424,
+        "actorWeight": 1,
+        "cameraHeight": 341.7747537543431,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.77475425839424,
+        "altitude": 341.8243029689523,
+        "field": 0.04954871055804233
+      },
+      "meshF64": {
+        "parentHeight": 341.42955728723973,
+        "actorHeight": 341.7831858774651,
+        "actorWeight": 1,
+        "cameraHeight": 341.7831853941915,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.7831858774651,
+        "altitude": 341.7488932661093,
+        "field": -0.03429261135579509
+      }
+    },
+    {
+      "x": 277,
+      "y": 101,
+      "scalar": 682.3956909179688,
+      "mesh": 683.392822265625,
+      "depthDifference": 0.99713134765625,
+      "cosine": 0.08201051489963199,
+      "normalDisplacement": 0.08177525524385301,
+      "scalarF64": {
+        "parentHeight": 341.47137434241813,
+        "actorHeight": 341.5296927666064,
+        "actorWeight": 1,
+        "cameraHeight": 341.5296928146904,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.5296927666064,
+        "altitude": 341.578277832165,
+        "field": 0.04858506555859776
+      },
+      "meshF64": {
+        "parentHeight": 341.47155305678604,
+        "actorHeight": 341.5139612592522,
+        "actorWeight": 1,
+        "cameraHeight": 341.51396476338647,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.5139612592522,
+        "altitude": 341.48362789645915,
+        "field": -0.030333362793044216
+      }
+    },
+    {
+      "x": 215,
+      "y": 91,
+      "scalar": 877.1676025390625,
+      "mesh": 878.1615600585938,
+      "depthDifference": 0.99395751953125,
+      "cosine": 0.07447913934723897,
+      "normalDisplacement": 0.07402910060240397,
+      "scalarF64": {
+        "parentHeight": 341.444249037928,
+        "actorHeight": 341.96226807324865,
+        "actorWeight": 1,
+        "cameraHeight": 341.96226844097106,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.96226807324865,
+        "altitude": 342.01143104869215,
+        "field": 0.049162975443493906
+      },
+      "meshF64": {
+        "parentHeight": 341.4443509120719,
+        "actorHeight": 341.96187537359896,
+        "actorWeight": 1,
+        "cameraHeight": 341.961875761299,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.96187537359896,
+        "altitude": 341.9385500215156,
+        "field": -0.023325352083361395
+      }
+    },
+    {
+      "x": 257,
+      "y": 101,
+      "scalar": 681.231201171875,
+      "mesh": 682.2113037109375,
+      "depthDifference": 0.9801025390625,
+      "cosine": 0.07987126221153429,
+      "normalDisplacement": 0.07828202689165147,
+      "scalarF64": {
+        "parentHeight": 341.45586655925575,
+        "actorHeight": 341.56959563921964,
+        "actorWeight": 1,
+        "cameraHeight": 341.5695970675863,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.56959563921964,
+        "altitude": 341.6187109462521,
+        "field": 0.049115307032479905
+      },
+      "meshF64": {
+        "parentHeight": 341.4560199806474,
+        "actorHeight": 341.5489608387438,
+        "actorWeight": 1,
+        "cameraHeight": 341.5489623454268,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.5489608387438,
+        "altitude": 341.52557638444375,
+        "field": -0.02338445430007141
+      }
+    },
+    {
+      "x": 201,
+      "y": 92,
+      "scalar": 857.6798095703125,
+      "mesh": 858.65869140625,
+      "depthDifference": 0.9788818359375,
+      "cosine": 0.08138948514323213,
+      "normalDisplacement": 0.07967068864301495,
+      "scalarF64": {
+        "parentHeight": 341.4285206369571,
+        "actorHeight": 341.768874100783,
+        "actorWeight": 1,
+        "cameraHeight": 341.7688735645453,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.768874100783,
+        "altitude": 341.8161312904176,
+        "field": 0.04725718963459258
+      },
+      "meshF64": {
+        "parentHeight": 341.4286058884404,
+        "actorHeight": 341.77705506938975,
+        "actorWeight": 1,
+        "cameraHeight": 341.7770545533981,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.77705506938975,
+        "altitude": 341.7424988909738,
+        "field": -0.03455617841592584
+      }
+    },
+    {
+      "x": 268,
+      "y": 101,
+      "scalar": 682.3594970703125,
+      "mesh": 683.3372192382812,
+      "depthDifference": 0.97772216796875,
+      "cosine": 0.07607778217422778,
+      "normalDisplacement": 0.0743829341216403,
+      "scalarF64": {
+        "parentHeight": 341.46449935867093,
+        "actorHeight": 341.486740999335,
+        "actorWeight": 1,
+        "cameraHeight": 341.4867435735579,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.486740999335,
+        "altitude": 341.53502786265676,
+        "field": 0.04828686332177767
+      },
+      "meshF64": {
+        "parentHeight": 341.464664625727,
+        "actorHeight": 341.4675487617662,
+        "actorWeight": 1,
+        "cameraHeight": 341.46755141571185,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.4675487617662,
+        "altitude": 341.4421533883436,
+        "field": -0.025395373422554712
+      }
+    },
+    {
+      "x": 391,
+      "y": 101,
+      "scalar": 708.5479125976562,
+      "mesh": 709.520263671875,
+      "depthDifference": 0.97235107421875,
+      "cosine": 0.08975117682393345,
+      "normalDisplacement": 0.08726965319714867,
+      "scalarF64": {
+        "parentHeight": 341.559321949831,
+        "actorHeight": 341.71161520506604,
+        "actorWeight": 1,
+        "cameraHeight": 341.7116152663362,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.71161520506604,
+        "altitude": 341.7612417615725,
+        "field": 0.0496265565064391
+      },
+      "meshF64": {
+        "parentHeight": 341.55961256568423,
+        "actorHeight": 341.70969049672345,
+        "actorWeight": 1,
+        "cameraHeight": 341.70969048605014,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.70969049672345,
+        "altitude": 341.67260570276636,
+        "field": -0.03708479395709219
+      }
+    },
+    {
+      "x": 235,
+      "y": 96,
+      "scalar": 769.6763305664062,
+      "mesh": 770.6378173828125,
+      "depthDifference": 0.96148681640625,
+      "cosine": 0.08650415318739814,
+      "normalDisplacement": 0.08317260285407,
+      "scalarF64": {
+        "parentHeight": 341.4504682301075,
+        "actorHeight": 341.4701591759872,
+        "actorWeight": 1,
+        "cameraHeight": 341.4701568195188,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.4701591759872,
+        "altitude": 341.51843382107387,
+        "field": 0.04827464508667845
+      },
+      "meshF64": {
+        "parentHeight": 341.4505919724578,
+        "actorHeight": 341.4717491526303,
+        "actorWeight": 1,
+        "cameraHeight": 341.4717468664867,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.4717491526303,
+        "altitude": 341.4374545566354,
+        "field": -0.03429459599493612
+      }
+    },
+    {
+      "x": 392,
+      "y": 101,
+      "scalar": 709.0159301757812,
+      "mesh": 709.9766845703125,
+      "depthDifference": 0.96075439453125,
+      "cosine": 0.08900963590474592,
+      "normalDisplacement": 0.08551639885111118,
+      "scalarF64": {
+        "parentHeight": 341.5601154107576,
+        "actorHeight": 341.709261908013,
+        "actorWeight": 1,
+        "cameraHeight": 341.7092618962326,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.709261908013,
+        "altitude": 341.75670280156857,
+        "field": 0.04744089355557435
+      },
+      "meshF64": {
+        "parentHeight": 341.5604034681984,
+        "actorHeight": 341.6993771035211,
+        "actorWeight": 1,
+        "cameraHeight": 341.6993770800394,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.6993771035211,
+        "altitude": 341.66917558428196,
+        "field": -0.03020151923914227
+      }
+    },
+    {
+      "x": 219,
+      "y": 96,
+      "scalar": 769.4267578125,
+      "mesh": 770.3828735351562,
+      "depthDifference": 0.95611572265625,
+      "cosine": 0.08063914991393754,
+      "normalDisplacement": 0.07710035909435008,
+      "scalarF64": {
+        "parentHeight": 341.4363812036793,
+        "actorHeight": 341.62782731851144,
+        "actorWeight": 1,
+        "cameraHeight": 341.6278293143694,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.62782731851144,
+        "altitude": 341.67774254696553,
+        "field": 0.049915228454096905
+      },
+      "meshF64": {
+        "parentHeight": 341.43648670336205,
+        "actorHeight": 341.6177872318852,
+        "actorWeight": 1,
+        "cameraHeight": 341.61778917274466,
+        "cameraWeight": 1,
+        "actorMask": 0,
+        "height": 341.6177872318852,
+        "altitude": 341.59738745861995,
+        "field": -0.020399773265239673
+      }
+    }
+  ],
+  "ordinaryAccepted": false,
+  "scope": "Archived depth/normal attribution and F64 CPU field at reconstructed rays; NOT GPU field residuals, mesh correctness, continuous error or first-root acceptance"
+}

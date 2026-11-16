@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Frustum depth attribution: ../../docs/frustum-depth-residual-2026-11-16.md.
+All113,473archivedchangedpixels onGPU have |F|<=5cm atboth scalar/rasterdepths;
+maxima.0499878/.0463257m, controlallchanged/errors0.1.0738m raydepthgap includes
+stoppingband/grazing, NOTautomatically1mheight error. No qualitylimit changed;
+continuous/firstroot/fullRHI imagecost/sourceviewownership stillOPEN.
+
 OFF pair-v3fastpath: ../../docs/point-pair-v3-fast-path-2026-11-16.md. Runtimev3
 reuses exact existing singlefusion; v4fallback/root unchanged.432exactGPUroots
 andtraceSamples per v3/v4packet/control144changed. ActualRHI startup REJECTED:

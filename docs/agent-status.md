@@ -7,6 +7,15 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+New terrain attribution: docs/frustum-depth-residual-2026-11-16.md.
+Existing1.0738m scalar-vs-raster depth gap is NOT automatically meshheight error.
+Actual archivedfield GPU atall113,473changedpixels: scalar|maxF|.0499878m,
+mesh.0463257m, both withinEXISTING5cm. Shift1mcontrol changesallpixels.
+Child18828terminal0/2.203s/errors0; sourceaudit confirms scalar accepts either
+sign in5cm band, meshvertices targetF0. No root/mesh/limits changed. Continuous,
+firstroot, source/viewownership, fullRHI litimage/cost OPEN. Next those gates,
+not cosine/cache/unchangedprimary reruns or arbitrary tolerance changes.
+
 Pair-v3 fast-path candidate REJECTED for startup:
 docs/point-pair-v3-fast-path-2026-11-16.md. Correct early-hook run child30328
 TERMINAL1/679.146s, internal420s preparation deadline failed; outer deadline
