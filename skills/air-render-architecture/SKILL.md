@@ -35,6 +35,11 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Combined sky/progressive/emitter lifecycle:
+  `../../docs/progressive-emitter-sky-view-2026-11-16.md`. Existing producer
+  readiness gates core; same-encoder per-view16B before Direct consumer.
+ 42mockGPU tests, no new source/default or GPU/image/cost/native acceptance.
+
 - Combined browser admission/boot dependency cycle:
   `../../docs/progressive-emitter-browser-2026-11-16.md`. Explicit loopback
   precision flags only. Never await core-dependent reflection warmup before

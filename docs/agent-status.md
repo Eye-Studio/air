@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Combined sky/progressive/emitter lifecycle:
+docs/progressive-emitter-sky-view-2026-11-16.md.3newtests actualsplit/owners/
+Directplan withmockGPU;42focusedPASS,10combinedrechecked inclproducerordering.
+Heldproducer blocksconsumer/core; perview16B/separateeyes/reuse/abortdrain.
+No runtime/shader/defaultchange orGPUexecution. Next existingSkyViewflag in
+changedbrowserroute, after inspecting current pendingoptionalcompilation.
+
 Actual combinedChrome QA: docs/progressive-emitter-browser-2026-11-16.md.
 Hostforcedfalse removed onlyexplicitloopback precisionflagcombination. Browser
 caught79%bootcycle: reflectionwarmup awaitedcore beforefirstpreview. Skip eager
