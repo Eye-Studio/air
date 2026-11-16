@@ -79,3 +79,17 @@ test('probe has no GPU entrypoint, evidence writes, changed probe stencil or ret
   assert.match(source,/triangleErrorLimit:policy/);
   assert.doesNotMatch(source,/triangleErrorLimit:.*=>|weights\s*=|holdout.*slice\(/);
 });
+
+test('composed view policy reduces offscreen work but preserves failed round gate',()=>{
+  const candidate=prepareFarTerrainProbe({viewAware:true}).report;
+  assert.equal(candidate.packetSHA256,report.packetSHA256);
+  assert.deepEqual(candidate.budget,report.budget);
+  assert.deepEqual(candidate.authoredExtent,report.authoredExtent);
+  assert.equal(candidate.status,'budget-exhausted');assert.equal(candidate.reason,'rounds');
+  assert.equal(candidate.totalSampleCalls,33428);
+  assert.equal(candidate.triangleCount,2840);assert.equal(candidate.vertexCount,1437);
+  assert.equal(candidate.rounds.length,8);assert.equal(candidate.rounds.at(-1).badTriangles,11);
+  assert.equal(candidate.tile,null);assert.equal(candidate.validation,null);
+  assert.equal(candidate.holdoutSamples,0);assert.equal(candidate.runtimeAdmitted,false);
+  assert.equal(candidate.fpsAccepted,false);
+});

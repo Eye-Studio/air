@@ -7,6 +7,7 @@ import {describeAdaptiveReliefRhiPatch} from './helpers/adaptive-relief-rhi-patc
 import {prepareAdaptivePackedReliefTile} from '../engine/world/packed-relief-tile-adaptive.mjs';
 import {createPackedReliefSurface} from '../engine/world/packed-relief-surface.mjs';
 import {createTerrainProjectedError} from '../engine/world/terrain-projected-error.mjs';
+import {createTerrainViewError} from '../engine/world/terrain-view-error.mjs';
 
 const archiveSHA256='b2645948fe78da1717f1ab7eeb948e421a82677a0355d42713beefefe57cf9d5';
 const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -21,7 +22,8 @@ const budget=Object.freeze({initialSegments:8,targetErrorMeters:.05,maxTriangles
  * Same authenticated field and preparation frame as the existing frustum probe.
  * CLI prints JSON only; it does not write an evidence file or activate a host.
  */
-export function prepareFarTerrainProbe(){
+export function prepareFarTerrainProbe({viewAware=false}={}){
+  if(typeof viewAware!=='boolean')throw TypeError('Explicit view-aware policy switch required');
   const archive=readFileSync(new URL('../docs/evidence/adaptive-terrain-full-rhi-20261115.zip',import.meta.url));
   assert.equal(sha(archive),archiveSHA256,'Authenticated terrain preparation fixture');
   const files=unzipSync(archive),json=name=>JSON.parse(Buffer.from(files['probe/'+name]));
@@ -39,7 +41,7 @@ export function prepareFarTerrainProbe(){
     longitude:[centerLongitude-longitudeHalfSpan,centerLongitude+longitudeHalfSpan]};
   const view={cameraPosition:xyz(v.camPos),forward:xyz(v.camForward),right:xyz(v.camRight),up:xyz(v.camUp),
     width:v.width,height:v.height,fov:settings.frame.fov,pixels:.25,minimumMeters:.05,maximumMeters:1};
-  const policy=createTerrainProjectedError(view);
+  const policy=(viewAware?createTerrainViewError:createTerrainProjectedError)(view);
   const result=prepareAdaptivePackedReliefTile({...descriptor,...budget,
     surface:createPackedReliefSurface(packet),triangleErrorLimit:policy});
   const last=result.rounds.at(-1);
@@ -64,4 +66,4 @@ export function prepareFarTerrainProbe(){
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url)
-  console.log(JSON.stringify(prepareFarTerrainProbe().report,null,2));
+  console.log(JSON.stringify(prepareFarTerrainProbe({viewAware:process.argv.includes('--view-aware')}).report,null,2));

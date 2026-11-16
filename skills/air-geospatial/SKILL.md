@@ -4,6 +4,11 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Combined view demand: ../../docs/terrain-view-demand-2026-11-16.md. OFF composed
+frustum/projected policy reduces behind-camera preparation, NOT live FPS.
+Same10km/v4/budgets33428calls/2840tri, still8roundfailure/11bad/noholdouts.
+No raisedcaps/retry. Multi-cell needs sharededges+aggregatebudget, not IOclone.
+
 View-local publication/largepatch: ../../docs/terrain-view-publication-2026-11-16.md.
 NewstageViewQualified pins CPUerrorPolicyKey/sourceidentity+generation; mocks only,
 not ordinaryRHIauthority.10kmprojectedprobe FAILStrianglebudget96582calls;

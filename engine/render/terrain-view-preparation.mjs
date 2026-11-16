@@ -1,6 +1,7 @@
 import {createTerrainFrustumError} from '../world/terrain-frustum-error.mjs';
 import {createTerrainProjectedError} from '../world/terrain-projected-error.mjs';
-const factories={frustum:createTerrainFrustumError,projected:createTerrainProjectedError};
+import {createTerrainViewError} from '../world/terrain-view-error.mjs';
+const factories={frustum:createTerrainFrustumError,projected:createTerrainProjectedError,view:createTerrainViewError};
 /** View/source pin only, NOT continuous geometry or runtime admission.
  * Identity/generation must track the actual packed data AND preparation surface
  * frame. The host must describe its submitted view truthfully; no GPU readback. */

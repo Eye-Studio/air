@@ -7,6 +7,12 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Combined view demand: docs/terrain-view-demand-2026-11-16.md. Guarded outside
+uses frustum maximum, visible/straddling uses original projected metric. OFF.
+Same10km/v4/budgets:33428calls/2840tri vs96582/21589, but FAILS8rounds with11
+badtriangles; noholdouts/tile/GPU/FPS. Do not raisecaps/retry. Agent audited IO
+schedulers/seams: existingequal-latticeweld cannot replace mixedLOD conformity.
+
 View-local publication pin added: docs/terrain-view-publication-2026-11-16.md.
 stageViewQualified + beginFrame(context) refuses source/view mismatch; raster
 rechecksmutation, invaliduntildiscard; secondaryqueries explicitlyforbidden.

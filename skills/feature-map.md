@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Combined primary-view demand: `engine/world/terrain-view-error.mjs`,
+`docs/terrain-view-demand-2026-11-16.md`, `tests/terrain-view-error.test.mjs`.
+OFF: guarded outside coarsening plus projected visible metric. Fixed10kmprobe
+reduces sourcecalls, stillfails unchanged8roundgate; no runtime/FPS admission.
+
 View-local terrain: `docs/terrain-view-publication-2026-11-16.md`;
 `engine/render/terrain-view-preparation.mjs` + existing publication owner new
 stageViewQualified gate. Mutable view rejection/secondaryquery prohibition;
