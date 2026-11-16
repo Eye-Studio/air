@@ -2,7 +2,8 @@
 
 OFF exactterrain-root reuse: `engine/render/exact-terrain-root-projection.mjs`,
 2actualsource dependency tests; `docs/exact-terrain-root-cache-contract-2026-11-16.md`.
-CPUowner underdevelopment; no RHI/GPU/FPS integration or performanceclaim.
+CPUowner `engine/render/exact-terrain-root-cache.mjs` implemented10tests;
+no RHI/GPU/FPS integration or performanceclaim, GPUresident adapter stillrequired.
 
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.

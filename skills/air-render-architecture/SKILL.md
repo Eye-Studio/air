@@ -10,6 +10,10 @@ OFF terrain-root reuse contract:
 ray/field projection excludesSun/time for capturedsource, preserves exactbits.
 Resource/frame/sourcegeneration+shaderbank+viewport are separatemandatorykeys.
 No RHI/GPU/cachecost acceptance; do not cache currentobjects/finalscenehits.
+CPUowner `engine/render/exact-terrain-root-cache.mjs` completed10tests:
+prepare/submit/fence/publish/acquire, stale/cancel/bytebudget/dispose gates.
+Callerports do notproveGPU/sourceauthority. NextGPUresidentlease adapter,
+not per-frame O(pixel)root readback/upload; persistentviewslot identity required.
 
 In personal installations, repository links resolve from this skill's canonical
 `skills/air-render-architecture/` directory in the active Air checkout, not from

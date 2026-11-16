@@ -28,7 +28,31 @@ NaN/infinity and shared buffers. Sun and time lanes are not read by these
 terrain/ray roots in this source; changing illumination alone should not evict
 geometry. Focus is conservatively included even for a pinhole diagnostic.
 
-## Required Remaining Gates
+## CPU Owner Implemented
+
+`engine/render/exact-terrain-root-cache.mjs` now implements
+`prepare -> afterSubmit -> publish -> acquire`, cancellation, invalidation and
+asynchronous disposal. Keys include source/bank/persistent view-slot identities,
+exact source generation, viewport/eye/sample identity, physical source-frame
+bits and the source-derived uniform projection. A newly allocated view object
+each frame intentionally cannot hit this identity-based cache.
+
+Only terrain-root distances plus explicit statuses are admitted. Pending,
+invalid or overflow entries cannot be published. Results and keys are copied
+into owned bounded typed storage; publication waits both caller validation and
+submitted-fence promises, and must occur at an explicit caller frame boundary.
+Stale/cancelled work cannot publish across generation changes. Disposal revokes
+snapshots synchronously and waits outstanding submissions. Ten CPU-owner tests
+and two actual-source projection tests passed independently.
+
+These promises/ports do not prove real GPU execution, resource identity or
+current-generation authority. Completion scans/copies O(pixel) CPU payload;
+warm lookup scans/copies bounded keys, while samples read retained data without
+bulk result copies. The typed-byte budget excludes JS overhead and borrowed
+resources. Future GPU integration needs leased resident resources, not repeated
+full-root readback/upload. No GPU/cache execution or performance claim follows.
+
+## Integration Gates
 
 The cache key additionally requires physical relief/frame generation, shader
 bank/source identity, viewport/eye/sample identity and resource ownership.
