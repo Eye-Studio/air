@@ -96,7 +96,29 @@ stages. The WGSL dependency selector now recognizes the standard `atomicSub`
 builtin; all existing Pro passes still assemble. This is not pipeline execution
 or frame-cost evidence. No ordinary frame graph imports these candidates.
 
-## Resident Resources Still Required
+## Resident Resource Owner Candidate
+
+`rhi/exact-terrain-root-cache.mjs` now owns two `rgba32uint` slots, shared
+4096-record scratch,32B readiness/staging/parameters, private cold-frame uniform
+and per-slot144B metadata. At512x320 owned allocation is about5.44MiB under an
+8MiB cap, excluding borrowed field data and normal renderer targets. Constructor
+checks enabled device limits before allocation and rolls back partial failures.
+
+Its explicit seed/advance callbacks receive private immutable uniform resources,
+not the ordinary mutable scene uniform group. Source leases must match exact
+source/generation/bank/key/frame and remain pinned until submitted work fences.
+Ready results publish only at a caller frame boundary. Readers retain immutable
+texture leases until their submissions fence; two leased slots cannot be
+overwritten. Never-submitted encoders require explicit discard. Failed fences
+quarantine resources until a recovered disposal fence or device loss.
+
+Ten mocked-owner tests and four shared-key tests pass independently. Warm-hit
+ports perform no allocation/upload/readback; cold readiness maps only32 bytes.
+This is a mocked resource/lifetime result, not proof of actual source bindings,
+GPU execution, image quality or cost. Callback promises cannot authenticate
+physical source immutability. Ordinary RHI does not import/select this owner.
+
+## Remaining Integration Gates
 
 Use at most two16B-per-pixel root textures and a bounded4096-record pending
 scratch. At512x320 this is about5.44MiB per view including controls/staging,

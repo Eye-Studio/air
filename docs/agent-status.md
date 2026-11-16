@@ -119,9 +119,10 @@ hasnoterrainmarchloop, objects/materials fresh; noactualGPUvalidation.
 Sharedkey-only factor completed4tests+10CPUowner regressions PASS.
 Coldproducer seed/advance+32Bledger validation implemented3tests/Naga;
 atomicSubselector support fixed, existingPropasses assemblyPASS (notGPU).
-Worker implementing OFFGPUresidentowner/mocktests, bounded2slots/sharedkey/
-leases/32Bledger/privateimmutableuniforms; no liveRHIimports/GPUexecution.
-Submission01a1e5af-1767-7743-9f64-79a6b044a205.
+OFFGPUresidentowner completed10mocktests+4sharedkeytests PASS;2slots/32Bledger/
+fencedleases/privateuniform, noactualGPUvalidation. Worker now fullRHIQAhelper
+andisolatedflag, complete-reference/warmABBAAB andcoldchunkledger, noGPUrun.
+Coordinator reviews before ONEactualfullframe trial; original480sdeadline.
 Coordinator actualsourceprojection25/124lanes/100B audited+2testsPASS;
 docs/exact-terrain-root-cache-contract-2026-11-16.md. No cacheGPU/FPS proof.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:

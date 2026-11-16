@@ -9,6 +9,8 @@ freshscene/materials, cachedterrain-distance only, no actualGPU/image/costgate.
 Sharedkey `engine/render/exact-terrain-root-key.mjs`4tests+10ownerregressions;
 coldproducer `shaders/webgpu/exact-terrain-root-producer.mjs`3tests/Naga,
 no ordinaryRHIregistration or cacheGPU/performanceacceptance.
+Residentowner `rhi/exact-terrain-root-cache.mjs`10mocktests+4keytests;
+OFF/not ordinaryRHI imported, actualfullframeGPU/cold/warm/Sun gates OPEN.
 
 Saved pending tail: `tools/conforming-depth-root-tail-gpu.mjs`,helper,7tests/Naga,
 actual4pending->hit/4terminalunchanged; `docs/conforming-depth-root-tail-2026-11-16.md`.
