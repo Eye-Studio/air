@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Canonical phasefusion compare deadline:
+../../docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Authenticated
+SIGKILL300s atbaselineDirectLighting, NOframes/report/candidatepipelines. Test
+PASS validates failedreceipt only; cannot inherit legacygate as ordinaryparity.
+Coarse compile label does not identify module/validation/pipeline API wait.
+
 Hard-depth phasefusion: ../../docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md.
 640F16exact, rawtimestamps and20480dispatches independently replayed, samefixed
 gates all8PASS vslegacy. Noordinary/native/actor/v4/gameFPS acceptance. Delta

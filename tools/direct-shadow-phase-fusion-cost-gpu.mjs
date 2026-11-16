@@ -7,7 +7,7 @@ import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
 
 const [dawn,destination,origin,variant='phase-fusion-cost']=process.argv.slice(2);
 assert.ok(dawn&&destination&&origin,'Dawn module, output directory and HTTPS point origin required');
-assert.ok(['phase-fusion-cost','phase-fusion-hard-depth-cost'].includes(variant),'Explicit fusion cost variant required');
+assert.ok(['phase-fusion-cost','phase-fusion-hard-depth-cost','phase-fusion-hard-depth-canonical-cost'].includes(variant),'Explicit fusion cost variant required');
 createPointProfileFetch(origin); // Validate before creating output or launching the owned child.
 const out=resolve(destination),logs={stdout:[],stderr:[]};
 await mkdir(out);

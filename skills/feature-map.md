@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Unfinished canonical Direct comparison: explicit harness variant +
+`tests/direct-shadow-phase-fusion-canonical-evidence.test.mjs`;
+`docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md`.300s deadline
+beforeframes, noordinaryparity/cost; retain failure/no unchangedretry.
+
 Hard-depth phasefusion OFF: `shaders/webgpu/direct-shadow-phase-fusion-depth.mjs`,
 source-bound rules/F32mode; corresponding tests and
 `docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md`.640F16exact/all8

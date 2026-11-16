@@ -9,6 +9,16 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Canonical Direct comparison hit preparation deadline:
+docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Child10888 killed
+at300s, lastcompile baseline-directLighting; primary11.734s/prepare39.646s done.
+No candidate/frame/report/cost acceptance. Delta66KB authenticates failure and
+current pendingWGSL. No unchangedrepeat/deadlineraise/activation. API subphase
+unknown; future changedrun needs finer checkpoints, not retroactive guesses.
+Independentlead: composed CPU bounds drop existing failedAxes/directionBounds,
+so19ray UNKNOWN cannot distinguish zero/FTZ/crossing. Retain diagnostics first,
+do NOT bypass canonical domain or duplicate earlier corpus. No liveownedjobs.
+
 Hard-depth phasefusion narrow gate PASS:
 docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md. Child9624exit0/113.558s,
 640F16 exact/errors0/readyv3. All8 fixed5%gates pass; hardmedian19.792->18.481ms

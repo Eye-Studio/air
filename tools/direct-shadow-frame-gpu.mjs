@@ -31,21 +31,22 @@ import {createPointProfileFetch} from './helpers/point-profile-fetch.mjs';
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical', pointOrigin]) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['phase-fusion-hard-depth-cost','phase-fusion-cost','sky-view-owner-cost','window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  assert.ok(['phase-fusion-hard-depth-canonical-cost','phase-fusion-hard-depth-cost','phase-fusion-cost','sky-view-owner-cost','window-separation-cost','emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
   const skyViewPolicy=variant==='sky-view-owner-cost';
   const skyRich=skyViewPolicy&&process.env.AIR_SKY_VIEW_OWNER_SKY_RICH==='1';
   const windowSeparationPolicy=variant==='window-separation-cost';
-  const fusionDepthPolicy=variant==='phase-fusion-hard-depth-cost';
+  const fusionCanonicalPolicy=variant==='phase-fusion-hard-depth-canonical-cost';
+  const fusionDepthPolicy=fusionCanonicalPolicy||variant==='phase-fusion-hard-depth-cost';
   const fusionPolicy=fusionDepthPolicy||variant==='phase-fusion-cost';
   if(fusionPolicy){
     assert.ok([undefined,'','0'].includes(process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY),'Fusion requires both roles');
-    assert.ok([undefined,'','legacy-query'].includes(process.env.AIR_EMITTER_BATCH_REFERENCE),'Fusion requires legacy-query reference');
+    assert.ok((fusionCanonicalPolicy?[undefined,'']:[undefined,'','legacy-query']).includes(process.env.AIR_EMITTER_BATCH_REFERENCE),'Fusion reference must match explicit variant');
     assert.ok([undefined,'','0'].includes(process.env.AIR_EMITTER_BATCH_PAIRS),'Fusion does not use emitter pairs');
     assert.ok(pointOrigin,'Fusion requires an explicit HTTPS point origin');
   }
   const emitterBatchPolicy=fusionPolicy||variant==='emitter-batch-cost';
   const candidateOnly=!fusionPolicy&&emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY==='1';
-  const legacyBatchReference=fusionPolicy||emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_REFERENCE==='legacy-query';
+  const legacyBatchReference=!fusionCanonicalPolicy&&(fusionPolicy||emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_REFERENCE==='legacy-query');
   const emitterPairs=!fusionPolicy&&emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_PAIRS==='1';
   assert.ok(!(candidateOnly&&legacyBatchReference),'Choose one emitter batch qualification route');
   const skyResetPolicy=variant==='directional-sky-reset-cost';
@@ -99,6 +100,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
     solarParentDirectionalBounds:true};
   if(emitterBatchPolicy)params.lineLighting=true;
   const base=h.manifest.buildDirectTransportWGSL(defaultSegmentPolicy?h.manifest.createRuntimeRaySourceProvider(h.ray):h.ray,params);
+  if(fusionCanonicalPolicy)assert.equal(base.manifest.bytesPerPixel,16,'Ordinary Direct baseline must retain its 16B record');
   const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
   const unoptimized=variant==='dispatch'
     ?h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base,{queryDispatch:'pixel'})
@@ -128,7 +130,7 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
     :phasePolicy?phaseGraph
     :storagePolicy?h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)
     :initPolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryInitialization(unoptimized):unoptimized;
-  const graphs=candidateOnly||retainedBaseline&&!cost?{candidate}:{baseline:legacyBatchReference?laneGraph:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
+  const graphs=candidateOnly||retainedBaseline&&!cost?{candidate}:{baseline:fusionCanonicalPolicy?base:legacyBatchReference?laneGraph:initPolicy?base:depthPolicy?candidate:variant==='dispatch'?laneGraph:base,candidate};
   let reference=null;
   if(variant==='dispatch'||retainedBaseline){
     const archive=await readFile(new URL('../docs/evidence/direct-shadow-frame-20261110/qualification.zip',import.meta.url));
@@ -640,8 +642,9 @@ export async function run([dawn, output, variant='canonical', pointOrigin]) {
   if(fusionPolicy)assert.equal(records.length,640,'Eight modes, two roles, all 40 warm/measured samples required');
   await save('report.json',{scope:'Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS',
     variant,skyRich,candidateOnly,legacyBatchReference,emitterPairs,canonicalParityVerified:!candidateOnly&&!legacyBatchReference,
-    ...(fusionPolicy?{fusionPolicy,baseline:'legacy-query-lanes',warmupSamplesPerRoleMode:12,measuredSamplesPerRoleMode:28,
-      fixtureRealdata:metadata.realdata,globalRelief:params.globalRelief}:{}),...(fusionDepthPolicy?{fusionDepthPolicy}:{}),width,height,passed:true,errors,compiles,records,stageProfiles,pins,
+    ...(fusionPolicy?{fusionPolicy,baseline:fusionCanonicalPolicy?'ordinary-direct':'legacy-query-lanes',warmupSamplesPerRoleMode:12,measuredSamplesPerRoleMode:28,
+      fixtureRealdata:metadata.realdata,globalRelief:params.globalRelief}:{}),...(fusionDepthPolicy?{fusionDepthPolicy}:{}),
+    ...(fusionCanonicalPolicy?{canonicalComparison:true}:{}),width,height,passed:true,errors,compiles,records,stageProfiles,pins,
     diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback outside owner timing. Stage profiles split passes and are diagnostic only.'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(process.argv.slice(2));

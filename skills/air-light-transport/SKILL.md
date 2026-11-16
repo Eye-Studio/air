@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Canonical comparison NOT completed:
+../../docs/direct-shadow-phase-fusion-canonical-cost-2026-11-16.md. Actual
+pointv3/16Bbaseline; outer300s killed baselineDirectLighting beforeframes.
+No candidate/ordinaryparity/cost acceptance; no unchangedretry/deadlineraise.
+API subphase unknown. Next changed preparation needs precise checkpoints.
+
 Hard-depth changedpolicy narrow PASS:
 ../../docs/direct-shadow-phase-fusion-hard-depth-2026-11-16.md. Source-bound
 rules useF32mode<.5 queryZ1 elseZ5; nonfinitefullfallback. SameWGSL/240B.

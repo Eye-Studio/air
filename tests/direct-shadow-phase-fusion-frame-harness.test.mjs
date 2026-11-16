@@ -7,7 +7,7 @@ import {createPointProfileFetch} from '../tools/helpers/point-profile-fetch.mjs'
 // Never import GPU CLI entrypoints: these checks do not create a device or fetch.
 const source=await readFile(new URL('../tools/direct-shadow-frame-gpu.mjs',import.meta.url),'utf8');
 const wrapper=await readFile(new URL('../tools/direct-shadow-phase-fusion-cost-gpu.mjs',import.meta.url),'utf8');
-const start=source.indexOf("  const fusionDepthPolicy=variant==='phase-fusion-hard-depth-cost';");
+const start=source.indexOf("  const fusionCanonicalPolicy=variant==='phase-fusion-hard-depth-canonical-cost';");
 const end=source.indexOf('  const skyResetPolicy=',start);
 assert.ok(start>=0&&end>start);
 const policy=source.slice(start,end)+'\nresult={fusionPolicy,emitterBatchPolicy,candidateOnly,legacyBatchReference,emitterPairs};';
@@ -48,7 +48,7 @@ test('point source is mandatory, HTTPS verified, ready/detail/version fail close
 
 test('full owner comparison retains exact outputs, all modes and all warm timing evidence',()=>{
   assert.ok(source.includes(':fusionPolicy?fuseDirectShadowQueryPhases(laneGraph,'));
-  assert.ok(source.includes('baseline:legacyBatchReference?laneGraph:'));
+  assert.ok(source.includes('baseline:fusionCanonicalPolicy?base:legacyBatchReference?laneGraph:'));
   assert.ok(source.includes('emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]'));
   assert.ok(source.includes('for(let sample=fusionPolicy?-12:-1;sample<(fusionPolicy?28:4);sample++)'));
   assert.ok(source.includes("sample%2===0?['baseline','candidate']:['candidate','baseline']"));
@@ -63,11 +63,35 @@ test('full owner comparison retains exact outputs, all modes and all warm timing
 test('bounded wrapper forwards the origin and preserves one owned 300 second process',()=>{
   assert.ok(wrapper.includes('variant,origin]'));
   assert.ok(wrapper.includes("variant='phase-fusion-cost'"));
-  assert.ok(wrapper.includes("['phase-fusion-cost','phase-fusion-hard-depth-cost'].includes(variant)"));
+  assert.ok(wrapper.includes("['phase-fusion-cost','phase-fusion-hard-depth-cost','phase-fusion-hard-depth-canonical-cost'].includes(variant)"));
   assert.ok(wrapper.includes('deadlineMs:300000'));
   assert.ok(wrapper.includes('createPointProfileFetch(origin)'));
   assert.ok(wrapper.includes("join(out,'owner.json')"));
   assert.ok(wrapper.includes('if(!owner.passed)process.exitCode=1'));
+});
+
+test('canonical cost uses ordinary base with hard-depth candidate and truthful provenance',()=>{
+  const variant='phase-fusion-hard-depth-canonical-cost';
+  assert.deepEqual(evaluate(variant),{fusionPolicy:true,emitterBatchPolicy:true,
+    candidateOnly:false,legacyBatchReference:false,emitterPairs:false});
+  for(const env of [{AIR_EMITTER_BATCH_CANDIDATE_ONLY:'1'},{AIR_EMITTER_BATCH_PAIRS:'1'},
+    {AIR_EMITTER_BATCH_REFERENCE:'legacy-query'},{AIR_EMITTER_BATCH_REFERENCE:'canonical'}])
+    assert.throws(()=>evaluate(variant,env));
+  assert.throws(()=>evaluate(variant,{},null));
+  const expression=source.match(/const graphs=(.*);/)[1];
+  for(const [canonical,legacy,expected] of [[true,false,'ordinary'],[false,true,'lanes']]){
+    const context={candidateOnly:false,retainedBaseline:false,cost:false,
+      fusionCanonicalPolicy:canonical,legacyBatchReference:legacy,initPolicy:false,depthPolicy:false,
+      variant,base:{kind:'ordinary'},laneGraph:{kind:'lanes'},candidate:{kind:'fused'}};
+    vm.runInNewContext('result='+expression,context);
+    assert.equal(context.result.baseline.kind,expected);
+    assert.equal(context.result.candidate.kind,'fused');
+  }
+  assert.ok(source.includes("const fusionDepthPolicy=fusionCanonicalPolicy||variant==='phase-fusion-hard-depth-cost'"));
+  assert.ok(source.includes("baseline:fusionCanonicalPolicy?'ordinary-direct':'legacy-query-lanes'"));
+  assert.ok(source.includes('...(fusionCanonicalPolicy?{canonicalComparison:true}:{})'));
+  assert.ok(source.includes('canonicalParityVerified:!candidateOnly&&!legacyBatchReference'));
+  assert.ok(source.includes('if(fusionCanonicalPolicy)assert.equal(base.manifest.bytesPerPixel,16'));
 });
 
 test('hard depth admission is once per candidate bank and records actual dispatches only on new route',()=>{
