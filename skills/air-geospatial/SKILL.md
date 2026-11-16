@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Sharedpolicy/current-statecorrection: ../../docs/canonical-point-policy-refactor-2026-11-16.md.
+Canonicalwholefield+split ALREADYexist; standalonepointtest isolates, notinvents.
+Threebuilders shareguardedrawangletransform; actualarchivedWGSLexact. Next
+consumer gather/bounds/UNKNOWNfallback/resolve cost+epoch+images, no more fixed
+primitivecorpus reruns. Canonicalsplit16.147sprepare/10.486msGPUnotacceptedFPS.
+
 Canonicalrawpointbounds: ../../docs/canonical-point-bounds-2026-11-16.md.
 Alternatecomponent reusesexisting pointbounds, rawatan2normaldomain/UNKNOWNzero.
 Actual2184bounded2unknown/10920enclosed/all10930scalars exactoriginal/NagaPASS.

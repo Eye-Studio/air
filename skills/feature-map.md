@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Sharedcanonicalrawanglepolicy: `useCanonicalPointCoordinateBounds` reused by
+standalone/monolithic/split builders; `tests/canonical-point-bounds-source.test.mjs`,
+`docs/canonical-point-policy-refactor-2026-11-16.md`. All archivedWGSL unchanged.
+Canonicalwholefield/split already exist and remain costunaccepted; nextconsumer.
+
 Canonicalpointcoordinatebounds alternatecomponent:
 `shaders/webgpu/canonical-point-coordinate-bounds.mjs`,
 `tools/canonical-point-bounds-gpu.mjs`, raw archive/evidence test and

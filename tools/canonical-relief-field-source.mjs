@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {reliefFieldGpuShader} from './relief-field-gpu-probe.mjs';
 import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
+import {useCanonicalPointCoordinateBounds} from '../shaders/webgpu/canonical-point-coordinate-bounds.mjs';
 
 const opaque = `  if(all(actor.weight==vec2f(1.0))&&all(mask==vec2f(0.0))){
     let field=airIvSub(altitude,actor.height);if(!airIvValid(field)){return airReliefUnknown();}
@@ -27,9 +28,8 @@ export function canonicalReliefFieldShader(canonical, selector, {envelopeCover =
     const target = functionRange(source, name), original = functionRange(canonical, name);
     source = source.slice(0, target.start) + original.text + source.slice(target.end);
   }
-  const coordinate = functionRange(source, 'airPointCoordinateBounds');
-  assert.equal(coordinate.text.split('airIvFinitePointAngle(').length, 3, 'Exactly two point angles required');
-  if(!portableAngles)source = source.slice(0, coordinate.start) + coordinate.text.replaceAll('airIvFinitePointAngle(', 'airIvPointAtan(') + source.slice(coordinate.end);
+  const canonicalCoordinates=useCanonicalPointCoordinateBounds(source,functionRange);
+  if(!portableAngles)source=canonicalCoordinates;
   const field = functionRange(source, 'airReliefFieldBounds');
   assert.equal(field.text.split(opaque).length, 2, 'Unique opaque policy block required');
   source = source.slice(0, field.start) + field.text.replace(opaque, '') + source.slice(field.end);

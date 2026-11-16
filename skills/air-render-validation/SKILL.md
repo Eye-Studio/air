@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Sharedcanonicalpolicy: ../../docs/canonical-point-policy-refactor-2026-11-16.md.
+NoGPUrerun:27tests rebuild exact archivedstandalone/monolith/split/default/
+portable/tight/finiteparent/partitionWGSL. HistoricalJSsnapshot is historical;
+currentbuilder must reproduceactualshader. Existingcanonicalfield/split gate
+alreadyrun; next actualconsumer cost/epoch/image, not duplicate primitives.
+
 Canonicalpointbounds: ../../docs/canonical-point-bounds-2026-11-16.md.
 Actualrawatan2 same originalscalarfunction/10930recordsexact;2184bounded2unknown,
 10920samplesenclosed. RTXchild2524exit0/errors0, Naga+negativeoracles pass.

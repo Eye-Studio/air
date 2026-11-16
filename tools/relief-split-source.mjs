@@ -8,8 +8,10 @@ import {explicitParentLatitudeSource,explicitParentLatitudeBounds} from '../shad
 import {reliefWorkIdentityWgsl} from '../shaders/webgpu/relief-work-identity.mjs';
 import {buildTightSmoothstepBounds} from '../shaders/webgpu/tight-smoothstep-bounds.mjs';
 import {buildFiniteParentCoordinateBounds} from '../shaders/webgpu/finite-parent-coordinate-bounds.mjs';
+import {useCanonicalPointCoordinateBounds} from '../shaders/webgpu/canonical-point-coordinate-bounds.mjs';
 export const reliefSplitEntries=Object.freeze({radial:'airReliefRadialStage',point:'airReliefPointStage',parent:'airReliefParentStage',compose:'airReliefComposeStage'});
 export function reliefSplitSources(canonical,selector,{cellTightening=false,diagnostics=false,asinUnion=false,atanReserve=false,asinPartition=false,explicitLatitude=false,queueGuard=false,typedQueue=false,workIdentity=false,envelopeCover=false,refineCover=false,canonicalGraph=false,portableAngles=false,tightSmoothstep=false,finiteParentLongitude=false,exactParentRange=false}={}){
+  if(typeof asinPartition!=='boolean')throw new TypeError('Asin partition option must be boolean');
   if(typeof exactParentRange!=='boolean')throw new TypeError('Exact parent range option must be boolean');
   if(exactParentRange&&(!canonicalGraph||!envelopeCover))throw new Error('Exact parent range requires isolated full-mix cover backend');
   if(typeof finiteParentLongitude!=='boolean')throw new TypeError('Finite parent longitude option must be boolean');
@@ -21,7 +23,7 @@ export function reliefSplitSources(canonical,selector,{cellTightening=false,diag
   if(typeof portableAngles!=='boolean')throw new TypeError('Portable angles option must be boolean');
   if(portableAngles&&!canonicalGraph)throw new Error('Portable angles requires canonicalGraph');
   if(canonicalGraph&&asinPartition&&(!tightSmoothstep||!finiteParentLongitude))
-    throw new Error('Full-mix asin partition requires tight finite-parent bounds');
+    throw new Error('Full-mix asin partition requires tight finite-parent bounds; all other experiments must be false');
   if(canonicalGraph&&[cellTightening,diagnostics,asinUnion,atanReserve,explicitLatitude,queueGuard,typedQueue,workIdentity,refineCover].some(value=>value!==false))
     throw new Error('Canonical split supports envelopeCover only; all other experiments must be false');
   if(refineCover&&[envelopeCover,cellTightening,diagnostics,asinUnion,atanReserve,asinPartition,explicitLatitude,queueGuard,typedQueue,workIdentity].some(value=>value!==false))
@@ -87,9 +89,8 @@ fn airReliefCoverCanSkip(i:u32)->bool {
     source=source.slice(0,part.start)+part.text.replace(anchor,'heightEnvelopeRect(base,rect,budget).xy')+source.slice(part.end);
   }
   if(canonicalGraph){
-    const coordinate=range(source,'airPointCoordinateBounds');
-    if(coordinate.text.split('airIvFinitePointAngle(').length!==3)throw new Error('Canonical split requires exactly two point angles');
-    if(!portableAngles)source=source.slice(0,coordinate.start)+coordinate.text.replaceAll('airIvFinitePointAngle(','airIvPointAtan(')+source.slice(coordinate.end);
+    const canonicalCoordinates=useCanonicalPointCoordinateBounds(source,range);
+    if(!portableAngles)source=canonicalCoordinates;
   }
   if(explicitLatitude)source=explicitParentLatitudeBounds(source,range);
   if(asinUnion){

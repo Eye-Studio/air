@@ -7,6 +7,14 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Sharedcanonicalpolicy: docs/canonical-point-policy-refactor-2026-11-16.md.
+Threebuilders reuseoneguardedtransform; archivedstandalone/monolith/split/default/
+portable/tight/finiteparent/partitionWGSLexact.27focusedtestsPASS; noGPUrerun.
+BooleanasinPartitiongap fixed. Canonicalwholefield/split ALREADY existed:
+docs/canonical-relief-split-2026-11-12.md,1611full850UNKNOWN,16.147sprepare,
+10.486msGPUtail. Next actualconsumer gather->bounds->fallback->resolve cost/
+epoch/image qualification, NOT more duplicate primitives/fixedcohort reruns.
+
 Canonicalpointbounds: docs/canonical-point-bounds-2026-11-16.md. Rawatan2 wrapper
 2184bounded/2UNKNOWN/10920enclosed,all10930scalarrecords exactoriginal. GPU2524
 exit0/3.146s/errors0/3resourcesfreed; Naga+oldreceipt testsPASS. No repeated
@@ -29,15 +37,9 @@ ONEgradedseed same128initialtri/allcaps FAILS8rounds,49865calls/4229tri/2bad;
 moreworkthanuniformview33428. No seed sweep/capraise/GPU/defaultactivation.
 Generic strict ownedknots+diagnostics tested; neither is runtime qualification.
 
-Combined view demand: docs/terrain-view-demand-2026-11-16.md. Guarded outside
-uses frustum maximum, visible/straddling uses original projected metric. OFF.
-Same10km/v4/budgets:33428calls/2840tri vs96582/21589, but FAILS8rounds with11
-badtriangles; noholdouts/tile/GPU/FPS. Do not raisecaps/retry. Agent audited IO
-schedulers/seams: existingequal-latticeweld cannot replace mixedLOD conformity.
-
-View/source pin: docs/terrain-view-publication-2026-11-16.md, mocks only.
-CPUadaptivebuilder is not ordinaryscene code. Prior fullRHIseed costunaccepted;
-fallback98.6% remains mainissue. Source/viewstale and secondaryquery gates stand.
+Earlier view/source/10km evidence: docs/terrain-view-publication-2026-11-16.md
+and docs/terrain-view-demand-2026-11-16.md. OFF/mocks or failedCPUqualification;
+not ordinaryscene code. No raisedcaps/retries; fallback98.6% remains mainissue.
 
 New terrain attribution: docs/frustum-depth-residual-2026-11-16.md.
 Existing1.0738m scalar-vs-raster depth gap is NOT automatically meshheight error.

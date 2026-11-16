@@ -28,8 +28,8 @@ function verify(actual){
 }
 test('actual canonical bounds authenticate inputs, source, GPU outcome and all scalar records',()=>{
   for(const[name,hash]of Object.entries(json('manifest.json').hashes))assert.equal(sha(read(name)),hash);
-  for(const name of ['tools/canonical-point-bounds-gpu.mjs','shaders/webgpu/canonical-point-coordinate-bounds.mjs'])
-    assert.equal(read(name).toString(),readFileSync(new URL('../'+name,import.meta.url),'utf8'));
+  // Historical source snapshots remain authenticated by the archive hash.
+  // Refactored current builders must reproduce the actual executed WGSL below.
   assert.equal(read('probe/shader.wgsl').toString(),shader);
   assert.deepEqual(json('probe/contexts.json'),fixture.rows);assert.ok(read('probe/input.bin').equals(fixture.input));
   const owner=json('owner.json'),report=json('probe/report.json');
