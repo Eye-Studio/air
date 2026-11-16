@@ -4,6 +4,10 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+GPUrootstagnation: ../../docs/seeded-root-stagnation-2026-11-16.md. Zero f32
+zero-advance pixels atsame1989exhaustions/12.239Mcalls/MRTexact. No minimumstep
+fix or unchangedrerun. AdaptiveCPUbuilder is NOT ordinarysceneperframe work.
+
 Remaining refinement: ../../docs/terrain-refinement-demand-2026-11-16.md.
 Optional0..64diagnostics addnosamples;11near-targetfailures include2abovetarget.
 ONEgradedseed128initialtri/capsunchanged REJECTED8rounds/49865calls/4229tri;

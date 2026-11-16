@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Rootstagnation hypothesis DISPROVED: ../../docs/seeded-root-stagnation-2026-11-16.md.
+Actual512x320/fullrange/v4,child4432exit0/34.541s/errors0;zero tNext==t,
+same1989exhaustions/12.239Mcalls/4MRTexact. Bit30QAflag only, defaultWGSLexact.
+No minstep/capraise/clearmisses or unchangedrerun. Notframecost/FPS evidence.
+
 Matched actualRHI v3/v4 qualification:
 ../../docs/primary-sky-view-matched-rhi-2026-11-16.md. V4 actualcamera-resident
 12.89MBpacket,18exactfinalimages/96samples per role/state, costgatesPASS. No

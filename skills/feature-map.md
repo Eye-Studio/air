@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+GPUroot zero-advance diagnostic: `tools/helpers/seeded-root-work.mjs`,
+`tools/raster-seed-owner-gpu.mjs` mode stagnation;
+`docs/seeded-root-stagnation-2026-11-16.md` and raw evidence test.
+Zero stalled pixels disproves hypothesis, not exhausted-ray emptiness/FPS.
+
 Adaptive refinement diagnostics/owned seed knots:
 `engine/world/packed-relief-tile-adaptive.mjs`,
 `docs/terrain-refinement-demand-2026-11-16.md` and adaptive/farprobe tests.

@@ -7,6 +7,11 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+GPUstagnation hypothesisDISPROVED: docs/seeded-root-stagnation-2026-11-16.md.
+Child4432exit0/34.541s/errors0;0tNext==t pixels, same1989exhaustions/12.239M
+samples/all4MRTexact.9tests+NagaPASS. No minstep/clearmiss/capraise/repeat.
+31KBdeduplicatedarchive pins actualrawbuffers. No liveGPUjob or FPS claim.
+
 Refinement demand: docs/terrain-refinement-demand-2026-11-16.md. Optionalbounded
 diagnostics noextrasamples;11 failures cluster near target,2alreadyabovetarget.
 ONEgradedseed same128initialtri/allcaps FAILS8rounds,49865calls/4229tri/2bad;
@@ -19,14 +24,9 @@ Same10km/v4/budgets:33428calls/2840tri vs96582/21589, but FAILS8rounds with11
 badtriangles; noholdouts/tile/GPU/FPS. Do not raisecaps/retry. Agent audited IO
 schedulers/seams: existingequal-latticeweld cannot replace mixedLOD conformity.
 
-View-local publication pin added: docs/terrain-view-publication-2026-11-16.md.
-stageViewQualified + beginFrame(context) refuses source/view mismatch; raster
-rechecksmutation, invaliduntildiscard; secondaryqueries explicitlyforbidden.
-CPU/mockedownershiptests only, no newGPU/APIactivation/ordinaryhostbinding.
-Bounded10kmprojectedtile CPUprobe FAILStrianglebudget at96582calls; lastcompleted
-21589tri/10913verts, holdoutsNOTstarted. No raisedcaps/sweep. Larger-single-tile
-route not accepted. Prior seededfullRHI alreadycostunaccepted; fallback98.6%
-remains mainissue, notcoveredstage. Next far spatialsubdivision/safetraversal.
+View/source pin: docs/terrain-view-publication-2026-11-16.md, mocks only.
+CPUadaptivebuilder is not ordinaryscene code. Prior fullRHIseed costunaccepted;
+fallback98.6% remains mainissue. Source/viewstale and secondaryquery gates stand.
 
 New terrain attribution: docs/frustum-depth-residual-2026-11-16.md.
 Existing1.0738m scalar-vs-raster depth gap is NOT automatically meshheight error.

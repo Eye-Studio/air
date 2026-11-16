@@ -20,13 +20,13 @@ import {withCachedOpaqueActorBound} from './candidates/cached-opaque-actor-bound
 
 async function run(dawn,out,mode){
   await mkdir(out);const f=await buildSeededPrimaryFixture(),window={};
-  const actorCached=mode==='actor-cached',actorBound=mode==='actor-bound'||mode==='actor-timing'||actorCached,work=mode==='work'||mode==='actor-bound',bands=mode==='bands',attribution=mode==='attribution'||bands||mode==='actor-timing'||actorCached,timingRecords=[];
-  const terrain=['terrain','frustum','attribution','bands','work','actor-bound','actor-timing','actor-cached'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
+  const actorCached=mode==='actor-cached',actorBound=mode==='actor-bound'||mode==='actor-timing'||actorCached,work=mode==='work'||mode==='actor-bound'||mode==='stagnation',bands=mode==='bands',attribution=mode==='attribution'||bands||mode==='actor-timing'||actorCached,timingRecords=[];
+  const terrain=['terrain','frustum','attribution','bands','work','stagnation','actor-bound','actor-timing','actor-cached'].includes(mode)?await buildViewLodRayFixture({errorPolicy:mode==='terrain'?'projected':'frustum'}):null;
   const width=terrain?.metadata.view.width??4,height=terrain?.metadata.view.height??2;
   const stride=Math.ceil(width*16/256)*256,planeBytes=stride*height;
   vm.runInNewContext(await readFile(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
   const selector=window.EngineWgslModuleSelector,source=selector.selectStageModuleSource(f.canonicalSource,'traceMain');
-  const passObserver=work?createSeededRootWork({width,height,selector}):bands?createSeededFallbackBands({height}):attribution?createSeededPassAttribution():null;
+  const passObserver=work?createSeededRootWork({width,height,selector,stagnation:mode==='stagnation'}):bands?createSeededFallbackBands({height}):attribution?createSeededPassAttribution():null;
   const save=(n,v)=>writeFile(join(out,n),typeof v==='string'||ArrayBuffer.isView(v)?v:JSON.stringify(v,null,2),{flag:'wx'});
   await save('canonical.wgsl',source);
   const u=terrain?new Float32Array(Uint8Array.from(terrain.uniforms).buffer):new Float32Array(124);
@@ -144,7 +144,7 @@ async function run(dawn,out,mode){
     }
   });await save('report.json',report);assert.deepEqual(errors,[]);
 }
-const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution','bands','work','actor-bound','actor-timing','actor-cached'].includes(mode));
+const[dawn,destination,mode='synthetic',child]=process.argv.slice(2);assert.ok(dawn&&destination);assert.ok(['synthetic','terrain','frustum','attribution','bands','work','stagnation','actor-bound','actor-timing','actor-cached'].includes(mode));
 if(child==='child')await run(resolve(dawn),resolve(destination),mode);
 else{const out=resolve(destination);await mkdir(out);const logs={stdout:[],stderr:[]};
   const owner=await runOwnedProcess(process.execPath,[fileURLToPath(import.meta.url),resolve(dawn),join(out,'probe'),mode,'child'],{deadlineMs:90000,onOutput:(n,b)=>logs[n].push(b)});

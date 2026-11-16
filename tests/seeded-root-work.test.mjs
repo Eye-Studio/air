@@ -29,7 +29,23 @@ test('conflicting group, repeated instrumentation and entry drift reject',()=>{
   assert.throws(()=>instrumentSeededRootWork(original+'\n// @group(3)',selector));
   assert.throws(()=>instrumentSeededRootWork(original.replace('  storePrimaryHit(pixel, hit);','  changedStore(pixel,hit);'),selector));
 });
+
+test('stagnation marks identical f32 distances without changing root arithmetic or return paths',()=>{
+  const diagnostic=instrumentSeededRootWork(original,selector,{stagnation:true});
+  assert.equal(fn(diagnostic,'intersectGlobalReliefDistance')
+    .replace('\n    if (tNext == t) { qaRootWorkStalled=1u; }','')
+    .replace('\n  qaRootWorkExhausted=1u;',''),fn(original,'intersectGlobalReliefDistance'));
+  assert.match(diagnostic,/qaRootWorkStalled<<30u/);
+  assert.match(diagnostic,/qaRootWorkExhausted<<31u/);
+  assert.match(diagnostic,/qaRootWorkStalled=0u/);
+  assert.throws(()=>instrumentSeededRootWork(original.replace('    var tNext = min(t + stepT, tExit);','    var tNext = t;'),selector,{stagnation:true}),/anchor/);
+});
 const validator=fileURLToPath(new URL('../native/target/debug/wgsl-validate.exe',import.meta.url));
 test('instrumented actual fallback compiles in native Naga',{skip:!existsSync(validator)},()=>{
   const r=spawnSync(validator,[],{input:code,windowsHide:true,timeout:30000});assert.ifError(r.error);assert.equal(r.status,0,String(r.stderr));
+});
+
+test('stagnation diagnostic compiles in native Naga',{skip:!existsSync(validator)},()=>{
+  const r=spawnSync(validator,[],{input:instrumentSeededRootWork(original,selector,{stagnation:true}),windowsHide:true,timeout:30000});
+  assert.ifError(r.error);assert.equal(r.status,0,String(r.stderr));
 });

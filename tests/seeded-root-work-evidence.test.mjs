@@ -3,16 +3,24 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {unzipSync} from 'three/examples/jsm/libs/fflate.module.js';
+import vm from 'node:vm';
+import {createRasterSeedDispatches} from '../shaders/webgpu/raster-seed-dispatch.mjs';
+import {instrumentSeededRootWork} from '../tools/helpers/seeded-root-work.mjs';
 const hash=b=>createHash('sha256').update(b).digest('hex'),zip=readFileSync(new URL('../docs/evidence/seeded-root-work-20261115.zip',import.meta.url));
 assert.equal(hash(zip),'d12391b80b9eb19a1095d986dcc0aee757094be8db883b0c100cf41d1aaeb483');
 const files=unzipSync(zip),read=n=>Buffer.from(files[n]),json=n=>JSON.parse(read(n));
 const parentBytes=readFileSync(new URL('../docs/evidence/raster-seed-terrain-20261115.zip',import.meta.url)),parent=unzipSync(parentBytes);
-test('work counters preserve all prior primary MRTs and exact source provenance',()=>{
+test('work counters preserve all prior primary MRTs and exact source provenance',async()=>{
   const manifest=json('manifest.json');assert.equal(hash(parentBytes),manifest.inheritedArchiveSHA256);
   for(const[n,v]of Object.entries(manifest.references))assert.equal(hash(Buffer.from(parent[n])),v);
   const old=unzipSync(readFileSync(new URL('../docs/evidence/raster-seed-frustum-20261115.zip',import.meta.url)));
   assert.ok(read('probe/covered.bin').equals(Buffer.from(old['probe/covered.bin'])));
-  assert.equal(read('seeded-root-work.mjs').toString(),readFileSync(new URL('../tools/helpers/seeded-root-work.mjs',import.meta.url),'utf8'));
+  const previous=await import('data:text/javascript;base64,'+read('seeded-root-work.mjs').toString('base64'));
+  const window={};vm.runInNewContext(readFileSync(new URL('../shaders/webgpu/wgsl-module-selector.js',import.meta.url),'utf8'),{window});
+  const selector=window.EngineWgslModuleSelector;
+  const source=createRasterSeedDispatches(Buffer.from(parent['probe/canonical.wgsl']).toString(),selector).fallback;
+  assert.equal(instrumentSeededRootWork(source,selector),previous.instrumentSeededRootWork(source,selector),
+    'Optional diagnostics must preserve the archived default generated shader');
   const owner=json('owner.json');assert.equal(owner.code,0);assert.equal(owner.passed,true);assert.equal(owner.deadlineExpired,false);assert.deepEqual(json('probe/report.json').errors,[]);
   assert.ok(read('probe/canonical-work.bin').every(v=>v===0),'Uninstrumented baseline must not claim work counts');
 });
