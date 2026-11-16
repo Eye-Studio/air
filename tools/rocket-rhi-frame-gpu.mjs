@@ -78,6 +78,7 @@ import {createRebasedStaticSurface} from '../rhi/rebased-static-surface.mjs';
 import {createRasterSeedPrimaryPass} from '../rhi/raster-seed-primary-pass.mjs';
 import {RAY_ALIGNED_TRIANGLE_CANDIDATE} from './helpers/ray-aligned-triangle-candidate.mjs';
 import {rasterFrame} from './view-lod-raster-gpu.mjs';
+import {installPointPairV3FastPathRhi} from './helpers/point-pair-v3-fast-path-rhi.mjs';
 import {createSeededPrimaryRhiCapture,encodeCapturedSeedPrimary} from './helpers/seeded-primary-rhi-capture.mjs';
 
 function profileRocketPassDevice(device,enabled,phase=null){
@@ -232,6 +233,16 @@ async function run(dawn,destination,sourceRoot,origin){
   const uiLighting=process.env.AIR_ROCKET_UI_LIGHTING==='1';
   assert.ok(process.env.AIR_ROCKET_CAMERA_RESIDENCY === undefined || ['0','1'].includes(process.env.AIR_ROCKET_CAMERA_RESIDENCY),'Strict camera residency flag');
   const cameraResidency = process.env.AIR_ROCKET_CAMERA_RESIDENCY === '1';
+  assert.ok(process.env.AIR_PAIR_V3_FAST_PATH_RHI===undefined||['0','1'].includes(process.env.AIR_PAIR_V3_FAST_PATH_RHI));
+  const pairV3FastPathRhi=process.env.AIR_PAIR_V3_FAST_PATH_RHI==='1';
+  if(pairV3FastPathRhi){
+    assert.ok(cameraResidency&&uiLighting&&pairBootstrap&&bootstrapActorControl,
+      'Pair v3 fast path requires the full actor/pair bootstrap protocol');
+    const allowed=new Set(['AIR_PAIR_V3_FAST_PATH_RHI','AIR_ROCKET_CAMERA_RESIDENCY','AIR_ROCKET_UI_LIGHTING',
+      'AIR_ROCKET_PAIR_BOOTSTRAP','AIR_ROCKET_BOOTSTRAP_ACTOR_CONTROL','AIR_ROCKET_VIEW_SWEEP','AIR_PIPELINE_TIMING']);
+    for(const[key,value]of Object.entries(process.env))if(key.startsWith('AIR_')&&value==='1')
+      assert.ok(allowed.has(key),'Isolated pair v3 flag cannot combine with '+key);
+  }
   assert.ok(process.env.AIR_ROCKET_NEAR_GROUND===undefined||['0','1'].includes(process.env.AIR_ROCKET_NEAR_GROUND),'Strict near-ground camera flag');
   const nearGround=process.env.AIR_ROCKET_NEAR_GROUND==='1';
   assert.ok(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE===undefined||['0','1'].includes(process.env.AIR_ROCKET_AERIAL_RGB_COMPARE));
@@ -723,6 +734,7 @@ async function run(dawn,destination,sourceRoot,origin){
       performance,console:hostConsole,URLSearchParams,AbortController,URL,Blob,Response,setTimeout,clearTimeout,
       location:{search:'?framePerf=1&gpuPassPerf=1',hostname:'localhost'}}});
     selector=host.window.EngineWgslModuleSelector;
+    const pairV3FastPathHook=pairV3FastPathRhi?installPointPairV3FastPathRhi(host.window):null;
     const fullBodyCostPolicy=aerialFullBody?installFullBodyAerialCostPolicy(host.window):null;
     if(fullBodyCostPolicy){
       await save('aerial-full-body-policy.json',fullBodyCostPolicy.receipt());
@@ -1325,6 +1337,12 @@ async function run(dawn,destination,sourceRoot,origin){
         await save('pair-bootstrap.json',{initial,firstVisibleMs,firstCoreReadyMs,fullyReadyMs:performance.now()-creationStart,
           beforeCommit,afterCommit,frames,final:{core:rhi.getCoreCompilationStatus(),reflection:rhi.getReflectionCompilationStatus(),source:rhi.getReliefSourceStatus()},
           scope:'Actual progressive pair-capable RHI, actor v3/32word preview then v4/64word packet; no ordinary browser RAF/FPS or cold-cache comparison'});
+        if(pairV3FastPathHook){
+          const snapshot=pairV3FastPathHook.snapshot();assert.ok(snapshot.changedSources>0);
+          await save('pair-v3-fast-path-sources.json',snapshot);
+          await save('pair-v3-fast-path-transform.mjs',await readFile(new URL('../shaders/webgpu/point-pair-v3-fast-path.mjs',import.meta.url)));
+          await save('pair-v3-fast-path-hook.mjs',await readFile(new URL('./helpers/point-pair-v3-fast-path-rhi.mjs',import.meta.url)));
+        }
       }
       if(emitterDemand){
         const stamp=await draw(true);await awaitSamples();

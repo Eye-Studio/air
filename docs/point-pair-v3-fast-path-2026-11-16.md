@@ -43,7 +43,25 @@ Archive `docs/evidence/point-pair-v3-fast-path-gpu-20261116.zip`, SHA256
 raw outputs, fields, frame, rays, fullselectedWGSL, transforms and terminal owner.
 Replay recomputes pins/equality/finite values/hits/misses/controls.
 
-## Remaining Gates
+## Actual RHI Harness
+
+`tools/helpers/point-pair-v3-fast-path-rhi.mjs` installs an isolated frozen clone
+of the actual manifest BEFORE RHI creation. It transforms only pair-source
+modules retaining the trace-sample closure, records exact original/candidate
+WGSL hashes, and leaves layouts/ABI and non-pair source bytes unchanged.
+Source wrapper test passes; VM-object prototype differences in the first test
+were corrected by comparing exact source strings and serialized manifests.
+
+`AIR_PAIR_V3_FAST_PATH_RHI=1` in the existing runner requires camera residency,
+UI lighting, pair bootstrap, actor-control hold and the three-view sweep.
+Other enabled experimental flags reject before GPU. First owner13744 exited1
+before GPU because the command omitted the required view-sweep mode; its log
+is retained. Corrected run `.air-agents/pair-v3-fast-path-full-rhi-views-20261116`
+is the SAME live job, parent24988/child29420, unified session87253. At150.82s
+coreREADY, specularLighting preparing, source pair/unrequested. No new bank
+request or restart. This is live progress, not runtime/cost acceptance.
+
+## Still Open
 
 No full-frame image, fallback-v3 vs specialized-v3 cost, v4 cost, branch-transition,
 cold-cache or full-stage compile acceptance. Extra helper bodies can increase

@@ -8,6 +8,15 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+LIVE fullRHI v3fastpath: parent24988/child29420, unifiedsession87253,
+.air-agents/pair-v3-fast-path-full-rhi-views-20261116. At150.82s/coreREADY,
+specularLightingpreparing/sourcepair-unrequested. POLL SAME HANDLE, no restart.
+First13744failed PRE-GPU due missing viewSweep; corrected invocation includes
+AIR_PAIR_V3_FAST_PATH_RHI/ROCKET_CAMERA_RESIDENCY/ROCKET_UI_LIGHTING/
+ROCKET_PAIR_BOOTSTRAP/ROCKET_BOOTSTRAP_ACTOR_CONTROL/ROCKET_VIEW_SWEEP all1,
+NODE_OPTIONS=--use-system-ca. Newhelper/test isolated manifest sourceinjection.
+No cost/image/startupacceptance yet; do not relabel this as matched comparison.
+
 QA same launch now core/base/pair/schema4/cameraPOINT READY, no reload. Second
 SpecularLighting observed136.7s, queuedtrace106.4s; no steadyFPS inference.
 New OFF compatible-v3fastpath: docs/point-pair-v3-fast-path-2026-11-16.md.

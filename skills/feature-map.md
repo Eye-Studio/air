@@ -4,6 +4,8 @@ OFF pair-v3 fastpath: `docs/point-pair-v3-fast-path-2026-11-16.md`;
 `shaders/webgpu/point-pair-v3-fast-path.mjs` exact existing singlefusion helpers
 under runtimev3 guard; v4sample/root preserved.432exactGPUroots+samples eachv3/v4,
 positivecontrols; actualRHIcost/compile/defaultgatesOPEN. No registration.
+`tools/helpers/point-pair-v3-fast-path-rhi.mjs` now supports isolated actualRHI
+injection; current owned run in agent-status.md, not a default source switch.
 
 Scene export preparation: `docs/pipeline-preparation-export-2026-11-16.md`;
 Pro `getPreparationStatus` -> RHI `getPipelinePreparationStatus` -> browser
