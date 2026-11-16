@@ -1046,6 +1046,7 @@ async function createWebGPURHI(canvas, {
       },
       ensureReflectionPasses,
       getCoreCompilationStatus() { return proPipelines.getCoreStatus(); },
+      getPipelinePreparationStatus() { return proPipelines.getPreparationStatus(); },
       getTransmissionCompilationStatus() { return proPipelines.getTransmissionStatus(); },
       getTransmissionObservationStatus() { return transmissionObserver?.getStatus() ?? null; },
       needsTransmissionRealFrame() { return proPipelines.needsTransmissionRealFrame() || Boolean(needsTransmissionObservation()); },

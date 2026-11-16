@@ -8,6 +8,12 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+ExistingQA Rocket launched, preview/corecompiling/v4queued;788x559render,
+1577x1119display/freecamera. Mixed foreground/background samples, NOTsteadyFPS.
+CPUexport now adds activebank preparation rows through read-only getter:
+docs/pipeline-preparation-export-2026-11-16.md. Currentlivepage predates method;
+do not reload/restart pending compilation just for a newreceipt. No GPUjob spawned.
+
 Source attribution/OFF candidate REJECTED: docs/lighting-call-pressure-2026-11-16.md.
 Canonical Direct133reachablefunctions/87KB but5M staticcall-expansionproxy,
 NOTcompilerIR. Coarse first-row sharing halves8->4texel callsites without

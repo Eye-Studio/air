@@ -105,6 +105,21 @@ test('flag false leaves source, descriptor shapes and canonical transport identi
   }
 });
 
+test('diagnostic preparation snapshot is immutable, bank scoped and read-only',async()=>{
+  const f=fixture(),api=await f.create();
+  const requests=f.requests.length,events=f.events.length;
+  const a=api.getPreparationStatus(),b=api.getPreparationStatus();
+  assert.ok(Object.isFrozen(a));assert.ok(Object.isFrozen(a.stages));
+  assert.equal(a.stages,b.stages);assert.equal(a.reliefSourceCapability,'full');
+  assert.equal(a.cloudTransport,false);assert.ok(a.stages.length>0);
+  for(const row of a.stages){
+    assert.ok(Object.isFrozen(row));assert.equal(typeof row.id,'string');
+    assert.ok(['queued','preparing','ready','error','cancelled'].includes(row.state),row.state);
+  }
+  assert.equal(f.requests.length,requests);assert.equal(f.events.length,events);
+  await api.stopCompilation();
+});
+
 test('strict admission rejects unsupported capabilities before layouts or compilation',async()=>{
   for (const change of [{primarySkyViewState:1},{worldGeometry:false},{primaryWater:true},
     {proPrimarySkyMiss:false},{cooperativeAtmosphere:true},{cloudTransport:true},

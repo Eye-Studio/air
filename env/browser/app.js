@@ -182,6 +182,7 @@ function captureSceneDiagnostics() {
     renderer: {
       deviceSession: window.EngineWebGPUDeviceSession?.snapshot?.() ?? null,
       core: rhi?.getCoreCompilationStatus?.() ?? null,
+      preparation: rhi?.getPipelinePreparationStatus?.() ?? null,
       reflections: rhi?.getReflectionCompilationStatus?.() ?? null,
       reliefSource: rhi?.getReliefSourceStatus?.() ?? null,
       gpuTiming: rhi?.getFrameGpuTimingStatus?.() ?? null,

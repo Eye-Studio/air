@@ -38,6 +38,17 @@ test('host reports the actual fixed clock and ordinary rate independently of UI'
   assert.equal(clock.mode,'fixed-qa');assert.equal(clock.rate,0);
   assert.equal(clock.utcISO,'2026-11-14T01:53:16.000Z');
 });
+test('export includes existing pipeline queue records without compiling or polling GPU',()=>{
+  const preparation=Object.freeze({reliefSourceCapability:'point-pair-v3-v4',cloudTransport:false,
+    stages:Object.freeze([Object.freeze({id:'directLighting',state:'preparing',queuedAt:1,startedAt:2,
+      finishedAt:null,queueMs:1,preparationMs:null,durationMs:null})])});
+  let reads=0;
+  const {value}=context({getPipelinePreparationStatus(){reads++;return preparation;},
+    waitForGpu(){throw Error('No GPU wait');},ensureReflectionPasses(){throw Error('No preparation request');}});
+  assert.strictEqual(value.captureSceneDiagnostics().renderer.preparation,preparation);
+  assert.equal(reads,1);
+  assert.equal(context(null).value.captureSceneDiagnostics().renderer.preparation,null);
+});
 test('pending renderer is explicit rather than invented zero timing or GPU data',()=>{
   const {value}=context(null);value.rhiCreationPromise={pending:true};
   const report=value.captureSceneDiagnostics();assert.equal(report.rendererPending,true);assert.equal(report.encodedView,null);

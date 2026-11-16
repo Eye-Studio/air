@@ -31,6 +31,10 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Pipeline queue export: `../../docs/pipeline-preparation-export-2026-11-16.md`.
+  `renderer.preparation` is an active-bank CPU snapshot only; no GPU completion
+  or compiler-CPU claim. Do not restart an existing compilation for a receipt.
+
 - Specular external arena ALREADY exists in
   `../../shaders/webgpu/ray-specular-shadow-batch-builder.js`:384B continuation,
   180B external flags,receiver-loop. Latest result is

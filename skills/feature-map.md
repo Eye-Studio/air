@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Scene export preparation: `docs/pipeline-preparation-export-2026-11-16.md`;
+Pro `getPreparationStatus` -> RHI `getPipelinePreparationStatus` -> browser
+`renderer.preparation`. Activebank frozenCPUrecords only, explicit download;
+no compiler request/GPUwait. New liveexport acceptance not yet performed.
+
 Local-light source attribution: `docs/lighting-call-pressure-2026-11-16.md`.
 `tools/helpers/wgsl-call-pressure.mjs` exact syntactic-call proxy, not compilerIR
 or runtimecost. OFF `shaders/webgpu/coarse-relief-row-sharing.mjs` shares first

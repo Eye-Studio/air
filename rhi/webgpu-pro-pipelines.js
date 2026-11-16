@@ -1210,6 +1210,10 @@
     return {
       sunLensLayout,
       hasSunLens,
+      getPreparationStatus() {
+        return Object.freeze({ reliefSourceCapability: activeBank.reliefSourceCapability,
+          cloudTransport: activeBank.cloudTransport, stages: activeBank.preparationSnapshot });
+      },
       get pipelines() { return emitterPipelineView(); },
       beginLocalEmitterFrame,
       getEffectiveLocalEmitterSnapshot: () => localEmitterSnapshot,
