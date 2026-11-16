@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Conforming GPU depth: `tools/conforming-relief-raster-gpu.mjs`, explicit QA mode,
+restorer/shared pure centroidkernel/fixture, packer+rawreplay tests;
+`docs/conforming-relief-gpu-2026-11-16.md`.4666tris/4225pixels/.120496mmdepth,
+rawarchive17files.0restorationqueries; no currentview/root/fullframe/FPS admission.
+
 Centroid repair: `tools/conforming-terrain-centroid-repair.mjs`, shared
 `engine/world/packed-relief-radial-solve.mjs`, extraction/unit/receipt tests;
 `docs/conforming-terrain-centroid-repair-2026-11-16.md`. Actual4666faces allfinite

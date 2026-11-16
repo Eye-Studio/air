@@ -4,6 +4,13 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Restored conforming GPUdepth PASS: ../../docs/conforming-relief-gpu-2026-11-16.md.
+Savedpoint replay0queries/solves/preparation/census; field/fullstream hashespin.
+ActualD3D12pairedRHI4666tris,4225coverage,depth.120496mm<2mm,control1mdetected.
+Archive retainsraw17files; independentreplay/corruptnegative tests. No unchanged
+GPUrepeat. Constantmaterial/topdownseam ONLY; no realimagery/currentview/root/
+fullframe/FPS/runtime admission. Next fullRHI coverage/fallback/cost gate.
+
 One-shot centroid repair PASSED finite stencils:
 ../../docs/conforming-terrain-centroid-repair-2026-11-16.md. face1492 only,
 2solvequeries/+1vertex/+2faces=>4666; originalvertices/edges unchanged.

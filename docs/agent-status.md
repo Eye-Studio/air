@@ -7,6 +7,15 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a gap.
 
 ## Latest Evidence
+- ACTUAL conforming GPU depth PASS (do NOT rerun): docs/conforming-relief-gpu-2026-11-16.md.
+  child26936 exit0/953.86ms PROCESS, D3D12driver32.0.16.2114.4225coverage,
+  depthmax.000120496m<2mm,queryoracle.0000611175m,max57nodes,3canaries,
+  shifted1m control min.99998474m. PairedRHI/ray-plane near former pair4/8seam.
+  No fullframe/FPS/currentview/canonicalfield acceptance.17file rawarchive tracked:
+  docs/evidence/conforming-relief-raster-20261116.zip SHAadef4fc0687b6bdd045723c6f340d6fe9e2076be5bdffd197d77f935fc3daca3.
+- Savedactual restore PASS: docs/evidence/restored-conforming-terrain-20261116.json.
+  source/solve/preparation/census0; fieldhash2bcaece02da9e830d217302f28b4004d1d3edb8e475f955702ae6902032de7b2,
+  fullstream445db2d496671accef69a532b551aa388bb9f7ca4041b78abc346579ecda14df.
 - ONErepair+census PASS: docs/conforming-terrain-centroid-repair-2026-11-16.md.
   face1492/2solvequeries/+1vertex/+2faces=>4666,all13+3stencilspass.
   64317prep+74624failed+2solve+74656new=213599<=250000. Originaledges/verts unchanged.
@@ -77,9 +86,13 @@ retained at f5bb054f5:docs/agent-status.md (older at1dc6e6fc3); load only for a 
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed repair.
-Assigned READ-ONLY zero-query geometryrestore/sharedGPUadapter design, no edits/
-runs yet. Savedrepairpoint must reproduce saved fieldGeometrySHA256 exactly.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed archive/replay.
+Assigned READ-ONLY full-RHI restoredmesh integration design, no edits/runsyet.
+Pin actualfixture packet/frame/view/origin; reject mismatches, no repinning.
+18restore/CPUfixture/rawreplay/publicmanual tests pass. No activeGPU child.
+Next full-RHI covered/fallback integration DESIGN, not another microgate.
+Do not repeat old small-localtile fullRHI experiment; new capture is16tiles/4666tris.
+Dawn entry .air-agents/dawn-node-062/node_modules/webgpu/index.js.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

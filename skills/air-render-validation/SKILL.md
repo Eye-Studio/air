@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Conforming terrain GPUdepth: ../../docs/conforming-relief-gpu-2026-11-16.md.
+OneactualD3D12pairedRHI4225pixels/.120496mmdepth/2mmgate,shift1mcontrol,
+3canaries/57maxnodes. Raw17filearchive plusindependentbrute/corruptnegative tests.
+Restoredgeometry0sourcequeries; cameraaxes differfromidentityuploadaxes.
+No unchangedGPUrepeat; no currentview/canonicalroot/fullframe/FPS acceptance.
+
 Completed browser burst: ../../docs/fenced-browser-burst-result-2026-11-16.md.
 240submitted/last120aggregates, fullGPU39.3216ms; Specular16.515/atmos8.323/
 primary6.160. CPU23.9/BVHsubset7.05ms. No rawtimestampquantile replay, clocks,

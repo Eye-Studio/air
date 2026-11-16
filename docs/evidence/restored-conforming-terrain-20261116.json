@@ -1,0 +1,37 @@
+{
+  "status": "restored-geometry-reference-only",
+  "inputHashes": {
+    "captureManifestSHA256": "c444c1479c66519c3abd475ed979e677ee57815052f150abd9cec35d8ea015b1",
+    "captureBinarySHA256": "b537f64cc765b48edea6d47c7a914e87ca15bffea923275cc6b0229946d7a7e1",
+    "repairReceiptSHA256": "8fb3a748cfcaa583ad5a903e5740f0028f66aa1372dac09e6b1e2faa510e5078"
+  },
+  "oldFieldGeometrySHA256": "e0461e4e52128c0f8d83b321966c60da56e0af95796547f3a8a95af0922324b4",
+  "fieldGeometrySHA256": "2bcaece02da9e830d217302f28b4004d1d3edb8e475f955702ae6902032de7b2",
+  "fullStreamSHA256": "445db2d496671accef69a532b551aa388bb9f7ca4041b78abc346579ecda14df",
+  "fullStreamHashFormat": "frame-JSON then named/type/length headers + F64/F32/U32/U8 little-endian streams",
+  "vertices": 2398,
+  "triangles": 4666,
+  "viewKey": "terrain-view-error-v1:terrain-projected-error-v1:[[110,116.83977547334507,19.326794946566224],[[0.7863188811532256,-0.5687086172826412,0.24139827209490528],[-0.13637126361778068,0.22132144679964638,0.9656188148776935],[-0.6025823558661748,-0.7922040935358626,0.0964737196535565]],512,320,70,0.25,0.05,1]",
+  "sourceVersion": 4,
+  "historicalLedger": {
+    "originalPreparationCalls": 64317,
+    "failedCensusQueries": 74624,
+    "centroidSolveQueries": 2,
+    "secondCensusQueries": 74656,
+    "totalSourceCalls": 213599
+  },
+  "restorationSourceQueries": 0,
+  "restorationSolves": 0,
+  "restorationPreparationRuns": 0,
+  "restorationCensusRuns": 0,
+  "archivedFiniteSampleEvidenceMatched": true,
+  "sourceAuthenticityProven": false,
+  "currentGenerationProven": false,
+  "continuousAccepted": false,
+  "firstRootAccepted": false,
+  "physicsAccepted": false,
+  "gpuCertified": false,
+  "runtimeAdmitted": false,
+  "fpsAccepted": false,
+  "scope": "Zero-query deterministic replay; archived finite evidence is not current publication or GPU authority"
+}

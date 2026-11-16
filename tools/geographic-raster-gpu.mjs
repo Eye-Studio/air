@@ -19,15 +19,22 @@ import {createTerrainSurfacePublication} from '../rhi/terrain-surface-publicatio
 export async function run([dawn, output, predicate = 'canonical', ownerMode = 'split', geometry = 'geographic', depthMode = 'interpolated']) {
   assert.ok(['canonical', 'ray-aligned'].includes(predicate), 'Explicit query predicate required');
   assert.ok(['split', 'paired', 'published'].includes(ownerMode), 'Explicit surface owner mode required');
-  assert.ok(['geographic', 'adaptive'].includes(geometry), 'Explicit geometry fixture required');
+  assert.ok(['geographic', 'adaptive', 'conforming'].includes(geometry), 'Explicit geometry fixture required');
   assert.ok(['interpolated', 'ray-plane'].includes(depthMode), 'Explicit depth mode required');
   const rayPlaneDepth = depthMode === 'ray-plane';
   assert.ok(ownerMode !== 'published' || geometry === 'adaptive' && rayPlaneDepth, 'Published QA requires adaptive ray-plane geometry');
+  assert.ok(geometry !== 'conforming' || ownerMode === 'paired' && rayPlaneDepth,
+    'Conforming QA requires the paired ray-plane owner');
   await mkdir(output);
-  const adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
+  let adaptive = geometry === 'adaptive' ? buildAdaptiveReliefQueryFixture() : null;
+  if(geometry === 'conforming'){
+    const {buildConformingReliefQueryFixture}=await import('./helpers/conforming-relief-query-fixture.mjs');
+    adaptive=buildConformingReliefQueryFixture();
+  }
   const fixture = adaptive ? { ...adaptive, frame: adaptive.metadata.frame }
     : await buildGeographicMeshQueryFixture(await readFile(new URL('../assets/world/terrain/global/relief-10min.airdem', import.meta.url)));
-  const camera = await createGeographicRasterCamera(fixture.frame), { size, rays } = camera;
+  const cameraFrame = fixture.cameraFrame ?? fixture.frame;
+  const camera = await createGeographicRasterCamera(cameraFrame), { size, rays } = camera;
   await writeFile(join(output, 'fixture.json'), JSON.stringify({ geometry, metadata: fixture.metadata,
     frame: fixture.frame, size, packet: { ...fixture.packet, data: undefined } }, null, 2), { flag: 'wx' });
   for (const [name, data] of Object.entries({ packet: fixture.packet.data, rays, uniforms: camera.uniforms,
@@ -110,7 +117,7 @@ export async function run([dawn, output, predicate = 'canonical', ownerMode = 's
       for (const shift of [0, 1]) {
         device.queue.writeTexture({ texture: hit }, baseline, { bytesPerRow: size * 16 }, [size, size]);
         const frame = camera.uniforms.slice();
-        for (let k = 0; k < 3; k++) frame[28 + k] += shift * fixture.frame.axes[1][k];
+        for (let k = 0; k < 3; k++) frame[28 + k] += shift * cameraFrame.axes[1][k];
         owner.beginFrame(); const encoder = device.createCommandEncoder(); pendingRaster = surface ? encoder : null;
         owner.encode(encoder, mesh, { frame, viewport: { x: 0, y: 0, width: size, height: size },
           hitView: hit.createView(), albedoView: albedo.createView(), materialView: material.createView(),

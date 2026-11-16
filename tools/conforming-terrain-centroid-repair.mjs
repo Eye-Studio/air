@@ -4,6 +4,7 @@ import {existsSync,readFileSync,statSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {solvePackedReliefRadial} from '../engine/world/packed-relief-radial-solve.mjs';
+import {applyConformingCentroidGeometry} from '../engine/world/conforming-terrain-centroid-geometry.mjs';
 import {createPackedReliefSurface} from '../engine/world/packed-relief-surface.mjs';
 import {createTerrainViewError} from '../engine/world/terrain-view-error.mjs';
 import {conformTerrainBoundaries} from '../engine/world/conforming-terrain-boundary.mjs';
@@ -17,23 +18,6 @@ const require=(ok,message)=>{if(!ok)throw RangeError('Centroid repair: '+message
 const vector=v=>Array.isArray(v)&&v.length===3&&Array.from(v).every(Number.isFinite);
 const shared=v=>typeof SharedArrayBuffer!=='undefined'&&v?.buffer instanceof SharedArrayBuffer;
 const freeze=v=>{if(v&&typeof v==='object'){Object.values(v).forEach(freeze);Object.freeze(v);}return v;};
-const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
-const dot=(a,b)=>a.reduce((sum,x,k)=>sum+x*b[k],0);
-const edgeKey=(a,b)=>Math.min(a,b)+':'+Math.max(a,b);
-function faceNormal(positions,ids){
-  const [a,b,c]=ids.map(id=>Array.from(positions.subarray(id*3,id*3+3)));
-  const n=cross(b.map((x,k)=>x-a[k]),c.map((x,k)=>x-a[k]));
-  require(n.every(Number.isFinite)&&Number.isFinite(Math.hypot(...n))&&Math.hypot(...n)>0,'finite nonzero world face');return n;
-}
-function edgeCounts(indices){
-  const edges=new Map();
-  for(let i=0;i<indices.length;i+=3)for(let k=0;k<3;k++){
-    const from=indices[i+k],to=indices[i+(k+1)%3],key=edgeKey(from,to),old=edges.get(key);
-    if(old){require(old.count===1&&old.from===to&&old.to===from,'opposite edge incidence');old.count++;}
-    else edges.set(key,{from,to,count:1});
-  }
-  return edges;
-}
 
 /** One attempt only. Parses an owned failed census, not caller failure flags.
  * Tests may use synthetic authority bytes. Real archive authentication uses
@@ -114,13 +98,7 @@ export function repairConformingTerrainCentroids({conforming:old,fixture,prepara
   const radial=context.cameraPosition.map((v,k)=>v-context.bodyCenter[k]),length=Math.hypot(...radial);
   require(Number.isFinite(length)&&length>0,'nonzero camera radial');
   const up=radial.map(v=>v/length),center=context.cameraPosition.map((v,k)=>v-up[k]*(context.bodyRadius+context.cameraHeight));
-  const positions=new Float64Array(newN*3);positions.set(old.mesh.positions);
-  const normals=new Float32Array(newN*3),uvs=new Float32Array(newN*2);uvs.set(old.mesh.uvs);
-  const geography=new Float64Array(newN*2);geography.set(old.geographicCoordinates);
-  const geometricIDs=new Uint32Array(newN);geometricIDs.set(old.geometricIDs);
-  const ownerTileIndices=new Uint8Array(newN);ownerTileIndices.set(old.ownerTileIndices);
-  const ownerVertexIndices=new Uint32Array(newN);ownerVertexIndices.set(old.ownerVertexIndices);
-  const verticesByFace=new Map(),solves=[];let solveQueries=0;
+  const solves=[];let solveQueries=0;
   for(const face of failures){
     const ids=Array.from(old.mesh.indices.subarray(face*3,face*3+3));
     const local=[0,1,2].map(k=>ids.reduce((sum,id)=>sum+old.mesh.positions[id*3+k]/3,0));
@@ -136,42 +114,13 @@ export function repairConformingTerrainCentroids({conforming:old,fixture,prepara
       }});
     require(faceCalls===solved.sampleCalls,'actual solve counters');
     const id=n+solves.length,stored=solved.position.map((x,k)=>x-old.frame.anchor[k]);
-    require(stored.every(Number.isFinite),'finite stored centroid');positions.set(stored,id*3);
-    uvs.set([(longitude+180)/360,(90-latitude)/180],id*2);geography.set([longitude,latitude],id*2);
-    geometricIDs[id]=id;ownerTileIndices[id]=old.inputTileIndices[face];ownerVertexIndices[id]=0xffffffff;
-    verticesByFace.set(face,id);
+    require(stored.every(Number.isFinite),'finite stored centroid');
     solves.push({parentFace:face,newVertex:id,originalVertices:ids,latitude,longitude,iterations:solved.iterations,
       sourceQueries:faceCalls,fieldAtSolvedWorldPosition:solved.field,solvedWorldPosition:solved.position,
       storedLocalPosition:stored,worldRoundtripDelta:stored.map((x,k)=>old.frame.anchor[k]+x-solved.position[k])});
   }
-  const indices=new Uint32Array(newT*3),inputTileIndices=new Uint8Array(newT),inputTriangleIndices=new Uint32Array(newT),
-    parentFaceIndices=new Uint32Array(newT),validationInvalidated=new Uint8Array(newT).fill(1),sums=new Float64Array(newN*3);
-  let out=0;
-  for(let face=0;face<t;face++){
-    const [a,b,c]=old.mesh.indices.subarray(face*3,face*3+3),id=verticesByFace.get(face);
-    const children=id===undefined?[[a,b,c]]:[[a,b,id],[b,c,id],[c,a,id]],parentNormal=faceNormal(old.mesh.positions,[a,b,c]);
-    for(const child of children){
-      const normal=faceNormal(positions,child);
-      require(dot(normal,parentNormal)>0&&dot(normal,tileFrames[old.inputTileIndices[face]].axes[1])>0,'positive parent/tile-up child face');
-      indices.set(child,out*3);inputTileIndices[out]=old.inputTileIndices[face];inputTriangleIndices[out]=old.inputTriangleIndices[face];parentFaceIndices[out]=face;out++;
-      for(const vertex of child)for(let k=0;k<3;k++)sums[vertex*3+k]+=normal[k];
-    }
-  }
-  require(out===newT,'one-shot face count');
-  const beforeEdges=edgeCounts(old.mesh.indices),afterEdges=edgeCounts(indices);
-  for(const [key,before]of beforeEdges){const after=afterEdges.get(key);require(after&&after.count===before.count,'unchanged original edge incidence');}
-  for(const [key,edge]of afterEdges)if(!beforeEdges.has(key))require(edge.count===2&&(edge.from>=n||edge.to>=n),'new paired interior fan edges only');
-  for(let id=0;id<newN;id++){
-    const normal=Array.from(sums.subarray(id*3,id*3+3)),norm=Math.hypot(...normal);require(Number.isFinite(norm)&&norm>0,'finite recomputed shared normals');
-    normals.set(normal.map(x=>x/norm),id*3);
-  }
-  const metadata=freeze({...structuredClone(old.metadata),repairAttempt:1,sourceQueries:solveQueries,failedCensusSHA256:failedSHA,
-    failedFieldGeometrySHA256:oldHash,outputVertices:newN,outputTriangles:newT,invalidatedOutputTriangles:newT,
-    sourceErrorValidation:'invalidated-for-all-output-triangles',centroidUVPolicy:'Original radial direction equirectangular UV',
-    plannedBytesIncludingScratch:plannedBytes,worldSelfIntersectionProven:false,gpuCertified:false,runtimeAdmitted:false});
-  const conforming=Object.freeze({mesh:Object.freeze({positions,normals,uvs,indices}),geographicCoordinates:geography,geometricIDs,
-    ownerTileIndices,ownerVertexIndices,inputTileIndices,inputTriangleIndices,parentFaceIndices,validationInvalidated,
-    frame:freeze(structuredClone(old.frame)),historicalInputReceipts:freeze(structuredClone(old.historicalInputReceipts)),metadata});
+  const conforming=applyConformingCentroidGeometry({conforming:old,solves,tileFrames,solveQueries,
+    failedCensusSHA256:failedSHA,oldFieldGeometrySHA256:oldHash});
   const repairReport=freeze({attempt:1,failedCensusSHA256:failedSHA,oldFieldGeometrySHA256:oldHash,
     newFieldGeometrySHA256:fieldGeometryHash(conforming),selectedFaces:failures,oldVertices:n,newVertices:newN,oldFaces:t,newFaces:newT,
     originalPreparationCalls:debit,priorFailedCensusCalls:16*t,actualSolveQueries:solveQueries,
