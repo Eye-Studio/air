@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+Actual combinedsky browser execution:
+docs/progressive-emitter-sky-browser-2026-11-16.md. Baselinebase reflectionsREADY
+beforeonenavigation addingprimarySkyViewState. NewrouteleftPREVIEW/errors0;
+23actualskyproducer+Direct/atmosphere samples. Prepare8.805s+consumer34.696s,
+NOTcoldstartup/FPSacceptance. GlassPrepare stillpending; noimageequivalence to
+baselinecompletedreflections. QA4196nowcombinedsky route, don'trestart/repeat.
+
 Live optionalprep stillprogressing: docs/combined-qa-heavy-leaves-2026-11-16.md.
 glassPrepare134.379s/glassSolar211.812s; later specularSolar62.5selapsed.
 No restart/newskytest whilepending. Recovered missinghistoricalGlass splitdoc

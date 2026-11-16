@@ -35,6 +35,11 @@ parity. Full goal gates remain in `../../docs/platform-parity-goal.md`.
 
 ## Current Decisions
 
+- Actual combined sky/progressive/emitter browser:
+  `../../docs/progressive-emitter-sky-browser-2026-11-16.md`. Producer executes
+  with Direct after PREVIEW, errors0.8.805s+34.696s API waits uncontrolled;
+  not coldstartup/image/cost/native acceptance. Optional reflections pending.
+
 - Heavy Glass/source history:
   `../../docs/combined-qa-heavy-leaves-2026-11-16.md`. Missing historical Glass
   split report restored from4546cdee9: totalcompile no win/GPUworse. Do not
