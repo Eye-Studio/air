@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Canonicalpointcoordinatebounds alternatecomponent:
+`shaders/webgpu/canonical-point-coordinate-bounds.mjs`,
+`tools/canonical-point-bounds-gpu.mjs`, raw archive/evidence test and
+`docs/canonical-point-bounds-2026-11-16.md`. OFF, no finite-angle substitution;
+zeroangle UNKNOWN, fullfield/traversal/FPS open. Existingradialbounds reuse.
+
 Portable interval core actualGPUcorpus: `tools/f32-interval-core-gpu.mjs`,
 `tests/f32-interval-core-gpu-evidence.test.mjs`,
 `docs/f32-interval-core-gpu-2026-11-16.md`.680casespass, notfieldskipauthority.

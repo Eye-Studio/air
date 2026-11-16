@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Canonicalrawpointbounds: ../../docs/canonical-point-bounds-2026-11-16.md.
+Alternatecomponent reusesexisting pointbounds, rawatan2normaldomain/UNKNOWNzero.
+Actual2184bounded2unknown/10920enclosed/all10930scalars exactoriginal/NagaPASS.
+RadialWGSL alreadyGPUqualified, no duplicate. Next canonicalfield WITHOUTelision;
+not fullfield/continuous/FPS. No unchangedcoordinatecorpus repeat.
+
 ArithmeticGPUcorpus: ../../docs/f32-interval-core-gpu-2026-11-16.md. Existing
 WGSLcore680cases/671valid9invalid/errors0; sourceunchanged, rawinput/outputpinned.
 Finite arithmetic only, not canonicalfield/segmentclear/FPS. Next wholegraph.

@@ -5,6 +5,11 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Canonicalpointbounds: ../../docs/canonical-point-bounds-2026-11-16.md.
+Actualrawatan2 same originalscalarfunction/10930recordsexact;2184bounded2unknown,
+10920samplesenclosed. RTXchild2524exit0/errors0, Naga+negativeoracles pass.
+Not continuous/fullfield/FPS. No repeatedcorpus or duplicate radialprimitive.
+
 ArithmeticGPUcorpus: ../../docs/f32-interval-core-gpu-2026-11-16.md,680cases
 671valid9invalid,child30400exit0/errors0. Rawinputs/outputs/executedWGSL archived;
 negativeoracles narrowedbounds/invalidpromotion/truncation reject, Naga checked.

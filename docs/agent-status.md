@@ -7,6 +7,12 @@ shared browser/native source. No FPS fix claimed. Prior chronology is retained
 at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
+Canonicalpointbounds: docs/canonical-point-bounds-2026-11-16.md. Rawatan2 wrapper
+2184bounded/2UNKNOWN/10920enclosed,all10930scalarrecords exactoriginal. GPU2524
+exit0/3.146s/errors0/3resourcesfreed; Naga+oldreceipt testsPASS. No repeated
+coordinatecorpus. Next canonicalfield WITHOUTelision, not duplicateradialbounds
+(alreadyGPUqualified). No runtime/default/FPS admission or liveGPUworker.
+
 ArithmeticGPUgate: docs/f32-interval-core-gpu-2026-11-16.md. Child30400exit0/
 793.925ms/errors0,680cases671valid9invalid; coreunchanged. Actualraw/source/
 inputbits archived22KB. Finitecorpus not universal/wholefield/visibility/FPS.
@@ -55,10 +61,6 @@ candidate acceptance. beforePipelineFactoryLoad now runs before Pro's manifest
 capture, proven by actualfactory/noGPU sentinel; beforeRendererLoad is too late.
 Both setup and corrected runtime rejections are archived and replay-tested.
 Unused preparatory comparison script removed. No live GPU worker/test handle.
-
-Numeric evidence remains valid:432exactroots+traceSamples eachv3/v4packet,
-144hits/288misses/control144changed; source tests verify existing singlefusion
-helpers and byte-identical v4fallback/root. This does not waive startup failure.
 
 ## Current Runtime / Other Decisions
 Existing QA Rocket at localhost4196 reached core/base/pair/schema4/cameraPOINT
