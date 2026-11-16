@@ -1,5 +1,9 @@
 # Air Feature And Implementation Map
 
+Recorded field witnesses: `tools/conforming-depth-field-witnesses.mjs`,
+2CPUtests and36actualF64queries/8pixels, trackedreceipt; no solves/GPU.
+`docs/conforming-depth-field-witnesses-2026-11-16.md`; no rootacceptance.
+
 Depth pair analysis: `tools/analyze-conforming-terrain-depth.mjs`,7synthetic
 tests plus actualGPUrawCPUreplay; `docs/conforming-terrain-depth-2026-11-16.md`.
 80.57%seedcoverage, fallback exact on237hits; coveredroot differences OPEN.

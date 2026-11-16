@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Bounded recorded-ray source witnesses:
+../../docs/conforming-depth-field-witnesses-2026-11-16.md.8pixels/36F64queries,
+0solves;ledger213635. Canonicalresidual~.0495m,candidate[-.60135,.50594]m.
+Grazingdepth sensitivity is not source/root correctness. No unchangedrepeat;
+inspect canonicaltermination/priorrootseed decisions before correction.
+
 Restoredmesh fullRHI completed: ../../docs/conforming-terrain-full-rhi-2026-11-16.md.
 Sameowner ABBAAB GPUmedian8.84736->8.126464ms, but4521LDRpixels differ,
 max90 nearhorizon; no depth/coverage capture. Do NOT activate or repeat unchanged.
