@@ -4,6 +4,12 @@ description: "Implement Air world-layer geography, GPS/latitude/longitude, plane
 ---
 # Air Geospatial World
 
+Same-plane certificate result: ../../docs/actor-subdomain-certificate-2026-11-16.md.
+ExactBigInt9midpointchecks/fixed4children; saved16:1unknown/15bounded/60assessments,
+ZERO final/trainingpasses.6newtests. Stop depth/certificate repetition; actual
+mesh needs refinement. Next audit deterministic GLOBAL budget allocation,
+retaining250000calls/32768triangles, not arbitrary per-tile cap hikes/retries.
+
 Piecewise C0 gradient bounds: ../../docs/actor-piecewise-gradient-2026-11-16.md.
 Shared actor-triangle-reference-kernel.mjs; strict coordinate API default unchanged.
 max16cells incl one-sided limits; R0+hull(0,Gu,Gv) intersect vertex-hull + gradient

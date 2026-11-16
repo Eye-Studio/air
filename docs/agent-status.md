@@ -7,6 +7,10 @@ browser/native source. No end-to-end fix claimed. Older detailed handoff is
 retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 
 ## Latest Evidence
+- Same-plane subdomains: docs/actor-subdomain-certificate-2026-11-16.md.
+  Saved16:1unknown/15bounded/60childassessments/0final ortrainingpasses.6newtests.
+  STOP depth/certificate retry. Next shared GLOBAL resource scheduling for actual
+  mesh refinement with TOTAL250000calls/32768triangles unchanged, no retry sweep.
 - Piecewise C0: docs/actor-piecewise-gradient-2026-11-16.md. Saved16allbounded,
   ZERO finalpasses; oldTaylor fullresult SHA preserved through kernel extraction.
   No scalarqueries/prepare/GPU/runtime/FPS. Next bounded same-plane subdomain
@@ -87,9 +91,9 @@ retained at 1dc6e6fc3:docs/agent-status.md; use only for a specific gap.
 ## Runtime And Safety Boundaries
 QA Chrome browser3/tab1570327630 is now in MENU on sourceHTTPS4196, user-approved.
 Other tabs unchanged; do not close Chrome or restart it.
-Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed piecewise gradient.
-Assigned READ-ONLY design of one-level same-plane subdomain certification,
-exact midpoint/coverage proof required. No edits/probes authorized for that task.
+Herschel01a1e357-01ba-7c60-b5a5-8724a6fdc112 completed subdomain helper.
+Assigned READ-ONLY shared-global-budget partition design, no edits/runs yet;
+source diagnosis complete enough to evaluate allocation, not arbitrary capraises.
 Reuse worker if needed. Cursor quota exhausted; no paid retries.
 Do not rootbuild/package, overwrite dist, restartHTTPS4173 or alter other trees.
 Research branch is not deployed; last recorded selected production82f9d7d6c.

@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Same-plane subdomain certificate: `engine/world/actor-triangle-subdomain-certificate.mjs`,
+matching6tests, `docs/actor-subdomain-certificate-2026-11-16.md`. Saved16:
+1unknown/15bounded/60childassessments/0finalpasses. No depth retry/runtime/FPS;
+return to real mesh refinement and fixed-total global scheduling.
+
 Piecewise actor gradient: `engine/world/actor-triangle-piecewise-gradient.mjs`,
 shared reference kernel, unit/evidence tests; `docs/actor-piecewise-gradient-2026-11-16.md`.
 Saved16allbounded but0finalpasses; no runtime/FPS. Taylor pre-refactor fullresult
