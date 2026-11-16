@@ -8,6 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF paired-emitter candidate REJECTED:8modes all slower than serialquery graph,
+64exactF16images/errors0/positive lights, child30080terminal0/197.33s.
+docs/direct-emitter-pairs-2026-11-16.md.480B/pixel/30MiB256tile,8CPU+15owner/
+27Naga. No originalDirect parity/cost or cold-cache startup acceptance.
+Mode0 serial varies33.62ms priorrun vs5.898ms now: no crossrun speedup inference.
+No more unchanged grouping sweeps; next actual per-ray reads/work or sky prep.
+Allworkers/standaloneGPU terminal; QA remainsMENU, other tabs untouched.
+
 OFF local-emitter batch REJECTED warmcost:7/8modes fail even serialquery budget.
 docs/direct-emitter-batch-2026-11-16.md. Candidateonly127s/serialAB178.7s terminal,
 64exactF16images/errors0/positive8line+headlamp witnesses. No originalDirect

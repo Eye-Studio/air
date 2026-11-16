@@ -69,6 +69,17 @@ test('compact 1392-byte records accept 256 below the default 128 MiB storage lim
   checkCoverage(plan, 256);
 });
 
+test('two legacy emitter records fit 30MiB at 256 without raising device limits',()=>{
+  const api=load();
+  const input=options({recordStride:480,preferredTileEdge:256});
+  const plan=api.selectTilePlan(input);
+  assert.equal(plan.scratchBytes,30*MiB);
+  checkCoverage(plan,256);
+  const constrained=api.selectTilePlan({...input,limits:{maxStorageBufferBindingSize:16*MiB}});
+  assert.equal(constrained.scratchBytes,7.5*MiB);
+  checkCoverage(constrained,128);
+});
+
 for (const recordStride of [3024, 5344]) {
   test(`${recordStride}-byte records fall back to 128 under default resource limits`, () => {
     const api = load();

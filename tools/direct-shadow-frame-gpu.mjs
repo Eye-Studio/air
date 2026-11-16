@@ -29,6 +29,7 @@ export async function run([dawn, output, variant='canonical']) {
   const emitterBatchPolicy=variant==='emitter-batch-cost';
   const candidateOnly=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_CANDIDATE_ONLY==='1';
   const legacyBatchReference=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_REFERENCE==='legacy-query';
+  const emitterPairs=emitterBatchPolicy&&process.env.AIR_EMITTER_BATCH_PAIRS==='1';
   assert.ok(!(candidateOnly&&legacyBatchReference),'Choose one emitter batch qualification route');
   const skyResetPolicy=variant==='directional-sky-reset-cost';
   const regionalPolicy=variant==='default-regional-cost';
@@ -75,7 +76,10 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
-  const candidate=emitterBatchPolicy?batchDirectLocalEmitters(laneGraph,{functionRange:h.builder.functionRange,
+  const batchTransform=emitterPairs
+    ?(await import('../shaders/webgpu/direct-local-emitter-pairs.mjs')).pairDirectLocalEmitters
+    :batchDirectLocalEmitters;
+  const candidate=emitterBatchPolicy?batchTransform(laneGraph,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
     :skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
@@ -514,7 +518,7 @@ export async function run([dawn, output, variant='canonical']) {
   });
   assert.deepEqual(errors,[]);
   await save('report.json',{scope:'Real Earth primary and complete Direct owner; placeholder materials, no actor/post/presentation; not game FPS',
-    variant,candidateOnly,legacyBatchReference,canonicalParityVerified:!candidateOnly&&!legacyBatchReference,width,height,passed:true,errors,compiles,records,stageProfiles,pins,
+    variant,candidateOnly,legacyBatchReference,emitterPairs,canonicalParityVerified:!candidateOnly&&!legacyBatchReference,width,height,passed:true,errors,compiles,records,stageProfiles,pins,
     diagnostics:'Scratch COPY_SRC/COPY_DST and poison/readback outside owner timing. Stage profiles split passes and are diagnostic only.'});
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href)await run(process.argv.slice(2));

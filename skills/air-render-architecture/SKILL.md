@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+OFF paired-emitter candidate: ../../docs/direct-emitter-pairs-2026-11-16.md.
+2legacy240B records/480B logicalpixel,5rounds,30MiB256tile; odd inactive9 guards
+before writes/originreads.8CPU+15owner/27NagaPASS;64GPUexact images versus serial
+querygraph/errors0 but ALL8modes slower. REJECTED/no unchanged grouping sweeps.
+OriginalDirect parity/cost/coldcache unproven; crossrun timing drift substantial.
+
 OFF local-emitter batching: ../../docs/direct-emitter-batch-2026-11-16.md.
 Legacy240B records unchanged; E9 uses2160B/logicalpixel and dispatchZ selection,
 five local stages once, ordered visibility gather. E1 exact.7CPUtests/27full
