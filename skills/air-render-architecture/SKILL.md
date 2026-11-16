@@ -3,6 +3,13 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+OFF sky view-state owner: ../../docs/primary-sky-view-owner-2026-11-16.md.
+16B/view STORAGE|UNIFORM group3binding0, exactsameframe/source/view/encoder,
+no crossframevalidity; same-slotmutationreject, allocationrollback/fenceddispose.
+9mock+3source tests; actualsynthetic2eyes/2frames GPU/errors0, no skyimage/FPS
+or host/native activation. Next controlled actualsplit-sky graph; don't repeat
+synthetic probe as optics acceptance. Token identity is not immutable-byte proof.
+
 OFF paired-emitter candidate: ../../docs/direct-emitter-pairs-2026-11-16.md.
 2legacy240B records/480B logicalpixel,5rounds,30MiB256tile; odd inactive9 guards
 before writes/originreads.8CPU+15owner/27NagaPASS;64GPUexact images versus serial

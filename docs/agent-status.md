@@ -8,6 +8,14 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+OFF primary-sky-view-owner implemented:9mock+3source tests, actualsyntheticGPU
+twoeyes/twoframes/canaries/stalereject/errors0 child13660terminal0/.547s.
+docs/primary-sky-view-owner-2026-11-16.md.16B/view storage+uniform; sameencoder/
+frame/source identity, no crossframevalidity, fenceddispose. No mainRHI imports.
+Next actual split-sky graph/owner image+stalecontrols/current contracts; no repeat
+synthetictest as optics/FPS proof. Prior isolated sky split day/night cost mixed.
+Worker terminal. Full ordinary performance and compilation remain unresolved.
+
 OFF relief-window-separation-hoist: fullDirect56exactF16images/errors0,
 child25444terminal0/258.1s. Mixed small timing changes, all within nonregression
 budget but NO reliable acceleration; localcompiler still48s/prepare63s.
