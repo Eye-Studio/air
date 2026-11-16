@@ -3,6 +3,12 @@ name: air-render-architecture
 description: "Design or change RHI, GPU resource contracts, render passes, and native Vulkan/Metal portability in the Eye-Studio/air engine. Use for backend parity, bindings, buffer layouts, frame targets, and render architecture changes."
 ---
 
+Source attribution: ../../docs/lighting-call-pressure-2026-11-16.md. Static
+call pressure is NOT compilerIR/work. OFF coarse first-row sharing8->4sites
+passes source/Naga only; require real seam/pole/v3/v4 GPU equality before compile
+trial. Independent Specular review points to separate visibility arena while
+preserving384B continuations, not rejected448B/576B layouts. No activation.
+
 MatchedactualRHI sky v3: ../../docs/primary-sky-view-matched-rhi-2026-11-16.md.
 3frozenviews ABBAAB/96samplesperrole/state,18exactfinalimages/no recurrentbuffer/
 texture/imageupload;medianANDP95<=1.05 pass, sky~7-9% GPU improvement. Original

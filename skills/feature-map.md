@@ -1,5 +1,11 @@
 # Air Feature And Implementation Map
 
+Local-light source attribution: `docs/lighting-call-pressure-2026-11-16.md`.
+`tools/helpers/wgsl-call-pressure.mjs` exact syntactic-call proxy, not compilerIR
+or runtimecost. OFF `shaders/webgpu/coarse-relief-row-sharing.mjs` shares first
+coarseDEMrow across poles/interior,8->4texelsites; numericGPU/compile/costOPEN.
+No default activation; independent Specular visibility-arena boundary recorded.
+
 Matched sky RHI: `docs/primary-sky-view-matched-rhi-2026-11-16.md`;
 `tools/helpers/primary-sky-view-rhi-pair.mjs` exact-source same-device swap and
 identity-checked producer suppression. Three v3 states/ABBAAB, raw18images and

@@ -8,6 +8,15 @@ Prior chronological handoff: commit c1bd126ef:docs/agent-status.md.
 Do not reload chronology without a specific evidence gap.
 
 ## Latest Live Result
+New source attribution/OFF candidate: docs/lighting-call-pressure-2026-11-16.md.
+Canonical Direct133reachablefunctions/87KB but5M staticcall-expansionproxy,
+NOTcompilerIR. Coarse first-row sharing halves8->4texel callsites without
+changing interpolation;5source/Naga testsPASS. NumericGPU/compile/fullframe
+gatesOPEN, unregistered/no default activation. Next actual seam/pole/v3/v4
+agreement before compile trial; no staticcount-to-speed claim. Herschel's
+read-only Specular review terminal: separatevisibilityarena remains structural
+nextstep, not previously rejected448B/576B continuation layouts.
+
 MatchedactualRHI v3/v4 matrices PASS:docs/primary-sky-view-matched-rhi-2026-11-16.md.
 V4 child11652terminal0/320.715s, actual12.89MBcamera-residentpacket/errors0.
 18exactimages/96samples per role/state/no measuredGPUallocations; allcostgatesPASS.
