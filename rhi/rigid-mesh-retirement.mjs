@@ -3,8 +3,12 @@
  * permits an explicit retry; it is never interpreted as successful retirement. */
 export function createRigidMeshRetirement({device,textures,pending,assertIdle}={}){
   const isSet=value=>{try{Set.prototype.has.call(value,null);return true;}catch{return false;}};
-  if(typeof device?.queue?.onSubmittedWorkDone!=='function'||!isSet(textures)
-    ||!isSet(pending)||typeof assertIdle!=='function')throw TypeError('Rigid retirement owner dependencies required');
+  const missing=[];
+  if(typeof device?.queue?.onSubmittedWorkDone!=='function')missing.push('queue fence');
+  if(!isSet(textures))missing.push('texture Set');
+  if(!isSet(pending))missing.push('pending Set');
+  if(typeof assertIdle!=='function')missing.push('idle guard');
+  if(missing.length)throw TypeError('Rigid retirement owner dependencies required: '+missing.join(', '));
   const records=new WeakMap();
   return Object.freeze({
     track(handle,owner,texture){

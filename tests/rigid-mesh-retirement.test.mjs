@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
+import {readFileSync} from 'node:fs';
 import {createRigidMeshRetirement} from '../rhi/rigid-mesh-retirement.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((a,b)=>{resolve=a;reject=b;});return{promise,resolve,reject};};
+test('browser constructs retirement inside the idle guard lexical block',()=>{
+  const source=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
+  assert.match(source,/try\s*\{\s*\/\/[^\n]*\n\s*rigidMeshRetirement=window\.EngineRigidPro\.createRetirement\(\{device,textures:rigidTextures,\s*pending:rigidUploads,assertIdle:mutableRigidResources\}\);/);
+  assert.doesNotMatch(source,/const rigidMeshRetirement=window/);
+});
 function fixture(){
   const fence=deferred(),textures=new Set(),pending=new Set(),calls={detach:0,release:0,destroy:0,fences:0};let idle=true;
   const device={queue:{onSubmittedWorkDone(){calls.fences++;return fence.promise;}}};

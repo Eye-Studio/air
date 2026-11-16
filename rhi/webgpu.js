@@ -459,11 +459,13 @@ async function createWebGPURHI(canvas, {
     }
     const rigidTextures=new Set();
     const rigidUploads=new Set(),rigidLifetime=new AbortController();
-    const rigidMeshRetirement=window.EngineRigidPro.createRetirement({device,textures:rigidTextures,
-      pending:rigidUploads,assertIdle:mutableRigidResources});
+    let rigidMeshRetirement;
     if(signal?.aborted)rigidLifetime.abort();
     else signal?.addEventListener('abort',()=>rigidLifetime.abort(),{once:true,signal:rigidLifetime.signal});
     try {
+    // The idle guard is block-scoped with the renderer methods below.
+    rigidMeshRetirement=window.EngineRigidPro.createRetirement({device,textures:rigidTextures,
+      pending:rigidUploads,assertIdle:mutableRigidResources});
     checkOpen();
     context = canvas.getContext('webgpu');
     if (!context) throw new Error('WebGPU context not found');

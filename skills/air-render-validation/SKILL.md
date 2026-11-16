@@ -5,6 +5,10 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Browser startup scope regression: ../../docs/rigid-retirement-browser-scope-2026-11-16.md.
+RHI owner creation must share idle-guard lexical block. ActualChrome boot now
+passes to preview. Earlycompile CPUphysics/camera-relief dominate; notsteadyFPS.
+
 Normalprefix consumer cost REJECTED:
 ../../docs/normal-prefix-consumer-protocol-2026-11-16.md. ActualRTX7passes vs1,
 80rawticks replayed, median+12.5%/P95+12.727%. Both19pending despite19admissions;

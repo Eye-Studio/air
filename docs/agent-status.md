@@ -9,6 +9,13 @@ de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
+ActualChromeQA boot fixed: docs/rigid-retirement-browser-scope-2026-11-16.md.
+Retirement creation outside try passed undefined block-scoped idle guard;
+moved inside. Reload reached Rocket preview/Jolt collider, not finalreadiness.
+Early2samples CPUphysics215ms/camera-relief90ms duringcompile, GPU76ms: next
+inspect realCPU subsets afterpreparation. QA4196 now running; don't reload
+blindly. Noother tabs touched. No steadyFPSacceptance.
+
 Consumer cost REJECTED: docs/normal-prefix-consumer-protocol-2026-11-16.md.
 Child28968exit0/37.095s/errors0.19admit but both19pending; all7candidate passes
 3.538944ms vs1baseline3.145728ms (+12.5%), P95+12.727%; fixed5%gateFAIL.
