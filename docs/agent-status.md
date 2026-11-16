@@ -103,8 +103,10 @@ ActualCPUanalyzer passed7synthetic+actualreplay:132003covered/31837uncovered;
 uncovered237hits exactlysame;104negative->hit,maxalongraydelta54.8677m.
 See docs/conforming-terrain-depth-2026-11-16.md. No activeGPU child/no repeat.
 Depthrawarchive42files/15843921bytes preserved;7archive-backedtests PASS.
-Worker read-only priorrootseed/canonicaltermination review; no edits/queries/GPU.
-Submission01a1e589-b744-7121-99a6-aaa927880db4.
+Priorrootseed review completed: localNewton/residual alone cannot exclude
+earlier root; no uniform+.05meshshift. Worker implementing isolated8pixelGPU
+orderedroot witness tool/tests withscalar parity controls, noGPUexecution.
+Submission01a1e58b-5584-7aa0-9120-c04f9a0497b0. Coordinator owns one actualrun.
 Coordinator bounded8pixel F64field diagnostic completed36queries/0solves:
 docs/conforming-depth-field-witnesses-2026-11-16.md; rawreceipt tracked.
 Canonical residuals~.0495m,candidate[-.60135,.50594]m; grazing explainsdepth

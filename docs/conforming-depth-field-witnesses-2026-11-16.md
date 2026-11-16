@@ -31,3 +31,16 @@ Do not repeat these unchanged36 queries. Next inspect the canonical hit
 termination and prior root-seed rejection evidence before proposing correction
 or refinement. The original finite13+3 mesh evidence does not prove continuous
 first-root equivalence, and the CPU ray model is not a GPU field witness.
+
+## Reviewed Next Gate
+
+Prior numerical-context evidence in `docs/relief-root-seed-context-2026-11-11.md`
+shows that splitting initialization/loop context can change roots despite
+similar equations. The next isolated GPU witness must check successful-root
+bit parity against the recorded canonical frame before using a root-only or
+continuation result for this cohort. Reconstruct rays using captured production
+WGSL, not the F64 CPU ray above. Retain shell entry/range, hit tolerance,
+conservative retry and1024-step budget, with explicit pending/hit/miss states.
+Local Newton convergence and a uniform+.05m mesh shift are not safe corrections:
+neither proves that no earlier root was skipped. This gate is under preparation,
+not an executed GPU result or permission to activate mesh hits.

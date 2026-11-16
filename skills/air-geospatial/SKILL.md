@@ -9,6 +9,10 @@ Bounded recorded-ray source witnesses:
 0solves;ledger213635. Canonicalresidual~.0495m,candidate[-.60135,.50594]m.
 Grazingdepth sensitivity is not source/root correctness. No unchangedrepeat;
 inspect canonicaltermination/priorrootseed decisions before correction.
+Review confirms canonicaltol max(.05,abs(t)*1e-6), not exactzerooracle.
+Do not applyuniform+.05offset or localNewton asfirstrootproof. Next8pixel
+actualGPU ordered-root controls must preserve canonicalprefix/retry/budget;
+root-only arithmeticcontext can change results, so recordedhit parity required.
 
 Restoredmesh fullRHI completed: ../../docs/conforming-terrain-full-rhi-2026-11-16.md.
 Sameowner ABBAAB GPUmedian8.84736->8.126464ms, but4521LDRpixels differ,
