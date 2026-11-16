@@ -79,7 +79,11 @@ function once(source, before, after) {
 export function batchDirectLocalEmitters(graph, {functionRange, selectStageModuleSource} = {}) {
   const m = graph?.manifest;
   const E = m?.shadowQueries?.emitters;
-  const expected = legacy[E];
+  const expected = legacy[E] && structuredClone(legacy[E]);
+  if (expected && graph.files?.['direct-prepare.wgsl']?.includes('color = getPrimarySkyColorFromProMiss(rd);')) {
+    expected['direct-prepare.wgsl'].directMain = expected['direct-prepare.wgsl'].directMain
+      .replace('color = getPrimarySkyColor(rd);', 'color = getPrimarySkyColorFromProMiss(rd);');
+  }
   const fail = () => { throw Error('Emitter batch legacy source/contract drift'); };
   if (typeof functionRange !== 'function' || typeof selectStageModuleSource !== 'function'
       || ![1,9].includes(E) || !expected || m.bytesPerPixel !== 240 || m.recordType !== 'DirectCompactPixel'

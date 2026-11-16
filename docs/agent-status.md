@@ -11,7 +11,10 @@ Do not reload chronology without a specific evidence gap.
 OFF local-emitter batch worker COMPLETED; coordinator reviewed/7CPUtestsPASS,
 27fullmodules NagaPASS. docs/direct-emitter-batch-2026-11-16.md.
 E9 uses2160B/logicalpixel/128tile33.75MiB versus old15MiB. No host activation.
-Next fullGPU parity/cost versus original Direct; no FPS claim. Worker terminal.
+Bounded GPU attempt TERMINAL timeout300s on original baseline-directLighting,
+before candidate or images. Primary11s/prepare41s APIwall. Archive/test in doc.
+Next original local-light compiler boundary, not unchanged rerun/budget increase.
+No FPS claim. Worker terminal; standalone owner14344terminal/SIGKILL.
 
 Sky reset FULL DIRECT REJECTED: docs/direct-sky-query-initialization-2026-11-16.md.
 Child23312terminal0/117.17s,56exactimages/7modes, allcostfail1.6-2.4x original.

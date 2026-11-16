@@ -96,7 +96,7 @@ test('producer settings branches, sample positions, reducer math and query roots
 
 test('supported geometry/lighting settings retain strict entry contracts', () => {
   for (const settings of [{worldGeometry:false,globalRelief:false}, {orbitalGeometry:true},
-    {maxSpheres:8}, {cloudTransport:true}, {pruneStageFunctions:false}]) {
+    {maxSpheres:8}, {cloudTransport:true}, {pruneStageFunctions:false}, {proPrimarySkyMiss:true}]) {
     assert.equal(batchDirectLocalEmitters(create(settings), options).manifest.recordsPerPixel, 9);
   }
 });

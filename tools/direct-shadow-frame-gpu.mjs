@@ -19,12 +19,14 @@ import {parameterizeDefaultLocalRelief} from './research/default-local-parameter
 import {assertOverviewReliefPacket} from '../engine/terrain/relief-source-capability.mjs';
 import {specializeRegionalDirect,assertRegionalReliefPacket} from './research/regional-relief-source.mjs';
 import {buildMaskedSkyResetGraph,skyResetPoison} from './helpers/direct-sky-reset-fixture.mjs';
+import {batchDirectLocalEmitters} from '../shaders/webgpu/direct-local-emitter-batch.mjs';
 
 // Entire Direct graph, including the ordinary producer and both solar stages.
 // Real primary-traced Earth inputs, placeholder materials, no actor or post.
 export async function run([dawn, output, variant='canonical']) {
   assert.ok(isAbsolute(dawn) && isAbsolute(output));
-  assert.ok(['canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  assert.ok(['emitter-batch-cost','canonical','dispatch','sky','solar','combined','local-combined','directional-combined','directional-cost','directional-depth','directional-demand','directional-init-cost','directional-storage-cost','directional-phase-cost','directional-segment-cost','default-segment-cost','default-parameter-cost','default-overview-cost','default-regional-cost','directional-sky-reset-cost'].includes(variant));
+  const emitterBatchPolicy=variant==='emitter-batch-cost';
   const skyResetPolicy=variant==='directional-sky-reset-cost';
   const regionalPolicy=variant==='default-regional-cost';
   const overviewPolicy=variant==='default-overview-cost';
@@ -59,6 +61,7 @@ export async function run([dawn, output, variant='canonical']) {
   const params={...metadata.params,physicalIndirect:false,pointDiffuseSky:false,
     cooperativeAtmosphere:false,proPrimarySkyMiss:true,reliefDirectionalBounds:true,
     solarParentDirectionalBounds:true};
+  if(emitterBatchPolicy)params.lineLighting=true;
   const base=h.manifest.buildDirectTransportWGSL(defaultSegmentPolicy?h.manifest.createRuntimeRaySourceProvider(h.ray):h.ray,params);
   const laneGraph=h.window.EngineDirectShadowQueryBuilder.createShadowQueryDirectTransport(base);
   const unoptimized=variant==='dispatch'
@@ -69,7 +72,9 @@ export async function run([dawn, output, variant='canonical']) {
     :variant==='local-combined'?h.window.EngineDirectQueryComposer.composeSkySolarLocalTransport(base)
     :directional?h.window.EngineDirectQueryComposer.composeClearDirectTransport(base):laneGraph;
   const phaseGraph=phasePolicy?h.window.EngineDirectQueryComposer.optimizeClearQueryPhases(h.window.EngineDirectQueryComposer.composeOptimizedClearDirectTransport(base)):null;
-  const candidate=skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
+  const candidate=emitterBatchPolicy?batchDirectLocalEmitters(laneGraph,{functionRange:h.builder.functionRange,
+      selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
+    :skyResetPolicy?buildMaskedSkyResetGraph(h,base):regionalPolicy?specializeRegionalDirect(base,{functionRange:h.builder.functionRange,
       selectStageModuleSource:h.window.EngineWgslModuleSelector.selectStageModuleSource})
     :overviewPolicy?h.manifest.buildDirectTransportWGSL(h.manifest.createRuntimeRaySourceProvider(h.ray),
       {...params,reliefSourceCapability:'overview-v1'})
@@ -149,6 +154,14 @@ export async function run([dawn, output, variant='canonical']) {
       const resources=new Map([[0,buffer(frame,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST)]]);
       for(const [binding,data] of [[1,spheres],[6,boxes],[16,scene.terrain],[18,scene.relief],
         ...[7,12,17].map(b=>[b,new Float32Array(128)])]){
+        if(emitterBatchPolicy&&binding===12){
+          const {up,north}=scene.metadata;
+          for(let e=0;e<8;e++){
+            const center=[...frame.slice(4,7)].map((v,i)=>v+up[i]*(2+e*.2)+north[i]*(e-4));
+            data.set([...center.map((v,i)=>v-north[i]),.08,
+              ...center.map((v,i)=>v+north[i]),30,1,.8,.6,0],e*12);
+          }
+        }
         resources.set(binding,buffer(data,storage));await save('scene-'+binding+'.bin',data);
       }
       const dummy=own(device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST}));
@@ -220,8 +233,10 @@ export async function run([dawn, output, variant='canonical']) {
       const timeResolve=buffer(256,GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC);
       const timeRead=buffer(16,GPUBufferUsage.MAP_READ|GPUBufferUsage.COPY_DST);
       const modeOutputs=new Map();
-      for(const mode of depthPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
-        frame[14]=Math.max(mode,0);frame[35]=mode===-1?0:4;device.queue.writeBuffer(resources.get(0),0,frame);
+      for(const mode of emitterBatchPolicy?[0,.5,1.5,2,2.5,3,-1,-2]:depthPolicy?[0,.5,1.5,2,2.5,3,-1]:[0,2,3,-1]){
+        frame[14]=Math.max(mode,0);frame[35]=mode<0?0:4;
+        if(emitterBatchPolicy)frame[90]=mode===-2?0:8;
+        device.queue.writeBuffer(resources.get(0),0,frame);
         if(reference&&reference['mode-'+mode+'-frame.bin'])assert.deepEqual(Buffer.from(frame.buffer,frame.byteOffset,frame.byteLength),Buffer.from(reference['mode-'+mode+'-frame.bin']));
         await save('mode-'+mode+'-frame.bin',frame);
         let expected;
@@ -256,7 +271,7 @@ export async function run([dawn, output, variant='canonical']) {
           assert.ok(positive>100);
           if(expected)assert.deepEqual(bytes,expected,'Every output word must match the canonical complete graph');else expected=bytes;
           if(reference&&reference[`mode-${mode}-baseline-0.bin`])assert.deepEqual(bytes,Buffer.from(reference[`mode-${mode}-baseline-0.bin`]),'Retained canonical output must match');
-          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy)for(let i=0;i<64*height;i++){
+          if(name==='candidate'&&!retainedBaseline&&!defaultSegmentPolicy&&!skyResetPolicy&&!emitterBatchPolicy)for(let i=0;i<64*height;i++){
             assert.equal(scratchBytes.readUInt32LE(i*240+16),1,'Headlamp schedule must finish');
             assert.equal(scratchBytes.readUInt32LE(i*240+28),0,'No unfinished/invalid query');
             assert.equal(scratchBytes.readUInt32LE(i*240+68),0,'Readiness must be consumed');
@@ -293,6 +308,15 @@ export async function run([dawn, output, variant='canonical']) {
         if(modeOutputs.get(0).readUInt16LE(i*8+c*2)!==off.readUInt16LE(i*8+c*2))headlampWitnessChannels++;
       assert.ok(headlampWitnessChannels>100,'Local source must actually affect the primary scene');
       await save('local-light-witness.json',{headlampWitnessChannels});
+      if(emitterBatchPolicy){
+        let lineWitnessChannels=0;
+        const dark=modeOutputs.get(-2);
+        for(let i=0;i<pixels;i++)for(let c=0;c<3;c++)
+          if(off.readUInt16LE(i*8+c*2)!==dark.readUInt16LE(i*8+c*2))lineWitnessChannels++;
+        assert.ok(lineWitnessChannels>100,'Line emitters must affect actual receivers');
+        await save('emitter-batch-witness.json',{lineWitnessChannels,
+          bytesPerPixel:candidate.manifest.bytesPerPixel,recordsPerPixel:candidate.manifest.recordsPerPixel});
+      }
       if(segmentPolicy){
         const probeWidth=64,probeHeight=32,count=probeWidth*probeHeight,stride=464;
         const scratch=banks.candidate.scratch,read=banks.candidate.scratchRead;
