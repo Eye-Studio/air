@@ -1,144 +1,74 @@
 # Current Agent Handoff
 
 ## Goal And Priority
+
 Goal ACTIVE/incomplete; preserve ALL gates in docs/platform-parity-goal.md.
 Priority ordinary Earth/Rocket performance and multi-minute NVIDIA startup,
-shared browser/native source. No FPS fix claimed. Prior chronology is retained
-at commit e5fc8be68:docs/agent-status.md; read only for a specific evidence gap.
+shared browser/native source. No game-FPS fix claimed. Previous handoff at
+de5a7131e:docs/agent-status.md; read only for a specific evidence gap.
 
 ## Latest Decision
 
-Phasefusion state gate now actualRTX: same doc. E1child19420exit0/4.890s,
-E9child4996exit0/10.242s;42fullscratch exact/validRGBexact/errors0. Rawarchive
-528292B+independent replay/source rebuild.16focused evidence/manual testsPASS.
-Independentworkerreview: synthetic globalRelief=false/localsubset only; E9
-finallanes emitter8, reducerinvalidcontrols notqueryinvalidinputs. Next detailed
-field query then actualRHIimages/cost. No FPS/startup/native/activation claim;
-no ownedGPUjob remains live, no unchanged syntheticrepeat. Browser untouched.
+Phasefusion pointcost REJECTED:
+docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md. Actual ready v3
+11.83MB/fullDirect/640 warm+steady F16 exact/errors0; child17904 exit0/119.595s.
+Hard0 median+5.96%, inclusiveP95+7.42%; .5 warmmax+5.19%. Other6 modes pass,
+NOT activation. New query API wait12.279s. Raw CAS archive11.99MB independently
+replays timestamps/images/modules. No live GPU job or unchanged rerun.
+Next DIFFERENT hypothesis hardmodeZ1 vs Z5 guard-only lanes, not measured cause.
+No actor/native/Rocketv4/gameFPS; legacy lane baseline remains unqualified
+against ordinary rendering. Summary alone is not raw evidence acceptance.
 
-Changed OFF local-shadow candidate: docs/direct-shadow-phase-fusion-2026-11-16.md.
-WorkerHerschel implemented pure guarded legacy graph transform; coordinator
-reviewed and added7Naga modules. 19focused tests/1960state cases PASS.
-Body/character/body fused perlane; E9 dispatch50->32, E1 10->8, same240Bscratch.
-No hostimports/GPU/pipeline/image/cost acceptance. Next actual rawstate+visibility
-thenfullRHIcost; NOT unchanged rejectedloop/querysplit. OrdinaryFPS stillOPEN.
+Earlier synthetic E1/E9 gate passed:
+docs/direct-shadow-phase-fusion-2026-11-16.md.42 fullscratch/validRGB exact,
+errors0, actual RTX; globalRelief=false/local subset only. E9 final lanes only
+emitter8; invalid injections at reducer, not fused input. No unchanged repeat.
 
-Primary cancellation lifetime: docs/primary-mesh-retirement-2026-11-16.md.
-Idle detach/fenced mesh+atlas destruction; failure retains for explicitretry.
-Nonprimary shadow/grass borrowers excluded. 27Node lifecycle/source tests;
-no newGPU/runtime/FPS acceptance or production release. HistoricalGPU source
-pins left unchanged despite pre-existing source drift. QA4196 observed inmenu.
-BoundedCPUcover: docs/cpu-height-cover-2026-11-16.md. queryCover reusesSAMEpyramid,
-<=8nodepairs, explicitkindcover. ComposedCPUheightQuery:'cover'optin; exactdefault
-unchanged. Independentworker5brute tests; archivedGPUparity876normalequal/
-146subnormalCPUinsideGPUFTZ, all1022nodecountsmatch. NoGPUrerun/FPS claim.
-Next usefulMULTIcellregion/netcost, not rejectedcellprefixrerun. Coordinate
-UNKNOWN stillstands; do not activateconsumer because rawtexelquery is bounded.
+Primary cancellation lifetime:
+docs/primary-mesh-retirement-2026-11-16.md. Idle detach then successful fence
+before mesh+atlas destruction. Failed fence retains for explicit retry.
+Nonprimary shadow/grass borrowers excluded; successful layers remain RHI-owned.
+27 lifecycle/source tests, no GPU/game-FPS acceptance. Historical GPU source
+pins remain unchanged despite pre-existing source drift.
 
-Cellpitchprefix REJECTED: docs/primary-cell-prefix-2026-11-16.md. Same19rays,
-oneCPUqueryeach gives28.43868m positive; extractedcanonicalGPUconservativefirst
-reach29.59417..29.59425m alreadylonger. Not actualoverrelaxedstep/fullroot.
-Child11668exit0/3.886s/errors0; rawarchive17KB/Naga/replay+workerreview. No
-prefixlengthsweep/activation/repeat. Need MULTIcell/region bounds with netcost,
-not another cheaperspan-than-scalar prepass. FPS/startup stillOPEN.
+## Other Current Evidence
 
-Primaryconsumerfeasibility REJECTSblindqueue: docs/primary-segment-feasibility-2026-11-16.md.
-ActualGPUcamera/shell for19fixedexhaustedpixels,child29632exit0/1.257s/errors0.
-CPUcanonicalmodel8queries/ray=>152/0clear/19UNKNOWN; allparentfixednormalX/Y
-admissionfailure, no positiveprefix. NotGPUfieldcertificate/timing. No budgets
-raised, repeat/fullqueueactivation. Next boundedprefix/domain strategy, NOT
-whole-shell repeatedbisection. Fourtests+Naga/rawarchive pass; no liveGPUjob.
+- CPU cover: docs/cpu-height-cover-2026-11-16.md. Same pyramid/<=8node pairs,
+  not field clearance. Cellprefix rejected: docs/primary-cell-prefix-2026-11-16.md.
+  28.44m prefix shorter than scalar29.59m; no pitch sweep/repeat/activation.
+- Segment admission fails: docs/primary-segment-feasibility-2026-11-16.md.
+  19 GPU rays -> CPU0clear/19UNKNOWN. No blind full queue activation.
+- Canonical policy already shared: docs/canonical-point-policy-refactor-2026-11-16.md.
+  Wholefield/split existed; no duplicate primitives or fixed-corpus repeats.
+- Root stagnation disproved: docs/seeded-root-stagnation-2026-11-16.md.
+  Same1989 exhausted pixels/12.239M samples, zero nonadvance. No minstep.
+- Refinement/view preparation still fails caps:
+  docs/terrain-refinement-demand-2026-11-16.md and terrain-view-publication doc.
+  No raised budgets. Raster fallback98.6%; firstroot/source/view/image/cost open.
+  docs/frustum-depth-residual-2026-11-16.md separates stopping-band grazing
+  depth gaps from mesh-height error.
+- Pair-v3 startup rejected: docs/point-pair-v3-fast-path-2026-11-16.md.
+  Internal420s deadline, DirectLighting268.755s. No unchanged retry.
+- Sky actualRHI v3/v4 matrices pass:
+  docs/primary-sky-view-matched-rhi-2026-11-16.md. Browser/motion/stereo/native/
+  default open. No repeat frozen matrices as ordinary FPS evidence.
+- External Specular arena exists/cost rejected with actor:
+  docs/lab-character-specular-rhi-2026-11-11.md. No reimplementation/repeat.
 
-Sharedcanonicalpolicy: docs/canonical-point-policy-refactor-2026-11-16.md.
-Threebuilders reuseoneguardedtransform; archivedstandalone/monolith/split/default/
-portable/tight/finiteparent/partitionWGSLexact.27focusedtestsPASS; noGPUrerun.
-BooleanasinPartitiongap fixed. Canonicalwholefield/split ALREADY existed:
-docs/canonical-relief-split-2026-11-12.md,1611full850UNKNOWN,16.147sprepare,
-10.486msGPUtail. Next actualconsumer gather->bounds->fallback->resolve cost/
-epoch/image qualification, NOT more duplicate primitives/fixedcohort reruns.
+## Runtime And Boundaries
 
-Canonicalpointstandalone: docs/canonical-point-bounds-2026-11-16.md. Existing
-wholefield/split alsohavepolicy. RawcorpusPASS, no repeat/duplicate or FPSclaim.
+QA localhost4196 observed in scene menu after authorized transition.
+Do not close/restart other tabs. Background RAF is not steady game FPS.
+Preparation export: docs/pipeline-preparation-export-2026-11-16.md; old live
+page predates getter, so runtime-export acceptance remains open.
 
-Earlier arithmetic/stagnation: docs/f32-interval-core-gpu-2026-11-16.md and
-docs/seeded-root-stagnation-2026-11-16.md. FinitecorecorpusPASS,zeroadvance
-hypothesisDISPROVED. No universalfieldclaim/minstep/capraise/repeat.
+Native Chrome CUA activation previously stopped on URL policy; no input bypass.
+Current testing used owned headless children; all test/GPU/worker handles terminal.
+Cursor quota exhausted; no paid retries/upgrades. Herschel completed bounded
+source work/review. Inspect agent list before another assignment; preserve costs.
 
-Refinement demand: docs/terrain-refinement-demand-2026-11-16.md. Optionalbounded
-diagnostics noextrasamples;11 failures cluster near target,2alreadyabovetarget.
-ONEgradedseed same128initialtri/allcaps FAILS8rounds,49865calls/4229tri/2bad;
-moreworkthanuniformview33428. No seed sweep/capraise/GPU/defaultactivation.
-Generic strict ownedknots+diagnostics tested; neither is runtime qualification.
-
-Earlier view/source/10km evidence: docs/terrain-view-publication-2026-11-16.md
-and docs/terrain-view-demand-2026-11-16.md. OFF/mocks or failedCPUqualification;
-not ordinaryscene code. No raisedcaps/retries; fallback98.6% remains mainissue.
-
-New terrain attribution: docs/frustum-depth-residual-2026-11-16.md.
-Existing1.0738m scalar-vs-raster depth gap is NOT automatically meshheight error.
-Actual archivedfield GPU atall113,473changedpixels: scalar|maxF|.0499878m,
-mesh.0463257m, both withinEXISTING5cm. Shift1mcontrol changesallpixels.
-Child18828terminal0/2.203s/errors0; sourceaudit confirms scalar accepts either
-sign in5cm band, meshvertices targetF0. No root/mesh/limits changed. Continuous,
-firstroot, source/viewownership, fullRHI litimage/cost OPEN. Next those gates,
-not cosine/cache/unchangedprimary reruns or arbitrary tolerance changes.
-
-Pair-v3 fast-path candidate REJECTED for startup:
-docs/point-pair-v3-fast-path-2026-11-16.md. Correct early-hook run child30328
-TERMINAL1/679.146s, internal420s preparation deadline failed; outer deadline
-did NOT expire. DirectLighting268.755s/DirectPrepare41.698s. No GPU validation
-errors, but no full actor/v4 image/cost matrix. Do NOT rerun unchanged or raise
-the deadline. No source snapshot was captured by that older failed harness;
-future cleanup now retains source snapshot and primary error on failure.
-
-Earlier late-hook29420 TERMINAL1/293.545s hadZEROchangedSources. It is NOT
-candidate acceptance. beforePipelineFactoryLoad now runs before Pro's manifest
-capture, proven by actualfactory/noGPU sentinel; beforeRendererLoad is too late.
-Both setup and corrected runtime rejections are archived and replay-tested.
-Unused preparatory comparison script removed. No live GPU worker/test handle.
-
-## Current Runtime / Other Decisions
-Existing QA Rocket at localhost4196 reached core/base/pair/schema4/cameraPOINT
-READY, then user-authorized menu transition was verified through CUA. It is now
-in the scene menu; do not close/restart other tabs. Focused publication/probe/
-frustum/public-docs/architecture suite passed26tests; no live GPU test.
-Background/mixed rolling RAF is NOT ordinary steadyFPS. Source diagnostics now
-export activebank preparation rows (docs/pipeline-preparation-export-2026-11-16.md);
-that live page predates the new getter, so new runtime-export acceptance is open.
-
-MatchedactualRHI sky v3/v4 matrices PASS:
-docs/primary-sky-view-matched-rhi-2026-11-16.md.18exactRGBAimages/96samples per
-role/state/no measuredbuffer-textureuploads; costgatesPASS. V4 ground8.847->8.782,
-sky3.146->2.490,opposite12.059->11.731ms. Browser/motion/stereo/native/default OPEN.
-Do not repeat frozen matrices. Original source uses compatibleextendedG3layout,
-not independentdefault-offRHI; suppressedproducer perpass timestamps INVALID.
-
-Coarse row sharing REJECTED: docs/lighting-call-pressure-2026-11-16.md.
-65,440exactsampler results perv3/v4 but compile111.434s vs101.299s; no retry.
-Static call pressure is NOT compilerIR. Tiny invariant hoist likewise OFF.
-
-External Specular arena ALREADY exists:384B+180B/receiver-loop. Latest
-docs/lab-character-specular-rhi-2026-11-11.md:48exactimages butall8character
-median gatesFAIL5%. Portable8buffer route exists. No reimplementation or
-unchanged lab trial. Architecture SKILL.md routes current evidence; history.md
-is historical, not current guidance. Original no-character world result cannot
-qualify real near-ground WORLD/actor/browser workload.
-
-## Operational Boundaries
-NativeChrome CUA activation was stopped because tool could not determine URL;
-no window/tab switch occurred. Do not bypass that policy through another input
-route. Work without foreground UI can continue; ordinary FPS remains unverified.
-
-Installer now copies supporting files and supports exact -Name scope; all-file
-conflicts preflight before copying, extra personal files never deleted. Tested
-scoped architecture refresh with -Update; installed SKILL.md/history.md hashes
-match canonical. Other personal skills untouched. tests/project-skill-installer.test.mjs.
-
-Cursor quota exhausted; no paid retries/upgrades. Codex Herschel completed
-bounded source implementation/review; no live assignment. Inspect agent list
-before another worker. Preserve original cost/delegation preferences.
 Do not rootbuild/package, overwrite dist or restartHTTPS4173 for research.
-SourceHTTPS4196 uses trusted cert; Node requires NODE_OPTIONS=--use-system-ca.
-Research branch is NOT deployed. Last recorded selected production82f9d7d6c;
-no repeat unchanged deployment/Telegram checks. Never blanketstage unrelated
-untracked evidence/logs or revert user changes.
+SourceHTTPS4196 trusted; Node child uses --use-system-ca, no TLS bypass.
+Research branch NOT deployed. Last recorded selected production82f9d7d6c;
+no repeated successful deploy/Telegram checks. Never blanket-stage unrelated
+logs/evidence or revert user changes. Refresh relevant canonical skills only.

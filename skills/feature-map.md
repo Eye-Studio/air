@@ -1,5 +1,10 @@
 # Air Feature And Implementation Map
 
+Rejected phasefusion realpoint cost: `tools/direct-shadow-phase-fusion-cost-gpu.mjs`,
+`tools/helpers/direct-shadow-phase-fusion-cost-summary.mjs`, independent evidence
+test; `docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md`.640F16exact,
+hard0/.5costFAIL. Actualv3/noactor; no default/unchangedrerun/FPS acceptance.
+
 OFF ordered shadow phases: `shaders/webgpu/direct-shadow-phase-fusion.mjs`,
 `tests/direct-shadow-phase-fusion.test.mjs`,
 `docs/direct-shadow-phase-fusion-2026-11-16.md`. Same query math/240B ABI,

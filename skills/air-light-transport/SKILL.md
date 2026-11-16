@@ -5,6 +5,12 @@ description: "Implement or debug lighting, real character shadows, analytic area
 
 # Air Light Transport
 
+Phasefusion pointcost REJECTED: ../../docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md.
+Actualv3/fullDirect640F16exact/errors0 but hard0median+5.96%/.5warmmax+5.19%.
+NewqueryAPIwait12.279s. Noactivation/unchangedrerun; sixpassingmodes notclosure.
+Next DIFFERENT source/schedule hypothesis hardmodeZ1 (producermax1sample), not
+measuredcause/speedup. RawCAS replay verifies alltimes/images/pinnedmodules.
+
 OFF ordered local-query fusion: ../../docs/direct-shadow-phase-fusion-2026-11-16.md.
 `direct-shadow-phase-fusion.mjs` merges body/character/body per lane without
 changing query formulas/240B ABI. E9 dispatches50->32; E1 10->8, NOT GPU timing.

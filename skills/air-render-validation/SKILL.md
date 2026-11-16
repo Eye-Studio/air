@@ -5,6 +5,12 @@ description: "Verify Air graphics changes with shader/pipeline checks, existing-
 
 # Air Render Validation
 
+Pointphasefusioncost: ../../docs/direct-shadow-phase-fusion-point-cost-2026-11-16.md.
+640raw warm/steady F16images exact + timestamps independently replayed. Fixed
+5%median/P95 inclusive+steady/warmmax rejects0/.5. Quantization65.536us and
+baselinefirstwarm176ms do not waivegate or establishcoldcompileimprovement.
+Legacylane baseline, v3, noactor/post/native/gameFPS; no activation/repeat.
+
 Orderedphasefusion actual state gate:
 ../../docs/direct-shadow-phase-fusion-2026-11-16.md. RTX E1/E9 21cases each,
 full240B scratch exact/validRGB exact/errors0; independent rawreplay/source
