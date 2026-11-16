@@ -76,6 +76,13 @@ API intervals and terminal owner. Replay recomputes both totals and rejection.
 
 ## Independent Specular Review
 
+Correction after inspecting current builder and later reports: the recommendation
+in the review below was stale. The external arena and portable8-buffer host
+were already implemented, followed by a receiver-loop character workload that
+fails all8 median cost gates. See `docs/lab-character-specular-rhi-2026-11-11.md`
+and `docs/rocket-specular-portable-flags-2026-11-11.md`. Do not duplicate this
+step. Original review retained below to explain the corrected handoff.
+
 Codex Herschel performed a bounded read-only review, no GPU/build/browser work.
 SpecularLighting reaches the same body query through headlamp and line-light
 visibility; sky/solar are already separate. The still-untried structural boundary

@@ -5,7 +5,9 @@ Local-light source attribution: `docs/lighting-call-pressure-2026-11-16.md`.
 or runtimecost. OFF `shaders/webgpu/coarse-relief-row-sharing.mjs` shares first
 coarseDEMrow across poles/interior,8->4texelsites;65,440exactGPU samples per
 v3/v4packet. Compile REJECT:101.299soriginal vs111.434scandidate. No unchanged
-retry/default activation; independent Specular visibility-arena boundary next.
+retry/default activation. External Specular arena already exists: later
+`docs/lab-character-specular-rhi-2026-11-11.md` records receiver-loop character
+cost rejection. Architecture entrypoint now concise; history.md is not guidance.
 
 Matched sky RHI: `docs/primary-sky-view-matched-rhi-2026-11-16.md`;
 `tools/helpers/primary-sky-view-rhi-pair.mjs` exact-source same-device swap and

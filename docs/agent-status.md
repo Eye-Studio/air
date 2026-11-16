@@ -14,10 +14,13 @@ NOTcompilerIR. Coarse first-row sharing halves8->4texel callsites without
 changing interpolation;5source/Naga testsPASS. NumericGPU/compile/fullframe
 samplerGPU65,440exact per v3/v4packet/control64,690changed. Compile child27248
 terminal0/240.906s: original101.299s vs candidate111.434s, no errors. Reject
-activation; no unchanged retry/fullRHI trial. Next structural visibility arena,
-NOTmore tiny sampler rewrites; no staticcount-to-speed claim. Herschel's
-read-only Specular review terminal: separatevisibilityarena remains structural
-nextstep, not previously rejected448B/576B continuation layouts.
+activation; no unchanged retry/fullRHI trial. NOTmore tiny sampler rewrites.
+CORRECTION: "next external arena" was stale. Current shared batchbuilder ALREADY
+384B+180B/receiver-loop; docs/lab-character-specular-rhi-2026-11-11.md has48exact
+images butall8character median gatesFAIL5%. Portable8buffer route exists;
+four unaffected stages canonical. No reimplementation or unchangedlabtrial.
+Next actualnear-groundWORLD actor workload/browser attribution. Architecture
+SKILL.md routes current evidence; chronological notes preserved in history.md.
 
 MatchedactualRHI v3/v4 matrices PASS:docs/primary-sky-view-matched-rhi-2026-11-16.md.
 V4 child11652terminal0/320.715s, actual12.89MBcamera-residentpacket/errors0.

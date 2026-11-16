@@ -1,5 +1,11 @@
 # Batched Specular Shadow Queries
 
+Historical inline576B revision. The external-arena next step below HAS BEEN
+implemented: see [portable flags](rocket-specular-portable-flags-2026-11-11.md)
+and [latest character costs](lab-character-specular-rhi-2026-11-11.md).
+Current shared builder uses384B+180B external flags/receiver-loop; character cost
+still fails. Do not reimplement the arena from this historical recommendation.
+
 **Still OFF: all ten median gates pass, but one P95 gate fails.**
 
 ## Implementation
