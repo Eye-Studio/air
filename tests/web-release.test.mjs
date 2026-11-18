@@ -57,6 +57,77 @@ test('two-entrypoint release verifies both pages, five bundles and four required
   assert.deepEqual(result.assets.map(asset=>asset.path),Object.keys(UI_ASSET_LIMITS));
 });
 
+/** Attach emitted optional bundles.prelude to a fixture (game HTML + bytes). */
+function withPrelude(data, { ground = false } = {}) {
+  const body = 'prelude body';
+  const hash = createHash('sha256').update(body).digest('hex').slice(0, 10);
+  const name = `prelude.${hash}.js`;
+  data.names.prelude = name;
+  data.manifest.bundles.prelude = name;
+  if (ground) {
+    data.files.set(`/${name}`, body);
+    data.files.set('/ground/', data.files.get('/ground/').replace(
+      `<script src="${data.names.app}"`,
+      `<script src="${name}"></script><script src="${data.names.app}"`,
+    ));
+  } else {
+    data.files.set(`/game/${name}`, body);
+    data.files.set('/game/', data.files.get('/game/').replace(
+      `<script src="${data.names.app}"`,
+      `<script src="${name}"></script><script src="${data.names.app}"`,
+    ));
+  }
+  return data;
+}
+
+test('emitted prelude authenticates on the game entrypoint like other hashed bundles', async () => {
+  const single = withPrelude(fixture());
+  const singleResult = await verifyWebRelease('https://stand.example/game', 'a'.repeat(40), single);
+  assert.equal(singleResult.bundles.length, 4);
+  assert.ok(singleResult.bundles.some(x => x.name === single.names.prelude));
+  assert.equal(single.calls.length, 6);
+
+  const dual = withPrelude(landingFixture(), { ground: true });
+  const dualResult = await verifyWebRelease('https://stand.example/', 'a'.repeat(40), dual);
+  assert.equal(dualResult.bundles.length, 6);
+  assert.ok(dualResult.bundles.some(x => x.name === dual.names.prelude));
+  assert.equal(dual.calls.length, 13);
+  // Landing HTML must not be required to reference the game prelude.
+  assert.equal(dual.files.get('/').includes(dual.names.prelude), false);
+});
+
+test('legacy manifests without prelude remain schema-compatible', async () => {
+  const data = fixture();
+  assert.equal(Object.hasOwn(data.manifest.bundles, 'prelude'), false);
+  const result = await verifyWebRelease('https://stand.example/game/', 'a'.repeat(40), data);
+  assert.equal(result.bundles.length, 3);
+  assert.equal(result.bundles.some(x => x.name.startsWith('prelude.')), false);
+});
+
+test('emitted prelude rejects missing bytes, wrong HTML refs, stale content and bad names', async () => {
+  for (const fault of ['missing', 'unreferenced', 'stale', 'bad-name']) {
+    const data = withPrelude(fixture());
+    if (fault === 'missing') data.files.delete(`/game/${data.names.prelude}`);
+    if (fault === 'unreferenced') {
+      data.files.set('/game/', `<script src="${data.names.app}"></script><script type="module" src="${data.names.character}"></script><link href="${data.names.css}" rel="stylesheet">`);
+    }
+    if (fault === 'stale') data.files.set(`/game/${data.names.prelude}`, 'stale prelude body');
+    if (fault === 'bad-name') data.manifest.bundles.prelude = 'prelude.not-a-hash.js';
+    await assert.rejects(
+      verifyWebRelease('https://stand.example/game/', 'a'.repeat(40), data),
+      fault === 'missing' ? /HTTP 404/
+        : fault === 'unreferenced' ? /HTML does not reference declared prelude/
+          : fault === 'stale' ? /Bundle content mismatch/
+            : /prelude bundle/,
+    );
+    if (fault === 'bad-name') assert.equal(data.calls.length, 1);
+  }
+  const dual = withPrelude(landingFixture(), { ground: true });
+  dual.files.set('/ground/', dual.files.get('/ground/').replace(dual.names.prelude, 'old-prelude.js'));
+  await assert.rejects(verifyWebRelease('https://stand.example/', 'a'.repeat(40), dual),
+    /HTML does not reference declared prelude/);
+});
+
 test('declared photo worker is fetched and authenticated, not inferred from HTML',async()=>{
   const data=landingFixture(),body='export const worker=1;';
   const hash=createHash('sha256').update(body).digest('hex').slice(0,10);

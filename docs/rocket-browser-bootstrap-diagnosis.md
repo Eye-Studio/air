@@ -33,8 +33,14 @@ character/module bundle, so Rocket `createSceneScope` ran with
 
 `createBuildInfo` / `tools/build-info.mjs` optionally records `bundles.prelude`
 while keeping `schemaVersion: 1`. Omitting `prelude` preserves the prior
-`app`+`character`+`css` shape for deploy/`verify-web-release` consumers that only
-re-validate those three names. Production `build.mjs` now writes the prelude name.
+`app`+`character`+`css` shape. Production `build.mjs` writes the prelude name.
+
+`tools/verify-web-release.mjs` now forwards emitted `bundles.prelude` into
+`createBuildInfo`. When present, the game entrypoint (`/` or `/ground/`) must
+HTML-reference it and the served bytes must match the content hash—same path as
+`app`/`character`/`css`. Landing pages are not required to reference prelude.
+Legacy manifests without the key still verify. Nginx immutable
+`\.[0-9a-f]{10}\.(?:js|css)$` already covers `prelude.*.js` (unchanged).
 
 Split IIFE boundary: classics stay `format: 'iife'` with `renameGlobals: false`.
 Cross-bundle APIs stay on `window` (`EngineBrowserModules` in prelude,
@@ -43,7 +49,11 @@ assembly order, optional prelude schema, and window-boundary contracts.
 
 ## Verification
 
-- `node --test tests/build-info.test.mjs tests/packaged-rocket-startup.test.mjs tests/build-provenance.test.mjs` → 15 pass
+- Prior: `node --test tests/build-info.test.mjs tests/packaged-rocket-startup.test.mjs tests/build-provenance.test.mjs` → 15 pass
+- This batch (local fixtures only; no HTTPS/deploy/browser):
+  `node --test tests/web-release.test.mjs tests/build-provenance.test.mjs`
+  → 26 pass / 0 fail / exit 0 (~8.4s). Nginx immutable hashed-js rule covers
+  `prelude.*.js` without config change.
 - Staged minimal production bundles (no tile copy):
   `%TEMP%/rocket-prelude-stage-2026-11-18T13-02-28-714Z/dist`
   with read-only junctions to parent `gl/dist` `{assets,pkg,shaders,vendor}`
@@ -51,7 +61,7 @@ assembly order, optional prelude schema, and window-boundary contracts.
   harness evidence:
   `%TEMP%/rocket-prelude-validate-2026-11-18T13-03/results/summary.json`
 
-### Runtime result (this batch)
+### Runtime result (prior Rocket packaging batch)
 
 - `verdict: rocket_raf_seen`, `firstBlockedStage: null`, `consoleErrors: []`
 - Preflight adapter: `vendor: nvidia`, `architecture: ampere`, non-fallback
@@ -61,12 +71,18 @@ assembly order, optional prelude schema, and window-boundary contracts.
 - HTML order confirmed: `prelude.afaa59931c.js` → `character.3221518e33.js` →
   `app.60c1f5d550.js`; manifest includes `bundles.prelude`
 
+### Verifier fixture gates (this batch)
+
+- Emitted prelude: authenticated on game HTML + content hash (single + dual entry)
+- Legacy omit: schemaVersion 1 three-bundle path still passes
+- Failures covered: missing bytes (404), unreferenced HTML, stale bytes,
+  invalid name (reject before runtime fetch), dual `/ground/` wrong ref
+
 ## Remaining gates
 
-- Full `npm run build` / geodata copy and deploy/`verify-web-release` prelude
-  HTML hash check still open (`verify-web-release.mjs` not in this allowlist;
-  it currently re-validates only `app`/`character`/`css`).
-- This is packaged browser Rocket first-frame evidence on NVIDIA Ampere
-  (RTX 3060 Ti class), not MetalFX/native parity, FPS acceptance, or public deploy.
-- Shared shader/runtime behavior unchanged; no user tabs/settings touched;
-  harness cleaned owned Chrome/server PIDs only.
+- Full `npm run build` / geodata copy / public HTTPS deploy still open; this batch
+  only proves local fixture verifier behavior, not a live stand.
+- Packaged Rocket first-frame evidence remains NVIDIA Ampere class only—not
+  MetalFX/native parity, FPS acceptance, or production deploy.
+- Shared shader/runtime behavior unchanged; Rocket shadow experiment stays
+  separate; no user tabs/settings touched.

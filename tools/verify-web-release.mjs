@@ -52,9 +52,13 @@ export async function verifyWebRelease(address, expectedRevision, { fetcher = fe
   if (!/^[0-9a-f]{40}$/i.test(expectedRevision)) throw new Error('Expected revision must be a full Git SHA');
   const manifest = JSON.parse((await getBytes(new URL('build-info.json', base), MAX_MANIFEST, fetcher)).toString('utf8'));
   if (manifest.schemaVersion !== 1) throw new Error('Unsupported build-info schema');
+  // Optional bundles.prelude stays schemaVersion 1: omit for legacy packages;
+  // when emitted, createBuildInfo validates the name and checkPage authenticates
+  // it on the game entrypoint like app/character/css (not the landing page).
   const validated = createBuildInfo({
     revision: manifest.revision, dirty: manifest.dirty, builtAt: manifest.builtAt,
     app: manifest.bundles?.app, character: manifest.bundles?.character, css: manifest.bundles?.css,
+    prelude: manifest.bundles?.prelude,
     landing: manifest.landing,
     uiAssets: manifest.uiAssets,
     workers: manifest.workers,
