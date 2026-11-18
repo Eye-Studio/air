@@ -7,31 +7,27 @@ selection; do not choose paid models or increase effort without a task reason.
 
 ## Routing
 
+CURRENT policy (user supersedes earlier mixed-agent ratios): Cursor executes
+all implementation, testing, review and docs. Codex only orchestrates, defines
+bounded tasks, coordinates acceptance and integrates worker-authored changes
+without hand-writing implementation. Keep one bounded Cursor executor; no
+automatic paid retries; no recursive delegation. Preserve the 3-4x Codex usage
+reduction target without promising measured savings.
+
 | Role | Default executor | Work |
 | --- | --- | --- |
-| Coordinator | Main Codex thread | Architecture, ABI, frame graph, integration |
-| air_shaders | Cursor; Codex for architectural issues | Shared transport and precision fixes |
+| Coordinator | Main Codex thread | Orchestration, contracts, integration, acceptance |
+| air_shaders | Cursor | Shared transport and precision fixes |
 | air_character | Cursor | FBX/material/skinning work |
 | air_physics | Cursor | Contacts, controls, simulation |
-| air_platform | Cursor with Codex contract review | Backend and feature parity |
-| air_validator | Cursor or main Codex thread | Independent review and regression evidence |
+| air_platform | Cursor | Backend and feature parity |
+| air_validator | Cursor | Independent review and regression evidence |
 | air_docs | Cursor | Public mechanism/settings manual under website/docs; source-verified updates per delivery batch |
 
-The user requests a 3-4x reduction in Codex usage. Default to Cursor for bounded
-implementation, inventories, tests and source review. Codex defines the task,
-reviews affected contracts and changed lines, integrates, and performs runtime
-acceptance. Updated user preference2026-10-02: approximately one third of all
-worker-agent assignments use Codex, across all domains, with the remainder
-using Cursor. Balance agent assignments over useful work, not token counts or
-task counts; never create agents merely to fill a quota. Keep one Cursor and
-at most one Codex worker live initially, with disjoint scopes.
-User clarification2026-10-02: geography and water may use a dedicated subagent
-for an independent useful task alongside Cursor. Start with one extra specialist,
-disjoint write scope and concise prompt; do not duplicate the main task, fork
-the full history by default, or recursively delegate. Actual subagent API must
-be available; new app tasks are not a silent fallback. Close completed agents
-after reviewing their outputs, and record whether source/runtime gates passed.
-Cross-provider review is useful, but validate findings and real pipelines.
+History (superseded for CURRENT assignment): preference2026-10-02 routed
+approximately one third of worker agents to Codex and allowed a dedicated
+geo/water specialist beside Cursor. Do not recreate that mix for new work;
+retain the dated preference only as history.
 
 ## Cost controls
 
@@ -60,12 +56,12 @@ render/simulation work separate; inspect the remote and staged diff first.
 1. Read agent-status.md, current goal acceptance gates and list persisted Cursor jobs. Poll a live
    job; consume a completed report; never restart just because a handle timed out.
 2. Select the next unmet requirement and define its reproduction, deliverable,
-   allowed files and acceptance evidence. Choose Cursor or Codex according to
-   the overall one-third Codex agent balance and task suitability.
-3. Delegate independent work through project subagents if available. If this
+   allowed files and acceptance evidence. Assign one bounded Cursor executor
+   for implementation/testing/review/docs; Codex only orchestrates acceptance.
+3. Delegate that Cursor work through project agents if available. If this
    client exposes only task creation, create an explicitly scoped project task
    and inspect its result through task tools. Never pretend an unavailable
-   subagent API ran. Keep the coordinator working on independent integration.
+   subagent API ran. Keep the Codex coordinator on integration/acceptance only.
 4. Cursor uses air_cursor MCP start/status/list. In an existing session without
    that tool, use `node tools/air-agents.mjs start <request.json>`, `status <id>`
    and `list`. `wait <id>` waits up to45 seconds; `report <id>` reads the result.

@@ -216,9 +216,9 @@ this chat uses a managed worktree. Check returned workspace/HEAD before using a
 report as clean-candidate evidence. Prefer invoking that candidate's own
 tools/air-agents.mjs when roots differ; do not auto-retry a paid job.
 
-User clarification2026-10-15: approximately30% of worker assignments use Codex,
-remainder Cursor, across all domains; count assignments, not tokens. Do not
-spawn redundant agents just to satisfy a numerical quota.
+History (superseded for CURRENT assignment): clarification2026-10-15 counted
+approximately30% of worker assignments as Codex; do not spawn agents to meet
+any historical quota.
 
 For current public provenance read docs/performance-release-delivery-2026-10-10.md;
 recheck live HTTPS rather than treating a dated checkpoint as permanent.
@@ -235,13 +235,15 @@ User preference applies to new tasks in this repository, not only the original
 chat. Read `docs/agent-workflow.md` and the short `docs/agent-status.md` handoff.
 Inspect current dirty files and existing live jobs before assigning work.
 
-- Main Codex handles architecture/contracts, scoped prompts, review,
-  integration and runtime acceptance. User clarification2026-10-02: roughly
-  one third of all worker agents should be Codex, not only geo/water specialists;
-  the remaining workers use Cursor. This is an agent-assignment balance, not
-  a token, task-size or concurrent-agent quota. Never spawn work just for a ratio.
-  Keep one Cursor job and at most one Codex worker live initially. No recursive
-  delegation or paid auto-retries.
+CURRENT policy (user supersedes earlier mixed-agent ratios): Cursor performs
+all implementation, testing, review and docs. Codex only orchestrates, scopes
+prompts, coordinates acceptance and integrates worker-authored changes without
+hand-writing implementation. Keep one bounded Cursor executor. No recursive
+delegation or paid auto-retries. Preserve the 3-4x Codex usage reduction
+target without promising measured savings.
+History: preference2026-10-02 routed roughly one third of workers to Codex and
+authorized optional geo/water specialists beside Cursor; that mix is not CURRENT.
+
 - CLI fallback: `node tools/air-agents.mjs start <request.json>`, then
   `status <id>` / `report <id>`. Exact allowed files for edit jobs, stable keys
   to avoid duplicate runs, isolated snapshots. Reports are evidence to review,
@@ -259,14 +261,9 @@ Inspect current dirty files and existing live jobs before assigning work.
 
 For runner Telegram routing read docs/telegram-nl-route.md: only notification
 curl uses the pinned loopback NL tunnel; never globally proxy Docker/Git.
+
 ## Geo And Water Specialists
 
-User authorization2026-10-02: geography and water may use dedicated subagents
-for independently useful tasks while Cursor handles implementation. Start with
-at most one additional specialist; use disjoint files, a small self-contained
-prompt and relevant skill, not the entire conversation. Examples: geography
-datum/seam/precision or asset-integrity review; water conservation/moving-vessel
-or optical-medium verification. Do not duplicate the coordinator/Cursor task.
-Use actual spawn_agent when exposed; do not create a new app task as a silent
-substitute. Keep immediate blocking work local. Review returned changes/tests,
-record outcome and close completed agents. Savings are still unmeasured.
+History (superseded): authorization2026-10-02 allowed dedicated geo/water
+subagents beside Cursor. CURRENT policy routes those domains through the same
+one bounded Cursor executor; Codex only orchestrates/integrates.

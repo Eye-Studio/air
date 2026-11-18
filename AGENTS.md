@@ -72,31 +72,32 @@ evidence that the code is broken.
 ## Agent Coordination
 
 This workflow applies to NEW substantial tasks in this workspace as well as
-goal continuations. Read `skills/air-agent-workflow/SKILL.md`; default to one
-bounded Cursor worker at a time for implementation/review while Codex owns
-architecture, integration and acceptance. Trivial changes need no paid worker.
-Never claim delegation happened when no executor ran. Preserve the user's
-cost-reduction preference without promising measured savings.
-For geospatial and water tasks the user explicitly permits a dedicated subagent
-on independent scoped work alongside Cursor. Start with one extra specialist;
-read the routed skills and keep files/tasks disjoint. Updated user preference:
-approximately one third of ALL worker-agent assignments use Codex, across all
-domains, not just geography/water. The remainder use Cursor. This is not a
-token/task-size ratio or a reason to spawn unnecessary agents.
+goal continuations. Read `skills/air-agent-workflow/SKILL.md`.
 
-For continued goal work, follow `docs/agent-workflow.md`. The user has authorized
-delegation to Codex specialists and Cursor. At the start of a continuation,
-read the short `docs/agent-status.md` handoff and the goal's acceptance gates;
-avoid rereading the whole chronological goal log unless a specific gap needs it.
-inspect `node tools/air-agents.mjs list` before starting another worker.
-Delegate bounded independent tasks when useful; keep integration and shared
-GPU contracts with the coordinator. Use project agents in `.codex/agents/`.
-The user's cost priority is a 3-4x reduction in Codex usage: default to one
-Cursor executor plus at most one independent Codex worker initially, compact reports and no paid
-automatic retries. See the cost controls in the workflow before delegation.
-Use the `air_cursor` MCP tools for Cursor, or the equivalent CLI below when
-the current session has not loaded the new MCP configuration. Preserve the
-original goal's acceptance gates in `docs/platform-parity-goal.md`.
+CURRENT policy (user supersedes earlier mixed-agent assignment ratios): Cursor
+performs all implementation, testing, review and docs. Codex only orchestrates,
+coordinates acceptance and integrates worker-authored changes; it does not
+hand-write implementation. Default to one bounded Cursor executor at a time.
+No automatic paid retries. Trivial changes need no paid worker. Never claim
+delegation happened when no executor ran. Preserve the 3-4x Codex usage
+reduction target without promising measured savings.
+
+History: earlier guidance authorized Codex specialists for architecture or
+roughly one-third of worker assignments, including optional geo/water
+subagents beside Cursor. That assignment mix is superseded for CURRENT work;
+retain those paragraphs only as dated history in workflow/skill docs.
+
+For continued goal work, follow `docs/agent-workflow.md`. At the start of a
+continuation, read the short `docs/agent-status.md` handoff and the goal's
+acceptance gates; avoid rereading the whole chronological goal log unless a
+specific gap needs it. Inspect `node tools/air-agents.mjs list` before
+starting another worker. Delegate one bounded Cursor task when useful; keep
+integration and shared GPU contracts with the Codex coordinator. Use project
+agents in `.codex/agents/`. Compact reports; no paid automatic retries. See
+the cost controls in the workflow before delegation. Use the `air_cursor` MCP
+tools for Cursor, or the equivalent CLI below when the current session has not
+loaded the new MCP configuration. Preserve the original goal's acceptance
+gates in `docs/platform-parity-goal.md`.
 
 ## Public Documentation
 
