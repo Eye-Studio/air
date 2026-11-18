@@ -41,7 +41,7 @@ export async function readUIAssetManifest(packageRoot) {
   return validateUIAssets(assets);
 }
 
-export function createBuildInfo({ revision, dirty, builtAt, app, character, css, landing, uiAssets, workers }) {
+export function createBuildInfo({ revision, dirty, builtAt, app, character, css, prelude, landing, uiAssets, workers }) {
   if (!/^[0-9a-f]{40}$/i.test(revision)) throw new Error('Build revision must be a full Git SHA');
   if (typeof dirty !== 'boolean' || !Number.isFinite(Date.parse(builtAt))) {
     throw new Error('Invalid build provenance');
@@ -52,7 +52,21 @@ export function createBuildInfo({ revision, dirty, builtAt, app, character, css,
       throw new Error(`Invalid ${kind} bundle name`);
     }
   }
-  const info = { schemaVersion: 1, revision, dirty, builtAt, bundles: { app, character, css } };
+  // Optional prelude keeps schemaVersion 1 for older deploy/verify consumers that
+  // only re-validate app/character/css; new packages may declare the classic
+  // pre-module IIFE without forcing a schema bump.
+  if (prelude !== undefined && !/^prelude\.[0-9a-f]{10}\.js$/.test(prelude)) {
+    throw new Error('Invalid prelude bundle name');
+  }
+  const info = {
+    schemaVersion: 1,
+    revision,
+    dirty,
+    builtAt,
+    bundles: prelude === undefined
+      ? { app, character, css }
+      : { prelude, app, character, css },
+  };
   if (workers !== undefined) {
     if (!workers || typeof workers !== 'object' || Array.isArray(workers)
       || Object.keys(workers).length !== 1 || !Object.hasOwn(workers, 'planetDetail')

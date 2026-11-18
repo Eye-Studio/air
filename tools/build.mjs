@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, cp, rm, access } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import * as esbuild from 'esbuild';
 import JavaScriptObfuscator from 'javascript-obfuscator';
 import { createBuildInfo, readBuildRevision, readUIAssetManifest } from './build-info.mjs';
@@ -19,8 +19,9 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
 const dist = join(root, 'dist');
 
-const CLASSIC_SCRIPT_RE = /<script(?![^>]*\btype=["']module["'])[^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
-const MODULE_SCRIPT_RE = /<script[^>]*\btype=["']module["'][^>]*\bsrc=["']([^"']+)["'][^>]*><\/script>/g;
+// Preserve index.html document order: classics before the module entry must
+// evaluate before the ESM facade so EngineGlobalRelief exists for app boot.
+const ORDERED_SCRIPT_RE = /<script([^>]*)\bsrc=["']([^"']+)["'][^>]*><\/script>/gi;
 
 const OBFUSCATOR_OPTIONS = {
   compact: true,
@@ -57,16 +58,27 @@ function contentHash(buf) {
   return createHash('sha256').update(buf).digest('hex').slice(0, 10);
 }
 
-function extractScripts(html) {
-  const classic = [];
+export function extractScripts(html) {
+  const classicBefore = [];
+  const classicAfter = [];
   const modules = [];
-  for (const match of html.matchAll(CLASSIC_SCRIPT_RE)) {
-    classic.push(stripQuery(match[1]));
+  let seenModule = false;
+  for (const match of html.matchAll(ORDERED_SCRIPT_RE)) {
+    const attrs = match[1];
+    const src = stripQuery(match[2]);
+    if (/\btype\s*=\s*["']module["']/i.test(attrs)) {
+      seenModule = true;
+      modules.push(src);
+      continue;
+    }
+    (seenModule ? classicAfter : classicBefore).push(src);
   }
-  for (const match of html.matchAll(MODULE_SCRIPT_RE)) {
-    modules.push(stripQuery(match[1]));
-  }
-  return { classic, modules };
+  return {
+    classicBefore,
+    classicAfter,
+    classic: [...classicBefore, ...classicAfter],
+    modules,
+  };
 }
 
 function rewriteRuntimeImports(source) {
@@ -133,7 +145,7 @@ async function minifyCss(code) {
   return result.code;
 }
 
-function buildHtml(html, { cssHref, appSrc, characterSrc }) {
+export function buildHtml(html, { cssHref, preludeSrc, appSrc, characterSrc }) {
   let out = html
     .replace(/<script\b[\s\S]*?<\/script>/gi, '')
     .replace(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i, `<link rel="stylesheet" href="${cssHref}" />`);
@@ -142,9 +154,12 @@ function buildHtml(html, { cssHref, appSrc, characterSrc }) {
     out = out.replace('</head>', `  <link rel="stylesheet" href="${cssHref}" />\n</head>`);
   }
 
+  // Match source index.html: classics before modules.mjs, then the module facade,
+  // then classics after (including app.js). App-before-module breaks Rocket boot.
   const scripts = [
-    `  <script src="${appSrc}" defer></script>`,
+    `  <script src="${preludeSrc}" defer></script>`,
     `  <script type="module" src="${characterSrc}"></script>`,
+    `  <script src="${appSrc}" defer></script>`,
   ].join('\n');
 
   out = out.replace('</body>', `${scripts}\n</body>\n`);
@@ -166,7 +181,9 @@ async function main() {
   const provenance = readBuildRevision(root);
   const steps = [
     'Read index.html',
-    'Bundle classic scripts',
+    'Bundle prelude classics',
+    'Obfuscate prelude bundle',
+    'Bundle app classics',
     'Obfuscate app bundle',
     'Bundle character module',
     'Minify CSS',
@@ -188,9 +205,21 @@ async function main() {
   report('Read index.html');
   const htmlPath = join(root, 'index.html');
   const html = await readFile(htmlPath, 'utf8');
-  const { classic, modules } = extractScripts(html);
+  const { classicBefore, classicAfter, classic, modules } = extractScripts(html);
 
   if (classic.length === 0) throw new Error('No classic scripts found in index.html');
+  if (classicBefore.length === 0) {
+    throw new Error('No classic scripts before the module entry in index.html');
+  }
+  if (classicAfter.length === 0) {
+    throw new Error('No classic scripts after the module entry in index.html');
+  }
+  if (!classicBefore.includes('env/browser/module-ready.js')) {
+    throw new Error('module-ready.js must precede the module entry for packaged boot');
+  }
+  if (!classicAfter.some((src) => src === 'env/browser/app.js')) {
+    throw new Error('app.js must follow the module entry for packaged boot');
+  }
   if (modules.length !== 1) {
     throw new Error(`Expected exactly one module script, found ${modules.length}`);
   }
@@ -204,16 +233,27 @@ async function main() {
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
 
-  report(`Bundle ${classic.length} classic scripts`);
-  const classicSource = await concatenateClassic(classic);
-  const classicMin = await minifyJs(classicSource, {
-    format: 'iife',
+  async function writeClassicBundle(scripts, { label, filePrefix, banner }) {
+    report(`Bundle ${scripts.length} ${label}`);
+    const source = await concatenateClassic(scripts);
+    const min = await minifyJs(source, { format: 'iife', banner });
+    report(`Obfuscate ${label}`);
+    const out = obfuscate(min, { sourceType: 'script' });
+    const name = `${filePrefix}.${contentHash(out)}.js`;
+    await writeFile(join(dist, name), out);
+    return name;
+  }
+
+  const preludeName = await writeClassicBundle(classicBefore, {
+    label: 'prelude classics',
+    filePrefix: 'prelude',
+    banner: '/* project-air-prelude */',
+  });
+  const appName = await writeClassicBundle(classicAfter, {
+    label: 'app classics',
+    filePrefix: 'app',
     banner: '/* project-air */',
   });
-  report('Obfuscate app bundle');
-  const classicOut = obfuscate(classicMin, { sourceType: 'script' });
-  const appName = `app.${contentHash(classicOut)}.js`;
-  await writeFile(join(dist, appName), classicOut);
 
   report(`Bundle module ${modules[0]}`);
   const detailWorker = await bundlePlanetDetailWorker(root);
@@ -233,6 +273,7 @@ async function main() {
   report('Write production HTML');
   const prodHtml = buildHtml(html, {
     cssHref: cssName,
+    preludeSrc: preludeName,
     appSrc: appName,
     characterSrc: characterName,
   });
@@ -294,6 +335,7 @@ async function main() {
   const buildInfo = createBuildInfo({
     ...provenance,
     builtAt: new Date().toISOString(),
+    prelude: preludeName,
     app: appName,
     character: characterName,
     css: cssName,
@@ -303,13 +345,16 @@ async function main() {
   });
   await writeFile(join(dist, 'build-info.json'), `${JSON.stringify(buildInfo, null, 2)}\n`);
   console.log(`[100%] Build complete → ${relative(root, dist)} (${elapsed}s)`);
-  console.log(`  ${appName}`);
+  console.log(`  ${preludeName}`);
   console.log(`  ${characterName}`);
+  console.log(`  ${appName}`);
   console.log(`  ${cssName}`);
   console.log(`  revision ${buildInfo.revision}${buildInfo.dirty ? ' (local changes)' : ''}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exit(1);
-});
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((error) => {
+    console.error(error);
+    process.exit(1);
+  });
+}
