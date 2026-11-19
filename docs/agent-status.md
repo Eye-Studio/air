@@ -6,6 +6,15 @@ Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
 Reported browser Rocket/Earth3FPS remains OPEN. Do not substitute frozenGPU
 measurements or early preview for ordinary performance/platform acceptance.
 
+Live public Rocket browser sample (2026-11-19, `bec1e4cca`, RTX 3060 Ti
+host, Ray, scale 2, internal 788x559, stationary on pad): boot passed 33%;
+Trace 9.079 s, Direct Prepare 23.050 s, Atmosphere 22.269 s. Canonical
+rendering was still waiting on Direct Lighting after 121 preview frames;
+the requested point-pair relief bank remained queued behind active work.
+Last 120 preview samples: CPU median 3.60 ms, GPU median 11.67 ms, RAF
+median 1004.90 ms. This is a browser scheduling/preview observation, not
+steady GPU saturation, clean-driver-cache timing, or a 3 FPS reproduction.
+
 Public HTTPS serves `bec1e4cca938c26c9653365e3b443d9300a395a7`. The release verifier
 checked both entrypoints, seven bundles and four UI assets; `/docs/` served the
 native Forest section. This does not establish LAN revision or browser FPS.
