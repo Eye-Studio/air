@@ -11,7 +11,8 @@ const finitePoint = p => p && ['x', 'y', 'z'].every(k => Number.isFinite(p[k]));
  * east/up/south coordinates; hosts must select the matching front-face policy.
  * Trunk boxes are physics only, never duplicate ray-rendered tree geometry. */
 export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, bodyCenter, bodyRadius,
-  normalize3, playerCollisionRadius = .36, playerGroundOffset = .89, sceneSeed = 0x464f5253 } = {}) {
+  normalize3, playerCollisionRadius = .36, playerGroundOffset = .89, sceneSeed = 0x464f5253,
+  includeLodRepresentations = false } = {}) {
   if (typeof apis?.EngineScene?.createDefaultScene !== 'function' || typeof apis.EngineScene.createLocalBox !== 'function'
     || typeof apis?.EngineTerrainRuntimePatch?.createAuthored !== 'function'
     || typeof apis?.EngineWorld?.worldToLatLon !== 'function'
@@ -43,7 +44,10 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
     if (y === null) throw RangeError('Forest surface point outside authored terrain patch');
     return ground.patch.localToWorld({ x: east, y: y + height, z: -north });
   };
+  if (includeLodRepresentations !== false && includeLodRepresentations !== true)
+    throw TypeError('includeLodRepresentations must be boolean');
   const anchorArray = xyz(anchor), positions = [], normals = [], uvs = [], indices = [], sceneObjects = [], trees = [];
+  const simplifiedIndices = includeLodRepresentations ? [] : null;
   let state = (sceneSeed ^ 0xa341316c) >>> 0;
   const random = () => { state = (Math.imul(state, 1664525) + 1013904223) >>> 0; return state / 4294967296; };
   const minimum = [Infinity, Infinity, Infinity], maximum = [-Infinity, -Infinity, -Infinity];
@@ -127,8 +131,31 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
         }
       });
     }
+    // Optional four-sided end-to-end prism for hierarchical LOD only. Default
+    // scene creation skips simplified indices and never allocates voxel bricks.
+    let simplified = null;
+    if (simplifiedIndices) {
+      const simplifiedStart = simplifiedIndices.length;
+      const bottom = ringVertices[0], top = ringVertices[3];
+      for (const i of [0, 2, 4, 6]) {
+        const next = (i + 2) % 8;
+        simplifiedIndices.push(bottom[i], top[i], bottom[next], bottom[next], top[i], top[next]);
+      }
+      simplifiedIndices.push(caps[0].center, caps[0].rim[0], caps[0].rim[2],
+        caps[0].center, caps[0].rim[2], caps[0].rim[4],
+        caps[0].center, caps[0].rim[4], caps[0].rim[6],
+        caps[0].center, caps[0].rim[6], caps[0].rim[0]);
+      simplifiedIndices.push(caps[1].center, caps[1].rim[2], caps[1].rim[0],
+        caps[1].center, caps[1].rim[4], caps[1].rim[2],
+        caps[1].center, caps[1].rim[6], caps[1].rim[4],
+        caps[1].center, caps[1].rim[0], caps[1].rim[6]);
+      const errorBoundMeters = radius + lean + Math.abs(bow) + rings[1].radius;
+      simplified = Object.freeze({ firstIndex: simplifiedStart, indexCount: simplifiedIndices.length - simplifiedStart,
+        errorBoundMeters, errorCertified: true });
+    }
     trees.push(Object.freeze({ east, north, height, trunkHeight, radius, groundHeight: ground.sampleHeight(east, north), indexStart: start,
-      indexCount: indices.length - start, parts: Object.freeze(parts), rings: Object.freeze(rings), colliderStart, colliderCount: 3 }));
+      indexCount: indices.length - start, parts: Object.freeze(parts), rings: Object.freeze(rings), colliderStart, colliderCount: 3,
+      ...(simplified ? { simplified } : null) }));
   }
   const grassRange = Object.freeze({ start: indices.length, count: ground.grassMesh.indices.length, vertexStart: positions.length / 3 });
   const grass = ground.grassMesh;
@@ -148,9 +175,16 @@ export function createForestScene({ apis, maxSpheres = 32, playerIndex = 0, body
     groups: [{ start: 0, count: indices.length, materialIndex: 0 }],
     materials: [{ name: 'forest-palette', color: [1, 1, 1], roughness: .9, reflectivity: 0, textureURL: TEXTURE_URL }],
     bounds: { min: minimum, max: maximum }, frontFace: 'ccw' };
+  // Parallel simplified index buffer only when LOD representations are requested.
+  // Never appended to mesh.indices; fog, grass, physics and casters stay intact.
+  const simplified = simplifiedIndices ? Object.freeze({
+    indices: new Uint32Array(simplifiedIndices),
+    errorCertified: true,
+    representation: 'four-sided-end-prism',
+  }) : null;
   const fogCenter = anchorArray.map((v, i) => v + axes[1][i] * 20);
   return { ...built, spheres: [built.playerSphere], sceneMode: 'forest', orbitalRing: null, sceneObjects,
-    forest: { mesh, textureURL: TEXTURE_URL, anchor, axes, trees: Object.freeze(trees), ground, grassRange,
+    forest: { mesh, simplified, textureURL: TEXTURE_URL, anchor, axes, trees: Object.freeze(trees), ground, grassRange,
       fog: createLocalFogVolume({ center: fogCenter, axes: axes.map(a => [...a]), radii: [250, 160, 250],
         coreRadius: .7, visibilityMeters: 40, visibilityTransmission: .01 }) } };
 }

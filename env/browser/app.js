@@ -72,6 +72,13 @@ const gpuBurstManualQA = gpuBurstQA && new URLSearchParams(location.search).get(
 let gpuBurstFrames = 0, gpuBurstStopped = gpuBurstManualQA;
 let gpuBurstFencePending = false;
 const GPU_BURST_FRAME_LIMIT = 240;
+// Loopback-only Forest LOD QA (default off). Variants: forestLod=default | forestLod=tierCap.
+const forestLodQa = (typeof window.EngineForest?.resolveLodQa === 'function'
+  ? window.EngineForest.resolveLodQa({ hostname: location.hostname, search: location.search })
+  : { enabled: false, includeLodRepresentations: false, forestLod: null });
+const forestTileLodQa = window.EngineForest?.resolveTileLodQa?.({
+  hostname: location.hostname, search: location.search,
+});
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
@@ -1387,7 +1394,9 @@ async function prepareGameplayScene() {
     : ACTIVE_SCENE === 'forest'
       ? window.EngineForest.createScene({apis:window,maxSpheres:MAX_SPHERES,playerIndex:PLAYER_INDEX,
           bodyCenter:gravityBody.center,bodyRadius:gravityBody.radius,normalize3,
-          playerCollisionRadius:window.EnginePlayer.COLLISION_RADIUS,playerGroundOffset:window.EnginePlayer.GROUND_OFFSET})
+          playerCollisionRadius:window.EnginePlayer.COLLISION_RADIUS,playerGroundOffset:window.EnginePlayer.GROUND_OFFSET,
+          includeLodRepresentations: forestLodQa.includeLodRepresentations === true
+            || forestTileLodQa?.includeLodRepresentations === true})
     : ACTIVE_SCENE === 'lake'
       ? window.EngineLakeScene.createLakeScene({
           body: { center: gravityBody.center, radius: gravityBody.radius },
@@ -3813,6 +3822,8 @@ function render(timeMs) {
         pixelScale: Math.max(1, Math.min(4, pixelScale)), stereo: presentedViews.length > 1, fov: effectiveFov, cameraHeight,
         reliefCurrent: reliefStatus?.current, reliefRequested: reliefStatus?.requested, reliefState: reliefStatus?.state,
         viewReliefSchema: (planetCameraRelief?.viewSurface() ?? globalReliefPayload)?.packet?.[0],
+        forestTileCoverage: !skipSceneRender && forestTileLodQa?.enabled
+          ? forestWorld?.forestTileSubmittedCoverage() : undefined,
       },
       worldPhases: cpuWorldPhases,
       totalMs: cpuEnd - cpuT0,
@@ -4206,7 +4217,9 @@ async function boot() {
       if(sceneClosed){created?.dispose();return;}terrainPrimaryQa=created;
     }
     if(forestSpec)await bootRunStep('Boot · forest',async()=>{
-      const created=await window.EngineForest.createWorld({rhi,forest:forestSpec,math:window.EngineCharacterMath,signal:sceneLifetime.signal});
+      const created=await window.EngineForest.createWorld({rhi,forest:forestSpec,math:window.EngineCharacterMath,signal:sceneLifetime.signal,
+        forestLod:forestTileLodQa?.enabled ? forestTileLodQa.forestLod : forestLodQa.forestLod,
+        forestTileLod:forestTileLodQa?.forestTileLod});
       if(sceneClosed){created.dispose();return;}forestWorld=created;
     });
     const geographicView = sceneMode !== 'lab-room'

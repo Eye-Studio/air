@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { createCascadedSunShadowPass } from '../rhi/cascaded-sun-shadow-pass.mjs';
 import { createStaticSunShadowFrame } from '../engine/render/static-sun-shadow-frame.mjs';
 import { createFocusedSunShadowFrame } from '../engine/render/focused-sun-shadow-frame.mjs';
-import { STATIC_SUN_SHADOW_DEPTH_WGSL, STATIC_SUN_SHADOW_VERTEX_LAYOUT } from '../shaders/webgpu/static-sun-shadow.mjs';
+import {
+  STATIC_SUN_SHADOW_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_LAYOUT,
+  STATIC_SUN_SHADOW_VERTEX_LAYOUT,
+} from '../shaders/webgpu/static-sun-shadow.mjs';
 
 // Actual static depth owners run against this mock; no replacement owner,
 // pipeline execution or GPU-validation claim is hidden in these lifecycle tests.
@@ -44,8 +49,12 @@ test('two actual owners allocate far2048+near1024 and draw ALL identical borrowe
   assert.deepEqual(f.textures.map(t=>t.descriptor.size),[[2048,2048],[1024,1024]]);
   assert.deepEqual(f.buffers.map(b=>b.descriptor.size),[64,64]);
   for(const t of f.textures){assert.equal(t.descriptor.format,'depth32float');assert.equal(t.descriptor.usage,20);}
-  for(const shader of f.shaders)assert.equal(shader.code,STATIC_SUN_SHADOW_DEPTH_WGSL);
-  for(const p of f.pipelines)assert.deepEqual(p.vertex.buffers,[STATIC_SUN_SHADOW_VERTEX_LAYOUT]);
+  assert.deepEqual(f.shaders.map(s=>s.code),[
+    STATIC_SUN_SHADOW_DEPTH_WGSL,STATIC_SUN_SHADOW_DEPTH_WGSL,
+  ]);
+  assert.deepEqual(f.pipelines.map(p=>p.vertex.buffers),[
+    [STATIC_SUN_SHADOW_VERTEX_LAYOUT],[STATIC_SUN_SHADOW_VERTEX_LAYOUT],
+  ]);
   owner.beginFrame();const encoder=f.encoder(),snapshot=owner.encode(encoder,{geometry:meshes,...input});
   assert.equal(snapshot.resolution,2048);assert.equal(snapshot.near.resolution,1024);
   assert.equal(snapshot.view.texture,f.textures[0]);assert.equal(snapshot.near.view.texture,f.textures[1]);
@@ -64,6 +73,29 @@ test('two actual owners allocate far2048+near1024 and draw ALL identical borrowe
   assert.notEqual(f.writes[0].data[0],99);assert.notEqual(f.writes[1].data[0],88);
   await owner.afterSubmit(encoder);await owner.dispose();assertDestroyed(f);
   for(const m of meshes)assert.equal(m.vertexBuffer.destroys+m.indexBuffer.destroys,0);
+});
+
+test('near cascade receives the same immutable instanced caster list as far',async()=>{
+  const f=fixture(),owner=await createCascadedSunShadowPass(f.device,{instanced:true}),input=frames();
+  assert.equal(f.shaders[1].code,STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL);
+  assert.deepEqual(f.pipelines[3].vertex.buffers,[STATIC_SUN_SHADOW_VERTEX_LAYOUT,STATIC_SUN_SHADOW_INSTANCE_LAYOUT]);
+  const ground=geometry(),trees=geometry(),instanceBuffer=borrowed(32,48);
+  const geometryList=[ground,{...trees,instanceBuffer,instanceCount:3}];
+  owner.beginFrame();const encoder=f.encoder();
+  const snapshot=owner.encode(encoder,{geometry:geometryList,...input});
+  assert.equal(snapshot.enabled,true);assert.equal(snapshot.near.enabled,true);
+  assert.equal(f.passes.length,2);
+  for(const pass of f.passes){
+    assert.deepEqual(pass.calls.filter(c=>c[0]==='drawIndexed'),[
+      ['drawIndexed',6],
+      ['drawIndexed',6,3],
+    ]);
+    assert.deepEqual(pass.calls.filter(c=>c[0]==='setVertexBuffer'&&c[1]===1),[
+      ['setVertexBuffer',1,instanceBuffer],
+    ]);
+  }
+  assert.equal(instanceBuffer.destroys,0);
+  owner.discard(encoder);await owner.dispose();assertDestroyed(f);
 });
 
 test('far-only null/disabled near emits no near draw/write, and both-off never advertises stale active maps',async()=>{

@@ -1,13 +1,18 @@
 import {
   STATIC_SUN_SHADOW_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_LAYOUT,
+  STATIC_SUN_SHADOW_MAX_INSTANCES,
   STATIC_SUN_SHADOW_VERTEX_LAYOUT,
 } from '../shaders/webgpu/static-sun-shadow.mjs';
 import { createGpuBufferRetirement } from './gpu-buffer-retirement.mjs';
 
 /** Owns only a fixed depth map and 64B matrix. Geometry remains caller-owned.
  * Submit the WHOLE encoder before afterSubmit; discard means never submit it.
- * Receivers must use enabled AND the returned mesh-local metre matrix. */
-export async function createStaticSunShadowPass(device, { resolution = 2048 } = {}) {
+ * Receivers must use enabled AND the returned mesh-local metre matrix.
+ * Opt-in instanced draws reuse the same borrowed vertex/index buffers with a
+ * compact local-metre offset buffer; the no-instance path stays byte-identical. */
+export async function createStaticSunShadowPass(device, { resolution = 2048, instanced = false } = {}) {
   if (!Number.isSafeInteger(resolution) || resolution < 1 || resolution > 4096
     || !Number.isSafeInteger(device?.limits?.maxTextureDimension2D)
     || resolution > device.limits.maxTextureDimension2D) {
@@ -25,8 +30,26 @@ export async function createStaticSunShadowPass(device, { resolution = 2048 } = 
     depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less',
       depthBias: 2, depthBiasSlopeScale: 1 },
   });
+  let instancePipeline = null;
+  if (instanced) {
+    const instanceModule = device.createShaderModule({
+      label: 'static-sun-shadow-instances', code: STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL,
+    });
+    const instanceErrors = (await instanceModule.getCompilationInfo()).messages.filter(message => message.type === 'error');
+    if (instanceErrors.length) throw new Error(instanceErrors.map(message => message.message).join('\n'));
+    instancePipeline = await device.createRenderPipelineAsync({
+    label: 'static-sun-shadow-instances', layout: 'auto',
+    vertex: {
+      module: instanceModule, entryPoint: 'staticSunShadowVertex',
+      buffers: [STATIC_SUN_SHADOW_VERTEX_LAYOUT, STATIC_SUN_SHADOW_INSTANCE_LAYOUT],
+    },
+    primitive: { topology: 'triangle-list', cullMode: 'none' },
+    depthStencil: { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less',
+      depthBias: 2, depthBiasSlopeScale: 1 },
+    });
+  }
   const retirement = createGpuBufferRetirement(device);
-  let texture, uniform, view, group;
+  let texture, uniform, view, group, instanceGroup;
   try {
     texture = device.createTexture({ label: 'static-sun-shadow-depth', size: [resolution, resolution],
       format: 'depth32float', usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING });
@@ -34,6 +57,8 @@ export async function createStaticSunShadowPass(device, { resolution = 2048 } = 
     uniform = device.createBuffer({ label: 'static-sun-shadow-frame', size: 64,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
     group = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0),
+      entries: [{ binding: 0, resource: { buffer: uniform, size: 64 } }] });
+    if (instancePipeline) instanceGroup = device.createBindGroup({ layout: instancePipeline.getBindGroupLayout(0),
       entries: [{ binding: 0, resource: { buffer: uniform, size: 64 } }] });
   } catch (error) {
     uniform?.destroy(); texture?.destroy(); throw error;
@@ -80,7 +105,21 @@ export async function createStaticSunShadowPass(device, { resolution = 2048 } = 
         buffer(vertexBuffer, GPUBufferUsage.VERTEX, 32, 96, 'packed32B vertex');
         buffer(indexBuffer, GPUBufferUsage.INDEX, 4, count * 4, 'uint32 index');
         if (vertexBuffer === indexBuffer) throw new TypeError('Distinct rigid vertex/index buffers required');
-        return { vertexBuffer, indexBuffer, count };
+        const instanceCount = draw.instanceCount;
+        const instanceBuffer = draw.instanceBuffer;
+        if (instanceCount === undefined && instanceBuffer === undefined) {
+          return { vertexBuffer, indexBuffer, count, instanceCount: 0, instanceBuffer: null };
+        }
+        if (!instancePipeline) throw new Error('Static Sun shadow instances are disabled');
+        if (!Number.isSafeInteger(instanceCount) || instanceCount < 2
+          || instanceCount > STATIC_SUN_SHADOW_MAX_INSTANCES) {
+          throw new RangeError('Static Sun shadow instances require 2..16 compact local offsets');
+        }
+        buffer(instanceBuffer, GPUBufferUsage.VERTEX, 16, instanceCount * 16, 'instance offset');
+        if (instanceBuffer === vertexBuffer || instanceBuffer === indexBuffer) {
+          throw new TypeError('Distinct instance offset buffer required');
+        }
+        return { vertexBuffer, indexBuffer, count, instanceCount, instanceBuffer };
       });
       const matrix = new Float32Array(frame.matrix);
       const snapshot = Object.freeze({ enabled: frame.enabled, view, matrix: new Float32Array(matrix), resolution });
@@ -91,11 +130,19 @@ export async function createStaticSunShadowPass(device, { resolution = 2048 } = 
       const pass = encoder.beginRenderPass({ label: 'static-sun-shadow', colorAttachments: [],
         depthStencilAttachment: { view, depthClearValue: 1, depthLoadOp: 'clear', depthStoreOp: 'store' } });
       try {
-        pass.setPipeline(pipeline); pass.setBindGroup(0, group);
         for (const draw of admitted) {
-          pass.setVertexBuffer(0, draw.vertexBuffer);
-          pass.setIndexBuffer(draw.indexBuffer, 'uint32');
-          pass.drawIndexed(draw.count);
+          if (draw.instanceCount > 0) {
+            pass.setPipeline(instancePipeline); pass.setBindGroup(0, instanceGroup);
+            pass.setVertexBuffer(0, draw.vertexBuffer);
+            pass.setVertexBuffer(1, draw.instanceBuffer);
+            pass.setIndexBuffer(draw.indexBuffer, 'uint32');
+            pass.drawIndexed(draw.count, draw.instanceCount);
+          } else {
+            pass.setPipeline(pipeline); pass.setBindGroup(0, group);
+            pass.setVertexBuffer(0, draw.vertexBuffer);
+            pass.setIndexBuffer(draw.indexBuffer, 'uint32');
+            pass.drawIndexed(draw.count);
+          }
         }
       } finally { pass.end(); }
       return snapshot;

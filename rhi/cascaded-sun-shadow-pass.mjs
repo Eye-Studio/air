@@ -1,11 +1,13 @@
 import {createStaticSunShadowPass} from './static-sun-shadow-pass.mjs';
 
 /** One encoder owns both maps. All original indexed casters enter both draws;
- * cropping changes the light projection, never the caster geometry list. */
-export async function createCascadedSunShadowPass(device) {
- const far=await createStaticSunShadowPass(device,{resolution:2048});
+ * cropping changes the light projection, never the caster geometry list.
+ * Opt-in translated instance offsets travel with that immutable geometry list
+ * into far and near identically; camera LOD never filters casters. */
+export async function createCascadedSunShadowPass(device,{instanced=false}={}) {
+ const far=await createStaticSunShadowPass(device,{resolution:2048,instanced});
  let near;
- try{near=await createStaticSunShadowPass(device,{resolution:1024});}
+ try{near=await createStaticSunShadowPass(device,{resolution:1024,instanced});}
  catch(error){await far.dispose();throw error;}
  let pending=null,complete=false,closed=false;
  return {

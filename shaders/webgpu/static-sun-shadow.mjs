@@ -5,11 +5,31 @@
 export const STATIC_SUN_SHADOW_VERTEX_LAYOUT = Object.freeze({ arrayStride: 32,
   attributes: Object.freeze([Object.freeze({ shaderLocation: 0, offset: 0, format: 'float32x3' })]) });
 
+/** Opt-in per-instance local-metre offsets [east, up, -north], 16B stride.
+ * Canonical no-instance depth path never binds this layout. */
+export const STATIC_SUN_SHADOW_INSTANCE_LAYOUT = Object.freeze({
+  arrayStride: 16,
+  stepMode: 'instance',
+  attributes: Object.freeze([Object.freeze({ shaderLocation: 1, offset: 0, format: 'float32x3' })]),
+});
+
+/** Bounded QA tile placements (matches FOREST_TILE_LOD_MAX_TILES). */
+export const STATIC_SUN_SHADOW_MAX_INSTANCES = 16;
+
 export const STATIC_SUN_SHADOW_DEPTH_WGSL = `
 struct StaticSunShadowFrame { localToShadow:mat4x4f, }
 @group(0) @binding(0) var<uniform> staticSunFrame:StaticSunShadowFrame;
 @vertex fn staticSunShadowVertex(@location(0) position:vec3f)->@builtin(position) vec4f{
  return staticSunFrame.localToShadow*vec4f(position,1.0);
+}
+`;
+
+/** Opt-in instanced depth: same light matrix, position + compact local offset. */
+export const STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL = `
+struct StaticSunShadowFrame { localToShadow:mat4x4f, }
+@group(0) @binding(0) var<uniform> staticSunFrame:StaticSunShadowFrame;
+@vertex fn staticSunShadowVertex(@location(0) position:vec3f,@location(1) instanceOffset:vec3f)->@builtin(position) vec4f{
+ return staticSunFrame.localToShadow*vec4f(position+instanceOffset,1.0);
 }
 `;
 

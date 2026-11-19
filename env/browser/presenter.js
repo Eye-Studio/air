@@ -142,6 +142,15 @@
       context[key] = Number.isFinite(input[key]) ? input[key] : null;
     }
     context.stereo = typeof input.stereo === 'boolean' ? input.stereo : null;
+    if (Array.isArray(input.forestTileCoverage)) {
+      context.forestTileCoverage = Object.freeze(input.forestTileCoverage.slice(0, 2).map(view => {
+        const coverage = { ok: view?.ok === true };
+        for (const key of ['tileCount', 'plannedTiles', 'coveredTrees', 'totalRuns', 'distinctModels']) {
+          coverage[key] = Number.isSafeInteger(view?.[key]) ? view[key] : null;
+        }
+        return Object.freeze(coverage);
+      }));
+    }
     return Object.freeze(context);
   }
 

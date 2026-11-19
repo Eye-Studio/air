@@ -438,11 +438,13 @@ async function createWebGPURHI(canvas, {
     let localFogPass=null,localFogPreparation=null,sunLensOwner=null;
     let grassPass=null,grassCover=null,grassContext=null,grassPreparation=null;
     let staticSunPass=null,staticSunPreparation=null,staticSunCaster=null,staticSunSnapshot=null;
+    let staticSunInstanceBuffer=null;
     function ensureForestSunMap(viewFrame,commandEncoder,view){
       if(staticSunPass&&!staticSunSnapshot&&viewFrame.enableSun>0.5&&viewFrame.enableShadows>0.5){
         const projection=window.EngineStaticSunShadow.frame({...staticSunCaster,worldSun:viewFrame.sunDir});
         const nearFrame=cascadedSunShadows&&view?window.EngineStaticSunShadow.focusFrame({...staticSunCaster,
           worldSun:viewFrame.sunDir,cameraLocal:window.EngineStaticSunShadow.cameraLocal({...staticSunCaster,view})}):null;
+        // Geometry list is immutable for the frame (full trees ± opt-in instances); never LOD ranges.
         staticSunSnapshot=staticSunPass.encode(commandEncoder,{geometry:staticSunCaster.geometry,frame:projection,nearFrame});
       }
     }
@@ -1216,6 +1218,7 @@ async function createWebGPURHI(canvas, {
           await exposureMeter?.dispose();
           await opticalCharacterInputs?.dispose();
           await staticSunPass?.dispose();
+          staticSunInstanceBuffer?.destroy();staticSunInstanceBuffer=null;staticSunCaster=null;
           rigidPass?.dispose();rocketPlumePass?.dispose();
           primaryMeshPass?.dispose();
           primaryPlanetMeshPass?.dispose();
@@ -1770,22 +1773,62 @@ async function createWebGPURHI(canvas, {
         localFogPass.encode({encoder,...targets.getLocalFogTextures(),viewport,view,frame,volume,
           sourceRadiance:[0,0,0],sunShadow:sunReceiver(view,volume,frame)});
       },
-      async prepareStaticSunShadows(meshes,{anchor,axes,bounds,volume}){
+      async prepareStaticSunShadows(meshes,{anchor,axes,bounds,volume,casterInstances=null}={}){
         mutableRigidResources();
         if(!staticSunShadows||!rigidPass||staticSunPreparation)throw Error('Static Sun shadow preparation unavailable or already started');
         if(!Array.isArray(meshes)||meshes.length<1||meshes.length>16)throw TypeError('Static Sun shadow requires1..16 meshes');
-        const caster={anchor:{...anchor},axes:axes.map(a=>Array.from(a)),
-          bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},geometry:meshes.map(m=>rigidPass.shadowGeometry(m))};
+        const geometry=meshes.map(m=>rigidPass.shadowGeometry(m));
+        let instanceBuffer=null;
+        // Opt-in translated tile casters: compact local [east,up,-north] offsets on one mesh.
+        // Anchor/axes/light matrix stay in the original forest frame; N=1 stays no-instance.
+        if(casterInstances!=null){
+          if(typeof casterInstances!=='object'||casterInstances.enabled!==true)
+            throw TypeError('Static Sun casterInstances require enabled:true when provided');
+          const meshIndex=casterInstances.meshIndex;
+          const offsets=casterInstances.offsets;
+          if(!Number.isSafeInteger(meshIndex)||meshIndex<0||meshIndex>=geometry.length)
+            throw RangeError('Static Sun casterInstances.meshIndex must name a prepared mesh');
+          if(!(offsets instanceof Float32Array)||offsets.length%3||offsets.length<6
+            ||offsets.length>16*3||!offsets.every(Number.isFinite))
+            throw RangeError('Static Sun casterInstances.offsets require 2..16 finite vec3 local metres');
+          const instanceCount=offsets.length/3;
+          const packed=new Float32Array(instanceCount*4);
+          for(let i=0;i<instanceCount;i++){
+            packed[i*4]=offsets[i*3];packed[i*4+1]=offsets[i*3+1];packed[i*4+2]=offsets[i*3+2];
+          }
+          instanceBuffer=device.createBuffer({label:'static-sun-shadow-instances',size:packed.byteLength,
+            usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
+          try{device.queue.writeBuffer(instanceBuffer,0,packed);}
+          catch(error){instanceBuffer.destroy();throw error;}
+          geometry[meshIndex]=Object.freeze({
+            ...geometry[meshIndex],instanceBuffer,instanceCount,
+            instanceOffsets:Float32Array.from(offsets),
+          });
+        }
+        let caster,created;
+        try {
+        caster={anchor:{...anchor},axes:axes.map(a=>Array.from(a)),
+          bounds:{min:Array.from(bounds.min),max:Array.from(bounds.max)},geometry:Object.freeze(geometry.slice())};
         window.EngineStaticSunShadow.frame({...caster,worldSun:caster.axes[1]});
-        staticSunPreparation=onStage('Static Sun shadow',()=>(cascadedSunShadows?window.EngineStaticSunShadow.createCascaded:window.EngineStaticSunShadow.create)(device));
-        const created=await staticSunPreparation;
-        if(disposed){await created.dispose();throw Error('Static Sun shadow closed during preparation');}
+        staticSunPreparation=onStage('Static Sun shadow',()=>(cascadedSunShadows?window.EngineStaticSunShadow.createCascaded:window.EngineStaticSunShadow.create)(device,{instanced:!!instanceBuffer}));
+        created=await staticSunPreparation;
+        } catch(error) { instanceBuffer?.destroy(); throw error; }
+        if(disposed){
+          instanceBuffer?.destroy();
+          await created.dispose();
+          throw Error('Static Sun shadow closed during preparation');
+        }
         try{
           await characterPass?.prepareForestLighting({cascadedSunShadows});
           if(disposed)throw Error('Forest character closed during preparation');
           caster.volume=volume?Object.freeze({...volume,center:Object.freeze([...volume.center]),
             axes:Object.freeze(volume.axes.map(a=>Object.freeze([...a]))),radii:Object.freeze([...volume.radii])}):null;
-        }catch(error){await created.dispose();throw error;}
+        }catch(error){
+          instanceBuffer?.destroy();
+          await created.dispose();
+          throw error;
+        }
+        staticSunInstanceBuffer=instanceBuffer;
         staticSunCaster=caster;staticSunPass=created;
       },
       async prepareForestGrass({patch,materialMesh,anchor,axes,bounds}){

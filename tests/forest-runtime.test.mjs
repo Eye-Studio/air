@@ -1,13 +1,40 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {createStaticWorldLayer} from '../engine/render/static-world-layer.mjs';
+import {createStaticWorldLayer,FOREST_TILE_SUN_CASTER_HOST_BOUNDARY} from '../engine/render/static-world-layer.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {createWebGPULocalFog} from '../rhi/webgpu-local-fog.mjs';
 import {createLocalFogVolume} from '../engine/world/local-fog-volume.mjs';
+import {resolveForestTileLodQa} from '../env/browser/forest-world.mjs';
+import {
+  FOREST_TILE_LOD_HOST_MAX_RANGES,
+  createForestTileGridPlacements,
+  createForestTileSharedGeometry,
+} from '../engine/render/forest-tile-lod.mjs';
 
 const view=(id='mono',x=0)=>({viewId:id,renderOrigin:{x:1e9,y:0,z:0},camPos:{x,y:0,z:0},camRight:{x:1,y:0,z:0},camUp:{x:0,y:1,z:0},camForward:{x:0,y:0,z:1}});
 const frame={renderWidth:64,renderHeight:32,fov:60,sunDir:{x:0,y:1,z:0},sunIntensity:36,enableSun:true};
+
+function syntheticTileShared(){
+  const positions=new Float32Array([
+    0,0,0,1,0,0,.5,2,0,
+    4,0,0,5,0,0,4.5,2,0,
+    0,0,.2,5,0,.2,2.5,.4,.2,
+  ]);
+  const indices=new Uint32Array([0,1,2,3,4,5,6,7,8]);
+  const trees=[
+    {east:0,north:0,height:2,radius:.2,indexStart:0,indexCount:3,
+      simplified:{firstIndex:0,indexCount:3,errorBoundMeters:.25,errorCertified:true}},
+    {east:4,north:0,height:2,radius:.2,indexStart:3,indexCount:3,
+      simplified:{firstIndex:3,indexCount:3,errorBoundMeters:.25,errorCertified:true}},
+  ];
+  return createForestTileSharedGeometry({
+    trees,
+    mesh:{positions,indices,normals:new Float32Array(positions.length),uvs:new Float32Array(positions.length/3*2)},
+    grassRange:{start:6,count:3},
+    simplified:{indices:new Uint32Array([0,1,2,3,4,5])},
+  });
+}
 test('static forest transforms subtract F64 anchors before F32 and commit only presented view history',()=>{
   const layer=createStaticWorldLayer({mesh:{},anchor:[1e9+.01,0,0],axes:[[1,0,0],[0,1,0],[0,0,1]],makeViewProjection:()=>new Float32Array(16)});
   const a=layer.captureFrame(),first=a.createForView(view(),frame)[0].frame;
@@ -87,4 +114,132 @@ test('fog resizing retains unsubmitted scratch and releases it only after submit
   fog.discard(second);await new Promise(resolve=>setImmediate(resolve));
   assert.equal(textures[1].dead,1);assert.equal(textures[2].dead,0);
   await fog.dispose();assert.ok(textures.every(t=>t.dead===1));
+});
+
+test('loopback forestTiles QA stays off off-host and admits only 1/4/16',()=>{
+  assert.equal(resolveForestTileLodQa({hostname:'example.com',search:'?forestTiles=4'}).enabled,false);
+  assert.equal(resolveForestTileLodQa({hostname:'localhost',search:''}).enabled,false);
+  assert.equal(resolveForestTileLodQa({hostname:'localhost',search:'?forestTiles=9'}).enabled,false);
+  const one=resolveForestTileLodQa({hostname:'127.0.0.1',search:'?forestTiles=1'});
+  assert.equal(one.enabled,true);
+  assert.equal(one.tileCount,1);
+  assert.equal(one.includeLodRepresentations,true);
+  assert.equal(one.forestTileLod.enabled,true);
+  assert.equal(one.forestTileLod.litAcceptance,true);
+  assert.equal(one.forestTileLod.maxRanges,FOREST_TILE_LOD_HOST_MAX_RANGES);
+  const four=resolveForestTileLodQa({hostname:'localhost',search:'?forestTiles=4'});
+  assert.equal(four.tileCount,4);
+  assert.equal(four.forestTileLod.litAcceptance,false);
+  assert.equal(four.forestTileLod.sunCasterContract.mode,'opt-in-translated-instances');
+  assert.match(four.forestTileLod.sunCasterContract.hostBoundary,/prepareStaticSunShadows/);
+  assert.match(four.forestTileLod.sunCasterContract.reason,/casterInstances/);
+  const sixteen=resolveForestTileLodQa({hostname:'[::1]',search:'?forestTiles=16'});
+  assert.equal(sixteen.tileCount,16);
+  assert.equal(sixteen.forestLod.enabled,true);
+  assert.equal(sixteen.forestTileLod.conservativeViewAdmission,false);
+  assert.equal(sixteen.forestTileLod.sunCasterContract.mode,'opt-in-translated-instances');
+  const culled=resolveForestTileLodQa({hostname:'localhost',search:'?forestTiles=16&forestTileCull=1'});
+  assert.equal(culled.forestTileLod.conservativeViewAdmission,true);
+  assert.equal(resolveForestTileLodQa({hostname:'example.com',search:'?forestTiles=16&forestTileCull=1'}).enabled,false);
+});
+
+test('opt-in meshTileLod emits per-tile models under one 32-range budget and withholds multi-tile lit',()=>{
+  const shared=syntheticTileShared();
+  const grid=createForestTileGridPlacements({scale:4,pitchMeters:20});
+  const high={},simplified={};
+  const layer=createStaticWorldLayer({
+    meshes:[high,simplified],
+    meshClusters:[null,null],
+    anchor:[1e9,0,0],
+    axes:[[1,0,0],[0,1,0],[0,0,1]],
+    makeViewProjection:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+    meshTileLod:{
+      enabled:true,
+      shared,
+      tiles:grid.tiles,
+      meshIndex:0,
+      simplifiedMeshIndex:1,
+      maxPixelError:1,
+      maxRanges:FOREST_TILE_LOD_HOST_MAX_RANGES,
+      litAcceptance:false,
+    },
+  });
+  const status=layer.forestTileLodStatus();
+  assert.equal(status.litAcceptance,false);
+  assert.equal(status.sunCasterContract.hostBoundary,FOREST_TILE_SUN_CASTER_HOST_BOUNDARY);
+  assert.equal(status.sunCasterContract.litAcceptance,false);
+  const capture=layer.captureFrame();
+  const draws=capture.createForView(view(),frame);
+  const tileDraws=draws.filter(d=>d.forestTile===true);
+  assert.ok(tileDraws.length>=4);
+  assert.ok(tileDraws.every(d=>Array.isArray(d.indexRanges)&&d.indexRanges.length>0));
+  const translations=new Set(tileDraws.map(d=>`${d.frame[28]}|${d.frame[29]}|${d.frame[30]}`));
+  assert.ok(translations.size>=2,'Distinct tile transforms required; no silent single-anchor reuse');
+  const coverage=layer.forestTileLodStatus().lastCoverage;
+  assert.equal(coverage.ok,true);
+  assert.equal(coverage.plannedTiles,4);
+  assert.equal(coverage.coveredTrees,shared.treeCount*4);
+  assert.ok(coverage.totalRuns<=FOREST_TILE_LOD_HOST_MAX_RANGES);
+  assert.equal(layer.forestTileSubmittedCoverage(),null);
+  capture.commit();
+  assert.deepEqual(layer.forestTileSubmittedCoverage(),[coverage]);
+  const discarded=layer.captureFrame();
+  discarded.createForView({...view(),viewId:'discarded'},frame);
+  discarded.discard();
+  assert.deepEqual(layer.forestTileSubmittedCoverage(),[coverage]);
+  assert.equal(coverage.litAcceptance,false);
+  assert.equal(coverage.gpuAcceptance,false);
+  capture.discard();
+  layer.dispose();
+});
+
+test('canonical static layer without meshTileLod keeps single-model draws',()=>{
+  const layer=createStaticWorldLayer({
+    mesh:{},
+    anchor:[1e9,0,0],
+    axes:[[1,0,0],[0,1,0],[0,0,1]],
+    makeViewProjection:()=>new Float32Array(16),
+  });
+  assert.equal(layer.forestTileLodStatus(),null);
+  const capture=layer.captureFrame();
+  const draws=capture.createForView(view(),frame);
+  assert.equal(draws.length,1);
+  assert.equal(draws[0].forestTile,undefined);
+  capture.discard();
+  layer.dispose();
+});
+
+test('single-tile QA may accept lit only when host single-anchor matches that tile',()=>{
+  const shared=syntheticTileShared();
+  const grid=createForestTileGridPlacements({scale:1,pitchMeters:20});
+  const layer=createStaticWorldLayer({
+    meshes:[{}],
+    meshClusters:[null],
+    anchor:[0,0,0],
+    axes:[[1,0,0],[0,1,0],[0,0,1]],
+    makeViewProjection:()=>new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]),
+    meshTileLod:{
+      enabled:true,shared,tiles:grid.tiles,meshIndex:0,maxPixelError:1,litAcceptance:true,
+    },
+  });
+  assert.equal(layer.forestTileLodStatus().litAcceptance,true);
+  assert.equal(layer.forestTileLodStatus().sunCasterContract.mode,'single-anchor-matches-one-tile');
+  layer.dispose();
+});
+
+test('forest-world opt-in multi-tile Sun casters pass translated offsets; single tile stays no-instance',()=>{
+  const source=readFileSync(new URL('../env/browser/forest-world.mjs',import.meta.url),'utf8');
+  assert.match(source,/casterInstances/);
+  assert.match(source,/forestTileCasterLocalOffsets/);
+  assert.match(source,/unionForestTileTreeBounds/);
+  assert.match(source,/tileCount>1/);
+  assert.match(source,/meshIndex:1/);
+  assert.match(source,/offsets\[i\*3\+2\]=-north/);
+  assert.match(source,/never camera LOD ranges/);
+  assert.match(source,/forestLodShadowMeshes\(\[ground,mesh\]\)/);
+  const host=readFileSync(new URL('../rhi/webgpu.js',import.meta.url),'utf8');
+  assert.match(host,/casterInstances/);
+  assert.match(host,/instanceBuffer/);
+  assert.match(host,/instanceCount/);
+  assert.match(host,/staticSunInstanceBuffer\?\.destroy/);
 });

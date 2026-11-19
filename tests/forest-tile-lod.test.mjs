@@ -1,0 +1,483 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  FOREST_LOD_HOST_MAX_RANGES,
+  buildForestLodHierarchy,
+} from '../engine/render/forest-lod.mjs';
+import {
+  FOREST_TILE_LOD_ENABLED_DEFAULT,
+  FOREST_TILE_LOD_HOST_MAX_RANGES,
+  FOREST_TILE_LOD_MAX_TILES,
+  FOREST_TILE_SHARED_VERSION,
+  FOREST_TILE_VIEW_ADMISSION_DEFAULT,
+  admitForestTileByConservativeFrustum,
+  createForestTileSharedGeometry,
+  createForestTileGridPlacements,
+  forestTileCameraRelativeModel,
+  forestTileSharedGeometryBounds,
+  minimumForestTileRuns,
+  planForestTileLodCommands,
+  isForestTileLodEnabled,
+} from '../engine/render/forest-tile-lod.mjs';
+
+const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+test('admission includes protruding atlas geometry and fails open without its bounds', () => {
+  const model = identity();
+  model[12] = 2;
+  const viewProjection = identity();
+  const admitted = shared => admitForestTileByConservativeFrustum({
+    bounds: forestTileSharedGeometryBounds(shared), model, viewProjection,
+  }).admitted;
+  assert.equal(admitted(sharedFromSynthetic()), false);
+  const hinted = {errorCertified:true,ranges:[{firstIndex:0,indexCount:3}]};
+  for (const key of ['voxelBricks', 'aggregateProxies']) {
+    assert.equal(admitted(sharedFromSynthetic({[key]:new Map([[0,{
+      ...hinted,bounds:{min:[-2,0,0],max:[0,1,1]},
+    }]])})),true);
+    assert.equal(admitted(sharedFromSynthetic({[key]:new Map([[0,hinted]])})),true);
+  }
+});
+
+function nadirViewProjection(width, height, fovDeg = 70, eyeHeight = 5000, near = 1, far = 20000) {
+  const aspect = width / height;
+  const f = 1 / Math.tan((fovDeg * Math.PI / 180) * 0.5);
+  const view = new Float32Array([
+    1, 0, 0, 0,
+    0, 0, -1, 0,
+    0, 1, 0, 0,
+    0, 0, -eyeHeight, 1,
+  ]);
+  const proj = new Float32Array([
+    f / aspect, 0, 0, 0,
+    0, f, 0, 0,
+    0, 0, far / (near - far), -1,
+    0, 0, (far * near) / (near - far), 0,
+  ]);
+  const out = new Float32Array(16);
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + r] * view[c * 4 + k];
+    out[c * 4 + r] = s;
+  }
+  return out;
+}
+
+/** Two trees + contiguous grass; high runs merge with grass under root coverage. */
+function syntheticForest() {
+  const positions = new Float32Array([
+    0, 0, 0, 1, 0, 0, 0.5, 2, 0,
+    4, 0, 0, 5, 0, 0, 4.5, 2, 0,
+    // Dedicated grass strip (emitted ground-adjacent geometry).
+    0, 0, 0.2, 5, 0, 0.2, 2.5, 0.4, 0.2,
+  ]);
+  const indices = new Uint32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const trees = [
+    {
+      east: 0, north: 0, height: 2, radius: 0.2, indexStart: 0, indexCount: 3,
+      simplified: { firstIndex: 0, indexCount: 3, errorBoundMeters: 0.25, errorCertified: true },
+    },
+    {
+      east: 4, north: 0, height: 2, radius: 0.2, indexStart: 3, indexCount: 3,
+      simplified: { firstIndex: 3, indexCount: 3, errorBoundMeters: 0.25, errorCertified: true },
+    },
+  ];
+  return {
+    mesh: { positions, indices, normals: new Float32Array(positions.length), uvs: new Float32Array(positions.length / 3 * 2) },
+    simplified: { indices: new Uint32Array([0, 1, 2, 3, 4, 5]) },
+    trees,
+    grassRange: { start: 6, count: 3 },
+  };
+}
+
+function sharedFromSynthetic(extra = {}) {
+  const forest = syntheticForest();
+  return createForestTileSharedGeometry({
+    trees: forest.trees,
+    mesh: forest.mesh,
+    grassRange: forest.grassRange,
+    simplified: forest.simplified,
+    ...extra,
+  });
+}
+
+test('forest tile LOD stays OFF by default and reuses the host 32-range budget', () => {
+  assert.equal(FOREST_TILE_LOD_ENABLED_DEFAULT, false);
+  assert.equal(FOREST_TILE_VIEW_ADMISSION_DEFAULT, false);
+  assert.equal(isForestTileLodEnabled({}), false);
+  assert.equal(isForestTileLodEnabled({ enabled: true }), true);
+  assert.equal(FOREST_TILE_LOD_HOST_MAX_RANGES, FOREST_LOD_HOST_MAX_RANGES);
+  assert.equal(FOREST_TILE_LOD_HOST_MAX_RANGES, 32);
+  assert.equal(FOREST_TILE_LOD_MAX_TILES, 16);
+});
+
+test('shared geometry builds one hierarchy and does not copy atlas maps per tile', () => {
+  const bricks = new Map();
+  const aggregates = new Map();
+  const shared = sharedFromSynthetic({
+    voxelBricks: bricks,
+    aggregateProxies: aggregates,
+    voxelAtlasBytes: 100,
+    aggregateAtlasBytes: 40,
+  });
+  assert.equal(shared.version, FOREST_TILE_SHARED_VERSION);
+  assert.equal(shared.treeCount, 2);
+  assert.equal(shared.voxelBricks, bricks);
+  assert.equal(shared.aggregateProxies, aggregates);
+  assert.equal(shared.residentBytes.voxelAtlas, 100);
+  assert.equal(shared.residentBytes.aggregateAtlas, 40);
+  assert.ok(shared.residentBytes.total >= shared.residentBytes.highMesh);
+  assert.ok(shared.localBounds);
+  assert.ok(shared.localBounds.max[0] >= 5);
+  assert.ok(shared.localBounds.max[1] >= 0.4, 'grass/ground strip included in tile bounds');
+  const grid = createForestTileGridPlacements({ scale: 4, pitchMeters: 10 });
+  assert.equal(grid.tileCount, 4);
+  assert.equal(grid.tiles[3].anchor.east, 10);
+  assert.equal(grid.tiles[3].anchor.north, 10);
+  assert.throws(
+    () => createForestTileGridPlacements({ scale: 25, pitchMeters: 10 }),
+    /bounded planner input/i,
+  );
+});
+
+test('camera-relative model uses F64 anchor subtract with Z≈-north', () => {
+  const model = forestTileCameraRelativeModel(
+    { east: 100.5, north: 40, up: 2 },
+    { east: 100, north: 30, up: 0 },
+  );
+  assert.equal(model[12], 0.5);
+  assert.equal(model[13], 2);
+  assert.equal(model[14], -10);
+});
+
+test('coverage: multi-tile plan keeps every admitted tree and grass exactly once per tile', () => {
+  const shared = sharedFromSynthetic();
+  const grid = createForestTileGridPlacements({ scale: 4, pitchMeters: 20 });
+  const plan = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 10, north: 10, up: 2 },
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+  });
+  assert.equal(plan.ok, true);
+  assert.equal(plan.commands.length, 4);
+  assert.equal(plan.stats.admission.enabled, false);
+  assert.equal(plan.stats.admittedTiles, 4);
+  assert.equal(plan.stats.rejectedTiles, 0);
+  assert.equal(plan.stats.coveredTrees, shared.treeCount * 4);
+  assert.ok(plan.stats.totalRuns <= FOREST_TILE_LOD_HOST_MAX_RANGES);
+  for (const command of plan.commands) {
+    assert.equal(command.selection.stats.covered, shared.treeCount);
+    const grassEnd = shared.grassRange.start + shared.grassRange.count;
+    assert.ok(command.selection.highRanges.some(r =>
+      r.firstIndex <= shared.grassRange.start
+      && r.firstIndex + r.indexCount >= grassEnd));
+  }
+  assert.equal(plan.byTileId.size, 4);
+});
+
+test('overflow: fail-closed when visible tiles cannot fit the global 32 budget', () => {
+  const shared = sharedFromSynthetic();
+  const minRuns = minimumForestTileRuns(shared.hierarchy, { includeGrass: true });
+  assert.equal(minRuns, 1);
+  const grid = createForestTileGridPlacements({ scale: 4, pitchMeters: 20 });
+  const plan = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 0, north: 0, up: 2 },
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+    maxRanges: 3,
+  });
+  assert.equal(plan.ok, false);
+  assert.equal(plan.reason, 'range-budget');
+  assert.equal(plan.commands.length, 0);
+  assert.equal(plan.stats.minimumTotalRuns, 4);
+  assert.equal(plan.stats.admission.rejected, 0);
+  assert.throws(
+    () => planForestTileLodCommands({
+      shared,
+      tiles: grid.tiles,
+      cameraOrigin: { east: 0, north: 0, up: 2 },
+      viewProjection: identity(),
+      width: 640,
+      height: 360,
+      maxRanges: 64,
+    }),
+    /host 32 indexed-range budget/i,
+  );
+});
+
+test('mixed and far views pack under one shared budget with deterministic near-first order', () => {
+  const shared = sharedFromSynthetic();
+  const grid = createForestTileGridPlacements({ scale: 4, pitchMeters: 50 });
+  const width = 632;
+  const height = 352;
+
+  const mixed = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 25, north: 25, up: 750 },
+    viewProjection: nadirViewProjection(width, height, 70, 750),
+    width,
+    height,
+    maxPixelError: 2,
+  });
+  assert.equal(mixed.ok, true);
+  assert.ok(mixed.stats.totalRuns <= 32);
+  for (let i = 1; i < mixed.commands.length; i++) {
+    assert.ok(mixed.commands[i - 1].distance <= mixed.commands[i].distance + 1e-9);
+  }
+
+  const far = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: 25, north: 25, up: 5000 },
+    viewProjection: nadirViewProjection(width, height, 70, 5000),
+    width,
+    height,
+    maxPixelError: 2,
+    previous: mixed,
+  });
+  assert.equal(far.ok, true);
+  assert.equal(far.stats.coveredTrees, shared.treeCount * 4);
+  assert.ok(far.stats.totalRuns <= 32);
+  assert.equal(far.stats.residentBytes, shared.residentBytes.total);
+});
+
+test('planner rejects raising the global budget and bounds tile input', () => {
+  const shared = sharedFromSynthetic();
+  assert.equal(buildForestLodHierarchy({
+    trees: syntheticForest().trees,
+    mesh: syntheticForest().mesh,
+    grassRange: syntheticForest().grassRange,
+  }).treeCount, 2);
+  assert.throws(
+    () => planForestTileLodCommands({
+      shared,
+      tiles: [],
+      cameraOrigin: { east: 0, north: 0 },
+      viewProjection: identity(),
+      width: 64,
+      height: 64,
+    }),
+    /Bounded forest tile placement/i,
+  );
+});
+
+test('conservative admission: offscreen / touching / crossing / behind / F64 rebase', () => {
+  const shared = sharedFromSynthetic();
+  const bounds = forestTileSharedGeometryBounds(shared);
+  assert.ok(bounds.max[0] >= 5 && bounds.max[1] >= 0.4);
+
+  // Touching clip plane (x=1) fails open / retains — mesh-cluster contract.
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [1, 0, 0.2], max: [1.2, 0.4, 0.5] },
+      model: identity(),
+      viewProjection: identity(),
+    }).admitted,
+    true,
+  );
+
+  // Crossing frustum edge retains.
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [0.5, -0.1, 0.2], max: [1.5, 0.4, 0.8] },
+      model: identity(),
+      viewProjection: identity(),
+    }).admitted,
+    true,
+  );
+
+  // Wholly offscreen rejects.
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds,
+      model: (() => { const m = identity(); m[12] = 40; return m; })(),
+      viewProjection: identity(),
+    }).admitted,
+    false,
+  );
+
+  // Behind camera under perspective rejects; near-plane / depth-zero straddle fails open.
+  const perspective = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, -1, 0]);
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [-0.1, -0.1, -3], max: [0.1, 0.1, -2] },
+      model: identity(),
+      viewProjection: perspective,
+    }).admitted,
+    false,
+  );
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [-0.1, -0.1, -0.1], max: [0.1, 0.1, 0.1] },
+      model: identity(),
+      viewProjection: identity(),
+    }).admitted,
+    true,
+  );
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [-0.1, -0.1, 2], max: [0.1, 0.1, 3] },
+      model: identity(),
+      viewProjection: perspective,
+    }).admitted,
+    true,
+  );
+
+  // Precision / huge magnitudes fail open.
+  const huge = identity();
+  huge[0] = 3e38;
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds: { min: [1e308, 0, 0.5], max: [1e308, 0, 0.5] },
+      model: huge,
+      viewProjection: huge,
+    }).admitted,
+    true,
+  );
+
+  // F64 rebase: large ENU origins, camera-relative F32 model stays finite/visible.
+  const origin = 1e8;
+  const grid = createForestTileGridPlacements({
+    scale: 4,
+    pitchMeters: 20,
+    originEast: origin,
+    originNorth: origin,
+  });
+  const camera = { east: origin + 0.5, north: origin, up: 0 };
+  const model = forestTileCameraRelativeModel(grid.tiles[0].anchor, camera);
+  assert.equal(model[12], -0.5);
+  assert.equal(
+    admitForestTileByConservativeFrustum({
+      bounds,
+      model,
+      viewProjection: identity(),
+    }).admitted,
+    true,
+  );
+
+  const visible = planForestTileLodCommands({
+    shared,
+    tiles: [grid.tiles[0]],
+    cameraOrigin: camera,
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    conservativeViewAdmission: true,
+  });
+  assert.equal(visible.ok, true);
+  assert.equal(visible.stats.admittedTiles, 1);
+  assert.equal(visible.stats.rejectedTiles, 0);
+
+  const off = planForestTileLodCommands({
+    shared,
+    tiles: grid.tiles,
+    cameraOrigin: { east: origin + 500, north: origin + 500, up: 2 },
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    conservativeViewAdmission: true,
+  });
+  assert.equal(off.ok, true);
+  assert.equal(off.stats.admission.enabled, true);
+  assert.equal(off.stats.admittedTiles, 0);
+  assert.equal(off.stats.rejectedTiles, 4);
+  assert.equal(off.commands.length, 0);
+  assert.equal(off.stats.coveredTrees, 0);
+});
+
+test('admission keeps budget on visible tiles only and preserves re-entry history', () => {
+  const shared = sharedFromSynthetic();
+  // Compact anchors so identity VP can admit the near cluster; one far tile rejects.
+  const tiles = Object.freeze([
+    Object.freeze({ id: 'near-a', index: 0, anchor: Object.freeze({ east: 0, north: 0, up: 0 }) }),
+    Object.freeze({ id: 'near-b', index: 1, anchor: Object.freeze({ east: 0.4, north: 0, up: 0 }) }),
+    Object.freeze({ id: 'near-c', index: 2, anchor: Object.freeze({ east: 0, north: 0.4, up: 0 }) }),
+    Object.freeze({ id: 'far-x', index: 3, anchor: Object.freeze({ east: 80, north: 0, up: 0 }) }),
+  ]);
+  const cameraNear = { east: 0.2, north: 0.2, up: 0 };
+  const baseline = planForestTileLodCommands({
+    shared,
+    tiles,
+    cameraOrigin: cameraNear,
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+  });
+  assert.equal(baseline.commands.length, 4);
+
+  const partial = planForestTileLodCommands({
+    shared,
+    tiles,
+    cameraOrigin: cameraNear,
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+    conservativeViewAdmission: true,
+    previous: baseline,
+  });
+  assert.equal(partial.ok, true);
+  assert.ok(partial.stats.rejectedTiles >= 1);
+  assert.ok(partial.stats.admittedTiles >= 1);
+  assert.equal(
+    partial.stats.admittedTiles + partial.stats.rejectedTiles,
+    tiles.length,
+  );
+  assert.equal(partial.stats.coveredTrees, shared.treeCount * partial.stats.admittedTiles);
+  assert.equal(partial.commands.length, partial.stats.admittedTiles);
+  assert.ok(partial.stats.admission.rejectedTileIds.includes('far-x'));
+  // Rejected tiles retain prior selection in history for re-entry hysteresis.
+  for (const id of partial.stats.admission.rejectedTileIds) {
+    assert.ok(partial.historyByTileId.has(id), `history retained for rejected ${id}`);
+    assert.equal(partial.byTileId.has(id), false);
+  }
+
+  // Re-enter: move camera so the far tile's camera-relative model returns inside NDC.
+  const reenter = planForestTileLodCommands({
+    shared,
+    tiles,
+    cameraOrigin: { east: 80, north: 0, up: 0 },
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+    conservativeViewAdmission: true,
+    previous: partial,
+  });
+  assert.equal(reenter.ok, true);
+  assert.ok(reenter.stats.admittedTiles >= 1);
+  assert.ok(reenter.byTileId.has('far-x'));
+  assert.equal(reenter.historyByTileId.get('far-x'), reenter.byTileId.get('far-x'));
+  assert.ok(partial.historyByTileId.has('far-x'));
+  for (const command of reenter.commands) {
+    assert.equal(command.selection.stats.covered, shared.treeCount);
+  }
+
+  // Overflow still fail-closed on admitted set — rejects are not used to hide budget pressure.
+  const overflowTiles = tiles.filter(t => t.id !== 'far-x');
+  const overflow = planForestTileLodCommands({
+    shared,
+    tiles: overflowTiles,
+    cameraOrigin: cameraNear,
+    viewProjection: identity(),
+    width: 640,
+    height: 360,
+    maxPixelError: 1,
+    maxRanges: 2,
+    conservativeViewAdmission: true,
+  });
+  assert.equal(overflow.ok, false);
+  assert.equal(overflow.reason, 'range-budget');
+  assert.equal(overflow.stats.admission.rejected, 0);
+  assert.equal(overflow.stats.admittedTiles, 3);
+});

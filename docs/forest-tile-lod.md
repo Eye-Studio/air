@@ -1,0 +1,237 @@
+# Forest multi-tile shared-geometry command planner (CPU)
+
+Opt-in shared-geometry planner plus loopback-only browser QA adapter. Canonical
+forest mode is unchanged. No deploy, commit, Chrome-tab, MetalFX, or GPU image /
+FPS acceptance in this batch.
+
+## Contract
+
+| Item | Value |
+| --- | --- |
+| Module | `engine/render/forest-tile-lod.mjs` |
+| Browser adapter | `env/browser/forest-world.mjs` + `engine/render/static-world-layer.mjs` |
+| Shared version | `forest-tile-shared-geometry-v1` |
+| Plan version | `forest-tile-global-range-plan-v1` |
+| Default | OFF (`FOREST_TILE_LOD_ENABLED_DEFAULT=false`) |
+| Loopback QA | `?forestTiles=1\|4\|16` via `EngineForest.resolveTileLodQa` |
+| Global indexed-range budget | `FOREST_TILE_LOD_HOST_MAX_RANGES=32` (host cap; not raised) |
+| Max tile placements | `FOREST_TILE_LOD_MAX_TILES=16` (4×4) |
+| Selector | Current fixed-cell `selectForestLodRanges` (SAT voxels, one-shot root fallback) |
+
+## Method
+
+1. `createForestTileSharedGeometry` builds **one** hierarchy over the authored
+   tile mesh and holds immutable references to mesh / simplified / voxel /
+   aggregate atlas maps. Resident bytes are counted once.
+2. `createForestTileGridPlacements` emits translated F64 anchors on a square
+   pitch grid (1 / 4 / 16). No per-tile mesh or atlas copy.
+3. `planForestTileLodCommands` converts each anchor to a camera-relative F32
+   model (`X≈east`, `Y≈up`, `Z≈−north`), sorts tiles near→far (then index/id),
+   reserves each farther tile’s minimum root-high(+grass) run count, and selects
+   each tile **once** under the remaining allowance. Per-tile `previous` /
+   `byTileId` history preserves hysteresis.
+4. If all admitted visible tiles cannot fit under 32 runs, the planner returns
+   `ok:false` / `reason:'range-budget'` — it does not omit tiles or raise the
+   budget. No iterative reselect loop.
+
+## Browser QA adapter (loopback-only)
+
+`resolveForestTileLodQa({hostname,search})` enables only on loopback with a
+single `forestTiles=1|4|16` query. It requests LOD representations and returns
+`forestLod` + `forestTileLod` for `createForestWorld`. Default / non-loopback
+callers omit `forestTileLod`; canonical single-anchor `meshLod` path is
+unchanged.
+
+`createForestWorld` keeps **one** upload set (high / simplified / voxel /
+aggregate). When `forestTileLod.enabled`, ownership stays in
+`createStaticWorldLayer({meshTileLod})`, which plans under the global 32-range
+budget and emits per-tile draw frames (axes ∘ local translation). Coverage is
+exposed via `layer.forestTileLodStatus()`.
+
+Independent hooks (no Dawn / no image claim):
+
+```text
+node tools/forest-scene-gpu.mjs <ignored-dawn> <abs-output> tile-lod-coverage
+```
+
+### Sun caster / lit acceptance boundary
+
+Host contract: `rhi/webgpu.js::prepareStaticSunShadows` admits **one**
+`{anchor,axes,bounds}` caster (`FOREST_TILE_SUN_CASTER_HOST_BOUNDARY`). This
+batch does **not** invent a second shadow renderer. Multi-tile (`4` / `16`)
+**withholds lit acceptance** and documents the missing per-tile caster-instance
+contract. Tile count `1` may keep single-anchor lit only when that tile matches
+the prepared caster. Camera LOD ranges are never substituted as casters.
+
+The browser app uses `EngineForest.resolveTileLodQa` for loopback
+`?scene=forest&forestTiles=1|4|16`; outside loopback it retains normal boot.
+
+## Checks
+
+```text
+node --test tests/forest-tile-lod.test.mjs tests/forest-runtime.test.mjs
+node tools/forest-lod-scale-gate.mjs
+node tools/forest-scene-gpu.mjs unused <abs-out> tile-lod-coverage
+```
+
+Focused tests: default OFF / shared atlas identity / F64 camera-relative model /
+coverage / overflow fail-closed / mixed+far near-first packing / loopback
+`forestTiles` selector / per-tile models under 32 runs / lit withhold /
+canonical path unchanged.
+
+Scale gate keeps explicit single-hierarchy `MAX_TREES` rejection for unified
+4x/16x meshes and adds an independent `sharedTileScales` path that plans 4/16
+translated copies against one shared atlas, comparing geometry, command counts,
+and resident bytes (shared vs duplicated counterfactual only).
+
+## Unresolved runtime gates
+
+- Live browser GPU submission / visual LOD witness (adapter wired; no GPU run here)
+- Multi-tile Sun caster instances under `prepareStaticSunShadows` (lit withheld)
+- Native/wgpu parity; MetalFX unimplemented
+- FPS / upload / frame-time (CPU planner, scale gate, and coverage hooks only)
+# Coordinator CPU acceptance
+
+The local planner and fixture are not wired to browser/native passes.
+The 16-placement fixture covers 17,408 trees in 32 far tierCap ranges:
+178,048 selected triangles vs 1,274,112 canonical, including grass.
+The shared residency estimate is 11.508 MB, not measured GPU memory.
+Five in-process fixture repeats put near selection medians at
+13.377 ms (default) and 10.675 ms (tierCap); far tierCap about 0.614 ms.
+The fixture admits every placement without frustum rejection. Preserve
+this all-admitted reference when adding a conservative visibility stage.
+
+The isolated visibility job `3cd6348b` timed out and was not integrated.
+Its narrow camera admitted 3 of 16 placements and reduced warmed plan
+time from 5.67 to 2.09 ms. Its broad-far fixture was invalid: the old nadir
+view duplicated the camera-relative transform. A temporary corrected
+camera (zero eye translation, target [0,-1,0], up [0,0,1], 85 degree FOV)
+retained all 16 and cost 1.99 vs 1.84 ms. The committed gate must require
+all 16 for this control, not merely a nonempty admitted set.
+
+The candidate bounds union omitted actual voxel and aggregate extents.
+Before adopting culling, union finite bounds for every selectable atlas
+entry with full-detail and grass bounds; when geometry bounds are missing
+or uncertified, admit rather than cull. Add a regression where only the
+proxy protrudes into the visible volume. Current numbers do not establish
+conservative admission or GPU performance.
+
+# Conservative view admission
+
+The CPU tile planner can optionally reject offscreen tiles before allocating
+the shared 32-range budget. Its conservative bounds include the source mesh
+and certified voxel/aggregate geometry; unknown bounds keep the tile admitted.
+The default remains off. Run `node --test tests/forest-tile-lod.test.mjs`
+and `node tools/forest-lod-scale-gate.mjs`: the 16-tile narrow test admitted
+3 tiles (5.74 to 2.08 ms median CPU); the broad control retained all 16
+(1.89 to 2.00 ms). Browser adapter is opt-in loopback QA only; these checks
+do not establish frame-rate or visual acceptance.
+## Submitted browser witness
+
+Same staged bundle, 632x352, sequential local WebGPU smoke: baseline GPU
+median/p95 2.23/16.49 ms (77 samples); 16-tile QA 2.42/20.64 ms (61).
+Committed runtime telemetry reported 16 distinct models and 17,408 covered
+trees in 20 of 32 ranges. Both runs had zero console errors and exceptions.
+This is one startup-inclusive smoke comparison, not an FPS or lit acceptance.
+Artifacts: `TEMP/air-forest-submitted-live-{baseline,16}/results/`.
+
+Loopback `forestTileCull=1` enables conservative admission for a matched
+16-tile QA comparison. The startup ground view submitted 16/2 tile models,
+20/2 ranges, and 17,408/2,176 covered trees (off/on). GPU median/p95
+2.425/20.185 ms vs 2.228/18.458 ms (81/62 samples); rigid surface
+0.197/3.080 ms vs 0.066/0.980 ms. No console errors or exceptions.
+Artifacts: `TEMP/air-forest-ab-tiles-16[-cull]/results/`. This is a single
+view and does not establish visual equivalence, warmed FPS, or caster parity.
+
+Repeated at fixed UTC `2026-11-14T13:00:00.000Z`: submitted 16/2 tiles,
+20/2 ranges; GPU median/p95 2.818/24.445 vs 2.621/8.739 ms (61/82 samples).
+Both runs reported zero exceptions and console errors. An overlay-free
+246,150-pixel ground-view crop differed by 1.68/255 mean absolute RGB channel
+error, with 0.17% of pixels above 16/255 mean-channel difference. Exposure
+and animation were not locked; this is not an exact image or traversal gate.
+Artifacts: `TEMP/air-forest-day-tiles-16[-cull]/results/`.
+
+Eight fixed-UTC nadir poses (50 m to 5 km and back), current LOD with only
+camera injection: cull submitted 1/4/12/16/16/16/4/1 tiles versus all 16.
+Both paths returned OK at every pose and stayed within 32 ranges. Both runs
+had zero browser exceptions/errors. Left scene crop RGB MAE ranged from
+0.19 to 7.01/255; auto exposure was not fixed, and this is not exact visual
+equivalence or a continuous-motion test. Local artifacts:
+`TEMP/air-forest-route-tiles-16[-cull]/results/route.json` and pose PNGs.
+
+Repeat with fixed UTC and auto ISO disabled in staging only: all eight
+paired 246,150-pixel scene crops matched exactly in RGB, with mean RGB
+26.8 to 46.3/255 (not black). Both runs had zero browser errors. This covers
+sampled poses, not continuous motion or multi-tile Sun shadows.
+Artifacts: `TEMP/air-forest-fixed-route-tiles-16[-cull]/results/`.
+
+Continuous camera-only stage, cull enabled: 40 distinct submitted frames
+sampled during a 9-second ascent/descent, observed 50 to 4,834 m. All sampled
+plans succeeded, submitted at least one tile, and used at most 32 ranges.
+No browser errors. This samples submission coverage, not every GPU frame
+or continuous visual equivalence. Artifact:
+`TEMP/air-forest-continuous-cull/results/flight.json`.
+
+## Next Sun caster contract
+
+Keep the receiver anchor, axes, and light matrix in the original forest
+frame. For the translated QA grid, pass bounded per-instance local metre
+offsets `[east, up, -north]` to the depth vertex stage. Batch repeated full
+tree geometry in one indexed instanced draw using the already-resident
+vertex/index buffers. Union the translated tree bounds for the far
+projection. Leave ground at the original anchor. Neither camera admission
+nor visible LOD selection may remove a caster. This contract is for the
+translated QA grid, not curved planetary tiles with varying tangent bases.
+
+Preserve the existing no-instance path and its upload/lifetime contract.
+Acceptance: exact one-tile control, translated off-camera caster shadow on
+a visible receiver, consistent far/near cascade placement, frame discard
+and disposal checks, and depth-pass timing at 1/4/16 placements.
+
+Translated casters are integrated behind loopback multi-tile QA. Canonical
+and one-tile scenes do not compile the instance pipeline. Independent D3D12
+checks matched 4,096 sampled depth values per cascade against two explicit
+draws (72/144 covered samples for one/two placements). 33 targeted CPU tests
+passed; the separate historical host-source pin rejected the current RHI
+before executing behavioral assertions and was not loosened.
+
+Same staged bundle and fixed UTC browser smoke at 1/4/16 tiles had no
+console errors. Median/p95 static shadow timings: 0.262/1.376,
+0.459/2.228 and 0.721/6.062 ms (71/71/66 samples). These are single
+startup-inclusive runs, not warmed FPS or full scene lighting acceptance.
+
+Release-source isolation witness: browser classic/module bundles from HEAD
+plus the seven-module forest overlay, three targeted common-host edits and
+three Sun pass/shader sources. Reused existing local distribution assets;
+not a clean release package. At fixed UTC, normal Forest and 16-tile QA
+both booted without errors (GPU median 2.621/3.080 ms). QA submitted two
+camera-visible tiles and kept instanced shadow casters; default remained off.
+Artifacts: `TEMP/air-forest-release-overlay-{baseline,live}-01/results/`.
+
+Pre-candidate GPU control: `tools/forest-cascade-gpu.mjs` passed on D3D12,
+with far/near maps around 0.115/0.033-0.037 ms in the normalized repeated
+map timing, 9,062 darkened surface pixels, and no GPU errors. The older
+`tools/static-sun-shadow-gpu.mjs` control failed its separate fog-response
+assertion (10,842 surface channel changes but zero fog channel changes).
+Do not infer a working fog shadow from the cascade test's surface assertions.
+
+The older fog control does compose fog (49,138 RGB channels changed
+before/after), but enabling only its shadow receiver changed zero HDR
+channels with identical surface input. The historical RHI host-pin error
+also reproduces on the exact pre-caster worker index, independently of the
+new instancing changes. Neither gate was weakened.
+
+Density ablation on the same static Sun GPU control, without changing
+receiver bindings or surface inputs, passes at 0.5x, 0.2x and 0.05x
+production extinction. Full-density zero response therefore does not
+demonstrate broken shadow bindings. It remains an open production-density
+visibility/precision question; no runtime fog setting changed.
+
+Near-map admission feasibility (not implemented): project all eight
+corners of each translated full tile AABB into the focused light matrix.
+Reject only boxes entirely outside one clip XY side, with conservative
+F32/PCF guard; retain unknowns, leave far unchanged. On the 197 m pitch
+16-tile fixture at four camera positions per Sun angle, a screening
+calculation with 0.01 clip margin retained 1-4 at overhead, 3-4 at
+oblique, and 3-6 at grazing Sun. Use exact before/after depth readback,
+including a camera-offscreen caster, before enabling this optimization.

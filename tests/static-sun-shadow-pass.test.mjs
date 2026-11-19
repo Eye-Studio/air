@@ -2,7 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createStaticSunShadowPass } from '../rhi/static-sun-shadow-pass.mjs';
 import { createStaticSunShadowFrame } from '../engine/render/static-sun-shadow-frame.mjs';
-import { STATIC_SUN_SHADOW_DEPTH_WGSL, STATIC_SUN_SHADOW_VERTEX_LAYOUT } from '../shaders/webgpu/static-sun-shadow.mjs';
+import {
+  STATIC_SUN_SHADOW_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL,
+  STATIC_SUN_SHADOW_INSTANCE_LAYOUT,
+  STATIC_SUN_SHADOW_VERTEX_LAYOUT,
+} from '../shaders/webgpu/static-sun-shadow.mjs';
 
 globalThis.GPUBufferUsage = { COPY_DST: 8, INDEX: 16, VERTEX: 32, UNIFORM: 64 };
 globalThis.GPUTextureUsage = { TEXTURE_BINDING: 4, RENDER_ATTACHMENT: 16 };
@@ -66,7 +71,9 @@ function fixture(options = {}) {
 test('fixed depth32float owner draws the actual borrowed packed32B uint32 buffers', async () => {
   const f = fixture(), owner = await createStaticSunShadowPass(f.device), mesh = geometry(), input = frame();
   assert.equal(f.shaders[0].code, STATIC_SUN_SHADOW_DEPTH_WGSL);
+  assert.equal(f.shaders.length, 1);
   assert.deepEqual(f.pipelines[0].vertex.buffers, [STATIC_SUN_SHADOW_VERTEX_LAYOUT]);
+  assert.equal(f.pipelines.length, 1);
   assert.deepEqual(f.pipelines[0].primitive, { topology: 'triangle-list', cullMode: 'none' });
   assert.deepEqual(f.pipelines[0].depthStencil, { format: 'depth32float', depthWriteEnabled: true, depthCompare: 'less',
     depthBias: 2, depthBiasSlopeScale: 1 });
@@ -89,6 +96,55 @@ test('fixed depth32float owner draws the actual borrowed packed32B uint32 buffer
   assert.notEqual(f.writes[0].data[0], 99); assert.notEqual(f.writes[0].data[0], 88);
   await owner.afterSubmit(encoder); await owner.dispose();
   assert.equal(mesh.vertexBuffer.destroys, 0); assert.equal(mesh.indexBuffer.destroys, 0);
+});
+
+test('opt-in translated instances batch one indexed draw with compact local offsets', async () => {
+  const f = fixture(), owner = await createStaticSunShadowPass(f.device, {instanced:true});
+  assert.equal(f.shaders[1].code, STATIC_SUN_SHADOW_INSTANCE_DEPTH_WGSL);
+  assert.deepEqual(f.pipelines[1].vertex.buffers, [STATIC_SUN_SHADOW_VERTEX_LAYOUT, STATIC_SUN_SHADOW_INSTANCE_LAYOUT]);
+  const ground = geometry(), trees = geometry();
+  const instanceBuffer = borrowed(32, 64);
+  const draws = [
+    ground,
+    { ...trees, instanceBuffer, instanceCount: 4 },
+  ];
+  owner.beginFrame(); const encoder = f.encoder();
+  owner.encode(encoder, { geometry: draws, frame: frame() });
+  assert.equal(f.passes.length, 1); assert.equal(f.writes.length, 1);
+  const calls = f.passes[0].calls;
+  assert.deepEqual(calls.filter(c => c[0] === 'drawIndexed'), [
+    ['drawIndexed', 6],
+    ['drawIndexed', 6, 4],
+  ]);
+  assert.deepEqual(calls.filter(c => c[0] === 'setVertexBuffer'), [
+    ['setVertexBuffer', 0, ground.vertexBuffer],
+    ['setVertexBuffer', 0, trees.vertexBuffer],
+    ['setVertexBuffer', 1, instanceBuffer],
+  ]);
+  assert.equal(instanceBuffer.destroys, 0);
+  owner.discard(encoder); await owner.dispose();
+});
+
+test('instance admission rejects before GPU writes; single-anchor path stays no-instance', async () => {
+  const f = fixture(), owner = await createStaticSunShadowPass(f.device, {instanced:true});
+  const mesh = geometry(), instanceBuffer = borrowed(32, 32);
+  owner.beginFrame();
+  for (const patch of [
+    { instanceCount: 1, instanceBuffer },
+    { instanceCount: 17, instanceBuffer: borrowed(32, 17 * 16) },
+    { instanceCount: 4, instanceBuffer: borrowed(32, 32) },
+    { instanceCount: 4, instanceBuffer: borrowed(16, 64) },
+    { instanceCount: 4 },
+  ]) {
+    assert.throws(() => owner.encode(f.encoder(), {
+      geometry: { ...mesh, ...patch }, frame: frame(),
+    }));
+    assert.equal(f.writes.length, 0); assert.equal(f.passes.length, 0);
+  }
+  const encoder = f.encoder();
+  owner.encode(encoder, { geometry: mesh, frame: frame() });
+  assert.deepEqual(f.passes[0].calls.find(c => c[0] === 'drawIndexed'), ['drawIndexed', 6]);
+  owner.discard(encoder); await owner.dispose();
 });
 
 test('bounded multi-draw uses one map, one uniform write and all original buffers', async () => {
