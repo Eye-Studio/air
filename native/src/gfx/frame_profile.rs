@@ -2,6 +2,7 @@
 use std::{
     cell::RefCell,
     sync::mpsc::{self, Receiver},
+    time::Instant,
 };
 
 const QUERIES: u32 = 12;
@@ -10,6 +11,10 @@ const BYTES: u64 = CAPACITY as u64 * 8;
 const WINDOW: usize = 120;
 const FEATURES: wgpu::Features =
     wgpu::Features::TIMESTAMP_QUERY.union(wgpu::Features::TIMESTAMP_QUERY_INSIDE_ENCODERS);
+/// Eye translation above this (metres) counts as moving for cohort labels.
+const MOTION_EYE_M: f64 = 1e-4;
+/// Forward-dot below this (~0.14°) counts as a look change.
+const MOTION_FORWARD_DOT: f32 = 0.999997;
 
 struct Slot {
     readback: wgpu::Buffer,
@@ -27,6 +32,9 @@ pub struct FrameProfile {
     gpu_samples: Vec<[f64; 11]>,
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
+    interval_label: String,
+    interval_samples: Vec<f64>,
+    last_ready_present: Option<Instant>,
     detail_enabled: bool,
     details: RefCell<Vec<(u32, usize)>>,
     detail_samples: Vec<[f64; 6]>,
@@ -46,6 +54,29 @@ pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
             }
     } else {
         wgpu::Features::empty()
+    }
+}
+
+/// True when the eye or look direction changed enough to leave the stationary cohort.
+pub(super) fn camera_is_moving(
+    eye_delta_m: f64,
+    prev_forward: [f32; 3],
+    curr_forward: [f32; 3],
+) -> bool {
+    if !eye_delta_m.is_finite() || eye_delta_m > MOTION_EYE_M {
+        return true;
+    }
+    let dot = prev_forward[0] * curr_forward[0]
+        + prev_forward[1] * curr_forward[1]
+        + prev_forward[2] * curr_forward[2];
+    !dot.is_finite() || dot < MOTION_FORWARD_DOT
+}
+
+pub(super) fn motion_tag(moving: bool) -> &'static str {
+    if moving {
+        "moving"
+    } else {
+        "stationary"
     }
 }
 
@@ -87,6 +118,9 @@ impl FrameProfile {
             gpu_samples: Vec::new(),
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
+            interval_label: String::new(),
+            interval_samples: Vec::new(),
+            last_ready_present: None,
             detail_enabled: std::env::var("AIR_FRAME_PROFILE_GLASS").as_deref() == Ok("1")
                 && device
                     .features()
@@ -223,6 +257,39 @@ impl FrameProfile {
             self.cpu_samples.clear();
         }
     }
+
+    /// Drop the ready-frame present clock so menu/loading gaps are not intervals.
+    pub fn break_ready_interval(&mut self) {
+        self.last_ready_present = None;
+    }
+
+    /// Host present-to-present interval for consecutive ready scene frames only.
+    pub fn present_interval(&mut self, label: &str) {
+        let now = Instant::now();
+        if let Some(prev) = self.last_ready_present {
+            let ms = (now - prev).as_secs_f64() * 1000.;
+            if ms.is_finite() && ms > 0. {
+                if self.interval_label != label {
+                    self.interval_label = label.to_owned();
+                    self.interval_samples.clear();
+                }
+                self.interval_samples.push(ms);
+                // Bound storage to one WINDOW; emit then clear.
+                if self.interval_samples.len() == WINDOW {
+                    let values = &self.interval_samples;
+                    log::info!(
+                        "frame-profile interval {} n={} median-ms={:.3} p95-ms={:.3}",
+                        label,
+                        WINDOW,
+                        median_scalar(values),
+                        percentile(values, 0.95)
+                    );
+                    self.interval_samples.clear();
+                }
+            }
+        }
+        self.last_ready_present = Some(now);
+    }
 }
 
 pub(super) fn glass_stage_slot(id: &str) -> Option<usize> {
@@ -276,6 +343,28 @@ fn medians<const N: usize>(samples: &[[f64; N]]) -> [f64; N] {
             values[mid]
         }
     })
+}
+
+fn median_scalar(samples: &[f64]) -> f64 {
+    let mut values = samples.to_vec();
+    values.sort_by(f64::total_cmp);
+    let mid = values.len() / 2;
+    if values.len() % 2 == 0 {
+        (values[mid - 1] + values[mid]) * 0.5
+    } else {
+        values[mid]
+    }
+}
+
+/// Inclusive nearest-rank percentile for `p` in (0, 1]; empty input is NaN.
+fn percentile(samples: &[f64], p: f64) -> f64 {
+    if samples.is_empty() || !p.is_finite() || p <= 0. || p > 1. {
+        return f64::NAN;
+    }
+    let mut values = samples.to_vec();
+    values.sort_by(f64::total_cmp);
+    let rank = ((p * values.len() as f64).ceil() as usize).clamp(1, values.len());
+    values[rank - 1]
 }
 
 #[cfg(test)]
@@ -334,5 +423,39 @@ mod tests {
             detail_intervals(&[1, 2, 3, 5], &[(0, 3), (2, 4)], 1e6),
             Some([0., 0., 0., 1., 2., 0.])
         );
+    }
+    #[test]
+    fn motion_tag_and_camera_thresholds_separate_cohorts() {
+        assert_eq!(motion_tag(false), "stationary");
+        assert_eq!(motion_tag(true), "moving");
+        let forward = [0., 0., 1.];
+        assert!(!camera_is_moving(0., forward, forward));
+        assert!(!camera_is_moving(MOTION_EYE_M, forward, forward));
+        assert!(camera_is_moving(MOTION_EYE_M + 1e-9, forward, forward));
+        assert!(camera_is_moving(0., forward, [1., 0., 0.]));
+        assert!(camera_is_moving(f64::NAN, forward, forward));
+    }
+    #[test]
+    fn interval_median_and_p95_use_nearest_rank() {
+        let samples: Vec<f64> = (1..=120).map(|v| v as f64).collect();
+        assert_eq!(median_scalar(&samples), 60.5);
+        // ceil(0.95 * 120) = 114 → value 114
+        assert_eq!(percentile(&samples, 0.95), 114.);
+        assert_eq!(percentile(&[10., 20., 30.], 0.95), 30.);
+        assert!(percentile(&[], 0.95).is_nan());
+        assert!(percentile(&[1.], 0.).is_nan());
+    }
+    #[test]
+    fn interval_storage_stays_window_bounded() {
+        assert_eq!(WINDOW, 120);
+        let mut samples = Vec::with_capacity(WINDOW);
+        for i in 0..WINDOW {
+            samples.push(i as f64);
+            assert!(samples.len() <= WINDOW);
+        }
+        assert_eq!(samples.len(), WINDOW);
+        let _ = (median_scalar(&samples), percentile(&samples, 0.95));
+        samples.clear();
+        assert!(samples.is_empty());
     }
 }

@@ -17,6 +17,43 @@ On the same revision, `cargo test --offline --manifest-path native/Cargo.toml
 --bin gl-native` produced the executable. Reproduction requires the Windows
 native toolchain and a resource root with the project `assets/` directory.
 
-Open: moving-camera frame-time distribution, foliage and fog parity with
-web, cold/warm startup comparison, and the deterministic offscreen image
-test on this branch. No production release is implied by this smoke.
+## Opt-in moving vs stationary frame profile (separate window)
+
+Use a **new** `gl-native` process; do not attach profiling to an unrelated live
+window. Leave the ordinary path alone: with `AIR_FRAME_PROFILE` unset, the
+renderer allocates no timestamp resources and emits no profile logs.
+
+Recreation (manual; no input injection or gameplay automation):
+
+1. From the checkout that owns `assets/`, build `gl-native` with `native-jolt`
+   as above (Windows toolchain).
+2. Launch a **separate** windowed process with process-scoped env, for example:
+   `AIR_FRAME_PROFILE=1`, `WGPU_BACKEND=vulkan`, `AIR_RESOURCE_ROOT` = this
+   checkout, `RUST_LOG=info` (or equivalent) so `frame-profile` lines appear.
+3. In the ordinary scene menu, select Forest. Wait until ray warmup finishes
+   and the playable Forest view is up (loading/menu time must not be treated as
+   frame intervals; the profiler clears its present clock off ready frames).
+4. **Stationary path:** hold still (no WASD / mouse-look) for at least 120
+   consecutive ready presents. Expect log cohorts tagged `motion=stationary`
+   for existing GPU owner-group medians and CPU phase medians, plus
+   `frame-profile interval … n=120 median-ms=… p95-ms=…` for host
+   present-to-present intervals.
+5. **Moving path:** walk a short Forest loop with WASD and gentle mouse-look
+   (free camera) for another ≥120 ready presents without returning to the menu.
+   Expect separate cohorts tagged `motion=moving` (label change resets the
+   120-sample windows). Do not count time spent back in the menu or on the
+   loading UI as intervals.
+
+Bounded storage remains three async GPU readback slots and 120-sample CPU /
+GPU / interval windows. Existing `frame-profile GPU` / `CPU` /
+`glass-stages` log line shapes are preserved; interval lines are additive.
+The first separate-window Vulkan run on RTX 3060 Ti recorded five consecutive
+stationary 120-frame groups at 640x400 internal resolution, Ray mode, and
+reflections enabled. Group medians were 12.16-12.80 ms; group p95 values were
+15.80-17.93 ms. The original Forest window remained open during this run,
+so these figures are not an isolated benchmark. No moving group was measured.
+
+The [deterministic offscreen test](native-forest-vulkan-equivalence.md) passed
+on this branch. Open: foliage and fog parity with web, cold/warm startup
+comparison, and a measured moving-camera distribution. This smoke does not
+imply a production release.

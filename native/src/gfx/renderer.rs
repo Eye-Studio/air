@@ -944,15 +944,29 @@ impl GpuRenderer {
         self.queue.submit(Some(encoder.finish()));
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
+            let eye_delta = if self.post_camera_valid {
+                self.previous_ray_eye
+                    .map(|prev| prev.sub(camera_pos).length())
+                    .unwrap_or(0.)
+            } else {
+                0.
+            };
+            let moving = self.post_camera_valid
+                && super::frame_profile::camera_is_moving(
+                    eye_delta,
+                    self.prev_post_camera.cam_forward,
+                    post_cam.cam_forward,
+                );
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} motion={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
                 self.is_ray_warming_up(),
                 settings.enable_reflections,
                 settings.render_solver,
-                self.graph.as_ref().map_or(0, |g| g.revision())
+                self.graph.as_ref().map_or(0, |g| g.revision()),
+                super::frame_profile::motion_tag(moving)
             )
         } else {
             String::new()
@@ -989,7 +1003,12 @@ impl GpuRenderer {
                         ms(submitted_at.elapsed()),
                     ],
                 );
+                // Present-to-present only across consecutive ready scene frames.
+                p.present_interval(&profile_label);
             }
+        } else if let Some(p) = &mut self.frame_profile {
+            // Menu, loading, or warmup: do not treat the gap as a frame interval.
+            p.break_ready_interval();
         }
 
         let _ = hud_label;
