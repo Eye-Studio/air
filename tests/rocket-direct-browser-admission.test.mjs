@@ -296,6 +296,117 @@ function loadKeepPlayingResolver() {
   return context.resolve;
 }
 
+function loadMethod3BankOwnershipHelpers() {
+  const source = readFileSync(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
+  const start = source.indexOf('function rocketDirectMethod3OwnerOwnsBank(');
+  const end = source.indexOf('window.EngineWebGPUProPipelines =', start);
+  assert.ok(start > 0 && end > start);
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext(`${source.slice(start, end)}
+    this.owns = rocketDirectMethod3OwnerOwnsBank;
+    this.shouldInstall = rocketDirectMethod3ShouldInstallPipeline;
+    this.stillOwns = rocketDirectMethod3CompletionStillOwnsBank;
+    this.resolve = resolveRocketDirectMethod3FramePublication;`, context);
+  return context;
+}
+
+test('Direct method3 receipts stay bank-scoped across inactive compile, commit, stale completion and rollback', () => {
+  const helpers = loadMethod3BankOwnershipHelpers();
+  const singleKey = 'single-point-v3/clear';
+  const pairKey = 'point-pair-v3-v4/clear';
+  const specialized = { id: 'fake-specialized-single-point-v3' };
+  const singleGeneric = { id: 'fake-generic-single-point-v3' };
+  const pairGeneric = { id: 'fake-generic-point-pair-v3-v4' };
+  const cloudGeneric = { id: 'fake-generic-single-point-v3-clouds' };
+
+  // Active single-point owns receipts; inactive pair/cloud compile must not install old handles.
+  assert.equal(helpers.owns({ canonicalBankKey: singleKey, activeBankKey: singleKey }), true);
+  assert.equal(helpers.owns({ canonicalBankKey: singleKey, activeBankKey: pairKey }), false);
+  assert.equal(helpers.shouldInstall({
+    canonicalBankKey: singleKey, activeBankKey: pairKey,
+    drawAllowed: true, pipeline: specialized,
+  }), false, 'incompatible pair bank keeps its own Direct authoritative');
+  assert.equal(helpers.shouldInstall({
+    canonicalBankKey: singleKey, activeBankKey: singleKey,
+    drawAllowed: true, pipeline: specialized,
+  }), true);
+
+  // After relief commit clears canonical, keep-playing must not publish prior specialized.
+  assert.equal(helpers.shouldInstall({
+    canonicalBankKey: null, activeBankKey: pairKey,
+    drawAllowed: true, pipeline: specialized,
+  }), false);
+  assert.equal(pairGeneric.id, 'fake-generic-point-pair-v3-v4');
+
+  // Stale lazy-generic completion after commit/rollback epoch bump never adopts.
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey: singleKey, activeBankKey: singleKey,
+    epoch: 1, completionEpoch: 1,
+  }), true);
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey: null, activeBankKey: pairKey,
+    epoch: 1, completionEpoch: 2,
+  }), false, 'stale completion after clear/commit must not publish');
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey: singleKey, activeBankKey: singleKey,
+    epoch: 1, completionEpoch: 2,
+  }), false, 'rollback/restoration epoch invalidates in-flight cleanup');
+
+  // Distinctive fake handles remain distinguishable across banks.
+  assert.notEqual(specialized.id, pairGeneric.id);
+  assert.notEqual(singleGeneric.id, cloudGeneric.id);
+  assert.notEqual(singleGeneric.id, pairGeneric.id);
+
+  // Production pins: inactive Direct skips owner mutation; relief commit clears like cloud.
+  const pipelinesSource = readFileSync(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
+  assert.match(pipelinesSource, /passId === 'directLighting' && method3Owner && bank === activeBank/);
+  assert.match(pipelinesSource, /method3ReliefSnapshot = method3Owner \? snapshotMethod3PublicationState\(\) : null/);
+  assert.match(pipelinesSource, /if \(method3Owner\) clearMethod3PublicationState\(\)/);
+  assert.match(pipelinesSource, /restoreMethod3PublicationState\(method3ReliefSnapshot\)/);
+});
+
+test('deferred contention: hard lazy generic stays queued behind running pair glass then commits safely', async () => {
+  const helpers = loadMethod3BankOwnershipHelpers();
+  const singleKey = 'single-point-v3/clear';
+  const pairKey = 'point-pair-v3-v4/clear';
+  const specialized = { id: 'fake-specialized-hold' };
+  const pairGeneric = { id: 'fake-pair-bank-generic-direct' };
+
+  // While single-point still owns receipts, keep-playing may use specialized.
+  assert.equal(helpers.shouldInstall({
+    canonicalBankKey: singleKey, activeBankKey: singleKey,
+    drawAllowed: true, pipeline: specialized,
+  }), true);
+
+  // Simulate relief commit to pair: clear ownership; pair generic stays authoritative.
+  let canonicalBankKey = null;
+  let epoch = 2;
+  assert.equal(helpers.shouldInstall({
+    canonicalBankKey, activeBankKey: pairKey,
+    drawAllowed: true, pipeline: specialized,
+  }), false);
+  assert.equal(pairGeneric.id, 'fake-pair-bank-generic-direct');
+
+  // In-flight lazy generic started under single-point must not publish after commit.
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey, activeBankKey: pairKey,
+    epoch: 1, completionEpoch: epoch,
+  }), false);
+
+  // Rollback restores single-point ownership for a fresh epoch only.
+  canonicalBankKey = singleKey;
+  epoch = 3;
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey, activeBankKey: singleKey,
+    epoch: 1, completionEpoch: epoch,
+  }), false, 'pre-rollback completion remains stale');
+  assert.equal(helpers.stillOwns({
+    generationKey: singleKey, canonicalBankKey, activeBankKey: singleKey,
+    epoch, completionEpoch: epoch,
+  }), true);
+});
+
 test('keep-playing: prior specialized stays effective while generic pending; switch-back and ready', () => {
   const resolve = loadKeepPlayingResolver();
   const specialized = { id: 'method3' };

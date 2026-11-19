@@ -287,6 +287,42 @@ test('late foreground overtakes queued background, with no concurrent work', { t
   assert.equal(queue.snapshot().running, false); assert.equal(queue.snapshot().queued, 0);
 });
 
+test('opt-in lazy canonical Direct is production-foreground and never fans out under pair glass', { timeout: 5000 }, async () => {
+  // Production pin: incompatible-method lazy generic uses isBackground: () => false.
+  const lazyBlock = source.slice(
+    source.indexOf('function ensureLazyGenericDirectLighting'),
+    source.indexOf('function setInitialAuthoredDirectLocalMethod'),
+  );
+  assert.match(lazyBlock, /isBackground:\s*\(\)\s*=>\s*false/);
+  assert.doesNotMatch(lazyBlock, /isBackground:\s*\(\)\s*=>\s*true/);
+  assert.match(lazyBlock, /retainForeground\(method3GenericJob\)/);
+  assert.match(lazyBlock, /rocketDirectMethod3CompletionStillOwnsBank/);
+
+  const queue = create(options()), blocker = deferred(), entered = deferred(), calls = [];
+  let active = 0, maximum = 0;
+  const work = (name, wait) => async () => {
+    active++; maximum = Math.max(maximum, active); calls.push(name);
+    try { if (wait) { entered.resolve(); await wait; } return name; }
+    finally { active--; }
+  };
+  // In-flight pair-bank glassLighting must not be preempted.
+  const glass = queue.enqueue(work('pair-glassLighting', blocker.promise), background);
+  await entered.promise;
+  const pairQueued = queue.enqueue(work('pair-queued-bg'), background);
+  // Hard → wantGeneric: schedule lazy canonical Direct as foreground at next serial boundary.
+  const lazyGeneric = queue.enqueue(work('lazy-generic-direct'), { isBackground: () => false });
+  assert.equal(queue.snapshot().queued, 2);
+  assert.equal(queue.snapshot().running, true);
+  assert.deepEqual(calls, ['pair-glassLighting'], 'running shader is never preempted');
+  blocker.resolve();
+  assert.equal(await glass, 'pair-glassLighting');
+  assert.equal(await lazyGeneric, 'lazy-generic-direct');
+  await pairQueued; await queue.whenIdle(); await settle();
+  assert.deepEqual(calls, ['pair-glassLighting', 'lazy-generic-direct', 'pair-queued-bg']);
+  assert.equal(maximum, 1, 'admission stays serial; no fan-out');
+  assert.equal(active, 0);
+});
+
 test('active-family gate holds background outside slot, permits foreground and progresses after notify', { timeout: 5000 }, async () => {
   let familyActive = true; const calls = [];
   const queue = create(options(() => !familyActive));

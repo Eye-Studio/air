@@ -458,6 +458,54 @@
     let method3KeepPlaying = false;
     let method3LastPublication = null;
     let method3LastLoggedTransitionKey = null;
+    // Epoch invalidates in-flight lazy generic completions across bank publish/rollback.
+    let method3Epoch = 0;
+    let method3ReliefSnapshot = null;
+    function snapshotMethod3PublicationState() {
+      return {
+        source: method3Canonical.source,
+        bankKey: method3Canonical.bankKey,
+        publishedKey: method3PublishedKey,
+        requestedMethod: method3RequestedMethod,
+        effectiveMethod: method3EffectiveMethod,
+        keepPlaying: method3KeepPlaying,
+        lastPublication: method3LastPublication,
+      };
+    }
+    function clearMethod3PublicationState() {
+      method3Epoch += 1;
+      method3Canonical.source = null;
+      method3Canonical.bankKey = null;
+      method3PublishedKey = null;
+      method3EffectiveMethod = undefined;
+      method3KeepPlaying = false;
+      method3LastPublication = null;
+    }
+    function restoreMethod3PublicationState(snapshot) {
+      method3Epoch += 1;
+      if (!snapshot) {
+        method3Canonical.source = null;
+        method3Canonical.bankKey = null;
+        method3PublishedKey = null;
+        method3EffectiveMethod = undefined;
+        method3KeepPlaying = false;
+        method3LastPublication = null;
+        return;
+      }
+      method3Canonical.source = snapshot.source;
+      method3Canonical.bankKey = snapshot.bankKey;
+      method3PublishedKey = snapshot.publishedKey;
+      method3RequestedMethod = snapshot.requestedMethod;
+      method3EffectiveMethod = snapshot.effectiveMethod;
+      method3KeepPlaying = snapshot.keepPlaying === true;
+      method3LastPublication = snapshot.lastPublication;
+    }
+    function method3OwnsActiveBank() {
+      return rocketDirectMethod3OwnerOwnsBank({
+        canonicalBankKey: method3Canonical.bankKey,
+        activeBankKey: currentBankKey(activeBank),
+      });
+    }
     if (rocketDirectMethod3) {
       method3Owner = method3Api().createSpecializedFirstOwner({
         optedIn: true,
@@ -689,7 +737,9 @@
         }
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
         let method3Kind = null;
-        if (passId === 'directLighting' && method3Owner) {
+        // Inactive point-pair/cloud Direct compiles must not overwrite the active
+        // bank's canonical source or specialized-first owner receipts.
+        if (passId === 'directLighting' && method3Owner && bank === activeBank) {
           method3Canonical.source = code;
           method3Canonical.bankKey = currentBankKey(bank);
           if (method3Owner.shouldSpecializeBootstrap()) {
@@ -751,7 +801,8 @@
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
-        if (passId === 'directLighting' && method3Owner && method3Kind) {
+        if (passId === 'directLighting' && method3Owner && method3Kind && bank === activeBank
+            && method3Canonical.bankKey === currentBankKey(bank)) {
           method3Owner.adoptPipeline(method3Kind, pipeline);
           method3PublishedKey = method3Kind === 'specialized' ? 'method3' : 'generic';
         }
@@ -858,14 +909,7 @@
       }
       activeBank = target;
       ({ pipelines, transportGraphs } = activeBank);
-      if (method3Owner) {
-        method3Canonical.source = null;
-        method3Canonical.bankKey = null;
-        method3PublishedKey = null;
-        method3EffectiveMethod = undefined;
-        method3KeepPlaying = false;
-        method3LastPublication = null;
-      }
+      if (method3Owner) clearMethod3PublicationState();
       cloudReady = false;
       return true;
     }
@@ -876,24 +920,34 @@
       if (!method3Canonical.source || method3Canonical.bankKey !== currentBankKey(bank)) return null;
       const canonical = method3Canonical.source;
       const generationKey = method3Canonical.bankKey;
+      const epoch = method3Epoch;
+      const owningBank = bank;
+      // Explicit incompatible-method lazy canonical Direct: foreground at the next
+      // serial boundary. Never preempt the running shader and never fan out.
       method3GenericJob = compilerAdmission.enqueue(async () => {
-        requireBankOpen(bank);
+        requireBankOpen(owningBank);
         if (method3Owner.generic) return method3Owner.generic;
-        if (method3Canonical.bankKey !== generationKey) return null;
+        if (!rocketDirectMethod3CompletionStillOwnsBank({
+          generationKey,
+          canonicalBankKey: method3Canonical.bankKey,
+          activeBankKey: currentBankKey(activeBank),
+          epoch,
+          completionEpoch: method3Epoch,
+        })) return null;
         const entryPoint = transports.direct.entry;
         let pipeline;
         if (pipelineCache) {
           pipeline = await pipelineCache.getCompute(device, {
             code: canonical, entryPoint,
             bindGroups: pipelineGroupDescriptors('directLighting'),
-            assertOpen: () => requireBankOpen(bank),
+            assertOpen: () => requireBankOpen(owningBank),
           });
         } else {
           const shaderModule = device.createShaderModule({
             code: canonical, label: 'pro-directLighting-generic-lazy',
           });
           await assertShaderClean(shaderModule);
-          requireBankOpen(bank);
+          requireBankOpen(owningBank);
           const descriptor = {
             label: 'pro-directLighting-generic-lazy-pipeline',
             layout: ensurePipelineLayout('directLighting'),
@@ -905,10 +959,21 @@
         }
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
-        if (method3Canonical.bankKey !== generationKey) return null;
+        if (!rocketDirectMethod3CompletionStillOwnsBank({
+          generationKey,
+          canonicalBankKey: method3Canonical.bankKey,
+          activeBankKey: currentBankKey(activeBank),
+          epoch,
+          completionEpoch: method3Epoch,
+        })) return null;
         method3Owner.adoptPipeline('generic', pipeline);
+        if (activeBank === owningBank && currentBankKey(activeBank) === generationKey) {
+          owningBank.pipelines.directLighting = pipeline;
+          method3PublishedKey = 'generic';
+        }
         return pipeline;
-      }, { isBackground: () => true });
+      }, { isBackground: () => false });
+      retainForeground(method3GenericJob);
       method3GenericJob.finally(() => {
         if (method3GenericJob) method3GenericJob = null;
       }).catch(() => {});
@@ -966,7 +1031,8 @@
       // Do not pass canonicalSource here: owner's ensureGeneric uses the mock
       // compile hook. Production compiles the real generic bank lazily below.
       const status = method3Owner.publishAtDraw(method);
-      if (status.wantGeneric) ensureLazyGenericDirectLighting(activeBank);
+      const ownsActive = method3OwnsActiveBank();
+      if (status.wantGeneric && ownsActive) ensureLazyGenericDirectLighting(activeBank);
       const publication = resolveRocketDirectMethod3FramePublication({
         optedIn: true,
         requestedMethod: method,
@@ -974,16 +1040,40 @@
         specializedPipeline: method3Owner.specialized,
         exactMethod3: (value) => method3Api().isExactMethod3(value),
       });
-      if (publication.drawAllowed && publication.pipeline) {
+      // Incompatible published banks keep their own Direct pipeline authoritative;
+      // never install a prior bank's specialized/generic handle into them.
+      if (rocketDirectMethod3ShouldInstallPipeline({
+        canonicalBankKey: method3Canonical.bankKey,
+        activeBankKey: currentBankKey(activeBank),
+        drawAllowed: publication.drawAllowed,
+        pipeline: publication.pipeline,
+      })) {
         if (pipelines.directLighting !== publication.pipeline) {
           pipelines.directLighting = publication.pipeline;
         }
         method3PublishedKey = publication.key;
         method3KeepPlaying = publication.keepPlaying === true;
         method3EffectiveMethod = publication.effectiveMethod;
-      } else {
-        method3KeepPlaying = false;
-        method3EffectiveMethod = undefined;
+        method3LastPublication = buildMethod3PublicationStatus(status, publication);
+        return method3LastPublication;
+      }
+      method3KeepPlaying = false;
+      method3EffectiveMethod = undefined;
+      if (!ownsActive) {
+        method3LastPublication = buildMethod3PublicationStatus(status, {
+          mode: 'bank-authoritative',
+          drawAllowed: Boolean(pipelines.directLighting),
+          holdLastFrame: false,
+          keepPlaying: false,
+          requestedMethod: method,
+          effectiveMethod: null,
+          pending: null,
+          pipeline: pipelines.directLighting ?? null,
+          key: null,
+          transition: pipelines.directLighting ? 'ready' : 'pending',
+          reason: 'active bank Direct remains authoritative',
+        });
+        return method3LastPublication;
       }
       method3LastPublication = buildMethod3PublicationStatus(status, publication);
       return method3LastPublication;
@@ -1145,6 +1235,8 @@
           const target = reliefTarget(capability);
           if (target === activeBank) return false;
           previous = activeBank; published = target;
+          method3ReliefSnapshot = method3Owner ? snapshotMethod3PublicationState() : null;
+          if (method3Owner) clearMethod3PublicationState();
           activeBank = published;
           ({ pipelines, transportGraphs } = activeBank);
           generation = ++reliefPublication;
@@ -1157,6 +1249,10 @@
           if (reliefPublication !== generation || activeBank !== published) throw Error('Stale relief source rollback');
           activeBank = previous;
           ({ pipelines, transportGraphs } = activeBank);
+          if (method3Owner) {
+            restoreMethod3PublicationState(method3ReliefSnapshot);
+            method3ReliefSnapshot = null;
+          }
           reliefPublication++;
           cloudReady = false; cloudFailure = null;
           previous = null; committed = false;
@@ -1485,6 +1581,37 @@
       bindings: PRO_BUFFER_BINDINGS,
       viewKeys: PRO_BUFFER_VIEW_KEYS,
     }));
+  }
+
+  /** Canonical Direct method3 receipts belong to one bank key only. */
+  function rocketDirectMethod3OwnerOwnsBank({ canonicalBankKey = null, activeBankKey = null } = {}) {
+    return canonicalBankKey != null && activeBankKey != null && canonicalBankKey === activeBankKey;
+  }
+
+  /** Install owner pipelines only while the active bank still owns the receipt. */
+  function rocketDirectMethod3ShouldInstallPipeline({
+    canonicalBankKey = null,
+    activeBankKey = null,
+    drawAllowed = false,
+    pipeline = null,
+  } = {}) {
+    return drawAllowed === true
+      && pipeline != null
+      && rocketDirectMethod3OwnerOwnsBank({ canonicalBankKey, activeBankKey });
+  }
+
+  /** Stale lazy-generic completion/cleanup must never adopt or publish. */
+  function rocketDirectMethod3CompletionStillOwnsBank({
+    generationKey = null,
+    canonicalBankKey = null,
+    activeBankKey = null,
+    epoch = 0,
+    completionEpoch = 0,
+  } = {}) {
+    return generationKey != null
+      && generationKey === canonicalBankKey
+      && generationKey === activeBankKey
+      && epoch === completionEpoch;
   }
 
   /**
