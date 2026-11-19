@@ -8,12 +8,9 @@ no commit/merge, no browser tab/server/security/profiler/deploy.
 
 **Prepare + input-contract smoke remain runnable on main.** Isolated pad
 texture-pin GPU is still **fail-closed** (pins absent; synthetic refused).
-**Distinct alternative prepared:** donor full-Rocket harness with absolute
-CURRENT-main `sourceRoot` via `tools/rocket-main-rhi-timing.mjs` (prefer
-in-frame `pro-atmosphere` timestamps over texture dumps). **GPU not launched**
-here: historical readiness ~456s vs owner **480s** deadline, main missing
-`tiles-60s` + `copernicus-dem-30m`, and no coordinator point origin. Historical
-**348.454912 ms** is not a current capture. Browser **3FPS** remains **OPEN**.
+**Resident main Sun0 ground slowdown is now measured** (budget-off capture):
+`pro-atmosphere` median **376.472 ms** of frame **387.121 ms**. Browser **3FPS**
+and live-tab budget admission remain **OPEN** (not re-run here).
 
 ## Artifacts / CLI
 
@@ -22,6 +19,7 @@ here: historical readiness ~456s vs owner **480s** deadline, main missing
 | `tools/rocket-main-atmosphere-inputs.mjs` | Fail-closed pin loader/contract |
 | `tools/rocket-main-atmosphere-witness.mjs` | Prepare / inputs / smoke / opt-in GPU |
 | `tools/rocket-main-rhi-timing.mjs` | Donor harness + abs main sourceRoot prepare |
+| `.air-agents/main-rhi-sun-sweep-resident-20261119/probe/` | Resident main sun-sweep + provenance |
 
 ```text
 node tools/rocket-main-atmosphere-inputs.mjs smoke
@@ -30,51 +28,81 @@ node tools/rocket-main-rhi-timing.mjs prepare
 node tools/rocket-main-rhi-timing.mjs command
 ```
 
-Validated prepare command (not executed; GPU refused):
+## Provenance (resident main capture)
 
-```text
-NODE_OPTIONS=--use-system-ca node "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/rocket-rhi-frame-gpu.mjs" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/rocket-main-fps-audit/.air-agents/worktrees/rocket-main-production-rhi-timer-smoke-20261119-1133127b/.air-agents/rocket-main-rhi-timing-gpu" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/rocket-main-fps-audit/.air-agents/worktrees/rocket-main-production-rhi-timer-smoke-20261119-1133127b" https://localhost:4196
-```
-
-Argv contract (donor harness): `<dawn> <out> <sourceRoot> <https-point-origin>`;
-`sourceRoot` must be absolute CURRENT-main product root (never donor `gl`).
-
-## Source resolution (verified prepare)
-
-| Channel | Resolves from |
+| Field | Value |
 | --- | --- |
-| Harness / fixture builders | Donor `gl/tools/rocket-rhi-frame-gpu.mjs` (+ relative helpers) |
-| Renderer / WGSL / assets | Absolute main `sourceRoot` via `loadHeadlessRhiHost` + file fetch |
-| Scene point bytes | Coordinator HTTPS origin (`https://localhost:4196`); not started here |
-| GPU timing capability (source) | Main `rhi/webgpu.js` + device-session `timestamp-query` / `gpuPassPerf` gates |
+| Probe | `rocket-main-fps-audit/.air-agents/main-rhi-sun-sweep-resident-20261119` |
+| `sourceRoot` | `.../gl/.air-agents/rocket-main-fps-audit` |
+| Owner | pid 7832, exit 0, 362591 ms, `deadlineExpired:false` |
+| Adapter | NVIDIA RTX 3060 Ti / D3D12 32.0.16.2114 |
+| Relief | `point-pair-v3-v4` ready; terrain+imagery resident |
+| Timing | `gpuTiming.available=true`; warm 4 / measure 16 / 512×320 |
+| Budget in capture | **absent / 0** (`input-settings.json` has no `atmosphereQueryBudget`; harness only sets 1e-4 under `AIR_ROCKET_ATMOSPHERE_BUDGET`) |
+| Authored lights | `enableSun=1`, `headlamp:false`, `lightTransitions:false`, `authoredUiLightingSubset:true`, `lightIntensity:0` |
+| Key SHAs | `ray-effects-atmos-entry.js` `66efc430…`, `ray-pro-effects-atmos.js` `b693e573…`, `ray-atmosphere.js` `9e3ec10c…`, `ray-atmosphere-query-budget.js` `adb61d11…`, `ray-intersections.js` `0cf11a6a…`, `webgpu-pro-pipelines.js` `9afc2eef…` |
 
-Main≠donor on `rhi/webgpu.js`, `rhi/webgpu-pro-pipelines.js`,
-`rhi/webgpu-device-session.js`, `shaders/webgpu/ray-pass-manifest.js`,
-`env/browser/app.js`. Receipt:
-`.air-agents/rocket-main-rhi-timing-prepare/prepare.json`.
+## Condition → call path
 
-## Pin contract (isolated witness only)
+Sun elevation **0**, pad pose, `cameraHeight≈343 m`. Measured
+`sun·normalize(camPos−bodyCenter) ≈ −2.8e-5` (grazing), so the shipped budget
+gate `|sun·radial|<0.1` **would** select bounded integration if budget>0.
 
-Required under pin root: `manifest.json` (`kind=rocket-main-atmosphere-pad-inputs`,
-`schema=1`, `synthetic:false`, `workload=real-pad-atmosphere`, Sun0/ground
-512×320, bindings `[0,1,2,3,5,9]`), `uniform.bin` (496 B), `hit.bin`
-(rgba32float), `normal.bin`/`material.bin`/`emission.bin`/`base.bin`
-(rgba16float). Absence → fail closed. Prefer full-RHI timing path above when
-pins are incomplete.
+Production path (browser + native dry-relief export builders present on main):
 
-## Evidence levels
+`atmosphereMain` → `applyProEffectsAtmos` → `integrateAtmosphereToResolvedSurface`
+→ `integrateAtmosphereSegment` → per-sample `opticalDepthToSun` →
+`intersectGravityBody` (global relief + footprint masks + local / replacements).
+Pass assembly: `ray-pass-manifest` `atmosphere` / `atmosphereMain`.
+Budget transform (when `atmosphereQueryBudget∈(0,1e-4]`, worldGeometry, no
+water/clouds/coop): `rhi/webgpu-pro-pipelines.js` + `ray-atmosphere-query-budget.js`.
+Browser Earth+global relief defaults 1e-4 (URL `=0` / water / precisionQA opt out).
 
-| Level | Status |
+Donor `docs/atmosphere-cost-attribution-2026-11-13.md`: outer shell already
+exists; **global inner-sphere shortcut rejected**; samples do not share one Sun
+visibility; do not rediscover quadrature CSE.
+
+## Per-pass medians (ms) — last 16 frames
+
+| State | Frame | pro-atmosphere | direct-tiled | specular-tiled | pro-trace |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Sun0 ground | 387.121 | **376.472** | 0.459 | 0.786 | 0.655 |
+| Sun0 horizon | 259.785 | 190.480 | 52.593 | 0.655 | 5.571 |
+| Sun0 sky | 49.709 | 0.000 | 47.251 | 0.590 | 0.918 |
+| Sun10 ground | 44.827 | 34.996 | 7.176 | 0.721 | 0.655 |
+
+Simultaneous local lights are **not** the Sun0-ground bottleneck (direct≪1 ms).
+Sun0 sky cost is Direct, not atmosphere. Terrain replacements stay on the OD
+query path; they do not justify an inner-sphere miss.
+
+## Rejected / do-not-retry for this symptom
+
+- Point-statistics **memo** full-RHI: images exact, Sun0 ground slower
+  (`point-statistics-memo-rhi-result-2026-11-15.md`).
+- Parent-local / terrain-first / quadrature-reuse / actor-local Sun: prior cost
+  rejects.
+- **Global inner sphere**: rejected in donor cost attribution (packet minima ≠
+  patch closure).
+
+Historical budget-on reference (same pose family, not this bytes): Sun0 ground
+frame/atmo **2.884 / 0.197 ms** (`qualified-atmosphere-source-sync-2026-11-15.md`).
+
+## ONE next correction (falsifiable)
+
+**Sole delta:** re-dispatch the **same** resident main Rocket RHI sun-sweep with
+`atmosphereQueryBudget=1e-4` (`EngineAtmosphereQueryBudget.build` already on
+main). No new field/memo, no global-first trial yet, **no inner sphere**.
+
+| Expectation | Gate |
 | --- | --- |
-| Source / contract | **PASS** — pin smoke + RHI-timing prepare; main/donor split verified |
-| Compile / GPU pass | **BLOCKED** — pins absent; full-RHI GPU refused (timeout/deps/origin) |
-| Full Rocket RHI / ABBAAB | **PREPARED, not run** — donor harness + abs main sourceRoot command ready |
-| Visual / HDR parity | Not claimed |
-| Measured full-frame / browser FPS / 3FPS | Not claimed; OPEN |
+| Mechanism | Grazing `|sun·radial|<0.1` selects bounded segment; most OD terrain queries skipped when potential fits 1e-4 ledger (unoccluded keep, not zero). |
+| Quality | Byte-exact or prior budget HDR contract vs budget-off twin; no darkening from false occlusion; replacements/masks unchanged. |
+| Speed | Sun0 **ground** `pro-atmosphere` median **≤ 1.0 ms** and frame **≤ 5 ms**; Sun0 sky frame **not worse than +5%** vs this capture (atmo already ~0). |
+| Fail → next | If main still ≥100 ms atmo with builder applied, inspect pass flags (`worldGeometry`/`primaryWater`/clouds/coop) before any new OD helper. |
 
 ## Limits / unresolved gates
 
-1. Coordinator must supply live HTTPS4196 + main terrain mounts before GPU.
-2. Owner deadline 480s historically kills during Direct/Specular prep (~456s ready).
-3. Do not equate isolated pin medians with historical 348 ms or browser FPS.
-4. No browser/runtime/FPS acceptance from this witness.
+1. This edit did **not** launch GPU; numbers are from the retained resident probe.
+2. Live browser Rocket 1e-4 admission vs this budget-off fixture not re-verified in-tab.
+3. Sun0 **horizon** remains expensive even historically with budget (~56–95 ms) — out of scope for this single ground correction.
+4. Assembly/Naga ≠ GPU/visual/FPS. Browser **3FPS** OPEN.
