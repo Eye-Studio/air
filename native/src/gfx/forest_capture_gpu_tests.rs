@@ -47,13 +47,84 @@ fn mapped(device:&wgpu::Device,buffer:&wgpu::Buffer)->Vec<u8>{
     let bytes=buffer.slice(..).get_mapped_range().to_vec();buffer.unmap();bytes
 }
 
+const TAIL_MS:f64=6.0;
+
 fn timing_distribution(samples:&[f64])->serde_json::Value{
-    assert_eq!(samples.len(),SAMPLES);
+    assert!(!samples.is_empty());
     let mut sorted=samples.to_vec();sorted.sort_by(f64::total_cmp);
-    let median=(sorted[SAMPLES/2-1]+sorted[SAMPLES/2])*0.5;
-    let p95_index=(0.95*SAMPLES as f64).ceil() as usize-1;
-    serde_json::json!({"warmup_frames":WARMUP,"sample_frames":SAMPLES,"samples_ms":samples,
-        "median_ms":median,"p95_ms":sorted[p95_index],"min_ms":sorted[0],"max_ms":sorted[SAMPLES-1]})
+    let n=sorted.len();
+    let median=if n%2==0 {(sorted[n/2-1]+sorted[n/2])*0.5} else {sorted[n/2]};
+    let p95_index=(0.95*n as f64).ceil() as usize-1;
+    let body:Vec<f64>=samples.iter().copied().filter(|v|*v<TAIL_MS).collect();
+    let tails:Vec<f64>=samples.iter().copied().filter(|v|*v>=TAIL_MS).collect();
+    let body_stats=if body.is_empty() {serde_json::Value::Null} else {
+        let mut b=body.clone();b.sort_by(f64::total_cmp);
+        let bn=b.len();
+        let body_median=if bn%2==0 {(b[bn/2-1]+b[bn/2])*0.5} else {b[bn/2]};
+        serde_json::json!({"count":bn,"samples_ms":body,"median_ms":body_median,"min_ms":b[0],"max_ms":b[bn-1]})
+    };
+    let tail_stats=if tails.is_empty() {serde_json::Value::Null} else {
+        let mut t=tails.clone();t.sort_by(f64::total_cmp);
+        let tn=t.len();
+        let tail_median=if tn%2==0 {(t[tn/2-1]+t[tn/2])*0.5} else {t[tn/2]};
+        serde_json::json!({"count":tn,"samples_ms":tails,"median_ms":tail_median,"min_ms":t[0],"max_ms":t[tn-1]})
+    };
+    serde_json::json!({"warmup_frames":WARMUP,"sample_frames":n,"samples_ms":samples,
+        "median_ms":median,"p95_ms":sorted[p95_index],"min_ms":sorted[0],"max_ms":sorted[n-1],
+        "tail_threshold_ms":TAIL_MS,"body_lt_6ms":body_stats,"tail_ge_6ms":tail_stats,
+        "note":"All samples retained; body/tail are partitions of the same series, not discards"})
+}
+
+fn phase_intervals(raw:&[u8],period:f64)->Vec<[f64;6]>{
+    let stamps_per=QaEncodePhaseStamps::COUNT as usize;
+    assert_eq!(raw.len()% (stamps_per*8),0);
+    let mut out=Vec::new();
+    for chunk in raw.chunks_exact(stamps_per*8){
+        let mut values=[0u64;7];
+        for (i,slot) in values.iter_mut().enumerate(){
+            *slot=u64::from_le_bytes(chunk[i*8..i*8+8].try_into().unwrap());
+        }
+        assert!(values.windows(2).all(|w|w[1]>=w[0]),"QA phase stamps must be nondecreasing");
+        out.push(std::array::from_fn(|i|(values[i+1]-values[i]) as f64*period/1e6));
+    }
+    out
+}
+
+fn phase_timing_report(samples:&[[f64;6]])->serde_json::Value{
+    assert_eq!(samples.len(),SAMPLES);
+    let mut phases=serde_json::Map::new();
+    for (column,label) in QaEncodePhaseStamps::INTERVAL_LABELS.iter().enumerate(){
+        let col:Vec<f64>=samples.iter().map(|row|row[column]).collect();
+        phases.insert((*label).into(),timing_distribution(&col));
+    }
+    let whole:Vec<f64>=samples.iter().map(|row|row.iter().sum()).collect();
+    let primary_base:Vec<f64>=samples.iter().map(|row|row[0]+row[2]).collect();
+    phases.insert("primary_base_rolled".into(),timing_distribution(&primary_base));
+    phases.insert("whole_sum".into(),timing_distribution(&whole));
+    serde_json::json!({
+        "interval_labels":QaEncodePhaseStamps::INTERVAL_LABELS,
+        "primary_base_definition":"primary + atmosphere_base (lighting excluded)",
+        "phases":phases,
+        "per_sample_ms":samples,
+    })
+}
+
+fn interleaved_visibility_roles()->Vec<&'static str>{
+    // ABBAAB until 16 samples each; comparable full/ranges without discarding.
+    let pattern=["vis-full","vis-ranges","vis-ranges","vis-full","vis-full","vis-ranges"];
+    let mut full=0usize;let mut ranges=0usize;let mut out=Vec::with_capacity(SAMPLES*2);
+    while full<SAMPLES||ranges<SAMPLES{
+        for &role in &pattern{
+            match role{
+                "vis-full" if full<SAMPLES=>{out.push(role);full+=1;}
+                "vis-ranges" if ranges<SAMPLES=>{out.push(role);ranges+=1;}
+                _=>{}
+            }
+            if full>=SAMPLES&&ranges>=SAMPLES{break;}
+        }
+    }
+    assert_eq!(full,SAMPLES);assert_eq!(ranges,SAMPLES);
+    out
 }
 
 #[test]
@@ -189,53 +260,51 @@ fn native_forest_capture_gpu(){
     save(&output,&mut pins,"fog-frame.bin",bytemuck::cast_slice(&fog_frame));
     let mut captures=Vec::new();let mut primary_before=None;let mut material_before=None;
     for (label,enabled) in [("fog-off",false),("fog-on",true),("fog-off-return",false)]{
-        stage(&format!("{label} encode 4 warm + 16 timestamped graphs"));
-        let count=(SAMPLES*2) as u32;
+        stage(&format!("{label} encode 4 warm + 16 phase-stamped graphs"));
+        let count=SAMPLES as u32*QaEncodePhaseStamps::COUNT;
         let queries=device.create_query_set(&wgpu::QuerySetDescriptor{
-            label:Some("forest-whole-graph"),ty:wgpu::QueryType::Timestamp,count,
+            label:Some("forest-phase-graph"),ty:wgpu::QueryType::Timestamp,count,
         });
         let resolve=device.create_buffer(&wgpu::BufferDescriptor{
-            label:Some("forest-timestamp-resolve"),size:u64::from(count)*8,
+            label:Some("forest-phase-resolve"),size:u64::from(count)*8,
             usage:wgpu::BufferUsages::QUERY_RESOLVE|wgpu::BufferUsages::COPY_SRC,mapped_at_creation:false,
         });
         let timing_read=device.create_buffer(&wgpu::BufferDescriptor{
-            label:Some("forest-timestamp-readback"),size:u64::from(count)*8,
+            label:Some("forest-phase-readback"),size:u64::from(count)*8,
             usage:wgpu::BufferUsages::COPY_DST|wgpu::BufferUsages::MAP_READ,mapped_at_creation:false,
         });
         // One continuous submission per condition; no image analysis, maps or
         // CPU readback gaps between the four warm and sixteen measured graphs.
         let mut encoder=device.create_command_encoder(&Default::default());
         for index in 0..WARMUP+SAMPLES {
-            let query=(index.saturating_sub(WARMUP)*2) as u32;
-            if index>=WARMUP {encoder.write_timestamp(&queries,query);}
+            let qa=if index>=WARMUP {
+                Some(QaEncodePhaseStamps{
+                    queries:&queries,
+                    base:(index-WARMUP) as u32*QaEncodePhaseStamps::COUNT,
+                })
+            } else {None};
             buffers.encode_surface_rebase(&device,&mut encoder,[shift.x,shift.y,shift.z]).unwrap();
-            graph.encode_scene_fog_profiled(&device,&mut encoder,&captured,&mut targets,options,
+            graph.encode_scene_fog_phases(&device,&mut encoder,&captured,&mut targets,options,
                 Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
                 Some(RigidComposition{pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,draw_ranges:None}),
-                if enabled {Some((&mut fog,&fog_frame))} else {None},None).unwrap();
-            if index>=WARMUP {encoder.write_timestamp(&queries,query+1);}
+                if enabled {Some((&mut fog,&fog_frame))} else {None},None,qa.as_ref()).unwrap();
         }
         encoder.resolve_query_set(&queries,0..count,&resolve,0);
         encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
         queue.submit([encoder.finish()]);
-        stage(&format!("{label} timing map (16 intervals)"));
+        stage(&format!("{label} phase timing map (16x6 intervals)"));
         let raw_timestamps=mapped(&device,&timing_read);
-        assert_eq!(raw_timestamps.len(),SAMPLES*16);
+        assert_eq!(raw_timestamps.len(),SAMPLES*(QaEncodePhaseStamps::COUNT as usize)*8);
         let period=f64::from(queue.get_timestamp_period());assert!(period.is_finite()&&period>0.);
-        let mut gpu_ms=Vec::with_capacity(SAMPLES);let mut last_end=None;
-        for pair in raw_timestamps.chunks_exact(16){
-            let start=u64::from_le_bytes(pair[..8].try_into().unwrap());
-            let end=u64::from_le_bytes(pair[8..].try_into().unwrap());
-            assert!(end>start);if let Some(previous)=last_end {assert!(start>=previous);}
-            last_end=Some(end);gpu_ms.push((end-start) as f64*period/1e6);
-        }
-        let mut sorted=gpu_ms.clone();sorted.sort_by(f64::total_cmp);
-        let median=(sorted[SAMPLES/2-1]+sorted[SAMPLES/2])*0.5;
-        let p95_index=(0.95*SAMPLES as f64).ceil() as usize-1;
-        let timing_file=format!("{label}-timestamps.bin");save(&output,&mut pins,&timing_file,&raw_timestamps);
-        let timing=serde_json::json!({"warmup_frames":WARMUP,"sample_frames":SAMPLES,
-            "timestamp_period_ns":period,"raw_timestamps_file":timing_file,"gpu_ms":gpu_ms,
-            "median_ms":median,"p95_ms":sorted[p95_index],"min_ms":sorted[0],"max_ms":sorted[SAMPLES-1]});
+        let phase_samples=phase_intervals(&raw_timestamps,period);
+        assert_eq!(phase_samples.len(),SAMPLES);
+        let gpu_ms:Vec<f64>=phase_samples.iter().map(|row|row.iter().sum()).collect();
+        let timing_file=format!("{label}-phase-timestamps.bin");save(&output,&mut pins,&timing_file,&raw_timestamps);
+        let mut timing=timing_distribution(&gpu_ms);
+        timing.as_object_mut().unwrap().insert("timestamp_period_ns".into(),period.into());
+        timing.as_object_mut().unwrap().insert("raw_timestamps_file".into(),timing_file.clone().into());
+        timing.as_object_mut().unwrap().insert("phase_timing".into(),phase_timing_report(&phase_samples));
+        timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_phase_stamps_sum".into());
         stage(&format!("{label} readback/PNG"));
         // Commit only after both same-frame captures, keeping their motion inputs identical.
         let hdr=read_bytes(&device,&queue,&targets._fx,8);let pixels=finite_rgba(&hdr,label);
@@ -322,63 +391,99 @@ fn native_forest_capture_gpu(){
         RigidColorDrawPlan::Selected{range_count} if range_count==draw_ranges.len()
     ));
     let select_cpu=timing_distribution(&select_cpu_ms);
-    let mut vis_captures=Vec::new();
-    // Fog off keeps final color comparable to the preserved fog-off geometry cohort.
-    for (label,ranges) in [
-        ("vis-full",None),
-        ("vis-ranges",Some(draw_ranges.as_slice())),
-    ]{
-        stage(&format!("{label} encode 4 warm + 16 timestamped graphs"));
-        let count=(SAMPLES*2) as u32;
-        let queries=device.create_query_set(&wgpu::QuerySetDescriptor{
-            label:Some("forest-vis-whole-graph"),ty:wgpu::QueryType::Timestamp,count,
-        });
-        let resolve=device.create_buffer(&wgpu::BufferDescriptor{
-            label:Some("forest-vis-timestamp-resolve"),size:u64::from(count)*8,
-            usage:wgpu::BufferUsages::QUERY_RESOLVE|wgpu::BufferUsages::COPY_SRC,mapped_at_creation:false,
-        });
-        let timing_read=device.create_buffer(&wgpu::BufferDescriptor{
-            label:Some("forest-vis-timestamp-readback"),size:u64::from(count)*8,
-            usage:wgpu::BufferUsages::COPY_DST|wgpu::BufferUsages::MAP_READ,mapped_at_creation:false,
-        });
-        let mut encode_cpu_ms=Vec::with_capacity(SAMPLES);
-        let mut encoder=device.create_command_encoder(&Default::default());
-        for index in 0..WARMUP+SAMPLES {
-            let query=(index.saturating_sub(WARMUP)*2) as u32;
-            if index>=WARMUP {encoder.write_timestamp(&queries,query);}
-            let cpu_started=std::time::Instant::now();
+    // Interleaved ABBAAB full/ranges with QA phase stamps; fog off for image parity.
+    stage("matched Pro visibility interleaved ABBAAB phase stamps");
+    let roles=interleaved_visibility_roles();
+    assert_eq!(roles.len(),SAMPLES*2);
+    let measured=roles.len();
+    let count=(measured as u32)*QaEncodePhaseStamps::COUNT;
+    let queries=device.create_query_set(&wgpu::QuerySetDescriptor{
+        label:Some("forest-vis-phase-graph"),ty:wgpu::QueryType::Timestamp,count,
+    });
+    let resolve=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-vis-phase-resolve"),size:u64::from(count)*8,
+        usage:wgpu::BufferUsages::QUERY_RESOLVE|wgpu::BufferUsages::COPY_SRC,mapped_at_creation:false,
+    });
+    let timing_read=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-vis-phase-readback"),size:u64::from(count)*8,
+        usage:wgpu::BufferUsages::COPY_DST|wgpu::BufferUsages::MAP_READ,mapped_at_creation:false,
+    });
+    let mut encode_cpu_full=Vec::with_capacity(SAMPLES);
+    let mut encode_cpu_ranges=Vec::with_capacity(SAMPLES);
+    let mut encoder=device.create_command_encoder(&Default::default());
+    for _ in 0..WARMUP {
+        for ranges in [None,Some(draw_ranges.as_slice())] {
             buffers.encode_surface_rebase(&device,&mut encoder,[shift.x,shift.y,shift.z]).unwrap();
-            graph.encode_scene_fog_profiled(&device,&mut encoder,&captured,&mut targets,options,
+            graph.encode_scene_fog_phases(&device,&mut encoder,&captured,&mut targets,options,
                 Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
                 Some(RigidComposition{
                     pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
                     draw_ranges:ranges,
                 }),
-                None,None).unwrap();
-            if index>=WARMUP {
-                encode_cpu_ms.push(cpu_started.elapsed().as_secs_f64()*1000.);
-                encoder.write_timestamp(&queries,query+1);
-            }
+                None,None,None).unwrap();
         }
-        encoder.resolve_query_set(&queries,0..count,&resolve,0);
-        encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
-        queue.submit([encoder.finish()]);
-        stage(&format!("{label} timing map (16 intervals)"));
-        let raw_timestamps=mapped(&device,&timing_read);
-        assert_eq!(raw_timestamps.len(),SAMPLES*16);
-        let period=f64::from(queue.get_timestamp_period());assert!(period.is_finite()&&period>0.);
-        let mut gpu_ms=Vec::with_capacity(SAMPLES);let mut last_end=None;
-        for pair in raw_timestamps.chunks_exact(16){
-            let start=u64::from_le_bytes(pair[..8].try_into().unwrap());
-            let end=u64::from_le_bytes(pair[8..].try_into().unwrap());
-            assert!(end>start);if let Some(previous)=last_end {assert!(start>=previous);}
-            last_end=Some(end);gpu_ms.push((end-start) as f64*period/1e6);
-        }
-        let timing_file=format!("{label}-timestamps.bin");save(&output,&mut pins,&timing_file,&raw_timestamps);
+    }
+    for (sample_index,role) in roles.iter().enumerate() {
+        let ranges=if *role=="vis-ranges" {Some(draw_ranges.as_slice())} else {None};
+        let qa=QaEncodePhaseStamps{
+            queries:&queries,
+            base:sample_index as u32*QaEncodePhaseStamps::COUNT,
+        };
+        let cpu_started=std::time::Instant::now();
+        buffers.encode_surface_rebase(&device,&mut encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut encoder,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:ranges,
+            }),
+            None,None,Some(&qa)).unwrap();
+        let cpu_ms=cpu_started.elapsed().as_secs_f64()*1000.;
+        if *role=="vis-ranges" {encode_cpu_ranges.push(cpu_ms);} else {encode_cpu_full.push(cpu_ms);}
+    }
+    encoder.resolve_query_set(&queries,0..count,&resolve,0);
+    encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
+    queue.submit([encoder.finish()]);
+    stage("visibility phase timing map (interleaved 16+16)");
+    let raw_timestamps=mapped(&device,&timing_read);
+    assert_eq!(raw_timestamps.len(),measured*(QaEncodePhaseStamps::COUNT as usize)*8);
+    let period=f64::from(queue.get_timestamp_period());assert!(period.is_finite()&&period>0.);
+    let all_phases=phase_intervals(&raw_timestamps,period);
+    assert_eq!(all_phases.len(),measured);
+    let mut full_phases=Vec::with_capacity(SAMPLES);
+    let mut ranges_phases=Vec::with_capacity(SAMPLES);
+    for (role,phases) in roles.iter().zip(all_phases.iter()) {
+        if *role=="vis-ranges" {ranges_phases.push(*phases);} else {full_phases.push(*phases);}
+    }
+    assert_eq!(full_phases.len(),SAMPLES);assert_eq!(ranges_phases.len(),SAMPLES);
+    let timing_file="vis-interleaved-phase-timestamps.bin";
+    save(&output,&mut pins,timing_file,&raw_timestamps);
+    let mut vis_captures=Vec::new();
+    for (label,ranges,phase_samples,encode_cpu_ms) in [
+        ("vis-full",None,full_phases.as_slice(),encode_cpu_full.as_slice()),
+        ("vis-ranges",Some(draw_ranges.as_slice()),ranges_phases.as_slice(),encode_cpu_ranges.as_slice()),
+    ]{
+        // Untimed final encode for image/readback after interleaved timing submission.
+        let mut img_encoder=device.create_command_encoder(&Default::default());
+        buffers.encode_surface_rebase(&device,&mut img_encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut img_encoder,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:ranges,
+            }),
+            None,None,None).unwrap();
+        queue.submit([img_encoder.finish()]);
+        let gpu_ms:Vec<f64>=phase_samples.iter().map(|row|row.iter().sum()).collect();
         let mut gpu_timing=timing_distribution(&gpu_ms);
         gpu_timing.as_object_mut().unwrap().insert("timestamp_period_ns".into(),period.into());
         gpu_timing.as_object_mut().unwrap().insert("raw_timestamps_file".into(),timing_file.into());
-        let cpu_encode=timing_distribution(&encode_cpu_ms);
+        gpu_timing.as_object_mut().unwrap().insert("phase_timing".into(),phase_timing_report(phase_samples));
+        gpu_timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_phase_stamps_sum_interleaved_ABBAAB".into());
+        gpu_timing.as_object_mut().unwrap().insert("interleave".into(),serde_json::json!({
+            "pattern":"ABBAAB","roles_order":&roles,"measured_encodes":measured
+        }));
+        let cpu_encode=timing_distribution(encode_cpu_ms);
         stage(&format!("{label} readback/PNG"));
         let hdr=read_bytes(&device,&queue,&targets._fx,8);let pixels=finite_rgba(&hdr,label);
         let depth=read_bytes(&device,&queue,&targets.primary.textures()[0],16);
@@ -419,14 +524,23 @@ fn native_forest_capture_gpu(){
     let validation=pollster::block_on(device.pop_error_scope());assert!(validation.is_none(),"{validation:?}");
     let errors=errors.lock().unwrap().clone();assert!(errors.is_empty(),"{errors:?}");
     let visibility_ab=serde_json::json!({
-        "role":"matched-full-Pro-graph-visibility-AB","fog":"off","shadows":"full index buffer retained",
+        "role":"matched-full-Pro-graph-visibility-AB-phase-attribution","fog":"off","shadows":"full index buffer retained",
         "flat_equal_hierarchy":flat_equal_hierarchy,"fallback":selected.fallback,
         "selected_unit_count":selected.selected_unit_count,"packed_range_count":selected.packed_range_count,
         "hierarchy_visited_nodes":selected.hierarchy_stats.as_ref().map(|s|s.visited_nodes),
         "full_index_count":full_index_count,"ranges_index_count":ranges_index_count,
         "full_triangle_count":full_index_count/3,"ranges_triangle_count":ranges_index_count/3,
+        "index_reduction_fraction":1.-(ranges_index_count as f64)/(full_index_count as f64),
         "work_reduction_asserted":true,"exact_final_color_hit_depth":true,
+        "prior_b3acfe10b":{
+            "archive":"%LOCALAPPDATA%/AirQA/full-forest-b3acfe10b-134015",
+            "exact_image":true,"full_indices":238896,"ranges_indices":100848,
+            "vis_full_median_ms":2.262528,"vis_ranges_median_ms":2.264064,
+            "note":"58% fewer indices; whole-graph medians indistinguishable; ~6ms tails dominate p95"
+        },
         "cpu_select_timing":select_cpu,
+        "phase_labels":QaEncodePhaseStamps::INTERVAL_LABELS,
+        "interleave":"ABBAAB",
         "captures":vis_captures.iter().map(|v|v.3.clone()).collect::<Vec<_>>(),
         "fixture_flags":{
             "AIR_GPU_BACKEND":"required vulkan|dx12 (control d31ffa208 used vulkan)",
@@ -436,7 +550,7 @@ fn native_forest_capture_gpu(){
             "native-jolt":"required feature for GamePlayer settle (control 17.5s)",
             "CARGO_TARGET_DIR":"coordinator short AirQA/f (+ external AirQA/ft); avoid long worktree target paths"
         },
-        "control_baseline":"d31ffa208 Vulkan native-jolt fog capture ~17.5s / 0 errors (pre visibility A/B)"
+        "control_baseline":"d31ffa208 Vulkan native-jolt fog capture ~17.5s / 0 errors (pre visibility A/B); b3acfe10b visibility A/B exact+no median gain"
     });
     let report=serde_json::json!({"width":WIDTH,"height":HEIGHT,"backend":format!("{:?}",info.backend),"adapter":info.name,
         "compiler":setup.compiler_note,"compile_and_prepare_wall_ms":compile_wall_ms,"errors":errors,
@@ -448,19 +562,20 @@ fn native_forest_capture_gpu(){
         "primary_transmission":profile.primary_transmission(),"glass_owner":graph.reflection.as_ref().unwrap().0.is_some(),
         "jolt_settle_steps":120,"trunk_colliders":forest.colliders.len(),"jolt_max_bodies":player.jolt_max_bodies(),"ray_box_count":gpu.box_count,
         "front_face":"cw","palette_sampling":"mipmapped/repeat","palette_size":[forest.palette_width,forest.palette_height],
-        "total_graph_encodes":5*(WARMUP+SAMPLES),
-        "image_capture":"Final measured frame of each fixed-frame cohort; intermediate HDR images are not retained",
-        "timing_scope":"GPU encoder timestamps: surface rebase + complete Pro graph including rigid/character, optional local fog and output. Visibility A/B also records CPU select + per-encode Instant distributions. Excludes upload/compile/readback/PNG/post/display; not FPS.",
-        "timing_statistics":"median averages sorted positions 7/8; p95 nearest-rank ceil(.95*16)-1; four untimed warm graphs then sixteen timed graphs in one submission per condition",
+        "total_graph_encodes":3*(WARMUP+SAMPLES)+WARMUP*2+SAMPLES*2+2,
+        "image_capture":"Fog cohorts: final measured frame. Visibility: untimed encode after interleaved timing for each role.",
+        "timing_scope":"QA phase stamps inside Pro encode: primary, direct_specular, atmosphere_base, rigid_character, fog, output. Whole-frame = sum of phases (excludes surface rebase). Interleaved vis A/B. Body (<6ms) vs tail (>=6ms) partitioned without discarding samples. Excludes upload/compile/readback/PNG/post/display; not FPS.",
+        "timing_statistics":"median of all retained samples; p95 nearest-rank; body_lt_6ms and tail_ge_6ms are partitions of the same series",
         "png_transfer":"pow(max(rawHDR,0)/(max(rawHDR,0)+1),0.4545); no exposure; opaque PNG alpha",
         "execution_passed":true,"ordinary_accepted":false,"quality_accepted":false,"performance_accepted":false,
-        "scope":"Actual shared trees, planet, astronaut, local fog, and QA matched full-Pro visibility A/B; isolated native graph capture, no display/FPS claim; tree secondary visibility and shadowed fog lighting remain open.","pins":pins});
+        "scope":"Actual shared trees, planet, astronaut, local fog, and QA matched full-Pro visibility A/B with phase attribution; isolated native graph capture, no display/FPS claim; tree color-index cull is not the measured whole-frame bottleneck.","pins":pins});
     std::fs::write(output.join("report.json"),serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     stage("complete");
     println!("{}",serde_json::json!({
         "output":output,"changed_pixels":changed,"max_rgb_delta":max_delta,"errors":0,
         "visibility_work_reduction":{"full_indices":full_index_count,"ranges_indices":ranges_index_count},
-        "visibility_exact_equal":true,"ordinary_accepted":false,"performance_accepted":false
+        "visibility_exact_equal":true,"ordinary_accepted":false,"performance_accepted":false,
+        "phase_attribution":"source-ready; coordinator GPU gate for AirQA/f short target"
     }));
 }
 

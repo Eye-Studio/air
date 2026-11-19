@@ -7,8 +7,10 @@ rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring
 + opt-in native visibility companion bake/decode + **QA-only** native hierarchy
 color `drawRanges` (offscreen forest rigid + **real Pro-frame forest color**
 behind `AIR_FOREST_HIERARCHY_RANGES_QA=1`; full shadows retained) + matched
-full-Pro fog+visibility A/B in `native_forest_capture_gpu` (source ready;
-coordinator GPU gate open).
+full-Pro fog+visibility A/B in `native_forest_capture_gpu` with **QA phase
+stamps** (primary/direct_specular/atmosphere_base/rigid_character/fog/output;
+source ready; coordinator GPU gate open). `b3acfe10b` showed index cull is
+image-exact but not a whole-frame median win.
 **Not** host-default, shadow LOD, MetalFX, or FPS acceptance. Far-hull is a
 conservative AABB triangle box (not a voxel grid).
 
@@ -270,9 +272,9 @@ bake source; Rust does not rebuild trees or the BVH.
 | `native/src/scene/forest_authoring.rs` | `ForestVisibilityCompanion::parse`/`shared` plus runtime flat/hierarchy select (no BVH rebuild). Gate `forest_hierarchy_ranges_qa_enabled` (`AIR_FOREST_HIERARCHY_RANGES_QA=1`). `culling_active` stays false. |
 | `native/src/gfx/rigid_pass.rs` | `encode` stays full-mesh. QA `encode_draw_ranges` mirrors browser: one pass, multiple `drawIndexed`, empty skip, ordered triangle runs, max 256. |
 | `native/src/gfx/native_rigid.rs` | `qa_hierarchy_color_ranges` + `ForestHierarchyColorQa` (shared bake, scratch reuse); production `prepare_static` unchanged. |
-| `native/src/gfx/pro_frame.rs` / `renderer.rs` | `RigidComposition.draw_ranges`; Pro encode uses `encode_draw_ranges`. Gate `AIR_FOREST_HIERARCHY_RANGES_QA=1` (default off). Forest color only. |
+| `native/src/gfx/pro_frame.rs` / `renderer.rs` | `RigidComposition.draw_ranges`; Pro encode uses `encode_draw_ranges`. Gate `AIR_FOREST_HIERARCHY_RANGES_QA=1` (default off). Forest color only. QA-only `QaEncodePhaseStamps` / `encode_scene_fog_phases` (production still `qa_phases=None`). |
 | `native/build.rs` | Default `forest-scene.json`/`forest-mesh.bin` unchanged; also writes OUT_DIR `forest-visibility-companion.json` from shared JS bake. |
-| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. Ignored `native_forest_capture_gpu` preserves fog evidence and adds matched full-Pro visibility A/B (`vis-full`/`vis-ranges`) with work-reduction + exact color/hit/depth when comparable + CPU/GPU distributions. |
+| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. Ignored `native_forest_capture_gpu` preserves fog evidence and matched full-Pro visibility A/B with interleaved ABBAAB phase stamps (primary/direct_specular/atmosphere_base/rigid_character/fog/output), body vs ≥6ms tail partitions, work-reduction + exact color/hit/depth. |
 | `tests/forest-native-export.test.mjs` | Default ABI key set unchanged; companion equals live shared hierarchy bake. |
 
 Companion fields (schema 1): `source`, `bounds_mode`, `culling_active:false`,
@@ -349,6 +351,45 @@ AirQA/f (+ external AirQA/ft) fixture. Offscreen rigid equality and CPU Pro
 admission tests remain separate. `performance_accepted` / ordinary / MetalFX /
 host-default stay **false**.
 
+### Full-Pro stage attribution (QA phase stamps, 2026-11-19)
+
+**Problem:** `b3acfe10b` (`%LOCALAPPDATA%/AirQA/full-forest-b3acfe10b-134015`)
+validated exact HDR/hit/depth with **58% fewer color indices** (238896→100848)
+but whole-graph medians **2.263 vs 2.264 ms** — tree color culling is **not**
+the native full-Pro frame bottleneck. ~6 ms samples dominate p95 while the body
+sits ~2.26 ms; both cohorts must stay in the report (no discard).
+
+**Scope (this worktree):** test-only `QaEncodePhaseStamps` in
+`native/src/gfx/pro_frame.rs` (`encode_scene_fog_phases`; production
+`encode_scene_fog_profiled(..., profile)` still passes `qa_phases=None`).
+`native_forest_capture_gpu` records intervals:
+
+| Interval | Encode span |
+| --- | --- |
+| `primary` | primary/trace |
+| `direct_specular` | Direct + Specular (+ glass/glossy/indirect when attached) |
+| `atmosphere_base` | atmosphere compose |
+| `rigid_character` | forest rigid color (+ character; includes character prep output) |
+| `fog` | local fog (≈0 when fog off) |
+| `output` | final output/DOF |
+
+Rolled-up `primary_base = primary + atmosphere_base`. Whole-frame timing for
+gates = **sum of phases** (excludes surface rebase). Visibility A/B uses
+**ABBAAB interleave** of `vis-full`/`vis-ranges`. Distributions publish
+`body_lt_6ms` and `tail_ge_6ms` partitions of the **same** samples.
+
+**Most promising bottleneck intervention (hypothesis until phase GPU run):**
+stop further tree-index cull optimization for full-Pro FPS. Prefer measuring
+then cutting **ray/lighting** work (`primary` / `direct_specular` /
+`atmosphere_base`) — the color-index path is already proven image-exact with
+negligible whole-frame median change. Secondary: characterize ≥6 ms tails
+(clock/power/submit bubbles) separately from body medians. Do **not** treat
+rigid color `drawRanges` as the next performance lever for this fixture.
+
+**GPU gate (coordinator):** short `CARGO_TARGET_DIR=%LOCALAPPDATA%\AirQA\f`
+(+ external `AirQA/ft`); CLI shell was unavailable in this worker — coordinator
+runs ignored `native_forest_capture_gpu`. Source/compile admission here only.
+
 ## Checks
 
 ```text
@@ -372,11 +413,13 @@ node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --
 
 Unresolved runtime gates: ordinary browser image/console acceptance (verified
 tab access not assumed here), isolated draw-time acceptance, shadow LOD,
-host-default admission, matched full-Pro visibility A/B GPU execution
-(coordinator AirQA/f + AirQA/ft; source extended here, not run), live
-`AIR_FOREST_HIERARCHY_RANGES_QA=1` image/console, native/Vulkan/MetalFX parity,
-FPS. Packed-visible Dawn color+hit SHA equality + native offscreen rigid
-equality are fixture evidence only; `performanceAccepted` remains false.
-Automated lib tests cover companion parse/select + Pro-frame RHI plan
-admission; ignored GPU tests need `AIR_GPU_BACKEND` (+ optional
-`AIR_FOREST_RANGES_OUT` / required `AIR_FOREST_CAPTURE_OUT`).
+host-default admission, matched full-Pro visibility A/B **phase-attribution**
+GPU execution (coordinator AirQA/f + AirQA/ft; source extended here, worker
+CLI shell unavailable so not run), live `AIR_FOREST_HIERARCHY_RANGES_QA=1`
+image/console, native/Vulkan/MetalFX parity, FPS. Prior `b3acfe10b` whole-graph
+exact+no-median-gain is retained evidence that index cull ≠ full-Pro cost.
+Packed-visible Dawn color+hit SHA equality + native offscreen rigid equality
+are fixture evidence only; `performanceAccepted` remains false. Automated lib
+tests cover companion parse/select + Pro-frame RHI plan admission; ignored GPU
+tests need `AIR_GPU_BACKEND` (+ optional `AIR_FOREST_RANGES_OUT` / required
+`AIR_FOREST_CAPTURE_OUT`).

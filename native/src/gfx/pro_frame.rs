@@ -620,6 +620,25 @@ impl ProFrameGraph {
         fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
+        self.encode_scene_fog_phases(
+            device, encoder, view, targets, options, character, rigid, fog, profile, None,
+        )
+    }
+    /// Same production encode as `encode_scene_fog_profiled`, with optional QA-only
+    /// phase stamps. Passing `qa_phases=None` is bit-identical to the ordinary path.
+    pub fn encode_scene_fog_phases(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
+        rigid: Option<RigidComposition<'_>>,
+        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,
+        profile: Option<&super::frame_profile::FrameProfile>,
+        qa_phases: Option<&QaEncodePhaseStamps<'_>>,
+    ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
             return Err("Pro frame targets must match graph owner and pipeline revision".into());
@@ -661,9 +680,15 @@ impl ProFrameGraph {
         } else {
             None
         };
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 0);
+        }
         self.trace.encode(encoder, view, &targets.primary)?;
         if let Some(p) = profile {
             p.stamp(encoder, 1);
+        }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 1);
         }
         self.direct
             .encode(device, encoder, view, &mut targets.direct)?;
@@ -721,7 +746,13 @@ impl ProFrameGraph {
                 p.stamp(encoder, i);
             }
         }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 2);
+        }
         self.atmosphere.encode(encoder, view, atmosphere)?;
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 3);
+        }
         if let (Some(rigid), Some(captured)) = (rigid, rigid_view) {
             let inputs = targets.rigid.as_ref().unwrap();
             let hit = &targets.primary.textures()[0];
@@ -861,8 +892,14 @@ impl ProFrameGraph {
         if let Some(p) = profile {
             p.stamp(encoder, 8);
         }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 4);
+        }
         if let Some((fog,frame))=fog {
             fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;
+        }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 5);
         }
         if options.dof && self.dof.is_some() {
             self.dof.as_ref().unwrap().encode(
@@ -876,6 +913,35 @@ impl ProFrameGraph {
         if let Some(p) = profile {
             p.stamp(encoder, 9);
         }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 6);
+        }
         Ok(())
+    }
+}
+
+/// Test-only Pro encode phase stamps. Production callers pass `None`.
+/// Intervals (ms): primary, direct_specular, atmosphere_base, rigid_character, fog, output.
+/// Rolled-up `primary_base = primary + atmosphere_base` (non-contiguous vs lighting).
+#[derive(Clone, Copy)]
+pub struct QaEncodePhaseStamps<'a> {
+    pub queries: &'a wgpu::QuerySet,
+    pub base: u32,
+}
+
+impl QaEncodePhaseStamps<'_> {
+    pub const COUNT: u32 = 7;
+    pub const INTERVAL_LABELS: [&'static str; 6] = [
+        "primary",
+        "direct_specular",
+        "atmosphere_base",
+        "rigid_character",
+        "fog",
+        "output",
+    ];
+
+    pub fn stamp(&self, encoder: &mut wgpu::CommandEncoder, phase: u32) {
+        debug_assert!(phase < Self::COUNT);
+        encoder.write_timestamp(self.queries, self.base + phase);
     }
 }
