@@ -3635,14 +3635,14 @@ function render(timeMs) {
     if (typeof window.__glRocketDirectMethod3Status === 'function') {
       const transition = rhi?.consumeDirectLocalMethod3TransitionLog?.();
       if (transition) {
-        console.info('[RocketDirectMethod3:transition]', {
+        console.info('[RocketDirectMethod3:transition]', JSON.stringify({
           transition: transition.transition,
           requestedMethod: transition.requestedMethod,
           effectiveMethod: transition.effectiveMethod,
           pending: transition.pending,
           keepPlaying: transition.keepPlaying,
           failure: transition.failed === true,
-        });
+        }));
       }
     }
   }
