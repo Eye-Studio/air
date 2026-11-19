@@ -6,7 +6,9 @@ Isolated milestone: CPU selection + drawable proxy mesh assembly + QA-only Dawn
 rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring
 + opt-in native visibility companion bake/decode + **QA-only** native hierarchy
 color `drawRanges` (offscreen forest rigid + **real Pro-frame forest color**
-behind `AIR_FOREST_HIERARCHY_RANGES_QA=1`; full shadows retained).
+behind `AIR_FOREST_HIERARCHY_RANGES_QA=1`; full shadows retained) + matched
+full-Pro fog+visibility A/B in `native_forest_capture_gpu` (source ready;
+coordinator GPU gate open).
 **Not** host-default, shadow LOD, MetalFX, or FPS acceptance. Far-hull is a
 conservative AABB triangle box (not a voxel grid).
 
@@ -270,7 +272,7 @@ bake source; Rust does not rebuild trees or the BVH.
 | `native/src/gfx/native_rigid.rs` | `qa_hierarchy_color_ranges` + `ForestHierarchyColorQa` (shared bake, scratch reuse); production `prepare_static` unchanged. |
 | `native/src/gfx/pro_frame.rs` / `renderer.rs` | `RigidComposition.draw_ranges`; Pro encode uses `encode_draw_ranges`. Gate `AIR_FOREST_HIERARCHY_RANGES_QA=1` (default off). Forest color only. |
 | `native/build.rs` | Default `forest-scene.json`/`forest-mesh.bin` unchanged; also writes OUT_DIR `forest-visibility-companion.json` from shared JS bake. |
-| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. |
+| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. Ignored `native_forest_capture_gpu` preserves fog evidence and adds matched full-Pro visibility A/B (`vis-full`/`vis-ranges`) with work-reduction + exact color/hit/depth when comparable + CPU/GPU distributions. |
 | `tests/forest-native-export.test.mjs` | Default ABI key set unchanged; companion equals live shared hierarchy bake. |
 
 Companion fields (schema 1): `source`, `bounds_mode`, `culling_active:false`,
@@ -293,15 +295,59 @@ hierarchy bake; forest scene mesh/trees/grassRange from
 - Selection: flat oracle vs hierarchy must be exact or conservative cover; source
   order + `maxRanges` fallback preserved (same contract as JS).
 - Cargo artifacts: set `CARGO_TARGET_DIR` to a short absolute path under
-  `%LOCALAPPDATA%/AirQA/rust-forest-ranges` (worktree path length caused
-  prior `LNK1104`; do **not** write `native/target-short` or edit tracked
-  generated assets). Use short checkout + `native/tools/native-toolchain.ps1`
-  when matching the coordinator Vulkan rigid fixture at `879c7dbf0`.
+  `%LOCALAPPDATA%/AirQA/f` (or prior `rust-forest-ranges`); coordinator also
+  uses external `AirQA/ft`. Worktree path length caused prior `LNK1104`; do
+  **not** write `native/target-short` or edit tracked generated assets. Use
+  short checkout + `native/tools/native-toolchain.ps1` when matching the
+  coordinator Vulkan rigid fixture at `879c7dbf0`.
 
 **Limits:** no host-default admission, no shadow caster cull, no MetalFX, no
-FPS claim. Full Pro-graph fog/character capture remains a separate ignored
-gate. Image equality is offscreen rigid color+hit for the default forest
-camera pose when `AIR_GPU_BACKEND` is set.
+FPS claim. Image equality is offscreen rigid color+hit for the default forest
+camera pose when `AIR_GPU_BACKEND` is set; matched full-Pro visibility A/B is
+the extended ignored capture below (GPU run is a coordinator gate).
+
+### Matched full-Pro visibility A/B (extend `native_forest_capture_gpu`)
+
+QA-only extension of the existing fog capture. Preserves fog-off / fog-on /
+fog-off-return evidence, then runs a second matched cohort pair on the **same**
+frozen camera/frame with fog off and **full shadows**:
+
+1. Companion hierarchy select (same selected RHI plan as production QA).
+2. `vis-full`: `RigidComposition.draw_ranges=None` (full mesh color).
+3. `vis-ranges`: `draw_ranges=Some(selected)` (production `encode_draw_ranges`
+   connection inside the full Pro graph).
+4. Assert nonvacuous work reduction (`ranges_index_count < full_index_count`,
+   non-empty, non-fallback) and, when flat==hierarchy (comparable), **exact**
+   final HDR color + primary hit/depth + material equality.
+5. CPU select + per-encode Instant distributions and GPU encoder timestamps
+   (same 4 warm + 16 sample protocol as fog cohorts). Not FPS.
+
+**Control baseline (pre-extension):** revision `d31ffa208`, Vulkan +
+`native-jolt`, ~**17.5s**, **0** errors (fog cohorts only).
+
+#### Fixture flags (exact meaning)
+
+| Flag / input | Meaning |
+| --- | --- |
+| `AIR_GPU_BACKEND=vulkan` or `dx12` | Required actual GPU backend. Control used **vulkan**. |
+| `AIR_FOREST_CAPTURE_OUT` | Required **fresh absolute** output directory for pins/`report.json`. |
+| `AIR_FOREST_HIERARCHY_RANGES_QA=1` | Host/renderer opt-in that wires forest color ranges in the live app. **Default off.** This fixture passes `draw_ranges` explicitly and does **not** require the env. |
+| `AIR_FOREST_VISIBILITY_COMPANION` | Optional absolute companion JSON; else `%LOCALAPPDATA%/AirQA/rust-forest-ranges/forest-visibility-companion.json` (bake via shared export if missing) / build `OUT_DIR`. |
+| `--features native-jolt` | Required for `GamePlayer` settle (control path). |
+| `CARGO_TARGET_DIR` → short `AirQA/f` (+ external `AirQA/ft`) | Path-length mitigation; coordinator owns the run. Do not start long-path builds here. |
+
+```text
+set AIR_GPU_BACKEND=vulkan
+set AIR_FOREST_CAPTURE_OUT=<fresh-absolute-dir>
+set CARGO_TARGET_DIR=%LOCALAPPDATA%\AirQA\f
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::forest_capture_gpu_tests::native_forest_capture_gpu -- --ignored --nocapture
+```
+
+**This worktree edit is source-only.** Matched Pro GPU/image/timing acceptance
+remains an **unresolved runtime gate** until the coordinator executes the short
+AirQA/f (+ external AirQA/ft) fixture. Offscreen rigid equality and CPU Pro
+admission tests remain separate. `performance_accepted` / ordinary / MetalFX /
+host-default stay **false**.
 
 ## Checks
 
@@ -318,14 +364,19 @@ cargo test --offline --manifest-path native/Cargo.toml --lib gfx::pro_frame::for
 cargo test --offline --manifest-path native/Cargo.toml --lib gfx::pro_frame::forest_capture_gpu_tests::native_forest_hierarchy_color_ranges_gpu -- --ignored
 set AIR_GPU_BACKEND=vulkan
 cargo test --offline --manifest-path native/Cargo.toml --lib gfx::pro_frame::forest_capture_gpu_tests::native_forest_hierarchy_color_ranges_gpu -- --ignored --nocapture
+set AIR_FOREST_CAPTURE_OUT=<fresh-absolute-dir>
+set CARGO_TARGET_DIR=%LOCALAPPDATA%\AirQA\f
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib gfx::pro_frame::forest_capture_gpu_tests::native_forest_capture_gpu -- --ignored --nocapture
 node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
 Unresolved runtime gates: ordinary browser image/console acceptance (verified
 tab access not assumed here), isolated draw-time acceptance, shadow LOD,
-host-default admission, native Pro-graph ON image/console with
-`AIR_FOREST_HIERARCHY_RANGES_QA=1`, native/Vulkan/MetalFX parity, FPS.
-Packed-visible Dawn color+hit SHA equality + native offscreen rigid equality
-are fixture evidence only; `performanceAccepted` remains false. Automated lib
-tests cover companion parse/select + Pro-frame RHI plan admission; ignored GPU
-test needs `AIR_GPU_BACKEND` (+ optional `AIR_FOREST_RANGES_OUT`).
+host-default admission, matched full-Pro visibility A/B GPU execution
+(coordinator AirQA/f + AirQA/ft; source extended here, not run), live
+`AIR_FOREST_HIERARCHY_RANGES_QA=1` image/console, native/Vulkan/MetalFX parity,
+FPS. Packed-visible Dawn color+hit SHA equality + native offscreen rigid
+equality are fixture evidence only; `performanceAccepted` remains false.
+Automated lib tests cover companion parse/select + Pro-frame RHI plan
+admission; ignored GPU tests need `AIR_GPU_BACKEND` (+ optional
+`AIR_FOREST_RANGES_OUT` / required `AIR_FOREST_CAPTURE_OUT`).
