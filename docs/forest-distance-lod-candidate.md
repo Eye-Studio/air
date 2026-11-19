@@ -8,9 +8,11 @@ rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring
 color `drawRanges` (offscreen forest rigid + **real Pro-frame forest color**
 behind `AIR_FOREST_HIERARCHY_RANGES_QA=1`; full shadows retained) + matched
 full-Pro fog+visibility A/B in `native_forest_capture_gpu` with **QA phase
-stamps** (primary/direct_specular/atmosphere_base/rigid_character/fog/output;
+stamps** (primary/direct/glass_intervening/specular/glossy_indirect_intervening/
+atmosphere_base/rigid_character/fog/output; `direct_specular_combined` rollup;
 source ready; coordinator GPU gate open). `b3acfe10b` showed index cull is
-image-exact but not a whole-frame median win.
+image-exact but not a whole-frame median win. `1b4617852` combined
+`direct_specular` ~1.87 ms body / ~6 ms tails is the lighting-split baseline.
 **Not** host-default, shadow LOD, MetalFX, or FPS acceptance. Far-hull is a
 conservative AABB triangle box (not a voxel grid).
 
@@ -274,7 +276,7 @@ bake source; Rust does not rebuild trees or the BVH.
 | `native/src/gfx/native_rigid.rs` | `qa_hierarchy_color_ranges` + `ForestHierarchyColorQa` (shared bake, scratch reuse); production `prepare_static` unchanged. |
 | `native/src/gfx/pro_frame.rs` / `renderer.rs` | `RigidComposition.draw_ranges`; Pro encode uses `encode_draw_ranges`. Gate `AIR_FOREST_HIERARCHY_RANGES_QA=1` (default off). Forest color only. QA-only `QaEncodePhaseStamps` / `encode_scene_fog_phases` (production still `qa_phases=None`). |
 | `native/build.rs` | Default `forest-scene.json`/`forest-mesh.bin` unchanged; also writes OUT_DIR `forest-visibility-companion.json` from shared JS bake. |
-| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. Ignored `native_forest_capture_gpu` preserves fog evidence and matched full-Pro visibility A/B with interleaved ABBAAB phase stamps (primary/direct_specular/atmosphere_base/rigid_character/fog/output), body vs ≥6ms tail partitions, work-reduction + exact color/hit/depth. |
+| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. CPU Pro-frame admission observes selected RHI plan + flag-off/shadow. Ignored `native_forest_capture_gpu` preserves fog evidence and matched full-Pro visibility A/B with interleaved ABBAAB **lighting-split** stamps (primary/direct/glass_intervening/specular/glossy_indirect_intervening/atmosphere_base/rigid_character/fog/output), `direct_specular_combined` rollup vs `1b4617852`, stage admitted counts, reflection-off diagnosis, body vs ≥6ms tail partitions, work-reduction + exact color/hit/depth. |
 | `tests/forest-native-export.test.mjs` | Default ABI key set unchanged; companion equals live shared hierarchy bake. |
 
 Companion fields (schema 1): `source`, `bounds_mode`, `culling_active:false`,

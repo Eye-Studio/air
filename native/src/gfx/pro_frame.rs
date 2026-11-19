@@ -680,6 +680,10 @@ impl ProFrameGraph {
         } else {
             None
         };
+        // QA lighting ownership stamps (no shader change): primary | direct |
+        // glass_intervening | specular | glossy_indirect_intervening | … .
+        // Specular classify/expand/transport remain one compute pass; stage
+        // admitted counts are reported by the forest capture fixture.
         if let Some(qa) = qa_phases {
             qa.stamp(encoder, 0);
         }
@@ -695,6 +699,9 @@ impl ProFrameGraph {
         if let Some(p) = profile {
             p.stamp(encoder, 2);
         }
+        if let Some(qa) = qa_phases {
+            qa.stamp(encoder, 2);
+        }
         let mut atmosphere = &targets.base_atmosphere;
         if let (Some((glass_pass, specular_pass)), Some(ref mut r)) =
             (&self.reflection, &mut targets.reflection)
@@ -705,12 +712,18 @@ impl ProFrameGraph {
             if let Some(p) = profile {
                 p.stamp(encoder, 3);
             }
+            if let Some(qa) = qa_phases {
+                qa.stamp(encoder, 3);
+            }
             let use_specular = options.encode_specular(self.profile.capabilities().primary_water);
             if use_specular {
                 specular_pass.encode(device, encoder, view, &mut r.specular)?;
             }
             if let Some(p) = profile {
                 p.stamp(encoder, 4);
+            }
+            if let Some(qa) = qa_phases {
+                qa.stamp(encoder, 4);
             }
             atmosphere = if use_specular { &r.atmosphere_specular } else { &r.atmosphere_glass };
             let use_gloss = options.glossy && self.glossy.is_some() && r.glossy.is_some();
@@ -741,17 +754,22 @@ impl ProFrameGraph {
             if let Some(p) = profile {
                 p.stamp(encoder, 6);
             }
+            if let Some(qa) = qa_phases {
+                qa.stamp(encoder, 5);
+            }
         } else if let Some(p) = profile {
             for i in 3..=6 {
                 p.stamp(encoder, i);
             }
-        }
-        if let Some(qa) = qa_phases {
-            qa.stamp(encoder, 2);
+        } else if let Some(qa) = qa_phases {
+            // No reflection owner: intervening + specular slots stay empty gaps.
+            qa.stamp(encoder, 3);
+            qa.stamp(encoder, 4);
+            qa.stamp(encoder, 5);
         }
         self.atmosphere.encode(encoder, view, atmosphere)?;
         if let Some(qa) = qa_phases {
-            qa.stamp(encoder, 3);
+            qa.stamp(encoder, 6);
         }
         if let (Some(rigid), Some(captured)) = (rigid, rigid_view) {
             let inputs = targets.rigid.as_ref().unwrap();
@@ -893,13 +911,13 @@ impl ProFrameGraph {
             p.stamp(encoder, 8);
         }
         if let Some(qa) = qa_phases {
-            qa.stamp(encoder, 4);
+            qa.stamp(encoder, 7);
         }
         if let Some((fog,frame))=fog {
             fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;
         }
         if let Some(qa) = qa_phases {
-            qa.stamp(encoder, 5);
+            qa.stamp(encoder, 8);
         }
         if options.dof && self.dof.is_some() {
             self.dof.as_ref().unwrap().encode(
@@ -914,15 +932,17 @@ impl ProFrameGraph {
             p.stamp(encoder, 9);
         }
         if let Some(qa) = qa_phases {
-            qa.stamp(encoder, 6);
+            qa.stamp(encoder, 9);
         }
         Ok(())
     }
 }
 
 /// Test-only Pro encode phase stamps. Production callers pass `None`.
-/// Intervals (ms): primary, direct_specular, atmosphere_base, rigid_character, fog, output.
-/// Rolled-up `primary_base = primary + atmosphere_base` (non-contiguous vs lighting).
+/// Intervals (ms): primary, direct, glass_intervening, specular,
+/// glossy_indirect_intervening, atmosphere_base, rigid_character, fog, output.
+/// Specular owns classify(prepare)/expand/transport(lighting+solar+compose) as one
+/// dispatch pass; rollups `direct_specular_combined` and `primary_base` are fixture-side.
 #[derive(Clone, Copy)]
 pub struct QaEncodePhaseStamps<'a> {
     pub queries: &'a wgpu::QuerySet,
@@ -930,10 +950,13 @@ pub struct QaEncodePhaseStamps<'a> {
 }
 
 impl QaEncodePhaseStamps<'_> {
-    pub const COUNT: u32 = 7;
-    pub const INTERVAL_LABELS: [&'static str; 6] = [
+    pub const COUNT: u32 = 10;
+    pub const INTERVAL_LABELS: [&'static str; 9] = [
         "primary",
-        "direct_specular",
+        "direct",
+        "glass_intervening",
+        "specular",
+        "glossy_indirect_intervening",
         "atmosphere_base",
         "rigid_character",
         "fog",

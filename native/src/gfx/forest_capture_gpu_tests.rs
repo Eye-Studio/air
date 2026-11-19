@@ -75,12 +75,14 @@ fn timing_distribution(samples:&[f64])->serde_json::Value{
         "note":"All samples retained; body/tail are partitions of the same series, not discards"})
 }
 
-fn phase_intervals(raw:&[u8],period:f64)->Vec<[f64;6]>{
+const PHASE_INTERVALS:usize=(QaEncodePhaseStamps::COUNT as usize)-1;
+
+fn phase_intervals(raw:&[u8],period:f64)->Vec<[f64;PHASE_INTERVALS]>{
     let stamps_per=QaEncodePhaseStamps::COUNT as usize;
     assert_eq!(raw.len()% (stamps_per*8),0);
     let mut out=Vec::new();
     for chunk in raw.chunks_exact(stamps_per*8){
-        let mut values=[0u64;7];
+        let mut values=[0u64;QaEncodePhaseStamps::COUNT as usize];
         for (i,slot) in values.iter_mut().enumerate(){
             *slot=u64::from_le_bytes(chunk[i*8..i*8+8].try_into().unwrap());
         }
@@ -90,7 +92,35 @@ fn phase_intervals(raw:&[u8],period:f64)->Vec<[f64;6]>{
     out
 }
 
-fn phase_timing_report(samples:&[[f64;6]])->serde_json::Value{
+fn graph_stage_ids(profile:&ShaderProfile,id:&str)->Vec<String>{
+    profile.graph(id).unwrap()["stages"].as_array().unwrap().iter()
+        .map(|s|s["id"].as_str().unwrap().to_string()).collect()
+}
+
+fn lighting_stage_admission(profile:&ShaderProfile)->serde_json::Value{
+    let direct=graph_stage_ids(profile,"direct");
+    let specular=graph_stage_ids(profile,"specular");
+    // Forest/dry specular: prepare≈classify, expand, lighting+solar+compose≈transport.
+    let classify:Vec<_>=specular.iter().filter(|id|id.contains("Prepare")||id.to_lowercase().contains("classify")).cloned().collect();
+    let expand:Vec<_>=specular.iter().filter(|id|id.contains("Expand")).cloned().collect();
+    let transport:Vec<_>=specular.iter().filter(|id|{
+        !id.contains("Prepare")&&!id.contains("Expand")&&!id.to_lowercase().contains("classify")
+    }).cloned().collect();
+    serde_json::json!({
+        "direct_admitted_count":direct.len(),"direct_stage_ids":direct,
+        "specular_admitted_count":specular.len(),"specular_stage_ids":specular,
+        "specular_ownership":{
+            "classify":classify,"expand":expand,"transport":transport,
+            "gpu_stamp_scope":"specular interval owns classify+expand+transport as one ProTransport compute pass; intra-pass substage stamps require pro_transport QA hooks (out of this allowlist)"
+        },
+        "intervening":{
+            "glass_intervening":"empty≈0 when glass owner absent (forest)",
+            "glossy_indirect_intervening":"empty≈0 when glossy/indirect off"
+        }
+    })
+}
+
+fn phase_timing_report(samples:&[[f64;PHASE_INTERVALS]])->serde_json::Value{
     assert_eq!(samples.len(),SAMPLES);
     let mut phases=serde_json::Map::new();
     for (column,label) in QaEncodePhaseStamps::INTERVAL_LABELS.iter().enumerate(){
@@ -98,12 +128,17 @@ fn phase_timing_report(samples:&[[f64;6]])->serde_json::Value{
         phases.insert((*label).into(),timing_distribution(&col));
     }
     let whole:Vec<f64>=samples.iter().map(|row|row.iter().sum()).collect();
-    let primary_base:Vec<f64>=samples.iter().map(|row|row[0]+row[2]).collect();
+    // primary + atmosphere_base (indices 0 + 5)
+    let primary_base:Vec<f64>=samples.iter().map(|row|row[0]+row[5]).collect();
+    // Matched to legacy combined direct_specular: direct+glass+specular+glossy_indirect (1..4)
+    let direct_specular_combined:Vec<f64>=samples.iter().map(|row|row[1]+row[2]+row[3]+row[4]).collect();
     phases.insert("primary_base_rolled".into(),timing_distribution(&primary_base));
+    phases.insert("direct_specular_combined".into(),timing_distribution(&direct_specular_combined));
     phases.insert("whole_sum".into(),timing_distribution(&whole));
     serde_json::json!({
         "interval_labels":QaEncodePhaseStamps::INTERVAL_LABELS,
         "primary_base_definition":"primary + atmosphere_base (lighting excluded)",
+        "direct_specular_combined_definition":"direct + glass_intervening + specular + glossy_indirect_intervening (matches 1b4617852 combined direct_specular)",
         "phases":phases,
         "per_sample_ms":samples,
     })
@@ -260,7 +295,7 @@ fn native_forest_capture_gpu(){
     save(&output,&mut pins,"fog-frame.bin",bytemuck::cast_slice(&fog_frame));
     let mut captures=Vec::new();let mut primary_before=None;let mut material_before=None;
     for (label,enabled) in [("fog-off",false),("fog-on",true),("fog-off-return",false)]{
-        stage(&format!("{label} encode 4 warm + 16 phase-stamped graphs"));
+        stage(&format!("{label} encode 4 warm + 16 lighting-split phase-stamped graphs"));
         let count=SAMPLES as u32*QaEncodePhaseStamps::COUNT;
         let queries=device.create_query_set(&wgpu::QuerySetDescriptor{
             label:Some("forest-phase-graph"),ty:wgpu::QueryType::Timestamp,count,
@@ -292,7 +327,7 @@ fn native_forest_capture_gpu(){
         encoder.resolve_query_set(&queries,0..count,&resolve,0);
         encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
         queue.submit([encoder.finish()]);
-        stage(&format!("{label} phase timing map (16x6 intervals)"));
+        stage(&format!("{label} phase timing map (16x{PHASE_INTERVALS} lighting-split intervals)"));
         let raw_timestamps=mapped(&device,&timing_read);
         assert_eq!(raw_timestamps.len(),SAMPLES*(QaEncodePhaseStamps::COUNT as usize)*8);
         let period=f64::from(queue.get_timestamp_period());assert!(period.is_finite()&&period>0.);
@@ -304,7 +339,8 @@ fn native_forest_capture_gpu(){
         timing.as_object_mut().unwrap().insert("timestamp_period_ns".into(),period.into());
         timing.as_object_mut().unwrap().insert("raw_timestamps_file".into(),timing_file.clone().into());
         timing.as_object_mut().unwrap().insert("phase_timing".into(),phase_timing_report(&phase_samples));
-        timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_phase_stamps_sum".into());
+        timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_lighting_pass_split_stamps_sum".into());
+        timing.as_object_mut().unwrap().insert("lighting_stage_admission".into(),lighting_stage_admission(&profile));
         stage(&format!("{label} readback/PNG"));
         // Commit only after both same-frame captures, keeping their motion inputs identical.
         let hdr=read_bytes(&device,&queue,&targets._fx,8);let pixels=finite_rgba(&hdr,label);
@@ -391,8 +427,8 @@ fn native_forest_capture_gpu(){
         RigidColorDrawPlan::Selected{range_count} if range_count==draw_ranges.len()
     ));
     let select_cpu=timing_distribution(&select_cpu_ms);
-    // Interleaved ABBAAB full/ranges with QA phase stamps; fog off for image parity.
-    stage("matched Pro visibility interleaved ABBAAB phase stamps");
+    // Interleaved ABBAAB full/ranges with lighting-split QA stamps; fog off for image parity.
+    stage("matched Pro visibility interleaved ABBAAB lighting-split stamps");
     let roles=interleaved_visibility_roles();
     assert_eq!(roles.len(),SAMPLES*2);
     let measured=roles.len();
@@ -444,7 +480,7 @@ fn native_forest_capture_gpu(){
     encoder.resolve_query_set(&queries,0..count,&resolve,0);
     encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
     queue.submit([encoder.finish()]);
-    stage("visibility phase timing map (interleaved 16+16)");
+    stage("visibility phase timing map (interleaved 16+16 lighting-split)");
     let raw_timestamps=mapped(&device,&timing_read);
     assert_eq!(raw_timestamps.len(),measured*(QaEncodePhaseStamps::COUNT as usize)*8);
     let period=f64::from(queue.get_timestamp_period());assert!(period.is_finite()&&period>0.);
@@ -479,7 +515,8 @@ fn native_forest_capture_gpu(){
         gpu_timing.as_object_mut().unwrap().insert("timestamp_period_ns".into(),period.into());
         gpu_timing.as_object_mut().unwrap().insert("raw_timestamps_file".into(),timing_file.into());
         gpu_timing.as_object_mut().unwrap().insert("phase_timing".into(),phase_timing_report(phase_samples));
-        gpu_timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_phase_stamps_sum_interleaved_ABBAAB".into());
+        gpu_timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_lighting_pass_split_stamps_sum_interleaved_ABBAAB".into());
+        gpu_timing.as_object_mut().unwrap().insert("lighting_stage_admission".into(),lighting_stage_admission(&profile));
         gpu_timing.as_object_mut().unwrap().insert("interleave".into(),serde_json::json!({
             "pattern":"ABBAAB","roles_order":&roles,"measured_encodes":measured
         }));
@@ -520,11 +557,91 @@ fn native_forest_capture_gpu(){
         assert_eq!(&full_vis.1,fog_depth,"Visibility full mesh must preserve fog-off geometry hit/depth");
     }
 
+    // Diagnosis-only reflection-off control (not a quality candidate): same frozen
+    // motionless inputs, skip_specular, full mesh, fog off; retain all tails.
+    stage("reflection-off diagnosis lighting-split stamps");
+    let mut reflection_off=options;reflection_off.skip_specular=true;
+    assert!(!reflection_off.encode_specular(profile.capabilities().primary_water));
+    let off_count=SAMPLES as u32*QaEncodePhaseStamps::COUNT;
+    let off_queries=device.create_query_set(&wgpu::QuerySetDescriptor{
+        label:Some("forest-reflection-off-phase"),ty:wgpu::QueryType::Timestamp,count:off_count,
+    });
+    let off_resolve=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-reflection-off-resolve"),size:u64::from(off_count)*8,
+        usage:wgpu::BufferUsages::QUERY_RESOLVE|wgpu::BufferUsages::COPY_SRC,mapped_at_creation:false,
+    });
+    let off_read=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-reflection-off-readback"),size:u64::from(off_count)*8,
+        usage:wgpu::BufferUsages::COPY_DST|wgpu::BufferUsages::MAP_READ,mapped_at_creation:false,
+    });
+    let mut off_encoder=device.create_command_encoder(&Default::default());
+    for index in 0..WARMUP+SAMPLES {
+        let qa=if index>=WARMUP {
+            Some(QaEncodePhaseStamps{
+                queries:&off_queries,
+                base:(index-WARMUP) as u32*QaEncodePhaseStamps::COUNT,
+            })
+        } else {None};
+        buffers.encode_surface_rebase(&device,&mut off_encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut off_encoder,&captured,&mut targets,reflection_off,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:None,
+            }),
+            None,None,qa.as_ref()).unwrap();
+    }
+    off_encoder.resolve_query_set(&off_queries,0..off_count,&off_resolve,0);
+    off_encoder.copy_buffer_to_buffer(&off_resolve,0,&off_read,0,u64::from(off_count)*8);
+    queue.submit([off_encoder.finish()]);
+    let off_raw=mapped(&device,&off_read);
+    assert_eq!(off_raw.len(),SAMPLES*(QaEncodePhaseStamps::COUNT as usize)*8);
+    let off_period=f64::from(queue.get_timestamp_period());assert!(off_period.is_finite()&&off_period>0.);
+    let off_phases=phase_intervals(&off_raw,off_period);
+    assert_eq!(off_phases.len(),SAMPLES);
+    let off_timing_file="reflection-off-phase-timestamps.bin";
+    save(&output,&mut pins,off_timing_file,&off_raw);
+    let off_gpu_ms:Vec<f64>=off_phases.iter().map(|row|row.iter().sum()).collect();
+    let mut off_timing=timing_distribution(&off_gpu_ms);
+    off_timing.as_object_mut().unwrap().insert("timestamp_period_ns".into(),off_period.into());
+    off_timing.as_object_mut().unwrap().insert("raw_timestamps_file".into(),off_timing_file.into());
+    off_timing.as_object_mut().unwrap().insert("phase_timing".into(),phase_timing_report(&off_phases));
+    off_timing.as_object_mut().unwrap().insert("timing_method".into(),"qa_lighting_pass_split_stamps_sum_reflection_off_diagnosis".into());
+    off_timing.as_object_mut().unwrap().insert("lighting_stage_admission".into(),lighting_stage_admission(&profile));
+    // Untimed readback proves geometry still motionless; HDR may differ (diagnosis only).
+    let mut off_img=device.create_command_encoder(&Default::default());
+    buffers.encode_surface_rebase(&device,&mut off_img,[shift.x,shift.y,shift.z]).unwrap();
+    graph.encode_scene_fog_phases(&device,&mut off_img,&captured,&mut targets,reflection_off,
+        Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+        Some(RigidComposition{
+            pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+            draw_ranges:None,
+        }),
+        None,None,None).unwrap();
+    queue.submit([off_img.finish()]);
+    let off_hdr=read_bytes(&device,&queue,&targets._fx,8);let off_pixels=finite_rgba(&off_hdr,"reflection-off");
+    let off_depth=read_bytes(&device,&queue,&targets.primary.textures()[0],16);
+    let off_material=read_bytes(&device,&queue,&targets.primary.textures()[2],8);
+    assert_eq!(&off_depth,&full_vis.1,"Reflection-off diagnosis must keep primary hit/depth");
+    assert_eq!(&off_material,&full_vis.2,"Reflection-off diagnosis must keep material/motion");
+    save(&output,&mut pins,"reflection-off-hdr.bin",&off_hdr);
+    save(&output,&mut pins,"reflection-off-depth.bin",&off_depth);
+    save(&output,&mut pins,"reflection-off-material.bin",&off_material);
+    png(&output,&mut pins,"reflection-off.png",&off_pixels);
+    let reflection_off_diag=serde_json::json!({
+        "role":"diagnosis-only-reflection-off","quality_candidate":false,
+        "skip_specular":true,"fog":"off","draw_ranges":null,
+        "exact_primary_hit_depth_vs_vis_full":true,"exact_material_vs_vis_full":true,
+        "hdr_may_differ":true,"gpu_timing":off_timing,
+        "note":"Compare specular≈0 and direct_specular_combined vs reflection-on ~1.87ms body / ~6ms tails at 1b4617852"
+    });
+
     device.poll(wgpu::Maintain::Wait);
     let validation=pollster::block_on(device.pop_error_scope());assert!(validation.is_none(),"{validation:?}");
     let errors=errors.lock().unwrap().clone();assert!(errors.is_empty(),"{errors:?}");
+    let stage_admission=lighting_stage_admission(&profile);
     let visibility_ab=serde_json::json!({
-        "role":"matched-full-Pro-graph-visibility-AB-phase-attribution","fog":"off","shadows":"full index buffer retained",
+        "role":"matched-full-Pro-graph-visibility-AB-lighting-pass-split","fog":"off","shadows":"full index buffer retained",
         "flat_equal_hierarchy":flat_equal_hierarchy,"fallback":selected.fallback,
         "selected_unit_count":selected.selected_unit_count,"packed_range_count":selected.packed_range_count,
         "hierarchy_visited_nodes":selected.hierarchy_stats.as_ref().map(|s|s.visited_nodes),
@@ -532,16 +649,27 @@ fn native_forest_capture_gpu(){
         "full_triangle_count":full_index_count/3,"ranges_triangle_count":ranges_index_count/3,
         "index_reduction_fraction":1.-(ranges_index_count as f64)/(full_index_count as f64),
         "work_reduction_asserted":true,"exact_final_color_hit_depth":true,
+        "motionless_inputs":true,
         "prior_b3acfe10b":{
             "archive":"%LOCALAPPDATA%/AirQA/full-forest-b3acfe10b-134015",
             "exact_image":true,"full_indices":238896,"ranges_indices":100848,
             "vis_full_median_ms":2.262528,"vis_ranges_median_ms":2.264064,
             "note":"58% fewer indices; whole-graph medians indistinguishable; ~6ms tails dominate p95"
         },
+        "prior_1b4617852_combined_direct_specular":{
+            "archive":"%LOCALAPPDATA%/AirQA/forest-phase-1b4617852-134800",
+            "vis_full_direct_specular_body_median_ms":1.865728,
+            "vis_full_direct_specular_median_ms":1.866752,
+            "fog_off_return_direct_specular_median_ms":1.868288,
+            "direct_specular_tail_ge_6ms_present":true,
+            "note":"Combined lighting interval ~1.87ms body / ~6ms spikes; this fixture splits into direct+gaps+specular with direct_specular_combined rollup"
+        },
+        "lighting_stage_admission":stage_admission,
         "cpu_select_timing":select_cpu,
         "phase_labels":QaEncodePhaseStamps::INTERVAL_LABELS,
         "interleave":"ABBAAB",
         "captures":vis_captures.iter().map(|v|v.3.clone()).collect::<Vec<_>>(),
+        "reflection_off_diagnosis":reflection_off_diag,
         "fixture_flags":{
             "AIR_GPU_BACKEND":"required vulkan|dx12 (control d31ffa208 used vulkan)",
             "AIR_FOREST_CAPTURE_OUT":"required fresh absolute output directory",
@@ -550,32 +678,33 @@ fn native_forest_capture_gpu(){
             "native-jolt":"required feature for GamePlayer settle (control 17.5s)",
             "CARGO_TARGET_DIR":"coordinator short AirQA/f (+ external AirQA/ft); avoid long worktree target paths"
         },
-        "control_baseline":"d31ffa208 Vulkan native-jolt fog capture ~17.5s / 0 errors (pre visibility A/B); b3acfe10b visibility A/B exact+no median gain"
+        "control_baseline":"1b4617852 combined direct_specular ~1.87ms body/~6ms tails; d31ffa208 fog; b3acfe10b visibility exact+no median gain"
     });
     let report=serde_json::json!({"width":WIDTH,"height":HEIGHT,"backend":format!("{:?}",info.backend),"adapter":info.name,
         "compiler":setup.compiler_note,"compile_and_prepare_wall_ms":compile_wall_ms,"errors":errors,
         "captures":captures.iter().map(|v|v.2.clone()).collect::<Vec<_>>(),"changed_pixels_threshold_0_001":changed,"max_rgb_delta":max_delta,
-        "visibility_ab":visibility_ab,
+        "visibility_ab":visibility_ab,"lighting_stage_admission":stage_admission,
         "settings_debug":format!("{settings:?}"),"overrides":{"aa":false,"dof":false},
         "camera_world":[camera.pos.x,camera.pos.y,camera.pos.z],"render_origin":[planet.render_origin.x,planet.render_origin.y,planet.render_origin.z],
         "body_center":[planet.body_center.x,planet.body_center.y,planet.body_center.z],"profile":profile.id(),
         "primary_transmission":profile.primary_transmission(),"glass_owner":graph.reflection.as_ref().unwrap().0.is_some(),
         "jolt_settle_steps":120,"trunk_colliders":forest.colliders.len(),"jolt_max_bodies":player.jolt_max_bodies(),"ray_box_count":gpu.box_count,
         "front_face":"cw","palette_sampling":"mipmapped/repeat","palette_size":[forest.palette_width,forest.palette_height],
-        "total_graph_encodes":3*(WARMUP+SAMPLES)+WARMUP*2+SAMPLES*2+2,
-        "image_capture":"Fog cohorts: final measured frame. Visibility: untimed encode after interleaved timing for each role.",
-        "timing_scope":"QA phase stamps inside Pro encode: primary, direct_specular, atmosphere_base, rigid_character, fog, output. Whole-frame = sum of phases (excludes surface rebase). Interleaved vis A/B. Body (<6ms) vs tail (>=6ms) partitioned without discarding samples. Excludes upload/compile/readback/PNG/post/display; not FPS.",
+        "total_graph_encodes":3*(WARMUP+SAMPLES)+WARMUP*2+SAMPLES*2+2+(WARMUP+SAMPLES)+1,
+        "image_capture":"Fog cohorts: final measured frame. Visibility: untimed encode after interleaved timing for each role. Reflection-off: diagnosis HDR only; hit/depth/material exact vs vis-full.",
+        "timing_scope":"QA lighting-split stamps: primary, direct, glass_intervening, specular (owns classify/expand/transport stages as one pass), glossy_indirect_intervening, atmosphere_base, rigid_character, fog, output. Rollup direct_specular_combined matches 1b4617852 combined interval. Whole-frame = sum of phases (excludes surface rebase). Interleaved vis A/B + reflection-off diagnosis. Body (<6ms) vs tail (>=6ms) partitions keep all samples. Excludes upload/compile/readback/PNG/post/display; not FPS.",
         "timing_statistics":"median of all retained samples; p95 nearest-rank; body_lt_6ms and tail_ge_6ms are partitions of the same series",
         "png_transfer":"pow(max(rawHDR,0)/(max(rawHDR,0)+1),0.4545); no exposure; opaque PNG alpha",
         "execution_passed":true,"ordinary_accepted":false,"quality_accepted":false,"performance_accepted":false,
-        "scope":"Actual shared trees, planet, astronaut, local fog, and QA matched full-Pro visibility A/B with phase attribution; isolated native graph capture, no display/FPS claim; tree color-index cull is not the measured whole-frame bottleneck.","pins":pins});
+        "scope":"Actual shared trees, planet, astronaut, local fog, matched full-Pro visibility A/B with lighting pass-split attribution vs 1b4617852 combined direct_specular; isolated native graph capture, no display/FPS claim.","pins":pins});
     std::fs::write(output.join("report.json"),serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     stage("complete");
     println!("{}",serde_json::json!({
         "output":output,"changed_pixels":changed,"max_rgb_delta":max_delta,"errors":0,
         "visibility_work_reduction":{"full_indices":full_index_count,"ranges_indices":ranges_index_count},
         "visibility_exact_equal":true,"ordinary_accepted":false,"performance_accepted":false,
-        "phase_attribution":"source-ready; coordinator GPU gate for AirQA/f short target"
+        "lighting_pass_split":"source-ready; coordinator GPU gate for AirQA/f short target",
+        "stage_admission":stage_admission
     }));
 }
 
