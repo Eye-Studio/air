@@ -23,6 +23,15 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
     && params.get('lazyPrimaryTransmission') === '1';
 }
 
+/** Opt-in only: never default. Ordinary dry Rocket Direct LOCAL method3 candidate. */
+function shouldUseRocketDirectMethod3({ rocketMission, water, forcePrimaryTransmission, search }) {
+  const params = new URLSearchParams(search);
+  return rocketMission === true
+    && water !== true
+    && forcePrimaryTransmission !== true
+    && params.get('rocketDirectMethod3') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -1770,8 +1779,18 @@ async function initRHI() {
     ordinaryAdaptive: ACTIVE_SCENE === 'earth' && waterBodies.length === 0,
   });
   updateRHIStatus('starting...');
+  const rocketDirectMethod3 = shouldUseRocketDirectMethod3({
+    rocketMission,
+    water: waterBodies.length > 0,
+    forcePrimaryTransmission,
+    search: location.search,
+  });
+  // Authored method after settings hydration; RHI enforces uploaded method at draw.
+  const rocketDirectMethod3InitialMethod = shadowMethod;
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
+    rocketDirectMethod3,
+    rocketDirectMethod3InitialMethod,
     atmosphereQueryBudget: ACTIVE_SCENE === 'earth' && planetReliefPolicy.global
       && waterBodies.length === 0 && !forcePrimaryTransmission && !precisionQA
       && new URLSearchParams(location.search).get('atmosphereQueryBudget') !== '0'
@@ -1842,6 +1861,12 @@ async function initRHI() {
     return;
   }
   rhi = createdRhi;
+  if (rocketDirectMethod3) {
+    // Re-supply authored method after settings hydration; draw enforces uploaded method.
+    rhi.setInitialAuthoredDirectLocalMethod?.(shadowMethod);
+    console.info('[RocketDirectMethod3]', rhi.getDirectLocalMethod3Status?.() ?? { optedIn: true });
+    window.__glRocketDirectMethod3Status = () => rhi?.getDirectLocalMethod3Status?.() ?? null;
+  }
   if (progressiveCore) updateCorePreparation = window.EngineProgressiveCoreStatus.attach({ rhi, signal: sceneLifetime.signal,
     compact: !framePerfEnabled, language: document.documentElement.lang || 'en' });
   if (lazyPrimaryTransmission) updateTransmissionPreparation = window.EngineTransmissionStatus.attach({ rhi, signal: sceneLifetime.signal,

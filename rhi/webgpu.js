@@ -277,6 +277,8 @@ async function createWebGPURHI(canvas, {
     reliefSourceCapability = 'full',
     reliefSourcePolicy = reliefSourceCapability === 'point-pair-v3-v4' ? 'point-pair' : 'legacy',
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
+    rocketDirectMethod3 = false,
+    rocketDirectMethod3InitialMethod = undefined,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -300,6 +302,12 @@ async function createWebGPURHI(canvas, {
     if (!['legacy', 'point-pair', 'adaptive'].includes(reliefSourcePolicy)
         || reliefSourcePolicy !== 'legacy' && (!globalRelief || !worldGeometry)) throw TypeError('Relief source policy');
     if (typeof progressiveCore !== 'boolean') throw TypeError('Progressive core capability must be boolean');
+    if (typeof rocketDirectMethod3 !== 'boolean') throw TypeError('rocketDirectMethod3 must be boolean');
+    if (rocketDirectMethod3InitialMethod !== undefined
+        && (typeof rocketDirectMethod3InitialMethod !== 'number'
+          || !Number.isFinite(rocketDirectMethod3InitialMethod))) {
+      throw TypeError('rocketDirectMethod3InitialMethod must be a finite number when provided');
+    }
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
@@ -502,6 +510,8 @@ async function createWebGPURHI(canvas, {
       cloudTransport,
       lineLighting,
       sunLensTransmission: staticSunShadows, atmosphereQueryBudget,
+      rocketDirectMethod3,
+      rocketDirectMethod3InitialMethod,
     });
     sunLensOwner=proPipelines.sunLensLayout?window.EngineSunLensTransmission.create(device,proPipelines.sunLensLayout):null;
     // Do not pass Array.map's index into the optional relief-buffer parameter.
@@ -839,6 +849,10 @@ async function createWebGPURHI(canvas, {
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
+      getDirectLocalMethod3Status() { return proPipelines.getDirectLocalMethod3Status?.() ?? null; },
+      setInitialAuthoredDirectLocalMethod(method) {
+        return proPipelines.setInitialAuthoredDirectLocalMethod?.(method) ?? null;
+      },
       getActivePipelinePreparationStatus() {
         return proPipelines.getActivePipelinePreparationStatus?.() ?? null;
       },
@@ -1096,6 +1110,14 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
+        // Enforce uploaded shadowMethod vs specialized/generic Direct bank.
+        // Hold last completed frame while an alternate bank is pending; never mix.
+        if (rocketDirectMethod3 && !frame.skipSceneRender) {
+          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
+          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
+            frame.skipSceneRender = true;
+          }
+        }
         refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;
@@ -1150,6 +1172,13 @@ async function createWebGPURHI(canvas, {
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
+        // Match the uploaded FrameUBO shadowMethod; never draw a mismatched bank.
+        if (rocketDirectMethod3 && !frame.skipSceneRender) {
+          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
+          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
+            frame.skipSceneRender = true;
+          }
+        }
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
         const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);

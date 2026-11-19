@@ -329,6 +329,17 @@
     const { progressiveCore = false } = options;
     const { lazyPrimaryTransmission = false } = options;
     const { sunLensTransmission = false } = options;
+    const { rocketDirectMethod3 = false } = options;
+    const { rocketDirectMethod3InitialMethod = undefined } = options;
+    if (typeof rocketDirectMethod3 !== 'boolean') throw TypeError('rocketDirectMethod3 must be boolean');
+    if (rocketDirectMethod3InitialMethod !== undefined
+        && (typeof rocketDirectMethod3InitialMethod !== 'number'
+          || !Number.isFinite(rocketDirectMethod3InitialMethod))) {
+      throw TypeError('rocketDirectMethod3InitialMethod must be a finite number when provided');
+    }
+    if (rocketDirectMethod3 && typeof window.EngineDirectLocalShadowMethod3?.specialize !== 'function') {
+      throw Error('Direct LOCAL method3 transform module required');
+    }
     if(typeof sunLensTransmission!=='boolean')throw TypeError('Sun lens transmission capability must be boolean');
     if(sunLensTransmission&&typeof window.EngineSunLensTransmission?.shader!=='function')throw Error('Sun lens transmission module required');
     const sunLensAPI=sunLensTransmission?window.EngineSunLensTransmission:null;
@@ -423,6 +434,49 @@
     const reliefUpgrades = new Map(), reliefFailures = new Map(), reliefConsumers = new Map();
     let reliefPublication = 0, reliefRequested = null;
     let reliefHistoryPending = false;
+    // Opt-in Direct LOCAL method3: specialized-first when authored method is exact 3.
+    // Generic Direct compiles lazily on method switch or specialize failure only.
+    const method3Api = () => window.EngineDirectLocalShadowMethod3;
+    const method3Canonical = { source: null, bankKey: null };
+    const method3Profile = (bank = activeBank) => Object.freeze({
+      optedIn: rocketDirectMethod3,
+      primaryWater,
+      lineLighting,
+      cloudTransport: bank.cloudTransport,
+      reliefSourceCapability: bank.reliefSourceCapability,
+      cooperativeAtmosphere,
+      glassSkyStage,
+      worldGeometry,
+      orbitalGeometry,
+      globalRelief,
+    });
+    const currentBankKey = (bank = activeBank) => bankKey(bank.reliefSourceCapability, bank.cloudTransport);
+    let method3Owner = null;
+    let method3PublishedKey = null;
+    if (rocketDirectMethod3) {
+      method3Owner = method3Api().createSpecializedFirstOwner({
+        optedIn: true,
+        getProfile: () => method3Profile(activeBank),
+        async specializeSource(canonical) {
+          const api = method3Api();
+          return api.specialize(canonical, {
+            method: 3,
+            variant: api.METHOD3_VARIANT,
+            admitted: true,
+            selector: window.EngineWgslModuleSelector,
+            ray,
+            entryPoint: transports.direct.entry,
+          });
+        },
+        async compilePipeline() {
+          throw new Error('Production Direct method3 owner adopts live pipelines; use adoptPipeline');
+        },
+        isOpen: () => !compilationStopped && !signal?.aborted,
+      });
+      if (rocketDirectMethod3InitialMethod !== undefined) {
+        method3Owner.setInitialAuthoredMethod(rocketDirectMethod3InitialMethod);
+      }
+    }
     let aerialFieldEnabled = false;
     const aerialFieldLayouts = {};
     const aerialFieldLayout = id => aerialFieldLayouts[id] ||= device.createBindGroupLayout({ entries: AERIAL_FIELD_ENTRIES[id] });
@@ -629,6 +683,32 @@
           code = window.EngineWgslModuleSelector.selectStageModuleSource(code, PASSES.atmosphere.entryPoints.compute);
         }
         if(hasSunLens(passId))code=sunLensAPI.shader(code);
+        let method3Kind = null;
+        if (passId === 'directLighting' && method3Owner) {
+          method3Canonical.source = code;
+          method3Canonical.bankKey = currentBankKey(bank);
+          if (method3Owner.shouldSpecializeBootstrap()) {
+            try {
+              const api = method3Api();
+              const result = api.specialize(code, {
+                method: 3,
+                variant: api.METHOD3_VARIANT,
+                admitted: true,
+                selector: window.EngineWgslModuleSelector,
+                ray,
+                entryPoint: transports.direct.entry,
+              });
+              if (result.status !== 'specialized') throw new Error(result.reason || 'specialize no-op');
+              code = result.source;
+              method3Kind = 'specialized';
+            } catch (error) {
+              console.warn('[RocketDirectMethod3] specialize failed; lazy generic fallback', error);
+              method3Kind = 'generic';
+            }
+          } else {
+            method3Kind = 'generic';
+          }
+        }
         const entryPoint = passId === 'aerialFieldProduce' ? 'aerialFieldMain'
           : passId === 'aerialFieldResolve' ? PASSES.atmosphere.entryPoints.compute
           : stage ? owner[1].entry : PASSES[effectivePass].entryPoints.compute;
@@ -643,13 +723,16 @@
         } else {
         const module = await report(passLabel(passId, 'shader'), async () => {
           requireBankOpen(bank);
-          const shaderModule = device.createShaderModule({ code, label: `pro-${passId}` });
+          const shaderModule = device.createShaderModule({
+            code,
+            label: method3Kind === 'specialized' ? 'pro-directLighting-method3' : `pro-${passId}`,
+          });
           await assertShaderClean(shaderModule);
           return shaderModule;
         });
         requireBankOpen(bank);
         const descriptor = {
-          label: `pro-${passId}-pipeline`,
+          label: method3Kind === 'specialized' ? 'pro-directLighting-method3-pipeline' : `pro-${passId}-pipeline`,
           layout: ensurePipelineLayout(passId),
           compute: { module, entryPoint },
         };
@@ -663,6 +746,10 @@
         signal?.throwIfAborted();
         if (compilationStopped) throw new Error('Pro renderer disposed');
         pipelines[passId] = pipeline;
+        if (passId === 'directLighting' && method3Owner && method3Kind) {
+          method3Owner.adoptPipeline(method3Kind, pipeline);
+          method3PublishedKey = method3Kind === 'specialized' ? 'method3' : 'generic';
+        }
         notePreparation(bank, passId, 'ready');
         console.info(`[WebGPU] ready ${passId} (${Math.round(performance.now() - started)} ms)`);
         return pipeline;
@@ -766,8 +853,103 @@
       }
       activeBank = target;
       ({ pipelines, transportGraphs } = activeBank);
+      if (method3Owner) {
+        method3Canonical.source = null;
+        method3Canonical.bankKey = null;
+        method3PublishedKey = null;
+      }
       cloudReady = false;
       return true;
+    }
+
+    let method3GenericJob = null;
+    function ensureLazyGenericDirectLighting(bank = activeBank) {
+      if (!method3Owner || method3Owner.generic || method3GenericJob) return method3GenericJob;
+      if (!method3Canonical.source || method3Canonical.bankKey !== currentBankKey(bank)) return null;
+      const canonical = method3Canonical.source;
+      const generationKey = method3Canonical.bankKey;
+      method3GenericJob = compilerAdmission.enqueue(async () => {
+        requireBankOpen(bank);
+        if (method3Owner.generic) return method3Owner.generic;
+        if (method3Canonical.bankKey !== generationKey) return null;
+        const entryPoint = transports.direct.entry;
+        let pipeline;
+        if (pipelineCache) {
+          pipeline = await pipelineCache.getCompute(device, {
+            code: canonical, entryPoint,
+            bindGroups: pipelineGroupDescriptors('directLighting'),
+            assertOpen: () => requireBankOpen(bank),
+          });
+        } else {
+          const shaderModule = device.createShaderModule({
+            code: canonical, label: 'pro-directLighting-generic-lazy',
+          });
+          await assertShaderClean(shaderModule);
+          requireBankOpen(bank);
+          const descriptor = {
+            label: 'pro-directLighting-generic-lazy-pipeline',
+            layout: ensurePipelineLayout('directLighting'),
+            compute: { module: shaderModule, entryPoint },
+          };
+          pipeline = device.createComputePipelineAsync
+            ? await device.createComputePipelineAsync(descriptor)
+            : device.createComputePipeline(descriptor);
+        }
+        signal?.throwIfAborted();
+        if (compilationStopped) throw new Error('Pro renderer disposed');
+        if (method3Canonical.bankKey !== generationKey) return null;
+        method3Owner.adoptPipeline('generic', pipeline);
+        return pipeline;
+      }, { isBackground: () => true });
+      method3GenericJob.finally(() => {
+        if (method3GenericJob) method3GenericJob = null;
+      }).catch(() => {});
+      return method3GenericJob;
+    }
+
+    function setInitialAuthoredDirectLocalMethod(method) {
+      if (!method3Owner) return null;
+      return method3Owner.setInitialAuthoredMethod(method);
+    }
+
+    function publishDirectLocalShadowMethod(method) {
+      if (!method3Owner) return null;
+      if (compilationStopped) {
+        method3Owner.dispose();
+        return method3Owner.getStatus();
+      }
+      // Do not pass canonicalSource here: owner's ensureGeneric uses the mock
+      // compile hook. Production compiles the real generic bank lazily below.
+      const status = method3Owner.publishAtDraw(method);
+      if (status.wantGeneric) ensureLazyGenericDirectLighting(activeBank);
+      if (status.drawAllowed && status.pipeline) {
+        if (pipelines.directLighting !== status.pipeline) {
+          pipelines.directLighting = status.pipeline;
+        }
+        method3PublishedKey = status.key;
+      }
+      return status;
+    }
+
+    function getDirectLocalMethod3Status() {
+      if (!method3Owner) {
+        return Object.freeze({
+          optedIn: false,
+          eligible: false,
+          modulePresent: Boolean(method3Api()),
+          published: null,
+          pending: null,
+          holdLastFrame: false,
+          specializedFirstBootstrap: false,
+          note: 'opt-in off',
+        });
+      }
+      const status = method3Owner.getStatus();
+      return Object.freeze({
+        ...status,
+        modulePresent: true,
+        published: method3PublishedKey ?? status.published,
+      });
     }
 
     // Full is absorbing; an incompatible specialized packet needs full source.
@@ -1100,6 +1282,9 @@
       },
       setCloudTransportDemand,
       publishCloudTransport,
+      setInitialAuthoredDirectLocalMethod,
+      publishDirectLocalShadowMethod,
+      getDirectLocalMethod3Status,
       getCloudTransportStatus() {
         return Object.freeze({ capable: activeBank.cloudTransport, requested: cloudDemand,
           state: activeBank.cloudTransport ? 'ready' : cloudFailure ? 'error' : cloudReady ? 'prepared'
@@ -1108,11 +1293,13 @@
       },
       stopCompilation() {
         compilationStopped = true;
+        method3Owner?.dispose();
         signal?.removeEventListener('abort', onCompilerAbort);
         compilerAdmission.stop();
         corePreparation?.stop();
         return Promise.allSettled([corePreparation?.whenIdle(), transmissionPreparation?.close(), transmissionObserverPromise,
-          cloudUpgrade, ...reliefUpgrades.values(), compilerAdmission.whenIdle(), ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
+          cloudUpgrade, method3GenericJob, ...reliefUpgrades.values(), compilerAdmission.whenIdle(),
+          ...[...banks.values()].flatMap(bank => Object.values(bank.compilePromises))]);
       },
       requestTransmission(reason) {
         const result = transmissionPreparation?.request(reason) ?? Promise.resolve();
