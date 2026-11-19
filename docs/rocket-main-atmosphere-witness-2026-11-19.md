@@ -6,16 +6,14 @@ no commit/merge, no browser tab/server/security/profiler/deploy.
 
 ## Verdict
 
-**Prepare + input-contract smoke are runnable on main.** Real-workload GPU pass
-is **fail-closed**: required pinned pad atmosphere textures/uniforms are
-**absent** at `docs/evidence/rocket-main-atmosphere-pad-inputs-20261119/`
-(override with absolute `AIR_ROCKET_MAIN_ATMOSPHERE_INPUTS`). Synthetic G-buffer
-defaults are **refused** (not relabelled). Full Rocket RHI frame timing remains
-**blocked** (`tools/rocket-rhi-frame-gpu.mjs` missing on main; donor inspected
-read-only under packed-light-shadow `gl/tools`). Historical canonical-ground
-**348.454912 ms** is not a current capture. Retired synthetic isolated median
-**0.196608 ms** is **not equivalent** to 348 ms and is not remeasured here.
-Browser **3FPS** remains **OPEN**.
+**Prepare + input-contract smoke remain runnable on main.** Isolated pad
+texture-pin GPU is still **fail-closed** (pins absent; synthetic refused).
+**Distinct alternative prepared:** donor full-Rocket harness with absolute
+CURRENT-main `sourceRoot` via `tools/rocket-main-rhi-timing.mjs` (prefer
+in-frame `pro-atmosphere` timestamps over texture dumps). **GPU not launched**
+here: historical readiness ~456s vs owner **480s** deadline, main missing
+`tiles-60s` + `copernicus-dem-30m`, and no coordinator point origin. Historical
+**348.454912 ms** is not a current capture. Browser **3FPS** remains **OPEN**.
 
 ## Artifacts / CLI
 
@@ -23,59 +21,60 @@ Browser **3FPS** remains **OPEN**.
 | --- | --- |
 | `tools/rocket-main-atmosphere-inputs.mjs` | Fail-closed pin loader/contract |
 | `tools/rocket-main-atmosphere-witness.mjs` | Prepare / inputs / smoke / opt-in GPU |
+| `tools/rocket-main-rhi-timing.mjs` | Donor harness + abs main sourceRoot prepare |
 
 ```text
 node tools/rocket-main-atmosphere-inputs.mjs smoke
-node tools/rocket-main-atmosphere-inputs.mjs check
-node tools/rocket-main-atmosphere-witness.mjs smoke
 node tools/rocket-main-atmosphere-witness.mjs prepare .air-agents/rocket-main-atmosphere-witness-prepare
-node tools/rocket-main-atmosphere-witness.mjs inputs
-
-# After coordinator approval AND real pins present only:
-AIR_ROCKET_MAIN_ATMOSPHERE_WITNESS_GPU=1 node tools/rocket-main-atmosphere-witness.mjs gpu <dawn.mjs> <abs-out> [pinDir]
+node tools/rocket-main-rhi-timing.mjs prepare
+node tools/rocket-main-rhi-timing.mjs command
 ```
 
-## Pin contract (real pad workload)
+Validated prepare command (not executed; GPU refused):
+
+```text
+NODE_OPTIONS=--use-system-ca node "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/tools/rocket-rhi-frame-gpu.mjs" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/rocket-main-fps-audit/.air-agents/worktrees/rocket-main-production-rhi-timer-smoke-20261119-1133127b/.air-agents/rocket-main-rhi-timing-gpu" "C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/rocket-main-fps-audit/.air-agents/worktrees/rocket-main-production-rhi-timer-smoke-20261119-1133127b" https://localhost:4196
+```
+
+Argv contract (donor harness): `<dawn> <out> <sourceRoot> <https-point-origin>`;
+`sourceRoot` must be absolute CURRENT-main product root (never donor `gl`).
+
+## Source resolution (verified prepare)
+
+| Channel | Resolves from |
+| --- | --- |
+| Harness / fixture builders | Donor `gl/tools/rocket-rhi-frame-gpu.mjs` (+ relative helpers) |
+| Renderer / WGSL / assets | Absolute main `sourceRoot` via `loadHeadlessRhiHost` + file fetch |
+| Scene point bytes | Coordinator HTTPS origin (`https://localhost:4196`); not started here |
+| GPU timing capability (source) | Main `rhi/webgpu.js` + device-session `timestamp-query` / `gpuPassPerf` gates |
+
+Main≠donor on `rhi/webgpu.js`, `rhi/webgpu-pro-pipelines.js`,
+`rhi/webgpu-device-session.js`, `shaders/webgpu/ray-pass-manifest.js`,
+`env/browser/app.js`. Receipt:
+`.air-agents/rocket-main-rhi-timing-prepare/prepare.json`.
+
+## Pin contract (isolated witness only)
 
 Required under pin root: `manifest.json` (`kind=rocket-main-atmosphere-pad-inputs`,
 `schema=1`, `synthetic:false`, `workload=real-pad-atmosphere`, Sun0/ground
 512×320, bindings `[0,1,2,3,5,9]`), `uniform.bin` (496 B), `hit.bin`
 (rgba32float), `normal.bin`/`material.bin`/`emission.bin`/`base.bin`
-(rgba16float). SHA pins in manifest must match. Mismatch/absence → fail closed.
-
-## Recorded CURRENT settings (authored pin)
-
-- Scene intent: Rocket pad / Earth (`rocketMission`), Sun0/ground elevation 0°.
-- Resolution pin: 512×320; FOV 70; atmosphere ON; auto-exposure off.
-- Assembly flags from main `env/browser/app.js` Rocket path: `worldGeometry`,
-  `orbitalGeometry`, `lineLighting`, `globalRelief`, dry `primaryWater=false`,
-  `cooperativeAtmosphere=false`, `atmosphereQueryBudget=0`.
-- Site: `ROCKET_SITE` + 1.7 m clearance pose metadata (authored, not tab state).
-- Assembled production `atmosphere.wgsl` SHA256 re-checked on each prepare/smoke.
+(rgba16float). Absence → fail closed. Prefer full-RHI timing path above when
+pins are incomplete.
 
 ## Evidence levels
 
 | Level | Status |
 | --- | --- |
-| Source / contract | **PASS** — assemble + pin schema smoke; missing-pin fail-closed verified |
-| Compile / GPU pass | **BLOCKED fail-closed** — real pins absent; no synthetic fallback; no long GPU run |
-| Full Rocket RHI / ABBAAB | **BLOCKED** — missing `tools/rocket-rhi-frame-gpu.mjs` on main |
+| Source / contract | **PASS** — pin smoke + RHI-timing prepare; main/donor split verified |
+| Compile / GPU pass | **BLOCKED** — pins absent; full-RHI GPU refused (timeout/deps/origin) |
+| Full Rocket RHI / ABBAAB | **PREPARED, not run** — donor harness + abs main sourceRoot command ready |
 | Visual / HDR parity | Not claimed |
 | Measured full-frame / browser FPS / 3FPS | Not claimed; OPEN |
 
-## Donor inspection (read-only)
-
-Donor `rocket-rhi-frame-gpu.mjs` owns full Rocket pad fixture/readiness and
-`RocketCapture/steady/pro-atmosphere` markers. Not copied into main. Retained
-evidence has no authenticated Sun0/ground 512×320 atmosphere input dump set
-matching this contract; foreign smaller `hit.bin` archives must not be reused.
-
 ## Limits / unresolved gates
 
-1. Coordinator must supply pinned real pad dumps before GPU mode can run.
-2. Even with pins, GPU times isolated `atmosphereMain` only (dummy scene storage
-   beyond FrameUBO) — not full pad residency / Direct / Specular graph.
-3. Do not compare pass medians to historical 348 ms or retire synthetic 0.196608
-   as equivalence.
-4. Full-frame ABBAAB needs promoted main tooling + separate budget.
-5. No browser/runtime/FPS acceptance from this witness.
+1. Coordinator must supply live HTTPS4196 + main terrain mounts before GPU.
+2. Owner deadline 480s historically kills during Direct/Specular prep (~456s ready).
+3. Do not equate isolated pin medians with historical 348 ms or browser FPS.
+4. No browser/runtime/FPS acceptance from this witness.
