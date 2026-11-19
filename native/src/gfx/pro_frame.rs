@@ -21,7 +21,7 @@ use super::{
     pro_image_pass::{ImagePassKind, ProImageBindings, ProImagePass},
     pro_resources,
     pro_trace::{ProTracePass, ProTraceTargets, ProTraceView},
-    pro_transport::{ProTransportPass, ProTransportTargets, TransportKind},
+    pro_transport::{ProTransportPass, ProTransportTargets, TransportEncodeQa, TransportKind},
     shader_profile::ShaderProfile,
     shader_progress::ShaderProgress,
     uniforms::FrameState,
@@ -621,11 +621,12 @@ impl ProFrameGraph {
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
         self.encode_scene_fog_phases(
-            device, encoder, view, targets, options, character, rigid, fog, profile, None,
+            device, encoder, view, targets, options, character, rigid, fog, profile, None, None,
         )
     }
     /// Same production encode as `encode_scene_fog_profiled`, with optional QA-only
-    /// phase stamps. Passing `qa_phases=None` is bit-identical to the ordinary path.
+    /// phase stamps / Direct stage skips. `qa_phases=None` and `qa_direct=None` is
+    /// bit-identical to the ordinary path.
     pub fn encode_scene_fog_phases(
         &self,
         device: &wgpu::Device,
@@ -638,6 +639,7 @@ impl ProFrameGraph {
         fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,
         profile: Option<&super::frame_profile::FrameProfile>,
         qa_phases: Option<&QaEncodePhaseStamps<'_>>,
+        qa_direct: Option<TransportEncodeQa>,
     ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
         {
@@ -694,8 +696,14 @@ impl ProFrameGraph {
         if let Some(qa) = qa_phases {
             qa.stamp(encoder, 1);
         }
-        self.direct
-            .encode(device, encoder, view, &mut targets.direct)?;
+        self.direct.encode_qa(
+            device,
+            encoder,
+            view,
+            &mut targets.direct,
+            None,
+            qa_direct.unwrap_or_default(),
+        )?;
         if let Some(p) = profile {
             p.stamp(encoder, 2);
         }
@@ -966,5 +974,62 @@ impl QaEncodePhaseStamps<'_> {
     pub fn stamp(&self, encoder: &mut wgpu::CommandEncoder, phase: u32) {
         debug_assert!(phase < Self::COUNT);
         encoder.write_timestamp(self.queries, self.base + phase);
+    }
+}
+
+/// Explicit QA env for Forest Sun-only Direct `directLighting` skip. Default off.
+pub fn forest_sun_only_skip_direct_lighting_qa_enabled() -> bool {
+    forest_sun_only_skip_direct_lighting_qa_enabled_from(
+        std::env::var_os("AIR_FOREST_SUN_ONLY_SKIP_DIRECT_LIGHTING_QA")
+            .as_ref()
+            .and_then(|v| v.to_str()),
+    )
+}
+
+pub fn forest_sun_only_skip_direct_lighting_qa_enabled_from(raw: Option<&str>) -> bool {
+    matches!(raw, Some("1"))
+}
+
+/// Exact host gate for skipping Direct `directLighting` under Forest Sun-only /
+/// no-local-light ownership. Compact prepare stores ordinary `color=0` /
+/// `solarVisibility=1`; solarVisibility/solarLighting/compose keep Sun, shadow and
+/// atmosphere. Local stage would only rewrite color via ambient/headlamp/line/
+/// emission — all proven zero/absent for Forest defaults (empty ray spheres/boxes/
+/// line lights; character `hit.emission=0`; ground emission 0; ambient_method 0;
+/// player_light_intensity 0). Any local light / ambient / headlamp present must
+/// fall back to the full five-stage graph.
+pub fn forest_sun_only_skip_direct_lighting_admitted(frame: &FrameState) -> bool {
+    let lines = frame.line_light_count + 0.5;
+    let no_lines = lines.is_finite()
+        && lines > -2147483648.0
+        && lines < 2147483648.0
+        && lines.trunc() < 1.0;
+    no_lines
+        && frame.ambient_method <= 0.5
+        && frame.player_light_intensity <= 0.001
+}
+
+#[cfg(test)]
+mod sun_only_direct_lighting_skip_tests {
+    use super::*;
+
+    #[test]
+    fn forest_sun_only_skip_defaults_off_and_admits_only_no_local_light() {
+        assert!(!forest_sun_only_skip_direct_lighting_qa_enabled_from(None));
+        assert!(!forest_sun_only_skip_direct_lighting_qa_enabled_from(Some("0")));
+        assert!(!forest_sun_only_skip_direct_lighting_qa_enabled_from(Some("true")));
+        assert!(forest_sun_only_skip_direct_lighting_qa_enabled_from(Some("1")));
+        let mut frame = FrameState::default();
+        assert!(forest_sun_only_skip_direct_lighting_admitted(&frame));
+        frame.line_light_count = 1.;
+        assert!(!forest_sun_only_skip_direct_lighting_admitted(&frame));
+        frame.line_light_count = 0.;
+        frame.ambient_method = 1.;
+        assert!(!forest_sun_only_skip_direct_lighting_admitted(&frame));
+        frame.ambient_method = 0.;
+        frame.player_light_intensity = 0.5;
+        assert!(!forest_sun_only_skip_direct_lighting_admitted(&frame));
+        frame.player_light_intensity = 0.;
+        assert!(forest_sun_only_skip_direct_lighting_admitted(&frame));
     }
 }

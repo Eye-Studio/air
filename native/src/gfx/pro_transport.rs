@@ -352,12 +352,34 @@ impl ProTransportPass {
         targets: &mut ProDirectTargets,
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
+        self.encode_qa(device, encoder, view, targets, profile, TransportEncodeQa::default())
+    }
+
+    /// QA-only Direct stage skips. `TransportEncodeQa::default()` is bit-identical to
+    /// the ordinary path (no stage omitted).
+    pub fn encode_qa(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProDirectTargets,
+        profile: Option<&super::frame_profile::FrameProfile>,
+        qa: TransportEncodeQa,
+    ) -> Result<(), String> {
         if !Arc::ptr_eq(&self.owner, &targets.owner) {
             return Err("Direct targets belong to another pipeline owner".into());
         }
         self.profile.validate(view.requirements())?;
         if !self.profile.capabilities().primary_water && view.water_mutable() {
             return Err("Water-free Direct requires a water-free buffer owner".into());
+        }
+        if qa.skip_direct_lighting {
+            if self.kind != TransportKind::Direct {
+                return Err("QA skip_direct_lighting applies only to Direct transport".into());
+            }
+            if !self.stages.iter().any(|s| s.id == "directLighting") {
+                return Err("QA skip_direct_lighting requires admitted directLighting stage".into());
+            }
         }
         let rect = view.rectangle();
         rect.validate(targets.width, targets.height)?;
@@ -429,6 +451,12 @@ impl ProTransportPass {
         pass.set_bind_group(1, &targets.group, &[]);
         for tile in &resources.plan.tiles {
             for stage in &self.stages {
+                // Forest Sun-only QA: omit only directLighting. Prepare still owns
+                // compact color/visibility init; solarVisibility/solarLighting/compose
+                // and all Sun/atmosphere/shadow math stay dispatched.
+                if qa.skip_direct_lighting && stage.id == "directLighting" {
+                    continue;
+                }
                 let timing = if self.kind == TransportKind::Glass {
                     profile.and_then(|p| p.glass_pair(&stage.id))
                 } else {
@@ -455,6 +483,14 @@ impl ProTransportPass {
         }
         Ok(())
     }
+}
+
+/// QA-only Direct encode knobs. Default leaves every admitted stage dispatched.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct TransportEncodeQa {
+    /// Skip the `directLighting` dispatch only. Requires caller-side Sun-only /
+    /// no-local-light admission; never a host default.
+    pub skip_direct_lighting: bool,
 }
 
 #[cfg(test)]

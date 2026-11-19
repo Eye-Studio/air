@@ -322,7 +322,7 @@ fn native_forest_capture_gpu(){
             graph.encode_scene_fog_phases(&device,&mut encoder,&captured,&mut targets,options,
                 Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
                 Some(RigidComposition{pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,draw_ranges:None}),
-                if enabled {Some((&mut fog,&fog_frame))} else {None},None,qa.as_ref()).unwrap();
+                if enabled {Some((&mut fog,&fog_frame))} else {None},None,qa.as_ref(),None).unwrap();
         }
         encoder.resolve_query_set(&queries,0..count,&resolve,0);
         encoder.copy_buffer_to_buffer(&resolve,0,&timing_read,0,u64::from(count)*8);
@@ -456,7 +456,7 @@ fn native_forest_capture_gpu(){
                     pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
                     draw_ranges:ranges,
                 }),
-                None,None,None).unwrap();
+                None,None,None,None).unwrap();
         }
     }
     for (sample_index,role) in roles.iter().enumerate() {
@@ -473,7 +473,7 @@ fn native_forest_capture_gpu(){
                 pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
                 draw_ranges:ranges,
             }),
-            None,None,Some(&qa)).unwrap();
+            None,None,Some(&qa),None).unwrap();
         let cpu_ms=cpu_started.elapsed().as_secs_f64()*1000.;
         if *role=="vis-ranges" {encode_cpu_ranges.push(cpu_ms);} else {encode_cpu_full.push(cpu_ms);}
     }
@@ -508,7 +508,7 @@ fn native_forest_capture_gpu(){
                 pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
                 draw_ranges:ranges,
             }),
-            None,None,None).unwrap();
+            None,None,None,None).unwrap();
         queue.submit([img_encoder.finish()]);
         let gpu_ms:Vec<f64>=phase_samples.iter().map(|row|row.iter().sum()).collect();
         let mut gpu_timing=timing_distribution(&gpu_ms);
@@ -589,7 +589,7 @@ fn native_forest_capture_gpu(){
                 pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
                 draw_ranges:None,
             }),
-            None,None,qa.as_ref()).unwrap();
+            None,None,qa.as_ref(),None).unwrap();
     }
     off_encoder.resolve_query_set(&off_queries,0..off_count,&off_resolve,0);
     off_encoder.copy_buffer_to_buffer(&off_resolve,0,&off_read,0,u64::from(off_count)*8);
@@ -617,7 +617,7 @@ fn native_forest_capture_gpu(){
             pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
             draw_ranges:None,
         }),
-        None,None,None).unwrap();
+        None,None,None,None).unwrap();
     queue.submit([off_img.finish()]);
     let off_hdr=read_bytes(&device,&queue,&targets._fx,8);let off_pixels=finite_rgba(&off_hdr,"reflection-off");
     let off_depth=read_bytes(&device,&queue,&targets.primary.textures()[0],16);
@@ -634,6 +634,162 @@ fn native_forest_capture_gpu(){
         "exact_primary_hit_depth_vs_vis_full":true,"exact_material_vs_vis_full":true,
         "hdr_may_differ":true,"gpu_timing":off_timing,
         "note":"Compare specular≈0 and direct_specular_combined vs reflection-on ~1.87ms body / ~6ms tails at 1b4617852"
+    });
+
+    // Sun-only / no-local-light: omit Direct `directLighting` only. Prepare owns
+    // compact color=0 init; solarVisibility/solarLighting/compose unchanged.
+    assert_eq!(gpu.line_light_count,0);
+    assert!(forest_sun_only_skip_direct_lighting_admitted(&frame));
+    assert_eq!(
+        graph_stage_ids(&profile,"direct"),
+        ["directPrepare","directLighting","directSolarVisibility","directSolarLighting","directCompose"]
+    );
+    let sun_skip=crate::gfx::pro_transport::TransportEncodeQa{skip_direct_lighting:true};
+    let sun_roles=["sun-full","sun-skip","sun-skip","sun-full","sun-full","sun-skip"];
+    let mut sun_full_phases=Vec::new();let mut sun_skip_phases=Vec::new();
+    let mut sun_full_n=0usize;let mut sun_skip_n=0usize;
+    let mut sun_role_order=Vec::new();
+    while sun_full_n<SAMPLES||sun_skip_n<SAMPLES{
+        for &role in &sun_roles{
+            match role{
+                "sun-full" if sun_full_n<SAMPLES=>{sun_role_order.push(role);sun_full_n+=1;}
+                "sun-skip" if sun_skip_n<SAMPLES=>{sun_role_order.push(role);sun_skip_n+=1;}
+                _=>{}
+            }
+            if sun_full_n>=SAMPLES&&sun_skip_n>=SAMPLES{break;}
+        }
+    }
+    assert_eq!(sun_full_n,SAMPLES);assert_eq!(sun_skip_n,SAMPLES);
+    stage("sun-only directLighting skip matched full-Pro ABBAAB");
+    let sun_count=(SAMPLES*2) as u32*QaEncodePhaseStamps::COUNT;
+    let sun_queries=device.create_query_set(&wgpu::QuerySetDescriptor{
+        label:Some("forest-sun-only-phase"),ty:wgpu::QueryType::Timestamp,count:sun_count,
+    });
+    let sun_resolve=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-sun-only-resolve"),size:u64::from(sun_count)*8,
+        usage:wgpu::BufferUsages::QUERY_RESOLVE|wgpu::BufferUsages::COPY_SRC,mapped_at_creation:false,
+    });
+    let sun_read=device.create_buffer(&wgpu::BufferDescriptor{
+        label:Some("forest-sun-only-readback"),size:u64::from(sun_count)*8,
+        usage:wgpu::BufferUsages::COPY_DST|wgpu::BufferUsages::MAP_READ,mapped_at_creation:false,
+    });
+    let mut sun_encoder=device.create_command_encoder(&Default::default());
+    for _ in 0..WARMUP{
+        buffers.encode_surface_rebase(&device,&mut sun_encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut sun_encoder,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:None,
+            }),
+            None,None,None,None).unwrap();
+        buffers.encode_surface_rebase(&device,&mut sun_encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut sun_encoder,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:None,
+            }),
+            None,None,None,Some(sun_skip)).unwrap();
+    }
+    for (measured_i,role) in sun_role_order.iter().enumerate(){
+        let qa=QaEncodePhaseStamps{queries:&sun_queries,base:measured_i as u32*QaEncodePhaseStamps::COUNT};
+        let skip=if *role=="sun-skip"{Some(sun_skip)}else{None};
+        buffers.encode_surface_rebase(&device,&mut sun_encoder,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut sun_encoder,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:None,
+            }),
+            None,None,Some(&qa),skip).unwrap();
+    }
+    sun_encoder.resolve_query_set(&sun_queries,0..sun_count,&sun_resolve,0);
+    sun_encoder.copy_buffer_to_buffer(&sun_resolve,0,&sun_read,0,u64::from(sun_count)*8);
+    queue.submit([sun_encoder.finish()]);
+    let sun_raw=mapped(&device,&sun_read);
+    assert_eq!(sun_raw.len(),SAMPLES*2*(QaEncodePhaseStamps::COUNT as usize)*8);
+    let sun_period=f64::from(queue.get_timestamp_period());assert!(sun_period.is_finite()&&sun_period>0.);
+    let sun_all=phase_intervals(&sun_raw,sun_period);
+    assert_eq!(sun_all.len(),SAMPLES*2);
+    for (i,role) in sun_role_order.iter().enumerate(){
+        if *role=="sun-skip"{sun_skip_phases.push(sun_all[i]);}else{sun_full_phases.push(sun_all[i]);}
+    }
+    assert_eq!(sun_full_phases.len(),SAMPLES);assert_eq!(sun_skip_phases.len(),SAMPLES);
+    let sun_timing_file="sun-only-direct-lighting-skip-phase-timestamps.bin";
+    save(&output,&mut pins,sun_timing_file,&sun_raw);
+    let mut sun_captures=Vec::new();
+    for (label,skip) in [("sun-full",None),("sun-skip",Some(sun_skip))]{
+        let mut img=device.create_command_encoder(&Default::default());
+        buffers.encode_surface_rebase(&device,&mut img,[shift.x,shift.y,shift.z]).unwrap();
+        graph.encode_scene_fog_phases(&device,&mut img,&captured,&mut targets,options,
+            Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+            Some(RigidComposition{
+                pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,
+                draw_ranges:None,
+            }),
+            None,None,None,skip).unwrap();
+        queue.submit([img.finish()]);
+        let hdr=read_bytes(&device,&queue,&targets._fx,8);let _=finite_rgba(&hdr,label);
+        let depth=read_bytes(&device,&queue,&targets.primary.textures()[0],16);
+        let material=read_bytes(&device,&queue,&targets.primary.textures()[2],8);
+        save(&output,&mut pins,&format!("{label}-hdr.bin"),&hdr);
+        save(&output,&mut pins,&format!("{label}-depth.bin"),&depth);
+        save(&output,&mut pins,&format!("{label}-material.bin"),&material);
+        sun_captures.push((hdr,depth,material));
+    }
+    assert_eq!(&sun_captures[0].0,&sun_captures[1].0,"Sun-only skip must keep exact final HDR");
+    assert_eq!(&sun_captures[0].1,&sun_captures[1].1,"Sun-only skip must keep exact hit/depth");
+    assert_eq!(&sun_captures[0].2,&sun_captures[1].2,"Sun-only skip must keep exact material");
+    assert_eq!(&sun_captures[0].1,&full_vis.1,"Sun-only full must match vis-full hit/depth");
+
+    // Optional light-present fallback: headlamp admits false → skip refused; full graph retained.
+    let lit_frame=FrameState{
+        player_light_intensity:1.0,
+        line_light_count:frame.line_light_count,
+        ambient_method:frame.ambient_method,
+        ..FrameState::default()
+    };
+    assert!(!forest_sun_only_skip_direct_lighting_admitted(&lit_frame));
+    let light_fallback=serde_json::json!({
+        "player_light_intensity":1.0,
+        "admitted":false,
+        "skip_not_applied":true,
+        "note":"Host gate refuses skip when headlamp/ambient/line lights present; fixture keeps full five-stage Direct"
+    });
+    let sun_only_ab=serde_json::json!({
+        "role":"matched-full-Pro-sun-only-skip-directLighting",
+        "candidate":"directLighting",
+        "default_off":true,
+        "host_env":"AIR_FOREST_SUN_ONLY_SKIP_DIRECT_LIGHTING_QA=1",
+        "fixture_passes_qa_direct_explicitly":true,
+        "admitted":true,
+        "buffer_init":"compact direct-prepare stores DirectCompactPixel(color=0|sky|ring, solarVisibility=1); solar*+compose unchanged",
+        "unchanged":["directPrepare","directSolarVisibility","directSolarLighting","directCompose","Sun","atmosphere","shadow"],
+        "forest_ownership":{
+            "line_light_count":gpu.line_light_count,
+            "ray_sphere_count":gpu.sphere_count,
+            "ray_box_count":gpu.box_count,
+            "ambient_method":frame.ambient_method,
+            "player_light_intensity":frame.player_light_intensity,
+            "character_emission":"ray-character.js hit.emission=0.0",
+            "ground_emission":"ray-scene.js gravity body emission=0.0"
+        },
+        "exact_final_color_hit_depth":true,
+        "interleave":"ABBAAB",
+        "roles_order":sun_role_order,
+        "gpu_timing_full":{
+            "phase_timing":phase_timing_report(&sun_full_phases),
+            "timestamp_period_ns":sun_period,
+            "raw_timestamps_file":sun_timing_file
+        },
+        "gpu_timing_skip":{
+            "phase_timing":phase_timing_report(&sun_skip_phases),
+            "timestamp_period_ns":sun_period,
+            "raw_timestamps_file":sun_timing_file
+        },
+        "light_present_fallback":light_fallback,
+        "performance_accepted":false
     });
 
     device.poll(wgpu::Maintain::Wait);
@@ -683,26 +839,27 @@ fn native_forest_capture_gpu(){
     let report=serde_json::json!({"width":WIDTH,"height":HEIGHT,"backend":format!("{:?}",info.backend),"adapter":info.name,
         "compiler":setup.compiler_note,"compile_and_prepare_wall_ms":compile_wall_ms,"errors":errors,
         "captures":captures.iter().map(|v|v.2.clone()).collect::<Vec<_>>(),"changed_pixels_threshold_0_001":changed,"max_rgb_delta":max_delta,
-        "visibility_ab":visibility_ab,"lighting_stage_admission":stage_admission,
+        "visibility_ab":visibility_ab,"sun_only_direct_lighting_skip_ab":sun_only_ab,"lighting_stage_admission":stage_admission,
         "settings_debug":format!("{settings:?}"),"overrides":{"aa":false,"dof":false},
         "camera_world":[camera.pos.x,camera.pos.y,camera.pos.z],"render_origin":[planet.render_origin.x,planet.render_origin.y,planet.render_origin.z],
         "body_center":[planet.body_center.x,planet.body_center.y,planet.body_center.z],"profile":profile.id(),
         "primary_transmission":profile.primary_transmission(),"glass_owner":graph.reflection.as_ref().unwrap().0.is_some(),
         "jolt_settle_steps":120,"trunk_colliders":forest.colliders.len(),"jolt_max_bodies":player.jolt_max_bodies(),"ray_box_count":gpu.box_count,
         "front_face":"cw","palette_sampling":"mipmapped/repeat","palette_size":[forest.palette_width,forest.palette_height],
-        "total_graph_encodes":3*(WARMUP+SAMPLES)+WARMUP*2+SAMPLES*2+2+(WARMUP+SAMPLES)+1,
-        "image_capture":"Fog cohorts: final measured frame. Visibility: untimed encode after interleaved timing for each role. Reflection-off: diagnosis HDR only; hit/depth/material exact vs vis-full.",
-        "timing_scope":"QA lighting-split stamps: primary, direct, glass_intervening, specular (owns classify/expand/transport stages as one pass), glossy_indirect_intervening, atmosphere_base, rigid_character, fog, output. Rollup direct_specular_combined matches 1b4617852 combined interval. Whole-frame = sum of phases (excludes surface rebase). Interleaved vis A/B + reflection-off diagnosis. Body (<6ms) vs tail (>=6ms) partitions keep all samples. Excludes upload/compile/readback/PNG/post/display; not FPS.",
+        "total_graph_encodes":3*(WARMUP+SAMPLES)+WARMUP*2+SAMPLES*2+2+(WARMUP+SAMPLES)+1+WARMUP*2+SAMPLES*2+2,
+        "image_capture":"Fog cohorts: final measured frame. Visibility: untimed encode after interleaved timing for each role. Reflection-off: diagnosis HDR only; hit/depth/material exact vs vis-full. Sun-only skip: exact HDR/hit/depth vs full Direct; light-present fallback host-gated.",
+        "timing_scope":"QA lighting-split stamps: primary, direct, glass_intervening, specular (owns classify/expand/transport stages as one pass), glossy_indirect_intervening, atmosphere_base, rigid_character, fog, output. Rollup direct_specular_combined matches 1b4617852 combined interval. Whole-frame = sum of phases (excludes surface rebase). Interleaved vis A/B + reflection-off diagnosis + sun-only directLighting skip A/B. Body (<6ms) vs tail (>=6ms) partitions keep all samples. Excludes upload/compile/readback/PNG/post/display; not FPS.",
         "timing_statistics":"median of all retained samples; p95 nearest-rank; body_lt_6ms and tail_ge_6ms are partitions of the same series",
         "png_transfer":"pow(max(rawHDR,0)/(max(rawHDR,0)+1),0.4545); no exposure; opaque PNG alpha",
         "execution_passed":true,"ordinary_accepted":false,"quality_accepted":false,"performance_accepted":false,
-        "scope":"Actual shared trees, planet, astronaut, local fog, matched full-Pro visibility A/B with lighting pass-split attribution vs 1b4617852 combined direct_specular; isolated native graph capture, no display/FPS claim.","pins":pins});
+        "scope":"Actual shared trees, planet, astronaut, local fog, matched full-Pro visibility A/B + Sun-only directLighting skip vs 1b4617852 combined direct_specular; isolated native graph capture, no display/FPS claim.","pins":pins});
     std::fs::write(output.join("report.json"),serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     stage("complete");
     println!("{}",serde_json::json!({
         "output":output,"changed_pixels":changed,"max_rgb_delta":max_delta,"errors":0,
         "visibility_work_reduction":{"full_indices":full_index_count,"ranges_indices":ranges_index_count},
-        "visibility_exact_equal":true,"ordinary_accepted":false,"performance_accepted":false,
+        "visibility_exact_equal":true,"sun_only_skip_exact_equal":true,
+        "ordinary_accepted":false,"performance_accepted":false,
         "lighting_pass_split":"source-ready; coordinator GPU gate for AirQA/f short target",
         "stage_admission":stage_admission
     }));
