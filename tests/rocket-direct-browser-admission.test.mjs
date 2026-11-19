@@ -285,6 +285,34 @@ test('incompatible method before generic ready holds last frame; lazy generic on
   assert.equal(switched.pipeline.kind, 'generic');
 });
 
+test('frame-boundary hold: beginFrame publishes once; drawView must not; presenter re-reads skip', () => {
+  const rhiSource = readFileSync(resolve(root, 'rhi/webgpu.js'), 'utf8');
+  const presenterSource = readFileSync(resolve(root, 'env/browser/presenter.js'), 'utf8');
+  const beginIdx = rhiSource.indexOf('beginFrame(nextFrame)');
+  const drawIdx = rhiSource.indexOf('drawView(view)');
+  assert.ok(beginIdx > 0 && drawIdx > beginIdx);
+  const beginBody = rhiSource.slice(beginIdx, drawIdx);
+  const drawBody = rhiSource.slice(drawIdx, rhiSource.indexOf('finishView()', drawIdx));
+  assert.match(beginBody, /publishDirectLocalShadowMethod/);
+  assert.match(beginBody, /holdLastFrame/);
+  assert.match(beginBody, /frame\.skipSceneRender = true/);
+  assert.match(beginBody, /frame\.primaryViewCount = 0/);
+  // Hold must run before aerial/core so effective skip gates those publishes.
+  assert.ok(
+    beginBody.indexOf('publishDirectLocalShadowMethod')
+      < beginBody.indexOf('adaptiveAerialOwner.beginFrame'),
+  );
+  assert.doesNotMatch(drawBody, /publishDirectLocalShadowMethod/);
+  assert.doesNotMatch(drawBody, /holdLastFrame/);
+  assert.match(presenterSource, /baseFrame\.skipSceneRender = skipSceneRender/);
+  assert.match(presenterSource, /rhi\.beginFrame\(baseFrame\)/);
+  assert.match(
+    presenterSource,
+    /skipSceneRender = !!baseFrame\.skipSceneRender/,
+  );
+  assert.match(presenterSource, /packet\.render\.skipSceneRender = true/);
+});
+
 test('failed and disposed owners cannot publish', async () => {
   const api = loadMethod3Api();
   const failing = createMockDeviceOwner(api, {

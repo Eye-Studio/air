@@ -565,7 +565,10 @@
       phaseStart = now;
     } : null;
 
-    const { baseFrame, scene, views, characterDraw, skipSceneRender } = packet.render;
+    const { baseFrame, scene, views, characterDraw } = packet.render;
+    // Requested skip (e.g. framegen) is provisional; beginFrame may hold and flip
+    // baseFrame.skipSceneRender when a Direct bank switch is pending.
+    let skipSceneRender = !!packet.render.skipSceneRender;
     const graphicsCompare = options.graphicsCompare;
     const enableStereo = options.enableStereo ?? false;
     const renderWidth = options.renderWidth ?? 1;
@@ -587,8 +590,18 @@
     baseFrame.rasterRigidPending = !!packet.render.rigidDraw;
     // The staging experiment must not mix staged and direct writes across eyes.
     baseFrame.characterMappedUploadAllowed = !enableStereo && !compareEnabled;
+    // Carry the requested framegen/skip flag on the shared frame object so RHI
+    // and the post-begin effective read agree (app already sets both; keep sync).
+    baseFrame.skipSceneRender = skipSceneRender;
     try {
     rhi.beginFrame(baseFrame);
+    // Effective hold is authoritative after the frame boundary; do not draw,
+    // upload layers, or advance correspondence with the pre-begin requested flag.
+    skipSceneRender = !!baseFrame.skipSceneRender;
+    if (skipSceneRender) {
+      packet.render.skipSceneRender = true;
+      baseFrame.primaryViewCount = 0;
+    }
     finishPhase?.('begin');
 
     if (!skipSceneRender && scene) {

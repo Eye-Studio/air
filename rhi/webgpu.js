@@ -1072,6 +1072,16 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        // Frame-boundary hold: specialize/generic bank switch must flip effective
+        // skip before aerial/relief/core publish and before the presenter draws.
+        // Existing framegen skip (requested skipSceneRender) never publishes here.
+        if (rocketDirectMethod3 && !frame.skipSceneRender) {
+          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
+          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
+            frame.skipSceneRender = true;
+            frame.primaryViewCount = 0;
+          }
+        }
         if (adaptiveAerialOwner.beginFrame(!frame.skipSceneRender)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
@@ -1110,14 +1120,6 @@ async function createWebGPURHI(canvas, {
           }
         }
         if (frame.cloudLayer?.enabled === true) ensureCloudAtmosphere();
-        // Enforce uploaded shadowMethod vs specialized/generic Direct bank.
-        // Hold last completed frame while an alternate bank is pending; never mix.
-        if (rocketDirectMethod3 && !frame.skipSceneRender) {
-          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
-          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
-            frame.skipSceneRender = true;
-          }
-        }
         refitPublication = null;
         frame.sphereCount = 0;
         frame.boxCount = 0;
@@ -1172,13 +1174,6 @@ async function createWebGPURHI(canvas, {
           buffer: uniformBuffers[viewSlot],
           terrainTileUniform: sceneTextures.terrainTileUniform,
         });
-        // Match the uploaded FrameUBO shadowMethod; never draw a mismatched bank.
-        if (rocketDirectMethod3 && !frame.skipSceneRender) {
-          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
-          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
-            frame.skipSceneRender = true;
-          }
-        }
 
         const viewWidth = Math.max(1, view.width ?? view.resolutionWidth ?? targets.state.targetWidth);
         const viewHeight = Math.max(1, view.height ?? view.resolutionHeight ?? targets.state.targetHeight);
