@@ -249,6 +249,76 @@ impl Camera {
             ActiveScene::LabRoom(_) => self.pos.y.max(0.) as f32,
         }
     }
+
+    /// Apply one sample of the opt-in Forest free-camera benchmark route.
+    /// Local east/north offsets and look are deterministic; eye height matches Forest spawn.
+    pub fn apply_forest_camera_bench_route(
+        &mut self,
+        scene: &ActiveScene,
+        progress01: f64,
+    ) -> bool {
+        let ActiveScene::Planet(planet) = scene else {
+            return false;
+        };
+        if planet.forest.is_none() {
+            return false;
+        }
+        let sample = forest_camera_bench_route(progress01);
+        let origin = planet.render_origin;
+        let up = Vec3::body_up(origin, planet.body_center);
+        let (east, north) = Vec3::tangent_basis(up);
+        let mut pos = origin
+            .add(east.scale(sample.local_east_m))
+            .add(north.scale(sample.local_north_m));
+        if let Some((clearance, ground_up)) = planet.ground_clearance(pos.sub(origin)) {
+            pos = pos.add(ground_up.scale(sample.eye_height_m - clearance));
+        } else {
+            pos = planet
+                .body_center
+                .add(up.scale(planet.body_radius + sample.eye_height_m));
+        }
+        self.mode = CameraMode::Free;
+        self.pos = pos;
+        self.yaw = sample.yaw_deg;
+        self.pitch = sample.pitch_deg;
+        self.roll = 0.;
+        true
+    }
+}
+
+/// Stationary ready presents required by the opt-in Forest camera benchmark.
+pub const FOREST_CAMERA_BENCH_STATIONARY_FRAMES: u32 = 240;
+/// Successful moving presents required by the opt-in Forest camera benchmark.
+pub const FOREST_CAMERA_BENCH_MOVING_FRAMES: u32 = 360;
+
+/// One deterministic sample of the Forest free-camera loop (local ground frame).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ForestCameraBenchSample {
+    pub local_east_m: f64,
+    pub local_north_m: f64,
+    pub eye_height_m: f64,
+    pub yaw_deg: f64,
+    pub pitch_deg: f64,
+}
+
+/// Smooth closed loop at Forest ground eye height. `progress01` wraps every 1.0.
+pub fn forest_camera_bench_route(progress01: f64) -> ForestCameraBenchSample {
+    let t = progress01.rem_euclid(1.0);
+    let theta = std::f64::consts::TAU * t;
+    let radius_m = 8.0;
+    let eye_height_m =
+        crate::scene::player_shape::HEIGHT * 0.82 - crate::scene::player_shape::RADIUS;
+    // Circle in the local east/north plane; yaw follows the tangent (velocity).
+    let local_east_m = radius_m * theta.cos();
+    let local_north_m = radius_m * theta.sin();
+    let yaw_deg = -theta.to_degrees();
+    ForestCameraBenchSample {
+        local_east_m,
+        local_north_m,
+        eye_height_m,
+        yaw_deg,
+        pitch_deg: -12.0,
+    }
 }
 
 #[cfg(test)]
@@ -476,5 +546,45 @@ mod tests {
         camera.update(&input, 0.1, &scene);
         assert_eq!(camera.yaw, yaw);
         assert!(camera.basis_for_scene(&scene).right.dot(before.up) < -0.1);
+    }
+
+    #[test]
+    fn forest_camera_bench_route_is_closed_smooth_and_ground_height() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Forest);
+        let a = forest_camera_bench_route(0.0);
+        let b = forest_camera_bench_route(1.0);
+        assert!((a.local_east_m - b.local_east_m).abs() < 1e-9);
+        assert!((a.local_north_m - b.local_north_m).abs() < 1e-9);
+        assert!((a.yaw_deg - b.yaw_deg).abs() < 1e-9);
+        assert_eq!(a.eye_height_m, b.eye_height_m);
+        assert_eq!(a.pitch_deg, -12.0);
+        let mut prev = forest_camera_bench_route(0.0);
+        for i in 1..=360 {
+            let sample = forest_camera_bench_route(f64::from(i) / 360.0);
+            let step = (sample.local_east_m - prev.local_east_m)
+                .hypot(sample.local_north_m - prev.local_north_m);
+            assert!(step < 0.25, "route step {i} too large: {step}");
+            assert!((sample.eye_height_m - prev.eye_height_m).abs() < 1e-12);
+            prev = sample;
+        }
+        let mut camera = scene.default_camera();
+        assert!(camera.apply_forest_camera_bench_route(&scene, 0.25));
+        let ActiveScene::Planet(planet) = &scene else {
+            unreachable!()
+        };
+        let clearance = planet
+            .ground_clearance(camera.pos.sub(planet.render_origin))
+            .expect("Forest DEM clearance")
+            .0;
+        assert!(
+            (clearance - a.eye_height_m).abs() < 0.05,
+            "eye height clearance={clearance} expected={}",
+            a.eye_height_m
+        );
+        assert_eq!(camera.mode, CameraMode::Free);
+        assert_eq!(
+            forest_camera_bench_route(0.1),
+            forest_camera_bench_route(0.1)
+        );
     }
 }

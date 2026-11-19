@@ -27,7 +27,9 @@ use winit::event_loop::{ActiveEventLoop, ControlFlow, DeviceEvents, EventLoop};
 use winit::keyboard::{KeyCode, PhysicalKey};
 use winit::window::{Window, WindowAttributes, WindowId};
 
-use camera::Camera;
+use camera::{
+    Camera, FOREST_CAMERA_BENCH_MOVING_FRAMES, FOREST_CAMERA_BENCH_STATIONARY_FRAMES,
+};
 use input::InputState;
 use scene::{ActiveScene, GameSceneKind};
 use settings::Settings;
@@ -40,6 +42,50 @@ enum AppMode {
     SceneMenu,
     Loading,
     Playing,
+}
+
+/// Opt-in Windows Forest camera benchmark driven without OS input injection.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum ForestCameraBenchPhase {
+    Boot,
+    WaitReady,
+    WaitReflections,
+    Stationary { completed: u32 },
+    Moving { completed: u32 },
+    Finished,
+}
+
+struct ForestCameraBench {
+    phase: ForestCameraBenchPhase,
+}
+
+fn forest_camera_bench_requested() -> bool {
+    cfg!(target_os = "windows")
+        && std::env::var("AIR_FOREST_CAMERA_BENCH").as_deref() == Ok("1")
+        && std::env::var("AIR_FRAME_PROFILE").as_deref() == Ok("1")
+}
+
+fn reflection_work_settled(rows: &[gfx::ShaderLine], settings: &Settings) -> bool {
+    if !settings.enable_reflections {
+        return true;
+    }
+    let mut saw_specular = false;
+    for row in rows {
+        let id = row.id.as_str();
+        // Forest reflections own Specular (no Glass). Glossy may follow if demanded.
+        let reflection_related =
+            id.contains("specular") || id.contains("glass") || id == "glossy";
+        if !reflection_related {
+            continue;
+        }
+        if id.contains("specular") {
+            saw_specular = true;
+        }
+        if row.state != "ready" && row.state != "failed" {
+            return false;
+        }
+    }
+    saw_specular
 }
 
 struct App {
@@ -62,6 +108,7 @@ struct App {
     player: Option<player::gameplay::GamePlayer>,
     rocket: Option<rocket::GameRocket>,
     gameplay_error: Option<String>,
+    forest_camera_bench: Option<ForestCameraBench>,
 }
 
 impl App {
@@ -75,6 +122,18 @@ impl App {
 
     fn new() -> Self {
         let now = Instant::now();
+        let forest_camera_bench = if forest_camera_bench_requested() {
+            log::info!(
+                "forest-camera-bench phase=boot flags=AIR_FOREST_CAMERA_BENCH=1,AIR_FRAME_PROFILE=1 stationary>={} moving>={}",
+                FOREST_CAMERA_BENCH_STATIONARY_FRAMES,
+                FOREST_CAMERA_BENCH_MOVING_FRAMES
+            );
+            Some(ForestCameraBench {
+                phase: ForestCameraBenchPhase::Boot,
+            })
+        } else {
+            None
+        };
         Self {
             window: None,
             gpu: None,
@@ -95,6 +154,183 @@ impl App {
             player: None,
             rocket: None,
             gameplay_error: None,
+            forest_camera_bench,
+        }
+    }
+
+    fn forest_camera_bench_owns_camera(&self) -> bool {
+        matches!(
+            self.forest_camera_bench.as_ref().map(|b| b.phase),
+            Some(
+                ForestCameraBenchPhase::Stationary { .. }
+                    | ForestCameraBenchPhase::Moving { .. }
+                    | ForestCameraBenchPhase::WaitReflections
+            )
+        )
+    }
+
+    fn advance_forest_camera_bench_after_present(
+        &mut self,
+        presented_ok: bool,
+        event_loop: &ActiveEventLoop,
+    ) {
+        if self.forest_camera_bench.is_none() || !presented_ok {
+            return;
+        }
+        let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
+        let rows = self
+            .gpu
+            .as_ref()
+            .map(|g| g.shader_rows())
+            .unwrap_or_default();
+        let reflections_ok = reflection_work_settled(&rows, &self.settings);
+        let playing = self.mode == AppMode::Playing;
+        let fps = self.fps;
+        let next = {
+            let bench = self.forest_camera_bench.as_mut().unwrap();
+            match bench.phase {
+                ForestCameraBenchPhase::Boot => None,
+                ForestCameraBenchPhase::WaitReady => {
+                    if playing && ray_ready {
+                        log::info!("forest-camera-bench phase=wait-reflections");
+                        Some(ForestCameraBenchPhase::WaitReflections)
+                    } else {
+                        None
+                    }
+                }
+                ForestCameraBenchPhase::WaitReflections => {
+                    if ray_ready && reflections_ok {
+                        log::info!(
+                            "forest-camera-bench phase=stationary target={}",
+                            FOREST_CAMERA_BENCH_STATIONARY_FRAMES
+                        );
+                        Some(ForestCameraBenchPhase::Stationary { completed: 0 })
+                    } else {
+                        None
+                    }
+                }
+                ForestCameraBenchPhase::Stationary { completed } => {
+                    if !(playing && ray_ready) {
+                        None
+                    } else {
+                        let completed = completed + 1;
+                        if completed == 1
+                            || completed % 60 == 0
+                            || completed >= FOREST_CAMERA_BENCH_STATIONARY_FRAMES
+                        {
+                            log::info!(
+                                "forest-camera-bench phase=stationary completed={completed}/{}",
+                                FOREST_CAMERA_BENCH_STATIONARY_FRAMES
+                            );
+                        }
+                        if completed >= FOREST_CAMERA_BENCH_STATIONARY_FRAMES {
+                            log::info!(
+                                "forest-camera-bench phase=moving target={}",
+                                FOREST_CAMERA_BENCH_MOVING_FRAMES
+                            );
+                            Some(ForestCameraBenchPhase::Moving { completed: 0 })
+                        } else {
+                            Some(ForestCameraBenchPhase::Stationary { completed })
+                        }
+                    }
+                }
+                ForestCameraBenchPhase::Moving { completed } => {
+                    if !(playing && ray_ready) {
+                        None
+                    } else {
+                        let completed = completed + 1;
+                        if completed == 1
+                            || completed % 60 == 0
+                            || completed >= FOREST_CAMERA_BENCH_MOVING_FRAMES
+                        {
+                            log::info!(
+                                "forest-camera-bench phase=moving completed={completed}/{}",
+                                FOREST_CAMERA_BENCH_MOVING_FRAMES
+                            );
+                        }
+                        if completed >= FOREST_CAMERA_BENCH_MOVING_FRAMES {
+                            log::info!(
+                                "forest-camera-bench phase=done stationary={} moving={} fps≈{:.1}",
+                                FOREST_CAMERA_BENCH_STATIONARY_FRAMES,
+                                FOREST_CAMERA_BENCH_MOVING_FRAMES,
+                                fps
+                            );
+                            Some(ForestCameraBenchPhase::Finished)
+                        } else {
+                            Some(ForestCameraBenchPhase::Moving { completed })
+                        }
+                    }
+                }
+                ForestCameraBenchPhase::Finished => None,
+            }
+        };
+        let Some(next) = next else {
+            return;
+        };
+        let finished = next == ForestCameraBenchPhase::Finished;
+        if matches!(
+            next,
+            ForestCameraBenchPhase::WaitReflections
+                | ForestCameraBenchPhase::Stationary { .. }
+                | ForestCameraBenchPhase::Moving { .. }
+        ) {
+            self.camera.mode = camera::CameraMode::Free;
+            if let Some(scene) = self.scene.as_ref() {
+                let progress = match next {
+                    ForestCameraBenchPhase::Moving { completed } => {
+                        f64::from(completed) / f64::from(FOREST_CAMERA_BENCH_MOVING_FRAMES)
+                    }
+                    _ => 0.0,
+                };
+                let _ = self.camera.apply_forest_camera_bench_route(scene, progress);
+            }
+        }
+        self.forest_camera_bench.as_mut().unwrap().phase = next;
+        if finished {
+            self.return_to_menu();
+            event_loop.exit();
+        }
+    }
+
+    fn drive_forest_camera_bench(&mut self) {
+        let phase = match self.forest_camera_bench.as_ref() {
+            Some(bench) => bench.phase,
+            None => return,
+        };
+        match phase {
+            ForestCameraBenchPhase::Boot => {
+                if self.window.is_none() || self.gpu.is_none() || self.mode != AppMode::SceneMenu {
+                    return;
+                }
+                log::info!("forest-camera-bench phase=select-forest via begin_scene_load");
+                self.forest_camera_bench.as_mut().unwrap().phase =
+                    ForestCameraBenchPhase::WaitReady;
+                self.begin_scene_load(GameSceneKind::Forest);
+            }
+            ForestCameraBenchPhase::WaitReady => {
+                if let Some(err) = self.gpu.as_ref().and_then(|g| g.ray_warmup_failed()) {
+                    log::error!("forest-camera-bench phase=failed warmup={err}");
+                    self.forest_camera_bench.as_mut().unwrap().phase =
+                        ForestCameraBenchPhase::Finished;
+                }
+            }
+            ForestCameraBenchPhase::WaitReflections
+            | ForestCameraBenchPhase::Stationary { .. } => {
+                self.settings_open = false;
+                self.camera.mode = camera::CameraMode::Free;
+                if let Some(scene) = self.scene.as_ref() {
+                    let _ = self.camera.apply_forest_camera_bench_route(scene, 0.0);
+                }
+            }
+            ForestCameraBenchPhase::Moving { completed } => {
+                self.settings_open = false;
+                self.camera.mode = camera::CameraMode::Free;
+                let progress = f64::from(completed) / f64::from(FOREST_CAMERA_BENCH_MOVING_FRAMES);
+                if let Some(scene) = self.scene.as_ref() {
+                    let _ = self.camera.apply_forest_camera_bench_route(scene, progress);
+                }
+            }
+            ForestCameraBenchPhase::Finished => {}
         }
     }
 
@@ -258,7 +494,10 @@ impl App {
 
     fn update_frame(&mut self, event_loop: &ActiveEventLoop) {
         let touch_look = self.input.take_touch_look_delta();
-        if self.mode == AppMode::Playing && !self.settings_open {
+        if self.mode == AppMode::Playing
+            && !self.settings_open
+            && !self.forest_camera_bench_owns_camera()
+        {
             self.camera.apply_mouse_look(touch_look[0], touch_look[1]);
         }
         let now = Instant::now();
@@ -272,35 +511,37 @@ impl App {
         self.last_frame = now;
 
         self.poll_ray_warmup();
+        self.drive_forest_camera_bench();
+        let bench_owns_camera = self.forest_camera_bench_owns_camera();
 
         if self.mode == AppMode::Playing {
-            if self.input.take_camera_toggle() && !self.settings_open {
+            if !bench_owns_camera && self.input.take_camera_toggle() && !self.settings_open {
                 self.toggle_camera();
             }
-            if self.input.take_tab() {
+            if !bench_owns_camera && self.input.take_tab() {
                 self.settings_open = !self.settings_open;
                 self.input.reset_touch();
                 if self.settings_open {
                     self.input.release_mouse_look();
                 }
             }
-            if self.input.take_m() {
+            if !bench_owns_camera && self.input.take_m() {
                 self.return_to_menu();
             }
-            if self.input.take_bracket_left() {
+            if !bench_owns_camera && self.input.take_bracket_left() {
                 self.settings.fov = (self.settings.fov - 2.0).max(60.0);
             }
-            if self.input.take_bracket_right() {
+            if !bench_owns_camera && self.input.take_bracket_right() {
                 self.settings.fov = (self.settings.fov + 2.0).min(140.0);
             }
-            if self.input.scroll_y.abs() > 0.0 && self.settings_open {
+            if !bench_owns_camera && self.input.scroll_y.abs() > 0.0 && self.settings_open {
                 self.settings.fov =
                     (self.settings.fov + self.input.scroll_y * 2.0).clamp(60.0, 140.0);
             }
 
             if let Some(scene) = self.scene.as_ref() {
                 let prev_pos = self.camera.pos;
-                if !self.settings_open {
+                if !bench_owns_camera && !self.settings_open {
                     if let Some(rocket) = &self.rocket {
                         let mut omit = vec![];
                         if rocket.steering {
@@ -379,19 +620,31 @@ impl App {
                     }
                 }
                 if let Some(player) = &mut self.player {
-                    let jump = self.input.take_jump();
+                    let jump = if bench_owns_camera {
+                        self.input.take_jump();
+                        false
+                    } else {
+                        self.input.take_jump()
+                    };
+                    let axes = if bench_owns_camera {
+                        [0.0, 0.0]
+                    } else {
+                        self.input.movement_axes()
+                    };
                     if let Err(error) = player.advance(
                         frame_dt,
                         self.camera.yaw,
-                        self.input.movement_axes(),
-                        input::key_shift(&self.input),
-                        self.camera.mode == camera::CameraMode::Ball && !self.settings_open,
+                        axes,
+                        !bench_owns_camera && input::key_shift(&self.input),
+                        !bench_owns_camera
+                            && self.camera.mode == camera::CameraMode::Ball
+                            && !self.settings_open,
                         jump,
                     ) {
                         log::error!("Game physics step: {error}");
                         self.gameplay_error = Some(error);
                     }
-                    if self.camera.mode == camera::CameraMode::Ball {
+                    if !bench_owns_camera && self.camera.mode == camera::CameraMode::Ball {
                         self.camera
                             .follow_player(player.position, player.up(), scene);
                     }
@@ -416,7 +669,9 @@ impl App {
     }
 
     fn render_frame(&mut self, event_loop: &ActiveEventLoop) {
-        self.apply_mouse_from_input();
+        if !self.forest_camera_bench_owns_camera() {
+            self.apply_mouse_from_input();
+        }
         let elapsed = self.start.elapsed().as_secs_f32();
         let draw_scene = self.mode == AppMode::Playing;
         let warmup_elapsed = self.warmup_elapsed_secs();
@@ -426,6 +681,7 @@ impl App {
             .and_then(|gpu| gpu.ray_warmup_failed())
             .map(str::to_owned);
         let ray_ready = self.gpu.as_ref().is_some_and(|g| g.is_ray_ready());
+        let mut presented_ready_scene = false;
         let shader_rows = self
             .gpu
             .as_ref()
@@ -595,6 +851,8 @@ impl App {
                 scene_label,
             ) {
                 log::error!("render error: {err}");
+            } else {
+                presented_ready_scene = draw_scene && ray_ready;
             }
         } else if let (Some(gpu), Some(ui)) = (self.gpu.as_mut(), self.ui.as_mut()) {
             let dummy = ActiveScene::new(GameSceneKind::Planet);
@@ -689,6 +947,7 @@ impl App {
                 gpu.note_camera_moved();
             }
         }
+        self.advance_forest_camera_bench_after_present(presented_ready_scene, event_loop);
     }
 
     fn handle_escape(&mut self, event_loop: &ActiveEventLoop) {
@@ -896,6 +1155,15 @@ pub fn android_main(app: winit::platform::android::activity::AndroidApp) {
 #[cfg(test)]
 mod host_lifecycle_tests {
     use super::*;
+
+    #[test]
+    fn forest_camera_bench_arms_only_when_explicit_windows_flags_are_set() {
+        let app = App::new();
+        assert_eq!(
+            app.forest_camera_bench.is_some(),
+            forest_camera_bench_requested()
+        );
+    }
 
     #[test]
     fn suspension_preserves_scene_camera_settings_and_pending_load() {

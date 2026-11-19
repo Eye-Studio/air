@@ -57,3 +57,40 @@ The [deterministic offscreen test](native-forest-vulkan-equivalence.md) passed
 on this branch. Open: foliage and fog parity with web, cold/warm startup
 comparison, and a measured moving-camera distribution. This smoke does not
 imply a production release.
+
+## Opt-in repeatable Forest camera benchmark (Windows windowed)
+
+Automated, deterministic free-camera path for a **separate** windowed
+`gl-native` process. No OS input injection, no browser path, and no behavior
+change when the flags are unset (including Android/mobile hosts).
+
+Exact env flags (all process-scoped; Windows execution only):
+
+| Flag | Required value | Role |
+| --- | --- | --- |
+| `AIR_FOREST_CAMERA_BENCH` | `1` | Opt-in automation driver |
+| `AIR_FRAME_PROFILE` | `1` | Existing present/GPU/CPU profile logs |
+
+Both must be `1` together with a normal Windows windowed launch (typically also
+`WGPU_BACKEND=vulkan`, `AIR_RESOURCE_ROOT` = checkout with `assets/`,
+`RUST_LOG=info`). Unset either flag and startup matches the ordinary menu.
+
+Phases (clear `forest-camera-bench phase=…` log markers):
+
+1. `boot` / `select-forest` — ordinary `begin_scene_load(Forest)` from the menu.
+2. `wait-ready` — base renderer ready (`is_ray_ready`).
+3. `wait-reflections` — Specular (and any queued Glass/Glossy) checklist rows
+   terminal (`ready`/`failed`); Forest keeps Specular without a Glass owner.
+4. `stationary` — hold route sample `0` for ≥240 completed ready presents.
+5. `moving` — smooth closed east/north loop at Forest ground eye height for
+   ≥360 successful ready presents (`native/src/camera.rs` route + unit test).
+6. `done` — log summary, return to menu, exit this process.
+
+The first Windows Vulkan route on RTX 3060 Ti completed 240 stationary and
+360 moving presents at 640x400 internal resolution, Ray mode, with reflections.
+Stationary groups: 17.445/17.876 ms median, 24.461/24.488 ms p95. The two
+complete moving interval groups reported 20.041/17.154 ms median and
+24.795/23.577 ms p95. The moving groups reported 11.01/9.37 ms for CPU
+character preparation and 7.80/5.87 ms for encoding. These are baseline
+observations with the original Forest window still open, not an isolated
+hardware benchmark or a before/after speedup.
