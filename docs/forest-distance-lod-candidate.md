@@ -17,7 +17,7 @@ FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 | `engine/character/ray-lod.js` | Character projected-size triangle budget; not forest units. |
 | `engine/render/forest-distance-lod.mjs` | Projected-height bands + hysteresis; far cell labels only. |
 | `engine/render/forest-distance-proxy-mesh.mjs` | QA/drawable near/middle/far-hull assembly (committed proxies). |
-| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites` (not `writeTimestamp`). |
+| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes. |
 
 ## Contract
 
@@ -55,38 +55,44 @@ LOD gate exists. Do not hang this off grass selection or character ray-lod.
 - Contract does not cull; callers must not treat missing proxy draws as
   intentional invisibility.
 
-## QA harness repair (Dawn timestamps) — actual run 2026-11-19
+## QA harness — interleaved duration + pose quality (actual 2026-11-19)
 
-**Cause of prior harness failure:** local Dawn 0.62 `webgpu` ESM loads, but
-`encoder.writeTimestamp` throws unsupported. Repair is test-local only:
-wrap `beginRenderPass` and inject `timestampWrites` on label
-`rigid-pro-surface` around the actual rigid draw; resolve query set at **fixed
-offset 0** into a **256-byte** `QUERY_RESOLVE` buffer; serialize fence +
-`MAP_READ` per measured draw. Fail closed without `timestamp-query`, fallback
-adapter, or validation/uncaptured errors.
+**Proxy under test:** revision `7f19249d68da08569ffe14d7feaed491f85c0d5a`
+(forest distance proxy at `7f19249d6`). Prior single matched draws were both
+**65536ns** (one timer quantum); an independent candidate sample quantized to
+**0** — harness must **not** assert single samples `>0`.
 
-**Command (this worktree):**
+**Timing protocol (GPU, not FPS):** warm 4 each role; measured balanced
+`ABBAAB` × 8 (=24 samples/role); each sample is a **batch of 16** rigid draws
+with `clearDepth:true` so repeats are not depth-rejected; timestampWrites
+begin@first / end@last of the batch; resolve offset 0 / 256B; serialized fence +
+`MAP_READ`. Quantum **65536ns**; zero bins retained in histograms.
+
+**Command:**
 
 ```text
 node tools/forest-distance-proxy-gpu.mjs <abs-out> C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js
 ```
 
 **Evidence archive:**
-`.air-agents/forest-proxy-dawn-ts-ab-20261119/` (`report.json`, `gpu-report.json`,
-`canonical.png` / `candidate.png`, `*-timestamps.bin`, color/hit bins).
+`.air-agents/forest-proxy-duration-quality-20261119/` (`report.json`,
+`gpu-report.json`, `timing-series.json`, per-pose `*-canonical/candidate.png`
++ color/hit bins + timestamp bins).
 
 | Check | Result |
 | --- | --- |
-| Source / CPU assemble | PASS — revision `42aa21fd956aeff58318efd58d8cf22fb55ff400`; 1088 trees; control 69632 tri; spawn-wide candidate 31440 tri (near 9984 / middle 21168 / farHull 288) |
+| Source / CPU assemble | PASS — `7f19249d6…`; 1088 trees; control 69632 tri; spawn-wide candidate 31440 (near 9984 / middle 21168 / farHull 288) |
 | Dawn ESM load | PASS — absolute `dawn-node-062/.../webgpu/index.js` |
 | GPU backend | PASS — D3D12 driver `32.0.16.2114` (non-fallback) |
 | Validation / cleanup | PASS — empty uncaptured errors; popErrorScope null; fence + destroy |
-| Timestamp method | PASS — `beginRenderPass.timestampWrites` + resolve offset 0 / 256B buffer |
-| Rigid draw times (ns) | canonical **65536**; candidate **65536** (u64 GPU timestamps; not FPS) |
-| Imagery silhouette | non-vacuous PASS — canonical hits **213632**; candidate hits **215592**; hit/color SHA differ (expected LOD mesh change); **not** image-acceptance |
+| Timestamp method | PASS — batched `timestampWrites` begin/end + resolve 0 / 256B |
+| Interleaved batch times | canonical n=24 median **327680ns** (bins 5q×19, 6q×5); candidate n=24 median **327680ns** (bins 4q×6, 5q×18); zeros **0/0** retained; p95 393216 / 327680; **not FPS**; `performanceAccepted=false` |
+| Pose silhouettes (color+hit) | spawn-wide preserve **99.81%** / falseFill **2366** / lost **406**; near-trunk **99.88%** / **5830** / **260**; mid-aisle **99.99%** / **13812** / **25**; SHA differ as expected; **not** image-acceptance |
 
-`qualityAccepted` / `performanceAccepted` / `ordinaryAccepted` / `nativeAccepted` /
-`metalFxClaimed` / `fpsClaimed` all remain **false**.
+Group-hull **falseFill** (candidate hit ∩ canonical miss) grows from aisle/far
+views; foreground silhouette preservation stays ≥99.8% of canonical hits across
+named poses. Quality/performance/ordinary/native/MetalFX/FPS flags remain
+**false**.
 
 ## Checks
 

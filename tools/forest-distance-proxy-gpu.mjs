@@ -4,7 +4,10 @@
  *   node tools/forest-distance-proxy-gpu.mjs <absolute-output> [absolute-webgpu-index.js]
  * CPU assembly/stats always run. GPU A/B runs only when Dawn webgpu ESM loads.
  * Timestamps use beginRenderPass.timestampWrites (Dawn 0.62 rejects writeTimestamp).
- * No host defaults, deploy, servers, or user-tab wiring.
+ * Timing: warmed balanced ABBAAB interleaved series of batched clearDepth draws
+ * spanning the timer quantum; zero bins retained; not FPS.
+ * Quality: separate rigid color+hit snapshots at named poses with silhouette /
+ * false-fill metrics (not SHA-only). No host defaults, deploy, or user-tab wiring.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -28,6 +31,11 @@ import { withDawnRuntime } from './dawn-runtime-owner.mjs';
 import { decodeHalf } from './helpers/half-float.mjs';
 
 const W = 640, H = 360;
+const TIMER_QUANTUM_NS = 65536;
+const WARM_EACH = 4;
+const ABBAAB = Object.freeze(['canonical', 'candidate', 'candidate', 'canonical', 'canonical', 'candidate']);
+const SERIES_REPEATS = 8; // 8*6 = 48 measured slots => 24 samples/role
+const BATCH_DRAWS = 16; // clearDepth each; timed first→last; spans quantum honestly
 const sha = b => createHash('sha256').update(b).digest('hex');
 
 function sourceRevision() {
@@ -62,6 +70,77 @@ function fixedPoses(forest) {
     Object.freeze({ name: 'near-trunk', cameraLocal: [nearest.east, nearest.groundHeight + 2, -nearest.north - 1.4], pitchDeg: 5 }),
     Object.freeze({ name: 'mid-aisle', cameraLocal: [24, 3, -18], pitchDeg: 6 }),
   ]);
+}
+
+function median(sorted) {
+  if (!sorted.length) return null;
+  const m = (sorted.length - 1) / 2;
+  const lo = sorted[Math.floor(m)], hi = sorted[Math.ceil(m)];
+  return (lo + hi) / 2;
+}
+
+function percentileNearest(sorted, p) {
+  if (!sorted.length) return null;
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.round((p / 100) * (sorted.length - 1))));
+  return sorted[idx];
+}
+
+function summarizeSamples(rawNs) {
+  const sorted = [...rawNs].filter(Number.isFinite).sort((a, b) => a - b);
+  const zeroCount = sorted.filter(v => v === 0).length;
+  const bins = Object.create(null);
+  for (const v of sorted) {
+    const q = Math.round(v / TIMER_QUANTUM_NS);
+    const key = String(q);
+    bins[key] = (bins[key] ?? 0) + 1;
+  }
+  return {
+    count: sorted.length,
+    zeroCount,
+    zeroBinRetained: true,
+    rawNs: sorted,
+    quantumNs: TIMER_QUANTUM_NS,
+    quantumBins: bins, // key = multiples of quantum (incl "0")
+    medianNs: median(sorted),
+    p95Ns: percentileNearest(sorted, 95),
+    maxNs: sorted.length ? sorted[sorted.length - 1] : null,
+    minNs: sorted.length ? sorted[0] : null,
+    note: 'GPU timestamp deltas are quantized; zeros are valid bins, not free work. Not FPS.',
+  };
+}
+
+function silhouetteCompare(canonicalHit, candidateHit) {
+  assert.equal(canonicalHit.length, candidateHit.length);
+  assert.equal(canonicalHit.length, W * H * 16);
+  let canonicalHits = 0, candidateHits = 0, both = 0, lost = 0, falseFill = 0;
+  let nearerCandidate = 0, nearerCanonical = 0;
+  for (let i = 0; i < W * H; i++) {
+    const cd = canonicalHit.readFloatLE(i * 16 + 12);
+    const ad = candidateHit.readFloatLE(i * 16 + 12);
+    const c = cd > 0, a = ad > 0;
+    if (c) canonicalHits++;
+    if (a) candidateHits++;
+    if (c && a) {
+      both++;
+      if (ad + 1e-3 < cd) nearerCandidate++;
+      if (cd + 1e-3 < ad) nearerCanonical++;
+    } else if (c && !a) lost++;
+    else if (!c && a) falseFill++;
+  }
+  return {
+    pixels: W * H,
+    canonicalHits,
+    candidateHits,
+    preservedBoth: both,
+    silhouetteLost: lost,
+    groupHullFalseFill: falseFill,
+    preservedOfCanonical: canonicalHits ? both / canonicalHits : null,
+    falseFillOfCandidate: candidateHits ? falseFill / candidateHits : null,
+    sharedNearerCandidate: nearerCandidate,
+    sharedNearerCanonical: nearerCanonical,
+    nonVacuous: canonicalHits > 0 && candidateHits > 0,
+    note: 'falseFill = candidate hit where canonical miss (far AABB/group hull overdraw). lost = canonical hit missing in candidate. Not image acceptance.',
+  };
 }
 
 async function buildCpuFixture(output) {
@@ -129,6 +208,15 @@ async function buildCpuFixture(output) {
       note: 'far-hull is a conservative AABB triangle box; not a voxel grid. Selector voxel/impostor labels remain classification-only.',
     },
     poses: poseReports,
+    timingProtocol: {
+      warmEach: WARM_EACH,
+      pattern: ABBAAB,
+      seriesRepeats: SERIES_REPEATS,
+      batchDraws: BATCH_DRAWS,
+      clearDepthPerDraw: true,
+      quantumNs: TIMER_QUANTUM_NS,
+      fpsClaimed: false,
+    },
     scope: 'QA-only CPU drawable LOD meshes + optional Dawn rigid A/B. No host default, FPS, native, or MetalFX acceptance.',
   };
   await save('fixture.json', JSON.stringify(fixture, null, 2));
@@ -142,17 +230,12 @@ async function buildCpuFixture(output) {
   }));
   await save('candidate-indices.bin', primary.combinedMesh.indices);
   await save('candidate-positions.bin', primary.combinedMesh.positions);
-  selector.dispose();
   return {
-    pins, fixture, forest, apis, trees, builder, control, primary, poses, revision,
+    pins, fixture, forest, apis, trees, builder, selector, control, primary, poses, revision,
   };
 }
 
-async function drawPair({ dawn, output, cpu }) {
-  const { forest, apis, control, primary, poses, revision } = cpu;
-  const api = await import(pathToFileURL(dawn).href);
-  Object.assign(globalThis, api.globals);
-  const pose = poses[0];
+function poseBasis(forest, pose) {
   const pitch = pose.pitchDeg * Math.PI / 180;
   const cameraLocal = pose.cameraLocal;
   const localForward = [0, -Math.sin(pitch), Math.cos(pitch)];
@@ -160,20 +243,29 @@ async function drawPair({ dawn, output, cpu }) {
   const axes = forest.axes;
   const xyz = v => ({ x: v[0], y: v[1], z: v[2] });
   const world = v => axes[0].map((_, i) => axes.reduce((s, a, k) => s + a[i] * v[k], 0));
-  const view = {
-    renderOrigin: { ...forest.anchor },
-    camPos: xyz(world(cameraLocal)),
-    camRight: xyz(axes[0]),
-    camUp: xyz(world(localUp)),
-    camForward: xyz(world(localForward)),
-    width: W, height: H, x: 0, y: 0, viewId: pose.name,
-  };
   const sunRaw = world([-0.35, 0.8, -0.45]);
   const sunLength = Math.hypot(...sunRaw);
-  const frame = {
-    fov: 80, renderWidth: W, renderHeight: H, resetMotionBlur: true,
-    enableSun: true, sunIntensity: 8, sunDir: xyz(sunRaw.map(v => v / sunLength)),
+  return {
+    cameraLocal, localForward, localUp, axes, xyz, world,
+    view: {
+      renderOrigin: { ...forest.anchor },
+      camPos: xyz(world(cameraLocal)),
+      camRight: xyz(axes[0]),
+      camUp: xyz(world(localUp)),
+      camForward: xyz(world(localForward)),
+      width: W, height: H, x: 0, y: 0, viewId: pose.name,
+    },
+    frame: {
+      fov: 80, renderWidth: W, renderHeight: H, resetMotionBlur: true,
+      enableSun: true, sunIntensity: 8, sunDir: xyz(sunRaw.map(v => v / sunLength)),
+    },
   };
+}
+
+async function drawPair({ dawn, output, cpu }) {
+  const { forest, apis, control, primary, poses, builder, selector, revision } = cpu;
+  const api = await import(pathToFileURL(dawn).href);
+  Object.assign(globalThis, api.globals);
   const atlasBytes = await readFile(new URL('../' + forest.textureURL, import.meta.url));
   const atlas = PNG.sync.read(atlasBytes);
   const save = async (name, value) => {
@@ -215,12 +307,7 @@ async function drawPair({ dawn, output, cpu }) {
       const module = device.createShaderModule({ label: 'lod-background', code: backgroundSource });
       assert.deepEqual((await module.getCompilationInfo()).messages.filter(m => m.type === 'error'), []);
       const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'backgroundMain' } });
-      const bg = new Float32Array(28);
-      new Uint32Array(bg.buffer).set([W, H, 0, 0]);
-      bg.set([...cameraLocal, 0], 4); bg.set(localForward, 8); bg.set([1, 0, 0], 12); bg.set(localUp, 16);
-      bg[20] = Math.tan(frame.fov * Math.PI / 360); bg.set(axes[1], 24);
-      const uniform = own(device.createBuffer({ size: bg.byteLength, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
-      device.queue.writeBuffer(uniform, 0, bg);
+      const uniform = own(device.createBuffer({ size: 28 * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
       const group = device.createBindGroup({
         layout: pipeline.getBindGroupLayout(0),
         entries: [
@@ -228,20 +315,14 @@ async function drawPair({ dawn, output, cpu }) {
           ...([color, hit, material].map((t, i) => ({ binding: i + 1, resource: t.createView() }))),
         ],
       });
-      rigid = await createRigidProPass(device, { frontFace: 'ccw' });
+      rigid = await createRigidProPass(device, { frontFace: 'ccw', maxDraws: Math.max(64, BATCH_DRAWS + 4) });
       const layer = createStaticWorldLayer({
         mesh: control,
         anchor: ['x', 'y', 'z'].map(k => forest.anchor[k]),
-        axes,
+        axes: forest.axes,
         makeViewProjection: (v, fov, aspect) => apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16), v.camRight, v.camUp, v.camForward, fov, aspect, 1),
       });
-      const ticket = layer.captureFrame();
-      const [draw] = ticket.createForView(view, frame);
-      const controlHandle = rigid.upload(control, palette.createView(), sampler);
-      const candidateHandle = rigid.upload(primary.combinedMesh, palette.createView(), sampler);
-      // Dawn 0.62 rejects encoder.writeTimestamp; inject pass timestampWrites instead.
-      // Resolve destination uses a 256B-aligned buffer; each measured draw serializes
-      // resolve+readback at fixed offset 0 (no multi-slot packing).
+
       const querySet = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
       const queryResolve = own(device.createBuffer({
         size: 256, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
@@ -250,24 +331,43 @@ async function drawPair({ dawn, output, cpu }) {
         size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
       }));
 
-      const wrapRigidTimestamps = (raw, enabled) => {
-        const state = { stamped: false };
-        if (!enabled) return { encoder: raw, state };
+      const writeBg = (basis) => {
+        const bg = new Float32Array(28);
+        new Uint32Array(bg.buffer).set([W, H, 0, 0]);
+        bg.set([...basis.cameraLocal, 0], 4);
+        bg.set(basis.localForward, 8);
+        bg.set([1, 0, 0], 12);
+        bg.set(basis.localUp, 16);
+        bg[20] = Math.tan(basis.frame.fov * Math.PI / 360);
+        bg.set(basis.axes[1], 24);
+        device.queue.writeBuffer(uniform, 0, bg);
+      };
+
+      /** Stamp begin on first rigid pass and end on last; middle passes untimed. */
+      const wrapBatchTimestamps = (raw, passCount) => {
+        const state = { index: 0, began: false, ended: false };
         const encoder = new Proxy(raw, {
           get(target, key) {
             if (key === 'beginRenderPass') {
               return (descriptor) => {
                 const d = descriptor ?? {};
-                if (d.label === 'rigid-pro-surface' && !state.stamped) {
-                  state.stamped = true;
-                  return target.beginRenderPass({
-                    ...d,
-                    timestampWrites: {
-                      querySet,
-                      beginningOfPassWriteIndex: 0,
-                      endOfPassWriteIndex: 1,
-                    },
-                  });
+                if (d.label === 'rigid-pro-surface') {
+                  const i = state.index++;
+                  const writes = {};
+                  if (i === 0) {
+                    writes.querySet = querySet;
+                    writes.beginningOfPassWriteIndex = 0;
+                    state.began = true;
+                    if (passCount === 1) {
+                      writes.endOfPassWriteIndex = 1;
+                      state.ended = true;
+                    }
+                  } else if (i === passCount - 1) {
+                    writes.querySet = querySet;
+                    writes.endOfPassWriteIndex = 1;
+                    state.ended = true;
+                  }
+                  if (writes.querySet) return target.beginRenderPass({ ...d, timestampWrites: writes });
                 }
                 return target.beginRenderPass(d);
               };
@@ -279,30 +379,64 @@ async function drawPair({ dawn, output, cpu }) {
         return { encoder, state };
       };
 
-      const drawOnce = async (label, handle, { measure = false } = {}) => {
-        const raw = device.createCommandEncoder({ label });
-        const { encoder, state } = wrapRigidTimestamps(raw, measure);
+      const encodeBackground = (encoder) => {
         const p = encoder.beginComputePass();
-        p.setPipeline(pipeline); p.setBindGroup(0, group); p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); p.end();
+        p.setPipeline(pipeline); p.setBindGroup(0, group);
+        p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); p.end();
+      };
+
+      const encodeRigidBatch = (encoder, handle, drawPacket, batchDraws) => {
         rigid.beginFrame();
-        rigid.encode(encoder, handle, {
-          frame: draw.frame,
+        for (let i = 0; i < batchDraws; i++) {
+          rigid.encode(encoder, handle, {
+            frame: drawPacket,
+            viewport: { x: 0, y: 0, width: W, height: H },
+            colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
+            sceneHitView: emptySceneHit.createView(), depthView: depth.createView(),
+            // Independent clears: repeat draws must not depth-reject each other.
+            clearDepth: true,
+          });
+        }
+      };
+
+      /** Timing-only: no image readback. Batched clearDepth draws; retain zero deltas. */
+      const measureBatch = async (label, handle, drawPacket, { batchDraws = BATCH_DRAWS } = {}) => {
+        const raw = device.createCommandEncoder({ label });
+        const { encoder, state } = wrapBatchTimestamps(raw, batchDraws);
+        encodeBackground(encoder);
+        encodeRigidBatch(encoder, handle, drawPacket, batchDraws);
+        assert.ok(state.began && state.ended, 'batch timestamp begin/end not stamped');
+        assert.equal(state.index, batchDraws);
+        raw.resolveQuerySet(querySet, 0, 2, queryResolve, 0);
+        raw.copyBufferToBuffer(queryResolve, 0, queryRead, 0, 16);
+        device.queue.submit([raw.finish()]);
+        await device.queue.onSubmittedWorkDone();
+        await queryRead.mapAsync(GPUMapMode.READ);
+        const t = Buffer.from(queryRead.getMappedRange().slice(0));
+        queryRead.unmap();
+        await save(`${label}-timestamps.bin`, t);
+        const begin = t.readBigUInt64LE(0);
+        const end = t.readBigUInt64LE(8);
+        assert.ok(end >= begin, `${label} timestamp end < begin`);
+        // Do NOT assert delta > 0: independent samples may quantize to zero.
+        return Number(end - begin);
+      };
+
+      /** Quality snapshot: single clearDepth draw + color/hit readback. */
+      const snapshotOnce = async (label, handle, drawPacket) => {
+        const raw = device.createCommandEncoder({ label });
+        encodeBackground(raw);
+        rigid.beginFrame();
+        rigid.encode(raw, handle, {
+          frame: drawPacket,
           viewport: { x: 0, y: 0, width: W, height: H },
           colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
           sceneHitView: emptySceneHit.createView(), depthView: depth.createView(), clearDepth: true,
         });
-        if (measure && !state.stamped) {
-          throw Error('timestampWrites were not injected around rigid-pro-surface beginRenderPass');
-        }
         const colorRead = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
         const hitRead = own(device.createBuffer({ size: W * H * 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
-        encoder.copyTextureToBuffer({ texture: color }, { buffer: colorRead, bytesPerRow: W * 8 }, [W, H]);
-        encoder.copyTextureToBuffer({ texture: hit }, { buffer: hitRead, bytesPerRow: W * 16 }, [W, H]);
-        if (measure) {
-          // Fixed zero resolve offset into 256-aligned QUERY_RESOLVE buffer; serialize readback.
-          raw.resolveQuerySet(querySet, 0, 2, queryResolve, 0);
-          raw.copyBufferToBuffer(queryResolve, 0, queryRead, 0, 16);
-        }
+        raw.copyTextureToBuffer({ texture: color }, { buffer: colorRead, bytesPerRow: W * 8 }, [W, H]);
+        raw.copyTextureToBuffer({ texture: hit }, { buffer: hitRead, bytesPerRow: W * 16 }, [W, H]);
         device.queue.submit([raw.finish()]);
         await device.queue.onSubmittedWorkDone();
         await colorRead.mapAsync(GPUMapMode.READ);
@@ -310,8 +444,6 @@ async function drawPair({ dawn, output, cpu }) {
         const colorBytes = Buffer.from(new Uint8Array(colorRead.getMappedRange()));
         const hitBytes = Buffer.from(new Uint8Array(hitRead.getMappedRange()));
         colorRead.unmap(); hitRead.unmap();
-        let hits = 0;
-        for (let i = 0; i < W * H; i++) if (hitBytes.readFloatLE(i * 16 + 12) > 0) hits++;
         const png = new PNG({ width: W, height: H });
         for (let i = 0; i < W * H; i++) {
           for (let c = 0; c < 3; c++) {
@@ -323,45 +455,109 @@ async function drawPair({ dawn, output, cpu }) {
         await save(`${label}.png`, PNG.sync.write(png));
         await save(`${label}-color.bin`, colorBytes);
         await save(`${label}-hit.bin`, hitBytes);
-        let rigidDrawNs = null;
-        if (measure) {
-          await queryRead.mapAsync(GPUMapMode.READ);
-          const t = Buffer.from(queryRead.getMappedRange().slice(0));
-          queryRead.unmap();
-          await save(`${label}-timestamps.bin`, t);
-          const begin = t.readBigUInt64LE(0);
-          const end = t.readBigUInt64LE(8);
-          assert.ok(end >= begin, `${label} timestamp end < begin`);
-          rigidDrawNs = Number(end - begin);
-        }
-        return { hits, colorSha: sha(colorBytes), hitSha: sha(hitBytes), rigidDrawNs };
+        return { colorSha: sha(colorBytes), hitSha: sha(hitBytes), hitBytes, colorBytes };
       };
 
-      // Warm once (untimed), then serialize measured canonical/candidate with fence+readback.
-      await drawOnce('warm-control', controlHandle, { measure: false });
-      const controlDraw = await drawOnce('canonical', controlHandle, { measure: true });
-      const candidateDraw = await drawOnce('candidate', candidateHandle, { measure: true });
-      const drawTimesNs = {
-        canonical: controlDraw.rigidDrawNs,
-        candidate: candidateDraw.rigidDrawNs,
+      // --- Timing series at spawn-wide (pose0), interleaved warmed ABBAAB ---
+      const timingPose = poses[0];
+      const timingBasis = poseBasis(forest, timingPose);
+      writeBg(timingBasis);
+      const timingTicket = layer.captureFrame();
+      const [timingDraw] = timingTicket.createForView(timingBasis.view, timingBasis.frame);
+      const controlHandle = rigid.upload(control, palette.createView(), sampler);
+      const timingCandidateHandle = rigid.upload(primary.combinedMesh, palette.createView(), sampler);
+      const handles = { canonical: controlHandle, candidate: timingCandidateHandle };
+
+      for (let w = 0; w < WARM_EACH; w++) {
+        for (const role of ['canonical', 'candidate']) {
+          await measureBatch(`warm-${role}-${w}`, handles[role], timingDraw.frame, { batchDraws: BATCH_DRAWS });
+        }
+      }
+
+      const measuredOrder = [];
+      for (let r = 0; r < SERIES_REPEATS; r++) {
+        for (const role of ABBAAB) measuredOrder.push(role);
+      }
+      const rawByRole = { canonical: [], candidate: [] };
+      let sampleIdx = 0;
+      for (const role of measuredOrder) {
+        const ns = await measureBatch(`meas-${role}-${sampleIdx}`, handles[role], timingDraw.frame, { batchDraws: BATCH_DRAWS });
+        rawByRole[role].push(ns);
+        sampleIdx++;
+      }
+      timingTicket.commit();
+
+      const timing = {
+        pose: timingPose.name,
         unit: 'ns',
         timestampQuery: true,
-        method: 'beginRenderPass.timestampWrites + resolve offset 0 into 256B QUERY_RESOLVE + serialized MAP_READ',
+        method: 'beginRenderPass.timestampWrites begin@first/end@last of clearDepth batch; resolve offset 0 / 256B; serialized MAP_READ',
+        quantumNs: TIMER_QUANTUM_NS,
+        batchDraws: BATCH_DRAWS,
+        clearDepthPerDraw: true,
+        depthRejectedRepeats: false,
+        warmEach: WARM_EACH,
+        balancedOrder: ABBAAB,
+        seriesRepeats: SERIES_REPEATS,
+        measuredOrder,
+        canonical: summarizeSamples(rawByRole.canonical),
+        candidate: summarizeSamples(rawByRole.candidate),
+        fpsClaimed: false,
+        note: 'Batched clearDepth draws span timer quantum; raw samples retain zero bins. Not presentation FPS.',
       };
-      assert.ok(Number.isFinite(drawTimesNs.canonical) && drawTimesNs.canonical > 0);
-      assert.ok(Number.isFinite(drawTimesNs.candidate) && drawTimesNs.candidate > 0);
-      // Imagery silhouette: positive hit-distance pixels must remain non-vacuous for both draws.
-      assert.ok(controlDraw.hits > 0 && candidateDraw.hits > 0, 'vacuous silhouette (zero positive hit pixels)');
+      await save('timing-series.json', JSON.stringify(timing, null, 2));
+
+      // --- Separate quality snapshots at named poses ---
+      const poseQuality = [];
+      for (const pose of poses) {
+        const basis = poseBasis(forest, pose);
+        writeBg(basis);
+        const ticket = layer.captureFrame();
+        const [draw] = ticket.createForView(basis.view, basis.frame);
+        const selection = selector.select({
+          viewId: pose.name,
+          cameraLocal: pose.cameraLocal,
+          fovYRadians: 80 * Math.PI / 180,
+          renderHeight: H,
+        });
+        const assembled = builder.assemble(selection);
+        assert.equal(assembled.representations.far, REPR.FAR_HULL);
+        const candHandle = rigid.upload(assembled.combinedMesh, palette.createView(), sampler);
+        const canon = await snapshotOnce(`${pose.name}-canonical`, controlHandle, draw.frame);
+        const cand = await snapshotOnce(`${pose.name}-candidate`, candHandle, draw.frame);
+        const silhouette = silhouetteCompare(canon.hitBytes, cand.hitBytes);
+        assert.ok(silhouette.nonVacuous, `${pose.name} vacuous silhouette`);
+        ticket.commit();
+        poseQuality.push({
+          pose: pose.name,
+          triangles: {
+            canonical: control.triangleCount,
+            candidate: assembled.stats.candidateTriangles,
+            near: assembled.stats.nearTriangles,
+            middle: assembled.stats.middleTriangles,
+            farHull: assembled.stats.farTriangles,
+          },
+          representations: assembled.representations,
+          images: {
+            canonical: { colorSha: canon.colorSha, hitSha: canon.hitSha, hits: silhouette.canonicalHits },
+            candidate: { colorSha: cand.colorSha, hitSha: cand.hitSha, hits: silhouette.candidateHits },
+            colorShaEqual: canon.colorSha === cand.colorSha,
+            hitShaEqual: canon.hitSha === cand.hitSha,
+          },
+          silhouette,
+        });
+      }
+
       const validation = await device.popErrorScope(); scoped = false;
       assert.equal(validation, null, validation?.message);
       assert.deepEqual(errors, []);
-      ticket.commit();
       layer.dispose();
+      selector.dispose();
+
       const report = {
         runtimeVerified: true,
         revision,
         adapter: adapter.info.description,
-        pose: pose.name,
         triangles: {
           canonical: control.triangleCount,
           candidate: primary.stats.candidateTriangles,
@@ -369,19 +565,8 @@ async function drawPair({ dawn, output, cpu }) {
           middle: primary.stats.middleTriangles,
           farHull: primary.stats.farTriangles,
         },
-        images: {
-          canonical: { hits: controlDraw.hits, colorSha: controlDraw.colorSha, hitSha: controlDraw.hitSha },
-          candidate: { hits: candidateDraw.hits, colorSha: candidateDraw.colorSha, hitSha: candidateDraw.hitSha },
-        },
-        silhouette: {
-          canonicalHits: controlDraw.hits,
-          candidateHits: candidateDraw.hits,
-          hitShaEqual: controlDraw.hitSha === candidateDraw.hitSha,
-          colorShaEqual: controlDraw.colorSha === candidateDraw.colorSha,
-          nonVacuous: true,
-        },
-        drawTimesNs,
-        representations: primary.representations,
+        timing,
+        poseQuality,
         qualityAccepted: false,
         performanceAccepted: false,
         ordinaryAccepted: false,
@@ -392,6 +577,7 @@ async function drawPair({ dawn, output, cpu }) {
       await save('gpu-report.json', JSON.stringify(report, null, 2));
       return report;
     } finally {
+      try { selector?.dispose?.(); } catch { /* cleanup */ }
       if (scoped) try { await device.popErrorScope(); } catch { /* cleanup */ }
       try { await device.queue.onSubmittedWorkDone(); } catch { /* cleanup fence */ }
       try { rigid?.dispose(); } catch { /* cleanup */ }
@@ -430,6 +616,7 @@ export async function run(argv) {
       ...base,
       note: 'CPU drawable meshes assembled; GPU runtime unverified (no dawn.node argument).',
     }, null, 2), { flag: 'wx' });
+    selectorDispose(cpu);
     return { ...base, note: 'runtime unverified' };
   }
   assert.ok(isAbsolute(dawn), 'Dawn path must be absolute when provided');
@@ -444,6 +631,7 @@ export async function run(argv) {
     await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2), { flag: 'wx' });
     return report;
   } catch (error) {
+    selectorDispose(cpu);
     const report = {
       ...base,
       runtimeVerified: false,
@@ -455,12 +643,30 @@ export async function run(argv) {
   }
 }
 
+function selectorDispose(cpu) {
+  try { cpu?.selector?.dispose?.(); } catch { /* ignore */ }
+}
+
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   run(process.argv.slice(2)).then(r => console.log(JSON.stringify({
     runtimeVerified: r.runtimeVerified,
     revision: r.revision,
     controlTriangles: r.fixture?.controlTriangles,
-    poses: r.fixture?.poses?.map(p => ({ name: p.pose, stats: p.stats, counts: p.counts })),
+    timing: r.gpu?.timing ? {
+      canonicalMedianNs: r.gpu.timing.canonical.medianNs,
+      candidateMedianNs: r.gpu.timing.candidate.medianNs,
+      canonicalZeros: r.gpu.timing.canonical.zeroCount,
+      candidateZeros: r.gpu.timing.candidate.zeroCount,
+      batchDraws: r.gpu.timing.batchDraws,
+      quantumNs: r.gpu.timing.quantumNs,
+    } : null,
+    poses: r.gpu?.poseQuality?.map(p => ({
+      name: p.pose,
+      preserved: p.silhouette.preservedOfCanonical,
+      falseFill: p.silhouette.groupHullFalseFill,
+      lost: p.silhouette.silhouetteLost,
+    })) ?? r.fixture?.poses?.map(p => ({ name: p.pose, stats: p.stats, counts: p.counts })),
     note: r.note ?? null,
+    gpuError: r.gpuError ?? null,
   }, null, 2))).catch(e => { console.error(e); process.exitCode = 1; });
 }
