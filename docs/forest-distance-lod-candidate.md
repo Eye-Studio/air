@@ -3,15 +3,16 @@
 ## Status
 
 Isolated milestone: CPU selection + drawable proxy mesh assembly + QA-only Dawn
-rigid A/B harness. **Not** host-default, frame-admission, shadow LOD, native, or
-FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
+rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring.
+**Not** host-default, shadow LOD, native, MetalFX, or FPS acceptance. Far-hull
+is a conservative AABB triangle box (not a voxel grid).
 
 ## Inspected Paths
 
 | Path | Actual behavior |
 | --- | --- |
 | `engine/game/forest-scene.mjs` | ~1088 trees merged into **one** static indexed mesh; per-tree metadata `east/north/height/radius/groundHeight/indexStart/indexCount/parts`. Not GPU instancing. |
-| `env/browser/forest-world.mjs` + `engine/render/static-world-layer.mjs` | Uploads ground + full forest mesh; per-view transform history only. No tree LOD split. |
+| `env/browser/forest-world.mjs` + `engine/render/static-world-layer.mjs` | Uploads ground + full forest mesh; per-view transform history. Opt-in QA (`forestHierarchyRanges=1` / inject / `__AIR_FOREST_HIERARCHY_RANGES_QA__`) bakes hierarchy once and attaches forest color `drawRanges`; ground/full-mesh shadows unchanged. |
 | `engine/render/forest-sun-shadow-focus.mjs` / static sun shadows | Focuses receiver window; still submits **all** original indexed casters. |
 | `engine/render/forest-grass-instances.mjs` | Grass tile distance/rank LOD only; not tree/city mesh LOD. |
 | `engine/character/ray-lod.js` | Character projected-size triangle budget; not forest units. |
@@ -90,15 +91,39 @@ From `docs/forest-hierarchical-lod-candidate.md` (main-tree OFF LOD history):
 This packed-ranges candidate submits **authored** triangles only. It does not
 reintroduce voxel bricks, density atlases, or projected-size proxy meshes.
 
-## Integration Point (not wired)
+## Integration Point (QA browser color, default-off)
 
-Future opt-in call site: after `createForestScene` yields `forest.trees`, before
-any draw split — e.g. beside `createForestWorld` / rigid subrange upload via
-`buildForestVisibleUnits` + `buildForestVisibleHierarchy` (once) +
-`selectForestVisibleRangesHierarchical` → `drawRanges` (flat select stays
-available as oracle). Shadow path must keep full caster submission until a
-separate shadow LOD gate exists. Do not hang this off grass selection or
-character ray-lod.
+Wired only behind explicit QA (never host-default):
+
+1. `forestHierarchyRangesQaEnabled` in `env/browser/forest-world.mjs` —
+   URL `?forestHierarchyRanges=1`, `createForestWorld({forestHierarchyRangesQa:true})`,
+   or `globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__ === true`.
+2. On world create: `buildForestVisibleUnits` (trees + authored grassRange) →
+   `buildForestVisibleHierarchy` **once** + scratch. Same uploaded forest mesh.
+3. `createStaticWorldLayer({forestVisible})` selects per view with current
+   vp/model (motion/stereo history unchanged in frame words); attaches
+   `drawRanges` only on the forest mesh draw. Empty ranges skip color encode.
+4. `presenter` forwards the draw list; `rhi/webgpu.js` `drawRigidSurfaces`
+   passes `drawRanges` into rigid Pro color encode (one pass/slot). Shadows
+   still `prepareStaticSunShadows([ground,mesh])` full casters — no caster
+   filter. Other scenes omit `drawRanges` and keep legacy full draws.
+
+### Matched ordinary-browser A/B (when verified access available)
+
+Do **not** start/change user tabs or servers from this worktree if access is
+unverified. Manual steps when an existing forest WebGPU tab is already owned:
+
+1. Baseline OFF: `?scene=forest` (no `forestHierarchyRanges`) — full forest
+   color drawIndexed; note console/GPU errors and optional framePerf.
+2. ON: same origin + `forestHierarchyRanges=1` (or inject QA true before
+   `createWorld`) — same mesh upload; color uses hierarchy ranges; shadows
+   unchanged.
+3. Compare console errors only; treat FPS/framePerf as separate from
+   automated correctness tests below. No deploy / native parity claim.
+
+Automated correctness (this worktree): flag off/full default, flag on encode
+packet carries `drawRanges`, empty skip, overflow fallback span, shadow source
+unchanged. Not image/FPS acceptance.
 
 ## Tradeoffs
 
@@ -232,11 +257,14 @@ hot-path frustum temps assume single-threaded JS. No host/default wiring.
 
 ```text
 node --test tests/forest-visible-ranges.test.mjs
+node --test tests/forest-runtime.test.mjs
 node --test tests/forest-distance-lod.test.mjs
 node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
-Unresolved runtime gates: image acceptance (host/default), isolated draw-time
-acceptance, shadow LOD, frame admission / host wiring, native/Vulkan/MetalFX
-parity, FPS. Packed-visible Dawn color+hit SHA equality + cost archive are
-fixture evidence only; `performanceAccepted` remains false.
+Unresolved runtime gates: ordinary browser image/console acceptance (verified
+tab access not assumed here), isolated draw-time acceptance, shadow LOD,
+host-default admission, native/Vulkan/MetalFX parity, FPS. Packed-visible Dawn
+color+hit SHA equality + cost archive are fixture evidence only;
+`performanceAccepted` remains false. Automated tests cover QA flag/encode
+correctness only — not FPS.

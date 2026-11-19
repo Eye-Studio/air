@@ -540,6 +540,7 @@
     if(typeof layer.createForView!=='function'||typeof rhi.drawRigidSurfaces!=='function')throw Error('Rigid view layer unavailable');
     const viewport={x:view.x||0,y:view.y||0,width:view.width??view.resolutionWidth??frame.renderWidth,
       height:view.height??view.resolutionHeight??frame.renderHeight};
+    // Draw list may carry optional drawRanges for forest color QA; forward untouched.
     const draws=layer.createForView(view,frame);if(!Array.isArray(draws))throw Error('Rigid draw list required');
     rhi.drawRigidSurfaces(draws,viewport,view);
     if(layer.plumeForView){

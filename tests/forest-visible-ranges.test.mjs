@@ -385,3 +385,81 @@ test('empty drawRanges consume no slot; malformed ranges reject before GPU side 
     } finally { h.owner.dispose(); }
   }
 });
+
+test('hierarchy empty selection yields empty drawRanges that skip encode; overflow uses fallback span', async () => {
+  const forest = toyForest();
+  const units = buildForestVisibleUnits(forest);
+  const hierarchy = buildForestVisibleHierarchy(units, { maxLeafUnits: 1 });
+  const farVp = lookAtVp([0, 1, -80], [0, 0.5, -90]);
+  const empty = selectForestVisibleRangesHierarchical(hierarchy, farVp, identity());
+  assert.equal(empty.selectedUnitCount, 0);
+  assert.deepEqual(empty.ranges, []);
+
+  const f = await rigidFixture();
+  try {
+    f.owner.beginFrame();
+    f.owner.encode(f.encoder, f.mesh, { ...f.input, drawRanges: empty.ranges });
+    assert.deepEqual(f.events, []);
+  } finally { f.owner.dispose(); }
+
+  const overflow = selectForestVisibleRangesHierarchical(hierarchy, identity(), identity(), { maxRanges: 1 });
+  assert.equal(overflow.fallback, true);
+  assert.equal(overflow.ranges.length, 1);
+  const g = await rigidFixture();
+  try {
+    g.owner.beginFrame();
+    g.owner.encode(g.encoder, g.mesh, { ...g.input, drawRanges: overflow.ranges });
+    assert.deepEqual(g.events.filter(e => e[0] === 'draw'), [
+      ['draw', overflow.ranges[0].indexCount, 1, overflow.ranges[0].firstIndex, 0, 0],
+    ]);
+    assert.equal(g.events.filter(e => e[0] === 'pass').length, 1);
+  } finally { g.owner.dispose(); }
+});
+
+test('host color encode packet receives drawRanges when present; omitted stays full draw', async () => {
+  const source = await import('node:fs').then(fs =>
+    fs.readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8'));
+  const start = source.indexOf('      drawRigidSurfaces(draws,viewport,view){');
+  const end = source.indexOf('      drawRocketPlume(', start);
+  const events = [];
+  const matrix = new Float32Array(104);
+  const ranges = [{ firstIndex: 0, indexCount: 3 }, { firstIndex: 6, indexCount: 6 }];
+  const draws = [
+    { mesh: { id: 'ground' }, frame: matrix },
+    { mesh: { id: 'forest' }, frame: matrix, drawRanges: ranges },
+  ];
+  const frame = { fov: 60, proCharacterOutput: { viewSlot: 1 }, enableForestGrass: false };
+  const targets = {
+    state: { fxColorView: {}, gbufHit0View: {}, gbufHit2View: {}, characterDepthView: {} },
+    copyMetricDepthForCharacter() { return {}; },
+  };
+  const env = {
+    frame, targets, encoder: {}, grassCover: null, grassContext: null, grassPass: null,
+    window: {},
+    ensureForestSunMap() {},
+    sunReceiver: () => null,
+    rigidPass: {
+      encode(_encoder, mesh, packet) {
+        events.push({
+          mesh: mesh.id,
+          hasRanges: packet.drawRanges !== undefined,
+          drawRanges: packet.drawRanges,
+          clearDepth: packet.clearDepth,
+        });
+      },
+    },
+  };
+  const api = new Function(...Object.keys(env), 'return {' + source.slice(start, end) + '};')(...Object.values(env));
+  api.drawRigidSurfaces(draws, { x: 0, y: 0, width: 8, height: 8 }, {});
+  assert.deepEqual(events, [
+    { mesh: 'ground', hasRanges: false, drawRanges: undefined, clearDepth: true },
+    { mesh: 'forest', hasRanges: true, drawRanges: ranges, clearDepth: false },
+  ]);
+  assert.equal(frame.rigidComposed, true);
+
+  events.length = 0;
+  api.drawRigidSurfaces([{ mesh: { id: 'only' }, frame: matrix }], { x: 0, y: 0, width: 8, height: 8 }, {});
+  assert.deepEqual(events, [
+    { mesh: 'only', hasRanges: false, drawRanges: undefined, clearDepth: true },
+  ]);
+});

@@ -2,6 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createStaticWorldLayer} from '../engine/render/static-world-layer.mjs';
+import {forestHierarchyRangesQaEnabled} from '../env/browser/forest-world.mjs';
+import {
+  buildForestVisibleHierarchy,
+  buildForestVisibleUnits,
+  createForestVisibilityScratch,
+} from '../engine/render/forest-visible-ranges.mjs';
 import {createLocalFogComposeWGSL} from '../shaders/webgpu/local-fog-compose.mjs';
 import {createWebGPULocalFog} from '../rhi/webgpu-local-fog.mjs';
 import {createLocalFogVolume} from '../engine/world/local-fog-volume.mjs';
@@ -87,4 +93,123 @@ test('fog resizing retains unsubmitted scratch and releases it only after submit
   fog.discard(second);await new Promise(resolve=>setImmediate(resolve));
   assert.equal(textures[1].dead,1);assert.equal(textures[2].dead,0);
   await fog.dispose();assert.ok(textures.every(t=>t.dead===1));
+});
+
+test('forest hierarchy ranges QA flag is default-off and requires explicit URL or inject', () => {
+  const prev = globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__;
+  try {
+    delete globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__;
+    assert.equal(forestHierarchyRangesQaEnabled({ search: '' }), false);
+    assert.equal(forestHierarchyRangesQaEnabled({ search: '?scene=forest' }), false);
+    assert.equal(forestHierarchyRangesQaEnabled({ search: '?forestHierarchyRanges=0' }), false);
+    assert.equal(forestHierarchyRangesQaEnabled({ search: '?forestHierarchyRanges=1' }), true);
+    assert.equal(forestHierarchyRangesQaEnabled({ injected: true, search: '' }), true);
+    assert.equal(forestHierarchyRangesQaEnabled({ injected: false, search: '?forestHierarchyRanges=1' }), false);
+    globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__ = true;
+    assert.equal(forestHierarchyRangesQaEnabled({ search: '' }), true);
+  } finally {
+    if (prev === undefined) delete globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__;
+    else globalThis.__AIR_FOREST_HIERARCHY_RANGES_QA__ = prev;
+  }
+});
+
+test('flag-off static forest draws omit drawRanges (full color default)', () => {
+  const ground = { id: 'ground' }, trees = { id: 'trees' };
+  const layer = createStaticWorldLayer({
+    meshes: [ground, trees],
+    anchor: [1e9, 0, 0],
+    axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    makeViewProjection: () => new Float32Array(16),
+  });
+  const capture = layer.captureFrame();
+  const draws = capture.createForView(view(), frame);
+  assert.equal(draws.length, 2);
+  assert.equal(draws[0].drawRanges, undefined);
+  assert.equal(draws[1].drawRanges, undefined);
+  capture.discard();
+  layer.dispose();
+});
+
+function toyHierarchyLayer(maxRanges) {
+  const positions = new Float32Array([
+    -0.2, 0, 0.4, 0.2, 0, 0.4, 0, 1, 0.4,
+    -0.2, 0, 0.6, 0.2, 0, 0.6, 0, 1, 0.6,
+    5, 0, 0.5, 5.2, 0, 0.5, 5.1, 1, 0.5,
+  ]);
+  const indices = new Uint32Array([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const trees = [
+    { east: 0, north: -0.4, height: 1, radius: 0.25, groundHeight: 0, indexStart: 0, indexCount: 3 },
+    { east: 0, north: -0.6, height: 1, radius: 0.25, groundHeight: 0, indexStart: 3, indexCount: 3 },
+    { east: 5.1, north: -0.5, height: 1, radius: 0.25, groundHeight: 0, indexStart: 6, indexCount: 3 },
+  ];
+  const units = buildForestVisibleUnits({
+    mesh: { positions, indices }, trees, boundsMode: 'authored',
+  });
+  const hierarchy = buildForestVisibleHierarchy(units, { maxLeafUnits: 1 });
+  const ground = { id: 'ground' }, forestMesh = { id: 'forest' };
+  const layer = createStaticWorldLayer({
+    meshes: [ground, forestMesh],
+    anchor: [0, 0, 0],
+    axes: [[1, 0, 0], [0, 1, 0], [0, 0, 1]],
+    forestVisible: {
+      hierarchy,
+      scratch: createForestVisibilityScratch(hierarchy),
+      forestMesh,
+      maxRanges,
+    },
+    makeViewProjection: () => new Float32Array([
+      1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1,
+    ]),
+  });
+  return { layer, ground, forestMesh, hierarchy };
+}
+
+test('flag-on hierarchy attaches per-view forest drawRanges; ground stays full; stereo/motion ok', () => {
+  const { layer, ground, forestMesh } = toyHierarchyLayer();
+  const local = (id = 'mono', x = 0) => ({
+    viewId: id,
+    renderOrigin: { x: 0, y: 0, z: 0 },
+    camPos: { x, y: 0, z: 0 },
+    camRight: { x: 1, y: 0, z: 0 },
+    camUp: { x: 0, y: 1, z: 0 },
+    camForward: { x: 0, y: 0, z: 1 },
+  });
+  const a = layer.captureFrame();
+  const mono = a.createForView(local(), frame);
+  assert.equal(mono[0].mesh, ground);
+  assert.equal(mono[0].drawRanges, undefined);
+  assert.equal(mono[1].mesh, forestMesh);
+  assert.ok(Array.isArray(mono[1].drawRanges));
+  assert.ok(mono[1].drawRanges.length >= 1);
+  assert.equal(mono[1].frame[98], 0);
+  a.commit();
+  const b = layer.captureFrame();
+  const again = b.createForView(local(), frame);
+  assert.equal(again[1].frame[98], 1);
+  const right = b.createForView(local('right', 0.032), frame);
+  assert.equal(right[1].frame[98], 0);
+  assert.ok(Array.isArray(right[1].drawRanges));
+  assert.notEqual(right[1].frame, again[1].frame);
+  b.discard();
+  layer.dispose();
+  assert.throws(() => layer.captureFrame(), /disposed/);
+});
+
+test('forest-world keeps full shadow prep and only gates color hierarchy behind QA', () => {
+  const src = readFileSync(new URL('../env/browser/forest-world.mjs', import.meta.url), 'utf8');
+  assert.match(src, /prepareStaticSunShadows\(\[ground, mesh\]/);
+  assert.match(src, /forestHierarchyRangesQaEnabled/);
+  assert.match(src, /forestHierarchyRanges'\) === '1'/);
+  assert.doesNotMatch(src, /prepareStaticSunShadows\([^\)]*drawRanges/);
+  const rhi = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const drawStart = rhi.indexOf('drawRigidSurfaces(draws,viewport,view){');
+  const drawEnd = rhi.indexOf('drawRocketPlume(', drawStart);
+  const drawBody = rhi.slice(drawStart, drawEnd);
+  assert.match(drawBody, /drawRanges/);
+  assert.match(drawBody, /packet\.drawRanges=draws\[i\]\.drawRanges/);
+  const shadowStart = rhi.indexOf('async prepareStaticSunShadows(');
+  const shadowEnd = rhi.indexOf('async prepareForestGrass(', shadowStart);
+  assert.doesNotMatch(rhi.slice(shadowStart, shadowEnd), /drawRanges/);
+  const presenter = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
+  assert.match(presenter, /drawRanges/);
 });

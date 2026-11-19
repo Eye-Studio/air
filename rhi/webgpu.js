@@ -1408,9 +1408,15 @@ async function createWebGPURHI(canvas, {
         ensureForestSunMap(frame,encoder,view);
         const sunShadow=sunReceiver(view,undefined,frame);
         const sceneHitView=targets.copyMetricDepthForCharacter(encoder);
-        for(let i=0;i<draws.length;i++)rigidPass.encode(encoder,draws[i].mesh,{frame:draws[i].frame,viewport,sceneHitView,
-          colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
-          depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow});
+        // Optional draw.drawRanges: same upload + one color pass (QA forest hierarchy).
+        // Omitted keeps legacy full drawIndexed. Shadows stay on full caster geometry.
+        for(let i=0;i<draws.length;i++){
+          const packet={frame:draws[i].frame,viewport,sceneHitView,
+            colorView:targets.state.fxColorView,hitView:targets.state.gbufHit0View,materialView:targets.state.gbufHit2View,
+            depthView:targets.state.characterDepthView,clearDepth:i===0,sunShadow};
+          if(draws[i].drawRanges!==undefined)packet.drawRanges=draws[i].drawRanges;
+          rigidPass.encode(encoder,draws[i].mesh,packet);
+        }
         if(grassPass&&frame.enableForestGrass!==false&&frame.enableForestGrass!==0){
           const selection=window.EngineForestGrass.select(grassCover,grassContext,view,viewport,frame.fov);
           grassPass.encode(encoder,selection,{viewSlot:frame.proCharacterOutput.viewSlot,frame:draws[0].frame,viewport,
