@@ -1863,6 +1863,7 @@ async function initRHI() {
   rhi = createdRhi;
   if (rocketDirectMethod3) {
     // Re-supply authored method after settings hydration; draw enforces uploaded method.
+    // UI shadowMethod remains the requested value; RHI may keep-play an effective method.
     rhi.setInitialAuthoredDirectLocalMethod?.(shadowMethod);
     console.info('[RocketDirectMethod3]', rhi.getDirectLocalMethod3Status?.() ?? { optedIn: true });
     window.__glRocketDirectMethod3Status = () => rhi?.getDirectLocalMethod3Status?.() ?? null;
@@ -3629,7 +3630,22 @@ function render(timeMs) {
     skipSceneRender = framePacket.render.sceneSubmitted !== true;
     lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;
     if (skipSceneRender) framePacket.render.rigidDraw?.discard();
-    else framePacket.render.rigidDraw?.commit();}
+    else framePacket.render.rigidDraw?.commit();
+    // Opt-in only: compact transition diagnostics, logged only when state changes.
+    if (typeof window.__glRocketDirectMethod3Status === 'function') {
+      const transition = rhi?.consumeDirectLocalMethod3TransitionLog?.();
+      if (transition) {
+        console.info('[RocketDirectMethod3:transition]', {
+          transition: transition.transition,
+          requestedMethod: transition.requestedMethod,
+          effectiveMethod: transition.effectiveMethod,
+          pending: transition.pending,
+          keepPlaying: transition.keepPlaying,
+          failure: transition.failed === true,
+        });
+      }
+    }
+  }
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {

@@ -256,7 +256,7 @@ test('opt-out or non-3 authored method starts generic unchanged', async () => {
   assert.deepEqual(hard.pipelineCalls.map((c) => c.kind), ['generic']);
 });
 
-test('incompatible method before generic ready holds last frame; lazy generic once; switch-back', async () => {
+test('owner still reports hold for incompatible method; RHI keep-playing overlays it', async () => {
   const api = loadMethod3Api();
   const { owner, pipelineCalls } = createMockDeviceOwner(api);
   owner.setInitialAuthoredMethod(3);
@@ -285,25 +285,151 @@ test('incompatible method before generic ready holds last frame; lazy generic on
   assert.equal(switched.pipeline.kind, 'generic');
 });
 
-test('frame-boundary hold: beginFrame publishes once; drawView must not; presenter re-reads skip', () => {
+function loadKeepPlayingResolver() {
+  const source = readFileSync(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
+  const start = source.indexOf('function resolveRocketDirectMethod3FramePublication(');
+  const end = source.indexOf('window.EngineWebGPUProPipelines =', start);
+  assert.ok(start > 0 && end > start);
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext(`${source.slice(start, end)}\nthis.resolve = resolveRocketDirectMethod3FramePublication;`, context);
+  return context.resolve;
+}
+
+test('keep-playing: prior specialized stays effective while generic pending; switch-back and ready', () => {
+  const resolve = loadKeepPlayingResolver();
+  const specialized = { id: 'method3' };
+  const generic = { id: 'generic' };
+  const keep = resolve({
+    optedIn: true,
+    requestedMethod: 0,
+    ownerStatus: {
+      drawAllowed: false,
+      holdLastFrame: true,
+      pending: 'generic',
+      pipeline: null,
+      key: 'method3',
+    },
+    specializedPipeline: specialized,
+  });
+  assert.equal(keep.mode, 'keep-playing');
+  assert.equal(keep.drawAllowed, true);
+  assert.equal(keep.holdLastFrame, false);
+  assert.equal(keep.keepPlaying, true);
+  assert.equal(keep.requestedMethod, 0);
+  assert.equal(keep.effectiveMethod, 3);
+  assert.equal(keep.pipeline, specialized);
+  assert.equal(keep.transition, 'pending');
+
+  const back = resolve({
+    optedIn: true,
+    requestedMethod: 3,
+    ownerStatus: {
+      drawAllowed: true,
+      holdLastFrame: false,
+      pending: null,
+      pipeline: specialized,
+      key: 'method3',
+    },
+    specializedPipeline: specialized,
+  });
+  assert.equal(back.mode, 'ready');
+  assert.equal(back.effectiveMethod, 3);
+  assert.equal(back.keepPlaying, false);
+
+  const readyHard = resolve({
+    optedIn: true,
+    requestedMethod: 0,
+    ownerStatus: {
+      drawAllowed: true,
+      holdLastFrame: false,
+      pending: null,
+      pipeline: generic,
+      key: 'generic',
+    },
+    specializedPipeline: specialized,
+  });
+  assert.equal(readyHard.mode, 'ready');
+  assert.equal(readyHard.effectiveMethod, 0);
+  assert.equal(readyHard.pipeline, generic);
+  assert.equal(readyHard.transition, 'ready');
+});
+
+test('keep-playing holds on failure and when no prior compatible pipeline', () => {
+  const resolve = loadKeepPlayingResolver();
+  const failed = resolve({
+    optedIn: true,
+    requestedMethod: 0,
+    ownerStatus: {
+      drawAllowed: false,
+      holdLastFrame: true,
+      pending: 'failed',
+      pipeline: null,
+      key: null,
+    },
+    specializedPipeline: { id: 'method3' },
+  });
+  assert.equal(failed.mode, 'hold');
+  assert.equal(failed.drawAllowed, false);
+  assert.equal(failed.transition, 'failure');
+
+  const noPrior = resolve({
+    optedIn: true,
+    requestedMethod: 0,
+    ownerStatus: {
+      drawAllowed: false,
+      holdLastFrame: true,
+      pending: 'generic',
+      pipeline: null,
+      key: null,
+    },
+    specializedPipeline: null,
+  });
+  assert.equal(noPrior.mode, 'hold');
+  assert.equal(noPrior.drawAllowed, false);
+  assert.match(noPrior.reason, /no prior compatible pipeline/);
+
+  const off = resolve({
+    optedIn: false,
+    requestedMethod: 0,
+    ownerStatus: { drawAllowed: true, holdLastFrame: false, pending: null, pipeline: { id: 'g' }, key: 'generic' },
+    specializedPipeline: null,
+  });
+  assert.equal(off.mode, 'passthrough');
+  assert.equal(off.keepPlaying, false);
+});
+
+test('frame-boundary keep-playing pins effective method; hold retained when unsafe', () => {
   const rhiSource = readFileSync(resolve(root, 'rhi/webgpu.js'), 'utf8');
+  const pipelinesSource = readFileSync(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
   const presenterSource = readFileSync(resolve(root, 'env/browser/presenter.js'), 'utf8');
+  const appSourceLocal = readFileSync(resolve(root, 'env/browser/app.js'), 'utf8');
   const beginIdx = rhiSource.indexOf('beginFrame(nextFrame)');
   const drawIdx = rhiSource.indexOf('drawView(view)');
   assert.ok(beginIdx > 0 && drawIdx > beginIdx);
   const beginBody = rhiSource.slice(beginIdx, drawIdx);
   const drawBody = rhiSource.slice(drawIdx, rhiSource.indexOf('finishView()', drawIdx));
   assert.match(beginBody, /publishDirectLocalShadowMethod/);
+  assert.match(beginBody, /requestedShadowMethod/);
+  assert.match(beginBody, /effectiveMethod/);
+  assert.match(beginBody, /frame\.shadowMethod = method3Status\.effectiveMethod/);
   assert.match(beginBody, /holdLastFrame/);
   assert.match(beginBody, /frame\.skipSceneRender = true/);
   assert.match(beginBody, /frame\.primaryViewCount = 0/);
-  // Hold must run before aerial/core so effective skip gates those publishes.
+  // Publication must run before aerial/core so effective skip gates those publishes.
   assert.ok(
     beginBody.indexOf('publishDirectLocalShadowMethod')
       < beginBody.indexOf('adaptiveAerialOwner.beginFrame'),
   );
   assert.doesNotMatch(drawBody, /publishDirectLocalShadowMethod/);
-  assert.doesNotMatch(drawBody, /holdLastFrame/);
+  assert.match(drawBody, /getDirectLocalMethod3EffectiveUploadMethod/);
+  assert.match(drawBody, /frame\.shadowMethod = pinned/);
+  assert.match(pipelinesSource, /resolveRocketDirectMethod3FramePublication/);
+  assert.match(pipelinesSource, /keep-playing/);
+  assert.match(pipelinesSource, /consumeDirectLocalMethod3TransitionLog/);
+  assert.match(appSourceLocal, /RocketDirectMethod3:transition/);
+  assert.match(appSourceLocal, /requestedMethod/);
+  assert.match(appSourceLocal, /effectiveMethod/);
   assert.match(presenterSource, /baseFrame\.skipSceneRender = skipSceneRender/);
   assert.match(presenterSource, /rhi\.beginFrame\(baseFrame\)/);
   assert.match(

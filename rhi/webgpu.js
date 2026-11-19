@@ -850,6 +850,12 @@ async function createWebGPURHI(canvas, {
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
       getDirectLocalMethod3Status() { return proPipelines.getDirectLocalMethod3Status?.() ?? null; },
+      getDirectLocalMethod3EffectiveUploadMethod() {
+        return proPipelines.getDirectLocalMethod3EffectiveUploadMethod?.() ?? null;
+      },
+      consumeDirectLocalMethod3TransitionLog() {
+        return proPipelines.consumeDirectLocalMethod3TransitionLog?.() ?? null;
+      },
       setInitialAuthoredDirectLocalMethod(method) {
         return proPipelines.setInitialAuthoredDirectLocalMethod?.(method) ?? null;
       },
@@ -1072,12 +1078,21 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
-        // Frame-boundary hold: specialize/generic bank switch must flip effective
-        // skip before aerial/relief/core publish and before the presenter draws.
-        // Existing framegen skip (requested skipSceneRender) never publishes here.
+        // Frame-boundary Direct method3 publication: keep-playing overrides the
+        // uploaded FrameUBO method for every view when the specialized bank stays
+        // coherent; hold only when no safe pipeline exists. Existing framegen skip
+        // (requested skipSceneRender) never publishes here.
         if (rocketDirectMethod3 && !frame.skipSceneRender) {
-          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(frame.shadowMethod);
-          if (method3Status && method3Status.drawAllowed !== true && method3Status.holdLastFrame === true) {
+          const requestedMethod = frame.shadowMethod;
+          frame.requestedShadowMethod = requestedMethod;
+          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(requestedMethod);
+          if (method3Status && method3Status.drawAllowed === true
+              && method3Status.effectiveMethod != null
+              && Number.isFinite(method3Status.effectiveMethod)) {
+            // Same effective method for mono/stereo/compare while specialized.
+            frame.shadowMethod = method3Status.effectiveMethod;
+          } else if (method3Status && method3Status.drawAllowed !== true
+              && method3Status.holdLastFrame === true) {
             frame.skipSceneRender = true;
             frame.primaryViewCount = 0;
           }
@@ -1151,6 +1166,17 @@ async function createWebGPURHI(canvas, {
       drawView(view) {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
         frame.rigidComposed=false;
+        // Specialized Direct publication pins one effective method for every
+        // stereo/compare view so FrameUBO never mixes with the specialized bank.
+        if (rocketDirectMethod3) {
+          const pinned = proPipelines.getDirectLocalMethod3EffectiveUploadMethod?.();
+          if (pinned != null && Number.isFinite(pinned)) {
+            if (frame.requestedShadowMethod === undefined) {
+              frame.requestedShadowMethod = frame.shadowMethod;
+            }
+            frame.shadowMethod = pinned;
+          }
+        }
         // Match the f32 uniform comparisons, including conservative NaN behavior.
         glossyRequested = window.EngineReflectionDemand.needsGlossy(frame, { forceGlossy });
         indirectRequested = forceIndirect || window.EngineReflectionDemand.needsIndirect(frame);

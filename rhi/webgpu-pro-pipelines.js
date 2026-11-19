@@ -453,6 +453,11 @@
     const currentBankKey = (bank = activeBank) => bankKey(bank.reliefSourceCapability, bank.cloudTransport);
     let method3Owner = null;
     let method3PublishedKey = null;
+    let method3RequestedMethod = undefined;
+    let method3EffectiveMethod = undefined;
+    let method3KeepPlaying = false;
+    let method3LastPublication = null;
+    let method3LastLoggedTransitionKey = null;
     if (rocketDirectMethod3) {
       method3Owner = method3Api().createSpecializedFirstOwner({
         optedIn: true,
@@ -857,6 +862,9 @@
         method3Canonical.source = null;
         method3Canonical.bankKey = null;
         method3PublishedKey = null;
+        method3EffectiveMethod = undefined;
+        method3KeepPlaying = false;
+        method3LastPublication = null;
       }
       cloudReady = false;
       return true;
@@ -912,23 +920,106 @@
       return method3Owner.setInitialAuthoredMethod(method);
     }
 
+    function buildMethod3PublicationStatus(ownerStatus, publication) {
+      const transition = publication?.transition
+        ?? (ownerStatus?.pending === 'failed' || ownerStatus?.pending === 'disposed'
+          ? 'failure'
+          : ownerStatus?.drawAllowed ? 'ready'
+            : ownerStatus?.pending ? 'pending' : null);
+      return Object.freeze({
+        ...ownerStatus,
+        modulePresent: true,
+        published: method3PublishedKey ?? ownerStatus?.published ?? publication?.key ?? null,
+        drawAllowed: publication?.drawAllowed === true,
+        holdLastFrame: publication?.holdLastFrame === true,
+        keepPlaying: publication?.keepPlaying === true,
+        pending: publication?.pending ?? ownerStatus?.pending ?? null,
+        key: publication?.key ?? ownerStatus?.key ?? null,
+        pipeline: publication?.pipeline ?? null,
+        requestedMethod: method3RequestedMethod,
+        effectiveMethod: method3EffectiveMethod ?? publication?.effectiveMethod ?? null,
+        transition,
+        reason: publication?.reason ?? ownerStatus?.reason ?? null,
+        mode: publication?.mode ?? null,
+        note: 'CPU/RHI admission only; not GPU/visual/FPS acceptance',
+      });
+    }
+
     function publishDirectLocalShadowMethod(method) {
       if (!method3Owner) return null;
+      method3RequestedMethod = method;
       if (compilationStopped) {
         method3Owner.dispose();
-        return method3Owner.getStatus();
+        method3KeepPlaying = false;
+        method3EffectiveMethod = undefined;
+        method3PublishedKey = null;
+        const stopped = method3Owner.getStatus();
+        method3LastPublication = buildMethod3PublicationStatus(stopped, resolveRocketDirectMethod3FramePublication({
+          optedIn: true,
+          requestedMethod: method,
+          ownerStatus: stopped,
+          specializedPipeline: null,
+          exactMethod3: (value) => method3Api().isExactMethod3(value),
+        }));
+        return method3LastPublication;
       }
       // Do not pass canonicalSource here: owner's ensureGeneric uses the mock
       // compile hook. Production compiles the real generic bank lazily below.
       const status = method3Owner.publishAtDraw(method);
       if (status.wantGeneric) ensureLazyGenericDirectLighting(activeBank);
-      if (status.drawAllowed && status.pipeline) {
-        if (pipelines.directLighting !== status.pipeline) {
-          pipelines.directLighting = status.pipeline;
+      const publication = resolveRocketDirectMethod3FramePublication({
+        optedIn: true,
+        requestedMethod: method,
+        ownerStatus: status,
+        specializedPipeline: method3Owner.specialized,
+        exactMethod3: (value) => method3Api().isExactMethod3(value),
+      });
+      if (publication.drawAllowed && publication.pipeline) {
+        if (pipelines.directLighting !== publication.pipeline) {
+          pipelines.directLighting = publication.pipeline;
         }
-        method3PublishedKey = status.key;
+        method3PublishedKey = publication.key;
+        method3KeepPlaying = publication.keepPlaying === true;
+        method3EffectiveMethod = publication.effectiveMethod;
+      } else {
+        method3KeepPlaying = false;
+        method3EffectiveMethod = undefined;
       }
-      return status;
+      method3LastPublication = buildMethod3PublicationStatus(status, publication);
+      return method3LastPublication;
+    }
+
+    function getDirectLocalMethod3EffectiveUploadMethod() {
+      // Specialized bank is only FrameUBO-safe with exact method 3 for every
+      // stereo/compare view. Generic publication leaves per-view methods alone.
+      if (!method3Owner) return null;
+      if (method3PublishedKey === 'method3' && method3EffectiveMethod != null) {
+        return method3EffectiveMethod;
+      }
+      return null;
+    }
+
+    function consumeDirectLocalMethod3TransitionLog() {
+      if (!method3Owner || !method3LastPublication) return null;
+      const status = method3LastPublication;
+      const key = [
+        status.transition ?? '',
+        status.requestedMethod ?? '',
+        status.effectiveMethod ?? '',
+        status.pending ?? '',
+        status.keepPlaying === true ? '1' : '0',
+        status.failed === true ? '1' : '0',
+      ].join('|');
+      if (key === method3LastLoggedTransitionKey) return null;
+      method3LastLoggedTransitionKey = key;
+      return Object.freeze({
+        transition: status.transition,
+        requestedMethod: status.requestedMethod,
+        effectiveMethod: status.effectiveMethod,
+        pending: status.pending,
+        keepPlaying: status.keepPlaying === true,
+        failed: status.failed === true,
+      });
     }
 
     function getDirectLocalMethod3Status() {
@@ -940,16 +1031,23 @@
           published: null,
           pending: null,
           holdLastFrame: false,
+          keepPlaying: false,
+          requestedMethod: undefined,
+          effectiveMethod: undefined,
+          transition: null,
           specializedFirstBootstrap: false,
           note: 'opt-in off',
         });
       }
+      if (method3LastPublication) return method3LastPublication;
       const status = method3Owner.getStatus();
-      return Object.freeze({
-        ...status,
-        modulePresent: true,
-        published: method3PublishedKey ?? status.published,
-      });
+      return buildMethod3PublicationStatus(status, resolveRocketDirectMethod3FramePublication({
+        optedIn: true,
+        requestedMethod: method3RequestedMethod ?? status.authoredMethod,
+        ownerStatus: status,
+        specializedPipeline: method3Owner.specialized,
+        exactMethod3: (value) => method3Api().isExactMethod3(value),
+      }));
     }
 
     // Full is absorbing; an incompatible specialized packet needs full source.
@@ -1285,6 +1383,8 @@
       setInitialAuthoredDirectLocalMethod,
       publishDirectLocalShadowMethod,
       getDirectLocalMethod3Status,
+      getDirectLocalMethod3EffectiveUploadMethod,
+      consumeDirectLocalMethod3TransitionLog,
       getCloudTransportStatus() {
         return Object.freeze({ capable: activeBank.cloudTransport, requested: cloudDemand,
           state: activeBank.cloudTransport ? 'ready' : cloudFailure ? 'error' : cloudReady ? 'prepared'
@@ -1386,5 +1486,127 @@
       viewKeys: PRO_BUFFER_VIEW_KEYS,
     }));
   }
-  window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts };
+
+  /**
+   * Opt-in specialized-first frame publication. When UI leaves exact method3
+   * while generic Direct is still pending, keep drawing the prior specialized
+   * bank with effective method 3 (same FrameUBO method for every view) instead
+   * of holding. Retain hold when no compatible prior pipeline exists or the
+   * owner failed/disposed. Non-opt-in callers stay passthrough.
+   */
+  function resolveRocketDirectMethod3FramePublication({
+    optedIn = false,
+    requestedMethod,
+    ownerStatus = null,
+    specializedPipeline = null,
+    exactMethod3 = (method) => method === 3,
+  } = {}) {
+    if (optedIn !== true) {
+      return Object.freeze({
+        mode: 'passthrough',
+        drawAllowed: ownerStatus?.drawAllowed === true,
+        holdLastFrame: ownerStatus?.holdLastFrame === true,
+        keepPlaying: false,
+        requestedMethod,
+        effectiveMethod: requestedMethod,
+        pending: ownerStatus?.pending ?? null,
+        pipeline: ownerStatus?.pipeline ?? null,
+        key: ownerStatus?.key ?? null,
+        transition: ownerStatus?.pending === 'failed' || ownerStatus?.pending === 'disposed'
+          ? 'failure'
+          : ownerStatus?.drawAllowed === true ? 'ready'
+            : ownerStatus?.pending ? 'pending' : null,
+      });
+    }
+    if (!ownerStatus) {
+      return Object.freeze({
+        mode: 'hold',
+        drawAllowed: false,
+        holdLastFrame: true,
+        keepPlaying: false,
+        requestedMethod,
+        effectiveMethod: null,
+        pending: 'unavailable',
+        pipeline: null,
+        key: null,
+        transition: 'failure',
+        reason: 'method3 owner missing',
+      });
+    }
+    if (ownerStatus.pending === 'failed' || ownerStatus.pending === 'disposed') {
+      return Object.freeze({
+        mode: 'hold',
+        drawAllowed: false,
+        holdLastFrame: true,
+        keepPlaying: false,
+        requestedMethod,
+        effectiveMethod: null,
+        pending: ownerStatus.pending,
+        pipeline: null,
+        key: ownerStatus.key ?? null,
+        transition: 'failure',
+        reason: ownerStatus.reason ?? ownerStatus.pending,
+      });
+    }
+    if (ownerStatus.drawAllowed === true && ownerStatus.pipeline) {
+      const key = ownerStatus.key ?? null;
+      const effectiveMethod = key === 'method3' ? 3 : requestedMethod;
+      return Object.freeze({
+        mode: 'ready',
+        drawAllowed: true,
+        holdLastFrame: false,
+        keepPlaying: false,
+        requestedMethod,
+        effectiveMethod,
+        pending: null,
+        pipeline: ownerStatus.pipeline,
+        key,
+        transition: 'ready',
+        reason: ownerStatus.reason ?? null,
+      });
+    }
+    // Safe keep-playing: prior specialized analytic bank remains coherent while
+    // lazy generic compiles. Never mix specialized code with a non-3 upload.
+    if (
+      ownerStatus.pending === 'generic'
+      && specializedPipeline
+      && exactMethod3(requestedMethod) !== true
+    ) {
+      return Object.freeze({
+        mode: 'keep-playing',
+        drawAllowed: true,
+        holdLastFrame: false,
+        keepPlaying: true,
+        requestedMethod,
+        effectiveMethod: 3,
+        pending: 'generic',
+        pipeline: specializedPipeline,
+        key: 'method3',
+        transition: 'pending',
+        reason: 'keep prior analytic until generic ready',
+      });
+    }
+    return Object.freeze({
+      mode: 'hold',
+      drawAllowed: false,
+      holdLastFrame: true,
+      keepPlaying: false,
+      requestedMethod,
+      effectiveMethod: null,
+      pending: ownerStatus.pending ?? 'hold',
+      pipeline: null,
+      key: ownerStatus.key ?? null,
+      transition: ownerStatus.pending === 'specialized' || ownerStatus.pending === 'generic'
+        ? 'pending'
+        : 'failure',
+      reason: ownerStatus.reason
+        || (specializedPipeline ? 'hold without keep-playing path' : 'no prior compatible pipeline'),
+    });
+  }
+
+  window.EngineWebGPUProPipelines = {
+    createWebGPUProRenderPipelines,
+    getProResourceContracts,
+    resolveRocketDirectMethod3FramePublication,
+  };
 })();

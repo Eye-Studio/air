@@ -219,6 +219,101 @@ test('throw before endFrame leaves sceneSubmitted false', () => {
   assert.equal(packet.render.sceneSubmitted, false);
 });
 
+test('keep-playing: analytic→hard keeps drawing with pinned effective method 3', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const order = [];
+  const uploads = [];
+  const packet = packetFixture({ stereo: true, rigid: false });
+  packet.render.baseFrame.shadowMethod = 0; // UI requested hard
+  const rhi = {
+    beginFrame(frame) {
+      order.push('begin');
+      assert.equal(frame.shadowMethod, 0);
+      frame.requestedShadowMethod = frame.shadowMethod;
+      // Production keep-playing: continue with specialized analytic (effective 3).
+      frame.shadowMethod = 3;
+      frame.keepPlayingDirectMethod3 = true;
+      assert.equal(frame.skipSceneRender, false);
+    },
+    setScene() { order.push('scene'); },
+    drawView(view) {
+      order.push(`draw:${view.viewId}`);
+      // Stereo must upload the same effective method as beginFrame pinned.
+      uploads.push(packet.render.baseFrame.shadowMethod);
+      assert.equal(packet.render.baseFrame.shadowMethod, 3);
+      assert.equal(packet.render.baseFrame.requestedShadowMethod, 0);
+    },
+    drawCharacter() { order.push('character'); },
+    finishView() { order.push('finish'); },
+    endFrame() { order.push('end'); },
+  };
+  presentFrame(rhi, packet, { enableStereo: true });
+  assert.deepEqual(order, [
+    'begin', 'scene', 'draw:L', 'character', 'finish', 'draw:R', 'character', 'finish', 'end',
+  ]);
+  assert.deepEqual(uploads, [3, 3]);
+  assert.equal(packet.render.sceneSubmitted, true);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, false);
+});
+
+test('keep-playing unavailable: no prior pipeline still holds begin+end only', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const order = [];
+  const packet = packetFixture();
+  packet.render.baseFrame.shadowMethod = 0;
+  presentFrame({
+    beginFrame(frame) {
+      order.push('begin');
+      // Failure / no compatible specialized bank: retain hold.
+      frame.skipSceneRender = true;
+      frame.primaryViewCount = 0;
+    },
+    setScene() { order.push('scene'); throw Error('must not upload'); },
+    drawView() { order.push('draw'); throw Error('must not draw'); },
+    endFrame() { order.push('end'); },
+  }, packet);
+  assert.deepEqual(order, ['begin', 'end']);
+  assert.equal(packet.render.sceneSubmitted, false);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, true);
+});
+
+test('compare keep-playing pins one effective method for both sides', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const methods = [];
+  const packet = packetFixture({ rigid: false });
+  packet.render.baseFrame.shadowMethod = 0;
+  presentFrame({
+    beginFrame(frame) {
+      frame.requestedShadowMethod = frame.shadowMethod;
+      frame.shadowMethod = 3; // keep-playing pin before compare.apply
+    },
+    setScene() {},
+    drawView() {
+      // After compare.apply may try to set hard on one side, production drawView
+      // re-pins via getDirectLocalMethod3EffectiveUploadMethod. Simulate that pin.
+      packet.render.baseFrame.shadowMethod = 3;
+      methods.push(packet.render.baseFrame.shadowMethod);
+    },
+    drawCharacter() {},
+    finishView() {},
+    endFrame() {},
+  }, packet, {
+    graphicsCompare: {
+      state: { enabled: true },
+      makeViews: () => [
+        { view: { viewId: 'L' }, frameSide: 'left' },
+        { view: { viewId: 'R' }, frameSide: 'right' },
+      ],
+      apply: (frame, side) => ({
+        ...frame,
+        shadowMethod: side === 'right' ? 0 : 3,
+      }),
+    },
+  });
+  assert.deepEqual(methods, [3, 3]);
+  assert.equal(packet.render.sceneSubmitted, true);
+});
+
 test('app integration vm: hold vs real submission gates commits', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /let skipSceneRender = frameGenActive && !shouldRenderRayFrame/);
