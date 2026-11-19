@@ -255,3 +255,25 @@ Same-bundle browser A/B with fixed UTC/manual ISO matched submitted coverage
 and RGB in eight scene crops. At 500 m planner median was 11.8 to 9.3 ms;
 at 1 and 5 km, 1.6 to 0.8 ms. Mid-altitude CPU cost still needs work.
 No global FPS or native parity claim.
+
+## Native forest collision gate
+
+The shared forest authors 3,264 trunk colliders. Native Jolt now reserves
+3,275 bodies for this scene, including the player, terrain, tangent ground,
+and headroom. Small scenes retain the 1,024-body baseline. The capacity is
+chosen before creating the Jolt world, independently of render LOD.
+
+With the native toolchain initialized, run these checks with `--offline
+--manifest-path native/Cargo.toml --features native-jolt --lib`:
+
+- `cargo test` with filter `capacity_budget` verifies the capacity policy.
+- `cargo test` with filter `real_shared_forest_player_keeps_trunks` verifies
+  authored contacts and player motion.
+- Set `AIR_GPU_BACKEND=vulkan` and `AIR_FOREST_CAPTURE_OUT` to a fresh directory,
+  then run `cargo test` with filter `native_forest_capture_gpu` and
+  `-- --ignored --nocapture`. The run on 2026-11-19 recorded 3,264 colliders,
+  3,275 capacity, 120 settle steps, and no GPU errors across fog-off, fog-on,
+  and fog-off-return captures.
+
+This is an offscreen execution check, not interactive visual acceptance,
+an FPS measurement, or native render LOD parity.
