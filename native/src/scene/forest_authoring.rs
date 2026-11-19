@@ -360,7 +360,7 @@ mod tests {
         ).unwrap().to_rgba8();
         assert_eq!(f.palette_rgba, image.into_raw());
         assert!(f.mesh.vertices.chunks_exact(8).any(|v| v[7] > 1.));
-        assert_eq!(f.fog.radii, [250., 40., 250.]);
+        assert_eq!(f.fog.radii, [250., 160., 250.]);
     }
     #[test]
     fn strict_frame_material_bounds_and_unknown_fields_reject() {

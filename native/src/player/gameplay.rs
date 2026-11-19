@@ -50,8 +50,9 @@ impl GamePlayer {
         #[cfg(feature = "native-jolt")]
         {
             use crate::physics::jolt::{
-                JoltWorld, OrientedBoxDesc, PlanetBodyDesc, RingShellDesc, SceneDesc, SphereDesc,
-                Vec3f64,
+                JoltCapacityBudget, JoltWorld, OrientedBoxDesc, PlanetBodyDesc, RingShellDesc,
+                SceneDesc, SphereDesc, Vec3f64, DEFAULT_MAX_BODIES, DESIGN_BODY_HEADROOM,
+                RING_STATIC_CHUNK_RESERVE,
             };
             let (authored_boxes, authored_spheres, box_physics, sphere_physics, collider_roles) =
                 match scene {
@@ -120,7 +121,7 @@ impl GamePlayer {
                     .add(Vec3::new(p[0] as f64, p[1] as f64, p[2] as f64));
                 Vec3f64::new(p.x, p.y, p.z)
             };
-            let boxes = authored_boxes
+            let boxes: Vec<_> = authored_boxes
                 .iter()
                 .zip(box_physics.iter())
                 .map(|(b, phys)| OrientedBoxDesc {
@@ -156,13 +157,38 @@ impl GamePlayer {
                     }),
             );
             let render_anchor = scene.render_origin();
+            let support_terrain = usize::from(terrain.is_some());
+            let ring_static_chunks = if ring.is_some() {
+                RING_STATIC_CHUNK_RESERVE
+            } else {
+                0
+            };
+            // Planet-tangent ground may appear with radial gravity / terrain exterior.
+            let mut design_headroom = usize::from(body.is_some() && (terrain.is_some() || ring.is_none()));
+            let demand = boxes
+                .len()
+                .saturating_add(spheres.len())
+                .saturating_add(support_terrain)
+                .saturating_add(ring_static_chunks)
+                .saturating_add(design_headroom);
+            if demand > DEFAULT_MAX_BODIES as usize {
+                design_headroom = design_headroom.saturating_add(DESIGN_BODY_HEADROOM);
+            }
+            let capacity = JoltCapacityBudget {
+                authored_boxes: boxes.len(),
+                spheres: spheres.len(),
+                support_terrain,
+                ring_static_chunks,
+                design_headroom,
+            }
+            .max_bodies();
             let scene = SceneDesc {
                 boxes,
                 spheres,
                 gravity: 9.81,
                 scene_revision: 1,
             };
-            let mut world = JoltWorld::create()?;
+            let mut world = JoltWorld::create_with_capacity(capacity)?;
             if let Some(p) = terrain {
                 use crate::scene::surface_packets::contract::terrain as t;
                 let vector =
@@ -417,6 +443,16 @@ impl GamePlayer {
             previous_spheres: self.previous_spheres.clone(),
         }
     }
+
+    #[cfg(feature = "native-jolt")]
+    pub fn jolt_max_bodies(&self) -> u32 {
+        self.world.max_bodies()
+    }
+
+    #[cfg(feature = "native-jolt")]
+    pub fn jolt_authored_static_count(&self) -> usize {
+        self.world.authored_static_count()
+    }
 }
 
 #[cfg(test)]
@@ -425,16 +461,41 @@ mod tests {
     #[cfg(feature = "native-jolt")]
     #[test]
     fn real_shared_forest_player_keeps_trunks_and_walks_on_planet() {
-        let scene=ActiveScene::new(crate::scene::GameSceneKind::Forest);
-        let ActiveScene::Planet(p)=&scene else {unreachable!()};
-        let mut player=GamePlayer::new(&scene).unwrap().unwrap();
-        assert_eq!(player.scene.boxes.len(),624);
-        assert_eq!(player.scene.spheres.len(),1);
-        let start=p.render_origin.add(p.surface_player_center().unwrap());
-        assert!(player.position.sub(start).length()<1e-6);
-        for _ in 0..120 {player.advance(1./120.,0.,[0.,0.],false,true,false).unwrap();}
+        use crate::physics::jolt::{
+            JoltCapacityBudget, DEFAULT_MAX_BODIES, DESIGN_BODY_HEADROOM,
+        };
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Forest);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        assert_eq!(p.boxes.len(), 3264);
+        assert!(p.terrain_packet().is_some());
+        let budget = JoltCapacityBudget {
+            authored_boxes: 3264,
+            spheres: 1,
+            support_terrain: 1,
+            ring_static_chunks: 0,
+            design_headroom: 1 + DESIGN_BODY_HEADROOM,
+        };
+        assert_eq!(budget.max_bodies(), 3275);
+        assert!(budget.max_bodies() > DEFAULT_MAX_BODIES);
+        let mut player = GamePlayer::new(&scene).unwrap().unwrap();
+        assert_eq!(player.scene.boxes.len(), 3264);
+        assert_eq!(player.jolt_authored_static_count(), 3264);
+        assert_eq!(player.scene.spheres.len(), 1);
+        assert_eq!(player.jolt_max_bodies(), 3275);
+        let start = p.render_origin.add(p.surface_player_center().unwrap());
+        assert!(player.position.sub(start).length() < 1e-6);
+        for _ in 0..120 {
+            player
+                .advance(1. / 120., 0., [0., 0.], false, true, false)
+                .unwrap();
+        }
         assert!(player.controller.grounded);
-        assert!((player.position.sub(p.body_center).length()-p.body_radius-RADIUS).abs()<0.005);
+        assert!(
+            (player.position.sub(p.body_center).length() - p.body_radius - RADIUS).abs() < 0.005
+        );
+        assert_eq!(player.jolt_authored_static_count(), 3264);
     }
     #[cfg(feature = "native-jolt")]
     #[test]
@@ -797,6 +858,10 @@ mod tests {
         let ActiveScene::LabRoom(source) = &lab else {
             unreachable!()
         };
+        assert_eq!(
+            lab_player.jolt_max_bodies(),
+            crate::physics::jolt::DEFAULT_MAX_BODIES
+        );
         assert!(
             lab_player
                 .position
