@@ -119,6 +119,21 @@ fn authored_astronaut_gpu_refit_matches_cpu_at_two_camera_relative_transforms() 
         ),
     ];
 
+    let mut invalid_model = transforms[0].1;
+    invalid_model[0] = f32::NAN;
+    assert!(pass
+        .execute(&device, &queue, &plan, &positions, &mesh.uvs, &invalid_model)
+        .is_err());
+
+    let mut overflow_model = transforms[0].1;
+    overflow_model[0] = 4.0;
+    let mut overflow_positions = positions.clone();
+    overflow_positions[0][0] = f32::MAX;
+    let rejected = pass
+        .execute(&device, &queue, &plan, &overflow_positions, &mesh.uvs, &overflow_model)
+        .expect("finite inputs pass the probe's host validation");
+    assert_ne!(rejected.status, 0, "overflowed GPU output must be rejected");
+
     for (name, model) in transforms {
         bvh.refit(&positions, &mesh.uvs, &model);
         let cpu = bvh.data.clone();
