@@ -51,7 +51,42 @@ pub const ROLE_DYNAMIC: u64 = 2;
 pub const ROLE_GROUND: u64 = 3;
 pub const ROLE_STATIC_WALL: u64 = 4;
 pub const ROLE_RING: u64 = 5;
+/// Default `inMaxBodies` for lab/orbit-scale scenes that fit under this bound.
+pub const DEFAULT_MAX_BODIES: u32 = 1024;
+/// Hard allocation limit for the currently authored native scenes.
+const MAX_AUTHORED_BODY_CAPACITY: u32 = 8192;
+/// Ring MeshShape patches reserved when a hollow shell is configured.
+pub const RING_STATIC_CHUNK_RESERVE: usize = 4;
+/// Extra slots for rebuild/rebase churn once the authored demand exceeds the default.
+pub const DESIGN_BODY_HEADROOM: usize = 8;
 const JOLT_DEFAULT_G: f32 = 9.81;
+
+/// Checked per-scene body demand for `JPC_PhysicsSystem_Init`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct JoltCapacityBudget {
+    pub authored_boxes: usize,
+    pub spheres: usize,
+    pub support_terrain: usize,
+    pub ring_static_chunks: usize,
+    pub design_headroom: usize,
+}
+
+impl JoltCapacityBudget {
+    pub fn total_bodies(self) -> usize {
+        self.authored_boxes
+            .saturating_add(self.spheres)
+            .saturating_add(self.support_terrain)
+            .saturating_add(self.ring_static_chunks)
+            .saturating_add(self.design_headroom)
+    }
+
+    /// Small scenes keep [`DEFAULT_MAX_BODIES`]; larger authored sets raise a bounded ceiling.
+    pub fn max_bodies(self) -> u32 {
+        u32::try_from(self.total_bodies())
+            .unwrap_or(u32::MAX)
+            .max(DEFAULT_MAX_BODIES)
+    }
+}
 
 const OL_NON_MOVING: JPC_ObjectLayer = 0;
 const OL_MOVING: JPC_ObjectLayer = 1;
@@ -403,6 +438,7 @@ pub struct JoltWorld {
     broad_phase_layer_interface: *mut JPC_BroadPhaseLayerInterface,
     object_vs_broad_phase: *mut JPC_ObjectVsBroadPhaseLayerFilter,
     object_layer_pair: *mut JPC_ObjectLayerPairFilter,
+    max_bodies: u32,
     anchor: Vec3f64,
     gravity: f32,
     gravity_mode: GravityMode,
@@ -427,6 +463,13 @@ unsafe impl Send for JoltWorld {}
 
 impl JoltWorld {
     pub fn create() -> Result<Self, String> {
+        Self::create_with_capacity(DEFAULT_MAX_BODIES)
+    }
+
+    pub fn create_with_capacity(max_bodies: u32) -> Result<Self, String> {
+        if !(1..=MAX_AUTHORED_BODY_CAPACITY).contains(&max_bodies) {
+            return Err(format!("Jolt max_bodies must be in 1..={MAX_AUTHORED_BODY_CAPACITY}"));
+        }
         ensure_global_init();
         unsafe {
             let temp_allocator = JPC_TempAllocatorImpl_new(10 * 1024 * 1024);
@@ -474,10 +517,10 @@ impl JoltWorld {
             }
             JPC_PhysicsSystem_Init(
                 physics,
-                1024,
+                max_bodies,
                 0,
-                1024,
-                1024,
+                max_bodies,
+                max_bodies,
                 broad_phase_layer_interface,
                 object_vs_broad_phase,
                 object_layer_pair,
@@ -503,6 +546,7 @@ impl JoltWorld {
                 broad_phase_layer_interface,
                 object_vs_broad_phase,
                 object_layer_pair,
+                max_bodies,
                 anchor: Vec3f64::default(),
                 gravity: JOLT_DEFAULT_G,
                 gravity_mode: GravityMode::FlatY,
@@ -659,6 +703,10 @@ impl JoltWorld {
             .iter()
             .filter(|b| matches!(b.shape, BodyShape::Box))
             .count()
+    }
+
+    pub fn max_bodies(&self) -> u32 {
+        self.max_bodies
     }
 
     /// Earth radial gravity: GravityFactor=0, forces from f64 world − planet center.
@@ -1831,6 +1879,60 @@ const OVO_FNS: JPC_ObjectLayerPairFilterFns = JPC_ObjectLayerPairFilterFns {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn capacity_budget_keeps_default_for_small_scenes_and_covers_forest_demand() {
+        assert!(JoltWorld::create_with_capacity(0).is_err());
+        assert!(JoltWorld::create_with_capacity(MAX_AUTHORED_BODY_CAPACITY + 1).is_err());
+        let small = JoltCapacityBudget {
+            authored_boxes: 32,
+            spheres: 4,
+            support_terrain: 1,
+            ring_static_chunks: RING_STATIC_CHUNK_RESERVE,
+            design_headroom: 1,
+        };
+        assert_eq!(small.max_bodies(), DEFAULT_MAX_BODIES);
+        let forest = JoltCapacityBudget {
+            authored_boxes: 3264,
+            spheres: 1,
+            support_terrain: 1,
+            ring_static_chunks: 0,
+            design_headroom: 1 + DESIGN_BODY_HEADROOM,
+        };
+        assert_eq!(forest.total_bodies(), 3275);
+        assert_eq!(forest.max_bodies(), 3275);
+        let mut world = JoltWorld::create_with_capacity(forest.max_bodies()).unwrap();
+        assert_eq!(world.max_bodies(), 3275);
+        world
+            .rebuild_scene(
+                &SceneDesc {
+                    boxes: vec![OrientedBoxDesc {
+                        center: Vec3f64::new(0., 1., 0.),
+                        axis_x: [1., 0., 0.],
+                        axis_y: [0., 1., 0.],
+                        axis_z: [0., 0., 1.],
+                        half: [0.2, 1., 0.2],
+                        friction: 0.5,
+                        restitution: 0.,
+                        convex_radius: Some(0.001),
+                    }],
+                    spheres: vec![SphereDesc {
+                        center: Vec3f64::new(0., 2., 0.),
+                        velocity: [0.; 3],
+                        radius: 0.36,
+                        mass: 80.,
+                        friction: 0.,
+                        restitution: 0.,
+                    }],
+                    gravity: 9.81,
+                    scene_revision: 1,
+                },
+                Vec3f64::default(),
+            )
+            .unwrap();
+        assert_eq!(world.authored_static_count(), 1);
+        assert_eq!(JoltWorld::create().unwrap().max_bodies(), DEFAULT_MAX_BODIES);
+    }
 
     #[test]
     fn real_player_contact_zeroes_bouncy_pairs_and_survives_rebase() {

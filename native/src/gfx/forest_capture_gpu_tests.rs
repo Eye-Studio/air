@@ -77,10 +77,14 @@ fn native_forest_capture_gpu(){
     let authored=ActiveScene::new(GameSceneKind::Forest);
     let ActiveScene::Planet(planet)=&authored else {panic!("Forest must retain planetary scene owner")};
     let forest=planet.forest.as_ref().expect("Shared forest asset");
-    assert_eq!(forest.colliders.len(),624);assert_eq!(planet.boxes.len(),624);
+    assert_eq!(forest.colliders.len(),3264);assert_eq!(planet.boxes.len(),forest.colliders.len());
     assert!(planet.terrain.is_none()&&planet.ring.is_none()&&planet.lake.is_none());
+    assert!(planet.terrain_packet().is_some(),"Shared authored ground must reach Jolt");
     let mut player=GamePlayer::new(&authored).unwrap().expect("Requires native-jolt; no substitute player");
+    assert_eq!(player.jolt_authored_static_count(),3264);
+    assert_eq!(player.jolt_max_bodies(),3275,"trunks+player+terrain+planet-ground+headroom");
     for _ in 0..120 {player.advance(1./120.,0.,[0.,0.],false,true,false).unwrap();}
+    assert_eq!(player.jolt_authored_static_count(),3264);
     let snapshot=player.snapshot();
     let mut camera=authored.default_camera();camera.mode=CameraMode::Ball;
     camera.follow_player(player.position,snapshot.character.up,&authored);
@@ -259,7 +263,7 @@ fn native_forest_capture_gpu(){
         "camera_world":[camera.pos.x,camera.pos.y,camera.pos.z],"render_origin":[planet.render_origin.x,planet.render_origin.y,planet.render_origin.z],
         "body_center":[planet.body_center.x,planet.body_center.y,planet.body_center.z],"profile":profile.id(),
         "primary_transmission":profile.primary_transmission(),"glass_owner":graph.reflection.as_ref().unwrap().0.is_some(),
-        "jolt_settle_steps":120,"trunk_colliders":624,"ray_box_count":gpu.box_count,"front_face":"cw","palette_sampling":"nearest/clamp; one mip",
+        "jolt_settle_steps":120,"trunk_colliders":forest.colliders.len(),"jolt_max_bodies":player.jolt_max_bodies(),"ray_box_count":gpu.box_count,"front_face":"cw","palette_sampling":"nearest/clamp; one mip",
         "total_graph_encodes":3*(WARMUP+SAMPLES),
         "image_capture":"Final measured frame of each fixed-frame cohort; intermediate HDR images are not retained",
         "timing_scope":"GPU encoder timestamps: surface rebase + complete Pro graph including rigid/character, optional local fog and output. Excludes upload/compile/CPU encoding/readback/PNG/post/display; not FPS.",
