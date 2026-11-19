@@ -52,3 +52,13 @@ the transition with an unfinished view; do not use its results as acceptance.
 history and diagnostics. Generic hard-shadow completion and resumed real
 frames, multi-ray transition, matched browser control and release gates
 are still open. No production rollout.
+
+The subsequent keep-playing build `app.e5180c69af.js` restored the real
+progressive preview before Direct was ready. Direct Lighting took 5.226 s.
+Switching analytic to hard while glass was preparing advanced real scene
+submissions from 68 to 81 with zero skipped frames and no console errors.
+The previous coherent analytic bank remains usable until the generic
+pipeline is ready. This observation does not establish hard-mode
+publication, matched browser startup/FPS, or default admission.
+65 targeted CPU tests passed, including preview, relief, cloud, and
+first canonical frame ordering.

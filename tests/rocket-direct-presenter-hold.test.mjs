@@ -314,6 +314,77 @@ test('compare keep-playing pins one effective method for both sides', () => {
   assert.equal(packet.render.sceneSubmitted, true);
 });
 
+test('sequence: pending Direct preview still presents scene; framegen skip stays begin+end', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  // Progressive preview with Method3 pending must keep a real scene path.
+  const previewOrder = [];
+  const preview = packetFixture();
+  preview.render.baseFrame.shadowMethod = 3;
+  presentFrame({
+    beginFrame(frame) {
+      previewOrder.push('begin');
+      assert.equal(frame.skipSceneRender, false);
+      assert.equal(frame.shadowMethod, 3);
+      // Pending Direct: production leaves preview drawing (no hold flip).
+      assert.equal(frame.primaryViewCount, 1);
+    },
+    setScene() { previewOrder.push('scene'); },
+    drawView() { previewOrder.push('draw'); },
+    drawCharacter() { previewOrder.push('character'); },
+    drawRigidSurfaces() { previewOrder.push('rigid'); },
+    finishView() { previewOrder.push('finish'); },
+    endFrame() { previewOrder.push('end'); },
+  }, preview);
+  assert.deepEqual(previewOrder, ['begin', 'scene', 'draw', 'character', 'rigid', 'finish', 'end']);
+  assert.equal(preview.render.sceneSubmitted, true);
+  assert.equal(preview.render.presentSubmission.heldLastFrame, false);
+
+  // Existing framegen skip remains begin+end only and never invents a draw.
+  const skipOrder = [];
+  const skipped = packetFixture({ skip: true });
+  presentFrame({
+    beginFrame(frame) {
+      skipOrder.push('begin');
+      assert.equal(frame.skipSceneRender, true);
+      assert.equal(frame.primaryViewCount, 0);
+    },
+    setScene() { skipOrder.push('scene'); },
+    drawView() { skipOrder.push('draw'); },
+    endFrame() { skipOrder.push('end'); },
+  }, skipped);
+  assert.deepEqual(skipOrder, ['begin', 'end']);
+  assert.equal(skipped.render.presentSubmission.requestedSkipSceneRender, true);
+  assert.equal(skipped.render.presentSubmission.heldLastFrame, false);
+});
+
+test('sequence: first canonical keep-playing pin stays coherent across stereo', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const methods = [];
+  const packet = packetFixture({ stereo: true, rigid: false });
+  packet.render.baseFrame.shadowMethod = 0;
+  presentFrame({
+    beginFrame(frame) {
+      frame.requestedShadowMethod = frame.shadowMethod;
+      // First coherent canonical/keep-playing publication pins method 3.
+      frame.shadowMethod = 3;
+      frame.keepPlayingDirectMethod3 = true;
+      assert.equal(frame.skipSceneRender, false);
+    },
+    setScene() {},
+    drawView() {
+      methods.push(packet.render.baseFrame.shadowMethod);
+      assert.equal(packet.render.baseFrame.requestedShadowMethod, 0);
+      assert.equal(packet.render.baseFrame.shadowMethod, 3);
+    },
+    drawCharacter() {},
+    finishView() {},
+    endFrame() {},
+  }, packet, { enableStereo: true });
+  assert.deepEqual(methods, [3, 3]);
+  assert.equal(packet.render.sceneSubmitted, true);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, false);
+});
+
 test('app integration vm: hold vs real submission gates commits', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /let skipSceneRender = frameGenActive && !shouldRenderRayFrame/);

@@ -413,9 +413,11 @@ test('frame-boundary keep-playing pins effective method; hold retained when unsa
   assert.match(beginBody, /requestedShadowMethod/);
   assert.match(beginBody, /effectiveMethod/);
   assert.match(beginBody, /frame\.shadowMethod = method3Status\.effectiveMethod/);
-  assert.match(beginBody, /holdLastFrame/);
+  assert.match(beginBody, /isCoreReady\(\)/);
+  assert.match(beginBody, /method3BlocksCanonical/);
   assert.match(beginBody, /frame\.skipSceneRender = true/);
   assert.match(beginBody, /frame\.primaryViewCount = 0/);
+  assert.match(beginBody, /consumeReliefPublication\?\.\(true\)/);
   // Publication must run before aerial/core so effective skip gates those publishes.
   assert.ok(
     beginBody.indexOf('publishDirectLocalShadowMethod')
@@ -437,6 +439,251 @@ test('frame-boundary keep-playing pins effective method; hold retained when unsa
     /skipSceneRender = !!baseFrame\.skipSceneRender/,
   );
   assert.match(presenterSource, /packet\.render\.skipSceneRender = true/);
+});
+
+test('resolver: specialized bootstrap pending does not invent hold-last-frame', () => {
+  const resolve = loadKeepPlayingResolver();
+  const pending = resolve({
+    optedIn: true,
+    requestedMethod: 3,
+    ownerStatus: {
+      drawAllowed: false,
+      holdLastFrame: false,
+      pending: 'specialized',
+      pipeline: null,
+      key: null,
+      reason: 'specialized pending',
+    },
+    specializedPipeline: null,
+  });
+  assert.equal(pending.mode, 'pending');
+  assert.equal(pending.drawAllowed, false);
+  assert.equal(pending.holdLastFrame, false);
+  assert.equal(pending.keepPlaying, false);
+  assert.equal(pending.pending, 'specialized');
+  assert.equal(pending.transition, 'pending');
+});
+
+function loadBeginFrameHost({
+  rocketDirectMethod3 = true,
+  coreReady = false,
+  method3Publish = null,
+  reliefPending = false,
+} = {}) {
+  const rhiSource = readFileSync(resolve(root, 'rhi/webgpu.js'), 'utf8');
+  const method = rhiSource.slice(
+    rhiSource.indexOf('      beginFrame(nextFrame)'),
+    rhiSource.indexOf('      drawView(view)'),
+  );
+  const events = [];
+  let reliefMarked = reliefPending;
+  let ready = coreReady;
+  const context = {
+    disposed: false,
+    encoder: null,
+    frame: null,
+    rocketDirectMethod3,
+    primaryHitDiagnostics: false,
+    stochasticSampleTick: 0,
+    nextStochasticSampleTick: (tick) => (tick < 0xffffff ? tick + 1 : 1),
+    adaptiveAerialOwner: {
+      beginFrame(real) {
+        events.push(['aerial', real]);
+        return false;
+      },
+    },
+    lazyPrimaryTransmission: false,
+    transmissionObserver: null,
+    transmissionObserverJob: null,
+    transmissionSampleEncoder: null,
+    needsTransmissionObservation: () => false,
+    exposureMeter: { invalidate() { events.push('exposure'); } },
+    abortTransmissionSample() {},
+    primaryWater: false,
+    primaryTransmission: true,
+    worldGeometry: true,
+    orbitalGeometry: true,
+    cloudTransport: false,
+    lazyCloudTransport: false,
+    proPipelines: {
+      publishDirectLocalShadowMethod(methodValue) {
+        events.push(['method3', methodValue]);
+        return method3Publish?.(methodValue) ?? {
+          drawAllowed: false,
+          holdLastFrame: false,
+          keepPlaying: false,
+          pending: 'specialized',
+          effectiveMethod: null,
+        };
+      },
+      consumeReliefPublication(realFrame) {
+        events.push(['relief', realFrame]);
+        if (typeof realFrame !== 'boolean') throw TypeError('Relief publication requires real-frame status');
+        if (!reliefMarked) return false;
+        if (!realFrame) throw Error('Relief publication requires a real scene packet');
+        reliefMarked = false;
+        return true;
+      },
+      publishCore() {
+        events.push('publishCore');
+        if (!ready) {
+          ready = true;
+          return true;
+        }
+        return false;
+      },
+      isCoreReady() { return ready; },
+      publishTransmission() { return false; },
+      publishCloudTransport() { return false; },
+      setCloudTransportDemand() {},
+    },
+    device: { createCommandEncoder() { events.push('encoder'); return {}; } },
+    targets: { beginFrame() { events.push('targets'); } },
+    gpuTimer: null,
+    characterPass: null,
+    rigidPass: null,
+    rocketPlumePass: null,
+    localFogPass: null,
+    staticSunPass: null,
+    staticSunPreparation: null,
+    staticSunSnapshot: null,
+    grassPass: null,
+    grassCover: null,
+    refitPublication: null,
+    overlayViews: [],
+    ensureCloudAtmosphere() {},
+  };
+  vm.runInNewContext(`this.begin = ({${method}}).beginFrame;`, context);
+  return {
+    begin: (frame) => context.begin(frame),
+    events,
+    context,
+    markRelief() { reliefMarked = true; },
+    setCoreReady(value) { ready = value; },
+  };
+}
+
+test('sequence: pending Direct + pending relief stays real preview', () => {
+  const host = loadBeginFrameHost({
+    coreReady: false,
+    reliefPending: true,
+    method3Publish: () => ({
+      drawAllowed: false,
+      holdLastFrame: false,
+      keepPlaying: false,
+      pending: 'specialized',
+      effectiveMethod: null,
+    }),
+  });
+  const frame = {
+    skipSceneRender: false,
+    shadowMethod: 3,
+    primaryViewCount: 1,
+    gravityBodyRadius: 6371000,
+    frameAlpha: 0.2,
+    resetMotionBlur: false,
+  };
+  assert.doesNotThrow(() => host.begin(frame));
+  assert.equal(frame.skipSceneRender, false);
+  assert.equal(frame.primaryViewCount, 1);
+  assert.equal(frame.frameAlpha, 1);
+  assert.equal(frame.resetMotionBlur, true);
+  assert.ok(host.events.some((e) => e[0] === 'relief' && e[1] === true));
+  assert.equal(host.events.includes('publishCore'), false);
+  assert.ok(host.events.includes('encoder'));
+});
+
+test('sequence: first canonical frame waits for Direct then publishes coherent method', () => {
+  let publish = () => ({
+    drawAllowed: false,
+    holdLastFrame: false,
+    keepPlaying: false,
+    pending: 'specialized',
+    effectiveMethod: null,
+  });
+  const host = loadBeginFrameHost({
+    coreReady: false,
+    method3Publish: (method) => publish(method),
+  });
+  const preview = {
+    skipSceneRender: false,
+    shadowMethod: 3,
+    primaryViewCount: 1,
+    gravityBodyRadius: 6371000,
+  };
+  host.begin(preview);
+  assert.equal(preview.skipSceneRender, false);
+  assert.equal(host.events.includes('publishCore'), false);
+  host.context.encoder = null;
+  host.events.length = 0;
+  publish = () => ({
+    drawAllowed: true,
+    holdLastFrame: false,
+    keepPlaying: false,
+    pending: null,
+    effectiveMethod: 3,
+    key: 'method3',
+  });
+  const canonical = {
+    skipSceneRender: false,
+    shadowMethod: 3,
+    primaryViewCount: 1,
+    gravityBodyRadius: 6371000,
+    frameAlpha: 0.2,
+    resetMotionBlur: false,
+  };
+  host.begin(canonical);
+  assert.equal(canonical.skipSceneRender, false);
+  assert.equal(canonical.shadowMethod, 3);
+  assert.equal(canonical.requestedShadowMethod, 3);
+  assert.ok(host.events.includes('publishCore'));
+  assert.equal(host.context.proPipelines.isCoreReady(), true);
+});
+
+test('sequence: existing framegen skip never publishes Method3 or core', () => {
+  const host = loadBeginFrameHost({
+    coreReady: false,
+    reliefPending: true,
+    method3Publish: () => {
+      throw new Error('must not publish Method3 on requested framegen skip');
+    },
+  });
+  const frame = {
+    skipSceneRender: true,
+    shadowMethod: 3,
+    primaryViewCount: 0,
+    gravityBodyRadius: 6371000,
+  };
+  assert.throws(() => host.begin(frame), /Progressive core requires a real scene packet/);
+  assert.equal(host.events.some((e) => e[0] === 'method3'), false);
+  assert.equal(host.events.includes('publishCore'), false);
+  assert.equal(host.events.some((e) => e[0] === 'relief'), false);
+});
+
+test('sequence: canonical Method3 hold defers relief and keeps diagnostics path', () => {
+  const host = loadBeginFrameHost({
+    coreReady: true,
+    reliefPending: true,
+    method3Publish: () => ({
+      drawAllowed: false,
+      holdLastFrame: true,
+      keepPlaying: false,
+      pending: 'generic',
+      effectiveMethod: null,
+    }),
+  });
+  const frame = {
+    skipSceneRender: false,
+    shadowMethod: 0,
+    primaryViewCount: 2,
+    gravityBodyRadius: 6371000,
+  };
+  assert.doesNotThrow(() => host.begin(frame));
+  assert.equal(frame.skipSceneRender, true);
+  assert.equal(frame.primaryViewCount, 0);
+  assert.equal(host.events.some((e) => e[0] === 'relief'), false);
+  assert.equal(host.events.includes('publishCore'), false);
+  assert.ok(host.events.includes('encoder'));
 });
 
 test('failed and disposed owners cannot publish', async () => {

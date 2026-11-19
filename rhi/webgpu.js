@@ -1080,19 +1080,28 @@ async function createWebGPURHI(canvas, {
         frame = nextFrame;
         // Frame-boundary Direct method3 publication: keep-playing overrides the
         // uploaded FrameUBO method for every view when the specialized bank stays
-        // coherent; hold only when no safe pipeline exists. Existing framegen skip
+        // coherent. Progressive preview renders without Direct, so pending Direct
+        // must not convert the first preview into a hold. Canonical frames hold
+        // only when no safe Direct bank exists. Existing framegen skip
         // (requested skipSceneRender) never publishes here.
-        if (rocketDirectMethod3 && !frame.skipSceneRender) {
+        const requestedSkipSceneRender = frame.skipSceneRender === true;
+        // typeof keeps extracted beginFrame hosts default-off when the binding is
+        // absent; production create() always passes an explicit boolean.
+        const method3OptIn = typeof rocketDirectMethod3 === 'boolean' ? rocketDirectMethod3 : false;
+        let method3Status = null;
+        if (method3OptIn && !requestedSkipSceneRender) {
           const requestedMethod = frame.shadowMethod;
           frame.requestedShadowMethod = requestedMethod;
-          const method3Status = proPipelines.publishDirectLocalShadowMethod?.(requestedMethod);
+          method3Status = proPipelines.publishDirectLocalShadowMethod?.(requestedMethod) ?? null;
           if (method3Status && method3Status.drawAllowed === true
               && method3Status.effectiveMethod != null
               && Number.isFinite(method3Status.effectiveMethod)) {
             // Same effective method for mono/stereo/compare while specialized.
             frame.shadowMethod = method3Status.effectiveMethod;
+            if (method3Status.keepPlaying === true) frame.keepPlayingDirectMethod3 = true;
           } else if (method3Status && method3Status.drawAllowed !== true
-              && method3Status.holdLastFrame === true) {
+              && proPipelines.isCoreReady()) {
+            // Canonical Direct path is live; hold rather than draw a wrong method.
             frame.skipSceneRender = true;
             frame.primaryViewCount = 0;
           }
@@ -1101,7 +1110,9 @@ async function createWebGPURHI(canvas, {
           frame.frameAlpha = 1; frame.resetMotionBlur = true; exposureMeter?.invalidate();
         }
         abortTransmissionSample();
-        if (proPipelines.consumeReliefPublication?.(!frame.skipSceneRender)) {
+        // Relief history resets only on a real packet. Intentional holds/framegen
+        // leave the pending mark for the next real frame; do not probe with false.
+        if (!frame.skipSceneRender && proPipelines.consumeReliefPublication?.(true)) {
           frame.frameAlpha = 1; frame.resetMotionBlur = true;
           exposureMeter?.invalidate();
         }
@@ -1110,7 +1121,13 @@ async function createWebGPURHI(canvas, {
           frame.resetMotionBlur = true;
           exposureMeter?.invalidate();
         }
-        if (!frame.skipSceneRender && proPipelines.publishCore()) {
+        // First canonical frame must not publish while Method3 still lacks a safe
+        // Direct bank; stay on real preview until drawAllowed.
+        const method3BlocksCanonical = method3OptIn
+          && !requestedSkipSceneRender
+          && method3Status
+          && method3Status.drawAllowed !== true;
+        if (!frame.skipSceneRender && !method3BlocksCanonical && proPipelines.publishCore()) {
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;
           frame.skipSceneRender = false;

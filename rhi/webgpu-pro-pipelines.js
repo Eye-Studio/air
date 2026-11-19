@@ -1586,6 +1586,29 @@
         reason: 'keep prior analytic until generic ready',
       });
     }
+    // Bootstrap / specialized pending before any Direct bank exists: do not invent
+    // a hold-last-frame. Progressive preview draws without Direct; the RHI delays
+    // first canonical publication until drawAllowed.
+    if (
+      (ownerStatus.pending === 'specialized' || ownerStatus.pending === 'generic')
+      && !specializedPipeline
+      && ownerStatus.holdLastFrame !== true
+    ) {
+      return Object.freeze({
+        mode: 'pending',
+        drawAllowed: false,
+        holdLastFrame: false,
+        keepPlaying: false,
+        requestedMethod,
+        effectiveMethod: null,
+        pending: ownerStatus.pending,
+        pipeline: null,
+        key: ownerStatus.key ?? null,
+        transition: 'pending',
+        reason: ownerStatus.reason
+          || (ownerStatus.pending === 'specialized' ? 'specialized pending' : 'generic pending'),
+      });
+    }
     return Object.freeze({
       mode: 'hold',
       drawAllowed: false,
