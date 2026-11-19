@@ -80,6 +80,88 @@ pub(crate) struct ForestAsset {
     pub terrain: Option<Vec<f32>>,
 }
 
+/// Opt-in QA companion from shared JS `buildForestVisibleHierarchy` bake only.
+/// Decode/validate admission; does not rebuild trees/BVH or activate culling.
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VisibilityUnitPacket {
+    kind: String,
+    first_index: u32,
+    index_count: u32,
+    bounds_min: [f64; 3],
+    bounds_max: [f64; 3],
+}
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VisibilityHierarchyPacket {
+    root: i32,
+    node_count: usize,
+    leaf_count: usize,
+    order: Vec<u32>,
+    min_x: Vec<f64>,
+    min_y: Vec<f64>,
+    min_z: Vec<f64>,
+    max_x: Vec<f64>,
+    max_y: Vec<f64>,
+    max_z: Vec<f64>,
+    left: Vec<i32>,
+    right: Vec<i32>,
+    first: Vec<i32>,
+    count: Vec<i32>,
+    bake_ms: f64,
+}
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct VisibilityCompanionPacket {
+    schema_version: u32,
+    source: String,
+    bounds_mode: String,
+    culling_active: bool,
+    index_count: u32,
+    unit_count: usize,
+    max_leaf_units: u32,
+    units: Vec<VisibilityUnitPacket>,
+    hierarchy: VisibilityHierarchyPacket,
+}
+#[derive(Debug, Clone)]
+pub(crate) struct ForestVisibilityUnit {
+    pub kind: String,
+    pub first_index: u32,
+    pub index_count: u32,
+    pub bounds_min: [f32; 3],
+    pub bounds_max: [f32; 3],
+}
+#[derive(Debug, Clone)]
+pub(crate) struct ForestVisibilityHierarchy {
+    pub root: i32,
+    pub node_count: usize,
+    pub leaf_count: usize,
+    pub order: Vec<u32>,
+    pub min_x: Vec<f32>,
+    pub min_y: Vec<f32>,
+    pub min_z: Vec<f32>,
+    pub max_x: Vec<f32>,
+    pub max_y: Vec<f32>,
+    pub max_z: Vec<f32>,
+    pub left: Vec<i32>,
+    pub right: Vec<i32>,
+    pub first: Vec<i32>,
+    pub count: Vec<i32>,
+    pub bake_ms: f64,
+}
+#[derive(Debug, Clone)]
+pub(crate) struct ForestVisibilityCompanion {
+    pub bounds_mode: String,
+    pub index_count: u32,
+    pub max_leaf_units: u32,
+    pub units: Vec<ForestVisibilityUnit>,
+    pub hierarchy: ForestVisibilityHierarchy,
+}
+
+const VISIBILITY_MAX_LOCAL_METERS: f64 = 1e6;
+const VISIBILITY_MAX_NODES: usize = 4096;
+const VISIBILITY_MAX_UNITS: usize = 2049;
+
 fn require(value: bool, reason: &str) -> Result<(), String> {
     if value {
         Ok(())
@@ -299,6 +381,197 @@ impl ForestAsset {
     }
 }
 
+impl ForestVisibilityCompanion {
+    /// Admit a JS-baked visibility companion. Never builds a scene tree or BVH.
+    /// `culling_active` must remain false until color/shadow evidence exists.
+    pub fn parse(source: &str) -> Result<Self, String> {
+        require(source.len() <= 4 * 1024 * 1024, "Forest visibility companion budget")?;
+        let p: VisibilityCompanionPacket =
+            serde_json::from_str(source).map_err(|e| e.to_string())?;
+        require(
+            p.schema_version == 1
+                && p.source == "engine/render/forest-visible-ranges.mjs"
+                && (p.bounds_mode == "authored" || p.bounds_mode == "conservative")
+                && !p.culling_active
+                && p.unit_count >= 1
+                && p.unit_count <= VISIBILITY_MAX_UNITS
+                && p.units.len() == p.unit_count
+                && p.max_leaf_units >= 1
+                && p.max_leaf_units <= 64
+                && p.index_count > 0
+                && p.index_count % 3 == 0
+                && (p.index_count as usize) <= 600_000,
+            "Forest visibility companion schema",
+        )?;
+        let h = &p.hierarchy;
+        require(
+            h.node_count >= 1
+                && h.node_count <= VISIBILITY_MAX_NODES
+                && h.leaf_count >= 1
+                && h.leaf_count <= h.node_count
+                && h.root >= 0
+                && (h.root as usize) < h.node_count
+                && h.order.len() == p.unit_count
+                && h.min_x.len() == h.node_count
+                && h.min_y.len() == h.node_count
+                && h.min_z.len() == h.node_count
+                && h.max_x.len() == h.node_count
+                && h.max_y.len() == h.node_count
+                && h.max_z.len() == h.node_count
+                && h.left.len() == h.node_count
+                && h.right.len() == h.node_count
+                && h.first.len() == h.node_count
+                && h.count.len() == h.node_count
+                && h.bake_ms.is_finite()
+                && h.bake_ms >= 0.,
+            "Forest visibility hierarchy shape",
+        )?;
+
+        let mut covered: u32 = 0;
+        let mut units = Vec::with_capacity(p.unit_count);
+        for (i, u) in p.units.iter().enumerate() {
+            require(
+                (u.kind == "tree" || u.kind == "grass")
+                    && u.first_index == covered
+                    && u.first_index % 3 == 0
+                    && u.index_count > 0
+                    && u.index_count % 3 == 0
+                    && u.first_index.checked_add(u.index_count).is_some()
+                    && u.first_index + u.index_count <= p.index_count
+                    && finite(u.bounds_min, VISIBILITY_MAX_LOCAL_METERS)
+                    && finite(u.bounds_max, VISIBILITY_MAX_LOCAL_METERS)
+                    && (0..3).all(|k| u.bounds_min[k] <= u.bounds_max[k])
+                    && (u.kind != "grass" || i + 1 == p.unit_count),
+                "Forest visibility unit order/bounds",
+            )?;
+            covered = u.first_index + u.index_count;
+            units.push(ForestVisibilityUnit {
+                kind: u.kind.clone(),
+                first_index: u.first_index,
+                index_count: u.index_count,
+                bounds_min: u.bounds_min.map(|v| v as f32),
+                bounds_max: u.bounds_max.map(|v| v as f32),
+            });
+        }
+        require(covered == p.index_count, "Forest visibility index coverage")?;
+
+        let mut seen = vec![false; p.unit_count];
+        for &id in &h.order {
+            require(
+                (id as usize) < p.unit_count && !seen[id as usize],
+                "Forest visibility hierarchy order",
+            )?;
+            seen[id as usize] = true;
+        }
+        require(seen.iter().all(|&v| v), "Forest visibility hierarchy order")?;
+
+        let mut leaf_count = 0usize;
+        for i in 0..h.node_count {
+            let min = [h.min_x[i], h.min_y[i], h.min_z[i]];
+            let max = [h.max_x[i], h.max_y[i], h.max_z[i]];
+            require(
+                finite(min, VISIBILITY_MAX_LOCAL_METERS)
+                    && finite(max, VISIBILITY_MAX_LOCAL_METERS)
+                    && (0..3).all(|k| min[k] <= max[k]),
+                "Forest visibility node bounds",
+            )?;
+            let left = h.left[i];
+            let right = h.right[i];
+            let first = h.first[i];
+            let count = h.count[i];
+            require(
+                first >= 0
+                    && count > 0
+                    && (first as usize) < p.unit_count
+                    && (count as usize) <= p.unit_count
+                    && (first as usize) + (count as usize) <= p.unit_count,
+                "Forest visibility node span",
+            )?;
+            if left < 0 {
+                require(right < 0, "Forest visibility leaf children")?;
+                leaf_count += 1;
+            } else {
+                require(
+                    right >= 0
+                        && (left as usize) < h.node_count
+                        && (right as usize) < h.node_count
+                        && left as usize != i
+                        && right as usize != i,
+                    "Forest visibility inner children",
+                )?;
+            }
+        }
+        require(leaf_count == h.leaf_count, "Forest visibility leaf count")?;
+
+        // Parent bounds must be conservative unions of immediate children / units.
+        for i in 0..h.node_count {
+            let left = h.left[i];
+            let (exp_min, exp_max) = if left < 0 {
+                let begin = h.first[i] as usize;
+                let end = begin + h.count[i] as usize;
+                let mut mn = [f64::INFINITY; 3];
+                let mut mx = [f64::NEG_INFINITY; 3];
+                for ord in begin..end {
+                    let unit = &units[h.order[ord] as usize];
+                    for k in 0..3 {
+                        mn[k] = mn[k].min(unit.bounds_min[k] as f64);
+                        mx[k] = mx[k].max(unit.bounds_max[k] as f64);
+                    }
+                }
+                (mn, mx)
+            } else {
+                let l = left as usize;
+                let r = h.right[i] as usize;
+                (
+                    [
+                        h.min_x[l].min(h.min_x[r]),
+                        h.min_y[l].min(h.min_y[r]),
+                        h.min_z[l].min(h.min_z[r]),
+                    ],
+                    [
+                        h.max_x[l].max(h.max_x[r]),
+                        h.max_y[l].max(h.max_y[r]),
+                        h.max_z[l].max(h.max_z[r]),
+                    ],
+                )
+            };
+            let got_min = [h.min_x[i], h.min_y[i], h.min_z[i]];
+            let got_max = [h.max_x[i], h.max_y[i], h.max_z[i]];
+            require(
+                (0..3).all(|k| {
+                    (got_min[k] - exp_min[k]).abs() < 1e-4
+                        && (got_max[k] - exp_max[k]).abs() < 1e-4
+                }),
+                "Forest visibility conservative parent unions",
+            )?;
+        }
+
+        Ok(Self {
+            bounds_mode: p.bounds_mode,
+            index_count: p.index_count,
+            max_leaf_units: p.max_leaf_units,
+            units,
+            hierarchy: ForestVisibilityHierarchy {
+                root: h.root,
+                node_count: h.node_count,
+                leaf_count: h.leaf_count,
+                order: h.order.clone(),
+                min_x: h.min_x.iter().map(|v| *v as f32).collect(),
+                min_y: h.min_y.iter().map(|v| *v as f32).collect(),
+                min_z: h.min_z.iter().map(|v| *v as f32).collect(),
+                max_x: h.max_x.iter().map(|v| *v as f32).collect(),
+                max_y: h.max_y.iter().map(|v| *v as f32).collect(),
+                max_z: h.max_z.iter().map(|v| *v as f32).collect(),
+                left: h.left.clone(),
+                right: h.right.clone(),
+                first: h.first.clone(),
+                count: h.count.clone(),
+                bake_ms: h.bake_ms,
+            },
+        })
+    }
+}
+
 impl super::PlanetScene {
     pub fn forest_spawn() -> Self {
         use super::{BoxInstance, BoxPhysics, PhysicsColliderRole};
@@ -433,5 +706,84 @@ mod tests {
         bytes[44..48].copy_from_slice(&2f32.to_le_bytes());
         p["mesh"]["sha256"] = format!("{:x}", Sha256::digest(&bytes)).into();
         assert!(ForestAsset::parse(&serde_json::to_string(&p).unwrap(), &bytes).is_err());
+    }
+
+    fn toy_visibility_companion() -> serde_json::Value {
+        serde_json::json!({
+            "schema_version": 1,
+            "source": "engine/render/forest-visible-ranges.mjs",
+            "bounds_mode": "authored",
+            "culling_active": false,
+            "index_count": 18,
+            "unit_count": 2,
+            "max_leaf_units": 1,
+            "units": [
+                {
+                    "kind": "tree",
+                    "first_index": 0,
+                    "index_count": 9,
+                    "bounds_min": [0.0, 0.0, 0.0],
+                    "bounds_max": [1.0, 2.0, 1.0]
+                },
+                {
+                    "kind": "grass",
+                    "first_index": 9,
+                    "index_count": 9,
+                    "bounds_min": [1.0, 0.0, 0.0],
+                    "bounds_max": [2.0, 1.0, 1.0]
+                }
+            ],
+            "hierarchy": {
+                "root": 0,
+                "node_count": 3,
+                "leaf_count": 2,
+                "order": [0, 1],
+                "min_x": [0.0, 0.0, 1.0],
+                "min_y": [0.0, 0.0, 0.0],
+                "min_z": [0.0, 0.0, 0.0],
+                "max_x": [2.0, 1.0, 2.0],
+                "max_y": [2.0, 2.0, 1.0],
+                "max_z": [1.0, 1.0, 1.0],
+                "left": [1, -1, -1],
+                "right": [2, -1, -1],
+                "first": [0, 0, 1],
+                "count": [2, 1, 1],
+                "bake_ms": 0.01
+            }
+        })
+    }
+
+    #[test]
+    fn visibility_companion_admits_exact_coverage_and_rejects_culling_or_gaps() {
+        let ok = ForestVisibilityCompanion::parse(&toy_visibility_companion().to_string()).unwrap();
+        assert_eq!(ok.units.len(), 2);
+        assert_eq!(ok.index_count, 18);
+        assert_eq!(ok.hierarchy.order, vec![0, 1]);
+        assert!(!ok.bounds_mode.is_empty());
+        // Shared forest authoring packet must stay free of companion fields.
+        assert!(ForestAsset::parse(
+            &changed(|p| p["visibility_companion"] = true.into()),
+            MESH
+        )
+        .is_err());
+        let mut active = toy_visibility_companion();
+        active["culling_active"] = true.into();
+        assert!(ForestVisibilityCompanion::parse(&active.to_string()).is_err());
+        let mut gap = toy_visibility_companion();
+        gap["units"][1]["first_index"] = 12.into();
+        assert!(ForestVisibilityCompanion::parse(&gap.to_string()).is_err());
+        let mut inverted = toy_visibility_companion();
+        inverted["units"][0]["bounds_min"][0] = 5.into();
+        inverted["units"][0]["bounds_max"][0] = 1.into();
+        assert!(ForestVisibilityCompanion::parse(&inverted.to_string()).is_err());
+        let mut oversized = toy_visibility_companion();
+        oversized["units"][0]["bounds_max"][0] = 1e7.into();
+        assert!(ForestVisibilityCompanion::parse(&oversized.to_string()).is_err());
+        let mut loose = toy_visibility_companion();
+        loose["hierarchy"]["max_x"][0] = 1.5.into();
+        assert_eq!(
+            ForestVisibilityCompanion::parse(&loose.to_string()).unwrap_err(),
+            "Forest visibility conservative parent unions"
+        );
     }
 }

@@ -3,8 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import vm from 'node:vm';
-import {exportForestScene} from '../native/tools/export-forest-scene.mjs';
+import {bakeForestVisibilityCompanion,exportForestScene} from '../native/tools/export-forest-scene.mjs';
 import {createForestScene} from '../engine/game/forest-scene.mjs';
+import {
+  buildForestVisibleHierarchy,
+  buildForestVisibleUnits,
+} from '../engine/render/forest-visible-ranges.mjs';
 import {packRigidVertices} from '../rhi/rigid-surface-pass.mjs';
 import {PNG} from 'pngjs';
 
@@ -68,10 +72,57 @@ test('atlas pixels decode the shared material PNG exactly; ground color stays un
 
 test('seed/radius inputs are strict and bounded; repeat exports own independent bytes and metadata',()=>{
  const again=exportForestScene({seed:0x464f5253,bodyRadius:6371000});assert.deepEqual(again,exported);
+ assert.equal(Object.hasOwn(again,'visibilityCompanion'),false);
  again.meshBytes[16]^=1;again.packet.axes[0][0]=42;assert.notDeepEqual(again.meshBytes,meshBytes);assert.notEqual(packet.axes[0][0],42);
  const options={seed:42,bodyRadius:1000},before={...options},different=exportForestScene(options),expected=authored(42,1000);
  assert.deepEqual(options,before);assert.notEqual(different.packet.mesh.sha256,packet.mesh.sha256);
  assert.deepEqual(different.packet.anchor_body_relative,xyz(expected.forest.anchor));assert.equal(different.packet.body_radius,1000);
  for(const bad of [null,[],{unknown:1},{seed:-1},{seed:2**32},{seed:1.5},{seed:'42'},
-  {bodyRadius:999},{bodyRadius:1e12+1},{bodyRadius:Infinity},{bodyRadius:NaN},{bodyRadius:'6371000'}])assert.throws(()=>exportForestScene(bad));
+  {bodyRadius:999},{bodyRadius:1e12+1},{bodyRadius:Infinity},{bodyRadius:NaN},{bodyRadius:'6371000'},
+  {visibilityCompanion:1},{visibilityCompanion:'true'}])assert.throws(()=>exportForestScene(bad));
+});
+
+test('opt-in visibility companion matches shared hierarchy bake coverage and leaves default ABI unchanged',()=>{
+ assert.equal(Object.hasOwn(exported,'visibilityCompanion'),false);
+ assert.deepEqual(Object.keys(packet),['schema_version','body_radius','anchor_body_relative','axes','player_center','player_radius','colliders','mesh','fog','palette','ground_rgba','terrain']);
+ const withCompanion=exportForestScene({visibilityCompanion:true});
+ assert.deepEqual(withCompanion.packet,packet);
+ assert.deepEqual(withCompanion.meshBytes,meshBytes);
+ const companion=withCompanion.visibilityCompanion;
+ assert.equal(companion.schema_version,1);
+ assert.equal(companion.source,'engine/render/forest-visible-ranges.mjs');
+ assert.equal(companion.bounds_mode,'authored');
+ assert.equal(companion.culling_active,false);
+ assert.equal(companion.index_count,original.forest.mesh.indices.length);
+ assert.equal(companion.unit_count,original.forest.trees.length+1);
+ assert.equal(companion.units.length,companion.unit_count);
+ assert.equal(companion.units.at(-1).kind,'grass');
+ let covered=0;
+ for(const unit of companion.units){
+  assert.equal(unit.first_index,covered);
+  assert.equal(unit.first_index%3,0);
+  assert.ok(unit.index_count>0&&unit.index_count%3===0);
+  assert.ok([...unit.bounds_min,...unit.bounds_max].every(Number.isFinite));
+  assert.ok(unit.bounds_min.every((v,i)=>v<=unit.bounds_max[i]));
+  covered+=unit.index_count;
+ }
+ assert.equal(covered,companion.index_count);
+ const units=buildForestVisibleUnits({
+  mesh:original.forest.mesh,trees:original.forest.trees,grassRange:original.forest.grassRange,boundsMode:'authored',
+ });
+ const hierarchy=buildForestVisibleHierarchy(units);
+ assert.deepEqual(companion.units.map(u=>({kind:u.kind,first_index:u.first_index,index_count:u.index_count,
+  bounds_min:u.bounds_min,bounds_max:u.bounds_max})),units.map(u=>({kind:u.kind,first_index:u.firstIndex,index_count:u.indexCount,
+  bounds_min:[...u.bounds.min],bounds_max:[...u.bounds.max]})));
+ assert.deepEqual(companion.hierarchy.order,Array.from(hierarchy.order));
+ assert.equal(companion.hierarchy.node_count,hierarchy.nodeCount);
+ assert.equal(companion.hierarchy.leaf_count,hierarchy.leafCount);
+ assert.equal(companion.hierarchy.root,hierarchy.root);
+ assert.deepEqual(companion.hierarchy.min_x,Array.from(hierarchy.minX));
+ assert.deepEqual(companion.hierarchy.left,Array.from(hierarchy.left));
+ const rebaked=bakeForestVisibilityCompanion(original.forest);
+ const stripBake=c=>{const h={...c.hierarchy};delete h.bake_ms;return {...c,hierarchy:h};};
+ assert.deepEqual(stripBake(rebaked),stripBake(companion));
+ assert.ok(Number.isFinite(companion.hierarchy.bake_ms)&&companion.hierarchy.bake_ms>=0);
+ assert.ok(Buffer.byteLength(JSON.stringify(companion))<4*1024**2);
 });

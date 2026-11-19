@@ -3,9 +3,10 @@
 ## Status
 
 Isolated milestone: CPU selection + drawable proxy mesh assembly + QA-only Dawn
-rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring.
-**Not** host-default, shadow LOD, native, MetalFX, or FPS acceptance. Far-hull
-is a conservative AABB triangle box (not a voxel grid).
+rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring
++ opt-in native visibility companion bake/decode (no culling). **Not**
+host-default, shadow LOD, native draw activation, MetalFX, or FPS acceptance.
+Far-hull is a conservative AABB triangle box (not a voxel grid).
 
 ## Inspected Paths
 
@@ -253,18 +254,47 @@ stress. Dawn ESM
 Bake is one-shot over authored bounds only; rebuild on units revision. Module
 hot-path frustum temps assume single-threaded JS. No host/default wiring.
 
+## Native visibility companion (opt-in bake packet, no culling)
+
+Portable admission independent of browser tooling. Shared JS
+`buildForestVisibleUnits` + `buildForestVisibleHierarchy` remain the **sole**
+bake source; Rust does not rebuild trees or the BVH.
+
+| Path | Role |
+| --- | --- |
+| `native/tools/export-forest-scene.mjs` | Default export unchanged. Opt-in `visibilityCompanion:true` returns a separate QA companion (ordered unit index spans + hierarchy SoA). CLI OUT_DIR `forest-scene.json` / mesh build inputs unchanged. |
+| `native/src/scene/forest_authoring.rs` | `ForestVisibilityCompanion::parse` decodes/validates coverage, permutation `order`, finite mesh-local bounds, and conservative parent unions. `culling_active` must be false. Not wired into spawn, color, or shadows. |
+| `tests/forest-native-export.test.mjs` | Default ABI key set unchanged; companion equals live shared hierarchy bake. |
+
+Companion fields (schema 1): `source`, `bounds_mode`, `culling_active:false`,
+`index_count`, `units[]` (`kind`/`first_index`/`index_count`/`bounds_*`),
+`hierarchy` SoA (`order`/`min_*`/`max_*`/`left`/`right`/`first`/`count`).
+Not embedded in schema 1/2 forest authoring JSON (`deny_unknown_fields`).
+
+**Build inputs for this milestone:** shared `engine/render/forest-visible-ranges.mjs`
+hierarchy bake; forest scene mesh/trees/grassRange from
+`engine/game/forest-scene.mjs`; no root generated artifact change.
+
+**Limits:** decode ≠ frustum select ≠ drawRanges; no native color/shadow
+activation; no MetalFX/Vulkan runtime claim from compile or parse tests.
+This worktree path length caused `cargo test` `LNK1104` on MSVC build-script
+exes (environment limit, not a companion ABI failure). Re-run cargo from a
+shorter target root when available.
+
 ## Checks
 
 ```text
 node --test tests/forest-visible-ranges.test.mjs
 node --test tests/forest-runtime.test.mjs
 node --test tests/forest-distance-lod.test.mjs
+node --test tests/forest-native-export.test.mjs
+cargo test --offline --manifest-path native/Cargo.toml --lib scene::forest_authoring
 node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
 Unresolved runtime gates: ordinary browser image/console acceptance (verified
 tab access not assumed here), isolated draw-time acceptance, shadow LOD,
-host-default admission, native/Vulkan/MetalFX parity, FPS. Packed-visible Dawn
-color+hit SHA equality + cost archive are fixture evidence only;
-`performanceAccepted` remains false. Automated tests cover QA flag/encode
-correctness only — not FPS.
+host-default admission, native color/shadow culling activation, native/Vulkan/
+MetalFX parity, FPS. Packed-visible Dawn color+hit SHA equality + cost archive
+are fixture evidence only; `performanceAccepted` remains false. Automated tests
+cover QA flag/encode + opt-in companion coverage only — not FPS or culling.
