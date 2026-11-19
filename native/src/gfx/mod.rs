@@ -5,6 +5,7 @@ mod character_pass;
 mod rigid_pass;
 mod native_character;
 mod native_rigid;
+mod local_fog;
 mod rocket_plume;
 mod pipelines;
 mod ray_init;

@@ -240,6 +240,7 @@ pub fn draw_scene_menu(
                 crate::scene::GameSceneKind::Planet,
                 crate::scene::GameSceneKind::Lake,
                 crate::scene::GameSceneKind::Rocket,
+                crate::scene::GameSceneKind::Forest,
             ];
             let columns = ((ui.available_width() / 290.).floor() as usize).clamp(1, 3);
             for row in scenes.chunks(columns) {

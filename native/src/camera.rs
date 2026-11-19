@@ -378,6 +378,26 @@ mod tests {
         }
     }
     #[test]
+    fn forest_keeps_character_follow_and_free_flight() {
+        let scene = ActiveScene::new(crate::scene::GameSceneKind::Forest);
+        let ActiveScene::Planet(p) = &scene else {
+            unreachable!()
+        };
+        let mut camera = scene.default_camera();
+        let center = p.render_origin.add(p.surface_player_center().unwrap());
+        let up = Vec3::body_up(center, p.body_center);
+        camera.follow_player(center, up, &scene);
+        assert!(camera.height_above_surface(&scene) >= 0.1999);
+        camera.mode = CameraMode::Free;
+        camera.pos = camera.pos.add(up.scale(2.0));
+        let start = camera.pos;
+        let step = camera.basis_for_scene(&scene).forward.scale(camera.move_speed * 0.1);
+        let mut input = InputState::default();
+        input.keys.insert(KeyCode::KeyW);
+        camera.update(&input, 0.1, &scene);
+        assert!(camera.pos.sub(start).sub(step).length() < 1e-8);
+    }
+    #[test]
     fn lake_free_and_follow_cameras_can_descend_below_planet_surface() {
         use crate::scene::surface_packets::contract::terrain as t;
         let scene = ActiveScene::new(crate::scene::GameSceneKind::Lake);

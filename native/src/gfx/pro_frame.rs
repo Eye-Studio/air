@@ -49,7 +49,7 @@ impl OptionalPasses {
     ) -> Result<Self, String> {
         Ok(match kind {
             OptionalKind::Reflections => Self::Reflections {
-                glass: if profile.capabilities().world_geometry {
+                glass: if profile.primary_transmission() {
                     Some(
                         ProTransportPass::new_reporting(
                             device,
@@ -115,8 +115,8 @@ impl FrameOptions {
     }
     pub fn needs_reflection_pipelines(self, profile: ShaderProfile) -> bool {
         let caps = profile.capabilities();
-        // World profiles also own primary Glass, independent of reflections.
-        caps.world_geometry || self.encode_specular(caps.primary_water)
+        // Actual ring/water transmission is independent of reflected radiance.
+        profile.primary_transmission() || self.encode_specular(caps.primary_water)
     }
 }
 
@@ -153,6 +153,7 @@ mod reflection_demand_tests {
         assert!(!off.encode_specular(false));
         assert!(off.encode_specular(true));
         assert!(!off.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(!off.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldDry));
         assert!(off.needs_reflection_pipelines(ShaderProfile::WorldWater));
         frame.render_solver_mode = 1.;
@@ -160,7 +161,18 @@ mod reflection_demand_tests {
         let gi = FrameOptions::from_frame(&frame);
         assert!(gi.indirect && gi.encode_specular(false));
         assert!(gi.needs_reflection_pipelines(ShaderProfile::Lab));
+        assert!(gi.needs_reflection_pipelines(ShaderProfile::Forest));
         assert!(FrameOptions::default().encode_specular(false));
+    }
+
+    #[test]
+    fn forest_reflection_progress_does_not_queue_unowned_glass() {
+        let progress = ShaderProgress::default();
+        ProFrameGraph::queue_progress(ShaderProfile::Forest,
+            Some(OptionalKind::Reflections), &progress).unwrap();
+        let rows = progress.rows();
+        assert!(!rows.iter().any(|r| r.id.starts_with("glass")));
+        assert!(rows.iter().any(|r| r.id.starts_with("specular")));
     }
 
     #[test]
@@ -311,7 +323,7 @@ impl ProFrameGraph {
         let graphs = match kind {
             None => vec!["direct"],
             Some(OptionalKind::Reflections) => {
-                if profile.capabilities().world_geometry {
+                if profile.primary_transmission() {
                     vec!["glass", "specular"]
                 } else {
                     vec!["specular"]
@@ -534,6 +546,20 @@ impl ProFrameGraph {
         options: FrameOptions,
         character: Option<CharacterComposition<'_>>,
         rigid: Option<RigidComposition<'_>>,
+        profile: Option<&super::frame_profile::FrameProfile>,
+    ) -> Result<(), String> {
+        self.encode_scene_fog_profiled(device,encoder,view,targets,options,character,rigid,None,profile)
+    }
+    pub fn encode_scene_fog_profiled(
+        &self,
+        device: &wgpu::Device,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &ProTraceView,
+        targets: &mut ProFrameTargets,
+        options: FrameOptions,
+        character: Option<CharacterComposition<'_>>,
+        rigid: Option<RigidComposition<'_>>,
+        fog: Option<(&mut super::local_fog::LocalFog, &[f32;32])>,
         profile: Option<&super::frame_profile::FrameProfile>,
     ) -> Result<(), String> {
         if !std::sync::Arc::ptr_eq(&self.owner, &targets.owner) || targets.revision != self.revision
@@ -774,6 +800,9 @@ impl ProFrameGraph {
         }
         if let Some(p) = profile {
             p.stamp(encoder, 8);
+        }
+        if let Some((fog,frame))=fog {
+            fog.encode(device,encoder,&targets._fx,&targets.primary.textures()[0],frame)?;
         }
         if options.dof && self.dof.is_some() {
             self.dof.as_ref().unwrap().encode(

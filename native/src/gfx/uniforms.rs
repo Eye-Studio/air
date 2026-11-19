@@ -16,6 +16,8 @@ pub struct FrameState {
     pub character_tri_count: f32,
     pub character_bvh_nodes: u32,
     pub previous_camera: Option<PostCameraState>,
+    /// CPU-only authored topology fact; never a packed uniform word.
+    pub orbital_geometry: bool,
     pub gravity_body_radius: f32,
     pub render_width: f32,
     pub render_height: f32,
@@ -80,6 +82,7 @@ impl Default for FrameState {
             character_tri_count: 0.0,
             character_bvh_nodes: 0,
             previous_camera: None,
+            orbital_geometry: true,
             gravity_body_radius: 6_371_000.0,
             render_width: 1280.0,
             render_height: 720.0,
@@ -138,6 +141,7 @@ impl FrameState {
         } else {
             self.apply_planet_scene();
         }
+        self.orbital_geometry = matches!(scene, ActiveScene::Planet(p) if p.ring.is_some());
 
         self.fov = settings.fov;
         self.aperture = settings.aperture;

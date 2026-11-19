@@ -1,5 +1,5 @@
 //! Admission of the shared JS forest export. No tree layout or fog formula is
-//! reimplemented here. Not yet a native menu/render-graph registration.
+//! reimplemented here. Native Forest route owns spawn, Jolt trunks and fog.
 use super::rigid_asset::RigidMeshAsset;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -299,8 +299,26 @@ impl ForestAsset {
     }
 }
 
-// Deferred (later route stage): PlanetScene::forest_spawn and ActiveScene/GameSceneKind::Forest
-// wiring require planet/mod route changes outside this Stage-2 allowlist.
+impl super::PlanetScene {
+    pub fn forest_spawn() -> Self {
+        use super::{BoxInstance, BoxPhysics, PhysicsColliderRole};
+        use crate::math::Vec3;
+        let forest = ForestAsset::shared().expect("build-exported forest contract");
+        let body_radius = forest.body_radius;
+        let body_center = Vec3::new(0., -body_radius, 0.);
+        let render_origin = body_center.add(Vec3::new(forest.anchor_body_relative[0], forest.anchor_body_relative[1], forest.anchor_body_relative[2]));
+        let boxes = forest.colliders.iter().map(|c| BoxInstance {
+            center: c.center.map(|x|x as f32),
+            axis_x:c.axes[0].map(|x|x as f32), axis_y:c.axes[1].map(|x|x as f32), axis_z:c.axes[2].map(|x|x as f32),
+            half:c.half.map(|x|x as f32), color:[0.;3], reflectivity:0., roughness:1., material_type:0.,
+        }).collect::<Vec<_>>();
+        let box_physics=forest.colliders.iter().map(|c|BoxPhysics{friction:c.friction as f32,restitution:c.restitution as f32}).collect();
+        Self { rocket:false, forest:Some(forest), lake:None, terrain:None, ring:None,
+            collider_roles:vec![PhysicsColliderRole::StaticWall;boxes.len()],
+            render_origin,body_center,body_radius,spheres:Vec::new(),boxes,
+            sphere_physics:Vec::new(),box_physics,line_lights:Vec::new() }
+    }
+}
 
 #[cfg(test)]
 mod tests {
@@ -312,8 +330,20 @@ mod tests {
         edit(&mut p);
         serde_json::to_string(&p).unwrap()
     }
-    // Deferred: native_scene_keeps_all_trunks_for_physics_but_none_as_ray_boxes
-    // depends on GameSceneKind::Forest / ActiveScene route registration.
+    #[test]
+    fn native_scene_keeps_all_trunks_for_physics_but_none_as_ray_boxes() {
+        let scene=super::super::ActiveScene::new(super::super::GameSceneKind::Forest);
+        assert_eq!(scene.kind(), super::super::GameSceneKind::Forest);
+        let super::super::ActiveScene::Planet(p)=&scene else {panic!("forest planet")};
+        assert_eq!(p.boxes.len(),3264);
+        assert_eq!(p.box_physics.len(),3264);
+        assert_eq!(p.collider_roles.len(),3264);
+        assert!(p.terrain.is_none()&&p.lake.is_none()&&p.ring.is_none());
+        assert!(p.terrain_packet().is_some(),"Shared authored ground must reach rendering and Jolt");
+        assert_eq!(scene.to_gpu().box_count,0);
+        let center=p.render_origin.add(p.surface_player_center().unwrap());
+        assert!((center.sub(p.body_center).length()-p.body_radius-p.forest.as_ref().unwrap().player_radius).abs()<1e-6);
+    }
     #[test]
     fn shared_factory_asset_has_all_collision_and_render_data() {
         let f = ForestAsset::shared().unwrap();

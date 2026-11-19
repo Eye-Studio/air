@@ -238,6 +238,7 @@ fn main() {
     validate_character_wgsl(manifest);
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
+    validate_local_fog_wgsl(manifest);
     validate_global_relief_wgsl(manifest);
     validate_cooperative_atmosphere_wgsl(manifest);
     emit_post_abi(manifest);
@@ -344,6 +345,21 @@ fn validate_global_relief_wgsl(manifest: &Path) {
     assert!(module.global_variables.iter().any(|(_, v)| v.name.as_deref() == Some("globalRelief")
         && v.binding.as_ref().is_some_and(|b| b.group == 0 && b.binding == 18)));
     println!("cargo:warning=Validated shared opt-in global relief trace (not native runtime parity)");
+}
+
+fn validate_local_fog_wgsl(manifest: &Path) {
+    for path in ["../shaders/webgpu/local-fog-compose.mjs", "../shaders/webgpu/local-fog-volume.mjs", "../shaders/webgpu/local-fog-lighting.mjs", "../shaders/webgpu/local-fog-ray.mjs"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let source=std::fs::read_to_string(manifest.join("shaders/generated/local-fog-compose.wgsl")).expect("shared local fog source");
+    let module=naga::front::wgsl::parse_str(&source).expect("parse shared local fog");
+    naga::valid::Validator::new(naga::valid::ValidationFlags::all(),naga::valid::Capabilities::default())
+        .validate(&module).expect("validate shared local fog");
+    assert_eq!(struct_location_count(&module,"FogFrame").0,128);
+    assert!(module.entry_points.iter().any(|e|e.name=="localFogComposeMain" && e.workgroup_size==[8,8,1]));
+    let bindings=module.global_variables.iter().filter_map(|(_,v)|v.binding.as_ref()).map(|b|(b.group,b.binding)).collect::<BTreeSet<_>>();
+    assert_eq!(bindings,[(0,0),(0,1),(0,2),(0,3)].into_iter().collect());
+    println!("cargo:warning=Validated shared local fog WGSL/128B ABI (not native render integration)");
 }
 
 fn validate_plume_wgsl(manifest: &Path) {
@@ -559,11 +575,21 @@ fn validate_profile_wgsl(manifest: &Path) {
     .expect("parse native shader profiles");
     assert_eq!(catalog["schemaVersion"], 1);
     let profiles = catalog["profiles"].as_array().expect("native profile list");
-    assert_eq!(profiles.len(), 4);
+    assert_eq!(profiles.len(), 5);
     let mut count = 0;
     for profile in profiles {
         let id = profile["id"].as_str().expect("native profile id");
-        assert!(matches!(id, "lab" | "world-dry" | "world-dry-relief" | "world-water"));
+        assert!(matches!(id, "lab" | "world-dry" | "world-dry-relief" | "world-water" | "forest"));
+        let orbital_geometry = match profile["params"].get("orbitalGeometry") {
+            None => true,
+            Some(value) => value.as_bool().expect("strict orbitalGeometry capability"),
+        };
+        assert_eq!(orbital_geometry, id != "forest");
+        if id == "forest" {
+            assert_eq!(profile["params"]["worldGeometry"], true);
+            assert_eq!(profile["params"]["primaryWater"], false);
+            assert_eq!(profile["params"]["lineLighting"], false);
+        }
         let mut sources = vec![(
             profile["traceFile"].as_str().expect("profile trace"),
             "traceMain",

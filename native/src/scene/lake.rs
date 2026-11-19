@@ -96,6 +96,7 @@ impl PlanetScene {
         );
         Self {
             rocket: false,
+            forest: None,
             lake: Some(lake),
             terrain: None,
             ring: None,

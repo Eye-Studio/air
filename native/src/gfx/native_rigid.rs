@@ -82,6 +82,28 @@ mod upload_tests {
         }
     }
     #[test]
+    fn static_frame_preserves_local_precision_and_only_presented_matching_history() {
+        use crate::{scene::{ActiveScene,GameSceneKind},math::Vec3,gfx::uniforms::FrameState};
+        let mut scene=ActiveScene::new(GameSceneKind::Forest);
+        let forest=crate::scene::forest_authoring::ForestAsset::shared().unwrap();
+        let mut camera=scene.default_camera();
+        let lighting=FrameState{fov:60.,enable_sun:1.,sun_dir:[0.,1.,0.],sun_intensity:36.,..Default::default()};
+        let base=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        let shift=Vec3::new(1e9,-1e9,1e9);camera.pos=camera.pos.add(shift);
+        if let ActiveScene::Planet(p)=&mut scene {p.body_center=p.body_center.add(shift);p.render_origin=p.render_origin.add(shift);}
+        let translated=super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        for (a,b) in base.iter().zip(translated) {assert!((a-b).abs()<1e-5,"{a} vs {b}");}
+        camera.pos=camera.pos.add(Vec3::new(0.1,0.,0.));
+        let next=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,512,320,false).unwrap();
+        assert_eq!(&next[80..96],&base[16..32]);assert_eq!(next[98],1.);
+        assert_ne!(&next[16..32],&base[16..32]);
+        for (width,reset) in [(513,false),(512,true)] {
+            let fresh=super::NativeRigid::static_frame(Some(&base),&forest,&camera,&scene,&lighting,width,320,reset).unwrap();
+            assert_eq!(fresh[98],0.);assert_eq!(&fresh[80..96],&fresh[16..32]);
+        }
+        assert!(super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,0,320,false).is_err());
+    }
+    #[test]
     fn palette_does_not_blend_neighbors_or_wrap_while_rocket_preserves_anisotropy() {
         let palette = AtlasSampling::PaletteNearest.sampler();
         assert_eq!(palette.mag_filter, wgpu::FilterMode::Nearest);
@@ -283,6 +305,44 @@ impl NativeRigid {
         if !frame.iter().all(|v| v.is_finite()) {
             return Err("Nonfinite rigid view".into());
         }
+        Ok(frame)
+    }
+    pub fn prepare_static(
+        &self, forest: &crate::scene::forest_authoring::ForestAsset,
+        camera: &Camera, scene: &ActiveScene, lighting: &FrameState,
+        width: u32, height: u32, reset: bool,
+    ) -> Result<[f32;104],String> {
+        Self::static_frame(self.previous.as_ref(),forest,camera,scene,lighting,width,height,reset)
+    }
+    fn static_frame(
+        history: Option<&[f32;104]>, forest: &crate::scene::forest_authoring::ForestAsset,
+        camera: &Camera, scene: &ActiveScene, lighting: &FrameState,
+        width: u32, height: u32, reset: bool,
+    ) -> Result<[f32;104],String> {
+        if width==0 || height==0 {return Err("Static rigid viewport must be positive".into());}
+        let vp=crate::character::frame::projection_with_far(camera.basis_for_scene(scene),lighting.fov as f64,width as f64/height as f64,1e7)?;
+        let eye=camera.pos.sub(scene.body_center_world());
+        let eye=[eye.x,eye.y,eye.z];
+        let mut model=[0f32;16];
+        for col in 0..3 { for axis in 0..3 { model[col*4+axis]=forest.axes[col][axis] as f32; } }
+        for axis in 0..3 { model[12+axis]=(forest.anchor_body_relative[axis]-eye[axis]) as f32; }
+        model[15]=1.;
+        let sun=Vec3::new(lighting.sun_dir[0] as f64,lighting.sun_dir[1] as f64,lighting.sun_dir[2] as f64).normalize();
+        let up=forest.axes[1];
+        let height_sun=up[0]*sun.x+up[1]*sun.y+up[2]*sun.z;
+        let sky=if lighting.enable_sun>0.5 {height_sun.max(0.) as f32} else {0.};
+        let light=if lighting.enable_sun>0.5&&height_sun>0. {lighting.sun_intensity*0.06} else {0.};
+        let mut frame=[0f32;104];
+        frame[..16].copy_from_slice(&vp);
+        frame[16..32].copy_from_slice(&model);frame[32..48].copy_from_slice(&model);
+        frame[52..56].copy_from_slice(&[sun.x as f32,sun.y as f32,sun.z as f32,0.9]);
+        frame[56..60].copy_from_slice(&[light,light*0.98,light*0.94,0.]);
+        frame[60..64].copy_from_slice(&[0.012+sky*0.04,0.016+sky*0.05,0.02+sky*0.06,0.]);
+        let previous=history.filter(|f|!reset&&f[96]==width as f32&&f[97]==height as f32);
+        frame[64..80].copy_from_slice(previous.map(|f|&f[..16]).unwrap_or(&vp));
+        frame[80..96].copy_from_slice(previous.map(|f|&f[16..32]).unwrap_or(&model));
+        frame[96..100].copy_from_slice(&[width as f32,height as f32,if previous.is_some(){1.}else{0.},0.]);
+        if !frame.iter().all(|x|x.is_finite()) {return Err("Nonfinite static rigid view".into());}
         Ok(frame)
     }
     pub fn prepare_plume(

@@ -4,6 +4,7 @@ use crate::scene::{BoxInstance, BoxPhysics, LineLightInstance, SphereInstance, S
 
 pub struct PlanetScene {
     pub rocket: bool,
+    pub forest: Option<super::forest_authoring::ForestAsset>,
     pub lake: Option<super::lake::LakeSurface>,
     pub terrain: Option<super::earth::EarthTerrain>,
     pub ring: Option<super::orbit::OrbitalRing>,
@@ -26,6 +27,7 @@ impl PlanetScene {
         let up = Vec3::body_up(position, body_center);
         Self {
             rocket: false,
+            forest: None,
             lake: None,
             terrain: None,
             ring: Some(ring),
@@ -51,6 +53,7 @@ impl PlanetScene {
 
         Self {
             rocket: false,
+            forest: None,
             lake: None,
             terrain: Some(terrain),
             ring: None,
@@ -71,12 +74,13 @@ impl PlanetScene {
             .as_ref()
             .map(|t| t.terrain.as_slice())
             .or_else(|| self.lake.as_ref().map(|t| t.terrain.as_slice()))
+            .or_else(|| self.forest.as_ref().and_then(|f| f.terrain.as_deref()))
     }
     pub fn surface_player_center(&self) -> Option<Vec3> {
-        self.terrain
+        self.forest.as_ref().map(|f| Vec3::new(f.player_center[0],f.player_center[1],f.player_center[2])).or_else(|| self.terrain
             .as_ref()
             .map(|t| t.player_center)
-            .or_else(|| self.lake.as_ref().map(|t| t.player_center))
+            .or_else(|| self.lake.as_ref().map(|t| t.player_center)))
     }
     pub fn ground_clearance(&self, relative: Vec3) -> Option<(f64, Vec3)> {
         self.terrain_packet()
