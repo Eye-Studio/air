@@ -19,6 +19,7 @@ pub struct RayWarmupResult {
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
     pub rigid: Option<super::native_rigid::NativeRigid>,
+    pub plume: Option<super::rocket_plume::PlumePass>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,7 +125,6 @@ pub fn spawn_ray_warmup(
                         &device,
                         &queue,
                         &crate::scene::rocket_authoring::RocketAuthoring::shared().render,
-                        &progress,
                     )) {
                         Ok(asset) => {
                             progress.ready("rocket");
@@ -134,6 +134,15 @@ pub fn spawn_ray_warmup(
                             progress.failed("rocket");
                             return Err(error);
                         }
+                    }
+                } else {
+                    None
+                };
+                let plume = if request.actors == SceneActors::Rocket {
+                    progress.start("rocketPlume");
+                    match pollster::block_on(super::rocket_plume::PlumePass::new(&device)) {
+                        Ok(pass) => { progress.ready("rocketPlume"); Some(pass) },
+                        Err(error) => { progress.failed("rocketPlume"); return Err(error) },
                     }
                 } else {
                     None
@@ -187,6 +196,7 @@ pub fn spawn_ray_warmup(
                     graph,
                     character,
                     rigid,
+                    plume,
                 })
             })();
 

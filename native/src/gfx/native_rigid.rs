@@ -27,8 +27,19 @@ fn rocket_ambient(lighting: &FrameState, radial_dot_sun: f64) -> [f32; 4] {
     [0.012 * scale, 0.015 * scale, 0.02 * scale, 0.]
 }
 
+fn validate_rgba(width: u32, height: u32, bytes: usize, limit: u32, pivot: [f64; 3]) -> Result<(), String> {
+    let expected = (width as usize).checked_mul(height as usize).and_then(|n| n.checked_mul(4));
+    if width == 0 || height == 0 || width > limit || height > limit
+        || width.checked_mul(4).is_none() || expected != Some(bytes)
+        || !pivot.iter().all(|v| v.is_finite()) {
+        return Err("Invalid rigid RGBA dimensions, bytes or pivot".into());
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod upload_tests {
+    use super::{validate_rgba, AtlasSampling};
     #[test]
     fn rocket_ambient_tracks_daylight_without_night_fill() {
         let lighting = super::FrameState {
@@ -70,31 +81,67 @@ mod upload_tests {
                 [0.012 * scale, 0.015 * scale, 0.02 * scale, 0.]);
         }
     }
+    #[test]
+    fn palette_does_not_blend_neighbors_or_wrap_while_rocket_preserves_anisotropy() {
+        let palette = AtlasSampling::PaletteNearest.sampler();
+        assert_eq!(palette.mag_filter, wgpu::FilterMode::Nearest);
+        assert_eq!(palette.min_filter, wgpu::FilterMode::Nearest);
+        assert_eq!(palette.mipmap_filter, wgpu::FilterMode::Nearest);
+        assert_eq!(palette.address_mode_u, wgpu::AddressMode::ClampToEdge);
+        assert_eq!(palette.address_mode_v, wgpu::AddressMode::ClampToEdge);
+        assert_eq!(palette.anisotropy_clamp, 1);
+        let rocket = AtlasSampling::MipmappedRepeat.sampler();
+        assert_eq!(rocket.mag_filter, wgpu::FilterMode::Linear);
+        assert_eq!(rocket.min_filter, wgpu::FilterMode::Linear);
+        assert_eq!(rocket.mipmap_filter, wgpu::FilterMode::Linear);
+        assert_eq!(rocket.address_mode_u, wgpu::AddressMode::Repeat);
+        assert_eq!(rocket.address_mode_v, wgpu::AddressMode::Repeat);
+        assert_eq!(rocket.anisotropy_clamp, 8);
+    }
+    #[test]
+    fn atlas_admission_checks_dimensions_exact_bytes_and_pivot_before_gpu_work() {
+        assert!(validate_rgba(8, 1, 32, 8192, [0.;3]).is_ok());
+        for (w,h,n) in [(0,1,0),(8,0,0),(8,1,31),(8,1,33),(8193,1,32772),(u32::MAX,1,4)] {
+            assert!(validate_rgba(w,h,n,8192,[0.;3]).is_err());
+        }
+        assert!(validate_rgba(8,1,32,8192,[f64::NAN,0.,0.]).is_err());
+    }
 }
 pub struct NativeRigid {
     pub pass: RigidPass,
-    pub plume: super::rocket_plume::PlumePass,
     pub color: wgpu::TextureView,
     pub sampler: wgpu::Sampler,
     _texture: wgpu::Texture,
     pivot: [f64; 3],
     previous: Option<[f32; 104]>,
 }
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AtlasSampling {
+    MipmappedRepeat,
+    PaletteNearest,
+}
+impl AtlasSampling {
+    fn sampler(self) -> wgpu::SamplerDescriptor<'static> {
+        let mipmapped = self == Self::MipmappedRepeat;
+        let filter = if mipmapped { wgpu::FilterMode::Linear } else { wgpu::FilterMode::Nearest };
+        let address = if mipmapped { wgpu::AddressMode::Repeat } else { wgpu::AddressMode::ClampToEdge };
+        wgpu::SamplerDescriptor {
+            label: Some("rigid-atlas-sampler"),
+            mag_filter: filter, min_filter: filter, mipmap_filter: filter,
+            address_mode_u: address, address_mode_v: address,
+            anisotropy_clamp: if mipmapped { 8 } else { 1 },
+            ..Default::default()
+        }
+    }
+}
 impl NativeRigid {
     pub async fn load(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
         spec: &Render,
-        progress: &super::shader_progress::ShaderProgress,
     ) -> Result<Self, String> {
         let assets = crate::platform::assets::discover()?;
         let mesh = RigidMeshAsset::load(&assets.resolve(&spec.mesh)?)?;
-        let pass = RigidPass::new(device, &mesh).await?;
-        progress.start("rocketPlume");
-        let plume = match super::rocket_plume::PlumePass::new(device).await {
-            Ok(pass) => {progress.ready("rocketPlume");pass},
-            Err(error) => {progress.failed("rocketPlume");return Err(error)},
-        };
         let mut pixels = image::open(assets.resolve(&spec.texture)?)
             .map_err(|e| e.to_string())?
             .into_rgba8();
@@ -106,15 +153,32 @@ impl NativeRigid {
         if spec.flip_y {
             image::imageops::flip_vertical_in_place(&mut pixels);
         }
+        Self::from_rgba(device, queue, &mesh, pixels.width(), pixels.height(), &pixels, spec.pivot, AtlasSampling::MipmappedRepeat).await
+    }
+
+    /// Shared rigid upload, independent of rocket assets and plume pipelines.
+    pub async fn from_rgba(
+        device: &wgpu::Device,
+        queue: &wgpu::Queue,
+        mesh: &RigidMeshAsset,
+        width: u32,
+        height: u32,
+        pixels: &[u8],
+        pivot: [f64; 3],
+        sampling: AtlasSampling,
+    ) -> Result<Self, String> {
+        validate_rgba(width, height, pixels.len(), device.limits().max_texture_dimension_2d, pivot)?;
+        let pass = RigidPass::new(device, mesh).await?;
+        let mipmapped = sampling == AtlasSampling::MipmappedRepeat;
         let format = wgpu::TextureFormat::Rgba8UnormSrgb;
         let texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("authored-rigid-atlas"),
             size: wgpu::Extent3d {
-                width: pixels.width(),
-                height: pixels.height(),
+                width,
+                height,
                 depth_or_array_layers: 1,
             },
-            mip_level_count: mip_level_count(pixels.width(), pixels.height())?,
+            mip_level_count: if mipmapped { mip_level_count(width, height)? } else { 1 },
             sample_count: 1,
             dimension: wgpu::TextureDimension::D2,
             format,
@@ -125,35 +189,27 @@ impl NativeRigid {
         });
         queue.write_texture(
             texture.as_image_copy(),
-            &pixels,
+            pixels,
             wgpu::TexelCopyBufferLayout {
                 offset: 0,
-                bytes_per_row: Some(pixels.width() * 4),
-                rows_per_image: Some(pixels.height()),
+                bytes_per_row: Some(width * 4),
+                rows_per_image: Some(height),
             },
             texture.size(),
         );
-        let mipmaps = MipmapPass::new_with_format(device, format).await?;
-        let mut encoder = device.create_command_encoder(&Default::default());
-        mipmaps.encode(device, &mut encoder, &texture)?;
-        queue.submit([encoder.finish()]);
-        let sampler = device.create_sampler(&wgpu::SamplerDescriptor {
-            label: Some("rigid-atlas-anisotropic"),
-            mag_filter: wgpu::FilterMode::Linear,
-            min_filter: wgpu::FilterMode::Linear,
-            mipmap_filter: wgpu::FilterMode::Linear,
-            address_mode_u: wgpu::AddressMode::Repeat,
-            address_mode_v: wgpu::AddressMode::Repeat,
-            anisotropy_clamp: 8,
-            ..Default::default()
-        });
+        if mipmapped {
+            let mipmaps = MipmapPass::new_with_format(device, format).await?;
+            let mut encoder = device.create_command_encoder(&Default::default());
+            mipmaps.encode(device, &mut encoder, &texture)?;
+            queue.submit([encoder.finish()]);
+        }
+        let sampler = device.create_sampler(&sampling.sampler());
         Ok(Self {
             pass,
-            plume,
             color: texture.create_view(&Default::default()),
             sampler,
             _texture: texture,
-            pivot: spec.pivot,
+            pivot,
             previous: None,
         })
     }
@@ -230,7 +286,6 @@ impl NativeRigid {
         Ok(frame)
     }
     pub fn prepare_plume(
-        &self,
         pose: &RocketFrame,
         camera: &Camera,
         scene: &ActiveScene,

@@ -61,6 +61,7 @@ pub struct GpuRenderer {
     post_camera_valid: bool,
     character: Option<super::native_character::NativeCharacter>,
     rigid: Option<super::native_rigid::NativeRigid>,
+    plume: Option<super::rocket_plume::PlumePass>,
     reset_character: bool,
     previous_ray_eye: Option<crate::math::Vec3>,
     frame_profile: Option<super::frame_profile::FrameProfile>,
@@ -222,6 +223,7 @@ impl GpuRenderer {
             post_camera_valid: false,
             character: None,
             rigid: None,
+            plume: None,
             reset_character: true,
             previous_ray_eye: None,
             frame_profile,
@@ -266,6 +268,7 @@ impl GpuRenderer {
                     self.graph = Some(ready.graph);
                     self.character = ready.character;
                     self.rigid = ready.rigid;
+                    self.plume = ready.plume;
                     self.ready_warmup = Some(ready.request);
                     self.reset_character = true;
                     log::info!("Shared Pro base ready: {:?}", self.requested_warmup);
@@ -479,6 +482,7 @@ impl GpuRenderer {
             self.ready_warmup = None;
             self.character = None;
             self.rigid = None;
+            self.plume = None;
             self.graph = None;
             self.graph_targets = None;
             self.optional_failures.clear();
@@ -715,8 +719,8 @@ impl GpuRenderer {
         } else {
             None
         };
-        let plume_frame=self.rigid.as_ref().zip(rocket).zip(rigid_frame.as_ref())
-            .map(|((rigid,pose),frame)|rigid.prepare_plume(pose,camera,scene,frame))
+        let plume_frame=self.plume.as_ref().zip(rocket).zip(rigid_frame.as_ref())
+            .map(|((_,pose),frame)|super::native_rigid::NativeRigid::prepare_plume(pose,camera,scene,frame))
             .transpose().map_err(|error| {
                 log::error!("Rocket plume preparation: {error}");wgpu::SurfaceError::Other
             })?;
@@ -803,7 +807,7 @@ impl GpuRenderer {
                             frame,
                             color: &asset.color,
                             sampler: &asset.sampler,
-                            plume:plume_frame.as_ref().map(|frame|(&asset.plume,frame)),
+                            plume:self.plume.as_ref().zip(plume_frame.as_ref()),
                         }),
                     profile_slot.and(self.frame_profile.as_ref()),
                 )
