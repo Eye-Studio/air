@@ -1,108 +1,84 @@
 # Rocket Main Atmosphere Witness (2026-11-19)
 
 Independent CURRENT-main regression witness for Rocket `pro-atmosphere`,
-separate from any failed shader candidate. Tools-only; no runtime source patch,
-no commit/merge, no browser tab/server/security/profiler/deploy.
+separate from any failed shader candidate. Tools/tests only; no runtime source
+patch, no commit/merge, no browser tab/server/security/profiler/deploy.
 
 ## Verdict
 
-**Prepare + input-contract smoke remain runnable on main.** Isolated pad
-texture-pin GPU is still **fail-closed** (pins absent; synthetic refused).
-**Resident main Sun0 ground slowdown is now measured** (budget-off capture):
-`pro-atmosphere` median **376.472 ms** of frame **387.121 ms**. Browser **3FPS**
-and live-tab budget admission remain **OPEN** (not re-run here).
+**Ordinary browser Rocket admits `atmosphereQueryBudget=1e-4` at app→RHI→pipeline
+for dry clear base/pair banks; that path does not silently fall back without the
+transform on ordinary startup or late relief.** Matched GPU harness twins now
+exist: budget **0 → 1e-4** Sun0 ground frame **387.12 → 3.01 ms**, atmo
+**376.47 → 0.20 ms**; horizon frame **259.78 → 133.10 ms**, atmo
+**190.48 → 66.62 ms**; same-frame HDR exact (budget probe raw SHA match,
+`failedComponents:0`). Live-tab browser **3FPS** remains **OPEN** (not re-run;
+do not claim browser reproduced).
 
 ## Artifacts / CLI
 
 | File | Role |
 | --- | --- |
+| `tests/rocket-browser-atmosphere-budget-admission.test.mjs` | App/RHI/pipeline admission + base/pair/cloud gates |
 | `tools/rocket-main-atmosphere-inputs.mjs` | Fail-closed pin loader/contract |
 | `tools/rocket-main-atmosphere-witness.mjs` | Prepare / inputs / smoke / opt-in GPU |
 | `tools/rocket-main-rhi-timing.mjs` | Donor harness + abs main sourceRoot prepare |
-| `.air-agents/main-rhi-sun-sweep-resident-20261119/probe/` | Resident main sun-sweep + provenance |
+| `.air-agents/main-rhi-sun-sweep-resident-20261119/probe/` | Budget-off sun-sweep |
+| `.air-agents/main-rhi-sun-sweep-budget-20261119/probe/` | Budget `1e-4` sun-sweep + same-frame HDR |
 
 ```text
+node --test tests/rocket-browser-atmosphere-budget-admission.test.mjs
 node tools/rocket-main-atmosphere-inputs.mjs smoke
 node tools/rocket-main-atmosphere-witness.mjs prepare .air-agents/rocket-main-atmosphere-witness-prepare
-node tools/rocket-main-rhi-timing.mjs prepare
-node tools/rocket-main-rhi-timing.mjs command
 ```
 
-## Provenance (resident main capture)
+## Admission trace (production)
 
-| Field | Value |
-| --- | --- |
-| Probe | `rocket-main-fps-audit/.air-agents/main-rhi-sun-sweep-resident-20261119` |
-| `sourceRoot` | `.../gl/.air-agents/rocket-main-fps-audit` |
-| Owner | pid 7832, exit 0, 362591 ms, `deadlineExpired:false` |
-| Adapter | NVIDIA RTX 3060 Ti / D3D12 32.0.16.2114 |
-| Relief | `point-pair-v3-v4` ready; terrain+imagery resident |
-| Timing | `gpuTiming.available=true`; warm 4 / measure 16 / 512×320 |
-| Budget in capture | **absent / 0** (`input-settings.json` has no `atmosphereQueryBudget`; harness only sets 1e-4 under `AIR_ROCKET_ATMOSPHERE_BUDGET`) |
-| Authored lights | `enableSun=1`, `headlamp:false`, `lightTransitions:false`, `authoredUiLightingSubset:true`, `lightIntensity:0` |
-| Key SHAs | `ray-effects-atmos-entry.js` `66efc430…`, `ray-pro-effects-atmos.js` `b693e573…`, `ray-atmosphere.js` `9e3ec10c…`, `ray-atmosphere-query-budget.js` `adb61d11…`, `ray-intersections.js` `0cf11a6a…`, `webgpu-pro-pipelines.js` `9afc2eef…` |
+| Stage | Site | Ordinary Rocket |
+| --- | --- | --- |
+| App | `env/browser/app.js` `initRHI` | `ACTIVE_SCENE==='earth'` + `EngineSceneLocation.reliefPolicy` global (rocket default on) + dry + !QA + URL≠0 → `DEFAULT_ERROR` **1e-4** |
+| RHI | `rhi/webgpu.js` create | Validates `0..1e-4`; forwards `atmosphereQueryBudget` into pro pipelines |
+| Pipeline | `rhi/webgpu-pro-pipelines.js` `compilePass` | Transform iff budget>0, `passId==='atmosphere'`, `worldGeometry`, `!primaryWater`, `!bank.cloudTransport`, `!cooperativeAtmosphere` |
+| Builder | `shaders/webgpu/ray-atmosphere-query-budget.js` | Shared `build` / `DEFAULT_ERROR` |
 
-## Condition → call path
+Startup without a relief packet selects **full** clear (`relief-source-policy.mjs`).
+Full is absorbing, so a later pair request from full does not switch banks.
+Non-full→pair clear upgrades **keep** the transform. Late **cloud** bank publish
+is the intentional fall-back without transform while the RHI option may stay
+1e-4 (canonical cloud/coop policy). Water / QA / `?atmosphereQueryBudget=0` /
+`?globalRelief=0` admit **0**.
 
-Sun elevation **0**, pad pose, `cameraHeight≈343 m`. Measured
-`sun·normalize(camPos−bodyCenter) ≈ −2.8e-5` (grazing), so the shipped budget
-gate `|sun·radial|<0.1` **would** select bounded integration if budget>0.
+**No production admission defect proven** for ordinary dry Rocket clear banks.
+Next live-tab step is runtime/FPS verification of the already-admitted builder,
+not an app/RHI wiring change.
 
-Production path (browser + native dry-relief export builders present on main):
+## Matched GPU probes (harness, not browser)
 
-`atmosphereMain` → `applyProEffectsAtmos` → `integrateAtmosphereToResolvedSurface`
-→ `integrateAtmosphereSegment` → per-sample `opticalDepthToSun` →
-`intersectGravityBody` (global relief + footprint masks + local / replacements).
-Pass assembly: `ray-pass-manifest` `atmosphere` / `atmosphereMain`.
-Budget transform (when `atmosphereQueryBudget∈(0,1e-4]`, worldGeometry, no
-water/clouds/coop): `rhi/webgpu-pro-pipelines.js` + `ray-atmosphere-query-budget.js`.
-Browser Earth+global relief defaults 1e-4 (URL `=0` / water / precisionQA opt out).
+| Probe | Budget | Owner |
+| --- | ---: | --- |
+| `.../main-rhi-sun-sweep-resident-20261119` | absent / 0 | pid 7832, exit 0 |
+| `.../main-rhi-sun-sweep-budget-20261119` | **1e-4** (`input-settings.json`) | pid 10196, exit 0, 368391 ms |
 
-Donor `docs/atmosphere-cost-attribution-2026-11-13.md`: outer shell already
-exists; **global inner-sphere shortcut rejected**; samples do not share one Sun
-visibility; do not rediscover quadrature CSE.
+Adapter both: NVIDIA RTX 3060 Ti / D3D12 32.0.16.2114; warm 4 / measure 16 /
+512×320; relief `point-pair-v3-v4` ready. Retained rounded medians (task pin):
 
-## Per-pass medians (ms) — last 16 frames
+| State | Budget 0 frame / atmo | Budget 1e-4 frame / atmo |
+| --- | ---: | ---: |
+| Sun0 ground | 387.12 / 376.47 | **3.01 / 0.20** |
+| Sun0 horizon | 259.78 / 190.48 | **133.10 / 66.62** |
 
-| State | Frame | pro-atmosphere | direct-tiled | specular-tiled | pro-trace |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Sun0 ground | 387.121 | **376.472** | 0.459 | 0.786 | 0.655 |
-| Sun0 horizon | 259.785 | 190.480 | 52.593 | 0.655 | 5.571 |
-| Sun0 sky | 49.709 | 0.000 | 47.251 | 0.590 | 0.918 |
-| Sun10 ground | 44.827 | 34.996 | 7.176 | 0.721 | 0.655 |
+Same-frame HDR: budget probe `hdr-sun-0-{ground,horizon}.json` status PASS,
+`raw.canonicalSha256 === raw.candidateSha256`. Display PNG SHAs for those
+states also match across the two probe `report.json` image lists.
 
-Simultaneous local lights are **not** the Sun0-ground bottleneck (direct≪1 ms).
-Sun0 sky cost is Direct, not atmosphere. Terrain replacements stay on the OD
-query path; they do not justify an inner-sphere miss.
+## Checks run this edit
 
-## Rejected / do-not-retry for this symptom
-
-- Point-statistics **memo** full-RHI: images exact, Sun0 ground slower
-  (`point-statistics-memo-rhi-result-2026-11-15.md`).
-- Parent-local / terrain-first / quadrature-reuse / actor-local Sun: prior cost
-  rejects.
-- **Global inner sphere**: rejected in donor cost attribution (packet minima ≠
-  patch closure).
-
-Historical budget-on reference (same pose family, not this bytes): Sun0 ground
-frame/atmo **2.884 / 0.197 ms** (`qualified-atmosphere-source-sync-2026-11-15.md`).
-
-## ONE next correction (falsifiable)
-
-**Sole delta:** re-dispatch the **same** resident main Rocket RHI sun-sweep with
-`atmosphereQueryBudget=1e-4` (`EngineAtmosphereQueryBudget.build` already on
-main). No new field/memo, no global-first trial yet, **no inner sphere**.
-
-| Expectation | Gate |
-| --- | --- |
-| Mechanism | Grazing `|sun·radial|<0.1` selects bounded segment; most OD terrain queries skipped when potential fits 1e-4 ledger (unoccluded keep, not zero). |
-| Quality | Byte-exact or prior budget HDR contract vs budget-off twin; no darkening from false occlusion; replacements/masks unchanged. |
-| Speed | Sun0 **ground** `pro-atmosphere` median **≤ 1.0 ms** and frame **≤ 5 ms**; Sun0 sky frame **not worse than +5%** vs this capture (atmo already ~0). |
-| Fail → next | If main still ≥100 ms atmo with builder applied, inspect pass flags (`worldGeometry`/`primaryWater`/clouds/coop) before any new OD helper. |
+- `node --test tests/rocket-browser-atmosphere-budget-admission.test.mjs` → **5/5 PASS**
+- No GPU / tab / server / deploy
 
 ## Limits / unresolved gates
 
-1. This edit did **not** launch GPU; numbers are from the retained resident probe.
-2. Live browser Rocket 1e-4 admission vs this budget-off fixture not re-verified in-tab.
-3. Sun0 **horizon** remains expensive even historically with budget (~56–95 ms) — out of scope for this single ground correction.
-4. Assembly/Naga ≠ GPU/visual/FPS. Browser **3FPS** OPEN.
+1. Browser Rocket live-tab 1e-4 + steady FPS not re-verified here (**3FPS OPEN**).
+2. Assembly/Naga ≠ GPU/visual/FPS. Harness offscreen ≠ ordinary RAF.
+3. Horizon remains expensive even with budget (~133 ms frame) — out of ground scope.
+4. Enabling clouds later switches to a no-transform bank by design.
