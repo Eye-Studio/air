@@ -83,3 +83,15 @@ matching resource layout alone is insufficient.
 The full QA CPU suite at `c73108250` passed 3669 with 58 skips and no
 failures. The queue/ownership changes and actual alternate-mode publication
 remain open; the experiment is not enabled by default or deployed.
+
+### Verified Chrome Shadow Handover
+
+Build `app.6170c00c00.js` (QA engine `d1aab7bcd` plus serialized
+diagnostics, `fd8cd33a3`) completed Direct Lighting in 5.069 s. The actual
+RHI publication events showed analytic 3 ready, hard 0 requested with
+effective 3 while generic compiled, then effective 0 ready. Multi-ray 2
+and analytic 3 subsequently published with the matching requested value.
+At the end of that sequence: 242 real scene frames, zero skips and zero
+console errors. This does not measure whole-scene startup or clean-cache
+latency. Cross-bank live publication, a matched flag-off control, and
+release acceptance remain open.
