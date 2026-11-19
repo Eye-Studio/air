@@ -289,6 +289,15 @@ hierarchy bake; forest scene mesh/trees/grassRange from
   `%LOCALAPPDATA%/AirQA/rust-forest-ranges` (worktree path length caused
   prior `LNK1104`; do **not** write `native/target-short` or edit tracked
   generated assets).
+- Source fix (this worktree): `pack_ranges` uses explicit
+  `let mut ranges: Vec<ForestDrawRange> = Vec::new();` to clear rustc E0282
+  (`native/src/scene/forest_authoring.rs`).
+- Validator session 2026-11-19: Shell execution was rejected by the worker
+  environment, so `cargo test --offline … scene::forest_authoring` and
+  ignored `native_forest_hierarchy_color_ranges_gpu` with
+  `CARGO_TARGET_DIR=C:/Users/f-sai/AppData/Local/AirQA/rust-forest-ranges`
+  + `AIR_GPU_BACKEND=vulkan` were **not executed** here. No compile/GPU/
+  visual PASS claimed. Fixture (`forest_capture_gpu_tests.rs`) unchanged.
 
 **Limits:** no host-default admission, no shadow caster cull, no MetalFX, no
 FPS claim. Full Pro-graph fog/character capture remains a separate ignored

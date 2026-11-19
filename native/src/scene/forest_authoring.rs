@@ -750,7 +750,7 @@ fn require_select_inputs(
 }
 
 fn pack_ranges(selected: &[ForestDrawRange]) -> Vec<ForestDrawRange> {
-    let mut ranges = Vec::new();
+    let mut ranges: Vec<ForestDrawRange> = Vec::new();
     for unit in selected {
         if let Some(previous) = ranges.last_mut() {
             if previous.first_index + previous.index_count == unit.first_index {
