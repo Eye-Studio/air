@@ -172,6 +172,7 @@ fn main() {
         "tools/export-forest-scene.mjs",
         "../engine/game/forest-scene.mjs",
         "../engine/game/forest-ground.mjs",
+        "../engine/render/forest-visible-ranges.mjs",
         "../engine/world/local-fog-volume.mjs",
         "../engine/scene.js",
         "../engine/world.js",
@@ -195,6 +196,42 @@ fn main() {
             .success(),
         "Forest authoring export failed"
     );
+    // Separate QA companion (shared JS hierarchy bake). Default forest-scene ABI
+    // paths stay unchanged; Pro-frame color ranges stay behind an env gate.
+    let companion = out.join("forest-visibility-companion.json");
+    let bake_js = out.join("forest-visibility-companion.bake.mjs");
+    let export_lit = serde_json::to_string(
+        &manifest
+            .join("tools/export-forest-scene.mjs")
+            .to_string_lossy()
+            .replace('\\', "/"),
+    )
+    .expect("export path JSON");
+    let companion_lit =
+        serde_json::to_string(&companion.to_string_lossy()).expect("companion path JSON");
+    std::fs::write(
+        &bake_js,
+        format!(
+            "import {{ writeFileSync }} from 'node:fs';\n\
+             import {{ pathToFileURL }} from 'node:url';\n\
+             const {{ exportForestScene }} = await import(pathToFileURL({export_lit}).href);\n\
+             const {{ visibilityCompanion }} = exportForestScene({{ visibilityCompanion: true }});\n\
+             if (!visibilityCompanion || visibilityCompanion.culling_active !== false)\n\
+               throw Error('Forest visibility companion bake failed');\n\
+             writeFileSync({companion_lit}, JSON.stringify(visibilityCompanion));\n"
+        ),
+    )
+    .expect("Write forest visibility companion bake script");
+    assert!(
+        Command::new("node")
+            .arg(&bake_js)
+            .current_dir(manifest)
+            .status()
+            .expect("Node forest visibility companion bake")
+            .success(),
+        "Forest visibility companion bake failed"
+    );
+    let _ = std::fs::remove_file(&bake_js);
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     for path in [
         "tools/export-orbit-contract.mjs",

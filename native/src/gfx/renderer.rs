@@ -61,6 +61,8 @@ pub struct GpuRenderer {
     post_camera_valid: bool,
     character: Option<super::native_character::NativeCharacter>,
     rigid: Option<super::native_rigid::NativeRigid>,
+    /// QA-only forest hierarchy color ranges (`AIR_FOREST_HIERARCHY_RANGES_QA=1`).
+    forest_hierarchy_qa: Option<super::native_rigid::ForestHierarchyColorQa>,
     plume: Option<super::rocket_plume::PlumePass>,
     fog: Option<super::local_fog::LocalFog>,
     reset_character: bool,
@@ -224,6 +226,7 @@ impl GpuRenderer {
             post_camera_valid: false,
             character: None,
             rigid: None,
+            forest_hierarchy_qa: None,
             plume: None,
             fog: None,
             reset_character: true,
@@ -487,6 +490,7 @@ impl GpuRenderer {
             self.ready_warmup = None;
             self.character = None;
             self.rigid = None;
+            self.forest_hierarchy_qa = None;
             self.plume = None;
             self.fog = None;
             self.graph = None;
@@ -742,6 +746,49 @@ impl GpuRenderer {
                 _=>None,
             }
         } else {None};
+        // Default-off QA: hierarchy color ranges for forest rigid Pro only.
+        // Shadows / character BVH keep the full mesh; selection reuses scratch.
+        let forest_hierarchy_qa_active = draw_scene
+            && ray_ready
+            && crate::scene::forest_authoring::forest_hierarchy_ranges_qa_enabled()
+            && matches!(scene, ActiveScene::Planet(p) if p.forest.is_some())
+            && rigid_frame.is_some();
+        if forest_hierarchy_qa_active && self.forest_hierarchy_qa.is_none() {
+            match super::native_rigid::ForestHierarchyColorQa::from_shared() {
+                Ok(qa) => {
+                    if let Some(forest) = match scene {
+                        ActiveScene::Planet(p) => p.forest.as_ref(),
+                        _ => None,
+                    } {
+                        if qa.shadow_index_count() != forest.mesh.indices.len() as u32 {
+                            log::error!(
+                                "Forest hierarchy QA companion index_count mismatch; keeping full color draw"
+                            );
+                        } else {
+                            self.forest_hierarchy_qa = Some(qa);
+                        }
+                    }
+                }
+                Err(error) => {
+                    log::error!("Forest hierarchy QA companion: {error}");
+                }
+            }
+        }
+        let mut forest_color_ranges_ready = false;
+        if forest_hierarchy_qa_active {
+            if let (Some(qa), Some(frame)) = (self.forest_hierarchy_qa.as_mut(), rigid_frame.as_ref())
+            {
+                match qa.select_for_frame(frame) {
+                    Ok(_) => forest_color_ranges_ready = true,
+                    Err(error) => {
+                        log::error!("Forest hierarchy color select: {error}");
+                        forest_color_ranges_ready = false;
+                    }
+                }
+            }
+        } else if !crate::scene::forest_authoring::forest_hierarchy_ranges_qa_enabled() {
+            self.forest_hierarchy_qa = None;
+        }
         let output = self.surface.get_current_texture()?;
         let acquired_at = std::time::Instant::now();
         let canvas_view = output
@@ -826,6 +873,11 @@ impl GpuRenderer {
                             color: &asset.color,
                             sampler: &asset.sampler,
                             plume:self.plume.as_ref().zip(plume_frame.as_ref()),
+                            draw_ranges: if forest_color_ranges_ready {
+                                self.forest_hierarchy_qa.as_ref().map(|qa| qa.ranges())
+                            } else {
+                                None
+                            },
                         }),
                     self.fog.as_mut().zip(fog_frame.as_ref()),
                     profile_slot.and(self.frame_profile.as_ref()),

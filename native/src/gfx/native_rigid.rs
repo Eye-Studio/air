@@ -162,6 +162,29 @@ mod upload_tests {
         assert_eq!(companion.full_index_range().index_count, 18);
     }
     #[test]
+    fn forest_hierarchy_color_qa_reuses_scratch_and_keeps_full_shadow_span() {
+        use crate::scene::{ActiveScene, GameSceneKind};
+        use crate::gfx::uniforms::FrameState;
+        let forest = crate::scene::forest_authoring::ForestAsset::shared().unwrap();
+        let mut qa = super::ForestHierarchyColorQa::from_shared().unwrap();
+        assert_eq!(qa.shadow_index_count(), forest.mesh.indices.len() as u32);
+        let scene = ActiveScene::new(GameSceneKind::Forest);
+        let camera = scene.default_camera();
+        let lighting = FrameState {
+            fov: 60.,
+            enable_sun: 1.,
+            sun_dir: [0., 1., 0.],
+            sun_intensity: 36.,
+            ..Default::default()
+        };
+        let frame = super::test_static_forest_frame(&forest, &camera, &scene, &lighting, 512, 320)
+            .unwrap();
+        let a = qa.select_for_frame(&frame).unwrap().to_vec();
+        let b = qa.select_for_frame(&frame).unwrap().to_vec();
+        assert_eq!(a, b);
+        assert_eq!(qa.shadow_index_count(), forest.mesh.indices.len() as u32);
+    }
+    #[test]
     fn palette_does_not_blend_neighbors_or_wrap_while_rocket_preserves_anisotropy() {
         let palette = AtlasSampling::PaletteNearest.sampler();
         assert_eq!(palette.mag_filter, wgpu::FilterMode::Nearest);
@@ -414,6 +437,68 @@ impl NativeRigid {
             })
             .collect()
     }
+}
+
+/// Opt-in forest Pro-frame color ranges. Loaded once; scratch reused per camera.
+/// Shadow casters stay on the full companion index span / mesh index buffer.
+pub struct ForestHierarchyColorQa {
+    companion: crate::scene::forest_authoring::ForestVisibilityCompanion,
+    scratch: crate::scene::forest_authoring::ForestVisibilityScratch,
+    ranges: Vec<super::rigid_pass::RigidDrawRange>,
+    last_fallback: bool,
+}
+
+impl ForestHierarchyColorQa {
+    pub fn from_shared() -> Result<Self, String> {
+        let companion = crate::scene::forest_authoring::ForestVisibilityCompanion::shared()?;
+        let scratch = companion.create_scratch();
+        Ok(Self {
+            companion,
+            scratch,
+            ranges: Vec::new(),
+            last_fallback: false,
+        })
+    }
+
+    pub fn shadow_index_count(&self) -> u32 {
+        self.companion.full_index_range().index_count
+    }
+
+    pub fn last_fallback(&self) -> bool {
+        self.last_fallback
+    }
+
+    pub fn ranges(&self) -> &[super::rigid_pass::RigidDrawRange] {
+        &self.ranges
+    }
+
+    /// Validate per-camera vp/model from the rigid frame; reuse scratch; pack ranges.
+    pub fn select_for_frame(&mut self, frame: &[f32; 104]) -> Result<&[super::rigid_pass::RigidDrawRange], String> {
+        let selected = NativeRigid::qa_hierarchy_color_ranges(
+            &self.companion,
+            frame,
+            crate::scene::forest_authoring::FOREST_VISIBLE_MAX_RANGES,
+            Some(&mut self.scratch),
+        )?;
+        self.last_fallback = selected.fallback;
+        self.ranges = NativeRigid::qa_ranges_to_rigid(&selected);
+        Ok(&self.ranges)
+    }
+}
+
+#[cfg(test)]
+pub(crate) fn test_static_forest_frame(
+    forest: &crate::scene::forest_authoring::ForestAsset,
+    camera: &Camera,
+    scene: &ActiveScene,
+    lighting: &FrameState,
+    width: u32,
+    height: u32,
+) -> Result<[f32; 104], String> {
+    NativeRigid::static_frame(None, forest, camera, scene, lighting, width, height, true)
+}
+
+impl NativeRigid {
     fn static_frame(
         history: Option<&[f32;104]>, forest: &crate::scene::forest_authoring::ForestAsset,
         camera: &Camera, scene: &ActiveScene, lighting: &FrameState,

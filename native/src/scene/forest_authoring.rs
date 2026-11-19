@@ -194,6 +194,20 @@ const VISIBILITY_MAX_UNITS: usize = 2049;
 pub(crate) const FOREST_VISIBLE_MAX_RANGES: usize = 256;
 const VISIBILITY_F32_MAX: f32 = 3.402_823_5e38;
 
+/// Explicit QA-only native Pro forest color hierarchy ranges. Default off.
+/// Enable with `AIR_FOREST_HIERARCHY_RANGES_QA=1` only; never host-default.
+pub(crate) fn forest_hierarchy_ranges_qa_enabled() -> bool {
+    forest_hierarchy_ranges_qa_enabled_from(
+        std::env::var("AIR_FOREST_HIERARCHY_RANGES_QA")
+            .ok()
+            .as_deref(),
+    )
+}
+
+pub(crate) fn forest_hierarchy_ranges_qa_enabled_from(raw: Option<&str>) -> bool {
+    raw == Some("1")
+}
+
 fn require(value: bool, reason: &str) -> Result<(), String> {
     if value {
         Ok(())
@@ -414,6 +428,14 @@ impl ForestAsset {
 }
 
 impl ForestVisibilityCompanion {
+    /// Build-baked shared JS hierarchy companion (OUT_DIR). Not host-default.
+    pub fn shared() -> Result<Self, String> {
+        Self::parse(include_str!(concat!(
+            env!("OUT_DIR"),
+            "/forest-visibility-companion.json"
+        )))
+    }
+
     /// Admit a JS-baked visibility companion. Never builds a scene tree or BVH.
     /// `culling_active` must remain false until color/shadow evidence exists.
     pub fn parse(source: &str) -> Result<Self, String> {
@@ -1079,12 +1101,26 @@ mod tests {
     }
 
     #[test]
+    fn hierarchy_ranges_qa_gate_is_default_off_and_requires_explicit_one() {
+        assert!(!super::forest_hierarchy_ranges_qa_enabled_from(None));
+        assert!(!super::forest_hierarchy_ranges_qa_enabled_from(Some("")));
+        assert!(!super::forest_hierarchy_ranges_qa_enabled_from(Some("0")));
+        assert!(!super::forest_hierarchy_ranges_qa_enabled_from(Some("true")));
+        assert!(super::forest_hierarchy_ranges_qa_enabled_from(Some("1")));
+    }
+
+    #[test]
     fn visibility_companion_admits_exact_coverage_and_rejects_culling_or_gaps() {
         let ok = ForestVisibilityCompanion::parse(&toy_visibility_companion().to_string()).unwrap();
         assert_eq!(ok.units.len(), 2);
         assert_eq!(ok.index_count, 18);
         assert_eq!(ok.hierarchy.order, vec![0, 1]);
         assert!(!ok.bounds_mode.is_empty());
+        // Shared build bake is available for QA Pro-frame admission; unused unless gated.
+        let shared = ForestVisibilityCompanion::shared().unwrap();
+        assert!(shared.index_count > 0 && shared.index_count % 3 == 0);
+        assert!(!shared.units.is_empty());
+        assert_eq!(shared.full_index_range().index_count, shared.index_count);
         // Shared forest authoring packet must stay free of companion fields.
         assert!(ForestAsset::parse(
             &changed(|p| p["visibility_companion"] = true.into()),

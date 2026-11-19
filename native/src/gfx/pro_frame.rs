@@ -179,6 +179,38 @@ mod reflection_demand_tests {
     }
 
     #[test]
+    fn forest_hierarchy_color_draw_plan_defaults_full_and_observes_selected_ranges() {
+        use super::{rigid_color_draw_plan, RigidColorDrawPlan};
+        use crate::gfx::rigid_pass::RigidDrawRange;
+        assert_eq!(rigid_color_draw_plan(None), RigidColorDrawPlan::FullMesh);
+        assert_eq!(rigid_color_draw_plan(Some(&[])), RigidColorDrawPlan::SkipEmpty);
+        let selected = [
+            RigidDrawRange {
+                first_index: 0,
+                index_count: 9,
+            },
+            RigidDrawRange {
+                first_index: 9,
+                index_count: 9,
+            },
+        ];
+        assert_eq!(
+            rigid_color_draw_plan(Some(&selected)),
+            RigidColorDrawPlan::Selected { range_count: 2 }
+        );
+        // Shadow / default path is independent: full index span is not the color plan.
+        let shadow_full = RigidDrawRange {
+            first_index: 0,
+            index_count: 18,
+        };
+        assert_eq!(shadow_full.index_count, 18);
+        assert_ne!(
+            rigid_color_draw_plan(Some(&selected)),
+            RigidColorDrawPlan::FullMesh
+        );
+    }
+
+    #[test]
     fn packed_boundaries_and_unknown_count_domains_are_conservative() {
         let mut frame = FrameState::default();
         frame.reflection_blur_method = 0.5;
@@ -252,6 +284,29 @@ pub struct RigidComposition<'a> {
     pub color: &'a wgpu::TextureView,
     pub sampler: &'a wgpu::Sampler,
     pub plume: Option<(&'a super::rocket_plume::PlumePass, &'a super::rocket_plume::PlumeFrame)>,
+    /// QA-only forest color `drawRanges`. `None` keeps the full-mesh production draw.
+    /// `Some(&[])` skips color encode. Shadows stay on callers' full index path.
+    pub draw_ranges: Option<&'a [super::rigid_pass::RigidDrawRange]>,
+}
+
+/// Observable rigid color RHI plan for tests (not FPS / MetalFX).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RigidColorDrawPlan {
+    FullMesh,
+    SkipEmpty,
+    Selected { range_count: usize },
+}
+
+pub fn rigid_color_draw_plan(
+    draw_ranges: Option<&[super::rigid_pass::RigidDrawRange]>,
+) -> RigidColorDrawPlan {
+    match draw_ranges {
+        None => RigidColorDrawPlan::FullMesh,
+        Some([]) => RigidColorDrawPlan::SkipEmpty,
+        Some(ranges) => RigidColorDrawPlan::Selected {
+            range_count: ranges.len(),
+        },
+    }
 }
 struct RigidCompositionTargets {
     hit: wgpu::Texture,
@@ -676,7 +731,8 @@ impl ProFrameGraph {
                 hit.size(),
             );
             let rect = view.rectangle();
-            rigid.pass.encode(
+            // Forest QA may pass hierarchy color ranges; default None is full mesh.
+            rigid.pass.encode_draw_ranges(
                 encoder,
                 &captured,
                 super::rigid_pass::RigidTargets {
@@ -687,6 +743,7 @@ impl ProFrameGraph {
                 },
                 [rect.offset_x, 0, rect.width, rect.height],
                 true,
+                rigid.draw_ranges,
             )?;
             if let Some((pass,frame))=rigid.plume {
                 pass.encode(device,encoder,frame,&targets._fx,hit,

@@ -4,7 +4,7 @@ use super::*;
 use crate::{camera::CameraMode,player::gameplay::GamePlayer,scene::{ActiveScene,GameSceneKind}};
 use crate::gfx::{
     local_fog::{LocalFog,pack_forest_frame},native_character::NativeCharacter,
-    native_rigid::{NativeRigid,AtlasSampling},rigid_pass::RigidTargets,
+    native_rigid::{ForestHierarchyColorQa,NativeRigid,AtlasSampling},rigid_pass::RigidTargets,
     scene_buffers::SceneBuffers,
     textures::{DecodedSceneTextures,SceneTextureRequirements,DecodedImage},
     uniforms::{OrbitalCoordinates,ViewState},
@@ -202,7 +202,7 @@ fn native_forest_capture_gpu(){
             buffers.encode_surface_rebase(&device,&mut encoder,[shift.x,shift.y,shift.z]).unwrap();
             graph.encode_scene_fog_profiled(&device,&mut encoder,&captured,&mut targets,options,
                 Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
-                Some(RigidComposition{pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None}),
+                Some(RigidComposition{pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None,draw_ranges:None}),
                 if enabled {Some((&mut fog,&fog_frame))} else {None},None).unwrap();
             if index>=WARMUP {encoder.write_timestamp(&queries,query+1);}
         }
@@ -623,4 +623,52 @@ fn native_forest_hierarchy_color_ranges_gpu() {
     }
     stage("ranges complete");
     println!("{report}");
+}
+
+/// CPU admission for Pro-frame hierarchy color ranges: exact selected RHI plan,
+/// flag-off full mesh, and unchanged full shadow index span. No GPU / FPS.
+#[test]
+fn native_pro_frame_hierarchy_ranges_admission_observes_selected_rhi_and_flag_off_shadow() {
+    use crate::gfx::native_rigid::test_static_forest_frame;
+    use crate::gfx::pro_frame::{rigid_color_draw_plan, RigidColorDrawPlan};
+    use crate::gfx::uniforms::FrameState;
+    use crate::scene::forest_authoring::{
+        forest_hierarchy_ranges_qa_enabled_from, ForestAsset, FOREST_VISIBLE_MAX_RANGES,
+    };
+
+    assert!(!forest_hierarchy_ranges_qa_enabled_from(None));
+    assert_eq!(rigid_color_draw_plan(None), RigidColorDrawPlan::FullMesh);
+
+    let forest = ForestAsset::shared().unwrap();
+    let mut qa = ForestHierarchyColorQa::from_shared().unwrap();
+    assert_eq!(qa.shadow_index_count(), forest.mesh.indices.len() as u32);
+    assert_eq!(qa.shadow_index_count() % 3, 0);
+
+    let scene = ActiveScene::new(GameSceneKind::Forest);
+    let camera = scene.default_camera();
+    let lighting = FrameState {
+        fov: 60.,
+        enable_sun: 1.,
+        sun_dir: [0., 1., 0.],
+        sun_intensity: 36.,
+        ..Default::default()
+    };
+    let rigid_frame =
+        test_static_forest_frame(&forest, &camera, &scene, &lighting, WIDTH, HEIGHT).unwrap();
+    let (vp, model) = NativeRigid::static_frame_matrices(&rigid_frame);
+    assert!(vp.iter().all(|v| v.is_finite()) && model.iter().all(|v| v.is_finite()));
+
+    let selected = qa.select_for_frame(&rigid_frame).unwrap().to_vec();
+    let plan_on = rigid_color_draw_plan(Some(selected.as_slice()));
+    assert!(
+        matches!(plan_on, RigidColorDrawPlan::Selected { range_count } if range_count >= 1)
+            || plan_on == RigidColorDrawPlan::SkipEmpty,
+        "QA-on Pro color must observe selected or empty-skip RHI plan, got {plan_on:?}"
+    );
+    assert!(selected.len() <= FOREST_VISIBLE_MAX_RANGES);
+    // Second camera matrix reuses the same scratch allocation path.
+    let selected_again = qa.select_for_frame(&rigid_frame).unwrap().to_vec();
+    assert_eq!(selected, selected_again);
+    assert_eq!(rigid_color_draw_plan(None), RigidColorDrawPlan::FullMesh);
+    assert_eq!(qa.shadow_index_count(), forest.mesh.indices.len() as u32);
 }
