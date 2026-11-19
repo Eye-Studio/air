@@ -246,6 +246,73 @@
     return false;
   }
 
+  // One-shot CPU snapshot of active-bank leaf preparation. Separate from relief
+  // target preparation; never includes WGSL, URLs or console/raw logs.
+  const ACTIVE_PIPELINE_PREP_MAX_ROWS = 32;
+  const ACTIVE_PIPELINE_PREP_ID_MAX = 80;
+  const ACTIVE_PIPELINE_PREP_TERMINAL = new Set(['ready', 'error', 'cancelled']);
+  function clipActivePipelinePrepToken(value, max = ACTIVE_PIPELINE_PREP_ID_MAX) {
+    return typeof value === 'string' ? value.replace(/[\r\n\t]/g, ' ').slice(0, max) : null;
+  }
+  function finiteActivePipelinePrepMs(value) {
+    return Number.isFinite(value) && value >= 0 ? value : null;
+  }
+  function snapshotActivePipelinePreparation(records, {
+    nowMs, stageDistinction, ownerFor, maxRows = ACTIVE_PIPELINE_PREP_MAX_ROWS,
+  } = {}) {
+    const now = Number.isFinite(nowMs) ? nowMs : 0;
+    const distinction = stageDistinction === 'shader-then-pipeline' ? 'shader-then-pipeline' : 'combined-cache';
+    const view = (record) => {
+      const state = record?.state;
+      if (state !== 'queued' && state !== 'preparing' && !ACTIVE_PIPELINE_PREP_TERMINAL.has(state)) return null;
+      const id = clipActivePipelinePrepToken(record.id);
+      if (!id) return null;
+      const queuedAt = finiteActivePipelinePrepMs(record.queuedAt);
+      const startedAt = finiteActivePipelinePrepMs(record.startedAt);
+      const finishedAt = finiteActivePipelinePrepMs(record.finishedAt);
+      let elapsedMs = null;
+      if (state === 'queued' && queuedAt != null) elapsedMs = Math.max(0, now - queuedAt);
+      else if (state === 'preparing' && startedAt != null) elapsedMs = Math.max(0, now - startedAt);
+      else if (ACTIVE_PIPELINE_PREP_TERMINAL.has(state)) {
+        elapsedMs = finiteActivePipelinePrepMs(record.durationMs);
+        if (elapsedMs == null && queuedAt != null && finishedAt != null) elapsedMs = Math.max(0, finishedAt - queuedAt);
+      }
+      const ownerRaw = typeof ownerFor === 'function' ? ownerFor(id, record) : null;
+      return Object.freeze({
+        id,
+        label: clipActivePipelinePrepToken(record.label),
+        state,
+        owner: clipActivePipelinePrepToken(ownerRaw),
+        queuedAt, startedAt, finishedAt,
+        queueMs: finiteActivePipelinePrepMs(record.queueMs),
+        preparationMs: finiteActivePipelinePrepMs(record.preparationMs),
+        durationMs: finiteActivePipelinePrepMs(record.durationMs),
+        elapsedMs,
+      });
+    };
+    const queued = [], preparing = [], terminal = [];
+    for (const record of Array.isArray(records) ? records : []) {
+      const row = view(record);
+      if (!row) continue;
+      if (row.state === 'queued') queued.push(row);
+      else if (row.state === 'preparing') preparing.push(row);
+      else terminal.push(row);
+    }
+    const trim = list => Object.freeze(list.slice(0, Math.max(0, maxRows | 0)));
+    const active = preparing[0] || null;
+    return Object.freeze({
+      format: 'air-active-pipeline-preparation/v1',
+      scope: 'active bank leaf preparation only; not getReliefSourceStatus target preparation',
+      stageDistinction: distinction,
+      capturedAtMs: now,
+      activeLeafId: active?.id ?? null,
+      activeLeafOwner: active?.owner ?? null,
+      queued: trim(queued),
+      preparing: trim(preparing),
+      terminal: trim(terminal),
+    });
+  }
+
   async function createWebGPUProRenderPipelines(device, options) {
     const pipelineCache = options.pipelineCache ?? null;
     const { atmosphereQueryBudget = 0 } = options;
@@ -1023,6 +1090,13 @@
             : foregroundPreparations.size ? 'active-image' : null,
           preparation: target.preparationSnapshot,
           error: failure ? String(failure.error?.message ?? failure.error) : null });
+      },
+      getActivePipelinePreparationStatus() {
+        return snapshotActivePipelinePreparation(activeBank.preparationSnapshot, {
+          nowMs: performance.now(),
+          stageDistinction: pipelineCache ? 'combined-cache' : 'shader-then-pipeline',
+          ownerFor: id => stageOwner(id)?.[0] ?? (AERIAL_FIELD_ENTRIES[id] ? 'aerialField' : null),
+        });
       },
       setCloudTransportDemand,
       publishCloudTransport,

@@ -44,6 +44,71 @@
     return { format: value.format, scope: 'last view CPU staging, not GPU completion', wordCount: value.wordCount, words };
   }
 
+  const ACTIVE_PREP_MAX_ROWS = 32;
+  const ACTIVE_PREP_ID_MAX = 80;
+  function activePrepToken(value) {
+    if (value == null) return null;
+    if (typeof value !== 'string' || value.length > ACTIVE_PREP_ID_MAX || /[\r\n\t]/.test(value)) {
+      throw new Error('Invalid active pipeline preparation token');
+    }
+    return value;
+  }
+  function activePrepMs(value) {
+    if (value == null) return null;
+    if (!Number.isFinite(value) || value < 0) throw new Error('Invalid active pipeline preparation timing');
+    return value;
+  }
+  function activePrepRows(rows, allowed) {
+    if (!Array.isArray(rows) || rows.length > ACTIVE_PREP_MAX_ROWS) throw new Error('Invalid active pipeline preparation rows');
+    return rows.map(row => {
+      if (!row || typeof row !== 'object' || !allowed.has(row.state)) {
+        throw new Error('Invalid active pipeline preparation row');
+      }
+      const id = activePrepToken(row.id);
+      if (!id) throw new Error('Invalid active pipeline preparation row');
+      return {
+        id,
+        label: activePrepToken(row.label),
+        state: row.state,
+        owner: activePrepToken(row.owner),
+        queuedAt: activePrepMs(row.queuedAt),
+        startedAt: activePrepMs(row.startedAt),
+        finishedAt: activePrepMs(row.finishedAt),
+        queueMs: activePrepMs(row.queueMs),
+        preparationMs: activePrepMs(row.preparationMs),
+        durationMs: activePrepMs(row.durationMs),
+        elapsedMs: activePrepMs(row.elapsedMs),
+      };
+    });
+  }
+  function activePipelinePreparation(value) {
+    if (value == null) return null;
+    if (value.format !== 'air-active-pipeline-preparation/v1'
+        || (value.stageDistinction !== 'combined-cache' && value.stageDistinction !== 'shader-then-pipeline')
+        || typeof value.scope !== 'string' || value.scope.length > 160
+        || !Number.isFinite(value.capturedAtMs) || value.capturedAtMs < 0) {
+      throw new Error('Invalid active pipeline preparation');
+    }
+    const queued = activePrepRows(value.queued, new Set(['queued']));
+    const preparing = activePrepRows(value.preparing, new Set(['preparing']));
+    const terminal = activePrepRows(value.terminal, new Set(['ready', 'error', 'cancelled']));
+    const activeLeafId = activePrepToken(value.activeLeafId);
+    const activeLeafOwner = activePrepToken(value.activeLeafOwner);
+    if ((activeLeafId == null) !== !preparing[0]
+        || (preparing[0] && (activeLeafId !== preparing[0].id || activeLeafOwner !== preparing[0].owner))) {
+      throw new Error('Invalid active pipeline preparation active leaf');
+    }
+    return {
+      format: value.format,
+      scope: value.scope,
+      stageDistinction: value.stageDistinction,
+      capturedAtMs: value.capturedAtMs,
+      activeLeafId,
+      activeLeafOwner,
+      queued, preparing, terminal,
+    };
+  }
+
   function bind({ button, status, signal, capture }) {
     if (!button || typeof capture !== 'function') return () => {};
     bindings.get(button)?.();
@@ -80,12 +145,14 @@
           notes: [
             'encodedView is CPU staging data, NOT GPU readback or proof of GPU completion.',
             'uiControls may differ from encodedView; profiling may be off. Existing framePerformance only; no profiling session is started.',
+            'activePipelinePreparation is active-bank leaf CPU status only; not relief target preparation, WGSL, URLs or GPU timing.',
           ],
           scene: snapshot.scene ?? null,
           rendererPending: snapshot.rendererPending === true,
           visibility: snapshot.visibility ?? null,
           focused: typeof snapshot.focused === 'boolean' ? snapshot.focused : null,
           encodedView: encodedView(snapshot.encodedView),
+          activePipelinePreparation: activePipelinePreparation(snapshot.activePipelinePreparation),
           renderer: snapshot.renderer ?? null,
           uiControls: snapshot.uiControls ?? null,
           framePerformance: snapshot.framePerformance ?? null,

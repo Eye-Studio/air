@@ -24,6 +24,54 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
   assert.equal(shows, 1);
 });
 
+test('active pipeline preparation snapshot stays on active-bank records with bounded fields', () => {
+  const source = read('../rhi/webgpu-pro-pipelines.js');
+  const start = source.indexOf('  const ACTIVE_PIPELINE_PREP_MAX_ROWS = 32;');
+  const end = source.indexOf('  async function createWebGPUProRenderPipelines', start);
+  assert.ok(start > 0 && end > start);
+  const context = {};
+  vm.runInNewContext(`${source.slice(start, end)}\nthis.snapshot = snapshotActivePipelinePreparation;`, context);
+  const long = `leaf-${'x'.repeat(120)}`;
+  const targetOnly = { id: 'relief-target', state: 'preparing', queuedAt: 0, startedAt: 1, label: 'target' };
+  const rows = [
+    { id: long, label: `Label\n${'y'.repeat(100)}`, state: 'preparing', queuedAt: 10, startedAt: 20,
+      finishedAt: null, queueMs: 10, preparationMs: null, durationMs: null },
+    { id: 'atmosphere', state: 'queued', queuedAt: 5, startedAt: null, finishedAt: null,
+      queueMs: null, preparationMs: null, durationMs: null, label: 'Atmosphere · pipeline' },
+    { id: 'trace', state: 'ready', queuedAt: 0, startedAt: 1, finishedAt: 4,
+      queueMs: 1, preparationMs: 3, durationMs: 4, label: 'Trace · pipeline' },
+    { id: 'bad', state: 'mystery', queuedAt: -1, label: 'skip' },
+    ...Array.from({ length: 40 }, (_, i) => ({
+      id: `done-${i}`, state: 'ready', queuedAt: i, startedAt: i, finishedAt: i + 1,
+      queueMs: 0, preparationMs: 1, durationMs: 1, label: `done-${i}`,
+    })),
+  ];
+  const reliefPreparation = Object.freeze([targetOnly]);
+  const snap = context.snapshot(rows, {
+    nowMs: 50,
+    stageDistinction: 'combined-cache',
+    ownerFor: id => id.startsWith('leaf') ? 'direct' : null,
+  });
+  assert.equal(snap.format, 'air-active-pipeline-preparation/v1');
+  assert.match(snap.scope, /not getReliefSourceStatus/);
+  assert.equal(snap.stageDistinction, 'combined-cache');
+  assert.equal(snap.activeLeafId.length, 80);
+  assert.equal(snap.activeLeafOwner, 'direct');
+  assert.equal(snap.preparing.length, 1);
+  assert.equal(snap.preparing[0].elapsedMs, 30);
+  assert.equal(snap.preparing[0].label.includes('\n'), false);
+  assert.equal(snap.queued.length, 1);
+  assert.equal(snap.queued[0].elapsedMs, 45);
+  assert.equal(snap.terminal.length, 32);
+  assert.equal(snap.terminal[0].id, 'trace');
+  assert.equal(JSON.stringify(snap).includes('relief-target'), false);
+  assert.deepEqual(reliefPreparation, [targetOnly]);
+  const unsplit = context.snapshot([], { nowMs: 0, stageDistinction: 'shader-then-pipeline' });
+  assert.equal(unsplit.stageDistinction, 'shader-then-pipeline');
+  assert.equal(unsplit.activeLeafId, null);
+  assert.equal(unsplit.activeLeafOwner, null);
+});
+
 test('closing shader admission prevents pipeline submission after shader validation', async () => {
   const source = read('../rhi/webgpu-pro-pipelines.js');
   const start = source.indexOf('    function notePreparation(bank, id, state)');

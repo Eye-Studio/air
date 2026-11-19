@@ -167,6 +167,8 @@ function captureSceneDiagnostics() {
       reliefSource: rhi?.getReliefSourceStatus?.() ?? null,
       gpuTiming: rhi?.getFrameGpuTimingStatus?.() ?? null,
     },
+    // Explicit null before RHI exists; one-shot CPU capture only (not relief target prep).
+    activePipelinePreparation: rhi?.getActivePipelinePreparationStatus?.() ?? null,
     uiControls: window.EngineSettingsRegistry.readInitialState({}),
     framePerformance: window.EngineFramePerf?.snapshotActive(document) ?? null,
     visibility: document.visibilityState,

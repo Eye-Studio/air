@@ -36,6 +36,18 @@ function fixture() {
     scene: 'rocket', rendererPending: false, visibility: 'visible', focused: true,
     encodedView: { format: 'cpu-f32-u32/v1', scope: 'last view CPU staging, not GPU completion', wordCount: 5,
       words: [0, 0x80000000, 0x7fc01234, 0xffffffff, 0x3f800000] },
+    activePipelinePreparation: {
+      format: 'air-active-pipeline-preparation/v1',
+      scope: 'active bank leaf preparation only; not getReliefSourceStatus target preparation',
+      stageDistinction: 'combined-cache', capturedAtMs: 42,
+      activeLeafId: 'directLighting', activeLeafOwner: 'direct',
+      queued: [{ id: 'atmosphere', label: 'Atmosphere · pipeline', state: 'queued', owner: null,
+        queuedAt: 10, startedAt: null, finishedAt: null, queueMs: null, preparationMs: null, durationMs: null, elapsedMs: 32 }],
+      preparing: [{ id: 'directLighting', label: 'Direct · pipeline', state: 'preparing', owner: 'direct',
+        queuedAt: 1, startedAt: 4, finishedAt: null, queueMs: 3, preparationMs: null, durationMs: null, elapsedMs: 38 }],
+      terminal: [{ id: 'trace', label: 'Trace · pipeline', state: 'ready', owner: null,
+        queuedAt: 0, startedAt: 0, finishedAt: 1, queueMs: 0, preparationMs: 1, durationMs: 1, elapsedMs: 1 }],
+    },
     renderer: { core: { ready: true }, reflections: { pending: true }, gpuTiming: { enabled: false } },
     uiControls: { shadowMethod: 2.75, headlamp: false },
     framePerformance: { frames: 7, medianMs: 16.5 },
@@ -85,13 +97,14 @@ test('bind is inert; explicit click exports versioned values, raw u32 bits and n
   assert.equal(report.format, 'air-scene-diagnostics');
   assert.equal(report.version, 1);
   assert.equal(new Date(report.timestamp).toISOString(), report.timestamp);
-  for (const key of ['scene', 'rendererPending', 'visibility', 'focused', 'encodedView', 'renderer', 'uiControls', 'framePerformance']) {
+  for (const key of ['scene', 'rendererPending', 'visibility', 'focused', 'encodedView', 'activePipelinePreparation', 'renderer', 'uiControls', 'framePerformance']) {
     assert.deepEqual(report[key], f.snapshot[key], key);
   }
   assert.deepEqual(report.assets, ['/dist/app.abcdef.js', '/dist/character.123456.js']);
-  assert.doesNotMatch(text, /secret|pageURL|"query"|example\.test|cdn\.test/);
+  assert.doesNotMatch(text, /secret|pageURL|"query"|example\.test|cdn\.test|fn main|@compute|shaderSource/i);
   assert.match(report.notes.join(' '), /CPU staging.*NOT GPU readback/);
   assert.match(report.notes.join(' '), /uiControls may differ.*profiling may be off/);
+  assert.match(report.notes.join(' '), /activePipelinePreparation.*active-bank/);
   assert.equal(JSON.stringify(f.snapshot), before);
   assert.equal(f.clicks.length, 1);
   assert.equal(f.clicks[0].connected, true);
@@ -147,6 +160,11 @@ test('capture failures, invalid words, cycles, oversized JSON and UTF-8 are cont
     () => null,
     () => ({ ...f.snapshot, encodedView: { ...f.snapshot.encodedView, words: [-1, 0, 0, 0, 0] } }),
     () => ({ ...f.snapshot, encodedView: { ...f.snapshot.encodedView, wordCount: 4 } }),
+    () => ({ ...f.snapshot, activePipelinePreparation: { ...f.snapshot.activePipelinePreparation, activeLeafId: 'other' } }),
+    () => ({ ...f.snapshot, activePipelinePreparation: { ...f.snapshot.activePipelinePreparation,
+      preparing: [{ ...f.snapshot.activePipelinePreparation.preparing[0], id: 'x'.repeat(81) }] } }),
+    () => ({ ...f.snapshot, activePipelinePreparation: { ...f.snapshot.activePipelinePreparation,
+      terminal: Array.from({ length: 33 }, (_, i) => ({ ...f.snapshot.activePipelinePreparation.terminal[0], id: `p${i}` })) } }),
     () => ({ ...f.snapshot, renderer: cycle }),
     () => ({ ...f.snapshot, uiControls: { value: 'a'.repeat(256 * 1024) } }),
     () => ({ ...f.snapshot, uiControls: { value: '\u0436'.repeat(140 * 1024) } }),
@@ -181,7 +199,7 @@ test('URL and anchor errors clean up and allow a subsequent successful export', 
 
 test('null CPU staging and absent profiling remain honest; locale follows the settings event', async t => {
   const f = fixture(); t.after(() => f.close());
-  f.bind(() => ({ scene: 'lab', encodedView: null }));
+  f.bind(() => ({ scene: 'lab', encodedView: null, activePipelinePreparation: null }));
   f.language('ru');
   assert.equal(f.button.textContent, 'Скачать диагностику сцены');
   assert.match(f.document.getElementById('sceneDiagnosticsPrivacy').textContent, /Локальный JSON/);
@@ -189,6 +207,7 @@ test('null CPU staging and absent profiling remain honest; locale follows the se
   f.button.click();
   const report = JSON.parse(await f.blobs[0].text());
   assert.equal(report.encodedView, null);
+  assert.equal(report.activePipelinePreparation, null);
   assert.equal(report.framePerformance, null);
   assert.deepEqual(report.assets, []);
   f.language('en');

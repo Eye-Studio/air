@@ -21,16 +21,30 @@ function context(rhi){
 }
 test('report host reads encoded values separately from UI and never creates a profiling session or exports page URLs',()=>{
   const packed={format:'cpu-f32-u32/v1',wordCount:128,words:[123]};
-  const {value,calls}=context({getEncodedViewUniforms:()=>packed,getReliefSourceStatus:()=>({current:'point-pair-v3-v4',state:'ready'})});
+  const active={format:'air-active-pipeline-preparation/v1',scope:'active',stageDistinction:'combined-cache',
+    capturedAtMs:12,activeLeafId:'directLighting',activeLeafOwner:'direct',queued:[],preparing:[
+      {id:'directLighting',label:'Direct · pipeline',state:'preparing',owner:'direct',queuedAt:1,startedAt:4,
+        finishedAt:null,queueMs:3,preparationMs:null,durationMs:null,elapsedMs:8}],terminal:[]};
+  let reliefReads=0,activeReads=0;
+  const {value,calls}=context({
+    getEncodedViewUniforms:()=>packed,
+    getReliefSourceStatus:()=>{reliefReads++;return{current:'point-pair-v3-v4',state:'ready',preparation:[{id:'target-only'}]};},
+    getActivePipelinePreparationStatus:()=>{activeReads++;return active;},
+  });
   const report=value.captureSceneDiagnostics();assert.strictEqual(report.encodedView,packed);
   assert.equal(report.uiControls.fov,120);assert.equal(report.scene,'rocket');assert.equal(report.framePerformance,null);
   assert.deepEqual(Array.from(report.assets),['/app.ab12cd34ef.js','/character.aa55bb66cc.js']);
   assert.deepEqual(calls,['controls','existing-session']);
   assert.ok(!JSON.stringify(report).includes('do-not-export'));assert.ok(!JSON.stringify(report).includes('hidden'));
+  assert.equal(reliefReads,1);assert.equal(activeReads,1);
+  assert.strictEqual(report.activePipelinePreparation,active);
+  assert.notEqual(report.renderer.reliefSource.preparation,active.preparing);
+  assert.equal(report.renderer.reliefSource.preparation[0].id,'target-only');
 });
 test('pending renderer is explicit rather than invented zero timing or GPU data',()=>{
   const {value}=context(null);value.rhiCreationPromise={pending:true};
   const report=value.captureSceneDiagnostics();assert.equal(report.rendererPending,true);assert.equal(report.encodedView,null);
+  assert.equal(report.activePipelinePreparation,null);
   assert.equal(report.renderer.core,null);assert.equal(report.renderer.gpuTiming,null);
   assert.equal(report.exposure.source,'uninitialized');assert.equal(report.exposure.selectedMeter,null);
 });
