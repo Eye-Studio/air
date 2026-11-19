@@ -1,9 +1,11 @@
 import {createStaticSunShadowPass} from './static-sun-shadow-pass.mjs';
+import {selectForestNearCascadeGeometry} from '../engine/render/forest-sun-shadow-focus.mjs';
 
-/** One encoder owns both maps. All original indexed casters enter both draws;
- * cropping changes the light projection, never the caster geometry list.
- * Opt-in translated instance offsets travel with that immutable geometry list
- * into far and near identically; camera LOD never filters casters. */
+/** One encoder owns both maps. Far always draws the caller geometry list.
+ * Cropping changes the light projection, never the far caster list. Opt-in
+ * translated instance offsets travel into far unchanged; camera LOD never
+ * filters casters. Near may optionally narrow instanced draws via contiguous
+ * firstInstance runs against the same offset buffer (no dynamic rewrite). */
 export async function createCascadedSunShadowPass(device,{instanced=false}={}) {
  const far=await createStaticSunShadowPass(device,{resolution:2048,instanced});
  let near;
@@ -19,7 +21,8 @@ export async function createCascadedSunShadowPass(device,{instanced=false}={}) {
    if(closed||pending)throw Error('Cascaded Sun shadow closed or already encoded');
    pending=encoder;
    const distant=far.encode(encoder,{geometry,frame});
-   const focused=near.encode(encoder,{geometry,frame:nearFrame??{...frame,enabled:false}});
+   const nearGeometry=selectForestNearCascadeGeometry(geometry,nearFrame);
+   const focused=near.encode(encoder,{geometry:nearGeometry,frame:nearFrame??{...frame,enabled:false}});
    complete=true;
    return Object.freeze({...distant,near:focused});
   },

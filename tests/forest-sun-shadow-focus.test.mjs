@@ -1,6 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cameraLocalForSunShadow, selectForestSunShadowReceiverBounds, createForestSunShadowFocusFrame } from '../engine/render/forest-sun-shadow-focus.mjs';
+import {
+  admitForestNearCascadeCaster,
+  cameraLocalForSunShadow,
+  compressForestNearCascadeCasterRuns,
+  createForestSunShadowFocusFrame,
+  forestNearCascadeClipGuard,
+  planForestNearCascadeCasterAdmission,
+  selectForestNearCascadeGeometry,
+  selectForestSunShadowReceiverBounds,
+} from '../engine/render/forest-sun-shadow-focus.mjs';
 import { createStaticSunShadowFrame } from '../engine/render/static-sun-shadow-frame.mjs';
 
 const axes=[[1,0,0],[0,1,0],[0,0,1]],bounds={min:[-160,-1,-160],max:[160,40,160]};
@@ -81,4 +90,59 @@ test('huge unrelated world origins are never read and focus accepts only finite 
     {pcfBorderTexels:0},{resolution:2048},{worldSun:[0,0,0]}])
     assert.throws(()=>createForestSunShadowFocusFrame({...options,...patch}));
   assert.throws(()=>createForestSunShadowFocusFrame());
+});
+
+test('near light-XY admission rejects only boxes entirely outside one guarded clip side',()=>{
+  const frame=createForestSunShadowFocusFrame(options);
+  const treeBounds={min:[-2,0,-2],max:[2,8,2]};
+  assert.equal(admitForestNearCascadeCaster({matrix:frame.matrix,treeBounds,offset:[0,0,0],
+    resolution:frame.resolution,pcfBorderTexels:frame.pcfBorderTexels}).admitted,true);
+  const farAway=admitForestNearCascadeCaster({matrix:frame.matrix,treeBounds,offset:[5000,0,0],
+    resolution:frame.resolution,pcfBorderTexels:frame.pcfBorderTexels});
+  assert.equal(farAway.admitted,false);
+  assert.match(farAway.reason,/outside/);
+  assert.equal(admitForestNearCascadeCaster({matrix:new Float32Array(15),treeBounds,offset:[0,0,0]}).reason,'fail-open-matrix');
+  assert.equal(admitForestNearCascadeCaster({matrix:frame.matrix,treeBounds:{min:[1,0,0],max:[0,1,1]},offset:[0,0,0]}).reason,'fail-open-bounds');
+  assert.ok(forestNearCascadeClipGuard({resolution:1024,pcfBorderTexels:1,clipMargin:0.01})>=0.01);
+});
+
+test('near admission plans contiguous firstInstance runs and fail-opens unknowns',()=>{
+  const frame=createForestSunShadowFocusFrame(options);
+  const treeBounds={min:[-2,0,-2],max:[2,8,2]};
+  const offsets=new Float32Array([0,0,0, 5000,0,0, 8,0,0, 6000,0,0]);
+  const plan=planForestNearCascadeCasterAdmission({
+    matrix:frame.matrix,treeBounds,offsets,
+    resolution:frame.resolution,pcfBorderTexels:frame.pcfBorderTexels,
+  });
+  assert.equal(plan.mode,'subset');
+  assert.deepEqual(plan.mask,[true,false,true,false]);
+  assert.deepEqual(plan.runs,[{firstInstance:0,instanceCount:1},{firstInstance:2,instanceCount:1}]);
+  assert.deepEqual(compressForestNearCascadeCasterRuns([1,1,0,1,1]),[
+    {firstInstance:0,instanceCount:2},{firstInstance:3,instanceCount:2},
+  ]);
+  const bad=planForestNearCascadeCasterAdmission({matrix:frame.matrix,treeBounds,offsets:null});
+  assert.equal(bad.mode,'all');
+  assert.equal(bad.reason,'fail-open-offsets');
+});
+
+test('selectForestNearCascadeGeometry is opt-in and leaves unmarked lists untouched',()=>{
+  const frame=createForestSunShadowFocusFrame(options);
+  const treeBounds={min:[-2,0,-2],max:[2,8,2]};
+  const offsets=new Float32Array([0,0,0,5000,0,0]);
+  const plain=[{indexCount:6,instanceCount:2,instanceOffsets:offsets,treeBounds}];
+  assert.equal(selectForestNearCascadeGeometry(plain,frame),plain);
+  const opted=[{...plain[0],nearCasterAdmission:true}];
+  const near=selectForestNearCascadeGeometry(opted,frame);
+  assert.notEqual(near,opted);
+  assert.deepEqual(near[0].instanceRuns,[{firstInstance:0,instanceCount:1}]);
+  assert.equal(selectForestNearCascadeGeometry(opted,null),opted);
+  assert.equal(selectForestNearCascadeGeometry(opted,{...frame,enabled:false}),opted);
+});
+test('near caster admission retains a large-coordinate F32 clip boundary',()=>{
+ const matrix=new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,-999999,0,0,1]);
+ const point=[1000000,0,.5],treeBounds={min:point,max:point};
+ const offset=[.02,0,0];
+ assert.equal(Math.fround(Math.fround(point[0]+Math.fround(offset[0]))+matrix[12]),1);
+ assert.equal(admitForestNearCascadeCaster({matrix,treeBounds,offset}).admitted,true);
+ assert.equal(admitForestNearCascadeCaster({matrix,treeBounds,offset:[3,0,0]}).admitted,false);
 });

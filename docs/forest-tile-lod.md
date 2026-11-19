@@ -235,3 +235,12 @@ F32/PCF guard; retain unknowns, leave far unchanged. On the 197 m pitch
 calculation with 0.01 clip margin retained 1-4 at overhead, 3-4 at
 oblique, and 3-6 at grazing Sun. Use exact before/after depth readback,
 including a camera-offscreen caster, before enabling this optimization.
+Near-map light-XY admission is opt-in on loopback with
+`forestNearCasterAdmit=1`. It leaves the far map unchanged, uses a
+scale-dependent F32/PCF margin, and reuses the original offset buffer
+through contiguous `firstInstance` runs. Unknown geometry fails open.
+On D3D12, all 1,048,576 near depth samples matched at six 16-tile poses;
+1-6 tile instances survived. The browser A/B startup smoke reported
+0.721/0.655 ms median static Sun passes and 3.080/3.015 ms GPU frames,
+62/65 samples, no exceptions. Grazing Sun showed no consistent isolated
+speedup. This is not warmed FPS or default-on acceptance.

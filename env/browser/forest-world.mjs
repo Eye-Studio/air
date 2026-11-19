@@ -98,13 +98,14 @@ export function resolveForestTileLodQa({hostname,search}={}){
     pitchMeters:null,
     maxRanges:FOREST_TILE_LOD_HOST_MAX_RANGES,
     conservativeViewAdmission:params.getAll('forestTileCull').length===1&&params.get('forestTileCull')==='1',
+    nearCasterAdmission:params.getAll('forestNearCasterAdmit').length===1&&params.get('forestNearCasterAdmit')==='1',
     litAcceptance,
     sunCasterContract:Object.freeze({
       litAcceptance,
       hostBoundary:FOREST_TILE_SUN_CASTER_HOST_BOUNDARY,
       mode:litAcceptance?'single-anchor-matches-one-tile':'opt-in-translated-instances',
       reason:litAcceptance?null:
-        'Opt-in prepareStaticSunShadows casterInstances batch full-tree offsets; far union covers tiles, ground stays original. Lit acceptance withheld pending visual gates.',
+        'Opt-in prepareStaticSunShadows casterInstances batch full-tree offsets; far union covers tiles, ground stays original. Optional forestNearCasterAdmit=1 enables near-map light-XY caster admission only. Lit acceptance withheld pending visual gates.',
     }),
   });
   return Object.freeze({
@@ -192,6 +193,11 @@ export async function createForestWorld({rhi,forest,math,signal,forestLod=null,f
         enabled:true,
         meshIndex:1,
         offsets,
+        treeBounds:Object.freeze({
+          min:Object.freeze(geometry.bounds.min.slice()),
+          max:Object.freeze(geometry.bounds.max.slice()),
+        }),
+        nearAdmission:forestTileLod.nearCasterAdmission===true,
       });
     }
   }

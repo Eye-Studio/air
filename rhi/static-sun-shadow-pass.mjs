@@ -11,7 +11,9 @@ import { createGpuBufferRetirement } from './gpu-buffer-retirement.mjs';
  * Submit the WHOLE encoder before afterSubmit; discard means never submit it.
  * Receivers must use enabled AND the returned mesh-local metre matrix.
  * Opt-in instanced draws reuse the same borrowed vertex/index buffers with a
- * compact local-metre offset buffer; the no-instance path stays byte-identical. */
+ * compact local-metre offset buffer; the no-instance path stays byte-identical.
+ * Optional instanceRuns issue contiguous drawIndexed(firstInstance) slices
+ * against that same offset buffer without rewriting GPU memory. */
 export async function createStaticSunShadowPass(device, { resolution = 2048, instanced = false } = {}) {
   if (!Number.isSafeInteger(resolution) || resolution < 1 || resolution > 4096
     || !Number.isSafeInteger(device?.limits?.maxTextureDimension2D)
@@ -107,8 +109,9 @@ export async function createStaticSunShadowPass(device, { resolution = 2048, ins
         if (vertexBuffer === indexBuffer) throw new TypeError('Distinct rigid vertex/index buffers required');
         const instanceCount = draw.instanceCount;
         const instanceBuffer = draw.instanceBuffer;
-        if (instanceCount === undefined && instanceBuffer === undefined) {
-          return { vertexBuffer, indexBuffer, count, instanceCount: 0, instanceBuffer: null };
+        const instanceRuns = draw.instanceRuns;
+        if (instanceCount === undefined && instanceBuffer === undefined && instanceRuns === undefined) {
+          return { vertexBuffer, indexBuffer, count, instanceCount: 0, instanceBuffer: null, instanceRuns: null };
         }
         if (!instancePipeline) throw new Error('Static Sun shadow instances are disabled');
         if (!Number.isSafeInteger(instanceCount) || instanceCount < 2
@@ -119,7 +122,22 @@ export async function createStaticSunShadowPass(device, { resolution = 2048, ins
         if (instanceBuffer === vertexBuffer || instanceBuffer === indexBuffer) {
           throw new TypeError('Distinct instance offset buffer required');
         }
-        return { vertexBuffer, indexBuffer, count, instanceCount, instanceBuffer };
+        if (instanceRuns === undefined) {
+          return { vertexBuffer, indexBuffer, count, instanceCount, instanceBuffer, instanceRuns: null };
+        }
+        if (!Array.isArray(instanceRuns) || instanceRuns.length > STATIC_SUN_SHADOW_MAX_INSTANCES) {
+          throw new RangeError('Static Sun shadow instanceRuns admit 0..16 contiguous firstInstance slices');
+        }
+        const runs = instanceRuns.map(run => {
+          const firstInstance = run?.firstInstance, runCount = run?.instanceCount;
+          if (!Number.isSafeInteger(firstInstance) || firstInstance < 0
+            || !Number.isSafeInteger(runCount) || runCount < 1
+            || firstInstance + runCount > instanceCount) {
+            throw new RangeError('Static Sun shadow instance run must stay inside the offset buffer');
+          }
+          return { firstInstance, instanceCount: runCount };
+        });
+        return { vertexBuffer, indexBuffer, count, instanceCount, instanceBuffer, instanceRuns: runs };
       });
       const matrix = new Float32Array(frame.matrix);
       const snapshot = Object.freeze({ enabled: frame.enabled, view, matrix: new Float32Array(matrix), resolution });
@@ -132,11 +150,18 @@ export async function createStaticSunShadowPass(device, { resolution = 2048, ins
       try {
         for (const draw of admitted) {
           if (draw.instanceCount > 0) {
+            if (draw.instanceRuns && draw.instanceRuns.length === 0) continue;
             pass.setPipeline(instancePipeline); pass.setBindGroup(0, instanceGroup);
             pass.setVertexBuffer(0, draw.vertexBuffer);
             pass.setVertexBuffer(1, draw.instanceBuffer);
             pass.setIndexBuffer(draw.indexBuffer, 'uint32');
-            pass.drawIndexed(draw.count, draw.instanceCount);
+            if (draw.instanceRuns) {
+              for (const run of draw.instanceRuns) {
+                pass.drawIndexed(draw.count, run.instanceCount, 0, 0, run.firstInstance);
+              }
+            } else {
+              pass.drawIndexed(draw.count, draw.instanceCount);
+            }
           } else {
             pass.setPipeline(pipeline); pass.setBindGroup(0, group);
             pass.setVertexBuffer(0, draw.vertexBuffer);

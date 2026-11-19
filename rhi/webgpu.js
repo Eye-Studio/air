@@ -1792,6 +1792,13 @@ async function createWebGPURHI(canvas, {
             ||offsets.length>16*3||!offsets.every(Number.isFinite))
             throw RangeError('Static Sun casterInstances.offsets require 2..16 finite vec3 local metres');
           const instanceCount=offsets.length/3;
+          const treeBounds=casterInstances.treeBounds;
+          const nearAdmission=casterInstances.nearAdmission===true;
+          const min=treeBounds?.min,max=treeBounds?.max;
+          const validBounds=min&&max&&min.length===3&&max.length===3
+            &&[...min,...max].every(Number.isFinite)&&!min.some((v,i)=>v>max[i]);
+          const admittedBounds=nearAdmission&&validBounds
+            ?Object.freeze({min:Object.freeze(Array.from(min)),max:Object.freeze(Array.from(max))}):null;
           const packed=new Float32Array(instanceCount*4);
           for(let i=0;i<instanceCount;i++){
             packed[i*4]=offsets[i*3];packed[i*4+1]=offsets[i*3+1];packed[i*4+2]=offsets[i*3+2];
@@ -1803,6 +1810,7 @@ async function createWebGPURHI(canvas, {
           geometry[meshIndex]=Object.freeze({
             ...geometry[meshIndex],instanceBuffer,instanceCount,
             instanceOffsets:Float32Array.from(offsets),
+            ...(admittedBounds?{treeBounds:admittedBounds,nearCasterAdmission:true}:{}),
           });
         }
         let caster,created;

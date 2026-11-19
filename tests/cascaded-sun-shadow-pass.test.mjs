@@ -179,3 +179,43 @@ test('near initialization failures dispose far and any partially allocated near 
   const f=fixture({fail:{stage:'compile',index:1}});await assert.rejects(createCascadedSunShadowPass(f.device),/failed/);
   assert.equal(allOwned(f).length,0);
 });
+
+test('opt-in near admission issues contiguous firstInstance runs; far stays full list',async()=>{
+  const f=fixture(),owner=await createCascadedSunShadowPass(f.device,{instanced:true}),input=frames();
+  const ground=geometry(),trees=geometry(),instanceBuffer=borrowed(32,64);
+  const offsets=new Float32Array([0,0,0, 5000,0,0, 8,0,0, 6000,0,0]);
+  const geometryList=[ground,{
+    ...trees,instanceBuffer,instanceCount:4,instanceOffsets:offsets,
+    treeBounds:{min:[-2,0,-2],max:[2,8,2]},nearCasterAdmission:true,
+  }];
+  owner.beginFrame();const encoder=f.encoder();
+  const snapshot=owner.encode(encoder,{geometry:geometryList,...input});
+  assert.equal(snapshot.enabled,true);assert.equal(snapshot.near.enabled,true);
+  assert.equal(f.passes.length,2);
+  assert.deepEqual(f.passes[0].calls.filter(c=>c[0]==='drawIndexed'),[
+    ['drawIndexed',6],
+    ['drawIndexed',6,4],
+  ]);
+  assert.deepEqual(f.passes[1].calls.filter(c=>c[0]==='drawIndexed'),[
+    ['drawIndexed',6],
+    ['drawIndexed',6,1,0,0,0],
+    ['drawIndexed',6,1,0,0,2],
+  ]);
+  assert.equal(instanceBuffer.destroys,0);
+  owner.discard(encoder);await owner.dispose();assertDestroyed(f);
+});
+
+test('without nearCasterAdmission flag near still draws the full immutable instance list',async()=>{
+  const f=fixture(),owner=await createCascadedSunShadowPass(f.device,{instanced:true}),input=frames();
+  const ground=geometry(),trees=geometry(),instanceBuffer=borrowed(32,48);
+  const geometryList=[ground,{...trees,instanceBuffer,instanceCount:3,instanceOffsets:new Float32Array(9)}];
+  owner.beginFrame();const encoder=f.encoder();
+  owner.encode(encoder,{geometry:geometryList,...input});
+  for(const pass of f.passes){
+    assert.deepEqual(pass.calls.filter(c=>c[0]==='drawIndexed'),[
+      ['drawIndexed',6],
+      ['drawIndexed',6,3],
+    ]);
+  }
+  owner.discard(encoder);await owner.dispose();assertDestroyed(f);
+});
