@@ -2,15 +2,89 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FOREST_VISIBLE_RANGES_POLICY,
+  buildForestVisibleHierarchy,
   buildForestVisibleUnits,
+  createForestVisibilityScratch,
   forestFullIndexRange,
   forestTreeConservativeBounds,
+  forestVisibleRangesCover,
   measureForestIndexBounds,
   selectForestVisibleRanges,
+  selectForestVisibleRangesHierarchical,
 } from '../engine/render/forest-visible-ranges.mjs';
 import { createRigidProPass } from '../rhi/rigid-pro-pass.mjs';
 
 const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+
+function lookAtVp(eye, target = [0, 0.5, 0], aspect = 1, fovY = Math.PI / 3, near = 0.1, far = 200) {
+  const f = [target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]];
+  const fl = Math.hypot(...f) || 1;
+  f[0] /= fl; f[1] /= fl; f[2] /= fl;
+  const up = [0, 1, 0];
+  const r = [
+    f[1] * up[2] - f[2] * up[1],
+    f[2] * up[0] - f[0] * up[2],
+    f[0] * up[1] - f[1] * up[0],
+  ];
+  const rl = Math.hypot(...r) || 1;
+  r[0] /= rl; r[1] /= rl; r[2] /= rl;
+  const u = [
+    r[1] * f[2] - r[2] * f[1],
+    r[2] * f[0] - r[0] * f[2],
+    r[0] * f[1] - r[1] * f[0],
+  ];
+  const view = new Float32Array([
+    r[0], u[0], -f[0], 0,
+    r[1], u[1], -f[1], 0,
+    r[2], u[2], -f[2], 0,
+    -(r[0] * eye[0] + r[1] * eye[1] + r[2] * eye[2]),
+    -(u[0] * eye[0] + u[1] * eye[1] + u[2] * eye[2]),
+    f[0] * eye[0] + f[1] * eye[1] + f[2] * eye[2],
+    1,
+  ]);
+  const t = Math.tan(fovY * 0.5);
+  const proj = new Float32Array([
+    1 / (aspect * t), 0, 0, 0,
+    0, 1 / t, 0, 0,
+    0, 0, far / (near - far), -1,
+    0, 0, (far * near) / (near - far), 0,
+  ]);
+  const out = new Float32Array(16);
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
+    let s = 0;
+    for (let k = 0; k < 4; k++) s += proj[k * 4 + row] * view[col * 4 + k];
+    out[col * 4 + row] = s;
+  }
+  return out;
+}
+
+/** Dense synthetic grid with authored AABBs (not a second mesh proxy). */
+function denseGridUnits(nx = 24, nz = 24, spacing = 2) {
+  const positions = [];
+  const indices = [];
+  const trees = [];
+  let vert = 0;
+  for (let iz = 0; iz < nz; iz++) {
+    for (let ix = 0; ix < nx; ix++) {
+      const east = (ix - (nx - 1) / 2) * spacing;
+      const north = (iz - (nz - 1) / 2) * spacing;
+      const z = -north;
+      const base = vert;
+      positions.push(east - 0.2, 0, z, east + 0.2, 0, z, east, 1.2, z);
+      indices.push(base, base + 1, base + 2);
+      trees.push({
+        id: trees.length, east, north, height: 1.2, radius: 0.25, groundHeight: 0,
+        indexStart: trees.length * 3, indexCount: 3,
+      });
+      vert += 3;
+    }
+  }
+  return buildForestVisibleUnits({
+    mesh: { positions: new Float32Array(positions), indices: new Uint32Array(indices) },
+    trees,
+    boundsMode: 'authored',
+  });
+}
 
 function toyForest() {
   // Three disjoint trees along +Z in clip-friendly local space, then grass.
@@ -141,6 +215,74 @@ test('malformed units, matrices and budgets reject closed', () => {
   const units = buildForestVisibleUnits(forest);
   assert.throws(() => selectForestVisibleRanges(units, identity(), identity(), { maxRanges: 0 }));
   assert.throws(() => selectForestVisibleRanges(units, Array(16).fill(0), identity()));
+  assert.throws(() => buildForestVisibleHierarchy(units, { maxLeafUnits: 0 }));
+});
+
+test('hierarchy bakes over authored unit AABBs once and matches flat oracle selection', () => {
+  const forest = toyForest();
+  const units = buildForestVisibleUnits(forest);
+  const hierarchy = buildForestVisibleHierarchy(units, { maxLeafUnits: 2 });
+  assert.ok(hierarchy.nodeCount >= 1);
+  assert.equal(hierarchy.unitCount, units.length);
+  assert.ok(Number.isFinite(hierarchy.bake.bakeMs));
+  assert.ok(hierarchy.bake.nodeCount === hierarchy.nodeCount);
+  const scratch = createForestVisibilityScratch(hierarchy);
+  const poses = [
+    identity(),
+    lookAtVp([0, 1, -1], [0, 0.5, 0.5]),
+    lookAtVp([8, 2, 0], [5, 0.5, 0.5]),
+    lookAtVp([0, 20, 0], [0, 0, 0]),
+  ];
+  for (const vp of poses) {
+    const flat = selectForestVisibleRanges(units, vp, identity());
+    const hier = selectForestVisibleRangesHierarchical(hierarchy, vp, identity(), { scratch });
+    assert.deepEqual(hier.ranges, flat.ranges);
+    assert.equal(hier.selectedUnitCount, flat.selectedUnitCount);
+    assert.equal(hier.fallback, flat.fallback);
+    assert.ok(forestVisibleRangesCover(flat, hier));
+    assert.equal(hier.hierarchyStats.mode, 'hierarchy');
+    const starts = hier.ranges.map(r => r.firstIndex);
+    assert.deepEqual(starts, [...starts].sort((a, b) => a - b));
+  }
+});
+
+test('hierarchy overflow fallback preserves ascending cover of flat visibles', () => {
+  const forest = toyForest();
+  const units = buildForestVisibleUnits(forest);
+  const hierarchy = buildForestVisibleHierarchy(units, { maxLeafUnits: 1 });
+  const flat = selectForestVisibleRanges(units, identity(), identity(), { maxRanges: 1 });
+  const hier = selectForestVisibleRangesHierarchical(hierarchy, identity(), identity(), { maxRanges: 1 });
+  assert.equal(flat.fallback, true);
+  assert.equal(hier.fallback, true);
+  assert.ok(forestVisibleRangesCover(flat, hier));
+  assert.deepEqual(hier.ranges, flat.ranges);
+});
+
+test('dense-grid hierarchy equals flat across varied cameras and records node work', () => {
+  const units = denseGridUnits(16, 16, 3);
+  assert.equal(units.length, 256);
+  const hierarchy = buildForestVisibleHierarchy(units, { maxLeafUnits: 4 });
+  assert.ok(hierarchy.leafCount > 1);
+  assert.ok(hierarchy.nodeCount <= FOREST_VISIBLE_RANGES_POLICY.hierarchyMaxNodes);
+  const scratch = createForestVisibilityScratch(hierarchy);
+  const cameras = [
+    [0, 2, 0],
+    [40, 8, -40],
+    [-30, 12, 20],
+    [0, 40, 0],
+    [5, 1.5, 5],
+  ];
+  for (const eye of cameras) {
+    const vp = lookAtVp(eye, [0, 0.5, 0]);
+    const flat = selectForestVisibleRanges(units, vp, identity());
+    const hier = selectForestVisibleRangesHierarchical(hierarchy, vp, identity(), { scratch });
+    assert.deepEqual(
+      { ranges: hier.ranges, selectedUnitCount: hier.selectedUnitCount, fallback: hier.fallback },
+      { ranges: flat.ranges, selectedUnitCount: flat.selectedUnitCount, fallback: flat.fallback },
+    );
+    assert.ok(hier.hierarchyStats.visitedNodes <= hierarchy.nodeCount);
+    assert.ok(hier.hierarchyStats.testedUnits <= units.length);
+  }
 });
 
 async function rigidFixture() {

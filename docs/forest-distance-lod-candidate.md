@@ -17,8 +17,8 @@ FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 | `engine/character/ray-lod.js` | Character projected-size triangle budget; not forest units. |
 | `engine/render/forest-distance-lod.mjs` | Projected-height bands + hysteresis; far cell labels only. |
 | `engine/render/forest-distance-proxy-mesh.mjs` | QA/drawable near/middle/far-hull assembly (committed proxies). |
-| `engine/render/forest-visible-ranges.mjs` | **NEW** packed static index ranges + conservative frustum select (OFF). |
-| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes; `--packed-visible` full-vs-ranges SHA + GPU/host cost. |
+| `engine/render/forest-visible-ranges.mjs` | Packed static index ranges + flat frustum oracle + **precomputed unit-AABB hierarchy** select (OFF). |
+| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes; `--packed-visible` full-vs-ranges SHA + flat/hierarchy host CPU. |
 
 ## Contract
 
@@ -55,6 +55,22 @@ render defaults and are not consulted by presenters/RHI today.
 - Shadow casters: **out of scope** — callers must keep the full mesh for sun
   shadows. This module does not emit a caster cull list.
 
+### Precomputed frustum hierarchy (same authored bounds)
+
+- `buildForestVisibleHierarchy(units)` — **once per units revision**: binary BVH
+  over the **same** unit AABBs (authored mesh measure or conservative metadata).
+  Not a drawable proxy / second mesh. Parent bounds are exact child unions.
+- `selectForestVisibleRangesHierarchical` — stack traverse; skip wholly-outside
+  nodes; re-test leaf unit bounds with the same clip predicate; mark then emit
+  in **ascending source index order**; identical `maxRanges` fallback.
+- Flat `selectForestVisibleRanges` remains the **oracle**. Hierarchy must match
+  flat ranges (or a conservative covering superset via `forestVisibleRangesCover`).
+- Allocation-light select: reuse `createForestVisibilityScratch` marks+stack.
+- **Bake cost / limits:** bake is one-shot CPU (sort partitions + node arrays);
+  rebuild when trees/indices/bounds change. Node budget
+  `hierarchyMaxNodes=4096`; default `maxLeafUnits=8`. Bake is **not** a per-frame
+  cost and is not GPU/native/MetalFX evidence. Hierarchy does not cull shadows.
+
 `rhi/rigid-pro-pass.mjs` optional `drawRanges` (alias `indexRanges`): same upload
 + **one** render pass/slot; multiple `drawIndexed` with `firstIndex`. Omitted
 ranges keep the legacy full `drawIndexed(mesh.count)`. Empty ranges early-return
@@ -78,9 +94,11 @@ reintroduce voxel bricks, density atlases, or projected-size proxy meshes.
 
 Future opt-in call site: after `createForestScene` yields `forest.trees`, before
 any draw split — e.g. beside `createForestWorld` / rigid subrange upload via
-`buildForestVisibleUnits` + `selectForestVisibleRanges` → `drawRanges`.
-Shadow path must keep full caster submission until a separate shadow LOD gate
-exists. Do not hang this off grass selection or character ray-lod.
+`buildForestVisibleUnits` + `buildForestVisibleHierarchy` (once) +
+`selectForestVisibleRangesHierarchical` → `drawRanges` (flat select stays
+available as oracle). Shadow path must keep full caster submission until a
+separate shadow LOD gate exists. Do not hang this off grass selection or
+character ray-lod.
 
 ## Tradeoffs
 
@@ -94,6 +112,10 @@ exists. Do not hang this off grass selection or character ray-lod.
   draws as intentional invisibility.
 - Packed ranges cull wholly outside AABBs only; fallback spans can re-include
   culled gaps when `maxRanges` overflows.
+- Hierarchy bake memory scales with unit count / nodes; deep equal-key clumps
+  still split but can skew trees. Hot-path frustum temps are module-local
+  (single-threaded JS assume). Target host hierarchy select median **<0.3 ms**
+  on the 1088-tree fixture is a QA measurement goal, not FPS acceptance.
 
 ## QA harness — interleaved duration + pose quality (actual 2026-11-19)
 
@@ -173,6 +195,38 @@ node tools/forest-distance-proxy-gpu.mjs C:/Users/f-sai/.codex/worktrees/packed-
 
 Median GPU batch times sit on the same quantum; observed bins/work/host encode
 are recorded facts only — **no performance claim** beyond this fixture scope.
+
+## Hierarchy select vs flat oracle (actual 2026-11-19)
+
+**Under test:** worktree HEAD `d5bc7fcf9a845741f4bfd77e0baf2fc22c4e0c02` + local
+hierarchy edits (not committed). QA-only; host/shadow defaults untouched.
+
+**Protocol:** bake hierarchy once from authored unit AABBs; per pose assert flat
+ranges == hierarchy; GPU full vs hierarchy `drawRanges` color+hit SHA; host
+flat vs hierarchy warm med/p95 at `spawn-wide` (target hierarchy median
+**<0.3 ms**); `dense-cells` host+work; distinct synthetic **32×32** grid CPU
+stress. Dawn ESM
+`C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js`.
+
+**Evidence archive:**
+`.air-agents/forest-hierarchy-packed-visible-20261119/` (`report.json`,
+`gpu-report.json`, `timing-series.json`, pose bins).
+
+| Check | Result |
+| --- | --- |
+| Unit tests | PASS — `tests/forest-visible-ranges.test.mjs` **12**/12 |
+| Bake (1088) | once; bakeMs **~2.13**; nodes **383** / leaves **192** / maxLeaf **8** |
+| Flat == hierarchy | PASS — all poses; ascending order + fallback preserved |
+| spawn-wide work | 16 ranges / 212 units / 13568 tri; visitedNodes **137** / testedUnits **268** |
+| Host CPU spawn-wide | flat med **2.872 ms** p95 **3.330**; hierarchy med **0.206 ms** p95 **0.243** (**<0.3 ms**) |
+| GPU batch timestamps | full/ranges med **327680 ns**; zeros **0/0**; not FPS |
+| Color+hit equality | PASS — plumbing + spawn-wide / near-trunk / mid-aisle / dense-cells |
+| dense-cells | 24 ranges / 295 units / 18880 tri; hierarchy host med **0.244 ms**; flatEqual |
+| dense-grid CPU (32×32) | 1024 units; flat med **2.495 ms**; hierarchy med **0.031 ms**; visited **27** / tested **16** |
+| Acceptance flags | `performanceAccepted=false`; not FPS / ordinary / native / MetalFX / shadow |
+
+Bake is one-shot over authored bounds only; rebuild on units revision. Module
+hot-path frustum temps assume single-threaded JS. No host/default wiring.
 
 ## Checks
 

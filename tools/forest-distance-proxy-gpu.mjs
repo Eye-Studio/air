@@ -12,8 +12,9 @@
  * false-fill metrics (not SHA-only). Packed-visible mode asserts color+hit SHA
  * equality for full mesh vs same upload with drawRanges, counts draws/indexed
  * triangles, records warmed interleaved GPU batch timestamps plus host CPU
- * selection/encode med/p95 isolated from fences. No host defaults, deploy, or
- * user-tab wiring. Not FPS.
+ * flat-oracle vs hierarchy selection med/p95 and encode med/p95 isolated from
+ * fences. Hierarchy is baked once per units revision over authored AABBs.
+ * No host defaults, deploy, or user-tab wiring. Not FPS.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -31,8 +32,12 @@ import {
   createForestDistanceProxyMeshBuilder,
 } from '../engine/render/forest-distance-proxy-mesh.mjs';
 import {
+  buildForestVisibleHierarchy,
   buildForestVisibleUnits,
+  createForestVisibilityScratch,
+  forestVisibleRangesCover,
   selectForestVisibleRanges,
+  selectForestVisibleRangesHierarchical,
 } from '../engine/render/forest-visible-ranges.mjs';
 import { createStaticWorldLayer } from '../engine/render/static-world-layer.mjs';
 import { packRigidVertices } from '../rhi/rigid-surface-pass.mjs';
@@ -691,6 +696,8 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
   const mesh = treesOnlyMesh(forest);
   const trees = forest.trees.map((t, id) => ({ ...t, id }));
   const units = buildForestVisibleUnits({ mesh, trees, boundsMode: 'authored' });
+  const hierarchy = buildForestVisibleHierarchy(units);
+  const scratch = createForestVisibilityScratch(hierarchy);
   const fullWork = rangeWorkStats(mesh, null);
 
   return withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
@@ -919,7 +926,10 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         drawPacket = draw.frame;
         const vp = draw.frame.subarray(0, 16);
         const model = draw.frame.subarray(16, 32);
-        const selection = selectForestVisibleRanges(units, vp, model);
+        const flat = selectForestVisibleRanges(units, vp, model);
+        const selection = selectForestVisibleRangesHierarchical(hierarchy, vp, model, { scratch });
+        assert.ok(forestVisibleRangesCover(flat, selection), `${pose.name} hierarchy dropped flat visibles`);
+        assert.deepEqual(selection.ranges, flat.ranges, `${pose.name} hierarchy ranges != flat oracle`);
         const rangesWork = rangeWorkStats(mesh, selection.ranges);
         let fullSnap = null, ranged = null, compact = null;
         let colorEqual = false, hitEqual = false, fullEqualRanges = false;
@@ -950,6 +960,8 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
           packedRangeCount: selection.packedRangeCount,
           fallback: selection.fallback,
           rangeCount: selection.ranges.length,
+          flatEqualHierarchy: true,
+          hierarchyStats: selection.hierarchyStats,
           work: { full: fullWork, ranges: rangesWork },
           fullEqualRanges,
           colorShaEqual: colorEqual,
@@ -969,7 +981,11 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
       drawPacket = timingDraw.frame;
       const timingVp = timingDraw.frame.subarray(0, 16);
       const timingModel = timingDraw.frame.subarray(16, 32);
-      const timingSelection = selectForestVisibleRanges(units, timingVp, timingModel);
+      const timingFlat = selectForestVisibleRanges(units, timingVp, timingModel);
+      const timingSelection = selectForestVisibleRangesHierarchical(
+        hierarchy, timingVp, timingModel, { scratch },
+      );
+      assert.deepEqual(timingSelection.ranges, timingFlat.ranges, 'spawn-wide hierarchy != flat');
       assert.ok(timingSelection.ranges.length, 'ordinary spawn-wide must retain visible ranges');
       const ordinaryWork = {
         full: fullWork,
@@ -977,22 +993,30 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         selectedUnitCount: timingSelection.selectedUnitCount,
         packedRangeCount: timingSelection.packedRangeCount,
         fallback: timingSelection.fallback,
+        hierarchyStats: timingSelection.hierarchyStats,
       };
 
       const HOST_WARM = 8;
       const HOST_SAMPLES = 48;
       for (let i = 0; i < HOST_WARM; i++) {
         selectForestVisibleRanges(units, timingVp, timingModel);
+        selectForestVisibleRangesHierarchical(hierarchy, timingVp, timingModel, { scratch });
         hostEncodeOnce(handle, timingDraw.frame, null);
         hostEncodeOnce(handle, timingDraw.frame, timingSelection.ranges);
       }
-      const selectionMs = [];
+      const selectionFlatMs = [];
+      const selectionHierarchyMs = [];
       const encodeFullMs = [];
       const encodeRangesMs = [];
       for (let i = 0; i < HOST_SAMPLES; i++) {
-        const s0 = performance.now();
-        const sel = selectForestVisibleRanges(units, timingVp, timingModel);
-        selectionMs.push(performance.now() - s0);
+        const f0 = performance.now();
+        selectForestVisibleRanges(units, timingVp, timingModel);
+        selectionFlatMs.push(performance.now() - f0);
+        const h0 = performance.now();
+        const sel = selectForestVisibleRangesHierarchical(
+          hierarchy, timingVp, timingModel, { scratch },
+        );
+        selectionHierarchyMs.push(performance.now() - h0);
         encodeFullMs.push(hostEncodeOnce(handle, timingDraw.frame, null));
         encodeRangesMs.push(hostEncodeOnce(handle, timingDraw.frame, sel.ranges));
       }
@@ -1001,10 +1025,15 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         warmEach: HOST_WARM,
         samples: HOST_SAMPLES,
         isolatedFromFences: true,
-        selection: summarizeHostMs(selectionMs),
+        hierarchyBake: hierarchy.bake,
+        selectionFlat: summarizeHostMs(selectionFlatMs),
+        selectionHierarchy: summarizeHostMs(selectionHierarchyMs),
+        // Back-compat alias: primary candidate select path is hierarchy.
+        selection: summarizeHostMs(selectionHierarchyMs),
         encodeFull: summarizeHostMs(encodeFullMs),
         encodeRanges: summarizeHostMs(encodeRangesMs),
-        note: 'Host select + encode only; encoders finished without queue submit/fence. Not FPS.',
+        targetMedianMs: 0.3,
+        note: 'Host flat-oracle vs hierarchy select + encode only; encoders finished without queue submit/fence. Hierarchy bake is once/revision. Not FPS.',
       };
 
       for (let w = 0; w < WARM_EACH; w++) {
@@ -1050,32 +1079,128 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
       let denseStress = null;
       if (densePose) {
         const denseReport = poseReports.find(p => p.pose === 'dense-cells');
+        const denseBasis = poseBasis(forest, densePose);
+        const denseTicket = layer.captureFrame();
+        const [denseDraw] = denseTicket.createForView(denseBasis.view, denseBasis.frame);
+        const denseVp = denseDraw.frame.subarray(0, 16);
+        const denseModel = denseDraw.frame.subarray(16, 32);
+        for (let i = 0; i < HOST_WARM; i++) {
+          selectForestVisibleRanges(units, denseVp, denseModel);
+          selectForestVisibleRangesHierarchical(hierarchy, denseVp, denseModel, { scratch });
+        }
+        const denseFlatMs = [];
+        const denseHierMs = [];
+        for (let i = 0; i < HOST_SAMPLES; i++) {
+          const f0 = performance.now();
+          selectForestVisibleRanges(units, denseVp, denseModel);
+          denseFlatMs.push(performance.now() - f0);
+          const h0 = performance.now();
+          selectForestVisibleRangesHierarchical(hierarchy, denseVp, denseModel, { scratch });
+          denseHierMs.push(performance.now() - h0);
+        }
+        denseTicket.commit();
         denseStress = {
           pose: densePose.name,
           selectedUnitCount: denseReport?.selectedUnitCount ?? null,
           packedRangeCount: denseReport?.packedRangeCount ?? null,
           fallback: denseReport?.fallback ?? null,
+          hierarchyStats: denseReport?.hierarchyStats ?? null,
           work: denseReport?.work ?? null,
           fullEqualRanges: denseReport?.fullEqualRanges ?? null,
-          note: 'Optional stress pose only; costs below are image/work counts, not a separate GPU timer series.',
+          hostCpu: {
+            selectionFlat: summarizeHostMs(denseFlatMs),
+            selectionHierarchy: summarizeHostMs(denseHierMs),
+            samples: HOST_SAMPLES,
+            warmEach: HOST_WARM,
+          },
+          note: 'Dense-cells stress: work/image counts + warmed host flat vs hierarchy CPU; no separate GPU timer series.',
         };
       }
+
+      // Distinct synthetic dense-grid CPU stress (authored AABBs; not forest mesh proxy).
+      const gridUnits = (() => {
+        const nx = 32, nz = 32, spacing = 2;
+        const positions = [];
+        const indices = [];
+        const gridTrees = [];
+        let vert = 0;
+        for (let iz = 0; iz < nz; iz++) {
+          for (let ix = 0; ix < nx; ix++) {
+            const east = (ix - (nx - 1) / 2) * spacing;
+            const north = (iz - (nz - 1) / 2) * spacing;
+            const z = -north;
+            const base = vert;
+            positions.push(east - 0.15, 0, z, east + 0.15, 0, z, east, 1, z);
+            indices.push(base, base + 1, base + 2);
+            gridTrees.push({
+              id: gridTrees.length, east, north, height: 1, radius: 0.2, groundHeight: 0,
+              indexStart: gridTrees.length * 3, indexCount: 3,
+            });
+            vert += 3;
+          }
+        }
+        return buildForestVisibleUnits({
+          mesh: { positions: new Float32Array(positions), indices: new Uint32Array(indices) },
+          trees: gridTrees,
+          boundsMode: 'authored',
+        });
+      })();
+      const gridHierarchy = buildForestVisibleHierarchy(gridUnits);
+      const gridScratch = createForestVisibilityScratch(gridHierarchy);
+      const gridVp = new Float32Array([
+        1, 0, 0, 0,
+        0, 1, 0, 0,
+        0, 0, 1, 0,
+        0, 0, 0, 1,
+      ]);
+      const gridModel = new Float32Array(gridVp);
+      for (let i = 0; i < HOST_WARM; i++) {
+        selectForestVisibleRanges(gridUnits, gridVp, gridModel);
+        selectForestVisibleRangesHierarchical(gridHierarchy, gridVp, gridModel, { scratch: gridScratch });
+      }
+      const gridFlatMs = [];
+      const gridHierMs = [];
+      let gridVisited = null;
+      let gridTested = null;
+      for (let i = 0; i < HOST_SAMPLES; i++) {
+        const f0 = performance.now();
+        selectForestVisibleRanges(gridUnits, gridVp, gridModel);
+        gridFlatMs.push(performance.now() - f0);
+        const h0 = performance.now();
+        const gSel = selectForestVisibleRangesHierarchical(
+          gridHierarchy, gridVp, gridModel, { scratch: gridScratch },
+        );
+        gridHierMs.push(performance.now() - h0);
+        gridVisited = gSel.hierarchyStats.visitedNodes;
+        gridTested = gSel.hierarchyStats.testedUnits;
+      }
+      const denseGridCpuStress = {
+        unitCount: gridUnits.length,
+        hierarchyBake: gridHierarchy.bake,
+        visitedNodes: gridVisited,
+        testedUnits: gridTested,
+        selectionFlat: summarizeHostMs(gridFlatMs),
+        selectionHierarchy: summarizeHostMs(gridHierMs),
+        note: 'Synthetic 32x32 authored-AABB grid; CPU-only flat vs hierarchy. Distinct from 1088-tree forest fixture.',
+      };
 
       const validation = await device.popErrorScope(); scoped = false;
       assert.equal(validation, null, validation?.message);
       assert.deepEqual(errors, []);
       layer.dispose();
       const report = {
-        mode: 'packed-visible-ranges',
+        mode: 'packed-visible-ranges-hierarchy',
         runtimeVerified: true,
         revision,
         adapter: adapter.info.description,
         unitCount: units.length,
+        hierarchyBake: hierarchy.bake,
         fullMesh: fullWork,
         ordinaryWork,
         hostCpu,
         timing,
         denseStress,
+        denseGridCpuStress,
         poseReports,
         qualityAccepted: false,
         performanceAccepted: false,
@@ -1083,7 +1208,7 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         nativeAccepted: false,
         metalFxClaimed: false,
         fpsClaimed: false,
-        note: 'Exact color+hit equality: full draw vs same-upload drawRanges; ranges vs compacted selected indices. Warmed interleaved GPU batch timestamps + host CPU select/encode med/p95 isolated from fences. Not image/FPS acceptance; shadows stay full mesh.',
+        note: 'Hierarchy select over authored unit AABBs; flat oracle retained. Exact color+hit equality full vs drawRanges. Warmed GPU batch timestamps + host flat/hierarchy select med/p95. Not image/FPS; shadows stay full mesh.',
       };
       await save('gpu-report.json', JSON.stringify(report, null, 2));
       return report;
@@ -1123,13 +1248,15 @@ export async function run(argv) {
     const mesh = treesOnlyMesh(forest);
     const trees = forest.trees.map((t, id) => ({ ...t, id }));
     const units = buildForestVisibleUnits({ mesh, trees });
+    const hierarchy = buildForestVisibleHierarchy(units);
     const cpuReport = {
-      mode: 'packed-visible-ranges',
+      mode: 'packed-visible-ranges-hierarchy',
       revision,
       treeCount: trees.length,
       unitCount: units.length,
       indexCount: mesh.indices.length,
       indexedTriangles: mesh.indices.length / 3,
+      hierarchyBake: hierarchy.bake,
       poses: poses.map(p => p.name),
       timingProtocol: {
         warmEach: WARM_EACH,
@@ -1139,9 +1266,10 @@ export async function run(argv) {
         clearDepthPerDraw: true,
         quantumNs: TIMER_QUANTUM_NS,
         hostCpuIsolatedFromFences: true,
+        compareFlatVsHierarchy: true,
         fpsClaimed: false,
       },
-      scope: 'QA packed frustum ranges vs full trees-only rigid draw with GPU batch timestamps + host select/encode. No shadow cull, host default, FPS, or MetalFX claim.',
+      scope: 'QA packed frustum ranges (hierarchy select, flat oracle) vs full trees-only rigid draw with GPU batch timestamps + host flat/hierarchy select/encode. No shadow cull, host default, FPS, or MetalFX claim.',
     };
     await writeFile(join(output, 'fixture.json'), JSON.stringify(cpuReport, null, 2), { flag: 'wx' });
     const base = {
@@ -1251,12 +1379,25 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     unitCount: r.fixture?.unitCount ?? r.gpu?.unitCount ?? null,
     ordinaryWork: r.gpu?.ordinaryWork ?? null,
     hostCpu: r.gpu?.hostCpu ? {
+      hierarchyBakeMs: r.gpu.hostCpu.hierarchyBake?.bakeMs ?? null,
+      selectionFlatMedianMs: r.gpu.hostCpu.selectionFlat?.medianMs ?? null,
+      selectionFlatP95Ms: r.gpu.hostCpu.selectionFlat?.p95Ms ?? null,
+      selectionHierarchyMedianMs: r.gpu.hostCpu.selectionHierarchy?.medianMs ?? null,
+      selectionHierarchyP95Ms: r.gpu.hostCpu.selectionHierarchy?.p95Ms ?? null,
       selectionMedianMs: r.gpu.hostCpu.selection.medianMs,
       selectionP95Ms: r.gpu.hostCpu.selection.p95Ms,
       encodeFullMedianMs: r.gpu.hostCpu.encodeFull.medianMs,
       encodeFullP95Ms: r.gpu.hostCpu.encodeFull.p95Ms,
       encodeRangesMedianMs: r.gpu.hostCpu.encodeRanges.medianMs,
       encodeRangesP95Ms: r.gpu.hostCpu.encodeRanges.p95Ms,
+      targetMedianMs: r.gpu.hostCpu.targetMedianMs ?? 0.3,
+    } : null,
+    denseGridCpuStress: r.gpu?.denseGridCpuStress ? {
+      unitCount: r.gpu.denseGridCpuStress.unitCount,
+      flatMedianMs: r.gpu.denseGridCpuStress.selectionFlat.medianMs,
+      hierarchyMedianMs: r.gpu.denseGridCpuStress.selectionHierarchy.medianMs,
+      visitedNodes: r.gpu.denseGridCpuStress.visitedNodes,
+      testedUnits: r.gpu.denseGridCpuStress.testedUnits,
     } : null,
     timing: r.gpu?.timing ? (
       r.gpu.timing.full ? {
