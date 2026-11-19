@@ -187,6 +187,14 @@ export function assertProductionDirectStageMarkers(mainRoot){
   };
 }
 
+/** Narrow NODE_OPTIONS for overlay parent+owned-child only (no process.env mutation). */
+export function buildDirectStageOwnedChildNodeOptions(preloadPath){
+  const abs=requireAbsExisting('direct-stage owned-child preload',preloadPath,{file:true});
+  const importSpec=pathToFileURL(abs).href;
+  assert.ok(!/\s/.test(importSpec),'preload import spec must be whitespace-free (use file: URL)');
+  return `--use-system-ca --import ${importSpec}`;
+}
+
 export function buildDirectStageOverlayFiles({donorHref,donorSha256,marker=DONOR_SEARCH_MARKER,replacement=DIRECT_STAGE_SEARCH_REPLACEMENT}){
   assert.ok(typeof donorHref==='string'&&donorHref.startsWith('file:'),'donorHref must be file: URL');
   assert.ok(/^[0-9a-f]{64}$/.test(donorSha256),'donorSha256 required');
@@ -194,12 +202,14 @@ export function buildDirectStageOverlayFiles({donorHref,donorSha256,marker=DONOR
  * Generated QA-only Node module hook. Do not import from product code.
  * Transforms donor rocket-rhi-frame-gpu.mjs search hardcode while preserving
  * the donor file URL so relative imports and import.meta.url stay donor-rooted.
+ * Parent and owned child both load this hook via inherited --import preload.
  */
+import {createHash} from 'node:crypto';
 let config=null;
 export async function initialize(data){
   config=data;
-  if(!config?.donorHref||!config?.marker||!config?.replacement){
-    throw new Error('direct-stage hook missing donorHref/marker/replacement');
+  if(!config?.donorHref||!config?.marker||!config?.replacement||!config?.donorSha256){
+    throw new Error('direct-stage hook missing donorHref/marker/replacement/donorSha256');
   }
 }
 export async function load(url,context,nextLoad){
@@ -207,6 +217,10 @@ export async function load(url,context,nextLoad){
   if(!config||url!==config.donorHref)return result;
   const raw=result.source;
   const text=typeof raw==='string'?raw:Buffer.from(raw).toString('utf8');
+  const actualSha=createHash('sha256').update(text).digest('hex');
+  if(actualSha!==config.donorSha256){
+    throw new Error('Fail-closed overlay: donor source sha256 mismatch (parent/child hash guard)');
+  }
   const parts=text.split(config.marker);
   if(parts.length!==2){
     throw new Error('Fail-closed overlay: donor search marker count='+(parts.length-1));
@@ -218,9 +232,11 @@ export async function load(url,context,nextLoad){
   return {format:result.format||'module',shortCircuit:true,source};
 }
 `;
-  const runner=`/**
- * Generated QA-only donor runner. Registers the search overlay hook, then
- * loads the real donor harness by absolute file URL (helpers stay donor-relative).
+  const preload=`/**
+ * Generated QA-only owned-child preload. Register the donor search overlay hook
+ * before entry. Intended only via narrowly scoped NODE_OPTIONS --import so the
+ * donor runOwnedProcess child (real donor path, empty execArgv) inherits it.
+ * Preserves --use-system-ca in the same NODE_OPTIONS string; never mutates globals.
  */
 import {register} from 'node:module';
 import {pathToFileURL} from 'node:url';
@@ -232,10 +248,19 @@ const replacement=${JSON.stringify(replacement)};
 const donorSha256=${JSON.stringify(donorSha256)};
 const hookUrl=pathToFileURL(fileURLToPath(new URL('./direct-stage-transform-hook.mjs',import.meta.url)));
 register(hookUrl,{data:{donorHref,marker,replacement,donorSha256}});
+`;
+  const runner=`/**
+ * Generated QA-only donor runner. Requires inherited --import preload (see
+ * buildDirectStageOwnedChildNodeOptions). Loads the real donor harness by
+ * absolute file URL so helpers/import.meta.url stay donor-relative. Does not
+ * register the hook here: supervisor-only register() misses the owned child.
+ */
+const donorHref=${JSON.stringify(donorHref)};
 await import(donorHref);
 `;
   return {
     'direct-stage-transform-hook.mjs':hook,
+    'direct-stage-owned-child-preload.mjs':preload,
     'rocket-rhi-frame-gpu-direct-stage.mjs':runner,
   };
 }
@@ -268,6 +293,8 @@ export async function writeDirectStageOverlay({donorHarness,destination}){
       sha256:sha256(Buffer.from(contents,'utf8')),
     });
   }
+  const preloadPath=join(absOut,'direct-stage-owned-child-preload.mjs');
+  const nodeOptions=buildDirectStageOwnedChildNodeOptions(preloadPath);
   const manifest={
     schema:1,
     kind:'rocket-main-direct-stage-overlay',
@@ -279,8 +306,10 @@ export async function writeDirectStageOverlay({donorHarness,destination}){
     replacement:DIRECT_STAGE_SEARCH_REPLACEMENT,
     query:DIRECT_STAGE_QUERY,
     expectedLabels:DIRECT_STAGE_LABELS.slice(),
+    ownedChildStrategy:'inherited-NODE_OPTIONS --import preload (donor spawns real file, empty execArgv)',
+    nodeOptions,
     files:written,
-    isolation:'Generated under destination only; donor bytes unread-mutated; product tree untouched',
+    isolation:'Generated under destination only; donor bytes unread-mutated; product tree untouched; NODE_OPTIONS scoped to launcher spawn env only',
   };
   const manifestPath=join(absOut,'overlay-manifest.json');
   const manifestBytes=Buffer.from(JSON.stringify(manifest,null,2));
@@ -289,6 +318,8 @@ export async function writeDirectStageOverlay({donorHarness,destination}){
     destination:norm(absOut),
     runner:norm(join(absOut,'rocket-rhi-frame-gpu-direct-stage.mjs')),
     hook:norm(join(absOut,'direct-stage-transform-hook.mjs')),
+    preload:norm(preloadPath),
+    nodeOptions,
     manifest:norm(manifestPath),
     donorSha256:donorSha,
     patchedPreviewSha256:sha256(Buffer.from(patched,'utf8')),
@@ -386,9 +417,12 @@ export function prepareRocketMainRhiTiming(options={}){
   const overlayPlan={
     destination:norm(overlayDestination),
     runner:norm(join(overlayDestination,'rocket-rhi-frame-gpu-direct-stage.mjs')),
+    preload:norm(join(overlayDestination,'direct-stage-owned-child-preload.mjs')),
     marker:DONOR_SEARCH_MARKER,
     replacement:DIRECT_STAGE_SEARCH_REPLACEMENT,
     query:DIRECT_STAGE_QUERY,
+    // Filled after writeDirectStageOverlay; placeholder keeps --use-system-ca explicit.
+    nodeOptions:'--use-system-ca',
   };
 
   const argv=[
@@ -400,12 +434,13 @@ export function prepareRocketMainRhiTiming(options={}){
     originHref,
   ];
   const env={
-    NODE_OPTIONS:'--use-system-ca',
+    NODE_OPTIONS:overlayPlan.nodeOptions,
     ...RESIDENT_BUDGET_SUN_SWEEP_ENV,
-    preferred:'Overlay injects ?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct. Env enables resident budget-on Sun0 sweep. Compare stage labels/sums to MATCHED_GROUPED_BASELINE; HDR via harness hdr-sun-0-*.json. Optional AIR_ROCKET_PROFILE_PASSES=1 labels RocketCapture/*/pro-atmosphere.',
+    preferred:'Owned-child-inherited --import preload injects ?framePerf=1&gpuPassPerf=1&gpuStagePerf=direct while preserving --use-system-ca. Env enables resident budget-on Sun0 sweep. Compare stage labels/sums to MATCHED_GROUPED_BASELINE; HDR via harness hdr-sun-0-*.json. Optional AIR_ROCKET_PROFILE_PASSES=1 labels RocketCapture/*/pro-atmosphere.',
   };
+  const quoteShell=(value)=>/[\\s:]/.test(value)?JSON.stringify(value):value;
   const command=[
-    'NODE_OPTIONS=--use-system-ca',
+    `NODE_OPTIONS=${quoteShell(env.NODE_OPTIONS)}`,
     'AIR_ROCKET_SUN_SWEEP=1',
     'AIR_ROCKET_ATMOSPHERE_BUDGET=1',
     'AIR_ROCKET_CAMERA_RESIDENCY=1',
@@ -450,8 +485,10 @@ export async function prepareRocketMainDirectStageProfile(options={}){
   });
   receipt.overlay={...receipt.overlay,...overlay};
   receipt.argv[1]=overlay.runner;
+  receipt.env={...receipt.env,NODE_OPTIONS:overlay.nodeOptions};
+  const quoteShell=(value)=>/[\\s:]/.test(value)?JSON.stringify(value):value;
   receipt.command=[
-    'NODE_OPTIONS=--use-system-ca',
+    `NODE_OPTIONS=${quoteShell(overlay.nodeOptions)}`,
     'AIR_ROCKET_SUN_SWEEP=1',
     'AIR_ROCKET_ATMOSPHERE_BUDGET=1',
     'AIR_ROCKET_CAMERA_RESIDENCY=1',
@@ -472,7 +509,9 @@ function printHelp(){
   node tools/rocket-main-rhi-timing.mjs gpu ...   # refused unless gates + AIR_ROCKET_MAIN_RHI_TIMING_GPU=1
 
 Writes an isolated donor overlay that rewrites the ~917 search hardcode to
-${DIRECT_STAGE_QUERY} via a Node load hook (donor/product files unchanged).
+${DIRECT_STAGE_QUERY} via an inherited --import preload + load hook so the
+donor owned child (real donor path, empty execArgv) also sees the transform.
+Preserves NODE_OPTIONS --use-system-ca; donor/product files unchanged.
 Default main sourceRoot = this worktree. Smoke validates markers/overlay without GPU.`);
 }
 
