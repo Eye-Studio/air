@@ -75,7 +75,7 @@ test('actual upstream framegen admission forces real views through preview and f
     assert.equal(context.forceResetAccumulation,state!=='ready');
   }
   assert.match(app,/const shouldRenderRayFrame = resetAccumulation \|\| resetMotionBlur/);
-  assert.ok(end<app.indexOf('  const skipSceneRender =',end));
+  assert.ok(end<app.indexOf('  let skipSceneRender =',end));
 });
 test('lazy cloud demand cannot bypass the first-preview compiler fence',async()=>{
   const f=fixture(),api=await f.create(true);

@@ -1786,7 +1786,7 @@ async function initRHI() {
     search: location.search,
   });
   // Authored method after settings hydration; RHI enforces uploaded method at draw.
-  const rocketDirectMethod3InitialMethod = shadowMethod;
+  const rocketDirectMethod3InitialMethod = rocketDirectMethod3 ? shadowMethod : undefined;
   rhiCreationPromise = window.createRHI(canvas, {
     progressiveCore,
     rocketDirectMethod3,

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../rhi/webgpu-pro-pipelines.js', import.meta.url), 'utf8');
-const assignment = 'window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts };';
+const assignment = 'window.EngineWebGPUProPipelines = {';
 assert.equal(source.split(assignment).length, 2, 'unique final production export anchor');
 function load(inject = true) {
   const context = { window: { EngineRayPassManifest: {
@@ -12,7 +12,7 @@ function load(inject = true) {
   } } };
   vm.createContext(context);
   vm.runInContext(inject ? source.replace(assignment,
-    'window.EngineWebGPUProPipelines = { createWebGPUProRenderPipelines, getProResourceContracts, createCompilerAdmission, compilerPriorityIsForeground };') : source, context);
+    assignment + ' createCompilerAdmission, compilerPriorityIsForeground,') : source, context);
   return context.window.EngineWebGPUProPipelines;
 }
 const create = load().createCompilerAdmission;

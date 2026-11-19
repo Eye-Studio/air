@@ -1630,6 +1630,5 @@
   window.EngineWebGPUProPipelines = {
     createWebGPUProRenderPipelines,
     getProResourceContracts,
-    resolveRocketDirectMethod3FramePublication,
   };
 })();
