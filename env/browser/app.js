@@ -3292,7 +3292,7 @@ function render(timeMs) {
   const shouldRenderRayFrame = resetAccumulation || resetMotionBlur || !frameGenActive ||
     lastRayFrameTimeMs === 0 ||
     (timeMs - lastRayFrameTimeMs) >= rayFrameIntervalMs;
-  const skipSceneRender = frameGenActive && !shouldRenderRayFrame;
+  let skipSceneRender = frameGenActive && !shouldRenderRayFrame;
   if (shouldRenderRayFrame) {
     lastRayFrameTimeMs = timeMs;
     const prev = lastRayCamState;
@@ -3576,21 +3576,6 @@ function render(timeMs) {
     framePacket.render.views = [];
   }
 
-  if (pathTracingActive && !skipSceneRender) {
-    pathSampleCount = Math.min(pathSampleCount + 1, 4096);
-  }
-
-  if (!skipSceneRender && framePacket.render.views.length > 0) {
-    if (lastRayFramePresentMs > 0) {
-      const rayDt = timeMs - lastRayFramePresentMs;
-      if (rayDt > 0) {
-        const instant = 1000 / rayDt;
-        smoothedRayFps = smoothedRayFps > 0 ? smoothedRayFps * 0.82 + instant * 0.18 : instant;
-      }
-    }
-    lastRayFramePresentMs = timeMs;
-  }
-
   if (lastPresentTimeMs > 0) {
     const frameMs = timeMs - lastPresentTimeMs;
     if (frameMs > 0) {
@@ -3639,7 +3624,12 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
-  });lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;framePacket.render.rigidDraw?.commit();}
+  });
+    // Effective hold/framegen result from presenter; do not trust the pre-begin request.
+    skipSceneRender = framePacket.render.sceneSubmitted !== true;
+    lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;
+    if (skipSceneRender) framePacket.render.rigidDraw?.discard();
+    else framePacket.render.rigidDraw?.commit();}
   catch(error){
     framePacket.render.rigidDraw?.discard();
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
@@ -3651,12 +3641,26 @@ function render(timeMs) {
     throw error;
   }
 
+  if (pathTracingActive && !skipSceneRender) {
+    pathSampleCount = Math.min(pathSampleCount + 1, 4096);
+  }
+  if (!skipSceneRender && framePacket.render.views.length > 0) {
+    if (lastRayFramePresentMs > 0) {
+      const rayDt = timeMs - lastRayFramePresentMs;
+      if (rayDt > 0) {
+        const instant = 1000 / rayDt;
+        smoothedRayFps = smoothedRayFps > 0 ? smoothedRayFps * 0.82 + instant * 0.18 : instant;
+      }
+    }
+    lastRayFramePresentMs = timeMs;
+  }
+
   if (!skipSceneRender && characterDraw && characterLayer?.commitPresentedPose) {
     characterLayer.commitPresentedPose();
   }
 
   // Commit presented motion state only after an actual scene render submission.
-  // Frame-gen skips must not advance camera/sphere/pose correspondence.
+  // Frame-gen skips and RHI holds must not advance camera/sphere/pose correspondence.
   if (!skipSceneRender) {
     const camSnap = {
       fov: effectiveFov,

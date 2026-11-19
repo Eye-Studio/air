@@ -569,6 +569,9 @@
     // Requested skip (e.g. framegen) is provisional; beginFrame may hold and flip
     // baseFrame.skipSceneRender when a Direct bank switch is pending.
     let skipSceneRender = !!packet.render.skipSceneRender;
+    const requestedSkipSceneRender = skipSceneRender;
+    // Cleared until endFrame succeeds so a thrown encode cannot leave a stale true.
+    packet.render.sceneSubmitted = false;
     const graphicsCompare = options.graphicsCompare;
     const enableStereo = options.enableStereo ?? false;
     const renderWidth = options.renderWidth ?? 1;
@@ -649,8 +652,20 @@
     }
     finishPhase?.('finish-submit');
 
+    // One whole-frame result after a successful endFrame; holds and framegen stay false.
+    // Unmeasured callers still return null (existing CPU-phase contract); packet carries
+    // the authoritative submission fields for app lifecycle.
+    const sceneSubmitted = !skipSceneRender && !!scene;
+    packet.render.sceneSubmitted = sceneSubmitted;
+    const presentResult = {
+      sceneSubmitted,
+      skipSceneRender: !sceneSubmitted,
+      heldLastFrame: !requestedSkipSceneRender && !sceneSubmitted,
+      requestedSkipSceneRender,
+    };
+    packet.render.presentSubmission = presentResult;
     if (!measureCpu) return null;
-    return { encodeSubmitMs: phaseStart - t0, phases, character };
+    return { encodeSubmitMs: phaseStart - t0, phases, character, ...presentResult };
   }
 
   window.EngineFramePerf = {

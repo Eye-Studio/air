@@ -36,3 +36,19 @@ Next: integrate the specialization only under verified method-3 ownership
 and validate normal browser startup, method switching and full-scene FPS.
 This result is not browser or native parity, point-pair coverage, cold-cache
 proof, or a fix for general Rocket/Earth frame-rate reports.
+
+## Local Chrome QA
+
+Opt-in with `rocketDirectMethod3=1`, analytic shadows, Ray, 788x559 internal.
+Build `app.880c56029c.js`: Direct Lighting 5.244 s at startup.
+On analytic-to-hard while glass compilation held the queue, the last
+completed frame stayed visible and the real-scene counter stayed at 62.
+On return to analytic before generic completion the counter advanced to
+75 and skipped presentations stopped accumulating (40 total). No errors
+were reported in that sequence. Earlier build `app.be89eaebf6.js` failed
+the transition with an unfinished view; do not use its results as acceptance.
+
+43 focused CPU tests passed after propagating the effective submission to
+history and diagnostics. Generic hard-shadow completion and resumed real
+frames, multi-ray transition, matched browser control and release gates
+are still open. No production rollout.

@@ -1,6 +1,7 @@
 /**
  * Mocked presenter/RHI call-sequence contract for specialized-first hold.
  * Chrome QA: analytic→hard held mid-view left Rigid unfinished / encoder open.
+ * Also covers whole-frame sceneSubmitted propagation into app lifecycle.
  * Not GPU, browser, Naga, or visual acceptance.
  */
 import test from 'node:test';
@@ -80,6 +81,10 @@ test('hold flipped in beginFrame: begin+end only; no scene/view/rigid/correspond
   assert.equal(packet.render.skipSceneRender, true);
   assert.equal(packet.render.baseFrame.primaryViewCount, 0);
   assert.equal(packet.correspondence.length, 0);
+  assert.equal(packet.render.sceneSubmitted, false);
+  assert.equal(packet.render.presentSubmission.sceneSubmitted, false);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, true);
+  assert.equal(packet.render.presentSubmission.requestedSkipSceneRender, false);
 });
 
 test('requested framegen skip still begin+end only without publishing draw path', () => {
@@ -100,6 +105,9 @@ test('requested framegen skip still begin+end only without publishing draw path'
   };
   presentFrame(rhi, packet);
   assert.deepEqual(order, ['begin', 'end']);
+  assert.equal(packet.render.sceneSubmitted, false);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, false);
+  assert.equal(packet.render.presentSubmission.requestedSkipSceneRender, true);
 });
 
 test('normal mono path unchanged when beginFrame does not hold', () => {
@@ -119,11 +127,15 @@ test('normal mono path unchanged when beginFrame does not hold', () => {
     finishView() { order.push('finish'); },
     endFrame() { order.push('end'); },
   };
-  presentFrame(rhi, packet);
+  const measured = presentFrame(rhi, packet, { measureCpu: true });
   assert.deepEqual(order, ['begin', 'scene', 'draw', 'character', 'rigid', 'finish', 'end']);
   assert.equal(packet.correspondence.length, 1);
   assert.equal(packet.correspondence[0][0], 'presented');
   assert.equal(packet.render.skipSceneRender, false);
+  assert.equal(packet.render.sceneSubmitted, true);
+  assert.equal(packet.render.presentSubmission.heldLastFrame, false);
+  assert.equal(measured.sceneSubmitted, true);
+  assert.equal(measured.heldLastFrame, false);
 });
 
 test('stereo and compare still draw all views when not held', () => {
@@ -141,6 +153,7 @@ test('stereo and compare still draw all views when not held', () => {
   assert.deepEqual(stereoOrder, [
     'begin', 'scene', 'draw:L', 'character', 'finish', 'draw:R', 'character', 'finish', 'end',
   ]);
+  assert.equal(stereo.render.sceneSubmitted, true);
 
   const compareOrder = [];
   const compare = packetFixture({ rigid: false });
@@ -164,6 +177,7 @@ test('stereo and compare still draw all views when not held', () => {
   assert.equal(compareOrder.filter((s) => s.startsWith('draw:')).length, 2);
   assert.deepEqual(compareOrder.slice(0, 2), ['begin', 'scene']);
   assert.equal(compareOrder.at(-1), 'end');
+  assert.equal(compare.render.sceneSubmitted, true);
 });
 
 test('hold leaves no unfinished encoder: next beginFrame allowed', () => {
@@ -185,7 +199,107 @@ test('hold leaves no unfinished encoder: next beginFrame allowed', () => {
   const first = packetFixture();
   presentFrame(rhi, first);
   assert.equal(encoderOpen, false);
+  assert.equal(first.render.sceneSubmitted, false);
   const second = packetFixture();
   assert.doesNotThrow(() => presentFrame(rhi, second));
   assert.equal(encoderOpen, false);
+  assert.equal(second.render.sceneSubmitted, false);
+});
+
+test('throw before endFrame leaves sceneSubmitted false', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const packet = packetFixture();
+  packet.render.sceneSubmitted = true; // stale prior frame must not stick
+  assert.throws(() => presentFrame({
+    beginFrame() {},
+    setScene() { throw Error('upload failed'); },
+    endFrame() { throw Error('must not end'); },
+    abortFrame() {},
+  }, packet), /upload failed/);
+  assert.equal(packet.render.sceneSubmitted, false);
+});
+
+test('app integration vm: hold vs real submission gates commits', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  assert.match(app, /let skipSceneRender = frameGenActive && !shouldRenderRayFrame/);
+  assert.match(app, /skipSceneRender = framePacket\.render\.sceneSubmitted !== true/);
+  assert.match(app, /gpuBurstSubmitted = !skipSceneRender/);
+  assert.match(app, /if \(skipSceneRender\) framePacket\.render\.rigidDraw\?\.discard\(\)/);
+  assert.match(app, /else framePacket\.render\.rigidDraw\?\.commit\(\)/);
+
+  const begin = app.indexOf('  let presentTiming;');
+  const finish = app.indexOf('  if (framePerf) {', begin);
+  assert.ok(begin > 0 && finish > begin);
+  const block = app.slice(begin, finish);
+
+  function run(sceneSubmitted) {
+    const events = [];
+    const motion = { commits: 0, commit() { this.commits++; events.push('motion'); } };
+    const views = [{
+      camPos: { x: 0, y: 0, z: 0 }, camForward: { x: 0, y: 0, z: -1 },
+      camRight: { x: 1, y: 0, z: 0 }, camUp: { x: 0, y: 1, z: 0 },
+      renderOrigin: { x: 0, y: 0, z: 0 },
+    }];
+    const context = {
+      framePacket: {
+        render: {
+          views,
+          rigidDraw: {
+            discard: () => events.push('discard'),
+            commit: () => events.push('commit'),
+          },
+        },
+      },
+      presentedViews: views,
+      window: {
+        EnginePresenter: {
+          presentFrame(_rhi, packet) {
+            packet.render.sceneSubmitted = sceneSubmitted;
+            packet.render.skipSceneRender = !sceneSubmitted;
+            packet.render.presentSubmission = {
+              sceneSubmitted,
+              skipSceneRender: !sceneSubmitted,
+              heldLastFrame: !sceneSubmitted,
+              requestedSkipSceneRender: false,
+            };
+            return null;
+          },
+        },
+      },
+      rhi: {}, graphicsCompare: null, enableStereo: false, renderWidth: 1, renderHeight: 1,
+      framePerf: null, timeMs: 2000, lastPresentTimeMs: 1000, gpuBurstSubmitted: false,
+      skipSceneRender: false, pathTracingActive: true, pathSampleCount: 4,
+      lastRayFramePresentMs: 1000, smoothedRayFps: 30,
+      characterDraw: { state: {} },
+      characterLayer: { commitPresentedPose: () => events.push('pose') },
+      spheres: [{ pos: { x: 1, y: 2, z: 3 } }],
+      presentedSphereWorld: null, Float64Array,
+      sphereMotionValid: false, postPrevCamera: null,
+      effectiveFov: 70, viewCamPos: { x: 0, y: 0, z: 0 },
+      renderBasis: {
+        forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 },
+      },
+      motionHistory: motion, renderOrigin: { x: 0, y: 0, z: 0 },
+    };
+    vm.runInNewContext(`(function () {\n${block}\n})()`, context);
+    return { events, context, motion };
+  }
+
+  const held = run(false);
+  assert.deepEqual(held.events, ['discard']);
+  assert.equal(held.context.gpuBurstSubmitted, false);
+  assert.equal(held.context.skipSceneRender, true);
+  assert.equal(held.context.pathSampleCount, 4);
+  assert.equal(held.context.lastRayFramePresentMs, 1000);
+  assert.equal(held.motion.commits, 0);
+  assert.equal(held.context.sphereMotionValid, false);
+
+  const real = run(true);
+  assert.deepEqual(real.events, ['commit', 'pose', 'motion']);
+  assert.equal(real.context.gpuBurstSubmitted, true);
+  assert.equal(real.context.skipSceneRender, false);
+  assert.equal(real.context.pathSampleCount, 5);
+  assert.equal(real.context.lastRayFramePresentMs, 2000);
+  assert.equal(real.motion.commits, 1);
+  assert.equal(real.context.sphereMotionValid, true);
 });
