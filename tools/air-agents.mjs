@@ -32,7 +32,30 @@ export function validateRequest(input) {
       p.includes('\\') || p.includes(':') || p.startsWith('/') || p.split('/').some(s => !s || s === '.' || s === '..') ||
       /(^|\/)\.git(\/|$)|(^|\/)\.air-agents(\/|$)/.test(p))) throw new Error('Allowed files must be exact repository-relative paths');
   if (mode === 'edit' && !allowedFiles.length) throw new Error('Edit requires allowedFiles');
-  return { key, role, task, mode, allowedFiles: [...new Set(allowedFiles)].sort(), timeoutSeconds };
+  const { expectedRoot, expectedHead } = input;
+  if (expectedRoot !== undefined || expectedHead !== undefined) {
+    if (typeof expectedRoot !== 'string' || !path.isAbsolute(expectedRoot)
+      || typeof expectedHead !== 'string' || !/^[a-f0-9]{40}$/.test(expectedHead)) {
+      throw new Error('Explicit absolute expectedRoot and full expectedHead required together');
+    }
+  }
+  return { key, role, task, mode, allowedFiles: [...new Set(allowedFiles)].sort(), timeoutSeconds,
+    ...(expectedRoot === undefined ? {} : { expectedRoot, expectedHead }) };
+}
+
+export async function assertDelegationContext(request, {
+  workspaceRoot = root, readHead = async cwd => (await git(cwd, 'rev-parse', 'HEAD')).trim(),
+} = {}) {
+  if (request.expectedRoot === undefined) return;
+  const canonical = value => process.platform === 'win32' ? value.toLowerCase() : value;
+  const actual = await fs.realpath(workspaceRoot);
+  const expected = await fs.realpath(request.expectedRoot);
+  if (canonical(actual) !== canonical(expected)) {
+    throw new Error(`Delegation worktree mismatch: server=${actual}; expected=${expected}; no worker launched`);
+  }
+  if (await readHead(actual) !== request.expectedHead) {
+    throw new Error('Delegation HEAD changed; no worker launched');
+  }
 }
 
 const jobDir = id => {
@@ -105,6 +128,7 @@ export async function pruneSnapshotFiles(workspace, before) {
   }
 }
 async function snapshot(job) {
+  await assertDelegationContext(job.request);
   const head = (await git(root, 'rev-parse', 'HEAD')).trim();
   const before = await baseline(root);
   const workspace = path.join(stateRoot, 'worktrees', job.id);
@@ -125,6 +149,7 @@ async function snapshot(job) {
   if (changedFiles(before, copied).length || changedFiles(before, await baseline(root)).length) {
     throw new Error('Source changed during snapshot; no worker launched');
   }
+  await assertDelegationContext(job.request);
   await fs.writeFile(path.join(jobDir(job.id), 'baseline.json'), JSON.stringify(before));
   // Establish the dirty snapshot as the index baseline without making a commit.
   await git(workspace, 'add', '-A');
@@ -154,6 +179,7 @@ export function cursorPermissions(request, existing = {}) {
 }
 async function start(input) {
   const request = validateRequest(input);
+  await assertDelegationContext(request);
   await fs.mkdir(stateRoot, { recursive: true });
   const lock = path.join(stateRoot, 'start.lock');
   const handle = await fs.open(lock, 'wx').catch(() => { throw new Error('Another start is in progress; inspect start.lock before retrying'); });
@@ -217,6 +243,7 @@ async function worker(id) {
     if (job.request.mode === 'review') args.push('--mode', 'ask');
     args.push(prompt);
     const command = cursorCommand(args);
+    await assertDelegationContext(job.request);
     child = spawn(command.command, command.args, { cwd: job.workspace, windowsHide: true,
       detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
     job = { ...job, state: 'running', cursorPid: child.pid, startedAt: now(), updatedAt: now() }; await save(job);
@@ -267,7 +294,9 @@ async function worker(id) {
 const toolDefinitions = [
   { name: 'cursor_start', description: 'Delegate a bounded Air task to Cursor in an isolated current-source worktree. Returns a persistent job id; poll status. No automatic integration.',
     inputSchema: { type: 'object', properties: { key: { type: 'string' }, role: { type: 'string', enum: roles }, task: { type: 'string' },
-      mode: { type: 'string', enum: ['review', 'edit'] }, allowedFiles: { type: 'array', items: { type: 'string' } }, timeoutSeconds: { type: 'integer' } }, required: ['key', 'role', 'task'] } },
+      mode: { type: 'string', enum: ['review', 'edit'] }, allowedFiles: { type: 'array', items: { type: 'string' } }, timeoutSeconds: { type: 'integer' },
+      expectedRoot: { type: 'string', description: 'Absolute source worktree path; mismatch rejects before creating a job.' },
+      expectedHead: { type: 'string', description: 'Full source HEAD SHA; rechecked before executor launch.' } }, required: ['key', 'role', 'task', 'expectedRoot', 'expectedHead'] } },
   { name: 'cursor_status', description: 'Inspect job liveness, outcome and bounded report. Completed means worker finished, not goal accepted.',
     inputSchema: { type: 'object', properties: { id: { type: 'string' }, waitSeconds: { type: 'integer', minimum: 0, maximum: 45 } }, required: ['id'] } },
   { name: 'cursor_list', description: 'Resume delegation by listing persisted Air Cursor jobs before starting more.', inputSchema: { type: 'object', properties: {} } },
@@ -285,7 +314,10 @@ async function mcp() {
       else if (message.method === 'tools/call') {
         const { name, arguments: args = {} } = message.params;
         let data;
-        if (name === 'cursor_start') data = summarize(await start(args));
+        if (name === 'cursor_start') {
+          if (args.expectedRoot === undefined || args.expectedHead === undefined) throw Error('MCP delegation requires expectedRoot and expectedHead');
+          data = summarize(await start(args));
+        }
         else if (name === 'cursor_list') data = (await list()).map(summarize);
         else if (name === 'cursor_status') {
           data = summarize(await waitStatus(args.id, args.waitSeconds));
