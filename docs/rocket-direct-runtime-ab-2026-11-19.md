@@ -1,0 +1,38 @@
+# Rocket Direct Lighting full-frame A/B
+
+Isolated experimental Rocket RHI snapshot, Windows / Dawn / RTX 3060 Ti.
+Only the Direct LOCAL shader changes between arms; Specular LOCAL stays
+specialized in both. The test used a dry single-point-v3 pad fixture, fixed
+512x320 render resolution, and two poses. No production registration.
+
+| Arm | Submitted SHA-256 | WGSL bytes | Pipeline creation |
+| --- | --- | ---: | ---: |
+| Generic | `9c6cac31fde21e1eb47403bd1c2d729a667e94edc25eeac942ff934adf7c0790` | 87401 | 54.447 s |
+| Method 3 | `b6ffbda08f357e581a5b09e8d4d99f5b12cecde54f8ecf89ac5075ee0720ad7b` | 77449 | 4.721 s |
+
+These are observed same-run API walls, candidate first; driver cache was
+not controlled. This is a different pair from the earlier compile-only
+experiment. The generic source was captured at the shader descriptor
+boundary after the offline source pin rejected it. Both measured modules
+were hashed at the actual pipeline boundary.
+
+| Pose | Generic median / p95 | Candidate median / p95 | Ratios |
+| --- | ---: | ---: | ---: |
+| Ground | 8.585 / 8.716 ms | 8.520 / 8.651 ms | 0.9924 / 0.9925 |
+| Horizon | 5.571 / 9.503 ms | 5.702 / 9.503 ms | 1.0235 / 1.0000 |
+
+ABBAAB, 84 timestamps per arm and pose; both ratios passed the 1.05 gate
+without waivers. HDR matched exactly in both poses with zero failed RGB
+components. Controlled display matched and both arms registered 3432 shadow
+pixels. Owner exited 0 after 168.878 s.
+
+Local retained artifacts: `probe-output-live-pins/probe/` under the isolated
+Rocket Direct frame snapshot. SHA-256:
+
+- `method3-pair-report.json`: `24e8599fe905fb6fa6335fb409e63c204852c78171acc081c013729441934ead`
+- `compilation-timeline.ndjson`: `8afa4c3b10376c069f88850aaebce2de28a83302070034bcdf1ba08fef1374bf`
+
+Next: integrate the specialization only under verified method-3 ownership
+and validate normal browser startup, method switching and full-scene FPS.
+This result is not browser or native parity, point-pair coverage, cold-cache
+proof, or a fix for general Rocket/Earth frame-rate reports.
