@@ -18,7 +18,7 @@ FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 | `engine/render/forest-distance-lod.mjs` | Projected-height bands + hysteresis; far cell labels only. |
 | `engine/render/forest-distance-proxy-mesh.mjs` | QA/drawable near/middle/far-hull assembly (committed proxies). |
 | `engine/render/forest-visible-ranges.mjs` | **NEW** packed static index ranges + conservative frustum select (OFF). |
-| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes; `--packed-visible` color+hit ranges witness. |
+| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes; `--packed-visible` full-vs-ranges SHA + GPU/host cost. |
 
 ## Contract
 
@@ -135,6 +135,45 @@ views; foreground silhouette preservation stays ≥99.8% of canonical hits acros
 named poses. Quality/performance/ordinary/native/MetalFX/FPS flags remain
 **false**.
 
+## Packed-visible full vs ranges cost (actual 2026-11-19)
+
+**Under test:** revision `3ec0f3120ce3c0bf0c5566261c71f8d99d565146` (packed visible
+forest ranges). QA-only; **not** a new geometry experiment. No production /
+deploy change.
+
+**Protocol:** same `--packed-visible` path; require exact color+hit SHA equality
+full draw vs same-upload `drawRanges`; warm 4 each role; measured ABBAAB×8
+(=24 samples/role) of **16** clearDepth rigid batches; `timestampWrites`
+begin@first/end@last; resolve 0/256B; zero bins retained. Host CPU:
+`performance.now()` around `selectForestVisibleRanges` + `rigid.encode` only
+(encoder finish, **no** submit/fence); 8 warm + 48 samples. Ordinary timing
+pose = `spawn-wide`. Optional `dense-cells` stress pose records work counts
+only (no second GPU timer series).
+
+**Exact command:**
+
+```text
+node tools/forest-distance-proxy-gpu.mjs C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/forest-distance-stage/.air-agents/worktrees/forest-packed-ranges-cpu-gpu-cost-20261119-ec463381/.air-agents/forest-packed-visible-cost-20261119 C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js --packed-visible
+```
+
+**Evidence archive:** `.air-agents/forest-packed-visible-cost-20261119/`
+(`report.json`, `gpu-report.json`, `timing-series.json`, per-pose
+`*-full/ranges/compact-color/hit.bin`, timestamp bins).
+
+| Check | Result |
+| --- | --- |
+| Source / CPU units | PASS — `3ec0f3120…`; 1088 trees/units; full **69632** indexed tri / 1 draw |
+| Dawn ESM / backend | PASS — absolute `dawn-node-062/.../webgpu/index.js`; D3D12 `32.0.16.2114` |
+| Exact image equality | PASS — plumbing full-span + spawn-wide / near-trunk / mid-aisle / dense-cells: full color+hit SHA == ranges; ranges == compacted selected |
+| Ordinary work (spawn-wide) | full 1 draw / 69632 tri; ranges **16** draws / **13568** tri (212 units, fallback false) |
+| GPU batch timestamps | full n=24 median **327680ns** p95 **393216** (bins 5q×21, 6q×3); ranges n=24 median **327680ns** p95 **327680** (bins 4q×7, 5q×17); zeros **0/0**; quantum 65536ns |
+| Host CPU (isolated) | select med **3.030ms** p95 **4.257ms**; encodeFull med **0.0995ms** p95 **0.136ms**; encodeRanges med **0.0557ms** p95 **0.0954ms** |
+| dense-cells stress | 24 ranges / 295 units / 18880 tri; fullEqualRanges true; **no** separate GPU timer series |
+| Acceptance flags | `performanceAccepted=false`; `qualityAccepted=false`; not FPS / ordinary / native / MetalFX |
+
+Median GPU batch times sit on the same quantum; observed bins/work/host encode
+are recorded facts only — **no performance claim** beyond this fixture scope.
+
 ## Checks
 
 ```text
@@ -143,6 +182,7 @@ node --test tests/forest-distance-lod.test.mjs
 node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
-Unresolved runtime gates: image acceptance, isolated draw-time acceptance,
-shadow LOD, frame admission / host wiring, native/Vulkan/MetalFX parity, FPS.
-Packed-visible Dawn color+hit SHA equality (when run) is fixture evidence only.
+Unresolved runtime gates: image acceptance (host/default), isolated draw-time
+acceptance, shadow LOD, frame admission / host wiring, native/Vulkan/MetalFX
+parity, FPS. Packed-visible Dawn color+hit SHA equality + cost archive are
+fixture evidence only; `performanceAccepted` remains false.

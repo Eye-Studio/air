@@ -10,8 +10,10 @@
  * spanning the timer quantum; zero bins retained; not FPS.
  * Quality: separate rigid color+hit snapshots at named poses with silhouette /
  * false-fill metrics (not SHA-only). Packed-visible mode asserts color+hit SHA
- * equality for full mesh vs same upload with drawRanges. No host defaults,
- * deploy, or user-tab wiring. Not FPS.
+ * equality for full mesh vs same upload with drawRanges, counts draws/indexed
+ * triangles, records warmed interleaved GPU batch timestamps plus host CPU
+ * selection/encode med/p95 isolated from fences. No host defaults, deploy, or
+ * user-tab wiring. Not FPS.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -78,6 +80,45 @@ function fixedPoses(forest) {
     Object.freeze({ name: 'near-trunk', cameraLocal: [nearest.east, nearest.groundHeight + 2, -nearest.north - 1.4], pitchDeg: 5 }),
     Object.freeze({ name: 'mid-aisle', cameraLocal: [24, 3, -18], pitchDeg: 6 }),
   ]);
+}
+
+/** Packed-visible poses: ordinary three + optional dense-cells stress. */
+function packedVisiblePoses(forest) {
+  return Object.freeze([
+    ...fixedPoses(forest),
+    // Elevated lateral view across the 6m planting grid to fragment contiguous
+    // index runs into many packed ranges (stress cost; not ordinary size).
+    Object.freeze({ name: 'dense-cells', cameraLocal: [78, 18, -42], pitchDeg: -12 }),
+  ]);
+}
+
+function summarizeHostMs(rawMs) {
+  const sorted = [...rawMs].filter(Number.isFinite).sort((a, b) => a - b);
+  return {
+    count: sorted.length,
+    rawMs: sorted,
+    medianMs: median(sorted),
+    p95Ms: percentileNearest(sorted, 95),
+    maxMs: sorted.length ? sorted[sorted.length - 1] : null,
+    minMs: sorted.length ? sorted[0] : null,
+    note: 'Host performance.now() around select/encode only; excludes queue submit and fences. Not FPS.',
+  };
+}
+
+function indexedTriangleCount(indexCount) {
+  return indexCount / 3;
+}
+
+function rangeWorkStats(mesh, ranges) {
+  const drawCount = ranges?.length ? ranges.length : 1;
+  const indexCount = ranges?.length
+    ? ranges.reduce((n, r) => n + r.indexCount, 0)
+    : mesh.indices.length;
+  return {
+    drawCount,
+    indexedTriangles: indexedTriangleCount(indexCount),
+    indexCount,
+  };
 }
 
 function median(sorted) {
@@ -650,11 +691,16 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
   const mesh = treesOnlyMesh(forest);
   const trees = forest.trees.map((t, id) => ({ ...t, id }));
   const units = buildForestVisibleUnits({ mesh, trees, boundsMode: 'authored' });
+  const fullWork = rangeWorkStats(mesh, null);
 
   return withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
     assert.ok(adapter && !adapter.info.isFallbackAdapter);
-    const device = await adapter.requestDevice();
+    const timestamps = adapter.features.has('timestamp-query');
+    if (!timestamps) {
+      throw Error('timestamp-query unsupported on adapter; fail closed (no GPU timing evidence)');
+    }
+    const device = await adapter.requestDevice({ requiredFeatures: ['timestamp-query'] });
     const owned = [], errors = [];
     let rigid, closing = false, scoped = false;
     const own = r => (owned.push(r), r);
@@ -688,7 +734,7 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
           ...([color, hit, material].map((t, i) => ({ binding: i + 1, resource: t.createView() }))),
         ],
       });
-      rigid = await createRigidProPass(device, { frontFace: 'ccw', maxDraws: 8 });
+      rigid = await createRigidProPass(device, { frontFace: 'ccw', maxDraws: Math.max(64, BATCH_DRAWS + 4) });
       const layer = createStaticWorldLayer({
         mesh,
         anchor: ['x', 'y', 'z'].map(k => forest.anchor[k]),
@@ -697,6 +743,14 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
       });
       const handle = rigid.upload(mesh, palette.createView(), sampler);
       const paletteView = palette.createView();
+
+      const querySet = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
+      const queryResolve = own(device.createBuffer({
+        size: 256, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
+      }));
+      const queryRead = own(device.createBuffer({
+        size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      }));
 
       const writeBg = (basis) => {
         const bg = new Float32Array(28);
@@ -710,11 +764,86 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         device.queue.writeBuffer(uniform, 0, bg);
       };
 
-      const snapshot = async (label, meshHandle, drawRanges) => {
-        const raw = device.createCommandEncoder({ label });
-        const p = raw.beginComputePass();
+      const wrapBatchTimestamps = (raw, passCount) => {
+        const state = { index: 0, began: false, ended: false };
+        const encoder = new Proxy(raw, {
+          get(target, key) {
+            if (key === 'beginRenderPass') {
+              return (descriptor) => {
+                const d = descriptor ?? {};
+                if (d.label === 'rigid-pro-surface') {
+                  const i = state.index++;
+                  const writes = {};
+                  if (i === 0) {
+                    writes.querySet = querySet;
+                    writes.beginningOfPassWriteIndex = 0;
+                    state.began = true;
+                    if (passCount === 1) {
+                      writes.endOfPassWriteIndex = 1;
+                      state.ended = true;
+                    }
+                  } else if (i === passCount - 1) {
+                    writes.querySet = querySet;
+                    writes.endOfPassWriteIndex = 1;
+                    state.ended = true;
+                  }
+                  if (writes.querySet) return target.beginRenderPass({ ...d, timestampWrites: writes });
+                }
+                return target.beginRenderPass(d);
+              };
+            }
+            const value = Reflect.get(target, key, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+        return { encoder, state };
+      };
+
+      const encodeBackground = (encoder) => {
+        const p = encoder.beginComputePass();
         p.setPipeline(pipeline); p.setBindGroup(0, group);
         p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); p.end();
+      };
+
+      const encodeRigidBatch = (encoder, meshHandle, drawPacket, batchDraws, drawRanges) => {
+        rigid.beginFrame();
+        for (let i = 0; i < batchDraws; i++) {
+          const args = {
+            frame: drawPacket,
+            viewport: { x: 0, y: 0, width: W, height: H },
+            colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
+            sceneHitView: emptySceneHit.createView(), depthView: depth.createView(),
+            clearDepth: true,
+          };
+          if (drawRanges) args.drawRanges = drawRanges;
+          rigid.encode(encoder, meshHandle, args);
+        }
+      };
+
+      const measureBatch = async (label, meshHandle, drawPacket, drawRanges, { batchDraws = BATCH_DRAWS } = {}) => {
+        const raw = device.createCommandEncoder({ label });
+        const { encoder, state } = wrapBatchTimestamps(raw, batchDraws);
+        encodeBackground(encoder);
+        encodeRigidBatch(encoder, meshHandle, drawPacket, batchDraws, drawRanges);
+        assert.ok(state.began && state.ended, 'batch timestamp begin/end not stamped');
+        assert.equal(state.index, batchDraws);
+        raw.resolveQuerySet(querySet, 0, 2, queryResolve, 0);
+        raw.copyBufferToBuffer(queryResolve, 0, queryRead, 0, 16);
+        device.queue.submit([raw.finish()]);
+        await device.queue.onSubmittedWorkDone();
+        await queryRead.mapAsync(GPUMapMode.READ);
+        const t = Buffer.from(queryRead.getMappedRange().slice(0));
+        queryRead.unmap();
+        await save(`${label}-timestamps.bin`, t);
+        const begin = t.readBigUInt64LE(0);
+        const end = t.readBigUInt64LE(8);
+        assert.ok(end >= begin, `${label} timestamp end < begin`);
+        return Number(end - begin);
+      };
+
+      const snapshot = async (label, meshHandle, drawRanges) => {
+        const raw = device.createCommandEncoder({ label });
+        encodeBackground(raw);
         rigid.beginFrame();
         const args = {
           frame: drawPacket,
@@ -740,6 +869,24 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         return { colorSha: sha(colorBytes), hitSha: sha(hitBytes) };
       };
 
+      /** Host-only encode wall: builds encoder, never submits / fences. */
+      const hostEncodeOnce = (meshHandle, drawPacket, drawRanges) => {
+        const raw = device.createCommandEncoder({ label: 'host-encode-discard' });
+        rigid.beginFrame();
+        const args = {
+          frame: drawPacket,
+          viewport: { x: 0, y: 0, width: W, height: H },
+          colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
+          sceneHitView: emptySceneHit.createView(), depthView: depth.createView(), clearDepth: true,
+        };
+        if (drawRanges) args.drawRanges = drawRanges;
+        const t0 = performance.now();
+        rigid.encode(raw, meshHandle, args);
+        const ms = performance.now() - t0;
+        raw.finish(); // discard without submit
+        return ms;
+      };
+
       let drawPacket;
       const poseReports = [];
       // Plumbing witness: same upload, full draw vs one full-span drawRanges.
@@ -758,7 +905,9 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
           pose: 'plumbing-full-span',
           colorShaEqual: true,
           hitShaEqual: true,
+          fullEqualRanges: true,
           full, spanned,
+          work: { full: fullWork, ranges: fullWork },
         });
       }
 
@@ -768,14 +917,17 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         const ticket = layer.captureFrame();
         const [draw] = ticket.createForView(basis.view, basis.frame);
         drawPacket = draw.frame;
-        // Static world frame: vp @0, model @16 (column-major).
         const vp = draw.frame.subarray(0, 16);
         const model = draw.frame.subarray(16, 32);
         const selection = selectForestVisibleRanges(units, vp, model);
-        let ranged = null, compact = null;
-        let colorEqual = false, hitEqual = false;
+        const rangesWork = rangeWorkStats(mesh, selection.ranges);
+        let fullSnap = null, ranged = null, compact = null;
+        let colorEqual = false, hitEqual = false, fullEqualRanges = false;
         if (selection.ranges.length) {
+          fullSnap = await snapshot(`${pose.name}-full`, handle, null);
           ranged = await snapshot(`${pose.name}-ranges`, handle, selection.ranges);
+          fullEqualRanges = fullSnap.colorSha === ranged.colorSha && fullSnap.hitSha === ranged.hitSha;
+          assert.ok(fullEqualRanges, `${pose.name} full vs ranges color/hit mismatch`);
           const compactMesh = compactMeshByRanges(mesh, selection.ranges);
           const compactHandle = rigid.upload(compactMesh, paletteView, sampler);
           compact = await snapshot(`${pose.name}-compact`, compactHandle, null);
@@ -783,11 +935,12 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
           hitEqual = ranged.hitSha === compact.hitSha;
           assert.ok(colorEqual && hitEqual, `${pose.name} ranges vs compacted selected mesh mismatch`);
         } else {
-          // Empty drawRanges early-return: no rigid draw; fixture records skip.
+          fullSnap = await snapshot(`${pose.name}-full`, handle, null);
           ranged = { colorSha: null, hitSha: null, note: 'drawRanges=[] skips rigid draw' };
           compact = { colorSha: null, hitSha: null, note: 'empty selection' };
           colorEqual = true;
           hitEqual = true;
+          fullEqualRanges = false;
           assert.equal(selection.selectedUnitCount, 0);
         }
         ticket.commit();
@@ -797,11 +950,115 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
           packedRangeCount: selection.packedRangeCount,
           fallback: selection.fallback,
           rangeCount: selection.ranges.length,
+          work: { full: fullWork, ranges: rangesWork },
+          fullEqualRanges,
           colorShaEqual: colorEqual,
           hitShaEqual: hitEqual,
+          full: fullSnap,
           ranged,
           compact,
         });
+      }
+
+      // --- Ordinary-size (spawn-wide) host CPU + interleaved GPU batch costs ---
+      const timingPose = poses.find(p => p.name === 'spawn-wide') ?? poses[0];
+      const timingBasis = poseBasis(forest, timingPose);
+      writeBg(timingBasis);
+      const timingTicket = layer.captureFrame();
+      const [timingDraw] = timingTicket.createForView(timingBasis.view, timingBasis.frame);
+      drawPacket = timingDraw.frame;
+      const timingVp = timingDraw.frame.subarray(0, 16);
+      const timingModel = timingDraw.frame.subarray(16, 32);
+      const timingSelection = selectForestVisibleRanges(units, timingVp, timingModel);
+      assert.ok(timingSelection.ranges.length, 'ordinary spawn-wide must retain visible ranges');
+      const ordinaryWork = {
+        full: fullWork,
+        ranges: rangeWorkStats(mesh, timingSelection.ranges),
+        selectedUnitCount: timingSelection.selectedUnitCount,
+        packedRangeCount: timingSelection.packedRangeCount,
+        fallback: timingSelection.fallback,
+      };
+
+      const HOST_WARM = 8;
+      const HOST_SAMPLES = 48;
+      for (let i = 0; i < HOST_WARM; i++) {
+        selectForestVisibleRanges(units, timingVp, timingModel);
+        hostEncodeOnce(handle, timingDraw.frame, null);
+        hostEncodeOnce(handle, timingDraw.frame, timingSelection.ranges);
+      }
+      const selectionMs = [];
+      const encodeFullMs = [];
+      const encodeRangesMs = [];
+      for (let i = 0; i < HOST_SAMPLES; i++) {
+        const s0 = performance.now();
+        const sel = selectForestVisibleRanges(units, timingVp, timingModel);
+        selectionMs.push(performance.now() - s0);
+        encodeFullMs.push(hostEncodeOnce(handle, timingDraw.frame, null));
+        encodeRangesMs.push(hostEncodeOnce(handle, timingDraw.frame, sel.ranges));
+      }
+      const hostCpu = {
+        pose: timingPose.name,
+        warmEach: HOST_WARM,
+        samples: HOST_SAMPLES,
+        isolatedFromFences: true,
+        selection: summarizeHostMs(selectionMs),
+        encodeFull: summarizeHostMs(encodeFullMs),
+        encodeRanges: summarizeHostMs(encodeRangesMs),
+        note: 'Host select + encode only; encoders finished without queue submit/fence. Not FPS.',
+      };
+
+      for (let w = 0; w < WARM_EACH; w++) {
+        await measureBatch(`warm-full-${w}`, handle, timingDraw.frame, null);
+        await measureBatch(`warm-ranges-${w}`, handle, timingDraw.frame, timingSelection.ranges);
+      }
+      const measuredOrder = [];
+      for (let r = 0; r < SERIES_REPEATS; r++) {
+        for (const role of ABBAAB) measuredOrder.push(role === 'canonical' ? 'full' : 'ranges');
+      }
+      const rawByRole = { full: [], ranges: [] };
+      let sampleIdx = 0;
+      for (const role of measuredOrder) {
+        const ranges = role === 'ranges' ? timingSelection.ranges : null;
+        const ns = await measureBatch(`meas-${role}-${sampleIdx}`, handle, timingDraw.frame, ranges);
+        rawByRole[role].push(ns);
+        sampleIdx++;
+      }
+      timingTicket.commit();
+
+      const timing = {
+        pose: timingPose.name,
+        unit: 'ns',
+        timestampQuery: true,
+        method: 'beginRenderPass.timestampWrites begin@first/end@last of clearDepth batch; resolve offset 0 / 256B; serialized MAP_READ',
+        quantumNs: TIMER_QUANTUM_NS,
+        batchDraws: BATCH_DRAWS,
+        clearDepthPerDraw: true,
+        depthRejectedRepeats: false,
+        warmEach: WARM_EACH,
+        balancedOrder: ['full', 'ranges', 'ranges', 'full', 'full', 'ranges'],
+        seriesRepeats: SERIES_REPEATS,
+        measuredOrder,
+        work: ordinaryWork,
+        full: summarizeSamples(rawByRole.full),
+        ranges: summarizeSamples(rawByRole.ranges),
+        fpsClaimed: false,
+        note: 'Batched clearDepth draws span timer quantum; raw samples retain zero bins. Full vs packed ranges at ordinary spawn-wide. Not presentation FPS.',
+      };
+      await save('timing-series.json', JSON.stringify({ timing, hostCpu }, null, 2));
+
+      const densePose = poses.find(p => p.name === 'dense-cells');
+      let denseStress = null;
+      if (densePose) {
+        const denseReport = poseReports.find(p => p.pose === 'dense-cells');
+        denseStress = {
+          pose: densePose.name,
+          selectedUnitCount: denseReport?.selectedUnitCount ?? null,
+          packedRangeCount: denseReport?.packedRangeCount ?? null,
+          fallback: denseReport?.fallback ?? null,
+          work: denseReport?.work ?? null,
+          fullEqualRanges: denseReport?.fullEqualRanges ?? null,
+          note: 'Optional stress pose only; costs below are image/work counts, not a separate GPU timer series.',
+        };
       }
 
       const validation = await device.popErrorScope(); scoped = false;
@@ -814,6 +1071,11 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         revision,
         adapter: adapter.info.description,
         unitCount: units.length,
+        fullMesh: fullWork,
+        ordinaryWork,
+        hostCpu,
+        timing,
+        denseStress,
         poseReports,
         qualityAccepted: false,
         performanceAccepted: false,
@@ -821,7 +1083,7 @@ async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }
         nativeAccepted: false,
         metalFxClaimed: false,
         fpsClaimed: false,
-        note: 'Same retained upload: drawRanges vs compacted selected indices share one pass each. Plumbing full-span equals full draw. Not image/FPS acceptance; shadows stay full mesh.',
+        note: 'Exact color+hit equality: full draw vs same-upload drawRanges; ranges vs compacted selected indices. Warmed interleaved GPU batch timestamps + host CPU select/encode med/p95 isolated from fences. Not image/FPS acceptance; shadows stay full mesh.',
       };
       await save('gpu-report.json', JSON.stringify(report, null, 2));
       return report;
@@ -856,7 +1118,7 @@ export async function run(argv) {
       apis, bodyCenter: { x: 0, y: 0, z: 0 }, bodyRadius: 6371000,
       normalize3: apis.EngineWorld.normalize3, sceneSeed: 42,
     });
-    const poses = fixedPoses(forest);
+    const poses = packedVisiblePoses(forest);
     const revision = sourceRevision();
     const mesh = treesOnlyMesh(forest);
     const trees = forest.trees.map((t, id) => ({ ...t, id }));
@@ -867,8 +1129,19 @@ export async function run(argv) {
       treeCount: trees.length,
       unitCount: units.length,
       indexCount: mesh.indices.length,
+      indexedTriangles: mesh.indices.length / 3,
       poses: poses.map(p => p.name),
-      scope: 'QA packed frustum ranges vs full trees-only rigid draw. No shadow cull, host default, FPS, or MetalFX claim.',
+      timingProtocol: {
+        warmEach: WARM_EACH,
+        pattern: ['full', 'ranges', 'ranges', 'full', 'full', 'ranges'],
+        seriesRepeats: SERIES_REPEATS,
+        batchDraws: BATCH_DRAWS,
+        clearDepthPerDraw: true,
+        quantumNs: TIMER_QUANTUM_NS,
+        hostCpuIsolatedFromFences: true,
+        fpsClaimed: false,
+      },
+      scope: 'QA packed frustum ranges vs full trees-only rigid draw with GPU batch timestamps + host select/encode. No shadow cull, host default, FPS, or MetalFX claim.',
     };
     await writeFile(join(output, 'fixture.json'), JSON.stringify(cpuReport, null, 2), { flag: 'wx' });
     const base = {
@@ -879,6 +1152,7 @@ export async function run(argv) {
       unresolvedRuntimeGates: [
         'Dawn offscreen packed-visible (requires absolute Dawn webgpu index.js)',
         'image acceptance',
+        'isolated draw-time acceptance',
         'frame admission / host wiring',
         'shadow caster path remains full mesh',
         'native/Vulkan/MetalFX parity',
@@ -975,21 +1249,46 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
     revision: r.revision,
     controlTriangles: r.fixture?.controlTriangles ?? null,
     unitCount: r.fixture?.unitCount ?? r.gpu?.unitCount ?? null,
-    timing: r.gpu?.timing ? {
-      canonicalMedianNs: r.gpu.timing.canonical.medianNs,
-      candidateMedianNs: r.gpu.timing.candidate.medianNs,
-      canonicalZeros: r.gpu.timing.canonical.zeroCount,
-      candidateZeros: r.gpu.timing.candidate.zeroCount,
-      batchDraws: r.gpu.timing.batchDraws,
-      quantumNs: r.gpu.timing.quantumNs,
+    ordinaryWork: r.gpu?.ordinaryWork ?? null,
+    hostCpu: r.gpu?.hostCpu ? {
+      selectionMedianMs: r.gpu.hostCpu.selection.medianMs,
+      selectionP95Ms: r.gpu.hostCpu.selection.p95Ms,
+      encodeFullMedianMs: r.gpu.hostCpu.encodeFull.medianMs,
+      encodeFullP95Ms: r.gpu.hostCpu.encodeFull.p95Ms,
+      encodeRangesMedianMs: r.gpu.hostCpu.encodeRanges.medianMs,
+      encodeRangesP95Ms: r.gpu.hostCpu.encodeRanges.p95Ms,
     } : null,
+    timing: r.gpu?.timing ? (
+      r.gpu.timing.full ? {
+        fullMedianNs: r.gpu.timing.full.medianNs,
+        fullP95Ns: r.gpu.timing.full.p95Ns,
+        rangesMedianNs: r.gpu.timing.ranges.medianNs,
+        rangesP95Ns: r.gpu.timing.ranges.p95Ns,
+        fullZeros: r.gpu.timing.full.zeroCount,
+        rangesZeros: r.gpu.timing.ranges.zeroCount,
+        batchDraws: r.gpu.timing.batchDraws,
+        quantumNs: r.gpu.timing.quantumNs,
+        work: r.gpu.timing.work,
+      } : {
+        canonicalMedianNs: r.gpu.timing.canonical.medianNs,
+        candidateMedianNs: r.gpu.timing.candidate.medianNs,
+        canonicalZeros: r.gpu.timing.canonical.zeroCount,
+        candidateZeros: r.gpu.timing.candidate.zeroCount,
+        batchDraws: r.gpu.timing.batchDraws,
+        quantumNs: r.gpu.timing.quantumNs,
+      }
+    ) : null,
+    denseStress: r.gpu?.denseStress ?? null,
     poses: r.gpu?.poseReports?.map(p => ({
       name: p.pose,
       ranges: p.rangeCount,
       selected: p.selectedUnitCount,
+      fullEqualRanges: p.fullEqualRanges ?? null,
       colorShaEqual: p.colorShaEqual,
       hitShaEqual: p.hitShaEqual,
       fallback: p.fallback,
+      draws: p.work?.ranges?.drawCount ?? null,
+      indexedTriangles: p.work?.ranges?.indexedTriangles ?? null,
     })) ?? r.gpu?.poseQuality?.map(p => ({
       name: p.pose,
       preserved: p.silhouette.preservedOfCanonical,
