@@ -55,8 +55,26 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
         meshes.set(handle,{buffers,count:data.indices.length,colorView,sampler});return handle;
       }catch(error){buffers.forEach(b=>b.destroy());throw error;}
     },
-    encode(encoder,handle,{frame,viewport,colorView,hitView,materialView,sceneHitView,depthView,clearDepth=false,sunShadow}){
+    // Optional drawRanges/indexRanges: same upload + one render pass/slot; omitted
+    // ranges keep the legacy full-mesh drawIndexed. Empty ranges early-return with
+    // no slot/GPU side effects. Alias indexRanges matches parent rigid ABI.
+    encode(encoder,handle,{frame,viewport,colorView,hitView,materialView,sceneHitView,depthView,clearDepth=false,sunShadow,drawRanges,indexRanges}){
       alive();const mesh=meshes.get(handle);if(!mesh)throw Error('Unknown rigid Pro mesh');
+      if(drawRanges!==undefined&&indexRanges!==undefined)throw TypeError('Provide drawRanges or indexRanges, not both');
+      const requested=drawRanges!==undefined?drawRanges:indexRanges;
+      let ranges=null;
+      if(requested!==undefined){
+        if(!Array.isArray(requested)||requested.length>256)throw RangeError('Bounded rigid index ranges required');
+        if(requested.length===0)return;
+        ranges=[];let end=0;
+        for(const range of requested){
+          const firstIndex=range?.firstIndex,indexCount=range?.indexCount;
+          if(!Number.isSafeInteger(firstIndex)||!Number.isSafeInteger(indexCount)||firstIndex<0||indexCount<=0
+            ||firstIndex%3!==0||indexCount%3!==0||firstIndex<end||firstIndex>mesh.count||indexCount>mesh.count-firstIndex)
+            throw RangeError('Ordered triangle-aligned rigid index ranges required');
+          ranges.push({firstIndex,indexCount});end=firstIndex+indexCount;
+        }
+      }
       if(!started||next>=maxDraws)throw Error('Rigid Pro frame/draw budget');
       if(!(frame instanceof Float32Array)||frame.length!==104||!frame.every(Number.isFinite))throw RangeError('Rigid Pro frame ABI');
       if(!viewport||![viewport.x,viewport.y,viewport.width,viewport.height].every(Number.isSafeInteger)
@@ -80,7 +98,9 @@ export async function createRigidProPass(device,{frontFace='cw',maxDraws=64,stat
       const pass=encoder.beginRenderPass({label:'rigid-pro-surface',colorAttachments:[colorView,hitView,materialView].map(view=>({view,loadOp:'load',storeOp:'store'})),
         depthStencilAttachment:{view:depthView,depthLoadOp:clearDepth?'clear':'load',depthStoreOp:'store',depthClearValue:1}});
       try{pass.setPipeline(pipeline);pass.setBindGroup(0,group);if(shadowGroup)pass.setBindGroup(1,shadowGroup);pass.setViewport(viewport.x,viewport.y,viewport.width,viewport.height,0,1);
-        pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);pass.setVertexBuffer(0,mesh.buffers[0]);pass.setIndexBuffer(mesh.buffers[1],'uint32');pass.drawIndexed(mesh.count);
+        pass.setScissorRect(viewport.x,viewport.y,viewport.width,viewport.height);pass.setVertexBuffer(0,mesh.buffers[0]);pass.setIndexBuffer(mesh.buffers[1],'uint32');
+        if(ranges)for(const range of ranges)pass.drawIndexed(range.indexCount,1,range.firstIndex,0,0);
+        else pass.drawIndexed(mesh.count);
       }finally{pass.end();}
     },
     dispose(){if(closed)return;closed=true;for(const mesh of meshes.values())mesh.buffers.forEach(b=>b.destroy());meshes.clear();for(const slot of slots){slot.buffer.destroy();slot.shadowBuffer?.destroy();}slots.length=0;emptyShadow?.destroy();},

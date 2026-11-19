@@ -1,13 +1,17 @@
 /**
- * QA harness: canonical trees-only rigid draw vs distance-LOD candidate.
+ * QA harness: canonical trees-only rigid draw vs distance-LOD candidate, plus
+ * optional packed visible-range color+hit equivalence (not the LOD proxy).
  * Usage:
  *   node tools/forest-distance-proxy-gpu.mjs <absolute-output> [absolute-webgpu-index.js]
+ *   node tools/forest-distance-proxy-gpu.mjs <absolute-output> <absolute-webgpu-index.js> --packed-visible
  * CPU assembly/stats always run. GPU A/B runs only when Dawn webgpu ESM loads.
  * Timestamps use beginRenderPass.timestampWrites (Dawn 0.62 rejects writeTimestamp).
  * Timing: warmed balanced ABBAAB interleaved series of batched clearDepth draws
  * spanning the timer quantum; zero bins retained; not FPS.
  * Quality: separate rigid color+hit snapshots at named poses with silhouette /
- * false-fill metrics (not SHA-only). No host defaults, deploy, or user-tab wiring.
+ * false-fill metrics (not SHA-only). Packed-visible mode asserts color+hit SHA
+ * equality for full mesh vs same upload with drawRanges. No host defaults,
+ * deploy, or user-tab wiring. Not FPS.
  */
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -24,6 +28,10 @@ import {
   assertForestDistanceProxyMeshContract,
   createForestDistanceProxyMeshBuilder,
 } from '../engine/render/forest-distance-proxy-mesh.mjs';
+import {
+  buildForestVisibleUnits,
+  selectForestVisibleRanges,
+} from '../engine/render/forest-visible-ranges.mjs';
 import { createStaticWorldLayer } from '../engine/render/static-world-layer.mjs';
 import { packRigidVertices } from '../rhi/rigid-surface-pass.mjs';
 import { createRigidProPass } from '../rhi/rigid-pro-pass.mjs';
@@ -589,11 +597,324 @@ async function drawPair({ dawn, output, cpu }) {
   });
 }
 
+/** Trees-only mesh for packed-visible A/B (same vertices/indices as control). */
+function treesOnlyMesh(forest) {
+  const trees = forest.trees;
+  const end = trees.reduce((n, t) => Math.max(n, t.indexStart + t.indexCount), 0);
+  return {
+    name: 'forest-trees',
+    positions: forest.mesh.positions,
+    normals: forest.mesh.normals,
+    uvs: forest.mesh.uvs,
+    indices: forest.mesh.indices.subarray(0, end),
+    bounds: forest.mesh.bounds,
+    frontFace: forest.mesh.frontFace,
+  };
+}
+
+function compactMeshByRanges(mesh, ranges) {
+  if (!ranges.length) {
+    return {
+      ...mesh,
+      indices: new Uint32Array(0),
+    };
+  }
+  const total = ranges.reduce((n, r) => n + r.indexCount, 0);
+  const indices = new Uint32Array(total);
+  let at = 0;
+  for (const range of ranges) {
+    indices.set(mesh.indices.subarray(range.firstIndex, range.firstIndex + range.indexCount), at);
+    at += range.indexCount;
+  }
+  return {
+    name: 'forest-trees-compact',
+    positions: mesh.positions,
+    normals: mesh.normals,
+    uvs: mesh.uvs,
+    indices,
+    bounds: mesh.bounds,
+    frontFace: mesh.frontFace,
+  };
+}
+
+async function drawPackedVisible({ dawn, output, forest, apis, poses, revision }) {
+  const api = await import(pathToFileURL(dawn).href);
+  Object.assign(globalThis, api.globals);
+  const atlasBytes = await readFile(new URL('../' + forest.textureURL, import.meta.url));
+  const atlas = PNG.sync.read(atlasBytes);
+  const save = async (name, value) => {
+    const b = typeof value === 'string' ? Buffer.from(value)
+      : Buffer.from(value.buffer ?? value, value.byteOffset ?? 0, value.byteLength ?? value.length);
+    await writeFile(join(output, name), b, { flag: 'wx' });
+  };
+  const mesh = treesOnlyMesh(forest);
+  const trees = forest.trees.map((t, id) => ({ ...t, id }));
+  const units = buildForestVisibleUnits({ mesh, trees, boundsMode: 'authored' });
+
+  return withDawnRuntime(api.create(['backend=d3d12']), async gpu => {
+    const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
+    assert.ok(adapter && !adapter.info.isFallbackAdapter);
+    const device = await adapter.requestDevice();
+    const owned = [], errors = [];
+    let rigid, closing = false, scoped = false;
+    const own = r => (owned.push(r), r);
+    const onError = e => errors.push(String(e.error.message));
+    device.addEventListener('uncapturederror', onError);
+    device.lost.then(info => { if (!closing || info.reason !== 'destroyed') errors.push(String(info.message)); });
+    try {
+      device.pushErrorScope('validation'); scoped = true;
+      const texture = (label, format, usage) => own(device.createTexture({ label, size: [W, H], format, usage }));
+      const usage = GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT
+        | GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST;
+      const color = texture('vis-hdr', 'rgba16float', usage);
+      const hit = texture('vis-hit', 'rgba32float', usage);
+      const material = texture('vis-material', 'rgba16float', usage);
+      const emptySceneHit = texture('vis-empty-hit', 'rgba32float', GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST);
+      const depth = texture('vis-depth', 'depth32float', GPUTextureUsage.RENDER_ATTACHMENT);
+      const palette = own(device.createTexture({
+        label: 'forest-palette', size: [atlas.width, atlas.height], format: 'rgba8unorm-srgb',
+        usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST,
+      }));
+      device.queue.writeTexture({ texture: palette }, atlas.data, { bytesPerRow: atlas.width * 4 }, [atlas.width, atlas.height]);
+      const sampler = device.createSampler({ minFilter: 'linear', magFilter: 'linear', mipmapFilter: 'linear' });
+      const module = device.createShaderModule({ label: 'vis-background', code: backgroundSource });
+      assert.deepEqual((await module.getCompilationInfo()).messages.filter(m => m.type === 'error'), []);
+      const pipeline = await device.createComputePipelineAsync({ layout: 'auto', compute: { module, entryPoint: 'backgroundMain' } });
+      const uniform = own(device.createBuffer({ size: 28 * 4, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }));
+      const group = device.createBindGroup({
+        layout: pipeline.getBindGroupLayout(0),
+        entries: [
+          { binding: 0, resource: { buffer: uniform } },
+          ...([color, hit, material].map((t, i) => ({ binding: i + 1, resource: t.createView() }))),
+        ],
+      });
+      rigid = await createRigidProPass(device, { frontFace: 'ccw', maxDraws: 8 });
+      const layer = createStaticWorldLayer({
+        mesh,
+        anchor: ['x', 'y', 'z'].map(k => forest.anchor[k]),
+        axes: forest.axes,
+        makeViewProjection: (v, fov, aspect) => apis.EngineCharacterMath.mat4ViewProjRayMatch(new Float32Array(16), v.camRight, v.camUp, v.camForward, fov, aspect, 1),
+      });
+      const handle = rigid.upload(mesh, palette.createView(), sampler);
+      const paletteView = palette.createView();
+
+      const writeBg = (basis) => {
+        const bg = new Float32Array(28);
+        new Uint32Array(bg.buffer).set([W, H, 0, 0]);
+        bg.set([...basis.cameraLocal, 0], 4);
+        bg.set(basis.localForward, 8);
+        bg.set([1, 0, 0], 12);
+        bg.set(basis.localUp, 16);
+        bg[20] = Math.tan(basis.frame.fov * Math.PI / 360);
+        bg.set(basis.axes[1], 24);
+        device.queue.writeBuffer(uniform, 0, bg);
+      };
+
+      const snapshot = async (label, meshHandle, drawRanges) => {
+        const raw = device.createCommandEncoder({ label });
+        const p = raw.beginComputePass();
+        p.setPipeline(pipeline); p.setBindGroup(0, group);
+        p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); p.end();
+        rigid.beginFrame();
+        const args = {
+          frame: drawPacket,
+          viewport: { x: 0, y: 0, width: W, height: H },
+          colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
+          sceneHitView: emptySceneHit.createView(), depthView: depth.createView(), clearDepth: true,
+        };
+        if (drawRanges) args.drawRanges = drawRanges;
+        rigid.encode(raw, meshHandle, args);
+        const colorRead = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+        const hitRead = own(device.createBuffer({ size: W * H * 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
+        raw.copyTextureToBuffer({ texture: color }, { buffer: colorRead, bytesPerRow: W * 8 }, [W, H]);
+        raw.copyTextureToBuffer({ texture: hit }, { buffer: hitRead, bytesPerRow: W * 16 }, [W, H]);
+        device.queue.submit([raw.finish()]);
+        await device.queue.onSubmittedWorkDone();
+        await colorRead.mapAsync(GPUMapMode.READ);
+        await hitRead.mapAsync(GPUMapMode.READ);
+        const colorBytes = Buffer.from(new Uint8Array(colorRead.getMappedRange()));
+        const hitBytes = Buffer.from(new Uint8Array(hitRead.getMappedRange()));
+        colorRead.unmap(); hitRead.unmap();
+        await save(`${label}-color.bin`, colorBytes);
+        await save(`${label}-hit.bin`, hitBytes);
+        return { colorSha: sha(colorBytes), hitSha: sha(hitBytes) };
+      };
+
+      let drawPacket;
+      const poseReports = [];
+      // Plumbing witness: same upload, full draw vs one full-span drawRanges.
+      {
+        const basis = poseBasis(forest, poses[0]);
+        writeBg(basis);
+        const ticket = layer.captureFrame();
+        const [draw] = ticket.createForView(basis.view, basis.frame);
+        drawPacket = draw.frame;
+        const full = await snapshot('plumbing-full', handle, null);
+        const spanned = await snapshot('plumbing-span', handle, [{ firstIndex: 0, indexCount: mesh.indices.length }]);
+        ticket.commit();
+        assert.equal(full.colorSha, spanned.colorSha, 'full-span drawRanges color mismatch');
+        assert.equal(full.hitSha, spanned.hitSha, 'full-span drawRanges hit mismatch');
+        poseReports.push({
+          pose: 'plumbing-full-span',
+          colorShaEqual: true,
+          hitShaEqual: true,
+          full, spanned,
+        });
+      }
+
+      for (const pose of poses) {
+        const basis = poseBasis(forest, pose);
+        writeBg(basis);
+        const ticket = layer.captureFrame();
+        const [draw] = ticket.createForView(basis.view, basis.frame);
+        drawPacket = draw.frame;
+        // Static world frame: vp @0, model @16 (column-major).
+        const vp = draw.frame.subarray(0, 16);
+        const model = draw.frame.subarray(16, 32);
+        const selection = selectForestVisibleRanges(units, vp, model);
+        let ranged = null, compact = null;
+        let colorEqual = false, hitEqual = false;
+        if (selection.ranges.length) {
+          ranged = await snapshot(`${pose.name}-ranges`, handle, selection.ranges);
+          const compactMesh = compactMeshByRanges(mesh, selection.ranges);
+          const compactHandle = rigid.upload(compactMesh, paletteView, sampler);
+          compact = await snapshot(`${pose.name}-compact`, compactHandle, null);
+          colorEqual = ranged.colorSha === compact.colorSha;
+          hitEqual = ranged.hitSha === compact.hitSha;
+          assert.ok(colorEqual && hitEqual, `${pose.name} ranges vs compacted selected mesh mismatch`);
+        } else {
+          // Empty drawRanges early-return: no rigid draw; fixture records skip.
+          ranged = { colorSha: null, hitSha: null, note: 'drawRanges=[] skips rigid draw' };
+          compact = { colorSha: null, hitSha: null, note: 'empty selection' };
+          colorEqual = true;
+          hitEqual = true;
+          assert.equal(selection.selectedUnitCount, 0);
+        }
+        ticket.commit();
+        poseReports.push({
+          pose: pose.name,
+          selectedUnitCount: selection.selectedUnitCount,
+          packedRangeCount: selection.packedRangeCount,
+          fallback: selection.fallback,
+          rangeCount: selection.ranges.length,
+          colorShaEqual: colorEqual,
+          hitShaEqual: hitEqual,
+          ranged,
+          compact,
+        });
+      }
+
+      const validation = await device.popErrorScope(); scoped = false;
+      assert.equal(validation, null, validation?.message);
+      assert.deepEqual(errors, []);
+      layer.dispose();
+      const report = {
+        mode: 'packed-visible-ranges',
+        runtimeVerified: true,
+        revision,
+        adapter: adapter.info.description,
+        unitCount: units.length,
+        poseReports,
+        qualityAccepted: false,
+        performanceAccepted: false,
+        ordinaryAccepted: false,
+        nativeAccepted: false,
+        metalFxClaimed: false,
+        fpsClaimed: false,
+        note: 'Same retained upload: drawRanges vs compacted selected indices share one pass each. Plumbing full-span equals full draw. Not image/FPS acceptance; shadows stay full mesh.',
+      };
+      await save('gpu-report.json', JSON.stringify(report, null, 2));
+      return report;
+    } finally {
+      if (scoped) try { await device.popErrorScope(); } catch { /* cleanup */ }
+      try { await device.queue.onSubmittedWorkDone(); } catch { /* cleanup fence */ }
+      try { rigid?.dispose(); } catch { /* cleanup */ }
+      for (const r of owned) try { r.destroy(); } catch { /* cleanup */ }
+      closing = true;
+      device.removeEventListener('uncapturederror', onError);
+      device.destroy();
+    }
+  });
+}
+
 export async function run(argv) {
-  const output = argv[0];
-  const dawn = argv[1];
+  const packedVisible = argv.includes('--packed-visible');
+  const args = argv.filter(a => a !== '--packed-visible');
+  const output = args[0];
+  const dawn = args[1];
   assert.ok(typeof output === 'string' && isAbsolute(output), 'Absolute output directory required');
   await mkdir(output, { recursive: true });
+
+  if (packedVisible) {
+    const scope = { window: {} };
+    for (const name of ['engine/world.js', 'engine/scene.js', 'engine/terrain/runtime-patch.js', 'engine/character/math.js']) {
+      const source = await readFile(new URL('../' + name, import.meta.url), 'utf8');
+      vm.runInNewContext(source, scope, { filename: name });
+    }
+    const apis = scope.window;
+    const { forest } = createForestScene({
+      apis, bodyCenter: { x: 0, y: 0, z: 0 }, bodyRadius: 6371000,
+      normalize3: apis.EngineWorld.normalize3, sceneSeed: 42,
+    });
+    const poses = fixedPoses(forest);
+    const revision = sourceRevision();
+    const mesh = treesOnlyMesh(forest);
+    const trees = forest.trees.map((t, id) => ({ ...t, id }));
+    const units = buildForestVisibleUnits({ mesh, trees });
+    const cpuReport = {
+      mode: 'packed-visible-ranges',
+      revision,
+      treeCount: trees.length,
+      unitCount: units.length,
+      indexCount: mesh.indices.length,
+      poses: poses.map(p => p.name),
+      scope: 'QA packed frustum ranges vs full trees-only rigid draw. No shadow cull, host default, FPS, or MetalFX claim.',
+    };
+    await writeFile(join(output, 'fixture.json'), JSON.stringify(cpuReport, null, 2), { flag: 'wx' });
+    const base = {
+      executionPassed: true,
+      runtimeVerified: false,
+      revision,
+      fixture: cpuReport,
+      unresolvedRuntimeGates: [
+        'Dawn offscreen packed-visible (requires absolute Dawn webgpu index.js)',
+        'image acceptance',
+        'frame admission / host wiring',
+        'shadow caster path remains full mesh',
+        'native/Vulkan/MetalFX parity',
+        'FPS',
+      ],
+    };
+    if (!dawn) {
+      await writeFile(join(output, 'report.json'), JSON.stringify({
+        ...base,
+        note: 'CPU packed units built; GPU runtime unverified (no dawn argument).',
+      }, null, 2), { flag: 'wx' });
+      return { ...base, note: 'runtime unverified' };
+    }
+    assert.ok(isAbsolute(dawn), 'Dawn path must be absolute when provided');
+    try {
+      const gpu = await drawPackedVisible({ dawn, output, forest, apis, poses, revision });
+      const report = {
+        ...base,
+        runtimeVerified: true,
+        unresolvedRuntimeGates: base.unresolvedRuntimeGates.filter(g => !g.startsWith('Dawn')),
+        gpu,
+      };
+      await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2), { flag: 'wx' });
+      return report;
+    } catch (error) {
+      const report = {
+        ...base,
+        runtimeVerified: false,
+        gpuError: String(error?.stack ?? error),
+        note: 'CPU units ok; GPU packed-visible path failed — runtime unverified',
+      };
+      await writeFile(join(output, 'report.json'), JSON.stringify(report, null, 2), { flag: 'wx' });
+      return report;
+    }
+  }
+
   const cpu = await buildCpuFixture(output);
   const base = {
     executionPassed: true,
@@ -649,9 +970,11 @@ function selectorDispose(cpu) {
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
   run(process.argv.slice(2)).then(r => console.log(JSON.stringify({
+    mode: r.fixture?.mode ?? r.gpu?.mode ?? 'distance-proxy',
     runtimeVerified: r.runtimeVerified,
     revision: r.revision,
-    controlTriangles: r.fixture?.controlTriangles,
+    controlTriangles: r.fixture?.controlTriangles ?? null,
+    unitCount: r.fixture?.unitCount ?? r.gpu?.unitCount ?? null,
     timing: r.gpu?.timing ? {
       canonicalMedianNs: r.gpu.timing.canonical.medianNs,
       candidateMedianNs: r.gpu.timing.candidate.medianNs,
@@ -660,12 +983,19 @@ if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) 
       batchDraws: r.gpu.timing.batchDraws,
       quantumNs: r.gpu.timing.quantumNs,
     } : null,
-    poses: r.gpu?.poseQuality?.map(p => ({
+    poses: r.gpu?.poseReports?.map(p => ({
+      name: p.pose,
+      ranges: p.rangeCount,
+      selected: p.selectedUnitCount,
+      colorShaEqual: p.colorShaEqual,
+      hitShaEqual: p.hitShaEqual,
+      fallback: p.fallback,
+    })) ?? r.gpu?.poseQuality?.map(p => ({
       name: p.pose,
       preserved: p.silhouette.preservedOfCanonical,
       falseFill: p.silhouette.groupHullFalseFill,
       lost: p.silhouette.silhouetteLost,
-    })) ?? r.fixture?.poses?.map(p => ({ name: p.pose, stats: p.stats, counts: p.counts })),
+    })) ?? r.fixture?.poses?.map(p => (typeof p === 'string' ? { name: p } : { name: p.pose, stats: p.stats, counts: p.counts })),
     note: r.note ?? null,
     gpuError: r.gpuError ?? null,
   }, null, 2))).catch(e => { console.error(e); process.exitCode = 1; });

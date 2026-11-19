@@ -17,7 +17,8 @@ FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 | `engine/character/ray-lod.js` | Character projected-size triangle budget; not forest units. |
 | `engine/render/forest-distance-lod.mjs` | Projected-height bands + hysteresis; far cell labels only. |
 | `engine/render/forest-distance-proxy-mesh.mjs` | QA/drawable near/middle/far-hull assembly (committed proxies). |
-| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes. |
+| `engine/render/forest-visible-ranges.mjs` | **NEW** packed static index ranges + conservative frustum select (OFF). |
+| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites`; interleaved batched timing + pose silhouettes; `--packed-visible` color+hit ranges witness. |
 
 ## Contract
 
@@ -37,12 +38,49 @@ FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 Candidate policy constants live on `FOREST_DISTANCE_LOD_POLICY`. They are not
 render defaults and are not consulted by presenters/RHI today.
 
+## Packed visible ranges (NEW physical candidate)
+
+`engine/render/forest-visible-ranges.mjs` — **not** a density-harness retry and
+**not** sparse voxel LOD.
+
+- Builds ordered units from authored `indexStart`/`indexCount` (optional grass).
+- Bounds: true F32 vertex AABBs (`boundsMode:'authored'`) or conservative
+  metadata pad `radius * sqrt(2)` (`'conservative'`).
+- Per-view WebGPU clip AABB test (same inequalities as mesh-clusters). Touching
+  / uncertain / F32-overflow boxes stay visible. **No view history.**
+- Contiguous survivors pack into `{firstIndex,indexCount}` runs; source order
+  preserved for depth ties. `maxRanges` default **256**; overflow falls back to
+  **one contiguous span** covering every retained unit (may include culled gaps;
+  never drops visibles).
+- Shadow casters: **out of scope** — callers must keep the full mesh for sun
+  shadows. This module does not emit a caster cull list.
+
+`rhi/rigid-pro-pass.mjs` optional `drawRanges` (alias `indexRanges`): same upload
++ **one** render pass/slot; multiple `drawIndexed` with `firstIndex`. Omitted
+ranges keep the legacy full `drawIndexed(mesh.count)`. Empty ranges early-return
+with no slot. Default host path unchanged.
+
+### Rejected sparse-voxel evidence (known, do not retry unchanged)
+
+From `docs/forest-hierarchical-lod-candidate.md` (main-tree OFF LOD history):
+
+| Candidate | Evidence | Verdict |
+| --- | --- | --- |
+| Default voxel nadir | Luma SD **0.105** vs baseline **6.656**; near-uniform coverage | **REJECT** appearance |
+| Intermediate sparse AABB `709ccb22` | Emitted vertex lower-bound distance **12.728 m** vs certified **1.732 m** | **REJECT** error bound |
+| Triangle-SAT `10dbd67f` | CPU fixture OK; nadir luma SD **0.640** vs **6.607**, corr **-0.119** | **REJECT** nadir quality |
+| Density / atlas residency notes | Resident atlas triangles ≠ submitted; selector can pick **zero** voxel ranges under coarsened roots | Not a visibility packing substitute |
+
+This packed-ranges candidate submits **authored** triangles only. It does not
+reintroduce voxel bricks, density atlases, or projected-size proxy meshes.
+
 ## Integration Point (not wired)
 
 Future opt-in call site: after `createForestScene` yields `forest.trees`, before
-any draw split — e.g. beside `createForestWorld` / a future rigid subrange
-uploader. Shadow path must keep full caster submission until a separate shadow
-LOD gate exists. Do not hang this off grass selection or character ray-lod.
+any draw split — e.g. beside `createForestWorld` / rigid subrange upload via
+`buildForestVisibleUnits` + `selectForestVisibleRanges` → `drawRanges`.
+Shadow path must keep full caster submission until a separate shadow LOD gate
+exists. Do not hang this off grass selection or character ray-lod.
 
 ## Tradeoffs
 
@@ -52,8 +90,10 @@ LOD gate exists. Do not hang this off grass selection or character ray-lod.
   may under-estimate width.
 - Far cell size (`24m`) groups ~a few 6m-spacing trees; too large merges
   different depths, too small reduces batching.
-- Contract does not cull; callers must not treat missing proxy draws as
-  intentional invisibility.
+- Distance-LOD contract does not cull; callers must not treat missing proxy
+  draws as intentional invisibility.
+- Packed ranges cull wholly outside AABBs only; fallback spans can re-include
+  culled gaps when `maxRanges` overflows.
 
 ## QA harness — interleaved duration + pose quality (actual 2026-11-19)
 
@@ -72,6 +112,7 @@ begin@first / end@last of the batch; resolve offset 0 / 256B; serialized fence +
 
 ```text
 node tools/forest-distance-proxy-gpu.mjs <abs-out> C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js
+node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
 **Evidence archive:**
@@ -97,9 +138,11 @@ named poses. Quality/performance/ordinary/native/MetalFX/FPS flags remain
 ## Checks
 
 ```text
+node --test tests/forest-visible-ranges.test.mjs
 node --test tests/forest-distance-lod.test.mjs
-node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js>
+node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
 Unresolved runtime gates: image acceptance, isolated draw-time acceptance,
 shadow LOD, frame admission / host wiring, native/Vulkan/MetalFX parity, FPS.
+Packed-visible Dawn color+hit SHA equality (when run) is fixture evidence only.
