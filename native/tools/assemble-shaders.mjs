@@ -284,6 +284,13 @@ if (typeof characterSurface !== 'string' || !characterSurface) {
 }
 // Exact shared surface factory bytes; no native Y rewrite or shader fork.
 writeFileSync(join(outDir, 'character.wgsl'), characterSurface);
+load('shaders/webgpu/character-shadow-refit.js');
+const characterShadowRefit = ctx.window.EngineCharacterShadowRefitShaders?.source;
+if (typeof characterShadowRefit !== 'string' || !characterShadowRefit) {
+  throw new Error('Failed to load shared character shadow refit WGSL');
+}
+// Exact shared compute kernel bytes; no native rewrite or shader fork.
+writeFileSync(join(outDir, 'character-shadow-refit.wgsl'), characterShadowRefit);
 writeFileSync(join(outDir, 'rigid-pro.wgsl'), RIGID_PRO_SURFACE_WGSL);
 writeFileSync(join(outDir, 'local-fog-compose.wgsl'), createLocalFogComposeWGSL({preparedView:true}));
 writeFileSync(join(outDir, 'rocket-plume.wgsl'), createRocketPlumeWGSL({metricDepth:true}));
@@ -524,6 +531,7 @@ writeFileSync(join(outDir, 'ray-native-profiles.rs'),
 
 console.log(`Wrote shaders to ${outDir}`);
 console.log(`Wrote character.wgsl (${characterSurface.length} chars) from shared surface factory`);
+console.log(`Wrote character-shadow-refit.wgsl (${characterShadowRefit.length} chars) from shared refit kernel`);
 console.log(`Wrote staged transports to ${stagedDir}`);
 console.log(`Wrote native profiles to ${join(outDir, PROFILE_SUBDIR)}`);
 console.log(`Wrote Full atomic lookup to ${join(outDir, 'ray-atomic-manifest.json')}`);

@@ -2,6 +2,8 @@ mod frame_targets;
 mod dxc_discovery;
 mod instance;
 mod character_pass;
+/// Opt-in shared GPU shadow-refit proof owner; not wired into ordinary prepare.
+pub mod character_shadow_refit;
 mod rigid_pass;
 mod native_character;
 mod native_rigid;

@@ -236,6 +236,7 @@ fn main() {
     validate_mipmap_wgsl(manifest);
     validate_exposure_meter_wgsl(manifest);
     validate_character_wgsl(manifest);
+    validate_character_shadow_refit_wgsl(manifest);
     validate_rigid_wgsl(manifest);
     validate_plume_wgsl(manifest);
     validate_local_fog_wgsl(manifest);
@@ -432,6 +433,57 @@ fn validate_character_wgsl(manifest: &Path) {
     assert_eq!(fs_pro_mrt, vec![0, 1, 2], "fsPro three-target MRT contract");
     println!(
         "cargo:warning=Validated shared character WGSL entries/512B uniform/4 streams/MRT (no GPU execution)"
+    );
+}
+
+fn validate_character_shadow_refit_wgsl(manifest: &Path) {
+    println!("cargo:rerun-if-changed=../shaders/webgpu/character-shadow-refit.js");
+    let source =
+        std::fs::read_to_string(manifest.join("shaders/generated/character-shadow-refit.wgsl"))
+            .expect("shared character shadow refit source");
+    let module = naga::front::wgsl::parse_str(&source).expect("parse shared character shadow refit");
+    // Shared kernel uses storage atomics for fail-closed status.
+    naga::valid::Validator::new(
+        naga::valid::ValidationFlags::all(),
+        naga::valid::Capabilities::all(),
+    )
+    .validate(&module)
+    .expect("validate shared character shadow refit");
+    for (name, workgroup) in [
+        ("shadowRefitReset", [1, 1, 1]),
+        ("shadowRefitTransform", [128, 1, 1]),
+        ("shadowRefitLeaves", [128, 1, 1]),
+        ("shadowRefitReduce", [128, 1, 1]),
+    ] {
+        assert!(
+            module.entry_points.iter().any(|entry| {
+                entry.name == name
+                    && entry.stage == naga::ShaderStage::Compute
+                    && entry.workgroup_size == workgroup
+            }),
+            "missing character shadow refit entry {name}"
+        );
+    }
+    let (params_span, _) = struct_location_count(&module, "ShadowRefitParams");
+    assert_eq!(
+        params_span, 96,
+        "ShadowRefitParams must remain the shared 96B uniform ABI"
+    );
+    let bindings = module
+        .global_variables
+        .iter()
+        .filter_map(|(_, v)| v.binding.as_ref())
+        .map(|b| (b.group, b.binding))
+        .collect::<BTreeSet<_>>();
+    assert_eq!(
+        bindings,
+        [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5)]
+            .into_iter()
+            .collect(),
+        "character shadow refit expects group0 bindings 0-5"
+    );
+    println!(
+        "cargo:warning=Validated shared character shadow refit WGSL/96B ABI (no GPU execution; not production consumer)"
     );
 }
 

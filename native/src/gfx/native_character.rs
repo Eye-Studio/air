@@ -2,7 +2,10 @@
 use super::{character_pass::CharacterPass, uniforms::FrameState};
 use crate::{
     camera::Camera,
-    character::{bvh::Bvh, frame, pose::Pose, Character},
+    character::{
+        bvh::{Bvh, GpuRefitPlan},
+        frame, pose::Pose, Character,
+    },
     math::Vec3,
     scene::ActiveScene,
 };
@@ -243,6 +246,7 @@ impl NativeCharacter {
             .map(|start| start.elapsed().as_secs_f64() * 1000.)
             .unwrap_or(0.);
 
+        // Production path remains CPU full-mesh refit; GPU kernel is proof-only.
         let refit_start = profiling.then(Instant::now);
         self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
         let shadow_refit_ms = refit_start
@@ -257,6 +261,13 @@ impl NativeCharacter {
             };
         }
         Ok(u)
+    }
+
+    /// Static GPU refit metadata from the live native BVH (indices/depth ranges/topology).
+    /// Not wired into `prepare`; packet ABI and CPU consumer stay unchanged.
+    pub fn shadow_gpu_refit_plan(&self) -> Result<GpuRefitPlan, String> {
+        self.shadow
+            .gpu_refit_plan(self.mesh.positions.len() / 3)
     }
 
     pub fn commit(&mut self, uniforms: [f32; 128]) {
