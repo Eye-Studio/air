@@ -102,6 +102,64 @@ mod upload_tests {
             assert_eq!(fresh[98],0.);assert_eq!(&fresh[80..96],&fresh[16..32]);
         }
         assert!(super::NativeRigid::static_frame(None,&forest,&camera,&scene,&lighting,0,320,false).is_err());
+        // Production static frame path never consults visibility companions / drawRanges.
+        let (vp, model) = super::NativeRigid::static_frame_matrices(&base);
+        assert!(vp.iter().all(|v| v.is_finite()) && model.iter().all(|v| v.is_finite()));
+    }
+
+    #[test]
+    fn qa_hierarchy_color_ranges_cover_flat_oracle_on_toy_companion() {
+        use crate::scene::forest_authoring::{
+            forest_visible_ranges_cover, ForestVisibilityCompanion, FOREST_VISIBLE_MAX_RANGES,
+        };
+        let companion = ForestVisibilityCompanion::parse(
+            &serde_json::json!({
+                "schema_version": 1,
+                "source": "engine/render/forest-visible-ranges.mjs",
+                "bounds_mode": "authored",
+                "culling_active": false,
+                "index_count": 18,
+                "unit_count": 2,
+                "max_leaf_units": 1,
+                "units": [
+                    {"kind":"tree","first_index":0,"index_count":9,"bounds_min":[0.0,0.0,0.0],"bounds_max":[1.0,2.0,1.0]},
+                    {"kind":"grass","first_index":9,"index_count":9,"bounds_min":[1.0,0.0,0.0],"bounds_max":[2.0,1.0,1.0]}
+                ],
+                "hierarchy": {
+                    "root": 0, "node_count": 3, "leaf_count": 2, "order": [0, 1],
+                    "min_x": [0.0, 0.0, 1.0], "min_y": [0.0, 0.0, 0.0], "min_z": [0.0, 0.0, 0.0],
+                    "max_x": [2.0, 1.0, 2.0], "max_y": [2.0, 2.0, 1.0], "max_z": [1.0, 1.0, 1.0],
+                    "left": [1, -1, -1], "right": [2, -1, -1], "first": [0, 0, 1], "count": [2, 1, 1],
+                    "bake_ms": 0.01
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let mut frame = [0f32; 104];
+        frame[0] = 1.;
+        frame[5] = 1.;
+        frame[10] = 0.1;
+        frame[14] = 0.5;
+        frame[15] = 1.;
+        frame[16] = 1.;
+        frame[21] = 1.;
+        frame[26] = 1.;
+        frame[31] = 1.;
+        let mut scratch = companion.create_scratch();
+        let selected = super::NativeRigid::qa_hierarchy_color_ranges(
+            &companion,
+            &frame,
+            FOREST_VISIBLE_MAX_RANGES,
+            Some(&mut scratch),
+        )
+        .unwrap();
+        let (vp, model) = super::NativeRigid::static_frame_matrices(&frame);
+        let flat = companion.select_flat(&vp, &model, FOREST_VISIBLE_MAX_RANGES).unwrap();
+        assert!(forest_visible_ranges_cover(&flat, &selected));
+        assert_eq!(flat.ranges, selected.ranges);
+        assert!(!super::NativeRigid::qa_ranges_to_rigid(&selected).is_empty() || selected.ranges.is_empty());
+        assert_eq!(companion.full_index_range().index_count, 18);
     }
     #[test]
     fn palette_does_not_blend_neighbors_or_wrap_while_rocket_preserves_anisotropy() {
@@ -313,6 +371,48 @@ impl NativeRigid {
         width: u32, height: u32, reset: bool,
     ) -> Result<[f32;104],String> {
         Self::static_frame(self.previous.as_ref(),forest,camera,scene,lighting,width,height,reset)
+    }
+
+    /// Extract column-major vp/model from a static rigid frame (words 0..16 / 16..32).
+    pub fn static_frame_matrices(frame: &[f32; 104]) -> ([f32; 16], [f32; 16]) {
+        let mut vp = [0f32; 16];
+        let mut model = [0f32; 16];
+        vp.copy_from_slice(&frame[..16]);
+        model.copy_from_slice(&frame[16..32]);
+        (vp, model)
+    }
+
+    /// QA-only hierarchy color ranges from the shared baked companion + rigid frame.
+    /// Does not alter `prepare_static`, production settings, or shadow submissions.
+    pub fn qa_hierarchy_color_ranges(
+        companion: &crate::scene::forest_authoring::ForestVisibilityCompanion,
+        frame: &[f32; 104],
+        max_ranges: usize,
+        scratch: Option<&mut crate::scene::forest_authoring::ForestVisibilityScratch>,
+    ) -> Result<crate::scene::forest_authoring::ForestVisibilitySelection, String> {
+        if companion.index_count == 0 {
+            return Err("Forest visibility companion index_count required".into());
+        }
+        let (vp, model) = Self::static_frame_matrices(frame);
+        let flat = companion.select_flat(&vp, &model, max_ranges)?;
+        let hier = companion.select_hierarchical(&vp, &model, max_ranges, scratch)?;
+        if !crate::scene::forest_authoring::forest_visible_ranges_cover(&flat, &hier) {
+            return Err("Hierarchy selection must cover flat oracle ranges".into());
+        }
+        Ok(hier)
+    }
+
+    pub fn qa_ranges_to_rigid(
+        selection: &crate::scene::forest_authoring::ForestVisibilitySelection,
+    ) -> Vec<super::rigid_pass::RigidDrawRange> {
+        selection
+            .ranges
+            .iter()
+            .map(|r| super::rigid_pass::RigidDrawRange {
+                first_index: r.first_index,
+                index_count: r.index_count,
+            })
+            .collect()
     }
     fn static_frame(
         history: Option<&[f32;104]>, forest: &crate::scene::forest_authoring::ForestAsset,

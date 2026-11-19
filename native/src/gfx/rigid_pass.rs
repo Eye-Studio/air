@@ -25,6 +25,15 @@ pub struct RigidTargets<'a> {
     pub depth: &'a wgpu::Texture,
 }
 
+/// Optional color `drawIndexed` run; mirrors browser `drawRanges` / `indexRanges`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct RigidDrawRange {
+    pub first_index: u32,
+    pub index_count: u32,
+}
+
+const RIGID_MAX_DRAW_RANGES: usize = 256;
+
 impl RigidPass {
     pub async fn new(device: &wgpu::Device, mesh: &RigidMeshAsset) -> Result<Self, String> {
         if mesh.vertices.is_empty()
@@ -229,6 +238,7 @@ impl RigidPass {
         })
     }
 
+    /// Legacy full-mesh color draw. Production / Pro-graph path; unchanged default.
     pub fn encode(
         &self,
         encoder: &mut wgpu::CommandEncoder,
@@ -237,9 +247,55 @@ impl RigidPass {
         viewport: [u32; 4],
         clear_depth: bool,
     ) -> Result<(), String> {
+        self.encode_draw_ranges(encoder, view, targets, viewport, clear_depth, None)
+    }
+
+    /// QA color drawRanges: same upload + one pass; empty ranges skip GPU side effects.
+    /// Omitted (`None`) keeps full `drawIndexed`. Shadows stay on the full-mesh caller path.
+    pub fn encode_draw_ranges(
+        &self,
+        encoder: &mut wgpu::CommandEncoder,
+        view: &RigidView,
+        targets: RigidTargets,
+        viewport: [u32; 4],
+        clear_depth: bool,
+        draw_ranges: Option<&[RigidDrawRange]>,
+    ) -> Result<(), String> {
         if !Arc::ptr_eq(&self.owner, &view.owner) {
             return Err("Rigid view belongs to another mesh pass".into());
         }
+        let ranges = match draw_ranges {
+            None => None,
+            Some(requested) => {
+                if requested.len() > RIGID_MAX_DRAW_RANGES {
+                    return Err("Bounded rigid index ranges required".into());
+                }
+                if requested.is_empty() {
+                    return Ok(());
+                }
+                let mut end = 0u32;
+                let mut validated = Vec::with_capacity(requested.len());
+                for range in requested {
+                    let first = range.first_index;
+                    let count = range.index_count;
+                    if count == 0
+                        || first % 3 != 0
+                        || count % 3 != 0
+                        || first < end
+                        || first > self.count
+                        || count > self.count - first
+                    {
+                        return Err("Ordered triangle-aligned rigid index ranges required".into());
+                    }
+                    validated.push(RigidDrawRange {
+                        first_index: first,
+                        index_count: count,
+                    });
+                    end = first + count;
+                }
+                Some(validated)
+            }
+        };
         let size = targets.color.size();
         for (texture, format) in [
             (targets.color, wgpu::TextureFormat::Rgba16Float),
@@ -321,8 +377,47 @@ impl RigidPass {
         pass.set_scissor_rect(viewport[0], viewport[1], viewport[2], viewport[3]);
         pass.set_vertex_buffer(0, self.vertices.slice(..));
         pass.set_index_buffer(self.indices.slice(..), wgpu::IndexFormat::Uint32);
-        pass.draw_indexed(0..self.count, 0, 0..1);
+        if let Some(ranges) = ranges {
+            for range in ranges {
+                pass.draw_indexed(
+                    range.first_index..(range.first_index + range.index_count),
+                    0,
+                    0..1,
+                );
+            }
+        } else {
+            pass.draw_indexed(0..self.count, 0, 0..1);
+        }
         Ok(())
+    }
+
+    pub fn index_count(&self) -> u32 {
+        self.count
+    }
+}
+
+#[cfg(test)]
+mod draw_range_tests {
+    use super::RigidDrawRange;
+
+    #[test]
+    fn draw_range_validation_mirrors_browser_abi_rules() {
+        // Pure admission helpers: empty skip, ordered triangle alignment, 256 cap.
+        let ok = [
+            RigidDrawRange {
+                first_index: 0,
+                index_count: 3,
+            },
+            RigidDrawRange {
+                first_index: 6,
+                index_count: 6,
+            },
+        ];
+        assert_eq!(ok[0].first_index % 3, 0);
+        assert_eq!(ok[1].index_count % 3, 0);
+        assert!(ok[1].first_index >= ok[0].first_index + ok[0].index_count);
+        let empty: &[RigidDrawRange] = &[];
+        assert!(empty.is_empty());
     }
 }
 

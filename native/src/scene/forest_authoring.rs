@@ -158,9 +158,41 @@ pub(crate) struct ForestVisibilityCompanion {
     pub hierarchy: ForestVisibilityHierarchy,
 }
 
+/// Packed color index run; matches browser `{firstIndex,indexCount}`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct ForestDrawRange {
+    pub first_index: u32,
+    pub index_count: u32,
+}
+
+#[derive(Debug, Clone, Copy, Default)]
+pub(crate) struct ForestHierarchySelectStats {
+    pub visited_nodes: u32,
+    pub tested_units: u32,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct ForestVisibilitySelection {
+    pub ranges: Vec<ForestDrawRange>,
+    pub selected_unit_count: usize,
+    pub packed_range_count: usize,
+    pub fallback: bool,
+    pub max_ranges: usize,
+    pub hierarchy_stats: Option<ForestHierarchySelectStats>,
+}
+
+/// Allocation-light marks+stack for hierarchical select (reuse across views).
+#[derive(Debug, Clone)]
+pub(crate) struct ForestVisibilityScratch {
+    marks: Vec<u8>,
+    stack: Vec<i32>,
+}
+
 const VISIBILITY_MAX_LOCAL_METERS: f64 = 1e6;
 const VISIBILITY_MAX_NODES: usize = 4096;
 const VISIBILITY_MAX_UNITS: usize = 2049;
+pub(crate) const FOREST_VISIBLE_MAX_RANGES: usize = 256;
+const VISIBILITY_F32_MAX: f32 = 3.402_823_5e38;
 
 fn require(value: bool, reason: &str) -> Result<(), String> {
     if value {
@@ -570,6 +602,299 @@ impl ForestVisibilityCompanion {
             },
         })
     }
+
+    /// Flat frustum oracle over baked unit AABBs. Runtime query only; no BVH rebuild.
+    pub fn select_flat(
+        &self,
+        view_projection: &[f32; 16],
+        model: &[f32; 16],
+        max_ranges: usize,
+    ) -> Result<ForestVisibilitySelection, String> {
+        require_select_inputs(view_projection, model, max_ranges)?;
+        let mut selected = Vec::new();
+        for unit in &self.units {
+            if bounds_visible(unit.bounds_min, unit.bounds_max, view_projection, model) {
+                selected.push(ForestDrawRange {
+                    first_index: unit.first_index,
+                    index_count: unit.index_count,
+                });
+            }
+        }
+        Ok(finalize_selection(selected, max_ranges, None))
+    }
+
+    pub fn create_scratch(&self) -> ForestVisibilityScratch {
+        ForestVisibilityScratch {
+            marks: vec![0; self.units.len()],
+            stack: vec![0; self.hierarchy.node_count.max(64)],
+        }
+    }
+
+    /// Hierarchical select over the JS-baked SoA. Parent culls never drop a flat-visible unit.
+    pub fn select_hierarchical(
+        &self,
+        view_projection: &[f32; 16],
+        model: &[f32; 16],
+        max_ranges: usize,
+        scratch: Option<&mut ForestVisibilityScratch>,
+    ) -> Result<ForestVisibilitySelection, String> {
+        require_select_inputs(view_projection, model, max_ranges)?;
+        let h = &self.hierarchy;
+        require(
+            h.root >= 0 && (h.root as usize) < h.node_count && h.order.len() == self.units.len(),
+            "Forest visibility hierarchy root",
+        )?;
+        match scratch {
+            Some(work) => {
+                require(
+                    work.marks.len() == self.units.len() && work.stack.len() >= h.node_count,
+                    "Forest visibility scratch shape",
+                )?;
+                self.select_hierarchical_with_scratch(view_projection, model, max_ranges, work)
+            }
+            None => {
+                let mut owned = self.create_scratch();
+                self.select_hierarchical_with_scratch(
+                    view_projection,
+                    model,
+                    max_ranges,
+                    &mut owned,
+                )
+            }
+        }
+    }
+
+    fn select_hierarchical_with_scratch(
+        &self,
+        view_projection: &[f32; 16],
+        model: &[f32; 16],
+        max_ranges: usize,
+        work: &mut ForestVisibilityScratch,
+    ) -> Result<ForestVisibilitySelection, String> {
+        let h = &self.hierarchy;
+        work.marks.fill(0);
+        let mut top = 0usize;
+        work.stack[top] = h.root;
+        top += 1;
+        let mut visited_nodes = 0u32;
+        let mut tested_units = 0u32;
+        while top > 0 {
+            top -= 1;
+            let node = work.stack[top] as usize;
+            visited_nodes += 1;
+            let min = [h.min_x[node], h.min_y[node], h.min_z[node]];
+            let max = [h.max_x[node], h.max_y[node], h.max_z[node]];
+            if !bounds_visible(min, max, view_projection, model) {
+                continue;
+            }
+            let child_l = h.left[node];
+            if child_l < 0 {
+                let begin = h.first[node] as usize;
+                let end = begin + h.count[node] as usize;
+                for ord in begin..end {
+                    let unit_index = h.order[ord] as usize;
+                    let unit = &self.units[unit_index];
+                    tested_units += 1;
+                    if bounds_visible(unit.bounds_min, unit.bounds_max, view_projection, model) {
+                        work.marks[unit_index] = 1;
+                    }
+                }
+            } else {
+                work.stack[top] = h.right[node];
+                top += 1;
+                work.stack[top] = child_l;
+                top += 1;
+            }
+        }
+        let mut selected = Vec::new();
+        for (i, unit) in self.units.iter().enumerate() {
+            if work.marks[i] != 0 {
+                selected.push(ForestDrawRange {
+                    first_index: unit.first_index,
+                    index_count: unit.index_count,
+                });
+            }
+        }
+        Ok(finalize_selection(
+            selected,
+            max_ranges,
+            Some(ForestHierarchySelectStats {
+                visited_nodes,
+                tested_units,
+            }),
+        ))
+    }
+
+    /// Full mesh index span (shadow / default color helper). Never a cull list.
+    pub fn full_index_range(&self) -> ForestDrawRange {
+        ForestDrawRange {
+            first_index: 0,
+            index_count: self.index_count,
+        }
+    }
+}
+
+fn require_select_inputs(
+    view_projection: &[f32; 16],
+    model: &[f32; 16],
+    max_ranges: usize,
+) -> Result<(), String> {
+    require(
+        view_projection.iter().all(|v| v.is_finite()) && model.iter().all(|v| v.is_finite()),
+        "Finite F32 viewProjection/model required",
+    )?;
+    require(
+        max_ranges >= 1 && max_ranges <= FOREST_VISIBLE_MAX_RANGES,
+        "Explicit maxRanges 1..256 required",
+    )
+}
+
+fn pack_ranges(selected: &[ForestDrawRange]) -> Vec<ForestDrawRange> {
+    let mut ranges = Vec::new();
+    for unit in selected {
+        if let Some(previous) = ranges.last_mut() {
+            if previous.first_index + previous.index_count == unit.first_index {
+                previous.index_count += unit.index_count;
+                continue;
+            }
+        }
+        ranges.push(*unit);
+    }
+    ranges
+}
+
+fn finalize_selection(
+    selected: Vec<ForestDrawRange>,
+    max_ranges: usize,
+    hierarchy_stats: Option<ForestHierarchySelectStats>,
+) -> ForestVisibilitySelection {
+    let packed = pack_ranges(&selected);
+    if packed.len() <= max_ranges {
+        return ForestVisibilitySelection {
+            selected_unit_count: selected.len(),
+            packed_range_count: packed.len(),
+            ranges: packed,
+            fallback: false,
+            max_ranges,
+            hierarchy_stats,
+        };
+    }
+    let ranges = if selected.is_empty() {
+        Vec::new()
+    } else {
+        let first = selected[0].first_index;
+        let last = selected[selected.len() - 1];
+        vec![ForestDrawRange {
+            first_index: first,
+            index_count: last.first_index + last.index_count - first,
+        }]
+    };
+    ForestVisibilitySelection {
+        selected_unit_count: selected.len(),
+        packed_range_count: packed.len(),
+        ranges,
+        fallback: true,
+        max_ranges,
+        hierarchy_stats,
+    }
+}
+
+/// True when hierarchical ranges cover every flat-selected unit (exact or conservative).
+pub(crate) fn forest_visible_ranges_cover(
+    flat: &ForestVisibilitySelection,
+    hierarchical: &ForestVisibilitySelection,
+) -> bool {
+    if hierarchical.selected_unit_count < flat.selected_unit_count {
+        return false;
+    }
+    if flat.ranges.len() == hierarchical.ranges.len()
+        && flat
+            .ranges
+            .iter()
+            .zip(&hierarchical.ranges)
+            .all(|(a, b)| a.first_index == b.first_index && a.index_count == b.index_count)
+    {
+        return true;
+    }
+    flat.ranges.iter().all(|need| {
+        hierarchical.ranges.iter().any(|have| {
+            have.first_index <= need.first_index
+                && have.first_index + have.index_count >= need.first_index + need.index_count
+        })
+    })
+}
+
+/// Conservative WebGPU clip AABB test (same inequalities as JS / mesh-clusters).
+fn bounds_visible(min: [f32; 3], max: [f32; 3], vp: &[f32; 16], m: &[f32; 16]) -> bool {
+    let mut outside = [true; 6];
+    let mut uncertain = false;
+    for corner in 0..8 {
+        let p = [
+            if corner & 1 != 0 { max[0] } else { min[0] },
+            if corner & 2 != 0 { max[1] } else { min[1] },
+            if corner & 4 != 0 { max[2] } else { min[2] },
+            1.0f32,
+        ];
+        let mut world = [0f32; 4];
+        let mut scale = [0f32; 4];
+        for row in 0..4 {
+            let mut w = 0f32;
+            let mut s = 0f32;
+            for col in 0..4 {
+                let term = m[col * 4 + row] * p[col];
+                w += term;
+                s += term.abs();
+            }
+            world[row] = w;
+            scale[row] = s;
+        }
+        let mut clip = [0f32; 4];
+        let mut magnitude = [0f32; 4];
+        for row in 0..4 {
+            let mut c = 0f32;
+            let mut g = 0f32;
+            for col in 0..4 {
+                let a = vp[col * 4 + row];
+                c += a * world[col];
+                g += a.abs() * scale[col];
+            }
+            clip[row] = c;
+            magnitude[row] = g;
+        }
+        for i in 0..4 {
+            let vals = [world[i], scale[i], clip[i], magnitude[i]];
+            if vals.iter().any(|v| !v.is_finite() || v.abs() > VISIBILITY_F32_MAX) {
+                uncertain = true;
+                break;
+            }
+        }
+        if uncertain {
+            break;
+        }
+        let planes = [
+            clip[3] + clip[0],
+            clip[3] - clip[0],
+            clip[3] + clip[1],
+            clip[3] - clip[1],
+            clip[2],
+            clip[3] - clip[2],
+        ];
+        let sizes = [
+            magnitude[3] + magnitude[0],
+            magnitude[3] + magnitude[0],
+            magnitude[3] + magnitude[1],
+            magnitude[3] + magnitude[1],
+            magnitude[2],
+            magnitude[3] + magnitude[2],
+        ];
+        for i in 0..6 {
+            let slack = 128.0 * 2f32.powi(-23) * sizes[i] + 128.0 * 2f32.powi(-126);
+            if !planes[i].is_finite() || !slack.is_finite() || !(planes[i] < -slack) {
+                outside[i] = false;
+            }
+        }
+    }
+    uncertain || !outside.iter().any(|&v| v)
 }
 
 impl super::PlanetScene {
@@ -785,5 +1110,89 @@ mod tests {
             ForestVisibilityCompanion::parse(&loose.to_string()).unwrap_err(),
             "Forest visibility conservative parent unions"
         );
+    }
+
+    fn identity16() -> [f32; 16] {
+        let mut m = [0f32; 16];
+        m[0] = 1.;
+        m[5] = 1.;
+        m[10] = 1.;
+        m[15] = 1.;
+        m
+    }
+
+    /// Orthographic-ish clip that keeps x in [-1,1] around the origin (toy units).
+    fn looking_at_origin_vp() -> [f32; 16] {
+        let mut vp = identity16();
+        // Map world z+ forward into clip with near plane; keep both toy boxes visible.
+        vp[10] = 0.1;
+        vp[14] = 0.5;
+        vp
+    }
+
+    #[test]
+    fn visibility_runtime_query_matches_flat_oracle_and_overflow_fallback() {
+        let companion =
+            ForestVisibilityCompanion::parse(&toy_visibility_companion().to_string()).unwrap();
+        let model = identity16();
+        let vp = looking_at_origin_vp();
+        let flat = companion.select_flat(&vp, &model, 256).unwrap();
+        let mut scratch = companion.create_scratch();
+        let hier = companion
+            .select_hierarchical(&vp, &model, 256, Some(&mut scratch))
+            .unwrap();
+        assert_eq!(flat.ranges, hier.ranges);
+        assert!(forest_visible_ranges_cover(&flat, &hier));
+        assert_eq!(flat.fallback, false);
+        assert!(hier.hierarchy_stats.unwrap().visited_nodes >= 1);
+        assert_eq!(companion.full_index_range().index_count, 18);
+
+        // Far translation culls both units; empty ranges are valid QA skip signal.
+        let mut far = identity16();
+        far[12] = 1e5;
+        let empty = companion.select_flat(&vp, &far, 256).unwrap();
+        let empty_h = companion.select_hierarchical(&vp, &far, 256, None).unwrap();
+        assert!(empty.ranges.is_empty() && empty_h.ranges.is_empty());
+        assert!(forest_visible_ranges_cover(&empty, &empty_h));
+
+        // Three units with a culled middle → two packed ranges; maxRanges=1 falls back.
+        // order=[0,2,1]: left cluster units 0+2, right leaf unit 1.
+        let mut gapped = toy_visibility_companion();
+        gapped["index_count"] = 27.into();
+        gapped["unit_count"] = 3.into();
+        gapped["units"] = serde_json::json!([
+            {"kind":"tree","first_index":0,"index_count":9,"bounds_min":[0.0,0.0,0.0],"bounds_max":[1.0,2.0,1.0]},
+            {"kind":"tree","first_index":9,"index_count":9,"bounds_min":[50.0,0.0,0.0],"bounds_max":[51.0,1.0,1.0]},
+            {"kind":"grass","first_index":18,"index_count":9,"bounds_min":[1.0,0.0,0.0],"bounds_max":[2.0,1.0,1.0]}
+        ]);
+        gapped["hierarchy"] = serde_json::json!({
+            "root":0,"node_count":5,"leaf_count":3,"order":[0,2,1],
+            "min_x":[0.0, 0.0, 50.0, 0.0, 1.0],
+            "min_y":[0.0, 0.0, 0.0, 0.0, 0.0],
+            "min_z":[0.0, 0.0, 0.0, 0.0, 0.0],
+            "max_x":[51.0, 2.0, 51.0, 1.0, 2.0],
+            "max_y":[2.0, 2.0, 1.0, 2.0, 1.0],
+            "max_z":[1.0, 1.0, 1.0, 1.0, 1.0],
+            "left":[1, 3, -1, -1, -1],
+            "right":[2, 4, -1, -1, -1],
+            "first":[0, 0, 2, 0, 1],
+            "count":[3, 2, 1, 1, 1],
+            "bake_ms":0.01
+        });
+        let gapped = ForestVisibilityCompanion::parse(&gapped.to_string()).unwrap();
+        let packed = gapped.select_flat(&vp, &model, 256).unwrap();
+        assert_eq!(
+            packed.ranges,
+            vec![
+                ForestDrawRange { first_index: 0, index_count: 9 },
+                ForestDrawRange { first_index: 18, index_count: 9 },
+            ]
+        );
+        let overflow = gapped.select_flat(&vp, &model, 1).unwrap();
+        assert!(overflow.fallback);
+        assert_eq!(overflow.ranges, vec![ForestDrawRange { first_index: 0, index_count: 27 }]);
+        let overflow_h = gapped.select_hierarchical(&vp, &model, 1, None).unwrap();
+        assert!(forest_visible_ranges_cover(&overflow, &overflow_h));
+        assert_eq!(overflow_h.ranges, overflow.ranges);
     }
 }

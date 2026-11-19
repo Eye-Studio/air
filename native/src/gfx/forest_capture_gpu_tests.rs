@@ -4,7 +4,8 @@ use super::*;
 use crate::{camera::CameraMode,player::gameplay::GamePlayer,scene::{ActiveScene,GameSceneKind}};
 use crate::gfx::{
     local_fog::{LocalFog,pack_forest_frame},native_character::NativeCharacter,
-    native_rigid::{NativeRigid,AtlasSampling},scene_buffers::SceneBuffers,
+    native_rigid::{NativeRigid,AtlasSampling},rigid_pass::RigidTargets,
+    scene_buffers::SceneBuffers,
     textures::{DecodedSceneTextures,SceneTextureRequirements,DecodedImage},
     uniforms::{OrbitalCoordinates,ViewState},
 };
@@ -278,4 +279,348 @@ fn native_forest_capture_gpu(){
     std::fs::write(output.join("report.json"),serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     stage("complete");
     println!("{}",serde_json::json!({"output":output,"changed_pixels":changed,"max_rgb_delta":max_delta,"errors":0,"ordinary_accepted":false}));
+}
+
+fn qa_companion_path() -> std::path::PathBuf {
+    if let Some(path) = std::env::var_os("AIR_FOREST_VISIBILITY_COMPANION") {
+        return std::path::PathBuf::from(path);
+    }
+    let local = std::env::var_os("LOCALAPPDATA").expect("LOCALAPPDATA for QA companion cache");
+    std::path::PathBuf::from(local)
+        .join("AirQA")
+        .join("rust-forest-ranges")
+        .join("forest-visibility-companion.json")
+}
+
+fn ensure_shared_visibility_companion(path: &Path) -> crate::scene::forest_authoring::ForestVisibilityCompanion {
+    use crate::scene::forest_authoring::ForestVisibilityCompanion;
+    if path.is_file() {
+        return ForestVisibilityCompanion::parse(&std::fs::read_to_string(path).unwrap())
+            .expect("Cached visibility companion");
+    }
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).unwrap();
+    }
+    let root = crate::gfx::textures::project_root();
+    let export = root.join("native/tools/export-forest-scene.mjs");
+    assert!(export.is_file(), "Shared export-forest-scene.mjs required to bake companion");
+    let bake_js = path.with_extension("bake.mjs");
+    // Escape Windows paths for a JS string literal via JSON encoding.
+    let export_lit = serde_json::to_string(&export.to_string_lossy().replace('\\', "/")).unwrap();
+    let out_lit = serde_json::to_string(&path.to_string_lossy()).unwrap();
+    let script = format!(
+        "import {{ writeFileSync }} from 'node:fs';\n\
+         import {{ pathToFileURL }} from 'node:url';\n\
+         const {{ exportForestScene }} = await import(pathToFileURL({export_lit}).href);\n\
+         const {{ visibilityCompanion }} = exportForestScene({{ visibilityCompanion: true }});\n\
+         if (!visibilityCompanion || visibilityCompanion.culling_active !== false)\n\
+           throw Error('QA companion bake failed');\n\
+         writeFileSync({out_lit}, JSON.stringify(visibilityCompanion));\n"
+    );
+    std::fs::write(&bake_js, script).unwrap();
+    let status = std::process::Command::new("node")
+        .arg(&bake_js)
+        .current_dir(&root)
+        .status()
+        .expect("node companion bake");
+    let _ = std::fs::remove_file(&bake_js);
+    assert!(status.success(), "node exportForestScene visibilityCompanion bake failed");
+    ForestVisibilityCompanion::parse(&std::fs::read_to_string(path).unwrap())
+        .expect("Fresh visibility companion")
+}
+
+fn clear_color(encoder: &mut wgpu::CommandEncoder, texture: &wgpu::Texture, depth_alpha: f64) {
+    let view = texture.create_view(&Default::default());
+    let _pass = encoder.begin_render_pass(&wgpu::RenderPassDescriptor {
+        label: Some("forest-ranges-clear"),
+        color_attachments: &[Some(wgpu::RenderPassColorAttachment {
+            view: &view,
+            resolve_target: None,
+            ops: wgpu::Operations {
+                load: wgpu::LoadOp::Clear(wgpu::Color {
+                    r: 0.,
+                    g: 0.,
+                    b: 0.,
+                    a: depth_alpha,
+                }),
+                store: wgpu::StoreOp::Store,
+            },
+        })],
+        ..Default::default()
+    });
+}
+
+/// Offscreen rigid full-vs-hierarchy-ranges color equality. Default encode path unchanged;
+/// full index buffer remains the shadow/default submission. Not FPS / MetalFX / host-default.
+#[test]
+#[ignore = "Actual forest rigid ranges capture; AIR_GPU_BACKEND and optional AIR_FOREST_RANGES_OUT"]
+fn native_forest_hierarchy_color_ranges_gpu() {
+    use crate::scene::forest_authoring::{
+        forest_visible_ranges_cover, FOREST_VISIBLE_MAX_RANGES,
+    };
+
+    let output = match std::env::var_os("AIR_FOREST_RANGES_OUT") {
+        Some(path) => {
+            let output = std::path::PathBuf::from(path);
+            assert!(output.is_absolute());
+            std::fs::create_dir(&output).expect("Ranges capture directory must be fresh");
+            Some(output)
+        }
+        None => None,
+    };
+    stage("ranges instance/device");
+    let backend = match std::env::var("AIR_GPU_BACKEND").as_deref() {
+        Ok("vulkan") => wgpu::Backends::VULKAN,
+        Ok("dx12") => wgpu::Backends::DX12,
+        _ => panic!("Set AIR_GPU_BACKEND=vulkan or dx12"),
+    };
+    let setup = crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor {
+        backends: backend,
+        ..Default::default()
+    })
+    .unwrap();
+    assert!(!setup.legacy_fallback, "No silent compiler fallback qualification");
+    let instance = wgpu::Instance::new(&setup.descriptor);
+    let adapter = pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions {
+        power_preference: wgpu::PowerPreference::HighPerformance,
+        compatible_surface: None,
+        force_fallback_adapter: false,
+    }))
+    .expect("Actual GPU adapter");
+    let info = adapter.get_info();
+    assert_ne!(info.device_type, wgpu::DeviceType::Cpu);
+    let (device, queue) = pollster::block_on(adapter.request_device(
+        &wgpu::DeviceDescriptor {
+            required_limits: super::ProTransportPass::aggregate_limits(),
+            ..Default::default()
+        },
+        None,
+    ))
+    .unwrap();
+    let errors = Arc::new(Mutex::new(Vec::<String>::new()));
+    let listener = errors.clone();
+    device.on_uncaptured_error(Box::new(move |e| listener.lock().unwrap().push(e.to_string())));
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+
+    stage("shared forest + companion select");
+    let authored = ActiveScene::new(GameSceneKind::Forest);
+    let ActiveScene::Planet(planet) = &authored else {
+        panic!("Forest must retain planetary scene owner")
+    };
+    let forest = planet.forest.as_ref().expect("Shared forest asset");
+    let companion = ensure_shared_visibility_companion(&qa_companion_path());
+    assert_eq!(companion.index_count, forest.mesh.indices.len() as u32);
+    assert!(!companion.units.is_empty());
+
+    let camera = authored.default_camera();
+    let settings = authored.default_settings();
+    let mut frame = FrameState::default();
+    frame.apply_scene_settings(&authored, &settings);
+    frame.enable_aa = 0.;
+    frame.dof_mode = 0.;
+    frame.time = 12.5;
+    frame.render_width = WIDTH as f32;
+    frame.render_height = HEIGHT as f32;
+
+    let atlas = AtlasSampling::MipmappedRepeat;
+    let mut rigid = pollster::block_on(NativeRigid::from_rgba(
+        &device,
+        &queue,
+        &forest.mesh,
+        forest.palette_width,
+        forest.palette_height,
+        &forest.palette_rgba,
+        [0.; 3],
+        atlas,
+    ))
+    .unwrap();
+    let rigid_frame = rigid
+        .prepare_static(forest, &camera, &authored, &frame, WIDTH, HEIGHT, true)
+        .unwrap();
+    assert_eq!(rigid.pass.index_count(), companion.index_count);
+
+    let mut scratch = companion.create_scratch();
+    let selected = NativeRigid::qa_hierarchy_color_ranges(
+        &companion,
+        &rigid_frame,
+        FOREST_VISIBLE_MAX_RANGES,
+        Some(&mut scratch),
+    )
+    .unwrap();
+    let (vp, model) = NativeRigid::static_frame_matrices(&rigid_frame);
+    let flat = companion
+        .select_flat(&vp, &model, FOREST_VISIBLE_MAX_RANGES)
+        .unwrap();
+    assert!(
+        forest_visible_ranges_cover(&flat, &selected),
+        "Hierarchy must exactly match or conservatively cover flat oracle"
+    );
+    assert_eq!(flat.ranges, selected.ranges, "Exact selection preferred on shared forest pose");
+    let draw_ranges = NativeRigid::qa_ranges_to_rigid(&selected);
+    assert!(
+        !draw_ranges.is_empty(),
+        "Default forest camera must retain some visible tree/grass ranges"
+    );
+    // Shadow / default path keeps the full index span; ranges are color-only QA.
+    assert_eq!(
+        companion.full_index_range().index_count,
+        rigid.pass.index_count()
+    );
+
+    stage("offscreen rigid full vs ranges");
+    let scene_hit = device.create_texture(&wgpu::TextureDescriptor {
+        label: Some("forest-ranges-scene-hit"),
+        size: wgpu::Extent3d {
+            width: WIDTH,
+            height: HEIGHT,
+            depth_or_array_layers: 1,
+        },
+        mip_level_count: 1,
+        sample_count: 1,
+        dimension: wgpu::TextureDimension::D2,
+        format: wgpu::TextureFormat::Rgba32Float,
+        usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::RENDER_ATTACHMENT,
+        view_formats: &[],
+    });
+    let mk = |format| {
+        device.create_texture(&wgpu::TextureDescriptor {
+            label: Some("forest-ranges-target"),
+            size: wgpu::Extent3d {
+                width: WIDTH,
+                height: HEIGHT,
+                depth_or_array_layers: 1,
+            },
+            mip_level_count: 1,
+            sample_count: 1,
+            dimension: wgpu::TextureDimension::D2,
+            format,
+            usage: wgpu::TextureUsages::RENDER_ATTACHMENT | wgpu::TextureUsages::COPY_SRC,
+            view_formats: &[],
+        })
+    };
+    let full_color = mk(wgpu::TextureFormat::Rgba16Float);
+    let full_hit = mk(wgpu::TextureFormat::Rgba32Float);
+    let full_material = mk(wgpu::TextureFormat::Rgba16Float);
+    let full_depth = mk(wgpu::TextureFormat::Depth32Float);
+    let ranges_color = mk(wgpu::TextureFormat::Rgba16Float);
+    let ranges_hit = mk(wgpu::TextureFormat::Rgba32Float);
+    let ranges_material = mk(wgpu::TextureFormat::Rgba16Float);
+    let ranges_depth = mk(wgpu::TextureFormat::Depth32Float);
+    let view = rigid
+        .pass
+        .capture(&device, &rigid_frame, &rigid.color, &rigid.sampler, &scene_hit)
+        .unwrap();
+
+    let mut encoder = device.create_command_encoder(&Default::default());
+    clear_color(&mut encoder, &full_color, 0.);
+    clear_color(&mut encoder, &full_hit, 0.);
+    clear_color(&mut encoder, &full_material, 0.);
+    clear_color(&mut encoder, &ranges_color, 0.);
+    clear_color(&mut encoder, &ranges_hit, 0.);
+    clear_color(&mut encoder, &ranges_material, 0.);
+    // Default encode: full mesh (production-identical color submission).
+    rigid
+        .pass
+        .encode(
+            &mut encoder,
+            &view,
+            RigidTargets {
+                color: &full_color,
+                hit: &full_hit,
+                material: &full_material,
+                depth: &full_depth,
+            },
+            [0, 0, WIDTH, HEIGHT],
+            true,
+        )
+        .unwrap();
+    // QA ranges: same upload/pass, multiple drawIndexed; empty would have skipped.
+    rigid
+        .pass
+        .encode_draw_ranges(
+            &mut encoder,
+            &view,
+            RigidTargets {
+                color: &ranges_color,
+                hit: &ranges_hit,
+                material: &ranges_material,
+                depth: &ranges_depth,
+            },
+            [0, 0, WIDTH, HEIGHT],
+            true,
+            Some(&draw_ranges),
+        )
+        .unwrap();
+    // Empty ranges must early-return with no GPU side effects (admission check).
+    rigid
+        .pass
+        .encode_draw_ranges(
+            &mut encoder,
+            &view,
+            RigidTargets {
+                color: &ranges_color,
+                hit: &ranges_hit,
+                material: &ranges_material,
+                depth: &ranges_depth,
+            },
+            [0, 0, WIDTH, HEIGHT],
+            false,
+            Some(&[]),
+        )
+        .unwrap();
+    queue.submit([encoder.finish()]);
+
+    let full_color_bytes = read_bytes(&device, &queue, &full_color, 8);
+    let ranges_color_bytes = read_bytes(&device, &queue, &ranges_color, 8);
+    let full_hit_bytes = read_bytes(&device, &queue, &full_hit, 16);
+    let ranges_hit_bytes = read_bytes(&device, &queue, &ranges_hit, 16);
+    assert_eq!(
+        full_color_bytes, ranges_color_bytes,
+        "Full vs hierarchy drawRanges color must match exactly for this pose"
+    );
+    assert_eq!(
+        full_hit_bytes, ranges_hit_bytes,
+        "Full vs hierarchy drawRanges hit must match exactly for this pose"
+    );
+    let full_sha = format!("{:x}", Sha256::digest(&full_color_bytes));
+    let ranges_sha = format!("{:x}", Sha256::digest(&ranges_color_bytes));
+    assert_eq!(full_sha, ranges_sha);
+
+    device.poll(wgpu::Maintain::Wait);
+    let validation = pollster::block_on(device.pop_error_scope());
+    assert!(validation.is_none(), "{validation:?}");
+    let errors = errors.lock().unwrap().clone();
+    assert!(errors.is_empty(), "{errors:?}");
+    rigid.commit(rigid_frame);
+
+    let report = serde_json::json!({
+        "width": WIDTH, "height": HEIGHT,
+        "backend": format!("{:?}", info.backend), "adapter": info.name,
+        "selected_unit_count": selected.selected_unit_count,
+        "packed_range_count": selected.packed_range_count,
+        "fallback": selected.fallback,
+        "hierarchy_visited_nodes": selected.hierarchy_stats.as_ref().map(|s| s.visited_nodes),
+        "flat_equal_hierarchy": flat.ranges == selected.ranges,
+        "color_sha256": full_sha,
+        "image_equal": true,
+        "shadows": "full index buffer retained; ranges are color-only QA",
+        "ordinary_accepted": false, "quality_accepted": false, "performance_accepted": false,
+        "scope": "Offscreen native rigid full vs hierarchy drawRanges; no FPS/MetalFX/host-default"
+    });
+    if let Some(output) = &output {
+        let mut pins = serde_json::Map::new();
+        save(output, &mut pins, "full-color.bin", &full_color_bytes);
+        save(output, &mut pins, "ranges-color.bin", &ranges_color_bytes);
+        save(output, &mut pins, "full-hit.bin", &full_hit_bytes);
+        save(output, &mut pins, "ranges-hit.bin", &ranges_hit_bytes);
+        let mut report = report.as_object().unwrap().clone();
+        report.insert("pins".into(), serde_json::Value::Object(pins));
+        std::fs::write(
+            output.join("report.json"),
+            serde_json::to_vec_pretty(&serde_json::Value::Object(report)).unwrap(),
+        )
+        .unwrap();
+    }
+    stage("ranges complete");
+    println!("{report}");
 }

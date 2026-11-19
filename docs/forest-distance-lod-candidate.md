@@ -4,9 +4,10 @@
 
 Isolated milestone: CPU selection + drawable proxy mesh assembly + QA-only Dawn
 rigid A/B harness + **default-off** ordinary browser color `drawRanges` wiring
-+ opt-in native visibility companion bake/decode (no culling). **Not**
-host-default, shadow LOD, native draw activation, MetalFX, or FPS acceptance.
-Far-hull is a conservative AABB triangle box (not a voxel grid).
++ opt-in native visibility companion bake/decode + **QA-only** native hierarchy
+color `drawRanges` (offscreen forest rigid capture; full shadows retained).
+**Not** host-default, shadow LOD, MetalFX, or FPS acceptance. Far-hull is a
+conservative AABB triangle box (not a voxel grid).
 
 ## Inspected Paths
 
@@ -263,7 +264,10 @@ bake source; Rust does not rebuild trees or the BVH.
 | Path | Role |
 | --- | --- |
 | `native/tools/export-forest-scene.mjs` | Default export unchanged. Opt-in `visibilityCompanion:true` returns a separate QA companion (ordered unit index spans + hierarchy SoA). CLI OUT_DIR `forest-scene.json` / mesh build inputs unchanged. |
-| `native/src/scene/forest_authoring.rs` | `ForestVisibilityCompanion::parse` decodes/validates coverage, permutation `order`, finite mesh-local bounds, and conservative parent unions. `culling_active` must be false. Not wired into spawn, color, or shadows. |
+| `native/src/scene/forest_authoring.rs` | `ForestVisibilityCompanion::parse` plus **runtime** flat/hierarchy frustum select over the baked SoA (no BVH rebuild). `forest_visible_ranges_cover` cross-check; `culling_active` must stay false. Not host-default. |
+| `native/src/gfx/rigid_pass.rs` | `encode` stays full-mesh. QA `encode_draw_ranges` mirrors browser: one pass, multiple `drawIndexed`, empty skip, ordered triangle runs, max 256. |
+| `native/src/gfx/native_rigid.rs` | `qa_hierarchy_color_ranges` reads vp/model from the static rigid frame; production `prepare_static` unchanged. |
+| `native/src/gfx/forest_capture_gpu_tests.rs` | Ignored offscreen rigid full-vs-ranges color+hit equality + flat/hierarchy cover. Companion from `AIR_FOREST_VISIBILITY_COMPANION` or `%LOCALAPPDATA%/AirQA/rust-forest-ranges/` (node bake; not a tracked asset). |
 | `tests/forest-native-export.test.mjs` | Default ABI key set unchanged; companion equals live shared hierarchy bake. |
 
 Companion fields (schema 1): `source`, `bounds_mode`, `culling_active:false`,
@@ -275,11 +279,21 @@ Not embedded in schema 1/2 forest authoring JSON (`deny_unknown_fields`).
 hierarchy bake; forest scene mesh/trees/grassRange from
 `engine/game/forest-scene.mjs`; no root generated artifact change.
 
-**Limits:** decode ≠ frustum select ≠ drawRanges; no native color/shadow
-activation; no MetalFX/Vulkan runtime claim from compile or parse tests.
-This worktree path length caused `cargo test` `LNK1104` on MSVC build-script
-exes (environment limit, not a companion ABI failure). Re-run cargo from a
-shorter target root when available.
+### Native QA color draw-ranges (2026-11-19)
+
+- Default / production: full `drawIndexed`; shadows keep the full index buffer.
+- QA: hierarchy select → `RigidDrawRange[]` → offscreen `encode_draw_ranges` only.
+- Selection: flat oracle vs hierarchy must be exact or conservative cover; source
+  order + `maxRanges` fallback preserved (same contract as JS).
+- Cargo artifacts: set `CARGO_TARGET_DIR` to a short absolute path under
+  `%LOCALAPPDATA%/AirQA/rust-forest-ranges` (worktree path length caused
+  prior `LNK1104`; do **not** write `native/target-short` or edit tracked
+  generated assets).
+
+**Limits:** no host-default admission, no shadow caster cull, no MetalFX, no
+FPS claim. Full Pro-graph fog/character capture remains a separate ignored
+gate. Image equality is offscreen rigid color+hit for the default forest
+camera pose when `AIR_GPU_BACKEND` is set.
 
 ## Checks
 
@@ -288,13 +302,18 @@ node --test tests/forest-visible-ranges.test.mjs
 node --test tests/forest-runtime.test.mjs
 node --test tests/forest-distance-lod.test.mjs
 node --test tests/forest-native-export.test.mjs
+set CARGO_TARGET_DIR=%LOCALAPPDATA%\AirQA\rust-forest-ranges
 cargo test --offline --manifest-path native/Cargo.toml --lib scene::forest_authoring
+cargo test --offline --manifest-path native/Cargo.toml --lib gfx::native_rigid::upload_tests
+cargo test --offline --manifest-path native/Cargo.toml --lib gfx::pro_frame::forest_capture_gpu_tests::native_forest_hierarchy_color_ranges_gpu -- --ignored
 node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js> --packed-visible
 ```
 
 Unresolved runtime gates: ordinary browser image/console acceptance (verified
 tab access not assumed here), isolated draw-time acceptance, shadow LOD,
-host-default admission, native color/shadow culling activation, native/Vulkan/
-MetalFX parity, FPS. Packed-visible Dawn color+hit SHA equality + cost archive
-are fixture evidence only; `performanceAccepted` remains false. Automated tests
-cover QA flag/encode + opt-in companion coverage only — not FPS or culling.
+host-default admission, native Pro-graph color ranges wiring, native/Vulkan/
+MetalFX parity, FPS. Packed-visible Dawn color+hit SHA equality + native
+offscreen rigid equality are fixture evidence only; `performanceAccepted`
+remains false. Automated lib tests cover companion parse/select + QA encode
+admission; ignored GPU test needs `AIR_GPU_BACKEND` (+ optional
+`AIR_FOREST_RANGES_OUT`).
