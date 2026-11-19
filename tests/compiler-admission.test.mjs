@@ -80,8 +80,10 @@ test('already queued shared family promotes its existing shared child across act
   const queue = create(options(() => held.size === 0));
   state.compilerAdmission = queue;
   const trackedSource = source.match(/const tracked = \(\) => \{[\s\S]*?\n      \};/)[0];
+  bank.preparationRecords ||= new Map();
   const track = (passId, priority, compilePromises) => vm.runInNewContext(trackedSource + '; tracked();', {
     bank, passId, priority, compilePromises, compilerPriorityIsForeground: isForeground,
+    notePreparation() {}, compilationStopped: false, signal: undefined,
     retainForeground(attempt) {
       held.add(attempt);
       const release = () => { held.delete(attempt); queue.notify(); };
@@ -144,9 +146,10 @@ test('actual tracked promise releases priority on success/failure without demoti
     let resolve, reject;
     const promise = new Promise((a, b) => { resolve = a; reject = b; });
     const priority = { foreground: true, parents: new Set() };
-    const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: promise };
+    const bank = { compilePriorities: new Map([['leaf', priority]]), preparationRecords: new Map() }, compilePromises = { leaf: promise };
     const retained = [];
     const ctx = { bank, compilePromises, passId: 'leaf', priority, compilerPriorityIsForeground: isForeground,
+      notePreparation() {}, compilationStopped: false, signal: undefined,
       retainForeground(attempt) { retained.push(attempt); } };
     const tracked = vm.runInNewContext(trackedSource + '; tracked;', ctx);
     const result = outcome(tracked());
@@ -162,9 +165,10 @@ test('actual tracked promise releases priority on success/failure without demoti
       const old = new Promise((resolve, fail) => { reject = fail; });
       const priority = { foreground: true, parents: new Set() };
       const replacement = { foreground: true, parents: new Set() };
-      const bank = { compilePriorities: new Map([['leaf', priority]]) }, compilePromises = { leaf: old };
+      const bank = { compilePriorities: new Map([['leaf', priority]]), preparationRecords: new Map() }, compilePromises = { leaf: old };
       const ctx = { bank, compilePromises, passId: 'leaf', priority,
-        compilerPriorityIsForeground: isForeground, retainForeground() {} };
+        compilerPriorityIsForeground: isForeground, notePreparation() {},
+        compilationStopped: false, signal: undefined, retainForeground() {} };
       vm.runInNewContext(trackedSource + '; tracked();', ctx);
       if (replacePromise) compilePromises.leaf = Promise.resolve('replacement');
       if (replaceToken) bank.compilePriorities.set('leaf', replacement);

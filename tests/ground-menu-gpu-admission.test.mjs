@@ -26,7 +26,7 @@ test('fresh menu exits app bootstrap without allocating a renderer', () => {
 
 test('closing shader admission prevents pipeline submission after shader validation', async () => {
   const source = read('../rhi/webgpu-pro-pipelines.js');
-  const start = source.indexOf('    async function compilePass(');
+  const start = source.indexOf('    function notePreparation(bank, id, state)');
   const skyStart = source.indexOf('    if (skyFrame) {', start);
   const end = skyStart < 0 ? source.indexOf('    const prepareCanonicalCore =', start) : skyStart;
   assert.ok(start > 0 && end > start, 'extract compilePass before graph initialization');
@@ -49,7 +49,7 @@ test('closing shader admission prevents pipeline submission after shader validat
     ensurePipelineLayout: () => ({}),
   };
   vm.runInNewContext(`let compilationStopped = false;
-    const activeBank = { pipelines, compilePromises, cloudTransport: true, compilePriorities: new Map() };
+    const activeBank = { pipelines, compilePromises, cloudTransport: true, compilePriorities: new Map(), preparationRecords: new Map() };
     const requireBankOpen = () => { if (compilationStopped) throw Error('Pro renderer disposed'); };
     const compilerAdmission = createCompilerAdmission({ canStartBackground: () => true, assertOpen: requireBankOpen });
     ${source.slice(start, end)}
