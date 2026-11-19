@@ -660,35 +660,59 @@ impl GpuRenderer {
             self.frame_state.character_bvh_nodes = 0;
             self.frame_state.character_tri_count = 0.;
         }
+        let mut character_cpu_sample: Option<([f64; 4], u64)> = None;
         let character_uniforms = if draw_scene && ray_ready {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
                     character.reset_scene(scene);
                     self.reset_character = false;
                 }
-                let uniforms = character
-                    .prepare(
-                        &self.queue,
-                        time as f64,
-                        camera,
-                        scene,
-                        &self.frame_state,
-                        render_w,
-                        render_h,
-                        reset_motion,
-                        gameplay.map(|g| &g.character),
-                        gameplay.map(|g| g.spheres.as_slice()),
-                    )
-                    .map_err(|error| {
+                let profile_character = self.frame_profile.is_some();
+                if profile_character {
+                    character.arm_prepare_profile();
+                }
+                let uniforms = match character.prepare(
+                    &self.queue,
+                    time as f64,
+                    camera,
+                    scene,
+                    &self.frame_state,
+                    render_w,
+                    render_h,
+                    reset_motion,
+                    gameplay.map(|g| &g.character),
+                    gameplay.map(|g| g.spheres.as_slice()),
+                ) {
+                    Ok(uniforms) => uniforms,
+                    Err(error) => {
+                        let _ = character.take_prepare_profile();
                         log::error!("Character preparation: {error}");
-                        wgpu::SurfaceError::Other
-                    })?;
-                self.scene_buffers
-                    .upload_character(&self.device, &self.queue, &character.shadow.data)
-                    .map_err(|error| {
-                        log::error!("Character BVH upload: {error}");
-                        wgpu::SurfaceError::Other
-                    })?;
+                        return Err(wgpu::SurfaceError::Other);
+                    }
+                };
+                let prepare_profile = character.take_prepare_profile();
+                let upload_start = profile_character.then(std::time::Instant::now);
+                if let Err(error) = self.scene_buffers.upload_character(
+                    &self.device,
+                    &self.queue,
+                    &character.shadow.data,
+                ) {
+                    log::error!("Character BVH upload: {error}");
+                    return Err(wgpu::SurfaceError::Other);
+                }
+                if let (Some(prep), Some(start)) = (prepare_profile, upload_start) {
+                    let shadow_bytes =
+                        (character.shadow.data.len() * std::mem::size_of::<f32>()) as u64;
+                    character_cpu_sample = Some((
+                        [
+                            prep.pose_skin_ms,
+                            prep.raster_pose_ms,
+                            prep.shadow_refit_ms,
+                            start.elapsed().as_secs_f64() * 1000.,
+                        ],
+                        shadow_bytes,
+                    ));
+                }
                 self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
                 // Raster owns primary visibility. Full BVH owns shadow visibility;
                 // the separate browser reflection LOD has not been ported yet.
@@ -1003,6 +1027,9 @@ impl GpuRenderer {
                         ms(submitted_at.elapsed()),
                     ],
                 );
+                if let Some((values, shadow_bytes)) = character_cpu_sample {
+                    p.character_cpu(&profile_label, values, shadow_bytes);
+                }
                 // Present-to-present only across consecutive ready scene frames.
                 p.present_interval(&profile_label);
             }

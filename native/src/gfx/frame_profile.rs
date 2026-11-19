@@ -32,6 +32,9 @@ pub struct FrameProfile {
     gpu_samples: Vec<[f64; 11]>,
     cpu_label: String,
     cpu_samples: Vec<[f64; 6]>,
+    character_label: String,
+    character_samples: Vec<[f64; 4]>,
+    character_bytes: Vec<u64>,
     interval_label: String,
     interval_samples: Vec<f64>,
     last_ready_present: Option<Instant>,
@@ -80,6 +83,11 @@ pub(super) fn motion_tag(moving: bool) -> &'static str {
     }
 }
 
+/// True when a sample belongs to a new cohort and in-progress WINDOW rows must reset.
+pub(super) fn cohort_label_changed(previous: &str, next: &str) -> bool {
+    previous != next
+}
+
 impl FrameProfile {
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue) -> Option<Self> {
         if !requested() || !device.features().contains(FEATURES) {
@@ -118,6 +126,9 @@ impl FrameProfile {
             gpu_samples: Vec::new(),
             cpu_label: String::new(),
             cpu_samples: Vec::new(),
+            character_label: String::new(),
+            character_samples: Vec::new(),
+            character_bytes: Vec::new(),
             interval_label: String::new(),
             interval_samples: Vec::new(),
             last_ready_present: None,
@@ -258,6 +269,28 @@ impl FrameProfile {
         }
     }
 
+    /// Additive host character CPU phases; same cohort label / WINDOW as CPU/GPU.
+    pub fn character_cpu(&mut self, label: &str, values: [f64; 4], shadow_bytes: u64) {
+        if cohort_label_changed(&self.character_label, label) {
+            self.character_label = label.to_owned();
+            self.character_samples.clear();
+            self.character_bytes.clear();
+        }
+        self.character_samples.push(values);
+        self.character_bytes.push(shadow_bytes);
+        if self.character_samples.len() == WINDOW {
+            log::info!(
+                "frame-profile character-cpu {} n={} pose-skin/raster-pose/shadow-refit/shadow-upload median-ms={:?} shadow-bytes={}",
+                label,
+                WINDOW,
+                medians(&self.character_samples),
+                median_u64(&self.character_bytes)
+            );
+            self.character_samples.clear();
+            self.character_bytes.clear();
+        }
+    }
+
     /// Drop the ready-frame present clock so menu/loading gaps are not intervals.
     pub fn break_ready_interval(&mut self) {
         self.last_ready_present = None;
@@ -356,6 +389,17 @@ fn median_scalar(samples: &[f64]) -> f64 {
     }
 }
 
+fn median_u64(samples: &[u64]) -> u64 {
+    let mut values = samples.to_vec();
+    values.sort_unstable();
+    let mid = values.len() / 2;
+    if values.len() % 2 == 0 {
+        values[mid - 1] / 2 + values[mid] / 2
+    } else {
+        values[mid]
+    }
+}
+
 /// Inclusive nearest-rank percentile for `p` in (0, 1]; empty input is NaN.
 fn percentile(samples: &[f64], p: f64) -> f64 {
     if samples.is_empty() || !p.is_finite() || p <= 0. || p > 1. {
@@ -434,6 +478,49 @@ mod tests {
         assert!(camera_is_moving(MOTION_EYE_M + 1e-9, forward, forward));
         assert!(camera_is_moving(0., forward, [1., 0., 0.]));
         assert!(camera_is_moving(f64::NAN, forward, forward));
+    }
+    #[test]
+    fn character_cpu_cohort_grouping_resets_on_label_change() {
+        let stationary =
+            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=stationary";
+        let moving =
+            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=moving";
+        assert!(!cohort_label_changed(stationary, stationary));
+        assert!(cohort_label_changed(stationary, moving));
+        assert!(cohort_label_changed("", stationary));
+        // Four additive character columns stay independent under the shared median helper.
+        assert_eq!(
+            medians(&[
+                [1., 10., 100., 1000.],
+                [3., 30., 300., 3000.],
+                [5., 50., 500., 5000.]
+            ]),
+            [3., 30., 300., 3000.]
+        );
+        assert_eq!(median_u64(&[1_925_972, 1_925_972, 1_925_972]), 1_925_972);
+        let mut label = String::new();
+        let mut samples: Vec<[f64; 4]> = Vec::new();
+        let mut bytes = Vec::new();
+        for values in [[1., 2., 3., 4.], [5., 6., 7., 8.]] {
+            if cohort_label_changed(&label, stationary) {
+                label = stationary.to_owned();
+                samples.clear();
+                bytes.clear();
+            }
+            samples.push(values);
+            bytes.push(100);
+        }
+        assert_eq!(samples.len(), 2);
+        if cohort_label_changed(&label, moving) {
+            label = moving.to_owned();
+            samples.clear();
+            bytes.clear();
+        }
+        samples.push([9., 9., 9., 9.]);
+        bytes.push(100);
+        assert_eq!(label, moving);
+        assert_eq!(samples, vec![[9., 9., 9., 9.]]);
+        assert_eq!(bytes, vec![100]);
     }
     #[test]
     fn interval_median_and_p95_use_nearest_rank() {

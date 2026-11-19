@@ -94,3 +94,17 @@ complete moving interval groups reported 20.041/17.154 ms median and
 character preparation and 7.80/5.87 ms for encoding. These are baseline
 observations with the original Forest window still open, not an isolated
 hardware benchmark or a before/after speedup.
+
+The optimized Windows build at `208d2d280` also completed the 240/360 route.
+At graph revision 1, moving interval medians were 11.476/8.836 ms, with
+p95 13.280/12.983 ms. CPU character preparation was 8.79/6.68 ms and
+encoding was 1.60/1.05 ms. Use this release run, rather than the debug run,
+as the reference for future optimization comparisons under matching load.
+
+With opt-in `frame-profile character-cpu` telemetry, the release route logged
+two moving cohorts at graph revision 1. Median CPU phase ranges were
+pose/skin 1.39-1.81 ms, raster pose 0.36-0.41 ms, shadow BVH refit 2.08-2.33 ms,
+and shadow buffer validation/upload 1.57-1.83 ms. The shadow packet was
+12,134,368 bytes per frame. The process completed 240/360 frames and exited
+normally. These are host timings, not isolated GPU transfer timings or a
+speedup claim.

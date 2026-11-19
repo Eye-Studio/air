@@ -6,6 +6,15 @@ use crate::{
     math::Vec3,
     scene::ActiveScene,
 };
+use std::time::Instant;
+
+/// Opt-in prepare-phase CPU costs; filled only when profiling is armed.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CharacterPrepareProfile {
+    pub pose_skin_ms: f64,
+    pub raster_pose_ms: f64,
+    pub shadow_refit_ms: f64,
+}
 
 pub struct NativeCharacter {
     pub pass: CharacterPass,
@@ -20,6 +29,7 @@ pub struct NativeCharacter {
     feet: Vec3,
     up: Vec3,
     forward: Vec3,
+    prepare_profile: Option<CharacterPrepareProfile>,
 }
 
 impl NativeCharacter {
@@ -58,7 +68,18 @@ impl NativeCharacter {
             feet: Vec3::ZERO,
             up: Vec3::new(0., 1., 0.),
             forward: Vec3::new(0., 0., -1.),
+            prepare_profile: None,
         })
+    }
+
+    /// Arm opt-in prepare clocks for the next `prepare` call only.
+    pub fn arm_prepare_profile(&mut self) {
+        self.prepare_profile = Some(CharacterPrepareProfile::default());
+    }
+
+    /// Take prepare-phase timings after a profiled `prepare`, if armed.
+    pub fn take_prepare_profile(&mut self) -> Option<CharacterPrepareProfile> {
+        self.prepare_profile.take()
     }
 
     pub fn reset_scene(&mut self, scene: &ActiveScene) {
@@ -109,6 +130,8 @@ impl NativeCharacter {
         state: Option<&crate::player::gameplay::CharacterState>,
         sphere_positions: Option<&[Vec3]>,
     ) -> Result<[f32; 128], String> {
+        let profiling = self.prepare_profile.is_some();
+        let skin_start = profiling.then(Instant::now);
         if let Some(state) = state {
             self.feet = state.feet;
             self.up = state.up;
@@ -119,6 +142,11 @@ impl NativeCharacter {
         }
         self.pose
             .positions_and_normals(&self.mesh, &mut self.positions, &mut self.normals);
+        let pose_skin_ms = skin_start
+            .map(|start| start.elapsed().as_secs_f64() * 1000.)
+            .unwrap_or(0.);
+
+        let raster_start = profiling.then(Instant::now);
         if reset {
             self.previous_uniforms = None;
         }
@@ -211,7 +239,23 @@ impl NativeCharacter {
             u.copy_within(..16, 80);
             u[96..112].copy_from_slice(&model);
         }
+        let raster_pose_ms = raster_start
+            .map(|start| start.elapsed().as_secs_f64() * 1000.)
+            .unwrap_or(0.);
+
+        let refit_start = profiling.then(Instant::now);
         self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
+        let shadow_refit_ms = refit_start
+            .map(|start| start.elapsed().as_secs_f64() * 1000.)
+            .unwrap_or(0.);
+
+        if let Some(out) = self.prepare_profile.as_mut() {
+            *out = CharacterPrepareProfile {
+                pose_skin_ms,
+                raster_pose_ms,
+                shadow_refit_ms,
+            };
+        }
         Ok(u)
     }
 
