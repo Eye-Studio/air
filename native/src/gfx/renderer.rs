@@ -60,6 +60,7 @@ pub struct GpuRenderer {
     prev_post_camera: PostCameraState,
     post_camera_valid: bool,
     character: Option<super::native_character::NativeCharacter>,
+    character_shadow_refit: Option<super::character_shadow_refit::CharacterShadowRefitPass>,
     rigid: Option<super::native_rigid::NativeRigid>,
     plume: Option<super::rocket_plume::PlumePass>,
     fog: Option<super::local_fog::LocalFog>,
@@ -223,6 +224,7 @@ impl GpuRenderer {
             },
             post_camera_valid: false,
             character: None,
+            character_shadow_refit: None,
             rigid: None,
             plume: None,
             fog: None,
@@ -269,6 +271,7 @@ impl GpuRenderer {
                     self.scene_textures = ready.scene_textures;
                     self.graph = Some(ready.graph);
                     self.character = ready.character;
+                    self.character_shadow_refit = ready.character_shadow_refit;
                     self.rigid = ready.rigid;
                     self.plume = ready.plume;
                     self.fog = ready.fog;
@@ -486,6 +489,7 @@ impl GpuRenderer {
             self.requested_warmup = request;
             self.ready_warmup = None;
             self.character = None;
+            self.character_shadow_refit = None;
             self.rigid = None;
             self.plume = None;
             self.fog = None;
@@ -661,6 +665,12 @@ impl GpuRenderer {
             self.frame_state.character_tri_count = 0.;
         }
         let mut character_cpu_sample: Option<([f64; 4], u64)> = None;
+        let mut character_shadow_route = "cpu";
+        let mut pending_gpu_character_refit = false;
+        let forest_gpu_refit = self.ready_warmup
+            .is_some_and(|r| r.actors == SceneActors::Forest)
+            && super::character_shadow_refit::env_enabled()
+            && self.character_shadow_refit.is_some();
         let character_uniforms = if draw_scene && ray_ready {
             if let Some(character) = &mut self.character {
                 if self.reset_character {
@@ -671,6 +681,8 @@ impl GpuRenderer {
                 if profile_character {
                     character.arm_prepare_profile();
                 }
+                // Skip CPU refit only when Forest GPU path is compiled and env-gated.
+                character.set_cpu_shadow_refit(!forest_gpu_refit);
                 let uniforms = match character.prepare(
                     &self.queue,
                     time as f64,
@@ -690,30 +702,118 @@ impl GpuRenderer {
                         return Err(wgpu::SurfaceError::Other);
                     }
                 };
-                let prepare_profile = character.take_prepare_profile();
+                let mut prepare_profile = character.take_prepare_profile();
+                let model =
+                    super::native_character::NativeCharacter::shadow_model_matrix(&uniforms);
                 let upload_start = profile_character.then(std::time::Instant::now);
-                if let Err(error) = self.scene_buffers.upload_character(
-                    &self.device,
-                    &self.queue,
-                    &character.shadow.data,
-                ) {
-                    log::error!("Character BVH upload: {error}");
-                    return Err(wgpu::SurfaceError::Other);
-                }
-                if let (Some(prep), Some(start)) = (prepare_profile, upload_start) {
-                    let shadow_bytes =
+                let mut shadow_bytes = 0u64;
+                let mut upload_ms = 0.;
+                if forest_gpu_refit {
+                    let mut admit_error: Option<String> = None;
+                    let mut admitted: Option<(u32, u64)> = None;
+                    if let Err(error) = character.ensure_shadow_gpu_refit_plan() {
+                        admit_error = Some(error);
+                    } else if let Some(plan) = character.shadow_gpu_refit_plan() {
+                        let floats =
+                            u64::from(plan.triangle_offset) + u64::from(plan.tri_count) * 16;
+                        if let Err(error) = self
+                            .scene_buffers
+                            .ensure_character_floats(&self.device, floats)
+                        {
+                            admit_error = Some(error);
+                        } else {
+                            let slot = self.scene_buffers.character_shadow_refit_output();
+                            let base = slot.output_base_floats;
+                            let capacity = slot.output_float_capacity;
+                            let admit = match self.character_shadow_refit.as_ref() {
+                                Some(pass) => pass.admit(
+                                    &self.device,
+                                    plan,
+                                    character.shadow_positions(),
+                                    character.shadow_uvs(),
+                                    &model,
+                                    base,
+                                    capacity,
+                                ),
+                                None => Err("character GPU refit pass missing".into()),
+                            };
+                            match admit {
+                                Ok(()) => {
+                                    admitted = Some((
+                                        plan.node_count,
+                                        (u64::from(plan.triangle_offset)
+                                            + u64::from(plan.tri_count) * 16)
+                                            * 4,
+                                    ));
+                                }
+                                Err(error) => admit_error = Some(error),
+                            }
+                        }
+                    } else {
+                        admit_error = Some("GPU refit plan missing".into());
+                    }
+                    if let Some((node_count, bytes)) = admitted {
+                        pending_gpu_character_refit = true;
+                        character_shadow_route = "gpu-refit";
+                        shadow_bytes = bytes;
+                        self.frame_state.character_bvh_nodes = node_count;
+                    } else {
+                        let error = admit_error.unwrap_or_else(|| "GPU refit admission".into());
+                        log::warn!(
+                            "Forest character GPU refit admission rejected; CPU fallback: {error}"
+                        );
+                        let cpu_ms = character.refit_cpu_shadow(&model);
+                        if let Some(prep) = prepare_profile.as_mut() {
+                            prep.shadow_refit_ms = cpu_ms;
+                        }
+                        if let Err(error) = self.scene_buffers.upload_character(
+                            &self.device,
+                            &self.queue,
+                            &character.shadow.data,
+                        ) {
+                            log::error!("Character BVH upload: {error}");
+                            return Err(wgpu::SurfaceError::Other);
+                        }
+                        if let Some(pass) = self.character_shadow_refit.as_mut() {
+                            pass.invalidate_output();
+                        }
+                        shadow_bytes =
+                            (character.shadow.data.len() * std::mem::size_of::<f32>()) as u64;
+                        upload_ms = upload_start
+                            .map(|start| start.elapsed().as_secs_f64() * 1000.)
+                            .unwrap_or(0.);
+                        self.frame_state.character_bvh_nodes = character.shadow_node_count();
+                    }
+                } else {
+                    if let Err(error) = self.scene_buffers.upload_character(
+                        &self.device,
+                        &self.queue,
+                        &character.shadow.data,
+                    ) {
+                        log::error!("Character BVH upload: {error}");
+                        return Err(wgpu::SurfaceError::Other);
+                    }
+                    if let Some(pass) = self.character_shadow_refit.as_mut() {
+                        pass.invalidate_output();
+                    }
+                    shadow_bytes =
                         (character.shadow.data.len() * std::mem::size_of::<f32>()) as u64;
+                    upload_ms = upload_start
+                        .map(|start| start.elapsed().as_secs_f64() * 1000.)
+                        .unwrap_or(0.);
+                    self.frame_state.character_bvh_nodes = character.shadow_node_count();
+                }
+                if let Some(prep) = prepare_profile {
                     character_cpu_sample = Some((
                         [
                             prep.pose_skin_ms,
                             prep.raster_pose_ms,
                             prep.shadow_refit_ms,
-                            start.elapsed().as_secs_f64() * 1000.,
+                            upload_ms,
                         ],
                         shadow_bytes,
                     ));
                 }
-                self.frame_state.character_bvh_nodes = character.shadow.node_count() as u32;
                 // Raster owns primary visibility. Full BVH owns shadow visibility;
                 // the separate browser reflection LOD has not been ported yet.
                 self.frame_state.character_tri_count = 0.;
@@ -809,6 +909,47 @@ impl GpuRenderer {
                     &mut encoder,
                     [surface_shift.x, surface_shift.y, surface_shift.z],
                 )?;
+                // Shared reset→transform→leaf→levels must precede every shadow reader.
+                if pending_gpu_character_refit {
+                    let uniforms = character_uniforms
+                        .as_ref()
+                        .ok_or_else(|| "character uniforms missing for GPU refit".to_string())?;
+                    let model =
+                        super::native_character::NativeCharacter::shadow_model_matrix(uniforms);
+                    let base = 0u32;
+                    let capacity = self.scene_buffers.character_float_capacity();
+                    let generation = self.scene_buffers.character_generation();
+                    let character = self
+                        .character
+                        .as_ref()
+                        .ok_or_else(|| "character missing for GPU refit".to_string())?;
+                    let plan = character
+                        .shadow_gpu_refit_plan()
+                        .ok_or_else(|| "GPU refit plan missing".to_string())?;
+                    let stats = {
+                        let pass = self.character_shadow_refit.as_mut().ok_or_else(|| {
+                            "character GPU refit pass missing".to_string()
+                        })?;
+                        pass.encode_into(
+                            &self.device,
+                            &self.queue,
+                            &mut encoder,
+                            plan,
+                            character.shadow_positions(),
+                            character.shadow_uvs(),
+                            &model,
+                            &self.scene_buffers.character_buffer,
+                            base,
+                            capacity,
+                            generation,
+                        )?
+                    };
+                    if let Some((values, bytes)) = character_cpu_sample.as_mut() {
+                        values[2] = stats.host_encode_ms;
+                        values[3] = 0.;
+                        *bytes = stats.output_floats * 4;
+                    }
+                }
                 if self
                     .graph_targets
                     .as_ref()
@@ -982,7 +1123,7 @@ impl GpuRenderer {
                     post_cam.cam_forward,
                 );
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={} motion={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} motion={} shadow={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
@@ -990,7 +1131,8 @@ impl GpuRenderer {
                 settings.enable_reflections,
                 settings.render_solver,
                 self.graph.as_ref().map_or(0, |g| g.revision()),
-                super::frame_profile::motion_tag(moving)
+                super::frame_profile::motion_tag(moving),
+                character_shadow_route
             )
         } else {
             String::new()

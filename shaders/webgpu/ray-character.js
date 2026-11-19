@@ -139,11 +139,22 @@ fn characterEmitterWeight(interval: vec2f, x0: f32, lineLength: f32, distance: f
     atan((x0 + lineLength * interval.x) / distance);
 }
 
+// GPU refit fail-closed publishes inverted root lo/hi without changing escape/triangle.
+// Miss both ordinary and line traversal; do not walk stale/partial bounds.
+fn characterBvhPublicationLive(nodes: i32, base: i32) -> bool {
+  if (nodes <= 0) { return false; }
+  let root = base - nodes * 8;
+  return characterTris[root] <= characterTris[root + 4]
+    && characterTris[root + 1] <= characterTris[root + 5]
+    && characterTris[root + 2] <= characterTris[root + 6];
+}
+
 // Integrates the blocked part of the existing inverse-square line irradiance.
 // This is a center-line emitter, not a finite-radius cylinder area integral.
 const CHARACTER_LINE_COVERAGE_CULL = true;
 fn characterBvhLineVisibilityFast(ro: vec3f, a: vec3f, b: vec3f,
     nodes: i32, base: i32, physicalRadius: f32) -> f32 {
+  if (!characterBvhPublicationLive(nodes, base)) { return 1.0; }
   let delta = b - a;
   let lineLength = length(delta);
   if (lineLength < 0.00001) {
@@ -251,6 +262,7 @@ fn characterBvhLineVisibility(ro: vec3f, a: vec3f, b: vec3f,
 // Stackless preorder nodes: lo.xyz, escape, hi.xyz, triangle (-1 for internal).
 // Bounds and triangle vertices are in the same camera-relative space as rays.
 fn characterBvhQuery(ro: vec3f, rd: vec3f, maxDist: f32, nodes: i32, triBase: i32, stopOnHit: bool) -> f32 {
+  if (!characterBvhPublicationLive(nodes, triBase)) { return -1.0; }
   var node = 0;
   var best = maxDist;
   var found = false;

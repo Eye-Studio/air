@@ -47,6 +47,20 @@ fn assert_packet_valid(plan_topology: &[f32], gpu: &[f32], cpu: &[f32], node_cou
     }
 }
 
+/// Fail-closed publication: inverted root AABB, resident escape/triangle topology.
+fn assert_publication_revoked(plan_topology: &[f32], gpu: &[f32], node_count: usize) {
+    assert!(gpu.len() >= 8, "packet too small for root revoke");
+    assert!(
+        gpu[0] > gpu[4] || gpu[1] > gpu[5] || gpu[2] > gpu[6],
+        "nonzero status must invert root AABB so consumers miss"
+    );
+    for i in 0..node_count {
+        let g = i * 8;
+        assert_eq!(gpu[g + 3], plan_topology[g + 3], "revoke must not rewrite escape at {i}");
+        assert_eq!(gpu[g + 7], plan_topology[g + 7], "revoke must not rewrite triangle at {i}");
+    }
+}
+
 #[test]
 #[ignore = "Offscreen Vulkan shared character-shadow-refit vs CPU; AIR_GPU_BACKEND=vulkan"]
 fn authored_astronaut_gpu_refit_matches_cpu_at_two_camera_relative_transforms() {
@@ -133,6 +147,24 @@ fn authored_astronaut_gpu_refit_matches_cpu_at_two_camera_relative_transforms() 
         .execute(&device, &queue, &plan, &overflow_positions, &mesh.uvs, &overflow_model)
         .expect("finite inputs pass the probe's host validation");
     assert_ne!(rejected.status, 0, "overflowed GPU output must be rejected");
+    assert_publication_revoked(&plan.topology, &rejected.output, plan.node_count as usize);
+    println!("PASS negative: nonzero status revoked root AABB; topology escape/triangle retained");
+
+    // Recovery: topology stayed resident; next finite encode must republish valid bounds.
+    bvh.refit(&positions, &mesh.uvs, &transforms[0].1);
+    let recovered_cpu = bvh.data.clone();
+    let recovered = pass
+        .execute(&device, &queue, &plan, &positions, &mesh.uvs, &transforms[0].1)
+        .expect("recovery after revoke must admit finite inputs");
+    assert_eq!(recovered.status, 0, "recovery frame status must clear");
+    assert_packet_valid(
+        &plan.topology,
+        &recovered.output,
+        &recovered_cpu,
+        plan.node_count as usize,
+        plan.tri_count as usize,
+    );
+    println!("PASS recovery: status=0 and packet matches CPU after prior revoke");
 
     for (name, model) in transforms {
         bvh.refit(&positions, &mesh.uvs, &model);

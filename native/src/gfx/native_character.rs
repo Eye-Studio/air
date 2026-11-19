@@ -33,6 +33,9 @@ pub struct NativeCharacter {
     up: Vec3,
     forward: Vec3,
     prepare_profile: Option<CharacterPrepareProfile>,
+    gpu_refit_plan: Option<GpuRefitPlan>,
+    /// When false, `prepare` skips CPU BVH refit (GPU Forest path after admission).
+    cpu_shadow_refit: bool,
 }
 
 impl NativeCharacter {
@@ -72,7 +75,14 @@ impl NativeCharacter {
             up: Vec3::new(0., 1., 0.),
             forward: Vec3::new(0., 0., -1.),
             prepare_profile: None,
+            gpu_refit_plan: None,
+            cpu_shadow_refit: true,
         })
+    }
+
+    /// Opt-in Forest GPU path clears this only after admission; default remains CPU.
+    pub fn set_cpu_shadow_refit(&mut self, enabled: bool) {
+        self.cpu_shadow_refit = enabled;
     }
 
     /// Arm opt-in prepare clocks for the next `prepare` call only.
@@ -246,12 +256,18 @@ impl NativeCharacter {
             .map(|start| start.elapsed().as_secs_f64() * 1000.)
             .unwrap_or(0.);
 
-        // Production path remains CPU full-mesh refit; GPU kernel is proof-only.
+        // CPU default publishes a full-mesh packet; GPU Forest path skips this after admit.
         let refit_start = profiling.then(Instant::now);
-        self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
-        let shadow_refit_ms = refit_start
-            .map(|start| start.elapsed().as_secs_f64() * 1000.)
-            .unwrap_or(0.);
+        let shadow_refit_ms = if self.cpu_shadow_refit {
+            self.shadow.refit(&self.positions, &self.mesh.uvs, &model);
+            refit_start
+                .map(|start| start.elapsed().as_secs_f64() * 1000.)
+                .unwrap_or(0.)
+        } else {
+            0.
+        };
+        // Restore CPU default so a failed GPU publish cannot leave the next frame empty.
+        self.cpu_shadow_refit = true;
 
         if let Some(out) = self.prepare_profile.as_mut() {
             *out = CharacterPrepareProfile {
@@ -263,11 +279,45 @@ impl NativeCharacter {
         Ok(u)
     }
 
-    /// Static GPU refit metadata from the live native BVH (indices/depth ranges/topology).
-    /// Not wired into `prepare`; packet ABI and CPU consumer stay unchanged.
-    pub fn shadow_gpu_refit_plan(&self) -> Result<GpuRefitPlan, String> {
+    /// CPU fallback after a skipped prepare when GPU admission rejects the frame.
+    pub fn refit_cpu_shadow(&mut self, model: &[f32; 16]) -> f64 {
+        let start = Instant::now();
         self.shadow
-            .gpu_refit_plan(self.mesh.positions.len() / 3)
+            .refit(&self.positions, &self.mesh.uvs, model);
+        start.elapsed().as_secs_f64() * 1000.
+    }
+
+    pub fn shadow_node_count(&self) -> u32 {
+        self.shadow.node_count() as u32
+    }
+
+    pub fn shadow_positions(&self) -> &[[f32; 3]] {
+        &self.positions
+    }
+
+    pub fn shadow_uvs(&self) -> &[f32] {
+        &self.mesh.uvs
+    }
+
+    pub fn shadow_model_matrix(uniforms: &[f32; 128]) -> [f32; 16] {
+        let mut model = [0.; 16];
+        model.copy_from_slice(&uniforms[16..32]);
+        model
+    }
+
+    /// Build once and cache static GPU refit metadata from the live native BVH.
+    pub fn ensure_shadow_gpu_refit_plan(&mut self) -> Result<(), String> {
+        if self.gpu_refit_plan.is_none() {
+            self.gpu_refit_plan = Some(
+                self.shadow
+                    .gpu_refit_plan(self.mesh.positions.len() / 3)?,
+            );
+        }
+        Ok(())
+    }
+
+    pub fn shadow_gpu_refit_plan(&self) -> Option<&GpuRefitPlan> {
+        self.gpu_refit_plan.as_ref()
     }
 
     pub fn commit(&mut self, uniforms: [f32; 128]) {

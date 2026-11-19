@@ -18,6 +18,8 @@ pub struct RayWarmupResult {
     pub scene_textures: SceneTextures,
     pub graph: ProFrameGraph,
     pub character: Option<super::native_character::NativeCharacter>,
+    /// Forest-only opt-in owner; None unless `AIR_NATIVE_CHARACTER_GPU_REFIT=1`.
+    pub character_shadow_refit: Option<super::character_shadow_refit::CharacterShadowRefitPass>,
     pub rigid: Option<super::native_rigid::NativeRigid>,
     pub plume: Option<super::rocket_plume::PlumePass>,
     pub fog: Option<super::local_fog::LocalFog>,
@@ -212,12 +214,36 @@ pub fn spawn_ray_warmup(
                 } else {
                     None
                 };
+                // Ordinary native stays CPU. Forest may compile the shared kernel when opted in.
+                let character_shadow_refit = if request.actors == SceneActors::Forest
+                    && super::character_shadow_refit::env_enabled()
+                {
+                    progress.start("characterGpuRefit");
+                    match pollster::block_on(
+                        super::character_shadow_refit::CharacterShadowRefitPass::new(&device),
+                    ) {
+                        Ok(pass) => {
+                            progress.ready("characterGpuRefit");
+                            Some(pass)
+                        }
+                        Err(error) => {
+                            progress.failed("characterGpuRefit");
+                            log::warn!(
+                                "Forest character GPU refit unavailable; CPU shadow default retained: {error}"
+                            );
+                            None
+                        }
+                    }
+                } else {
+                    None
+                };
 
                 Ok(RayWarmupResult {
                     request,
                     scene_textures,
                     graph,
                     character,
+                    character_shadow_refit,
                     rigid,
                     plume,
                     fog,

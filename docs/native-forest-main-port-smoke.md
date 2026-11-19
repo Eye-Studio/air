@@ -108,3 +108,50 @@ and shadow buffer validation/upload 1.57-1.83 ms. The shadow packet was
 12,134,368 bytes per frame. The process completed 240/360 frames and exited
 normally. These are host timings, not isolated GPU transfer timings or a
 speedup claim.
+
+## Opt-in Forest GPU shadow refit (experimental, off by default)
+
+Native Forest may encode character shadow BVH refit on GPU only when
+`AIR_NATIVE_CHARACTER_GPU_REFIT=1`. Unset or any other value keeps the ordinary
+CPU refit + full packet upload path. The path is Forest-only, experimental,
+non-production, and must not be treated as a default quality/FPS setting.
+
+Contract (`native/src/gfx/character_shadow_refit.rs`, `renderer.rs`,
+`ray_init.rs`):
+
+- Host `admit` preflight mirrors browser finite/affine/capacity checks; rejection
+  falls back to CPU refit and packet upload for that frame.
+- On admit success, `encode_into` writes the shadow packet on the **same**
+  command encoder before the Pro graph (no status map/readback).
+- Encode stats report **pose upload bytes** (positions every frame; UVs once)
+  separately from the published **packet float/byte** footprint.
+- Nonzero WGSL transform status fail-closes by inverting the published root
+  AABB in `output` (topology escape/triangle retained) so same-encoder
+  consumers miss without a host status sync.
+
+Exact ignored Vulkan repros (coordinator owns the GPU; set
+`AIR_GPU_BACKEND=vulkan`):
+
+```text
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib -- --ignored authored_astronaut_gpu_refit_matches_cpu_at_two_camera_relative_transforms --nocapture
+cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib -- --ignored native_forest_cpu_vs_gpu_refit_rendered_frame --nocapture
+```
+
+GPU visual evidence (RTX 3060 Ti, Vulkan, Forest fog-off, fixed same-pose frame):
+HDR max |Δ| = 0 (0 pixels above tolerance), primary depth and material exact,
+4591 astronaut material pixels. Disabling BVH traversal (negative arm) changed
+666 HDR pixels — compare is shadow-sensitive. Not ordinary gameplay acceptance.
+
+Standalone offscreen overflow: nonzero status revoked root AABB; a later
+standalone `execute` with finite inputs recovered a valid packet. That does
+**not** prove persistent publication recovery or fail-closed behavior through a
+live same-encoder consumer.
+
+Separate pre-safety windowed 640×400 Ray+reflection moving cohorts
+(CPU → GPU → CPU) reported present-interval medians 8.5–9.6 / 7.0–7.5 /
+9.2–9.5 ms and p95 12.8–13.5 / 14.9–16.3 / 12.8–13.5 ms. No FPS acceptance;
+not an isolated hardware benchmark (contention/other windows may apply).
+
+Open gates: live-consumer revoke/recovery through the Forest encoder, ordinary
+moving visual parity with the env flag, isolated performance, production
+default (remains off).

@@ -83,6 +83,15 @@ pub(super) fn motion_tag(moving: bool) -> &'static str {
     }
 }
 
+pub(super) fn shadow_route_from_label(label: &str) -> &str {
+    if let Some(idx) = label.find("shadow=") {
+        let rest = &label[idx + "shadow=".len()..];
+        rest.split_whitespace().next().unwrap_or("cpu")
+    } else {
+        "cpu"
+    }
+}
+
 /// True when a sample belongs to a new cohort and in-progress WINDOW rows must reset.
 pub(super) fn cohort_label_changed(previous: &str, next: &str) -> bool {
     previous != next
@@ -270,6 +279,9 @@ impl FrameProfile {
     }
 
     /// Additive host character CPU phases; same cohort label / WINDOW as CPU/GPU.
+    /// Label should include `shadow=cpu` or `shadow=gpu-refit` for Forest A/B cohorts.
+    /// GPU-refit arm: shadow-refit column is host encode/upload prep (no map/readback);
+    /// shadow-upload stays ~0; shadow-bytes is the published packet size.
     pub fn character_cpu(&mut self, label: &str, values: [f64; 4], shadow_bytes: u64) {
         if cohort_label_changed(&self.character_label, label) {
             self.character_label = label.to_owned();
@@ -279,10 +291,12 @@ impl FrameProfile {
         self.character_samples.push(values);
         self.character_bytes.push(shadow_bytes);
         if self.character_samples.len() == WINDOW {
+            let route = shadow_route_from_label(label);
             log::info!(
-                "frame-profile character-cpu {} n={} pose-skin/raster-pose/shadow-refit/shadow-upload median-ms={:?} shadow-bytes={}",
+                "frame-profile character-cpu {} n={} route={} pose-skin/raster-pose/shadow-refit/shadow-upload median-ms={:?} shadow-bytes={}",
                 label,
                 WINDOW,
+                route,
                 medians(&self.character_samples),
                 median_u64(&self.character_bytes)
             );
@@ -482,12 +496,14 @@ mod tests {
     #[test]
     fn character_cpu_cohort_grouping_resets_on_label_change() {
         let stationary =
-            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=stationary";
+            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=stationary shadow=cpu";
         let moving =
-            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=moving";
+            "Forest 640x400 warming=false reflections=1 solver=Ray revision=1 motion=moving shadow=gpu-refit";
         assert!(!cohort_label_changed(stationary, stationary));
         assert!(cohort_label_changed(stationary, moving));
         assert!(cohort_label_changed("", stationary));
+        assert_eq!(shadow_route_from_label(stationary), "cpu");
+        assert_eq!(shadow_route_from_label(moving), "gpu-refit");
         // Four additive character columns stay independent under the shared median helper.
         assert_eq!(
             medians(&[

@@ -1,5 +1,7 @@
 (function () {
-  // Candidate only: the renderer must reject a frame when status is nonzero.
+  // Nonzero status must not leave consumers on partial/stale BVH. Native encode_into
+  // has no status readback: revoke publishes an inverted root AABB in-buffer (escape/
+  // triangle topology untouched) so traversal misses without new consumer bindings.
   const source = /* wgsl */ `
 struct ShadowRefitParams {
   model: mat4x4f,
@@ -15,6 +17,14 @@ struct ShadowRefitParams {
 
 fn shadowRefitFinite(v: f32) -> bool {
   return abs(v) <= 3.402823466e38;
+}
+
+// Invert root lo/hi only. Never rewrite escape(+3)/triangle(+7): recovery next frame
+// reseeds bounds through leaves/reduce while topology stays resident.
+fn shadowRefitRevokePublication() {
+  let b = params.shape.w;
+  output[b] = 1.0; output[b + 1u] = 1.0; output[b + 2u] = 1.0;
+  output[b + 4u] = 0.0; output[b + 5u] = 0.0; output[b + 6u] = 0.0;
 }
 
 @compute @workgroup_size(1)
@@ -46,7 +56,12 @@ fn shadowRefitBounds(node: u32, lo: vec3f, hi: vec3f) {
 @compute @workgroup_size(128)
 fn shadowRefitLeaves(@builtin(global_invocation_id) gid: vec3u) {
   let t = gid.x;
-  if (t >= params.shape.y || atomicLoad(&status) != 0u) { return; }
+  if (t >= params.shape.y) { return; }
+  if (atomicLoad(&status) != 0u) {
+    // Only one lane publishes failure, after the transform dispatch completes.
+    if (t == 0u) { shadowRefitRevokePublication(); }
+    return;
+  }
   let a = metadata[t * 3u];
   let b = metadata[t * 3u + 1u];
   let c = metadata[t * 3u + 2u];

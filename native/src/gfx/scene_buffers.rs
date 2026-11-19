@@ -24,6 +24,8 @@ pub struct SceneBuffers {
     pub box_buffer: wgpu::Buffer,
     pub line_light_buffer: wgpu::Buffer,
     pub character_buffer: wgpu::Buffer,
+    /// Bumps when the character storage allocation is replaced.
+    character_generation: u64,
     /// Owned terrain storage; grows only on validated packet admission.
     pub terrain_buffer: wgpu::Buffer,
     /// Owned water packet. Ordinary scenes still leave it disabled until Lake integration.
@@ -33,6 +35,14 @@ pub struct SceneBuffers {
     terrain_origins: Vec<SurfaceOrigin>,
     water_origin: Option<SurfaceOrigin>,
     global_relief: Option<ReliefSnapshot>,
+}
+
+/// Shared character shadow BVH output slot (native ABI starts at float 0).
+pub struct CharacterShadowRefitOutput<'a> {
+    pub output_buffer: &'a wgpu::Buffer,
+    pub output_base_floats: u32,
+    pub output_float_capacity: u64,
+    pub generation: u64,
 }
 
 fn create_zeroed_storage(device: &wgpu::Device, label: &str, size: u64) -> wgpu::Buffer {
@@ -74,6 +84,44 @@ impl SceneBuffers {
             .is_some_and(|snapshot| snapshot.packet.is_some())
     }
 
+    pub fn character_generation(&self) -> u64 {
+        self.character_generation
+    }
+
+    pub fn character_float_capacity(&self) -> u64 {
+        self.character_buffer.size() / 4
+    }
+
+    /// Grow character storage for a full-mesh GPU/CPU packet without uploading payload.
+    pub fn ensure_character_floats(
+        &mut self,
+        device: &wgpu::Device,
+        floats: u64,
+    ) -> Result<(), String> {
+        let bytes = floats.checked_mul(4).ok_or("character float capacity overflow")?;
+        if floats == 0
+            || bytes > u64::from(device.limits().max_storage_buffer_binding_size)
+            || bytes > device.limits().max_buffer_size
+        {
+            return Err("Invalid character shadow packet or device capacity exceeded".into());
+        }
+        if self.character_buffer.size() < bytes {
+            self.character_buffer =
+                create_zeroed_storage(device, "full-character-shadow-bvh", bytes);
+            self.character_generation = self.character_generation.wrapping_add(1);
+        }
+        Ok(())
+    }
+
+    pub fn character_shadow_refit_output(&self) -> CharacterShadowRefitOutput<'_> {
+        CharacterShadowRefitOutput {
+            output_buffer: &self.character_buffer,
+            output_base_floats: 0,
+            output_float_capacity: self.character_float_capacity(),
+            generation: self.character_generation,
+        }
+    }
+
     pub fn upload_character(
         &mut self,
         device: &wgpu::Device,
@@ -91,6 +139,7 @@ impl SceneBuffers {
         if self.character_buffer.size() < bytes {
             self.character_buffer =
                 create_zeroed_storage(device, "full-character-shadow-bvh", bytes);
+            self.character_generation = self.character_generation.wrapping_add(1);
         }
         queue.write_buffer(&self.character_buffer, 0, bytemuck::cast_slice(data));
         Ok(())
@@ -130,6 +179,7 @@ impl SceneBuffers {
                 usage,
                 mapped_at_creation: false,
             }),
+            character_generation: 0,
             terrain_buffer: create_zeroed_storage(
                 device,
                 "terrain-patch-buffer",
@@ -160,11 +210,9 @@ impl SceneBuffers {
             0,
             bytemuck::cast_slice(&scene.line_light_data),
         );
-        queue.write_buffer(
-            &self.character_buffer,
-            0,
-            bytemuck::cast_slice(&scene.character_data),
-        );
+        // Character shadow packets are published only by upload_character (CPU) or
+        // the opt-in GPU refit encode. Writing scene.character_data here would wipe
+        // a grown full-mesh topology seed every frame.
     }
 
     pub(crate) fn water_buffer(&self) -> &wgpu::Buffer {

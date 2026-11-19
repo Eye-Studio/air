@@ -3,6 +3,7 @@ use super::gpu_tests::{finite_rgba,read_bytes};
 use super::*;
 use crate::{camera::CameraMode,player::gameplay::GamePlayer,scene::{ActiveScene,GameSceneKind}};
 use crate::gfx::{
+    character_shadow_refit::CharacterShadowRefitPass,
     local_fog::{LocalFog,pack_forest_frame},native_character::NativeCharacter,
     native_rigid::{NativeRigid,AtlasSampling},scene_buffers::SceneBuffers,
     textures::{DecodedSceneTextures,SceneTextureRequirements,DecodedImage},
@@ -278,4 +279,235 @@ fn native_forest_capture_gpu(){
     std::fs::write(output.join("report.json"),serde_json::to_vec_pretty(&report).unwrap()).unwrap();
     stage("complete");
     println!("{}",serde_json::json!({"output":output,"changed_pixels":changed,"max_rgb_delta":max_delta,"errors":0,"ordinary_accepted":false}));
+}
+
+/// Linear HDR decode for f16 RGBA8 payloads (same half rules as pro_frame_gpu_tests).
+fn hdr_half(word:u16)->f32{
+    let sign=if word&0x8000==0{1.}else{-1.};
+    let exponent=(word>>10)&31;let fraction=word&1023;
+    match exponent{
+        0=>sign*f32::from(fraction)*2f32.powi(-24),
+        31=>if fraction==0{sign*f32::INFINITY}else{f32::NAN},
+        _=>sign*(1.+f32::from(fraction)/1024.)*2f32.powi(i32::from(exponent)-15),
+    }
+}
+fn hdr_max_abs_delta(a:&[u8],b:&[u8])->f32{
+    assert_eq!(a.len(),b.len());
+    let mut max=0f32;
+    for (left,right) in a.chunks_exact(2).zip(b.chunks_exact(2)){
+        let d=(hdr_half(u16::from_le_bytes(left.try_into().unwrap()))
+            -hdr_half(u16::from_le_bytes(right.try_into().unwrap()))).abs();
+        if d>max{max=d;}
+    }
+    max
+}
+fn hdr_changed_pixels(a:&[u8],b:&[u8],tol:f32)->usize{
+    assert_eq!(a.len(),b.len());
+    a.chunks_exact(8).zip(b.chunks_exact(8)).filter(|(left,right)|{
+        (0..4).any(|c|{
+            let lo=hdr_half(u16::from_le_bytes(left[c*2..c*2+2].try_into().unwrap()));
+            let ro=hdr_half(u16::from_le_bytes(right[c*2..c*2+2].try_into().unwrap()));
+            (lo-ro).abs()>tol
+        })
+    }).count()
+}
+fn material_character_pixels(material:&[u8])->usize{
+    finite_rgba(material,"forest material").iter().filter(|v|(v[2] as u32&2)!=0).count()
+}
+
+/// Capture one Forest Pro graph frame after the caller has published the character shadow packet.
+fn forest_encode_readback(
+    device:&wgpu::Device,queue:&wgpu::Queue,buffers:&SceneBuffers,graph:&ProFrameGraph,
+    captured:&crate::gfx::pro_trace::ProTraceView,targets:&mut ProFrameTargets,
+    options:FrameOptions,shift:[f64;3],character:&NativeCharacter,uniforms:&[f32;128],
+    textures:&crate::gfx::textures::SceneTextures,rigid:&NativeRigid,rigid_frame:&[f32;104],
+)->(Vec<u8>,Vec<u8>,Vec<u8>){
+    let mut encoder=device.create_command_encoder(&Default::default());
+    buffers.encode_surface_rebase(device,&mut encoder,shift).unwrap();
+    graph.encode_scene_fog_profiled(device,&mut encoder,captured,targets,options,
+        Some(CharacterComposition{pass:&character.pass,uniforms,materials:textures}),
+        Some(RigidComposition{pass:&rigid.pass,frame:rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None}),
+        None,None).unwrap();
+    queue.submit([encoder.finish()]);
+    let hdr=read_bytes(device,queue,&targets._fx,8);
+    let depth=read_bytes(device,queue,&targets.primary.textures()[0],16);
+    let material=read_bytes(device,queue,&targets.primary.textures()[2],8);
+    (hdr,depth,material)
+}
+
+/// Ignored offscreen Vulkan: same frozen Forest astronaut/camera, CPU upload vs production
+/// `CharacterShadowRefitPass::encode_into` into `SceneBuffers.character_buffer` in the same
+/// encoder before the Pro graph. Captures HDR/depth/material; negative arm clears the packet.
+#[test]
+#[ignore="Offscreen Vulkan Forest CPU-upload vs CharacterShadowRefitPass::encode_into rendered frame; AIR_GPU_BACKEND=vulkan; coordinator owns GPU"]
+fn native_forest_cpu_vs_gpu_refit_rendered_frame(){
+    // Tolerances: primary depth/material must be bit-exact (raster owns silhouette).
+    // HDR allows tiny linear f16 deltas from BVH FP contraction (packet gate uses 1e-5).
+    const HDR_TOL:f32=1e-3;
+    const NEG_MIN_CHANGED:usize=64;
+
+    let backend=match std::env::var("AIR_GPU_BACKEND").as_deref(){
+        Ok("vulkan")=>wgpu::Backends::VULKAN,
+        _=>panic!("Set AIR_GPU_BACKEND=vulkan for this offscreen regression"),
+    };
+    stage("refit-frame instance/device");
+    let setup=crate::gfx::instance::configure_descriptor(wgpu::InstanceDescriptor{backends:backend,..Default::default()}).unwrap();
+    assert!(!setup.legacy_fallback,"No silent compiler fallback qualification");
+    let instance=wgpu::Instance::new(&setup.descriptor);
+    let adapter=pollster::block_on(instance.request_adapter(&wgpu::RequestAdapterOptions{
+        power_preference:wgpu::PowerPreference::HighPerformance,compatible_surface:None,force_fallback_adapter:false,
+    })).expect("Actual GPU adapter");
+    let info=adapter.get_info();assert_ne!(info.device_type,wgpu::DeviceType::Cpu);
+    assert_eq!(info.backend,wgpu::Backend::Vulkan,"Fixture is Vulkan-only");
+    let required_features=super::ProTransportPass::required_features();
+    assert!(adapter.features().contains(required_features),"Pro transport features required");
+    let (device,queue)=pollster::block_on(adapter.request_device(&wgpu::DeviceDescriptor{
+        required_features,required_limits:super::ProTransportPass::aggregate_limits(),..Default::default()
+    },None)).unwrap();
+    let errors=Arc::new(Mutex::new(Vec::<String>::new()));let listener=errors.clone();
+    device.on_uncaptured_error(Box::new(move |e|listener.lock().unwrap().push(e.to_string())));
+    device.push_error_scope(wgpu::ErrorFilter::Validation);
+
+    stage("refit-frame shared Forest / Jolt settle / freeze pose+camera");
+    let authored=ActiveScene::new(GameSceneKind::Forest);
+    let ActiveScene::Planet(planet)=&authored else {panic!("Forest must retain planetary scene owner")};
+    let forest=planet.forest.as_ref().expect("Shared forest asset");
+    assert_eq!(forest.colliders.len(),3264);
+    let mut player=GamePlayer::new(&authored).unwrap().expect("Requires native-jolt");
+    for _ in 0..120 {player.advance(1./120.,0.,[0.,0.],false,true,false).unwrap();}
+    let snapshot=player.snapshot();
+    let mut camera=authored.default_camera();camera.mode=CameraMode::Ball;
+    camera.follow_player(player.position,snapshot.character.up,&authored);
+    let basis=camera.basis_for_scene(&authored);
+    let settings=authored.default_settings();
+    let mut frame=FrameState::default();frame.apply_scene_settings(&authored,&settings);
+    frame.enable_aa=0.;frame.dof_mode=0.;frame.time=12.5;
+    frame.render_width=WIDTH as f32;frame.render_height=HEIGHT as f32;
+    let gpu=authored.to_gpu();assert_eq!(gpu.box_count,0);
+    frame.sphere_count=gpu.sphere_count as f32;frame.box_count=0.;frame.line_light_count=gpu.line_light_count as f32;
+    let profile=ShaderProfile::for_scene(&authored,gpu.line_light_count);assert_eq!(profile,ShaderProfile::Forest);
+    let mut buffers=SceneBuffers::new_with_water_capability(&device,false);
+    let shift=authored.render_origin().sub(camera.pos);buffers.upload(&queue,&gpu.shifted_by(shift.as_f32()));
+    let root=crate::gfx::textures::resource_root().unwrap();
+    let mut decoded=DecodedSceneTextures::load_for_scene(&root,4096,SceneTextureRequirements{
+        world:false,lab_materials:false,character:true,
+    }).unwrap();
+    decoded.ground=DecodedImage{pixels:forest.ground_rgba.to_vec(),width:1,height:1};
+    let textures=decoded.upload(&device,&queue,None).unwrap();drop(decoded);
+
+    stage("refit-frame character/rigid/graph");
+    let mut character=pollster::block_on(NativeCharacter::new(&device)).unwrap();
+    // One frozen prepare: CPU refit publishes the reference packet; GPU arm recomputes via encode_into.
+    let uniforms=character.prepare(&queue,frame.time as f64,&camera,&authored,&frame,WIDTH,HEIGHT,true,
+        Some(&snapshot.character),Some(&snapshot.spheres)).unwrap();
+    let cpu_packet=character.shadow.data.clone();
+    assert!(!cpu_packet.is_empty(),"CPU shadow packet must be non-empty");
+    assert!(cpu_packet.iter().all(|v|v.is_finite()));
+    character.ensure_shadow_gpu_refit_plan().unwrap();
+    let plan=character.shadow_gpu_refit_plan().expect("GPU refit plan").clone();
+    let model=NativeCharacter::shadow_model_matrix(&uniforms);
+    buffers.ensure_character_floats(&device,cpu_packet.len() as u64).unwrap();
+    frame.character_bvh_nodes=plan.node_count;frame.character_tri_count=0.;
+
+    let atlas=if forest.palette_height>1{AtlasSampling::MipmappedRepeat}else{AtlasSampling::PaletteNearest};
+    let mut rigid=pollster::block_on(NativeRigid::from_rgba(&device,&queue,&forest.mesh,forest.palette_width,forest.palette_height,
+        &forest.palette_rgba,[0.;3],atlas)).unwrap();
+    let rigid_frame=rigid.prepare_static(forest,&camera,&authored,&frame,WIDTH,HEIGHT,true).unwrap();
+    let view=ViewState{
+        orbital_coordinates:Some(OrbitalCoordinates::from_body_relative(camera.pos.sub(authored.body_center_world()),authored.gravity_body_radius_f64())),
+        ray_y_sign:-1.,coverage_sample_index:0,resolution_width:WIDTH as f32,resolution_height:HEIGHT as f32,
+        eye_offset_x:0.,cam_pos:[0.;3],cam_yaw:camera.yaw as f32,cam_pitch:camera.pitch as f32,cam_roll:camera.roll as f32,
+        body_center:authored.body_center_at(camera.pos),camera_height:camera.height_above_surface(&authored),
+        render_origin:camera.pos.as_f32(),cam_forward:Some(basis.forward.as_f32()),
+        cam_right:Some(basis.right.as_f32()),cam_up:Some(basis.up.as_f32()),
+    };
+    let options=FrameOptions::from_frame(&frame);assert!(!options.dof);
+    let progress=ShaderProgress::default();
+    let mut graph=pollster::block_on(ProFrameGraph::new(&device,profile,&progress)).unwrap();
+    for (needed,kind) in [(!options.skip_specular,OptionalKind::Reflections),(options.glossy,OptionalKind::Glossy),(options.indirect,OptionalKind::Indirect)]{
+        if needed {
+            graph.attach(pollster::block_on(OptionalPasses::compile(&device,profile,kind,&progress)).unwrap());
+        }
+    }
+    let scene=pro_resources::image(&device,"forest-refit-frame-scene",WIDTH,HEIGHT,wgpu::TextureFormat::Rgba16Float).unwrap();
+    let focus=pro_resources::image(&device,"forest-refit-frame-focus",WIDTH,HEIGHT,wgpu::TextureFormat::Rgba16Float).unwrap();
+    let mut targets=graph.create_targets(&device,&scene,&focus).unwrap();
+    // Capture after character capacity is final so bind groups see the live character_buffer.
+    let captured=graph.trace.capture_view(&device,&frame,&view,&buffers,&textures).unwrap();
+    let surface_shift=[shift.x,shift.y,shift.z];
+
+    stage("refit-frame CPU upload arm");
+    buffers.upload_character(&device,&queue,&cpu_packet).unwrap();
+    let (cpu_hdr,cpu_depth,cpu_material)=forest_encode_readback(
+        &device,&queue,&buffers,&graph,&captured,&mut targets,options,surface_shift,
+        &character,&uniforms,&textures,&rigid,&rigid_frame);
+    let _=finite_rgba(&cpu_hdr,"cpu hdr");
+    assert!(cpu_depth.chunks_exact(4).all(|v|f32::from_le_bytes(v.try_into().unwrap()).is_finite()));
+    let cpu_character_pixels=material_character_pixels(&cpu_material);
+    assert!(cpu_character_pixels>0,"Fixture must show the astronaut (material flag bit1): {cpu_character_pixels}");
+
+    stage("refit-frame GPU encode_into arm");
+    let mut refit=pollster::block_on(CharacterShadowRefitPass::new(&device)).unwrap();
+    refit.invalidate_output();
+    let (base,capacity,generation)={
+        let slot=buffers.character_shadow_refit_output();
+        (slot.output_base_floats,slot.output_float_capacity,slot.generation)
+    };
+    refit.admit(&device,&plan,character.shadow_positions(),character.shadow_uvs(),&model,
+        base,capacity).unwrap();
+    let mut encoder=device.create_command_encoder(&Default::default());
+    // Production ordering: rebase, then encode_into into character_buffer, then Pro graph.
+    buffers.encode_surface_rebase(&device,&mut encoder,surface_shift).unwrap();
+    let stats=refit.encode_into(&device,&queue,&mut encoder,&plan,character.shadow_positions(),
+        character.shadow_uvs(),&model,&buffers.character_buffer,base,capacity,generation).unwrap();
+    assert!(stats.output_floats>0);
+    graph.encode_scene_fog_profiled(&device,&mut encoder,&captured,&mut targets,options,
+        Some(CharacterComposition{pass:&character.pass,uniforms:&uniforms,materials:&textures}),
+        Some(RigidComposition{pass:&rigid.pass,frame:&rigid_frame,color:&rigid.color,sampler:&rigid.sampler,plume:None}),
+        None,None).unwrap();
+    queue.submit([encoder.finish()]);
+    let gpu_hdr=read_bytes(&device,&queue,&targets._fx,8);
+    let gpu_depth=read_bytes(&device,&queue,&targets.primary.textures()[0],16);
+    let gpu_material=read_bytes(&device,&queue,&targets.primary.textures()[2],8);
+    let _=finite_rgba(&gpu_hdr,"gpu hdr");
+    let gpu_character_pixels=material_character_pixels(&gpu_material);
+    assert!(gpu_character_pixels>0,"GPU-refit arm must retain visible astronaut: {gpu_character_pixels}");
+    assert_eq!(cpu_depth,gpu_depth,"Primary depth must match (raster geometry, not shadow packet)");
+    assert_eq!(cpu_material,gpu_material,"Material/motion must match across shadow publish routes");
+    let hdr_delta=hdr_max_abs_delta(&cpu_hdr,&gpu_hdr);
+    let hdr_changed=hdr_changed_pixels(&cpu_hdr,&gpu_hdr,HDR_TOL);
+    assert!(hdr_delta<=HDR_TOL,"CPU vs GPU-refit HDR max |Δ|={hdr_delta} exceeds {HDR_TOL}");
+    assert_eq!(hdr_changed,0,"CPU vs GPU-refit HDR pixels above {HDR_TOL}: {hdr_changed}");
+
+    stage("refit-frame negative missing-packet arm");
+    // Disable traversal, not the data: zeroed nodes with an active count form cycles.
+    frame.character_bvh_nodes=0;
+    let no_shadow=graph.trace.capture_view(&device,&frame,&view,&buffers,&textures).unwrap();
+    let (neg_hdr,neg_depth,neg_material)=forest_encode_readback(
+        &device,&queue,&buffers,&graph,&no_shadow,&mut targets,options,surface_shift,
+        &character,&uniforms,&textures,&rigid,&rigid_frame);
+    let _=finite_rgba(&neg_hdr,"neg hdr");
+    let neg_character_pixels=material_character_pixels(&neg_material);
+    assert!(neg_character_pixels>0,"Negative arm must still rasterize the astronaut");
+    assert_eq!(neg_depth,cpu_depth,"Clearing shadow packet must not change primary depth");
+    assert_eq!(neg_material,cpu_material,"Clearing shadow packet must not change material flags");
+    let neg_delta=hdr_max_abs_delta(&cpu_hdr,&neg_hdr);
+    let neg_changed=hdr_changed_pixels(&cpu_hdr,&neg_hdr,HDR_TOL);
+    assert!(neg_changed>=NEG_MIN_CHANGED,
+        "Compare must be sensitive to missing shadow packet: changed={neg_changed} max|Δ|={neg_delta} (need ≥{NEG_MIN_CHANGED})");
+
+    rigid.commit(rigid_frame);character.commit(uniforms);
+    device.poll(wgpu::Maintain::Wait);
+    let validation=pollster::block_on(device.pop_error_scope());assert!(validation.is_none(),"{validation:?}");
+    let errors=errors.lock().unwrap().clone();assert!(errors.is_empty(),"{errors:?}");
+    println!("{}",serde_json::json!({
+        "backend":format!("{:?}",info.backend),"adapter":info.name,
+        "cpu_character_pixels":cpu_character_pixels,"gpu_character_pixels":gpu_character_pixels,
+        "neg_character_pixels":neg_character_pixels,
+        "hdr_tol":HDR_TOL,"cpu_vs_gpu_hdr_max_abs_delta":hdr_delta,"cpu_vs_gpu_hdr_changed":hdr_changed,
+        "neg_hdr_max_abs_delta":neg_delta,"neg_hdr_changed":neg_changed,"neg_min_changed":NEG_MIN_CHANGED,
+        "refit_output_floats":stats.output_floats,"refit_host_encode_ms":stats.host_encode_ms,
+        "ordinary_accepted":false,"performance_accepted":false,
+        "scope":"Forest fog-off fixed pose/camera; CPU upload vs encode_into before Pro graph; not FPS"
+    }));
 }

@@ -442,13 +442,22 @@ fn validate_character_shadow_refit_wgsl(manifest: &Path) {
         std::fs::read_to_string(manifest.join("shaders/generated/character-shadow-refit.wgsl"))
             .expect("shared character shadow refit source");
     let module = naga::front::wgsl::parse_str(&source).expect("parse shared character shadow refit");
-    // Shared kernel uses storage atomics for fail-closed status.
+    // Shared kernel uses storage atomics for fail-closed status and in-buffer
+    // root AABB revoke (no consumer status binding / encode_into readback).
     naga::valid::Validator::new(
         naga::valid::ValidationFlags::all(),
         naga::valid::Capabilities::all(),
     )
     .validate(&module)
     .expect("validate shared character shadow refit");
+    assert!(
+        source.contains("fn shadowRefitRevokePublication()")
+            && source.contains("atomicOr(&status, 1u)")
+            && source.contains("shadowRefitRevokePublication();")
+            && source.contains("output[b] = 1.0; output[b + 1u] = 1.0; output[b + 2u] = 1.0;")
+            && source.contains("output[b + 4u] = 0.0; output[b + 5u] = 0.0; output[b + 6u] = 0.0;"),
+        "fail-closed publication must invert root AABB on nonzero transform status"
+    );
     for (name, workgroup) in [
         ("shadowRefitReset", [1, 1, 1]),
         ("shadowRefitTransform", [128, 1, 1]),
