@@ -2,10 +2,11 @@
  * Bounded CURRENT-main Rocket atmosphere regression witness.
  * Loads only this worktree's production modules. Does not import donor
  * tools/rocket-rhi-frame-gpu.mjs (absent on main). Default mode is prepare-only;
- * GPU pass timing requires explicit `gpu` argv — do not start long runs without
- * coordinator approval. Isolated pro-atmosphere timestamps are not full-frame,
- * browser RAF, or 3FPS evidence. Historical Sun0-ground 348.454912ms is not a
- * current capture and must not be re-labelled as one.
+ * GPU pass timing requires explicit `gpu` argv + pinned real pad inputs — do not
+ * start long runs without coordinator approval. Isolated pro-atmosphere timestamps
+ * are not full-frame, browser RAF, or 3FPS evidence. Synthetic pass median
+ * 0.196608ms is not historical Sun0-ground 348.454912ms and must not be
+ * re-labelled as real-pad or full-frame cost.
  */
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
@@ -19,10 +20,19 @@ import {spawnSync} from 'node:child_process';
 import {ROCKET_SITE} from '../engine/game/rocket-mission-spec.mjs';
 import {loadRayTransport} from '../tests/helpers/ray-transport.mjs';
 import {withDawnRuntime} from './dawn-runtime-owner.mjs';
+import {
+  ATMOSPHERE_BINDINGS,
+  HISTORICAL_SUN0_GROUND_MS,
+  SYNTHETIC_PASS_MEDIAN_MS,
+  checkRocketAtmosphereInputs,
+  defaultPinRoot,
+  loadPinnedRocketAtmosphereInputs,
+  smokeRocketAtmosphereInputs,
+} from './rocket-main-atmosphere-inputs.mjs';
 
 const ROOT=fileURLToPath(new URL('..',import.meta.url));
-const HISTORICAL_SUN0_GROUND_MS=348.454912;
 const WIDTH=512,HEIGHT=320;
+const UNIFORM_BYTES=496;
 const WARM=2,MEASURE=8;
 const DEADLINE_MS=120_000;
 
@@ -54,11 +64,13 @@ export const SUN0_GROUND_POSE=Object.freeze({
   enableSun:1,
   sunIntensity:36,
   autoExposure:false,
-  scope:'Authored stationary pad Sun0/ground pin for main witness; not live tab state.',
+  synthetic:false,
+  scope:'Authored stationary pad Sun0/ground pin for main witness; not live tab state; GPU requires pinned real inputs.',
 });
 
 const SOURCE_PINS=Object.freeze([
   'tools/rocket-main-atmosphere-witness.mjs',
+  'tools/rocket-main-atmosphere-inputs.mjs',
   'rhi/webgpu-pro-pipelines.js',
   'rhi/webgpu.js',
   'rhi/late-raster-atmosphere.mjs',
@@ -133,19 +145,9 @@ export async function assembleAtmosphereSource(params=ROCKET_ATMOSPHERE_PARAMS){
     pruneStageFunctions:params.pruneStageFunctions,
   });
   assert.match(code,/@compute[\s\S]*fn atmosphereMain/);
+  // Contracts may be materialized inside a VM realm; compare values, not realm identity.
+  assert.equal(JSON.stringify(contracts.bindings.atmosphere),JSON.stringify(ATMOSPHERE_BINDINGS));
   return {host,contracts,code,entryPoint:'atmosphereMain',label:'pro-atmosphere'};
-}
-
-function sun0UniformPacket(pose=SUN0_GROUND_POSE){
-  const f=new Float32Array(124);
-  f[0]=pose.resolution.width;f[1]=pose.resolution.height;f[2]=0;f[7]=pose.fovDeg;
-  // Sun elevation 0: direction in local up/horizon frame (authored pin).
-  f.set([0,0,1,pose.sunIntensity],44);
-  f[46]=pose.enableAtmosphere;f[48]=pose.atmosphereDensity;
-  f.set([0,-6371100,0,100],56);
-  f.set([0,0,1],72);f.set([1,0,0],76);f.set([0,1,0],80);
-  f[89]=6371000;f[119]=-1;
-  return f;
 }
 
 async function prepareWitness({root=ROOT,output}={}){
@@ -160,6 +162,7 @@ async function prepareWitness({root=ROOT,output}={}){
   const sourcePins=await pinSources(root,save);
   const assembled=await assembleAtmosphereSource();
   await save('atmosphere.wgsl',assembled.code);
+  const inputStatus=await checkRocketAtmosphereInputs({root});
   const report={
     kind:'rocket-main-atmosphere-witness',
     mode:'prepare',
@@ -177,16 +180,23 @@ async function prepareWitness({root=ROOT,output}={}){
       },
     },
     sourcePins,
+    inputs:inputStatus,
     historicalNote:{
       sun0GroundMs:HISTORICAL_SUN0_GROUND_MS,
+      syntheticPassMedianMs:SYNTHETIC_PASS_MEDIAN_MS,
       currentCapture:false,
+      equivalent:false,
       reference:'docs/rocket-canonical-ground-profile-2026-11-15.md',
-      meaning:'Historical memo/full-RHI figure only; not remeasured here.',
+      meaning:'Historical 348.454912ms is full-RHI memo figure; synthetic isolated 0.196608ms is not equivalent and is not remeasured/relabelled here.',
     },
     blockers:{
       fullRocketRhiFrame:!revision.rocketRhiFrameGpuPresent,
       missingTool:'tools/rocket-rhi-frame-gpu.mjs',
-      detail:'Main lacks the donor Rocket full-RHI owner. Pass-level GPU requires explicit gpu mode + dawn; full-frame ABBAAB remains blocked without promoted tooling and coordinator GPU budget.',
+      realPadInputs:!inputStatus.inputsPresent,
+      syntheticGbufferForbidden:true,
+      detail:inputStatus.inputsPresent
+        ?'Pinned real pad inputs present for isolated pass GPU. Full-frame ABBAAB remains blocked without promoted rocket-rhi-frame-gpu tooling and coordinator GPU budget.'
+        :'Pinned real Rocket pad atmosphere inputs absent/mismatched. GPU mode fails closed; synthetic G-buffer defaults are refused.',
     },
     acceptance:{
       sourceAssembled:true,
@@ -195,6 +205,7 @@ async function prepareWitness({root=ROOT,output}={}){
       performanceAccepted:false,
       browser3fpsClosed:false,
       ordinaryAccepted:false,
+      realPadInputsAccepted:!!inputStatus.inputsPresent,
     },
     scope:'Source/revision/pose prepare witness only. No Dawn submit, no browser tab, no FPS claim.',
     artifactPins:pins,
@@ -203,7 +214,7 @@ async function prepareWitness({root=ROOT,output}={}){
   return report;
 }
 
-async function runAtmospherePassGpu({dawn,output,root=ROOT}){
+async function runAtmospherePassGpu({dawn,output,root=ROOT,pinRoot=defaultPinRoot(root)}){
   assert.ok(isAbsolute(dawn)&&isAbsolute(output),'Absolute dawn module and output required');
   assert.ok(process.env.AIR_ROCKET_MAIN_ATMOSPHERE_WITNESS_GPU==='1',
     'Set AIR_ROCKET_MAIN_ATMOSPHERE_WITNESS_GPU=1 after coordinator approval');
@@ -216,8 +227,15 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
   const revision=await readRevision(root);
   const sourcePins=await pinSources(root,save);
   const assembled=await assembleAtmosphereSource();
+  const inputs=await loadPinnedRocketAtmosphereInputs({
+    root,pinRoot,contracts:assembled.contracts,
+  });
+  assert.equal(inputs.synthetic,false);
   await save('atmosphere.wgsl',assembled.code);
-  await save('uniform.bin',Buffer.from(sun0UniformPacket().buffer));
+  await save('uniform.bin',inputs.uniform);
+  await save('inputs-manifest.json',inputs.manifest);
+  for(const tex of inputs.textures)await save(tex.file,tex.data);
+
   const api=await import(pathToFileURL(dawn));
   Object.assign(globalThis,api.globals);
   const report=await withDawnRuntime(api.create(['backend=d3d12']),async gpu=>{
@@ -248,7 +266,7 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
         compute:{module,entryPoint:assembled.entryPoint},
       });
       const compileMs=performance.now()-compileStarted;
-      const uniform=own(device.createBuffer({size:496,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
+      const uniform=own(device.createBuffer({size:UNIFORM_BYTES,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST}));
       const dummy=own(device.createBuffer({size:1024*1024,usage:GPUBufferUsage.STORAGE}));
       const white=own(device.createTexture({size:[1,1],format:'rgba8unorm',usage:GPUTextureUsage.TEXTURE_BINDING}));
       const sampler=device.createSampler();
@@ -263,14 +281,15 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
       const targets=device.createBindGroup({layout:targetLayout,entries:[...textures].map(([binding,t])=>({
         binding,resource:t.createView(),
       }))});
-      const hit=new Float32Array(WIDTH*HEIGHT*4);
-      for(let i=0;i<WIDTH*HEIGHT;i++)hit.set([0,1,0,200],i*4);
-      const mat=new Uint16Array(WIDTH*HEIGHT*4),base=new Uint16Array(WIDTH*HEIGHT*4);
-      for(let i=0;i<WIDTH*HEIGHT;i++){base.set([0x3000,0x3400,0x3800,0x4500],i*4);mat[i*4+2]=0x5500;}
-      device.queue.writeTexture({texture:textures.get(0)},hit,{bytesPerRow:WIDTH*16},[WIDTH,HEIGHT]);
-      device.queue.writeTexture({texture:textures.get(2)},mat,{bytesPerRow:WIDTH*8},[WIDTH,HEIGHT]);
-      device.queue.writeTexture({texture:textures.get(9)},base,{bytesPerRow:WIDTH*8},[WIDTH,HEIGHT]);
-      device.queue.writeBuffer(uniform,0,sun0UniformPacket());
+      for(const tex of inputs.textures){
+        device.queue.writeTexture(
+          {texture:textures.get(tex.binding)},
+          tex.data,
+          {bytesPerRow:tex.bytesPerRow},
+          [tex.width,tex.height],
+        );
+      }
+      device.queue.writeBuffer(uniform,0,inputs.uniform);
       const query=own(device.createQuerySet({type:'timestamp',count:2}));
       const resolve=own(device.createBuffer({size:16,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC}));
       const samples=[];
@@ -324,6 +343,8 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
         height:HEIGHT,
         passLabel:'pro-atmosphere',
         atmosphereSha256:sha256(assembled.code),
+        inputArtifacts:inputs.artifacts,
+        workload:'real-pad-atmosphere',
       };
     }catch(error){failure=error;throw error;}
     finally{
@@ -343,18 +364,27 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
     params:ROCKET_ATMOSPHERE_PARAMS,
     pose:SUN0_GROUND_POSE,
     sourcePins,
+    inputs:{
+      pinRoot:inputs.pinRoot,
+      synthetic:false,
+      workload:inputs.workload,
+      artifacts:inputs.artifacts,
+    },
     gpu:report,
     historicalNote:{
       sun0GroundMs:HISTORICAL_SUN0_GROUND_MS,
-      currentCapture:false,
+      syntheticPassMedianMs:SYNTHETIC_PASS_MEDIAN_MS,
+      currentCapture:true,
       comparedToHistorical:false,
-      meaning:'Do not treat isolated pass median as the historical 348ms full-frame figure.',
+      equivalent:false,
+      meaning:'Isolated real-input pro-atmosphere pass median is not the historical 348.454912ms full-frame figure and is not the retired synthetic 0.196608ms default.',
     },
     blockers:{
       fullRocketRhiFrame:!revision.rocketRhiFrameGpuPresent,
       missingTool:'tools/rocket-rhi-frame-gpu.mjs',
-      syntheticGbuffer:true,
-      detail:'Timed isolated production atmosphereMain only with synthetic hit/base buffers. Not Rocket pad residency, terrain packet, Direct/Specular graph, browser RAF, or 3FPS.',
+      syntheticGbuffer:false,
+      realPadInputs:true,
+      detail:'Timed isolated production atmosphereMain with pinned real pad textures/uniforms. Not Rocket full RHI residency graph, browser RAF, or 3FPS. Scene storage beyond FrameUBO remains dummy placeholders.',
     },
     acceptance:{
       sourceAssembled:true,
@@ -363,8 +393,9 @@ async function runAtmospherePassGpu({dawn,output,root=ROOT}){
       performanceAccepted:false,
       browser3fpsClosed:false,
       ordinaryAccepted:false,
+      realPadInputsAccepted:true,
     },
-    scope:'Real pro-atmosphere timestamp-query pass witness on CURRENT main WGSL. Not full RHI frame or browser performance acceptance.',
+    scope:'Real pro-atmosphere timestamp-query pass witness on CURRENT main WGSL with pinned pad inputs. Not full RHI frame or browser performance acceptance.',
     artifactPins:pins,
   };
   await save('gpu-pass-report.json',out);
@@ -377,25 +408,46 @@ export async function run(argv=process.argv.slice(2)){
     const output=resolve(argv[1]||join(ROOT,'.air-agents','rocket-main-atmosphere-witness-prepare'));
     return prepareWitness({output});
   }
-  if(mode==='gpu'){
-    const dawn=argv[1],output=argv[2];
-    assert.ok(dawn&&output,'Usage: gpu <dawn.mjs> <absolute-output-dir>');
-    return runAtmospherePassGpu({dawn:resolve(dawn),output:resolve(output)});
+  if(mode==='inputs'){
+    const pinRoot=argv[1]?resolve(argv[1]):defaultPinRoot();
+    return {...await checkRocketAtmosphereInputs({pinRoot}),mode:'inputs'};
   }
-  throw Error('Usage: prepare [outDir] | gpu <dawn> <outDir>');
+  if(mode==='smoke'){
+    const inputSmoke=await smokeRocketAtmosphereInputs();
+    const assembled=await assembleAtmosphereSource();
+    return {
+      kind:'rocket-main-atmosphere-witness-smoke',
+      atmosphereSha256:sha256(assembled.code),
+      atmosphereBindings:assembled.contracts.bindings.atmosphere,
+      inputSmoke,
+      historicalEquivalenceClaimed:false,
+      scope:'Prepare/contract smoke only. No Dawn GPU submit.',
+    };
+  }
+  if(mode==='gpu'){
+    const dawn=argv[1],output=argv[2],pinRoot=argv[3]?resolve(argv[3]):defaultPinRoot();
+    assert.ok(dawn&&output,'Usage: gpu <dawn.mjs> <absolute-output-dir> [pinDir]');
+    return runAtmospherePassGpu({dawn:resolve(dawn),output:resolve(output),pinRoot});
+  }
+  throw Error('Usage: prepare [outDir] | inputs [pinDir] | smoke | gpu <dawn> <outDir> [pinDir]');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
   run().then(report=>{
     console.log(JSON.stringify({
-      mode:report.mode,
+      mode:report.mode||report.kind,
       head:report.revision?.head,
-      atmosphereSha256:report.atmosphere?.sha256||report.gpu?.atmosphereSha256,
+      atmosphereSha256:report.atmosphere?.sha256||report.gpu?.atmosphereSha256||report.atmosphereSha256,
       medianMs:report.gpu?.medianMs??null,
+      inputsPresent:report.inputsPresent??report.inputs?.inputsPresent??(report.inputs?.synthetic===false?true:null),
+      syntheticGbuffer:report.blockers?.syntheticGbuffer??null,
       fullRocketRhiFrameBlocked:report.blockers?.fullRocketRhiFrame,
       performanceAccepted:report.acceptance?.performanceAccepted,
       browser3fpsClosed:report.acceptance?.browser3fpsClosed,
+      failClosed:report.failClosed??report.inputSmoke?.defaultPinStatus?.failClosed??null,
+      error:report.error??null,
     },null,2));
+    if(report.ok===false)process.exitCode=1;
   }).catch(error=>{
     console.error(error);
     process.exitCode=1;
