@@ -17,6 +17,7 @@ test('Orbit relief uses the accepted shared overview specialization without chan
     { id: 'world-dry-relief', params: { maxSpheres: 32, worldGeometry: true, primaryWater: false, lineLighting: false,
       globalRelief: true, reliefSourceCapability: 'overview-v1' } },
     { id: 'world-water', params: { maxSpheres: 32, worldGeometry: true, primaryWater: true, lineLighting: false } },
+    { id: 'forest', params: { maxSpheres: 32, worldGeometry: true, orbitalGeometry: false, primaryWater: false, lineLighting: false } },
   ]);
 });
 

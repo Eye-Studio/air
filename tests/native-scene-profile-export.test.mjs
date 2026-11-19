@@ -67,6 +67,18 @@ const EXPECTED_PROFILES = Object.freeze([
     directBytes: 816,
     specularBytes: 1024,
   }),
+  Object.freeze({
+    id: 'forest',
+    params: Object.freeze({
+      maxSpheres: 32,
+      worldGeometry: true,
+      orbitalGeometry: false,
+      primaryWater: false,
+      lineLighting: false,
+    }),
+    directBytes: 16,
+    specularBytes: 384,
+  }),
 ]);
 
 const GRAPH_IDS = Object.freeze(['direct', 'glass', 'specular', 'glossy']);
