@@ -14,10 +14,21 @@ the requested point-pair relief bank remained queued behind active work.
 Last 120 preview samples: CPU median 3.60 ms, GPU median 11.67 ms, RAF
 median 1004.90 ms. This is a browser scheduling/preview observation, not
 steady GPU saturation, clean-driver-cache timing, or a 3 FPS reproduction.
+Direct Lighting eventually finished in 135.363 s. Canonical rendering
+published before optional reflections; Glass Prepare took 48.486 s and
+Glass Expand 10.145 s. At frame 215, the rolling 120-frame GPU window
+(mixed preview/canonical, reflections pending) was 20.05 ms median and
+31.03 ms p95; RAF remained 1004.25 ms median and the tab lacked focus.
+Glass Lighting later finished in 141.592 s; Glass Solar Lighting was next.
+At frame 246 the rolling GPU window was 24.54 ms median / 33.90 ms p95,
+with reflections still pending. Rocket opts into line lighting and retains
+orbital geometry; do not benchmark a no-lines or no-ring substitute as the
+ordinary Rocket build.
 
-Public HTTPS serves `bec1e4cca938c26c9653365e3b443d9300a395a7`. The release verifier
+Public HTTPS serves `bd2910c0c551fedcc71b6023145b97fec2d78cbb`. The release verifier
 checked both entrypoints, seven bundles and four UI assets; `/docs/` served the
-native Forest section. This does not establish LAN revision or browser FPS.
+active pipeline diagnostic documentation. This does not establish LAN revision
+or browser FPS.
 The test-only main follow-up `6ad4c48a9` restored renderer admission fixtures
 without redeploying. Experimental native Forest GPU refit remains isolated at
 `de9024a1a` and off by default; see that branch's
