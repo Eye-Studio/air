@@ -14,6 +14,9 @@ mod reflection_demand_gpu_tests;
 #[cfg(all(test, feature = "native-jolt"))]
 #[path = "orbit_fixed_frame_gpu_tests.rs"]
 mod orbit_fixed_frame_gpu_tests;
+#[cfg(all(test, feature = "native-jolt"))]
+#[path = "forest_capture_gpu_tests.rs"]
+mod forest_capture_gpu_tests;
 use super::{
     pro_image_pass::{ImagePassKind, ProImageBindings, ProImagePass},
     pro_resources,
