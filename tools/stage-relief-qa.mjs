@@ -14,7 +14,7 @@ const files = ['tests/global-relief-gpu.html', 'tests/global-relief-oblique-gpu.
   'engine/terrain/global-relief.mjs', 'engine/terrain/global-relief-contract.mjs', 'engine/terrain/fine-relief.mjs',
   'engine/terrain/relief-residency.mjs', 'engine/terrain/relief-tile.mjs',
   'engine/terrain/relief-interests.mjs', 'engine/terrain/relief-camera-residency.mjs',
-  'engine/terrain/relief-migration.mjs'];
+  'engine/terrain/relief-migration.mjs', 'engine/terrain/surface-interest-sampler.mjs'];
 files.push('engine/terrain/etopo-source.mjs', 'engine/terrain/relief-interests.mjs', 'engine/terrain/point-relief.mjs');
 const pack = 'assets/world/terrain/global/tiles-60s';
 files.push(`${pack}/manifest.json`);
