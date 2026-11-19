@@ -6,7 +6,15 @@ Full goal ACTIVE/incomplete: [platform-parity-goal.md](platform-parity-goal.md).
 Reported browser Rocket/Earth3FPS remains OPEN. Do not substitute frozenGPU
 measurements or early preview for ordinary performance/platform acceptance.
 
-Runtime e0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc is public and on LAN HTTPS4173.
+Public HTTPS serves `bec1e4cca938c26c9653365e3b443d9300a395a7`. The release verifier
+checked both entrypoints, seven bundles and four UI assets; `/docs/` served the
+native Forest section. This does not establish LAN revision or browser FPS.
+The test-only main follow-up `6ad4c48a9` restored renderer admission fixtures
+without redeploying. Experimental native Forest GPU refit remains isolated at
+`de9024a1a` and off by default; see that branch's
+`docs/native-forest-main-port-smoke.md` for Vulkan evidence and open gates.
+
+Earlier Rocket release `e0dab0cefe1661d4f7b7382e7f2c0a26b7cbeccc`:
 Deploy42960289764 SUCCESS, build-push130324943078/deploy130326066278 success.
 Independent trusted HTTPS revision/bundle checks passed;13verified files mirrored.
 No duplicate deployment/Telegram/network test needed. Exact implementation,
@@ -24,7 +32,8 @@ Heavy individual pipelines and ordinary bank-upgrade preparation remain slow.
 
 ## Continue Safely
 
-No owned build/GPU/worker jobs remain. BrowserUse unavailable; do not bypass
+Inspect current worker and build handles before starting another job; this page
+is not liveness evidence. BrowserUse was unavailable; do not bypass
 the earlier ComputerUse URL-policy stop or close/reload usertabs. Keep HTTPS4173
 and existing trust. Read canonical skills/feature-map, then actual current code.
 Research root codex/packed-light-shadow-release has many UNSELECTED experiments;
