@@ -6,8 +6,9 @@ import { createForestScene } from '../engine/game/forest-scene.mjs';
 import {
   FOREST_LOD_ENABLED_DEFAULT, FOREST_LOD_OPEN_STAGES, FOREST_LOD_REPRESENTATIONS,
   FOREST_LOD_MAX_RANGES, FOREST_LOD_HOST_MAX_RANGES, FOREST_LOD_VOXEL_CELL_METERS,
-  FOREST_LOD_VOXEL_OCCUPANCY, FOREST_LOD_QA_VARIANTS,
-  buildForestLodHierarchy, projectForestLodError, selectForestLodRanges,
+  FOREST_LOD_VOXEL_OCCUPANCY, FOREST_LOD_QA_VARIANTS, FOREST_LOD_PREPARED_VERSION,
+  buildForestLodHierarchy, prepareForestLodGeometryCertificate,
+  isForestLodPreparedCertificate, projectForestLodError, selectForestLodRanges,
   forestLodShadowMeshes, isForestLodEnabled,
 } from '../engine/render/forest-lod.mjs';
 import { buildForestVoxelBrickAtlas } from '../engine/render/forest-voxel-bricks.mjs';
@@ -462,4 +463,93 @@ test('seed42 632x352 70deg out-and-back selects 2m SAT voxels under 32-cap witho
   }
   assert.equal(sawVoxel, true, 'trajectory must select actual 2 m SAT voxel ranges');
   assert.equal(sawFallback, true, '750 m overflow must use single-root fallback');
+});
+
+function selectionFingerprint(selected) {
+  const levels = [...selected.levels.entries()].sort((a, b) => a[0] - b[0]);
+  return JSON.stringify({
+    high: selected.highRanges,
+    simplified: selected.simplifiedRanges,
+    voxel: selected.voxelRanges,
+    aggregate: selected.aggregateRanges,
+    levels,
+    stats: selected.stats,
+  });
+}
+
+test('prepared certificate validates once and rejects stale atlas identity', () => {
+  const forest = syntheticForest();
+  const hierarchy = buildForestLodHierarchy({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+  });
+  const bricks = new Map();
+  const prepared = prepareForestLodGeometryCertificate(hierarchy, { voxelBricks: bricks });
+  assert.equal(prepared.version, FOREST_LOD_PREPARED_VERSION);
+  assert.equal(isForestLodPreparedCertificate(prepared, hierarchy, { voxelBricks: bricks }), true);
+  assert.equal(isForestLodPreparedCertificate(prepared, hierarchy, { voxelBricks: new Map() }), false);
+  assert.equal(isForestLodPreparedCertificate({...prepared}, hierarchy, { voxelBricks: bricks }), false);
+  assert.equal(prepared.nodes, undefined);
+  assert.throws(
+    () => selectForestLodRanges(hierarchy, {
+      model: identity(), viewProjection: identity(), width: 64, height: 64,
+      voxelBricks: new Map(), prepared, selectorPath: 'prepared',
+    }),
+    /prepared-geometry-v1 certificate required/i,
+  );
+  assert.throws(() => prepareForestLodGeometryCertificate(null), /hierarchy required/i);
+  assert.throws(
+    () => prepareForestLodGeometryCertificate({ version: 'nope', root: {}, treeCount: 1 }),
+    /hierarchy required/i,
+  );
+});
+
+test('prepared vs reference A/B matches tiers/ranges across near/far/overflow/hysteresis', () => {
+  const forest = syntheticForest();
+  const hierarchy = buildForestLodHierarchy({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+  });
+  const atlas = buildForestVoxelBrickAtlas(hierarchy, {
+    trees: forest.trees, mesh: forest.mesh, cellSizeMeters: FOREST_LOD_VOXEL_CELL_METERS,
+  });
+  const prepared = prepareForestLodGeometryCertificate(hierarchy, {
+    voxelBricks: atlas.byNodeId,
+  });
+  const snapshotView={model:translateModel(0,0,80000),viewProjection:identity(),width:640,height:360,maxPixelError:8};
+  const entry={errorCertified:true,errorBoundMeters:0,ranges:[{firstIndex:0,indexCount:3}]};
+  const mutableAtlas=new Map([[hierarchy.root.id,entry]]);
+  const token=prepareForestLodGeometryCertificate(hierarchy,{aggregateProxies:mutableAtlas});
+  const selectSnapshot=(prepared=token)=>selectForestLodRanges(hierarchy,{...snapshotView,aggregateProxies:mutableAtlas,prepared,selectorPath:'prepared'});
+  const beforeMutation=selectSnapshot();
+  assert.equal(beforeMutation.aggregateRanges.length,1);
+  entry.ranges[0].indexCount=6;
+  assert.deepEqual(selectSnapshot(),beforeMutation);
+  mutableAtlas.clear();
+  assert.deepEqual(selectSnapshot(),beforeMutation);
+  assert.equal(selectSnapshot(prepareForestLodGeometryCertificate(hierarchy,{aggregateProxies:mutableAtlas})).aggregateRanges.length,0);
+  const views = [
+    { model: translateModel(0, 2, 8), viewProjection: identity(), width: 1280, height: 720, maxPixelError: 1 },
+    {
+      model: translateModel(0, -750, 0),
+      viewProjection: nadirViewProjection(632, 352, 70, 750),
+      width: 632, height: 352, maxPixelError: 2, maxRanges: FOREST_LOD_HOST_MAX_RANGES,
+    },
+    {
+      model: translateModel(0, -5000, 0),
+      viewProjection: nadirViewProjection(632, 352, 70, 5000),
+      width: 632, height: 352, maxPixelError: 2, maxRanges: FOREST_LOD_HOST_MAX_RANGES,
+    },
+  ];
+  let previousRef = null;
+  let previousPrep = null;
+  for (const view of views) {
+    const reference = selectForestLodRanges(hierarchy, {
+      ...view, voxelBricks: atlas.byNodeId, previous: previousRef, selectorPath: 'reference',
+    });
+    const preparedSel = selectForestLodRanges(hierarchy, {
+      ...view, voxelBricks: atlas.byNodeId, previous: previousPrep, prepared, selectorPath: 'prepared',
+    });
+    assert.equal(selectionFingerprint(preparedSel), selectionFingerprint(reference));
+    previousRef = reference;
+    previousPrep = preparedSel;
+  }
 });

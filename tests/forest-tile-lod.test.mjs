@@ -1,9 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+import { createForestScene } from '../engine/game/forest-scene.mjs';
 import {
   FOREST_LOD_HOST_MAX_RANGES,
+  FOREST_LOD_PREPARED_VERSION,
+  FOREST_LOD_QA_VARIANTS,
+  FOREST_LOD_VOXEL_CELL_METERS,
   buildForestLodHierarchy,
 } from '../engine/render/forest-lod.mjs';
+import { buildForestVoxelBrickAtlas } from '../engine/render/forest-voxel-bricks.mjs';
+import { buildForestAggregateProxyAtlas } from '../engine/render/forest-aggregate-proxy.mjs';
 import {
   FOREST_TILE_LOD_ENABLED_DEFAULT,
   FOREST_TILE_LOD_HOST_MAX_RANGES,
@@ -19,6 +27,19 @@ import {
   planForestTileLodCommands,
   isForestTileLodEnabled,
 } from '../engine/render/forest-tile-lod.mjs';
+
+function loadApis() {
+  const scope = {
+    window: {},
+    Math: Object.assign(Object.create(Math), {
+      random() { throw Error('Unseeded forest randomness'); },
+    }),
+  };
+  for (const name of ['world', 'scene', 'terrain/runtime-patch']) {
+    vm.runInNewContext(readFileSync(new URL(`../engine/${name}.js`, import.meta.url), 'utf8'), scope);
+  }
+  return scope.window;
+}
 
 const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 
@@ -122,6 +143,10 @@ test('shared geometry builds one hierarchy and does not copy atlas maps per tile
   });
   assert.equal(shared.version, FOREST_TILE_SHARED_VERSION);
   assert.equal(shared.treeCount, 2);
+  assert.equal(shared.prepared?.version, FOREST_LOD_PREPARED_VERSION);
+  assert.ok(shared.prepared);
+  assert.equal(shared.prepared.hierarchy, undefined);
+  assert.equal(shared.prepared.voxelBricks, undefined);
   assert.equal(shared.voxelBricks, bricks);
   assert.equal(shared.aggregateProxies, aggregates);
   assert.equal(shared.residentBytes.voxelAtlas, 100);
@@ -480,4 +505,169 @@ test('admission keeps budget on visible tiles only and preserves re-entry histor
   assert.equal(overflow.reason, 'range-budget');
   assert.equal(overflow.stats.admission.rejected, 0);
   assert.equal(overflow.stats.admittedTiles, 3);
+});
+
+function planFingerprint(plan) {
+  if (!plan.ok) {
+    return JSON.stringify({
+      ok: false,
+      reason: plan.reason,
+      message: plan.message,
+      admitted: plan.stats?.admittedTiles ?? null,
+      rejected: plan.stats?.rejectedTiles ?? null,
+    });
+  }
+  return JSON.stringify({
+    ok: true,
+    commands: plan.commands.map(c => ({
+      tileId: c.tileId,
+      runs: c.runs,
+      high: c.selection.highRanges,
+      simplified: c.selection.simplifiedRanges,
+      voxel: c.selection.voxelRanges,
+      aggregate: c.selection.aggregateRanges,
+      levels: [...c.selection.levels.entries()].sort((a, b) => a[0] - b[0]),
+      stats: c.selection.stats,
+    })),
+    stats: {
+      tileCount: plan.stats.tileCount,
+      coveredTrees: plan.stats.coveredTrees,
+      totalRuns: plan.stats.totalRuns,
+      admittedTiles: plan.stats.admittedTiles,
+      rejectedTiles: plan.stats.rejectedTiles,
+    },
+  });
+}
+
+test('prepared vs reference A/B: 1/4/16 narrow/broad + movement keep exact tiers/ranges', () => {
+  const shared = sharedFromSynthetic();
+  assert.equal(shared.prepared?.version, FOREST_LOD_PREPARED_VERSION);
+  const cameras = [
+    {
+      name: 'narrow',
+      cameraOrigin: { east: -5, north: -5, up: 3 },
+      viewProjection: identity(),
+      conservativeViewAdmission: true,
+    },
+    {
+      name: 'broad',
+      cameraOrigin: { east: 20, north: 20, up: 80 },
+      viewProjection: nadirViewProjection(640, 360, 85, 80),
+      conservativeViewAdmission: false,
+    },
+  ];
+  for (const scale of [1, 4, 16]) {
+    const grid = createForestTileGridPlacements({ scale, pitchMeters: 20 });
+    for (const camera of cameras) {
+      let previousRef = null;
+      let previousPrep = null;
+      // Movement: two successive origins with hysteresis history retained.
+      const origins = [
+        camera.cameraOrigin,
+        {
+          east: camera.cameraOrigin.east + 4,
+          north: camera.cameraOrigin.north + 2,
+          up: camera.cameraOrigin.up,
+        },
+      ];
+      for (const cameraOrigin of origins) {
+        const reference = planForestTileLodCommands({
+          shared,
+          tiles: grid.tiles,
+          cameraOrigin,
+          viewProjection: camera.viewProjection,
+          width: 640,
+          height: 360,
+          maxPixelError: 1,
+          previous: previousRef,
+          conservativeViewAdmission: camera.conservativeViewAdmission,
+          selectorPath: 'reference',
+        });
+        const prepared = planForestTileLodCommands({
+          shared,
+          tiles: grid.tiles,
+          cameraOrigin,
+          viewProjection: camera.viewProjection,
+          width: 640,
+          height: 360,
+          maxPixelError: 1,
+          previous: previousPrep,
+          conservativeViewAdmission: camera.conservativeViewAdmission,
+          selectorPath: 'prepared',
+        });
+        assert.equal(
+          planFingerprint(prepared),
+          planFingerprint(reference),
+          `${scale}x ${camera.name}`,
+        );
+        if (reference.ok) previousRef = reference;
+        if (prepared.ok) previousPrep = prepared;
+      }
+    }
+  }
+  assert.throws(
+    () => planForestTileLodCommands({
+      shared,
+      tiles: createForestTileGridPlacements({ scale: 1, pitchMeters: 20 }).tiles,
+      cameraOrigin: { east: 0, north: 0, up: 2 },
+      viewProjection: identity(),
+      width: 64,
+      height: 64,
+      selectorPath: 'nope',
+    }),
+    /selectorPath must be auto\|prepared\|reference/i,
+  );
+});
+
+test('alternating prepared and reference frames remain equal on seed42 16-tile', () => {
+  const apis = loadApis();
+  const scene = createForestScene({
+    apis, maxSpheres: 32, playerIndex: 0,
+    bodyCenter: { x: 0, y: 0, z: 0 }, bodyRadius: 6371000,
+    normalize3: apis.EngineWorld.normalize3,
+    playerCollisionRadius: 0.36, playerGroundOffset: 0.89, sceneSeed: 42,
+    includeLodRepresentations: true,
+  });
+  const forest = scene.forest;
+  const hierarchy = buildForestLodHierarchy({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+  });
+  const caps = FOREST_LOD_QA_VARIANTS.tierCap;
+  const voxel = buildForestVoxelBrickAtlas(hierarchy, {
+    trees: forest.trees, mesh: forest.mesh, cellSizeMeters: FOREST_LOD_VOXEL_CELL_METERS,
+    maxAtlasTriangles: caps.voxelMaxAtlasTriangles,
+  });
+  const aggregate = buildForestAggregateProxyAtlas(hierarchy, {
+    trees: forest.trees, mesh: forest.mesh,
+    maxAtlasTriangles: caps.aggregateMaxAtlasTriangles,
+    chunkMeters: caps.aggregateChunkMeters,
+  });
+  const shared = createForestTileSharedGeometry({
+    trees: forest.trees, mesh: forest.mesh, grassRange: forest.grassRange,
+    simplified: forest.simplified, voxelBricks: voxel.byNodeId,
+    aggregateProxies: aggregate.byNodeId,
+  });
+  const pitch = 197;
+  const grid = createForestTileGridPlacements({ scale: 16, pitchMeters: pitch });
+  const cameraOrigin = {
+    east: (grid.side - 1) * pitch * 0.5,
+    north: (grid.side - 1) * pitch * 0.5,
+    up: 4500,
+  };
+  const viewProjection = nadirViewProjection(632, 352, 85, 4500);
+  let previousRef = null;
+  let previousPrep = null;
+  for (let i = 0; i < 12; i++) {
+    const path = i % 2 === 0 ? 'reference' : 'prepared';
+    const plan = planForestTileLodCommands({
+      shared, tiles: grid.tiles, cameraOrigin, viewProjection,
+      width: 632, height: 352, maxPixelError: caps.maxPixelError,
+      previous: path === 'reference' ? previousRef : previousPrep,
+      selectorPath: path,
+    });
+    assert.equal(plan.ok, true);
+    if (path === 'reference') previousRef = plan;
+    else previousPrep = plan;
+  }
+  assert.equal(planFingerprint(previousPrep), planFingerprint(previousRef));
 });

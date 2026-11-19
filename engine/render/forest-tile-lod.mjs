@@ -11,6 +11,7 @@
 import {
   FOREST_LOD_HOST_MAX_RANGES,
   buildForestLodHierarchy,
+  prepareForestLodGeometryCertificate,
   selectForestLodRanges,
 } from './forest-lod.mjs';
 import { selectMeshClusterRanges } from './mesh-clusters.mjs';
@@ -218,6 +219,11 @@ export function createForestTileSharedGeometry({
   const hierarchy = buildForestLodHierarchy({ trees, mesh, grassRange, maxLeafTrees });
   const bricks = voxelBricks instanceof Map ? voxelBricks : null;
   const aggregates = aggregateProxies instanceof Map ? aggregateProxies : null;
+  // Validate atlas/hierarchy once; selector hot path retains untrusted reference route.
+  const prepared = prepareForestLodGeometryCertificate(hierarchy, {
+    voxelBricks: bricks,
+    aggregateProxies: aggregates,
+  });
   const highMeshBytes = meshUploadBytes(mesh);
   const simplifiedBytes = simplified?.indices?.byteLength
     ? simplified.indices.byteLength
@@ -234,6 +240,7 @@ export function createForestTileSharedGeometry({
   const provisional = Object.freeze({
     version: FOREST_TILE_SHARED_VERSION,
     hierarchy,
+    prepared,
     mesh,
     simplified,
     grassRange: hierarchy.grassRange,
@@ -463,6 +470,7 @@ export function planForestTileLodCommands({
   maxRanges = FOREST_TILE_LOD_HOST_MAX_RANGES,
   modelOverride = null,
   conservativeViewAdmission = FOREST_TILE_VIEW_ADMISSION_DEFAULT,
+  selectorPath = 'auto',
 } = {}) {
   if (!shared || shared.version !== FOREST_TILE_SHARED_VERSION)
     throw TypeError('forest-tile-shared-geometry-v1 shared geometry required');
@@ -478,6 +486,9 @@ export function planForestTileLodCommands({
     throw RangeError('Finite view and positive pixel budget required');
   if (![cameraOrigin?.east, cameraOrigin?.north].every(Number.isFinite))
     throw RangeError('Finite F64 camera origin required');
+  if (selectorPath !== 'auto' && selectorPath !== 'prepared' && selectorPath !== 'reference')
+    throw RangeError('Forest tile selectorPath must be auto|prepared|reference');
+  const prepared = shared.prepared ?? null;
 
   const seen = new Set();
   const minRuns = minimumForestTileRuns(shared.hierarchy, { includeGrass });
@@ -648,6 +659,8 @@ export function planForestTileLodCommands({
         voxelBricks: shared.voxelBricks,
         aggregateProxies: shared.aggregateProxies,
         maxRanges: allowance,
+        prepared,
+        selectorPath,
       });
     } catch (error) {
       const message = String(error?.message ?? error);

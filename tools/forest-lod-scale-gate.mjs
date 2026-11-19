@@ -18,6 +18,7 @@ import {
   FOREST_LOD_QA_VARIANTS,
   FOREST_LOD_VOXEL_CELL_METERS,
   buildForestLodHierarchy,
+  prepareForestLodGeometryCertificate,
   selectForestLodRanges,
 } from '../engine/render/forest-lod.mjs';
 import {
@@ -961,6 +962,157 @@ function measureScale(source, scale) {
   return result;
 }
 
+function planFingerprint(plan) {
+  if (!plan?.ok) {
+    return JSON.stringify({
+      ok: false,
+      reason: plan?.reason ?? null,
+      message: plan?.message ?? null,
+      admitted: plan?.stats?.admittedTiles ?? null,
+      rejected: plan?.stats?.rejectedTiles ?? null,
+    });
+  }
+  return JSON.stringify({
+    ok: true,
+    commands: plan.commands.map(c => ({
+      tileId: c.tileId,
+      runs: c.runs,
+      high: c.selection.highRanges,
+      simplified: c.selection.simplifiedRanges,
+      voxel: c.selection.voxelRanges,
+      aggregate: c.selection.aggregateRanges,
+      levels: [...c.selection.levels.entries()].sort((a, b) => a[0] - b[0]),
+      stats: c.selection.stats,
+    })),
+    stats: {
+      tileCount: plan.stats.tileCount,
+      coveredTrees: plan.stats.coveredTrees,
+      totalRuns: plan.stats.totalRuns,
+      admittedTiles: plan.stats.admittedTiles,
+      rejectedTiles: plan.stats.rejectedTiles,
+    },
+  });
+}
+
+/**
+ * Alternating warmed prepared vs reference selector A/B on shared multi-tile plans.
+ * Camera/view never key the certificate; atlas Map identity must match.
+ * CPU only — not FPS/GPU acceptance.
+ */
+function measurePreparedSelectorAb(source, pitchMeters) {
+  const caps = atlasCaps('tierCap');
+  const hierarchy = buildForestLodHierarchy({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+  });
+  const atlases = buildAtlases(hierarchy, source, caps);
+  const shared = createForestTileSharedGeometry({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+    simplified: source.simplified,
+    voxelBricks: atlases.voxel.byNodeId,
+    aggregateProxies: atlases.aggregate.byNodeId,
+    voxelAtlasBytes: atlases.voxel.uploadBytes,
+    aggregateAtlasBytes: atlases.aggregate.uploadBytes,
+  });
+  // Explicit prepare identity check (shared already embeds the certificate).
+  const prepared = prepareForestLodGeometryCertificate(hierarchy, {
+    voxelBricks: atlases.voxel.byNodeId,
+    aggregateProxies: atlases.aggregate.byNodeId,
+  });
+  const cases = [];
+  for (const scale of SCALES) {
+    const placements = createForestTileGridPlacements({
+      scale,
+      pitchMeters,
+      originEast: 0,
+      originNorth: 0,
+    });
+    const cameras = admissionCameraCases(placements, pitchMeters).map(camera => ({
+      name: camera.name,
+      cameraOrigin: camera.cameraOrigin,
+      viewProjection: camera.viewProjection,
+      conservativeViewAdmission: camera.expectMeaningfulRejects,
+    }));
+    // Movement sample: shift the broad camera slightly with hysteresis retained.
+    cameras.push({
+      name: 'broad-move',
+      cameraOrigin: {
+        east: cameras[1].cameraOrigin.east + pitchMeters * 0.15,
+        north: cameras[1].cameraOrigin.north + pitchMeters * 0.1,
+        up: cameras[1].cameraOrigin.up,
+      },
+      viewProjection: cameras[1].viewProjection,
+      conservativeViewAdmission: false,
+    });
+    for (const camera of cameras) {
+      const samples = { reference: [], prepared: [] };
+      let previousRef = null;
+      let previousPrep = null;
+      let lastRef = null;
+      let lastPrep = null;
+      const repeats = 12;
+      for (let i = 0; i < repeats; i++) {
+        const path = i % 2 === 0 ? 'reference' : 'prepared';
+        const t0 = performance.now();
+        const plan = planForestTileLodCommands({
+          shared,
+          tiles: placements.tiles,
+          cameraOrigin: camera.cameraOrigin,
+          viewProjection: camera.viewProjection,
+          width: VIEW_WIDTH,
+          height: VIEW_HEIGHT,
+          maxPixelError: caps.maxPixelError,
+          maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+          previous: path === 'reference' ? previousRef : previousPrep,
+          includeGrass: true,
+          conservativeViewAdmission: camera.conservativeViewAdmission,
+          selectorPath: path,
+        });
+        const dt = performance.now() - t0;
+        samples[path].push(dt);
+        if (path === 'reference') {
+          lastRef = plan;
+          if (plan.ok) previousRef = plan;
+        } else {
+          lastPrep = plan;
+          if (plan.ok) previousPrep = plan;
+        }
+      }
+      const warmMedian = arr => median(arr.slice(2));
+      const refMs = warmMedian(samples.reference);
+      const prepMs = warmMedian(samples.prepared);
+      const equivalent = planFingerprint(lastRef) === planFingerprint(lastPrep);
+      cases.push({
+        scale: `${scale}x`,
+        camera: camera.name,
+        equivalent,
+        referenceWarmMedianMs: refMs,
+        preparedWarmMedianMs: prepMs,
+        speedup: refMs > 0 ? refMs / prepMs : null,
+        improved: equivalent && prepMs < refMs,
+        planned: planCost(lastPrep),
+        preparedCertificateNodes: shared.hierarchy.nodeCount,
+      });
+    }
+  }
+  const improvedCases = cases.filter(c => c.improved);
+  const allEquivalent = cases.every(c => c.equivalent);
+  const medianSpeedup = median(cases.map(c => c.speedup).filter(v => Number.isFinite(v)));
+  return {
+    path: 'prepared-geometry-selector-ab',
+    allEquivalent,
+    improvedCaseCount: improvedCases.length,
+    caseCount: cases.length,
+    medianSpeedup,
+    acceptPreparedDefault: allEquivalent && improvedCases.length >= Math.ceil(cases.length * 0.5)
+      && medianSpeedup > 1.05,
+    cases,
+  };
+}
+
 export function runForestLodScaleGate() {
   const apis = loadApis();
   const sceneMs0 = performance.now();
@@ -986,6 +1138,7 @@ export function runForestLodScaleGate() {
     .filter(scale => scale > 1)
     .map(scale => measureSharedTilePath(source, scale, pitchMeters));
   const sharedTileAdmission = measureSharedTileAdmissionGate(source, pitchMeters);
+  const preparedSelectorAb = measurePreparedSelectorAb(source, pitchMeters);
   return {
     scope: 'CPU-only forest LOD scale gate. No GPU/FPS/deploy/runtime claim.',
     source: {
@@ -1010,6 +1163,7 @@ export function runForestLodScaleGate() {
     scales,
     sharedTileScales,
     sharedTileAdmission,
+    preparedSelectorAb,
     unresolvedRuntimeGates: [
       'GPU image / lit forest visual acceptance (see docs/forest-lod-live-gate.md)',
       'Native/wgpu parity and MetalFX (unimplemented)',
@@ -1075,6 +1229,13 @@ function printReport(report) {
         }
         lines.push(`    ${w.mode}: cmds=${p.commandCount} admitted=${p.admittedTiles} rejected=${p.rejectedTiles} runs=${p.totalRuns}/${p.maxRanges} warmMedianMs=${w.selectMsWarmTail.toFixed(2)}`);
       }
+    }
+  }
+  const ab = report.preparedSelectorAb;
+  if (ab) {
+    lines.push(`preparedSelectorAb equivalent=${ab.allEquivalent} improved=${ab.improvedCaseCount}/${ab.caseCount} medianSpeedup=${ab.medianSpeedup?.toFixed?.(3)} acceptDefault=${ab.acceptPreparedDefault}`);
+    for (const c of ab.cases ?? []) {
+      lines.push(`  ${c.scale} ${c.camera}: eq=${c.equivalent} ref=${c.referenceWarmMedianMs.toFixed(2)}ms prep=${c.preparedWarmMedianMs.toFixed(2)}ms speedup=${c.speedup?.toFixed?.(3)} improved=${c.improved}`);
     }
   }
   lines.push(`unresolved: ${report.unresolvedRuntimeGates.join('; ')}`);

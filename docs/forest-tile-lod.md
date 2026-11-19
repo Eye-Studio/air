@@ -244,3 +244,14 @@ On D3D12, all 1,048,576 near depth samples matched at six 16-tile poses;
 0.721/0.655 ms median static Sun passes and 3.080/3.015 ms GPU frames,
 62/65 samples, no exceptions. Grazing Sun showed no consistent isolated
 speedup. This is not warmed FPS or default-on acceptance.
+## Prepared selector
+
+An opaque certificate captures one generation of hierarchy and atlas
+metadata without copying vertex or index buffers. Replace the certificate
+with the geometry generation; the reference path reads supplied inputs.
+The prepared path caches root overflow ranges and eligible voxel descendants.
+It matched 384 cross-revision route plans and all nine warmed CPU A/B cases.
+Same-bundle browser A/B with fixed UTC/manual ISO matched submitted coverage
+and RGB in eight scene crops. At 500 m planner median was 11.8 to 9.3 ms;
+at 1 and 5 km, 1.6 to 0.8 ms. Mid-altitude CPU cost still needs work.
+No global FPS or native parity claim.

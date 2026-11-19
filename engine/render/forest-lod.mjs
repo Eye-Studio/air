@@ -18,6 +18,9 @@ export const FOREST_LOD_VOXEL_CELL_METERS = 2;
 export const FOREST_LOD_ENABLED_DEFAULT = false;
 export const FOREST_LOD_OPEN_STAGES = Object.freeze([]);
 export const FOREST_LOD_REPRESENTATIONS = Object.freeze(['high', 'simplified', 'voxel', 'aggregate']);
+/** Immutable shared-geometry certificate for the prepared CPU selector hot path. */
+export const FOREST_LOD_PREPARED_VERSION = 'forest-lod-prepared-geometry-v1';
+const preparedGeometry = new WeakMap();
 
 /** Loopback-only Forest QA variants: default budgets vs matched tier-cap for later GPU profiling. */
 export const FOREST_LOD_QA_VARIANTS = Object.freeze({
@@ -349,14 +352,19 @@ function hasEligibleCertifiedVoxelDescendant(node, bricks) {
   return false;
 }
 
+function isAggregateCertified(aggregate) {
+  return aggregate?.errorCertified === true && Array.isArray(aggregate.ranges)
+    && aggregate.ranges.length > 0 && Number.isFinite(aggregate.errorBoundMeters) && aggregate.errorBoundMeters >= 0;
+}
+
 function resolveNodeLevel(node, {
   bricks, aggregates, previousLevels, model, viewProjection, width, height, nearMeters, enter, exit,
+  preparedNode = null,
 }) {
   const brick = bricks?.get(node.id);
   const aggregate = aggregates?.get(node.id);
-  const voxelCertified = isSatCertifiedVoxel(brick);
-  const aggregateCertified = aggregate?.errorCertified === true && Array.isArray(aggregate.ranges)
-    && aggregate.ranges.length > 0 && Number.isFinite(aggregate.errorBoundMeters) && aggregate.errorBoundMeters >= 0;
+  const voxelCertified = preparedNode ? preparedNode.voxelCertified : isSatCertifiedVoxel(brick);
+  const aggregateCertified = preparedNode ? preparedNode.aggregateCertified : isAggregateCertified(aggregate);
   const simplifiedProj = projectRep(node, node.errorBoundMeters, model, viewProjection, width, height, nearMeters);
   const voxelProj = voxelCertified
     ? projectRep(node, brick.errorBoundMeters, model, viewProjection, width, height, nearMeters)
@@ -375,6 +383,10 @@ function tierRangesForNode(node, level, bricks, aggregates) {
   return node.highRanges;
 }
 
+function cloneMergedRanges(ranges) {
+  return ranges.map(r => ({ firstIndex: r.firstIndex, indexCount: r.indexCount }));
+}
+
 /** Merge selected draw records into per-tier index runs without spanning gaps. */
 function mergeSelectedTiers(selected) {
   const high = mergeIndexRuns(selected.filter(r => r.representation === 'high' || r.representation === 'grass')
@@ -388,6 +400,16 @@ function mergeSelectedTiers(selected) {
   return { high, simplified, voxel, aggregate };
 }
 
+/** Bucket-then-merge avoids four filter passes over the selected list. */
+function mergeTierBuckets(highBucket, simplifiedBucket, voxelBucket, aggregateBucket) {
+  return {
+    high: mergeIndexRuns(highBucket),
+    simplified: mergeIndexRuns(simplifiedBucket),
+    voxel: mergeIndexRuns(voxelBucket),
+    aggregate: mergeIndexRuns(aggregateBucket),
+  };
+}
+
 function appendGrass(selected, hierarchy, includeGrass) {
   if (includeGrass && hierarchy.grassRange && hierarchy.grassRange.count > 0) {
     selected.push({
@@ -399,12 +421,21 @@ function appendGrass(selected, hierarchy, includeGrass) {
   }
 }
 
+function appendGrassBucket(highBucket, hierarchy, includeGrass) {
+  if (includeGrass && hierarchy.grassRange && hierarchy.grassRange.count > 0) {
+    highBucket.push({
+      firstIndex: hierarchy.grassRange.start,
+      indexCount: hierarchy.grassRange.count,
+    });
+  }
+}
+
 function fitsRangeBudget(high, simplified, voxel, aggregate, maxRanges) {
   return high.length + simplified.length + voxel.length + aggregate.length <= maxRanges;
 }
 
 function publishSelection({
-  hierarchy, levels, covered, high, simplified, voxel, aggregate, maxRanges, usedFallback,
+  hierarchy, levels, coveredCount, high, simplified, voxel, aggregate, maxRanges, usedFallback,
 }) {
   if (!fitsRangeBudget(high, simplified, voxel, aggregate, maxRanges))
     throw RangeError('Forest LOD selected range budget exceeded');
@@ -416,7 +447,7 @@ function publishSelection({
     levels,
     stats: Object.freeze({
       trees: hierarchy.treeCount,
-      covered: covered.size,
+      covered: coveredCount,
       highRuns: high.length,
       simplifiedRuns: simplified.length,
       voxelRuns: voxel.length,
@@ -431,50 +462,209 @@ function publishSelection({
   });
 }
 
+function materializeRootOverflowTier(hierarchy, level, bricks, aggregates, includeGrass) {
+  const root = hierarchy.root;
+  const highBucket = [];
+  const simplifiedBucket = [];
+  const voxelBucket = [];
+  const aggregateBucket = [];
+  const ranges = tierRangesForNode(root, level, bricks, aggregates);
+  const bucket = level === 'aggregate' ? aggregateBucket
+    : level === 'voxel' ? voxelBucket
+      : level === 'simplified' ? simplifiedBucket
+        : highBucket;
+  for (const range of ranges) {
+    bucket.push({ firstIndex: range.firstIndex, indexCount: range.indexCount });
+  }
+  appendGrassBucket(highBucket, hierarchy, includeGrass);
+  return mergeTierBuckets(highBucket, simplifiedBucket, voxelBucket, aggregateBucket);
+}
+
+/**
+ * Capture one geometry generation. Only selector metadata is copied, never
+ * vertex/index buffers. Re-prepare after atlas or hierarchy replacement.
+ */
+export function prepareForestLodGeometryCertificate(hierarchy, {
+  voxelBricks = null,
+  aggregateProxies = null,
+} = {}) {
+  if (!hierarchy?.root || hierarchy.version !== 'forest-hierarchical-lod-v1')
+    throw TypeError('forest-hierarchical-lod-v1 hierarchy required');
+  if (!Number.isSafeInteger(hierarchy.treeCount) || hierarchy.treeCount < 1)
+    throw RangeError('Finite forest hierarchy treeCount required');
+  const sourceHierarchy = hierarchy;
+  const sourceBricks = voxelBricks instanceof Map ? voxelBricks : null;
+  const sourceAggregates = aggregateProxies instanceof Map ? aggregateProxies : null;
+  function snapshotAtlas(source, certified) {
+    if (!source) return null;
+    const atlas = new Map();
+    for (const [id, entry] of source) {
+      if (!certified(entry)) continue;
+      atlas.set(id, {
+        errorCertified: true, errorBoundMeters: entry.errorBoundMeters,
+        occupancy: entry.occupancy, errorBoundMethod: entry.errorBoundMethod,
+        ranges: cloneMergedRanges(entry.ranges),
+      });
+    }
+    return atlas;
+  }
+  const bricks = snapshotAtlas(sourceBricks, isSatCertifiedVoxel);
+  const aggregates = snapshotAtlas(sourceAggregates, isAggregateCertified);
+  hierarchy = structuredClone(hierarchy);
+  const nodes = new Map();
+  const covered = new Set();
+
+  function visit(node) {
+    if (!node || !Number.isSafeInteger(node.id))
+      throw TypeError('Forest LOD prepared certificate requires finite node ids');
+    if (nodes.has(node.id)) throw Error('Forest LOD prepared certificate duplicate node id');
+    const treeIndices = node.treeIndices;
+    if (!Array.isArray(treeIndices) || treeIndices.length < 1)
+      throw RangeError('Forest LOD node treeIndices required');
+    for (const treeIndex of treeIndices) {
+      if (!Number.isSafeInteger(treeIndex) || treeIndex < 0 || treeIndex >= hierarchy.treeCount)
+        throw RangeError('Forest LOD tree index out of hierarchy range');
+    }
+    const voxelCertified = isSatCertifiedVoxel(bricks?.get(node.id));
+    const aggregateCertified = isAggregateCertified(aggregates?.get(node.id));
+    let eligibleVoxelDescendant = false;
+    const isLeaf = node.kind === 'leaf' || !node.children?.length;
+    if (!isLeaf) {
+      const childUnion = new Set();
+      for (const child of node.children) {
+        const childMeta = visit(child);
+        if (childMeta.voxelCertified || childMeta.hasEligibleCertifiedVoxelDescendant)
+          eligibleVoxelDescendant = true;
+        for (const treeIndex of child.treeIndices) childUnion.add(treeIndex);
+      }
+      if (childUnion.size !== treeIndices.length)
+        throw Error('Forest LOD prepared certificate parent/child coverage mismatch');
+      for (const treeIndex of treeIndices) {
+        if (!childUnion.has(treeIndex))
+          throw Error('Forest LOD prepared certificate parent/child coverage mismatch');
+      }
+    } else {
+      for (const treeIndex of treeIndices) {
+        if (covered.has(treeIndex)) throw Error('Forest LOD coverage overlap');
+        covered.add(treeIndex);
+      }
+    }
+    const meta = Object.freeze({
+      id: node.id,
+      treeCount: treeIndices.length,
+      voxelCertified,
+      aggregateCertified,
+      hasEligibleCertifiedVoxelDescendant: eligibleVoxelDescendant,
+    });
+    nodes.set(node.id, meta);
+    return meta;
+  }
+
+  visit(hierarchy.root);
+  if (covered.size !== hierarchy.treeCount)
+    throw Error('Forest LOD coverage incomplete');
+
+  const rootOverflow = Object.freeze({
+    withGrass: Object.freeze({
+      high: Object.freeze(materializeRootOverflowTier(hierarchy, 'high', bricks, aggregates, true)),
+      simplified: Object.freeze(materializeRootOverflowTier(hierarchy, 'simplified', bricks, aggregates, true)),
+      voxel: bricks && isSatCertifiedVoxel(bricks.get(hierarchy.root.id))
+        ? Object.freeze(materializeRootOverflowTier(hierarchy, 'voxel', bricks, aggregates, true))
+        : null,
+      aggregate: aggregates && isAggregateCertified(aggregates.get(hierarchy.root.id))
+        ? Object.freeze(materializeRootOverflowTier(hierarchy, 'aggregate', bricks, aggregates, true))
+        : null,
+    }),
+    withoutGrass: Object.freeze({
+      high: Object.freeze(materializeRootOverflowTier(hierarchy, 'high', bricks, aggregates, false)),
+      simplified: Object.freeze(materializeRootOverflowTier(hierarchy, 'simplified', bricks, aggregates, false)),
+      voxel: bricks && isSatCertifiedVoxel(bricks.get(hierarchy.root.id))
+        ? Object.freeze(materializeRootOverflowTier(hierarchy, 'voxel', bricks, aggregates, false))
+        : null,
+      aggregate: aggregates && isAggregateCertified(aggregates.get(hierarchy.root.id))
+        ? Object.freeze(materializeRootOverflowTier(hierarchy, 'aggregate', bricks, aggregates, false))
+        : null,
+    }),
+  });
+
+  const certificate = Object.freeze({version: FOREST_LOD_PREPARED_VERSION});
+  preparedGeometry.set(certificate, {
+    sourceHierarchy, sourceBricks, sourceAggregates,
+    hierarchy,
+    voxelBricks: bricks,
+    aggregateProxies: aggregates,
+    treeCount: hierarchy.treeCount,
+    nodes,
+    rootOverflow,
+  });
+  return certificate;
+}
+
+export function isForestLodPreparedCertificate(prepared, hierarchy, {
+  voxelBricks = null,
+  aggregateProxies = null,
+} = {}) {
+  const snapshot = preparedGeometry.get(prepared);
+  if (!snapshot || snapshot.sourceHierarchy !== hierarchy) return false;
+  const bricks = voxelBricks instanceof Map ? voxelBricks : null;
+  const aggregates = aggregateProxies instanceof Map ? aggregateProxies : null;
+  return snapshot.sourceBricks === bricks && snapshot.sourceAggregates === aggregates;
+}
+
 /**
  * One-shot overflow fallback: publish a single root terminal using prebuilt node
  * ranges. Angular-acceptable certified coarse LOD when it fits the command budget;
  * otherwise canonical high. No parent walk and no iterative rematerialization.
  */
 function publishRootOverflowFallback({
-  hierarchy, bricks, aggregates, resolveOpts, includeGrass, maxRanges,
+  hierarchy, bricks, aggregates, resolveOpts, includeGrass, maxRanges, prepared = null,
 }) {
   const root = hierarchy.root;
-  const angular = resolveNodeLevel(root, resolveOpts);
+  const preparedRoot = prepared?.nodes.get(root.id) ?? null;
+  const angular = resolveNodeLevel(root, { ...resolveOpts, preparedNode: preparedRoot });
   const candidates = angular === 'high' ? ['high'] : [angular, 'high'];
+  const overflowTable = prepared
+    ? (includeGrass ? prepared.rootOverflow.withGrass : prepared.rootOverflow.withoutGrass)
+    : null;
   for (const level of candidates) {
-    const selected = [];
-    const representation = level === 'high' ? 'high' : level;
-    pushRanges(selected, tierRangesForNode(root, level, bricks, aggregates), representation, root.id);
-    appendGrass(selected, hierarchy, includeGrass);
-    const { high, simplified, voxel, aggregate } = mergeSelectedTiers(selected);
+    let high, simplified, voxel, aggregate;
+    if (overflowTable) {
+      const baked = overflowTable[level];
+      if (!baked) continue;
+      high = cloneMergedRanges(baked.high);
+      simplified = cloneMergedRanges(baked.simplified);
+      voxel = cloneMergedRanges(baked.voxel);
+      aggregate = cloneMergedRanges(baked.aggregate);
+    } else {
+      const selected = [];
+      const representation = level === 'high' ? 'high' : level;
+      pushRanges(selected, tierRangesForNode(root, level, bricks, aggregates), representation, root.id);
+      appendGrass(selected, hierarchy, includeGrass);
+      ({ high, simplified, voxel, aggregate } = mergeSelectedTiers(selected));
+    }
     if (!fitsRangeBudget(high, simplified, voxel, aggregate, maxRanges)) continue;
     const levels = new Map([[root.id, level]]);
-    const covered = new Set(root.treeIndices);
-    if (covered.size !== hierarchy.treeCount)
+    const coveredCount = prepared
+      ? prepared.treeCount
+      : root.treeIndices.length;
+    if (coveredCount !== hierarchy.treeCount)
       throw Error('Forest LOD coverage incomplete');
     return publishSelection({
-      hierarchy, levels, covered, high, simplified, voxel, aggregate, maxRanges, usedFallback: true,
+      hierarchy, levels, coveredCount, high, simplified, voxel, aggregate, maxRanges, usedFallback: true,
     });
   }
   throw RangeError('Forest LOD selected range budget exceeded');
 }
 
-/**
- * Select high / simplified / voxel / aggregate representations with join/split and hysteresis.
- * Tiers are mutually exclusive per tree; missing or uncertified aggregate/voxel fail closed
- * to the next finer tier. Aggregate selection stops child traversal (no per-tree draw).
- * On merged run overflow, one non-iterative root fallback publishes angular-acceptable
- * certified root LOD if it fits, else canonical high with exact tree+grass coverage.
- */
-export function selectForestLodRanges(hierarchy, {
-  model, viewProjection, width, height, maxPixelError = 1,
-  enterPixels, exitPixels, previous = null, nearMeters = .1, includeGrass = true,
-  voxelBricks = null, aggregateProxies = null,
-  maxRanges = FOREST_LOD_MAX_RANGES,
-} = {}) {
+function parseSelectOptions(hierarchy, options) {
   if (!hierarchy?.root || hierarchy.version !== 'forest-hierarchical-lod-v1')
     throw TypeError('forest-hierarchical-lod-v1 hierarchy required');
+  const {
+    model, viewProjection, width, height, maxPixelError = 1,
+    enterPixels, exitPixels, previous = null, nearMeters = .1, includeGrass = true,
+    voxelBricks = null, aggregateProxies = null,
+    maxRanges = FOREST_LOD_MAX_RANGES,
+  } = options;
   if (![model, viewProjection].every(m => m instanceof Float32Array && m.length === 16 && m.every(Number.isFinite)))
     throw RangeError('Finite F32 matrices required');
   if (![width, height].every(v => Number.isSafeInteger(v) && v > 0 && v <= 32768)
@@ -489,6 +679,18 @@ export function selectForestLodRanges(hierarchy, {
   const bricks = voxelBricks instanceof Map ? voxelBricks : null;
   const aggregates = aggregateProxies instanceof Map ? aggregateProxies : null;
   const previousLevels = previous?.levels instanceof Map ? previous.levels : new Map();
+  return {
+    model, viewProjection, width, height, nearMeters, includeGrass, maxRanges,
+    bricks, aggregates, previousLevels, enter, exit,
+  };
+}
+
+/** Defensive reference path: rebuilds coverage Set and rescans voxel descendants. */
+function selectForestLodRangesUntrusted(hierarchy, parsed) {
+  const {
+    model, viewProjection, width, height, nearMeters, includeGrass, maxRanges,
+    bricks, aggregates, previousLevels, enter, exit,
+  } = parsed;
   const resolveOpts = {
     bricks, aggregates, previousLevels, model, viewProjection, width, height, nearMeters, enter, exit,
   };
@@ -505,8 +707,6 @@ export function selectForestLodRanges(hierarchy, {
 
   function decide(node) {
     let level = resolveNodeLevel(node, resolveOpts);
-    // Missing SAT-certified voxel: do not lock simplified when that would hide
-    // eligible certified child voxels — descend so children remain selectable.
     if (level === 'simplified' && bricks && !isSatCertifiedVoxel(bricks.get(node.id))
       && hasEligibleCertifiedVoxelDescendant(node, bricks))
       level = 'high';
@@ -514,7 +714,7 @@ export function selectForestLodRanges(hierarchy, {
     if (level === 'aggregate') {
       pushRanges(selected, aggregates.get(node.id).ranges, 'aggregate', node.id);
       coverTrees(node);
-      return; // stop traversal — no per-tree / child draw for this cluster
+      return;
     }
     if (level === 'voxel') {
       pushRanges(selected, bricks.get(node.id).ranges, 'voxel', node.id);
@@ -542,13 +742,125 @@ export function selectForestLodRanges(hierarchy, {
   const { high, simplified, voxel, aggregate } = mergeSelectedTiers(selected);
   if (fitsRangeBudget(high, simplified, voxel, aggregate, maxRanges)) {
     return publishSelection({
-      hierarchy, levels, covered, high, simplified, voxel, aggregate, maxRanges, usedFallback: false,
+      hierarchy, levels, coveredCount: covered.size, high, simplified, voxel, aggregate, maxRanges, usedFallback: false,
     });
   }
 
   return publishRootOverflowFallback({
     hierarchy, bricks, aggregates, resolveOpts, includeGrass, maxRanges,
   });
+}
+
+/**
+ * Prepared hot path: coverage counts from the certificate, O(1) eligible-voxel
+ * flags, bucketed merges, and pre-materialized root overflow tiers. Atlas Map
+ * identity must match the certificate; camera/view never key the certificate.
+ */
+function selectForestLodRangesPrepared(prepared, parsed) {
+  const hierarchy = prepared.hierarchy;
+  const {
+    model, viewProjection, width, height, nearMeters, includeGrass, maxRanges,
+    previousLevels, enter, exit,
+  } = parsed;
+  const {voxelBricks: bricks, aggregateProxies: aggregates} = prepared;
+  const resolveOpts = {
+    bricks, aggregates, previousLevels, model, viewProjection, width, height, nearMeters, enter, exit,
+  };
+  const levels = new Map();
+  const highBucket = [];
+  const simplifiedBucket = [];
+  const voxelBucket = [];
+  const aggregateBucket = [];
+  let coveredCount = 0;
+
+  function pushTier(ranges, level) {
+    const bucket = level === 'aggregate' ? aggregateBucket
+      : level === 'voxel' ? voxelBucket
+        : level === 'simplified' ? simplifiedBucket
+          : highBucket;
+    for (const range of ranges) {
+      bucket.push({ firstIndex: range.firstIndex, indexCount: range.indexCount });
+    }
+  }
+
+  function decide(node) {
+    const meta = prepared.nodes.get(node.id);
+    if (!meta) throw Error('Forest LOD prepared certificate missing node');
+    let level = resolveNodeLevel(node, { ...resolveOpts, preparedNode: meta });
+    if (level === 'simplified' && !meta.voxelCertified && meta.hasEligibleCertifiedVoxelDescendant)
+      level = 'high';
+    levels.set(node.id, level);
+    if (level === 'aggregate') {
+      pushTier(aggregates.get(node.id).ranges, 'aggregate');
+      coveredCount += meta.treeCount;
+      return;
+    }
+    if (level === 'voxel') {
+      pushTier(bricks.get(node.id).ranges, 'voxel');
+      coveredCount += meta.treeCount;
+      return;
+    }
+    if (level === 'simplified') {
+      pushTier(node.simplifiedRanges, 'simplified');
+      coveredCount += meta.treeCount;
+      return;
+    }
+    if (node.kind === 'leaf' || !node.children) {
+      pushTier(node.highRanges, 'high');
+      coveredCount += meta.treeCount;
+      return;
+    }
+    for (const child of node.children) decide(child);
+  }
+
+  decide(hierarchy.root);
+  if (coveredCount !== hierarchy.treeCount)
+    throw Error('Forest LOD coverage incomplete');
+
+  appendGrassBucket(highBucket, hierarchy, includeGrass);
+  const { high, simplified, voxel, aggregate } = mergeTierBuckets(
+    highBucket, simplifiedBucket, voxelBucket, aggregateBucket,
+  );
+  if (fitsRangeBudget(high, simplified, voxel, aggregate, maxRanges)) {
+    return publishSelection({
+      hierarchy, levels, coveredCount, high, simplified, voxel, aggregate, maxRanges, usedFallback: false,
+    });
+  }
+
+  return publishRootOverflowFallback({
+    hierarchy, bricks, aggregates, resolveOpts, includeGrass, maxRanges, prepared,
+  });
+}
+
+/**
+ * Select high / simplified / voxel / aggregate representations with join/split and hysteresis.
+ * Tiers are mutually exclusive per tree; missing or uncertified aggregate/voxel fail closed
+ * to the next finer tier. Aggregate selection stops child traversal (no per-tree draw).
+ * On merged run overflow, one non-iterative root fallback publishes angular-acceptable
+ * certified root LOD if it fits, else canonical high with exact tree+grass coverage.
+ *
+ * `selectorPath`:
+ * - `'reference'` — always untrusted defensive path
+ * - `'prepared'` — require a matching prepared certificate
+ * - `'auto'` (default) — use prepared when atlas/hierarchy identity matches
+ */
+export function selectForestLodRanges(hierarchy, options = {}) {
+  const parsed = parseSelectOptions(hierarchy, options);
+  const selectorPath = options.selectorPath ?? 'auto';
+  const prepared = options.prepared ?? null;
+  if (selectorPath === 'reference') {
+    return selectForestLodRangesUntrusted(hierarchy, parsed);
+  }
+  const usable = isForestLodPreparedCertificate(prepared, hierarchy, {
+    voxelBricks: parsed.bricks,
+    aggregateProxies: parsed.aggregates,
+  });
+  if (selectorPath === 'prepared') {
+    if (!usable) throw TypeError('Matching forest-lod-prepared-geometry-v1 certificate required');
+    return selectForestLodRangesPrepared(preparedGeometry.get(prepared), parsed);
+  }
+  if (usable) return selectForestLodRangesPrepared(preparedGeometry.get(prepared), parsed);
+  return selectForestLodRangesUntrusted(hierarchy, parsed);
 }
 
 /** Explicit non-policy: shadow preparation keeps the original full caster mesh. */
