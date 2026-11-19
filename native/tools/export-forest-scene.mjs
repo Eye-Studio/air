@@ -1,0 +1,76 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import vm from 'node:vm';
+import {PNG} from 'pngjs';
+import {createForestScene} from '../../engine/game/forest-scene.mjs';
+import {packRigidVertices} from '../../rhi/rigid-surface-pass.mjs';
+
+const xyz=p=>[p.x,p.y,p.z];
+const finite=v=>{if(!Number.isFinite(v))throw RangeError('Nonfinite forest packet');return Object.is(v,-0)?0:v;};
+const read=name=>readFileSync(new URL('../../'+name,import.meta.url),'utf8');
+const rgba=hex=>[0,2,4].map(i=>parseInt(hex.slice(i,i+2),16)).concat(255);
+
+/** Shared browser authoring, not a second native tree generator. Positions and
+ * axes remain in world orientation; only centres subtract the F64 anchor.
+ * Binary byte_length/sha256 cover the header and both complete payloads. */
+export function exportForestScene(options={},createScene=createForestScene){
+ if(typeof createScene!=='function')throw TypeError('Shared forest authoring factory required');
+ if(!options||typeof options!=='object'||Array.isArray(options)||Object.keys(options).some(k=>!['seed','bodyRadius'].includes(k)))throw TypeError('Forest export options');
+ const {seed=0x464f5253,bodyRadius=6371000}=options;
+ if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw RangeError('Forest seed must be uint32');
+ if(typeof bodyRadius!=='number'||!Number.isFinite(bodyRadius)||bodyRadius<1000||bodyRadius>1e12)throw RangeError('Forest bodyRadius outside shared authoring limits');
+ const context=vm.createContext({window:{}});
+ for(const name of ['world','scene','player','terrain/runtime-patch','terrain/gpu-packet'])vm.runInContext(read('engine/'+name+'.js'),context,{filename:name+'.js'});
+ const apis=context.window,scene=createScene({apis,bodyCenter:{x:0,y:0,z:0},bodyRadius,
+  normalize3:apis.EngineWorld.normalize3,playerCollisionRadius:apis.EnginePlayer.COLLISION_RADIUS,
+  playerGroundOffset:apis.EnginePlayer.GROUND_OFFSET,sceneSeed:seed});
+ const forest=scene.forest,anchor=xyz(forest.anchor),relative=p=>xyz(p).map((v,i)=>finite(v-anchor[i]));
+ const {vertices,indices}=packRigidVertices(forest.mesh),vertexCount=vertices.length/8;
+ const bytes=16+vertices.byteLength+indices.byteLength;
+ if(bytes>16*1024**2)throw RangeError('Forest mesh export exceeds 16MiB');
+ const meshBytes=Buffer.alloc(bytes);
+ [0x31524641,1,vertexCount,indices.length].forEach((v,i)=>meshBytes.writeUInt32LE(v,i*4));
+ for(let i=0;i<vertices.length;i++)meshBytes.writeFloatLE(vertices[i],16+i*4);
+ const indexOffset=16+vertices.byteLength;
+ for(let i=0;i<indices.length;i++)meshBytes.writeUInt32LE(indices[i],indexOffset+i*4);
+ const textureURL=forest.mesh.materials?.[0]?.textureURL;
+ if(!['assets/forest/bark.png','assets/forest/palette.svg'].includes(textureURL)||forest.textureURL!==textureURL)
+  throw Error('Forest material URL must close over the shared atlas');
+ let palette;
+ if(textureURL==='assets/forest/bark.png'){
+  const atlas=PNG.sync.read(readFileSync(new URL('../../'+textureURL,import.meta.url)));
+  if(atlas.width!==1024||atlas.height!==512||atlas.data.length!==1024*512*4
+   ||!atlas.data.every((v,i)=>i%4!==3||v===255))throw Error('Expected opaque 1024x512 forest bark PNG');
+  palette={width:atlas.width,height:atlas.height,texture_url:textureURL};
+ }else{
+  const colors=[...read(textureURL).matchAll(/fill="#([\da-fA-F]{6})"/g)].map(m=>rgba(m[1]));
+  if(colors.length!==8)throw Error('Expected eight actual forest palette fills');
+  palette={width:8,height:1,rgba:colors.flat()};
+ }
+ const ground=read('assets/forest/ground.svg').match(/fill="#([\da-fA-F]{6})"/);
+ if(!ground)throw Error('Actual forest ground fill missing');
+ const packet={schema_version:1,body_radius:bodyRadius,anchor_body_relative:anchor.map(finite),
+  axes:forest.axes.map(a=>a.map(finite)),player_center:relative(scene.playerSphere.pos),player_radius:finite(scene.playerSphere.radius),
+  colliders:scene.sceneObjects.map(c=>({center:relative(c.center),axes:[xyz(c.axisX),xyz(c.axisY),xyz(c.axisZ)].map(a=>a.map(finite)),
+   half:xyz(c.half).map(finite),friction:finite(c.friction),restitution:finite(c.restitution)})),
+  mesh:{vertex_count:vertexCount,index_count:indices.length,byte_length:bytes,sha256:createHash('sha256').update(meshBytes).digest('hex'),
+   bounds_min:forest.mesh.bounds.min.map(finite),bounds_max:forest.mesh.bounds.max.map(finite),front_face:'ccw',vertex_stride:32},
+  fog:{center:forest.fog.center.map((v,i)=>finite(v-anchor[i])),axes:forest.fog.axes.map(a=>a.map(finite)),radii:forest.fog.radii.map(finite),
+   core_radius:finite(forest.fog.coreRadius),extinction:finite(forest.fog.extinction)},
+  palette,ground_rgba:rgba(ground[1])};
+ if(scene.terrainPatch){
+  packet.schema_version=2;
+  packet.terrain=Array.from(apis.EngineTerrainGpuPacket.pack(scene.terrainPatch,forest.anchor),finite);
+ }
+ if(Buffer.byteLength(JSON.stringify(packet))>2*1024**2)throw RangeError('Forest authoring JSON exceeds 2MiB');
+ return {packet,meshBytes};
+}
+
+// Build-generated outputs deliberately overwrite, matching other scene exporters.
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+ const [jsonPath,meshPath,...extra]=process.argv.slice(2);
+ if(!jsonPath||!meshPath||extra.length||resolve(jsonPath)===resolve(meshPath))throw Error('Expected distinct OUT_JSON OUT_MESH paths');
+ const {packet,meshBytes}=exportForestScene();writeFileSync(meshPath,meshBytes);writeFileSync(jsonPath,JSON.stringify(packet)+'\n');
+}

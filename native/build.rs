@@ -168,6 +168,33 @@ fn main() {
             .success(),
         "Lake authoring export failed"
     );
+    for path in [
+        "tools/export-forest-scene.mjs",
+        "../engine/game/forest-scene.mjs",
+        "../engine/game/forest-ground.mjs",
+        "../engine/world/local-fog-volume.mjs",
+        "../engine/scene.js",
+        "../engine/world.js",
+        "../engine/player.js",
+        "../rhi/rigid-surface-pass.mjs",
+        "../assets/forest/palette.svg",
+        "../assets/forest/ground.svg",
+        "../assets/forest/bark.png",
+    ] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let out = PathBuf::from(env::var_os("OUT_DIR").expect("Cargo output directory"));
+    assert!(
+        Command::new("node")
+            .arg("tools/export-forest-scene.mjs")
+            .arg(out.join("forest-scene.json"))
+            .arg(out.join("forest-mesh.bin"))
+            .current_dir(manifest)
+            .status()
+            .expect("Node forest authoring exporter")
+            .success(),
+        "Forest authoring export failed"
+    );
     println!("cargo:rerun-if-changed=tools/scene-abi.mjs");
     for path in [
         "tools/export-orbit-contract.mjs",
