@@ -62,3 +62,24 @@ pipeline is ready. This observation does not establish hard-mode
 publication, matched browser startup/FPS, or default admission.
 65 targeted CPU tests passed, including preview, relief, cloud, and
 first canonical frame ordering.
+
+## Queue And Bank Ownership
+
+The Chrome run continued to 550 real scene submissions with zero skips
+and no console errors. The requested point-pair relief bank was still
+preparing. Its Glass Lighting pipeline took 223.353 s before Glass Solar
+Lighting began. Earlier, the base-bank reflection passes took 135.040 s
+(Specular Lighting) and 74.952 s (Specular Solar Lighting). These measured
+driver/API intervals do not establish a clean cache or foreground FPS.
+
+The source audit at `c73108250` found the explicit shadow switch enqueued
+as background, behind other admitted work. It also found that the Direct
+specialization state can outlive a relief bank change. Correct ownership
+must bind sources, handles, and late completions to their bank. User-driven
+fallback should get the next available compiler slot, without preempting
+an active driver call. Glass reuse requires identical WGSL and descriptors;
+matching resource layout alone is insufficient.
+
+The full QA CPU suite at `c73108250` passed 3669 with 58 skips and no
+failures. The queue/ownership changes and actual alternate-mode publication
+remain open; the experiment is not enabled by default or deployed.
