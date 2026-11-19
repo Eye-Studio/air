@@ -2,9 +2,9 @@
 
 ## Status
 
-Isolated first milestone only. CPU selection contract + regression tests.
-Proxies/voxels/impostors do **not** draw. No frame-admission or host-default
-change. CPU tests do **not** prove FPS or GPU cost.
+Isolated milestone: CPU selection + drawable proxy mesh assembly + QA-only Dawn
+rigid A/B harness. **Not** host-default, frame-admission, shadow LOD, native, or
+FPS acceptance. Far-hull is a conservative AABB triangle box (not a voxel grid).
 
 ## Inspected Paths
 
@@ -15,9 +15,9 @@ change. CPU tests do **not** prove FPS or GPU cost.
 | `engine/render/forest-sun-shadow-focus.mjs` / static sun shadows | Focuses receiver window; still submits **all** original indexed casters. |
 | `engine/render/forest-grass-instances.mjs` | Grass tile distance/rank LOD only; not tree/city mesh LOD. |
 | `engine/character/ray-lod.js` | Character projected-size triangle budget; not forest units. |
-
-No existing selectable contract already covers near-mesh / proxy / far-group for
-forest trees, so this module is new rather than a duplicate.
+| `engine/render/forest-distance-lod.mjs` | Projected-height bands + hysteresis; far cell labels only. |
+| `engine/render/forest-distance-proxy-mesh.mjs` | QA/drawable near/middle/far-hull assembly (committed proxies). |
+| `tools/forest-distance-proxy-gpu.mjs` | Isolated Dawn A/B; pass `timestampWrites` (not `writeTimestamp`). |
 
 ## Contract
 
@@ -28,7 +28,7 @@ forest trees, so this module is new rather than a duplicate.
 - Projected height (px) = `(heightM / distM) / (2 tan(fovY/2)) * renderHeight`.
 - Bands: `near-mesh`, `proxy`, `far-group` with enter/exit hysteresis.
 - Far units group into `cellMeters` cells as `impostor` or `voxel` slots
-  (slots are labels only; no GPU representation yet).
+  (slots are labels only; GPU far path here draws AABB hulls).
 - Selector state is **per `viewId`**. Stereo/Compare cannot inherit another
   camera’s bands or far-cell kinds. Explicit `previous` must match `viewId`.
 - Near/proxy units are never absorbed into far groups (near coverage preserved
@@ -55,20 +55,45 @@ LOD gate exists. Do not hang this off grass selection or character ray-lod.
 - Contract does not cull; callers must not treat missing proxy draws as
   intentional invisibility.
 
-## Next measurable GPU A/B
+## QA harness repair (Dawn timestamps) — actual run 2026-11-19
 
-1. Keep current full-mesh rigid pass as control at fixed forest camera(s),
-   1280×720, warm GPU, timestamps around the rigid forest draw only.
-2. Experiment: draw **near** index ranges only (from this selector) vs full
-   mesh; record pass µs, console/GPU errors, and near-field color/depth diff.
-3. Do not claim whole-frame FPS; measure the isolated rigid (and later proxy)
-   passes. Native/Vulkan/MetalFX remain unproven by this milestone.
+**Cause of prior harness failure:** local Dawn 0.62 `webgpu` ESM loads, but
+`encoder.writeTimestamp` throws unsupported. Repair is test-local only:
+wrap `beginRenderPass` and inject `timestampWrites` on label
+`rigid-pro-surface` around the actual rigid draw; resolve query set at **fixed
+offset 0** into a **256-byte** `QUERY_RESOLVE` buffer; serialize fence +
+`MAP_READ` per measured draw. Fail closed without `timestamp-query`, fallback
+adapter, or validation/uncaptured errors.
+
+**Command (this worktree):**
+
+```text
+node tools/forest-distance-proxy-gpu.mjs <abs-out> C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js
+```
+
+**Evidence archive:**
+`.air-agents/forest-proxy-dawn-ts-ab-20261119/` (`report.json`, `gpu-report.json`,
+`canonical.png` / `candidate.png`, `*-timestamps.bin`, color/hit bins).
+
+| Check | Result |
+| --- | --- |
+| Source / CPU assemble | PASS — revision `42aa21fd956aeff58318efd58d8cf22fb55ff400`; 1088 trees; control 69632 tri; spawn-wide candidate 31440 tri (near 9984 / middle 21168 / farHull 288) |
+| Dawn ESM load | PASS — absolute `dawn-node-062/.../webgpu/index.js` |
+| GPU backend | PASS — D3D12 driver `32.0.16.2114` (non-fallback) |
+| Validation / cleanup | PASS — empty uncaptured errors; popErrorScope null; fence + destroy |
+| Timestamp method | PASS — `beginRenderPass.timestampWrites` + resolve offset 0 / 256B buffer |
+| Rigid draw times (ns) | canonical **65536**; candidate **65536** (u64 GPU timestamps; not FPS) |
+| Imagery silhouette | non-vacuous PASS — canonical hits **213632**; candidate hits **215592**; hit/color SHA differ (expected LOD mesh change); **not** image-acceptance |
+
+`qualityAccepted` / `performanceAccepted` / `ordinaryAccepted` / `nativeAccepted` /
+`metalFxClaimed` / `fpsClaimed` all remain **false**.
 
 ## Checks
 
 ```text
 node --test tests/forest-distance-lod.test.mjs
+node tools/forest-distance-proxy-gpu.mjs <abs-out> <abs-dawn-webgpu-index.js>
 ```
 
-Unresolved runtime gates: actual proxy/voxel/impostor draw paths, shadow LOD,
-frame admission wiring, image acceptance, native parity, FPS.
+Unresolved runtime gates: image acceptance, isolated draw-time acceptance,
+shadow LOD, frame admission / host wiring, native/Vulkan/MetalFX parity, FPS.

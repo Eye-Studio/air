@@ -1,8 +1,9 @@
 /**
  * QA harness: canonical trees-only rigid draw vs distance-LOD candidate.
  * Usage:
- *   node tools/forest-distance-proxy-gpu.mjs <absolute-output> [absolute-dawn.node]
- * CPU assembly/stats always run. GPU A/B runs only when dawn.node loads.
+ *   node tools/forest-distance-proxy-gpu.mjs <absolute-output> [absolute-webgpu-index.js]
+ * CPU assembly/stats always run. GPU A/B runs only when Dawn webgpu ESM loads.
+ * Timestamps use beginRenderPass.timestampWrites (Dawn 0.62 rejects writeTimestamp).
  * No host defaults, deploy, servers, or user-tab wiring.
  */
 import assert from 'node:assert/strict';
@@ -185,7 +186,10 @@ async function drawPair({ dawn, output, cpu }) {
     const adapter = await gpu.requestAdapter({ forceFallbackAdapter: false, powerPreference: 'high-performance' });
     assert.ok(adapter && !adapter.info.isFallbackAdapter);
     const timestamps = adapter.features.has('timestamp-query');
-    const device = await adapter.requestDevice({ requiredFeatures: timestamps ? ['timestamp-query'] : [] });
+    if (!timestamps) {
+      throw Error('timestamp-query unsupported on adapter; fail closed (no GPU timing evidence)');
+    }
+    const device = await adapter.requestDevice({ requiredFeatures: ['timestamp-query'] });
     const owned = [], errors = [];
     let rigid, closing = false, scoped = false;
     const own = r => (owned.push(r), r);
@@ -235,19 +239,51 @@ async function drawPair({ dawn, output, cpu }) {
       const [draw] = ticket.createForView(view, frame);
       const controlHandle = rigid.upload(control, palette.createView(), sampler);
       const candidateHandle = rigid.upload(primary.combinedMesh, palette.createView(), sampler);
-      const querySet = timestamps ? own(device.createQuerySet({ type: 'timestamp', count: 8 })) : null;
-      const queryBuf = timestamps ? own(device.createBuffer({
-        size: 8 * 8, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
-      })) : null;
-      const queryRead = timestamps ? own(device.createBuffer({
-        size: 8 * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
-      })) : null;
+      // Dawn 0.62 rejects encoder.writeTimestamp; inject pass timestampWrites instead.
+      // Resolve destination uses a 256B-aligned buffer; each measured draw serializes
+      // resolve+readback at fixed offset 0 (no multi-slot packing).
+      const querySet = own(device.createQuerySet({ type: 'timestamp', count: 2 }));
+      const queryResolve = own(device.createBuffer({
+        size: 256, usage: GPUBufferUsage.QUERY_RESOLVE | GPUBufferUsage.COPY_SRC,
+      }));
+      const queryRead = own(device.createBuffer({
+        size: 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      }));
 
-      const drawOnce = async (label, handle, stampBase) => {
-        const encoder = device.createCommandEncoder({ label });
+      const wrapRigidTimestamps = (raw, enabled) => {
+        const state = { stamped: false };
+        if (!enabled) return { encoder: raw, state };
+        const encoder = new Proxy(raw, {
+          get(target, key) {
+            if (key === 'beginRenderPass') {
+              return (descriptor) => {
+                const d = descriptor ?? {};
+                if (d.label === 'rigid-pro-surface' && !state.stamped) {
+                  state.stamped = true;
+                  return target.beginRenderPass({
+                    ...d,
+                    timestampWrites: {
+                      querySet,
+                      beginningOfPassWriteIndex: 0,
+                      endOfPassWriteIndex: 1,
+                    },
+                  });
+                }
+                return target.beginRenderPass(d);
+              };
+            }
+            const value = Reflect.get(target, key, target);
+            return typeof value === 'function' ? value.bind(target) : value;
+          },
+        });
+        return { encoder, state };
+      };
+
+      const drawOnce = async (label, handle, { measure = false } = {}) => {
+        const raw = device.createCommandEncoder({ label });
+        const { encoder, state } = wrapRigidTimestamps(raw, measure);
         const p = encoder.beginComputePass();
         p.setPipeline(pipeline); p.setBindGroup(0, group); p.dispatchWorkgroups(Math.ceil(W / 8), Math.ceil(H / 8)); p.end();
-        if (querySet) encoder.writeTimestamp(querySet, stampBase);
         rigid.beginFrame();
         rigid.encode(encoder, handle, {
           frame: draw.frame,
@@ -255,16 +291,19 @@ async function drawPair({ dawn, output, cpu }) {
           colorView: color.createView(), hitView: hit.createView(), materialView: material.createView(),
           sceneHitView: emptySceneHit.createView(), depthView: depth.createView(), clearDepth: true,
         });
-        if (querySet) encoder.writeTimestamp(querySet, stampBase + 1);
+        if (measure && !state.stamped) {
+          throw Error('timestampWrites were not injected around rigid-pro-surface beginRenderPass');
+        }
         const colorRead = own(device.createBuffer({ size: W * H * 8, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
         const hitRead = own(device.createBuffer({ size: W * H * 16, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ }));
         encoder.copyTextureToBuffer({ texture: color }, { buffer: colorRead, bytesPerRow: W * 8 }, [W, H]);
         encoder.copyTextureToBuffer({ texture: hit }, { buffer: hitRead, bytesPerRow: W * 16 }, [W, H]);
-        if (querySet) {
-          encoder.resolveQuerySet(querySet, stampBase, 2, queryBuf, stampBase * 8);
-          encoder.copyBufferToBuffer(queryBuf, stampBase * 8, queryRead, stampBase * 8, 16);
+        if (measure) {
+          // Fixed zero resolve offset into 256-aligned QUERY_RESOLVE buffer; serialize readback.
+          raw.resolveQuerySet(querySet, 0, 2, queryResolve, 0);
+          raw.copyBufferToBuffer(queryResolve, 0, queryRead, 0, 16);
         }
-        device.queue.submit([encoder.finish()]);
+        device.queue.submit([raw.finish()]);
         await device.queue.onSubmittedWorkDone();
         await colorRead.mapAsync(GPUMapMode.READ);
         await hitRead.mapAsync(GPUMapMode.READ);
@@ -284,25 +323,35 @@ async function drawPair({ dawn, output, cpu }) {
         await save(`${label}.png`, PNG.sync.write(png));
         await save(`${label}-color.bin`, colorBytes);
         await save(`${label}-hit.bin`, hitBytes);
-        return { hits, colorSha: sha(colorBytes), hitSha: sha(hitBytes) };
+        let rigidDrawNs = null;
+        if (measure) {
+          await queryRead.mapAsync(GPUMapMode.READ);
+          const t = Buffer.from(queryRead.getMappedRange().slice(0));
+          queryRead.unmap();
+          await save(`${label}-timestamps.bin`, t);
+          const begin = t.readBigUInt64LE(0);
+          const end = t.readBigUInt64LE(8);
+          assert.ok(end >= begin, `${label} timestamp end < begin`);
+          rigidDrawNs = Number(end - begin);
+        }
+        return { hits, colorSha: sha(colorBytes), hitSha: sha(hitBytes), rigidDrawNs };
       };
 
-      // Warm once, then measure.
-      await drawOnce('warm-control', controlHandle, 0);
-      const controlDraw = await drawOnce('canonical', controlHandle, 2);
-      const candidateDraw = await drawOnce('candidate', candidateHandle, 4);
-      let drawTimesNs = null;
-      if (queryRead) {
-        await queryRead.mapAsync(GPUMapMode.READ);
-        const times = new BigInt64Array(queryRead.getMappedRange().slice(0));
-        queryRead.unmap();
-        drawTimesNs = {
-          canonical: Number(times[3] - times[2]),
-          candidate: Number(times[5] - times[4]),
-          unit: 'ns',
-          timestampQuery: true,
-        };
-      }
+      // Warm once (untimed), then serialize measured canonical/candidate with fence+readback.
+      await drawOnce('warm-control', controlHandle, { measure: false });
+      const controlDraw = await drawOnce('canonical', controlHandle, { measure: true });
+      const candidateDraw = await drawOnce('candidate', candidateHandle, { measure: true });
+      const drawTimesNs = {
+        canonical: controlDraw.rigidDrawNs,
+        candidate: candidateDraw.rigidDrawNs,
+        unit: 'ns',
+        timestampQuery: true,
+        method: 'beginRenderPass.timestampWrites + resolve offset 0 into 256B QUERY_RESOLVE + serialized MAP_READ',
+      };
+      assert.ok(Number.isFinite(drawTimesNs.canonical) && drawTimesNs.canonical > 0);
+      assert.ok(Number.isFinite(drawTimesNs.candidate) && drawTimesNs.candidate > 0);
+      // Imagery silhouette: positive hit-distance pixels must remain non-vacuous for both draws.
+      assert.ok(controlDraw.hits > 0 && candidateDraw.hits > 0, 'vacuous silhouette (zero positive hit pixels)');
       const validation = await device.popErrorScope(); scoped = false;
       assert.equal(validation, null, validation?.message);
       assert.deepEqual(errors, []);
@@ -320,7 +369,17 @@ async function drawPair({ dawn, output, cpu }) {
           middle: primary.stats.middleTriangles,
           farHull: primary.stats.farTriangles,
         },
-        images: { canonical: controlDraw, candidate: candidateDraw },
+        images: {
+          canonical: { hits: controlDraw.hits, colorSha: controlDraw.colorSha, hitSha: controlDraw.hitSha },
+          candidate: { hits: candidateDraw.hits, colorSha: candidateDraw.colorSha, hitSha: candidateDraw.hitSha },
+        },
+        silhouette: {
+          canonicalHits: controlDraw.hits,
+          candidateHits: candidateDraw.hits,
+          hitShaEqual: controlDraw.hitSha === candidateDraw.hitSha,
+          colorShaEqual: controlDraw.colorSha === candidateDraw.colorSha,
+          nonVacuous: true,
+        },
         drawTimesNs,
         representations: primary.representations,
         qualityAccepted: false,
@@ -328,11 +387,13 @@ async function drawPair({ dawn, output, cpu }) {
         ordinaryAccepted: false,
         nativeAccepted: false,
         metalFxClaimed: false,
+        fpsClaimed: false,
       };
       await save('gpu-report.json', JSON.stringify(report, null, 2));
       return report;
     } finally {
       if (scoped) try { await device.popErrorScope(); } catch { /* cleanup */ }
+      try { await device.queue.onSubmittedWorkDone(); } catch { /* cleanup fence */ }
       try { rigid?.dispose(); } catch { /* cleanup */ }
       for (const r of owned) try { r.destroy(); } catch { /* cleanup */ }
       closing = true;
@@ -355,7 +416,7 @@ export async function run(argv) {
     fixture: cpu.fixture,
     pins: cpu.pins,
     unresolvedRuntimeGates: [
-      'Dawn offscreen A/B (requires absolute dawn.node path)',
+      'Dawn offscreen A/B (requires absolute Dawn webgpu index.js)',
       'image acceptance',
       'isolated draw-time acceptance',
       'shadow LOD',
