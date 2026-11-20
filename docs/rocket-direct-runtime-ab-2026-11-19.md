@@ -143,7 +143,14 @@ On a successful presenter `endFrame`, a generated/skipped/no-scene packet may
 carry `packet.render.qaRocketFrameReceipt`. Held frames intentionally leave it
 `null` after discarding the boundary snapshot. Throw paths leave no receipt
 (entry clears any prior receipt to `null` without allocating a default-off
-object). The receipt records:
+object).
+
+Browser Settings/System diagnostics (`captureSceneDiagnostics`) expose that
+exact top-level capture field `qaRocketFrameReceipt` only when the same
+loopback opt-in is active: one retained latest scalar from the last successful
+`presentFrame` (held writes `null`), cleared to `null` on present failure and
+on scene close/menu teardown. Default-off omits the field entirely (no status
+reads, no per-frame object, no export key). The receipt records:
 
 - `presentationKind`: `generated` | `skipped` | `no-scene` (held → no object)
 - `commandSubmitted` / `gpuComplete: false` — submit is not GPU completion
@@ -160,6 +167,7 @@ RHI exposes `getReliefSourceStatus().publication`, one-shot
 `captureQaRocketFrameBoundaryIfEnabled` (gate-before-read helper). Focused CPU
 coverage: `tests/rocket-direct-presenter-hold.test.mjs` (spies off = zero
 reads; frozen generation survives later status mutation; mocked submit; no
-receipt on hold; reused-packet throw clears stale receipt). Open: matched
-browser startup↔terrain-transition correlation, GPU / visual / FPS acceptance.
+receipt on hold; reused-packet throw clears stale receipt; capture-field
+extract/lifecycle + app retention wiring). Open: matched browser
+startup↔terrain-transition correlation, GPU / visual / FPS acceptance.
 Assembly/Naga success is not that gate.

@@ -40,6 +40,16 @@ function shouldUseQaRocketFrameReceipt({ hostname, search }) {
     && params.get('qaRocketFrameReceipt') === '1';
 }
 
+/**
+ * Capture contract for Settings download field `qaRocketFrameReceipt`.
+ * Off → undefined (omit field; no default-off export). On → one latest scalar
+ * receipt or null after held/fail/scene-clear/no frame. No status reads; no alloc.
+ */
+function qaRocketFrameReceiptCaptureField(enabled, latest) {
+  if (enabled !== true) return undefined;
+  return latest ?? null;
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -78,6 +88,8 @@ const qaRocketFrameReceipt = shouldUseQaRocketFrameReceipt({
   hostname: location.hostname,
   search: location.search,
 });
+// Opt-in only retention for captureSceneDiagnostics; unused when flag default-off.
+let latestQaRocketFrameReceipt = null;
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
@@ -165,7 +177,7 @@ let exposureDecisionSource = 'uninitialized', exposureDecisionLuma = null;
 let exposureDecisionMeter = null, exposureDecisionTarget = null, exposureDecisionFrameTime = null;
 function captureSceneDiagnostics() {
   const origin = new URL(document.baseURI).origin;
-  return {
+  const report = {
     scene: rocketMission ? 'rocket' : ACTIVE_SCENE,
     rendererPending: !!rhiCreationPromise,
     encodedView: rhi?.getEncodedViewUniforms?.() ?? null,
@@ -199,6 +211,14 @@ function captureSceneDiagnostics() {
       return url.origin === origin && /\/(?:app\.[a-f0-9]+|character\.[a-f0-9]+)\.js$/.test(url.pathname) ? url.pathname : null;
     }).filter(Boolean),
   };
+  // Loopback qaRocketFrameReceipt=1 only: one latest presenter scalar; omit when off.
+  // typeof-guard so isolated capture hosts without the opt-in locals stay unbound-safe.
+  if (typeof qaRocketFrameReceipt !== 'undefined' && qaRocketFrameReceipt === true) {
+    report.qaRocketFrameReceipt = (typeof latestQaRocketFrameReceipt === 'undefined'
+      ? null
+      : latestQaRocketFrameReceipt) ?? null;
+  }
+  return report;
 }
 const diagnosticsButton = document.getElementById('downloadSceneDiagnostics');
 if (diagnosticsButton && window.EngineSceneDiagnostics?.bind) {
@@ -252,6 +272,8 @@ listenScene(window, 'air:return-to-menu', () => {
   sceneClosed = true;
   scope.closed = true;
   sceneLifetime.abort();
+  // Drop any retained opt-in receipt so a closed scene cannot export a stale one.
+  if (qaRocketFrameReceipt === true) latestQaRocketFrameReceipt = null;
   sceneSettingOverrides?.restore();sceneSettingOverrides=null;
   if (bootPromise) window.EngineSceneMenu?.trackTeardown(bootPromise);
   if (sceneFrameRequest !== null) cancelAnimationFrame(sceneFrameRequest);
@@ -3644,6 +3666,10 @@ function render(timeMs) {
     lastPresentTimeMs = timeMs;gpuBurstSubmitted = !skipSceneRender;
     if (skipSceneRender) framePacket.render.rigidDraw?.discard();
     else framePacket.render.rigidDraw?.commit();
+    // Opt-in only: retain one latest packet receipt for captureSceneDiagnostics (held → null).
+    if (qaRocketFrameReceipt === true) {
+      latestQaRocketFrameReceipt = framePacket.render.qaRocketFrameReceipt ?? null;
+    }
     // Opt-in only: compact transition diagnostics, logged only when state changes.
     if (typeof window.__glRocketDirectMethod3Status === 'function') {
       const transition = rhi?.consumeDirectLocalMethod3TransitionLog?.();
@@ -3661,6 +3687,8 @@ function render(timeMs) {
   }
   catch(error){
     framePacket.render.rigidDraw?.discard();
+    // Failed present must not leave a prior generated receipt for download.
+    if (qaRocketFrameReceipt === true) latestQaRocketFrameReceipt = null;
     if (error?.code === 'AIR_CHARACTER_REFIT_RETRY_CPU') {
       forceResetAccumulation = true;
       updateCharacterShadowBackendStatus();

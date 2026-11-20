@@ -663,6 +663,105 @@ test('app loopback-only qaRocketFrameReceipt default off and presentFrame wiring
   assert.match(app, /const qaRocketFrameReceipt = shouldUseQaRocketFrameReceipt\(\{/);
 });
 
+test('qaRocketFrameReceiptCaptureField: omit off; one latest; null after held/fail/clear', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const start = app.indexOf('function qaRocketFrameReceiptCaptureField(');
+  const end = app.indexOf('\nfunction createSceneScope()');
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.runInNewContext(
+    `${app.slice(start, end)}\nthis.qaRocketFrameReceiptCaptureField = qaRocketFrameReceiptCaptureField;`,
+    context,
+  );
+  const field = context.qaRocketFrameReceiptCaptureField;
+  const generated = Object.freeze({ presentationKind: 'generated', commandSubmitted: true });
+  assert.equal(field(false, generated), undefined);
+  assert.equal(field(undefined, generated), undefined);
+  assert.equal(field(true, generated), generated);
+  assert.equal(field(true, null), null);
+  assert.equal(field(true, undefined), null);
+  // Lifecycle: generated → held null → fail null → scene-clear null; off stays omitted.
+  let latest = null;
+  latest = generated;
+  assert.equal(field(true, latest), generated);
+  latest = null; // held
+  assert.equal(field(true, latest), null);
+  latest = generated;
+  latest = null; // present throw
+  assert.equal(field(true, latest), null);
+  latest = generated;
+  latest = null; // scene close
+  assert.equal(field(true, latest), null);
+  assert.equal(field(false, latest), undefined);
+});
+
+test('captureSceneDiagnostics wires one latest qaRocketFrameReceipt only when opt-in', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  assert.match(app, /let latestQaRocketFrameReceipt = null;/);
+  assert.match(app, /if \(qaRocketFrameReceipt === true\) \{\s*latestQaRocketFrameReceipt = framePacket\.render\.qaRocketFrameReceipt \?\? null;/);
+  assert.match(app, /if \(qaRocketFrameReceipt === true\) latestQaRocketFrameReceipt = null;/);
+  assert.match(app, /typeof qaRocketFrameReceipt !== 'undefined' && qaRocketFrameReceipt === true/);
+  assert.match(app, /report\.qaRocketFrameReceipt = \(typeof latestQaRocketFrameReceipt === 'undefined'/);
+
+  const start = app.indexOf('function captureSceneDiagnostics() {');
+  const end = app.indexOf('\nconst diagnosticsButton', start);
+  assert.ok(start >= 0 && end > start);
+  const generated = Object.freeze({
+    scope: 'opt-in QA same-frame Rocket receipt; present endFrame is command submit, not GPU completion',
+    presentationKind: 'generated',
+    commandSubmitted: true,
+    gpuComplete: false,
+  });
+  function runCapture({ enabled, latest }) {
+    const doc = {
+      baseURI: 'http://localhost/?qaRocketFrameReceipt=1',
+      visibilityState: 'visible',
+      hasFocus: () => true,
+      scripts: [],
+    };
+    const value = {
+      qaRocketFrameReceipt: enabled,
+      latestQaRocketFrameReceipt: latest,
+      rhi: null,
+      rhiCreationPromise: null,
+      rocketMission: true,
+      ACTIVE_SCENE: 'earth',
+      document: doc,
+      URL,
+      exposureDecisionSource: 'uninitialized',
+      exposureDecisionLuma: null,
+      exposureDecisionMeter: null,
+      exposureDecisionTarget: null,
+      exposureDecisionFrameTime: null,
+      currentExposure: 1,
+      exposureSceneLuma: 0.18,
+      virtualFStop: 5.6,
+      virtualISO: 100,
+      autoISO: true,
+      gpuExposureEnabled: true,
+      window: {
+        EngineSettingsRegistry: { readInitialState() { return {}; } },
+        EngineFramePerf: { snapshotActive() { return null; } },
+      },
+    };
+    vm.createContext(value);
+    vm.runInContext(app.slice(start, end), value);
+    return value.captureSceneDiagnostics();
+  }
+
+  const off = runCapture({ enabled: false, latest: generated });
+  assert.equal(Object.hasOwn(off, 'qaRocketFrameReceipt'), false);
+
+  const beforePresent = runCapture({ enabled: true, latest: null });
+  assert.equal(beforePresent.qaRocketFrameReceipt, null);
+
+  const live = runCapture({ enabled: true, latest: generated });
+  assert.equal(live.qaRocketFrameReceipt, generated);
+
+  const held = runCapture({ enabled: true, latest: null });
+  assert.equal(held.qaRocketFrameReceipt, null);
+});
+
 test('app integration vm: hold vs real submission gates commits', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /let skipSceneRender = frameGenActive && !shouldRenderRayFrame/);
