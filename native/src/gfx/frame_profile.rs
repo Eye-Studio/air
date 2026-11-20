@@ -43,6 +43,32 @@ fn specular_details_requested() -> bool {
         || (cfg!(target_os = "android") && option_env!("AIR_ANDROID_FRAME_PROFILE_SPECULAR") == Some("1"))
 }
 
+/// Compile opt-in for Android Lab diagnostic shadows-off during stage profiling.
+/// Never default-on; absent env leaves ordinary FLAGS0.y / FLAGS1.z alone.
+pub fn android_lab_profile_shadows_off_compile_opt_in() -> bool {
+    cfg!(target_os = "android")
+        && option_env!("AIR_ANDROID_FRAME_PROFILE_SHADOWS_OFF") == Some("1")
+        && requested()
+        && specular_details_requested()
+}
+
+/// Effective FLAGS0.y / FLAGS1.z for Lab profile receipts.
+/// Force both OFF only when Lab + active stage profiling + compile opt-in.
+/// Does not mutate Settings; callers apply the result to the current frame only.
+pub fn effective_lab_profile_shadow_bits(
+    lab: bool,
+    stage_profiling_active: bool,
+    compile_opt_in: bool,
+    enable_shadows: f32,
+    enable_reflection_shadows: f32,
+) -> (f32, f32) {
+    if lab && stage_profiling_active && compile_opt_in {
+        (0.0, 0.0)
+    } else {
+        (enable_shadows, enable_reflection_shadows)
+    }
+}
+
 pub fn optional_features(supported: wgpu::Features) -> wgpu::Features {
     if requested() && supported.contains(FEATURES) {
         FEATURES
@@ -173,6 +199,11 @@ impl FrameProfile {
     }
 
     pub fn details_for_specular(&self, specular: bool) -> bool { self.detail_specular == specular }
+
+    /// Specular stage timestamps are armed (compile + device features).
+    pub fn stage_profiling_active(&self) -> bool {
+        self.detail_enabled && self.detail_specular
+    }
 
     pub fn glass_pair(&self, stage_id: &str) -> Option<(&wgpu::QuerySet, u32)> {
         let stage = glass_stage_slot(stage_id)?;
@@ -351,5 +382,40 @@ mod tests {
             detail_intervals(&[1, 2, 3, 5], &[(0, 3), (2, 4)], 1e6),
             Some([0., 0., 0., 1., 2., 0.])
         );
+    }
+
+    #[test]
+    fn lab_profile_shadow_bits_default_and_gates() {
+        // Default / reference: ordinary flags unchanged.
+        assert_eq!(
+            effective_lab_profile_shadow_bits(true, true, false, 1.0, 1.0),
+            (1.0, 1.0)
+        );
+        assert_eq!(
+            effective_lab_profile_shadow_bits(true, true, false, 0.0, 1.0),
+            (0.0, 1.0)
+        );
+        // Outside Lab: even with opt-in + profiling, leave packed bits alone.
+        assert_eq!(
+            effective_lab_profile_shadow_bits(false, true, true, 1.0, 1.0),
+            (1.0, 1.0)
+        );
+        // Unprofiled: Lab + compile opt-in without stage profiling → unchanged.
+        assert_eq!(
+            effective_lab_profile_shadow_bits(true, false, true, 1.0, 1.0),
+            (1.0, 1.0)
+        );
+        // Diagnostic: Lab + stage profiling + compile opt-in → both OFF together.
+        assert_eq!(
+            effective_lab_profile_shadow_bits(true, true, true, 1.0, 1.0),
+            (0.0, 0.0)
+        );
+        assert_eq!(
+            effective_lab_profile_shadow_bits(true, true, true, 0.0, 0.0),
+            (0.0, 0.0)
+        );
+        // Host builds never compile-opt-in (Android-only option_env gate).
+        #[cfg(not(target_os = "android"))]
+        assert!(!android_lab_profile_shadows_off_compile_opt_in());
     }
 }

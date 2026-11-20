@@ -619,6 +619,22 @@ impl GpuRenderer {
         });
         let settings = diagnostic_settings.as_ref().unwrap_or(settings);
         self.apply_settings(scene, settings);
+        // Native has no Settings field for reflection shadows; FrameState default is 1.0.
+        // Reset each frame so a prior Lab diagnostic OFF cannot persist outside the gate.
+        self.frame_state.enable_reflection_shadows = 1.0;
+        let stage_profiling = self
+            .frame_profile
+            .as_ref()
+            .is_some_and(|p| p.stage_profiling_active());
+        let (flags0_y, flags1_z) = super::frame_profile::effective_lab_profile_shadow_bits(
+            scene.use_lab_materials(),
+            stage_profiling,
+            super::frame_profile::android_lab_profile_shadows_off_compile_opt_in(),
+            self.frame_state.enable_shadows,
+            self.frame_state.enable_reflection_shadows,
+        );
+        self.frame_state.enable_shadows = flags0_y;
+        self.frame_state.enable_reflection_shadows = flags1_z;
 
         let (render_w, render_h) = self.render_size(settings);
         let basis = camera.basis_for_scene(scene);
@@ -1057,7 +1073,7 @@ impl GpuRenderer {
         let submitted_at = std::time::Instant::now();
         let profile_label = if self.frame_profile.is_some() {
             format!(
-                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={} diagnostic-no-character-bvh={} shadows={} shadow-method={} sun={} atmosphere={} source-mode={}",
+                "{} {}x{} warming={} reflections={} solver={:?} revision={} diagnostic-no-character={} diagnostic-no-character-bvh={} shadows={} shadow-method={} sun={} atmosphere={} source-mode={} flags0.y={} flags1.z={} lab-profile-shadows-off={}",
                 scene.kind().label(),
                 render_w,
                 render_h,
@@ -1067,7 +1083,12 @@ impl GpuRenderer {
                 self.graph.as_ref().map_or(0, |g| g.revision()),
                 self.diagnostic_no_character, diagnostic_no_character_bvh,
                 settings.enable_shadows, settings.shadow_method, settings.enable_sun, settings.enable_atmosphere,
-                option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE").unwrap_or("canonical")
+                option_env!("AIR_ANDROID_DRY_SPECULAR_SOURCE").unwrap_or("canonical"),
+                self.frame_state.enable_shadows,
+                self.frame_state.enable_reflection_shadows,
+                scene.use_lab_materials()
+                    && stage_profiling
+                    && super::frame_profile::android_lab_profile_shadows_off_compile_opt_in()
             )
         } else {
             String::new()
