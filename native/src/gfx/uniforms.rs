@@ -668,6 +668,7 @@ pub fn write_uniforms(uniform_data: &mut [f32], frame: &FrameState, view: &ViewS
 mod solar_packet_tests {
     use super::*;
     use crate::constants::scene_abi::frame_uniforms as abi;
+    use crate::gfx::frame_profile::effective_lab_profile_shadow_bits;
 
     fn pack(frame: &FrameState) -> Vec<f32> {
         let view = ViewState {
@@ -691,6 +692,40 @@ mod solar_packet_tests {
         let mut words = vec![0.0; UNIFORM_BUFFER_SIZE / 4];
         write_uniforms(&mut words, frame, &view);
         words
+    }
+
+    #[test]
+    fn lab_profile_shadow_bits_pack_into_flags0_y_and_flags1_z() {
+        for (lab, profiling, opt_in, shadows, reflection_shadows, expect_y, expect_z) in [
+            // default / reference Lab profile
+            (true, true, false, 1.0, 1.0, 1.0, 1.0),
+            // outside Lab
+            (false, true, true, 1.0, 1.0, 1.0, 1.0),
+            // unprofiled Lab
+            (true, false, true, 1.0, 1.0, 1.0, 1.0),
+            // diagnostic both OFF
+            (true, true, true, 1.0, 1.0, 0.0, 0.0),
+        ] {
+            let (y, z) = effective_lab_profile_shadow_bits(
+                lab,
+                profiling,
+                opt_in,
+                shadows,
+                reflection_shadows,
+            );
+            assert_eq!((y, z), (expect_y, expect_z));
+            let frame = FrameState {
+                enable_shadows: y,
+                enable_reflection_shadows: z,
+                enable_reflections: 1.0,
+                ..FrameState::default()
+            };
+            let words = pack(&frame);
+            assert_eq!(words[abi::FLAGS0 + 1].to_bits(), expect_y.to_bits());
+            assert_eq!(words[abi::FLAGS1 + 2].to_bits(), expect_z.to_bits());
+            // Reflections stay enabled; graph demand uses FLAGS0.w, not shadow bits.
+            assert_eq!(words[abi::FLAGS0 + 3].to_bits(), 1.0_f32.to_bits());
+        }
     }
 
     #[test]
