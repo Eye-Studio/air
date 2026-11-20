@@ -1,4 +1,52 @@
 (function () {
+  // Opt-in QA only: gate BEFORE any status read/allocation. enabled!==true → null
+  // and zero reader calls. Copies scalar publication IDs; not GPU completion.
+  function captureQaRocketFrameBoundaryIfEnabled(enabled, readers) {
+    if (enabled !== true) return null;
+    const reliefStatus = readers.getReliefSourceStatus?.() ?? null;
+    const transmissionStatus = readers.getTransmissionStatus?.() ?? null;
+    const coreStatus = readers.getCoreStatus?.() ?? null;
+    const coreReady = readers.isCoreReady?.() === true;
+    const method3Status = readers.method3Status ?? null;
+    const frame = readers.frame ?? null;
+    return Object.freeze({
+      scope: 'same-frame RHI beginFrame boundary; command submission is not GPU completion',
+      relief: reliefStatus ? Object.freeze({
+        publication: reliefStatus.publication,
+        current: reliefStatus.current,
+        requested: reliefStatus.requested,
+        state: reliefStatus.state,
+        waitingFor: reliefStatus.waitingFor ?? null,
+        consumed: readers.reliefConsumed === true,
+      }) : null,
+      method3: method3Status ? Object.freeze({
+        source: method3Status.published ?? method3Status.key ?? null,
+        pending: method3Status.pending ?? null,
+        transition: method3Status.transition ?? null,
+        readiness: method3Status.drawAllowed === true ? 'ready'
+          : method3Status.pending ? 'pending' : (method3Status.transition ?? null),
+        requestedMethod: method3Status.requestedMethod,
+        effectiveMethod: method3Status.effectiveMethod ?? null,
+        drawAllowed: method3Status.drawAllowed === true,
+        keepPlaying: method3Status.keepPlaying === true,
+        holdLastFrame: method3Status.holdLastFrame === true,
+      }) : null,
+      requestedShadowMethod: frame?.requestedShadowMethod,
+      effectiveShadowMethod: frame?.shadowMethod,
+      transmission: transmissionStatus ? Object.freeze({
+        state: transmissionStatus.state ?? null,
+        ready: transmissionStatus.ready === true,
+      }) : null,
+      transmissionObservation: readers.getTransmissionObservation?.() ?? null,
+      reflections: readers.getReflectionCompilationStatus?.() ?? null,
+      core: Object.freeze({
+        state: coreStatus?.state ?? (coreReady ? 'ready' : null),
+        ready: coreReady,
+      }),
+      skipSceneRender: frame?.skipSceneRender === true,
+    });
+  }
+
   const { limitBitmapForTexture, viewCameraBasis } = window.EngineRHIUtils;
   const { createWebGPUSceneTextures } = window.EngineWebGPUTextures;
   const { createWebGPUSceneBuffers } = window.EngineWebGPUSceneBuffers;
@@ -711,6 +759,10 @@ async function createWebGPURHI(canvas, {
         getFrame: () => primaryFrame, isClosed: () => disposed || !!signal?.aborted });
     }
     let encoder = null;
+    // Same beginFrame boundary only; overwritten each frame. Not GPU completion.
+    let qaRocketFrameBoundary = null;
+    // One-shot arm from presenter; default off. Cleared at beginFrame start.
+    let qaRocketFrameReceiptArmed = false;
     let refitPublication = null;
     let refitPending = false;
     let refitEnabled = wantCharacterGpuRefit;
@@ -849,6 +901,15 @@ async function createWebGPURHI(canvas, {
       },
       needsReliefRealFrame() { return proPipelines.needsReliefRealFrame?.() ?? false; },
       getReliefSourceStatus() { return proPipelines.getReliefSourceStatus?.() ?? null; },
+      // Opt-in QA: presenter arms once before beginFrame; default remains off.
+      armQaRocketFrameReceipt() { qaRocketFrameReceiptArmed = true; },
+      // Last armed beginFrame boundary for the in-flight presentFrame.
+      // Captures publish/consume results from that call; do not treat as GPU done.
+      takeQaRocketFrameBoundaryReceipt() {
+        const receipt = qaRocketFrameBoundary;
+        qaRocketFrameBoundary = null;
+        return receipt;
+      },
       getDirectLocalMethod3Status() { return proPipelines.getDirectLocalMethod3Status?.() ?? null; },
       getDirectLocalMethod3EffectiveUploadMethod() {
         return proPipelines.getDirectLocalMethod3EffectiveUploadMethod?.() ?? null;
@@ -1078,6 +1139,10 @@ async function createWebGPURHI(canvas, {
           throw new Error('Scene topology requires world geometry; recreate the renderer with that capability');
         }
         frame = nextFrame;
+        qaRocketFrameBoundary = null;
+        // Consume one-shot arm before any diagnostics status read/allocation.
+        const qaRocketFrameReceipt = qaRocketFrameReceiptArmed === true;
+        qaRocketFrameReceiptArmed = false;
         // Frame-boundary Direct method3 publication: keep-playing overrides the
         // uploaded FrameUBO method for every view when the specialized bank stays
         // coherent. Progressive preview renders without Direct, so pending Direct
@@ -1112,7 +1177,9 @@ async function createWebGPURHI(canvas, {
         abortTransmissionSample();
         // Relief history resets only on a real packet. Intentional holds/framegen
         // leave the pending mark for the next real frame; do not probe with false.
+        let reliefConsumed = false;
         if (!frame.skipSceneRender && proPipelines.consumeReliefPublication?.(true)) {
+          reliefConsumed = true;
           frame.frameAlpha = 1; frame.resetMotionBlur = true;
           exposureMeter?.invalidate();
         }
@@ -1179,6 +1246,21 @@ async function createWebGPURHI(canvas, {
         grassCover?.setEnabled(frame.enableForestGrass!==false&&frame.enableForestGrass!==0);
         grassPass?.beginFrame();grassCover?.beginFrame();
         staticSunPass?.beginFrame();staticSunSnapshot=null;
+        // Freeze Direct publish + consumed relief from THIS beginFrame only when
+        // armed. Do not re-query getDirectLocalMethod3Status after an unrelated commit.
+        if (qaRocketFrameReceipt) {
+          qaRocketFrameBoundary = captureQaRocketFrameBoundaryIfEnabled(true, {
+            getReliefSourceStatus: () => proPipelines.getReliefSourceStatus?.() ?? null,
+            getTransmissionStatus: () => proPipelines.getTransmissionStatus?.() ?? null,
+            getCoreStatus: () => proPipelines.getCoreStatus?.() ?? null,
+            isCoreReady: () => proPipelines.isCoreReady?.() === true,
+            getTransmissionObservation: () => transmissionObserver?.getStatus?.() ?? null,
+            getReflectionCompilationStatus: () => this.getReflectionCompilationStatus?.() ?? null,
+            reliefConsumed,
+            method3Status,
+            frame,
+          });
+        }
       },
       drawView(view) {
         if(frame?.proCharacterOutput)throw Error('Previous view was not finished');
@@ -1716,5 +1798,5 @@ async function createWebGPURHI(canvas, {
     }
   }
 
-  window.EngineWebGPURHI = { createWebGPURHI };
+  window.EngineWebGPURHI = { createWebGPURHI, captureQaRocketFrameBoundaryIfEnabled };
 })();

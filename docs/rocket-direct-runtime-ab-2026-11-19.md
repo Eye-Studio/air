@@ -129,3 +129,37 @@ Open actual browser gates (not closed by CPU green):
 - Live relief-bank switch with flag-on: confirm new-bank generic hold, then
   eligible readmit publication (or documented generic-only on ineligible
   banks) with zero console/GPU errors
+
+## Opt-in same-frame QA Rocket receipt
+
+Bounded CPU instrumentation only. Default remains off; no quality, admission,
+or GPU-work change. Production app arms it only on loopback with exact
+`qaRocketFrameReceipt=1` (`shouldUseQaRocketFrameReceipt` →
+`presentFrame({ qaRocketFrameReceipt: true })`). Presenter one-shot arms RHI
+before `beginFrame`; RHI status reads and frozen boundary allocation run only
+after that arm. Off path performs zero diagnostics status reads.
+
+On a successful presenter `endFrame`, a generated/skipped/no-scene packet may
+carry `packet.render.qaRocketFrameReceipt`. Held frames intentionally leave it
+`null` after discarding the boundary snapshot. Throw paths leave no receipt
+(entry clears any prior receipt to `null` without allocating a default-off
+object). The receipt records:
+
+- `presentationKind`: `generated` | `skipped` | `no-scene` (held → no object)
+- `commandSubmitted` / `gpuComplete: false` — submit is not GPU completion
+- Consumed relief `publication` generation (scalar owned ID) + `current`
+  schema/state from the same `beginFrame` that ran `consumeReliefPublication`
+- Direct `method3` source / requested / effective / pending|ready from the
+  same-frame `publishDirectLocalShadowMethod` return (not a later cached
+  `getDirectLocalMethod3Status` read after an unrelated relief commit)
+- Transmission / transmissionObservation / reflections / core readiness when
+  the RHI boundary snapshot provides them
+
+RHI exposes `getReliefSourceStatus().publication`, one-shot
+`armQaRocketFrameReceipt()` / `takeQaRocketFrameBoundaryReceipt()`, and
+`captureQaRocketFrameBoundaryIfEnabled` (gate-before-read helper). Focused CPU
+coverage: `tests/rocket-direct-presenter-hold.test.mjs` (spies off = zero
+reads; frozen generation survives later status mutation; mocked submit; no
+receipt on hold; reused-packet throw clears stale receipt). Open: matched
+browser startup↔terrain-transition correlation, GPU / visual / FPS acceptance.
+Assembly/Naga success is not that gate.

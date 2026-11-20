@@ -1579,6 +1579,8 @@
         const ready = activeBank === target && (reliefRequested !== null || activeBank.reliefSourceCapability === 'full');
         return Object.freeze({ current: activeBank.reliefSourceCapability,
           requested: reliefRequested,
+          // Commit/rollback generation for same-frame QA correlation; not a GPU fence.
+          publication: reliefPublication,
           state: ready ? 'ready' : failure ? 'error' : !reliefRequested ? 'unrequested'
             : reliefBankReady(target) ? 'prepared' : foregroundBlocked() ? 'queued' : 'compiling',
           waitingFor: ready || !reliefRequested ? null : !transmissionObserved ? 'first-transmission-observation'

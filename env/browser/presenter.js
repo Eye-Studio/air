@@ -572,6 +572,9 @@
     const requestedSkipSceneRender = skipSceneRender;
     // Cleared until endFrame succeeds so a thrown encode cannot leave a stale true.
     packet.render.sceneSubmitted = false;
+    // Cleared at entry (null only; no default-off allocation) so reused packets
+    // cannot retain a prior qaRocketFrameReceipt after throw or diagnostics-off.
+    packet.render.qaRocketFrameReceipt = null;
     const graphicsCompare = options.graphicsCompare;
     const enableStereo = options.enableStereo ?? false;
     const renderWidth = options.renderWidth ?? 1;
@@ -596,6 +599,10 @@
     // Carry the requested framegen/skip flag on the shared frame object so RHI
     // and the post-begin effective read agree (app already sets both; keep sync).
     baseFrame.skipSceneRender = skipSceneRender;
+    // Opt-in QA: arm RHI before beginFrame so status reads/allocation stay gated.
+    if (options.qaRocketFrameReceipt === true) {
+      rhi.armQaRocketFrameReceipt?.();
+    }
     try {
     rhi.beginFrame(baseFrame);
     // Effective hold is authoritative after the frame boundary; do not draw,
@@ -664,6 +671,39 @@
       requestedSkipSceneRender,
     };
     packet.render.presentSubmission = presentResult;
+    // Opt-in QA same-frame Rocket receipt only. endFrame means CPU command submit,
+    // never GPU completion. Held frames intentionally get no receipt.
+    let qaRocketFrameReceipt = null;
+    if (options.qaRocketFrameReceipt === true) {
+      // Kind is independent of presentSubmission.heldLastFrame, which historically
+      // also marks absent-scene packets; receipt treats those as no-scene.
+      const presentationKind = sceneSubmitted ? 'generated'
+        : requestedSkipSceneRender ? 'skipped'
+          : !scene ? 'no-scene'
+            : 'held';
+      const boundary = typeof rhi.takeQaRocketFrameBoundaryReceipt === 'function'
+        ? rhi.takeQaRocketFrameBoundaryReceipt()
+        : null;
+      if (presentationKind !== 'held') {
+        qaRocketFrameReceipt = Object.freeze({
+          scope: 'opt-in QA same-frame Rocket receipt; present endFrame is command submit, not GPU completion',
+          presentationKind,
+          commandSubmitted: sceneSubmitted === true,
+          gpuComplete: false,
+          presentSubmission: presentResult,
+          requestedShadowMethod: baseFrame.requestedShadowMethod,
+          effectiveShadowMethod: baseFrame.shadowMethod,
+          viewReliefSchema: baseFrame.viewReliefSchema ?? null,
+          relief: boundary?.relief ?? null,
+          method3: boundary?.method3 ?? null,
+          transmission: boundary?.transmission ?? null,
+          transmissionObservation: boundary?.transmissionObservation ?? null,
+          reflections: boundary?.reflections ?? null,
+          core: boundary?.core ?? null,
+        });
+      }
+    }
+    packet.render.qaRocketFrameReceipt = qaRocketFrameReceipt;
     if (!measureCpu) return null;
     return { encodeSubmitMs: phaseStart - t0, phases, character, ...presentResult };
   }

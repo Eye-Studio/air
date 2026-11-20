@@ -385,6 +385,284 @@ test('sequence: first canonical keep-playing pin stays coherent across stereo', 
   assert.equal(packet.render.presentSubmission.heldLastFrame, false);
 });
 
+test('qaRocketFrameReceipt: held null; generated identity; off zero arm/take; no-scene kinds', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const boundary = Object.freeze({
+    scope: 'same-frame RHI beginFrame boundary; command submission is not GPU completion',
+    relief: Object.freeze({
+      publication: 7,
+      current: 'single-point-v3',
+      requested: null,
+      state: 'ready',
+      waitingFor: null,
+      consumed: true,
+    }),
+    method3: Object.freeze({
+      source: 'method3',
+      pending: null,
+      transition: 'ready',
+      readiness: 'ready',
+      requestedMethod: 3,
+      effectiveMethod: 3,
+      drawAllowed: true,
+      keepPlaying: false,
+      holdLastFrame: false,
+    }),
+    transmission: Object.freeze({ state: 'ready', ready: true }),
+    transmissionObservation: Object.freeze({ state: 'ready' }),
+    reflections: Object.freeze({ base: 'ready', glossy: 'idle', indirect: 'idle' }),
+    core: Object.freeze({ state: 'ready', ready: true }),
+  });
+  let takes = 0;
+  let arms = 0;
+  function rhiWithBoundary(hold) {
+    return {
+      armQaRocketFrameReceipt() { arms += 1; },
+      beginFrame(frame) {
+        if (!hold) return;
+        frame.skipSceneRender = true;
+        frame.primaryViewCount = 0;
+      },
+      setScene() { if (hold) throw Error('must not upload scene on hold'); },
+      drawView() { if (hold) throw Error('must not drawView on hold'); },
+      drawCharacter() {},
+      drawRigidSurfaces() {},
+      finishView() {},
+      endFrame() {},
+      takeQaRocketFrameBoundaryReceipt() {
+        takes += 1;
+        return hold ? Object.freeze({ ...boundary, skipSceneRender: true }) : boundary;
+      },
+    };
+  }
+
+  const held = packetFixture();
+  held.render.baseFrame.shadowMethod = 3;
+  held.render.baseFrame.viewReliefSchema = 3;
+  presentFrame(rhiWithBoundary(true), held, { qaRocketFrameReceipt: true });
+  assert.equal(held.render.presentSubmission.heldLastFrame, true);
+  assert.equal(held.render.sceneSubmitted, false);
+  assert.equal(held.render.qaRocketFrameReceipt, null);
+  assert.equal(arms, 1);
+  assert.equal(takes, 1);
+
+  takes = 0;
+  arms = 0;
+  const generated = packetFixture();
+  generated.render.baseFrame.shadowMethod = 3;
+  generated.render.baseFrame.requestedShadowMethod = 3;
+  generated.render.baseFrame.viewReliefSchema = 3;
+  presentFrame(rhiWithBoundary(false), generated, { qaRocketFrameReceipt: true });
+  const receipt = generated.render.qaRocketFrameReceipt;
+  assert.equal(generated.render.presentSubmission.heldLastFrame, false);
+  assert.equal(generated.render.sceneSubmitted, true);
+  assert.equal(receipt.presentationKind, 'generated');
+  assert.equal(receipt.commandSubmitted, true);
+  assert.equal(receipt.gpuComplete, false);
+  assert.equal(receipt.relief.publication, 7);
+  assert.equal(receipt.relief.current, 'single-point-v3');
+  assert.equal(receipt.relief.consumed, true);
+  assert.equal(receipt.method3.source, 'method3');
+  assert.equal(receipt.method3.effectiveMethod, 3);
+  assert.equal(receipt.method3.readiness, 'ready');
+  assert.equal(receipt.transmission.ready, true);
+  assert.equal(receipt.reflections.base, 'ready');
+  assert.equal(receipt.core.ready, true);
+  assert.equal(receipt.viewReliefSchema, 3);
+  assert.equal(arms, 1);
+  assert.equal(takes, 1);
+
+  takes = 0;
+  arms = 0;
+  const off = packetFixture();
+  presentFrame(rhiWithBoundary(false), off);
+  assert.equal(off.render.qaRocketFrameReceipt, null);
+  assert.equal(arms, 0);
+  assert.equal(takes, 0);
+
+  const noScene = packetFixture();
+  noScene.render.scene = null;
+  presentFrame({
+    armQaRocketFrameReceipt() { arms += 1; },
+    beginFrame() {},
+    endFrame() {},
+    takeQaRocketFrameBoundaryReceipt() { takes += 1; return boundary; },
+  }, noScene, { qaRocketFrameReceipt: true });
+  assert.equal(noScene.render.qaRocketFrameReceipt.presentationKind, 'no-scene');
+  assert.equal(noScene.render.qaRocketFrameReceipt.commandSubmitted, false);
+  assert.equal(noScene.render.qaRocketFrameReceipt.gpuComplete, false);
+  assert.equal(arms, 1);
+});
+
+test('reused packet: success then throw clears stale qaRocketFrameReceipt', () => {
+  const presentFrame = loadPresenter().presentFrame;
+  const packet = packetFixture();
+  packet.render.baseFrame.shadowMethod = 3;
+  packet.render.baseFrame.requestedShadowMethod = 3;
+  presentFrame({
+    armQaRocketFrameReceipt() {},
+    beginFrame() {},
+    setScene() {},
+    drawView() {},
+    drawCharacter() {},
+    drawRigidSurfaces() {},
+    finishView() {},
+    endFrame() {},
+    takeQaRocketFrameBoundaryReceipt() {
+      return Object.freeze({
+        relief: Object.freeze({ publication: 3, current: 'single-point-v3', consumed: true }),
+        method3: Object.freeze({ source: 'method3', effectiveMethod: 3, readiness: 'ready' }),
+        transmission: null,
+        transmissionObservation: null,
+        reflections: null,
+        core: Object.freeze({ state: 'ready', ready: true }),
+      });
+    },
+  }, packet, { qaRocketFrameReceipt: true });
+  assert.equal(packet.render.qaRocketFrameReceipt.presentationKind, 'generated');
+  assert.equal(packet.render.sceneSubmitted, true);
+
+  assert.throws(() => presentFrame({
+    armQaRocketFrameReceipt() {},
+    beginFrame() {},
+    setScene() { throw Error('upload failed'); },
+    endFrame() { throw Error('must not end'); },
+    abortFrame() {},
+  }, packet, { qaRocketFrameReceipt: true }), /upload failed/);
+  assert.equal(packet.render.qaRocketFrameReceipt, null);
+  assert.equal(packet.render.sceneSubmitted, false);
+
+  // Diagnostics-off reuse after a prior success must also leave no stale receipt.
+  presentFrame({
+    armQaRocketFrameReceipt() { throw Error('must not arm when off'); },
+    beginFrame() {},
+    setScene() {},
+    drawView() {},
+    drawCharacter() {},
+    drawRigidSurfaces() {},
+    finishView() {},
+    endFrame() {},
+    takeQaRocketFrameBoundaryReceipt() { throw Error('must not take when off'); },
+  }, packet);
+  assert.equal(packet.render.qaRocketFrameReceipt, null);
+
+  presentFrame({
+    armQaRocketFrameReceipt() {},
+    beginFrame() {},
+    setScene() {},
+    drawView() {},
+    drawCharacter() {},
+    drawRigidSurfaces() {},
+    finishView() {},
+    endFrame() {},
+    takeQaRocketFrameBoundaryReceipt() {
+      return Object.freeze({ relief: Object.freeze({ publication: 4 }), method3: null });
+    },
+  }, packet, { qaRocketFrameReceipt: true });
+  assert.equal(packet.render.qaRocketFrameReceipt.presentationKind, 'generated');
+  assert.throws(() => presentFrame({
+    beginFrame() {},
+    setScene() { throw Error('upload failed again'); },
+    endFrame() { throw Error('must not end'); },
+    abortFrame() {},
+  }, packet), /upload failed again/);
+  assert.equal(packet.render.qaRocketFrameReceipt, null);
+});
+
+test('RHI production gate: spies off = zero diagnostics reads; frozen generation survives mutation', () => {
+  const source = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+  const start = source.indexOf('function captureQaRocketFrameBoundaryIfEnabled');
+  const end = source.indexOf('\n  const { limitBitmapForTexture', start);
+  assert.ok(start >= 0 && end > start);
+  const context = {};
+  vm.runInNewContext(`${source.slice(start, end)}\nthis.capture = captureQaRocketFrameBoundaryIfEnabled;`, context);
+  const capture = context.capture;
+
+  let reliefReads = 0;
+  let transmissionReads = 0;
+  let coreReads = 0;
+  let readyReads = 0;
+  let observationReads = 0;
+  let reflectionReads = 0;
+  let publication = 11;
+  const readers = {
+    getReliefSourceStatus() {
+      reliefReads += 1;
+      return {
+        publication,
+        current: 'single-point-v3',
+        requested: null,
+        state: 'ready',
+        waitingFor: null,
+      };
+    },
+    getTransmissionStatus() { transmissionReads += 1; return { state: 'ready', ready: true }; },
+    getCoreStatus() { coreReads += 1; return { state: 'ready' }; },
+    isCoreReady() { readyReads += 1; return true; },
+    getTransmissionObservation() { observationReads += 1; return { state: 'idle' }; },
+    getReflectionCompilationStatus() { reflectionReads += 1; return { base: 'ready' }; },
+    reliefConsumed: true,
+    method3Status: {
+      published: 'method3',
+      pending: null,
+      transition: 'ready',
+      requestedMethod: 3,
+      effectiveMethod: 3,
+      drawAllowed: true,
+      keepPlaying: false,
+      holdLastFrame: false,
+    },
+    frame: { requestedShadowMethod: 3, shadowMethod: 3, skipSceneRender: false },
+  };
+
+  assert.equal(capture(false, readers), null);
+  assert.equal(capture(undefined, readers), null);
+  assert.equal(reliefReads + transmissionReads + coreReads + readyReads + observationReads + reflectionReads, 0);
+
+  const frozen = capture(true, readers);
+  assert.equal(reliefReads, 1);
+  assert.equal(transmissionReads, 1);
+  assert.equal(coreReads, 1);
+  assert.equal(readyReads, 1);
+  assert.equal(observationReads, 1);
+  assert.equal(reflectionReads, 1);
+  assert.equal(frozen.relief.publication, 11);
+  assert.equal(frozen.gpuComplete, undefined);
+  assert.equal(frozen.scope.includes('not GPU completion'), true);
+  publication = 99;
+  assert.equal(frozen.relief.publication, 11);
+  assert.equal(frozen.relief.consumed, true);
+  assert.equal(frozen.method3.effectiveMethod, 3);
+  assert.equal(frozen.core.ready, true);
+
+  assert.match(source, /const qaRocketFrameReceipt = qaRocketFrameReceiptArmed === true;/);
+  assert.match(source, /if \(qaRocketFrameReceipt\) \{/);
+  assert.match(source, /armQaRocketFrameReceipt\(\) \{ qaRocketFrameReceiptArmed = true; \}/);
+  const begin = source.indexOf('beginFrame(nextFrame)');
+  const armConsume = source.indexOf('const qaRocketFrameReceipt = qaRocketFrameReceiptArmed === true;', begin);
+  const statusCall = source.indexOf('captureQaRocketFrameBoundaryIfEnabled(true', begin);
+  assert.ok(armConsume > begin && statusCall > armConsume);
+});
+
+test('app loopback-only qaRocketFrameReceipt default off and presentFrame wiring', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const start = app.indexOf('function shouldUseQaRocketFrameReceipt(');
+  const end = app.indexOf('\nfunction createSceneScope()');
+  assert.ok(start >= 0 && end > start);
+  const context = { URLSearchParams };
+  vm.runInNewContext(`${app.slice(start, end)}\nthis.shouldUseQaRocketFrameReceipt = shouldUseQaRocketFrameReceipt;`, context);
+  const choose = context.shouldUseQaRocketFrameReceipt;
+  assert.equal(choose({ hostname: 'localhost', search: '?qaRocketFrameReceipt=1' }), true);
+  assert.equal(choose({ hostname: '127.0.0.1', search: '?qaRocketFrameReceipt=1' }), true);
+  assert.equal(choose({ hostname: '[::1]', search: '?qaRocketFrameReceipt=1' }), true);
+  assert.equal(choose({ hostname: 'example.com', search: '?qaRocketFrameReceipt=1' }), false);
+  assert.equal(choose({ hostname: 'localhost', search: '' }), false);
+  assert.equal(choose({ hostname: 'localhost', search: '?qaRocketFrameReceipt=0' }), false);
+  assert.equal(choose({ hostname: 'localhost', search: '?qaRocketFrameReceipt=1&qaRocketFrameReceipt=1' }), false);
+  assert.match(app, /qaRocketFrameReceipt,/);
+  assert.match(app, /const qaRocketFrameReceipt = shouldUseQaRocketFrameReceipt\(\{/);
+});
+
 test('app integration vm: hold vs real submission gates commits', () => {
   const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
   assert.match(app, /let skipSceneRender = frameGenActive && !shouldRenderRayFrame/);
@@ -446,6 +724,7 @@ test('app integration vm: hold vs real submission gates commits', () => {
         forward: { x: 0, y: 0, z: -1 }, right: { x: 1, y: 0, z: 0 }, up: { x: 0, y: 1, z: 0 },
       },
       motionHistory: motion, renderOrigin: { x: 0, y: 0, z: 0 },
+      qaRocketFrameReceipt: false,
     };
     vm.runInNewContext(`(function () {\n${block}\n})()`, context);
     return { events, context, motion };

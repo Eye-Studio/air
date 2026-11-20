@@ -32,6 +32,14 @@ function shouldUseRocketDirectMethod3({ rocketMission, water, forcePrimaryTransm
     && params.get('rocketDirectMethod3') === '1';
 }
 
+/** Opt-in only: loopback exact qaRocketFrameReceipt=1. Default off elsewhere. */
+function shouldUseQaRocketFrameReceipt({ hostname, search }) {
+  const params = new URLSearchParams(search);
+  return ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
+    && params.getAll('qaRocketFrameReceipt').length === 1
+    && params.get('qaRocketFrameReceipt') === '1';
+}
+
 function createSceneScope() {
 const precisionQAView = new URLSearchParams(location.search).get('qa');
 const precisionQA = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
@@ -66,6 +74,10 @@ const GPU_BURST_FRAME_LIMIT = 240;
 const primaryHitDiagnostics = framePerfEnabled
   && ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
   && new URLSearchParams(location.search).get('primaryHitProbe') === '1';
+const qaRocketFrameReceipt = shouldUseQaRocketFrameReceipt({
+  hostname: location.hostname,
+  search: location.search,
+});
 const rawSelectedScene = precisionQA ? (precisionQAView.startsWith('lab-') ? 'lab-room' : precisionQAView.startsWith('lake-') ? 'lake' : precisionQAView.startsWith('orbit') ? 'orbit' : 'earth') : sessionStorage.getItem('glActiveScene');
 const rocketMission = rawSelectedScene === 'rocket';
 const selectedScene = rawSelectedScene === 'planet' || rocketMission ? 'earth' : rawSelectedScene;
@@ -3625,6 +3637,7 @@ function render(timeMs) {
     renderWidth,
     renderHeight,
     measureCpu: !!framePerf,
+    qaRocketFrameReceipt,
   });
     // Effective hold/framegen result from presenter; do not trust the pre-begin request.
     skipSceneRender = framePacket.render.sceneSubmitted !== true;
