@@ -458,9 +458,11 @@
     let method3KeepPlaying = false;
     let method3LastPublication = null;
     let method3LastLoggedTransitionKey = null;
-    // Epoch invalidates in-flight lazy generic completions across bank publish/rollback.
+    // Epoch invalidates in-flight lazy generic / readmit completions across bank publish/rollback.
     let method3Epoch = 0;
     let method3ReliefSnapshot = null;
+    let method3GenericJob = null;
+    let method3ReadmitJob = null;
     function snapshotMethod3PublicationState() {
       return {
         source: method3Canonical.source,
@@ -474,6 +476,10 @@
     }
     function clearMethod3PublicationState() {
       method3Epoch += 1;
+      // Drop coalesce handles so a later eligible bank can schedule; in-flight
+      // completions still self-reject via epoch/bank ownership checks.
+      method3ReadmitJob = null;
+      method3GenericJob = null;
       method3Canonical.source = null;
       method3Canonical.bankKey = null;
       method3PublishedKey = null;
@@ -914,7 +920,117 @@
       return true;
     }
 
-    let method3GenericJob = null;
+    /**
+     * After relief commit swaps in the prebuilt target generic Direct, re-admit
+     * method3 only while the new active bank stays ordinary-dry eligible and the
+     * requested method is exact 3. Coherent target generic keeps drawing until
+     * the specialized candidate lands; epoch/bank/method checks drop stale work.
+     */
+    function ensureMethod3ReadmitForActiveBank() {
+      if (!method3Owner || method3ReadmitJob) return method3ReadmitJob;
+      const api = method3Api();
+      const ownerStatus = method3Owner.getStatus();
+      const method = method3RequestedMethod ?? ownerStatus.authoredMethod;
+      if (!rocketDirectMethod3ShouldReadmitAfterReliefCommit({
+        optedIn: rocketDirectMethod3,
+        eligible: api.isEligibleOrdinaryDryRocketDirect(method3Profile(activeBank)),
+        exactMethod3: api.isExactMethod3(method),
+      })) return null;
+      const owningBank = activeBank;
+      const generationKey = currentBankKey(owningBank);
+      const epoch = method3Epoch;
+      const bankGeneric = owningBank.pipelines.directLighting ?? null;
+      method3ReadmitJob = compilerAdmission.enqueue(async () => {
+        requireBankOpen(owningBank);
+        if (!rocketDirectMethod3ReadmitCompletionStillOwnsBank({
+          generationKey,
+          activeBankKey: currentBankKey(activeBank),
+          epoch,
+          completionEpoch: method3Epoch,
+          cancelled: compilationStopped || Boolean(signal?.aborted),
+        })) return null;
+        if (!rocketDirectMethod3ShouldReadmitAfterReliefCommit({
+          optedIn: rocketDirectMethod3,
+          eligible: api.isEligibleOrdinaryDryRocketDirect(method3Profile(owningBank)),
+          exactMethod3: api.isExactMethod3(method3RequestedMethod ?? method3Owner.getStatus().authoredMethod),
+        })) return null;
+        // Same Direct LOCAL leaf source as compilePass: transport graph file, not
+        // PASSES['directLighting'] (that key is unknown to buildRayPassWGSL).
+        const lightingStage = transports.direct.stages.find((stage) => stage.id === 'directLighting');
+        const canonical = transportGraph('direct', owningBank).files[lightingStage.file];
+        const specialized = api.specialize(canonical, {
+          method: 3,
+          variant: api.METHOD3_VARIANT,
+          admitted: true,
+          selector: window.EngineWgslModuleSelector,
+          ray,
+          entryPoint: transports.direct.entry,
+        });
+        if (specialized.status !== 'specialized') {
+          console.warn('[RocketDirectMethod3] post-commit specialize no-op; keep bank generic', specialized.reason);
+          return null;
+        }
+        const code = specialized.source;
+        const entryPoint = transports.direct.entry;
+        let pipeline;
+        if (pipelineCache) {
+          pipeline = await pipelineCache.getCompute(device, {
+            code, entryPoint,
+            bindGroups: pipelineGroupDescriptors('directLighting'),
+            assertOpen: () => requireBankOpen(owningBank),
+          });
+        } else {
+          const shaderModule = device.createShaderModule({
+            code, label: 'pro-directLighting-method3-readmit',
+          });
+          await assertShaderClean(shaderModule);
+          requireBankOpen(owningBank);
+          const descriptor = {
+            label: 'pro-directLighting-method3-readmit-pipeline',
+            layout: ensurePipelineLayout('directLighting'),
+            compute: { module: shaderModule, entryPoint },
+          };
+          pipeline = device.createComputePipelineAsync
+            ? await device.createComputePipelineAsync(descriptor)
+            : device.createComputePipeline(descriptor);
+        }
+        signal?.throwIfAborted();
+        if (compilationStopped) throw new Error('Pro renderer disposed');
+        // Post-await harden: method, bank object/revision, and cancellation may
+        // have changed while GPU compilation was in flight.
+        if (!rocketDirectMethod3ReadmitMayPublishAfterAwait({
+          optedIn: rocketDirectMethod3,
+          eligible: api.isEligibleOrdinaryDryRocketDirect(method3Profile(owningBank)),
+          exactMethod3: api.isExactMethod3(method3RequestedMethod ?? method3Owner.getStatus().authoredMethod),
+          generationKey,
+          activeBankKey: currentBankKey(activeBank),
+          epoch,
+          completionEpoch: method3Epoch,
+          cancelled: compilationStopped || Boolean(signal?.aborted),
+          activeBankIsOwningBank: activeBank === owningBank,
+        })) return null;
+        // Adopt specialized before binding canonical so a concurrent publish cannot
+        // install a prior bank's specialized handle into the new active bank.
+        method3Owner.adoptPipeline('specialized', pipeline);
+        if (bankGeneric) method3Owner.adoptPipeline('generic', bankGeneric);
+        method3Canonical.source = canonical;
+        method3Canonical.bankKey = generationKey;
+        owningBank.pipelines.directLighting = pipeline;
+        method3PublishedKey = 'method3';
+        method3EffectiveMethod = 3;
+        method3KeepPlaying = false;
+        console.info('[WebGPU] ready directLighting method3 readmit');
+        return pipeline;
+      }, { isBackground: () => false });
+      retainForeground(method3ReadmitJob);
+      const readmitJob = method3ReadmitJob;
+      readmitJob.finally(() => {
+        if (method3ReadmitJob === readmitJob) method3ReadmitJob = null;
+      }).catch((error) => {
+        console.warn('[RocketDirectMethod3] post-commit readmit failed; keep bank generic', error);
+      });
+      return method3ReadmitJob;
+    }
     function ensureLazyGenericDirectLighting(bank = activeBank) {
       if (!method3Owner || method3Owner.generic || method3GenericJob) return method3GenericJob;
       if (!method3Canonical.source || method3Canonical.bankKey !== currentBankKey(bank)) return null;
@@ -1239,6 +1355,9 @@
           if (method3Owner) clearMethod3PublicationState();
           activeBank = published;
           ({ pipelines, transportGraphs } = activeBank);
+          // Target bank already holds coherent generic Direct from inactive prep.
+          // Re-admit method3 only when the new active bank is still eligible.
+          if (method3Owner) ensureMethod3ReadmitForActiveBank();
           generation = ++reliefPublication;
           cloudReady = false; cloudFailure = null;
           return true;
@@ -1612,6 +1731,57 @@
       && generationKey === canonicalBankKey
       && generationKey === activeBankKey
       && epoch === completionEpoch;
+  }
+
+  /** Post-commit method3 readmit only for opted-in eligible exact method3. */
+  function rocketDirectMethod3ShouldReadmitAfterReliefCommit({
+    optedIn = false,
+    eligible = false,
+    exactMethod3 = false,
+  } = {}) {
+    return optedIn === true && eligible === true && exactMethod3 === true;
+  }
+
+  /**
+   * Post-commit specialize completion: generation must still be the live active
+   * bank and epoch must match. Cancelled/superseded/old-bank work never publishes.
+   * Canonical may still be unbound until adopt finishes.
+   */
+  function rocketDirectMethod3ReadmitCompletionStillOwnsBank({
+    generationKey = null,
+    activeBankKey = null,
+    epoch = 0,
+    completionEpoch = 0,
+    cancelled = false,
+  } = {}) {
+    return cancelled !== true
+      && generationKey != null
+      && generationKey === activeBankKey
+      && epoch === completionEpoch;
+  }
+
+  /**
+   * After awaited GPU compile: recheck exact method3, bank object/revision, and
+   * cancellation before specialized publication. Otherwise keep bank generic.
+   */
+  function rocketDirectMethod3ReadmitMayPublishAfterAwait({
+    optedIn = false,
+    eligible = false,
+    exactMethod3 = false,
+    generationKey = null,
+    activeBankKey = null,
+    epoch = 0,
+    completionEpoch = 0,
+    cancelled = false,
+    activeBankIsOwningBank = false,
+  } = {}) {
+    return activeBankIsOwningBank === true
+      && rocketDirectMethod3ShouldReadmitAfterReliefCommit({
+        optedIn, eligible, exactMethod3,
+      })
+      && rocketDirectMethod3ReadmitCompletionStillOwnsBank({
+        generationKey, activeBankKey, epoch, completionEpoch, cancelled,
+      });
   }
 
   /**

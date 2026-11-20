@@ -10,11 +10,21 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { loadRayTransport } from './helpers/ray-transport.mjs';
+import { realSourceSession } from './helpers/pro-real-source-session.mjs';
 import {
   METHOD3_VARIANT,
   ORDINARY_DRY_ROCKET_DIRECT,
   specializeDirectLocalMethod3,
 } from '../tools/rocket-direct-method3-source-witness.mjs';
+
+const flush = () => new Promise((resolve) => setImmediate(resolve));
+async function eventually(predicate, label = 'condition') {
+  for (let i = 0; i < 200; i++) {
+    if (await predicate()) return;
+    await flush();
+  }
+  assert.fail(`Timed out waiting for ${label}`);
+}
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const appSource = readFileSync(resolve(root, 'env/browser/app.js'), 'utf8');
@@ -307,8 +317,28 @@ function loadMethod3BankOwnershipHelpers() {
     this.owns = rocketDirectMethod3OwnerOwnsBank;
     this.shouldInstall = rocketDirectMethod3ShouldInstallPipeline;
     this.stillOwns = rocketDirectMethod3CompletionStillOwnsBank;
+    this.shouldReadmit = rocketDirectMethod3ShouldReadmitAfterReliefCommit;
+    this.readmitOwns = rocketDirectMethod3ReadmitCompletionStillOwnsBank;
+    this.mayPublishAfterAwait = rocketDirectMethod3ReadmitMayPublishAfterAwait;
     this.resolve = resolveRocketDirectMethod3FramePublication;`, context);
   return context;
+}
+
+function ordinaryDryRocketFactoryOptions(overrides = {}) {
+  return {
+    worldGeometry: true,
+    orbitalGeometry: true,
+    globalRelief: true,
+    primaryWater: false,
+    lineLighting: true,
+    cloudTransport: false,
+    primaryTransmission: false,
+    rocketDirectMethod3: true,
+    rocketDirectMethod3InitialMethod: 3,
+    // Full absorbs detailed capabilities; start ineligible then commit into single-point.
+    reliefSourceCapability: 'point-pair-v3-v4',
+    ...overrides,
+  };
 }
 
 test('Direct method3 receipts stay bank-scoped across inactive compile, commit, stale completion and rollback', () => {
@@ -363,7 +393,92 @@ test('Direct method3 receipts stay bank-scoped across inactive compile, commit, 
   assert.match(pipelinesSource, /passId === 'directLighting' && method3Owner && bank === activeBank/);
   assert.match(pipelinesSource, /method3ReliefSnapshot = method3Owner \? snapshotMethod3PublicationState\(\) : null/);
   assert.match(pipelinesSource, /if \(method3Owner\) clearMethod3PublicationState\(\)/);
+  assert.match(pipelinesSource, /if \(method3Owner\) ensureMethod3ReadmitForActiveBank\(\)/);
   assert.match(pipelinesSource, /restoreMethod3PublicationState\(method3ReliefSnapshot\)/);
+  assert.match(pipelinesSource, /rocketDirectMethod3ReadmitMayPublishAfterAwait/);
+});
+
+test('post-commit readmit: real factory publishes specialized when method/bank stay valid', async () => {
+  const session = await realSourceSession();
+  const api = await session.create(ordinaryDryRocketFactoryOptions());
+  const genericDirect = api.pipelines.directLighting;
+  assert.ok(genericDirect, 'ineligible pair bank starts with generic Direct');
+  assert.notEqual(api.getDirectLocalMethod3Status().published, 'method3');
+
+  const tx = await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(tx.isReady(), true);
+  const release = session.holdPipelineCompiles();
+  assert.equal(tx.commit(), true);
+  assert.equal(api.reliefSourceCapability, 'single-point-v3');
+  const heldGeneric = api.pipelines.directLighting;
+  assert.ok(heldGeneric, 'inactive prep left coherent generic Direct');
+  assert.notEqual(api.getDirectLocalMethod3EffectiveUploadMethod(), 3);
+
+  await flush();
+  release();
+  await eventually(
+    () => api.getDirectLocalMethod3EffectiveUploadMethod() === 3,
+    'method3 readmit effective upload',
+  );
+  const status = api.publishDirectLocalShadowMethod(3);
+  assert.equal(status.effectiveMethod, 3);
+  assert.equal(status.key, 'method3');
+  assert.equal(api.pipelines.directLighting, status.pipeline);
+  assert.notEqual(api.pipelines.directLighting, heldGeneric);
+  assert.notEqual(api.pipelines.directLighting, genericDirect);
+  await api.stopCompilation();
+});
+
+test('post-commit readmit: real factory hard switch during await keeps generic; ownership-only guard is unsafe', async () => {
+  const helpers = loadMethod3BankOwnershipHelpers();
+  // Mutation: ownership alone still passes during a hard switch; after-await must reject.
+  assert.equal(helpers.readmitOwns({
+    generationKey: 'single-point-v3/clear',
+    activeBankKey: 'single-point-v3/clear',
+    epoch: 1,
+    completionEpoch: 1,
+    cancelled: false,
+  }), true, 'unsafe ownership-only guard would still allow hard-switch publish');
+  assert.equal(helpers.mayPublishAfterAwait({
+    optedIn: true,
+    eligible: true,
+    exactMethod3: false,
+    generationKey: 'single-point-v3/clear',
+    activeBankKey: 'single-point-v3/clear',
+    epoch: 1,
+    completionEpoch: 1,
+    cancelled: false,
+    activeBankIsOwningBank: true,
+  }), false, 'hardened after-await rejects hard switch');
+
+  const session = await realSourceSession();
+  const api = await session.create(ordinaryDryRocketFactoryOptions());
+  const tx = await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(tx.isReady(), true);
+  const release = session.holdPipelineCompiles();
+  assert.equal(tx.commit(), true);
+  const heldGeneric = api.pipelines.directLighting;
+  assert.ok(heldGeneric);
+
+  await flush();
+  const hard = api.publishDirectLocalShadowMethod(0);
+  assert.equal(hard.requestedMethod, 0);
+  assert.notEqual(hard.effectiveMethod, 3);
+  assert.equal(api.pipelines.directLighting, heldGeneric);
+
+  release();
+  await eventually(async () => {
+    await flush();
+    return api.getDirectLocalMethod3EffectiveUploadMethod() !== 3
+      && api.pipelines.directLighting === heldGeneric;
+  }, 'hard-switch readmit self-reject settle');
+
+  const after = api.publishDirectLocalShadowMethod(0);
+  assert.equal(api.pipelines.directLighting, heldGeneric);
+  assert.notEqual(after.key, 'method3');
+  assert.notEqual(after.effectiveMethod, 3);
+  assert.notEqual(api.getDirectLocalMethod3EffectiveUploadMethod(), 3);
+  await api.stopCompilation();
 });
 
 test('deferred contention: hard lazy generic stays queued behind running pair glass then commits safely', async () => {

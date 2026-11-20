@@ -95,3 +95,37 @@ At the end of that sequence: 242 real scene frames, zero skips and zero
 console errors. This does not measure whole-scene startup or clean-cache
 latency. Cross-bank live publication, a matched flag-off control, and
 release acceptance remain open.
+
+### Post-commit method3 bank resume (CPU)
+
+Cause: `ensureReliefBank` builds Direct on the inactive target without
+owner specialize/adopt; relief `commit()` cleared method3 ownership and
+swapped that prebuilt generic in with no re-admit path.
+
+CPU fix in `rhi/webgpu-pro-pipelines.js`: after commit, keep the target
+bank's coherent generic Direct authoritative while a candidate is pending;
+`ensureMethod3ReadmitForActiveBank` re-admits specialized method3 only when
+the new active bank is still ordinary-dry eligible and the method is exact
+3; readmit builds the Direct LOCAL leaf from the same transport-graph file
+as `compilePass` (not `buildRayPassWGSL('directLighting')`); readmit/lazy
+completions self-reject on old-bank, superseded epoch, or cancelled work.
+After awaited GPU compilation, publication rechecks exact method 3, active
+bank object/revision, and cancellation; `finally` clears only that job's
+own promise. Ineligible banks (including point-pair) stay generic-only by
+policy. No global default, ABI, quality, browser, or deployment change.
+
+Focused CPU coverage: real `EngineWebGPUProPipelines` factory via
+`tests/helpers/pro-real-source-session.mjs` with deferred fake-device
+compile, real `prepareReliefSourceCapability` commit, and real
+`publishDirectLocalShadowMethod` during await (positive method3 publish +
+hard-switch reject) in `tests/rocket-direct-browser-admission.test.mjs`.
+Ownership-only after-await would still pass the hard switch; the hardened
+`rocketDirectMethod3ReadmitMayPublishAfterAwait` rejects it. Compiler-
+admission and browser-admission CPU suites remain the non-GPU check surface.
+
+Open actual browser gates (not closed by CPU green):
+
+- Matched Chrome `rocketDirectMethod3=0` vs `=1` startup (same host/scene)
+- Live relief-bank switch with flag-on: confirm new-bank generic hold, then
+  eligible readmit publication (or documented generic-only on ineligible
+  banks) with zero console/GPU errors
