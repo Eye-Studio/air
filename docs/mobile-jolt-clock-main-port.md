@@ -25,13 +25,25 @@ equivalence (`dt>.25` early return; Android sim advanced in `about_to_wait`).
 
 ## Verification (actual)
 
+Checked out tree: `5942b982206ca3a30494edf41bf11a3a77d2919c`. Offline host CPU only.
+Process PATH used existing VS2022 BuildTools CMake 3.31.6-msvc6 + Ninja 1.12.1
++ MSVC 14.44; `LIBCLANG_PATH` =
+`D:/Air-QA-Temp-20261120/llvm-toolchain/clang+llvm-19.1.7-x86_64-pc-windows-msvc/bin`
+(existing). Worker `node_modules` junction → read-only
+`D:/Air-QA-20261120/node_modules` (pngjs; no npm install).
+`TEMP`/`TMP`/`CARGO_TARGET_DIR` on `D:/Air-QA-Temp-20261120/jolt-clock-local-tests-*`.
+
 ```text
 cargo test --offline --manifest-path native/Cargo.toml --features native-jolt --lib real_jolt_
-→ FAIL: joltc-sys build needs cmake (not installed). No retry/install.
+→ exit 0; test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured;
+  262 filtered out; finished in 0.47s
+  (pause/gap/analog/fixed-step clocks + lab/tube/ring/terrain real Jolt contacts)
 
 cargo test --offline --manifest-path native/Cargo.toml --lib host_lifecycle
-→ FAIL: native build.rs Forest export needs package `pngjs`. No npm install.
+→ exit 0; test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured;
+  230 filtered out; finished in 0.00s
+  (suspension preserves scene/camera/pending load; repeated suspension safe)
 ```
 
-No device/APK/GPU/CI. Source Adreno redraw continuity remains an unresolved
-runtime gate on this tree.
+No device/APK/GPU/CI/Gradle. Source Adreno redraw continuity remains an
+unresolved runtime gate on this tree.
