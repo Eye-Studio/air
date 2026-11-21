@@ -7,9 +7,10 @@
  * Also measures opt-in shared-geometry multi-tile planner (one atlas, global 32 ranges)
  * for 4x/16x beside explicit single-hierarchy rejection. Not GPU/FPS/deploy/runtime wiring.
  */
-import { readFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import vm from 'node:vm';
 import { performance } from 'node:perf_hooks';
 import { createForestScene } from '../engine/game/forest-scene.mjs';
@@ -45,6 +46,12 @@ const SCALES = Object.freeze([1, 4, 16]);
 const VIEW_WIDTH = 632;
 const VIEW_HEIGHT = 352;
 const VIEW_FOV_DEG = 70;
+/** Live pre-hoist revision for paired mid-altitude CPU measurement (not a hard-coded ms). */
+const PRE_HOIST_BASELINE_REVISION = 'b39d99c94';
+/** Historical one-machine prepared median; not a live paired baseline. */
+const HISTORICAL_PRE_HOIST_PREPARED_WARM_MEDIAN_MS = 10.116;
+const BASELINE_SCRATCH_DIR = 'D:/Air-QA-Temp-20261120/forest-mid-b39-scratch';
+const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const translateModel = (x, y, z) => {
@@ -594,6 +601,61 @@ function median(values) {
   return ordered.length % 2 ? ordered[mid] : 0.5 * (ordered[mid - 1] + ordered[mid]);
 }
 
+/** Nearest-rank percentile; p in (0,1], empty → null. */
+function percentileNearestRank(values, p) {
+  const ordered = values.slice().sort((a, b) => a - b);
+  if (!ordered.length) return null;
+  const idx = Math.min(ordered.length - 1, Math.ceil(p * ordered.length) - 1);
+  return ordered[idx];
+}
+
+/**
+ * Materialize live PRE_HOIST_BASELINE_REVISION forest-lod (+ unchanged tile planner
+ * deps) onto D: scratch and dynamic-import. Never treats in-process selectorPath
+ * 'reference' as the pre-hoist revision.
+ */
+async function loadLivePreHoistBaselineModules(revision = PRE_HOIST_BASELINE_REVISION) {
+  try {
+    mkdirSync(BASELINE_SCRATCH_DIR, { recursive: true });
+    const lodSource = execFileSync(
+      'git',
+      ['show', `${revision}:engine/render/forest-lod.mjs`],
+      { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, cwd: REPO_ROOT },
+    );
+    if (lodSource.includes('captureForestLodProjectionFrame')) {
+      return {
+        ok: false,
+        revision,
+        error: 'baseline revision unexpectedly contains projection-frame hoist',
+      };
+    }
+    writeFileSync(resolve(BASELINE_SCRATCH_DIR, 'forest-lod.mjs'), lodSource);
+    copyFileSync(
+      resolve(REPO_ROOT, 'engine/render/forest-tile-lod.mjs'),
+      resolve(BASELINE_SCRATCH_DIR, 'forest-tile-lod.mjs'),
+    );
+    copyFileSync(
+      resolve(REPO_ROOT, 'engine/render/mesh-clusters.mjs'),
+      resolve(BASELINE_SCRATCH_DIR, 'mesh-clusters.mjs'),
+    );
+    const href = `${pathToFileURL(resolve(BASELINE_SCRATCH_DIR, 'forest-tile-lod.mjs')).href}?rev=${revision}`;
+    const mod = await import(href);
+    if (typeof mod.planForestTileLodCommands !== 'function'
+      || typeof mod.createForestTileSharedGeometry !== 'function') {
+      return { ok: false, revision, error: 'baseline module missing planner exports' };
+    }
+    return {
+      ok: true,
+      revision,
+      planForestTileLodCommands: mod.planForestTileLodCommands,
+      createForestTileSharedGeometry: mod.createForestTileSharedGeometry,
+      scratchDir: BASELINE_SCRATCH_DIR,
+    };
+  } catch (error) {
+    return { ok: false, revision, error: String(error?.message ?? error) };
+  }
+}
+
 function warmAdmissionComparison({
   shared,
   placements,
@@ -1114,11 +1176,14 @@ function measurePreparedSelectorAb(source, pitchMeters) {
 }
 
 /**
- * Matched warm prepared/reference mid-altitude probe: 16 shared tiles, default
- * QA caps, nadir 500 m over grid centroid. CPU planner only — documents the
- * projection-frame hoist vs pre-hoist baseline, not FPS/GPU acceptance.
+ * Paired warmed mid-altitude probe: 16 shared tiles, default QA caps, nadir
+ * 500 m. Alternates live PRE_HOIST_BASELINE_REVISION planner vs current candidate
+ * under the same fixture/runtime. Reports warm median/p95 and exact route
+ * fingerprint equality. Does not use selectorPath 'reference' as the old
+ * revision. CPU only — not FPS/GPU acceptance. If the live baseline cannot be
+ * loaded, omits computed speedup and retains 10.116 as historical only.
  */
-function measurePreparedMidAltitude500m(source, pitchMeters) {
+async function measurePreparedMidAltitude500m(source, pitchMeters) {
   const caps = atlasCaps('default');
   const hierarchy = buildForestLodHierarchy({
     trees: source.trees,
@@ -1126,7 +1191,7 @@ function measurePreparedMidAltitude500m(source, pitchMeters) {
     grassRange: source.grassRange,
   });
   const atlases = buildAtlases(hierarchy, source, caps);
-  const shared = createForestTileSharedGeometry({
+  const sharedInputs = {
     trees: source.trees,
     mesh: source.mesh,
     grassRange: source.grassRange,
@@ -1135,7 +1200,8 @@ function measurePreparedMidAltitude500m(source, pitchMeters) {
     aggregateProxies: atlases.aggregate.byNodeId,
     voxelAtlasBytes: atlases.voxel.uploadBytes,
     aggregateAtlasBytes: atlases.aggregate.uploadBytes,
-  });
+  };
+  const sharedCandidate = createForestTileSharedGeometry(sharedInputs);
   const placements = createForestTileGridPlacements({
     scale: 16,
     pitchMeters,
@@ -1145,60 +1211,121 @@ function measurePreparedMidAltitude500m(source, pitchMeters) {
   const mid = (placements.side - 1) * pitchMeters * 0.5;
   const cameraOrigin = { east: mid, north: mid, up: 500 };
   const viewProjection = nadirViewProjection(VIEW_WIDTH, VIEW_HEIGHT, VIEW_FOV_DEG, 500);
-  const samples = { reference: [], prepared: [] };
-  let previousRef = null;
-  let previousPrep = null;
-  let lastRef = null;
-  let lastPrep = null;
-  for (let i = 0; i < 14; i++) {
-    const path = i % 2 === 0 ? 'reference' : 'prepared';
-    const t0 = performance.now();
-    const plan = planForestTileLodCommands({
-      shared,
-      tiles: placements.tiles,
-      cameraOrigin,
-      viewProjection,
-      width: VIEW_WIDTH,
-      height: VIEW_HEIGHT,
-      maxPixelError: caps.maxPixelError,
-      maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
-      previous: path === 'reference' ? previousRef : previousPrep,
-      includeGrass: true,
-      conservativeViewAdmission: false,
-      selectorPath: path,
-    });
-    const dt = performance.now() - t0;
-    samples[path].push(dt);
-    if (path === 'reference') {
-      lastRef = plan;
-      if (plan.ok) previousRef = plan;
-    } else {
-      lastPrep = plan;
-      if (plan.ok) previousPrep = plan;
-    }
-  }
-  const warmMedian = arr => median(arr.slice(2));
-  const refMs = warmMedian(samples.reference);
-  const prepMs = warmMedian(samples.prepared);
-  const equivalent = planFingerprint(lastRef) === planFingerprint(lastPrep);
-  return {
+  const planArgs = {
+    tiles: placements.tiles,
+    cameraOrigin,
+    viewProjection,
+    width: VIEW_WIDTH,
+    height: VIEW_HEIGHT,
+    maxPixelError: caps.maxPixelError,
+    maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+    includeGrass: true,
+    conservativeViewAdmission: false,
+    selectorPath: 'prepared',
+  };
+
+  const baseline = await loadLivePreHoistBaselineModules(PRE_HOIST_BASELINE_REVISION);
+  const common = {
     path: 'prepared-mid-altitude-500m',
     scale: '16x',
     variant: 'default',
     eyeHeightMeters: 500,
+    repeats: 14,
+    warmDiscard: 2,
     dominantStage: 'projectForestLodError (per-node AABB/model; shared across tier metres)',
     optimization: 'captureForestLodProjectionFrame once per visited node',
-    preHoistPreparedWarmMedianMs: 10.116,
-    equivalent,
-    referenceWarmMedianMs: refMs,
-    preparedWarmMedianMs: prepMs,
-    speedupVsPreHoistPrepared: 10.116 / prepMs,
-    planned: planCost(lastPrep),
-    note: 'Matched warm alternating trials on this machine; no FPS/visual claim.',
+    baselineRevision: PRE_HOIST_BASELINE_REVISION,
+    historicalPreHoistPreparedWarmMedianMs: HISTORICAL_PRE_HOIST_PREPARED_WARM_MEDIAN_MS,
+    note: 'Paired warm alternating trials; no FPS/visual claim. Historical 10.116 ms is not a live baseline.',
+  };
+
+  if (!baseline.ok) {
+    // Still time the candidate alone so the gate remains useful; no fabricated speedup.
+    const candidateSamples = [];
+    let previousCand = null;
+    let lastCand = null;
+    for (let i = 0; i < 7; i++) {
+      const t0 = performance.now();
+      const plan = planForestTileLodCommands({
+        ...planArgs,
+        shared: sharedCandidate,
+        previous: previousCand,
+      });
+      candidateSamples.push(performance.now() - t0);
+      lastCand = plan;
+      if (plan.ok) previousCand = plan;
+    }
+    const warmCand = candidateSamples.slice(2);
+    return {
+      ...common,
+      baselineMeasured: false,
+      baselineLoadError: baseline.error,
+      exactRouteEqual: null,
+      baselineWarmMedianMs: null,
+      baselineWarmP95Ms: null,
+      candidateWarmMedianMs: median(warmCand),
+      candidateWarmP95Ms: percentileNearestRank(warmCand, 0.95),
+      speedupVsLiveBaseline: null,
+      planned: planCost(lastCand),
+    };
+  }
+
+  const sharedBaseline = baseline.createForestTileSharedGeometry(sharedInputs);
+  const samples = { baseline: [], candidate: [] };
+  let previousBase = null;
+  let previousCand = null;
+  let lastBase = null;
+  let lastCand = null;
+  for (let i = 0; i < 14; i++) {
+    const lane = i % 2 === 0 ? 'baseline' : 'candidate';
+    const t0 = performance.now();
+    let plan;
+    if (lane === 'baseline') {
+      plan = baseline.planForestTileLodCommands({
+        ...planArgs,
+        shared: sharedBaseline,
+        previous: previousBase,
+      });
+    } else {
+      plan = planForestTileLodCommands({
+        ...planArgs,
+        shared: sharedCandidate,
+        previous: previousCand,
+      });
+    }
+    const dt = performance.now() - t0;
+    samples[lane].push(dt);
+    if (lane === 'baseline') {
+      lastBase = plan;
+      if (plan.ok) previousBase = plan;
+    } else {
+      lastCand = plan;
+      if (plan.ok) previousCand = plan;
+    }
+  }
+  const warmBase = samples.baseline.slice(2);
+  const warmCand = samples.candidate.slice(2);
+  const baselineMedian = median(warmBase);
+  const candidateMedian = median(warmCand);
+  const exactRouteEqual = planFingerprint(lastBase) === planFingerprint(lastCand);
+  return {
+    ...common,
+    baselineMeasured: true,
+    baselineScratchDir: baseline.scratchDir,
+    exactRouteEqual,
+    baselineWarmMedianMs: baselineMedian,
+    baselineWarmP95Ms: percentileNearestRank(warmBase, 0.95),
+    candidateWarmMedianMs: candidateMedian,
+    candidateWarmP95Ms: percentileNearestRank(warmCand, 0.95),
+    speedupVsLiveBaseline:
+      Number.isFinite(baselineMedian) && Number.isFinite(candidateMedian) && candidateMedian > 0
+        ? baselineMedian / candidateMedian
+        : null,
+    planned: planCost(lastCand),
   };
 }
 
-export function runForestLodScaleGate() {
+export async function runForestLodScaleGate() {
   const apis = loadApis();
   const sceneMs0 = performance.now();
   const scene = createForestScene({
@@ -1224,7 +1351,7 @@ export function runForestLodScaleGate() {
     .map(scale => measureSharedTilePath(source, scale, pitchMeters));
   const sharedTileAdmission = measureSharedTileAdmissionGate(source, pitchMeters);
   const preparedSelectorAb = measurePreparedSelectorAb(source, pitchMeters);
-  const preparedMidAltitude500m = measurePreparedMidAltitude500m(source, pitchMeters);
+  const preparedMidAltitude500m = await measurePreparedMidAltitude500m(source, pitchMeters);
   return {
     scope: 'CPU-only forest LOD scale gate. No GPU/FPS/deploy/runtime claim.',
     source: {
@@ -1327,14 +1454,29 @@ function printReport(report) {
   }
   const mid = report.preparedMidAltitude500m;
   if (mid) {
-    lines.push(`preparedMidAltitude500m eq=${mid.equivalent} prepWarm=${mid.preparedWarmMedianMs.toFixed(2)}ms refWarm=${mid.referenceWarmMedianMs.toFixed(2)}ms vsPreHoist=${mid.preHoistPreparedWarmMedianMs.toFixed(2)}ms speedup=${mid.speedupVsPreHoistPrepared?.toFixed?.(2)} stage=${mid.dominantStage}`);
+    if (mid.baselineMeasured) {
+      lines.push(
+        `preparedMidAltitude500m vs=${mid.baselineRevision} exactRouteEqual=${mid.exactRouteEqual}`
+        + ` baselineWarm median/p95=${mid.baselineWarmMedianMs.toFixed(2)}/${mid.baselineWarmP95Ms.toFixed(2)}ms`
+        + ` candidateWarm median/p95=${mid.candidateWarmMedianMs.toFixed(2)}/${mid.candidateWarmP95Ms.toFixed(2)}ms`
+        + ` speedup=${mid.speedupVsLiveBaseline?.toFixed?.(2)}`
+        + ` historicalPreHoistMs=${mid.historicalPreHoistPreparedWarmMedianMs}(historical-only)`,
+      );
+    } else {
+      lines.push(
+        `preparedMidAltitude500m baselineMeasured=false rev=${mid.baselineRevision}`
+        + ` loadError=${mid.baselineLoadError}`
+        + ` candidateWarm median/p95=${mid.candidateWarmMedianMs?.toFixed?.(2)}/${mid.candidateWarmP95Ms?.toFixed?.(2)}ms`
+        + ` speedup=omitted historicalPreHoistMs=${mid.historicalPreHoistPreparedWarmMedianMs}(historical-only)`,
+      );
+    }
   }
   lines.push(`unresolved: ${report.unresolvedRuntimeGates.join('; ')}`);
   return lines.join('\n');
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const report = runForestLodScaleGate();
+  const report = await runForestLodScaleGate();
   console.log(printReport(report));
   if (process.argv.includes('--json')) console.log(JSON.stringify(report, null, 2));
 }
