@@ -290,3 +290,48 @@ live Vulkan deposit/field/optic witness; optional later same-step contact-bit
 CLEAR enforcement; browser gameplay-retention pour GPU receipt pending;
 dedicated film-hit counter path still unused by refractive capture (paired
 ON/OFF is the shipped QA path when `optics=1`).
+
+## Integration acceptance — fb2ad63d8 (2026-11-21, air_validator)
+
+Revision: `fb2ad63d8e5da18ea468a575e8db7fa93a15af87` (worktree HEAD). Docs-only
+update; no app edits; no GPU/browser/deploy; no `npm install`.
+
+### Environment / deps
+
+- `node_modules` **absent**. Exact missing packages (would require install;
+  not run): dependency `jolt-physics`; devDependencies `esbuild`,
+  `fbx-parser`, `fbx2gltf`, `geotiff`, `javascript-obfuscator`, `jpeg-js`,
+  `jsdom`, `pngjs`, `proj4`, `three`.
+- Focused Node suites below used only `node:` builtins + in-tree sources;
+  **no** `npm run build` / asset prep / Cargo / C writes.
+
+### Verified counts (source / mock-device / assembly only)
+
+| Check | Result |
+| --- | --- |
+| `node native/tools/validate-pro-passes.mjs` | **PASS** — all passes assembled (incl. `glass`) |
+| Allowlist: contact + deposit + deposit-render + transfer + pour optics diagnostics | **60/60 pass**, 0 fail/skip |
+| Default glass runtime `tests/glass-liquid-runtime.test.mjs` (incl. certified actual-shader fetch wiring) | **21/21 pass** |
+| Sparse/actual WGSL + floor/contact/view/ray/publication adjuncts | **77/77 pass**, **3 skip** (optional Naga/Dawn absent) |
+| Combined focused Node above | **158 pass / 0 fail / 3 skip** |
+
+Evidence levels: **source + Node mock-device + assembly (+ optional Naga where present)**. Not GPU execution, not visual, not measured FPS.
+
+### Biggest integration defect
+
+CPU `resolveFloorFilmSlotVolumeOwnership`
+(`engine/water/floor-film-contact-evidence.mjs`) remains permanently
+fail-closed: even when a lifecycle claims both removal+volume APIs it returns
+`solver-slot-volume-ownership-unverified` and never issues samples. Opt-in
+`LiquidFluidGpu` deposit expose volume/removal, but the eligibility/transfer
+adapter does not consume those APIs — ledger cannot auto-issue from solver
+slots. Separate: browser gameplay-retention pour GPU/optics receipt still
+**OPEN** (`/tests/glass-pour-gpu.html?film=1&optics=1` not run here).
+
+### Unresolved runtime gates
+
+- GPU deposit / field / optic execution and pour receipt: **OPEN**
+- Visual puddle / presentation-FPS: **OPEN**
+- `npm run build` / native Naga host check: **not run** (missing
+  `node_modules`; install forbidden in this task)
+- Dawn witness (`AIR_FLOOR_FILM_GPU=1`) / D validator: skipped/absent
