@@ -191,6 +191,29 @@ never substitutes CPU/RAF rings when timestamps are unavailable (empty
 `samples` + `available: false`). Absent session ⇒ `null`. Check:
 `node --test tests/gpu-pass-timing.test.mjs`.
 
+### Standalone lit-route capture producer (QA adapter)
+
+`tools/forest-lit-route-capture.mjs` is the reusable browser-evaluation helper
+for building pair-ready pose receipts. No renderer change and no browser launch
+in this module.
+
+**Exact integration**
+
+1. Loopback URL must include `scene=forest&forestTiles=16&framePerf=1&gpuPassPerf=1&worldTime=2026-11-14T13:00:00.000Z&autoIso=0` (reuse the existing `framePerf=1` session; never create a second owner).
+2. Host stabilizes each nadir pose (format reference heights in `FIXED_ROUTE_NADIR_HEIGHTS_M`), with `#autoISO` unchecked and the document visible+focused.
+3. After GPU timestamps settle, evaluate `captureForestLitRoutePoseAtStablePose({pose})` in-page. That single callback atomically calls `EngineFramePerf.snapshotActive(document)` then `copyActiveGpuFrameSamples()` with no await between them.
+4. Host attaches HUD-excluded lit crop `450×547` (`meanRgb255`, `rgbaSha256`) and `shot` PNG receipt; call `assertPairReadyPoseEntry` before writing.
+5. Write `results/route.json` poses, `results/capture.json` via `buildCaptureEnvelope({revision,exposure})`, revision-tagged `meta.json`, and pose PNGs. Offline compare with `tools/forest-lit-route-pair.mjs`.
+6. Contract dump: `node tools/forest-lit-route-capture.mjs integration-contract`.
+
+**Fail closed** on missing session, empty/non-GPU samples, auto-ISO still on, hidden/unfocused document, missing `forestTileCoverage`, or near-black/absent lit crop. Retained TEMP fixed-route artifacts remain format-only until those fields qualify.
+
+**Source limits (no synthetic fill)**
+
+- Submitted evidence available without renderer edits: `snapshot.context.forestTileCoverage` from `forestTileSubmittedCoverage()` after commit.
+- Not on a browser-global surface: `plan.commands`, `forestWorld`, `forestTileLodStatus()`. Pass `args.commands` from a privileged host hook only when truly read; `requireCommands:true` fails closed if absent.
+- Scene-diagnostics exposure is a CPU decision export, not used as the lit-route lock; the producer requires `#autoISO` off plus `autoIso=0` in the href.
+
 Continuous camera-only stage, cull enabled: 40 distinct submitted frames
 sampled during a 9-second ascent/descent, observed 50 to 4,834 m. All sampled
 plans succeeded, submitted at least one tile, and used at most 32 ranges.

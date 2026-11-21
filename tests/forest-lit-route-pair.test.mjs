@@ -14,6 +14,14 @@ import {
   inspectRetainedFixedRouteTemp,
   loadForestLitRouteCapture,
 } from '../tools/forest-lit-route-pair.mjs';
+import {
+  FIXED_ROUTE_UTC,
+  PRODUCER,
+  assertPairReadyPoseEntry,
+  buildCaptureEnvelope,
+  captureForestLitRoutePoseAtStablePose,
+  captureIntegrationContract,
+} from '../tools/forest-lit-route-capture.mjs';
 
 const REV_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const REV_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -284,5 +292,172 @@ test('retained TEMP fixed-route is read-only probed and fail-closed for lit-pair
   } else {
     assert.ok(/^[a-f0-9]{40}$/.test(report.revision));
     assert.ok(report.poseCount >= 2);
+  }
+});
+
+function mockCaptureGlobals({
+  samples = [2.5, 3, 3.2, 2.8],
+  coverageOverrides = {},
+  autoIsoChecked = false,
+  visibilityState = 'visible',
+  focused = true,
+  cameraHeight = 50,
+  href = null,
+  snapshotNull = false,
+  samplesNull = false,
+  gpuAvailable = true,
+} = {}) {
+  const cov = coverage(coverageOverrides);
+  const hrefValue = href || `http://127.0.0.1:9/ground/?scene=forest&forestTiles=16&framePerf=1&gpuPassPerf=1&worldTime=${encodeURIComponent(FIXED_ROUTE_UTC)}&autoIso=0`;
+  const count = samples.length;
+  let atomicCalls = 0;
+  const snapshot = {
+    visibilityState,
+    documentFocused: focused,
+    context: {
+      scene: 'forest',
+      backend: 'webgpu',
+      cameraMode: 'free',
+      renderWidth: 632,
+      renderHeight: 352,
+      displayWidth: 1264,
+      displayHeight: 705,
+      pixelScale: 2,
+      fov: 120,
+      cameraHeight,
+      forestTileCoverage: [cov],
+    },
+    gpuFrame: {count, median: 3, p95: 3.2},
+    gpuPasses: {'static-sun-shadow': {count, median: 0.3, p95: 0.5}},
+    gpuCapability: {available: gpuAvailable, reason: gpuAvailable ? null : 'missing'},
+  };
+  return {
+    atomicCalls: () => atomicCalls,
+    globals: {
+      document: {
+        visibilityState,
+        hasFocus: () => focused,
+        getElementById: (id) => (id === 'autoISO' ? {checked: autoIsoChecked} : null),
+      },
+      location: {href: hrefValue},
+      window: {
+        EngineFramePerf: {
+          snapshotActive() {
+            atomicCalls += 1;
+            return snapshotNull ? null : snapshot;
+          },
+          copyActiveGpuFrameSamples() {
+            atomicCalls += 1;
+            if (samplesNull) return null;
+            return {
+              samples: samples.slice(),
+              count: samples.length,
+              source: 'gpu-timestamp-query',
+              gpuCapability: {available: gpuAvailable, reason: gpuAvailable ? null : 'missing'},
+            };
+          },
+        },
+      },
+    },
+  };
+}
+
+test('capture producer: atomic snapshot+samples emit pair fields; fail closed on absent real data', () => {
+  const {globals, atomicCalls} = mockCaptureGlobals();
+  const entry = captureForestLitRoutePoseAtStablePose({
+    pose: [0, 50, 0],
+    litSceneCrop: {...DEFAULT_LIT_SCENE_CROP, pixels: CROP_PIXELS, meanRgb255: 32, rgbaSha256: 'a'.repeat(64)},
+    shot: {name: 'pose-50.png', bytes: 12, sha256: 'b'.repeat(64)},
+  }, globals);
+  assert.equal(atomicCalls(), 2);
+  assert.equal(entry.producer, PRODUCER);
+  assert.equal(entry.exposure.autoIso, false);
+  assert.equal(entry.visibility.visibilityState, 'visible');
+  assert.equal(entry.samples.length, 4);
+  assert.equal(entry.frame.gpuFrame.count, 4);
+  assert.equal(entry.frame.context.forestTileCoverage[0].coveredTrees, 17408);
+  assert.equal(entry.submittedCommandEvidence.source, 'forestTileSubmittedCoverage');
+  assertPairReadyPoseEntry(entry);
+
+  const env = buildCaptureEnvelope({revision: REV_A, exposure: entry.exposure});
+  assert.equal(env.format, CAPTURE_FORMAT);
+  assert.equal(env.producer, PRODUCER);
+
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0]}, mockCaptureGlobals({snapshotNull: true}).globals),
+    /snapshotActive returned null/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0]}, mockCaptureGlobals({samplesNull: true}).globals),
+    /copyActiveGpuFrameSamples returned null/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0]}, mockCaptureGlobals({autoIsoChecked: true}).globals),
+    /autoISO/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0]}, mockCaptureGlobals({visibilityState: 'hidden'}).globals),
+    /visible/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0]}, mockCaptureGlobals({gpuAvailable: false, samples: [1, 2]}).globals),
+    /gpuCapability/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0], requireCommands: true}, globals),
+    /submitted command evidence absent/,
+  );
+  assert.throws(
+    () => assertPairReadyPoseEntry({...entry, litSceneCrop: undefined}),
+    /litSceneCrop/,
+  );
+});
+
+test('capture producer integration contract documents exact host steps and source limits', () => {
+  const contract = captureIntegrationContract();
+  assert.equal(contract.producer, PRODUCER);
+  assert.equal(contract.utc, FIXED_ROUTE_UTC);
+  assert.equal(contract.requiredQuery.autoIso, '0');
+  assert.equal(contract.browserEvaluation.sameCallback, true);
+  assert.equal(contract.sourceLimits.planCommandsOnWindow, false);
+  assert.equal(contract.sourceLimits.submittedCoverageViaFramePerfContext, true);
+  assert.ok(contract.hostSteps.length >= 4);
+});
+
+test('producer pose entry loads through forest-lit-route-pair checker fields', () => {
+  const root = mkdtempSync(join(tmpdir(), 'forest-lit-capture-'));
+  try {
+    const {globals} = mockCaptureGlobals({samples: [2.5, 3, 3, 3.2, 2.8, 3.1, 2.9, 3]});
+    const pose = captureForestLitRoutePoseAtStablePose({
+      pose: [0, 50, 0],
+      litSceneCrop: {...DEFAULT_LIT_SCENE_CROP, pixels: CROP_PIXELS, meanRgb255: 40, rgbaSha256: 'c'.repeat(64)},
+      shot: {name: 'pose-50.png', bytes: 8, sha256: 'd'.repeat(64)},
+    }, globals);
+    const pose2Globals = mockCaptureGlobals({
+      samples: [3.5, 3.6, 3.4, 3.7, 3.5, 3.6, 3.5, 3.8],
+      cameraHeight: 100,
+      coverageOverrides: {totalRuns: 32},
+    }).globals;
+    const pose2 = captureForestLitRoutePoseAtStablePose({
+      pose: [0, 100, 0],
+      litSceneCrop: {...DEFAULT_LIT_SCENE_CROP, pixels: CROP_PIXELS, meanRgb255: 40, rgbaSha256: 'e'.repeat(64)},
+      shot: {name: 'pose-100.png', bytes: 8, sha256: 'f'.repeat(64)},
+    }, pose2Globals);
+    writeCapture(join(root, 'baseline'), {revision: REV_A, poses: [pose, pose2]});
+    writeCapture(join(root, 'candidate'), {revision: REV_B, poses: [structuredClone(pose), structuredClone(pose2)]});
+    writeFileSync(join(root, 'baseline', 'results', 'capture.json'), JSON.stringify(buildCaptureEnvelope({
+      revision: REV_A, exposure: pose.exposure,
+    })));
+    writeFileSync(join(root, 'candidate', 'results', 'capture.json'), JSON.stringify(buildCaptureEnvelope({
+      revision: REV_B, exposure: pose.exposure,
+    })));
+    const report = compareForestLitRoutePair(
+      loadForestLitRouteCapture(join(root, 'baseline')),
+      loadForestLitRouteCapture(join(root, 'candidate')),
+    );
+    assert.equal(report.status, 'forest-lit-route-pair-comparable');
+    assert.equal(report.poses[0].hasSamples, true);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
   }
 });
