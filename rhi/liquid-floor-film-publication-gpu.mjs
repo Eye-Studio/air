@@ -12,6 +12,19 @@ export const FLOOR_FILM_PACKET_BYTES=FLOOR_FILM_PACKET_HEADER_BYTES+FLOOR_FILM_P
 export const FLOOR_FILM_STATUS_BYTES=16;
 /** Joint glass-view field/cap admission status (sparsePublicationAdmitted + glvCapsAdmitted). */
 export const FLOOR_FILM_RENDER_STATUS_BYTES=32;
+/** GPU deposit→thickness producer status (32B). CURRENT only after full publish. */
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES=32;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL=0;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT=1;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_REVISION=2;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_SAMPLE_COUNT=3;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_BUILD=4;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_ADMITTED_BITS=5;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_RESERVED=6;
+export const FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT=7;
+export const FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES=80;
+export const FLOOR_FILM_DEPOSIT_FIELD_ENABLE=1;
+export const FLOOR_FILM_PACKET_VERSION=1;
 /** Private brand: optic binder accepts only owner-issued still-leased accepted snapshots. */
 const FLOOR_FILM_ACCEPTED_OPTIC=Symbol('air.floorFilmAcceptedOpticSnapshot');
 
@@ -108,6 +121,98 @@ export function proveFloorFilmPublicationIdentity(input={},usage=USAGE){
       statusIdentity:Object.freeze({count,revision:statusRevision,maskCount}),
     }),
   });
+}
+
+/**
+ * Pack opt-in GPU deposit→thickness field uniforms (80B).
+ * Matches shaders/compute/liquid-floor-film-deposit-field.wgsl.
+ */
+export function packFloorFilmDepositFieldParams({
+  maxDeposits,maxCells,revision,sceneId,cellSizeM,floorY=0,particleVolumeM3,pose,flags=FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
+}={}){
+  if(!Number.isInteger(maxDeposits)||maxDeposits<1||maxDeposits>MAX_CELLS){
+    throw RangeError('floor film deposit-field maxDeposits invalid');
+  }
+  if(!Number.isInteger(maxCells)||maxCells<0||maxCells>FLOOR_FILM_PACKET_MAX_CELLS){
+    throw RangeError('floor film deposit-field maxCells invalid');
+  }
+  if(!Number.isInteger(revision)||revision<1||revision>0xffffffff){
+    throw RangeError('floor film deposit-field revision invalid');
+  }
+  const frozenPose=validatePose(pose);
+  if(frozenPose==null)throw RangeError('floor film deposit-field pose invalid');
+  if(!canonicalFinite(cellSizeM)||!(cellSizeM>0)||Math.abs(cellSizeM)>MAX_LOCAL_M){
+    throw RangeError('floor film deposit-field cellSizeM invalid');
+  }
+  if(!canonicalFinite(floorY)||Math.abs(floorY)>MAX_LOCAL_M){
+    throw RangeError('floor film deposit-field floorY invalid');
+  }
+  if(!canonicalFinite(particleVolumeM3)||!(particleVolumeM3>=1e-18)||!(particleVolumeM3<=0.5)){
+    throw RangeError('floor film deposit-field particleVolumeM3 invalid');
+  }
+  if(!Number.isInteger(flags)||flags<0)throw RangeError('floor film deposit-field flags invalid');
+  const words=new Uint32Array(FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES/4);
+  const floats=new Float32Array(words.buffer);
+  words[0]=maxDeposits>>>0;
+  words[1]=maxCells>>>0;
+  words[2]=revision>>>0;
+  words[3]=floorFilmSceneToken(sceneId);
+  words[4]=flags>>>0;
+  words[5]=0;words[6]=0;words[7]=0;
+  floats[8]=cellSizeM;
+  floats[9]=floorY;
+  floats[10]=particleVolumeM3;
+  floats[11]=0;
+  floats[12]=frozenPose.x;floats[13]=frozenPose.y;floats[14]=frozenPose.z;floats[15]=frozenPose.qx;
+  floats[16]=frozenPose.qy;floats[17]=frozenPose.qz;floats[18]=frozenPose.qw;floats[19]=0;
+  return words;
+}
+
+/**
+ * Authenticate thickness-packet words against the shared ray ABI header/cells.
+ * Does not invent geometry; rejects partial/unordered/invalid packets.
+ */
+export function authenticateFloorFilmThicknessPacketWords(words,{revision,sceneId,maxCells}={}){
+  if(!(words instanceof Uint32Array)&&!(ArrayBuffer.isView(words))){
+    return fail('invalid-packet-view');
+  }
+  const u32=words instanceof Uint32Array?words
+    :new Uint32Array(words.buffer,words.byteOffset??0,Math.floor((words.byteLength??0)/4));
+  if(u32.length<HEADER_WORDS)return fail('packet-too-small');
+  if(u32[0]!==FLOOR_FILM_PACKET_VERSION)return fail('invalid-packet-version');
+  if(revision!=null&&u32[1]!==(revision>>>0))return fail('revision-mismatch');
+  if(sceneId!=null&&u32[2]!==floorFilmSceneToken(sceneId))return fail('scene-mismatch');
+  const cellCount=u32[3]>>>0;
+  if(cellCount>FLOOR_FILM_PACKET_MAX_CELLS)return fail('cell-capacity');
+  if(maxCells!=null&&Number.isInteger(maxCells)&&maxCells!==0&&cellCount>maxCells){
+    return fail('cell-capacity');
+  }
+  const need=HEADER_WORDS+cellCount*8;
+  if(u32.length<need)return fail('packet-truncated');
+  const floats=new Float32Array(u32.buffer,u32.byteOffset,u32.length);
+  const cellSize=floats[11];
+  const floorY=floats[12];
+  if(!canonicalFinite(cellSize)||!(cellSize>0)||Math.abs(cellSize)>MAX_LOCAL_M){
+    return fail('invalid-cell-size');
+  }
+  if(!canonicalFinite(floorY)||Math.abs(floorY)>MAX_LOCAL_M)return fail('invalid-floor-y');
+  let prevIx=0;let prevIz=0;
+  for(let i=0;i<cellCount;i++){
+    const base=HEADER_WORDS+i*8;
+    const ix=u32[base]|0;
+    const iz=u32[base+1]|0;
+    const volume=floats[base+2];
+    const thickness=floats[base+3];
+    const area=floats[base+4];
+    if(!Number.isFinite(volume)||!(volume>0)||!Number.isFinite(thickness)||!(thickness>0)
+      ||!Number.isFinite(area)||!(area>0)){
+      return fail('invalid-cell-lanes');
+    }
+    if(u32[base+5]!==0||u32[base+6]!==0||u32[base+7]!==0)return fail('reserved-cell-lanes');
+    if(i>0&&!((iz>prevIz)||(iz===prevIz&&ix>prevIx)))return fail('cell-order');
+    prevIx=ix;prevIz=iz;
+  }
+  return Object.freeze({ok:true,reason:null,cellCount,revision:u32[1]>>>0,sceneToken:u32[2]>>>0});
 }
 
 /**

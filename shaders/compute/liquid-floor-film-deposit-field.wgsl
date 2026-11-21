@@ -1,0 +1,303 @@
+// Opt-in QA: accepted deposit staging → floor-film thickness packet (ray ABI).
+// Bounded sparse grid + conservative volume accounting. Fail closed: never mark
+// partial/stale/invalid packets current. Does not embed ray math (reader owns that).
+// Host encodes on the owner-private step+deposit batch after deposit; no readback.
+
+const FF_DF_F32_MAX: f32 = 3.4028234663852886e38;
+const FF_DF_MIN_NORMAL: f32 = 1.1754943508222875e-38;
+const FF_DF_LOCAL: f32 = 4096.0;
+const FF_DF_MAX_SAMPLES: u32 = 8192u;
+const FF_DF_MAX_CELLS: u32 = 8192u;
+const FF_DF_MIN_VOLUME: f32 = 1.0e-18;
+const FF_DF_MAX_VOLUME: f32 = 0.5;
+const FF_DF_HDR_WORDS: u32 = 16u;
+const FF_DF_CELL_WORDS: u32 = 8u;
+const FF_DF_VERSION: u32 = 1u;
+
+const FF_DF_STATUS_FAIL: u32 = 0u;
+const FF_DF_STATUS_CELL_COUNT: u32 = 1u;
+const FF_DF_STATUS_REVISION: u32 = 2u;
+const FF_DF_STATUS_SAMPLE_COUNT: u32 = 3u;
+const FF_DF_STATUS_BUILD: u32 = 4u;
+const FF_DF_STATUS_ADMITTED_BITS: u32 = 5u;
+const FF_DF_STATUS_RESERVED: u32 = 6u;
+const FF_DF_STATUS_CURRENT: u32 = 7u;
+
+struct FloorFilmDepositFieldParams {
+  // maxDeposits, maxCells, revision, sceneToken
+  control: vec4u,
+  // flags (bit0=enable), reserved
+  flags: vec4u,
+  // cellSizeM, floorY, particleVolumeM3, unused
+  grid: vec4f,
+  // pose xyz + qx
+  poseA: vec4f,
+  // pose qy qz qw + pad
+  poseB: vec4f,
+}
+
+@group(0) @binding(0) var<uniform> ffDf: FloorFilmDepositFieldParams;
+@group(0) @binding(1) var<storage, read> ffDfStaging: array<vec4f>;
+@group(0) @binding(2) var<storage, read> ffDfDepositStatus: array<atomic<u32>>;
+@group(0) @binding(3) var<storage, read_write> ffDfStatus: array<atomic<u32>>;
+@group(0) @binding(4) var<storage, read_write> ffDfCandidate: array<u32>;
+@group(0) @binding(5) var<storage, read_write> ffDfLive: array<u32>;
+@group(0) @binding(6) var<storage, read_write> ffDfWorking: array<vec4f>;
+
+fn ffDfFinite(x: f32) -> bool { return abs(x) <= FF_DF_F32_MAX; }
+fn ffDfOrdinary(x: f32) -> bool {
+  return ffDfFinite(x) && (x == 0.0 || abs(x) >= FF_DF_MIN_NORMAL);
+}
+fn ffDfVolumeOk(v: f32) -> bool {
+  return ffDfFinite(v) && v >= FF_DF_MIN_VOLUME && v <= FF_DF_MAX_VOLUME;
+}
+
+fn ffDfFail() {
+  if (arrayLength(&ffDfStatus) > 0u) {
+    atomicOr(&ffDfStatus[FF_DF_STATUS_FAIL], 1u);
+  }
+}
+
+fn ffDfEnabled() -> bool {
+  return (ffDf.flags.x & 1u) != 0u;
+}
+
+fn ffDfPoseOk() -> bool {
+  let p = ffDf.poseA;
+  let q = ffDf.poseB;
+  if (!ffDfFinite(p.x) || !ffDfFinite(p.y) || !ffDfFinite(p.z) || !ffDfFinite(p.w)) {
+    return false;
+  }
+  if (!ffDfFinite(q.x) || !ffDfFinite(q.y) || !ffDfFinite(q.z) || !ffDfFinite(q.w)) {
+    return false;
+  }
+  if (abs(p.x) > FF_DF_LOCAL || abs(p.y) > FF_DF_LOCAL || abs(p.z) > FF_DF_LOCAL) {
+    return false;
+  }
+  // poseB.w pad must be 0; quaternion is (qx,qy,qz,qw)=(poseA.w, poseB.xyz).
+  if (q.w != 0.0) { return false; }
+  let quatN2 = p.w * p.w + q.x * q.x + q.y * q.y + q.z * q.z;
+  if (!ffDfFinite(quatN2) || abs(quatN2 - 1.0) > 2.0e-5) { return false; }
+  return true;
+}
+
+fn ffDfBuffersOk() -> bool {
+  let maxDeposits = ffDf.control.x;
+  let maxCells = ffDf.control.y;
+  let revision = ffDf.control.z;
+  if (!ffDfEnabled()) { return false; }
+  if (maxDeposits == 0u || maxDeposits > FF_DF_MAX_SAMPLES) { return false; }
+  if (maxCells > FF_DF_MAX_CELLS) { return false; }
+  if (revision < 1u) { return false; }
+  let cellSize = ffDf.grid.x;
+  let floorY = ffDf.grid.y;
+  let particleVolume = ffDf.grid.z;
+  if (!ffDfOrdinary(cellSize) || !(cellSize >= FF_DF_MIN_NORMAL) || !(cellSize <= FF_DF_LOCAL)) {
+    return false;
+  }
+  if (!ffDfOrdinary(floorY) || abs(floorY) > FF_DF_LOCAL) { return false; }
+  if (!ffDfVolumeOk(particleVolume)) { return false; }
+  if (!ffDfPoseOk()) { return false; }
+  if (arrayLength(&ffDfStatus) < 8u) { return false; }
+  if (arrayLength(&ffDfDepositStatus) < 4u) { return false; }
+  if (arrayLength(&ffDfStaging) < maxDeposits) { return false; }
+  let packetWords = FF_DF_HDR_WORDS + FF_DF_MAX_CELLS * FF_DF_CELL_WORDS;
+  if (arrayLength(&ffDfCandidate) < packetWords) { return false; }
+  if (arrayLength(&ffDfLive) < packetWords) { return false; }
+  if (arrayLength(&ffDfWorking) < max(maxCells, 1u)) { return false; }
+  return true;
+}
+
+fn ffDfFloorDiv(coordinate: f32, cellSize: f32) -> i32 {
+  return i32(floor(coordinate / cellSize));
+}
+
+fn ffDfCellLess(aIx: i32, aIz: i32, bIx: i32, bIz: i32) -> bool {
+  return (aIz < bIz) || (aIz == bIz && aIx < bIx);
+}
+
+@compute @workgroup_size(64)
+fn clearFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
+  // Never mark current here. Wipe provisional status/working/candidate only.
+  if (id.x < 8u && id.x < arrayLength(&ffDfStatus)) {
+    atomicStore(&ffDfStatus[id.x], 0u);
+  }
+  if (!ffDfBuffersOk()) {
+    if (id.x == 0u) { ffDfFail(); }
+    return;
+  }
+  let maxCells = max(ffDf.control.y, 1u);
+  if (id.x < maxCells && id.x < arrayLength(&ffDfWorking)) {
+    ffDfWorking[id.x] = vec4f(0.0);
+  }
+  let packetWords = FF_DF_HDR_WORDS + FF_DF_MAX_CELLS * FF_DF_CELL_WORDS;
+  var i = id.x;
+  loop {
+    if (i >= packetWords || i >= arrayLength(&ffDfCandidate)) { break; }
+    ffDfCandidate[i] = 0u;
+    i = i + 64u;
+  }
+}
+
+@compute @workgroup_size(1)
+fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
+  if (id.x != 0u) { return; }
+  if (!ffDfBuffersOk()) { ffDfFail(); return; }
+  if (atomicLoad(&ffDfStatus[FF_DF_STATUS_FAIL]) != 0u) { return; }
+
+  // Reject when deposit producer already failed; never publish from a bad epoch.
+  if (atomicLoad(&ffDfDepositStatus[0]) != 0u) { ffDfFail(); return; }
+
+  let accepted = atomicLoad(&ffDfDepositStatus[1]);
+  let maxDeposits = ffDf.control.x;
+  let maxCells = ffDf.control.y;
+  if (accepted > maxDeposits) { ffDfFail(); return; }
+
+  let cellSize = ffDf.grid.x;
+  let floorY = ffDf.grid.y;
+  let particleVolume = ffDf.grid.z;
+  let area = cellSize * cellSize;
+  if (!(area > 0.0) || !ffDfFinite(area)) { ffDfFail(); return; }
+
+  var cellCount = 0u;
+  var admitted = 0.0;
+
+  for (var s = 0u; s < accepted; s++) {
+    let sample = ffDfStaging[s];
+    let x = sample.x;
+    let z = sample.y;
+    let volume = sample.z;
+    if (!ffDfFinite(x) || !ffDfFinite(z) || abs(x) > FF_DF_LOCAL || abs(z) > FF_DF_LOCAL) {
+      ffDfFail(); return;
+    }
+    // Staging volume must match immutable authored particle volume (conservative).
+    if (!ffDfVolumeOk(volume) || bitcast<u32>(volume) != bitcast<u32>(particleVolume)) {
+      ffDfFail(); return;
+    }
+    let ix = ffDfFloorDiv(x, cellSize);
+    let iz = ffDfFloorDiv(z, cellSize);
+    if (abs(ix) > 0x7fffff || abs(iz) > 0x7fffff) { ffDfFail(); return; }
+
+    var found = 0xffffffffu;
+    for (var c = 0u; c < cellCount; c++) {
+      let cell = ffDfWorking[c];
+      if (bitcast<i32>(cell.x) == ix && bitcast<i32>(cell.y) == iz) {
+        found = c;
+        break;
+      }
+    }
+    if (found == 0xffffffffu) {
+      if (cellCount >= maxCells) { ffDfFail(); return; }
+      // Insert sorted by (iz, ix) so candidate matches ray lexicographic ABI.
+      var insert = cellCount;
+      for (var c = 0u; c < cellCount; c++) {
+        let cell = ffDfWorking[c];
+        let cIx = bitcast<i32>(cell.x);
+        let cIz = bitcast<i32>(cell.y);
+        if (ffDfCellLess(ix, iz, cIx, cIz)) {
+          insert = c;
+          break;
+        }
+      }
+      var shift = cellCount;
+      loop {
+        if (shift <= insert) { break; }
+        ffDfWorking[shift] = ffDfWorking[shift - 1u];
+        shift = shift - 1u;
+      }
+      ffDfWorking[insert] = vec4f(bitcast<f32>(ix), bitcast<f32>(iz), volume, 0.0);
+      cellCount = cellCount + 1u;
+    } else {
+      let prev = ffDfWorking[found];
+      let nextVol = prev.z + volume;
+      if (!ffDfFinite(nextVol) || nextVol > FF_DF_MAX_VOLUME * f32(FF_DF_MAX_SAMPLES)) {
+        ffDfFail(); return;
+      }
+      ffDfWorking[found] = vec4f(prev.xy, nextVol, 0.0);
+    }
+    admitted = admitted + volume;
+    if (!ffDfFinite(admitted) || admitted > FF_DF_MAX_VOLUME * f32(FF_DF_MAX_SAMPLES)) {
+      ffDfFail(); return;
+    }
+  }
+
+  // Write candidate packet only after full accumulate (still not current).
+  ffDfCandidate[0] = FF_DF_VERSION;
+  ffDfCandidate[1] = ffDf.control.z;
+  ffDfCandidate[2] = ffDf.control.w;
+  ffDfCandidate[3] = cellCount;
+  ffDfCandidate[4] = bitcast<u32>(ffDf.poseA.x);
+  ffDfCandidate[5] = bitcast<u32>(ffDf.poseA.y);
+  ffDfCandidate[6] = bitcast<u32>(ffDf.poseA.z);
+  ffDfCandidate[7] = bitcast<u32>(ffDf.poseA.w);
+  ffDfCandidate[8] = bitcast<u32>(ffDf.poseB.x);
+  ffDfCandidate[9] = bitcast<u32>(ffDf.poseB.y);
+  ffDfCandidate[10] = bitcast<u32>(ffDf.poseB.z);
+  ffDfCandidate[11] = bitcast<u32>(cellSize);
+  ffDfCandidate[12] = bitcast<u32>(floorY);
+  ffDfCandidate[13] = maxCells;
+  ffDfCandidate[14] = bitcast<u32>(admitted);
+  ffDfCandidate[15] = bitcast<u32>(area);
+
+  var checkSum = 0.0;
+  for (var c = 0u; c < cellCount; c++) {
+    let cell = ffDfWorking[c];
+    let volume = cell.z;
+    let thickness = volume / area;
+    if (!ffDfOrdinary(thickness) || !(thickness > 0.0) || !(thickness <= FF_DF_LOCAL)) {
+      ffDfFail(); return;
+    }
+    let conserved = area * thickness;
+    if (!ffDfFinite(conserved) || abs(conserved - volume) > max(1.0e-18, 8.0 * 1.1920928955078125e-7 * abs(volume))) {
+      ffDfFail(); return;
+    }
+    let base = FF_DF_HDR_WORDS + c * FF_DF_CELL_WORDS;
+    ffDfCandidate[base] = bitcast<u32>(bitcast<i32>(cell.x));
+    ffDfCandidate[base + 1u] = bitcast<u32>(bitcast<i32>(cell.y));
+    ffDfCandidate[base + 2u] = bitcast<u32>(volume);
+    ffDfCandidate[base + 3u] = bitcast<u32>(thickness);
+    ffDfCandidate[base + 4u] = bitcast<u32>(area);
+    ffDfCandidate[base + 5u] = 0u;
+    ffDfCandidate[base + 6u] = 0u;
+    ffDfCandidate[base + 7u] = 0u;
+    checkSum = checkSum + volume;
+  }
+  if (!ffDfFinite(checkSum) || abs(checkSum - admitted) > max(1.0e-18, 8.0 * 1.1920928955078125e-7 * abs(admitted))) {
+    ffDfFail(); return;
+  }
+
+  atomicStore(&ffDfStatus[FF_DF_STATUS_CELL_COUNT], cellCount);
+  atomicStore(&ffDfStatus[FF_DF_STATUS_REVISION], ffDf.control.z);
+  atomicStore(&ffDfStatus[FF_DF_STATUS_SAMPLE_COUNT], accepted);
+  atomicStore(&ffDfStatus[FF_DF_STATUS_ADMITTED_BITS], bitcast<u32>(admitted));
+  atomicStore(&ffDfStatus[FF_DF_STATUS_BUILD], 1u);
+  // Explicitly keep CURRENT cleared until publish promotes the candidate.
+  atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
+}
+
+@compute @workgroup_size(64)
+fn publishFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
+  // Promote candidate → live only after a complete successful build.
+  // Failure / incomplete build leaves the prior live packet untouched and CURRENT=0.
+  if (arrayLength(&ffDfStatus) < 8u) { return; }
+  let failed = atomicLoad(&ffDfStatus[FF_DF_STATUS_FAIL]) != 0u;
+  let built = atomicLoad(&ffDfStatus[FF_DF_STATUS_BUILD]) == 1u;
+  if (failed || !built) {
+    if (id.x == 0u) {
+      atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
+    }
+    return;
+  }
+  let packetWords = FF_DF_HDR_WORDS + FF_DF_MAX_CELLS * FF_DF_CELL_WORDS;
+  var i = id.x;
+  loop {
+    if (i >= packetWords) { break; }
+    if (i < arrayLength(&ffDfCandidate) && i < arrayLength(&ffDfLive)) {
+      ffDfLive[i] = ffDfCandidate[i];
+    }
+    i = i + 64u;
+  }
+  if (id.x == 0u) {
+    atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 1u);
+  }
+}

@@ -131,29 +131,57 @@ when `floorFilmDeposit` is enabled.
 | Density/motion | unchanged | assembled skips for `w==0` |
 | Invalidation | upload/dispose/motion-fail bits | upload/dispose after owner `submitFloorFilmBatch` (finish+queue.submit) or permanent `discardFloorFilmBatch` of opaque handle |
 
+## Opt-in deposit → thickness packet (owned private batch)
+
+`createLiquidFluidGpu(..., { floorContactEvidence, floorFilmDeposit,
+floorFilmDepositField: true, particleVolumeM3, depositField WGSL })` allocates
+live/candidate thickness packets (`FLOOR_FILM_PACKET_BYTES`), 32B field status,
+and working cells. After `encodeFloorFilmDeposit` mints a one-use
+`depositFieldReceipt`, `encodeFloorFilmDepositField` encodes on the **same**
+cf3fb1d90 owner-private batch (opaque handle; no encoder exposure; no CPU
+readback):
+
+1. `clearFloorFilmDepositField` — wipe provisional status/candidate/working;
+   never sets CURRENT.
+2. `buildFloorFilmDepositField` — bounded sparse floor grid from accepted
+   staging (`x,z,volume`); conservative volume sum; reject out-of-domain /
+   volume mismatch / cell capacity; write **candidate** ray-ABI packet only.
+3. `publishFloorFilmDepositField` — copy candidate→live and set
+   `fieldStatus[CURRENT]=1` **only** after a complete successful build;
+   failures leave the prior live packet untouched and CURRENT cleared.
+
+Packet layout matches `packFloorFilmThicknessPacket` /
+`authenticateFloorFilmThicknessPacketWords` (same words the ray reader
+authenticates). Deposit-field WGSL does **not** embed ray intersect math.
+Host helpers: `rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
+`tests/water-floor-film-deposit-render.test.mjs`.
+
 ## Renderer integration (outstanding)
 
 Inactive solver slots are distinguishable as `committedPositions.w==0`.
 **Outstanding:** ordinary glass surface/renderer consumers are not yet wired to
 skip those slots end-to-end; `liquid-floor-film-mask` remains render-only
-staging and does not itself retire solver mass. Do not claim puddle/image/FPS
-acceptance from this deposit owner alone.
+staging and does not itself retire solver mass. Deposit-field produces a GPU
+thickness packet for QA optic/ray consumers but is not ordinary puddle
+activation. Do not claim puddle/image/FPS acceptance from this owner alone.
 
 ## Checks And Open Gates
 
 ```text
 node --test tests/water-floor-film-contact-evidence.test.mjs
 node --test tests/water-floor-film-deposit.test.mjs
+node --test tests/water-floor-film-deposit-render.test.mjs
 node --test tests/water-floor-film-transfer.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
-Deposit tests mock the WebGPU device (no shader execution); multi-step
-persistence/full/replay/reset, batch-owned request isolation, opaque-handle
-stale/replay, submit-throw permanent discard, discard+reset, and mock timeline
+Deposit / deposit-field tests mock the WebGPU device (no shader execution);
+multi-step persistence/full/replay/reset, batch-owned request isolation,
+opaque-handle stale/replay, deposit-before-field pass order, submit-throw
+permanent discard, discard+reset, and mock timeline
 `encoder.finish`→`queue.submit` before unlock are host-contract + WGSL source
 gates (not live GPU). No rendered puddle / image / FPS claim.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
 CPU eligibility adapter sample issuance; ordinary renderer/surface integration;
-live Vulkan deposit witness; gameplay activation; optional later same-step
+live Vulkan deposit/field witness; gameplay activation; optional later same-step
 contact-bit CLEAR enforcement.

@@ -8,6 +8,13 @@ import { validateLiquidFloorPacket } from '../engine/water/floor-packet.mjs';
 import { normalizePressureStrength } from '../engine/water/pbf-pressure.mjs';
 import { packSurfaceEnergyParameters } from '../engine/water/surface-energy-reference.mjs';
 import { createLiquidCapillaryGpu } from './liquid-capillary-gpu.mjs';
+import {
+  FLOOR_FILM_PACKET_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
+  packFloorFilmDepositFieldParams,
+} from './liquid-floor-film-publication-gpu.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
   'clearMotion',
@@ -291,10 +298,24 @@ export const FLOOR_FILM_DEPOSIT_ENTRIES = Object.freeze([
   'clearFloorFilmDeposit',
   'stageFloorFilmDeposit',
 ]);
+/** Opt-in QA: accepted deposits → thickness packet on the owned private batch. */
+export const FLOOR_FILM_DEPOSIT_FIELD_ENTRIES = Object.freeze([
+  'clearFloorFilmDepositField',
+  'buildFloorFilmDepositField',
+  'publishFloorFilmDepositField',
+]);
+export {
+  FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
+  FLOOR_FILM_PACKET_BYTES,
+};
 /** One-use same-batch receipt minted by the latest committed deposit step encode. */
 export const FLOOR_FILM_SAME_STEP_RECEIPT_KIND = 'liquid-floor-film-same-step';
 /** Opaque handle kind for owner-private step+deposit command batches. */
 export const FLOOR_FILM_BATCH_HANDLE_KIND = 'liquid-floor-film-owned-batch';
+/** One-use same-batch receipt: deposit staging completed before field publish. */
+export const FLOOR_FILM_DEPOSIT_FIELD_RECEIPT_KIND = 'liquid-floor-film-deposit-field';
 /** Aggregate / density / motion fail words in the 528B step status buffer (u32 indices). */
 export const FLOOR_FILM_STEP_STATUS_FAIL = 0;
 export const FLOOR_FILM_STEP_STATUS_DENSITY_FAIL = 64; // STATUS_DENSITY_OFFSET / 4
@@ -559,6 +580,8 @@ class LiquidFluidGpu {
     this._floorFilmStepReceipt = null;
     this._floorFilmStepSeq = 0;
     this._floorFilmBatchSeq = 0;
+    /** @type {null|{token:object,handle:object,uploadEpoch:number,consumed:boolean}} */
+    this._floorFilmDepositFieldReceipt = null;
     /**
      * Owner-private step+deposit encoder batch for the deposit opt-in path.
      * The public handle never exposes the raw encoder/command buffer. Commands
@@ -709,6 +732,23 @@ class LiquidFluidGpu {
     return this._depositRequestBits;
   }
 
+  /** Opt-in QA deposit→thickness packet path (requires floorFilmDeposit). */
+  get floorFilmDepositField() {
+    return this._floorFilmDepositField === true;
+  }
+
+  get floorFilmPacket() {
+    return this._floorFilmPacket;
+  }
+
+  get floorFilmPacketCandidate() {
+    return this._floorFilmPacketCandidate;
+  }
+
+  get floorFilmFieldStatus() {
+    return this._floorFilmFieldStatus;
+  }
+
   _assertLive(op) {
     if (this._dead) throw new Error(`liquid fluid GPU ${op} after dispose`);
   }
@@ -723,6 +763,7 @@ class LiquidFluidGpu {
 
   _invalidateFloorFilmStepReceipt() {
     this._floorFilmStepReceipt = null;
+    this._floorFilmDepositFieldReceipt = null;
   }
 
   _assertNoFloorFilmOwnedBatch(op) {
@@ -1015,6 +1056,24 @@ class LiquidFluidGpu {
           new Uint32Array(Math.max(count, 1)),
         );
       }
+      if (this._floorFilmDepositField) {
+        // Epoch reset: clear CURRENT/fail so a stale packet cannot stay marked current.
+        this._device.queue.writeBuffer(
+          this._floorFilmFieldStatus,
+          0,
+          new Uint32Array(FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES / 4),
+        );
+        this._device.queue.writeBuffer(
+          this._floorFilmPacketCandidate,
+          0,
+          new Uint32Array(FLOOR_FILM_PACKET_BYTES / 4),
+        );
+        this._device.queue.writeBuffer(
+          this._floorFilmPacket,
+          0,
+          new Uint32Array(FLOOR_FILM_PACKET_BYTES / 4),
+        );
+      }
     }
     return {
       count: this._count,
@@ -1026,6 +1085,8 @@ class LiquidFluidGpu {
       slotInactive: this._slotInactive,
       depositStaging: this._depositStaging,
       depositStatus: this._depositStatus,
+      floorFilmPacket: this._floorFilmPacket,
+      floorFilmFieldStatus: this._floorFilmFieldStatus,
     };
   }
 
@@ -1195,11 +1256,16 @@ class LiquidFluidGpu {
       const groups = workgroupsFor(Math.max(count, 4));
       dispatchPass(batch.encoder, this._depositPipelines[0], group, 1, 'liquid-floor-film-deposit-clear');
       dispatchPass(batch.encoder, this._depositPipelines[1], group, groups, 'liquid-floor-film-deposit-stage');
+      // Mint one-use same-batch receipt so field publish can require deposit-before-field order.
+      const depositFieldReceipt = this._floorFilmDepositField
+        ? this._mintFloorFilmDepositFieldReceipt(batch.handle)
+        : null;
       return Object.freeze({
         uniforms: Object.freeze(uniforms),
         batch: batch.handle,
         requestInput,
         stepReceipt: consumedReceipt,
+        depositFieldReceipt,
         slotInactive: this._slotInactive,
         depositStaging: this._depositStaging,
         depositStatus: this._depositStatus,
@@ -1209,6 +1275,138 @@ class LiquidFluidGpu {
         persistentAppend: true,
         acceptedVolumeNote: 'acceptedCount * particleVolumeM3',
         stepStatusBindingBytes: STATUS_BYTES,
+      });
+    } catch (error) {
+      this._destroyUniformBatch(uniforms);
+      throw error;
+    }
+  }
+
+  _mintFloorFilmDepositFieldReceipt(handle) {
+    const token = Object.freeze({
+      kind: FLOOR_FILM_DEPOSIT_FIELD_RECEIPT_KIND,
+      uploadEpoch: this._revision,
+      batchSeq: handle.batchSeq,
+    });
+    this._floorFilmDepositFieldReceipt = {
+      token,
+      handle,
+      uploadEpoch: this._revision,
+      consumed: false,
+    };
+    return token;
+  }
+
+  _consumeFloorFilmDepositFieldReceipt(depositFieldReceipt, batch) {
+    const open = this._floorFilmDepositFieldReceipt;
+    if (!open || open.consumed) {
+      throw new Error('same-batch floor-film deposit-field receipt missing');
+    }
+    if (depositFieldReceipt == null || depositFieldReceipt !== open.token) {
+      throw new Error('stale or replayed floor-film deposit-field receipt');
+    }
+    if (!batch || open.handle !== batch.handle) {
+      throw new Error('cross-batch floor-film deposit-field rejected');
+    }
+    if (open.uploadEpoch !== this._revision || depositFieldReceipt.uploadEpoch !== this._revision) {
+      throw new Error('stale floor-film deposit-field receipt');
+    }
+    open.consumed = true;
+    this._floorFilmDepositFieldReceipt = null;
+    return open.token;
+  }
+
+  /**
+   * Opt-in QA: encode accepted deposit staging → thickness packet on the owned
+   * private batch. Requires a one-use depositFieldReceipt from encodeFloorFilmDeposit
+   * on the same batch (deposit before field). No encoder exposure, no CPU readback.
+   * Rejects out-of-domain metrics on the host; GPU fail-closes without marking CURRENT.
+   */
+  encodeFloorFilmDepositField(options = {}) {
+    this._assertLive('encodeFloorFilmDepositField');
+    if (!this._floorFilmDepositField) {
+      throw new Error('floorFilmDepositField opt-in required');
+    }
+    const batch = this._floorFilmOwnedBatch;
+    if (!batch?.encoder) {
+      throw new Error('no pending floor-film encoder batch for deposit-field');
+    }
+    if (options.batch != null && options.batch !== batch.handle) {
+      throw new Error('stale or replayed floor-film batch handle');
+    }
+    const consumedReceipt = this._consumeFloorFilmDepositFieldReceipt(
+      options.depositFieldReceipt,
+      batch,
+    );
+    const cellSizeM = options.cellSizeM;
+    const maxCells = options.maxCells == null ? this._depositCapacity : options.maxCells;
+    const floorY = options.floorY == null ? 0 : options.floorY;
+    const sceneId = options.sceneId;
+    const pose = options.pose;
+    if (sceneId == null) throw new TypeError('sceneId required');
+    if (pose == null || typeof pose !== 'object') throw new TypeError('pose required');
+    const revision = Math.max(this._revision, 1);
+    const uniforms = [];
+    try {
+      const paramsWords = packFloorFilmDepositFieldParams({
+        maxDeposits: this._depositCapacity,
+        maxCells,
+        revision,
+        sceneId,
+        cellSizeM,
+        floorY,
+        particleVolumeM3: this._particleVolumeM3,
+        pose,
+        flags: FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
+      });
+      uniforms.push(createMappedUniform(
+        this._device,
+        this._usage,
+        'liquid-floor-film-deposit-field-params',
+        FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
+        (view) => {
+          new Uint8Array(view.buffer, view.byteOffset, FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES)
+            .set(new Uint8Array(paramsWords.buffer, paramsWords.byteOffset, FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES));
+        },
+      ));
+      const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
+      const workingBytes = Math.max(maxCells, 1) * VEC4_BYTES;
+      const group = this._device.createBindGroup({
+        label: 'liquid-floor-film-deposit-field',
+        layout: this._depositFieldBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: uniforms[0], offset: 0, size: FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._depositStaging, offset: 0, size: stagingBytes } },
+          { binding: 2, resource: { buffer: this._depositStatus, offset: 0, size: FLOOR_FILM_DEPOSIT_STATUS_BYTES } },
+          { binding: 3, resource: { buffer: this._floorFilmFieldStatus, offset: 0, size: FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES } },
+          { binding: 4, resource: { buffer: this._floorFilmPacketCandidate, offset: 0, size: FLOOR_FILM_PACKET_BYTES } },
+          { binding: 5, resource: { buffer: this._floorFilmPacket, offset: 0, size: FLOOR_FILM_PACKET_BYTES } },
+          { binding: 6, resource: { buffer: this._floorFilmFieldWorking, offset: 0, size: workingBytes } },
+        ],
+      });
+      const clearGroups = workgroupsFor(Math.max(
+        FLOOR_FILM_PACKET_BYTES / 4,
+        Math.max(maxCells, 8),
+      ));
+      // Dependent pass order: clear → build → publish (CURRENT only after publish).
+      dispatchPass(batch.encoder, this._depositFieldPipelines[0], group, clearGroups, 'liquid-floor-film-deposit-field-clear');
+      dispatchPass(batch.encoder, this._depositFieldPipelines[1], group, 1, 'liquid-floor-film-deposit-field-build');
+      dispatchPass(batch.encoder, this._depositFieldPipelines[2], group, clearGroups, 'liquid-floor-film-deposit-field-publish');
+      return Object.freeze({
+        uniforms: Object.freeze(uniforms),
+        batch: batch.handle,
+        depositFieldReceipt: consumedReceipt,
+        packet: this._floorFilmPacket,
+        packetCandidate: this._floorFilmPacketCandidate,
+        fieldStatus: this._floorFilmFieldStatus,
+        packetBytes: FLOOR_FILM_PACKET_BYTES,
+        statusBytes: FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+        revision,
+        maxCells,
+        cellSizeM: Math.fround(cellSizeM),
+        rayAbi: 'packFloorFilmThicknessPacket / liquid-floor-film-ray.wgsl',
+        marksCurrentOnlyAfterPublish: true,
+        noCpuReadback: true,
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -1840,8 +2038,12 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   const capacity = options.capacity;
   const floorContactEvidence = options.floorContactEvidence === true;
   const floorFilmDeposit = options.floorFilmDeposit === true;
+  const floorFilmDepositField = options.floorFilmDepositField === true;
   if (floorFilmDeposit && !floorContactEvidence) {
     throw new RangeError('floorFilmDeposit requires floorContactEvidence');
+  }
+  if (floorFilmDepositField && !floorFilmDeposit) {
+    throw new RangeError('floorFilmDepositField requires floorFilmDeposit');
   }
   let particleVolumeM3 = null;
   let depositCapacity = 0;
@@ -1851,6 +2053,11 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     assertPositiveInt(depositCapacity, 'depositCapacity', MAX_CAPACITY);
     if (typeof sources.deposit !== 'string' || sources.deposit.length === 0) {
       throw new TypeError('deposit WGSL source string required');
+    }
+  }
+  if (floorFilmDepositField) {
+    if (typeof sources.depositField !== 'string' || sources.depositField.length === 0) {
+      throw new TypeError('depositField WGSL source string required');
     }
   }
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
@@ -1948,6 +2155,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
 
     let depositBindGroupLayout = null;
     let depositPipelines = null;
+    let depositFieldBindGroupLayout = null;
+    let depositFieldPipelines = null;
     if (floorFilmDeposit) {
       depositBindGroupLayout = device.createBindGroupLayout({
         label: 'liquid-floor-film-deposit-bgl',
@@ -1967,6 +2176,28 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
         depositModule,
         FLOOR_FILM_DEPOSIT_ENTRIES,
         'liquid-floor-film-deposit',
+      );
+    }
+    if (floorFilmDepositField) {
+      // Bindings 0..6: uniform + staging/depositStatus RO + status/candidate/live/working RW.
+      depositFieldBindGroupLayout = device.createBindGroupLayout({
+        label: 'liquid-floor-film-deposit-field-bgl',
+        entries: storageLayoutEntries(computeStage, [1, 2], 7),
+      });
+      const depositFieldPipelineLayout = device.createPipelineLayout({
+        label: 'liquid-floor-film-deposit-field-pll',
+        bindGroupLayouts: [depositFieldBindGroupLayout],
+      });
+      const depositFieldModule = device.createShaderModule({
+        label: 'liquid-floor-film-deposit-field-module',
+        code: sources.depositField,
+      });
+      depositFieldPipelines = await createPipelines(
+        device,
+        depositFieldPipelineLayout,
+        depositFieldModule,
+        FLOOR_FILM_DEPOSIT_FIELD_ENTRIES,
+        'liquid-floor-film-deposit-field',
       );
     }
 
@@ -2138,6 +2369,34 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
         usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
       }))
       : null;
+    const floorFilmPacket = floorFilmDepositField
+      ? track(device.createBuffer({
+        label: 'liquid-floor-film-thickness-packet',
+        size: FLOOR_FILM_PACKET_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const floorFilmPacketCandidate = floorFilmDepositField
+      ? track(device.createBuffer({
+        label: 'liquid-floor-film-thickness-candidate',
+        size: FLOOR_FILM_PACKET_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const floorFilmFieldStatus = floorFilmDepositField
+      ? track(device.createBuffer({
+        label: 'liquid-floor-film-deposit-field-status',
+        size: FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const floorFilmFieldWorking = floorFilmDepositField
+      ? track(device.createBuffer({
+        label: 'liquid-floor-film-deposit-field-working',
+        size: Math.max(depositCapacity, 1) * VEC4_BYTES,
+        usage: storageOnly | usage.COPY_DST,
+      }))
+      : null;
     const working = (label, size) => rootPipelines && track(device.createBuffer({ label, size, usage: storageCopy }));
     const workingPositions = working('liquid-fluid-working-positions', particleBytes);
     const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
@@ -2167,14 +2426,21 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _floorContactEvidence: floorContactEvidence,
       _floorContactBits: floorContactBits,
       _floorFilmDeposit: floorFilmDeposit,
+      _floorFilmDepositField: floorFilmDepositField,
       _particleVolumeM3: particleVolumeM3,
       _depositCapacity: depositCapacity,
       _slotInactive: slotInactive,
       _depositRequestBits: depositRequestBits,
       _depositStaging: depositStaging,
       _depositStatus: depositStatus,
+      _floorFilmPacket: floorFilmPacket,
+      _floorFilmPacketCandidate: floorFilmPacketCandidate,
+      _floorFilmFieldStatus: floorFilmFieldStatus,
+      _floorFilmFieldWorking: floorFilmFieldWorking,
       _depositBindGroupLayout: depositBindGroupLayout,
       _depositPipelines: depositPipelines,
+      _depositFieldBindGroupLayout: depositFieldBindGroupLayout,
+      _depositFieldPipelines: depositFieldPipelines,
       _motionBindGroupLayout: motionBindGroupLayout,
       _densityBindGroupLayout: densityBindGroupLayout,
       _frameBindGroupLayout: frameBindGroupLayout,
@@ -2253,8 +2519,14 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_ENTRIES,
+  FLOOR_FILM_DEPOSIT_FIELD_ENTRIES,
+  FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
+  FLOOR_FILM_PACKET_BYTES,
   FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
   FLOOR_FILM_BATCH_HANDLE_KIND,
+  FLOOR_FILM_DEPOSIT_FIELD_RECEIPT_KIND,
   FLOOR_FILM_STEP_STATUS_FAIL,
   FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
   FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
@@ -2306,6 +2578,15 @@ export const LiquidFluidGpuAbi = Object.freeze({
       staging: 5,
       status: 6,
       stepStatus: 7,
+    }),
+    depositField: Object.freeze({
+      params: 0,
+      staging: 1,
+      depositStatus: 2,
+      fieldStatus: 3,
+      candidate: 4,
+      livePacket: 5,
+      working: 6,
     }),
     frame: Object.freeze({
       params: 0,
