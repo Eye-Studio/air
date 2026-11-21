@@ -5,6 +5,16 @@ description: "Implement or validate Air Jolt WASM/native physics, restitution co
 
 # Air Physics
 
+Mobile Jolt clock QA candidate: docs/mobile-jolt-clock-main-port.md.
+Shared `GamePlayer` clock is 120 Hz with accumulator `(old+min(dt,.25)).min(.25)`
+→ ≤30 fixed steps; wall gaps below ~4 FPS discard excess (slowdown, no
+unbounded catch-up). `pause_clock()` clears remainder + pending jump; host
+calls it on suspend and any `Focused`, resetting `last_frame`. Android advances
+once from `RedrawRequested` (redraw is not guaranteed presented FPS); desktop
+keeps `about_to_wait` scheduling, but the shared clock still applies there.
+Host CPU `real_jolt_` / `host_lifecycle` gates only; no device/APK/GPU/Adreno
+reverify — not shipped.
+
 Forest contact qualification: docs/forest-contacts-settings-2026-11-08.md.
 Real installed Jolt1.1.0,624statictrunks+ground, selected120step walk/trunk,
 1e9worldtranslation and220mout/returnrebases pass. Actual EnginePlayer proxy is

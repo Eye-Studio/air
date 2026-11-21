@@ -143,7 +143,9 @@ Hard проверяет видимость выбранного направле
 
 Поток: [`engine/physics/engine.js`](engine/physics/engine.js), Jolt-обёртки; rebasing больших координат — зона physics skill, не «бесконечный мир без ограничений».
 
-Лимиты: выбор backend не доказывает паритет контактов browser/native. Лесной ground/contacts — отдельные квалификации, не общий FPS.
+Кандидат QA (не shipped): нативный общий часовой контур [`GamePlayer`](native/src/player/gameplay.rs) — фиксированный шаг 120 Гц, допуск wall-time ограничен 0.25 с (не более 30 шагов за вызов `advance`). При паузе кадра больше ~250 мс (ниже ~4 FPS) избыток отбрасывается: симуляция отстаёт от wall-clock без неограниченного catch-up. `pause_clock()` очищает остаток аккумулятора и отложенный прыжок; хост [`native/src/lib.rs`](native/src/lib.rs) вызывает его при suspend и любом `Focused`, сбрасывая `last_frame`. Тот же shared clock действует и на desktop, хотя расписание desktop по-прежнему в `about_to_wait` (без смены desktop scheduling). На Android симуляция продвигается из `RedrawRequested`; callback перерисовки не гарантирует presented FPS. Continuity на Adreno / device acceptance не закрыты.
+
+Лимиты: выбор backend не доказывает паритет контактов browser/native. Лесной ground/contacts — отдельные квалификации, не общий FPS. Кандидатный native clock выше — не публичный релизный FPS-гейт и не Adreno-reverify.
 
 В нативном меню «Лес с туманом» открывает сцену с космонавтом; `C` переключает камеру. [Jolt](native/src/physics/jolt.rs) резервирует 3 275 тел для 3 264 коллайдеров стволов, персонажа, грунта и запаса. Графика рисует стволы как статическую геометрию, не добавляя их в набор боксов трассировки. Если атмосфера включена, [общий шейдер локального тумана](shaders/webgpu/local-fog-compose.mjs) получает плотность из описания сцены через [нативный проход](native/src/gfx/local_fog.rs). Браузерный многоуровневый LOD в этот нативный маршрут не входит.
 
@@ -157,7 +159,7 @@ Hard проверяет видимость выбранного направле
 - Стерео UI: `#stereo3d`, `#stereoSep` — side-by-side / immersive flag в пакете кадра, не SteamVR/WebXR-сессия.
 - RHI status: `#rhiBackendStatus` (метка WebGPU в HTML).
 
-Лимиты: цель platform parity перечисляет независимые VR-маршруты (SteamVR, standalone headset, streaming); успешный SBS, Naga или наличие SDK не делают VR ready. Mobile/store acceptance не закрыты. Не утверждать feature parity native ↔ browser.
+Лимиты: цель platform parity перечисляет независимые VR-маршруты (SteamVR, standalone headset, streaming); успешный SBS, Naga или наличие SDK не делают VR ready. Mobile/store acceptance не закрыты. Кандидатный Android redraw-driven Jolt clock (см. [#physics-control](#physics-control)) не равен presented FPS и не закрывает Adreno continuity. Не утверждать feature parity native ↔ browser.
 
 WebGPU — браузерный интерфейс GPU; native использует wgpu поверх доступного бэкенда. Общее описание сцены и шейдерные контракты уменьшают дублирование, но хост всё равно отвечает за окно, поверхность, ввод, жизненный цикл и особенности устройства. Код native: [renderer](native/src/gfx/renderer.rs). В полноценном XR нужны позы и проекции глаз от runtime, корректная подача кадров и контроллеры; простое деление экрана на два изображения этого не обеспечивает.
 
