@@ -429,20 +429,26 @@ test('default fluid owner has no floor bits buffer; opt-in allocates binding 8',
   const life = evidenceGpu.particleSlotLifecycle;
   assert.ok(life);
   assert.equal(life.slotIdentity, 'dense-index-0..count-1');
+  assert.equal(life.floorFilmDeposit, false);
   assert.equal(life.authoritativeVolumeApi, null);
   assert.equal(life.removalApi, null);
   assert.equal(life.floorContactBitsBinding, 8);
   assert.equal(LiquidFluidGpuAbi.PARTICLE_SLOT_LIFECYCLE.removalApi, null);
-  // No extra ownership GPU buffer beyond opt-in contact bits.
+  // Evidence-only: no deposit staging/inactive buffers beyond opt-in contact bits.
   assert.equal(
     opt.buffers.filter((b) => String(b.label || '').includes('floor-contact')).length,
     1,
+  );
+  assert.equal(
+    opt.buffers.filter((b) => String(b.label || '').includes('deposit')).length,
+    0,
   );
   await evidenceGpu.dispose();
   assert.ok(opt.buffers.every((b) => b.destroyed));
 });
 
-test('solver slot→volume ownership unavailable; seam reported, no synthetic samples', () => {
+test('solver slot→volume ownership unavailable without deposit opt-in; seam reported, no synthetic samples', () => {
+  // CPU eligibility adapter still refuses issuance; real deposit lives on fluid owner.
   assert.equal(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.authoritativeVolumeApi, null);
   assert.equal(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.removalApi, null);
   assert.match(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.owner, /liquid-fluid-gpu/);
@@ -482,6 +488,7 @@ test('solver slot→volume ownership unavailable; seam reported, no synthetic sa
     'synthetic-slot-volume-forbidden',
   );
 
+  // Adapter stays fail-closed on forged descriptors; verified deposit APIs are on LiquidFluidGpu.
   const forged = resolveFloorFilmSlotVolumeOwnership({
     particleSlotLifecycle: {
       authoritativeVolumeApi: { kind: 'forged' },

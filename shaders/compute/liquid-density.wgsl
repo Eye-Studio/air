@@ -3,6 +3,8 @@
 //   PBF_KERNEL.poly6Numerator / poly6DenominatorFactor = 315 / (64 π)
 //   PBF_KERNEL.spikyNumerator / spikyDenominatorFactor = 45 / π
 // Frozen positions; host barriers between entry points. Not a full fluid.
+// Opt-in floor-film deposit inactive skips assemble at /*FLOOR_FILM_DEPOSIT_**/ markers
+// (retired slots use position.w==0; default ABI/behavior unchanged when not assembled).
 
 const SENTINEL: u32 = 0xffffffffu;
 const F32_MAX: f32 = 3.4028234663852886e+38;
@@ -250,6 +252,7 @@ fn buildCells(@builtin(global_invocation_id) gid: vec3u) {
   if (i >= params.count) {
     return;
   }
+  /*FLOOR_FILM_DEPOSIT_BUILD_SKIP*/
   let p = positions[i].xyz;
   var cell = vec3i(0);
   if (!try_signed_cell(p, &cell)) {
@@ -276,6 +279,7 @@ fn densityLambda(@builtin(global_invocation_id) gid: vec3u) {
   if (global_invalid()) {
     return;
   }
+  /*FLOOR_FILM_DEPOSIT_LAMBDA_SKIP*/
 
   let h = params.h;
   let h2 = h * h;
@@ -423,6 +427,7 @@ fn projectPositions(@builtin(global_invocation_id) gid: vec3u) {
   if (global_invalid()) {
     return;
   }
+  /*FLOOR_FILM_DEPOSIT_PROJECT_SKIP*/
 
   let h = params.h;
   let h2 = h * h;

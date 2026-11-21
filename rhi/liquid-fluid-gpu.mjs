@@ -275,8 +275,21 @@ function validatePackedParameters(parameters) {
 export const FLOOR_CONTACT_EVIDENCE_ENABLE = 1;
 export const FLOOR_CONTACT_EVIDENCE_CLEAR = 2;
 
+/** Opt-in floor-film deposit / solver retirement. */
+export const FLOOR_FILM_DEPOSIT_ENABLE = 1;
+export const FLOOR_FILM_DEPOSIT_CLEAR = 2;
+export const FLOOR_FILM_DEPOSIT_PARAMS_BYTES = 32;
+export const FLOOR_FILM_DEPOSIT_STATUS_BYTES = 16;
+export const FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3 = 1e-18;
+export const FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3 = 0.5;
+export const FLOOR_FILM_DEPOSIT_ENTRIES = Object.freeze([
+  'clearFloorFilmDeposit',
+  'stageFloorFilmDeposit',
+]);
+
 /** Assembled instrumentation blocks only; insert markers remain for re-assembly. */
 const FLOOR_CONTACT_EVIDENCE_BLOCK = /\/\*FLOOR_CONTACT_EVIDENCE\*\/[\s\S]*?\/\*FLOOR_CONTACT_EVIDENCE_END\*\//g;
+const FLOOR_FILM_DEPOSIT_BLOCK = /\/\*FLOOR_FILM_DEPOSIT\*\/[\s\S]*?\/\*FLOOR_FILM_DEPOSIT_END\*\//g;
 
 /** Canonical raw motion markers (no binding 8). Opt-in assembly injects snippets here. */
 const FLOOR_CONTACT_EVIDENCE_INSERTS = Object.freeze([
@@ -344,6 +357,98 @@ export function assembleFloorContactEvidence(source) {
     );
   }
   return out;
+}
+
+/** Motion markers: skip predict for solver-retired slots (position.w == 0). */
+const FLOOR_FILM_DEPOSIT_MOTION_INSERTS = Object.freeze([
+  Object.freeze({
+    marker: '/*FLOOR_FILM_DEPOSIT_PREDICT_SKIP*/',
+    snippet: `// Retired deposit slots stay kinematic; density/motion exclude them.
+  if (motionPositions[i].w == 0.0) {
+    motionCandidates[i] = motionPositions[i];
+    velocityCandidates[i] = motionVelocities[i];
+    return;
+  }`,
+  }),
+]);
+
+/** Density markers: exclude retired slots from hashing / PBF. */
+const FLOOR_FILM_DEPOSIT_DENSITY_INSERTS = Object.freeze([
+  Object.freeze({
+    marker: '/*FLOOR_FILM_DEPOSIT_BUILD_SKIP*/',
+    snippet: `if (positions[i].w == 0.0) {
+    next[i] = SENTINEL;
+    return;
+  }`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_FILM_DEPOSIT_LAMBDA_SKIP*/',
+    snippet: `if (positions[i].w == 0.0) {
+    constraints[i] = vec4f(params.restDensity, 0.0, 0.0, 0.0);
+    return;
+  }`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_FILM_DEPOSIT_PROJECT_SKIP*/',
+    snippet: `if (positions[i].w == 0.0) {
+    corrected[i] = positions[i];
+    return;
+  }`,
+  }),
+]);
+
+export function stripFloorFilmDepositInactive(source) {
+  return String(source).replace(FLOOR_FILM_DEPOSIT_BLOCK, '');
+}
+
+function assembleDepositMarkers(source, inserts, label) {
+  let out = stripFloorFilmDepositInactive(source);
+  for (const { marker, snippet } of inserts) {
+    if (!out.includes(marker)) {
+      throw new Error(`${label} marker missing: ${marker}`);
+    }
+    out = out.replace(
+      marker,
+      `${marker}\n/*FLOOR_FILM_DEPOSIT*/\n${snippet}\n/*FLOOR_FILM_DEPOSIT_END*/`,
+    );
+  }
+  return out;
+}
+
+/** Opt-in: assemble motion skips for deposit-retired slots. Raw ABI unchanged. */
+export function assembleFloorFilmDepositMotion(source) {
+  return assembleDepositMarkers(source, FLOOR_FILM_DEPOSIT_MOTION_INSERTS, 'floor-film deposit motion');
+}
+
+/** Opt-in: assemble density skips for deposit-retired slots. */
+export function assembleFloorFilmDepositDensity(source) {
+  return assembleDepositMarkers(source, FLOOR_FILM_DEPOSIT_DENSITY_INSERTS, 'floor-film deposit density');
+}
+
+function assertAuthoredParticleVolumeM3(volumeM3) {
+  assertFinitePositive(volumeM3, 'particleVolumeM3');
+  const packed = Math.fround(volumeM3);
+  if (!(packed >= FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3) || !(packed <= FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3)) {
+    throw new RangeError(
+      `particleVolumeM3 must be in ${FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3}..${FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3}`,
+    );
+  }
+  return packed;
+}
+
+function writeDepositParamsBytes(view, {
+  count, maxDeposits, revision, flags, particleVolumeM3, floorY = 0,
+}) {
+  const u32 = new Uint32Array(view.buffer, view.byteOffset, 8);
+  const f32 = new Float32Array(view.buffer, view.byteOffset, 8);
+  u32[0] = count >>> 0;
+  u32[1] = maxDeposits >>> 0;
+  u32[2] = revision >>> 0;
+  u32[3] = flags >>> 0;
+  f32[4] = particleVolumeM3;
+  f32[5] = floorY;
+  f32[6] = 0;
+  f32[7] = 0;
 }
 
 function writeMotionParamsBytes(view, parameters, count, maxWork, evidenceFlags = 0) {
@@ -476,12 +581,13 @@ class LiquidFluidGpu {
 
   /**
    * Opt-in CPU lifecycle descriptor for retained-film slot ownership checks.
-   * Dense index identity only; authoritativeVolumeApi and removalApi stay null
-   * because LiquidFluidGpu has neither a per-slot volume buffer nor remove/retire.
-   * No extra GPU buffers / readback. Default (evidence off) returns null.
+   * Evidence-only: volume/removal APIs stay null.
+   * Deposit opt-in: authored particleVolumeM3 + GPU slotInactive / staging retirement.
+   * Default (evidence off) returns null. No gameplay readback.
    */
   get particleSlotLifecycle() {
     if (!this._floorContactEvidence) return null;
+    const deposit = this._floorFilmDeposit === true;
     return Object.freeze({
       owner: 'rhi/liquid-fluid-gpu.mjs::LiquidFluidGpu',
       revision: this._revision,
@@ -493,16 +599,64 @@ class LiquidFluidGpu {
       floorContactEvidence: true,
       floorContactBitsBinding: 8,
       floorContactBits: this._floorContactBits,
-      authoritativeVolumeApi: null,
-      removalApi: null,
-      volumeNote: 'density.mass/restDensity are per-step uniforms only',
-      removalNote: 'count changes only via upload(); no remove/retire/compact',
-      invalidation: Object.freeze([
-        'upload',
-        'dispose',
-        'commitMotion-status-fail',
-      ]),
+      floorFilmDeposit: deposit,
+      authoritativeVolumeApi: deposit
+        ? Object.freeze({
+          kind: 'authored-particle-volume-m3',
+          volumeM3: this._particleVolumeM3,
+          note: 'explicit create option; not visual radius or density.mass inference',
+        })
+        : null,
+      removalApi: deposit
+        ? Object.freeze({
+          kind: 'gpu-slot-inactive-after-accepted-deposit',
+          slotInactive: this._slotInactive,
+          depositStaging: this._depositStaging,
+          depositStatus: this._depositStatus,
+          inactivePositionW: 0,
+          note: 'inactive only after volume is in accepted deposit staging; capacity fail leaves live',
+        })
+        : null,
+      volumeNote: deposit
+        ? 'authored particleVolumeM3 owns per-slot film volume'
+        : 'density.mass/restDensity are per-step uniforms only',
+      removalNote: deposit
+        ? 'slotInactive + position.w=0 after durable deposit; count unchanged'
+        : 'count changes only via upload(); no remove/retire/compact',
+      invalidation: Object.freeze(deposit
+        ? ['upload', 'dispose', 'resetFloorFilmDeposit']
+        : ['upload', 'dispose', 'commitMotion-status-fail']),
+      rendererIntegration: deposit
+        ? Object.freeze({
+          inactiveDistinguishable: 'committedPositions.w==0',
+          outstanding: 'ordinary glass renderer/surface consumers not yet wired to skip w==0 solver slots; floor-film mask is render-only staging',
+        })
+        : null,
     });
+  }
+
+  get floorFilmDeposit() {
+    return this._floorFilmDeposit === true;
+  }
+
+  get particleVolumeM3() {
+    return this._floorFilmDeposit ? this._particleVolumeM3 : null;
+  }
+
+  get slotInactive() {
+    return this._slotInactive;
+  }
+
+  get depositStaging() {
+    return this._depositStaging;
+  }
+
+  get depositStatus() {
+    return this._depositStatus;
+  }
+
+  get depositRequestBits() {
+    return this._depositRequestBits;
   }
 
   _assertLive(op) {
@@ -585,6 +739,24 @@ class LiquidFluidGpu {
     );
     this._count = count;
     this._revision += 1;
+    if (this._floorFilmDeposit) {
+      // Fresh upload ends prior dense-slot deposit accounting (no fake retain).
+      this._device.queue.writeBuffer(
+        this._slotInactive,
+        0,
+        new Uint32Array(Math.max(count, 1)),
+      );
+      this._device.queue.writeBuffer(
+        this._depositStatus,
+        0,
+        new Uint32Array(4),
+      );
+      this._device.queue.writeBuffer(
+        this._depositRequestBits,
+        0,
+        new Uint32Array(Math.max(count, 1)),
+      );
+    }
     return {
       count: this._count,
       revision: this._revision,
@@ -592,7 +764,96 @@ class LiquidFluidGpu {
       velocities: this._committedVelocities,
       vessel: this._committedVessel,
       status: this._status,
+      slotInactive: this._slotInactive,
+      depositStaging: this._depositStaging,
+      depositStatus: this._depositStatus,
     };
+  }
+
+  /**
+   * Encode opt-in deposit/retirement after a committed solver step in the same
+   * encoder. Gates on aggregate step status + floor-contact bits; no readback.
+   * Capacity overflow leaves requested particles live.
+   */
+  encodeFloorFilmDeposit(encoder, options = {}) {
+    this._assertLive('encodeFloorFilmDeposit');
+    if (!this._floorFilmDeposit) {
+      throw new Error('floorFilmDeposit opt-in required');
+    }
+    if (!encoder || typeof encoder !== 'object') {
+      throw new TypeError('command encoder required');
+    }
+    const count = this._count;
+    const clearCounters = options.clearCounters !== false;
+    const floorY = options.floorY == null ? 0 : options.floorY;
+    assertFiniteNumber(floorY, 'floorY');
+    if (options.requestBits != null) {
+      if (!(options.requestBits instanceof Uint32Array)) {
+        throw new TypeError('requestBits must be Uint32Array');
+      }
+      if (options.requestBits.length < count) {
+        throw new RangeError('partial requestBits payload rejected');
+      }
+      if (count > 0) {
+        this._device.queue.writeBuffer(
+          this._depositRequestBits,
+          0,
+          options.requestBits.buffer,
+          options.requestBits.byteOffset,
+          count * U32_BYTES,
+        );
+      }
+    }
+    const flags = FLOOR_FILM_DEPOSIT_ENABLE | (clearCounters ? FLOOR_FILM_DEPOSIT_CLEAR : 0);
+    const uniforms = [];
+    try {
+      uniforms.push(createMappedUniform(
+        this._device,
+        this._usage,
+        'liquid-floor-film-deposit-params',
+        FLOOR_FILM_DEPOSIT_PARAMS_BYTES,
+        (view) => writeDepositParamsBytes(view, {
+          count,
+          maxDeposits: this._depositCapacity,
+          revision: Math.max(this._revision, 1),
+          flags,
+          particleVolumeM3: this._particleVolumeM3,
+          floorY,
+        }),
+      ));
+      const [depositUniform] = uniforms;
+      const particleBinding = bindingBytes(count);
+      const bitBinding = Math.max(count, 1) * U32_BYTES;
+      const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
+      const group = this._device.createBindGroup({
+        label: 'liquid-floor-film-deposit',
+        layout: this._depositBindGroupLayout,
+        entries: [
+          { binding: 0, resource: { buffer: depositUniform, offset: 0, size: FLOOR_FILM_DEPOSIT_PARAMS_BYTES } },
+          { binding: 1, resource: { buffer: this._committedPositions, offset: 0, size: particleBinding } },
+          { binding: 2, resource: { buffer: this._floorContactBits, offset: 0, size: bitBinding } },
+          { binding: 3, resource: { buffer: this._depositRequestBits, offset: 0, size: bitBinding } },
+          { binding: 4, resource: { buffer: this._slotInactive, offset: 0, size: bitBinding } },
+          { binding: 5, resource: { buffer: this._depositStaging, offset: 0, size: stagingBytes } },
+          { binding: 6, resource: { buffer: this._depositStatus, offset: 0, size: FLOOR_FILM_DEPOSIT_STATUS_BYTES } },
+          { binding: 7, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+        ],
+      });
+      const groups = workgroupsFor(Math.max(count, 4));
+      dispatchPass(encoder, this._depositPipelines[0], group, 1, 'liquid-floor-film-deposit-clear');
+      dispatchPass(encoder, this._depositPipelines[1], group, groups, 'liquid-floor-film-deposit-stage');
+      return Object.freeze({
+        uniforms: Object.freeze(uniforms),
+        slotInactive: this._slotInactive,
+        depositStaging: this._depositStaging,
+        depositStatus: this._depositStatus,
+        particleVolumeM3: this._particleVolumeM3,
+        depositCapacity: this._depositCapacity,
+      });
+    } catch (error) {
+      this._destroyUniformBatch(uniforms);
+      throw error;
+    }
   }
 
   _validateDensityParams(density) {
@@ -1198,6 +1459,20 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
 
   const capacity = options.capacity;
   const floorContactEvidence = options.floorContactEvidence === true;
+  const floorFilmDeposit = options.floorFilmDeposit === true;
+  if (floorFilmDeposit && !floorContactEvidence) {
+    throw new RangeError('floorFilmDeposit requires floorContactEvidence');
+  }
+  let particleVolumeM3 = null;
+  let depositCapacity = 0;
+  if (floorFilmDeposit) {
+    particleVolumeM3 = assertAuthoredParticleVolumeM3(options.particleVolumeM3);
+    depositCapacity = options.depositCapacity == null ? capacity : options.depositCapacity;
+    assertPositiveInt(depositCapacity, 'depositCapacity', MAX_CAPACITY);
+    if (typeof sources.deposit !== 'string' || sources.deposit.length === 0) {
+      throw new TypeError('deposit WGSL source string required');
+    }
+  }
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
   if (capillarity) {
     packSurfaceEnergyParameters(capacity, capillarity);
@@ -1260,25 +1535,60 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     });
 
     // Default: canonical raw (bindings 0..7). Opt-in: assemble evidence at markers.
-    const motionWgsl = floorContactEvidence
+    // Deposit inactive skips assemble only when floorFilmDeposit is on; raw ABI unchanged.
+    let motionWgsl = floorContactEvidence
       ? assembleFloorContactEvidence(motion)
       : stripFloorContactEvidence(motion);
+    motionWgsl = floorFilmDeposit
+      ? assembleFloorFilmDepositMotion(motionWgsl)
+      : stripFloorFilmDepositInactive(motionWgsl);
+    const densityWgsl = floorFilmDeposit
+      ? assembleFloorFilmDepositDensity(density)
+      : stripFloorFilmDepositInactive(density);
     const motionSource = `${contact}\n${motionWgsl}`;
     const frameSource = `${contact}\n${frame}`;
     const motionModule = device.createShaderModule({
-      label: floorContactEvidence
-        ? 'liquid-fluid-motion-floor-evidence-module'
-        : 'liquid-fluid-motion-module',
+      label: floorFilmDeposit
+        ? 'liquid-fluid-motion-floor-deposit-module'
+        : (floorContactEvidence
+          ? 'liquid-fluid-motion-floor-evidence-module'
+          : 'liquid-fluid-motion-module'),
       code: motionSource,
     });
     const densityModule = device.createShaderModule({
-      label: 'liquid-fluid-density-module',
-      code: density,
+      label: floorFilmDeposit
+        ? 'liquid-fluid-density-floor-deposit-module'
+        : 'liquid-fluid-density-module',
+      code: densityWgsl,
     });
     const frameModule = device.createShaderModule({
       label: 'liquid-fluid-frame-module',
       code: frameSource,
     });
+
+    let depositBindGroupLayout = null;
+    let depositPipelines = null;
+    if (floorFilmDeposit) {
+      depositBindGroupLayout = device.createBindGroupLayout({
+        label: 'liquid-floor-film-deposit-bgl',
+        entries: storageLayoutEntries(computeStage, [2, 3, 7], 8),
+      });
+      const depositPipelineLayout = device.createPipelineLayout({
+        label: 'liquid-floor-film-deposit-pll',
+        bindGroupLayouts: [depositBindGroupLayout],
+      });
+      const depositModule = device.createShaderModule({
+        label: 'liquid-floor-film-deposit-module',
+        code: sources.deposit,
+      });
+      depositPipelines = await createPipelines(
+        device,
+        depositPipelineLayout,
+        depositModule,
+        FLOOR_FILM_DEPOSIT_ENTRIES,
+        'liquid-floor-film-deposit',
+      );
+    }
 
     const motionPipelines = await createPipelines(
       device,
@@ -1420,6 +1730,34 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
         usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
       }))
       : null;
+    const slotInactive = floorFilmDeposit
+      ? track(device.createBuffer({
+        label: 'liquid-fluid-slot-inactive',
+        size: Math.max(capacity, 1) * U32_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const depositRequestBits = floorFilmDeposit
+      ? track(device.createBuffer({
+        label: 'liquid-fluid-deposit-request-bits',
+        size: Math.max(capacity, 1) * U32_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const depositStaging = floorFilmDeposit
+      ? track(device.createBuffer({
+        label: 'liquid-fluid-deposit-staging',
+        size: Math.max(depositCapacity, 1) * VEC4_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
+    const depositStatus = floorFilmDeposit
+      ? track(device.createBuffer({
+        label: 'liquid-fluid-deposit-status',
+        size: FLOOR_FILM_DEPOSIT_STATUS_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
     const working = (label, size) => rootPipelines && track(device.createBuffer({ label, size, usage: storageCopy }));
     const workingPositions = working('liquid-fluid-working-positions', particleBytes);
     const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
@@ -1448,6 +1786,15 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _bucketCount: bucketCount,
       _floorContactEvidence: floorContactEvidence,
       _floorContactBits: floorContactBits,
+      _floorFilmDeposit: floorFilmDeposit,
+      _particleVolumeM3: particleVolumeM3,
+      _depositCapacity: depositCapacity,
+      _slotInactive: slotInactive,
+      _depositRequestBits: depositRequestBits,
+      _depositStaging: depositStaging,
+      _depositStatus: depositStatus,
+      _depositBindGroupLayout: depositBindGroupLayout,
+      _depositPipelines: depositPipelines,
       _motionBindGroupLayout: motionBindGroupLayout,
       _densityBindGroupLayout: densityBindGroupLayout,
       _frameBindGroupLayout: frameBindGroupLayout,
@@ -1515,17 +1862,28 @@ export const LiquidFluidGpuAbi = Object.freeze({
   MAX_ANGULAR_PATH,
   FLOOR_CONTACT_EVIDENCE_ENABLE,
   FLOOR_CONTACT_EVIDENCE_CLEAR,
+  FLOOR_FILM_DEPOSIT_ENABLE,
+  FLOOR_FILM_DEPOSIT_CLEAR,
+  FLOOR_FILM_DEPOSIT_PARAMS_BYTES,
+  FLOOR_FILM_DEPOSIT_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
+  FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
+  FLOOR_FILM_DEPOSIT_ENTRIES,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
+  stripFloorFilmDepositInactive,
+  assembleFloorFilmDepositMotion,
+  assembleFloorFilmDepositDensity,
   /**
-   * Retained-film particle ownership seams for the opt-in evidence owner.
-   * Contact bits exist; volume/removal ownership APIs do not.
+   * Evidence-only seams: contact bits exist; volume/removal null.
+   * Deposit opt-in exposes authored volume + GPU inactive-after-accepted-deposit.
    */
   PARTICLE_SLOT_LIFECYCLE: Object.freeze({
     slotIdentity: 'dense-index-0..count-1',
     authoritativeVolumeApi: null,
     removalApi: null,
     floorContactBitsBinding: 8,
+    depositInactivePositionW: 0,
   }),
   BINDINGS: Object.freeze({
     motion: Object.freeze({
@@ -1548,6 +1906,16 @@ export const LiquidFluidGpuAbi = Object.freeze({
       correctedPositions: 5,
       status: 6,
       privatePositions: 7,
+    }),
+    deposit: Object.freeze({
+      params: 0,
+      positions: 1,
+      floorContactBits: 2,
+      requestBits: 3,
+      slotInactive: 4,
+      staging: 5,
+      status: 6,
+      stepStatus: 7,
     }),
     frame: Object.freeze({
       params: 0,

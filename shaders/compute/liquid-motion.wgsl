@@ -1,6 +1,8 @@
 // Compose after liquid-glass-contact.wgsl. Local meters; no density projection.
 // Canonical raw ABI: bindings 0..7 only (native liquid-motion-probe concatenates raw).
 // Opt-in floor-contact evidence is assembled at /*FLOOR_CONTACT_EVIDENCE_**/ markers.
+// Opt-in floor-film deposit inactive skips assemble at /*FLOOR_FILM_DEPOSIT_**/ markers
+// (position.w==0 means solver-retired; raw ABI unchanged).
 struct LiquidMotionParameters {
   gravityDt: vec4f,
   dimensions: vec4f,
@@ -55,6 +57,7 @@ fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
   }
   if (!motionCapacities() || i >= motionParameters.limits.x) { return; }
   if (atomicLoad(&motionStatus[0]) != 0u) { return; }
+  /*FLOOR_FILM_DEPOSIT_PREDICT_SKIP*/
   let dt = motionParameters.gravityDt.w;
   let start = motionPositions[i].xyz;
   let originalVelocity = motionVelocities[i].xyz;
