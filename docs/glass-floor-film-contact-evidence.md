@@ -335,3 +335,49 @@ slots. Separate: browser gameplay-retention pour GPU/optics receipt still
 - `npm run build` / native Naga host check: **not run** (missing
   `node_modules`; install forbidden in this task)
 - Dawn witness (`AIR_FLOOR_FILM_GPU=1`) / D validator: skipped/absent
+
+## Bounded esbuild link smoke — 6c267a94a (2026-11-21, air_validator)
+
+Docs-only; no app edits; no `npm install`; no `npm run build` / assets / browser /
+GPU / deploy. Local `node_modules` absent. Used **read-only** preinstalled
+esbuild **0.25.12** from `C:/Users/f-sai/dev/gl/node_modules` via
+`createRequire` + `nodePaths` (also resolves `three` for `modules.mjs`).
+`jolt-physics` left **external**. `write: false` only (no dist writes).
+
+### Exact command / scope
+
+Scratch driver (D: only): `node D:/Air-QA-Temp-20261120/glass-pour-bundle-smoke-check.mjs`
+equivalent API:
+
+```text
+esbuild.build({
+  absWorkingDir: <worktree>,
+  entryPoints: ['env/browser/glass-liquid.mjs' | 'env/browser/modules.mjs'],
+  bundle: true, write: false, format: 'esm', platform: 'browser',
+  target: ['es2020'], minify: false, nodePaths: ['C:/Users/f-sai/dev/gl/node_modules'],
+  external: ['jolt-physics'],
+})
+esbuild.transform(env/browser/app.js)  // classic IIFE entry; not ESM-bundled here
+```
+
+**Not run:** full `npm run build` / prebuild / obfuscation / asset cook / Cargo /
+Naga / WebGPU.
+
+### Results (code-link only)
+
+| Check | Result |
+| --- | --- |
+| `glass-liquid.mjs` bundle | **PASS** 402154 B, 0 warnings; marks `glassFloorFilm` / `floorFilmScene` / `liquid-floor-film-deposit` |
+| `modules.mjs` (imports `./glass-liquid.mjs`) | **PASS** 2129311 B, 0 warnings; same opt-in marks present |
+| `app.js` transform | **PASS** 189988 B; early `selectedScene === 'glass-liquid'` gate present |
+| Newly fetched WGSL paths (18 under `shaders/compute/`) | **all exist** (contact/motion/density/frame/root/surface + sparse trio + isolation/joint/tags/caps + deposit/deposit-field + mass-cap(+ray) + floor-film-ray) |
+| Browser opt-in reachability (source) | menu `data-scene-id="glass-liquid"` → `modules.mjs` → `glass-liquid.mjs`; query `?glassSurface=sparse&glassFloorFilm=1`; `app.js` returns closed for glass scene |
+
+Evidence levels: **source path existence + esbuild link/transform**. Not GPU,
+not visual, not measured performance. Full release build **not run**.
+
+### Unresolved runtime gates (unchanged)
+
+- Browser/GPU pour + optics receipt: **OPEN**
+- Visual puddle / presentation-FPS: **OPEN**
+- `npm run build` / native Naga / Dawn witness: **not run**
