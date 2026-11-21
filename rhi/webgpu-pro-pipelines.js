@@ -875,11 +875,23 @@
       primaryGlassDemandRuntime = await reportStage('Pro Render · primary Glass tile demand', () => job);
     }
 
+    // Cloud upgrades keep the historical union, including in-flight
+    // activeBank.compilePromises. Rocket relief readiness (opt-in below) must
+    // not copy that blind pending set onto a new bank.
     const requiredCloudPasses = () => [...new Set([...corePassOrder,
       ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
       ...(transmissionPreparation?.getStatus().requestedBy ? ['glass'] : []),
       ...Object.keys(activeBank.pipelines), ...Object.keys(activeBank.compilePromises)])]
       .filter(id => !AERIAL_FIELD_ENTRIES[id]);
+    const reliefRequiredPasses = () => rocketDirectMethod3
+      ? rocketReliefAdmittedDemandPasses({
+        corePassOrder,
+        cooperativeAtmosphere,
+        transmissionRequestedBy: transmissionPreparation?.getStatus().requestedBy ?? null,
+        activePipelines: activeBank.pipelines,
+        aerialFieldEntries: AERIAL_FIELD_ENTRIES,
+      })
+      : requiredCloudPasses();
 
     function setCloudTransportDemand(enabled) {
       if (typeof enabled !== 'boolean') throw TypeError('Cloud demand must be boolean');
@@ -1261,7 +1273,7 @@
       : capability === 'overview-v1' && activeBank.reliefSourceCapability === 'regional-v1' ? 'regional-v1'
       : capability === 'overview-v1' && activeBank.reliefSourceCapability !== 'overview-v1' ? 'full' : capability;
     const reliefTarget = capability => bankFor(reliefCapabilityTarget(capability), cloudDemand || activeBank.cloudTransport);
-    const reliefBankReady = bank => requiredCloudPasses().every(id => Boolean(bank.pipelines[id]));
+    const reliefBankReady = bank => reliefRequiredPasses().every(id => Boolean(bank.pipelines[id]));
     function ensureReliefBank(capability) {
       signal?.throwIfAborted();
       if (compilationStopped) return Promise.reject(Error('Pro renderer disposed'));
@@ -1285,7 +1297,7 @@
               error.code = 'AIR_RELIEF_PREPARATION_CANCELLED'; throw error;
             }
           };
-          for (const id of requiredCloudPasses()) await compilePass(id, { quiet: true, assertWanted }, target);
+          for (const id of reliefRequiredPasses()) await compilePass(id, { quiet: true, assertWanted }, target);
           requireBankOpen(target);
         } while (target !== reliefTarget(capability) || !reliefBankReady(target));
         return target;
@@ -1702,6 +1714,34 @@
       bindings: PRO_BUFFER_BINDINGS,
       viewKeys: PRO_BUFFER_VIEW_KEYS,
     }));
+  }
+
+  /**
+   * Opt-in Rocket relief bank demand: core + transmission request + already
+   * published active pipelines. Deliberately omits activeBank.compilePromises
+   * so a pending irrelevant pass cannot block or widen relief readiness.
+   * Ready/transmissive passes stay required via pipelines or requestedBy.
+   */
+  function rocketReliefAdmittedDemandPasses({
+    corePassOrder = [],
+    cooperativeAtmosphere = false,
+    transmissionRequestedBy = null,
+    activePipelines = null,
+    aerialFieldEntries = null,
+  } = {}) {
+    const pipelines = activePipelines && typeof activePipelines === 'object' ? activePipelines : {};
+    const aerial = aerialFieldEntries && typeof aerialFieldEntries === 'object' ? aerialFieldEntries : {};
+    return [...new Set([
+      ...corePassOrder,
+      ...(cooperativeAtmosphere ? ['atmosphereClouds'] : []),
+      ...(transmissionRequestedBy ? ['glass'] : []),
+      ...Object.keys(pipelines),
+    ])].filter(id => !aerial[id]);
+  }
+
+  function rocketReliefBankIsReady(bank, demandPasses) {
+    const pipelines = bank?.pipelines && typeof bank.pipelines === 'object' ? bank.pipelines : {};
+    return (Array.isArray(demandPasses) ? demandPasses : []).every(id => Boolean(pipelines[id]));
   }
 
   /** Canonical Direct method3 receipts belong to one bank key only. */

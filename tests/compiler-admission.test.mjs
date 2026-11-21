@@ -419,3 +419,98 @@ test('assertOpen and invalid/throwing callbacks reject safely without executing 
   const closed = await outcome(invalidOpen.enqueue(() => assert.fail('invalid assertOpen')));
   assert.equal(closed.ok, false); assert.equal(closed.reason.name, 'TypeError'); await invalidOpen.whenIdle();
 });
+
+function loadRocketReliefDemandHelpers() {
+  const start = source.indexOf('function rocketReliefAdmittedDemandPasses(');
+  const end = source.indexOf('function rocketDirectMethod3OwnerOwnsBank(', start);
+  assert.ok(start > 0 && end > start);
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(`${source.slice(start, end)}
+    this.admittedDemand = rocketReliefAdmittedDemandPasses;
+    this.bankReady = rocketReliefBankIsReady;`, context);
+  return context;
+}
+
+test('adversarial deferred Rocket relief: pending irrelevant, simultaneous demand growth, late completion, cancellation', { timeout: 5000 }, async () => {
+  assert.match(source, /const reliefRequiredPasses = \(\) => rocketDirectMethod3/);
+  assert.match(source, /rocketReliefAdmittedDemandPasses\(/);
+  assert.match(source, /\.\.\.Object\.keys\(activeBank\.pipelines\), \.\.\.Object\.keys\(activeBank\.compilePromises\)/);
+  assert.ok(source.indexOf('const requiredCloudPasses = ()') < source.indexOf('const reliefRequiredPasses = ()'),
+    'cloud keeps legacy union; Rocket relief branches after it');
+
+  const helpers = loadRocketReliefDemandHelpers();
+  const core = ['trace', 'direct', 'output'];
+  const aerial = { aerialFieldProduce: 1 };
+  const active = { pipelines: { trace: 1, direct: 1, output: 1 }, compilePromises: {} };
+  const target = { pipelines: { trace: 1, direct: 1, output: 1 } };
+
+  const queue = create(options());
+  const irrelevantGate = deferred();
+  const irrelevant = queue.enqueue(async () => {
+    await irrelevantGate.promise;
+    return 'glossy-ready';
+  }, background);
+  active.compilePromises.glossy = irrelevant;
+  const demandWhilePending = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: active.pipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(demandWhilePending.includes('glossy'), false);
+  assert.equal(helpers.bankReady(target, demandWhilePending), true,
+    'pending irrelevant compilePromise must not block relief readiness');
+
+  // Simultaneous demand growth: glass + cooperative atmosphere appear together
+  // while an irrelevant pending pass still exists on the old bank.
+  const simultaneousDemand = helpers.admittedDemand({
+    corePassOrder: core,
+    cooperativeAtmosphere: true,
+    transmissionRequestedBy: 'observer-encode',
+    activePipelines: active.pipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.ok(simultaneousDemand.includes('glass'));
+  assert.ok(simultaneousDemand.includes('atmosphereClouds'));
+  assert.equal(simultaneousDemand.includes('glossy'), false,
+    'simultaneous demand growth must not admit pending irrelevant glossy');
+  assert.equal(helpers.bankReady(target, simultaneousDemand), false);
+  target.pipelines.glass = 1;
+  assert.equal(helpers.bankReady(target, simultaneousDemand), false,
+    'glass alone is not enough when atmosphereClouds also grew');
+  target.pipelines.atmosphereClouds = 1;
+  assert.equal(helpers.bankReady(target, simultaneousDemand), true);
+
+  // Late completion of the irrelevant job publishes only after it lands in pipelines.
+  irrelevantGate.resolve();
+  assert.equal(await irrelevant, 'glossy-ready');
+  delete active.compilePromises.glossy;
+  assert.equal(helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: active.pipelines,
+    aerialFieldEntries: aerial,
+  }).includes('glossy'), false);
+  active.pipelines.glossy = 1;
+  assert.ok(helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: active.pipelines,
+    aerialFieldEntries: aerial,
+  }).includes('glossy'));
+
+  // Cancellation: disposed queue must not leave a false-ready publication path.
+  const cancelQueue = create(options(() => false));
+  const cancelled = outcome(cancelQueue.enqueue(() => assert.fail('cancelled work ran'), background));
+  cancelQueue.stop();
+  const cancelResult = await cancelled;
+  assert.equal(cancelResult.ok, false);
+  assert.match(String(cancelResult.reason), /disposed/);
+  const cancelDemand = helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: 'retry',
+    activePipelines: { trace: 1, direct: 1, output: 1 },
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(helpers.bankReady({ pipelines: { trace: 1, direct: 1, output: 1 } }, cancelDemand), false,
+    'cancelled/incomplete glass demand cannot falsely publish');
+  await queue.whenIdle();
+});

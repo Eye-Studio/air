@@ -96,6 +96,25 @@ console errors. This does not measure whole-scene startup or clean-cache
 latency. Cross-bank live publication, a matched flag-off control, and
 release acceptance remain open.
 
+### Opt-in relief bank readiness vs admitted demand
+
+Cause: `requiredCloudPasses` unions `Object.keys(activeBank.compilePromises)`,
+so a pending irrelevant pass on the old bank could force the same leaf onto a
+Rocket relief target before publication. Under `rocketDirectMethod3`, relief
+preparation/readiness now uses `rocketReliefAdmittedDemandPasses`: core order,
+cooperative cloud atmosphere when enabled, transmission `requestedBy` glass,
+and already-published `activeBank.pipelines` only. Cloud upgrades and
+non-Rocket scenes keep the historical compilePromises union unchanged.
+Defaults and flag wiring are unchanged (`rocketDirectMethod3` remains opt-in).
+
+CPU adversarial coverage (deferred compiler admission + browser admission
+helpers): pending irrelevant pass does not block; simultaneous glass +
+atmosphereClouds demand growth still blocks until both exist; late irrelevant
+completion widens demand only after it lands in pipelines;
+cancellation/incomplete glass cannot falsely publish. Combined with f083
+after-await readmit invalidation (hard switch / bank / epoch). Not live GPU,
+browser Chrome handover, matched flag-off, or release acceptance. No deploy.
+
 ### Post-commit method3 bank resume (CPU)
 
 Cause: `ensureReliefBank` builds Direct on the inactive target without

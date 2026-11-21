@@ -308,12 +308,14 @@ function loadKeepPlayingResolver() {
 
 function loadMethod3BankOwnershipHelpers() {
   const source = readFileSync(resolve(root, 'rhi/webgpu-pro-pipelines.js'), 'utf8');
-  const start = source.indexOf('function rocketDirectMethod3OwnerOwnsBank(');
+  const start = source.indexOf('function rocketReliefAdmittedDemandPasses(');
   const end = source.indexOf('window.EngineWebGPUProPipelines =', start);
   assert.ok(start > 0 && end > start);
   const context = { window: {} };
   vm.createContext(context);
   vm.runInContext(`${source.slice(start, end)}
+    this.admittedDemand = rocketReliefAdmittedDemandPasses;
+    this.bankReady = rocketReliefBankIsReady;
     this.owns = rocketDirectMethod3OwnerOwnsBank;
     this.shouldInstall = rocketDirectMethod3ShouldInstallPipeline;
     this.stillOwns = rocketDirectMethod3CompletionStillOwnsBank;
@@ -396,6 +398,75 @@ test('Direct method3 receipts stay bank-scoped across inactive compile, commit, 
   assert.match(pipelinesSource, /if \(method3Owner\) ensureMethod3ReadmitForActiveBank\(\)/);
   assert.match(pipelinesSource, /restoreMethod3PublicationState\(method3ReliefSnapshot\)/);
   assert.match(pipelinesSource, /rocketDirectMethod3ReadmitMayPublishAfterAwait/);
+  assert.match(pipelinesSource, /const reliefRequiredPasses = \(\) => rocketDirectMethod3/);
+  assert.match(pipelinesSource, /for \(const id of reliefRequiredPasses\(\)\) await compilePass/);
+  assert.match(pipelinesSource, /Object\.keys\(activeBank\.compilePromises\)/);
+});
+
+test('opt-in Rocket relief demand ignores pending irrelevant compilePromises and keeps glass/ready passes', async () => {
+  const helpers = loadMethod3BankOwnershipHelpers();
+  const core = ['trace', 'direct', 'atmosphere', 'output'];
+  const aerial = { aerialFieldProduce: true, aerialFieldResolve: true };
+  const activePipelines = { trace: {}, direct: {}, atmosphere: {}, output: {} };
+  const pendingIrrelevant = { glossy: Promise.resolve('pending-irrelevant') };
+  const legacyUnion = [...new Set([
+    ...core, ...Object.keys(activePipelines), ...Object.keys(pendingIrrelevant),
+  ])];
+  assert.ok(legacyUnion.includes('glossy'), 'historical blind union would wait on glossy');
+
+  const demand = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines,
+    aerialFieldEntries: aerial,
+  });
+  // VM realm arrays are not deepStrictEqual to host arrays; compare membership.
+  assert.equal(demand.length, core.length);
+  for (const id of core) assert.ok(demand.includes(id));
+  assert.equal(demand.includes('glossy'), false, 'pending irrelevant must not enter Rocket relief demand');
+
+  const targetReady = { pipelines: { ...activePipelines } };
+  const targetMissingCore = { pipelines: { trace: {}, direct: {} } };
+  assert.equal(helpers.bankReady(targetReady, demand), true);
+  assert.equal(helpers.bankReady(targetMissingCore, demand), false, 'required core cannot falsely publish');
+
+  // Simultaneous demand growth: glass + cooperative atmosphere while pending glossy exists.
+  const simultaneous = helpers.admittedDemand({
+    corePassOrder: core,
+    cooperativeAtmosphere: true,
+    transmissionRequestedBy: 'primary-view-demand',
+    activePipelines: { ...activePipelines, glossy: {} },
+    aerialFieldEntries: aerial,
+  });
+  assert.ok(simultaneous.includes('glass'));
+  assert.ok(simultaneous.includes('atmosphereClouds'));
+  assert.ok(simultaneous.includes('glossy'), 'already-ready optional pass must not disappear');
+  assert.equal(helpers.bankReady(targetReady, simultaneous), false, 'missing glass/clouds must not publish');
+
+  const targetWithSimultaneous = {
+    pipelines: { ...activePipelines, glass: {}, atmosphereClouds: {}, glossy: {} },
+  };
+  assert.equal(helpers.bankReady(targetWithSimultaneous, simultaneous), true);
+
+  // Late completion of irrelevant pending must not widen demand until published on active.
+  const stillPending = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(stillPending.includes('glossy'), false);
+  pendingIrrelevant.glossy = Promise.resolve('late-complete');
+  await pendingIrrelevant.glossy;
+  assert.equal(helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines,
+    aerialFieldEntries: aerial,
+  }).includes('glossy'), false);
+  activePipelines.glossy = {};
+  assert.ok(helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines,
+    aerialFieldEntries: aerial,
+  }).includes('glossy'), 'ready pass becomes admitted demand only after publish');
 });
 
 test('post-commit readmit: real factory publishes specialized when method/bank stay valid', async () => {
@@ -429,7 +500,7 @@ test('post-commit readmit: real factory publishes specialized when method/bank s
   await api.stopCompilation();
 });
 
-test('post-commit readmit: real factory hard switch during await keeps generic; ownership-only guard is unsafe', async () => {
+test('post-commit readmit: after-await invalidation rejects hard switch and bank/epoch drift', async () => {
   const helpers = loadMethod3BankOwnershipHelpers();
   // Mutation: ownership alone still passes during a hard switch; after-await must reject.
   assert.equal(helpers.readmitOwns({
@@ -450,6 +521,28 @@ test('post-commit readmit: real factory hard switch during await keeps generic; 
     cancelled: false,
     activeBankIsOwningBank: true,
   }), false, 'hardened after-await rejects hard switch');
+  assert.equal(helpers.mayPublishAfterAwait({
+    optedIn: true,
+    eligible: true,
+    exactMethod3: true,
+    generationKey: 'single-point-v3/clear',
+    activeBankKey: 'point-pair-v3-v4/clear',
+    epoch: 1,
+    completionEpoch: 1,
+    cancelled: false,
+    activeBankIsOwningBank: false,
+  }), false, 'after-await invalidation rejects bank object drift');
+  assert.equal(helpers.mayPublishAfterAwait({
+    optedIn: true,
+    eligible: true,
+    exactMethod3: true,
+    generationKey: 'single-point-v3/clear',
+    activeBankKey: 'single-point-v3/clear',
+    epoch: 1,
+    completionEpoch: 2,
+    cancelled: false,
+    activeBankIsOwningBank: true,
+  }), false, 'after-await invalidation rejects superseded epoch');
 
   const session = await realSourceSession();
   const api = await session.create(ordinaryDryRocketFactoryOptions());
@@ -708,6 +801,8 @@ function loadBeginFrameHost({
     disposed: false,
     encoder: null,
     frame: null,
+    // a377 receipt arm lives outside the extracted beginFrame slice; stub default-off.
+    qaRocketFrameReceiptArmed: false,
     rocketDirectMethod3,
     primaryHitDiagnostics: false,
     stochasticSampleTick: 0,
