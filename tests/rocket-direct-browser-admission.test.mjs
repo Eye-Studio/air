@@ -463,6 +463,20 @@ test('dry Rocket lazy glass: launchpad off until view demand; bank/phase swaps d
   await api.requestTransmission('primary-view-demand');
   assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
   assert.ok(api.pipelines.glass, 'view demand compiles glass family');
+  // Compiled glass ≠ published transmission readiness (CPU contract; not physical view demand).
+  assert.equal(api.getTransmissionStatus().state, 'prepared');
+  assert.equal(api.needsTransmissionRealFrame(), true);
+  assert.equal(api.isTransmissionReady(), false, 'pre-publication compiled glass is not ready');
+  assert.equal(api.getTransmissionStatus().ready, false);
+  assert.equal(api.getTransmissionStatus().fallbackRequired, true);
+  assert.equal(api.publishTransmission(false), false, 'skipped frame does not publish');
+  assert.equal(api.isTransmissionReady(), false);
+  assert.equal(api.getTransmissionStatus().state, 'prepared');
+  assert.equal(api.publishTransmission(true), true, 'real-frame publication publishes');
+  assert.equal(api.isTransmissionReady(), true);
+  assert.equal(api.getTransmissionStatus().state, 'ready');
+  assert.equal(api.getTransmissionStatus().ready, true);
+  assert.equal(api.publishTransmission(true), false, 'second real frame is a no-op once ready');
   assert.ok(helpers.admittedDemand({
     corePassOrder: core,
     transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
@@ -470,16 +484,27 @@ test('dry Rocket lazy glass: launchpad off until view demand; bank/phase swaps d
     aerialFieldEntries: aerial,
   }).includes('glass'));
 
-  // Phase/bank swap after request: glass stays admitted via requestedBy + published.
+  // Phase/bank swap after publish: latch + ownership helpers keep glass on relief demand.
+  // New-bank glass leaf readiness is a separate compile wait; do not treat commit as FPS/view proof.
   const pair = await api.prepareReliefSourceCapability('point-pair-v3-v4');
   assert.equal(pair.commit(), true);
   assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
+  assert.equal(api.getTransmissionStatus().state, 'ready',
+    'owner publication latch survives bank object swap');
   assert.ok(helpers.admittedDemand({
     corePassOrder: core,
     transmissionRequestedBy: 'primary-view-demand',
     activePipelines: { ...launchpadPipelines, glass: {} },
     aerialFieldEntries: aerial,
   }).includes('glass'), 'phase/bank swap retains requested glass');
+  assert.ok(helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
+    activePipelines: api.pipelines.glass
+      ? { ...launchpadPipelines, glass: api.pipelines.glass }
+      : launchpadPipelines,
+    aerialFieldEntries: aerial,
+  }).includes('glass'), 'live bank lifecycle still admits glass via request latch');
   await api.stopCompilation();
 });
 
@@ -817,6 +842,10 @@ test('frame-boundary keep-playing pins effective method; hold retained when unsa
   assert.match(beginBody, /frame\.skipSceneRender = true/);
   assert.match(beginBody, /frame\.primaryViewCount = 0/);
   assert.match(beginBody, /consumeReliefPublication\?\.\(true\)/);
+  assert.match(beginBody, /lazyPrimaryTransmission && proPipelines\.publishTransmission\(!frame\.skipSceneRender\)/);
+  assert.match(pipelinesSource, /function publishTransmission\(realFrame\)/);
+  assert.match(pipelinesSource, /transmissionPreparation\.publish\(realFrame\)/);
+  assert.match(pipelinesSource, /if \(!transmissionPreparation \|\| !pipelines\.glass\) return false/);
   // Publication must run before aerial/core so effective skip gates those publishes.
   assert.ok(
     beginBody.indexOf('publishDirectLocalShadowMethod')
@@ -868,6 +897,8 @@ function loadBeginFrameHost({
   coreReady = false,
   method3Publish = null,
   reliefPending = false,
+  lazyPrimaryTransmission = false,
+  transmissionPrepared = false,
 } = {}) {
   const rhiSource = readFileSync(resolve(root, 'rhi/webgpu.js'), 'utf8');
   const method = rhiSource.slice(
@@ -877,6 +908,8 @@ function loadBeginFrameHost({
   const events = [];
   let reliefMarked = reliefPending;
   let ready = coreReady;
+  let transmissionReady = false;
+  let transmissionNeedsReal = transmissionPrepared;
   const context = {
     disposed: false,
     encoder: null,
@@ -893,7 +926,7 @@ function loadBeginFrameHost({
         return false;
       },
     },
-    lazyPrimaryTransmission: false,
+    lazyPrimaryTransmission,
     transmissionObserver: null,
     transmissionObserverJob: null,
     transmissionSampleEncoder: null,
@@ -934,7 +967,17 @@ function loadBeginFrameHost({
         return false;
       },
       isCoreReady() { return ready; },
-      publishTransmission() { return false; },
+      publishTransmission(realFrame) {
+        events.push(['transmission', realFrame]);
+        if (typeof realFrame !== 'boolean') throw TypeError('Transmission publication requires real-frame status');
+        if (!transmissionNeedsReal || transmissionReady) return false;
+        if (!realFrame) return false;
+        transmissionReady = true;
+        transmissionNeedsReal = false;
+        return true;
+      },
+      isTransmissionReady() { return transmissionReady; },
+      needsTransmissionRealFrame() { return transmissionNeedsReal; },
       publishCloudTransport() { return false; },
       setCloudTransportDemand() {},
     },
@@ -1085,6 +1128,69 @@ test('sequence: canonical Method3 hold defers relief and keeps diagnostics path'
   assert.equal(host.events.some((e) => e[0] === 'relief'), false);
   assert.equal(host.events.includes('publishCore'), false);
   assert.ok(host.events.includes('encoder'));
+});
+
+test('sequence: Method3 hold skip publishes transmission false; next real frame publishes true', () => {
+  const host = loadBeginFrameHost({
+    coreReady: true,
+    lazyPrimaryTransmission: true,
+    transmissionPrepared: true,
+    method3Publish: () => ({
+      drawAllowed: false,
+      holdLastFrame: true,
+      keepPlaying: false,
+      pending: 'generic',
+      effectiveMethod: null,
+    }),
+  });
+  const held = {
+    skipSceneRender: false,
+    shadowMethod: 0,
+    primaryViewCount: 1,
+    gravityBodyRadius: 6371000,
+  };
+  host.begin(held);
+  assert.equal(held.skipSceneRender, true);
+  assert.deepEqual(
+    host.events.filter((e) => Array.isArray(e) && e[0] === 'transmission'),
+    [['transmission', false]],
+    'skipped/hold frame must not publish prepared transmission',
+  );
+  assert.equal(host.context.proPipelines.isTransmissionReady(), false);
+  assert.equal(host.context.proPipelines.needsTransmissionRealFrame(), true);
+
+  host.events.length = 0;
+  host.context.encoder = null;
+  // Resume with compatible method3 so the frame stays real.
+  host.context.proPipelines.publishDirectLocalShadowMethod = (methodValue) => {
+    host.events.push(['method3', methodValue]);
+    return {
+      drawAllowed: true,
+      holdLastFrame: false,
+      keepPlaying: false,
+      pending: null,
+      effectiveMethod: 3,
+      key: 'method3',
+    };
+  };
+  const real = {
+    skipSceneRender: false,
+    shadowMethod: 3,
+    primaryViewCount: 1,
+    gravityBodyRadius: 6371000,
+    frameAlpha: 0.2,
+    resetMotionBlur: false,
+  };
+  host.begin(real);
+  assert.equal(real.skipSceneRender, false);
+  assert.deepEqual(
+    host.events.filter((e) => Array.isArray(e) && e[0] === 'transmission'),
+    [['transmission', true]],
+    'real frame publishes prepared transmission once',
+  );
+  assert.equal(host.context.proPipelines.isTransmissionReady(), true);
+  assert.equal(real.frameAlpha, 1);
+  assert.equal(real.resetMotionBlur, true);
 });
 
 test('failed and disposed owners cannot publish', async () => {
