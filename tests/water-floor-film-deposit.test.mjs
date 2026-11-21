@@ -10,6 +10,10 @@ import {
   FLOOR_FILM_DEPOSIT_CLEAR,
   FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
+  FLOOR_FILM_DEPOSIT_STATUS_COUNT,
+  FLOOR_FILM_DEPOSIT_STATUS_CAPACITY,
+  FLOOR_FILM_DEPOSIT_STATUS_RESERVED,
+  floorFilmAcceptedVolumeM3,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
   stripFloorFilmDepositInactive,
@@ -34,6 +38,11 @@ const USAGE = {
 
 const VOLUME = Math.fround(8e-9);
 
+/**
+ * Mock WebGPU device: records buffer/module/pipeline/encode traffic only.
+ * Does NOT execute compute shaders, so persistence/full/saturating behavior is
+ * asserted via host contract + WGSL source invariants (not live GPU).
+ */
 function makeMockDevice() {
   const buffers = [];
   const layouts = [];
@@ -46,7 +55,7 @@ function makeMockDevice() {
     queue: {
       onSubmittedWorkDone: async () => undefined,
       writeBuffer(buffer, offset, data, byteOffset = 0, size) {
-        writes.push({ buffer, offset, byteOffset, size: size ?? data.byteLength });
+        writes.push({ buffer, offset, byteOffset, size: size ?? data.byteLength, data });
       },
     },
     createBuffer(desc) {
@@ -96,6 +105,29 @@ function makeMockDevice() {
   return { device, buffers, layouts, modules, pipelines, bindGroups, writes, encoders };
 }
 
+async function createDepositGpu(mock, {
+  capacity = 4,
+  bucketCount = 8,
+  depositCapacity = 2,
+  particleVolumeM3 = VOLUME,
+} = {}) {
+  return createLiquidFluidGpu(mock.device, {
+    contact: contactSrc,
+    motion: motionSrc,
+    density: densitySrc,
+    frame: frameSrc,
+    deposit: depositSrc,
+  }, {
+    capacity,
+    bucketCount,
+    bufferUsage: USAGE,
+    floorContactEvidence: true,
+    floorFilmDeposit: true,
+    particleVolumeM3,
+    depositCapacity,
+  });
+}
+
 test('canonical motion/density keep deposit markers stripped; assemble injects inactive skips', () => {
   assert.match(motionSrc, /\/\*FLOOR_FILM_DEPOSIT_PREDICT_SKIP\*\//);
   assert.match(densitySrc, /\/\*FLOOR_FILM_DEPOSIT_BUILD_SKIP\*\//);
@@ -111,15 +143,23 @@ test('canonical motion/density keep deposit markers stripped; assemble injects i
   assert.equal(LiquidFluidGpuAbi.BINDINGS.deposit.staging, 5);
 });
 
-test('deposit WGSL requires authored volume bounds and capacity-live semantics', () => {
+test('deposit WGSL: saturating reserve, no float bitcast sum, epoch clear only', () => {
   assert.match(depositSrc, /authored particle volume/);
-  assert.match(depositSrc, /Failed capacity: leave particle live/);
+  assert.match(depositSrc, /deposit_try_reserve/);
+  assert.match(depositSrc, /atomicCompareExchangeWeak/);
+  assert.match(depositSrc, /Failed capacity: leave particle live; accepted count unchanged/);
+  assert.doesNotMatch(depositSrc, /atomicAdd\(&depositStatus\[DEPOSIT_STATUS_VOLUME/);
+  assert.doesNotMatch(depositSrc, /bitcast<u32>\(volume\)/);
+  assert.match(depositSrc, /Authoritative sum is acceptedCount \* volume/);
+  assert.match(depositSrc, /deposit_epoch_clear/);
+  assert.match(depositSrc, /Failed preflight/);
   assert.match(depositSrc, /depositStaging\[slot\]/);
   assert.match(depositSrc, /depositSlotInactive\[i\] = 1u/);
-  assert.match(depositSrc, /vec4f\(p\.xyz, 0\.0\)/);
-  assert.match(depositSrc, /depositFloorContactBits/);
-  assert.match(depositSrc, /depositStepStatus/);
+  assert.equal(FLOOR_FILM_DEPOSIT_STATUS_COUNT, 1);
+  assert.equal(FLOOR_FILM_DEPOSIT_STATUS_CAPACITY, 2);
+  assert.equal(FLOOR_FILM_DEPOSIT_STATUS_RESERVED, 3);
   assert.ok(FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3 < FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3);
+  assert.equal(floorFilmAcceptedVolumeM3(3, VOLUME), 3 * VOLUME);
 });
 
 test('default owner unchanged; deposit requires evidence + authored volume + deposit WGSL', async () => {
@@ -174,21 +214,7 @@ test('default owner unchanged; deposit requires evidence + authored volume + dep
 
 test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs', async () => {
   const mock = makeMockDevice();
-  const gpu = await createLiquidFluidGpu(mock.device, {
-    contact: contactSrc,
-    motion: motionSrc,
-    density: densitySrc,
-    frame: frameSrc,
-    deposit: depositSrc,
-  }, {
-    capacity: 4,
-    bucketCount: 8,
-    bufferUsage: USAGE,
-    floorContactEvidence: true,
-    floorFilmDeposit: true,
-    particleVolumeM3: VOLUME,
-    depositCapacity: 2,
-  });
+  const gpu = await createDepositGpu(mock, { depositCapacity: 2 });
 
   assert.equal(gpu.floorFilmDeposit, true);
   assert.equal(gpu.particleVolumeM3, VOLUME);
@@ -208,38 +234,88 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.equal(life.floorFilmDeposit, true);
   assert.equal(life.authoritativeVolumeApi.kind, 'authored-particle-volume-m3');
   assert.equal(life.authoritativeVolumeApi.volumeM3, VOLUME);
+  assert.equal(life.authoritativeVolumeApi.epochVolume, 'acceptedCount * particleVolumeM3');
   assert.equal(life.removalApi.kind, 'gpu-slot-inactive-after-accepted-deposit');
   assert.equal(life.removalApi.inactivePositionW, 0);
+  assert.equal(life.removalApi.persistentAppend, 'upload-epoch');
   assert.match(life.rendererIntegration.outstanding, /renderer|surface/i);
 
   const encoder = mock.device.createCommandEncoder({ label: 'deposit-encode' });
   const encoded = gpu.encodeFloorFilmDeposit(encoder, {
     requestBits: new Uint32Array([1, 0, 1, 0]),
-    clearCounters: true,
   });
   assert.equal(encoded.depositCapacity, 2);
   assert.equal(encoded.particleVolumeM3, VOLUME);
+  assert.equal(encoded.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(encoded.persistentAppend, true);
   assert.ok(encoded.uniforms.length >= 1);
   assert.ok(mock.bindGroups.some((g) => g.label === 'liquid-floor-film-deposit'));
   assert.equal(mock.layouts.find((l) => l.label === 'liquid-floor-film-deposit-bgl').entries.length, 8);
 
-  // Radius must not substitute for authored volume.
   assert.notEqual(life.authoritativeVolumeApi.kind, 'visual-radius');
 
-  // Caller owns deposit uniforms until queue fence (encode does not auto-retire).
   for (const u of encoded.uniforms) u.destroy();
   await gpu.dispose();
   assert.ok(mock.buffers.every((b) => b.destroyed));
 });
 
-test('upload resets deposit accounting; encode refuses when deposit opt-in off', async () => {
+test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected', async () => {
   const mock = makeMockDevice();
-  const gpu = await createLiquidFluidGpu(mock.device, {
-    contact: contactSrc, motion: motionSrc, density: densitySrc, frame: frameSrc, deposit: depositSrc,
-  }, {
-    capacity: 2, bucketCount: 4, bufferUsage: USAGE,
-    floorContactEvidence: true, floorFilmDeposit: true, particleVolumeM3: VOLUME, depositCapacity: 1,
+  const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
+  const positions = new Float32Array([
+    0, 0.1, 0, 1,
+    0.05, 0.1, 0, 1,
+    0.1, 0.1, 0, 1,
+    0.15, 0.1, 0, 1,
+  ]);
+  const velocities = new Float32Array(16);
+  const vessel = new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+  gpu.upload(positions, velocities, vessel, 4);
+
+  const e1 = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+    requestBits: new Uint32Array([1, 0, 0, 0]),
   });
+  const e2 = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+    requestBits: new Uint32Array([0, 1, 0, 0]),
+  });
+  assert.equal(e1.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(e2.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(e1.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
+  assert.equal(e2.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
+  assert.equal(e1.persistentAppend, true);
+  assert.equal(e2.acceptedVolumeNote, 'acceptedCount * particleVolumeM3');
+
+  assert.throws(
+    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+      clearCounters: true,
+      requestBits: new Uint32Array([0, 0, 1, 0]),
+    }),
+    /mid-epoch clearCounters forbidden/,
+  );
+
+  for (const u of [...e1.uniforms, ...e2.uniforms]) u.destroy();
+  await gpu.dispose();
+});
+
+test('capacity-full contract: host volume formula + WGSL saturating reserve (mocked device)', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 2 });
+  assert.equal(floorFilmAcceptedVolumeM3(2, VOLUME), 2 * VOLUME);
+  assert.equal(floorFilmAcceptedVolumeM3(0, VOLUME), 0);
+  assert.match(depositSrc, /cur >= maxDeposits/);
+  assert.match(depositSrc, /return 0xffffffffu/);
+  const encoded = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+    requestBits: new Uint32Array([1, 1, 1, 1]),
+  });
+  assert.equal(encoded.depositCapacity, 2);
+  assert.equal(encoded.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
+  for (const u of encoded.uniforms) u.destroy();
+  await gpu.dispose();
+});
+
+test('upload reset + replay: coherent particle/deposit wipe; encode still refuses without opt-in', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createDepositGpu(mock, { capacity: 2, bucketCount: 4, depositCapacity: 1 });
   const positions = new Float32Array([0, 0.1, 0, 1, 0.05, 0.1, 0, 1]);
   const velocities = new Float32Array(8);
   const vessel = new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
@@ -247,6 +323,24 @@ test('upload resets deposit accounting; encode refuses when deposit opt-in off',
   assert.equal(uploaded.revision, 1);
   assert.ok(mock.writes.some((w) => w.buffer === gpu.slotInactive));
   assert.ok(mock.writes.some((w) => w.buffer === gpu.depositStatus));
+  assert.ok(mock.writes.some((w) => w.buffer === gpu.depositRequestBits));
+  assert.ok(mock.writes.some((w) => w.buffer === gpu.depositStaging));
+  assert.ok(mock.writes.some((w) => w.buffer === gpu.floorContactBits));
+
+  const step = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+    requestBits: new Uint32Array([1, 0]),
+  });
+  assert.equal(step.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+
+  // Replay epoch: second upload must re-zero deposit accounting buffers.
+  const writesBeforeReplay = mock.writes.length;
+  const replayed = gpu.upload(positions, velocities, vessel, 2);
+  assert.equal(replayed.revision, 2);
+  const replayWrites = mock.writes.slice(writesBeforeReplay);
+  assert.ok(replayWrites.some((w) => w.buffer === gpu.slotInactive && w.size === 2 * 4));
+  assert.ok(replayWrites.some((w) => w.buffer === gpu.depositStatus && w.size === 16));
+  assert.ok(replayWrites.some((w) => w.buffer === gpu.depositStaging && w.size === 1 * 16));
+  assert.ok(replayWrites.some((w) => w.buffer === gpu.floorContactBits));
 
   const evidenceOnly = await createLiquidFluidGpu(makeMockDevice().device, {
     contact: contactSrc, motion: motionSrc, density: densitySrc, frame: frameSrc,
@@ -256,6 +350,7 @@ test('upload resets deposit accounting; encode refuses when deposit opt-in off',
     /floorFilmDeposit opt-in required/,
   );
   await evidenceOnly.dispose();
+  for (const u of step.uniforms) u.destroy();
   await gpu.dispose();
 });
 

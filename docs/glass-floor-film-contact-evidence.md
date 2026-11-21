@@ -18,16 +18,27 @@ is a no-op on clean markers). Opt-in
 `assembleFloorContactEvidence(motion)` to inject binding 8 + write sites at
 `/*FLOOR_CONTACT_EVIDENCE_**/` markers (still ≤8 storage buffers).
 
-**Opt-in solver deposit/retirement** (this milestone): 
+**Opt-in solver deposit/retirement** (this milestone):
 `createLiquidFluidGpu(..., { floorContactEvidence: true, floorFilmDeposit: true,
 particleVolumeM3, depositCapacity?, deposit WGSL })` assembles inactive skips in
 motion/density (`position.w==0`), allocates a bounded deposit staging buffer +
 `slotInactive`, and exposes `encodeFloorFilmDeposit`. A slot is marked inactive
 **only after** its **authored** `particleVolumeM3` (not visual radius) is written
 into accepted deposit staging. Same-step aggregate `status[0]==0` and
-`floorContactBits[i]!=0` are required. Capacity overflow increments a diagnostic
-counter and **leaves the particle live**. Upload resets inactive/request/status
-accounting. No native raw ABI change; no gameplay readback; no fake results.
+`floorContactBits[i]!=0` are required.
+
+**Upload-epoch persistent append:** accepted staging slots and
+`depositStatus[COUNT]` persist across solver steps until the next `upload()`.
+`encodeFloorFilmDeposit` never sets `FLOOR_FILM_DEPOSIT_CLEAR`; mid-epoch
+`clearCounters: true` is rejected so retired slots cannot be paired with a wiped
+count that overwrites earlier staging entries. Capacity uses saturating
+reservation (`atomicCompareExchangeWeak`): overflow increments the capacity
+diagnostic and **leaves the particle live without growing accepted count**.
+Authoritative epoch film volume is `acceptedCount * particleVolumeM3` (immutable
+per-slot volume) via `floorFilmAcceptedVolumeM3` — not `atomicAdd(bitcast f32)`.
+`upload()` coherently zeros inactive, request bits, status, staging, and floor
+contact bits. Failed deposit preflight sets the fail bit only (no staging/slot
+mutation). No native raw ABI change; no gameplay readback; no fake results.
 
 Module (eligibility CPU): `engine/water/floor-film-contact-evidence.mjs`.
 Deposit WGSL: `shaders/compute/liquid-floor-film-deposit.wgsl`.
@@ -67,9 +78,10 @@ assembled motion may OR it into `floorContactBits`.
    prior poses (inactive `w==0` preserved). `motionStatus` remains
    **16 bytes / 4×u32**.
 5. `encodeFloorFilmDeposit` (after committed step, same encoder/queue order)
-   stages `{x,z,volumeM3,slot}` then sets `slotInactive[i]=1` and
-   `positions[i].w=0` only on success. Failed step status or missing contact
-   bit skips retirement. Failed staging capacity leaves the particle live.
+   appends `{x,z,volumeM3,slot}` into the next free staging index for the upload
+   epoch, then sets `slotInactive[i]=1` and `positions[i].w=0` only on success.
+   Failed step status or missing contact bit skips retirement. Saturating
+   capacity failure leaves the particle live without increasing accepted count.
 
 ## Committed packet + retention handoff
 
@@ -93,10 +105,11 @@ when `floorFilmDeposit` is enabled.
 | --- | --- | --- |
 | Slot identity | Dense `0..count-1` | same |
 | Floor contact bits | Binding **8** | Binding **8** |
-| Authoritative volume | null | authored `particleVolumeM3` |
+| Authoritative volume | null | authored `particleVolumeM3`; epoch sum = count × volume |
 | Removal / retire | null | `slotInactive` after accepted staging; `w=0` |
+| Staging lifetime | n/a | persistent append until `upload()` |
 | Density/motion | unchanged | assembled skips for `w==0` |
-| Invalidation | upload/dispose/motion-fail bits | upload/dispose/reset accounting |
+| Invalidation | upload/dispose/motion-fail bits | upload/dispose (coherent epoch reset) |
 
 ## Renderer integration (outstanding)
 
@@ -115,6 +128,8 @@ node --test tests/water-floor-film-transfer.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
+Deposit tests mock the WebGPU device (no shader execution); multi-step
+persistence/full/replay/reset are host-contract + WGSL source gates.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
 CPU eligibility adapter sample issuance; ordinary renderer/surface integration;
 live Vulkan deposit witness; gameplay activation.

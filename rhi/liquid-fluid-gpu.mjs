@@ -277,15 +277,30 @@ export const FLOOR_CONTACT_EVIDENCE_CLEAR = 2;
 
 /** Opt-in floor-film deposit / solver retirement. */
 export const FLOOR_FILM_DEPOSIT_ENABLE = 1;
+/** Upload-epoch status wipe only; mid-epoch encode must not set this bit. */
 export const FLOOR_FILM_DEPOSIT_CLEAR = 2;
 export const FLOOR_FILM_DEPOSIT_PARAMS_BYTES = 32;
 export const FLOOR_FILM_DEPOSIT_STATUS_BYTES = 16;
+export const FLOOR_FILM_DEPOSIT_STATUS_FAIL = 0;
+export const FLOOR_FILM_DEPOSIT_STATUS_COUNT = 1;
+export const FLOOR_FILM_DEPOSIT_STATUS_CAPACITY = 2;
+export const FLOOR_FILM_DEPOSIT_STATUS_RESERVED = 3;
 export const FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3 = 1e-18;
 export const FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3 = 0.5;
 export const FLOOR_FILM_DEPOSIT_ENTRIES = Object.freeze([
   'clearFloorFilmDeposit',
   'stageFloorFilmDeposit',
 ]);
+
+/**
+ * Authoritative accepted film volume for one upload epoch.
+ * Proven sum = acceptedCount * immutable authored per-slot volume (not float bitcast).
+ */
+export function floorFilmAcceptedVolumeM3(acceptedCount, particleVolumeM3) {
+  assertNonNegInt(acceptedCount, 'acceptedCount', MAX_CAPACITY);
+  const volume = assertAuthoredParticleVolumeM3(particleVolumeM3);
+  return acceptedCount * volume;
+}
 
 /** Assembled instrumentation blocks only; insert markers remain for re-assembly. */
 const FLOOR_CONTACT_EVIDENCE_BLOCK = /\/\*FLOOR_CONTACT_EVIDENCE\*\/[\s\S]*?\/\*FLOOR_CONTACT_EVIDENCE_END\*\//g;
@@ -604,7 +619,8 @@ class LiquidFluidGpu {
         ? Object.freeze({
           kind: 'authored-particle-volume-m3',
           volumeM3: this._particleVolumeM3,
-          note: 'explicit create option; not visual radius or density.mass inference',
+          epochVolume: 'acceptedCount * particleVolumeM3',
+          note: 'explicit create option; not visual radius, density.mass, or float bitcast atomicAdd',
         })
         : null,
       removalApi: deposit
@@ -614,17 +630,18 @@ class LiquidFluidGpu {
           depositStaging: this._depositStaging,
           depositStatus: this._depositStatus,
           inactivePositionW: 0,
-          note: 'inactive only after volume is in accepted deposit staging; capacity fail leaves live',
+          persistentAppend: 'upload-epoch',
+          note: 'inactive only after volume is in accepted deposit staging; saturating capacity fail leaves live and does not grow accepted count',
         })
         : null,
       volumeNote: deposit
-        ? 'authored particleVolumeM3 owns per-slot film volume'
+        ? 'authored particleVolumeM3 owns per-slot film volume; epoch sum = acceptedCount * volume'
         : 'density.mass/restDensity are per-step uniforms only',
       removalNote: deposit
-        ? 'slotInactive + position.w=0 after durable deposit; count unchanged'
+        ? 'slotInactive + position.w=0 after durable deposit; particle count unchanged; staging persists until upload'
         : 'count changes only via upload(); no remove/retire/compact',
       invalidation: Object.freeze(deposit
-        ? ['upload', 'dispose', 'resetFloorFilmDeposit']
+        ? ['upload', 'dispose']
         : ['upload', 'dispose', 'commitMotion-status-fail']),
       rendererIntegration: deposit
         ? Object.freeze({
@@ -740,7 +757,8 @@ class LiquidFluidGpu {
     this._count = count;
     this._revision += 1;
     if (this._floorFilmDeposit) {
-      // Fresh upload ends prior dense-slot deposit accounting (no fake retain).
+      // Fresh upload ends the deposit epoch: coherent particle + deposit reset.
+      // No mid-epoch clearCounters; staging/count persist across solver steps until here.
       this._device.queue.writeBuffer(
         this._slotInactive,
         0,
@@ -756,6 +774,18 @@ class LiquidFluidGpu {
         0,
         new Uint32Array(Math.max(count, 1)),
       );
+      this._device.queue.writeBuffer(
+        this._depositStaging,
+        0,
+        new Float32Array(Math.max(this._depositCapacity, 1) * 4),
+      );
+      if (this._floorContactBits) {
+        this._device.queue.writeBuffer(
+          this._floorContactBits,
+          0,
+          new Uint32Array(Math.max(count, 1)),
+        );
+      }
     }
     return {
       count: this._count,
@@ -772,8 +802,10 @@ class LiquidFluidGpu {
 
   /**
    * Encode opt-in deposit/retirement after a committed solver step in the same
-   * encoder. Gates on aggregate step status + floor-contact bits; no readback.
-   * Capacity overflow leaves requested particles live.
+   * encoder. Persistent append within the upload epoch: accepted staging/count
+   * are not cleared between steps. Gates on aggregate step status + floor-contact
+   * bits; no readback. Saturating capacity failure leaves particles live without
+   * growing accepted count.
    */
   encodeFloorFilmDeposit(encoder, options = {}) {
     this._assertLive('encodeFloorFilmDeposit');
@@ -783,8 +815,12 @@ class LiquidFluidGpu {
     if (!encoder || typeof encoder !== 'object') {
       throw new TypeError('command encoder required');
     }
+    if (options.clearCounters === true) {
+      throw new Error(
+        'mid-epoch clearCounters forbidden; upload() resets the deposit epoch',
+      );
+    }
     const count = this._count;
-    const clearCounters = options.clearCounters !== false;
     const floorY = options.floorY == null ? 0 : options.floorY;
     assertFiniteNumber(floorY, 'floorY');
     if (options.requestBits != null) {
@@ -804,7 +840,8 @@ class LiquidFluidGpu {
         );
       }
     }
-    const flags = FLOOR_FILM_DEPOSIT_ENABLE | (clearCounters ? FLOOR_FILM_DEPOSIT_CLEAR : 0);
+    // Persistent append: ENABLE only. CLEAR is upload-epoch host reset, not encode.
+    const flags = FLOOR_FILM_DEPOSIT_ENABLE;
     const uniforms = [];
     try {
       uniforms.push(createMappedUniform(
@@ -849,6 +886,9 @@ class LiquidFluidGpu {
         depositStatus: this._depositStatus,
         particleVolumeM3: this._particleVolumeM3,
         depositCapacity: this._depositCapacity,
+        flags,
+        persistentAppend: true,
+        acceptedVolumeNote: 'acceptedCount * particleVolumeM3',
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -1866,9 +1906,14 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_FILM_DEPOSIT_CLEAR,
   FLOOR_FILM_DEPOSIT_PARAMS_BYTES,
   FLOOR_FILM_DEPOSIT_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_STATUS_FAIL,
+  FLOOR_FILM_DEPOSIT_STATUS_COUNT,
+  FLOOR_FILM_DEPOSIT_STATUS_CAPACITY,
+  FLOOR_FILM_DEPOSIT_STATUS_RESERVED,
   FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_ENTRIES,
+  floorFilmAcceptedVolumeM3,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
   stripFloorFilmDepositInactive,

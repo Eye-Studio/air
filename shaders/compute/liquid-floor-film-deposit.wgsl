@@ -2,6 +2,8 @@
 // Reuses committed floor-contact evidence; does not invent proximity film.
 // Mark a slot inactive only after its authored volume is written into the
 // bounded accepted deposit staging buffer. Capacity failure leaves the particle live.
+// Staging appends persist for the whole upload epoch (no mid-epoch counter clear).
+// Accepted film volume is authoritative acceptedCount * immutable per-slot volume.
 // No gameplay readback. Canonical motion ABI (bindings 0..7) is unchanged.
 
 const DEPOSIT_F32_MAX: f32 = 3.4028234663852886e38;
@@ -12,10 +14,10 @@ const DEPOSIT_MAX_VOLUME: f32 = 0.5;
 const DEPOSIT_STATUS_FAIL: u32 = 0u;
 const DEPOSIT_STATUS_COUNT: u32 = 1u;
 const DEPOSIT_STATUS_CAPACITY: u32 = 2u;
-const DEPOSIT_STATUS_VOLUME_WORDS: u32 = 3u; // bitcast accepted volume sum (diagnostic)
+// Status word 3 reserved; do not bitcast-add floats. Host volume = count * volume.x.
 
 struct FloorFilmDepositParams {
-  // count, maxDeposits, revision, flags (bit0=enable, bit1=clear counters)
+  // count, maxDeposits, revision, flags (bit0=enable, bit1=epoch-reset clear only)
   control: vec4u,
   // authored particle volume m^3 (not visual radius), floorY, unused
   volume: vec4f,
@@ -39,7 +41,7 @@ fn deposit_enabled() -> bool {
   return (depositParams.control.w & 1u) != 0u;
 }
 
-fn deposit_clear_counters() -> bool {
+fn deposit_epoch_clear() -> bool {
   return (depositParams.control.w & 2u) != 0u;
 }
 
@@ -78,17 +80,34 @@ fn deposit_fail() {
   }
 }
 
-@compute @workgroup_size(64)
-fn clearFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
-  if (id.x < 4u && id.x < arrayLength(&depositStatus)) {
-    if (deposit_clear_counters()) {
-      atomicStore(&depositStatus[id.x], 0u);
+// Saturating reservation: accepted count never exceeds maxDeposits and does not
+// grow on capacity failure.
+fn deposit_try_reserve(maxDeposits: u32) -> u32 {
+  loop {
+    let cur = atomicLoad(&depositStatus[DEPOSIT_STATUS_COUNT]);
+    if (cur >= maxDeposits) {
+      atomicAdd(&depositStatus[DEPOSIT_STATUS_CAPACITY], 1u);
+      return 0xffffffffu;
+    }
+    let r = atomicCompareExchangeWeak(&depositStatus[DEPOSIT_STATUS_COUNT], cur, cur + 1u);
+    if (r.exchanged) {
+      return cur;
     }
   }
-  if (id.x == 0u) {
-    if (!deposit_buffers_ok()) {
-      deposit_fail();
-    }
+  return 0xffffffffu;
+}
+
+@compute @workgroup_size(64)
+fn clearFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
+  // Epoch-reset clear only (upload path). Never clear mid-epoch accepted count
+  // while retired slots remain; that would overwrite staging on the next append.
+  // Failed preflight: set fail bit only — no status wipe, staging, or slot mutation.
+  if (!deposit_buffers_ok()) {
+    if (id.x == 0u) { deposit_fail(); }
+    return;
+  }
+  if (deposit_epoch_clear() && id.x < 4u && id.x < arrayLength(&depositStatus)) {
+    atomicStore(&depositStatus[id.x], 0u);
   }
 }
 
@@ -99,6 +118,7 @@ fn stageFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
     if (i == 0u) { deposit_fail(); }
     return;
   }
+  // Failed preflight: no contact generation, staging, or slot mutation.
   if (atomicLoad(&depositStatus[DEPOSIT_STATUS_FAIL]) != 0u) { return; }
   if (!deposit_step_ok()) { return; }
   let count = depositParams.control.x;
@@ -130,18 +150,17 @@ fn stageFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
 
   let volume = depositParams.volume.x;
   let maxDeposits = depositParams.control.y;
-  let slot = atomicAdd(&depositStatus[DEPOSIT_STATUS_COUNT], 1u);
-  if (slot >= maxDeposits) {
-    // Failed capacity: leave particle live; do not mark inactive.
-    atomicAdd(&depositStatus[DEPOSIT_STATUS_CAPACITY], 1u);
+  let slot = deposit_try_reserve(maxDeposits);
+  if (slot == 0xffffffffu) {
+    // Failed capacity: leave particle live; accepted count unchanged.
     return;
   }
 
-  // Durable accepted deposit representation BEFORE retirement.
+  // Durable accepted deposit representation BEFORE retirement (persistent append).
   depositStaging[slot] = vec4f(p.x, p.z, volume, bitcast<f32>(i));
   depositSlotInactive[i] = 1u;
   depositPositions[i] = vec4f(p.xyz, 0.0);
-  atomicAdd(&depositStatus[DEPOSIT_STATUS_VOLUME_WORDS], bitcast<u32>(volume));
+  // Authoritative sum is acceptedCount * volume (immutable per slot); no float bitcast add.
 }
 
 @compute @workgroup_size(64)
