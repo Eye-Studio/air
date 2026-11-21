@@ -204,26 +204,46 @@ Primary transmission owner (not secondary materials):
 
 - `env/browser/app.js` always builds `orbitalRing` for earth/rocket (not lab/forest),
   then sets `primaryTransmission: Boolean(orbitalRing) || waterBodies…`. Nominal
-  dry Rocket has no water; the ring capability alone admits glass.
-- `shouldUseLazyPrimaryTransmission` is false when `rocketMission` is true, so
-  glass is not deferred. `rhi/webgpu.js` calls `ensureReflectionPasses()` on
-  create; with `primaryTransmission`, `reflectionPassOrder` keeps `glass`.
+  dry Rocket has no water; the ring capability alone admits transmission *capability*.
+- Owner pin `9caadf0a` (was `47d95ae54`): dry mono Rocket reuses existing
+  `shouldUseLazyPrimaryTransmission` (same Earth path). Orbital topology and WGSL
+  stay; `compileReflectionPasses` skips `glass` until `requestTransmission`
+  (`primary-view-demand` / observer). `lazyPrimaryTransmission=0` restores eager.
+  Loopback `framePerf=1&lazyPrimaryTransmission=1` still admits other scenes.
 - Secondary specular/glossy do not enqueue `glassLighting`; they are sibling
   reflection families. Specular timings on the base bank are not the glass demand
   owner.
 
-Does published `47d95ae54` avoid the cost?
+Does lazy Rocket + method3 relief avoid the 223 s wall?
 
-- **No** for nominal dry Rocket base admission: method3 relief narrowing
-  (`rocketReliefAdmittedDemandPasses`) does not clear orbitalRing-driven
-  `primaryTransmission` or Rocket's eager reflection glass path.
-- **Yes, only** for the opt-in method3 relief-bank widening bug: pending
-  `activeBank.compilePromises` no longer force `glass` onto a new relief target
-  unless `transmissionRequestedBy` or already-published `activeBank.pipelines`
-  include it. That can avoid a *duplicate* pair-bank glassLighting wall when
-  glass was only in-flight on the old bank; it does not remove the first glass
-  family compile when the ring capability is on.
+- **Yes, for dry launchpad (CPU-proven policy):** glass stays out of reflection
+  warmup and out of `rocketReliefAdmittedDemandPasses` until
+  `transmissionRequestedBy` or published `pipelines.glass`. Negative observation
+  unblocks relief banks without requesting glass; view demand latches one prepare.
+- **Still true for method3-only narrowing:** pending `compilePromises` never invent
+  glass on a new bank without request/publish (retained from `47d95ae54`).
+- Water / stereo / compare / precision QA stay eager; Lake/Lab/Orbit defaults
+  unchanged.
 
-CPU pin: `tests/compiler-admission.test.mjs` (real app/pipelines/manifest
-source). Open runtime gates: matched browser Rocket cold-cache without glass
-when ring topology is truly absent; GPU/visual/FPS; native parity.
+CPU pins: `tests/compiler-admission.test.mjs`,
+`tests/rocket-direct-browser-admission.test.mjs` (lazy+bank/phase). Parent must
+refresh `tests/lazy-transmission-policy.test.mjs` (still pins old Rocket eager).
+Open runtime gates: cold-browser A/B below; GPU/visual/FPS; native parity.
+Assembly/Naga success is not that gate.
+
+### Next cold-browser A/B (exact)
+
+Same host/build, dry Rocket, Ray, fixed internal resolution, cold shader cache:
+
+1. **A (control):** `?scene=rocket&lazyPrimaryTransmission=0` — expect Glass
+   Lighting family during early reflection compile (historical ~223 s class wall
+   when pair bank prepares glass).
+2. **B (candidate):** `?scene=rocket` (default lazy) — launchpad/down view:
+   no `glassLighting` compile while specular/core ready; negative observer
+   telemetry; temporary opaque transmissionFallback.
+3. Same B owner: move camera so orbital ring is in primary view — expect
+   `primary-view-demand` → glass prepare/publish; no scene restart.
+4. Optional: `rocketDirectMethod3=1` on B — relief bank single↔pair swaps must
+   not compile glass before demand; after demand, swaps retain glass.
+
+Record console compile lines, transmission status, errors[], menu exit. Not FPS.

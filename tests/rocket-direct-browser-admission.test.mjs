@@ -343,6 +343,15 @@ function ordinaryDryRocketFactoryOptions(overrides = {}) {
   };
 }
 
+/** Dry Rocket with ring topology + lazy glass (production launchpad candidate). */
+function ordinaryDryRocketLazyGlassOptions(overrides = {}) {
+  return ordinaryDryRocketFactoryOptions({
+    primaryTransmission: true,
+    lazyPrimaryTransmission: true,
+    ...overrides,
+  });
+}
+
 test('Direct method3 receipts stay bank-scoped across inactive compile, commit, stale completion and rollback', () => {
   const helpers = loadMethod3BankOwnershipHelpers();
   const singleKey = 'single-point-v3/clear';
@@ -401,6 +410,77 @@ test('Direct method3 receipts stay bank-scoped across inactive compile, commit, 
   assert.match(pipelinesSource, /const reliefRequiredPasses = \(\) => rocketDirectMethod3/);
   assert.match(pipelinesSource, /for \(const id of reliefRequiredPasses\(\)\) await compilePass/);
   assert.match(pipelinesSource, /Object\.keys\(activeBank\.compilePromises\)/);
+});
+
+test('dry Rocket lazy glass: launchpad off until view demand; bank/phase swaps do not invent glass', async () => {
+  const helpers = loadMethod3BankOwnershipHelpers();
+  const core = ['trace', 'direct', 'atmosphere', 'output'];
+  const aerial = { aerialFieldProduce: true, aerialFieldResolve: true };
+  const launchpadPipelines = { trace: {}, direct: {}, atmosphere: {}, output: {}, specular: {} };
+
+  const dryPad = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: launchpadPipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(dryPad.includes('glass'), false, 'dry launchpad relief demand keeps glass off');
+
+  const inView = helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: 'primary-view-demand',
+    activePipelines: launchpadPipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.ok(inView.includes('glass'), 'primary-view-demand requests glass');
+
+  const session = await realSourceSession();
+  const api = await session.create(ordinaryDryRocketLazyGlassOptions());
+  assert.equal(api.getTransmissionStatus().state, 'unrequested');
+  assert.equal(api.getTransmissionStatus().requestedBy, null);
+  assert.equal(api.pipelines.glass, undefined, 'lazy create does not compile glass');
+  await api.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
+  assert.equal(api.pipelines.glass, undefined, 'reflection warmup skips glass under lazy');
+  assert.ok(api.pipelines.specular, 'sibling specular still prepares');
+
+  // Negative launchpad observation unblocks relief work without requesting glass.
+  assert.equal(api.observeTransmission(false), undefined);
+  assert.equal(api.getTransmissionStatus().requestedBy, null);
+
+  const tx = await api.prepareReliefSourceCapability('single-point-v3');
+  assert.equal(tx.isReady(), true);
+  assert.equal(tx.commit(), true);
+  assert.equal(api.getTransmissionStatus().requestedBy, null);
+  assert.equal(api.pipelines.glass, undefined);
+
+  const afterBank = helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
+    activePipelines: launchpadPipelines,
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(afterBank.includes('glass'), false, 'bank swap without request keeps glass off demand');
+
+  await api.requestTransmission('primary-view-demand');
+  assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
+  assert.ok(api.pipelines.glass, 'view demand compiles glass family');
+  assert.ok(helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
+    activePipelines: { ...launchpadPipelines, glass: {} },
+    aerialFieldEntries: aerial,
+  }).includes('glass'));
+
+  // Phase/bank swap after request: glass stays admitted via requestedBy + published.
+  const pair = await api.prepareReliefSourceCapability('point-pair-v3-v4');
+  assert.equal(pair.commit(), true);
+  assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
+  assert.ok(helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: 'primary-view-demand',
+    activePipelines: { ...launchpadPipelines, glass: {} },
+    aerialFieldEntries: aerial,
+  }).includes('glass'), 'phase/bank swap retains requested glass');
+  await api.stopCompilation();
 });
 
 test('opt-in Rocket relief demand ignores pending irrelevant compilePromises and keeps glass/ready passes', async () => {

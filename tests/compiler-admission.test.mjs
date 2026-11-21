@@ -530,14 +530,33 @@ test('nominal dry Rocket Glass Lighting owner is orbital primary transmission, n
     capable: true, water: false, stereo: false, compare: false,
   };
   assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({ ...lazyArgs, rocketMission: false }), true);
-  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({ ...lazyArgs, rocketMission: true }), false,
-    'nominal Rocket keeps eager primary transmission (no lazy glass deferral)');
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({ ...lazyArgs, rocketMission: true }), true,
+    'dry mono Rocket reuses Earth lazy glass deferral (launchpad off until view demand)');
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({
+    ...lazyArgs, rocketMission: true, search: '?lazyPrimaryTransmission=0',
+  }), false, 'explicit opt-out restores eager Rocket glass');
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({
+    ...lazyArgs, rocketMission: true, water: true,
+  }), false, 'Rocket+water stays eager');
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({
+    scene: 'orbit', rocketMission: false, precisionQA: false, hostname: 'localhost',
+    search: '?framePerf=1&lazyPrimaryTransmission=1', capable: true,
+    water: false, stereo: false, compare: false,
+  }), true, 'existing loopback opt-in still admits non-Earth scenes');
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({
+    scene: 'orbit', rocketMission: false, precisionQA: false, hostname: 'airengine.tech',
+    search: '?framePerf=1&lazyPrimaryTransmission=1', capable: true,
+    water: false, stereo: false, compare: false,
+  }), false, 'loopback opt-in never unlocks public hosts');
 
   assert.match(app, /orbitalRing = sceneMode === 'lab-room' \|\| sceneMode === 'forest'/);
   assert.match(app, /primaryTransmission: Boolean\(orbitalRing\) \|\| waterBodies\.length > 0/);
+  assert.match(app, /const lazyPrimaryTransmission = shouldUseLazyPrimaryTransmission\(\{ scene: ACTIVE_SCENE, rocketMission,/);
   assert.match(source, /const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER\.filter\(id => primaryTransmission \|\| id !== 'glass'\)/);
+  assert.match(source, /if \(lazyPrimaryTransmission && passId === 'glass'\) continue/);
   assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage\.id/);
   assert.match(rhi, /ensureReflectionPasses\(\)\.catch\(reportReflectionFailure\);/);
+  assert.match(rhi, /if \(needed\) requestTransmission\('primary-view-demand'\)/);
 
   assert.match(manifest, /PRO_RENDER_REFLECTION_ORDER = \['glass', 'specular', 'glossy', 'indirect', 'atmosphere'\]/);
   assert.match(manifest, /id: 'glassLighting', file: 'glass-lighting\.wgsl'/);
@@ -558,7 +577,7 @@ test('nominal dry Rocket Glass Lighting owner is orbital primary transmission, n
     aerialFieldEntries: aerial,
   });
   assert.equal(withoutGlass.includes('glass'), false,
-    '47d95ae54 relief demand does not invent glass from specular/secondary material pipelines');
+    '9caadf0a relief demand does not invent glass from specular/secondary material pipelines');
   assert.equal(withoutGlass.includes('glassLighting'), false);
   const withPublishedGlass = helpers.admittedDemand({
     corePassOrder: core,
@@ -573,5 +592,6 @@ test('nominal dry Rocket Glass Lighting owner is orbital primary transmission, n
     activePipelines: { trace: 1, direct: 1, output: 1 },
     aerialFieldEntries: aerial,
   });
-  assert.ok(withTransmissionRequest.includes('glass'));
+  assert.ok(withTransmissionRequest.includes('glass'),
+    'real view demand requests glass onto Rocket relief demand');
 });

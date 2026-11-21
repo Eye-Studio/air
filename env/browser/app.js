@@ -16,7 +16,8 @@ function shouldUseLazyPrimaryTransmission({ scene, rocketMission, precisionQA, h
   capable, water, stereo, compare }) {
   const params = new URLSearchParams(search);
   if (!capable || precisionQA || params.getAll('lazyPrimaryTransmission').includes('0')) return false;
-  if (scene === 'earth' && !rocketMission && !water && !stereo && !compare) return true;
+  // Dry mono Earth/Rocket defer glass; orbitalRing topology stays. Water/stereo/compare stay eager.
+  if (scene === 'earth' && !water && !stereo && !compare) return true;
   return params.get('framePerf') === '1'
     && ['localhost', '127.0.0.1', '[::1]'].includes(hostname)
     && params.getAll('lazyPrimaryTransmission').length === 1

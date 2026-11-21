@@ -54,7 +54,7 @@ Hard проверяет видимость выбранного направле
 - `#reflectionBlurMethod`: `off` | `noise` | `poisson`.
 - `#enableReflectionShadows`, `#reflectionMaxDist`.
 
-Поток: после direct идут glass/specular/glossy ([`ray-pass-manifest.js`](shaders/webgpu/ray-pass-manifest.js)); reflection-проходы могут компилироваться асинхронно (`rhi/webgpu.js`). Сцены с кольцом/водой включают primary transmission в политике кадра app.js. Compare: `#compareLeftReflections` / `#compareRightReflections`.
+Поток: после direct идут glass/specular/glossy ([`ray-pass-manifest.js`](shaders/webgpu/ray-pass-manifest.js)); reflection-проходы могут компилироваться асинхронно (`rhi/webgpu.js`). Сцены с кольцом/водой включают primary transmission в политике кадра app.js. Сухие mono Earth/Rocket с кольцевой топологией откладывают компиляцию glass до реального view-demand (`lazyPrimaryTransmission`; opt-out `=0`); вода/stereo/compare и прочие сцены остаются eager. Compare: `#compareLeftReflections` / `#compareRightReflections`.
 
 Лимиты: «умные» отражения — эвристика качества/стоимости, не полный спектральный BRDF. Сцена `glass-liquid` и жидкость в сосудах — отдельные шейдеры ([`shaders/webgpu/ray-liquid.js`](shaders/webgpu/ray-liquid.js)); не смешивать с полным паритетом lake optics.
 
