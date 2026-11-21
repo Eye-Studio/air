@@ -180,6 +180,17 @@ near-black crops, missing fields, or incomparable FPS ledgers. This is an
 offline receipt gate only: no renderer edits, browser launch, or FPS/deploy
 acceptance. Check: `node --test tests/forest-lit-route-pair.test.mjs`.
 
+Raw GPU timestamp samples are a separate QA producer request, not part of
+`EngineFramePerf.snapshotActive()` (quantiles only; no per-frame sample copy).
+Route capture must call `EngineFramePerf.copyActiveGpuFrameSamples()` on the
+existing `framePerf=1` session after GPU timestamps settle, then store the
+returned frozen `samples` array on the pose entry (`samples` or
+`frame.samples`) beside the snapshot `gpuFrame`/`gpuPasses`/`gpuCapability`
+fields. The export carries `source: 'gpu-timestamp-query'` and capability; it
+never substitutes CPU/RAF rings when timestamps are unavailable (empty
+`samples` + `available: false`). Absent session ⇒ `null`. Check:
+`node --test tests/gpu-pass-timing.test.mjs`.
+
 Continuous camera-only stage, cull enabled: 40 distinct submitted frames
 sampled during a 9-second ascent/descent, observed 50 to 4,834 m. All sampled
 plans succeeded, submitted at least one tile, and used at most 32 ranges.

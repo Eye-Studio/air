@@ -50,6 +50,14 @@
       get count() {
         return count;
       },
+      // QA-only chronological copy; never called from snapshot/summarize paths.
+      copySamples() {
+        const out = new Float64Array(count);
+        if (count <= 0) return out;
+        const start = count < size ? 0 : write;
+        for (let i = 0; i < count; i++) out[i] = values[(start + i) % size];
+        return out;
+      },
       summarize() {
         if (count <= 0) return { count: 0, median: NaN, p95: NaN };
         // All occupied slots are a valid multiset (order does not matter for percentiles).
@@ -407,6 +415,17 @@
         const doc = typeof document !== 'undefined' ? document : null;
         maybeUpdatePanel(nowMs, doc);
       },
+      // Explicit QA export of the gpuFrame timestamp ring only. Never substitutes
+      // CPU/RAF rings; snapshot() stays quantile-only with no sample copy cost.
+      copyGpuFrameSamples() {
+        const samples = Object.freeze(Array.from(gpuFrame.copySamples()));
+        return Object.freeze({
+          samples,
+          count: samples.length,
+          gpuCapability: freezeGpuCapability(gpuCapability),
+          source: 'gpu-timestamp-query',
+        });
+      },
       snapshot,
       dispose() {
         if (disposed) return;
@@ -703,6 +722,11 @@
     setGpuTimingCapability,
     noteGpuSample,
     snapshotActive(doc) { return activeFramePerfSession?.snapshot(doc) ?? null; },
+    // QA-only: bounded immutable gpuFrame timestamp samples + capability.
+    // Null when no active session; never fabricates CPU/RAF substitutes.
+    copyActiveGpuFrameSamples() {
+      return activeFramePerfSession?.copyGpuFrameSamples() ?? null;
+    },
   };
 
   window.EnginePresenter = {

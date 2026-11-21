@@ -143,6 +143,81 @@ test('presenter retains bounded valid pass timings and shows truncation', () => 
   assert.match(api.formatFramePerfPanel(snapshot), /truncated/);
 });
 
+function loadPresenter() {
+  const context = { window: {}, performance: { now: () => 0 } };
+  vm.createContext(context);
+  vm.runInContext(readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8'), context);
+  return context.window.EngineFramePerf;
+}
+
+test('QA gpuFrame sample copy: count and quantiles match the ring without snapshot samples', () => {
+  const api = loadPresenter();
+  assert.equal(api.copyActiveGpuFrameSamples(), null);
+  const session = api.createFramePerfSession({ capacity: 8 });
+  session.setGpuCapability({ available: true });
+  for (const ms of [2, 4, 6, 8]) session.noteGpuSample({ gpuFrameMs: ms });
+  const snap = session.snapshot();
+  assert.equal(snap.gpuFrame.count, 4);
+  assert.equal(snap.samples, undefined);
+  const copied = api.copyActiveGpuFrameSamples();
+  assert.equal(copied.source, 'gpu-timestamp-query');
+  assert.equal(copied.count, 4);
+  // Host-realm Array.from: VM arrays are not deepStrictEqual-identical across realms.
+  assert.deepEqual(Array.from(copied.samples), [2, 4, 6, 8]);
+  assert.equal(copied.gpuCapability.available, true);
+  assert.ok(Object.isFrozen(copied) && Object.isFrozen(copied.samples));
+  const sorted = Array.from(copied.samples).sort((a, b) => a - b);
+  assert.equal(api.quantileSorted(sorted, sorted.length, 0.5), snap.gpuFrame.median);
+  assert.equal(api.quantileSorted(sorted, sorted.length, 0.95), snap.gpuFrame.p95);
+  assert.throws(() => { copied.samples[0] = 99; });
+  assert.deepEqual(Array.from(api.copyActiveGpuFrameSamples().samples), [2, 4, 6, 8]);
+});
+
+test('QA gpuFrame sample copy: ring wrap, reset, no-GPU and default empty rings', () => {
+  const api = loadPresenter();
+  const ring = api.createSampleRing(8);
+  for (let i = 1; i <= 10; i++) ring.push(i);
+  assert.equal(ring.count, 8);
+  assert.deepEqual(Array.from(ring.copySamples()), [3, 4, 5, 6, 7, 8, 9, 10]);
+  const wrappedValues = Array.from(ring.copySamples());
+  const wrapped = api.summarizePrefix(Float64Array.from(wrappedValues), wrappedValues.length);
+  assert.equal(wrapped.count, 8);
+  assert.equal(wrapped.median, ring.summarize().median);
+  assert.equal(wrapped.p95, ring.summarize().p95);
+  ring.clear();
+  assert.equal(ring.count, 0);
+  assert.deepEqual(Array.from(ring.copySamples()), []);
+
+  const session = api.createFramePerfSession({ capacity: 8 });
+  session.noteRaf(10);
+  session.noteRaf(26);
+  session.noteCpuFrame({ totalMs: 11 }, 26);
+  session.setGpuCapability({ available: false, reason: 'timestamp-query-unavailable' });
+  const empty = session.copyGpuFrameSamples();
+  assert.equal(empty.count, 0);
+  assert.deepEqual(Array.from(empty.samples), []);
+  assert.equal(empty.gpuCapability.available, false);
+  assert.equal(empty.source, 'gpu-timestamp-query');
+  assert.notEqual(session.snapshot().rafInterval.count, 0);
+  assert.equal(session.snapshot().gpuFrame.count, 0);
+
+  session.setGpuCapability({ available: true });
+  for (const ms of [1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5]) {
+    session.noteGpuSample({ gpuFrameMs: ms });
+  }
+  assert.deepEqual(
+    Array.from(api.copyActiveGpuFrameSamples().samples),
+    [2.5, 3.5, 4.5, 5.5, 6.5, 7.5, 8.5, 9.5],
+  );
+  session.resetPresentationSamples();
+  const reset = api.copyActiveGpuFrameSamples();
+  assert.equal(reset.count, 0);
+  assert.deepEqual(Array.from(reset.samples), []);
+  assert.equal(session.snapshot().gpuFrame.count, 0);
+  session.dispose();
+  assert.equal(api.copyActiveGpuFrameSamples(), null);
+});
+
 test('readback rejection releases slots and cancellation does not emit a sample', async () => {
   const f = fixture({ passTiming: true });
   const encoder = f.timer.wrapEncoder(f.raw);
