@@ -1,9 +1,10 @@
 # Glass Host Fatal Frame Stop
 
-Host-only browser scheduling candidate for a **new build** of scene
-`glass-liquid`. Not a claim that the public live site already ships this loop,
-and not solver, queue-rule, spill, optics, or FPS work. Native Vulkan/Metal and
-MetalFX are out of scope.
+Host-only browser scheduling for scene `glass-liquid` when the build includes
+`env/browser/glass-liquid.mjs` with the fatal RAF gate. Capability is defined by
+that host source and a successful web release build with required inputs; this
+document does not assert public deploy status. Not solver, queue-rule, spill,
+optics, or FPS work. Native Vulkan/Metal and MetalFX are out of scope.
 
 ## Source of truth
 
@@ -17,7 +18,7 @@ MetalFX are out of scope.
 
 Production Glass previously kept `requestAnimationFrame(frame)` after a fatal
 simulation/render/device error, so RAF recurred forever while sim/draw stayed
-gated off. The candidate host now:
+gated off. The host with this gate:
 
 1. Treats `fatal` as a terminal presentation state for the animation loop.
 2. Publishes the fatal status text once (early return when already fatal, or
@@ -32,9 +33,9 @@ uncapturederror) arm at most one follow-up frame that publishes the final
 status and then stops. Outstanding tracked draws still drain through the
 existing lifetime pending chain on menu/page exit.
 
-Device-loss and uncaptured-error paths stop further RAF and publish status;
-they do **not** assert that the canvas or any prior presented pixels survive a
-real GPU device loss.
+Device-loss and uncaptured-error paths stop further RAF and publish status.
+There is **no** claim that any rendered last frame, canvas pixels, or spill /
+puddle state survives or remains meaningful after real GPU device loss.
 
 ## Invariants
 
@@ -58,11 +59,33 @@ uncapturederror after healthy frames, paused healthy scheduling, and preserved
 R reset without device destroy. Node CPU only; not browser/GPU/image or FPS
 acceptance.
 
+### Release inputs (this worktree, 2026-11-21)
+
+Reusable donor targets verified present (read-only; not written or re-linked):
+
+| Input | Path | Check |
+| --- | --- | --- |
+| ETOPO tiles-60s | `C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/assets/world/terrain/global/tiles-60s` | exists; `manifest.json` `status=complete`, format AIRTile1-f32-geographic |
+| BMNG tiles | `…/imagery/nasa-bmng-august/tiles` | exists; `manifest.json` `status=complete`, zoom 7 |
+| BMNG tiles-lod | `…/imagery/nasa-bmng-august/tiles-lod` | exists; `manifest.json` `status=complete`, minZoom 1 maxZoom 7 |
+| Locked node_modules | `D:/Air-QA-20261120/node_modules` | exists (esbuild 0.25.12 among locked deps); worktree lockfile matches Air-QA lock root deps |
+| Donor pkg | `C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/pkg` | `physics_wasm.js` + `physics_wasm_bg.wasm` present |
+
+Worker-local admitted links under this worktree were **not** created: shell
+execution was denied, so no junctions for
+`assets/world/terrain/global/tiles-60s`,
+`assets/world/imagery/nasa-bmng-august/tiles`,
+`assets/world/imagery/nasa-bmng-august/tiles-lod`, or `node_modules`, and no
+worker-local `pkg` copies. Per policy: no download/install; stop when links or
+shell are denied.
+
+`npm run build` **not run**. No GPU, no browser visual, no deploy.
+
 ## Limits
 
 - No live WebGPU device-loss or validation witness in this worktree run.
 - Native host parity for the same fatal RAF policy is unverified here.
 - Spill overflow / puddle behavior is explicitly unchanged and untested by these
-  cases.
-- Web release compile/build is a separate gate (locked install + verified
-  terrain/imagery release assets on this tree); missing inputs block that gate.
+  cases; no last-frame claim after device loss or spill.
+- Web release compile remains an open gate until worker-local admitted links and
+  one normal `npm run build` succeed.
