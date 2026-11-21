@@ -1,5 +1,10 @@
 # Glass Host Fatal Frame Stop
 
+Host-only browser scheduling candidate for a **new build** of scene
+`glass-liquid`. Not a claim that the public live site already ships this loop,
+and not solver, queue-rule, spill, optics, or FPS work. Native Vulkan/Metal and
+MetalFX are out of scope.
+
 ## Source of truth
 
 - Browser host loop: `env/browser/glass-liquid.mjs` (`frame`, `simulate`, device
@@ -8,14 +13,11 @@
   (`trackPending`, `stop`, menu `air:return-to-menu`, `pagehide`).
 - Behavioral CPU harness: `tests/glass-host-startup.test.mjs`.
 
-No solver, queue-rule, or optics changes. Native Vulkan/Metal and MetalFX are
-out of scope; this is browser host scheduling only.
-
 ## Method
 
 Production Glass previously kept `requestAnimationFrame(frame)` after a fatal
 simulation/render/device error, so RAF recurred forever while sim/draw stayed
-gated off. The host now:
+gated off. The candidate host now:
 
 1. Treats `fatal` as a terminal presentation state for the animation loop.
 2. Publishes the fatal status text once (early return when already fatal, or
@@ -30,6 +32,10 @@ uncapturederror) arm at most one follow-up frame that publishes the final
 status and then stops. Outstanding tracked draws still drain through the
 existing lifetime pending chain on menu/page exit.
 
+Device-loss and uncaptured-error paths stop further RAF and publish status;
+they do **not** assert that the canvas or any prior presented pixels survive a
+real GPU device loss.
+
 ## Invariants
 
 - Fatal stops future RAF; it does not dispose GPU owners by itself.
@@ -38,6 +44,7 @@ existing lifetime pending chain on menu/page exit.
   recovery teardown.
 - No resubmit loop, debug spin, or swallowed diagnostic: the fatal message is
   shown and left on the status node until reload or menu exit.
+- Spill / puddle behavior and frame-rate claims are out of scope.
 
 ## Verification
 
@@ -57,3 +64,5 @@ acceptance.
 - Native host parity for the same fatal RAF policy is unverified here.
 - Spill overflow / puddle behavior is explicitly unchanged and untested by these
   cases.
+- Web release compile/build is a separate gate (locked install + verified
+  terrain/imagery release assets on this tree); missing inputs block that gate.
