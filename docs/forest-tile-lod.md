@@ -252,9 +252,23 @@ with the geometry generation; the reference path reads supplied inputs.
 The prepared path caches root overflow ranges and eligible voxel descendants.
 It matched 384 cross-revision route plans and all nine warmed CPU A/B cases.
 Same-bundle browser A/B with fixed UTC/manual ISO matched submitted coverage
-and RGB in eight scene crops. At 500 m planner median was 11.8 to 9.3 ms;
-at 1 and 5 km, 1.6 to 0.8 ms. Mid-altitude CPU cost still needs work.
-No global FPS or native parity claim.
+and RGB in eight scene crops. Prior 500 m prepared median was 11.8 to 9.3 ms
+(1 / 5 km: 1.6 to 0.8 ms). Projection-frame hoist below addresses that
+mid-altitude CPU hotspot. No global FPS or native parity claim.
+
+### Mid-altitude projection-frame hoist (CPU)
+
+Stage isolate on prepared 16-tile / default caps / nadir 500 m: replayed
+`projectForestLodError` was ~94% of per-tile select wall (~989 calls /
+~446 visited nodes). Cause: each node projected the same AABB/model up to
+three times (simplified / voxel / aggregate metres). Bounded fix: capture
+distance/radius/pixel terms once per node (`captureForestLodProjectionFrame`)
+and reuse across tier metres. No change to ranges, hierarchy, geometry,
+culling, or hysteresis. Matched warm trials on this machine: prepared
+median 10.116 ms → 2.89 ms (`forest-lod-scale-gate` preparedMidAltitude500m);
+reference/prepared fingerprints equal; focused `forest-lod` /
+`forest-tile-lod` tests + scale gate pass. Not FPS, GPU, lit, or native
+acceptance.
 
 ## Native forest collision gate
 

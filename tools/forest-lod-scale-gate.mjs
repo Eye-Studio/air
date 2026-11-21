@@ -1113,6 +1113,91 @@ function measurePreparedSelectorAb(source, pitchMeters) {
   };
 }
 
+/**
+ * Matched warm prepared/reference mid-altitude probe: 16 shared tiles, default
+ * QA caps, nadir 500 m over grid centroid. CPU planner only — documents the
+ * projection-frame hoist vs pre-hoist baseline, not FPS/GPU acceptance.
+ */
+function measurePreparedMidAltitude500m(source, pitchMeters) {
+  const caps = atlasCaps('default');
+  const hierarchy = buildForestLodHierarchy({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+  });
+  const atlases = buildAtlases(hierarchy, source, caps);
+  const shared = createForestTileSharedGeometry({
+    trees: source.trees,
+    mesh: source.mesh,
+    grassRange: source.grassRange,
+    simplified: source.simplified,
+    voxelBricks: atlases.voxel.byNodeId,
+    aggregateProxies: atlases.aggregate.byNodeId,
+    voxelAtlasBytes: atlases.voxel.uploadBytes,
+    aggregateAtlasBytes: atlases.aggregate.uploadBytes,
+  });
+  const placements = createForestTileGridPlacements({
+    scale: 16,
+    pitchMeters,
+    originEast: 0,
+    originNorth: 0,
+  });
+  const mid = (placements.side - 1) * pitchMeters * 0.5;
+  const cameraOrigin = { east: mid, north: mid, up: 500 };
+  const viewProjection = nadirViewProjection(VIEW_WIDTH, VIEW_HEIGHT, VIEW_FOV_DEG, 500);
+  const samples = { reference: [], prepared: [] };
+  let previousRef = null;
+  let previousPrep = null;
+  let lastRef = null;
+  let lastPrep = null;
+  for (let i = 0; i < 14; i++) {
+    const path = i % 2 === 0 ? 'reference' : 'prepared';
+    const t0 = performance.now();
+    const plan = planForestTileLodCommands({
+      shared,
+      tiles: placements.tiles,
+      cameraOrigin,
+      viewProjection,
+      width: VIEW_WIDTH,
+      height: VIEW_HEIGHT,
+      maxPixelError: caps.maxPixelError,
+      maxRanges: FOREST_TILE_LOD_HOST_MAX_RANGES,
+      previous: path === 'reference' ? previousRef : previousPrep,
+      includeGrass: true,
+      conservativeViewAdmission: false,
+      selectorPath: path,
+    });
+    const dt = performance.now() - t0;
+    samples[path].push(dt);
+    if (path === 'reference') {
+      lastRef = plan;
+      if (plan.ok) previousRef = plan;
+    } else {
+      lastPrep = plan;
+      if (plan.ok) previousPrep = plan;
+    }
+  }
+  const warmMedian = arr => median(arr.slice(2));
+  const refMs = warmMedian(samples.reference);
+  const prepMs = warmMedian(samples.prepared);
+  const equivalent = planFingerprint(lastRef) === planFingerprint(lastPrep);
+  return {
+    path: 'prepared-mid-altitude-500m',
+    scale: '16x',
+    variant: 'default',
+    eyeHeightMeters: 500,
+    dominantStage: 'projectForestLodError (per-node AABB/model; shared across tier metres)',
+    optimization: 'captureForestLodProjectionFrame once per visited node',
+    preHoistPreparedWarmMedianMs: 10.116,
+    equivalent,
+    referenceWarmMedianMs: refMs,
+    preparedWarmMedianMs: prepMs,
+    speedupVsPreHoistPrepared: 10.116 / prepMs,
+    planned: planCost(lastPrep),
+    note: 'Matched warm alternating trials on this machine; no FPS/visual claim.',
+  };
+}
+
 export function runForestLodScaleGate() {
   const apis = loadApis();
   const sceneMs0 = performance.now();
@@ -1139,6 +1224,7 @@ export function runForestLodScaleGate() {
     .map(scale => measureSharedTilePath(source, scale, pitchMeters));
   const sharedTileAdmission = measureSharedTileAdmissionGate(source, pitchMeters);
   const preparedSelectorAb = measurePreparedSelectorAb(source, pitchMeters);
+  const preparedMidAltitude500m = measurePreparedMidAltitude500m(source, pitchMeters);
   return {
     scope: 'CPU-only forest LOD scale gate. No GPU/FPS/deploy/runtime claim.',
     source: {
@@ -1164,6 +1250,7 @@ export function runForestLodScaleGate() {
     sharedTileScales,
     sharedTileAdmission,
     preparedSelectorAb,
+    preparedMidAltitude500m,
     unresolvedRuntimeGates: [
       'GPU image / lit forest visual acceptance (see docs/forest-lod-live-gate.md)',
       'Native/wgpu parity and MetalFX (unimplemented)',
@@ -1237,6 +1324,10 @@ function printReport(report) {
     for (const c of ab.cases ?? []) {
       lines.push(`  ${c.scale} ${c.camera}: eq=${c.equivalent} ref=${c.referenceWarmMedianMs.toFixed(2)}ms prep=${c.preparedWarmMedianMs.toFixed(2)}ms speedup=${c.speedup?.toFixed?.(3)} improved=${c.improved}`);
     }
+  }
+  const mid = report.preparedMidAltitude500m;
+  if (mid) {
+    lines.push(`preparedMidAltitude500m eq=${mid.equivalent} prepWarm=${mid.preparedWarmMedianMs.toFixed(2)}ms refWarm=${mid.referenceWarmMedianMs.toFixed(2)}ms vsPreHoist=${mid.preHoistPreparedWarmMedianMs.toFixed(2)}ms speedup=${mid.speedupVsPreHoistPrepared?.toFixed?.(2)} stage=${mid.dominantStage}`);
   }
   lines.push(`unresolved: ${report.unresolvedRuntimeGates.join('; ')}`);
   return lines.join('\n');

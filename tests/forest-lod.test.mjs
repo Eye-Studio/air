@@ -202,6 +202,20 @@ test('projected-error contract is platform-neutral metres-to-pixels with conserv
     bounds, errorBoundMeters: .25, model: translateModel(0, 0, .2), viewProjection: identity(),
     width: 100, height: 100,
   }).reason, 'near-plane-or-inside');
+  // Selector reuses one AABB/model frame across simplified/voxel/aggregate metres;
+  // public per-call results must stay bit-stable for those shared inputs.
+  const model = translateModel(0, -500, 0);
+  const vp = nadirViewProjection(632, 352, 70, 500);
+  const errors = [0.5, 1.25, 4];
+  const once = errors.map(errorBoundMeters => projectForestLodError({
+    bounds, errorBoundMeters, model, viewProjection: vp, width: 632, height: 352,
+  }));
+  const again = errors.map(errorBoundMeters => projectForestLodError({
+    bounds, errorBoundMeters, model, viewProjection: vp, width: 632, height: 352,
+  }));
+  assert.deepEqual(again, once);
+  assert.ok(once.every(p => p.eligibleSimplified && Number.isFinite(p.pixelErrorUpper)));
+  assert.ok(once[0].pixelErrorUpper < once[2].pixelErrorUpper);
 });
 
 test('F64 rebase of large anchors stays stable after camera-relative model translation', () => {

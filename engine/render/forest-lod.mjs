@@ -266,6 +266,55 @@ export function buildForestLodHierarchy({ trees, mesh, grassRange, maxLeafTrees 
   });
 }
 
+const PROJ_NUMERIC_RANGE = Object.freeze({
+  pixelErrorUpper: null, reason: 'numeric-range', eligibleSimplified: false,
+});
+const PROJ_NEAR_PLANE = Object.freeze({
+  pixelErrorUpper: null, reason: 'near-plane-or-inside', eligibleSimplified: false,
+});
+
+/**
+ * Shared eye-frame terms for one node AABB + model. Selector hot path reuses this
+ * across simplified/voxel/aggregate errorBoundMeters (same bounds/model/view).
+ * viewProjection is intentionally unused in the metric (caller identity only).
+ */
+function captureForestLodProjectionFrame(bounds, model, width, height) {
+  const min = bounds.min;
+  const max = bounds.max;
+  const cx = (min[0] + max[0]) * .5;
+  const cy = (min[1] + max[1]) * .5;
+  const cz = (min[2] + max[2]) * .5;
+  const radius = Math.hypot(
+    (max[0] - min[0]) * .5,
+    (max[1] - min[1]) * .5,
+    (max[2] - min[2]) * .5,
+  );
+  // Column-major model * [cx, cy, cz, 1] — matches prior per-call world transform.
+  const wx = model[0] * cx + model[4] * cy + model[8] * cz + model[12];
+  const wy = model[1] * cx + model[5] * cy + model[9] * cz + model[13];
+  const wz = model[2] * cx + model[6] * cy + model[10] * cz + model[14];
+  if (![wx, wy, wz, radius].every(Number.isFinite)) return null;
+  const distance = Math.hypot(wx, wy, wz);
+  return {
+    radius,
+    distance,
+    pixelFactor: nextUp(Math.max(width, height) / 2),
+    transverse: nextUp(radius),
+  };
+}
+
+function projectForestLodErrorFromFrame(frame, errorBoundMeters, nearMeters) {
+  if (!frame) return PROJ_NUMERIC_RANGE;
+  const { radius, distance, pixelFactor, transverse } = frame;
+  const depth = nextDown(distance - radius - errorBoundMeters);
+  if (!(depth > nearMeters) || !(distance > nearMeters)) return PROJ_NEAR_PLANE;
+  const ratio = errorBoundMeters === 0 ? 0 : nextUp(errorBoundMeters / depth);
+  const perspective = nextUp(1 + nextUp(transverse / distance));
+  const upper = errorBoundMeters === 0 ? 0 : nextUp(nextUp(pixelFactor * ratio) * perspective);
+  if (!Number.isFinite(upper)) return PROJ_NUMERIC_RANGE;
+  return { pixelErrorUpper: upper, reason: 'projected', eligibleSimplified: true };
+}
+
 /** Conservative projected geometric-error upper bound in pixels. Metres in, pixels out. */
 export function projectForestLodError({
   bounds, errorBoundMeters, model, viewProjection, width, height, nearMeters = .1,
@@ -279,30 +328,11 @@ export function projectForestLodError({
   if (![width, height].every(v => Number.isSafeInteger(v) && v > 0 && v <= 32768)
     || !Number.isFinite(nearMeters) || nearMeters <= 0)
     throw RangeError('Finite projection dimensions required');
-  const center = bounds.min.map((v, i) => (v + bounds.max[i]) * .5);
-  const radius = Math.hypot(
-    (bounds.max[0] - bounds.min[0]) * .5,
-    (bounds.max[1] - bounds.min[1]) * .5,
-    (bounds.max[2] - bounds.min[2]) * .5,
-  );
-  const local = [...center, 1], world = [0, 0, 0, 0];
-  for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) world[row] += model[col * 4 + row] * local[col];
   // viewProjection is admitted for caller identity with the rigid draw path; the
   // metric itself uses eye-relative metres after the same F64-subtracted model.
-  if (!viewProjection.every(Number.isFinite) || ![...world, radius].every(Number.isFinite))
-    return { pixelErrorUpper: null, reason: 'numeric-range', eligibleSimplified: false };
-  const distance = Math.hypot(world[0], world[1], world[2]);
-  const depth = nextDown(distance - radius - errorBoundMeters);
-  if (!(depth > nearMeters) || !(distance > nearMeters))
-    return { pixelErrorUpper: null, reason: 'near-plane-or-inside', eligibleSimplified: false };
-  const pixelFactor = nextUp(Math.max(width, height) / 2);
-  const transverse = nextUp(radius);
-  const ratio = errorBoundMeters === 0 ? 0 : nextUp(errorBoundMeters / depth);
-  const perspective = nextUp(1 + nextUp(transverse / distance));
-  const upper = errorBoundMeters === 0 ? 0 : nextUp(nextUp(pixelFactor * ratio) * perspective);
-  if (!Number.isFinite(upper))
-    return { pixelErrorUpper: null, reason: 'numeric-range', eligibleSimplified: false };
-  return { pixelErrorUpper: upper, reason: 'projected', eligibleSimplified: true };
+  if (!viewProjection.every(Number.isFinite)) return PROJ_NUMERIC_RANGE;
+  const frame = captureForestLodProjectionFrame(bounds, model, width, height);
+  return projectForestLodErrorFromFrame(frame, errorBoundMeters, nearMeters);
 }
 
 function pushRanges(target, ranges, representation, nodeId) {
@@ -311,13 +341,6 @@ function pushRanges(target, ranges, representation, nodeId) {
     indexCount: range.indexCount,
     representation,
     nodeId,
-  });
-}
-
-function projectRep(node, errorBoundMeters, model, viewProjection, width, height, nearMeters) {
-  if (!Number.isFinite(errorBoundMeters) || errorBoundMeters < 0) return null;
-  return projectForestLodError({
-    bounds: node.bounds, errorBoundMeters, model, viewProjection, width, height, nearMeters,
   });
 }
 
@@ -359,19 +382,24 @@ function isAggregateCertified(aggregate) {
 
 function resolveNodeLevel(node, {
   bricks, aggregates, previousLevels, model, viewProjection, width, height, nearMeters, enter, exit,
-  preparedNode = null,
-}) {
+}, preparedNode = null) {
   const brick = bricks?.get(node.id);
   const aggregate = aggregates?.get(node.id);
   const voxelCertified = preparedNode ? preparedNode.voxelCertified : isSatCertifiedVoxel(brick);
   const aggregateCertified = preparedNode ? preparedNode.aggregateCertified : isAggregateCertified(aggregate);
-  const simplifiedProj = projectRep(node, node.errorBoundMeters, model, viewProjection, width, height, nearMeters);
+  // One AABB/model capture; up to three errorBoundMeters share distance/radius/pixel terms.
+  // Matrices already validated by parseSelectOptions; skip per-tier public re-validation.
+  const frame = captureForestLodProjectionFrame(node.bounds, model, width, height);
+  const simplifiedProj = Number.isFinite(node.errorBoundMeters) && node.errorBoundMeters >= 0
+    ? projectForestLodErrorFromFrame(frame, node.errorBoundMeters, nearMeters)
+    : null;
   const voxelProj = voxelCertified
-    ? projectRep(node, brick.errorBoundMeters, model, viewProjection, width, height, nearMeters)
+    ? projectForestLodErrorFromFrame(frame, brick.errorBoundMeters, nearMeters)
     : null;
   const aggregateProj = aggregateCertified
-    ? projectRep(node, aggregate.errorBoundMeters, model, viewProjection, width, height, nearMeters)
+    ? projectForestLodErrorFromFrame(frame, aggregate.errorBoundMeters, nearMeters)
     : null;
+  void viewProjection; // admitted with projectForestLodError for rigid-draw caller identity
   const prior = previousLevels.get(node.id) ?? 'high';
   return chooseLodLevel(prior, simplifiedProj, voxelProj, aggregateProj, enter, exit);
 }
@@ -621,7 +649,7 @@ function publishRootOverflowFallback({
 }) {
   const root = hierarchy.root;
   const preparedRoot = prepared?.nodes.get(root.id) ?? null;
-  const angular = resolveNodeLevel(root, { ...resolveOpts, preparedNode: preparedRoot });
+  const angular = resolveNodeLevel(root, resolveOpts, preparedRoot);
   const candidates = angular === 'high' ? ['high'] : [angular, 'high'];
   const overflowTable = prepared
     ? (includeGrass ? prepared.rootOverflow.withGrass : prepared.rootOverflow.withoutGrass)
@@ -786,7 +814,7 @@ function selectForestLodRangesPrepared(prepared, parsed) {
   function decide(node) {
     const meta = prepared.nodes.get(node.id);
     if (!meta) throw Error('Forest LOD prepared certificate missing node');
-    let level = resolveNodeLevel(node, { ...resolveOpts, preparedNode: meta });
+    let level = resolveNodeLevel(node, resolveOpts, meta);
     if (level === 'simplified' && !meta.voxelCertified && meta.hasEligibleCertifiedVoxelDescendant)
       level = 'high';
     levels.set(node.id, level);
