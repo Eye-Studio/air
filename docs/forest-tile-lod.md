@@ -208,6 +208,22 @@ in this module.
 
 **Fail closed** on missing session, empty/non-GPU samples, auto-ISO still on, hidden/unfocused document, missing `forestTileCoverage`, or near-black/absent lit crop. Retained TEMP fixed-route artifacts remain format-only until those fields qualify.
 
+### Owned-browser lit-route runner adapter
+
+`tools/forest-lit-route-runner.mjs` connects the read-only OS TEMP
+`forest-lod-live-gate-tools/run-forest-lod-gate.mjs` owned-Chrome CDP pattern
+(static loopback dist, dedicated `--user-data-dir`, `Page.captureScreenshot`,
+evaluate) to the capture/pair APIs above. It is a compact host adapter: reuse
+`host.stabilizePose` / optional page free-eye motion hooks, then
+`captureForestLitRoutePoseAtStablePose` + HUD-excluded crop +
+`writeRevisionTaggedCapture`. Sessions admit only a test-owned browser PID or
+an explicitly flagged `isolatedSession` (injected host for tests). Attaching to
+user Chrome is refused. Live owned spawn stays fail-closed until the coordinator
+sets dist/run-root and `AIR_FOREST_LIT_ALLOW_OWNED_CHROME=1`; this worktree also
+denies `taskkill` cleanup. Probe: `node tools/forest-lit-route-runner.mjs probe`.
+Injected-host pair path: `node --test tests/forest-lit-route-pair.test.mjs`.
+Not FPS / visual / deploy acceptance.
+
 **Source limits (no synthetic fill)**
 
 - Submitted coverage: `snapshot.context.forestTileCoverage` from `forestTileSubmittedCoverage()` after commit (loopback `forestTiles` QA only in `app.js`).

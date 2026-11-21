@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
 import {mkdtempSync, mkdirSync, writeFileSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -22,6 +23,20 @@ import {
   captureForestLitRoutePoseAtStablePose,
   captureIntegrationContract,
 } from '../tools/forest-lit-route-capture.mjs';
+import {
+  RUNNER,
+  SESSION_ISOLATED,
+  SESSION_OWNED,
+  admitBrowserSession,
+  buildDefaultNadirPoses,
+  buildLitRouteTargetPath,
+  captureLitRouteWithHost,
+  litCropFromPngBytes,
+  probeActualRunReadiness,
+  resolveLiveGateRunnerReference,
+  runnerIntegrationContract,
+  writeRevisionTaggedCapture,
+} from '../tools/forest-lit-route-runner.mjs';
 
 const REV_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
 const REV_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
@@ -541,4 +556,120 @@ test('producer pose entry loads through forest-lit-route-pair checker fields', (
   } finally {
     rmSync(root, {recursive: true, force: true});
   }
+});
+
+test('runner session policy admits owned/isolated only; refuses user-Chrome attach', () => {
+  const owned = admitBrowserSession({
+    kind: SESSION_OWNED,
+    ownedPid: 4242,
+    userDataDir: join(tmpdir(), 'forest-lit-owned-profile'),
+    cdpPort: 49512,
+  });
+  assert.equal(owned.admitted, true);
+  assert.equal(owned.kind, SESSION_OWNED);
+  const isolated = admitBrowserSession({
+    kind: SESSION_ISOLATED,
+    isolatedSession: true,
+    hostInjected: true,
+  });
+  assert.equal(isolated.admitted, true);
+  assert.throws(() => admitBrowserSession({kind: 'attach', cdpPort: 9222}), /user Chrome|isolated|owned/i);
+  assert.throws(() => admitBrowserSession({kind: SESSION_ISOLATED}), /isolatedSession:true/);
+  assert.throws(
+    () => admitBrowserSession({kind: SESSION_OWNED, ownedPid: 1, userDataDir: 'x', attachToUserChrome: true}),
+    /attachToUserChrome/,
+  );
+  const contract = runnerIntegrationContract();
+  assert.equal(contract.runner, RUNNER);
+  assert.equal(contract.requiredQuery.autoIso, '0');
+  assert.match(buildLitRouteTargetPath(), /autoIso=0/);
+  assert.equal(buildDefaultNadirPoses().length, 8);
+});
+
+test('runner with injected host writes revision-tagged pair-ready capture', async () => {
+  const root = mkdtempSync(join(tmpdir(), 'forest-lit-runner-'));
+  const png = solidPng(500, 600, [42, 40, 38]);
+  const crop = litCropFromPngBytes(png);
+  assert.equal(crop.pixels, CROP_PIXELS);
+  assert.ok(crop.meanRgb255 >= 8);
+
+  const samplesA = [2.5, 3, 3, 3.2, 2.8, 3.1, 2.9, 3];
+  const samplesB = [3.5, 3.6, 3.4, 3.7, 3.5, 3.6, 3.5, 3.8];
+  let stabilizeCalls = 0;
+  const host = {
+    async stabilizePose(pose) {
+      stabilizeCalls += 1;
+      return {ok: true, pose};
+    },
+    async waitForGpuSettle() {},
+    async evaluateCapture({pose}) {
+      const height = pose[1];
+      const samples = height === 50 ? samplesA : samplesB;
+      const {globals} = mockCaptureGlobals({
+        samples,
+        cameraHeight: height,
+        coverageOverrides: height === 100 ? {totalRuns: 32} : {},
+      });
+      return captureForestLitRoutePoseAtStablePose({pose}, globals);
+    },
+    async screenshot(name) {
+      return {
+        name,
+        bytes: png.length,
+        sha256: createHash('sha256').update(png).digest('hex'),
+        pngBytes: png,
+      };
+    },
+  };
+
+  try {
+    const result = await captureLitRouteWithHost({
+      host,
+      session: {kind: SESSION_ISOLATED, isolatedSession: true, hostInjected: true},
+      revision: REV_A,
+      dirty: false,
+      runRoot: join(root, 'baseline'),
+      poses: [[0, 50, 0], [0, 100, 0]],
+    });
+    assert.equal(result.pairReady, true);
+    assert.equal(result.poseCount, 2);
+    assert.equal(stabilizeCalls, 2);
+    assert.equal(result.fpsAccepted, false);
+
+    const candidatePoses = result.poses.map((entry) => structuredClone(entry));
+    writeRevisionTaggedCapture({
+      runRoot: join(root, 'candidate'),
+      revision: REV_B,
+      poses: candidatePoses,
+      exposure: candidatePoses[0].exposure,
+    });
+    // Copy PNGs for candidate load-with-derive path safety.
+    writeFileSync(join(root, 'candidate', 'results', 'pose-0.png'), png);
+    writeFileSync(join(root, 'candidate', 'results', 'pose-1.png'), png);
+
+    const report = compareForestLitRoutePair(
+      loadForestLitRouteCapture(join(root, 'baseline')),
+      loadForestLitRouteCapture(join(root, 'candidate')),
+    );
+    assert.equal(report.status, 'forest-lit-route-pair-comparable');
+    assert.equal(report.baselineRevision, REV_A);
+    assert.equal(report.candidateRevision, REV_B);
+    assert.equal(report.poses[0].hasSamples, true);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('runner probe fail-closes live owned capture without permission; live-gate TEMP is reference-only', () => {
+  const liveGate = resolveLiveGateRunnerReference();
+  assert.equal(typeof liveGate.available, 'boolean');
+  if (liveGate.available) {
+    assert.match(liveGate.runnerPath.replace(/\\/g, '/'), /forest-lod-live-gate-tools\/run-forest-lod-gate\.mjs$/);
+  }
+  const probe = probeActualRunReadiness({TEMP: process.env.TEMP, TMP: process.env.TMP});
+  assert.equal(probe.runner, RUNNER);
+  assert.equal(probe.ready, false);
+  assert.ok(probe.blockers.some((b) => /owned Chrome|DIST|RUN_ROOT|live-gate/i.test(b)));
+  assert.equal(probe.gpuCaptureAttempted, false);
+  assert.equal(probe.fpsAccepted, false);
 });
