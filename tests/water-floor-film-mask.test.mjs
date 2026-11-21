@@ -119,12 +119,36 @@ test('shader source pins fail-closed staging contract without fluid writes',()=>
   assert.match(source,/originalParticles/);
   assert.match(source,/maskedRenderParticles/);
   assert.match(source,/exclusionBits/);
-  assert.match(source,/transferIndices\[k\] == index/);
   assert.match(source,/index >= count/);
-  assert.match(source,/mask_publish_bits/);
   assert.match(source,/atomicLoad\(&maskStatus\[1\]\) != count/);
   assert.match(source,/atomicLoad\(&maskStatus\[2\]\) != revision/);
   assert.match(source,/@group\(0\) @binding\(1\) var<storage, read> originalParticles/);
   assert.doesNotMatch(source,/@binding\(1\) var<storage, read_write>/);
   assert.match(source,/Does NOT remove cap geometry/);
+});
+
+test('validate uses fixed 256-word scratch bitmap instead of nested duplicate scan',()=>{
+  const source=shader();
+  const validate=source.slice(source.indexOf('fn validateFloorFilmMask'),
+    source.indexOf('fn stageFloorFilmMask'));
+  assert.match(validate,/var scratch:\s*array<u32,\s*256>/);
+  assert.match(validate,/scratch\[w\]\s*=\s*0u/);
+  assert.match(validate,/if \(index >= count\)/);
+  assert.match(validate,/\(scratch\[word\]\s*&\s*bit\)\s*!=\s*0u/);
+  assert.match(validate,/scratch\[word\]\s*=\s*scratch\[word\]\s*\|\s*bit/);
+  assert.match(validate,/exclusionBits\[w\]\s*=\s*scratch\[w\]/);
+  assert.doesNotMatch(validate,/for \(var k = 0u; k < m; k\+\+\)/);
+  assert.doesNotMatch(validate,/transferIndices\[k\]\s*==\s*index/);
+  assert.doesNotMatch(validate,/mask_publish_bits/);
+  assert.doesNotMatch(source,/\bfn mask_publish_bits\b/);
+  // Out-of-range reject must precede scratch bit indexing in validate body.
+  const oor=validate.search(/if \(index >= count\)/);
+  const bitTest=validate.search(/scratch\[word\]\s*&\s*bit/);
+  assert.ok(oor>=0&&bitTest>=0&&oor<bitTest);
+  // Late duplicate fail path returns before any exclusionBits publish copy.
+  const dup=validate.search(/scratch\[word\]\s*&\s*bit/);
+  const publish=validate.search(/exclusionBits\[w\]\s*=\s*scratch\[w\]/);
+  assert.ok(dup>=0&&publish>=0&&dup<publish);
+  assert.match(validate,/mask_particle_ok\(originalParticles\[i\]\)/);
+  assert.match(validate,/atomicLoad\(&maskStatus\[3\]\) != maskCount/);
 });

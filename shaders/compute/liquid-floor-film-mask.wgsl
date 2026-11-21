@@ -60,18 +60,6 @@ fn mask_bit_test(index: u32) -> bool {
   return (exclusionBits[word] & bit) != 0u;
 }
 
-fn mask_publish_bits(maskCount: u32) {
-  for (var w = 0u; w < MASK_BIT_WORDS; w++) {
-    exclusionBits[w] = 0u;
-  }
-  for (var m = 0u; m < maskCount; m++) {
-    let index = transferIndices[m];
-    let word = index >> 5u;
-    let bit = 1u << (index & 31u);
-    exclusionBits[word] = exclusionBits[word] | bit;
-  }
-}
-
 @compute @workgroup_size(1)
 fn validateFloorFilmMask(@builtin(global_invocation_id) gid: vec3u) {
   if (gid.x != 0u) { return; }
@@ -89,17 +77,26 @@ fn validateFloorFilmMask(@builtin(global_invocation_id) gid: vec3u) {
     if (!mask_particle_ok(originalParticles[i])) { mask_fail(); return; }
   }
 
-  // Reject out-of-range / duplicate indices without touching outputs.
+  // Fixed 256-word local scratch bitmap: O(maskCount) duplicate detection.
+  // Fail closed — never write exclusionBits until every index validates.
+  // Reject out-of-range before any variable scratch indexing.
+  var scratch: array<u32, 256>;
+  for (var w = 0u; w < MASK_BIT_WORDS; w++) {
+    scratch[w] = 0u;
+  }
   for (var m = 0u; m < maskCount; m++) {
     let index = transferIndices[m];
     if (index >= count) { mask_fail(); return; }
-    for (var k = 0u; k < m; k++) {
-      if (transferIndices[k] == index) { mask_fail(); return; }
-    }
+    let word = index >> 5u;
+    let bit = 1u << (index & 31u);
+    if ((scratch[word] & bit) != 0u) { mask_fail(); return; }
+    scratch[word] = scratch[word] | bit;
   }
 
   // Publish exclusion bits only after every check passes (fail closed).
-  mask_publish_bits(maskCount);
+  for (var w = 0u; w < MASK_BIT_WORDS; w++) {
+    exclusionBits[w] = scratch[w];
+  }
 }
 
 @compute @workgroup_size(64)
