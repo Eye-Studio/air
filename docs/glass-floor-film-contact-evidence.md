@@ -6,14 +6,29 @@ readback, puddle retention or gameplay activation.
 
 ## Verdict
 
-**Opt-in committed GPU floor-contact evidence is implemented.** Default fluid
-owner keeps the portable 7-storage motion ABI (evidence WGSL stripped) so
-positions/velocities/vessel/status outputs stay byte-identical. Opt-in
-`createLiquidFluidGpu(..., { floorContactEvidence: true })` adds one bounded
-u32×capacity storage buffer at motion binding 8 (still within WebGPU's 8
-storage buffers). Module:
-`engine/water/floor-film-contact-evidence.mjs`. Focused Node:
+**Opt-in committed GPU floor-contact evidence is implemented.** Canonical raw
+`shaders/compute/liquid-motion.wgsl` preserves the prior motion pipeline ABI
+(bindings **0..7** only) so `native/src/bin/liquid-motion-probe.rs` can
+concatenate contact+motion raw without storage binding 8. Default
+`createLiquidFluidGpu` uses that raw (strip is a no-op on clean markers).
+Opt-in `createLiquidFluidGpu(..., { floorContactEvidence: true })` calls
+`assembleFloorContactEvidence(motion)` to inject binding 8 + write sites at
+`/*FLOOR_CONTACT_EVIDENCE_**/` markers (still ≤8 storage buffers). No duplicated
+contact/motion solver logic; motion behavior unchanged when evidence is off.
+Module: `engine/water/floor-film-contact-evidence.mjs`. Focused Node:
 `tests/water-floor-film-contact-evidence.test.mjs`.
+
+## Portable ABI scope (QA 99d1d77f1)
+
+| Consumer | Motion WGSL | Storage bindings |
+| --- | --- | --- |
+| Canonical raw / native probe concat | file as checked in | 0..7 |
+| Default fluid owner | `stripFloorContactEvidence(motion)` | 0..7 |
+| Opt-in evidence owner | `assembleFloorContactEvidence(motion)` | 0..8 |
+
+`GlassContactResult.floorContact` remains a **result field** in
+`liquid-glass-contact.wgsl` (not a storage binding). Raw motion ignores it;
+assembled motion may OR it into `floorContactBits`.
 
 ## Trace: `resolveLiquidWorldContact` → commit
 
@@ -29,11 +44,11 @@ storage buffers). Module:
    `GlassContactResult { position, velocity, ok, work, floorContact }`.
    `floorContact` is published only when the full resolve returns `ok` and
    the latch was set by `glassApplyFloorContact`.
-4. `shaders/compute/liquid-motion.wgsl::predictLiquid` (opt-in) ORs
-   `result.floorContact` into `floorContactBits[i]`. `commitMotion` clears
-   bits on motion fail/rollback and still republishes prior poses.
-   `motionStatus` remains **16 bytes / 4×u32**: fail, work sum, unresolved,
-   reserved (`FLOOR_FILM_CONTACT_STATUS_*`).
+4. Assembled `liquid-motion.wgsl::predictLiquid` ORs `result.floorContact`
+   into `floorContactBits[i]`. `commitMotion` clears bits on motion
+   fail/rollback and still republishes prior poses. `motionStatus` remains
+   **16 bytes / 4×u32**: fail, work sum, unresolved, reserved
+   (`FLOOR_FILM_CONTACT_STATUS_*`).
 
 CPU oracle `rotating-contact-response.mjs` can push `contacts[].kind==='floor'`
 on apply, but that is a **per-call return**, not a committed GPU packet field.
@@ -69,6 +84,8 @@ node --test tests/water-floor-film-contact-evidence.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
-No browser/GPU/install/deploy. Open: trusted producer handoff into the film
-ledger adapter (`floor-film-contact-evidence.mjs` still fail-closes forged
-host packets); contact still ≠ retained film; no gameplay readback.
+No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
+trusted producer handoff into the film ledger adapter
+(`floor-film-contact-evidence.mjs` still fail-closes forged host packets);
+contact still ≠ retained film; no gameplay readback; live Vulkan probe /
+ordinary gameplay GPU acceptance remain coordinator gates.

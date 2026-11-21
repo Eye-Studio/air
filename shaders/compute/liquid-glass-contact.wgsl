@@ -33,8 +33,10 @@ struct GlassContactResult {
   velocity: vec3f,
   ok: u32,
   work: u32,
+  // Result-field instrumentation only (not a storage binding / motion ABI slot).
   // 1 only after successful glassApplyFloorContact in a resolve that returns ok.
   // Clearance / final-manifold projection alone must not set this.
+  // Opt-in motion assembly may OR this into binding-8 floorContactBits; raw motion ignores it.
   floorContact: u32,
 }
 

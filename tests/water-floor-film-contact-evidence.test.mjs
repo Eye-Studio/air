@@ -17,6 +17,7 @@ import {
   FLOOR_CONTACT_EVIDENCE_ENABLE,
   FLOOR_CONTACT_EVIDENCE_CLEAR,
   stripFloorContactEvidence,
+  assembleFloorContactEvidence,
 } from '../rhi/liquid-fluid-gpu.mjs';
 
 const pose = Object.freeze({
@@ -195,9 +196,14 @@ test('shader contracts: floorContact only from apply latch, not clearance manifo
     contactSrc.slice(contactSrc.indexOf('fn liquidWorldProjectFinalVelocity')),
     /glassFloorContactApplied\s*=\s*1u/,
   );
-  assert.match(motionSrc, /@binding\(8\)\s+var<storage,\s*read_write>\s+floorContactBits/);
-  assert.match(motionSrc, /result\.floorContact/);
-  assert.match(motionSrc, /floorContactBits\[i\] = 0u/);
+  // Canonical raw motion keeps probe ABI 0..7; evidence lives only after assemble.
+  assert.doesNotMatch(motionSrc, /@binding\(8\)/);
+  assert.doesNotMatch(motionSrc, /floorContactBits/);
+  assert.match(motionSrc, /\/\*FLOOR_CONTACT_EVIDENCE_BINDING\*\//);
+  const assembled = assembleFloorContactEvidence(motionSrc);
+  assert.match(assembled, /@binding\(8\)\s+var<storage,\s*read_write>\s+floorContactBits/);
+  assert.match(assembled, /result\.floorContact/);
+  assert.match(assembled, /floorContactBits\[i\] = 0u/);
 });
 
 test('flight / glass-only / floor / rejected transaction eligibility cases', () => {
@@ -239,14 +245,20 @@ test('flight / glass-only / floor / rejected transaction eligibility cases', () 
   }).floorContact, 0);
 });
 
-test('default motion strip removes binding 8; opt-in keeps portable ≤8 storage', () => {
-  const stripped = stripFloorContactEvidence(motionSrc);
-  assert.doesNotMatch(stripped, /@binding\(8\)/);
-  assert.doesNotMatch(stripped, /floorContactBits/);
-  assert.match(motionSrc, /@binding\(8\)/);
+test('canonical raw ABI is 0..7; assemble injects binding 8; strip restores raw', () => {
+  assert.doesNotMatch(motionSrc, /@binding\(8\)/);
+  assert.doesNotMatch(stripFloorContactEvidence(motionSrc), /floorContactBits/);
+  const assembled = assembleFloorContactEvidence(motionSrc);
+  assert.match(assembled, /@binding\(8\)/);
+  assert.match(assembled, /floorContactBits/);
+  const restored = stripFloorContactEvidence(assembled);
+  assert.doesNotMatch(restored, /@binding\(8\)/);
+  assert.doesNotMatch(restored, /floorContactBits/);
+  assert.match(restored, /\/\*FLOOR_CONTACT_EVIDENCE_BINDING\*\//);
   assert.equal(FLOOR_CONTACT_EVIDENCE_ENABLE, 1);
   assert.equal(FLOOR_CONTACT_EVIDENCE_CLEAR, 2);
   assert.equal(LiquidFluidGpuAbi.BINDINGS.motion.floorContactBits, 8);
+  assert.equal(typeof LiquidFluidGpuAbi.assembleFloorContactEvidence, 'function');
   assert.equal(typeof LiquidFluidGpuAbi.stripFloorContactEvidence, 'function');
 });
 
@@ -297,7 +309,7 @@ test('optional composed motion WGSL validates through existing Naga; not GPU', {
   });
   assert.equal(defaultResult.status, 0, defaultResult.stdout + defaultResult.stderr);
 
-  const evidenceSource = `${contactSrc}\n${motionSrc}`;
+  const evidenceSource = `${contactSrc}\n${assembleFloorContactEvidence(motionSrc)}`;
   const evidenceResult = spawnSync(validatorPath, [], {
     input: evidenceSource, encoding: 'utf8', timeout: 30000,
   });

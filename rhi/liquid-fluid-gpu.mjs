@@ -275,10 +275,75 @@ function validatePackedParameters(parameters) {
 export const FLOOR_CONTACT_EVIDENCE_ENABLE = 1;
 export const FLOOR_CONTACT_EVIDENCE_CLEAR = 2;
 
+/** Assembled instrumentation blocks only; insert markers remain for re-assembly. */
 const FLOOR_CONTACT_EVIDENCE_BLOCK = /\/\*FLOOR_CONTACT_EVIDENCE\*\/[\s\S]*?\/\*FLOOR_CONTACT_EVIDENCE_END\*\//g;
 
+/** Canonical raw motion markers (no binding 8). Opt-in assembly injects snippets here. */
+const FLOOR_CONTACT_EVIDENCE_INSERTS = Object.freeze([
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_BINDING*/',
+    snippet: '@group(0) @binding(8) var<storage, read_write> floorContactBits: array<u32>;',
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_HELPERS*/',
+    snippet: `fn motionFloorEvidenceEnabled() -> bool {
+  return (motionParameters.limits.z & 1u) != 0u;
+}
+fn motionFloorEvidenceClear() -> bool {
+  return (motionParameters.limits.z & 2u) != 0u;
+}`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_CAPACITY*/',
+    snippet: `if (motionFloorEvidenceEnabled()) {
+    ok = ok && arrayLength(&floorContactBits) >= n;
+  }`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_CLEAR*/',
+    snippet: `let i = id.x;
+  if (motionFloorEvidenceEnabled() && motionFloorEvidenceClear()
+    && motionCapacities() && i < motionParameters.limits.x) {
+    floorContactBits[i] = 0u;
+  }`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_PREDICT*/',
+    snippet: `// OR true successful floor apply across initial + static CCD predicts.
+  if (motionFloorEvidenceEnabled() && result.floorContact != 0u) {
+    floorContactBits[i] = 1u;
+  }`,
+  }),
+  Object.freeze({
+    marker: '/*FLOOR_CONTACT_EVIDENCE_COMMIT*/',
+    snippet: `// Motion rollback: clear any candidate floor bits for this particle.
+    if (motionFloorEvidenceEnabled() && i < arrayLength(&floorContactBits)) {
+      floorContactBits[i] = 0u;
+    }`,
+  }),
+]);
+
+/** Remove assembled evidence blocks; insert markers stay (default / probe ABI). */
 export function stripFloorContactEvidence(source) {
   return String(source).replace(FLOOR_CONTACT_EVIDENCE_BLOCK, '');
+}
+
+/**
+ * Explicit opt-in: inject floor-contact storage binding 8 + write sites into
+ * canonical raw motion WGSL. Does not duplicate contact/motion solver logic.
+ */
+export function assembleFloorContactEvidence(source) {
+  let out = stripFloorContactEvidence(source);
+  for (const { marker, snippet } of FLOOR_CONTACT_EVIDENCE_INSERTS) {
+    if (!out.includes(marker)) {
+      throw new Error(`floor-contact evidence marker missing: ${marker}`);
+    }
+    out = out.replace(
+      marker,
+      `${marker}\n/*FLOOR_CONTACT_EVIDENCE*/\n${snippet}\n/*FLOOR_CONTACT_EVIDENCE_END*/`,
+    );
+  }
+  return out;
 }
 
 function writeMotionParamsBytes(view, parameters, count, maxWork, evidenceFlags = 0) {
@@ -1163,7 +1228,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       bindGroupLayouts: [frameBindGroupLayout],
     });
 
-    const motionWgsl = floorContactEvidence ? motion : stripFloorContactEvidence(motion);
+    // Default: canonical raw (bindings 0..7). Opt-in: assemble evidence at markers.
+    const motionWgsl = floorContactEvidence
+      ? assembleFloorContactEvidence(motion)
+      : stripFloorContactEvidence(motion);
     const motionSource = `${contact}\n${motionWgsl}`;
     const frameSource = `${contact}\n${frame}`;
     const motionModule = device.createShaderModule({
@@ -1417,6 +1485,7 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_CONTACT_EVIDENCE_ENABLE,
   FLOOR_CONTACT_EVIDENCE_CLEAR,
   stripFloorContactEvidence,
+  assembleFloorContactEvidence,
   BINDINGS: Object.freeze({
     motion: Object.freeze({
       params: 0,
@@ -1427,7 +1496,7 @@ export const LiquidFluidGpuAbi = Object.freeze({
       status: 5,
       publishedPositions: 6,
       publishedVelocities: 7,
-      floorContactBits: 8, // opt-in only; absent from default 7-storage layout
+      floorContactBits: 8, // assembled opt-in only; absent from canonical raw 0..7 ABI
     }),
     density: Object.freeze({
       params: 0,
