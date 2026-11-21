@@ -3,7 +3,7 @@
   // Concatenates createRayLiquidWGSL(); callers must load ray-liquid.js first.
   // Not particle-ball shading. Parent owns RHI/native probe + PNG review.
 
-  function extractFloorFilmReaderSource(source) {
+  function extractFloorFilmReaderSource(source, { sceneCurrentAdmission = false } = {}) {
     if (typeof source !== 'string' || !source.trim()) {
       throw new TypeError('floor film optics require shared floor-film ray reader source');
     }
@@ -12,12 +12,26 @@
     if (begin < 0 || end < 0 || end <= begin) {
       throw new TypeError('floor film reader source missing reader/probe markers');
     }
-    const body = source.slice(begin, end).trim();
+    let body = source.slice(begin, end).trim();
     if (!body.includes('fn floorFilmRayIntersect')) {
       throw new TypeError('floor film reader source missing floorFilmRayIntersect');
     }
     if (/@compute\b/.test(body) || /\bfloorFilmRayProbe\b/.test(body) || /\bfloorFilmRayIn\b/.test(body)) {
       throw new TypeError('floor film embedded reader must omit compute probe bindings');
+    }
+    if (sceneCurrentAdmission) {
+      // Scene path only: CURRENT=0 → coherent empty (0), never FILM_INVALID.
+      // Live packet / retained mass stay on GPU; optics must not draw stale cells.
+      const marker = 'fn ffRayAuthenticate() -> u32 {';
+      const idx = body.indexOf(marker);
+      if (idx < 0) {
+        throw new TypeError('floor film scene admission requires ffRayAuthenticate');
+      }
+      body = `${body.slice(0, idx)}${marker}
+  // GPU-only scene CURRENT admission (deposit-field status binding 5).
+  if (arrayLength(&floorFilmFieldStatus) < 8u) { return 0u; }
+  if (floorFilmFieldStatus[7] != 1u) { return 0u; }
+${body.slice(idx + marker.length)}`;
     }
     return body;
   }
@@ -31,6 +45,7 @@
     floorFilmOptics = false,
     floorFilmReaderSource,
     floorFilmPhysicalFirstHit = false,
+    floorFilmSceneAdmission = false,
   } = {}) {
     if (typeof sparseRangePruning !== 'boolean') throw new TypeError('sparseRangePruning must be boolean');
     if (!Number.isFinite(floorY) || Math.abs(floorY) > 4096) throw new RangeError('glass view floor must be solver-local');
@@ -43,18 +58,25 @@
     if(analyticCaps&&(!sparse||typeof capReaderSource!=='string'||!capReaderSource.trim()))throw new TypeError('analytic caps require sparse model and shared cap reader source');
     if (typeof floorFilmOptics !== 'boolean') throw new TypeError('floorFilmOptics must be boolean');
     if (typeof floorFilmPhysicalFirstHit !== 'boolean') throw new TypeError('floorFilmPhysicalFirstHit must be boolean');
+    if (typeof floorFilmSceneAdmission !== 'boolean') throw new TypeError('floorFilmSceneAdmission must be boolean');
     if (floorFilmPhysicalFirstHit && !floorFilmOptics) {
       throw new TypeError('floorFilmPhysicalFirstHit requires floorFilmOptics');
+    }
+    if (floorFilmSceneAdmission && !floorFilmOptics) {
+      throw new TypeError('floorFilmSceneAdmission requires floorFilmOptics');
     }
     if (floorFilmOptics && (!analyticCaps || !sparse)) {
       throw new TypeError('floor film optics require sparse-geometric analytic caps');
     }
     // RHI bind (createGlassLiquidView): QA uses a privately branded still-leased
-    // accepted snapshot (+ 32B joint renderStatus). Scene opt-in may instead bind
-    // the private GPU deposit-field live packet at binding 4 (seeded empty until
-    // publish). This WGSL embed alone is not gameplay activation.
+    // accepted snapshot (+ 32B joint renderStatus). Scene opt-in binds the private
+    // GPU deposit-field live packet at binding 4 plus field-status CURRENT at
+    // binding 5 (seeded empty until publish; CURRENT=0 ⇒ coherent empty optics).
+    // This WGSL embed alone is not gameplay activation.
     const floorFilmReader = floorFilmOptics
-      ? extractFloorFilmReaderSource(floorFilmReaderSource)
+      ? extractFloorFilmReaderSource(floorFilmReaderSource, {
+        sceneCurrentAdmission: floorFilmSceneAdmission,
+      })
       : null;
     const floorLiteral = String(Math.fround(floorY));
     const chunks = window.EngineShaderChunks && window.EngineShaderChunks.webgpuRay;
@@ -101,6 +123,8 @@ fn sparsePublicationAdmitted() -> bool {
 }
 ` : ''}${floorFilmOptics ? `
 @group(0) @binding(4) var<storage, read> floorFilmPacket: array<u32>;
+` : ''}${floorFilmSceneAdmission ? `
+@group(0) @binding(5) var<storage, read> floorFilmFieldStatus: array<u32>;
 ` : ''}
 `;
 

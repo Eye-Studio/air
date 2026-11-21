@@ -193,7 +193,8 @@ CPU mirrors with compare budgets; optional Naga).
 `createGlassLiquidRuntime({ floorFilmScene:true, isolatedComponents,
 excludeIsolatedComponents, analyticCaps })` →
 `encodeFloorFilmSceneFrame` (root+gameplay-settle deposit+field on owned batch)
-→ `createGlassLiquidView({ sceneFloorFilmPacket })` with `floorFilmOptics` WGSL.
+→ `createGlassLiquidView({ sceneFloorFilmPacket, sceneFloorFilmFieldStatus })`
+with `floorFilmOptics` + `floorFilmSceneAdmission` WGSL.
 
 Defaults unchanged when the query flag is absent. Scene hands off
 `floorFilmGameplayRetentionPolicy` (settle m/s, grounded local Y, authored
@@ -204,7 +205,11 @@ valid **empty** live thickness packet so optic authenticate sees `cellCount=0`
 (miss) until a successful field publish. Sparse
 `skipInactiveSlots` excludes deposit-retired `w==0` particles from the
 suspended/published surface. Coherence: failed field publish leaves prior live
-packet; host does not bind candidate/partial packets.
+packet (authoritative retained mass untouched) and clears `fieldStatus[CURRENT]`;
+scene optics bind that status at binding 5 and **admit empty** when CURRENT=0
+(GPU-only; no host discard of live mass). Host does not bind candidate/partial
+packets. QA branded `qaFloorFilmSnapshot` ABI stays exclusive and unbound to
+deposit-field CURRENT.
 
 Helpers: `produceFloorFilmGameplayRetention`,
 `classifyFloorFilmGameplayRetention`,
@@ -215,9 +220,11 @@ Helpers: `produceFloorFilmGameplayRetention`,
 
 Inactive solver slots: `committedPositions.w==0`, skipped by sparse geometric
 `budget.w` when `skipInactiveSlots` / scene opt-in. Scene optic binder accepts
-the private GPU deposit-field live packet at binding 4 (mutually exclusive with
-QA branded `qaFloorFilmSnapshot`). `liquid-floor-film-mask` remains a separate
-render-only staging path. Do not claim puddle/image/FPS acceptance.
+the private GPU deposit-field live packet at binding 4 **and** deposit-field
+status at binding 5 (CURRENT admission; mutually exclusive with QA branded
+`qaFloorFilmSnapshot`). Stale/fail/reset (CURRENT=0) ⇒ coherent empty film
+optics without wiping retained live cells. `liquid-floor-film-mask` remains a
+separate render-only staging path. Do not claim puddle/image/FPS acceptance.
 
 ## Browser GPU pour acceptance (gameplay retention)
 
@@ -228,7 +235,7 @@ deposits.
 | Query | Role |
 | --- | --- |
 | `?film=1` or `?glassFloorFilm=1` | Sparse runtime + `floorFilmScene` gameplay retention pour |
-| `&optics=1` | Same-pose paired offscreen optics ON (`sceneFloorFilmPacket`) vs OFF (no film bind); shared suspended field |
+| `&optics=1` | Same-pose paired offscreen optics ON (`sceneFloorFilmPacket` + `sceneFloorFilmFieldStatus` CURRENT admission) vs OFF (no film bind); shared suspended field |
 | `&compare=1` | Baseline sparse+caps (no film) vs candidate film submit+completion wall |
 
 Method: actual `pourIntent` tilt (lift → quarter-turn → rest), GPU pose commit
@@ -261,6 +268,7 @@ Helpers: `evaluateGameplayRetentionPour`, `evaluateOpticsFilmEvidence`,
 node --test tests/water-floor-film-contact-evidence.test.mjs
 node --test tests/water-floor-film-deposit.test.mjs
 node --test tests/water-floor-film-deposit-render.test.mjs
+node --test tests/glass-optic-abi.test.mjs
 node --test tests/water-floor-film-transfer.test.mjs
 node --test tests/glass-pour-diagnostic.test.mjs
 ```

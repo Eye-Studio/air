@@ -18,7 +18,8 @@ export async function createGlassLiquidView(device, field, source, format, optio
   const analytic=options.analyticCaps===true,components=options.components;
   const qaFloorFilmSnapshot = options.qaFloorFilmSnapshot;
   const sceneFloorFilmPacket = options.sceneFloorFilmPacket;
-  if (qaFloorFilmSnapshot != null && sceneFloorFilmPacket != null) {
+  const sceneFloorFilmFieldStatus = options.sceneFloorFilmFieldStatus;
+  if (qaFloorFilmSnapshot != null && (sceneFloorFilmPacket != null || sceneFloorFilmFieldStatus != null)) {
     throw new TypeError('qaFloorFilmSnapshot and sceneFloorFilmPacket are mutually exclusive');
   }
   if (qaFloorFilmSnapshot != null) {
@@ -29,11 +30,14 @@ export async function createGlassLiquidView(device, field, source, format, optio
     }
     assertFloorFilmOpticSnapshot(qaFloorFilmSnapshot, { field, components, status });
   }
-  if (sceneFloorFilmPacket != null) {
-    // Scene opt-in: bind private GPU deposit-field live packet (same binding 4).
-    // Packet content is authenticated in WGSL; empty seeded packet = no film.
+  if (sceneFloorFilmPacket != null || sceneFloorFilmFieldStatus != null) {
+    // Scene opt-in: live deposit-field packet (binding 4) + GPU CURRENT status
+    // (binding 5). CURRENT=0 keeps retained live mass but optics admit empty.
     if (!analytic || !sparse) {
       throw new TypeError('scene floor film packet requires sparse-geometric analytic caps');
+    }
+    if (sceneFloorFilmPacket == null || sceneFloorFilmFieldStatus == null) {
+      throw new TypeError('scene floor film optics require packet and deposit-field status');
     }
   }
   if(analytic&&(!sparse||!components||components===field||components===status
@@ -57,13 +61,15 @@ export async function createGlassLiquidView(device, field, source, format, optio
     }
   }
   let film = null;
+  let filmFieldStatus = null;
   if (qaFloorFilmSnapshot != null) {
     film = qaFloorFilmSnapshot.film;
   } else if (sceneFloorFilmPacket != null) {
     film = sceneFloorFilmPacket;
+    filmFieldStatus = sceneFloorFilmFieldStatus;
   }
   if (film != null) {
-    if (film === field || film === status || film === components) {
+    if (film === field || film === status || film === components || film === filmFieldStatus) {
       throw new TypeError('floor film packet must be distinct STORAGE');
     }
     if (!Number.isInteger(film.size) || film.size < 64 || film.size % 4 !== 0) {
@@ -71,6 +77,17 @@ export async function createGlassLiquidView(device, field, source, format, optio
     }
     if (!(film.usage & (usage.STORAGE ?? 128))) {
       throw new TypeError('floor film packet must be STORAGE');
+    }
+  }
+  if (filmFieldStatus != null) {
+    if (filmFieldStatus === field || filmFieldStatus === status || filmFieldStatus === components) {
+      throw new TypeError('scene floor film field status must be distinct STORAGE');
+    }
+    if (!Number.isInteger(filmFieldStatus.size) || filmFieldStatus.size < 32 || filmFieldStatus.size % 4 !== 0) {
+      throw new RangeError('scene floor film field status must be at least 32 STORAGE bytes');
+    }
+    if (!(filmFieldStatus.usage & (usage.STORAGE ?? 128))) {
+      throw new TypeError('scene floor film field status must be STORAGE');
     }
   }
   device.pushErrorScope('validation');
@@ -95,6 +112,11 @@ export async function createGlassLiquidView(device, field, source, format, optio
         binding: 4, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 64 },
       });
     }
+    if (filmFieldStatus) {
+      layoutEntries.push({
+        binding: 5, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 32 },
+      });
+    }
     const layout = device.createBindGroupLayout({ entries: layoutEntries });
     const module = device.createShaderModule({ code: source, label: 'shared glass liquid view' });
     const pipeline = await device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
@@ -107,6 +129,7 @@ export async function createGlassLiquidView(device, field, source, format, optio
     if (sparse) groupEntries.push({ binding: 2, resource: { buffer: status } });
     if(analytic)groupEntries.push({binding:3,resource:{buffer:components}});
     if (film) groupEntries.push({ binding: 4, resource: { buffer: film } });
+    if (filmFieldStatus) groupEntries.push({ binding: 5, resource: { buffer: filmFieldStatus } });
     const group = device.createBindGroup({ layout, entries: groupEntries });
     if (canProfile) {
       querySet = device.createQuerySet({ type: 'timestamp', count: 2, label: 'glass view timestamps' });

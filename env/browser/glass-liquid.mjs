@@ -157,6 +157,7 @@ async function start() {
         analyticCaps: true,
         capReaderSource,
         floorFilmOptics: true,
+        floorFilmSceneAdmission: true,
         floorFilmReaderSource: filmRay,
       });
       viewOptions = {
@@ -165,6 +166,7 @@ async function start() {
         components: runtime.renderData.components,
         status: runtime.renderData.status,
         sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
+        sceneFloorFilmFieldStatus: runtime.renderData.floorFilmFieldStatus,
       };
     } else {
       viewSource = ray.createGlassLiquidViewWGSL({

@@ -782,6 +782,7 @@ test('scene opt-in encodeFloorFilmSceneFrame: hands off gameplay settle policy; 
     status,
     components,
     sceneFloorFilmPacket: gpu.floorFilmPacket,
+    sceneFloorFilmFieldStatus: gpu.floorFilmFieldStatus,
   });
   assert.ok(view);
   await view.dispose();
@@ -803,13 +804,22 @@ test('floorFilmScene create requires deposit+field; scene and QA optic binders a
   const status = { size: 32, usage: USAGE.STORAGE };
   const components = { size: 8194 * 16, usage: USAGE.STORAGE };
   const film = { size: FLOOR_FILM_PACKET_BYTES, usage: USAGE.STORAGE };
+  const filmStatus = { size: FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES, usage: USAGE.STORAGE };
   await assert.rejects(
     () => createGlassLiquidView(mock.device, field, 'fn vsMain(){}\nfn fsMain(){}', 'rgba8unorm', {
       surfaceModel: 'sparse-geometric', analyticCaps: true, status, components,
       sceneFloorFilmPacket: film,
+      sceneFloorFilmFieldStatus: filmStatus,
       qaFloorFilmSnapshot: { film, field, caps: components, renderStatus: status, revision: 1 },
     }),
     /mutually exclusive/,
+  );
+  await assert.rejects(
+    () => createGlassLiquidView(mock.device, field, 'fn vsMain(){}\nfn fsMain(){}', 'rgba8unorm', {
+      surfaceModel: 'sparse-geometric', analyticCaps: true, status, components,
+      sceneFloorFilmPacket: film,
+    }),
+    /packet and deposit-field status/,
   );
 });
 

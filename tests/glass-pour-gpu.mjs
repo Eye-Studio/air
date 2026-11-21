@@ -642,6 +642,7 @@ async function runGameplayRetentionPour(report, device, params, show) {
         analyticCaps: true,
         capReaderSource,
         floorFilmOptics: true,
+        floorFilmSceneAdmission: true,
         floorFilmReaderSource: sources.floorFilmRay,
       });
       const viewSourceOff = window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
@@ -663,8 +664,9 @@ async function runGameplayRetentionPour(report, device, params, show) {
       renderer = await createGlassLiquidView(device, runtime.renderData.field, viewSource, 'rgba8unorm', {
         ...viewOpts,
         sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
+        sceneFloorFilmFieldStatus: runtime.renderData.floorFilmFieldStatus,
       });
-      // Same suspended field + status/caps; film optics disabled (no binding 4).
+      // Same suspended field + status/caps; film optics disabled (no binding 4/5).
       rendererOff = await createGlassLiquidView(
         device, runtime.renderData.field, viewSourceOff, 'rgba8unorm', viewOpts);
       target = device.createTexture({
