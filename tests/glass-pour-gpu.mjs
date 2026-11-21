@@ -12,6 +12,14 @@ import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs
 import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface-volume.mjs';
 import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
+import {
+  GEOMETRIC_FLOOR_TOLERANCE,
+  assessGlassPourCompletion,
+  assertGlassPourFloorCausality,
+  classifyGlassPourFloorWitness,
+  createGlassPourFloorFailureLatch,
+  preserveGlassPourFloorRawCounts,
+} from './helpers/glass-pour-floor-contract.mjs';
 
 export function pourIntent(time) {
   if (time < .75) return { linearVelocity: { x: 0, y: .12, z: 0 } };
@@ -19,11 +27,19 @@ export function pourIntent(time) {
   return {};
 }
 
-// Diagnostic interpolation only: this is not a conservative volume integral.
-export function fieldAt(field, point) {
+/** True when the sample lies inside the published field lattice (inclusive last index). */
+export function pointInsideFieldGrid(field, point) {
   const dimensions = [field[2], field[3], field[4]];
   const q = point.map((p, k) => (p - field[8 + k]) / field[12 + k]);
-  if (q.some((v, k) => v < 0 || v > dimensions[k] - 1)) return 0;
+  return !q.some((v, k) => v < 0 || v > dimensions[k] - 1);
+}
+
+// Diagnostic interpolation only: this is not a conservative volume integral.
+// Outside-grid samples return 0 and must not be treated as below-iso spill proof.
+export function fieldAt(field, point) {
+  if (!pointInsideFieldGrid(field, point)) return 0;
+  const dimensions = [field[2], field[3], field[4]];
+  const q = point.map((p, k) => (p - field[8 + k]) / field[12 + k]);
   const base = q.map((v, k) => Math.min(Math.floor(v), dimensions[k] - 2));
   const fraction = q.map((v, k) => v - base[k]);
   let value = 0;
@@ -35,12 +51,33 @@ export function fieldAt(field, point) {
   return value;
 }
 
+function particleInsidePosedVessel(vessel, worldPoint) {
+  const local = toVesselLocal(vessel, worldPoint);
+  return Math.hypot(local.x, local.z) < vessel.innerRadius
+    && local.y >= vessel.bottomThickness && local.y <= vessel.height;
+}
+
 async function run() {
   const output = document.getElementById('results');
-  const report = { kind: 'production-glass-pour-v1', phase: 'initializing', checkpoints: [], errors: [], shaderHashes: {} };
+  const report = { kind: 'production-glass-pour-v1', phase: 'initializing', checkpoints: [], errors: [],
+    shaderHashes: {}, floorClassifications: [], floorFailureLatch: null };
   const show = () => { output.textContent = JSON.stringify(report, null, 2); };
   let device, runtime, feedbackBuffer, sparseGpu, sparseField;
   const owned = [];
+  const floorLatch = createGlassPourFloorFailureLatch();
+  const recordFloorWitness = (witness, at) => {
+    const classification = classifyGlassPourFloorWitness(witness);
+    assertGlassPourFloorCausality(classification);
+    const latch = floorLatch.observe(classification);
+    const entry = {
+      at, classification, latch,
+      raw: preserveGlassPourFloorRawCounts(witness),
+      scope: 'Floor publication classifier only; require separate image and frame-timing witnesses for visual/perf gates',
+    };
+    report.floorClassifications.push(entry);
+    report.floorFailureLatch = latch;
+    return entry;
+  };
   try {
     const adapter = await navigator.gpu?.requestAdapter();
     if (!adapter) throw new Error('WebGPU unavailable');
@@ -181,14 +218,17 @@ async function run() {
         const bytes = feedbackBuffer.getMappedRange().slice(0);
         try { return decodeGlassGpuFeedback(bytes, runtime.renderData.feedbackOptions); }
         catch (error) {
+          const surface = Array.from(new Uint32Array(bytes, 84, 4));
           report.rejectedFeedback = { header: Array.from(new Float32Array(bytes, 0, 8)),
-            root: new Uint32Array(bytes, 80, 1)[0], surface: Array.from(new Uint32Array(bytes, 84, 4)) };
+            root: new Uint32Array(bytes, 80, 1)[0], surface,
+            writtenNodes: surface[1],
+            scope: 'Feedback rejection leaves prior coherent publication; not a fresh floor-geometry commit' };
           throw error;
         }
       }
       finally { feedbackBuffer.unmap(); }
     }
-    async function snapshot(result, feedback) {
+    async function snapshot(result, feedback, frame) {
       const fieldBytes = (32 + feedback.nodeCount * 4) * 4;
       const particleBytes = scene.count * 16;
       const buffer = readback(fieldBytes + particleBytes);
@@ -201,19 +241,50 @@ async function run() {
       try { bytes = buffer.getMappedRange().slice(0); } finally { buffer.unmap(); }
       const field = new Float32Array(bytes, 0, fieldBytes / 4);
       const particles = new Float32Array(bytes, fieldBytes, particleBytes / 4);
-      let onFloor = 0, inVessel = 0, centersUnderIso = 0, occupiedNodes = 0;
+      const iso = field[5];
+      const floorLimit = scene.floorY + scene.radius + GEOMETRIC_FLOOR_TOLERANCE;
+      let onFloor = 0, inVessel = 0, centersUnderIso = 0, occupiedNodes = 0, finiteNodes = 0;
+      let outsideVesselOnFloor = 0, colocatedOutsideVesselFloorBelowIso = 0;
       for (let i = 0; i < scene.count; i++) {
         const p = Array.from(particles.slice(i * 4, i * 4 + 3));
         if (!p.every(Number.isFinite)) throw new Error('Nonfinite published particle');
-        const local = toVesselLocal(scene.vessel, { x: p[0], y: p[1], z: p[2] });
-        if (Math.hypot(local.x, local.z) < scene.vessel.innerRadius && local.y >= scene.vessel.bottomThickness && local.y <= scene.vessel.height) inVessel++;
-        if (p[1] <= scene.floorY + scene.radius + 1e-4) onFloor++;
-        if (fieldAt(field, p) < field[5]) centersUnderIso++;
+        const world = { x: p[0], y: p[1], z: p[2] };
+        const insideVessel = particleInsidePosedVessel(scene.vessel, world);
+        if (insideVessel) inVessel++;
+        const onFloorParticle = p[1] <= floorLimit;
+        if (onFloorParticle) onFloor++;
+        const insideGrid = pointInsideFieldGrid(field, p);
+        const sample = insideGrid ? fieldAt(field, p) : null;
+        if (sample !== null && sample < iso) centersUnderIso++;
+        if (onFloorParticle && !insideVessel) {
+          outsideVesselOnFloor++;
+          if (insideGrid && sample < iso) colocatedOutsideVesselFloorBelowIso++;
+        }
       }
-      for (let i = 0; i < feedback.nodeCount; i++) if (field[32 + i * 4] >= field[5]) occupiedNodes++;
-      report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
-        centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
-        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel) });
+      for (let i = 0; i < feedback.nodeCount; i++) {
+        const phi = field[32 + i * 4];
+        if (Number.isFinite(phi)) finiteNodes++;
+        if (phi >= iso) occupiedNodes++;
+      }
+      // Expected clock is the independently scheduled committed frame time, not feedback.clock.
+      const scheduledClock = (frame + 1) * report.dt;
+      const floorWitness = {
+        onFloor, inVessel, occupiedNodes, centersUnderIso,
+        outsideVesselOnFloor, colocatedOutsideVesselFloorBelowIso,
+        nodeCount: feedback.nodeCount, finiteNodes, writtenNodes: feedback.nodeCount,
+        surfaceFlags: 0, rootFlags: 0, clock: feedback.clock, expectedClock: scheduledClock,
+        approximateMinimumNodes: feedback.nodeCount, nodeCapacity: scene.surfaceRuntime.nodeCapacity,
+      };
+      const floor = recordFloorWitness(floorWitness, { frame, phase: 'checkpoint' });
+      report.checkpoints.push({ clock: feedback.clock, scheduledClock, nodeCount: feedback.nodeCount,
+        onFloor, inVessel, centersUnderIso, occupiedNodes, finiteNodes,
+        outsideVesselOnFloor, colocatedOutsideVesselFloorBelowIso,
+        floorClassification: floor.classification.kind,
+        floorFreshness: floor.classification.freshness,
+        floorLatchAcceptsCommittedFresh: floor.latch.acceptsCommittedFresh,
+        pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
+        sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel),
+        scope: 'Raw particle/field counts preserved; geometry class is not pour-complete/puddle/mass/image/FPS proof' });
       show();
     }
     for (let frame = 0; frame < 240; frame++) {
@@ -242,27 +313,64 @@ async function run() {
         }
         finally { buffer.unmap(); }
         const lower = [Infinity, Infinity, Infinity], upper = [-Infinity, -Infinity, -Infinity];
-        for (let i = 0; i < scene.count; i++) for (let k = 0; k < 3; k++) {
-          lower[k] = Math.min(lower[k], particles[i * 4 + k] - scene.surface.support);
-          upper[k] = Math.max(upper[k], particles[i * 4 + k] + scene.surface.support);
+        let onFloor = 0, inVessel = 0;
+        for (let i = 0; i < scene.count; i++) {
+          const p = [particles[i * 4], particles[i * 4 + 1], particles[i * 4 + 2]];
+          for (let k = 0; k < 3; k++) {
+            lower[k] = Math.min(lower[k], p[k] - scene.surface.support);
+            upper[k] = Math.max(upper[k], p[k] + scene.surface.support);
+          }
+          if (Number.isFinite(p[1]) && p[1] <= scene.floorY + scene.radius + 1e-4) onFloor++;
+          const local = toVesselLocal(scene.vessel, { x: p[0], y: p[1], z: p[2] });
+          if (Math.hypot(local.x, local.z) < scene.vessel.innerRadius && local.y >= scene.vessel.bottomThickness && local.y <= scene.vessel.height) inVessel++;
         }
         // Exact f32 directed lattice planning remains the shader's responsibility.
         const minimumDimensions = lower.map((v, k) => Math.ceil((upper[k] - v) / scene.surface.step[k]) + 1);
+        const approximateMinimumNodes = minimumDimensions.reduce((a, b) => a * b, 1);
+        const nodeCapacity = scene.surfaceRuntime.nodeCapacity;
         report.rejectedParticleDomain = { lower, upper, minimumDimensions,
-          approximateMinimumNodes: minimumDimensions.reduce((a, b) => a * b, 1),
-          nodeCapacity: scene.surfaceRuntime.nodeCapacity };
+          approximateMinimumNodes, nodeCapacity, onFloor, inVessel };
         report.rejectedSparseSupport = sparseWitness(particles);
         report.rejectedSparseGpuSupport = await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel);
+        const surface = report.rejectedFeedback?.surface || [1, 0, 0, 0];
+        const header = report.rejectedFeedback?.header || [];
+        const headerNodes = [header[2], header[3], header[4]].every(n => Number.isInteger(n) && n >= 2)
+          ? header[2] * header[3] * header[4] : 0;
+        const incomplete = /incomplete/i.test(error.message);
+        // No field readback here: leave co-located spill counts null (unknown), do not invent zeros.
+        recordFloorWitness({
+          onFloor, inVessel, occupiedNodes: null, centersUnderIso: null,
+          outsideVesselOnFloor: null, colocatedOutsideVesselFloorBelowIso: null,
+          nodeCount: headerNodes, finiteNodes: 0, writtenNodes: surface[1] || 0,
+          surfaceFlags: surface[0] || 0, rootFlags: report.rejectedFeedback?.root || 0,
+          clock: null, expectedClock: (frame + 1) * report.dt,
+          approximateMinimumNodes, nodeCapacity,
+          deferredWork: incomplete && !(approximateMinimumNodes > nodeCapacity),
+        }, { frame, phase: 'rejected-feedback' });
         throw error;
       }
       scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
       scene.vessel.previousPose = structuredClone(scene.vessel.pose);
-      if ([0, 29, 109, 159, 239].includes(frame)) await snapshot(result, feedback);
+      if ([0, 29, 109, 159, 239].includes(frame)) await snapshot(result, feedback, frame);
       if (frame % 20 === 0) show();
     }
     report.phase = 'complete';
-    report.scope = 'Real GPU trajectory/particle counts and sampled field; NOT conserved visible volume, optical acceptance or gameplay FPS';
-  } catch (error) { report.phase = 'failed'; report.failure = error.message; }
+    report.floorFailureLatch = floorLatch.snapshot();
+    const lastFloor = report.floorClassifications.at(-1)?.classification || null;
+    report.pourCompletion = assessGlassPourCompletion({
+      trajectoryComplete: true,
+      classification: lastFloor,
+      failureLatched: report.floorFailureLatch?.latched === true,
+    });
+    report.scope = 'Real GPU trajectory/particle counts and sampled field; NOT conserved visible volume, optical acceptance or gameplay FPS. Checkpoint geometry class is not pour completion, puddle, image or FPS proof.';
+  } catch (error) {
+    report.phase = 'failed'; report.failure = error.message; report.floorFailureLatch = floorLatch.snapshot();
+    report.pourCompletion = assessGlassPourCompletion({
+      trajectoryComplete: false,
+      classification: report.floorClassifications.at(-1)?.classification || null,
+      failureLatched: report.floorFailureLatch?.latched === true,
+    });
+  }
   finally {
     if (device) {
       const retired = await Promise.allSettled([runtime?.dispose(), device.queue.onSubmittedWorkDone()]);
