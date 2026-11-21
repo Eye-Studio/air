@@ -203,6 +203,36 @@ the private GPU deposit-field live packet at binding 4 (mutually exclusive with
 QA branded `qaFloorFilmSnapshot`). `liquid-floor-film-mask` remains a separate
 render-only staging path. Do not claim puddle/image/FPS acceptance.
 
+## Browser GPU pour acceptance (gameplay retention)
+
+QA-only extension of `/tests/glass-pour-gpu.html` (no production host edits) for
+commit **521557bde** real gameplay retention — not fixture `requestBits`
+deposits.
+
+| Query | Role |
+| --- | --- |
+| `?film=1` or `?glassFloorFilm=1` | Sparse runtime + `floorFilmScene` gameplay retention pour |
+| `&optics=1` | Offscreen glass view with `sceneFloorFilmPacket` hit/image readback |
+| `&compare=1` | Baseline sparse+caps (no film) vs candidate film submit+completion wall |
+
+Method: actual `pourIntent` tilt (lift → quarter-turn → rest), GPU pose commit
+via sparse feedback, QA readback of deposit-field status + live packet +
+inactive `w==0` slots. Gates: **initial empty → retained after pour →
+persistent through resting**, accounting via
+`acceptedCount * particleVolumeM3`, optional optic hit/image. Duration fields
+are scoped submit/completion walls (or timestamp-query view ms) — **never**
+labeled FPS for synthetic/offscreen.
+
+```text
+# Serve repo root, then open in a WebGPU browser (isolated runner OK):
+/tests/glass-pour-gpu.html?film=1
+/tests/glass-pour-gpu.html?film=1&optics=1
+/tests/glass-pour-gpu.html?film=1&optics=1&compare=1
+node --test tests/glass-pour-diagnostic.test.mjs
+```
+
+Helpers: `evaluateGameplayRetentionPour` in `tests/glass-pour-gpu.mjs`.
+
 ## Checks And Open Gates
 
 ```text
@@ -210,12 +240,22 @@ node --test tests/water-floor-film-contact-evidence.test.mjs
 node --test tests/water-floor-film-deposit.test.mjs
 node --test tests/water-floor-film-deposit-render.test.mjs
 node --test tests/water-floor-film-transfer.test.mjs
+node --test tests/glass-pour-diagnostic.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit / deposit-field / scene-opt-in tests mock the WebGPU device (no shader
-execution). No rendered puddle / image / FPS claim. No browser/GPU/install/
-deploy. **Open seams:** `resolveFloorFilmSlotVolumeOwnership` still
+execution). No deploy. No rendered puddle / presentation-FPS claim.
+
+**Evidence levels for gameplay-retention pour QA (this allowlist batch):**
+- Source: page/helpers extended (`tests/glass-pour-gpu.html|.mjs`, this doc).
+- Compile/CPU: `node --test tests/glass-pour-diagnostic.test.mjs` + helper smoke.
+- GPU / visual / measured duration: **NOT RUN** here (no in-worktree Dawn/
+  WebGPU module; no isolated browser runner invoked; do not touch user tabs).
+  Runtime gate remains **OPEN** until
+  `/tests/glass-pour-gpu.html?film=1[&optics=1][&compare=1]` produces a receipt.
+
+**Open seams:** `resolveFloorFilmSlotVolumeOwnership` still
 `solver-slot-volume-ownership-unverified` (engine file outside this allowlist);
 live Vulkan deposit/field/optic witness; optional later same-step contact-bit
-CLEAR enforcement.
+CLEAR enforcement; browser gameplay-retention pour GPU receipt pending.

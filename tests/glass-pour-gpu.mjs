@@ -1,8 +1,19 @@
 import { createGlassLiquidScene } from '../engine/game/glass-liquid-scene.mjs';
 import { prepareGlassControlFrame } from '../engine/game/glass-control-frame.mjs';
 import { decodeGlassGpuFeedback, GLASS_FEEDBACK_BYTES } from '../engine/game/glass-gpu-feedback.mjs';
+import {
+  decodeSparseGlassGpuFeedback,
+  SPARSE_GLASS_FEEDBACK_BYTES,
+  SPARSE_GLASS_FEEDBACK_OFFSETS as sparseOffsets,
+} from '../engine/game/glass-sparse-feedback.mjs';
+import { packGlassViewCamera } from '../engine/game/glass-view-camera.mjs';
+import { glassInspectionTarget } from '../engine/game/glass-inspection-target.mjs';
 import { toVesselLocal } from '../engine/water/vessel.mjs';
+import { countGlassOpticalDiagnostics } from '../engine/water/optical-diagnostics.mjs';
+import { createMassCapSideWGSL } from '../engine/water/mass-cap-side-source.mjs';
+import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
 import { createGlassLiquidRuntime } from '../rhi/glass-liquid-runtime.mjs';
+import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
 import { planLiquidSupportTiles } from '../engine/water/liquid-sparse-support.mjs';
 import { assembleLiquidSparseSupport } from '../engine/water/liquid-sparse-source.mjs';
 import { createLiquidSparseSupportGpu } from '../rhi/liquid-sparse-support-gpu.mjs';
@@ -11,6 +22,19 @@ import { assembleLiquidSparseGeometric } from '../engine/water/liquid-sparse-geo
 import { createSparseGeometricGpu } from '../rhi/liquid-sparse-geometric-gpu.mjs';
 import { encloseSparseLiquidVisibleVolume } from '../engine/water/sparse-surface-volume.mjs';
 import { glassDomainFromPose } from '../engine/water/glass-pose-domain.mjs';
+import {
+  authenticateFloorFilmThicknessPacketWords,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_SAMPLE_COUNT,
+  FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT,
+  FLOOR_FILM_PACKET_BYTES,
+} from '../rhi/liquid-floor-film-publication-gpu.mjs';
+import {
+  floorFilmAcceptedVolumeM3,
+  FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+} from '../rhi/liquid-fluid-gpu.mjs';
 import { packSparseOracle } from './liquid-sparse-oracle.mjs';
 
 export function pourIntent(time) {
@@ -35,23 +59,96 @@ export function fieldAt(field, point) {
   return value;
 }
 
-async function run() {
-  const output = document.getElementById('results');
-  const report = { kind: 'production-glass-pour-v1', phase: 'initializing', checkpoints: [], errors: [], shaderHashes: {} };
-  const show = () => { output.textContent = JSON.stringify(report, null, 2); };
-  let device, runtime, feedbackBuffer, sparseGpu, sparseField;
+/** Pure acceptance of gameplay-retention pour checkpoints (QA; not fixture deposits). */
+export function evaluateGameplayRetentionPour(checkpoints, options = {}) {
+  const failures = [];
+  if (!Array.isArray(checkpoints) || checkpoints.length < 3) {
+    return { passed: false, failures: ['need initial/pour/rest checkpoints'], gates: null };
+  }
+  const initial = checkpoints.find(c => c.stage === 'initial' || c.frame === 0);
+  const afterPour = checkpoints.find(c => c.stage === 'afterPour');
+  const restEarly = checkpoints.find(c => c.stage === 'restEarly');
+  const restLate = checkpoints.find(c => c.stage === 'restLate') ?? checkpoints.at(-1);
+  if (!initial || !afterPour || !restEarly || !restLate) {
+    return { passed: false, failures: ['missing staged checkpoints'], gates: null };
+  }
+  const empty = c => (c.film?.cellCount ?? 0) === 0
+    && (c.film?.sampleCount ?? 0) === 0
+    && (c.inactiveSlots ?? 0) === 0;
+  const retained = c => (c.film?.sampleCount ?? 0) > 0
+    || (c.film?.cellCount ?? 0) > 0
+    || (c.inactiveSlots ?? 0) > 0;
+  const initialEmpty = empty(initial);
+  const retainedAfterPour = retained(afterPour);
+  const persistentThroughRest = (restLate.film?.sampleCount ?? 0) >= (restEarly.film?.sampleCount ?? 0)
+    && (restLate.inactiveSlots ?? 0) >= (restEarly.inactiveSlots ?? 0)
+    && (restLate.film?.cellCount ?? 0) >= (restEarly.film?.cellCount ?? 0);
+  if (!initialEmpty) failures.push('initial film not empty');
+  if (!retainedAfterPour) failures.push('no gameplay retention after pour/settle');
+  if (!persistentThroughRest) failures.push('retention not persistent through resting steps');
+  if (options.requireGameplayRetentionFlag === true && afterPour.gameplayRetention !== true) {
+    failures.push('gameplayRetention flag missing on film path');
+  }
+  if (options.forbidFixtureRequestBits === true && afterPour.requestBitsAbsentMeansZero !== true) {
+    failures.push('fixture requestBits present; expected GPU gameplay producer');
+  }
+  const optics = options.optics;
+  if (optics?.required === true) {
+    if (!optics.imageCaptured) failures.push('optics image not captured');
+    if ((optics.filmHitPixels ?? 0) < 1 && (optics.nonBlackPixels ?? 0) < 1) {
+      failures.push('optics: no film hit / non-black image evidence');
+    }
+  }
+  return {
+    passed: failures.length === 0,
+    failures,
+    gates: {
+      initialEmpty,
+      retainedAfterPour,
+      persistentThroughRest,
+      accounting: {
+        afterPourInactive: afterPour.inactiveSlots ?? 0,
+        afterPourSamples: afterPour.film?.sampleCount ?? 0,
+        afterPourCells: afterPour.film?.cellCount ?? 0,
+        afterPourVolumeM3: afterPour.film?.acceptedVolumeM3 ?? null,
+        restEarlySamples: restEarly.film?.sampleCount ?? 0,
+        restLateSamples: restLate.film?.sampleCount ?? 0,
+      },
+      optics: optics ?? null,
+    },
+  };
+}
+
+function queryFlag(params, ...names) {
+  return names.some(name => params.get(name) === '1');
+}
+
+function median(values) {
+  const finite = values.filter(Number.isFinite).sort((a, b) => a - b);
+  if (!finite.length) return null;
+  return finite[Math.floor(finite.length / 2)];
+}
+
+async function sha256Hex(text) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replaceAll('\r\n', '\n')));
+  return Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function fetchShader(file) {
+  const response = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
+  if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
+  return response.text();
+}
+
+async function runDensePour(report, device, params) {
   const owned = [];
+  let runtime, feedbackBuffer, sparseGpu, sparseField;
+  const capillary = params.get('capillary') === '1';
+  const sparseFieldEnabled = params.get('sparseField') === '1';
+  const sparseVolumeEnabled = sparseFieldEnabled && params.get('sparseVolume') === '1';
+  const sparseGpuEnabled = sparseFieldEnabled || params.get('sparseGpu') === '1';
   try {
-    const adapter = await navigator.gpu?.requestAdapter();
-    if (!adapter) throw new Error('WebGPU unavailable');
-    device = await adapter.requestDevice();
-    report.adapter = { vendor: adapter.info.vendor, architecture: adapter.info.architecture };
-    device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
     const sources = {};
-    const capillary = new URLSearchParams(window.location.search).get('capillary') === '1';
-    const sparseFieldEnabled = new URLSearchParams(window.location.search).get('sparseField') === '1';
-    const sparseVolumeEnabled = sparseFieldEnabled && new URLSearchParams(window.location.search).get('sparseVolume') === '1';
-    const sparseGpuEnabled = sparseFieldEnabled || new URLSearchParams(window.location.search).get('sparseGpu') === '1';
     const names = ['contact', 'motion', 'density', 'frame', 'root', 'surface'];
     if (capillary) names.push('energy', 'kick');
     if (sparseGpuEnabled) names.push('sparse-support');
@@ -59,11 +156,8 @@ async function run() {
     for (const name of names) {
       const file = name === 'contact' ? 'liquid-glass-contact' : name === 'energy' ? 'liquid-surface-energy'
         : name === 'kick' ? 'liquid-capillary-kick' : `liquid-${name}`;
-      const response = await fetch(`../shaders/compute/${file}.wgsl`, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`${file}: HTTP ${response.status}`);
-      sources[name] = await response.text();
-      const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sources[name].replaceAll('\r\n', '\n')));
-      report.shaderHashes[name] = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+      sources[name] = await fetchShader(file);
+      report.shaderHashes[name] = await sha256Hex(sources[name]);
     }
     const scene = createGlassLiquidScene({ surfaceTension: capillary });
     report.capillarity = scene.capillarity;
@@ -214,7 +308,6 @@ async function run() {
       report.checkpoints.push({ clock: feedback.clock, nodeCount: feedback.nodeCount, onFloor, inVessel,
         centersUnderIso, occupiedNodes, pose: scene.vessel.pose, sparseSupport: sparseWitness(particles),
         sparseGpuSupport: await sparseGpuWitness(result.simulation.positions, particles, result.simulation.vessel) });
-      show();
     }
     for (let frame = 0; frame < 240; frame++) {
       report.phase = 'simulating'; report.frame = frame;
@@ -246,7 +339,6 @@ async function run() {
           lower[k] = Math.min(lower[k], particles[i * 4 + k] - scene.surface.support);
           upper[k] = Math.max(upper[k], particles[i * 4 + k] + scene.surface.support);
         }
-        // Exact f32 directed lattice planning remains the shader's responsibility.
         const minimumDimensions = lower.map((v, k) => Math.ceil((upper[k] - v) / scene.surface.step[k]) + 1);
         report.rejectedParticleDomain = { lower, upper, minimumDimensions,
           approximateMinimumNodes: minimumDimensions.reduce((a, b) => a * b, 1),
@@ -258,19 +350,414 @@ async function run() {
       scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
       scene.vessel.previousPose = structuredClone(scene.vessel.pose);
       if ([0, 29, 109, 159, 239].includes(frame)) await snapshot(result, feedback);
-      if (frame % 20 === 0) show();
     }
     report.phase = 'complete';
     report.scope = 'Real GPU trajectory/particle counts and sampled field; NOT conserved visible volume, optical acceptance or gameplay FPS';
-  } catch (error) { report.phase = 'failed'; report.failure = error.message; }
-  finally {
+  } finally {
+    const retired = await Promise.allSettled([runtime?.dispose(), device.queue.onSubmittedWorkDone()]);
+    if (retired[1].status === 'rejected') { /* caller destroys device */ }
+    sparseGpu?.destroy();
+    sparseField?.destroy();
+    owned.forEach(buffer => buffer.destroy());
+    if (retired.some(r => r.status === 'rejected')) report.retirementFailure = true;
+  }
+}
+
+async function loadFilmSources(report, { optics }) {
+  const sources = {};
+  const files = {
+    contact: 'liquid-glass-contact',
+    motion: 'liquid-motion',
+    density: 'liquid-density',
+    frame: 'liquid-frame',
+    root: 'liquid-root',
+    surface: 'liquid-surface',
+    energy: 'liquid-surface-energy',
+    kick: 'liquid-capillary-kick',
+    sparseSupport: 'liquid-sparse-support',
+    sparseGeometric: 'liquid-sparse-geometric',
+    geometricField: 'liquid-geometric-field',
+    isolation: 'liquid-isolated-components',
+    joint: 'liquid-joint-publication',
+    tags: 'liquid-component-tags',
+    massCap: 'liquid-mass-cap',
+    capCandidate: 'liquid-component-caps',
+    deposit: 'liquid-floor-film-deposit',
+    depositField: 'liquid-floor-film-deposit-field',
+  };
+  if (optics) {
+    files.capRay = 'liquid-mass-cap-ray';
+    files.floorFilmRay = 'liquid-floor-film-ray';
+  }
+  for (const [name, file] of Object.entries(files)) {
+    sources[name] = await fetchShader(file);
+    report.shaderHashes[name] = await sha256Hex(sources[name]);
+  }
+  sources.caps = `${sources.massCap}\n${sources.capCandidate}`;
+  return sources;
+}
+
+async function readFilmAccounting(device, runtime, result, scene, owned) {
+  const packet = runtime.renderData.floorFilmPacket;
+  const fieldStatus = runtime.renderData.floorFilmFieldStatus;
+  if (!packet || !fieldStatus) throw new Error('floor film buffers missing on film runtime');
+  const particleBytes = scene.count * 16;
+  const statusBytes = FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES;
+  const buffer = device.createBuffer({
+    size: particleBytes + statusBytes + FLOOR_FILM_PACKET_BYTES,
+    usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+  });
+  owned.push(buffer);
+  const encoder = device.createCommandEncoder();
+  encoder.copyBufferToBuffer(result.simulation.positions, 0, buffer, 0, particleBytes);
+  encoder.copyBufferToBuffer(fieldStatus, 0, buffer, particleBytes, statusBytes);
+  encoder.copyBufferToBuffer(packet, 0, buffer, particleBytes + statusBytes, FLOOR_FILM_PACKET_BYTES);
+  device.queue.submit([encoder.finish()]);
+  await buffer.mapAsync(GPUMapMode.READ);
+  let particles, statusWords, packetWords;
+  try {
+    const bytes = buffer.getMappedRange().slice(0);
+    particles = new Float32Array(bytes, 0, scene.count * 4);
+    statusWords = Array.from(new Uint32Array(bytes, particleBytes, statusBytes / 4));
+    packetWords = new Uint32Array(bytes, particleBytes + statusBytes, FLOOR_FILM_PACKET_BYTES / 4);
+  } finally { buffer.unmap(); }
+
+  let inactiveSlots = 0, onFloor = 0, inVessel = 0, liveSlots = 0;
+  for (let i = 0; i < scene.count; i++) {
+    const w = particles[i * 4 + 3];
+    const p = [particles[i * 4], particles[i * 4 + 1], particles[i * 4 + 2]];
+    if (!p.every(Number.isFinite)) throw new Error('Nonfinite published particle');
+    if (!(w > 0)) { inactiveSlots++; continue; }
+    liveSlots++;
+    const local = toVesselLocal(scene.vessel, { x: p[0], y: p[1], z: p[2] });
+    if (Math.hypot(local.x, local.z) < scene.vessel.innerRadius
+      && local.y >= scene.vessel.bottomThickness && local.y <= scene.vessel.height) inVessel++;
+    if (p[1] <= scene.floorY + scene.radius + 1e-4) onFloor++;
+  }
+
+  const sampleCount = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_SAMPLE_COUNT] >>> 0;
+  const cellCount = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CELL_COUNT] >>> 0;
+  const current = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT] >>> 0;
+  const fail = statusWords[FLOOR_FILM_DEPOSIT_FIELD_STATUS_FAIL] >>> 0;
+  const auth = authenticateFloorFilmThicknessPacketWords(packetWords, {
+    sceneId: scene.id ?? 'glass-liquid',
+    maxCells: scene.count,
+  });
+  const packetCellCount = auth.ok ? auth.cellCount : null;
+  const acceptedVolumeM3 = sampleCount > 0
+    ? floorFilmAcceptedVolumeM3(sampleCount, scene.surface.particleVolume)
+    : 0;
+  return {
+    inactiveSlots, liveSlots, onFloor, inVessel,
+    film: {
+      fail, current, sampleCount, cellCount, packetCellCount,
+      packetOk: auth.ok === true, packetReason: auth.reason ?? null,
+      acceptedVolumeM3,
+      authoredParticleVolumeM3: scene.surface.particleVolume,
+      gameplayRetentionFlagBit: FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+      scope: 'QA readback of deposit-field status + live packet + inactive w==0 slots; not fixture deposits',
+    },
+  };
+}
+
+async function readSparsePose(device, runtime, simulation, owned) {
+  const buffer = device.createBuffer({
+    size: SPARSE_GLASS_FEEDBACK_BYTES,
+    usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+  });
+  owned.push(buffer);
+  const encoder = device.createCommandEncoder();
+  encoder.copyBufferToBuffer(runtime.renderData.field, 0, buffer, sparseOffsets.header, 64);
+  encoder.copyBufferToBuffer(runtime.renderData.field, 64, buffer, sparseOffsets.pose, 48);
+  if (simulation?.status) {
+    encoder.copyBufferToBuffer(simulation.status, 0, buffer, sparseOffsets.root, 4);
+  }
+  encoder.copyBufferToBuffer(runtime.renderData.status, 0, buffer, sparseOffsets.surface, 16);
+  device.queue.submit([encoder.finish()]);
+  await buffer.mapAsync(GPUMapMode.READ);
+  try {
+    return decodeSparseGlassGpuFeedback(
+      buffer.getMappedRange().slice(0),
+      runtime.renderData.feedbackOptions,
+    );
+  } finally { buffer.unmap(); }
+}
+
+async function runSparseDurationCohort(device, sources, report, label) {
+  const scene = createGlassLiquidScene({ surfaceTension: true });
+  const owned = [];
+  const runtime = await createGlassLiquidRuntime(device, scene, sources, {
+    surfaceModel: 'sparse-geometric',
+    sparsePrototype: true,
+    isolatedComponents: true,
+    excludeIsolatedComponents: true,
+    analyticCaps: true,
+  });
+  const samples = [];
+  try {
+    await runtime.initialized;
+    const dt = .025;
+    for (let frame = 0; frame < 240; frame++) {
+      const started = performance.now();
+      const packets = prepareGlassControlFrame(scene, pourIntent(frame * dt), dt);
+      const result = runtime.submitFrame(packets);
+      await result.render.completion;
+      const ms = performance.now() - started;
+      if (frame >= 120) samples.push(ms);
+      const feedback = await readSparsePose(device, runtime, result.simulation, owned);
+      scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
+      scene.vessel.previousPose = structuredClone(scene.vessel.pose);
+      if (frame % 40 === 0) report.phase = `${label}-frame-${frame}`;
+    }
+  } finally {
+    owned.forEach(buffer => buffer.destroy());
+    await runtime.dispose().catch(error => report.errors.push(String(error?.message ?? error)));
+  }
+  return {
+    label,
+    sampleCount: samples.length,
+    medianSubmitCompletionMs: median(samples),
+    scope: 'QA submitFrame+await completion wall on resting half; not presentation FPS / not synthetic offscreen FPS',
+  };
+}
+
+async function runGameplayRetentionPour(report, device, params, show) {
+  const film = queryFlag(params, 'film', 'glassFloorFilm');
+  const optics = queryFlag(params, 'optics');
+  const compare = queryFlag(params, 'compare');
+  const owned = [];
+  let runtime, renderer, target, pixels;
+  report.kind = 'gameplay-retention-pour-v1';
+  report.changeUnderTest = '521557bde gameplay retention (not fixture deposits)';
+  report.flags = {
+    film, optics, compare,
+    sparse: true, runtime: 'sparse-geometric+floorFilmScene',
+    gameplayRetention: true,
+    fixtureDeposits: false,
+  };
+  report.dt = .025;
+  try {
+    const sources = await loadFilmSources(report, { optics });
+    const scene = createGlassLiquidScene({ surfaceTension: true });
+    report.count = scene.count;
+    report.authoredVolumeM3 = scene.count * scene.surface.particleVolume;
+    report.tiltControl = {
+      method: 'pourIntent lift→quarter-turn→rest',
+      liftUntilS: .75, tiltUntilS: 2.75, angularVelocityZ: -Math.PI / 4,
+    };
+
+    runtime = await createGlassLiquidRuntime(device, scene, sources, {
+      surfaceModel: 'sparse-geometric',
+      sparsePrototype: true,
+      isolatedComponents: true,
+      excludeIsolatedComponents: true,
+      analyticCaps: true,
+      floorFilmScene: true,
+    });
+    await runtime.initialized;
+    if (!runtime.floorFilmScene || !runtime.renderData.floorFilmPacket) {
+      throw new Error('floorFilmScene runtime did not publish film buffers');
+    }
+
+    if (optics) {
+      const canvas = document.getElementById('image');
+      const dimensions = glassInspectionTarget(params.get('size'));
+      report.opticsResolution = [dimensions.width, dimensions.height];
+      canvas.width = dimensions.width;
+      canvas.height = dimensions.height;
+      canvas.classList.add('show');
+      const capReaderSource = `${sources.massCap}\n${sources.capRay}\n${createMassCapSideWGSL()}\n${createComponentCapViewSource()}`;
+      const viewSource = window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
+        floorY: scene.floorY,
+        surfaceModel: 'sparse-geometric',
+        analyticCaps: true,
+        capReaderSource,
+        floorFilmOptics: true,
+        floorFilmReaderSource: sources.floorFilmRay,
+      });
+      report.shaderHashes.view = await sha256Hex(viewSource);
+      renderer = await createGlassLiquidView(device, runtime.renderData.field, viewSource, 'rgba8unorm', {
+        surfaceModel: 'sparse-geometric',
+        status: runtime.renderData.status,
+        analyticCaps: true,
+        components: runtime.renderData.components,
+        sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
+        profileGpu: device.features?.has?.('timestamp-query') === true,
+      });
+      target = device.createTexture({
+        size: [dimensions.width, dimensions.height],
+        format: 'rgba8unorm',
+        usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC,
+      });
+      pixels = device.createBuffer({
+        size: dimensions.byteLength,
+        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      });
+      owned.push(pixels);
+    }
+
+    const durationSamples = [];
+    // Tilt ends at t=2.75s (frame 110). Sample after settle, then two resting witnesses.
+    const stageFor = frame => {
+      if (frame === 0) return 'initial';
+      if (frame === 159) return 'afterPour';
+      if (frame === 199) return 'restEarly';
+      if (frame === 239) return 'restLate';
+      return null;
+    };
+    const captureOptics = async () => {
+      if (!renderer) return null;
+      const dimensions = glassInspectionTarget(params.get('size'));
+      const rendered = renderer.draw(target.createView(), packGlassViewCamera(scene, 1));
+      await rendered.completion;
+      const encoder = device.createCommandEncoder();
+      encoder.copyTextureToBuffer({ texture: target }, {
+        buffer: pixels, bytesPerRow: dimensions.bytesPerRow,
+      }, [dimensions.width, dimensions.height]);
+      device.queue.submit([encoder.finish()]);
+      await pixels.mapAsync(GPUMapMode.READ);
+      try {
+        const bytes = new Uint8Array(pixels.getMappedRange());
+        const image = new ImageData(dimensions.width, dimensions.height);
+        for (let y = 0; y < dimensions.height; y++) {
+          const offset = y * dimensions.bytesPerRow;
+          image.data.set(bytes.subarray(offset, offset + dimensions.width * 4), y * dimensions.width * 4);
+        }
+        document.getElementById('image').getContext('2d').putImageData(image, 0, 0);
+        const diag = countGlassOpticalDiagnostics(image.data);
+        let nonBlackPixels = 0;
+        for (let i = 0; i < image.data.length; i += 4) {
+          if (image.data[i] | image.data[i + 1] | image.data[i + 2]) nonBlackPixels++;
+        }
+        // continuityWater diagnostic color matches floor-film first-hit debug tint in glass view.
+        const filmHitPixels = (diag.diagnostics.continuityWater ?? 0) + (diag.diagnostics.liquid ?? 0);
+        return {
+          imageCaptured: true,
+          nonBlackPixels,
+          filmHitPixels,
+          gpuViewMs: await rendered.measurement,
+          diagnostics: diag.diagnostics,
+          invalidPixels: diag.invalidPixels,
+          exhaustedPixels: diag.exhaustedPixels,
+          scope: 'Offscreen QA optic attachment; duration is GPU view measurement when timestamp-query available — never report as FPS',
+        };
+      } finally { pixels.unmap(); }
+    };
+
+    for (let frame = 0; frame < 240; frame++) {
+      report.phase = 'film-simulating';
+      report.frame = frame;
+      const started = performance.now();
+      const packets = prepareGlassControlFrame(scene, pourIntent(frame * report.dt), report.dt);
+      const result = runtime.submitFrame(packets);
+      await result.render.completion;
+      const submitCompletionMs = performance.now() - started;
+      if (frame >= 120) durationSamples.push(submitCompletionMs);
+
+      const feedback = await readSparsePose(device, runtime, result.simulation, owned);
+      scene.vessel.pose = { position: feedback.position, orientation: feedback.orientation };
+      scene.vessel.previousPose = structuredClone(scene.vessel.pose);
+
+      const stage = stageFor(frame);
+      if (stage) {
+        const accounting = await readFilmAccounting(device, runtime, result, scene, owned);
+        const optical = stage === 'restLate' || stage === 'afterPour' ? await captureOptics() : null;
+        report.checkpoints.push({
+          stage, frame, submitCompletionMs, clock: feedback.clock,
+          gameplayRetention: result.gameplayRetention === true,
+          requestBitsAbsentMeansZero: result.simulation?.requestBitsAbsentMeansZero === true,
+          noHostReadback: result.simulation?.noHostReadback === true,
+          pose: scene.vessel.pose,
+          ...accounting,
+          optics: optical,
+        });
+        show();
+      } else if (frame % 20 === 0) show();
+    }
+
+    const opticsSummary = report.checkpoints.map(c => c.optics).filter(Boolean).at(-1) ?? null;
+    const acceptance = evaluateGameplayRetentionPour(report.checkpoints, {
+      requireGameplayRetentionFlag: true,
+      forbidFixtureRequestBits: true,
+      optics: optics ? {
+        required: true,
+        imageCaptured: opticsSummary?.imageCaptured === true,
+        filmHitPixels: opticsSummary?.filmHitPixels ?? 0,
+        nonBlackPixels: opticsSummary?.nonBlackPixels ?? 0,
+      } : undefined,
+    });
+    report.acceptance = acceptance;
+    report.gpuDuration = {
+      candidate: {
+        medianSubmitCompletionMs: median(durationSamples),
+        sampleCount: durationSamples.length,
+        scope: 'Film floorFilmScene submitFrame+completion wall (resting half); not presentation FPS',
+      },
+    };
+
+    if (compare) {
+      report.phase = 'baseline-sparse-duration';
+      show();
+      const baselineSources = { ...sources };
+      delete baselineSources.deposit;
+      delete baselineSources.depositField;
+      report.gpuDuration.baseline = await runSparseDurationCohort(
+        device, baselineSources, report, 'baseline-sparse-no-film');
+      report.gpuDuration.deltaMedianMs =
+        report.gpuDuration.candidate.medianSubmitCompletionMs != null
+        && report.gpuDuration.baseline.medianSubmitCompletionMs != null
+          ? report.gpuDuration.candidate.medianSubmitCompletionMs
+            - report.gpuDuration.baseline.medianSubmitCompletionMs
+          : null;
+      report.gpuDuration.scope = 'Baseline=sparse+caps without floorFilmScene; candidate=gameplay retention film path; wall durations only';
+    }
+
+    report.phase = acceptance.passed ? 'passed' : 'failed';
+    if (!acceptance.passed) report.failure = acceptance.failures.join('; ');
+    report.scope = 'Real tilt pour → gameplay GPU retention/accounting'
+      + (optics ? ' + offscreen optic hit/image' : '')
+      + '; NOT fixture deposits, conserved mass proof, or presentation FPS';
+  } finally {
+    await renderer?.dispose().catch(e => report.errors.push(e.message));
+    target?.destroy();
+    await runtime?.dispose().catch(e => report.errors.push(e.message));
+    owned.forEach(b => b.destroy?.());
+  }
+}
+
+async function run() {
+  const output = document.getElementById('results');
+  const params = new URLSearchParams(window.location.search);
+  const film = queryFlag(params, 'film', 'glassFloorFilm');
+  const report = {
+    kind: film ? 'gameplay-retention-pour-v1' : 'production-glass-pour-v1',
+    phase: 'initializing',
+    checkpoints: [],
+    errors: [],
+    shaderHashes: {},
+  };
+  const show = () => { output.textContent = JSON.stringify(report, null, 2); };
+  let device;
+  try {
+    const adapter = await navigator.gpu?.requestAdapter();
+    if (!adapter) throw new Error('WebGPU unavailable');
+    const wantProfile = film && queryFlag(params, 'optics')
+      && adapter.features.has('timestamp-query');
+    device = await adapter.requestDevice({
+      requiredFeatures: wantProfile ? ['timestamp-query'] : [],
+    });
+    report.adapter = { vendor: adapter.info?.vendor, architecture: adapter.info?.architecture };
+    device.addEventListener('uncapturederror', e => { report.errors.push(e.error.message); show(); });
+    if (film) await runGameplayRetentionPour(report, device, params, show);
+    else await runDensePour(report, device, params);
+    if (report.phase !== 'failed' && report.phase !== 'passed') report.phase = 'complete';
+  } catch (error) {
+    report.phase = 'failed';
+    report.failure = error.message;
+  } finally {
     if (device) {
-      const retired = await Promise.allSettled([runtime?.dispose(), device.queue.onSubmittedWorkDone()]);
-      if (retired[1].status === 'rejected') { device.destroy(); await device.lost; }
-      sparseGpu?.destroy();
-      sparseField?.destroy();
-      owned.forEach(buffer => buffer.destroy()); device.destroy();
-      if (retired.some(r => r.status === 'rejected')) report.retirementFailure = true;
+      try { await device.queue.onSubmittedWorkDone(); } catch { /* ignore */ }
+      device.destroy();
     }
     show();
   }

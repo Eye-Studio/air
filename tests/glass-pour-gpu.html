@@ -1,5 +1,15 @@
 <!doctype html>
 <meta charset="utf-8">
 <title>Air Glass Pour GPU Witness</title>
+<style>
+  body { background: #1c1a18; color: #e8e0d6; font: 13px/1.35 ui-monospace, monospace; margin: 12px; }
+  canvas { width: 192px; height: 192px; image-rendering: pixelated; display: none; vertical-align: top; }
+  canvas.show { display: inline-block; }
+  pre { white-space: pre-wrap; word-break: break-word; }
+</style>
+<canvas id="image" width="96" height="96"></canvas>
 <pre id="results">Running production glass pour...</pre>
+<script src="../shaders/webgpu/ray-liquid.js"></script>
+<script src="../shaders/webgpu/ray-liquid-sparse.js"></script>
+<script src="../shaders/webgpu/glass-liquid-view.js"></script>
 <script type="module" src="glass-pour-gpu.mjs"></script>
