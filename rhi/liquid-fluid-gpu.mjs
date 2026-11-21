@@ -474,6 +474,37 @@ class LiquidFluidGpu {
     return this._floorContactEvidence === true;
   }
 
+  /**
+   * Opt-in CPU lifecycle descriptor for retained-film slot ownership checks.
+   * Dense index identity only; authoritativeVolumeApi and removalApi stay null
+   * because LiquidFluidGpu has neither a per-slot volume buffer nor remove/retire.
+   * No extra GPU buffers / readback. Default (evidence off) returns null.
+   */
+  get particleSlotLifecycle() {
+    if (!this._floorContactEvidence) return null;
+    return Object.freeze({
+      owner: 'rhi/liquid-fluid-gpu.mjs::LiquidFluidGpu',
+      revision: this._revision,
+      count: this._count,
+      capacity: this._capacity,
+      generation: this._revision,
+      slotIdentity: 'dense-index-0..count-1',
+      slotStability: 'stable-until-upload-or-dispose',
+      floorContactEvidence: true,
+      floorContactBitsBinding: 8,
+      floorContactBits: this._floorContactBits,
+      authoritativeVolumeApi: null,
+      removalApi: null,
+      volumeNote: 'density.mass/restDensity are per-step uniforms only',
+      removalNote: 'count changes only via upload(); no remove/retire/compact',
+      invalidation: Object.freeze([
+        'upload',
+        'dispose',
+        'commitMotion-status-fail',
+      ]),
+    });
+  }
+
   _assertLive(op) {
     if (this._dead) throw new Error(`liquid fluid GPU ${op} after dispose`);
   }
@@ -1486,6 +1517,16 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_CONTACT_EVIDENCE_CLEAR,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
+  /**
+   * Retained-film particle ownership seams for the opt-in evidence owner.
+   * Contact bits exist; volume/removal ownership APIs do not.
+   */
+  PARTICLE_SLOT_LIFECYCLE: Object.freeze({
+    slotIdentity: 'dense-index-0..count-1',
+    authoritativeVolumeApi: null,
+    removalApi: null,
+    floorContactBitsBinding: 8,
+  }),
   BINDINGS: Object.freeze({
     motion: Object.freeze({
       params: 0,

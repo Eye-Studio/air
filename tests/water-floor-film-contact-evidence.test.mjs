@@ -5,12 +5,14 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import {
   resolveFloorFilmContactEligibility,
+  resolveFloorFilmSlotVolumeOwnership,
   FLOOR_FILM_CONTACT_EMIT,
   FLOOR_FILM_CONTACT_REQUIRED_PACKET,
   FLOOR_FILM_CONTACT_PHYSICAL_GATES,
   FLOOR_FILM_CONTACT_RETENTION,
   FLOOR_FILM_CONTACT_STATUS,
   FLOOR_FILM_CONTACT_STATUS_BYTES,
+  FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
 } from '../engine/water/floor-film-contact-evidence.mjs';
 import {
   createLiquidFluidGpu,
@@ -407,6 +409,7 @@ test('default fluid owner has no floor bits buffer; opt-in allocates binding 8',
   });
   assert.equal(defaultGpu.floorContactEvidence, false);
   assert.equal(defaultGpu.floorContactBits, null);
+  assert.equal(defaultGpu.particleSlotLifecycle, null);
   const defaultMotion = def.modules.find((m) => m.label === 'liquid-fluid-motion-module');
   assert.ok(defaultMotion);
   assert.doesNotMatch(defaultMotion.code, /@binding\(8\)/);
@@ -423,8 +426,123 @@ test('default fluid owner has no floor bits buffer; opt-in allocates binding 8',
   assert.equal(opt.layouts.find((l) => l.label === 'liquid-fluid-motion-floor-evidence-bgl').entries.length, 9);
   const evidenceMotion = opt.modules.find((m) => m.label === 'liquid-fluid-motion-floor-evidence-module');
   assert.match(evidenceMotion.code, /@binding\(8\)/);
+  const life = evidenceGpu.particleSlotLifecycle;
+  assert.ok(life);
+  assert.equal(life.slotIdentity, 'dense-index-0..count-1');
+  assert.equal(life.authoritativeVolumeApi, null);
+  assert.equal(life.removalApi, null);
+  assert.equal(life.floorContactBitsBinding, 8);
+  assert.equal(LiquidFluidGpuAbi.PARTICLE_SLOT_LIFECYCLE.removalApi, null);
+  // No extra ownership GPU buffer beyond opt-in contact bits.
+  assert.equal(
+    opt.buffers.filter((b) => String(b.label || '').includes('floor-contact')).length,
+    1,
+  );
   await evidenceGpu.dispose();
   assert.ok(opt.buffers.every((b) => b.destroyed));
+});
+
+test('solver slot→volume ownership unavailable; seam reported, no synthetic samples', () => {
+  assert.equal(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.authoritativeVolumeApi, null);
+  assert.equal(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.removalApi, null);
+  assert.match(FLOOR_FILM_PARTICLE_SLOT_PRODUCER.owner, /liquid-fluid-gpu/);
+
+  const absent = resolveFloorFilmSlotVolumeOwnership({});
+  assert.equal(absent.ok, false);
+  assert.equal(absent.reason, 'solver-slot-volume-ownership-unavailable');
+  assert.equal(absent.ownership, null);
+  assert.deepEqual([...absent.eligibleSamples], []);
+  assert.equal(absent.producer.removalApi, null);
+
+  const withLife = resolveFloorFilmSlotVolumeOwnership({
+    particleSlotLifecycle: {
+      revision: 3,
+      count: 4,
+      capacity: 8,
+      slotIdentity: 'dense-index-0..count-1',
+      floorContactEvidence: true,
+      authoritativeVolumeApi: null,
+      removalApi: null,
+    },
+  });
+  assert.equal(withLife.reason, 'solver-slot-volume-ownership-unavailable');
+  assert.equal(withLife.lifecycle.count, 4);
+  assert.equal(withLife.lifecycle.removalApi, null);
+
+  assert.equal(
+    resolveFloorFilmSlotVolumeOwnership({ inventSamples: true }).reason,
+    'synthetic-slot-volume-forbidden',
+  );
+  assert.equal(
+    resolveFloorFilmSlotVolumeOwnership({ inferVolumeFromMass: true }).reason,
+    'synthetic-slot-volume-forbidden',
+  );
+  assert.equal(
+    resolveFloorFilmSlotVolumeOwnership({ readbackParticles: true }).reason,
+    'synthetic-slot-volume-forbidden',
+  );
+
+  const forged = resolveFloorFilmSlotVolumeOwnership({
+    particleSlotLifecycle: {
+      authoritativeVolumeApi: { kind: 'forged' },
+      removalApi: { kind: 'forged' },
+    },
+  });
+  assert.equal(forged.reason, 'solver-slot-volume-ownership-unverified');
+  assert.equal(forged.ownership, null);
+});
+
+test('retention cannot claim solver-slot volume; optical id/from remain non-volume', () => {
+  const status = new Uint32Array(4);
+  const packet = {
+    revision: 1,
+    sceneId: 'lab',
+    pose,
+    step: 2,
+    count: 2,
+    status,
+    particleFloorContactBits: [1, 1],
+    trustedProducer: FLOOR_FILM_CONTACT_EMIT.resolve,
+  };
+  const frame = { revision: 1, sceneId: 'lab', pose, step: 2, count: 2 };
+
+  const claimed = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+        volumeFrom: 'solver-slot',
+      }],
+    },
+  });
+  assert.equal(claimed.ok, false);
+  assert.equal(claimed.reason, 'solver-slot-volume-ownership-unavailable');
+  assert.equal(claimed.producer.removalApi, null);
+
+  assert.equal(
+    resolveFloorFilmContactEligibility({ claimSolverSlotVolume: true }).reason,
+    'solver-slot-volume-ownership-unavailable',
+  );
+
+  const optical = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
+  });
+  assert.equal(optical.ok, true);
+  assert.equal(optical.solverSlotVolumeOwnership, false);
+  assert.deepEqual([...optical.eligibleTransfers], [{ id: 'c0', from: 'coarse' }]);
 });
 
 const validatorPath = process.env.AIR_WGSL_VALIDATOR

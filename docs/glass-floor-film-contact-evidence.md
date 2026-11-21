@@ -20,6 +20,11 @@ contact/motion solver logic; motion behavior unchanged when evidence is off.
 Module: `engine/water/floor-film-contact-evidence.mjs`. Focused Node:
 `tests/water-floor-film-contact-evidence.test.mjs`.
 
+**Particle slot → volume/sample ownership is not available** on the real fluid
+owner. Opt-in exposes a CPU `particleSlotLifecycle` descriptor;
+`resolveFloorFilmSlotVolumeOwnership` reports the producer seam and refuses
+synthetic samples. No extra GPU ownership buffer; default ABI/gameplay unchanged.
+
 ## Portable ABI scope (QA 99d1d77f1)
 
 | Consumer | Motion WGSL | Storage bindings |
@@ -73,7 +78,7 @@ Retention dispositions (`FLOOR_FILM_CONTACT_RETENTION`):
 
 | Disposition | Effect |
 | --- | --- |
-| `retain` | bit must be set; emits `{id,from}` for the existing transfer owner |
+| `retain` | bit must be set; emits `{id,from}` for the existing **optical** transfer owner |
 | `bounce` | bit must be set; no transfer (contact ≠ film) |
 | `in-flight` | rejects whole handoff (`contact-evidence-in-flight`) |
 
@@ -83,12 +88,33 @@ contact, replayed `{revision,step}` via `priorContactEvidence` /
 `ledger.contactEvidence`. Failures return empty `eligibleTransfers`; the
 transfer adapter retains the incoming prior ledger and mass.
 
-Producer still does **not** publish sample IDs or owner provenance — those must
-arrive in the retention policy. Missing that mapping is reported as
-`retention-policy-required`, not invented.
+`id`/`from` remain **optical coarse|cap ledger ids**, not solver mass certificates.
+Claims such as `volumeFrom:'solver-slot'`, `claimSolverVolume`, or
+`authoritativeVolumeM3` reject as `solver-slot-volume-ownership-unavailable`.
 
 Default owner exposes `floorContactBits === null`. No host readback in
 gameplay; bits stay GPU-resident. Gameplay default unchanged.
+
+## Particle slot lifecycle / volume ownership seam
+
+Inspected producer: `rhi/liquid-fluid-gpu.mjs::LiquidFluidGpu` (see
+`FLOOR_FILM_PARTICLE_SLOT_PRODUCER` and opt-in `particleSlotLifecycle`).
+
+| Capability | Actual |
+| --- | --- |
+| Slot identity | Dense `0..count-1`; stable until `upload()` / dispose |
+| Floor contact bits | Opt-in binding **8** only |
+| Authoritative per-slot volume API | **null** (`density.mass`/`restDensity` are per-step uniforms) |
+| Removal / retire / compact API | **null** (`count` changes only via `upload()`) |
+| Invalidation | `upload`, dispose, `commitMotion` fail clears bits (no reuse) |
+
+`resolveFloorFilmSlotVolumeOwnership` always returns `ownership: null` and empty
+`eligibleSamples` for the current producer. Synthetic invent/infer/readback
+paths are forbidden. A forged descriptor claiming both volume+removal APIs
+fails closed as `solver-slot-volume-ownership-unverified` rather than issuing
+samples. Render-mask `w=0` and transfer-ledger labels do **not** retire fluid
+mass. Coordinator must add a real removal+volume ownership API before
+slot-authored film samples can be issued.
 
 ## Wetting policy
 
@@ -105,5 +131,6 @@ node --test tests/water-floor-film-transfer.test.mjs
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
-contact still ≠ retained film without retention policy; no gameplay readback;
-live Vulkan probe / ordinary gameplay GPU acceptance remain coordinator gates.
+solver slot volume/removal ownership absent; contact ≠ retained film without
+optical retention policy; no gameplay readback; live Vulkan probe / ordinary
+gameplay GPU acceptance remain coordinator gates.

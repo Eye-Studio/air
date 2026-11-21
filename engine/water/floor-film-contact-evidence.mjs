@@ -8,6 +8,10 @@
  *
  * Contact bits alone never create film transfers. Explicit retention policy plus
  * committed same-step packet state are required. Wetting stays separate.
+ *
+ * Particle slot → volume/sample ownership is NOT issued here: LiquidFluidGpu has
+ * dense index slots and opt-in contact bits only; no removal or per-slot volume
+ * ownership API. See FLOOR_FILM_PARTICLE_SLOT_PRODUCER / resolveFloorFilmSlotVolumeOwnership.
  */
 
 export const FLOOR_FILM_CONTACT_STATUS_BYTES = 16;
@@ -68,6 +72,37 @@ export const FLOOR_FILM_CONTACT_RETENTION = Object.freeze({
   IN_FLIGHT: 'in-flight',
 });
 
+/**
+ * Actual glass fluid producer seam for opt-in retained-film slot ownership.
+ * Inspected against rhi/liquid-fluid-gpu.mjs + liquid-motion.wgsl lifecycle.
+ * Not a mock certificate and not permission to invent sample volumes.
+ */
+export const FLOOR_FILM_PARTICLE_SLOT_PRODUCER = Object.freeze({
+  owner: 'rhi/liquid-fluid-gpu.mjs::LiquidFluidGpu',
+  contactEmit: FLOOR_FILM_CONTACT_EMIT.predict,
+  slotIdentity: 'dense-index-0..count-1',
+  slotStability: 'stable-until-upload-or-dispose',
+  floorContactBitsBinding: 8,
+  storageBindingBudget: 'opt-in evidence already uses binding 8; default ABI remains 0..7',
+  authoritativeVolumeApi: null,
+  removalApi: null,
+  volumeNote: 'density.mass/restDensity are per-step uniforms only; not retained per-slot ownership',
+  removalNote: 'count changes only via upload(); no remove/retire/compact particle API',
+  opticalNote: 'render-mask w=0 / transfer ledger ids are optical; they do not retire fluid mass',
+  invalidation: Object.freeze([
+    'upload', // revision++; count may change; prior dense identity ends
+    'dispose',
+    'commitMotion-status-fail', // clears floorContactBits; no reuse after rollback
+  ]),
+  constraints: Object.freeze([
+    'No per-slot volume buffer on the fluid owner',
+    'No GPU particle-removal / mass-retirement path for film transfer',
+    'No per-frame particle readback in normal stepping',
+    'Retention policy id/from are optical coarse|cap ledger ids, not solver volume certificates',
+    'Contact bits record successful floor apply only; bits ≠ owned film volume',
+  ]),
+});
+
 const TRUSTED_PRODUCERS = new Set([
   FLOOR_FILM_CONTACT_EMIT.resolve,
   FLOOR_FILM_CONTACT_EMIT.predict,
@@ -124,6 +159,17 @@ function validateRetentionPolicy(policy, packet, wettingPolicy) {
       if (row == null || typeof row !== 'object' || Array.isArray(row)) {
         return fail('invalid-retention-decision', { wettingPolicy });
       }
+      // Refuse mock solver-volume claims: fluid owner has no removal/volume API.
+      if (row.volumeFrom === 'solver-slot'
+        || row.claimSolverVolume === true
+        || row.solverSlotVolume === true
+        || row.authoritativeVolumeM3 != null
+        || row.sampleFromParticle === true) {
+        return fail('solver-slot-volume-ownership-unavailable', {
+          wettingPolicy,
+          producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+        });
+      }
       const { particleIndex, disposition, id, from } = row;
       if (!Number.isInteger(particleIndex) || particleIndex < 0 || particleIndex >= count) {
         return fail('retention-particle-out-of-bounds', { wettingPolicy });
@@ -162,6 +208,7 @@ function validateRetentionPolicy(policy, packet, wettingPolicy) {
         return fail('duplicate-retention-transfer-id', { wettingPolicy });
       }
       seenIds.add(id);
+      // Optical ledger eligibility only — not a solver mass/volume certificate.
       transfers.push(Object.freeze({ id, from }));
     }
   } catch {
@@ -176,6 +223,104 @@ function validateRetentionPolicy(policy, packet, wettingPolicy) {
     retainedCount: transfers.length,
     contactStep: packet.step,
     contactRevision: packet.revision,
+    solverSlotVolumeOwnership: false,
+    producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+  });
+}
+
+/**
+ * Inspect whether the glass fluid owner can issue stable slot→volume/sample
+ * ownership for retained film. Reports the real producer seam; never synthesizes
+ * samples, volumes, or removal certificates.
+ *
+ * @param {object} [input]
+ * @param {object|null} [input.particleSlotLifecycle] opt-in LiquidFluidGpu descriptor
+ * @param {boolean} [input.floorContactEvidence]
+ * @returns {Readonly<{ok:boolean,reason:string,ownership:null,producer:object,lifecycle:?object}>}
+ */
+export function resolveFloorFilmSlotVolumeOwnership(input = {}) {
+  if (input == null || typeof input !== 'object' || Array.isArray(input)) {
+    return Object.freeze({
+      ok: false,
+      reason: 'invalid-input',
+      ownership: null,
+      eligibleSamples: Object.freeze([]),
+      producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+      lifecycle: null,
+    });
+  }
+  if (input.inventSamples === true
+    || input.inferVolumeFromMass === true
+    || input.syntheticSamples != null
+    || input.readbackParticles === true) {
+    return Object.freeze({
+      ok: false,
+      reason: 'synthetic-slot-volume-forbidden',
+      ownership: null,
+      eligibleSamples: Object.freeze([]),
+      producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+      lifecycle: null,
+    });
+  }
+
+  const life = input.particleSlotLifecycle;
+  let lifecycle = null;
+  if (life != null) {
+    if (typeof life !== 'object' || Array.isArray(life)) {
+      return Object.freeze({
+        ok: false,
+        reason: 'invalid-particle-slot-lifecycle',
+        ownership: null,
+        eligibleSamples: Object.freeze([]),
+        producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+        lifecycle: null,
+      });
+    }
+    lifecycle = Object.freeze({
+      revision: life.revision,
+      count: life.count,
+      capacity: life.capacity,
+      slotIdentity: life.slotIdentity ?? null,
+      floorContactEvidence: life.floorContactEvidence === true,
+      authoritativeVolumeApi: life.authoritativeVolumeApi ?? null,
+      removalApi: life.removalApi ?? null,
+      generation: life.generation ?? null,
+    });
+  } else if (input.floorContactEvidence === true) {
+    lifecycle = Object.freeze({
+      floorContactEvidence: true,
+      authoritativeVolumeApi: null,
+      removalApi: null,
+      slotIdentity: FLOOR_FILM_PARTICLE_SLOT_PRODUCER.slotIdentity,
+    });
+  }
+
+  const hasRemoval = lifecycle?.removalApi != null
+    && lifecycle.removalApi !== false
+    && lifecycle.removalApi !== null;
+  const hasVolume = lifecycle?.authoritativeVolumeApi != null
+    && lifecycle.authoritativeVolumeApi !== false
+    && lifecycle.authoritativeVolumeApi !== null;
+  if (hasRemoval && hasVolume) {
+    // No current producer returns both; keep fail-closed if a forged descriptor claims them.
+    return Object.freeze({
+      ok: false,
+      reason: 'solver-slot-volume-ownership-unverified',
+      ownership: null,
+      eligibleSamples: Object.freeze([]),
+      producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+      lifecycle,
+      note: 'Fluid owner must expose verified removal+volume APIs before sample issuance',
+    });
+  }
+
+  return Object.freeze({
+    ok: false,
+    reason: 'solver-slot-volume-ownership-unavailable',
+    ownership: null,
+    eligibleSamples: Object.freeze([]),
+    producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+    lifecycle,
   });
 }
 
@@ -211,6 +356,14 @@ export function resolveFloorFilmContactEligibility(input = {}) {
   }
   if (input.forcedIndices != null) {
     return fail('forced-index-eligibility-forbidden');
+  }
+  if (input.claimSolverSlotVolume === true
+    || input.solverSlotVolumeOwnership === true
+    || input.inferVolumeFromMass === true) {
+    return fail('solver-slot-volume-ownership-unavailable', {
+      wettingPolicy: input.wettingPolicy ?? null,
+      producer: FLOOR_FILM_PARTICLE_SLOT_PRODUCER,
+    });
   }
 
   if (input.committedFloorContacts != null) {
