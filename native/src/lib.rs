@@ -66,6 +66,9 @@ struct App {
 
 impl App {
     fn suspend_surface(&mut self) {
+        if let Some(player) = self.player.as_mut() {
+            player.pause_clock();
+        }
         self.input = InputState::default();
         self.ui = None;
         self.gpu = None;
@@ -837,7 +840,17 @@ impl ApplicationHandler for App {
             WindowEvent::ScaleFactorChanged { .. } => {
                 self.input.reset_touch();
             }
+            WindowEvent::Focused(_) => {
+                if let Some(player) = self.player.as_mut() {
+                    player.pause_clock();
+                }
+                self.last_frame = Instant::now();
+            }
             WindowEvent::RedrawRequested => {
+                // Android advances simulation once per presented frame; desktop
+                // keeps about_to_wait ownership so timing stays unchanged there.
+                #[cfg(target_os = "android")]
+                self.update_frame(event_loop);
                 self.render_frame(event_loop);
             }
             _ => {}
@@ -849,6 +862,7 @@ impl ApplicationHandler for App {
             event_loop.set_control_flow(ControlFlow::Wait);
             return;
         }
+        #[cfg(not(target_os = "android"))]
         self.update_frame(event_loop);
         if let Some(window) = &self.window {
             window.request_redraw();
