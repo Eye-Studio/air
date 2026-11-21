@@ -295,9 +295,32 @@ test('retained TEMP fixed-route is read-only probed and fail-closed for lit-pair
   }
 });
 
+function acceptedCommandsWitness(overrides = {}) {
+  const base = coverage();
+  return {
+    source: 'accepted-forest-tile-draws',
+    viewId: 'mono',
+    ok: true,
+    plannedTiles: base.plannedTiles,
+    coveredTrees: base.coveredTrees,
+    totalRuns: base.totalRuns,
+    distinctModels: base.distinctModels,
+    commands: [{
+      tileId: 'tile-0',
+      runs: 2,
+      high: [{firstIndex: 0, indexCount: 3}],
+      simplified: [],
+      voxel: [],
+      aggregate: [],
+    }],
+    ...overrides,
+  };
+}
+
 function mockCaptureGlobals({
   samples = [2.5, 3, 3.2, 2.8],
   coverageOverrides = {},
+  commands = undefined,
   autoIsoChecked = false,
   visibilityState = 'visible',
   focused = true,
@@ -308,6 +331,7 @@ function mockCaptureGlobals({
   gpuAvailable = true,
 } = {}) {
   const cov = coverage(coverageOverrides);
+  if (commands !== undefined) cov.commands = commands;
   const hrefValue = href || `http://127.0.0.1:9/ground/?scene=forest&forestTiles=16&framePerf=1&gpuPassPerf=1&worldTime=${encodeURIComponent(FIXED_ROUTE_UTC)}&autoIso=0`;
   const count = samples.length;
   let atomicCalls = 0;
@@ -377,6 +401,9 @@ test('capture producer: atomic snapshot+samples emit pair fields; fail closed on
   assert.equal(entry.frame.gpuFrame.count, 4);
   assert.equal(entry.frame.context.forestTileCoverage[0].coveredTrees, 17408);
   assert.equal(entry.submittedCommandEvidence.source, 'forestTileSubmittedCoverage');
+  assert.equal(entry.submittedCommandEvidence.status, 'unavailable');
+  assert.equal(entry.commands, null);
+  assert.match(entry.submittedCommandEvidence.note, /falling back/);
   assertPairReadyPoseEntry(entry);
 
   const env = buildCaptureEnvelope({revision: REV_A, exposure: entry.exposure});
@@ -413,6 +440,57 @@ test('capture producer: atomic snapshot+samples emit pair fields; fail closed on
   );
 });
 
+test('capture producer: accepted command witness, stale mismatch, and differing ranges', () => {
+  const lit = {...DEFAULT_LIT_SCENE_CROP, pixels: CROP_PIXELS, meanRgb255: 32, rgbaSha256: 'a'.repeat(64)};
+  const shot = {name: 'pose-50.png', bytes: 12, sha256: 'b'.repeat(64)};
+  const witness = acceptedCommandsWitness();
+  const withCommands = captureForestLitRoutePoseAtStablePose({
+    pose: [0, 50, 0], litSceneCrop: lit, shot,
+  }, mockCaptureGlobals({commands: witness}).globals);
+  assert.equal(withCommands.submittedCommandEvidence.source, 'forestTileSubmittedCommands');
+  assert.equal(withCommands.submittedCommandEvidence.status, 'accepted');
+  assert.equal(withCommands.commands.source, 'accepted-forest-tile-draws');
+  assert.deepEqual(withCommands.commands.commands[0].high, [{firstIndex: 0, indexCount: 3}]);
+  assertPairReadyPoseEntry(withCommands);
+
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0], litSceneCrop: lit, shot},
+      mockCaptureGlobals({commands: acceptedCommandsWitness({totalRuns: 999})}).globals),
+    /stale: totalRuns/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({pose: [0, 50, 0], litSceneCrop: lit, shot},
+      mockCaptureGlobals({
+        coverageOverrides: {viewId: 'mono'},
+        commands: acceptedCommandsWitness({viewId: 'stale-view'}),
+      }).globals),
+    /stale: viewId/,
+  );
+  assert.throws(
+    () => captureForestLitRoutePoseAtStablePose({
+      pose: [0, 50, 0], litSceneCrop: lit, shot, requireCommands: true, commands: null,
+    }, mockCaptureGlobals().globals),
+    /submitted command evidence absent/,
+  );
+
+  const other = captureForestLitRoutePoseAtStablePose({
+    pose: [0, 50, 0], litSceneCrop: lit, shot,
+  }, mockCaptureGlobals({
+    commands: acceptedCommandsWitness({
+      commands: [{
+        tileId: 'tile-0',
+        runs: 2,
+        high: [{firstIndex: 9, indexCount: 3}],
+        simplified: [],
+        voxel: [],
+        aggregate: [],
+      }],
+    }),
+  }).globals);
+  assert.notDeepEqual(withCommands.commands.commands[0].high, other.commands.commands[0].high);
+  assert.notEqual(JSON.stringify(withCommands.commands), JSON.stringify(other.commands));
+});
+
 test('capture producer integration contract documents exact host steps and source limits', () => {
   const contract = captureIntegrationContract();
   assert.equal(contract.producer, PRODUCER);
@@ -421,6 +499,9 @@ test('capture producer integration contract documents exact host steps and sourc
   assert.equal(contract.browserEvaluation.sameCallback, true);
   assert.equal(contract.sourceLimits.planCommandsOnWindow, false);
   assert.equal(contract.sourceLimits.submittedCoverageViaFramePerfContext, true);
+  assert.equal(contract.sourceLimits.submittedCommandsViaFramePerfContext, true);
+  assert.equal(contract.sourceLimits.submittedCommandsSource, 'accepted-forest-tile-draws');
+  assert.equal(contract.sourceLimits.rejectedPlansAreNotWitnesses, true);
   assert.ok(contract.hostSteps.length >= 4);
 });
 

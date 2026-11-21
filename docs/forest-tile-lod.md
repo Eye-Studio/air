@@ -210,8 +210,10 @@ in this module.
 
 **Source limits (no synthetic fill)**
 
-- Submitted evidence available without renderer edits: `snapshot.context.forestTileCoverage` from `forestTileSubmittedCoverage()` after commit.
-- Not on a browser-global surface: `plan.commands`, `forestWorld`, `forestTileLodStatus()`. Pass `args.commands` from a privileged host hook only when truly read; `requireCommands:true` fails closed if absent.
+- Submitted coverage: `snapshot.context.forestTileCoverage` from `forestTileSubmittedCoverage()` after commit (loopback `forestTiles` QA only in `app.js`).
+- Accepted command witness (same commit): `forestTileSubmittedCommands()` zipped onto each coverage row as `.commands` with `source:'accepted-forest-tile-draws'` and bounded `{firstIndex,indexCount}` ranges per accepted tile. Rejected/desired `plan.commands` are never exported; failed views keep `commands:null` (no witness allocation).
+- Capture helper: unavailable → coverage-only fallback note; stale stats/viewId mismatch → fail closed; `requireCommands:true` fails if witness absent. Differing accepted ranges fingerprint as different `commands` for the pair checker.
+- Not on a browser-global surface: live `plan.commands`, `forestWorld`, `forestTileLodStatus()`. Prefer the FramePerf coverage zip; pass `args.commands` only when reading the same-frame witness from a privileged hook.
 - Scene-diagnostics exposure is a CPU decision export, not used as the lit-route lock; the producer requires `#autoISO` off plus `autoIso=0` in the href.
 
 Continuous camera-only stage, cull enabled: 40 distinct submitted frames

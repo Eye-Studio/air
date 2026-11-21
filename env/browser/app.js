@@ -3822,8 +3822,19 @@ function render(timeMs) {
         pixelScale: Math.max(1, Math.min(4, pixelScale)), stereo: presentedViews.length > 1, fov: effectiveFov, cameraHeight,
         reliefCurrent: reliefStatus?.current, reliefRequested: reliefStatus?.requested, reliefState: reliefStatus?.state,
         viewReliefSchema: (planetCameraRelief?.viewSurface() ?? globalReliefPayload)?.packet?.[0],
+        // Loopback forestTiles QA only: zip same-commit accepted draw-range witness onto coverage.
         forestTileCoverage: !skipSceneRender && forestTileLodQa?.enabled
-          ? forestWorld?.forestTileSubmittedCoverage() : undefined,
+          ? (() => {
+            const coverage = forestWorld?.forestTileSubmittedCoverage?.() ?? null;
+            if (!coverage) return coverage;
+            const commands = forestWorld?.forestTileSubmittedCommands?.() ?? null;
+            if (!commands) return coverage;
+            return coverage.map((row, index) => {
+              const witness = commands[index] ?? null;
+              if (witness == null) return row;
+              return Object.freeze({...row, commands: witness});
+            });
+          })() : undefined,
       },
       worldPhases: cpuWorldPhases,
       totalMs: cpuEnd - cpuT0,

@@ -64,6 +64,89 @@ function coverageKeys(coverage) {
   };
 }
 
+function requireBoundedDrawRanges(ranges, label) {
+  requireThat(Array.isArray(ranges), `${label} array`);
+  for (let i = 0; i < ranges.length; i++) {
+    const range = ranges[i];
+    requireThat(range && Number.isInteger(range.firstIndex) && range.firstIndex >= 0, `${label}[${i}].firstIndex`);
+    requireThat(Number.isInteger(range.indexCount) && range.indexCount > 0, `${label}[${i}].indexCount`);
+  }
+  return ranges.map((range) => ({firstIndex: range.firstIndex, indexCount: range.indexCount}));
+}
+
+/**
+ * Read accepted submitted-command witness tied to the same-frame coverage row.
+ * Unavailable → null (coverage fallback). Stale/mismatched → fail closed.
+ */
+function readSubmittedCommandWitness(coverage, args = {}) {
+  // Explicit args.commands (including null) wins; otherwise use same-frame coverage zip.
+  const raw = args.commands !== undefined ? args.commands : (coverage.commands ?? null);
+  if (raw == null) {
+    return {
+      status: 'unavailable',
+      commands: null,
+      note: 'Accepted draw-range witness absent; falling back to forestTileSubmittedCoverage stats only.',
+    };
+  }
+  requireThat(raw && typeof raw === 'object', 'submitted command evidence object');
+  if (raw.status === 'unavailable') {
+    return {
+      status: 'unavailable',
+      commands: null,
+      note: 'Accepted draw-range witness unavailable; falling back to forestTileSubmittedCoverage stats only.',
+    };
+  }
+  requireThat(raw.source === 'accepted-forest-tile-draws', 'submitted commands source must be accepted-forest-tile-draws');
+  requireThat(raw.ok === true, 'submitted commands ok must be true (rejected plans are not witnesses)');
+  requireThat(Number.isInteger(raw.plannedTiles) && raw.plannedTiles >= 0, 'commands.plannedTiles');
+  requireThat(Number.isInteger(raw.coveredTrees) && raw.coveredTrees >= 0, 'commands.coveredTrees');
+  requireThat(Number.isInteger(raw.totalRuns) && raw.totalRuns >= 0, 'commands.totalRuns');
+  requireThat(Number.isInteger(raw.distinctModels) && raw.distinctModels >= 0, 'commands.distinctModels');
+  if (raw.viewId != null && coverage.viewId != null && raw.viewId !== coverage.viewId) {
+    fail('submitted command evidence stale: viewId mismatch with forestTileCoverage');
+  }
+  if (raw.totalRuns !== coverage.totalRuns) {
+    fail('submitted command evidence stale: totalRuns mismatch with forestTileCoverage');
+  }
+  if (raw.coveredTrees !== coverage.coveredTrees) {
+    fail('submitted command evidence stale: coveredTrees mismatch with forestTileCoverage');
+  }
+  if (raw.plannedTiles !== coverage.plannedTiles) {
+    fail('submitted command evidence stale: plannedTiles mismatch with forestTileCoverage');
+  }
+  if (raw.distinctModels !== coverage.distinctModels) {
+    fail('submitted command evidence stale: distinctModels mismatch with forestTileCoverage');
+  }
+  requireThat(Array.isArray(raw.commands), 'commands.commands array of accepted tiles');
+  const commands = raw.commands.map((command, index) => {
+    requireThat(command && typeof command === 'object', `commands.commands[${index}]`);
+    requireThat(command.tileId != null, `commands.commands[${index}].tileId`);
+    requireThat(Number.isInteger(command.runs) && command.runs >= 0, `commands.commands[${index}].runs`);
+    return {
+      tileId: command.tileId,
+      runs: command.runs,
+      high: requireBoundedDrawRanges(command.high ?? [], `commands.commands[${index}].high`),
+      simplified: requireBoundedDrawRanges(command.simplified ?? [], `commands.commands[${index}].simplified`),
+      voxel: requireBoundedDrawRanges(command.voxel ?? [], `commands.commands[${index}].voxel`),
+      aggregate: requireBoundedDrawRanges(command.aggregate ?? [], `commands.commands[${index}].aggregate`),
+    };
+  });
+  return {
+    status: 'accepted',
+    commands: {
+      source: 'accepted-forest-tile-draws',
+      viewId: raw.viewId ?? coverage.viewId ?? null,
+      ok: true,
+      plannedTiles: raw.plannedTiles,
+      coveredTrees: raw.coveredTrees,
+      totalRuns: raw.totalRuns,
+      distinctModels: raw.distinctModels,
+      commands,
+    },
+    note: null,
+  };
+}
+
 function readExposureLock(href, documentLike, explicit) {
   if (explicit && typeof explicit === 'object') {
     requireThat(explicit.autoIso === false || explicit.mode === 'manual', 'manual exposure required');
@@ -210,20 +293,17 @@ export function captureForestLitRoutePoseAtStablePose(args = {}, globals = globa
   requireThat(gpuFrame.median > 0 && gpuFrame.p95 >= gpuFrame.median, 'gpuFrame positive ordered quantiles');
   const gpuPasses = normalizeGpuPasses(snapshot.gpuPasses);
 
-  let commands = args.commands ?? null;
-  if (commands == null && coverages[0].commands != null) commands = coverages[0].commands;
+  const commandRead = readSubmittedCommandWitness(coverages[0], args);
   if (args.requireCommands) {
-    requireThat(commands && typeof commands === 'object',
-      'submitted command evidence absent: plan.commands are not published on window; pass args.commands from a host hook or disable requireCommands and rely on forestTileCoverage');
+    requireThat(commandRead.status === 'accepted' && commandRead.commands,
+      'submitted command evidence absent: accepted draw-range witness missing from same-frame forestTileCoverage (loopback QA export)');
   }
-  // Always record coverage-backed submitted evidence (available without renderer change).
   const submittedCommandEvidence = {
-    source: 'forestTileSubmittedCoverage',
+    source: commandRead.status === 'accepted' ? 'forestTileSubmittedCommands' : 'forestTileSubmittedCoverage',
+    status: commandRead.status,
     coverage,
-    commands: commands == null ? null : cloneJson(commands),
-    note: commands == null
-      ? 'Full plan.commands / forestTileLodStatus() are not on a browser-global surface; coverage is the committed submitted evidence from EngineFramePerf.context.'
-      : null,
+    commands: commandRead.commands == null ? null : cloneJson(commandRead.commands),
+    note: commandRead.note,
   };
 
   const href = String(loc.href);
@@ -385,11 +465,14 @@ export function captureIntegrationContract() {
       forestTileLodStatusOnWindow: false,
       forestWorldOnWindow: false,
       submittedCoverageViaFramePerfContext: true,
+      submittedCommandsViaFramePerfContext: true,
+      submittedCommandsSource: 'accepted-forest-tile-draws',
+      rejectedPlansAreNotWitnesses: true,
       copyActiveGpuFrameSamples: true,
       snapshotActiveQuantilesOnly: true,
       sceneDiagnosticsExposureIsCpuDecisionNotGpuFrame: true,
     },
-    notAccepted: ['FPS', 'visual equivalence', 'deploy', 'synthetic samples', 'CPU/RAF substitute rings'],
+    notAccepted: ['FPS', 'visual equivalence', 'deploy', 'synthetic samples', 'CPU/RAF substitute rings', 'desired/rejected plan.commands'],
   };
 }
 

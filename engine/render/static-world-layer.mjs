@@ -55,6 +55,27 @@ function validateMeshIndex(name, index, meshes, reserved) {
   return index;
 }
 
+/** Compact bounded draw ranges from an accepted tile submission (not a desired plan). */
+function freezeAcceptedDrawRanges(ranges) {
+  if (!Array.isArray(ranges) || ranges.length === 0) return Object.freeze([]);
+  return Object.freeze(ranges.map((range) => Object.freeze({
+    firstIndex: range.firstIndex,
+    indexCount: range.indexCount,
+  })));
+}
+
+function freezeAcceptedTileCommand(command) {
+  const selection = command.selection;
+  return Object.freeze({
+    tileId: command.tileId,
+    runs: command.runs,
+    high: freezeAcceptedDrawRanges(selection.highRanges),
+    simplified: freezeAcceptedDrawRanges(selection.simplifiedRanges),
+    voxel: freezeAcceptedDrawRanges(selection.voxelRanges),
+    aggregate: freezeAcceptedDrawRanges(selection.aggregateRanges),
+  });
+}
+
 /** Static local mesh anchored in F64 world coordinates. RHI owns the uploaded
  * mesh; this layer owns only presented per-view transform history. */
 export function createStaticWorldLayer({
@@ -141,6 +162,8 @@ export function createStaticWorldLayer({
       lastPlanByView: new Map(),
       lastCoverage: null,
       submittedCoverage: null,
+      // Accepted-draw command witness only; allocated on commit of accepted views (not rejected plans).
+      submittedCommands: null,
     };
     if (tileLod.maxRanges < 1 || tileLod.maxRanges > FOREST_TILE_LOD_HOST_MAX_RANGES)
       throw RangeError('Forest tile layer uses the host 32 indexed-range budget only');
@@ -251,7 +274,10 @@ export function createStaticWorldLayer({
             let emittedRuns = 0;
             let distinctModels = 0;
             const modelSignatures = new Set();
+            // Witness only for actually accepted submissions; rejected/desired plans stay null (no allocation).
+            let acceptedCommandWitness = null;
             if (plan.ok === true && plan.version === FOREST_TILE_PLAN_VERSION) {
+              const acceptedCommands = [];
               for (const command of plan.commands) {
                 const worldModel = composeAxesLocalModel(axes, command.model);
                 const sig = `${worldModel[12]}|${worldModel[13]}|${worldModel[14]}`;
@@ -284,7 +310,18 @@ export function createStaticWorldLayer({
                     tileId: command.tileId, forestTile: true,
                   });
                 emittedRuns += selection.stats.totalRuns;
+                acceptedCommands.push(freezeAcceptedTileCommand(command));
               }
+              acceptedCommandWitness = Object.freeze({
+                source: 'accepted-forest-tile-draws',
+                viewId: id,
+                ok: true,
+                plannedTiles: plan.stats.tileCount,
+                coveredTrees: plan.stats.coveredTrees,
+                totalRuns: emittedRuns,
+                distinctModels,
+                commands: Object.freeze(acceptedCommands),
+              });
               tileLod.state.set(id, { historyByTileId: plan.historyByTileId });
             } else {
               // Fail closed: no tree draws for this view; do not invent casters or omit silently.
@@ -309,6 +346,7 @@ export function createStaticWorldLayer({
               gpuAcceptance: false,
             });
             pendingModels.tileCoverage = tileLod.lastCoverage;
+            pendingModels.tileCommands = acceptedCommandWitness;
           }
           pending.set(id, pendingModels);
           return draws;
@@ -316,7 +354,16 @@ export function createStaticWorldLayer({
         commit() {
           if (disposed || closed) throw Error('Static world frame expired');
           if (tileLod) {
-            tileLod.submittedCoverage = [...pending.values()].map(view => view.tileCoverage).filter(Boolean);
+            // Same-commit zip: coverage rows and accepted-command witnesses stay index-aligned.
+            const submittedCoverage = [];
+            const submittedCommands = [];
+            for (const view of pending.values()) {
+              if (!view.tileCoverage) continue;
+              submittedCoverage.push(view.tileCoverage);
+              submittedCommands.push(view.tileCommands ?? null);
+            }
+            tileLod.submittedCoverage = submittedCoverage;
+            tileLod.submittedCommands = submittedCommands;
           }
           previous = pending;
           closed = true;
@@ -325,6 +372,8 @@ export function createStaticWorldLayer({
       };
     },
     forestTileSubmittedCoverage() { return tileLod?.submittedCoverage?.slice() ?? null; },
+    /** Same-commit accepted draw-range witness (null entries when that view rejected). */
+    forestTileSubmittedCommands() { return tileLod?.submittedCommands?.slice() ?? null; },
     forestTileLodStatus() {
       if (!tileLod) return null;
       return Object.freeze({
