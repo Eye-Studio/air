@@ -37,20 +37,23 @@ diagnostic and **leaves the particle live without growing accepted count**.
 Authoritative epoch film volume is `acceptedCount * particleVolumeM3` (immutable
 per-slot volume) via `floorFilmAcceptedVolumeM3` — not `atomicAdd(bitcast f32)`.
 `upload()` coherently zeros inactive, shared request-bits scratch, status,
-staging, and floor contact bits. **Owned step+deposit encoder batch:** encoding
-a deposit-enabled solver step and/or `encodeFloorFilmDeposit` reserves that
-encoder until explicit `submitFloorFilmBatch(encoder)` or
-`discardFloorFilmBatch(encoder)`. `upload()` (and dispose) reject while the
-batch is pending so commands encoded before reset cannot be submitted against
-newly loaded epoch buffers. Default `step()`/`stepFrame()` still submit
-internally and clear their own ownership; no default ABI change. **Encode
-request input** is a distinct immutable encoder-owned STORAGE snapshot in the
-returned uniforms batch (same transient lifecycle as params) — never
-`queue.writeBuffer` into the shared `_depositRequestBits` before submit (that
-let two steps in one submission see the last payload, and absent input reuse
-prior data). Absent `requestBits` is explicitly all-zero. Failed deposit
-preflight sets the fail bit only (no staging/slot mutation). No native raw ABI
-change; no gameplay readback; no fake results.
+staging, and floor contact bits. **Owned private step+deposit batch:** encoding
+a deposit-enabled solver step and/or `encodeFloorFilmDeposit` creates an
+owner-private command encoder and returns an opaque `batch` handle (no raw
+encoder/command buffer). `submitFloorFilmBatch(handle)` finishes that encoder
+and calls `queue.submit` **before** releasing the upload/reset guard; finish or
+submit failure permanently discards the private batch. `discardFloorFilmBatch(handle)`
+abandons the private encoder permanently (cannot be finished later). `upload()`,
+`dispose`, and default `step()`/`stepFrame()` reject while a deferred batch is
+pending. Default `step()`/`stepFrame()` still create+submit their own encoders;
+no default ABI change. **Encode request input** is a distinct immutable
+batch-owned STORAGE snapshot in the returned uniforms batch (same transient
+lifecycle as params) — never `queue.writeBuffer` into the shared
+`_depositRequestBits` before submit (that let two steps in one submission see
+the last payload, and absent input reuse prior data). Absent `requestBits` is
+explicitly all-zero. Failed deposit preflight sets the fail bit only (no
+staging/slot mutation). No native raw ABI change; no gameplay readback; no fake
+results.
 
 Module (eligibility CPU): `engine/water/floor-film-contact-evidence.mjs`.
 Deposit WGSL: `shaders/compute/liquid-floor-film-deposit.wgsl`.
@@ -89,7 +92,7 @@ assembled motion may OR it into `floorContactBits`.
    `commitMotion` clears bits on motion fail/rollback and still republishes
    prior poses (inactive `w==0` preserved). `motionStatus` remains
    **16 bytes / 4×u32**.
-5. `encodeFloorFilmDeposit` (after committed step, same encoder/queue order)
+5. `encodeFloorFilmDeposit` (after committed step, same owner-private batch / queue order)
    binds a per-encode immutable request-bits snapshot, appends
    `{x,z,volumeM3,slot}` into the next free staging index for the upload epoch,
    then sets `slotInactive[i]=1` and `positions[i].w=0` only on success.
@@ -126,7 +129,7 @@ when `floorFilmDeposit` is enabled.
 | Removal / retire | null | `slotInactive` after accepted staging; `w=0` |
 | Staging lifetime | n/a | persistent append until `upload()` |
 | Density/motion | unchanged | assembled skips for `w==0` |
-| Invalidation | upload/dispose/motion-fail bits | upload/dispose after submit/discard of owned encoder batch |
+| Invalidation | upload/dispose/motion-fail bits | upload/dispose after owner `submitFloorFilmBatch` (finish+queue.submit) or permanent `discardFloorFilmBatch` of opaque handle |
 
 ## Renderer integration (outstanding)
 
@@ -146,9 +149,10 @@ node --test tests/water-floor-film-transfer.test.mjs
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit tests mock the WebGPU device (no shader execution); multi-step
-persistence/full/replay/reset, encoder-owned request isolation, and
-encode-before-upload submit/discard ownership are host-contract + WGSL source
-gates (not live GPU).
+persistence/full/replay/reset, batch-owned request isolation, opaque-handle
+stale/replay, submit-throw permanent discard, discard+reset, and mock timeline
+`encoder.finish`→`queue.submit` before unlock are host-contract + WGSL source
+gates (not live GPU). No rendered puddle / image / FPS claim.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
 CPU eligibility adapter sample issuance; ordinary renderer/surface integration;
 live Vulkan deposit witness; gameplay activation; optional later same-step

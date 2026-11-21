@@ -16,6 +16,7 @@ import {
   FLOOR_FILM_DEPOSIT_STATUS_CAPACITY,
   FLOOR_FILM_DEPOSIT_STATUS_RESERVED,
   FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
+  FLOOR_FILM_BATCH_HANDLE_KIND,
   FLOOR_FILM_STEP_STATUS_FAIL,
   FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
   FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
@@ -100,8 +101,9 @@ function uploadParticles(gpu, count = 4) {
  * Mock WebGPU device: records buffer/module/pipeline/encode traffic only.
  * Does NOT execute compute shaders, so persistence/full/saturating behavior is
  * asserted via host contract + WGSL source invariants (not live GPU).
+ * `timeline` records finish/submit order for owned-batch queue verification.
  */
-function makeMockDevice() {
+function makeMockDevice({ submitImpl } = {}) {
   const buffers = [];
   const layouts = [];
   const modules = [];
@@ -109,10 +111,14 @@ function makeMockDevice() {
   const bindGroups = [];
   const writes = [];
   const encoders = [];
+  const timeline = [];
   const device = {
     queue: {
       onSubmittedWorkDone: async () => undefined,
-      submit() {},
+      submit(commands) {
+        timeline.push({ type: 'queue.submit', commands });
+        if (typeof submitImpl === 'function') submitImpl(commands);
+      },
       writeBuffer(buffer, offset, data, byteOffset = 0, size) {
         writes.push({ buffer, offset, byteOffset, size: size ?? data.byteLength, data });
       },
@@ -142,6 +148,7 @@ function makeMockDevice() {
     createBindGroup(desc) { bindGroups.push(desc); return desc; },
     createCommandEncoder(desc) {
       const passes = [];
+      let finished = false;
       const encoder = {
         label: desc?.label,
         beginComputePass() {
@@ -155,13 +162,29 @@ function makeMockDevice() {
           return pass;
         },
         copyBufferToBuffer() {},
-        finish() { return { passes }; },
+        finish() {
+          if (finished) throw new Error('command encoder already finished');
+          finished = true;
+          const command = { passes, label: desc?.label, encoder };
+          timeline.push({ type: 'encoder.finish', label: desc?.label, command });
+          return command;
+        },
       };
       encoders.push(encoder);
       return encoder;
     },
   };
-  return { device, buffers, layouts, modules, pipelines, bindGroups, writes, encoders };
+  return { device, buffers, layouts, modules, pipelines, bindGroups, writes, encoders, timeline };
+}
+
+function assertOpaqueBatchHandle(batch) {
+  assert.ok(batch && typeof batch === 'object');
+  assert.equal(batch.kind, FLOOR_FILM_BATCH_HANDLE_KIND);
+  assert.equal(Object.hasOwn(batch, 'encoder'), false);
+  assert.equal(Object.hasOwn(batch, 'commandBuffer'), false);
+  assert.equal(Object.hasOwn(batch, 'command'), false);
+  assert.equal(batch.encoder, undefined);
+  assert.equal(batch.commandBuffer, undefined);
 }
 
 async function createDepositGpu(mock, {
@@ -309,8 +332,7 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.match(life.rendererIntegration.outstanding, /renderer|surface/i);
 
   uploadParticles(gpu, 4);
-  const encoder = mock.device.createCommandEncoder({ label: 'deposit-encode' });
-  const encoded = gpu.encodeFloorFilmDeposit(encoder, {
+  const encoded = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
@@ -323,6 +345,7 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.equal(encoded.stepStatusBindingBytes, 528);
   assert.ok(encoded.stepReceipt);
   assert.equal(encoded.stepReceipt.kind, FLOOR_FILM_SAME_STEP_RECEIPT_KIND);
+  assertOpaqueBatchHandle(encoded.batch);
   assert.ok(encoded.uniforms.length >= 2);
   assert.equal(encoded.requestInput, encoded.uniforms[encoded.uniforms.length - 1]);
   assert.notEqual(encoded.requestInput, gpu.depositRequestBits);
@@ -331,11 +354,12 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   const depositGroup = mock.bindGroups.find((g) => g.label === 'liquid-floor-film-deposit');
   assert.equal(depositGroup.entries[7].resource.buffer, gpu.status);
   assert.equal(depositGroup.entries[7].resource.size, 528);
+  assert.ok(mock.encoders.some((e) => e.label === 'liquid-floor-film-owned-batch'));
 
   assert.notEqual(life.authoritativeVolumeApi.kind, 'visual-radius');
 
   for (const u of encoded.uniforms) u.destroy();
-  gpu.discardFloorFilmBatch(encoder);
+  gpu.discardFloorFilmBatch(encoded.batch);
   await gpu.dispose();
   assert.ok(mock.buffers.every((b) => b.destroyed));
 });
@@ -345,16 +369,14 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
   uploadParticles(gpu, 4);
 
-  const enc1 = mock.device.createCommandEncoder();
-  const e1 = gpu.encodeFloorFilmDeposit(enc1, {
+  const e1 = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
     requestBits: new Uint32Array([1, 0, 0, 0]),
   });
-  gpu.submitFloorFilmBatch(enc1);
-  const enc2 = mock.device.createCommandEncoder();
-  const e2 = gpu.encodeFloorFilmDeposit(enc2, {
+  gpu.submitFloorFilmBatch(e1.batch);
+  const e2 = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
@@ -367,9 +389,10 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   assert.equal(e1.persistentAppend, true);
   assert.equal(e2.acceptedVolumeNote, 'acceptedCount * particleVolumeM3');
   assert.notEqual(e1.stepReceipt.stepSeq, e2.stepReceipt.stepSeq);
+  assert.notEqual(e1.batch, e2.batch);
 
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+    () => gpu.encodeFloorFilmDeposit({
       clearCounters: true,
       parameters: makeValidParameters(),
       density: densityParams({ maxWork: 4 }),
@@ -380,7 +403,7 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   );
 
   for (const u of [...e1.uniforms, ...e2.uniforms]) u.destroy();
-  gpu.discardFloorFilmBatch(enc2);
+  gpu.discardFloorFilmBatch(e2.batch);
   await gpu.dispose();
 });
 
@@ -390,26 +413,28 @@ test('encoder-owned request input: two payloads distinct; absent after nonzero i
   uploadParticles(gpu, 4);
   const writesAfterUpload = mock.writes.length;
 
-  const encoder = mock.device.createCommandEncoder({ label: 'deposit-same-encoder' });
-  const a = gpu.encodeFloorFilmDeposit(encoder, {
+  const a = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
     requestBits: new Uint32Array([1, 0, 1, 0]),
   });
-  const b = gpu.encodeFloorFilmDeposit(encoder, {
+  const b = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
     requestBits: new Uint32Array([0, 1, 0, 1]),
   });
-  const c = gpu.encodeFloorFilmDeposit(encoder, {
+  const c = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
   });
 
   assert.equal(mock.writes.length, writesAfterUpload, 'encode must not queue.writeBuffer request bits');
+  assert.equal(a.batch, b.batch);
+  assert.equal(b.batch, c.batch);
+  assertOpaqueBatchHandle(a.batch);
   assert.ok(a.requestInput && b.requestInput && c.requestInput);
   assert.notEqual(a.requestInput, b.requestInput);
   assert.notEqual(b.requestInput, c.requestInput);
@@ -431,7 +456,7 @@ test('encoder-owned request input: two payloads distinct; absent after nonzero i
   assert.equal(groups[2].entries[3].resource.buffer, c.requestInput);
 
   for (const u of [...a.uniforms, ...b.uniforms, ...c.uniforms]) u.destroy();
-  gpu.discardFloorFilmBatch(encoder);
+  gpu.discardFloorFilmBatch(a.batch);
   await gpu.dispose();
 });
 
@@ -443,8 +468,7 @@ test('capacity-full contract: host volume formula + WGSL saturating reserve (moc
   assert.equal(floorFilmAcceptedVolumeM3(0, VOLUME), 0);
   assert.match(depositSrc, /cur >= maxDeposits/);
   assert.match(depositSrc, /return 0xffffffffu/);
-  const encoder = mock.device.createCommandEncoder();
-  const encoded = gpu.encodeFloorFilmDeposit(encoder, {
+  const encoded = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
@@ -452,8 +476,9 @@ test('capacity-full contract: host volume formula + WGSL saturating reserve (moc
   });
   assert.equal(encoded.depositCapacity, 2);
   assert.equal(encoded.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
+  assertOpaqueBatchHandle(encoded.batch);
   for (const u of encoded.uniforms) u.destroy();
-  gpu.discardFloorFilmBatch(encoder);
+  gpu.discardFloorFilmBatch(encoded.batch);
   await gpu.dispose();
 });
 
@@ -471,24 +496,24 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
   assert.ok(mock.writes.some((w) => w.buffer === gpu.depositStaging));
   assert.ok(mock.writes.some((w) => w.buffer === gpu.floorContactBits));
 
-  const encoder = mock.device.createCommandEncoder();
   const committed = gpu.encodeCommittedFloorFilmStep(
-    encoder,
     makeValidParameters(),
     densityParams({ maxWork: 2 }),
     publicEndpoints(gpu),
   );
-  const step = gpu.encodeFloorFilmDeposit(encoder, {
+  const step = gpu.encodeFloorFilmDeposit({
     stepReceipt: committed.stepReceipt,
     requestBits: new Uint32Array([1, 0]),
   });
   assert.equal(step.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(step.batch, committed.batch);
+  assertOpaqueBatchHandle(step.batch);
   // Pending owned batch must be submitted before epoch reset.
   assert.throws(
     () => gpu.upload(positions, velocities, vessel, 2),
     /submit or discard pending floor-film encoder batch before upload/,
   );
-  gpu.submitFloorFilmBatch(encoder);
+  gpu.submitFloorFilmBatch(step.batch);
 
   // Replay epoch: second upload must re-zero deposit accounting buffers and drop receipts.
   const writesBeforeReplay = mock.writes.length;
@@ -500,9 +525,7 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
   assert.ok(replayWrites.some((w) => w.buffer === gpu.depositStaging && w.size === 1 * 16));
   assert.ok(replayWrites.some((w) => w.buffer === gpu.floorContactBits));
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
-      stepReceipt: committed.stepReceipt,
-    }),
+    () => gpu.encodeFloorFilmDeposit({ stepReceipt: committed.stepReceipt }),
     /missing|stale|replayed/,
   );
 
@@ -510,7 +533,7 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
     contact: contactSrc, motion: motionSrc, density: densitySrc, frame: frameSrc,
   }, { capacity: 2, bucketCount: 4, bufferUsage: USAGE, floorContactEvidence: true });
   assert.throws(
-    () => evidenceOnly.encodeFloorFilmDeposit(mock.device.createCommandEncoder()),
+    () => evidenceOnly.encodeFloorFilmDeposit({}),
     /floorFilmDeposit opt-in required/,
   );
   await evidenceOnly.dispose();
@@ -534,37 +557,43 @@ test('owned step+deposit batch: encode-before-upload rejected; submit/discard th
   }
 
   // Encode-before-upload then submit: reset must not run while batch pending.
-  const encPending = mock.device.createCommandEncoder({ label: 'encode-before-upload' });
   const pendingStep = gpu.encodeCommittedFloorFilmStep(
-    encPending, makeValidParameters(), density, endpoints,
+    makeValidParameters(), density, endpoints,
   );
-  const pendingDeposit = gpu.encodeFloorFilmDeposit(encPending, {
+  const pendingDeposit = gpu.encodeFloorFilmDeposit({
     stepReceipt: pendingStep.stepReceipt,
     requestBits: new Uint32Array([1, 0, 0, 0]),
   });
   assert.equal(floorFilmAcceptedVolumeM3(1, VOLUME), VOLUME);
+  assert.equal(pendingDeposit.batch, pendingStep.batch);
+  assertOpaqueBatchHandle(pendingStep.batch);
   assert.throws(
     () => gpu.upload(positions, velocities, vessel, 4),
     /submit or discard pending floor-film encoder batch before upload/,
   );
+  // Same private batch continues; a second concurrent encode is not opened.
+  const continued = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density,
+    endpoints,
+    requestBits: new Uint32Array([0, 1, 0, 0]),
+  });
+  assert.equal(continued.batch, pendingStep.batch);
+  // Owner finish+queue.submit unlocks reset; handle stays opaque.
+  const beforeSubmit = mock.timeline.length;
+  gpu.submitFloorFilmBatch(pendingStep.batch);
+  const submitSlice = mock.timeline.slice(beforeSubmit);
+  assert.equal(submitSlice.map((e) => e.type).join(','), 'encoder.finish,queue.submit');
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
-      parameters: makeValidParameters(),
-      density,
-      endpoints,
-    }),
-    /submit or discard pending floor-film encoder batch/,
+    () => gpu.submitFloorFilmBatch(pendingStep.batch),
+    /stale|replayed/,
   );
-  // Caller finishes/submits the encoder, then releases ownership.
-  encPending.finish();
-  gpu.submitFloorFilmBatch(encPending);
   const afterSubmit = gpu.upload(positions, velocities, vessel, 4);
   assert.equal(afterSubmit.revision, 2);
   assert.equal(afterSubmit.count, 4);
 
   // Normal ordered submit then reset.
-  const encOrdered = mock.device.createCommandEncoder({ label: 'ordered-submit' });
-  const ordered = gpu.encodeFloorFilmDeposit(encOrdered, {
+  const ordered = gpu.encodeFloorFilmDeposit({
     parameters: makeValidParameters(),
     density,
     endpoints,
@@ -572,42 +601,48 @@ test('owned step+deposit batch: encode-before-upload rejected; submit/discard th
   });
   assert.equal(ordered.depositCapacity, 3);
   assert.equal(floorFilmAcceptedVolumeM3(2, VOLUME), 2 * VOLUME);
-  gpu.submitFloorFilmBatch(encOrdered);
+  gpu.submitFloorFilmBatch(ordered.batch);
   const orderedReset = gpu.upload(positions, velocities, vessel, 3);
   assert.equal(orderedReset.count, 3);
   assert.equal(orderedReset.revision, 3);
 
-  // Discard abandons unsubmitted commands and unlocks upload.
-  const encDiscard = mock.device.createCommandEncoder({ label: 'discard-batch' });
+  // Discard permanently abandons unsubmitted private commands and unlocks upload.
   const discarded = gpu.encodeCommittedFloorFilmStep(
-    encDiscard, makeValidParameters(), density, endpoints,
+    makeValidParameters(), density, endpoints,
   );
   assert.ok(discarded.stepReceipt);
   assert.throws(() => gpu.upload(positions, velocities, vessel, 2), /before upload/);
-  gpu.discardFloorFilmBatch(encDiscard);
-  gpu.discardFloorFilmBatch(encDiscard); // no-op once cleared
+  gpu.discardFloorFilmBatch(discarded.batch);
+  gpu.discardFloorFilmBatch(discarded.batch); // no-op once cleared
+  assert.throws(
+    () => gpu.submitFloorFilmBatch(discarded.batch),
+    /stale|replayed/,
+  );
   const afterDiscard = gpu.upload(positions, velocities, vessel, 2);
   assert.equal(afterDiscard.count, 2);
   assert.equal(floorFilmAcceptedVolumeM3(afterDiscard.count, VOLUME), 2 * VOLUME);
 
-  for (const u of [...pendingStep.uniforms, ...pendingDeposit.uniforms, ...ordered.uniforms, ...discarded.uniforms]) {
+  for (const u of [
+    ...pendingStep.uniforms, ...pendingDeposit.uniforms, ...continued.uniforms,
+    ...ordered.uniforms, ...discarded.uniforms,
+  ]) {
     u.destroy();
   }
   await gpu.dispose();
 });
 
-test('same-step receipt: two steps prior-contact then no-contact; replay and cross-encoder fail closed', async () => {
+test('same-step receipt: two steps prior-contact then no-contact; replay and cross-batch fail closed', async () => {
   const mock = makeMockDevice();
   const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
   uploadParticles(gpu, 4);
   const endpoints = publicEndpoints(gpu);
   const density = densityParams({ maxWork: 4 });
 
-  const encoderA = mock.device.createCommandEncoder({ label: 'step-a' });
   const first = gpu.encodeCommittedFloorFilmStep(
-    encoderA, makeValidParameters(), density, endpoints,
+    makeValidParameters(), density, endpoints,
   );
   assert.equal(first.stepReceipt.kind, FLOOR_FILM_SAME_STEP_RECEIPT_KIND);
+  assertOpaqueBatchHandle(first.batch);
   assert.equal(
     first.contactEvidenceFlags,
     FLOOR_CONTACT_EVIDENCE_ENABLE | FLOOR_CONTACT_EVIDENCE_CLEAR,
@@ -624,49 +659,50 @@ test('same-step receipt: two steps prior-contact then no-contact; replay and cro
   const staticMotion = first.uniforms.find((u) => u.label === 'liquid-fluid-static-params');
   assert.equal(new Uint32Array(staticMotion._bytes)[30], FLOOR_CONTACT_EVIDENCE_ENABLE);
 
-  const depositA = gpu.encodeFloorFilmDeposit(encoderA, {
+  const depositA = gpu.encodeFloorFilmDeposit({
     stepReceipt: first.stepReceipt,
     requestBits: new Uint32Array([1, 0, 0, 0]),
   });
   assert.equal(depositA.stepReceipt, first.stepReceipt);
+  assert.equal(depositA.batch, first.batch);
 
   // Replay of the consumed receipt fails closed.
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(encoderA, { stepReceipt: first.stepReceipt }),
+    () => gpu.encodeFloorFilmDeposit({ stepReceipt: first.stepReceipt }),
     /missing|stale|replayed/,
   );
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(encoderA, {}),
+    () => gpu.encodeFloorFilmDeposit({}),
     /receipt missing/,
   );
 
-  // Release A before opening a second owned encoder batch.
-  gpu.submitFloorFilmBatch(encoderA);
+  // Release A before opening a second owned private batch.
+  gpu.submitFloorFilmBatch(first.batch);
 
-  // Second step on a fresh encoder: CLEAR again; prior receipt is not reusable.
-  const encoderB = mock.device.createCommandEncoder({ label: 'step-b' });
+  // Second step on a fresh private batch: CLEAR again; prior receipt is not reusable.
   const second = gpu.encodeCommittedFloorFilmStep(
-    encoderB, makeValidParameters(), density, endpoints,
+    makeValidParameters(), density, endpoints,
   );
   assert.notEqual(second.stepReceipt.stepSeq, first.stepReceipt.stepSeq);
+  assert.notEqual(second.batch, first.batch);
   assert.equal(
     new Uint32Array(second.uniforms.find((u) => u.label === 'liquid-fluid-motion-params')._bytes)[30],
     FLOOR_CONTACT_EVIDENCE_ENABLE | FLOOR_CONTACT_EVIDENCE_CLEAR,
   );
 
-  // Cross-encoder: latest receipt belongs to encoderB only.
+  // Cross-batch: latest receipt belongs to batch B only; stale A handle fails.
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(encoderA, { stepReceipt: second.stepReceipt }),
-    /pending floor-film encoder batch|cross-encoder/,
+    () => gpu.encodeFloorFilmDeposit({ stepReceipt: second.stepReceipt, batch: first.batch }),
+    /stale|replayed|cross-batch/,
   );
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(encoderB, { stepReceipt: first.stepReceipt }),
+    () => gpu.encodeFloorFilmDeposit({ stepReceipt: first.stepReceipt }),
     /stale|replayed/,
   );
 
   // No-contact request on the latest same-step receipt still encodes (GPU skips
   // retirement when floorContactBits are clear after this step's CLEAR).
-  const depositB = gpu.encodeFloorFilmDeposit(encoderB, {
+  const depositB = gpu.encodeFloorFilmDeposit({
     stepReceipt: second.stepReceipt,
     requestBits: new Uint32Array([0, 0, 0, 0]),
   });
@@ -676,18 +712,84 @@ test('same-step receipt: two steps prior-contact then no-contact; replay and cro
   );
 
   // Default step()/submit path must not leave a live deposit receipt.
-  gpu.submitFloorFilmBatch(encoderB);
+  gpu.submitFloorFilmBatch(second.batch);
   gpu.step(makeValidParameters(), density);
   assert.throws(
-    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
-      stepReceipt: second.stepReceipt,
-    }),
+    () => gpu.encodeFloorFilmDeposit({ stepReceipt: second.stepReceipt }),
     /missing|stale|replayed/,
   );
 
   for (const u of [...first.uniforms, ...depositA.uniforms, ...second.uniforms, ...depositB.uniforms]) {
     u.destroy();
   }
+  await gpu.dispose();
+});
+
+test('owned private batch timeline: finish+submit before unlock; submit throw discards; stale/replay', async () => {
+  let submitCalls = 0;
+  const mock = makeMockDevice({
+    submitImpl() {
+      submitCalls += 1;
+      if (submitCalls === 2) throw new Error('mock queue submit failed');
+    },
+  });
+  const gpu = await createDepositGpu(mock, { capacity: 2, depositCapacity: 1 });
+  uploadParticles(gpu, 2);
+  const density = densityParams({ maxWork: 2 });
+  const endpoints = publicEndpoints(gpu);
+  const positions = new Float32Array([0, 0.1, 0, 1, 0.05, 0.1, 0, 1]);
+  const velocities = new Float32Array(8);
+  const vessel = new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+
+  const encoded = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density,
+    endpoints,
+    requestBits: new Uint32Array([1, 0]),
+  });
+  assertOpaqueBatchHandle(encoded.batch);
+  assert.equal(mock.encoders.filter((e) => e.label === 'liquid-floor-film-owned-batch').length, 1);
+  assert.throws(() => gpu.upload(positions, velocities, vessel, 2), /before upload/);
+
+  const t0 = mock.timeline.length;
+  gpu.submitFloorFilmBatch(encoded.batch);
+  const ok = mock.timeline.slice(t0);
+  assert.deepEqual(ok.map((e) => e.type), ['encoder.finish', 'queue.submit']);
+  assert.equal(ok[1].commands[0], ok[0].command);
+  // Reset guard released only after submit: upload now succeeds.
+  assert.equal(gpu.upload(positions, velocities, vessel, 2).revision, 2);
+  assert.throws(() => gpu.submitFloorFilmBatch(encoded.batch), /stale|replayed/);
+
+  const failing = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density,
+    endpoints,
+    requestBits: new Uint32Array([0, 1]),
+  });
+  const privateEncoder = mock.encoders[mock.encoders.length - 1];
+  assert.equal(privateEncoder.label, 'liquid-floor-film-owned-batch');
+  assert.throws(() => gpu.submitFloorFilmBatch(failing.batch), /mock queue submit failed/);
+  // Permanent discard on submit throw: upload unlocked; encoder already finished once.
+  assert.equal(gpu.upload(positions, velocities, vessel, 1).count, 1);
+  assert.throws(() => privateEncoder.finish(), /already finished/);
+  assert.throws(() => gpu.submitFloorFilmBatch(failing.batch), /stale|replayed/);
+
+  const discarded = gpu.encodeCommittedFloorFilmStep(
+    makeValidParameters(), density, endpoints,
+  );
+  const discardEncoder = mock.encoders[mock.encoders.length - 1];
+  gpu.discardFloorFilmBatch(discarded.batch);
+  // Discarded private encoder is never exposed; upload/reset unlocked without submit.
+  assert.equal(gpu.upload(positions, velocities, vessel, 2).count, 2);
+  assert.equal(Object.hasOwn(discarded.batch, 'encoder'), false);
+  assert.notEqual(discardEncoder, discarded.batch);
+  // Default step path still submits on its own encoder without owned-batch handles.
+  const stepBefore = mock.timeline.length;
+  gpu.step(makeValidParameters(), density);
+  const stepTimeline = mock.timeline.slice(stepBefore).map((e) => e.type);
+  assert.deepEqual(stepTimeline, ['encoder.finish', 'queue.submit']);
+
+  for (const u of [...encoded.uniforms, ...failing.uniforms, ...discarded.uniforms]) u.destroy();
   await gpu.dispose();
 });
 
