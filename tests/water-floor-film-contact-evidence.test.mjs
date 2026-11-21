@@ -8,6 +8,7 @@ import {
   FLOOR_FILM_CONTACT_EMIT,
   FLOOR_FILM_CONTACT_REQUIRED_PACKET,
   FLOOR_FILM_CONTACT_PHYSICAL_GATES,
+  FLOOR_FILM_CONTACT_RETENTION,
   FLOOR_FILM_CONTACT_STATUS,
   FLOOR_FILM_CONTACT_STATUS_BYTES,
 } from '../engine/water/floor-film-contact-evidence.mjs';
@@ -162,6 +163,14 @@ test('forged bits without trusted producer still refuse pairing', () => {
       trustedProducer: 'forged',
     },
     ledgerFrame: { revision: 1, sceneId: 'lab', pose, step: 1, count: 2 },
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 1,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
   });
   assert.equal(out.ok, false);
   assert.equal(out.reason, 'untrusted-floor-contact-producer');
@@ -182,9 +191,134 @@ test('failed aggregate status is rolled-back, not film-eligible', () => {
       trustedProducer: FLOOR_FILM_CONTACT_EMIT.resolve,
     },
     ledgerFrame: { revision: 1, sceneId: 'lab', pose, step: 1, count: 1 },
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
   });
   assert.equal(out.ok, false);
   assert.equal(out.reason, 'committed-floor-contact-rolled-back');
+});
+
+test('contacts alone require retention policy; retain/bounce/in-flight gated', () => {
+  const status = new Uint32Array(4);
+  const packet = {
+    revision: 1,
+    sceneId: 'lab',
+    pose,
+    step: 4,
+    count: 3,
+    status,
+    particleFloorContactBits: [1, 1, 0],
+    trustedProducer: FLOOR_FILM_CONTACT_EMIT.resolve,
+  };
+  const frame = { revision: 1, sceneId: 'lab', pose, step: 4, count: 3 };
+
+  const bare = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+  });
+  assert.equal(bare.ok, false);
+  assert.equal(bare.reason, 'retention-policy-required');
+  assert.deepEqual([...bare.eligibleTransfers], []);
+
+  const retained = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [
+        {
+          particleIndex: 0,
+          disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+          id: 'c0',
+          from: 'coarse',
+        },
+        {
+          particleIndex: 1,
+          disposition: FLOOR_FILM_CONTACT_RETENTION.BOUNCE,
+        },
+      ],
+    },
+  });
+  assert.equal(retained.ok, true);
+  assert.equal(retained.reason, 'committed-retained-floor-contact');
+  assert.deepEqual([...retained.eligibleTransfers], [{ id: 'c0', from: 'coarse' }]);
+  assert.equal(retained.retainedCount, 1);
+
+  const bouncedOnly = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 1,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.BOUNCE,
+      }],
+    },
+  });
+  assert.equal(bouncedOnly.ok, true);
+  assert.deepEqual([...bouncedOnly.eligibleTransfers], []);
+
+  const inFlight = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.IN_FLIGHT,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
+  });
+  assert.equal(inFlight.ok, false);
+  assert.equal(inFlight.reason, 'contact-evidence-in-flight');
+
+  const oob = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 9,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
+  });
+  assert.equal(oob.reason, 'retention-particle-out-of-bounds');
+
+  const retainWithoutBit = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 2,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c2',
+        from: 'coarse',
+      }],
+    },
+  });
+  assert.equal(retainWithoutBit.reason, 'retention-without-contact');
+
+  const replay = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    ledgerFrame: frame,
+    priorContactEvidence: { revision: 1, step: 4 },
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: 'coarse',
+      }],
+    },
+  });
+  assert.equal(replay.reason, 'replayed-contact-evidence');
 });
 
 test('shader contracts: floorContact only from apply latch, not clearance manifold', () => {

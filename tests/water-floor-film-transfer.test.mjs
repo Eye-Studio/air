@@ -2,9 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   commitFloorFilmTransfer,
+  handoffCommittedFloorFilmTransfer,
   FLOOR_FILM_TRANSFER_OWNER,
   FLOOR_FILM_TRANSFER_MAX_SAMPLES,
 } from '../engine/water/floor-film-transfer.mjs';
+import {
+  FLOOR_FILM_CONTACT_EMIT,
+  FLOOR_FILM_CONTACT_RETENTION,
+} from '../engine/water/floor-film-contact-evidence.mjs';
 
 const f32 = Math.fround;
 const cellSizeM = f32(0.008);
@@ -360,4 +365,217 @@ test('empty eligibility republishes existing film without moving volume', () => 
   assert.equal(result.ledger.film.volumeM3, 1.5e-9);
   assert.equal(result.ledger.totalVolumeM3, 6.5e-9);
   assert.equal(result.ledger.film.publication.admittedVolumeM3, 1.5e-9);
+});
+
+function committedPacket({ step = 1, bits = [1, 1], statusWords = [0, 0, 0, 0] } = {}) {
+  return {
+    revision: 1,
+    sceneId: 'lab-glass',
+    pose,
+    step,
+    count: bits.length,
+    status: new Uint32Array(statusWords),
+    particleFloorContactBits: bits,
+    trustedProducer: FLOOR_FILM_CONTACT_EMIT.predict,
+  };
+}
+
+function handoff(options = {}) {
+  const bits = options.bits ?? [1, 1];
+  const packet = options.committedFloorContacts ?? committedPacket({
+    step: options.step ?? 1,
+    bits,
+    statusWords: options.statusWords,
+  });
+  return handoffCommittedFloorFilmTransfer({
+    revision: options.revision ?? 1,
+    sceneId: options.sceneId ?? 'lab-glass',
+    pose: options.pose ?? pose,
+    step: options.step ?? packet.step,
+    count: packet.count,
+    cellSizeM,
+    maxCells: options.maxCells ?? 64,
+    floorY: options.floorY ?? 0,
+    coarse: options.coarse ?? frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [
+      sample('c0', 0.001, 0.001, 2e-9, FLOOR_FILM_TRANSFER_OWNER.COARSE),
+    ]),
+    cap: options.cap ?? frame(FLOOR_FILM_TRANSFER_OWNER.CAP, [
+      sample('p0', -0.010, 0.002, 3e-9, FLOOR_FILM_TRANSFER_OWNER.CAP),
+    ]),
+    film: options.film ?? frame(FLOOR_FILM_TRANSFER_OWNER.FILM, []),
+    committedFloorContacts: packet,
+    retentionPolicy: options.retentionPolicy,
+    priorLedger: options.priorLedger ?? null,
+  });
+}
+
+test('committed handoff retains explicit film and conserves volume; bounce skips', () => {
+  const retained = handoff({
+    retentionPolicy: {
+      decisions: [
+        {
+          particleIndex: 0,
+          disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+          id: 'c0',
+          from: FLOOR_FILM_TRANSFER_OWNER.COARSE,
+        },
+        {
+          particleIndex: 1,
+          disposition: FLOOR_FILM_CONTACT_RETENTION.BOUNCE,
+        },
+      ],
+    },
+  });
+  assert.equal(retained.ok, true);
+  assert.equal(retained.ledger.transferred.count, 1);
+  assert.equal(retained.ledger.transferred.volumeM3, 2e-9);
+  assert.equal(retained.ledger.coarse.volumeM3, 0);
+  assert.equal(retained.ledger.cap.volumeM3, 3e-9);
+  assert.equal(retained.ledger.film.volumeM3, 2e-9);
+  assertVolumeClose(retained.ledger.totalVolumeM3, 5e-9);
+  assert.equal(retained.ledger.contactEvidence.step, 1);
+  assert.equal(retained.ledger.contactEvidence.retainedCount, 1);
+
+  const bounced = handoff({
+    step: 2,
+    retentionPolicy: {
+      decisions: [
+        { particleIndex: 0, disposition: FLOOR_FILM_CONTACT_RETENTION.BOUNCE },
+        { particleIndex: 1, disposition: FLOOR_FILM_CONTACT_RETENTION.BOUNCE },
+      ],
+    },
+  });
+  assert.equal(bounced.ok, true);
+  assert.equal(bounced.ledger.transferred.count, 0);
+  assert.equal(bounced.ledger.coarse.volumeM3, 2e-9);
+  assert.equal(bounced.ledger.cap.volumeM3, 3e-9);
+  assert.equal(bounced.ledger.film.volumeM3, 0);
+  assertVolumeClose(bounced.ledger.totalVolumeM3, 5e-9);
+});
+
+test('in-flight, missing retention, replay and capacity preserve prior ledger mass', () => {
+  const prior = handoff({
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'c0',
+        from: FLOOR_FILM_TRANSFER_OWNER.COARSE,
+      }],
+    },
+  }).ledger;
+  assert.ok(prior);
+  const priorMass = prior.totalVolumeM3;
+
+  const inFlight = handoff({
+    step: 2,
+    priorLedger: prior,
+    coarse: frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [...prior.coarse.samples]),
+    cap: frame(FLOOR_FILM_TRANSFER_OWNER.CAP, [...prior.cap.samples]),
+    film: frame(FLOOR_FILM_TRANSFER_OWNER.FILM, [...prior.film.samples]),
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 1,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.IN_FLIGHT,
+        id: 'p0',
+        from: FLOOR_FILM_TRANSFER_OWNER.CAP,
+      }],
+    },
+  });
+  assert.equal(inFlight.ok, false);
+  assert.equal(inFlight.reason, 'contact-evidence-in-flight');
+  assert.equal(inFlight.ledger, prior);
+  assert.equal(inFlight.ledger.totalVolumeM3, priorMass);
+
+  const missingPolicy = handoffCommittedFloorFilmTransfer({
+    revision: 1,
+    sceneId: 'lab-glass',
+    pose,
+    step: 2,
+    count: 2,
+    cellSizeM,
+    maxCells: 64,
+    coarse: frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [...prior.coarse.samples]),
+    cap: frame(FLOOR_FILM_TRANSFER_OWNER.CAP, [...prior.cap.samples]),
+    film: frame(FLOOR_FILM_TRANSFER_OWNER.FILM, [...prior.film.samples]),
+    committedFloorContacts: committedPacket({ step: 2 }),
+    priorLedger: prior,
+  });
+  assert.equal(missingPolicy.ok, false);
+  assert.equal(missingPolicy.reason, 'retention-policy-required');
+  assert.equal(missingPolicy.ledger, prior);
+
+  const replay = handoff({
+    step: 1,
+    priorLedger: prior,
+    coarse: frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [...prior.coarse.samples]),
+    cap: frame(FLOOR_FILM_TRANSFER_OWNER.CAP, [...prior.cap.samples]),
+    film: frame(FLOOR_FILM_TRANSFER_OWNER.FILM, [...prior.film.samples]),
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 1,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'p0',
+        from: FLOOR_FILM_TRANSFER_OWNER.CAP,
+      }],
+    },
+  });
+  assert.equal(replay.ok, false);
+  assert.equal(replay.reason, 'replayed-contact-evidence');
+  assert.equal(replay.ledger, prior);
+
+  const next = handoff({
+    step: 2,
+    priorLedger: prior,
+    coarse: frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [...prior.coarse.samples]),
+    cap: frame(FLOOR_FILM_TRANSFER_OWNER.CAP, [...prior.cap.samples]),
+    film: frame(FLOOR_FILM_TRANSFER_OWNER.FILM, [...prior.film.samples]),
+    retentionPolicy: {
+      decisions: [{
+        particleIndex: 1,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: 'p0',
+        from: FLOOR_FILM_TRANSFER_OWNER.CAP,
+      }],
+    },
+  });
+  assert.equal(next.ok, true);
+  assertVolumeClose(next.ledger.totalVolumeM3, priorMass);
+  assert.equal(next.ledger.contactEvidence.step, 2);
+
+  const overflowPrior = Object.freeze({
+    marker: 'capacity',
+    revision: 1,
+    sceneId: 'lab-glass',
+    pose,
+    totalVolumeM3: 2e-9,
+  });
+  function* overflowingDecisions() {
+    for (let i = 0; i < FLOOR_FILM_TRANSFER_MAX_SAMPLES + 4; i++) {
+      yield {
+        particleIndex: 0,
+        disposition: FLOOR_FILM_CONTACT_RETENTION.RETAIN,
+        id: `t${i}`,
+        from: FLOOR_FILM_TRANSFER_OWNER.COARSE,
+      };
+    }
+  }
+  const capacity = handoff({
+    bits: [1],
+    priorLedger: overflowPrior,
+    coarse: frame(FLOOR_FILM_TRANSFER_OWNER.COARSE, [
+      sample('c0', 0.001, 0.001, 2e-9, FLOOR_FILM_TRANSFER_OWNER.COARSE),
+    ]),
+    cap: frame(FLOOR_FILM_TRANSFER_OWNER.CAP, []),
+    film: frame(FLOOR_FILM_TRANSFER_OWNER.FILM, []),
+    retentionPolicy: { decisions: overflowingDecisions() },
+  });
+  assert.equal(capacity.ok, false);
+  assert.ok(
+    capacity.reason === 'retention-policy-capacity'
+      || capacity.reason === 'duplicate-retention-particle'
+      || capacity.reason === 'transfer-capacity',
+  );
+  assert.equal(capacity.ledger, overflowPrior);
+  assert.equal(capacity.ledger.totalVolumeM3, 2e-9);
 });

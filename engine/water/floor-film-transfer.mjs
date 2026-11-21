@@ -3,12 +3,17 @@
  * commit moves explicitly eligible owned sample IDs and exact volume into film
  * and partitions prior coarse/cap remainder. Does not infer eligibility, change
  * the solver, mutate GPU packets or claim gameplay activation.
+ *
+ * Committed contact evidence may feed this ledger only through
+ * handoffCommittedFloorFilmTransfer, which requires explicit retention policy
+ * plus same-step trusted contact state — never contact bits alone.
  */
 import {
   publishFloorFilmVolume,
   FLOOR_FILM_OWNER,
   FLOOR_FILM_MAX_SAMPLES,
 } from './floor-film-volume.mjs';
+import { resolveFloorFilmContactEligibility } from './floor-film-contact-evidence.mjs';
 
 const f32 = Math.fround;
 const MIN_NORMAL = 2 ** -126;
@@ -559,6 +564,85 @@ export function commitFloorFilmTransfer(input = {}) {
     ok: true,
     reason: null,
     ledger,
+  });
+}
+
+/**
+ * Conservative handoff: committed same-step floor-contact evidence + explicit
+ * retention policy → existing commitFloorFilmTransfer. Rejects preserve the
+ * incoming prior ledger object and its mass accounting. Does not invent a
+ * parallel ledger or GPU readback.
+ *
+ * @param {object} input same fields as commitFloorFilmTransfer, plus:
+ * @param {object} input.committedFloorContacts trusted committed contact packet
+ * @param {object} input.retentionPolicy explicit retain/bounce/in-flight decisions
+ * @param {object} [input.ledgerFrame] defaults to revision/sceneId/pose/step/count
+ * @param {number} [input.step] required when ledgerFrame omitted
+ * @param {number} [input.count] required when ledgerFrame omitted
+ */
+export function handoffCommittedFloorFilmTransfer(input = {}) {
+  if (input == null || typeof input !== 'object' || Array.isArray(input)) {
+    return fail('invalid-input', null);
+  }
+  const prior = validatePriorLedger(input.priorLedger);
+  if (prior === undefined) return fail('invalid-prior-ledger', null);
+
+  if (input.committedFloorContacts == null) {
+    return fail('missing-committed-floor-contacts', prior);
+  }
+  if (input.retentionPolicy == null) {
+    return fail('retention-policy-required', prior);
+  }
+
+  const packet = input.committedFloorContacts;
+  const frame = input.ledgerFrame ?? Object.freeze({
+    revision: input.revision,
+    sceneId: input.sceneId,
+    pose: input.pose,
+    step: input.step ?? packet?.step,
+    count: input.count ?? packet?.count,
+  });
+
+  const eligibility = resolveFloorFilmContactEligibility({
+    committedFloorContacts: packet,
+    retentionPolicy: input.retentionPolicy,
+    ledgerFrame: frame,
+    wettingPolicy: input.wettingPolicy ?? null,
+    priorContactEvidence: prior?.contactEvidence ?? input.priorContactEvidence ?? null,
+  });
+  if (!eligibility.ok) {
+    return fail(eligibility.reason, prior);
+  }
+
+  const committed = commitFloorFilmTransfer({
+    revision: input.revision,
+    sceneId: input.sceneId,
+    pose: input.pose,
+    cellSizeM: input.cellSizeM,
+    maxCells: input.maxCells,
+    floorY: input.floorY,
+    coarse: input.coarse,
+    cap: input.cap,
+    film: input.film,
+    eligibleTransfers: eligibility.eligibleTransfers,
+    priorLedger: prior,
+  });
+  if (!committed.ok) {
+    // Mass and prior ledger object retained unchanged on transfer reject.
+    return committed;
+  }
+
+  return Object.freeze({
+    ok: true,
+    reason: null,
+    ledger: Object.freeze({
+      ...committed.ledger,
+      contactEvidence: Object.freeze({
+        revision: eligibility.contactRevision,
+        step: eligibility.contactStep,
+        retainedCount: eligibility.retainedCount,
+      }),
+    }),
   });
 }
 

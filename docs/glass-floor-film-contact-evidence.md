@@ -6,12 +6,14 @@ readback, puddle retention or gameplay activation.
 
 ## Verdict
 
-**Opt-in committed GPU floor-contact evidence is implemented.** Canonical raw
-`shaders/compute/liquid-motion.wgsl` preserves the prior motion pipeline ABI
-(bindings **0..7** only) so `native/src/bin/liquid-motion-probe.rs` can
-concatenate contact+motion raw without storage binding 8. Default
-`createLiquidFluidGpu` uses that raw (strip is a no-op on clean markers).
-Opt-in `createLiquidFluidGpu(..., { floorContactEvidence: true })` calls
+**Opt-in committed GPU floor-contact evidence is implemented**, and the QA
+**committed → transfer handoff** now requires explicit retention policy plus
+same-step committed state. Canonical raw `shaders/compute/liquid-motion.wgsl`
+preserves the prior motion pipeline ABI (bindings **0..7** only) so
+`native/src/bin/liquid-motion-probe.rs` can concatenate contact+motion raw
+without storage binding 8. Default `createLiquidFluidGpu` uses that raw (strip
+is a no-op on clean markers). Opt-in
+`createLiquidFluidGpu(..., { floorContactEvidence: true })` calls
 `assembleFloorContactEvidence(motion)` to inject binding 8 + write sites at
 `/*FLOOR_CONTACT_EVIDENCE_**/` markers (still ≤8 storage buffers). No duplicated
 contact/motion solver logic; motion behavior unchanged when evidence is off.
@@ -54,22 +56,39 @@ CPU oracle `rotating-contact-response.mjs` can push `contacts[].kind==='floor'`
 on apply, but that is a **per-call return**, not a committed GPU packet field.
 Do not treat oracle proximity/manifold gates as film eligibility.
 
-## Committed packet (opt-in)
+## Committed packet + retention handoff
 
-Pairing with the transfer ledger (`commitFloorFilmTransfer` /
-`eligibleTransfers`) needs same `revision` / `sceneId` / `pose` / `step` /
+Pairing with the transfer ledger (`handoffCommittedFloorFilmTransfer` →
+`commitFloorFilmTransfer`) needs same `revision` / `sceneId` / `pose` / `step` /
 `count` plus `particleFloorContactBits` (length `count`, set only after
 trusted floor apply) and aggregate `status` with fail/unresolved zero before
 accept. See `FLOOR_FILM_CONTACT_REQUIRED_PACKET`.
 
-**Same-step generation eligibility** = `particleFloorContactBits[i] != 0` **and**
-full motion/density transaction aggregate `status[FAIL]==0` and
-`status[UNRESOLVED]==0` after the step. Rejected/rolled-back transactions are
-not eligible even if a mid-step apply latched. Contact success does not imply
-retained film volume. Marker: `FLOOR_FILM_CONTACT_EMIT`.
+**Same-step generation eligibility** = trusted producer
+(`FLOOR_FILM_CONTACT_EMIT.resolve` or `.predict`) **and**
+`status[FAIL]==0` / `status[UNRESOLVED]==0` **and** frame match **and**
+explicit `retentionPolicy.decisions`. Contact bits alone never create transfers.
+
+Retention dispositions (`FLOOR_FILM_CONTACT_RETENTION`):
+
+| Disposition | Effect |
+| --- | --- |
+| `retain` | bit must be set; emits `{id,from}` for the existing transfer owner |
+| `bounce` | bit must be set; no transfer (contact ≠ film) |
+| `in-flight` | rejects whole handoff (`contact-evidence-in-flight`) |
+
+Also reject: missing retention policy, untrusted producer, rolled-back status,
+step/count/pose mismatch, out-of-bounds particle index, retain/bounce without
+contact, replayed `{revision,step}` via `priorContactEvidence` /
+`ledger.contactEvidence`. Failures return empty `eligibleTransfers`; the
+transfer adapter retains the incoming prior ledger and mass.
+
+Producer still does **not** publish sample IDs or owner provenance — those must
+arrive in the retention policy. Missing that mapping is reported as
+`retention-policy-required`, not invented.
 
 Default owner exposes `floorContactBits === null`. No host readback in
-gameplay; bits stay GPU-resident.
+gameplay; bits stay GPU-resident. Gameplay default unchanged.
 
 ## Wetting policy
 
@@ -81,11 +100,10 @@ retained film volume. `wettingEligible` pretenses are rejected as
 
 ```text
 node --test tests/water-floor-film-contact-evidence.test.mjs
+node --test tests/water-floor-film-transfer.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
-trusted producer handoff into the film ledger adapter
-(`floor-film-contact-evidence.mjs` still fail-closes forged host packets);
-contact still ≠ retained film; no gameplay readback; live Vulkan probe /
-ordinary gameplay GPU acceptance remain coordinator gates.
+contact still ≠ retained film without retention policy; no gameplay readback;
+live Vulkan probe / ordinary gameplay GPU acceptance remain coordinator gates.
