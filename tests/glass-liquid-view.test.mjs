@@ -250,3 +250,34 @@ test('device loss retires profiling resources once after rejected dispose fence'
   await view.dispose();
   assert.equal(m.destroyed(), 4);
 });
+
+test('analytic caps require joint status bytes and distinct component STORAGE', async () => {
+  const layouts = [];
+  const groups = [];
+  const m = mockDevice();
+  m.confirmFence();
+  const originalLayout = m.device.createBindGroupLayout;
+  const originalGroup = m.device.createBindGroup;
+  m.device.createBindGroupLayout = desc => { layouts.push(desc); return originalLayout(desc); };
+  m.device.createBindGroup = desc => { groups.push(desc); return originalGroup(desc); };
+  const field = { size: 1024, usage: 128 };
+  const status = { size: 32, usage: 128 };
+  const components = { size: 8194 * 16, usage: 128 };
+  const view = await createGlassLiquidView(m.device, field, '', 'rgba8unorm', {
+    surfaceModel: 'sparse-geometric', status, components, analyticCaps: true,
+  });
+  assert.equal(layouts[0].entries.length, 4);
+  assert.equal(layouts[0].entries[2].buffer.minBindingSize, 32);
+  assert.equal(layouts[0].entries[3].buffer.minBindingSize, 8194 * 16);
+  assert.equal(groups[0].entries[3].resource.buffer, components);
+  await view.dispose();
+  await assert.rejects(createGlassLiquidView(mockDevice().device, field, '', 'rgba8unorm', {
+    surfaceModel: 'sparse-geometric', status: { size: 16, usage: 128 }, components, analyticCaps: true,
+  }), /analytic glass view/);
+  await assert.rejects(createGlassLiquidView(mockDevice().device, field, '', 'rgba8unorm', {
+    surfaceModel: 'sparse-geometric', status, components: field, analyticCaps: true,
+  }), /analytic glass view/);
+  await assert.rejects(createGlassLiquidView(mockDevice().device, field, '', 'rgba8unorm', {
+    surfaceModel: 'sparse-geometric', status, components, analyticCaps: false,
+  }), /component buffer requires analytic caps mode/);
+});

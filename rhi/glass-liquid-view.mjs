@@ -47,7 +47,7 @@ export async function createGlassLiquidView(device, field, source, format, optio
     ];
     if (sparse) {
       layoutEntries.push({
-        binding: 2, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 16 },
+        binding: 2, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: analytic ? 32 : 16 },
       });
     }
     if(analytic)layoutEntries.push({binding:3,visibility:2,buffer:{type:'read-only-storage',minBindingSize:8194*16}});

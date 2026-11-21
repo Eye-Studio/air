@@ -6,6 +6,8 @@ import { mapVesselControls } from '../../engine/water/vessel-controls.mjs';
 import { prepareGlassControlFrame } from '../../engine/game/glass-control-frame.mjs';
 import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } from '../../engine/game/glass-gpu-feedback.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS, decodeSparseGlassGpuFeedback } from '../../engine/game/glass-sparse-feedback.mjs';
+import { createComponentCapViewSource } from '../../engine/water/component-cap-view-source.mjs';
+import { createMassCapSideWGSL } from '../../engine/water/mass-cap-side-source.mjs';
 import {
   beginGlassPointerActivity,
   clearGlassPointerActivity,
@@ -32,7 +34,8 @@ async function start() {
     const adapter = await navigator.gpu.requestAdapter();
     life.throwIfStopped();
     if (!adapter) throw new Error('WebGPU adapter unavailable');
-    const profileGpu = new URLSearchParams(window.location.search).get('glassProfile') === '1';
+    const params = new URLSearchParams(window.location.search);
+    const profileGpu = params.get('glassProfile') === '1';
     const requiredFeatures = profileGpu && adapter.features?.has('timestamp-query') ? ['timestamp-query'] : [];
     const device = await adapter.requestDevice({ requiredFeatures });
     life.own({ device });
@@ -41,9 +44,26 @@ async function start() {
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
-    const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
-    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
-    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
+    // Default remains density. Sparse + analytic caps are explicit QA query opts only.
+    const sparseEnabled = params.get('glassSurface') === 'sparse';
+    const analyticCapsEnabled = params.get('glassCaps') === '1';
+    if (analyticCapsEnabled && !sparseEnabled) {
+      throw new Error('glassCaps=1 requires glassSurface=sparse');
+    }
+    if (sparseEnabled) Object.assign(filenames, {
+      sparseSupport: 'liquid-sparse-support',
+      sparseGeometric: 'liquid-sparse-geometric',
+      geometricField: 'liquid-geometric-field',
+    });
+    if (analyticCapsEnabled) Object.assign(filenames, {
+      isolation: 'liquid-isolated-components',
+      joint: 'liquid-joint-publication',
+      tags: 'liquid-component-tags',
+      massCap: 'liquid-mass-cap',
+      capCandidate: 'liquid-component-caps',
+      capRay: 'liquid-mass-cap-ray',
+    });
+    const capillaryEnabled = params.get('glassCapillary') === '1';
     if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -52,22 +72,44 @@ async function start() {
       sources[name] = await response.text();
       life.throwIfStopped();
     }
+    if (analyticCapsEnabled) sources.caps = `${sources.massCap}\n${sources.capCandidate}`;
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
-    const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
-      ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
-      signal: life.signal });
+    const runtime = await createGlassLiquidRuntime(device, scene, sources, {
+      ...scene.surfaceRuntime,
+      ...(sparseEnabled ? {
+        surfaceModel: 'sparse-geometric',
+        sparsePrototype: true,
+        fitSurfaceDomain: false,
+        growDomain: false,
+      } : {}),
+      ...(analyticCapsEnabled ? {
+        isolatedComponents: true,
+        excludeIsolatedComponents: true,
+        analyticCaps: true,
+      } : {}),
+      signal: life.signal,
+    });
     life.own({ runtime });
     life.throwIfStopped();
     await runtime.initialized;
     life.throwIfStopped();
-    const feedbackOffsets=sparseEnabled?SPARSE_GLASS_FEEDBACK_OFFSETS:GLASS_FEEDBACK_OFFSETS;
-    const feedbackDecoder=sparseEnabled?decodeSparseGlassGpuFeedback:decodeGlassGpuFeedback;
-    const readback = device.createBuffer({ size: sparseEnabled?SPARSE_GLASS_FEEDBACK_BYTES:GLASS_FEEDBACK_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+    if (analyticCapsEnabled) {
+      const { field, status, components, componentModel } = runtime.renderData;
+      if (componentModel !== 'mass-cap' || !components || components === field || components === status) {
+        throw new TypeError('analytic glass host requires joint mass-cap component publication');
+      }
+    }
+    const feedbackOffsets = sparseEnabled ? SPARSE_GLASS_FEEDBACK_OFFSETS : GLASS_FEEDBACK_OFFSETS;
+    const feedbackDecoder = sparseEnabled ? decodeSparseGlassGpuFeedback : decodeGlassGpuFeedback;
+    const readback = device.createBuffer({
+      size: sparseEnabled ? SPARSE_GLASS_FEEDBACK_BYTES : GLASS_FEEDBACK_BYTES,
+      usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST,
+    });
     life.own({ readback });
     async function feedback(simulation = null) {
       if (life.stopped) throw Object.assign(new Error('glass host stopped'), { name: 'AbortError' });
       const encoder = device.createCommandEncoder({ label: 'glass coherent feedback' });
-      encoder.copyBufferToBuffer(runtime.renderData.field, 0, readback, feedbackOffsets.header, sparseEnabled?64:32);
+      encoder.copyBufferToBuffer(runtime.renderData.field, 0, readback, feedbackOffsets.header, sparseEnabled ? 64 : 32);
       encoder.copyBufferToBuffer(runtime.renderData.field, 64, readback, feedbackOffsets.pose, 48);
       if (simulation) encoder.copyBufferToBuffer(simulation.status, 0, readback, feedbackOffsets.root, 4);
       encoder.copyBufferToBuffer(runtime.renderData.status, 0, readback, feedbackOffsets.surface, 16);
@@ -84,9 +126,28 @@ async function start() {
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: 'opaque' });
     life.own({ context });
-    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY,
-      surfaceModel:runtime.renderData.surfaceModel }), format, { profileGpu,surfaceModel:runtime.renderData.surfaceModel,
-        ...(sparseEnabled?{status:runtime.renderData.status}:{}) });
+    const capReaderSource = analyticCapsEnabled
+      ? `${sources.massCap}\n${sources.capRay}\n${createMassCapSideWGSL()}\n${createComponentCapViewSource()}`
+      : undefined;
+    const renderer = await createGlassLiquidView(
+      device,
+      runtime.renderData.field,
+      window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
+        floorY: scene.floorY,
+        surfaceModel: runtime.renderData.surfaceModel,
+        ...(analyticCapsEnabled ? { analyticCaps: true, capReaderSource } : {}),
+      }),
+      format,
+      {
+        profileGpu,
+        surfaceModel: runtime.renderData.surfaceModel,
+        ...(sparseEnabled ? { status: runtime.renderData.status } : {}),
+        ...(analyticCapsEnabled ? {
+          analyticCaps: true,
+          components: runtime.renderData.components,
+        } : {}),
+      },
+    );
     life.own({ renderer });
     life.throwIfStopped();
     quality = document.createElement('select');

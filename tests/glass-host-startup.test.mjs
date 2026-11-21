@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import * as lifetime from '../env/browser/glass-liquid-lifetime.mjs';
 import * as feedback from '../engine/game/glass-gpu-feedback.mjs';
 import * as sparseFeedback from '../engine/game/glass-sparse-feedback.mjs';
+import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
+import { createMassCapSideWGSL } from '../engine/water/mass-cap-side-source.mjs';
 
 // CPU harness: named ESM imports -> CJS require without a bundler install.
 function hostToCjs(source) {
@@ -28,6 +30,12 @@ function harness(gates = {}) {
     runtimeDisposed: 0, viewDisposed: 0, readbackDestroyed: 0, unconfigured: 0, submits: 0, reloads: 0 };
   const listeners = {}, documentListeners = {}, raf = [], errors = [], requests = [], elements = {}, retirements = [], inputSignals = [];
   const statuses = [];
+  const runtimeOptions = [];
+  const viewOptions = [];
+  const viewWgslOptions = [];
+  const field = { label: 'field' };
+  const status = { label: 'status', size: 32, usage: 128 };
+  const components = { label: 'components', size: 8194 * 16, usage: 128 };
   let mapped = false;
   let lostResolve = null;
   let uncaptured = null;
@@ -38,7 +46,9 @@ function harness(gates = {}) {
     createBuffer() {
       return {
         mapAsync: async () => { await gates.map?.promise; mapped = true; },
-        getMappedRange: () => new ArrayBuffer(80),
+        getMappedRange: () => new ArrayBuffer(gates.search?.includes('glassSurface=sparse')
+          ? sparseFeedback.SPARSE_GLASS_FEEDBACK_BYTES
+          : feedback.GLASS_FEEDBACK_BYTES),
         unmap: () => { mapped = false; },
         destroy() { assert.equal(mapped, false); count.readbackDestroyed++; },
       };
@@ -48,7 +58,11 @@ function harness(gates = {}) {
   };
   const runtime = {
     initialized: Promise.resolve(),
-    renderData: { field: {}, status: {}, feedbackOptions: {} },
+    renderData: {
+      field, status, components, componentModel: 'mass-cap',
+      surfaceModel: gates.search?.includes('glassSurface=sparse') ? 'sparse-geometric' : 'density',
+      feedbackOptions: {},
+    },
     submitFrame() {
       count.simulates++;
       if (gates.simulateThrow) throw gates.simulateThrow;
@@ -79,26 +93,55 @@ function harness(gates = {}) {
     '../../engine/game/glass-view-camera.mjs': { packGlassViewCamera: () => new Float32Array(20) },
     '../../rhi/glass-liquid-runtime.mjs': { createGlassLiquidRuntime: async (_device, _scene, _sources, options) => {
       count.runtimeCreated++;
+      runtimeOptions.push({ options, sources: { ..._sources } });
       assert.ok(options.signal instanceof AbortSignal);
-      assert.equal(options.fitSurfaceDomain, true);
-      assert.equal(options.growDomain, true);
-      assert.equal(options.nodeCapacity, 1048576);
+      if (options.surfaceModel === 'sparse-geometric') {
+        assert.equal(options.sparsePrototype, true);
+        assert.equal(options.fitSurfaceDomain, false);
+        assert.equal(options.growDomain, false);
+        if (options.analyticCaps === true) {
+          assert.equal(options.isolatedComponents, true);
+          assert.equal(options.excludeIsolatedComponents, true);
+          assert.match(_sources.caps, /mock WGSL/);
+          assert.ok(_sources.isolation && _sources.joint && _sources.tags && _sources.massCap && _sources.capRay);
+        } else {
+          assert.notEqual(options.analyticCaps, true);
+        }
+      } else {
+        assert.equal(options.fitSurfaceDomain, true);
+        assert.equal(options.growDomain, true);
+        assert.equal(options.nodeCapacity, 1048576);
+        assert.notEqual(options.analyticCaps, true);
+      }
       if (gates.runtimeFailure) throw gates.runtimeFailure;
       await gates.runtime?.promise;
       return runtime;
     } },
-    '../../rhi/glass-liquid-view.mjs': { createGlassLiquidView: async () => { await gates.view?.promise; return renderer; } },
+    '../../rhi/glass-liquid-view.mjs': { createGlassLiquidView: async (_device, _field, _source, _format, options) => {
+      viewOptions.push(options);
+      await gates.view?.promise;
+      return renderer;
+    } },
     '../../engine/water/vessel-controls.mjs': { mapVesselControls: () => ({}) },
     '../../engine/game/glass-control-frame.mjs': { prepareGlassControlFrame: () => [] },
     '../../engine/game/glass-gpu-feedback.mjs': { ...feedback, decodeGlassGpuFeedback: () => ({ position: {}, orientation: {}, clock: 0, nodeCount: 0 }) },
-    '../../engine/game/glass-sparse-feedback.mjs': sparseFeedback,
+    '../../engine/game/glass-sparse-feedback.mjs': {
+      ...sparseFeedback,
+      decodeSparseGlassGpuFeedback: () => ({ position: {}, orientation: {}, clock: 0, nodeCount: 0 }),
+    },
+    '../../engine/water/component-cap-view-source.mjs': { createComponentCapViewSource },
+    '../../engine/water/mass-cap-side-source.mjs': { createMassCapSideWGSL },
     './glass-liquid-lifetime.mjs': lifetime,
   };
   const window = {
     addEventListener: (type, fn) => { listeners[type] = fn; },
-    removeEventListener() {}, location: { reload() { count.reloads++; } },
+    removeEventListener() {},
+    location: { search: gates.search ?? '', reload() { count.reloads++; } },
     EngineSceneMenu: { trackTeardown: job => retirements.push(job) },
-    EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: () => '' } },
+    EngineShaderChunks: { webgpuRay: { createGlassLiquidViewWGSL: options => {
+      viewWgslOptions.push(options);
+      return '';
+    } } },
   };
   vm.runInNewContext(host, {
     require: name => { assert.ok(modules[name], name); return modules[name]; },
@@ -135,6 +178,7 @@ function harness(gates = {}) {
   });
   const boot = documentListeners.DOMContentLoaded[0]();
   return { count, requests, errors, raf, boot, elements, retirements, inputSignals, statuses, device,
+    runtimeOptions, viewOptions, viewWgslOptions, field, status, components,
     lose: info => lostResolve(info), uncapturedError: error => uncaptured?.({ error }),
     keydown: event => { for (const fn of documentListeners.keydown ?? []) fn(event); },
     menu: () => listeners['air:return-to-menu'](), hide: () => listeners.pagehide({ persisted: false }) };
@@ -440,4 +484,50 @@ test('healthy host keeps scheduling while paused without fatal', async () => {
   assert.equal(h.count.simulates, 0);
   assert.ok(h.count.draws >= draws);
   assert.match(h.elements.div.textContent, /Стакан · прототип/);
+});
+
+test('default host stays on density and never fetches sparse joint or cap sources', async () => {
+  const h = harness();
+  await h.boot;
+  assert.equal(h.runtimeOptions[0].options.surfaceModel, undefined);
+  assert.notEqual(h.runtimeOptions[0].options.analyticCaps, true);
+  assert.equal(h.viewOptions[0].analyticCaps, undefined);
+  assert.equal(h.viewOptions[0].components, undefined);
+  assert.equal(h.viewWgslOptions[0].analyticCaps, undefined);
+  assert.ok(h.requests.every(request => !/liquid-(isolated-components|joint-publication|component-tags|mass-cap|component-caps|mass-cap-ray)/.test(request.url)));
+  h.hide(); await tick();
+});
+
+test('glassCaps without sparse fails closed before runtime construction', async () => {
+  const h = harness({ search: '?glassCaps=1' });
+  await h.boot;
+  assert.equal(h.count.runtimeCreated, 0);
+  assert.equal(h.count.deviceDestroyed, 1);
+  assert.match(h.errors[0]?.message ?? h.elements.div.textContent, /glassCaps=1 requires glassSurface=sparse/);
+  assert.equal(h.raf.length, 0);
+});
+
+test('sparse+glassCaps QA path publishes joint caps into the optical view once', async () => {
+  const h = harness({ search: '?glassSurface=sparse&glassCaps=1' });
+  await h.boot;
+  const files = h.requests.map(request => request.url.replace(/^.*\//, '').replace(/\.wgsl$/, ''));
+  for (const name of [
+    'liquid-sparse-support', 'liquid-sparse-geometric', 'liquid-geometric-field',
+    'liquid-isolated-components', 'liquid-joint-publication', 'liquid-component-tags',
+    'liquid-mass-cap', 'liquid-component-caps', 'liquid-mass-cap-ray',
+  ]) assert.ok(files.includes(name), name);
+  assert.equal(h.runtimeOptions[0].options.surfaceModel, 'sparse-geometric');
+  assert.equal(h.runtimeOptions[0].options.analyticCaps, true);
+  assert.equal(h.runtimeOptions[0].options.isolatedComponents, true);
+  assert.equal(h.runtimeOptions[0].options.excludeIsolatedComponents, true);
+  assert.equal(h.viewWgslOptions[0].analyticCaps, true);
+  assert.match(h.viewWgslOptions[0].capReaderSource, /@binding\(3\) var<storage,read> liquidComponents/);
+  assert.equal(h.viewOptions[0].surfaceModel, 'sparse-geometric');
+  assert.equal(h.viewOptions[0].analyticCaps, true);
+  assert.equal(h.viewOptions[0].status, h.status);
+  assert.equal(h.viewOptions[0].components, h.components);
+  h.hide(); await tick();
+  assert.equal(h.count.viewDisposed, 1);
+  assert.equal(h.count.runtimeDisposed, 1);
+  assert.equal(h.count.deviceDestroyed, 1);
 });
