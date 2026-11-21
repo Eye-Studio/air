@@ -112,6 +112,7 @@ function makeMockDevice() {
   const device = {
     queue: {
       onSubmittedWorkDone: async () => undefined,
+      submit() {},
       writeBuffer(buffer, offset, data, byteOffset = 0, size) {
         writes.push({ buffer, offset, byteOffset, size: size ?? data.byteLength, data });
       },
@@ -334,6 +335,7 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.notEqual(life.authoritativeVolumeApi.kind, 'visual-radius');
 
   for (const u of encoded.uniforms) u.destroy();
+  gpu.discardFloorFilmBatch(encoder);
   await gpu.dispose();
   assert.ok(mock.buffers.every((b) => b.destroyed));
 });
@@ -343,13 +345,16 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
   uploadParticles(gpu, 4);
 
-  const e1 = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+  const enc1 = mock.device.createCommandEncoder();
+  const e1 = gpu.encodeFloorFilmDeposit(enc1, {
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
     requestBits: new Uint32Array([1, 0, 0, 0]),
   });
-  const e2 = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+  gpu.submitFloorFilmBatch(enc1);
+  const enc2 = mock.device.createCommandEncoder();
+  const e2 = gpu.encodeFloorFilmDeposit(enc2, {
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
@@ -375,6 +380,7 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   );
 
   for (const u of [...e1.uniforms, ...e2.uniforms]) u.destroy();
+  gpu.discardFloorFilmBatch(enc2);
   await gpu.dispose();
 });
 
@@ -425,6 +431,7 @@ test('encoder-owned request input: two payloads distinct; absent after nonzero i
   assert.equal(groups[2].entries[3].resource.buffer, c.requestInput);
 
   for (const u of [...a.uniforms, ...b.uniforms, ...c.uniforms]) u.destroy();
+  gpu.discardFloorFilmBatch(encoder);
   await gpu.dispose();
 });
 
@@ -436,7 +443,8 @@ test('capacity-full contract: host volume formula + WGSL saturating reserve (moc
   assert.equal(floorFilmAcceptedVolumeM3(0, VOLUME), 0);
   assert.match(depositSrc, /cur >= maxDeposits/);
   assert.match(depositSrc, /return 0xffffffffu/);
-  const encoded = gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+  const encoder = mock.device.createCommandEncoder();
+  const encoded = gpu.encodeFloorFilmDeposit(encoder, {
     parameters: makeValidParameters(),
     density: densityParams({ maxWork: 4 }),
     endpoints: publicEndpoints(gpu),
@@ -445,6 +453,7 @@ test('capacity-full contract: host volume formula + WGSL saturating reserve (moc
   assert.equal(encoded.depositCapacity, 2);
   assert.equal(encoded.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
   for (const u of encoded.uniforms) u.destroy();
+  gpu.discardFloorFilmBatch(encoder);
   await gpu.dispose();
 });
 
@@ -474,6 +483,12 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
     requestBits: new Uint32Array([1, 0]),
   });
   assert.equal(step.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  // Pending owned batch must be submitted before epoch reset.
+  assert.throws(
+    () => gpu.upload(positions, velocities, vessel, 2),
+    /submit or discard pending floor-film encoder batch before upload/,
+  );
+  gpu.submitFloorFilmBatch(encoder);
 
   // Replay epoch: second upload must re-zero deposit accounting buffers and drop receipts.
   const writesBeforeReplay = mock.writes.length;
@@ -500,6 +515,84 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
   );
   await evidenceOnly.dispose();
   for (const u of [...committed.uniforms, ...step.uniforms]) u.destroy();
+  await gpu.dispose();
+});
+
+test('owned step+deposit batch: encode-before-upload rejected; submit/discard then reset; counts/volume', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
+  uploadParticles(gpu, 4);
+  const endpoints = publicEndpoints(gpu);
+  const density = densityParams({ maxWork: 4 });
+  const positions = new Float32Array(16);
+  const velocities = new Float32Array(16);
+  const vessel = new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+  for (let i = 0; i < 4; i++) {
+    positions[i * 4] = i * 0.05;
+    positions[i * 4 + 1] = 0.1;
+    positions[i * 4 + 3] = 1;
+  }
+
+  // Encode-before-upload then submit: reset must not run while batch pending.
+  const encPending = mock.device.createCommandEncoder({ label: 'encode-before-upload' });
+  const pendingStep = gpu.encodeCommittedFloorFilmStep(
+    encPending, makeValidParameters(), density, endpoints,
+  );
+  const pendingDeposit = gpu.encodeFloorFilmDeposit(encPending, {
+    stepReceipt: pendingStep.stepReceipt,
+    requestBits: new Uint32Array([1, 0, 0, 0]),
+  });
+  assert.equal(floorFilmAcceptedVolumeM3(1, VOLUME), VOLUME);
+  assert.throws(
+    () => gpu.upload(positions, velocities, vessel, 4),
+    /submit or discard pending floor-film encoder batch before upload/,
+  );
+  assert.throws(
+    () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {
+      parameters: makeValidParameters(),
+      density,
+      endpoints,
+    }),
+    /submit or discard pending floor-film encoder batch/,
+  );
+  // Caller finishes/submits the encoder, then releases ownership.
+  encPending.finish();
+  gpu.submitFloorFilmBatch(encPending);
+  const afterSubmit = gpu.upload(positions, velocities, vessel, 4);
+  assert.equal(afterSubmit.revision, 2);
+  assert.equal(afterSubmit.count, 4);
+
+  // Normal ordered submit then reset.
+  const encOrdered = mock.device.createCommandEncoder({ label: 'ordered-submit' });
+  const ordered = gpu.encodeFloorFilmDeposit(encOrdered, {
+    parameters: makeValidParameters(),
+    density,
+    endpoints,
+    requestBits: new Uint32Array([1, 0, 1, 0]),
+  });
+  assert.equal(ordered.depositCapacity, 3);
+  assert.equal(floorFilmAcceptedVolumeM3(2, VOLUME), 2 * VOLUME);
+  gpu.submitFloorFilmBatch(encOrdered);
+  const orderedReset = gpu.upload(positions, velocities, vessel, 3);
+  assert.equal(orderedReset.count, 3);
+  assert.equal(orderedReset.revision, 3);
+
+  // Discard abandons unsubmitted commands and unlocks upload.
+  const encDiscard = mock.device.createCommandEncoder({ label: 'discard-batch' });
+  const discarded = gpu.encodeCommittedFloorFilmStep(
+    encDiscard, makeValidParameters(), density, endpoints,
+  );
+  assert.ok(discarded.stepReceipt);
+  assert.throws(() => gpu.upload(positions, velocities, vessel, 2), /before upload/);
+  gpu.discardFloorFilmBatch(encDiscard);
+  gpu.discardFloorFilmBatch(encDiscard); // no-op once cleared
+  const afterDiscard = gpu.upload(positions, velocities, vessel, 2);
+  assert.equal(afterDiscard.count, 2);
+  assert.equal(floorFilmAcceptedVolumeM3(afterDiscard.count, VOLUME), 2 * VOLUME);
+
+  for (const u of [...pendingStep.uniforms, ...pendingDeposit.uniforms, ...ordered.uniforms, ...discarded.uniforms]) {
+    u.destroy();
+  }
   await gpu.dispose();
 });
 
@@ -547,6 +640,9 @@ test('same-step receipt: two steps prior-contact then no-contact; replay and cro
     /receipt missing/,
   );
 
+  // Release A before opening a second owned encoder batch.
+  gpu.submitFloorFilmBatch(encoderA);
+
   // Second step on a fresh encoder: CLEAR again; prior receipt is not reusable.
   const encoderB = mock.device.createCommandEncoder({ label: 'step-b' });
   const second = gpu.encodeCommittedFloorFilmStep(
@@ -561,7 +657,7 @@ test('same-step receipt: two steps prior-contact then no-contact; replay and cro
   // Cross-encoder: latest receipt belongs to encoderB only.
   assert.throws(
     () => gpu.encodeFloorFilmDeposit(encoderA, { stepReceipt: second.stepReceipt }),
-    /cross-encoder/,
+    /pending floor-film encoder batch|cross-encoder/,
   );
   assert.throws(
     () => gpu.encodeFloorFilmDeposit(encoderB, { stepReceipt: first.stepReceipt }),
@@ -580,6 +676,7 @@ test('same-step receipt: two steps prior-contact then no-contact; replay and cro
   );
 
   // Default step()/submit path must not leave a live deposit receipt.
+  gpu.submitFloorFilmBatch(encoderB);
   gpu.step(makeValidParameters(), density);
   assert.throws(
     () => gpu.encodeFloorFilmDeposit(mock.device.createCommandEncoder(), {

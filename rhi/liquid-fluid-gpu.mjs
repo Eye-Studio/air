@@ -556,12 +556,21 @@ class LiquidFluidGpu {
     /** @type {null|{token:object,encoder:object,uploadEpoch:number,consumed:boolean}} */
     this._floorFilmStepReceipt = null;
     this._floorFilmStepSeq = 0;
+    /**
+     * Owned step+deposit encoder batch for the deposit opt-in path.
+     * Commands recorded against persistent particle/deposit buffers must be
+     * submitted or discarded before upload()/reset; otherwise a late submit
+     * would mutate the next epoch's buffers.
+     * @type {null|{encoder:object,uploadEpoch:number}}
+     */
+    this._floorFilmOwnedBatch = null;
     // Device loss is an alternative safe retirement signal, not a fence that
     // every normal disposal must await (it usually never resolves).
     if (this._device.lost?.then) {
       Promise.resolve(this._device.lost).then(() => {
         this._dead = true;
         this._invalidateFloorFilmStepReceipt();
+        this._floorFilmOwnedBatch = null;
         this._releaseResources();
       }, () => undefined);
     }
@@ -711,6 +720,95 @@ class LiquidFluidGpu {
     this._floorFilmStepReceipt = null;
   }
 
+  _assertNoFloorFilmOwnedBatch(op) {
+    if (this._floorFilmOwnedBatch) {
+      throw new Error(
+        `submit or discard pending floor-film encoder batch before ${op}`,
+      );
+    }
+  }
+
+  /**
+   * Reserve the whole solver step+deposit encoder against upload/reset.
+   * Same encoder may continue the pair; a different pending encoder is rejected.
+   */
+  _openFloorFilmOwnedBatch(encoder) {
+    if (!this._floorFilmDeposit) return;
+    if (!encoder || typeof encoder !== 'object') {
+      throw new TypeError('command encoder required');
+    }
+    const open = this._floorFilmOwnedBatch;
+    if (open && open.encoder !== encoder) {
+      throw new Error(
+        'submit or discard pending floor-film encoder batch before a new encode',
+      );
+    }
+    if (!open) {
+      this._floorFilmOwnedBatch = {
+        encoder,
+        uploadEpoch: this._revision,
+      };
+    }
+  }
+
+  _matchFloorFilmOwnedBatch(encoder, op) {
+    const open = this._floorFilmOwnedBatch;
+    if (!open) {
+      throw new Error(`no pending floor-film encoder batch to ${op}`);
+    }
+    if (!encoder || typeof encoder !== 'object') {
+      throw new TypeError('command encoder required');
+    }
+    if (open.encoder !== encoder) {
+      throw new Error(`floor-film ${op} encoder mismatch`);
+    }
+    if (open.uploadEpoch !== this._revision) {
+      throw new Error('stale floor-film encoder batch');
+    }
+    return open;
+  }
+
+  _releaseFloorFilmOwnedBatch(encoder, { requirePending = true, op = 'release' } = {}) {
+    if (!this._floorFilmOwnedBatch) {
+      if (requirePending) {
+        throw new Error(`no pending floor-film encoder batch to ${op}`);
+      }
+      return false;
+    }
+    this._matchFloorFilmOwnedBatch(encoder, op);
+    this._floorFilmOwnedBatch = null;
+    if (this._floorFilmStepReceipt?.encoder === encoder) {
+      this._invalidateFloorFilmStepReceipt();
+    }
+    return true;
+  }
+
+  /**
+   * Caller submitted the owned step+deposit encoder (or is releasing after
+   * finish/submit). Clears pending ownership so upload()/reset may proceed.
+   * Does not queue.submit itself and does not change the default step ABI.
+   */
+  submitFloorFilmBatch(encoder) {
+    this._assertLive('submitFloorFilmBatch');
+    if (!this._floorFilmDeposit) {
+      throw new Error('floorFilmDeposit opt-in required');
+    }
+    this._releaseFloorFilmOwnedBatch(encoder, { requirePending: true, op: 'submit' });
+  }
+
+  /**
+   * Abandon an unsubmitted owned step+deposit encoder. Safe no-op when none
+   * is pending; mismatch against another pending encoder fails closed.
+   */
+  discardFloorFilmBatch(encoder) {
+    this._assertLive('discardFloorFilmBatch');
+    if (!this._floorFilmDeposit) {
+      throw new Error('floorFilmDeposit opt-in required');
+    }
+    if (!this._floorFilmOwnedBatch) return;
+    this._releaseFloorFilmOwnedBatch(encoder, { requirePending: true, op: 'discard' });
+  }
+
   /**
    * Mint a one-use same-encoder receipt for the latest deposit-enabled substep.
    * Replaces any prior open receipt (stale). Caller must consume via
@@ -718,6 +816,7 @@ class LiquidFluidGpu {
    */
   _mintFloorFilmStepReceipt(encoder) {
     if (!this._floorFilmDeposit) return null;
+    this._openFloorFilmOwnedBatch(encoder);
     this._floorFilmStepSeq += 1;
     const token = Object.freeze({
       kind: FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
@@ -734,7 +833,7 @@ class LiquidFluidGpu {
     return token;
   }
 
-  _consumeFloorFilmStepReceipt(encoder, stepReceipt) {
+  _assertFloorFilmStepReceipt(encoder, stepReceipt) {
     const open = this._floorFilmStepReceipt;
     if (!open || open.consumed) {
       throw new Error('same-step floor-film deposit receipt missing');
@@ -751,6 +850,11 @@ class LiquidFluidGpu {
     if (open.uploadEpoch !== this._revision || stepReceipt.uploadEpoch !== this._revision) {
       throw new Error('stale floor-film step receipt');
     }
+    return open;
+  }
+
+  _consumeFloorFilmStepReceipt(encoder, stepReceipt) {
+    const open = this._assertFloorFilmStepReceipt(encoder, stepReceipt);
     open.consumed = true;
     this._floorFilmStepReceipt = null;
     return open.token;
@@ -795,6 +899,8 @@ class LiquidFluidGpu {
 
   upload(positions, velocities, vesselState, count) {
     this._assertLive('upload');
+    // Reject epoch reset while step+deposit commands still reference live buffers.
+    this._assertNoFloorFilmOwnedBatch('upload');
     assertNonNegInt(count, 'count', this._capacity);
     validateUploadVec4(positions, count, { checkLocal: true, label: 'positions' });
     validateUploadVec4(velocities, count, { checkLocal: false, label: 'velocities' });
@@ -886,6 +992,8 @@ class LiquidFluidGpu {
     if (!encoder || typeof encoder !== 'object') {
       throw new TypeError('command encoder required');
     }
+    // Own the encoder for the whole step+deposit pair before recording commands.
+    this._openFloorFilmOwnedBatch(encoder);
     const uniforms = this._encodeSubstep(encoder, parameters, density, endpoints);
     const stepReceipt = this._floorFilmStepReceipt?.token;
     if (!stepReceipt) {
@@ -963,6 +1071,8 @@ class LiquidFluidGpu {
     let consumedReceipt = null;
     try {
       if (hasOrderedStep) {
+        // Own the encoder for the whole step+deposit pair before recording commands.
+        this._openFloorFilmOwnedBatch(encoder);
         const stepUniforms = this._encodeSubstep(
           encoder,
           options.parameters,
@@ -975,6 +1085,9 @@ class LiquidFluidGpu {
           this._floorFilmStepReceipt?.token,
         );
       } else {
+        // Validate receipt before ownership so stale/replayed calls do not pin a batch.
+        this._assertFloorFilmStepReceipt(encoder, options.stepReceipt);
+        this._openFloorFilmOwnedBatch(encoder);
         consumedReceipt = this._consumeFloorFilmStepReceipt(encoder, options.stepReceipt);
       }
 
@@ -1148,6 +1261,11 @@ class LiquidFluidGpu {
     this._assertLive('encodeSubstep');
     if (!encoder || typeof encoder !== 'object') {
       throw new TypeError('command encoder required');
+    }
+    // Deposit-enabled substeps bind persistent particle/deposit buffers; open
+    // ownership before any pass so a partial encode still blocks upload/reset.
+    if (this._floorFilmDeposit) {
+      this._openFloorFilmOwnedBatch(encoder);
     }
     validatePackedParameters(parameters);
     const densityParams = this._validateDensityParams(density);
@@ -1488,19 +1606,26 @@ class LiquidFluidGpu {
     };
 
     let uniforms = null;
+    let encoder = null;
     try {
-      const encoder = device.createCommandEncoder({ label: 'liquid-fluid-step' });
+      encoder = device.createCommandEncoder({ label: 'liquid-fluid-step' });
       uniforms = this._encodeSubstep(encoder, parameters, density, publicEndpoints);
       const command = encoder.finish();
       queue.submit([command]);
     } catch (error) {
       this._destroyUniformBatch(uniforms);
       this._invalidateFloorFilmStepReceipt();
+      if (encoder && this._floorFilmOwnedBatch?.encoder === encoder) {
+        this._floorFilmOwnedBatch = null;
+      }
       throw error;
     }
 
     // Default submit path does not pair deposit on this encoder; fail closed.
     this._invalidateFloorFilmStepReceipt();
+    if (this._floorFilmOwnedBatch?.encoder === encoder) {
+      this._floorFilmOwnedBatch = null;
+    }
     this._observeSubmission(uniforms);
 
     return {
@@ -1536,11 +1661,12 @@ class LiquidFluidGpu {
     }
     const device = this._device, queue = device.queue, uniforms = [];
     const count = this._count, bytes = count * VEC4_BYTES;
+    let encoder = null;
     try {
       const rootUniform = createMappedUniform(device, this._usage, 'liquid-root-params', 16,
         view => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
       uniforms.push(rootUniform);
-      const encoder = device.createCommandEncoder({ label: 'liquid-fluid-root-frame' });
+      encoder = device.createCommandEncoder({ label: 'liquid-fluid-root-frame' });
       if (bytes > 0) {
         encoder.copyBufferToBuffer(this._committedPositions, 0, this._workingPositions, 0, bytes);
         encoder.copyBufferToBuffer(this._committedVelocities, 0, this._workingVelocities, 0, bytes);
@@ -1567,10 +1693,16 @@ class LiquidFluidGpu {
     } catch (error) {
       this._destroyUniformBatch(uniforms);
       this._invalidateFloorFilmStepReceipt();
+      if (encoder && this._floorFilmOwnedBatch?.encoder === encoder) {
+        this._floorFilmOwnedBatch = null;
+      }
       throw error;
     }
     // Default root-frame submit is not a deposit pair; drop any minted receipt.
     this._invalidateFloorFilmStepReceipt();
+    if (encoder && this._floorFilmOwnedBatch?.encoder === encoder) {
+      this._floorFilmOwnedBatch = null;
+    }
     this._observeSubmission(uniforms);
     return { status: this._status, capillaryStatus: this._capillary?.status ?? null,
       positions: this._committedPositions, velocities: this._committedVelocities,
@@ -1587,6 +1719,11 @@ class LiquidFluidGpu {
 
   dispose() {
     if (this._disposal) return this._disposal;
+    if (this._floorFilmOwnedBatch) {
+      return Promise.reject(new Error(
+        'submit or discard pending floor-film encoder batch before dispose',
+      ));
+    }
     this._dead = true;
     if (this._persistent.length === 0) return Promise.resolve();
     this._disposal = (async () => {
