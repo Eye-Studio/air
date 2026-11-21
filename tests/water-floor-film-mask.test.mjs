@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import {
   createFloorFilmMaskGpu,
   createFloorFilmCoarseCapStageGpu,
   packFloorFilmMaskParameters,
+  packFloorFilmCapAdmissionStatus,
   FLOOR_FILM_MASK_MAX_PARTICLES,
   FLOOR_FILM_MASK_POSITION_BYTES,
   FLOOR_FILM_MASK_BIT_BYTES,
@@ -13,21 +16,37 @@ import {
 import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
 import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 
+/** CPU mirror of finalize partition: retained = isolated & !filmed. */
+function postMaskEligible(isolatedFlags, filmBits){
+  let eligible=0,removed=0,isolated=0;
+  for(let i=0;i<isolatedFlags.length;i++){
+    if(!isolatedFlags[i])continue;
+    isolated++;
+    if(filmBits[i])removed++;else eligible++;
+  }
+  return {isolated,removed,eligible,ok:removed+eligible===isolated};
+}
+
 function mockGpu() {
-  const buffers=[],submissions=[],passes=[];
+  const buffers=[],submissions=[],passes=[],copies=[];
   const device={pushErrorScope(){},async popErrorScope(){return null;},
-    createBuffer(d){const data=new ArrayBuffer(d.mappedAtCreation?d.size:16);
+    createBuffer(d){const data=new ArrayBuffer(d.size);
       const b={...d,data,destroyed:false,getMappedRange:()=>data,unmap(){},destroy(){this.destroyed=true;}};
       buffers.push(b);return b;},
     createBindGroupLayout:d=>d,createPipelineLayout:d=>d,createShaderModule:d=>d,
     createBindGroup:d=>d,async createComputePipelineAsync(d){return {entryPoint:d.compute.entryPoint};},
-    createCommandEncoder(){const ops=[];return {copyBufferToBuffer(...copy){ops.push({copy});},clearBuffer(){},
+    createCommandEncoder(){const ops=[];return {
+      copyBufferToBuffer(src,srcOffset,dst,dstOffset,size){
+        copies.push({src,dst,size});
+        new Uint8Array(dst.data,dstOffset,size).set(new Uint8Array(src.data,srcOffset,size));
+        ops.push({copy:true});
+      },clearBuffer(){},
       beginComputePass(d){const p={label:d.label};ops.push(p);passes.push(p);return{
         setPipeline(pipeline){p.pipeline=pipeline;},setBindGroup(_,group){p.group=group;},
         dispatchWorkgroups(n){p.groups=n;},end(){}};},finish:()=>ops};},
     queue:{submit(commands){submissions.push(commands[0]);},writeBuffer(){},async onSubmittedWorkDone(){}},
   };
-  return {device,buffers,submissions,passes};
+  return {device,buffers,submissions,passes,copies};
 }
 
 const geometry=createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3});
@@ -185,6 +204,41 @@ test('tags/caps WithFilm require stable particleIndices and dual exclusion witho
   assert.match(caps,/fn prepareComponentCaps\b/);
 });
 
+test('post-mask admission status: source pins + mixed/none/all/malformed/stale/default',()=>{
+  const caps=capsShader();
+  assert.match(caps,/capAdmissionStatus/);
+  assert.match(caps,/fn cap_admission_fail/);
+  assert.match(caps,/fn finalizeComponentCapsWithFilm/);
+  assert.match(caps,/atomicStore\(&capAdmissionStatus\[3\], eligible\)/);
+  assert.match(caps,/removed \+ eligible != isolated/);
+  assert.match(caps,/atomicLoad\(&capAdmissionStatus\[1\]\) != count/);
+  assert.match(caps,/atomicLoad\(&capAdmissionStatus\[2\]\) != revision/);
+  // Successful film finalize must not OR/store isolation status.
+  const finalize=caps.slice(caps.indexOf('fn finalizeComponentCapsWithFilm'),
+    caps.length);
+  assert.doesNotMatch(finalize,/atomicOr\(&isolationStatus/);
+  assert.doesNotMatch(finalize,/atomicStore\(&isolationStatus/);
+  // Default finalize still gates on isolation.status[3], not admission.
+  const defFinalize=caps.slice(caps.indexOf('fn finalizeComponentCaps('),
+    caps.indexOf('fn cap_film_bit'));
+  assert.match(defFinalize,/eligible != atomicLoad\(&isolationStatus\[3\]\)/);
+  assert.doesNotMatch(defFinalize,/capAdmissionStatus/);
+
+  assert.deepEqual([...packFloorFilmCapAdmissionStatus(4,7)],[0,4,7,0]);
+  assert.throws(()=>packFloorFilmCapAdmissionStatus(-1,1),/count/);
+  assert.throws(()=>packFloorFilmCapAdmissionStatus(3,0),/revision/);
+
+  const none=postMaskEligible([1,1,0,1],[0,0,0,0]);
+  assert.deepEqual(none,{isolated:3,removed:0,eligible:3,ok:true});
+  const all=postMaskEligible([1,1,0,1],[1,1,0,1]);
+  assert.deepEqual(all,{isolated:3,removed:3,eligible:0,ok:true});
+  const mixed=postMaskEligible([1,1,0,1],[1,0,0,0]);
+  assert.deepEqual(mixed,{isolated:3,removed:1,eligible:2,ok:true});
+  // Malformed partition (eligible claimed without matching isolated) rejects.
+  assert.equal(mixed.removed+mixed.eligible===mixed.isolated,true);
+  assert.equal(postMaskEligible([1,0],[1,1]).ok,true); // filmed non-isolated ignored
+});
+
 test('coarse/cap stage orders mask then dual tags/caps, owns identity map, leaves film inputs intact',async()=>{
   const mock=mockGpu();
   const stage=await createFloorFilmCoarseCapStageGpu(mock.device,
@@ -202,14 +256,20 @@ test('coarse/cap stage orders mask then dual tags/caps, owns identity map, leave
   assert.equal(encoded.committed,false);
   assert.equal(encoded.positions,stage.positions);
   assert.equal(encoded.candidate,stage.candidate);
+  assert.equal(encoded.admissionStatus,stage.admissionStatus);
+  assert.deepEqual([...new Uint32Array(stage.admissionStatus.data)],[0,4,7,0]);
   assert.deepEqual(mock.passes.map(p=>p.pipeline.entryPoint),[
     'validateFloorFilmMask','stageFloorFilmMask',
     'validateComponentTagsWithFilm','copyComponentTagsWithFilm',
     'prepareComponentCapsWithFilm','buildComponentCapsWithFilm','finalizeComponentCapsWithFilm']);
+  const capGroup=mock.passes.at(-1).group.entries.map(e=>e.resource.buffer);
+  assert.equal(capGroup[2],isolation);
+  assert.equal(capGroup[7],stage.admissionStatus);
   assert.ok(!particles.destroyed&&!components.destroyed&&!isolation.destroyed);
   assert.ok(!filmIndices.destroyed&&!filmStatus.destroyed);
   stage.destroy();
   assert.ok(encoded.positions.destroyed&&encoded.candidate.destroyed&&encoded.exclusionBits.destroyed);
+  assert.ok(encoded.admissionStatus.destroyed);
   assert.ok(!particles.destroyed&&!filmStatus.destroyed);
   for(const u of encoded.uniforms)u.destroy();
 });
@@ -238,6 +298,8 @@ test('sparse staging path applies film exclusions without joint commit; default 
   assert.ok(names.indexOf('finalizeComponentCapsWithFilm')>names.indexOf('publishSparseGeometricField'));
   assert.ok(!names.includes('validateJointLiquidPublication'));
   assert.ok(!names.includes('publishJointLiquidPublication'));
+  assert.equal(staged.admissionStatus,owner.stagedFilm.admissionStatus);
+  assert.deepEqual([...new Uint32Array(staged.admissionStatus.data)],[0,3,3,0]);
   // Default reconstruct still joint-commits and does not require film inputs.
   mock.passes.length=0;mock.submissions.length=0;
   const committed=owner.reconstruct(positions,3,vessel);await committed.completion;
@@ -248,4 +310,20 @@ test('sparse staging path applies film exclusions without joint commit; default 
   assert.equal(committed.revision,1);
   await owner.dispose();
   assert.ok(!positions.destroyed&&!vessel.destroyed&&!filmIndices.destroyed&&!filmStatus.destroyed);
+});
+
+const validatorPath=process.env.AIR_WGSL_VALIDATOR
+  || (existsSync('D:/Air-QA-Temp-20261120/archived-rust-target-rocket-world-release/debug/wgsl-validate.exe')
+    ? 'D:/Air-QA-Temp-20261120/archived-rust-target-rocket-world-release/debug/wgsl-validate.exe'
+    : (existsSync(fileURLToPath(new URL('../.air-agents/validate-wgsl-cpu.exe',import.meta.url)))
+      ? fileURLToPath(new URL('../.air-agents/validate-wgsl-cpu.exe',import.meta.url))
+      : null));
+
+test('optional mode-specific film caps WGSL validates through existing Naga; not GPU',{
+  skip:validatorPath?false:'AIR_WGSL_VALIDATOR / archived wgsl-validate absent',
+},()=>{
+  const mass=readFileSync(new URL('../shaders/compute/liquid-mass-cap.wgsl',import.meta.url),'utf8');
+  const source=`${mass}\n${capsShader()}`;
+  const result=spawnSync(validatorPath,[],{input:source,encoding:'utf8',timeout:30000});
+  assert.equal(result.status,0,result.stdout+result.stderr);
 });

@@ -81,17 +81,29 @@ this exact joint frame with correct statuses. Stale/replayed/foreign receipts
 and caller identity/`renderStatus` overrides reject. Old accepted triple is
 retained on any prepare failure.
 
-### Cap-count / isolation-status compatibility
+### Cap-count / post-mask admission status
 
-Buffer sizes are compatible today. Semantic joint admission still requires
-`isolation.status[3] === caps.header.z` (`liquid-joint-publication.wgsl`).
-Film finalize writes `header.z = eligible` (isolated **and** not filmed). When
-film excludes any isolated particle, `eligible < isolation.status[3]`, GPU
-joint validation fail-closes (`status[7]=0`), handoff rejects
-`render-status-mismatch`, and the prior triple is retained. Representing a
-successful joint certificate for that partial-mask case needs a status ABI /
-shader change; this QA path does not invent CPU status words or alter
-production defaults.
+Ordinary reconstruct still feeds `isolation.status` into joint
+(`jcs[3] === caps.header.z` in `liquid-joint-publication.wgsl`). Opt-in film
+staging does **not** reuse that lane for masked caps.
+
+`finalizeComponentCapsWithFilm` writes a dedicated fail-closed
+`capAdmissionStatus` derived from authenticated isolation + exact mask bits:
+
+| Word | Meaning |
+| --- | --- |
+| 0 | fail flag |
+| 1 | particle `count` (seeded; preserved) |
+| 2 | film `revision` (seeded; preserved) |
+| 3 | `eligible` retained caps (isolated **and** not filmed) |
+
+Host seeds `[0,count,revision,0]` before prepare. Finalize validates the
+isolated count, removed/retained partition (`removed + eligible == isolation[3]`),
+cap header compatibility (`header.z == eligible`), and stale late identity
+mismatches; on success it stores only `admission[3]=eligible` and does **not**
+modify original isolation status. `filmJoint.encode` consumes
+`componentStatus: admissionStatus` (same encoder). Handoff producer
+`capStatus` is that ledger. Default non-film cap/joint ABI is unchanged.
 
 ## Checks And Open Gates
 
@@ -99,16 +111,16 @@ Focused Node mock suite covers accept, producer reject, status-identity mismatch
 overlap, staleness, aliasing, CPU-eligibility forbid, missing-identity (no
 commit), stage A/B separately observable joint snapshot contents after live
 overwrite, caller-override/replay/foreign/renderStatus reject, fence failure,
-disposal, isolated filmJoint ≠ ordinary joint, and unchanged default
-reconstruct. No runtime GPU, browser, Naga, install, build, deploy, or FPS
-measurement was executed.
+disposal, isolated filmJoint ≠ ordinary joint, unchanged default reconstruct,
+and post-mask admission mixed/none/all/malformed/stale/source-default pins.
+Optional AIR_WGSL_VALIDATOR Naga assembly for mass-cap+film module may run when
+present. No runtime GPU, browser, install, build, deploy, or FPS measurement
+was executed.
 
 Still open:
 
 1. Actual WebGPU fence/status/image witnesses for the triple + joint status
-   handoff (including maskCount=0 success and partial-mask fail-closed).
-2. Status ABI/shader change if successful joint admission under
-   `eligible != isolation.status[3]` is required.
-3. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
+   handoff (including maskCount=0 success and partial-mask admission).
+2. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
    (see transfer doc).
-4. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.
+3. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.

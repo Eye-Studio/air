@@ -34,7 +34,11 @@ function simulateJointPublish(group,failJoint){
   const cs=new Uint32Array(compStatus.data);
   const s=new Uint32Array(status.data);
   const u=new Uint32Array(uniform.data);
-  if(failJoint||fs[0]!==0||cs[0]!==0){
+  const header=new Uint32Array(srcComp.data,0,4);
+  const count=u[1]>>>0;
+  // Mirror liquid-joint-publication.wgsl: jcs[1]==n && jcs[3]==header.z.
+  const statusMatch=cs[1]===count&&cs[3]===header[2];
+  if(failJoint||fs[0]!==0||cs[0]!==0||!statusMatch){
     s[4]=1;s[7]=0;
     return;
   }
@@ -45,7 +49,7 @@ function simulateJointPublish(group,failJoint){
     new Uint8Array(srcComp.data,0,Math.min(dstComp.size,srcComp.size)),
   );
   s[0]=fs[0]>>>0;s[1]=fs[1]>>>0;s[2]=fs[2]>>>0;s[3]=fs[3]>>>0;
-  s[4]=0;s[5]=u[8]>>>0;s[6]=1;s[7]=1;
+  s[4]=0;s[5]=u[8]>>>0;s[6]=header[2]>>>0;s[7]=1;
 }
 
 function mockGpu(options={}){
@@ -83,12 +87,16 @@ function mockGpu(options={}){
         },
         clearBuffer(){},
         beginComputePass(d){
-          const p={label:d?.label,group:null};ops.push(p);
+          const p={label:d?.label,pipeline:null,group:null};ops.push(p);
           return {
             setPipeline(pipeline){p.pipeline=pipeline;},
             setBindGroup(_i,group){p.group=group;},
             dispatchWorkgroups(){},
             end(){
+              const entry=p.pipeline?.entryPoint;
+              if(entry==='finalizeComponentCapsWithFilm'&&typeof state.simulateFilmFinalize==='function'){
+                state.simulateFilmFinalize(p.group);
+              }
               if(p.label==='joint liquid publication')simulateJointPublish(p.group,state.failJoint);
             },
           };
@@ -595,4 +603,76 @@ test('accepted optic snapshot is privately branded; render status optional and n
   assert.throws(()=>assertFloorFilmOpticSnapshot(snap,{
     field:snap.field,components:snap.caps,status:snap.renderStatus,
   }),/stale, or revoked/);
+});
+
+test('partial-film joint consumes dedicated admission status, not isolation.status[3]',async()=>{
+  const mock=mockGpu();
+  // Finalize writes eligible into admission[3] + header.z; isolation[3] stays larger.
+  mock.state.simulateFilmFinalize=(group)=>{
+    const buffers=group.entries.map(e=>e.resource.buffer);
+    const isolation=buffers[2];
+    const candidate=buffers[3];
+    const admission=buffers[7];
+    const iso=new Uint32Array(isolation.data);
+    const adm=new Uint32Array(admission.data);
+    const header=new Uint32Array(candidate.data,0,4);
+    const isolated=3;
+    const eligible=2; // mixed: one filmed away
+    iso[0]=0;iso[1]=3;iso[3]=isolated;
+    header[0]=2;header[1]=3;header[2]=eligible;header[3]=0;
+    // Preserve seeded count/revision; only publish eligible.
+    assert.equal(adm[1],3);
+    assert.equal(adm[2],9);
+    adm[3]=eligible;
+  };
+  const owner=await sparsePublicationOwner(mock);
+  const positions=storage(mock,48),vessel=storage(mock,48);
+  const filmIndices=storage(mock,16);
+  const filmStatus=seedFilmStatus(storage(mock,16,0),{count:3,revision:9,maskCount:1});
+  const staged=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
+    indices:filmIndices,status:filmStatus,revision:9,maskCount:1,sceneId:'lab-glass',pose,
+  });
+  // Joint bind group must use admission status, not live isolation.
+  const jointPass=mock.submissions[0].find(p=>p.label==='joint liquid publication');
+  assert.ok(jointPass);
+  const jointBuffers=jointPass.group.entries.map(e=>e.resource.buffer);
+  assert.equal(jointBuffers[4],owner.stagedFilm.admissionStatus);
+  assert.notEqual(jointBuffers[4],staged.isolationStatus);
+  assert.deepEqual([...new Uint32Array(owner.stagedFilm.admissionStatus.data)],[0,3,9,2]);
+  assert.equal(new Uint32Array(staged.snapshotCapAdmissionStatus.data)[3],2);
+  assert.equal(new Uint32Array(staged.snapshotRenderStatus.data)[7],1);
+  // Control: feeding isolation[3]=3 with header.z=2 would fail the joint equality.
+  const isoWords=new Uint32Array(4);isoWords.set([0,3,0,3]);
+  const headerWords=new Uint32Array(4);headerWords.set([2,3,2,0]);
+  assert.notEqual(isoWords[3],headerWords[2]);
+  assert.equal(new Uint32Array(owner.stagedFilm.admissionStatus.data)[3],headerWords[2]);
+
+  const handoff=await owner.handoffFloorFilmPublication(staged,{publication:thicknessPublication()});
+  assert.equal(handoff.ok,true);
+  assert.equal(new Uint32Array(handoff.commit().renderStatus.data)[7],1);
+  await owner.dispose();
+});
+
+test('stale seeded admission identity fail-closes joint when finalize refuses to publish eligible',async()=>{
+  const mock=mockGpu();
+  mock.state.simulateFilmFinalize=(group)=>{
+    const admission=group.entries[7].resource.buffer;
+    const words=new Uint32Array(admission.data);
+    // Stale late: revision lane no longer matches encode; fail closed, leave eligible 0.
+    words[0]=1;
+    words[3]=0;
+  };
+  const owner=await sparsePublicationOwner(mock);
+  const positions=storage(mock,48),vessel=storage(mock,48);
+  const staged=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
+    indices:storage(mock,16),
+    status:seedFilmStatus(storage(mock,16,0),{count:3,revision:4,maskCount:0}),
+    revision:4,maskCount:0,sceneId:'lab-glass',pose,
+  });
+  assert.equal(new Uint32Array(staged.snapshotCapAdmissionStatus.data)[0],1);
+  assert.equal(new Uint32Array(staged.snapshotRenderStatus.data)[7],0);
+  const failed=await owner.handoffFloorFilmPublication(staged,{publication:thicknessPublication()});
+  // Dedicated admission fail bit surfaces as producer-failed before render-status.
+  assert.equal(failed.reason,'producer-failed');
+  await owner.dispose();
 });

@@ -84,8 +84,22 @@ export async function createFloorFilmMaskGpu(device,source,options={}){
   }catch(e){while(scopes>0){scopes--;try{await device.popErrorScope();}catch{}}destroy();throw e;}
 }
 
+/** Seed fail-closed post-mask cap admission status: [0,count,revision,0]. */
+export function packFloorFilmCapAdmissionStatus(count,revision){
+  if(!Number.isInteger(count)||count<0||count>FLOOR_FILM_MASK_MAX_PARTICLES){
+    throw RangeError('floor film cap admission count invalid');
+  }
+  if(!Number.isInteger(revision)||revision<1||revision>0xffffffff){
+    throw RangeError('floor film cap admission revision invalid');
+  }
+  const words=new Uint32Array(4);
+  words.set([0,count,revision,0]);
+  return words;
+}
+
 /** QA-only coarse+cap film stage: authenticated mask then dual-exclusion tags/caps.
- *  Owns identity particle-index map and staged outputs. Never joint-commits. */
+ *  Owns identity particle-index map, staged outputs, and post-mask cap admission
+ *  status for joint. Never joint-commits. */
 export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}){
   if(typeof sources?.mask!=='string'||!sources.mask.trim())throw TypeError('floor film mask WGSL required');
   if(typeof sources?.tags!=='string'||!sources.tags.trim())throw TypeError('component tags WGSL required');
@@ -95,7 +109,7 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
   const usage=Object.freeze({...options.bufferUsage??globalThis.GPUBufferUsage??USAGE});
   const compute=options.shaderStageCompute??globalThis.GPUShaderStage?.COMPUTE??4;
   const signal=options.signal;signal?.throwIfAborted();
-  let mask,indices,tagged,candidate,dead=false,scopes=0;
+  let mask,indices,tagged,candidate,admissionStatus,dead=false,scopes=0;
   const owned=[];
   const destroy=()=>{if(dead)return;dead=true;for(const b of owned){try{b.destroy();}catch{}}mask?.destroy();};
   try{
@@ -104,7 +118,7 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
     const tagLayout=device.createBindGroupLayout({entries:Array.from({length:8},(_,binding)=>({binding,visibility:compute,
       buffer:{type:binding===0?'uniform':binding===1||binding===2||binding===5||binding===6?'read-only-storage':'storage',
         minBindingSize:binding===0?16:binding===5?FLOOR_FILM_MASK_BIT_BYTES:binding===6?FLOOR_FILM_PARTICLE_INDEX_BYTES:16}}))});
-    const capLayout=device.createBindGroupLayout({entries:Array.from({length:7},(_,binding)=>({binding,visibility:compute,
+    const capLayout=device.createBindGroupLayout({entries:Array.from({length:8},(_,binding)=>({binding,visibility:compute,
       buffer:{type:binding===0?'uniform':binding===1||binding===4||binding===5?'read-only-storage':'storage',
         minBindingSize:binding===0?32:binding===4?FLOOR_FILM_MASK_BIT_BYTES:binding===5?FLOOR_FILM_PARTICLE_INDEX_BYTES:16}}))});
     const tagModule=device.createShaderModule({code:sources.tags});
@@ -124,7 +138,8 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
     }catch(e){try{indices.destroy();}catch{}throw e;}
     tagged=device.createBuffer({size:COMPONENT_TAG_BYTES,usage:usage.STORAGE|usage.COPY_SRC|usage.COPY_DST});
     candidate=device.createBuffer({size:COMPONENT_CAP_BYTES,usage:usage.STORAGE|usage.COPY_SRC|usage.COPY_DST});
-    owned.push(indices,tagged,candidate);
+    admissionStatus=device.createBuffer({size:16,usage:usage.STORAGE|usage.COPY_SRC|usage.COPY_DST});
+    owned.push(indices,tagged,candidate,admissionStatus);
     scopes--;const allocation=device.popErrorScope();scopes--;const validation=device.popErrorScope();
     const results=await Promise.allSettled([...tagJobs,...capJobs,allocation,validation]);
     for(const r of results){if(r.status==='rejected')throw r.reason;}
@@ -138,6 +153,7 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
       get exclusionBits(){if(dead)throw Error('floor film coarse/cap stage destroyed');return mask.exclusionBits;},
       get candidate(){if(dead)throw Error('floor film coarse/cap stage destroyed');return candidate;},
       get particleIndices(){if(dead)throw Error('floor film coarse/cap stage destroyed');return indices;},
+      get admissionStatus(){if(dead)throw Error('floor film coarse/cap stage destroyed');return admissionStatus;},
       encodeMaskTags(encoder,{particles,components,isolationStatus,filmIndices,filmStatus,count,revision,maskCount}={}){
         if(dead)throw Error('floor film coarse/cap stage destroyed');
         if(!Number.isInteger(count)||count<0||count>FLOOR_FILM_MASK_MAX_PARTICLES){
@@ -191,12 +207,18 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
         if(!encoder?.beginComputePass)throw TypeError('floor film coarse/cap encoder required');
         const capWords=packComponentCapParameters(capParameters,count);
         capWords[1]=revision>>>0;
+        const admissionWords=packFloorFilmCapAdmissionStatus(count,revision);
         const capUniform=device.createBuffer({size:32,usage:usage.UNIFORM,mappedAtCreation:true});
+        const admissionSeed=device.createBuffer({size:16,usage:usage.COPY_SRC,mappedAtCreation:true});
         try{
           new Uint32Array(capUniform.getMappedRange()).set(capWords);capUniform.unmap();
+          new Uint32Array(admissionSeed.getMappedRange()).set(admissionWords);admissionSeed.unmap();
+          // Same-encoder seed before prepare; finalize publishes eligible into [3].
+          encoder.copyBufferToBuffer(admissionSeed,0,admissionStatus,0,16);
           const capSizes=[32,COMPONENT_CAP_BYTES,16,COMPONENT_CAP_BYTES,FLOOR_FILM_MASK_BIT_BYTES,
-            FLOOR_FILM_PARTICLE_INDEX_BYTES,16];
-          const capBuffers=[capUniform,components,isolationStatus,candidate,mask.exclusionBits,indices,filmStatus];
+            FLOOR_FILM_PARTICLE_INDEX_BYTES,16,16];
+          const capBuffers=[capUniform,components,isolationStatus,candidate,mask.exclusionBits,indices,filmStatus,
+            admissionStatus];
           if(new Set(capBuffers).size!==capBuffers.length)throw RangeError('floor film cap storage invalid');
           const capGroup=device.createBindGroup({layout:capLayout,entries:capBuffers.map((buffer,binding)=>({binding,
             resource:{buffer,size:capSizes[binding]}}))});
@@ -205,8 +227,15 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
             pass.setPipeline(pipeline);pass.setBindGroup(0,capGroup);
             pass.dispatchWorkgroups(i===1?129:1);pass.end();
           });
-          return Object.freeze({candidate,committed:false,uniforms:Object.freeze([capUniform])});
-        }catch(e){capUniform.destroy();throw e;}
+          return Object.freeze({
+            candidate,admissionStatus,committed:false,
+            uniforms:Object.freeze([capUniform,admissionSeed]),
+          });
+        }catch(e){
+          try{capUniform.destroy();}catch{/* rollback */}
+          try{admissionSeed.destroy();}catch{/* rollback */}
+          throw e;
+        }
       },
       /** Convenience full stage encode (mask+tags+caps). Prefer split encode around coarse field. */
       encode(encoder,args={}){
@@ -217,7 +246,8 @@ export async function createFloorFilmCoarseCapStageGpu(device,sources,options={}
             count:args.count,revision:args.revision});
           return Object.freeze({
             positions:tagged.positions,exclusionBits:tagged.exclusionBits,candidate:caps.candidate,
-            particleIndices:tagged.particleIndices,maskPositions:tagged.maskPositions,
+            admissionStatus:caps.admissionStatus,particleIndices:tagged.particleIndices,
+            maskPositions:tagged.maskPositions,
             committed:false,uniforms:Object.freeze([...tagged.uniforms,...caps.uniforms]),
           });
         }catch(e){

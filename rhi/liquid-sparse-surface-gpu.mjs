@@ -230,10 +230,11 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           uniforms.push(...caps.uniforms);
           let snapshot=null;
           if(filmPublication){
-            // Isolated joint owner: masked inputs only; ordinary joint buffers untouched.
+            // Isolated joint owner: masked inputs + dedicated post-mask admission status
+            // (not isolation.status[3]); ordinary joint buffers untouched.
             const admitted=filmJoint.encode(encoder,{
               field:field.field,components:caps.candidate,
-              fieldStatus:field.status,componentStatus:isolation.status,
+              fieldStatus:field.status,componentStatus:caps.admissionStatus,
               count,revision:filmRevision,
             });
             uniforms.push(...admitted.uniforms);
@@ -249,12 +250,14 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             const snapCaps=allocSnap(filmJoint.components.size,'floor-film-stage-joint-caps-snap');
             const snapRenderStatus=allocSnap(FLOOR_FILM_RENDER_STATUS_BYTES,'floor-film-stage-joint-status-snap');
             const snapFieldStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-field-status-snap');
+            const snapCapAdmissionStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-cap-admission-status-snap');
             const snapIsolationStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-isolation-status-snap');
             const snapFilmStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-film-status-snap');
             encoder.copyBufferToBuffer(filmJoint.field,0,snapField,0,filmJoint.byteLength);
             encoder.copyBufferToBuffer(filmJoint.components,0,snapCaps,0,filmJoint.components.size);
             encoder.copyBufferToBuffer(filmJoint.status,0,snapRenderStatus,0,FLOOR_FILM_RENDER_STATUS_BYTES);
             encoder.copyBufferToBuffer(field.status,0,snapFieldStatus,0,FLOOR_FILM_STATUS_BYTES);
+            encoder.copyBufferToBuffer(caps.admissionStatus,0,snapCapAdmissionStatus,0,FLOOR_FILM_STATUS_BYTES);
             encoder.copyBufferToBuffer(isolation.status,0,snapIsolationStatus,0,FLOOR_FILM_STATUS_BYTES);
             encoder.copyBufferToBuffer(status,0,snapFilmStatus,0,FLOOR_FILM_STATUS_BYTES);
             const receiptId=++snapshotSerial;
@@ -265,6 +268,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
               caps:snapCaps,
               renderStatus:snapRenderStatus,
               fieldStatus:snapFieldStatus,
+              capAdmissionStatus:snapCapAdmissionStatus,
               isolationStatus:snapIsolationStatus,
               filmStatus:snapFilmStatus,
               count,
@@ -286,6 +290,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             revision:filmRevision,sceneId:sceneId??null,pose:pose??null,
             count,maskCount:maskCount??0,
             positions:tagged.positions,exclusionBits:tagged.exclusionBits,components:caps.candidate,
+            admissionStatus:caps.admissionStatus,
             particleIndices:tagged.particleIndices,field:field.field,status:field.status,
             isolationStatus:isolation.status,filmStatus:status,completion,
           };
@@ -295,6 +300,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             receipt.snapshotCaps=snapshot.caps;
             receipt.snapshotRenderStatus=snapshot.renderStatus;
             receipt.snapshotFieldStatus=snapshot.fieldStatus;
+            receipt.snapshotCapAdmissionStatus=snapshot.capAdmissionStatus;
             receipt.snapshotIsolationStatus=snapshot.isolationStatus;
             receipt.snapshotFilmStatus=snapshot.filmStatus;
             receipt.receiptId=snapshot.receiptId;
@@ -323,7 +329,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           return Object.freeze({ok:false,reason:'uncommitted-stage-required'});
         }
         const overrideKeys=['revision','sceneId','pose','indices','field','caps','fieldStatus',
-          'isolationStatus','filmStatus','statusIdentity','renderStatus'];
+          'capStatus','capAdmissionStatus','isolationStatus','filmStatus','statusIdentity','renderStatus'];
         if(overrideKeys.some(key=>Object.hasOwn(input,key))){
           return Object.freeze({ok:false,reason:'caller-identity-override'});
         }
@@ -333,6 +339,9 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         }
         if(!snap.renderStatus||snap.renderStatus.size<FLOOR_FILM_RENDER_STATUS_BYTES){
           return Object.freeze({ok:false,reason:'missing-joint-render-status'});
+        }
+        if(!snap.capAdmissionStatus||snap.capAdmissionStatus.size<FLOOR_FILM_STATUS_BYTES){
+          return Object.freeze({ok:false,reason:'missing-cap-admission-status'});
         }
         if(consumedReceipts.has(snap.receiptId)){
           return Object.freeze({ok:false,reason:'replayed-receipt'});
@@ -350,6 +359,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           destroySnapshot(snap.caps);
           destroySnapshot(snap.renderStatus);
           destroySnapshot(snap.fieldStatus);
+          destroySnapshot(snap.capAdmissionStatus);
           destroySnapshot(snap.isolationStatus);
           destroySnapshot(snap.filmStatus);
         };
@@ -362,6 +372,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           consumedReceipts.add(snap.receiptId);
           marked=true;
           // Exact joint frame only: approved outputs + GPU-copied 32B status from filmJoint.
+          // Producer cap status is the dedicated post-mask admission ledger.
           const prepared=await filmPublisher.prepare({
             revision:staged.revision,
             sceneId:staged.sceneId,
@@ -370,7 +381,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             field:snap.field,
             caps:snap.caps,
             fieldStatus:snap.fieldStatus,
-            isolationStatus:snap.isolationStatus,
+            capStatus:snap.capAdmissionStatus,
             filmStatus:snap.filmStatus,
             renderStatus:snap.renderStatus,
             statusIdentity:Object.freeze({
