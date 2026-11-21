@@ -36,9 +36,15 @@ reservation (`atomicCompareExchangeWeak`): overflow increments the capacity
 diagnostic and **leaves the particle live without growing accepted count**.
 Authoritative epoch film volume is `acceptedCount * particleVolumeM3` (immutable
 per-slot volume) via `floorFilmAcceptedVolumeM3` — not `atomicAdd(bitcast f32)`.
-`upload()` coherently zeros inactive, request bits, status, staging, and floor
-contact bits. Failed deposit preflight sets the fail bit only (no staging/slot
-mutation). No native raw ABI change; no gameplay readback; no fake results.
+`upload()` coherently zeros inactive, shared request-bits scratch, status,
+staging, and floor contact bits. **Encode request input** is a distinct
+immutable encoder-owned STORAGE snapshot in the returned uniforms batch (same
+transient lifecycle as params) — never `queue.writeBuffer` into the shared
+`_depositRequestBits` before submit (that let two steps in one submission see
+the last payload, and absent input reuse prior data). Absent `requestBits` is
+explicitly all-zero. Failed deposit preflight sets the fail bit only (no
+staging/slot mutation). No native raw ABI change; no gameplay readback; no fake
+results.
 
 Module (eligibility CPU): `engine/water/floor-film-contact-evidence.mjs`.
 Deposit WGSL: `shaders/compute/liquid-floor-film-deposit.wgsl`.
@@ -78,10 +84,15 @@ assembled motion may OR it into `floorContactBits`.
    prior poses (inactive `w==0` preserved). `motionStatus` remains
    **16 bytes / 4×u32**.
 5. `encodeFloorFilmDeposit` (after committed step, same encoder/queue order)
-   appends `{x,z,volumeM3,slot}` into the next free staging index for the upload
-   epoch, then sets `slotInactive[i]=1` and `positions[i].w=0` only on success.
+   binds a per-encode immutable request-bits snapshot, appends
+   `{x,z,volumeM3,slot}` into the next free staging index for the upload epoch,
+   then sets `slotInactive[i]=1` and `positions[i].w=0` only on success.
    Failed step status or missing contact bit skips retirement. Saturating
    capacity failure leaves the particle live without increasing accepted count.
+   **Open same-step contact note:** shader already requires
+   `status[0]==0` and `floorContactBits[i]!=0`, but host CLEAR of contact bits
+   each motion step is caller-owned; stale bits across steps may still need
+   later same-step enforcement if CLEAR is not always set.
 
 ## Committed packet + retention handoff
 
@@ -129,7 +140,9 @@ node --test tests/water-floor-film-transfer.test.mjs
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit tests mock the WebGPU device (no shader execution); multi-step
-persistence/full/replay/reset are host-contract + WGSL source gates.
+persistence/full/replay/reset and encoder-owned request isolation are
+host-contract + WGSL source gates.
 No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
 CPU eligibility adapter sample issuance; ordinary renderer/surface integration;
-live Vulkan deposit witness; gameplay activation.
+live Vulkan deposit witness; gameplay activation; optional later same-step
+contact-bit CLEAR enforcement.

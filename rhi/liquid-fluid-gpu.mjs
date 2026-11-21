@@ -502,14 +502,14 @@ function writeDensityParamsBytes(view, count, bucketCount, maxVisits, h, mass, r
   f32[7] = epsilon;
 }
 
-function createMappedUniform(device, usage, label, size, fill) {
+function createMappedBuffer(device, bufferUsage, label, size, fill) {
   if (typeof device.createBuffer !== 'function') {
     throw new TypeError('device.createBuffer required');
   }
   const mapped = device.createBuffer({
     label,
     size,
-    usage: usage.UNIFORM,
+    usage: bufferUsage,
     mappedAtCreation: true,
   });
   try {
@@ -520,6 +520,15 @@ function createMappedUniform(device, usage, label, size, fill) {
     destroyQuiet(mapped);
     throw error;
   }
+}
+
+function createMappedUniform(device, usage, label, size, fill) {
+  return createMappedBuffer(device, usage.UNIFORM, label, size, fill);
+}
+
+/** Encoder-owned immutable STORAGE snapshot (not queue.writeBuffer into a shared buffer). */
+function createMappedStorage(device, usage, label, size, fill) {
+  return createMappedBuffer(device, usage.STORAGE, label, size, fill);
 }
 
 function dispatchPass(encoder, pipeline, bindGroup, groups, label) {
@@ -806,6 +815,12 @@ class LiquidFluidGpu {
    * are not cleared between steps. Gates on aggregate step status + floor-contact
    * bits; no readback. Saturating capacity failure leaves particles live without
    * growing accepted count.
+   *
+   * Request bits are an immutable encoder-owned STORAGE snapshot in the returned
+   * uniforms batch (same transient lifecycle as params). Never queue.writeBuffer
+   * into the shared upload-epoch `_depositRequestBits` here — that would let two
+   * encodes before submit share the last payload, and absent input reuse prior data.
+   * Absent `requestBits` is explicitly all-zero (fail-closed against reuse).
    */
   encodeFloorFilmDeposit(encoder, options = {}) {
     this._assertLive('encodeFloorFilmDeposit');
@@ -823,6 +838,7 @@ class LiquidFluidGpu {
     const count = this._count;
     const floorY = options.floorY == null ? 0 : options.floorY;
     assertFiniteNumber(floorY, 'floorY');
+    let requestBits = null;
     if (options.requestBits != null) {
       if (!(options.requestBits instanceof Uint32Array)) {
         throw new TypeError('requestBits must be Uint32Array');
@@ -830,15 +846,7 @@ class LiquidFluidGpu {
       if (options.requestBits.length < count) {
         throw new RangeError('partial requestBits payload rejected');
       }
-      if (count > 0) {
-        this._device.queue.writeBuffer(
-          this._depositRequestBits,
-          0,
-          options.requestBits.buffer,
-          options.requestBits.byteOffset,
-          count * U32_BYTES,
-        );
-      }
+      requestBits = options.requestBits;
     }
     // Persistent append: ENABLE only. CLEAR is upload-epoch host reset, not encode.
     const flags = FLOOR_FILM_DEPOSIT_ENABLE;
@@ -858,9 +866,24 @@ class LiquidFluidGpu {
           floorY,
         }),
       ));
+      const bitBinding = Math.max(count, 1) * U32_BYTES;
+      // Distinct immutable per-encode input; absent payload => explicit zeros.
+      const requestInput = createMappedStorage(
+        this._device,
+        this._usage,
+        'liquid-floor-film-deposit-request',
+        bitBinding,
+        (view) => {
+          const u32 = new Uint32Array(view.buffer, view.byteOffset, bitBinding / U32_BYTES);
+          u32.fill(0);
+          if (requestBits != null && count > 0) {
+            u32.set(requestBits.subarray(0, count));
+          }
+        },
+      );
+      uniforms.push(requestInput);
       const [depositUniform] = uniforms;
       const particleBinding = bindingBytes(count);
-      const bitBinding = Math.max(count, 1) * U32_BYTES;
       const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
       const group = this._device.createBindGroup({
         label: 'liquid-floor-film-deposit',
@@ -869,7 +892,7 @@ class LiquidFluidGpu {
           { binding: 0, resource: { buffer: depositUniform, offset: 0, size: FLOOR_FILM_DEPOSIT_PARAMS_BYTES } },
           { binding: 1, resource: { buffer: this._committedPositions, offset: 0, size: particleBinding } },
           { binding: 2, resource: { buffer: this._floorContactBits, offset: 0, size: bitBinding } },
-          { binding: 3, resource: { buffer: this._depositRequestBits, offset: 0, size: bitBinding } },
+          { binding: 3, resource: { buffer: requestInput, offset: 0, size: bitBinding } },
           { binding: 4, resource: { buffer: this._slotInactive, offset: 0, size: bitBinding } },
           { binding: 5, resource: { buffer: this._depositStaging, offset: 0, size: stagingBytes } },
           { binding: 6, resource: { buffer: this._depositStatus, offset: 0, size: FLOOR_FILM_DEPOSIT_STATUS_BYTES } },
@@ -881,6 +904,7 @@ class LiquidFluidGpu {
       dispatchPass(encoder, this._depositPipelines[1], group, groups, 'liquid-floor-film-deposit-stage');
       return Object.freeze({
         uniforms: Object.freeze(uniforms),
+        requestInput,
         slotInactive: this._slotInactive,
         depositStaging: this._depositStaging,
         depositStatus: this._depositStatus,

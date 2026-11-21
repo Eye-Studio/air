@@ -248,7 +248,9 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.equal(encoded.particleVolumeM3, VOLUME);
   assert.equal(encoded.flags, FLOOR_FILM_DEPOSIT_ENABLE);
   assert.equal(encoded.persistentAppend, true);
-  assert.ok(encoded.uniforms.length >= 1);
+  assert.ok(encoded.uniforms.length >= 2);
+  assert.equal(encoded.requestInput, encoded.uniforms[1]);
+  assert.notEqual(encoded.requestInput, gpu.depositRequestBits);
   assert.ok(mock.bindGroups.some((g) => g.label === 'liquid-floor-film-deposit'));
   assert.equal(mock.layouts.find((l) => l.label === 'liquid-floor-film-deposit-bgl').entries.length, 8);
 
@@ -294,6 +296,54 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
   );
 
   for (const u of [...e1.uniforms, ...e2.uniforms]) u.destroy();
+  await gpu.dispose();
+});
+
+test('encoder-owned request input: two payloads distinct; absent after nonzero is zeros; no shared writeBuffer', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createDepositGpu(mock, { capacity: 4, depositCapacity: 3 });
+  const positions = new Float32Array([
+    0, 0.1, 0, 1,
+    0.05, 0.1, 0, 1,
+    0.1, 0.1, 0, 1,
+    0.15, 0.1, 0, 1,
+  ]);
+  const velocities = new Float32Array(16);
+  const vessel = new Float32Array([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0]);
+  gpu.upload(positions, velocities, vessel, 4);
+  const writesAfterUpload = mock.writes.length;
+
+  const encoder = mock.device.createCommandEncoder({ label: 'deposit-same-encoder' });
+  const a = gpu.encodeFloorFilmDeposit(encoder, {
+    requestBits: new Uint32Array([1, 0, 1, 0]),
+  });
+  const b = gpu.encodeFloorFilmDeposit(encoder, {
+    requestBits: new Uint32Array([0, 1, 0, 1]),
+  });
+  const c = gpu.encodeFloorFilmDeposit(encoder);
+
+  assert.equal(mock.writes.length, writesAfterUpload, 'encode must not queue.writeBuffer request bits');
+  assert.ok(a.requestInput && b.requestInput && c.requestInput);
+  assert.notEqual(a.requestInput, b.requestInput);
+  assert.notEqual(b.requestInput, c.requestInput);
+  assert.notEqual(a.requestInput, gpu.depositRequestBits);
+  assert.ok(a.uniforms.includes(a.requestInput));
+  assert.ok(b.uniforms.includes(b.requestInput));
+  assert.ok(c.uniforms.includes(c.requestInput));
+
+  // Mock keeps mappedAtCreation contents on `_bytes` after unmap.
+  const readU32 = (buf) => new Uint32Array(buf._bytes, 0, 4);
+  assert.deepEqual(Array.from(readU32(a.requestInput)), [1, 0, 1, 0]);
+  assert.deepEqual(Array.from(readU32(b.requestInput)), [0, 1, 0, 1]);
+  assert.deepEqual(Array.from(readU32(c.requestInput)), [0, 0, 0, 0]);
+
+  const groups = mock.bindGroups.filter((g) => g.label === 'liquid-floor-film-deposit');
+  assert.equal(groups.length, 3);
+  assert.equal(groups[0].entries[3].resource.buffer, a.requestInput);
+  assert.equal(groups[1].entries[3].resource.buffer, b.requestInput);
+  assert.equal(groups[2].entries[3].resource.buffer, c.requestInput);
+
+  for (const u of [...a.uniforms, ...b.uniforms, ...c.uniforms]) u.destroy();
   await gpu.dispose();
 });
 
