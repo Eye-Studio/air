@@ -471,6 +471,9 @@
     if (params?.pointParentElision !== undefined && typeof params.pointParentElision !== 'boolean') {
       throw TypeError('Point parent elision must be boolean');
     }
+    if (params?.earthExpandPairCoarse !== undefined && typeof params.earthExpandPairCoarse !== 'boolean') {
+      throw TypeError('Earth expand pair coarse elision must be boolean');
+    }
     const capability = params?.reliefSourceCapability ?? 'full';
     if (!['full', 'overview-v1', 'regional-v1', 'single-point-v3', 'point-pair-v3-v4'].includes(capability)
         || capability !== 'full' && (params?.globalRelief !== true || params?.worldGeometry !== true)) {
@@ -480,9 +483,24 @@
         || params.primaryWater !== false || params.cloudTransport !== false)) {
       throw TypeError('Point sample fusion requires clear dry single-point relief');
     }
+    if (params?.earthExpandPairCoarse === true && (capability !== 'point-pair-v3-v4'
+        || params.primaryWater !== false || params.cloudTransport !== false
+        || params.globalRelief !== true || params.worldGeometry !== true)) {
+      throw TypeError('Earth expand pair coarse elision requires dry point-pair Expand relief');
+    }
   }
 
   function finalizePointSampleFusion(source, params, file) {
+    // Opt-in only: dry point-pair Specular Expand coarse-fetch elision. Default OFF.
+    // Does not reuse regionalParentElision (pair graphs must stay identical under that flag).
+    if (file === 'specular-expand.wgsl' && params?.earthExpandPairCoarse === true) {
+      const elidePair = window.EnginePointSampleFusion?.elideRegionalCoarseParent?.elideEarthExpandPairCoarse;
+      const range = window.EngineWgslModuleSelector?.functionRange;
+      if (typeof elidePair !== 'function' || typeof range !== 'function') {
+        throw Error('Shared earth-expand pair coarse elision generator missing');
+      }
+      source = elidePair(source, range);
+    }
     if (params?.pointSampleFusion !== true || !source.includes('fn globalReliefTraceSample(')) return source;
     const fuse = window.EnginePointSampleFusion?.fuseSinglePointTraceSample;
     const range = window.EngineWgslModuleSelector?.functionRange;

@@ -36,6 +36,16 @@ export const REGIONAL_HEIGHT_SINGLE_CALL = `fn globalReliefPrimaryHeight(lat: f3
   return mix(coarse, fine, weight);
 }`;
 
+// Dry point-pair Expand specialization: sampleHeight is primary-only, so the
+// measured unit-weight normal-fine early return is equivalent for the parent
+// selected into globalReliefField (actor/camera mixes never reintroduce coarse).
+export const EARTH_EXPAND_PAIR_COARSE_SAMPLE = `fn globalReliefSampleHeight(lat: f32, lon: f32) -> f32 {
+  return globalReliefPrimaryHeight(lat, lon);
+}`;
+
+export const EARTH_EXPAND_PAIR_COARSE_FIELD_PARENT =
+  'var height = globalReliefSampleHeight(ll.x, ll.y);';
+
 export function elideRegionalCoarseParent(source, functionRange) {
   if (typeof source !== 'string' || typeof functionRange !== 'function') {
     throw TypeError('Canonical regional source and function range required');
@@ -46,3 +56,32 @@ export function elideRegionalCoarseParent(source, functionRange) {
   }
   return source.slice(0, fn.start) + REGIONAL_HEIGHT_SINGLE_CALL + source.slice(fn.end);
 }
+
+/** Opt-in isolated candidate for dry point-pair Specular Expand only.
+ * Reuses the measured single-call primary rewrite. Does not change root limits,
+ * field source, ABI, normals, blend order, or fallbacks. Not a default, cost,
+ * GPU, or visual acceptance. Nearest-body cutoff remains rejected. */
+export function elideEarthExpandPairCoarse(source, functionRange) {
+  if (typeof source !== 'string' || typeof functionRange !== 'function') {
+    throw TypeError('Canonical point-pair Expand source and function range required');
+  }
+  if (!source.includes('// pointPairReliefSource:v3-v4-parent1\n')
+      || source.split('pointPairReliefSource:').length !== 2
+      || source.includes('singlePointReliefSource:')
+      || source.includes('earthExpandPairCoarse:')) {
+    throw TypeError('Fresh dry point-pair Expand source required');
+  }
+  const sample = functionRange(source, 'globalReliefSampleHeight');
+  if (!sample || sample.text !== EARTH_EXPAND_PAIR_COARSE_SAMPLE
+      || source.slice(sample.start, sample.end) !== sample.text) {
+    throw Error('Point-pair sampleHeight must be primary-only for coarse elision');
+  }
+  const field = functionRange(source, 'globalReliefField');
+  if (!field || !field.text.includes(EARTH_EXPAND_PAIR_COARSE_FIELD_PARENT)
+      || field.text.split('globalReliefSampleHeight(').length !== 2) {
+    throw Error('Point-pair field must select primary through sampleHeight');
+  }
+  return elideRegionalCoarseParent(source, functionRange);
+}
+
+elideRegionalCoarseParent.elideEarthExpandPairCoarse = elideEarthExpandPairCoarse;
