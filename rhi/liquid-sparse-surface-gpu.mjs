@@ -5,6 +5,13 @@ import { createJointLiquidPublicationGpu } from './liquid-joint-publication-gpu.
 import { createComponentTagsGpu } from './liquid-component-tags-gpu.mjs';
 import { createComponentCapsGpu,packComponentCapParameters } from './liquid-component-caps-gpu.mjs';
 import { createFloorFilmCoarseCapStageGpu } from './liquid-floor-film-mask-gpu.mjs';
+import {
+  createFloorFilmPublicationGpu,
+  FLOOR_FILM_STATUS_BYTES,
+} from './liquid-floor-film-publication-gpu.mjs';
+
+/** Private brand: handoff accepts only same-owner immutable stage snapshots. */
+const FLOOR_FILM_STAGE_SNAPSHOT=Symbol('air.floorFilmStageSnapshot');
 
 export function createSparseSurfaceParameters(options={}) {
   const parameters=Object.freeze({referenceCapacity:options.referenceCapacity??32768,
@@ -25,9 +32,13 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   const exclude=options.excludeIsolatedComponents===true;
   const analytic=options.analyticCaps===true;
   const stageFilm=options.stageFloorFilmExclusions===true;
+  const filmPublication=options.floorFilmPublication===true;
   if(analytic&&!exclude)throw RangeError('analytic caps require isolated exclusion');
   if(stageFilm&&!(coupled&&exclude&&analytic)){
     throw RangeError('floor film coarse/cap staging requires coupled exclusion and analytic caps');
+  }
+  if(filmPublication&&!stageFilm){
+    throw RangeError('floor film publication requires coarse/cap staging');
   }
   const capParameters=analytic?Object.freeze({floorY:options.floorY,
     volumeM3:parameters.geometry.particleVolumeM3,freeRadiusM:parameters.geometry.radiusM,
@@ -46,9 +57,35 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   if(!device?.queue?.submit||!device.queue.onSubmittedWorkDone)throw new TypeError('sparse surface requires a fenced GPU queue');
   if(typeof sources?.topology!=='string'||!sources.topology.trim()
     ||typeof sources?.geometric!=='string'||!sources.geometric.trim())throw new TypeError('assembled sparse surface sources required');
-  let topology,field,isolation,joint,tags,caps,filmStage,dead=false,disposal=null,revision=0;
+  let topology,field,isolation,joint,tags,caps,filmStage,filmPublisher,dead=false,disposal=null,revision=0;
+  let producerLock=null;
+  let snapshotSerial=0;
+  const ownerToken=Object.freeze({surface:'liquid-sparse-floor-film'});
   const retained=new Set();
-  const destroy=()=>{retained.forEach(b=>b.destroy());retained.clear();filmStage?.destroy();caps?.destroy();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();};
+  const snapshotBuffers=new Set();
+  const consumedReceipts=new Set();
+  const destroySnapshot=buffer=>{
+    if(!buffer)return;
+    snapshotBuffers.delete(buffer);
+    try{buffer.destroy();}catch{/* best-effort */}
+  };
+  const destroy=()=>{
+    for(const buffer of [...snapshotBuffers])destroySnapshot(buffer);
+    retained.forEach(b=>b.destroy());retained.clear();
+    filmStage?.destroy();caps?.destroy();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();
+  };
+  const acquireProducerLock=(kind)=>{
+    if(producerLock){
+      const err=Error(`floor film producer lock held (${producerLock.kind})`);
+      err.reason='producer-lock';
+      throw err;
+    }
+    producerLock=Object.freeze({kind,token:ownerToken});
+    return producerLock;
+  };
+  const releaseProducerLock=(lock)=>{
+    if(producerLock===lock)producerLock=null;
+  };
   const fence=()=>{
     try{return Promise.resolve(device.queue.onSubmittedWorkDone());}catch(error){return Promise.reject(error);}
   };
@@ -84,6 +121,12 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       filmStage=await createFloorFilmCoarseCapStageGpu(device,{mask:sources.filmMask,tags:sources.tags,caps:sources.caps},
         {capParameters,signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     }
+    if(filmPublication){
+      options.signal?.throwIfAborted();
+      filmPublisher=await createFloorFilmPublicationGpu(device,{
+        fieldBytes:field.byteLength,capBytes:filmStage.candidate.size,
+        bufferUsage:options.bufferUsage,signal:options.signal});
+    }
     options.signal?.throwIfAborted();
     if(device.lost)void device.lost.then(()=>{dead=true;destroy();});
     return Object.freeze({parameters,nodeCount:parameters.nodeCapacity,
@@ -91,6 +134,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       get status(){if(dead)throw Error('sparse surface disposed');return joint?.status??field.status;},
       get components(){if(dead)throw Error('sparse surface disposed');return joint?.components??null;},
       get stagedFilm(){if(dead)throw Error('sparse surface disposed');return filmStage??null;},
+      get floorFilmPublication(){if(dead)throw Error('sparse surface disposed');return filmPublisher??null;},
       reconstruct(positions,count,vessel) {
         if(dead)throw Error('sparse surface disposed');
         const uniforms=[];let submitted=false,scopeOpen=false;
@@ -138,12 +182,17 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         }
       },
       /** QA staging-only: film exclusions on coarse positions + cap candidates.
-       *  Does not joint-commit; default reconstruct remains unchanged. */
-      stageFloorFilmCoarseCap(positions,count,vessel,{indices,status,revision:filmRevision,maskCount}={}) {
+       *  Does not joint-commit; default reconstruct remains unchanged.
+       *  When publication is enabled, same-encoder immutable snapshots of
+       *  field/caps/status are taken before submit so later reconstruct cannot
+       *  overwrite the handoff source. */
+      stageFloorFilmCoarseCap(positions,count,vessel,{indices,status,revision:filmRevision,maskCount,sceneId,pose}={}) {
         if(dead)throw Error('sparse surface disposed');
         if(!filmStage)throw Error('floor film coarse/cap staging is not enabled');
         if(!indices||!status)throw RangeError('floor film coarse/cap mapping or film inputs absent');
+        const lock=filmPublication?acquireProducerLock('stage'):null;
         const uniforms=[];let submitted=false,scopeOpen=false;
+        const stagedSnapshots=[];
         try {
           device.pushErrorScope('validation');scopeOpen=true;
           const encoder=device.createCommandEncoder({label:'sparse liquid floor-film coarse/cap staging'});
@@ -161,7 +210,42 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             count,revision:filmRevision});
           uniforms.push(...caps.uniforms);
           // Intentionally omit joint.encode — staged handles only until same-revision film publish.
+          let snapshot=null;
+          if(filmPublication){
+            const usage=options.bufferUsage??globalThis.GPUBufferUsage??{STORAGE:128,COPY_SRC:4,COPY_DST:8};
+            const snapFlags=(usage.STORAGE|usage.COPY_SRC|usage.COPY_DST)>>>0;
+            const allocSnap=(size,label)=>{
+              const buffer=device.createBuffer({size,usage:snapFlags,label});
+              snapshotBuffers.add(buffer);
+              stagedSnapshots.push(buffer);
+              return buffer;
+            };
+            const snapField=allocSnap(field.byteLength,'floor-film-stage-field-snap');
+            const snapCaps=allocSnap(filmStage.candidate.size,'floor-film-stage-caps-snap');
+            const snapFieldStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-field-status-snap');
+            const snapIsolationStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-isolation-status-snap');
+            const snapFilmStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-film-status-snap');
+            encoder.copyBufferToBuffer(field.field,0,snapField,0,field.byteLength);
+            encoder.copyBufferToBuffer(caps.candidate,0,snapCaps,0,filmStage.candidate.size);
+            encoder.copyBufferToBuffer(field.status,0,snapFieldStatus,0,FLOOR_FILM_STATUS_BYTES);
+            encoder.copyBufferToBuffer(isolation.status,0,snapIsolationStatus,0,FLOOR_FILM_STATUS_BYTES);
+            encoder.copyBufferToBuffer(status,0,snapFilmStatus,0,FLOOR_FILM_STATUS_BYTES);
+            const receiptId=++snapshotSerial;
+            snapshot=Object.freeze({
+              owner:ownerToken,
+              receiptId,
+              field:snapField,
+              caps:snapCaps,
+              fieldStatus:snapFieldStatus,
+              isolationStatus:snapIsolationStatus,
+              filmStatus:snapFilmStatus,
+              count,
+              maskCount:maskCount??0,
+              revision:filmRevision,
+            });
+          }
           device.queue.submit([encoder.finish()]);submitted=true;
+          releaseProducerLock(lock);
           const retirement=retire(uniforms);
           scopeOpen=false;
           const validation=device.popErrorScope();
@@ -169,13 +253,27 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             if(error)throw Error(`sparse floor-film staging submission: ${error.message}`);
           });
           completion.catch(()=>{});
-          return Object.freeze({
+          const receipt={
             staged:true,committed:false,
+            revision:filmRevision,sceneId:sceneId??null,pose:pose??null,
+            count,maskCount:maskCount??0,
             positions:tagged.positions,exclusionBits:tagged.exclusionBits,components:caps.candidate,
             particleIndices:tagged.particleIndices,field:field.field,status:field.status,
             isolationStatus:isolation.status,filmStatus:status,completion,
-          });
+          };
+          if(snapshot){
+            receipt[FLOOR_FILM_STAGE_SNAPSHOT]=snapshot;
+            receipt.snapshotField=snapshot.field;
+            receipt.snapshotCaps=snapshot.caps;
+            receipt.snapshotFieldStatus=snapshot.fieldStatus;
+            receipt.snapshotIsolationStatus=snapshot.isolationStatus;
+            receipt.snapshotFilmStatus=snapshot.filmStatus;
+            receipt.receiptId=snapshot.receiptId;
+          }
+          return Object.freeze(receipt);
         }catch(error){
+          releaseProducerLock(lock);
+          for(const buffer of stagedSnapshots)destroySnapshot(buffer);
           if(submitted)uniforms.forEach(b=>retained.add(b));else uniforms.forEach(b=>b.destroy());
           if(scopeOpen){
             try{Promise.resolve(device.popErrorScope()).catch(()=>{});}catch{}
@@ -183,14 +281,100 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           throw error;
         }
       },
+      /**
+       * QA atomic handoff: accepts only privately branded same-owner snapshots
+       * staged in the same encoder before submit. No caller identity override.
+       * Default reconstruct / joint path remains untouched.
+       */
+      async handoffFloorFilmPublication(staged,input={}){
+        if(dead)throw Error('sparse surface disposed');
+        if(!filmPublisher)throw Error('floor film publication is not enabled');
+        if(!staged?.staged||staged.committed){
+          return Object.freeze({ok:false,reason:'uncommitted-stage-required'});
+        }
+        const overrideKeys=['revision','sceneId','pose','indices','field','caps','fieldStatus',
+          'isolationStatus','filmStatus','statusIdentity'];
+        if(overrideKeys.some(key=>Object.hasOwn(input,key))){
+          return Object.freeze({ok:false,reason:'caller-identity-override'});
+        }
+        const snap=staged[FLOOR_FILM_STAGE_SNAPSHOT];
+        if(!snap||snap.owner!==ownerToken){
+          return Object.freeze({ok:false,reason:'foreign-or-unbranded-snapshot'});
+        }
+        if(consumedReceipts.has(snap.receiptId)){
+          return Object.freeze({ok:false,reason:'replayed-receipt'});
+        }
+        if(snap.revision!==staged.revision||snap.count!==staged.count||snap.maskCount!==staged.maskCount){
+          return Object.freeze({ok:false,reason:'stale-snapshot-receipt'});
+        }
+        if(staged.sceneId==null||staged.pose==null){
+          return Object.freeze({ok:false,reason:'missing-identity'});
+        }
+        const lock=acquireProducerLock('handoff');
+        let marked=false;
+        try{
+          if(staged.completion)await staged.completion;
+          if(dead)return Object.freeze({ok:false,reason:'publication-disposed'});
+          if(consumedReceipts.has(snap.receiptId)){
+            return Object.freeze({ok:false,reason:'replayed-receipt'});
+          }
+          consumedReceipts.add(snap.receiptId);
+          marked=true;
+          const prepared=await filmPublisher.prepare({
+            revision:staged.revision,
+            sceneId:staged.sceneId,
+            pose:staged.pose,
+            indices:staged.particleIndices,
+            field:snap.field,
+            caps:snap.caps,
+            fieldStatus:snap.fieldStatus,
+            isolationStatus:snap.isolationStatus,
+            filmStatus:snap.filmStatus,
+            statusIdentity:Object.freeze({
+              count:snap.count,revision:snap.revision,maskCount:snap.maskCount,
+            }),
+            publication:input.publication,
+            filmPacket:input.filmPacket,
+            cpuEligible:input.cpuEligible,
+          });
+          // Snapshot copies were queued inside prepare; retire private stage buffers.
+          destroySnapshot(snap.field);
+          destroySnapshot(snap.caps);
+          destroySnapshot(snap.fieldStatus);
+          destroySnapshot(snap.isolationStatus);
+          destroySnapshot(snap.filmStatus);
+          return prepared;
+        }catch(error){
+          if(marked){
+            destroySnapshot(snap.field);
+            destroySnapshot(snap.caps);
+            destroySnapshot(snap.fieldStatus);
+            destroySnapshot(snap.isolationStatus);
+            destroySnapshot(snap.filmStatus);
+          }
+          throw error;
+        }finally{
+          releaseProducerLock(lock);
+        }
+      },
       dispose() {
         dead=true;
+        producerLock=null;
+        consumedReceipts.clear();
         if(!disposal){
-          const attempt=fence().then(destroy).catch(error=>{if(disposal===attempt)disposal=null;throw error;});
+          const attempt=fence().then(async()=>{
+            const publisher=filmPublisher;filmPublisher=null;
+            if(publisher)await publisher.dispose();
+            destroy();
+          }).catch(error=>{if(disposal===attempt)disposal=null;throw error;});
           disposal=attempt;
         }
         return disposal;
       },
     });
-  }catch(error){destroy();throw error;}
+  }catch(error){
+    const publisher=filmPublisher;filmPublisher=null;
+    if(publisher){try{void publisher.dispose();}catch{/* init rollback */}}
+    destroy();throw error;
+  }
 }
