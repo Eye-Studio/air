@@ -3,11 +3,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   createFloorFilmMaskGpu,
+  createFloorFilmCoarseCapStageGpu,
   packFloorFilmMaskParameters,
   FLOOR_FILM_MASK_MAX_PARTICLES,
   FLOOR_FILM_MASK_POSITION_BYTES,
   FLOOR_FILM_MASK_BIT_BYTES,
+  FLOOR_FILM_PARTICLE_INDEX_BYTES,
 } from '../rhi/liquid-floor-film-mask-gpu.mjs';
+import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
+import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 
 function mockGpu() {
   const buffers=[],submissions=[],passes=[];
@@ -25,6 +29,15 @@ function mockGpu() {
   };
   return {device,buffers,submissions,passes};
 }
+
+const geometry=createLiquidGeometricSpec({influenceM:.016,particleVolumeM3:.008**3});
+const sparseOptions={pitch:.008,tileCells:8,tileCapacity:128,nodeCapacity:65536,referenceCapacity:8192,
+  geometry,isolatedComponents:true,excludeIsolatedComponents:true,analyticCaps:true,floorY:0};
+const sparseSources=()=>({topology:'// topo',geometric:'// geo',isolation:'// iso',joint:'// joint',
+  tags:tagsShader(),caps:capsShader(),filmMask:shader()});
+const tagsShader=()=>readFileSync(new URL('../shaders/compute/liquid-component-tags.wgsl',import.meta.url),'utf8');
+const capsShader=()=>readFileSync(new URL('../shaders/compute/liquid-component-caps.wgsl',import.meta.url),'utf8');
+const capParameters={floorY:0,volumeM3:geometry.particleVolumeM3,freeRadiusM:geometry.radiusM,influenceM:geometry.influenceM};
 
 const input=(mock,size)=>mock.device.createBuffer({size,usage:128});
 const shader=()=>readFileSync(new URL('../shaders/compute/liquid-floor-film-mask.wgsl',import.meta.url),'utf8');
@@ -151,4 +164,88 @@ test('validate uses fixed 256-word scratch bitmap instead of nested duplicate sc
   assert.ok(dup>=0&&publish>=0&&dup<publish);
   assert.match(validate,/mask_particle_ok\(originalParticles\[i\]\)/);
   assert.match(validate,/atomicLoad\(&maskStatus\[3\]\) != maskCount/);
+});
+
+test('tags/caps WithFilm require stable particleIndices and dual exclusion without x/z inference',()=>{
+  const tags=tagsShader(),caps=capsShader();
+  assert.match(tags,/fn validateComponentTagsWithFilm/);
+  assert.match(tags,/fn copyComponentTagsWithFilm/);
+  assert.match(tags,/let particleIndex = particleIndices\[i\]/);
+  assert.match(tags,/if \(particleIndex != i\)/);
+  assert.match(tags,/isolated \|\| filmed/);
+  assert.match(tags,/never infer from x\/z/);
+  assert.match(caps,/fn prepareComponentCapsWithFilm/);
+  assert.match(caps,/fn buildComponentCapsWithFilm/);
+  assert.match(caps,/fn finalizeComponentCapsWithFilm/);
+  assert.match(caps,/if \(particleIndices\[i\] != i\)/);
+  assert.match(caps,/rec\.w == 1\.0 && !cap_film_bit\(particleIndex\)/);
+  assert.match(caps,/never infer from record x\/z/);
+  // Default entry points remain for non-film owners.
+  assert.match(tags,/fn validateComponentTags\b/);
+  assert.match(caps,/fn prepareComponentCaps\b/);
+});
+
+test('coarse/cap stage orders mask then dual tags/caps, owns identity map, leaves film inputs intact',async()=>{
+  const mock=mockGpu();
+  const stage=await createFloorFilmCoarseCapStageGpu(mock.device,
+    {mask:shader(),tags:tagsShader(),caps:capsShader()},{capParameters});
+  assert.equal(stage.particleIndices.size,FLOOR_FILM_PARTICLE_INDEX_BYTES);
+  assert.deepEqual([...new Uint32Array(stage.particleIndices.data).slice(0,4)],[0,1,2,3]);
+  const particles=input(mock,64),components=input(mock,8194*16),isolation=input(mock,16);
+  const filmIndices=input(mock,16),filmStatus=input(mock,16);
+  assert.throws(()=>stage.encode(mock.device.createCommandEncoder(),{
+    particles,components,isolationStatus:isolation,filmStatus,count:4,revision:1,maskCount:0}),/absent/);
+  assert.throws(()=>stage.encode(mock.device.createCommandEncoder(),{
+    particles,components,isolationStatus:isolation,filmIndices,filmStatus,count:4,revision:0,maskCount:0}),/revision/);
+  const encoded=stage.encode(mock.device.createCommandEncoder(),{
+    particles,components,isolationStatus:isolation,filmIndices,filmStatus,count:4,revision:7,maskCount:2});
+  assert.equal(encoded.committed,false);
+  assert.equal(encoded.positions,stage.positions);
+  assert.equal(encoded.candidate,stage.candidate);
+  assert.deepEqual(mock.passes.map(p=>p.pipeline.entryPoint),[
+    'validateFloorFilmMask','stageFloorFilmMask',
+    'validateComponentTagsWithFilm','copyComponentTagsWithFilm',
+    'prepareComponentCapsWithFilm','buildComponentCapsWithFilm','finalizeComponentCapsWithFilm']);
+  assert.ok(!particles.destroyed&&!components.destroyed&&!isolation.destroyed);
+  assert.ok(!filmIndices.destroyed&&!filmStatus.destroyed);
+  stage.destroy();
+  assert.ok(encoded.positions.destroyed&&encoded.candidate.destroyed&&encoded.exclusionBits.destroyed);
+  assert.ok(!particles.destroyed&&!filmStatus.destroyed);
+  for(const u of encoded.uniforms)u.destroy();
+});
+
+test('sparse staging path applies film exclusions without joint commit; default reconstruct unchanged',async()=>{
+  const mock=mockGpu();
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,{topology:'//t',geometric:'//g',isolation:'//i',
+    joint:'//j',tags:'//tags',caps:'//caps'},{...sparseOptions,stageFloorFilmExclusions:true}),/film mask/);
+  await assert.rejects(createLiquidSparseSurfaceGpu(mock.device,sparseSources(),
+    {...sparseOptions,stageFloorFilmExclusions:true,analyticCaps:false}),/analytic|exclusion/);
+  const owner=await createLiquidSparseSurfaceGpu(mock.device,sparseSources(),
+    {...sparseOptions,stageFloorFilmExclusions:true});
+  assert.ok(owner.stagedFilm);
+  const positions=input(mock,48),vessel=input(mock,48);
+  const filmIndices=input(mock,16),filmStatus=input(mock,16);
+  const staged=owner.stageFloorFilmCoarseCap(positions,3,vessel,
+    {indices:filmIndices,status:filmStatus,revision:3,maskCount:1});
+  await staged.completion;
+  assert.equal(staged.staged,true);
+  assert.equal(staged.committed,false);
+  const names=mock.passes.map(p=>p.pipeline.entryPoint);
+  assert.ok(names.indexOf('publishIsolatedComponents')<names.indexOf('validateFloorFilmMask'));
+  assert.ok(names.indexOf('stageFloorFilmMask')<names.indexOf('validateComponentTagsWithFilm'));
+  assert.ok(names.indexOf('copyComponentTagsWithFilm')<names.indexOf('prepareSparseGeometricField'));
+  assert.ok(names.indexOf('publishSparseGeometricField')<names.indexOf('prepareComponentCapsWithFilm'));
+  assert.ok(names.indexOf('finalizeComponentCapsWithFilm')>names.indexOf('publishSparseGeometricField'));
+  assert.ok(!names.includes('validateJointLiquidPublication'));
+  assert.ok(!names.includes('publishJointLiquidPublication'));
+  // Default reconstruct still joint-commits and does not require film inputs.
+  mock.passes.length=0;mock.submissions.length=0;
+  const committed=owner.reconstruct(positions,3,vessel);await committed.completion;
+  const committedNames=mock.passes.map(p=>p.pipeline.entryPoint);
+  assert.ok(committedNames.includes('validateJointLiquidPublication'));
+  assert.ok(committedNames.includes('publishJointLiquidPublication'));
+  assert.ok(!committedNames.includes('validateFloorFilmMask'));
+  assert.equal(committed.revision,1);
+  await owner.dispose();
+  assert.ok(!positions.destroyed&&!vessel.destroyed&&!filmIndices.destroyed&&!filmStatus.destroyed);
 });
