@@ -13,6 +13,8 @@ import {
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
   FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
   LiquidFluidGpuAbi,
+  packFloorFilmDepositRequestBitsFromRetention,
+  packEmptyFloorFilmThicknessPacket,
 } from '../rhi/liquid-fluid-gpu.mjs';
 import {
   packFloorFilmDepositFieldParams,
@@ -23,6 +25,7 @@ import {
   FLOOR_FILM_PACKET_VERSION,
 } from '../rhi/liquid-floor-film-publication-gpu.mjs';
 import { publishFloorFilmVolume, FLOOR_FILM_OWNER } from '../engine/water/floor-film-volume.mjs';
+import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
 
 const contactSrc = readFileSync(new URL('../shaders/compute/liquid-glass-contact.wgsl', import.meta.url), 'utf8');
 const motionSrc = readFileSync(new URL('../shaders/compute/liquid-motion.wgsl', import.meta.url), 'utf8');
@@ -30,6 +33,7 @@ const densitySrc = readFileSync(new URL('../shaders/compute/liquid-density.wgsl'
 const depositSrc = readFileSync(new URL('../shaders/compute/liquid-floor-film-deposit.wgsl', import.meta.url), 'utf8');
 const depositFieldSrc = readFileSync(new URL('../shaders/compute/liquid-floor-film-deposit-field.wgsl', import.meta.url), 'utf8');
 const frameSrc = readFileSync(new URL('../shaders/compute/liquid-frame.wgsl', import.meta.url), 'utf8');
+const rootSrc = readFileSync(new URL('../shaders/compute/liquid-root.wgsl', import.meta.url), 'utf8');
 const raySrc = readFileSync(new URL('../shaders/compute/liquid-floor-film-ray.wgsl', import.meta.url), 'utf8');
 
 const USAGE = {
@@ -129,6 +133,11 @@ function makeMockDevice() {
       return pipeline;
     },
     createComputePipelineAsync(desc) { return Promise.resolve(device.createComputePipeline(desc)); },
+    createRenderPipelineAsync(desc) {
+      const pipeline = { ...desc, kind: 'render' };
+      pipelines.push(pipeline);
+      return Promise.resolve(pipeline);
+    },
     createCommandEncoder(desc) {
       const encoderPasses = [];
       let finished = false;
@@ -180,6 +189,7 @@ async function createFieldGpu(mock, options = {}) {
     motion: motionSrc,
     density: densitySrc,
     frame: frameSrc,
+    root: rootSrc,
     deposit: depositSrc,
     depositField: depositFieldSrc,
   }, {
@@ -189,6 +199,10 @@ async function createFieldGpu(mock, options = {}) {
     floorContactEvidence: true,
     floorFilmDeposit: true,
     floorFilmDepositField: true,
+    floorFilmScene: options.floorFilmScene === true,
+    floorFilmSceneId: SCENE,
+    floorFilmCellSizeM: CELL,
+    floorFilmFloorY: 0,
     particleVolumeM3: VOLUME,
     depositCapacity: options.depositCapacity ?? 4,
   });
@@ -430,7 +444,7 @@ test('host volume cases: single/merged cells conserved; out-of-domain metrics re
   assert.equal(FLOOR_FILM_DEPOSIT_FIELD_STATUS_CURRENT, 7);
 });
 
-test('createFloorFilmDepositField requires depositField source; upload clears CURRENT epoch', async () => {
+test('createFloorFilmDepositField requires depositField source; upload seeds empty live packet', async () => {
   const mock = makeMockDevice();
   await assert.rejects(
     () => createLiquidFluidGpu(mock.device, {
@@ -446,7 +460,93 @@ test('createFloorFilmDepositField requires depositField source; upload clears CU
   const before = mock.writes.length;
   uploadParticles(gpu, 2);
   assert.ok(mock.writes.slice(before).some((w) => w.buffer === gpu.floorFilmFieldStatus));
+  const packetWrite = mock.writes.slice(before).find((w) => w.buffer === gpu.floorFilmPacket);
+  assert.ok(packetWrite);
+  const seeded = new Uint32Array(packetWrite.data.buffer || packetWrite.data, packetWrite.data.byteOffset || 0, 16);
+  assert.equal(seeded[0], FLOOR_FILM_PACKET_VERSION);
+  assert.equal(seeded[3], 0);
   await gpu.dispose();
+});
+
+test('retention→requestBits: only retain; absent policy is all-zero (no fixture deposits)', () => {
+  const empty = packFloorFilmDepositRequestBitsFromRetention(null, 4);
+  assert.deepEqual([...empty], [0, 0, 0, 0]);
+  const bits = packFloorFilmDepositRequestBitsFromRetention({
+    decisions: [
+      { particleIndex: 1, disposition: 'retain' },
+      { particleIndex: 3, disposition: 'bounce' },
+      { particleIndex: 0, disposition: 'in-flight' },
+    ],
+  }, 4);
+  assert.deepEqual([...bits], [0, 1, 0, 0]);
+  assert.throws(
+    () => packFloorFilmDepositRequestBitsFromRetention({
+      decisions: [{ particleIndex: 9, disposition: 'retain' }],
+    }, 4),
+    /out of bounds/,
+  );
+  const emptyPacket = packEmptyFloorFilmThicknessPacket({
+    revision: 2, sceneId: SCENE, cellSizeM: CELL, floorY: 0, maxCells: 4, pose: POSE,
+  });
+  assert.equal(authenticateFloorFilmThicknessPacketWords(emptyPacket, { revision: 2, sceneId: SCENE }).ok, true);
+  assert.equal(emptyPacket[3], 0);
+});
+
+test('scene opt-in encodeFloorFilmSceneFrame: absent requestBits stay zero; optic bind accepts live packet', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createFieldGpu(mock, { capacity: 3, depositCapacity: 3, floorFilmScene: true });
+  assert.equal(gpu.floorFilmScene, true);
+  uploadParticles(gpu, 3);
+  const encoded = gpu.encodeFloorFilmSceneFrame(
+    [makeValidParameters()],
+    densityParams({ maxWork: 3 }),
+    { sceneId: SCENE, pose: POSE, cellSizeM: CELL, floorY: 0 },
+  );
+  assert.equal(encoded.requestBitsAbsentMeansZero, true);
+  assert.equal(encoded.noFixtureDeposits, true);
+  assert.ok(encoded.field);
+  assert.equal(encoded.floorFilmPacket, gpu.floorFilmPacket);
+  assertOpaqueBatchHandle(encoded.batch);
+  gpu.submitFloorFilmBatch(encoded.batch, encoded.uniforms);
+
+  const field = { size: 128, usage: USAGE.STORAGE };
+  const status = { size: 32, usage: USAGE.STORAGE };
+  const components = { size: 8194 * 16, usage: USAGE.STORAGE };
+  const view = await createGlassLiquidView(mock.device, field, '@vertex fn vsMain() -> @builtin(position) vec4f { return vec4f(0.0); }\n@fragment fn fsMain() -> @location(0) vec4f { return vec4f(0.0); }', 'rgba8unorm', {
+    surfaceModel: 'sparse-geometric',
+    analyticCaps: true,
+    status,
+    components,
+    sceneFloorFilmPacket: gpu.floorFilmPacket,
+  });
+  assert.ok(view);
+  await view.dispose();
+  await gpu.dispose();
+});
+
+test('floorFilmScene create requires deposit+field; scene and QA optic binders are exclusive', async () => {
+  const mock = makeMockDevice();
+  await assert.rejects(
+    () => createLiquidFluidGpu(mock.device, {
+      contact: contactSrc, motion: motionSrc, density: densitySrc, frame: frameSrc, deposit: depositSrc,
+    }, {
+      capacity: 2, bucketCount: 4, bufferUsage: USAGE,
+      floorContactEvidence: true, floorFilmDeposit: true, floorFilmScene: true, particleVolumeM3: VOLUME,
+    }),
+    /floorFilmScene requires floorFilmDeposit and floorFilmDepositField/,
+  );
+  const field = { size: 128, usage: USAGE.STORAGE };
+  const status = { size: 32, usage: USAGE.STORAGE };
+  const components = { size: 8194 * 16, usage: USAGE.STORAGE };
+  const film = { size: FLOOR_FILM_PACKET_BYTES, usage: USAGE.STORAGE };
+  await assert.rejects(
+    () => createGlassLiquidView(mock.device, field, 'fn vsMain(){}\nfn fsMain(){}', 'rgba8unorm', {
+      surfaceModel: 'sparse-geometric', analyticCaps: true, status, components,
+      sceneFloorFilmPacket: film,
+      qaFloorFilmSnapshot: { film, field, caps: components, renderStatus: status, revision: 1 },
+    }),
+    /mutually exclusive/,
+  );
 });
 
 const validatorPath = process.env.AIR_WGSL_VALIDATOR

@@ -17,6 +17,10 @@ export async function createGlassLiquidView(device, field, source, format, optio
   const status = options.status;
   const analytic=options.analyticCaps===true,components=options.components;
   const qaFloorFilmSnapshot = options.qaFloorFilmSnapshot;
+  const sceneFloorFilmPacket = options.sceneFloorFilmPacket;
+  if (qaFloorFilmSnapshot != null && sceneFloorFilmPacket != null) {
+    throw new TypeError('qaFloorFilmSnapshot and sceneFloorFilmPacket are mutually exclusive');
+  }
   if (qaFloorFilmSnapshot != null) {
     // Privately branded owner-issued still-leased accepted snapshot only.
     // No duck-typed fabrications; no production host flag.
@@ -24,6 +28,13 @@ export async function createGlassLiquidView(device, field, source, format, optio
       throw new TypeError('qa floor film snapshot requires sparse-geometric analytic caps');
     }
     assertFloorFilmOpticSnapshot(qaFloorFilmSnapshot, { field, components, status });
+  }
+  if (sceneFloorFilmPacket != null) {
+    // Scene opt-in: bind private GPU deposit-field live packet (same binding 4).
+    // Packet content is authenticated in WGSL; empty seeded packet = no film.
+    if (!analytic || !sparse) {
+      throw new TypeError('scene floor film packet requires sparse-geometric analytic caps');
+    }
   }
   if(analytic&&(!sparse||!components||components===field||components===status
     ||!Number.isInteger(components.size)||components.size<8194*16
@@ -48,14 +59,18 @@ export async function createGlassLiquidView(device, field, source, format, optio
   let film = null;
   if (qaFloorFilmSnapshot != null) {
     film = qaFloorFilmSnapshot.film;
+  } else if (sceneFloorFilmPacket != null) {
+    film = sceneFloorFilmPacket;
+  }
+  if (film != null) {
     if (film === field || film === status || film === components) {
-      throw new TypeError('qa floor film packet must be distinct STORAGE');
+      throw new TypeError('floor film packet must be distinct STORAGE');
     }
     if (!Number.isInteger(film.size) || film.size < 64 || film.size % 4 !== 0) {
-      throw new RangeError('qa floor film packet must be at least 64 STORAGE bytes');
+      throw new RangeError('floor film packet must be at least 64 STORAGE bytes');
     }
     if (!(film.usage & (usage.STORAGE ?? 128))) {
-      throw new TypeError('qa floor film packet must be STORAGE');
+      throw new TypeError('floor film packet must be STORAGE');
     }
   }
   device.pushErrorScope('validation');

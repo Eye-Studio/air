@@ -35,6 +35,11 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   const analytic=options.analyticCaps===true;
   const stageFilm=options.stageFloorFilmExclusions===true;
   const filmPublication=options.floorFilmPublication===true;
+  // Opt-in: skip deposit-retired / tagged w==0 particles in the published field.
+  const skipInactive=options.skipInactiveSlots===true||exclude;
+  if(options.skipInactiveSlots!==undefined&&typeof options.skipInactiveSlots!=='boolean'){
+    throw TypeError('skipInactiveSlots must be boolean');
+  }
   if(analytic&&!exclude)throw RangeError('analytic caps require isolated exclusion');
   if(stageFilm&&!(coupled&&exclude&&analytic)){
     throw RangeError('floor film coarse/cap staging requires coupled exclusion and analytic caps');
@@ -106,7 +111,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       supportRadius:parameters.geometry.influenceM,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     options.signal?.throwIfAborted();
     field=await createSparseGeometricGpu(device,sources.geometric,{...parameters,
-      renderTags:exclude,
+      renderTags:skipInactive,
       bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     if(coupled){
       options.signal?.throwIfAborted();

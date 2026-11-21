@@ -14,6 +14,7 @@ import {
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
   FLOOR_FILM_DEPOSIT_FIELD_ENABLE,
   packFloorFilmDepositFieldParams,
+  packFloorFilmThicknessPacket,
 } from './liquid-floor-film-publication-gpu.mjs';
 
 const MOTION_ENTRIES = Object.freeze([
@@ -329,6 +330,71 @@ export function floorFilmAcceptedVolumeM3(acceptedCount, particleVolumeM3) {
   assertNonNegInt(acceptedCount, 'acceptedCount', MAX_CAPACITY);
   const volume = assertAuthoredParticleVolumeM3(particleVolumeM3);
   return acceptedCount * volume;
+}
+
+/**
+ * Map explicit retention dispositions → deposit requestBits.
+ * Only `retain` sets a bit; bounce/in-flight/absent stay 0. Never invents indices.
+ * GPU deposit still ANDs these with same-step floorContactBits and status fail=0.
+ */
+export function packFloorFilmDepositRequestBitsFromRetention(retentionPolicy, count) {
+  assertNonNegInt(count, 'count', MAX_CAPACITY);
+  const bits = new Uint32Array(Math.max(count, 1));
+  if (retentionPolicy == null) return bits;
+  if (typeof retentionPolicy !== 'object' || Array.isArray(retentionPolicy)) {
+    throw new TypeError('retentionPolicy must be an object');
+  }
+  const decisions = retentionPolicy.decisions;
+  if (decisions == null) return bits;
+  if (!Array.isArray(decisions) && typeof decisions[Symbol.iterator] !== 'function') {
+    throw new TypeError('retentionPolicy.decisions must be iterable');
+  }
+  const seen = new Set();
+  for (const row of decisions) {
+    if (row == null || typeof row !== 'object' || Array.isArray(row)) {
+      throw new TypeError('invalid retention decision');
+    }
+    const index = row.particleIndex;
+    if (!Number.isInteger(index) || index < 0 || index >= count) {
+      throw new RangeError('retention particleIndex out of bounds');
+    }
+    if (seen.has(index)) throw new RangeError('duplicate retention particleIndex');
+    seen.add(index);
+    const disposition = row.disposition;
+    if (disposition === 'retain') bits[index] = 1;
+    else if (disposition !== 'bounce' && disposition !== 'in-flight') {
+      throw new TypeError('invalid retention disposition');
+    }
+  }
+  return bits;
+}
+
+/** Valid empty thickness packet so optic authenticate treats cellCount=0 as miss, not invalid. */
+export function packEmptyFloorFilmThicknessPacket(identity = {}) {
+  const cellSizeM = identity.cellSizeM;
+  const floorY = identity.floorY == null ? 0 : identity.floorY;
+  const maxCells = identity.maxCells == null ? 1 : identity.maxCells;
+  if (!Number.isFinite(cellSizeM) || !(cellSizeM > 0) || Math.fround(cellSizeM) !== cellSizeM) {
+    throw new RangeError('empty floor-film packet cellSizeM invalid');
+  }
+  return packFloorFilmThicknessPacket(
+    Object.freeze({
+      cells: Object.freeze([]),
+      cellCount: 0,
+      cellSizeM: Math.fround(cellSizeM),
+      floorY: Math.fround(floorY),
+      maxCells,
+      admittedVolumeM3: 0,
+      areaM2: Math.fround(cellSizeM * cellSizeM),
+    }),
+    {
+      revision: identity.revision == null ? 1 : identity.revision,
+      sceneId: identity.sceneId == null ? 'glass-liquid' : identity.sceneId,
+      pose: identity.pose == null
+        ? Object.freeze({ x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 })
+        : identity.pose,
+    },
+  );
 }
 
 /** Assembled instrumentation blocks only; insert markers remain for re-assembly. */
@@ -702,7 +768,8 @@ class LiquidFluidGpu {
       rendererIntegration: deposit
         ? Object.freeze({
           inactiveDistinguishable: 'committedPositions.w==0',
-          outstanding: 'ordinary glass renderer/surface consumers not yet wired to skip w==0 solver slots; floor-film mask is render-only staging',
+          sceneOptIn: 'createGlassLiquidRuntime({ floorFilmScene:true }) + ?glassFloorFilm=1',
+          outstanding: 'scene surface skipInactiveSlots wired; gameplay retention requestBits producer and live GPU/visual puddle gates still open',
         })
         : null,
     });
@@ -710,6 +777,10 @@ class LiquidFluidGpu {
 
   get floorFilmDeposit() {
     return this._floorFilmDeposit === true;
+  }
+
+  get depositCapacity() {
+    return this._floorFilmDeposit ? this._depositCapacity : null;
   }
 
   get particleVolumeM3() {
@@ -735,6 +806,11 @@ class LiquidFluidGpu {
   /** Opt-in QA deposit→thickness packet path (requires floorFilmDeposit). */
   get floorFilmDepositField() {
     return this._floorFilmDepositField === true;
+  }
+
+  /** Scene opt-in: deposit+field wired for glass host (default false). */
+  get floorFilmScene() {
+    return this._floorFilmScene === true;
   }
 
   get floorFilmPacket() {
@@ -853,7 +929,7 @@ class LiquidFluidGpu {
    * (never unlocks while a finishable encoder remains). Default step()/stepFrame()
    * keep their own internal submit path.
    */
-  submitFloorFilmBatch(handle) {
+  submitFloorFilmBatch(handle, uniforms = null) {
     this._assertLive('submitFloorFilmBatch');
     if (!this._floorFilmDeposit) {
       throw new Error('floorFilmDeposit opt-in required');
@@ -882,6 +958,17 @@ class LiquidFluidGpu {
     // Unlock upload/reset only after queue.submit returned.
     this._floorFilmOwnedBatch = null;
     this._invalidateFloorFilmStepReceipt();
+    // Retire transient uniforms without bumping upload-epoch revision (deposit
+    // staging persists across solver steps until upload()).
+    if (uniforms != null) {
+      if (!Array.isArray(uniforms) && !(uniforms instanceof Array)) {
+        throw new TypeError('submitFloorFilmBatch uniforms must be an array');
+      }
+      let submitted;
+      try { submitted = this._device.queue.onSubmittedWorkDone(); }
+      catch (error) { throw error; }
+      for (const buffer of uniforms) this._retireUniform(buffer, submitted);
+    }
   }
 
   /**
@@ -1068,10 +1155,20 @@ class LiquidFluidGpu {
           0,
           new Uint32Array(FLOOR_FILM_PACKET_BYTES / 4),
         );
+        // Seed a valid empty live packet so optic authenticate sees cellCount=0
+        // (miss) rather than an all-zero invalid header until the first publish.
+        const empty = packEmptyFloorFilmThicknessPacket({
+          revision: Math.max(this._revision, 1),
+          sceneId: this._floorFilmSceneId,
+          cellSizeM: this._floorFilmCellSizeM,
+          floorY: this._floorFilmFloorY,
+          maxCells: Math.max(this._depositCapacity, 1),
+          pose: this._floorFilmPose,
+        });
         this._device.queue.writeBuffer(
           this._floorFilmPacket,
           0,
-          new Uint32Array(FLOOR_FILM_PACKET_BYTES / 4),
+          empty,
         );
       }
     }
@@ -1410,6 +1507,139 @@ class LiquidFluidGpu {
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
+      throw error;
+    }
+  }
+
+  /**
+   * Scene opt-in: one coherent root frame + optional deposit/field on the owned
+   * private batch. Absent requestBits/retention → all-zero (no fixture deposits).
+   * Caller must submitFloorFilmBatch; does not invent retention.
+   */
+  encodeFloorFilmSceneFrame(substeps, density, options = {}) {
+    this._assertLive('encodeFloorFilmSceneFrame');
+    if (!this._floorFilmDeposit) {
+      throw new Error('floorFilmDeposit opt-in required');
+    }
+    if (!this._rootPipelines) {
+      throw new Error('root WGSL source required for encodeFloorFilmSceneFrame');
+    }
+    this._assertNoFloorFilmOwnedBatch('encodeFloorFilmSceneFrame');
+    if (!Array.isArray(substeps) || substeps.length < 1 || substeps.length > MAX_FRAME_SUBSTEPS) {
+      throw new RangeError('frame substep count out of range');
+    }
+    const settings = this._validateDensityParams(density);
+    const packets = substeps;
+    for (let i = 1; i < packets.length; i++) {
+      const a = packets[i - 1];
+      const b = packets[i];
+      validatePackedParameters(a);
+      validatePackedParameters(b);
+      if ([0, 1, 2].some((k) => a[20 + k] !== b[12 + k])) {
+        throw new RangeError('discontinuous frame vessel position');
+      }
+      const same = [0, 1, 2, 3].every((k) => a[24 + k] === b[16 + k]);
+      const opposite = [0, 1, 2, 3].every((k) => a[24 + k] === -b[16 + k]);
+      if (!same && !opposite) throw new RangeError('discontinuous frame vessel orientation');
+    }
+    for (const packet of packets) validatePackedParameters(packet);
+
+    let requestBits = options.requestBits ?? null;
+    if (requestBits == null && options.retentionPolicy != null) {
+      requestBits = packFloorFilmDepositRequestBitsFromRetention(
+        options.retentionPolicy,
+        this._count,
+      );
+    }
+    if (requestBits != null) {
+      if (!(requestBits instanceof Uint32Array)) {
+        throw new TypeError('requestBits must be Uint32Array');
+      }
+      if (requestBits.length < this._count) {
+        throw new RangeError('partial requestBits payload rejected');
+      }
+    }
+
+    const count = this._count;
+    const bytes = count * VEC4_BYTES;
+    const uniforms = [];
+    let batch = null;
+    try {
+      batch = this._ensureFloorFilmOwnedBatch();
+      const encoder = batch.encoder;
+      const rootUniform = createMappedUniform(this._device, this._usage, 'liquid-root-params', 16,
+        (view) => { new Uint32Array(view.buffer, view.byteOffset, 4)[0] = count; });
+      uniforms.push(rootUniform);
+      if (bytes > 0) {
+        encoder.copyBufferToBuffer(this._committedPositions, 0, this._workingPositions, 0, bytes);
+        encoder.copyBufferToBuffer(this._committedVelocities, 0, this._workingVelocities, 0, bytes);
+      }
+      encoder.copyBufferToBuffer(this._committedVessel, 0, this._workingVessel, 0, VESSEL_BYTES);
+      for (let i = 0; i < packets.length; i++) {
+        uniforms.push(...this._encodeSubstep(encoder, packets[i], settings, {
+          inputPositions: this._workingPositions, inputVelocities: this._workingVelocities,
+          inputVessel: this._workingVessel, outputPositions: this._workingPositions,
+          outputVelocities: this._workingVelocities, outputVessel: this._workingVessel,
+          clearStatus: i === 0,
+        }));
+      }
+      const buffers = [rootUniform, this._status, this._workingPositions, this._workingVelocities,
+        this._workingVessel, this._committedPositions, this._committedVelocities, this._committedVessel];
+      const sizes = [16, STATUS_BYTES, bindingBytes(count), bindingBytes(count), VESSEL_BYTES,
+        bindingBytes(count), bindingBytes(count), VESSEL_BYTES];
+      const group = this._device.createBindGroup({
+        label: 'liquid-root-publication',
+        layout: this._rootBindGroupLayout,
+        entries: buffers.map((buffer, binding) => ({
+          binding, resource: { buffer, offset: 0, size: sizes[binding] },
+        })),
+      });
+      dispatchPass(encoder, this._rootPipelines[0], group, 1, 'liquid-root-validate');
+      dispatchPass(encoder, this._rootPipelines[1], group, Math.max(1, workgroupsFor(count)), 'liquid-root-publish');
+
+      const deposit = this.encodeFloorFilmDeposit({
+        stepReceipt: this._floorFilmStepReceipt?.token,
+        batch: batch.handle,
+        requestBits,
+        floorY: options.floorY == null ? this._floorFilmFloorY : options.floorY,
+      });
+      uniforms.push(...deposit.uniforms);
+
+      let field = null;
+      if (this._floorFilmDepositField) {
+        field = this.encodeFloorFilmDepositField({
+          depositFieldReceipt: deposit.depositFieldReceipt,
+          batch: batch.handle,
+          cellSizeM: options.cellSizeM == null ? this._floorFilmCellSizeM : options.cellSizeM,
+          maxCells: options.maxCells == null ? this._depositCapacity : options.maxCells,
+          floorY: options.floorY == null ? this._floorFilmFloorY : options.floorY,
+          sceneId: options.sceneId == null ? this._floorFilmSceneId : options.sceneId,
+          pose: options.pose == null ? this._floorFilmPose : options.pose,
+        });
+        uniforms.push(...field.uniforms);
+      }
+
+      return Object.freeze({
+        uniforms: Object.freeze(uniforms),
+        batch: batch.handle,
+        deposit,
+        field,
+        status: this._status,
+        positions: this._committedPositions,
+        velocities: this._committedVelocities,
+        vessel: this._committedVessel,
+        count,
+        revision: this._revision,
+        floorFilmPacket: this._floorFilmPacket ?? null,
+        floorFilmFieldStatus: this._floorFilmFieldStatus ?? null,
+        requestBitsAbsentMeansZero: requestBits == null,
+        noFixtureDeposits: true,
+      });
+    } catch (error) {
+      this._destroyUniformBatch(uniforms);
+      if (batch?.handle) {
+        try { this.discardFloorFilmBatch(batch.handle); } catch { /* preserve original */ }
+      }
       throw error;
     }
   }
@@ -2039,6 +2269,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   const floorContactEvidence = options.floorContactEvidence === true;
   const floorFilmDeposit = options.floorFilmDeposit === true;
   const floorFilmDepositField = options.floorFilmDepositField === true;
+  const floorFilmScene = options.floorFilmScene === true;
+  if (floorFilmScene && (!floorFilmDeposit || !floorFilmDepositField)) {
+    throw new RangeError('floorFilmScene requires floorFilmDeposit and floorFilmDepositField');
+  }
   if (floorFilmDeposit && !floorContactEvidence) {
     throw new RangeError('floorFilmDeposit requires floorContactEvidence');
   }
@@ -2427,6 +2661,15 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _floorContactBits: floorContactBits,
       _floorFilmDeposit: floorFilmDeposit,
       _floorFilmDepositField: floorFilmDepositField,
+      _floorFilmScene: floorFilmScene,
+      _floorFilmSceneId: options.floorFilmSceneId == null ? 'glass-liquid' : options.floorFilmSceneId,
+      _floorFilmCellSizeM: Math.fround(
+        options.floorFilmCellSizeM == null ? 0.008 : options.floorFilmCellSizeM,
+      ),
+      _floorFilmFloorY: Math.fround(options.floorFilmFloorY == null ? 0 : options.floorFilmFloorY),
+      _floorFilmPose: Object.freeze(options.floorFilmPose == null
+        ? { x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }
+        : { ...options.floorFilmPose }),
       _particleVolumeM3: particleVolumeM3,
       _depositCapacity: depositCapacity,
       _slotInactive: slotInactive,

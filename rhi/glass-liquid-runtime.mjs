@@ -26,10 +26,18 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     initialMotion:copyArray(scene?.initialMotion),initialVessel:copyArray(scene?.initialVessel),density:{...scene?.density},
   };
   options.signal?.throwIfAborted();
+  const floorFilmScene = options.floorFilmScene === true;
   const model = options.surfaceModel ?? 'density';
   if (!['density','geometric','sparse-geometric'].includes(model)) throw new RangeError('unknown glass surface model');
   const geometric = model==='geometric';
   const sparse = model==='sparse-geometric';
+  if (floorFilmScene) {
+    if (!sparse) throw new RangeError('floorFilmScene requires sparse-geometric surface');
+    if (options.isolatedComponents !== true || options.excludeIsolatedComponents !== true
+      || options.analyticCaps !== true) {
+      throw new RangeError('floorFilmScene requires isolated exclusion and analytic caps');
+    }
+  }
   if(options.isolatedComponents===true&&!sparse)throw RangeError('isolated components require sparse geometry');
   if(options.excludeIsolatedComponents===true&&(!sparse||options.isolatedComponents!==true))throw RangeError('isolated exclusion requires coupled sparse geometry');
   if(options.analyticCaps===true&&options.excludeIsolatedComponents!==true)throw RangeError('analytic caps require isolated exclusion');
@@ -86,9 +94,27 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     isoCertification = {sources:await loadLiquidIsoSources({fetch:options.fetch,signal:options.signal}),config};
   }
   options.signal?.throwIfAborted();
-  const fluid = await createLiquidFluidGpu(device, sources, { ...options,
+  const fluidOptions = {
+    ...options,
     capillarity: options.capillarity ?? scene.capillarity,
-    capacity: Math.max(1, authoredCount), bucketCount: options.bucketCount ?? 4096 });
+    capacity: Math.max(1, authoredCount),
+    bucketCount: options.bucketCount ?? 4096,
+  };
+  if (floorFilmScene) {
+    Object.assign(fluidOptions, {
+      floorContactEvidence: true,
+      floorFilmDeposit: true,
+      floorFilmDepositField: true,
+      floorFilmScene: true,
+      particleVolumeM3: scene.surface.particleVolume,
+      depositCapacity: options.depositCapacity ?? Math.max(1, authoredCount),
+      floorFilmSceneId: scene.id ?? 'glass-liquid',
+      floorFilmCellSizeM: scene.surface.step?.[0] ?? sparseParameters?.pitch ?? 0.008,
+      floorFilmFloorY: scene.floorY,
+      floorFilmPose: Object.freeze({ x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }),
+    });
+  }
+  const fluid = await createLiquidFluidGpu(device, sources, fluidOptions);
   let surface;
   try {
     options.signal?.throwIfAborted();
@@ -97,6 +123,8 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
         isolatedComponents:options.isolatedComponents,
         excludeIsolatedComponents:options.excludeIsolatedComponents,
         analyticCaps:options.analyticCaps,floorY:scene.floorY,
+        // Deposit-retired slots (position.w==0) must leave the suspended/published surface.
+        skipInactiveSlots:floorFilmScene===true,
         signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
     } else if (geometric) {
       const indexed = await createIndexedSurfaceGpu(device,{
@@ -123,18 +151,56 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
       components:sparse?surface.components:null,
       componentModel:options.analyticCaps===true?'mass-cap':'classification',
       isoState: surface.isoState ?? null,
+      floorFilmScene,
+      floorFilmPacket: floorFilmScene ? fluid.floorFilmPacket : null,
+      floorFilmFieldStatus: floorFilmScene ? fluid.floorFilmFieldStatus : null,
       feedbackOptions:sparse?sparseParameters:Object.freeze({expectedModel:geometric ? 2 : 1,
         geometricNodeCapacity:geometric ? surface.nodeCount : 4096}) });
     return Object.freeze({
       initialized: initial.completion,
       get renderData() { if (dead) throw new Error('glass runtime disposed'); return renderData; },
-      submitFrame(packets) {
+      get floorFilmScene() { if (dead) throw new Error('glass runtime disposed'); return floorFilmScene; },
+      submitFrame(packets, frameOptions = {}) {
         if (dead) throw new Error('glass runtime disposed');
         if (!Array.isArray(packets) || packets.some(p => !(p instanceof Float32Array) || p.length !== 28 || dimensions.some((n, k) => p[k + 4] !== n))) throw new RangeError('frame collision/render vessel dimensions differ');
         if(options.analyticCaps===true&&!Array.from(packets).every(p=>p&&capFloorMatches(p)))throw RangeError('frame collision/render cap floor differs');
-        const simulation = fluid.stepFrame(packets, density);
+        if (!floorFilmScene) {
+          const simulation = fluid.stepFrame(packets, density);
+          const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
+          return Object.freeze({ simulation, render: reconstructed, renderData });
+        }
+        // Coherent private batch: root frame → deposit → field → submit, then surface.
+        // Absent retention/requestBits stay all-zero (no gameplay fixture deposits).
+        const encoded = fluid.encodeFloorFilmSceneFrame(packets, density, {
+          requestBits: frameOptions.requestBits,
+          retentionPolicy: frameOptions.retentionPolicy,
+          sceneId: scene.id ?? 'glass-liquid',
+          pose: frameOptions.pose ?? Object.freeze({ x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }),
+          cellSizeM: scene.surface.step?.[0] ?? sparseParameters?.pitch ?? 0.008,
+          floorY: scene.floorY,
+          maxCells: fluid.depositCapacity,
+        });
+        fluid.submitFloorFilmBatch(encoded.batch, encoded.uniforms);
+        const simulation = Object.freeze({
+          status: encoded.status,
+          positions: encoded.positions,
+          velocities: encoded.velocities,
+          vessel: encoded.vessel,
+          count: encoded.count,
+          revision: encoded.revision,
+          floorFilmPacket: encoded.floorFilmPacket,
+          floorFilmFieldStatus: encoded.floorFilmFieldStatus,
+          requestBitsAbsentMeansZero: encoded.requestBitsAbsentMeansZero,
+        });
+        // Suspended/published surface skips deposit-retired w==0 slots (skipInactiveSlots).
         const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
-        return Object.freeze({ simulation, render: reconstructed, renderData });
+        return Object.freeze({
+          simulation,
+          render: reconstructed,
+          renderData,
+          floorFilmPacket: encoded.floorFilmPacket,
+          floorFilmFieldStatus: encoded.floorFilmFieldStatus,
+        });
       },
       dispose() {
         dead = true;

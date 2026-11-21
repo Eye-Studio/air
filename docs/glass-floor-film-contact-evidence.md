@@ -136,9 +136,10 @@ when `floorFilmDeposit` is enabled.
 `createLiquidFluidGpu(..., { floorContactEvidence, floorFilmDeposit,
 floorFilmDepositField: true, particleVolumeM3, depositField WGSL })` allocates
 live/candidate thickness packets (`FLOOR_FILM_PACKET_BYTES`), 32B field status,
-and working cells. After `encodeFloorFilmDeposit` mints a one-use
+and working cells. Scene wiring uses `floorFilmScene:true` /
+`encodeFloorFilmSceneFrame`. After `encodeFloorFilmDeposit` mints a one-use
 `depositFieldReceipt`, `encodeFloorFilmDepositField` encodes on the **same**
-cf3fb1d90 owner-private batch (opaque handle; no encoder exposure; no CPU
+owner-private batch (opaque handle; no encoder exposure; no CPU
 readback):
 
 1. `clearFloorFilmDepositField` — wipe provisional status/candidate/working;
@@ -156,14 +157,33 @@ authenticates). Deposit-field WGSL does **not** embed ray intersect math.
 Host helpers: `rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
 `tests/water-floor-film-deposit-render.test.mjs`.
 
-## Renderer integration (outstanding)
+## Scene opt-in (deposit → optic draw)
 
-Inactive solver slots are distinguishable as `committedPositions.w==0`.
-**Outstanding:** ordinary glass surface/renderer consumers are not yet wired to
-skip those slots end-to-end; `liquid-floor-film-mask` remains render-only
-staging and does not itself retire solver mass. Deposit-field produces a GPU
-thickness packet for QA optic/ray consumers but is not ordinary puddle
-activation. Do not claim puddle/image/FPS acceptance from this owner alone.
+**Entry / toggle:** browser `?glassSurface=sparse&glassFloorFilm=1` →
+`createGlassLiquidRuntime({ floorFilmScene:true, isolatedComponents,
+excludeIsolatedComponents, analyticCaps })` →
+`encodeFloorFilmSceneFrame` (root+deposit+field on owned batch) →
+`createGlassLiquidView({ sceneFloorFilmPacket })` with `floorFilmOptics` WGSL.
+
+Defaults unchanged when the query flag is absent. Absent
+`requestBits` / `retentionPolicy` → all-zero deposit requests (**no fixture
+deposits**). Authored `particleVolumeM3` is the sample volume. Upload seeds a
+valid **empty** live thickness packet so optic authenticate sees `cellCount=0`
+(miss) until a successful field publish. Sparse
+`skipInactiveSlots` excludes deposit-retired `w==0` particles from the
+suspended/published surface. Coherence: failed field publish leaves prior live
+packet; host does not bind candidate/partial packets.
+
+Helpers: `packFloorFilmDepositRequestBitsFromRetention`,
+`packEmptyFloorFilmThicknessPacket`, `encodeFloorFilmSceneFrame`.
+
+## Renderer integration
+
+Inactive solver slots: `committedPositions.w==0`, skipped by sparse geometric
+`budget.w` when `skipInactiveSlots` / scene opt-in. Scene optic binder accepts
+the private GPU deposit-field live packet at binding 4 (mutually exclusive with
+QA branded `qaFloorFilmSnapshot`). `liquid-floor-film-mask` remains a separate
+render-only staging path. Do not claim puddle/image/FPS acceptance.
 
 ## Checks And Open Gates
 
@@ -175,13 +195,10 @@ node --test tests/water-floor-film-transfer.test.mjs
 ```
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
-Deposit / deposit-field tests mock the WebGPU device (no shader execution);
-multi-step persistence/full/replay/reset, batch-owned request isolation,
-opaque-handle stale/replay, deposit-before-field pass order, submit-throw
-permanent discard, discard+reset, and mock timeline
-`encoder.finish`→`queue.submit` before unlock are host-contract + WGSL source
-gates (not live GPU). No rendered puddle / image / FPS claim.
-No browser/GPU/install/deploy; native probe binary not rebuilt here. Open:
-CPU eligibility adapter sample issuance; ordinary renderer/surface integration;
-live Vulkan deposit/field witness; gameplay activation; optional later same-step
-contact-bit CLEAR enforcement.
+Deposit / deposit-field / scene-opt-in tests mock the WebGPU device (no shader
+execution). No rendered puddle / image / FPS claim. No browser/GPU/install/
+deploy. **Open seams:** gameplay retention producer that supplies authorized
+`requestBits`; `resolveFloorFilmSlotVolumeOwnership` still
+`solver-slot-volume-ownership-unverified` (engine file outside this allowlist);
+live Vulkan deposit/field/optic witness; optional later same-step contact-bit
+CLEAR enforcement.

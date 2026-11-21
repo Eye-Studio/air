@@ -49,9 +49,10 @@
     if (floorFilmOptics && (!analyticCaps || !sparse)) {
       throw new TypeError('floor film optics require sparse-geometric analytic caps');
     }
-    // RHI bind (createGlassLiquidView) separately requires a privately branded
-    // owner-issued still-leased accepted snapshot with authentic 32B joint
-    // renderStatus; this WGSL embed alone is diagnostic/source only.
+    // RHI bind (createGlassLiquidView): QA uses a privately branded still-leased
+    // accepted snapshot (+ 32B joint renderStatus). Scene opt-in may instead bind
+    // the private GPU deposit-field live packet at binding 4 (seeded empty until
+    // publish). This WGSL embed alone is not gameplay activation.
     const floorFilmReader = floorFilmOptics
       ? extractFloorFilmReaderSource(floorFilmReaderSource)
       : null;

@@ -6,6 +6,8 @@ import { mapVesselControls } from '../../engine/water/vessel-controls.mjs';
 import { prepareGlassControlFrame } from '../../engine/game/glass-control-frame.mjs';
 import { GLASS_FEEDBACK_BYTES, GLASS_FEEDBACK_OFFSETS, decodeGlassGpuFeedback } from '../../engine/game/glass-gpu-feedback.mjs';
 import { SPARSE_GLASS_FEEDBACK_BYTES, SPARSE_GLASS_FEEDBACK_OFFSETS, decodeSparseGlassGpuFeedback } from '../../engine/game/glass-sparse-feedback.mjs';
+import { createMassCapSideWGSL } from '../../engine/water/mass-cap-side-source.mjs';
+import { createComponentCapViewSource } from '../../engine/water/component-cap-view-source.mjs';
 import {
   beginGlassPointerActivity,
   clearGlassPointerActivity,
@@ -40,10 +42,32 @@ async function start() {
     let fatal = null, paused = false;
     device.addEventListener('uncapturederror', event => { fatal = event.error.message; });
     device.lost.then(info => { fatal = `GPU lost: ${info.message}`; });
+    const search = new URLSearchParams(window.location.search);
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
-    const sparseEnabled = new URLSearchParams(window.location.search).get('glassSurface') === 'sparse';
-    if(sparseEnabled)Object.assign(filenames,{sparseSupport:'liquid-sparse-support',sparseGeometric:'liquid-sparse-geometric',geometricField:'liquid-geometric-field'});
-    const capillaryEnabled = new URLSearchParams(window.location.search).get('glassCapillary') === '1';
+    const sparseEnabled = search.get('glassSurface') === 'sparse';
+    // Entry: ?glassSurface=sparse&glassFloorFilm=1 — deposit/field → optic bind; no fixture deposits.
+    const floorFilmScene = search.get('glassFloorFilm') === '1';
+    if (floorFilmScene && !sparseEnabled) {
+      throw new Error('glassFloorFilm=1 requires glassSurface=sparse');
+    }
+    if (sparseEnabled) {
+      Object.assign(filenames, {
+        sparseSupport: 'liquid-sparse-support',
+        sparseGeometric: 'liquid-sparse-geometric',
+        geometricField: 'liquid-geometric-field',
+      });
+    }
+    if (floorFilmScene) {
+      Object.assign(filenames, {
+        isolation: 'liquid-isolated-components',
+        joint: 'liquid-joint-publication',
+        tags: 'liquid-component-tags',
+        caps: 'liquid-component-caps',
+        deposit: 'liquid-floor-film-deposit',
+        depositField: 'liquid-floor-film-deposit-field',
+      });
+    }
+    const capillaryEnabled = search.get('glassCapillary') === '1';
     if (capillaryEnabled) Object.assign(filenames, { energy: 'liquid-surface-energy', kick: 'liquid-capillary-kick' });
     const sources = {};
     for (const [name, file] of Object.entries(filenames)) {
@@ -52,9 +76,27 @@ async function start() {
       sources[name] = await response.text();
       life.throwIfStopped();
     }
+    if (floorFilmScene) {
+      // Mass-cap core precedes component-caps assembly (same as sparse analytic runtime).
+      const massCap = await fetch('/shaders/compute/liquid-mass-cap.wgsl', { signal: life.signal });
+      if (!massCap.ok) throw new Error(`liquid-mass-cap: HTTP ${massCap.status}`);
+      sources.caps = `${await massCap.text()}\n${sources.caps}`;
+      life.throwIfStopped();
+    }
     const scene = createGlassLiquidScene({ surfaceTension: capillaryEnabled });
     const runtime = await createGlassLiquidRuntime(device, scene, sources, { ...scene.surfaceRuntime,
-      ...(sparseEnabled?{surfaceModel:'sparse-geometric',sparsePrototype:true,fitSurfaceDomain:false,growDomain:false}:{}),
+      ...(sparseEnabled ? {
+        surfaceModel: 'sparse-geometric',
+        sparsePrototype: true,
+        fitSurfaceDomain: false,
+        growDomain: false,
+      } : {}),
+      ...(floorFilmScene ? {
+        floorFilmScene: true,
+        isolatedComponents: true,
+        excludeIsolatedComponents: true,
+        analyticCaps: true,
+      } : {}),
       signal: life.signal });
     life.own({ runtime });
     life.throwIfStopped();
@@ -84,9 +126,52 @@ async function start() {
     const canvas = document.getElementById('glcanvas'), context = canvas.getContext('webgpu'), format = navigator.gpu.getPreferredCanvasFormat();
     context.configure({ device, format, alphaMode: 'opaque' });
     life.own({ context });
-    const renderer = await createGlassLiquidView(device, runtime.renderData.field, window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({ floorY: scene.floorY,
-      surfaceModel:runtime.renderData.surfaceModel }), format, { profileGpu,surfaceModel:runtime.renderData.surfaceModel,
-        ...(sparseEnabled?{status:runtime.renderData.status}:{}) });
+    const ray = window.EngineShaderChunks.webgpuRay;
+    let viewSource;
+    let viewOptions = {
+      profileGpu,
+      surfaceModel: runtime.renderData.surfaceModel,
+      ...(sparseEnabled ? { status: runtime.renderData.status } : {}),
+    };
+    if (floorFilmScene) {
+      const [massCap, capRay, filmRay] = await Promise.all([
+        fetch('/shaders/compute/liquid-mass-cap.wgsl', { signal: life.signal }).then((r) => {
+          if (!r.ok) throw new Error(`liquid-mass-cap: HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch('/shaders/compute/liquid-mass-cap-ray.wgsl', { signal: life.signal }).then((r) => {
+          if (!r.ok) throw new Error(`liquid-mass-cap-ray: HTTP ${r.status}`);
+          return r.text();
+        }),
+        fetch('/shaders/compute/liquid-floor-film-ray.wgsl', { signal: life.signal }).then((r) => {
+          if (!r.ok) throw new Error(`liquid-floor-film-ray: HTTP ${r.status}`);
+          return r.text();
+        }),
+      ]);
+      life.throwIfStopped();
+      const capReaderSource = `${massCap}\n${capRay}\n${createMassCapSideWGSL()}\n${createComponentCapViewSource()}`;
+      viewSource = ray.createGlassLiquidViewWGSL({
+        floorY: scene.floorY,
+        surfaceModel: 'sparse-geometric',
+        analyticCaps: true,
+        capReaderSource,
+        floorFilmOptics: true,
+        floorFilmReaderSource: filmRay,
+      });
+      viewOptions = {
+        ...viewOptions,
+        analyticCaps: true,
+        components: runtime.renderData.components,
+        status: runtime.renderData.status,
+        sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
+      };
+    } else {
+      viewSource = ray.createGlassLiquidViewWGSL({
+        floorY: scene.floorY,
+        surfaceModel: runtime.renderData.surfaceModel,
+      });
+    }
+    const renderer = await createGlassLiquidView(device, runtime.renderData.field, viewSource, format, viewOptions);
     life.own({ renderer });
     life.throwIfStopped();
     quality = document.createElement('select');
