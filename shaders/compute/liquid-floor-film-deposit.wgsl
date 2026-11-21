@@ -70,8 +70,15 @@ fn deposit_buffers_ok() -> bool {
 }
 
 fn deposit_step_ok() -> bool {
-  // Same-step aggregate: refuse retirement when motion/density/frame failed.
-  return atomicLoad(&depositStepStatus[0]) == 0u;
+  // Real commit/density/motion status — not a test stub. Bind the full 528B
+  // (132 u32) aggregate buffer. Folded fail lives at [0]; density/motion stage
+  // slices are at 256/512 bytes ([64]/[128]). Refuse if any lane failed, even
+  // when a fold was skipped and aggregate [0] stayed clear.
+  if (arrayLength(&depositStepStatus) < 132u) { return false; }
+  if (atomicLoad(&depositStepStatus[0]) != 0u) { return false; }
+  if (atomicLoad(&depositStepStatus[64]) != 0u) { return false; }
+  if (atomicLoad(&depositStepStatus[128]) != 0u) { return false; }
+  return true;
 }
 
 fn deposit_fail() {

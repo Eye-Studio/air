@@ -291,6 +291,12 @@ export const FLOOR_FILM_DEPOSIT_ENTRIES = Object.freeze([
   'clearFloorFilmDeposit',
   'stageFloorFilmDeposit',
 ]);
+/** One-use same-encoder receipt minted by the latest committed deposit step encode. */
+export const FLOOR_FILM_SAME_STEP_RECEIPT_KIND = 'liquid-floor-film-same-step';
+/** Aggregate / density / motion fail words in the 528B step status buffer (u32 indices). */
+export const FLOOR_FILM_STEP_STATUS_FAIL = 0;
+export const FLOOR_FILM_STEP_STATUS_DENSITY_FAIL = 64; // STATUS_DENSITY_OFFSET / 4
+export const FLOOR_FILM_STEP_STATUS_MOTION_FAIL = 128; // STATUS_MOTION_OFFSET / 4
 
 /**
  * Authoritative accepted film volume for one upload epoch.
@@ -547,11 +553,15 @@ class LiquidFluidGpu {
     this._revision = 0;
     this._inflight = [];
     this._tempUniforms = new Set();
+    /** @type {null|{token:object,encoder:object,uploadEpoch:number,consumed:boolean}} */
+    this._floorFilmStepReceipt = null;
+    this._floorFilmStepSeq = 0;
     // Device loss is an alternative safe retirement signal, not a fence that
     // every normal disposal must await (it usually never resolves).
     if (this._device.lost?.then) {
       Promise.resolve(this._device.lost).then(() => {
         this._dead = true;
+        this._invalidateFloorFilmStepReceipt();
         this._releaseResources();
       }, () => undefined);
     }
@@ -691,8 +701,59 @@ class LiquidFluidGpu {
 
   _motionEvidenceFlags(clearBits) {
     if (!this._floorContactEvidence) return 0;
+    // Initial minting predict: ENABLE|CLEAR. Static same-step iterates: ENABLE
+    // only so OR'd contact bits accumulate within the substep, not across steps.
     return FLOOR_CONTACT_EVIDENCE_ENABLE
       | (clearBits ? FLOOR_CONTACT_EVIDENCE_CLEAR : 0);
+  }
+
+  _invalidateFloorFilmStepReceipt() {
+    this._floorFilmStepReceipt = null;
+  }
+
+  /**
+   * Mint a one-use same-encoder receipt for the latest deposit-enabled substep.
+   * Replaces any prior open receipt (stale). Caller must consume via
+   * encodeFloorFilmDeposit on the same encoder before submit/upload/default step.
+   */
+  _mintFloorFilmStepReceipt(encoder) {
+    if (!this._floorFilmDeposit) return null;
+    this._floorFilmStepSeq += 1;
+    const token = Object.freeze({
+      kind: FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
+      stepSeq: this._floorFilmStepSeq,
+      uploadEpoch: this._revision,
+      contactEvidenceClear: true,
+    });
+    this._floorFilmStepReceipt = {
+      token,
+      encoder,
+      uploadEpoch: this._revision,
+      consumed: false,
+    };
+    return token;
+  }
+
+  _consumeFloorFilmStepReceipt(encoder, stepReceipt) {
+    const open = this._floorFilmStepReceipt;
+    if (!open || open.consumed) {
+      throw new Error('same-step floor-film deposit receipt missing');
+    }
+    if (stepReceipt == null) {
+      throw new Error('same-step floor-film deposit receipt missing');
+    }
+    if (stepReceipt !== open.token) {
+      throw new Error('stale or replayed floor-film step receipt');
+    }
+    if (open.encoder !== encoder) {
+      throw new Error('cross-encoder floor-film deposit rejected');
+    }
+    if (open.uploadEpoch !== this._revision || stepReceipt.uploadEpoch !== this._revision) {
+      throw new Error('stale floor-film step receipt');
+    }
+    open.consumed = true;
+    this._floorFilmStepReceipt = null;
+    return open.token;
   }
 
   _track(promise) {
@@ -765,6 +826,8 @@ class LiquidFluidGpu {
     );
     this._count = count;
     this._revision += 1;
+    // Upload ends the epoch and invalidates any open same-step deposit receipt.
+    this._invalidateFloorFilmStepReceipt();
     if (this._floorFilmDeposit) {
       // Fresh upload ends the deposit epoch: coherent particle + deposit reset.
       // No mid-epoch clearCounters; staging/count persist across solver steps until here.
@@ -810,11 +873,45 @@ class LiquidFluidGpu {
   }
 
   /**
+   * Encode one committed solver substep and mint a one-use same-encoder receipt
+   * for a following encodeFloorFilmDeposit. Forces contact ENABLE|CLEAR on the
+   * initial motion predict. Does not submit. Default step()/stepFrame() remain
+   * unchanged and invalidate any mint after their own submit.
+   */
+  encodeCommittedFloorFilmStep(encoder, parameters, density, endpoints) {
+    this._assertLive('encodeCommittedFloorFilmStep');
+    if (!this._floorFilmDeposit) {
+      throw new Error('floorFilmDeposit opt-in required');
+    }
+    if (!encoder || typeof encoder !== 'object') {
+      throw new TypeError('command encoder required');
+    }
+    const uniforms = this._encodeSubstep(encoder, parameters, density, endpoints);
+    const stepReceipt = this._floorFilmStepReceipt?.token;
+    if (!stepReceipt) {
+      this._destroyUniformBatch(uniforms);
+      throw new Error('same-step floor-film deposit receipt mint failed');
+    }
+    return Object.freeze({
+      uniforms: Object.freeze(uniforms),
+      stepReceipt,
+      contactEvidenceFlags: FLOOR_CONTACT_EVIDENCE_ENABLE | FLOOR_CONTACT_EVIDENCE_CLEAR,
+      status: this._status,
+      statusBytes: STATUS_BYTES,
+      statusFailIndex: FLOOR_FILM_STEP_STATUS_FAIL,
+      statusDensityFailIndex: FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
+      statusMotionFailIndex: FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
+    });
+  }
+
+  /**
    * Encode opt-in deposit/retirement after a committed solver step in the same
-   * encoder. Persistent append within the upload epoch: accepted staging/count
-   * are not cleared between steps. Gates on aggregate step status + floor-contact
-   * bits; no readback. Saturating capacity failure leaves particles live without
-   * growing accepted count.
+   * encoder. Prefer either:
+   * - ordered `parameters`+`density`+`endpoints` (step then deposit), or
+   * - one-use `stepReceipt` from encodeCommittedFloorFilmStep on this encoder.
+   * Fail closed on missing/stale/replayed/cross-encoder receipts. Persistent
+   * append within the upload epoch; gates on real aggregate+density+motion
+   * status words and floor-contact bits; no readback.
    *
    * Request bits are an immutable encoder-owned STORAGE snapshot in the returned
    * uniforms batch (same transient lifecycle as params). Never queue.writeBuffer
@@ -835,6 +932,18 @@ class LiquidFluidGpu {
         'mid-epoch clearCounters forbidden; upload() resets the deposit epoch',
       );
     }
+    const hasOrderedStep = options.parameters != null
+      || options.density != null
+      || options.endpoints != null;
+    if (hasOrderedStep) {
+      if (options.parameters == null || options.density == null || options.endpoints == null) {
+        throw new TypeError('ordered step+deposit requires parameters, density, and endpoints');
+      }
+      if (options.stepReceipt != null) {
+        throw new TypeError('stepReceipt and ordered step fields are mutually exclusive');
+      }
+    }
+
     const count = this._count;
     const floorY = options.floorY == null ? 0 : options.floorY;
     assertFiniteNumber(floorY, 'floorY');
@@ -851,7 +960,24 @@ class LiquidFluidGpu {
     // Persistent append: ENABLE only. CLEAR is upload-epoch host reset, not encode.
     const flags = FLOOR_FILM_DEPOSIT_ENABLE;
     const uniforms = [];
+    let consumedReceipt = null;
     try {
+      if (hasOrderedStep) {
+        const stepUniforms = this._encodeSubstep(
+          encoder,
+          options.parameters,
+          options.density,
+          options.endpoints,
+        );
+        uniforms.push(...stepUniforms);
+        consumedReceipt = this._consumeFloorFilmStepReceipt(
+          encoder,
+          this._floorFilmStepReceipt?.token,
+        );
+      } else {
+        consumedReceipt = this._consumeFloorFilmStepReceipt(encoder, options.stepReceipt);
+      }
+
       uniforms.push(createMappedUniform(
         this._device,
         this._usage,
@@ -882,9 +1008,11 @@ class LiquidFluidGpu {
         },
       );
       uniforms.push(requestInput);
-      const [depositUniform] = uniforms;
+      const depositUniform = uniforms[uniforms.length - 2];
       const particleBinding = bindingBytes(count);
       const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
+      // Bind the full 528B aggregate status (not a 16B slice): deposit_step_ok
+      // reads folded fail at [0] plus density[64]/motion[128] stage words.
       const group = this._device.createBindGroup({
         label: 'liquid-floor-film-deposit',
         layout: this._depositBindGroupLayout,
@@ -905,6 +1033,7 @@ class LiquidFluidGpu {
       return Object.freeze({
         uniforms: Object.freeze(uniforms),
         requestInput,
+        stepReceipt: consumedReceipt,
         slotInactive: this._slotInactive,
         depositStaging: this._depositStaging,
         depositStatus: this._depositStatus,
@@ -913,6 +1042,7 @@ class LiquidFluidGpu {
         flags,
         persistentAppend: true,
         acceptedVolumeNote: 'acceptedCount * particleVolumeM3',
+        stepStatusBindingBytes: STATUS_BYTES,
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -1331,6 +1461,8 @@ class LiquidFluidGpu {
       dispatchPass(encoder, commitFrame, bridgeFrame, particleGroups, 'liquid-fluid-commitFrame');
       dispatchPass(encoder, commitVesselFrame, commitVessel, 1, 'liquid-fluid-commitVesselFrame');
 
+      // Latest successful substep owns the open same-step deposit receipt.
+      this._mintFloorFilmStepReceipt(encoder);
       return uniforms;
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -1363,9 +1495,12 @@ class LiquidFluidGpu {
       queue.submit([command]);
     } catch (error) {
       this._destroyUniformBatch(uniforms);
+      this._invalidateFloorFilmStepReceipt();
       throw error;
     }
 
+    // Default submit path does not pair deposit on this encoder; fail closed.
+    this._invalidateFloorFilmStepReceipt();
     this._observeSubmission(uniforms);
 
     return {
@@ -1431,8 +1566,11 @@ class LiquidFluidGpu {
       queue.submit([encoder.finish()]);
     } catch (error) {
       this._destroyUniformBatch(uniforms);
+      this._invalidateFloorFilmStepReceipt();
       throw error;
     }
+    // Default root-frame submit is not a deposit pair; drop any minted receipt.
+    this._invalidateFloorFilmStepReceipt();
     this._observeSubmission(uniforms);
     return { status: this._status, capillaryStatus: this._capillary?.status ?? null,
       positions: this._committedPositions, velocities: this._committedVelocities,
@@ -1937,6 +2075,10 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_ENTRIES,
+  FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
+  FLOOR_FILM_STEP_STATUS_FAIL,
+  FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
+  FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
   floorFilmAcceptedVolumeM3,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
