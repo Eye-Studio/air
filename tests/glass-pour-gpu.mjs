@@ -59,6 +59,65 @@ export function fieldAt(field, point) {
   return value;
 }
 
+/**
+ * Floor-film optic acceptance (QA). Fail closed.
+ * nonBlackPixels and continuityWater/liquid do NOT identify floor film.
+ * Pass only with dedicatedFilmHitPixels>=1 OR same-pose paired optics ON/OFF
+ * with identical suspended field and qualifying differingPixels.
+ */
+export function evaluateOpticsFilmEvidence(optics = {}) {
+  const failures = [];
+  const gates = {
+    imageCaptured: optics.imageCaptured === true,
+    dedicatedFilmHitPixels: Number(optics.dedicatedFilmHitPixels ?? 0),
+    paired: null,
+    refusedProxies: {
+      nonBlackPixels: Number(optics.nonBlackPixels ?? 0),
+      filmHitPixelsProxy: Number(optics.filmHitPixels ?? 0),
+      continuityWaterPixels: Number(optics.continuityWaterPixels ?? 0),
+      liquidPixels: Number(optics.liquidPixels ?? 0),
+    },
+  };
+  if (optics.required !== true) {
+    return { passed: true, failures, gates: { ...gates, required: false } };
+  }
+  if (optics.imageCaptured !== true) failures.push('optics image not captured');
+
+  const dedicated = gates.dedicatedFilmHitPixels;
+  const hasDedicated = Number.isFinite(dedicated) && dedicated >= 1;
+
+  const paired = optics.paired;
+  const minDiff = Number(paired?.minDifferingPixels ?? 1);
+  const differing = Number(paired?.differingPixels ?? NaN);
+  const pairedOk = paired != null
+    && paired.opticsOnCaptured === true
+    && paired.opticsOffCaptured === true
+    && paired.samePose === true
+    && paired.identicalSuspendedField === true
+    && Number.isFinite(minDiff) && minDiff >= 1
+    && Number.isFinite(differing) && differing >= minDiff;
+  gates.paired = paired == null ? null : {
+    opticsOnCaptured: paired.opticsOnCaptured === true,
+    opticsOffCaptured: paired.opticsOffCaptured === true,
+    samePose: paired.samePose === true,
+    identicalSuspendedField: paired.identicalSuspendedField === true,
+    differingPixels: Number.isFinite(differing) ? differing : null,
+    minDifferingPixels: Number.isFinite(minDiff) ? minDiff : null,
+    accepted: pairedOk,
+  };
+
+  if (!hasDedicated && !pairedOk) {
+    failures.push(
+      'optics: need dedicated film hit pixels or same-pose paired ON/OFF with identical suspended field and qualifying pixel difference (fail closed; nonBlack/continuityWater/liquid are not film proof)',
+    );
+  }
+  return {
+    passed: failures.length === 0,
+    failures,
+    gates: { ...gates, required: true, dedicatedAccepted: hasDedicated, pairedAccepted: pairedOk },
+  };
+}
+
 /** Pure acceptance of gameplay-retention pour checkpoints (QA; not fixture deposits). */
 export function evaluateGameplayRetentionPour(checkpoints, options = {}) {
   const failures = [];
@@ -93,12 +152,8 @@ export function evaluateGameplayRetentionPour(checkpoints, options = {}) {
     failures.push('fixture requestBits present; expected GPU gameplay producer');
   }
   const optics = options.optics;
-  if (optics?.required === true) {
-    if (!optics.imageCaptured) failures.push('optics image not captured');
-    if ((optics.filmHitPixels ?? 0) < 1 && (optics.nonBlackPixels ?? 0) < 1) {
-      failures.push('optics: no film hit / non-black image evidence');
-    }
-  }
+  const opticsGate = evaluateOpticsFilmEvidence(optics ?? {});
+  if (optics?.required === true) failures.push(...opticsGate.failures);
   return {
     passed: failures.length === 0,
     failures,
@@ -114,9 +169,23 @@ export function evaluateGameplayRetentionPour(checkpoints, options = {}) {
         restEarlySamples: restEarly.film?.sampleCount ?? 0,
         restLateSamples: restLate.film?.sampleCount ?? 0,
       },
-      optics: optics ?? null,
+      optics: opticsGate.gates,
     },
   };
+}
+
+/** Count RGB bytes that differ between two same-size RGBA8 images (alpha ignored). */
+export function countDifferingRgbPixels(a, b) {
+  if (!(a instanceof Uint8Array || a instanceof Uint8ClampedArray)
+    || !(b instanceof Uint8Array || b instanceof Uint8ClampedArray)
+    || a.length !== b.length || a.length % 4 !== 0) {
+    throw new TypeError('paired optic images require equal-length RGBA bytes');
+  }
+  let differing = 0;
+  for (let i = 0; i < a.length; i += 4) {
+    if (a[i] !== b[i] || a[i + 1] !== b[i + 1] || a[i + 2] !== b[i + 2]) differing++;
+  }
+  return differing;
 }
 
 function queryFlag(params, ...names) {
@@ -526,7 +595,7 @@ async function runGameplayRetentionPour(report, device, params, show) {
   const optics = queryFlag(params, 'optics');
   const compare = queryFlag(params, 'compare');
   const owned = [];
-  let runtime, renderer, target, pixels;
+  let runtime, renderer, rendererOff, target, pixels, pixelsOff;
   report.kind = 'gameplay-retention-pour-v1';
   report.changeUnderTest = '521557bde gameplay retention (not fixture deposits)';
   report.flags = {
@@ -575,15 +644,29 @@ async function runGameplayRetentionPour(report, device, params, show) {
         floorFilmOptics: true,
         floorFilmReaderSource: sources.floorFilmRay,
       });
+      const viewSourceOff = window.EngineShaderChunks.webgpuRay.createGlassLiquidViewWGSL({
+        floorY: scene.floorY,
+        surfaceModel: 'sparse-geometric',
+        analyticCaps: true,
+        capReaderSource,
+        floorFilmOptics: false,
+      });
       report.shaderHashes.view = await sha256Hex(viewSource);
-      renderer = await createGlassLiquidView(device, runtime.renderData.field, viewSource, 'rgba8unorm', {
+      report.shaderHashes.viewOpticsOff = await sha256Hex(viewSourceOff);
+      const viewOpts = {
         surfaceModel: 'sparse-geometric',
         status: runtime.renderData.status,
         analyticCaps: true,
         components: runtime.renderData.components,
-        sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
         profileGpu: device.features?.has?.('timestamp-query') === true,
+      };
+      renderer = await createGlassLiquidView(device, runtime.renderData.field, viewSource, 'rgba8unorm', {
+        ...viewOpts,
+        sceneFloorFilmPacket: runtime.renderData.floorFilmPacket,
       });
+      // Same suspended field + status/caps; film optics disabled (no binding 4).
+      rendererOff = await createGlassLiquidView(
+        device, runtime.renderData.field, viewSourceOff, 'rgba8unorm', viewOpts);
       target = device.createTexture({
         size: [dimensions.width, dimensions.height],
         format: 'rgba8unorm',
@@ -593,7 +676,11 @@ async function runGameplayRetentionPour(report, device, params, show) {
         size: dimensions.byteLength,
         usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
       });
-      owned.push(pixels);
+      pixelsOff = device.createBuffer({
+        size: dimensions.byteLength,
+        usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ,
+      });
+      owned.push(pixels, pixelsOff);
     }
 
     const durationSamples = [];
@@ -605,43 +692,64 @@ async function runGameplayRetentionPour(report, device, params, show) {
       if (frame === 239) return 'restLate';
       return null;
     };
-    const captureOptics = async () => {
-      if (!renderer) return null;
+    const readViewRgba = async (viewRenderer, buffer) => {
       const dimensions = glassInspectionTarget(params.get('size'));
-      const rendered = renderer.draw(target.createView(), packGlassViewCamera(scene, 1));
+      const camera = packGlassViewCamera(scene, 1);
+      const rendered = viewRenderer.draw(target.createView(), camera);
       await rendered.completion;
       const encoder = device.createCommandEncoder();
       encoder.copyTextureToBuffer({ texture: target }, {
-        buffer: pixels, bytesPerRow: dimensions.bytesPerRow,
+        buffer, bytesPerRow: dimensions.bytesPerRow,
       }, [dimensions.width, dimensions.height]);
       device.queue.submit([encoder.finish()]);
-      await pixels.mapAsync(GPUMapMode.READ);
+      await buffer.mapAsync(GPUMapMode.READ);
       try {
-        const bytes = new Uint8Array(pixels.getMappedRange());
-        const image = new ImageData(dimensions.width, dimensions.height);
+        const mapped = new Uint8Array(buffer.getMappedRange());
+        const packed = new Uint8ClampedArray(dimensions.width * dimensions.height * 4);
         for (let y = 0; y < dimensions.height; y++) {
           const offset = y * dimensions.bytesPerRow;
-          image.data.set(bytes.subarray(offset, offset + dimensions.width * 4), y * dimensions.width * 4);
+          packed.set(mapped.subarray(offset, offset + dimensions.width * 4), y * dimensions.width * 4);
         }
-        document.getElementById('image').getContext('2d').putImageData(image, 0, 0);
-        const diag = countGlassOpticalDiagnostics(image.data);
-        let nonBlackPixels = 0;
-        for (let i = 0; i < image.data.length; i += 4) {
-          if (image.data[i] | image.data[i + 1] | image.data[i + 2]) nonBlackPixels++;
-        }
-        // continuityWater diagnostic color matches floor-film first-hit debug tint in glass view.
-        const filmHitPixels = (diag.diagnostics.continuityWater ?? 0) + (diag.diagnostics.liquid ?? 0);
-        return {
-          imageCaptured: true,
-          nonBlackPixels,
-          filmHitPixels,
-          gpuViewMs: await rendered.measurement,
-          diagnostics: diag.diagnostics,
-          invalidPixels: diag.invalidPixels,
-          exhaustedPixels: diag.exhaustedPixels,
-          scope: 'Offscreen QA optic attachment; duration is GPU view measurement when timestamp-query available — never report as FPS',
-        };
-      } finally { pixels.unmap(); }
+        return { packed, measurement: await rendered.measurement, camera, dimensions };
+      } finally { buffer.unmap(); }
+    };
+    const captureOptics = async () => {
+      if (!renderer || !rendererOff) return null;
+      // Same pose + identical suspended field between ON (film packet) and OFF (no film optics).
+      const on = await readViewRgba(renderer, pixels);
+      const off = await readViewRgba(rendererOff, pixelsOff);
+      const image = new ImageData(on.packed, on.dimensions.width, on.dimensions.height);
+      document.getElementById('image').getContext('2d').putImageData(image, 0, 0);
+      const diag = countGlassOpticalDiagnostics(image.data);
+      let nonBlackPixels = 0;
+      for (let i = 0; i < image.data.length; i += 4) {
+        if (image.data[i] | image.data[i + 1] | image.data[i + 2]) nonBlackPixels++;
+      }
+      const differingPixels = countDifferingRgbPixels(on.packed, off.packed);
+      return {
+        imageCaptured: true,
+        // Proxies retained for diagnostics only — acceptance refuses them as film proof.
+        nonBlackPixels,
+        continuityWaterPixels: diag.diagnostics.continuityWater ?? 0,
+        liquidPixels: diag.diagnostics.liquid ?? 0,
+        filmHitPixels: 0,
+        dedicatedFilmHitPixels: 0,
+        paired: {
+          opticsOnCaptured: true,
+          opticsOffCaptured: true,
+          samePose: true,
+          identicalSuspendedField: true,
+          differingPixels,
+          minDifferingPixels: 1,
+          suspendedField: 'runtime.renderData.field (shared; not mutated between ON/OFF draws)',
+        },
+        gpuViewMs: on.measurement,
+        gpuViewOffMs: off.measurement,
+        diagnostics: diag.diagnostics,
+        invalidPixels: diag.invalidPixels,
+        exhaustedPixels: diag.exhaustedPixels,
+        scope: 'Same-pose paired optics ON/OFF offscreen QA; wall/timestamp view ms — never FPS; nonBlack/continuityWater/liquid are not film proof',
+      };
     };
 
     for (let frame = 0; frame < 240; frame++) {
@@ -682,8 +790,13 @@ async function runGameplayRetentionPour(report, device, params, show) {
       optics: optics ? {
         required: true,
         imageCaptured: opticsSummary?.imageCaptured === true,
-        filmHitPixels: opticsSummary?.filmHitPixels ?? 0,
+        dedicatedFilmHitPixels: opticsSummary?.dedicatedFilmHitPixels ?? 0,
+        paired: opticsSummary?.paired ?? null,
+        // Refused proxies (diagnostic only; must not pass optics gate alone):
         nonBlackPixels: opticsSummary?.nonBlackPixels ?? 0,
+        filmHitPixels: opticsSummary?.filmHitPixels ?? 0,
+        continuityWaterPixels: opticsSummary?.continuityWaterPixels ?? 0,
+        liquidPixels: opticsSummary?.liquidPixels ?? 0,
       } : undefined,
     });
     report.acceptance = acceptance;
@@ -719,6 +832,7 @@ async function runGameplayRetentionPour(report, device, params, show) {
       + '; NOT fixture deposits, conserved mass proof, or presentation FPS';
   } finally {
     await renderer?.dispose().catch(e => report.errors.push(e.message));
+    await rendererOff?.dispose().catch(e => report.errors.push(e.message));
     target?.destroy();
     await runtime?.dispose().catch(e => report.errors.push(e.message));
     owned.forEach(b => b.destroy?.());

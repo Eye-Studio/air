@@ -212,16 +212,21 @@ deposits.
 | Query | Role |
 | --- | --- |
 | `?film=1` or `?glassFloorFilm=1` | Sparse runtime + `floorFilmScene` gameplay retention pour |
-| `&optics=1` | Offscreen glass view with `sceneFloorFilmPacket` hit/image readback |
+| `&optics=1` | Same-pose paired offscreen optics ON (`sceneFloorFilmPacket`) vs OFF (no film bind); shared suspended field |
 | `&compare=1` | Baseline sparse+caps (no film) vs candidate film submit+completion wall |
 
 Method: actual `pourIntent` tilt (lift → quarter-turn → rest), GPU pose commit
 via sparse feedback, QA readback of deposit-field status + live packet +
 inactive `w==0` slots. Gates: **initial empty → retained after pour →
 persistent through resting**, accounting via
-`acceptedCount * particleVolumeM3`, optional optic hit/image. Duration fields
-are scoped submit/completion walls (or timestamp-query view ms) — **never**
-labeled FPS for synthetic/offscreen.
+`acceptedCount * particleVolumeM3`. Optional optics gate is **fail closed**:
+`evaluateOpticsFilmEvidence` accepts only (a) `dedicatedFilmHitPixels >= 1` or
+(b) same-pose paired ON/OFF with `identicalSuspendedField` and
+`differingPixels >= minDifferingPixels`. **`nonBlackPixels` and
+`continuityWater`/`liquid` diagnostic proxies do not identify floor film** and
+must not pass the optics gate. Duration fields are scoped submit/completion
+walls (or timestamp-query view ms) — **never** labeled FPS for
+synthetic/offscreen.
 
 ```text
 # Serve repo root, then open in a WebGPU browser (isolated runner OK):
@@ -231,7 +236,8 @@ labeled FPS for synthetic/offscreen.
 node --test tests/glass-pour-diagnostic.test.mjs
 ```
 
-Helpers: `evaluateGameplayRetentionPour` in `tests/glass-pour-gpu.mjs`.
+Helpers: `evaluateGameplayRetentionPour`, `evaluateOpticsFilmEvidence`,
+`countDifferingRgbPixels` in `tests/glass-pour-gpu.mjs`.
 
 ## Checks And Open Gates
 
@@ -249,13 +255,17 @@ execution). No deploy. No rendered puddle / presentation-FPS claim.
 
 **Evidence levels for gameplay-retention pour QA (this allowlist batch):**
 - Source: page/helpers extended (`tests/glass-pour-gpu.html|.mjs`, this doc).
-- Compile/CPU: `node --test tests/glass-pour-diagnostic.test.mjs` + helper smoke.
-- GPU / visual / measured duration: **NOT RUN** here (no in-worktree Dawn/
-  WebGPU module; no isolated browser runner invoked; do not touch user tabs).
-  Runtime gate remains **OPEN** until
-  `/tests/glass-pour-gpu.html?film=1[&optics=1][&compare=1]` produces a receipt.
+- Compile/CPU: `node --test tests/glass-pour-diagnostic.test.mjs` (incl. optics
+  negatives: lit-scene nonBlack; suspended-water-only continuityWater/liquid;
+  dedicated-hit and paired ON/OFF positives; incomplete paired reject).
+- GPU / visual / measured duration: **NOT RUN** here (no GPU commands; no user
+  tabs; no deploy). Runtime optics/visual gate remains **OPEN** until
+  `/tests/glass-pour-gpu.html?film=1&optics=1` produces a receipt with
+  dedicated film hits or qualifying paired ON/OFF pixel difference.
 
 **Open seams:** `resolveFloorFilmSlotVolumeOwnership` still
 `solver-slot-volume-ownership-unverified` (engine file outside this allowlist);
 live Vulkan deposit/field/optic witness; optional later same-step contact-bit
-CLEAR enforcement; browser gameplay-retention pour GPU receipt pending.
+CLEAR enforcement; browser gameplay-retention pour GPU receipt pending;
+dedicated film-hit counter path still unused by refractive capture (paired
+ON/OFF is the shipped QA path when `optics=1`).
