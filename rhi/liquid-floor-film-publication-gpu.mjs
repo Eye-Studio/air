@@ -10,6 +10,10 @@ export const FLOOR_FILM_PACKET_CELL_BYTES=32;
 export const FLOOR_FILM_PACKET_MAX_CELLS=MAX_CELLS;
 export const FLOOR_FILM_PACKET_BYTES=FLOOR_FILM_PACKET_HEADER_BYTES+FLOOR_FILM_PACKET_MAX_CELLS*FLOOR_FILM_PACKET_CELL_BYTES;
 export const FLOOR_FILM_STATUS_BYTES=16;
+/** Joint glass-view field/cap admission status (sparsePublicationAdmitted + glvCapsAdmitted). */
+export const FLOOR_FILM_RENDER_STATUS_BYTES=32;
+/** Private brand: optic binder accepts only owner-issued still-leased accepted snapshots. */
+const FLOOR_FILM_ACCEPTED_OPTIC=Symbol('air.floorFilmAcceptedOpticSnapshot');
 
 function fail(reason,extra={}){
   return Object.freeze({ok:false,reason,...extra});
@@ -174,6 +178,51 @@ function destroyQuiet(buffer){
   try{buffer?.destroy();}catch{/* best-effort */}
 }
 
+function makeOpticLease(ownerAlive){
+  let live=true;
+  return Object.freeze({
+    revoke(){live=false;},
+    isLive(){return live&&ownerAlive();},
+  });
+}
+
+/**
+ * QA optic binder gate: privately branded owner-issued still-leased accepted
+ * snapshot with authentic same-revision joint render status. Never treats a
+ * duck-typed plain object or CPU-fabricated status as admission proof.
+ */
+export function assertFloorFilmOpticSnapshot(snapshot,{field,components,status}={}){
+  if(snapshot==null||typeof snapshot!=='object'||Array.isArray(snapshot)){
+    throw TypeError('qa floor film snapshot requires privately branded owner-issued accepted handle');
+  }
+  const lease=snapshot[FLOOR_FILM_ACCEPTED_OPTIC];
+  if(!lease||typeof lease.isLive!=='function'||!lease.isLive()){
+    throw TypeError('qa floor film snapshot foreign, copied, stale, or revoked');
+  }
+  if(snapshot.renderStatus==null){
+    throw TypeError('qa floor film optic bind requires authentic same-revision joint render status (32B ABI); absent joint status keeps optics disabled');
+  }
+  if(!Number.isInteger(snapshot.revision)||snapshot.revision<1||snapshot.revision>0xffffffff){
+    throw RangeError('qa floor film snapshot revision invalid');
+  }
+  if(!snapshot.field||!snapshot.caps||!snapshot.film){
+    throw TypeError('qa floor film snapshot requires field/caps/film triple');
+  }
+  if(field!=null&&snapshot.field!==field){
+    throw TypeError('qa floor film snapshot field must be the bound field handle');
+  }
+  if(components!=null&&snapshot.caps!==components){
+    throw TypeError('qa floor film snapshot caps must be the bound components handle');
+  }
+  if(status==null||snapshot.renderStatus!==status){
+    throw TypeError('qa floor film snapshot render status must be the bound same-revision status handle');
+  }
+  if(!Number.isInteger(status.size)||status.size<FLOOR_FILM_RENDER_STATUS_BYTES||status.size%4!==0){
+    throw RangeError('qa floor film render status must be at least 32 STORAGE bytes');
+  }
+  return snapshot;
+}
+
 /**
  * QA-only atomic GPU owner for staged sparse field/caps + thickness packet.
  * One pending lease; promotes an immutable triple only after fenced producer
@@ -196,17 +245,21 @@ export async function createFloorFilmPublicationGpu(device,options={}){
   const mapMode=options.mapModeRead??globalThis.GPUMapMode?.READ??1;
   let dead=false,pending=null,accepted=null,disposal=null;
   const owned=new Set();
+  const ownerAlive=()=>!dead;
   const track=buffer=>{owned.add(buffer);return buffer;};
   const untrack=buffer=>{owned.delete(buffer);destroyQuiet(buffer);};
   const fence=()=>{
     try{return Promise.resolve(device.queue.onSubmittedWorkDone());}
     catch(error){return Promise.reject(error);}
   };
-  const destroyAccepted=()=>{
+  const revokeAccepted=()=>{
     if(!accepted)return;
+    accepted.opticLease?.revoke?.();
     untrack(accepted.field);untrack(accepted.caps);untrack(accepted.film);
+    if(accepted.renderStatus)untrack(accepted.renderStatus);
     accepted=null;
   };
+  const destroyAccepted=()=>{revokeAccepted();};
   const destroyPendingLease=lease=>{
     if(!lease)return;
     for(const buffer of lease.leased)untrack(buffer);
@@ -220,11 +273,20 @@ export async function createFloorFilmPublicationGpu(device,options={}){
   };
   if(device.lost)void device.lost.then(()=>{dead=true;destroyAll();});
 
-  const snapshotAccepted=()=>accepted?Object.freeze({
-    field:accepted.field,caps:accepted.caps,film:accepted.film,
-    revision:accepted.revision,sceneId:accepted.sceneId,pose:accepted.pose,
-    fieldBytes:accepted.fieldBytes,capBytes:accepted.capBytes,filmBytes:accepted.filmBytes,
-  }):null;
+  const snapshotAccepted=()=>{
+    if(!accepted)return null;
+    const branded={
+      field:accepted.field,caps:accepted.caps,film:accepted.film,
+      renderStatus:accepted.renderStatus,
+      revision:accepted.revision,sceneId:accepted.sceneId,pose:accepted.pose,
+      fieldBytes:accepted.fieldBytes,capBytes:accepted.capBytes,filmBytes:accepted.filmBytes,
+    };
+    // Non-enumerable brand so {...snap} / Object.assign copies stay unbranded.
+    Object.defineProperty(branded,FLOOR_FILM_ACCEPTED_OPTIC,{
+      value:accepted.opticLease,enumerable:false,configurable:false,writable:false,
+    });
+    return Object.freeze(branded);
+  };
 
   /**
    * Stage dedicated leased copies, fence that stage, read producer statuses,
@@ -254,21 +316,28 @@ export async function createFloorFilmPublicationGpu(device,options={}){
       return fail('indices-mismatch',{accepted:snapshotAccepted()});
     }
 
-    let field,caps,fieldStatus,capStatus,filmStatus;
+    let field,caps,fieldStatus,capStatus,filmStatus,renderStatusProducer=null;
     try{
       field=requireStorage(input.field,fieldBytes,'staged field',usage);
       caps=requireStorage(input.caps,capBytes,'staged caps',usage);
       fieldStatus=requireStorage(input.fieldStatus,FLOOR_FILM_STATUS_BYTES,'field status',usage);
       capStatus=requireStorage(input.capStatus??input.isolationStatus,FLOOR_FILM_STATUS_BYTES,'cap status',usage);
       filmStatus=requireStorage(input.filmStatus,FLOOR_FILM_STATUS_BYTES,'film status',usage);
+      if(input.renderStatus!=null){
+        renderStatusProducer=requireStorage(
+          input.renderStatus,FLOOR_FILM_RENDER_STATUS_BYTES,'render status',usage,
+        );
+      }
     }catch{
       return fail('missing-producer-handles',{accepted:snapshotAccepted()});
     }
     const producers=[field,caps,fieldStatus,capStatus,filmStatus,identity.indices];
+    if(renderStatusProducer)producers.push(renderStatusProducer);
     if(new Set(producers).size!==producers.length){
       return fail('aliased-producer-handles',{accepted:snapshotAccepted()});
     }
-    if(accepted&&producers.some(b=>b===accepted.field||b===accepted.caps||b===accepted.film)){
+    if(accepted&&producers.some(b=>b===accepted.field||b===accepted.caps||b===accepted.film
+      ||b===accepted.renderStatus)){
       return fail('aliased-accepted-handles',{accepted:snapshotAccepted()});
     }
 
@@ -315,6 +384,9 @@ export async function createFloorFilmPublicationGpu(device,options={}){
       const candidateField=alloc(fieldBytes,usage.STORAGE|usage.COPY_SRC|usage.COPY_DST,'floor-film-field-lease');
       const candidateCaps=alloc(capBytes,usage.STORAGE|usage.COPY_SRC|usage.COPY_DST,'floor-film-caps-lease');
       const candidateFilm=alloc(FLOOR_FILM_PACKET_BYTES,usage.STORAGE|usage.COPY_SRC|usage.COPY_DST,'floor-film-thickness-lease');
+      const candidateRender=renderStatusProducer
+        ?alloc(FLOOR_FILM_RENDER_STATUS_BYTES,usage.STORAGE|usage.COPY_SRC|usage.COPY_DST,'floor-film-render-status-lease')
+        :null;
       const fieldRead=track(device.createBuffer({
         size:FLOOR_FILM_STATUS_BYTES,usage:usage.COPY_DST|usage.MAP_READ,label:'floor-film-field-status-read',
       }));
@@ -325,6 +397,10 @@ export async function createFloorFilmPublicationGpu(device,options={}){
         size:FLOOR_FILM_STATUS_BYTES,usage:usage.COPY_DST|usage.MAP_READ,label:'floor-film-mask-status-read',
       }));
       readbacks.push(fieldRead,capRead,filmRead);
+      const renderRead=candidateRender?track(device.createBuffer({
+        size:FLOOR_FILM_RENDER_STATUS_BYTES,usage:usage.COPY_DST|usage.MAP_READ,label:'floor-film-render-status-read',
+      })):null;
+      if(renderRead)readbacks.push(renderRead);
 
       device.queue.writeBuffer(candidateFilm,0,packetWords);
       const encoder=device.createCommandEncoder({label:'floor film publication stage'});
@@ -333,9 +409,17 @@ export async function createFloorFilmPublicationGpu(device,options={}){
       encoder.copyBufferToBuffer(fieldStatus,0,fieldRead,0,FLOOR_FILM_STATUS_BYTES);
       encoder.copyBufferToBuffer(capStatus,0,capRead,0,FLOOR_FILM_STATUS_BYTES);
       encoder.copyBufferToBuffer(filmStatus,0,filmRead,0,FLOOR_FILM_STATUS_BYTES);
+      if(candidateRender&&renderRead){
+        // GPU-copy only — never invent joint admission words from CPU.
+        encoder.copyBufferToBuffer(renderStatusProducer,0,candidateRender,0,FLOOR_FILM_RENDER_STATUS_BYTES);
+        encoder.copyBufferToBuffer(renderStatusProducer,0,renderRead,0,FLOOR_FILM_RENDER_STATUS_BYTES);
+      }
       device.queue.submit([encoder.finish()]);
 
-      const lease={leased:[candidateField,candidateCaps,candidateFilm],readbacks,identity};
+      const lease={
+        leased:[candidateField,candidateCaps,candidateFilm].concat(candidateRender?[candidateRender]:[]),
+        readbacks,identity,
+      };
       pending=lease;
 
       await fence();
@@ -347,14 +431,20 @@ export async function createFloorFilmPublicationGpu(device,options={}){
 
       const statuses=[];
       const filmStatusWords=[];
+      let renderStatusWords=null;
       for(let i=0;i<readbacks.length;i++){
         const readback=readbacks[i];
-        await readback.mapAsync(mapMode,0,FLOOR_FILM_STATUS_BYTES);
+        const bytes=readback===renderRead?FLOOR_FILM_RENDER_STATUS_BYTES:FLOOR_FILM_STATUS_BYTES;
+        await readback.mapAsync(mapMode,0,bytes);
         try{
-          const words=new Uint32Array(readback.getMappedRange(0,FLOOR_FILM_STATUS_BYTES));
-          statuses.push(words[0]>>>0);
-          // Film status is the third readback; it alone encodes count/revision/maskCount.
-          if(i===2)filmStatusWords.push(words[0]>>>0,words[1]>>>0,words[2]>>>0,words[3]>>>0);
+          const words=new Uint32Array(readback.getMappedRange(0,bytes));
+          if(readback===renderRead){
+            renderStatusWords=Array.from(words,w=>w>>>0);
+          }else{
+            statuses.push(words[0]>>>0);
+            // Film status is the third producer readback; it alone encodes count/revision/maskCount.
+            if(i===2)filmStatusWords.push(words[0]>>>0,words[1]>>>0,words[2]>>>0,words[3]>>>0);
+          }
         }finally{
           try{readback.unmap();}catch{/* continue */}
         }
@@ -385,6 +475,21 @@ export async function createFloorFilmPublicationGpu(device,options={}){
           filmStatus:Object.freeze(filmStatusWords.slice()),
         });
       }
+      // Optional joint render status: prove same-revision field/cap admission from GPU words.
+      if(candidateRender){
+        if(!renderStatusWords||renderStatusWords.length<8
+          ||renderStatusWords[0]!==0
+          ||renderStatusWords[5]!==(identity.revision>>>0)
+          ||renderStatusWords[7]!==1){
+          destroyPendingLease(lease);
+          pending=null;
+          return fail('render-status-mismatch',{
+            accepted:snapshotAccepted(),
+            statuses:Object.freeze(statuses.slice()),
+            renderStatus:Object.freeze((renderStatusWords??[]).slice()),
+          });
+        }
+      }
 
       let committed=false;
       const assertLease=()=>{
@@ -402,22 +507,28 @@ export async function createFloorFilmPublicationGpu(device,options={}){
         get field(){assertLease();return candidateField;},
         get caps(){assertLease();return candidateCaps;},
         get film(){assertLease();return candidateFilm;},
+        get renderStatus(){assertLease();return candidateRender;},
         commit(){
           if(dead)throw Error('floor film publication disposed');
           if(committed)return snapshotAccepted();
           if(leaseClosed||pending!==lease)throw Error('floor film lease closed');
-          // Atomic promote: swap the immutable triple together, then retire prior.
+          // Atomic promote: branded still-leased accepted triple (+ optional render status).
           const previous=accepted;
+          const opticLease=makeOpticLease(ownerAlive);
           accepted=Object.freeze({
             field:candidateField,caps:candidateCaps,film:candidateFilm,
+            renderStatus:candidateRender,
             revision:identity.revision,sceneId:identity.sceneId,pose:identity.pose,
             fieldBytes,capBytes,filmBytes:FLOOR_FILM_PACKET_BYTES,
+            opticLease,
           });
           pending=null;
           committed=true;
           leaseClosed=true;
           if(previous){
+            previous.opticLease?.revoke?.();
             untrack(previous.field);untrack(previous.caps);untrack(previous.film);
+            if(previous.renderStatus)untrack(previous.renderStatus);
           }
           return snapshotAccepted();
         },

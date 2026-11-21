@@ -1,3 +1,5 @@
+import { assertFloorFilmOpticSnapshot } from './liquid-floor-film-publication-gpu.mjs';
+
 /** Shared inspection pass adapter; WGSL contains the same optics in either host. */
 export async function createGlassLiquidView(device, field, source, format, options = {}) {
   if (!['rgba8unorm', 'bgra8unorm'].includes(format)) throw new RangeError('glass view expects encoded UNORM output');
@@ -14,6 +16,15 @@ export async function createGlassLiquidView(device, field, source, format, optio
   const sparse = model === 'sparse-geometric';
   const status = options.status;
   const analytic=options.analyticCaps===true,components=options.components;
+  const qaFloorFilmSnapshot = options.qaFloorFilmSnapshot;
+  if (qaFloorFilmSnapshot != null) {
+    // Privately branded owner-issued still-leased accepted snapshot only.
+    // No duck-typed fabrications; no production host flag.
+    if (!analytic || !sparse) {
+      throw new TypeError('qa floor film snapshot requires sparse-geometric analytic caps');
+    }
+    assertFloorFilmOpticSnapshot(qaFloorFilmSnapshot, { field, components, status });
+  }
   if(analytic&&(!sparse||!components||components===field||components===status
     ||!Number.isInteger(components.size)||components.size<8194*16
     ||!(components.usage&usage.STORAGE)||!Number.isInteger(status?.size)||status.size<32)){
@@ -34,6 +45,19 @@ export async function createGlassLiquidView(device, field, source, format, optio
       throw new TypeError('sparse glass view status must be STORAGE');
     }
   }
+  let film = null;
+  if (qaFloorFilmSnapshot != null) {
+    film = qaFloorFilmSnapshot.film;
+    if (film === field || film === status || film === components) {
+      throw new TypeError('qa floor film packet must be distinct STORAGE');
+    }
+    if (!Number.isInteger(film.size) || film.size < 64 || film.size % 4 !== 0) {
+      throw new RangeError('qa floor film packet must be at least 64 STORAGE bytes');
+    }
+    if (!(film.usage & (usage.STORAGE ?? 128))) {
+      throw new TypeError('qa floor film packet must be STORAGE');
+    }
+  }
   device.pushErrorScope('validation');
   let scopeOpen = true;
   let uniform;
@@ -51,6 +75,11 @@ export async function createGlassLiquidView(device, field, source, format, optio
       });
     }
     if(analytic)layoutEntries.push({binding:3,visibility:2,buffer:{type:'read-only-storage',minBindingSize:8194*16}});
+    if (film) {
+      layoutEntries.push({
+        binding: 4, visibility: 2, buffer: { type: 'read-only-storage', minBindingSize: 64 },
+      });
+    }
     const layout = device.createBindGroupLayout({ entries: layoutEntries });
     const module = device.createShaderModule({ code: source, label: 'shared glass liquid view' });
     const pipeline = await device.createRenderPipelineAsync({ layout: device.createPipelineLayout({ bindGroupLayouts: [layout] }),
@@ -62,6 +91,7 @@ export async function createGlassLiquidView(device, field, source, format, optio
     ];
     if (sparse) groupEntries.push({ binding: 2, resource: { buffer: status } });
     if(analytic)groupEntries.push({binding:3,resource:{buffer:components}});
+    if (film) groupEntries.push({ binding: 4, resource: { buffer: film } });
     const group = device.createBindGroup({ layout, entries: groupEntries });
     if (canProfile) {
       querySet = device.createQuerySet({ type: 'timestamp', count: 2, label: 'glass view timestamps' });

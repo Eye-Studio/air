@@ -3,7 +3,35 @@
   // Concatenates createRayLiquidWGSL(); callers must load ray-liquid.js first.
   // Not particle-ball shading. Parent owns RHI/native probe + PNG review.
 
-  function createGlassLiquidViewWGSL({ floorY = -.01, surfaceModel, sparseRangePruning = true, analyticCaps = false, capReaderSource } = {}) {
+  function extractFloorFilmReaderSource(source) {
+    if (typeof source !== 'string' || !source.trim()) {
+      throw new TypeError('floor film optics require shared floor-film ray reader source');
+    }
+    const begin = source.indexOf('// --- floor-film-ray-reader ---');
+    const end = source.indexOf('// --- floor-film-ray-probe ---');
+    if (begin < 0 || end < 0 || end <= begin) {
+      throw new TypeError('floor film reader source missing reader/probe markers');
+    }
+    const body = source.slice(begin, end).trim();
+    if (!body.includes('fn floorFilmRayIntersect')) {
+      throw new TypeError('floor film reader source missing floorFilmRayIntersect');
+    }
+    if (/@compute\b/.test(body) || /\bfloorFilmRayProbe\b/.test(body) || /\bfloorFilmRayIn\b/.test(body)) {
+      throw new TypeError('floor film embedded reader must omit compute probe bindings');
+    }
+    return body;
+  }
+
+  function createGlassLiquidViewWGSL({
+    floorY = -.01,
+    surfaceModel,
+    sparseRangePruning = true,
+    analyticCaps = false,
+    capReaderSource,
+    floorFilmOptics = false,
+    floorFilmReaderSource,
+    floorFilmPhysicalFirstHit = false,
+  } = {}) {
     if (typeof sparseRangePruning !== 'boolean') throw new TypeError('sparseRangePruning must be boolean');
     if (!Number.isFinite(floorY) || Math.abs(floorY) > 4096) throw new RangeError('glass view floor must be solver-local');
     const model = surfaceModel === undefined ? 'density' : surfaceModel;
@@ -13,6 +41,20 @@
     const sparse = model === 'sparse-geometric';
     if(typeof analyticCaps!=='boolean')throw new TypeError('analyticCaps must be boolean');
     if(analyticCaps&&(!sparse||typeof capReaderSource!=='string'||!capReaderSource.trim()))throw new TypeError('analytic caps require sparse model and shared cap reader source');
+    if (typeof floorFilmOptics !== 'boolean') throw new TypeError('floorFilmOptics must be boolean');
+    if (typeof floorFilmPhysicalFirstHit !== 'boolean') throw new TypeError('floorFilmPhysicalFirstHit must be boolean');
+    if (floorFilmPhysicalFirstHit && !floorFilmOptics) {
+      throw new TypeError('floorFilmPhysicalFirstHit requires floorFilmOptics');
+    }
+    if (floorFilmOptics && (!analyticCaps || !sparse)) {
+      throw new TypeError('floor film optics require sparse-geometric analytic caps');
+    }
+    // RHI bind (createGlassLiquidView) separately requires a privately branded
+    // owner-issued still-leased accepted snapshot with authentic 32B joint
+    // renderStatus; this WGSL embed alone is diagnostic/source only.
+    const floorFilmReader = floorFilmOptics
+      ? extractFloorFilmReaderSource(floorFilmReaderSource)
+      : null;
     const floorLiteral = String(Math.fround(floorY));
     const chunks = window.EngineShaderChunks && window.EngineShaderChunks.webgpuRay;
     const createLiquid = chunks && chunks.createRayLiquidWGSL;
@@ -56,6 +98,8 @@ fn sparsePublicationAdmitted() -> bool {
   if (h0.x != 3u) { return false; }
   return liquidStatus[1] == h0.z && liquidStatus[2] == h0.y && liquidStatus[3] == h3.x;
 }
+` : ''}${floorFilmOptics ? `
+@group(0) @binding(4) var<storage, read> floorFilmPacket: array<u32>;
 ` : ''}
 `;
 
@@ -264,7 +308,13 @@ const GLV_DIAG_POSE: u32 = 3u;
 const GLV_DIAG_DIMS: u32 = 4u;
 const GLV_DIAG_LIQUID_INVALID: u32 = 5u;
 const GLV_DIAG_LIQUID_EXHAUST: u32 = 6u;
-
+${floorFilmOptics?`const GLV_FILM_FEATURE: u32 = 0xfff0u;
+const GLV_DIAG_FILM_INVALID: u32 = 17u;
+const GLV_DIAG_FILM_AMBIGUOUS: u32 = 18u;
+const GLV_DIAG_FILM_EXHAUST: u32 = 19u;
+const GLV_DIAG_FILM_UNSUPPORTED: u32 = 20u;
+const GLV_DIAG_FILM_RACE: u32 = 21u;
+`:''}
 struct GlvPose {
   pos: vec3f,
   quat: vec4f,
@@ -365,7 +415,12 @@ ${analyticCaps?`  if(code==7u){return vec3f(0.1,1.0,0.1);}
   if(code==13u){return vec3f(1.0,0.4,0.7);}
   if(code==14u){return vec3f(0.7,0.8,0.15);}
   if(code==15u){return vec3f(0.2,0.55,0.25);}
-  if(code==16u){return vec3f(0.55,0.2,0.25);}`:''}
+  if(code==16u){return vec3f(0.55,0.2,0.25);}${floorFilmOptics?`
+  if(code==17u){return vec3f(0.95,0.55,0.15);}
+  if(code==18u){return vec3f(0.85,0.15,0.45);}
+  if(code==19u){return vec3f(0.2,0.85,0.65);}
+  if(code==20u){return vec3f(0.65,0.65,0.2);}
+  if(code==21u){return vec3f(0.45,0.15,0.85);}`:''}`:''}
   if (code == GLV_DIAG_CAM) { return vec3f(1.0, 0.15, 0.55); }
   if (code == GLV_DIAG_FIELD) { return vec3f(1.0, 0.45, 0.05); }
   if (code == GLV_DIAG_POSE) { return vec3f(1.0, 0.85, 0.1); }
@@ -734,6 +789,66 @@ ${analyticCaps?'  originNormal: vec3f,':''}
   let tMax = min(best.t, 1.0e4);
 ${analyticCaps?`  glvNearestCaps(ro,rd,rayMin,originFeature,originNormal,pose,dims,&best,diag);
   if (*diag != GLV_DIAG_NONE) { return best; }`:''}
+${floorFilmOptics?`  // True nearest water-air film interface vs glass/floor/wall/caps/field.
+  // Opaque floor remains a terminal (never a dielectric) via glvIntersectFloor.
+  // Exact on-film relaunches nudge by HIT_BIAS; certified mass-cap-style
+  // origin-side intervals are not claimed here.
+  {
+    var filmRo = ro;
+    var filmMin = rayMin;
+    var filmOffset = 0.0;
+    if (originFeature == GLV_FILM_FEATURE) {
+      filmRo = ro + rd * GLV_HIT_BIAS;
+      filmMin = 0.0;
+      filmOffset = GLV_HIT_BIAS;
+    }
+    let filmMax = min(best.t, 1.0e4) - filmOffset;
+    if (!(filmMax > filmMin)) { /* no room for a film root */ }
+    else {
+      let film = floorFilmRayIntersect(filmRo, rd, filmMin, filmMax, 256u);
+      if (film.valid == 0u) {
+        if (film.reason == FF_RAY_REASON_EXHAUSTED) { *diag = GLV_DIAG_FILM_EXHAUST; }
+        else if (film.reason == FF_RAY_REASON_AMBIGUOUS) { *diag = GLV_DIAG_FILM_AMBIGUOUS; }
+        else if (film.reason == FF_RAY_REASON_UNSUPPORTED) { *diag = GLV_DIAG_FILM_UNSUPPORTED; }
+        else { *diag = GLV_DIAG_FILM_INVALID; }
+        return best;
+      }
+      if (film.hit != 0u) {
+        let filmT = film.t + filmOffset;
+        if (!(filmT > rayMin) || !glvFinite(filmT) || !glvFinite3(film.normal)) {
+          *diag = GLV_DIAG_FILM_INVALID;
+          return best;
+        }
+        if (best.kind != GLV_SURF_NONE && filmT == best.t) {
+          *diag = GLV_DIAG_FILM_RACE;
+          return best;
+        }
+        if (filmT < best.t) {
+          let pFilm = ro + rd * filmT;
+          if (glvGlassContainsLocal(glvRotateInv(pose.quat, pFilm - pose.pos), dims)) {
+            *diag = GLV_DIAG_FILM_AMBIGUOUS;
+            return best;
+          }
+          let outward = glvNormalizeSafe(film.normal);
+          let alignment = dot(rd, outward);
+          // Outward is water->air. Entering water when traveling against outward.
+          var before = select(1u, 0u, alignment < 0.0);
+          var after = 1u - before;
+          if (abs(alignment) <= 32.0 * 1.1920929e-7) {
+            *diag = GLV_DIAG_FILM_AMBIGUOUS;
+            return best;
+          }
+          best.t = filmT;
+          best.normal = outward;
+          best.kind = GLV_SURF_WATER;
+          best.feature = GLV_FILM_FEATURE;
+          best.waterBefore = before;
+          best.waterAfter = after;
+        }
+      }
+    }
+  }
+`:''}
   var waterOrigin = ro;
   var waterOffset = 0.0;
   var waterMin = rayMin;
@@ -760,7 +875,11 @@ ${analyticCaps?`  glvNearestCaps(ro,rd,rayMin,originFeature,originNormal,pose,di
       }
       if (before < 0 || after < 0) { *diag = GLV_DIAG_LIQUID_INVALID; return best; }
       if (before != after) {
-        best.t = distance;
+${floorFilmOptics?`        if (best.kind != GLV_SURF_NONE && distance == best.t) {
+          *diag = GLV_DIAG_FILM_RACE;
+          return best;
+        }
+`:''}        best.t = distance;
         best.normal = glvNormalizeSafe(water.normal);
         best.kind = GLV_SURF_WATER;
         best.feature = 0u;
@@ -839,9 +958,24 @@ fn glvTrace(ro0: vec3f, rd0: vec3f, pose: GlvPose, dims: vec4f, diag: ptr<functi
   var sp = 1u;
 ${analyticCaps?`  let initialLocal=glvRotateInv(pose.quat,ro0-pose.pos);
   var initialMedium=GLV_MED_GLASS;
-  if(!glvGlassContainsLocal(initialLocal,dims)){initialMedium=glvOutsideDensityMedium(ro0,rd0);}
-  if(initialMedium>GLV_MED_GLASS){*diag=10u;return vec3f(0.0);}`:''}
-  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, false${analyticCaps?',vec3f(0.0),initialMedium':''});
+${floorFilmOptics?`  var initialWater=false;
+`:''}  if(!glvGlassContainsLocal(initialLocal,dims)){initialMedium=glvOutsideDensityMedium(ro0,rd0);}
+  if(initialMedium>GLV_MED_GLASS){*diag=10u;return vec3f(0.0);}`:''}${floorFilmOptics?`
+  {
+    let filmCells = ffRayAuthenticate();
+    if (filmCells == 0xffffffffu) { *diag = GLV_DIAG_FILM_INVALID; return vec3f(0.0); }
+    if (filmCells > 0u) {
+      let filmInside = ffRayInsideFilm(filmCells, ffRayPacketF32(11u), ffRayPacketF32(12u), ro0);
+      if (filmInside == 2u) { *diag = GLV_DIAG_FILM_AMBIGUOUS; return vec3f(0.0); }
+      if (filmInside == 1u) {
+        if (initialMedium == GLV_MED_GLASS) { *diag = GLV_DIAG_FILM_AMBIGUOUS; return vec3f(0.0); }
+        initialMedium = GLV_MED_WATER;
+        initialWater = true;
+      }
+    }
+  }
+`:''}
+  stack[0] = GlvPath(ro0, glvNormalizeSafe(rd0), vec3f(1.0), 0u, 0u, 0.0, ${floorFilmOptics?'initialWater':'false'}${analyticCaps?',vec3f(0.0),initialMedium':''});
   var radiance = vec3f(0.0);
   var events = 0u;
 
@@ -1019,7 +1153,34 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
     if (medium == GLV_MED_GLASS) { mCol = vec3f(0.75, 0.9, 1.0); }
     return vec4f(glvLinearToSrgb(mCol), 1.0);
   }
-
+${floorFilmPhysicalFirstHit?`
+  // DIAGNOSTIC ONLY: physical first-hit including floor-film interfaces.
+  // Not refractive proof / not a dielectric transport certificate.
+  {
+    var diagPhys = GLV_DIAG_NONE;
+    let hitPhys = glvNearestScene(eye, rd, pose, dims, 0u, 0.0, false, vec3f(0.0), &diagPhys);
+    if (diagPhys != GLV_DIAG_NONE) {
+      return vec4f(glvLinearToSrgb(glvDiagColor(diagPhys)), 1.0);
+    }
+    if (hitPhys.kind == GLV_SURF_NONE || !(hitPhys.t < 1.0e29)) {
+      return vec4f(glvLinearToSrgb(glvPreviewEnv(rd) * max(exposure, 0.0)), 1.0);
+    }
+    let pPhys = eye + rd * hitPhys.t;
+    if (hitPhys.kind == GLV_SURF_FLOOR || hitPhys.kind == GLV_SURF_WALL) {
+      let shaded = glvShadeOpaque(hitPhys.kind, pPhys, hitPhys.normal, rd) * max(exposure, 0.0);
+      return vec4f(glvLinearToSrgb(max(shaded, vec3f(0.0))), 1.0);
+    }
+    var physCol = hitPhys.normal * 0.5 + vec3f(0.5);
+    if (hitPhys.kind == GLV_SURF_WATER && hitPhys.feature == GLV_FILM_FEATURE) {
+      physCol = mix(physCol, vec3f(0.15, 0.55, 0.95), 0.35);
+    } else if (hitPhys.kind == GLV_SURF_WATER) {
+      physCol = mix(physCol, vec3f(0.1, 0.35, 0.9), 0.35);
+    } else if (hitPhys.kind == GLV_SURF_GLASS) {
+      physCol = mix(physCol, vec3f(0.75, 0.9, 1.0), 0.35);
+    }
+    return vec4f(glvLinearToSrgb(max(physCol * max(exposure, 0.0), vec3f(0.0))), 1.0);
+  }
+`:''}
   var diagTrace = GLV_DIAG_NONE;
   let linear = glvTrace(eye, rd, pose, dims, &diagTrace);
   if (diagTrace != GLV_DIAG_NONE) {
@@ -1034,6 +1195,7 @@ fn fsMain(in: VsOut) -> @location(0) vec4f {
     return bindings + createLiquid()
       + (sparse ? createSparse({ publicationGuard: true, rangePruning: sparseRangePruning }) : '')
       + (analyticCaps ? capReaderSource : '')
+      + (floorFilmReader ? `\n${floorFilmReader}\n` : '')
       + viewBody;
   }
 

@@ -10,7 +10,13 @@
 //
 // Traversal: floor-grid DDA in XZ + O(log cells) lexicographic (iz,ix) lookup.
 // No all-cells scan per ray. Caller direction units are preserved in t.
-// Storage access uses the QA probe binding (Naga rejects storage ptr args).
+// Reader functions use module-scope floorFilmPacket (Naga rejects storage ptr
+// args). Embedded glass consumers declare that binding themselves and omit the
+// probe section below. Standalone QA probe keeps its own compute bindings.
+// Glass RHI optic bind requires privately branded owner-issued still-leased
+// accepted snapshot + authentic same-revision 32B joint render status; never
+// CPU-synthesized admission.
+// --- floor-film-ray-reader ---
 const FF_RAY_F32_MAX: f32 = 3.4028234663852886e38;
 const FF_RAY_MIN_NORMAL: f32 = 1.1754943508222875e-38;
 const FF_RAY_LOCAL: f32 = 4096.0;
@@ -37,11 +43,6 @@ const FF_RAY_REASON_INVALID_PACKET: u32 = 1u;
 const FF_RAY_REASON_AMBIGUOUS: u32 = 2u;
 const FF_RAY_REASON_EXHAUSTED: u32 = 3u;
 const FF_RAY_REASON_UNSUPPORTED: u32 = 4u;
-
-// Optional QA probe bindings — not a production pass.
-@group(0) @binding(0) var<storage, read> floorFilmPacket: array<u32>;
-@group(0) @binding(1) var<storage, read> floorFilmRayIn: array<f32>;
-@group(0) @binding(2) var<storage, read_write> floorFilmRayOut: array<f32>;
 
 fn ffRayFinite(x: f32) -> bool { return abs(x) <= FF_RAY_F32_MAX; }
 fn ffRayFinite3(v: vec3f) -> bool {
@@ -481,6 +482,11 @@ fn floorFilmRayIntersect(
   // Inside start with no certified dielectric exit (e.g. only opaque floor): miss.
   return ffRayMiss();
 }
+// --- floor-film-ray-probe ---
+// Optional QA compute probe bindings — not a production pass / not for embed.
+@group(0) @binding(0) var<storage, read> floorFilmPacket: array<u32>;
+@group(0) @binding(1) var<storage, read> floorFilmRayIn: array<f32>;
+@group(0) @binding(2) var<storage, read_write> floorFilmRayOut: array<f32>;
 
 @compute @workgroup_size(1)
 fn floorFilmRayProbe(@builtin(global_invocation_id) gid: vec3u) {

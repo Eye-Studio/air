@@ -1,16 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { createGlassLiquidView } from '../rhi/glass-liquid-view.mjs';
+import {
+  assertFloorFilmOpticSnapshot,
+  createFloorFilmPublicationGpu,
+  FLOOR_FILM_PACKET_BYTES,
+  FLOOR_FILM_RENDER_STATUS_BYTES,
+  FLOOR_FILM_STATUS_BYTES,
+} from '../rhi/liquid-floor-film-publication-gpu.mjs';
 import { createComponentCapViewSource } from '../engine/water/component-cap-view-source.mjs';
 import {createMassCapSideWGSL} from '../engine/water/mass-cap-side-source.mjs';
+import { publishFloorFilmVolume, FLOOR_FILM_OWNER } from '../engine/water/floor-film-volume.mjs';
 
-test('analytic optical reader carries authenticated origin normals through every scene call',()=>{
-  const ray=loadChunks(),capReaderSource=['liquid-mass-cap','liquid-mass-cap-ray']
+function capReaderSource(){
+  return ['liquid-mass-cap','liquid-mass-cap-ray']
     .map(name=>readFileSync(new URL(`../shaders/compute/${name}.wgsl`,import.meta.url),'utf8')).join('\n')
     +'\n'+createMassCapSideWGSL()+'\n'+createComponentCapViewSource();
-  const source=ray.createGlassLiquidViewWGSL({surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource});
+}
+
+function floorFilmReaderSource(){
+  return readFileSync(new URL('../shaders/compute/liquid-floor-film-ray.wgsl',import.meta.url),'utf8');
+}
+
+test('analytic optical reader carries authenticated origin normals through every scene call',()=>{
+  const ray=loadChunks();
+  const source=ray.createGlassLiquidViewWGSL({surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:capReaderSource()});
   assert.match(source,/@binding\(3\) var<storage,read> liquidComponents/);
   assert.match(source,/glvNearestCaps\(ro,rd,rayMin,originFeature,originNormal,pose,dims,&best,diag\)/);
   assert.match(source,/false, vec3f\(0\.0\), &diag\)/);
@@ -24,7 +42,9 @@ test('analytic optical reader carries authenticated origin normals through every
   assert.match(source,/tranDir, w \* wt, pose, dims,media.after/);
   assert.match(source,/if\(media.before!=path.medium\)\{\s*\*diag=14u/);
   assert.match(source,/all\(normal==vec3f\(0.0,-1.0,0.0\)\)&&floor>c.y-c.w\)\{continue;\}/);
-  assert.throws(()=>ray.createGlassLiquidViewWGSL({analyticCaps:true,capReaderSource}),/require sparse/);
+  assert.doesNotMatch(source,/@binding\(4\)/);
+  assert.doesNotMatch(source,/floorFilmRayIntersect/);
+  assert.throws(()=>ray.createGlassLiquidViewWGSL({analyticCaps:true,capReaderSource:capReaderSource()}),/require sparse/);
 });
 
 test('analytic view binds only distinct admitted cap storage and retains camera ABI',async()=>{
@@ -39,6 +59,205 @@ test('analytic view binds only distinct admitted cap storage and retains camera 
     await assert.rejects(createGlassLiquidView(mockDevice().device,field,'','rgba8unorm',
       {surfaceModel:'sparse-geometric',status,components:bad,analyticCaps:true}));
   }
+});
+
+test('floor-film optics default off stays byte-identical; QA embed reuses reader without probe',()=>{
+  const ray=loadChunks();
+  const caps=capReaderSource();
+  const baseline=ray.createGlassLiquidViewWGSL({surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps});
+  const again=ray.createGlassLiquidViewWGSL({surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps,floorFilmOptics:false});
+  assert.equal(again,baseline);
+  const film=ray.createGlassLiquidViewWGSL({
+    surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps,
+    floorFilmOptics:true,floorFilmReaderSource:floorFilmReaderSource(),
+  });
+  assert.match(film,/@group\(0\) @binding\(4\) var<storage, read> floorFilmPacket/);
+  assert.match(film,/fn floorFilmRayIntersect/);
+  assert.match(film,/GLV_FILM_FEATURE/);
+  assert.match(film,/GLV_DIAG_FILM_RACE/);
+  assert.match(film,/waterBefore = before/);
+  assert.match(film,/initialWater/);
+  assert.doesNotMatch(film,/\bfloorFilmRayProbe\b/);
+  assert.doesNotMatch(film,/\bfloorFilmRayIn\b/);
+  assert.doesNotMatch(film,/Not refractive proof/);
+  assert.match(film,/not claimed here/);
+  assert.throws(()=>ray.createGlassLiquidViewWGSL({
+    surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps,floorFilmOptics:true,
+  }),/reader source/);
+  assert.throws(()=>ray.createGlassLiquidViewWGSL({
+    surfaceModel:'sparse-geometric',floorFilmOptics:true,floorFilmReaderSource:floorFilmReaderSource(),
+  }),/analytic caps/);
+  const phys=ray.createGlassLiquidViewWGSL({
+    surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps,
+    floorFilmOptics:true,floorFilmReaderSource:floorFilmReaderSource(),
+    floorFilmPhysicalFirstHit:true,
+  });
+  assert.match(phys,/DIAGNOSTIC ONLY: physical first-hit/);
+  assert.match(phys,/Not refractive proof/);
+  assert.throws(()=>ray.createGlassLiquidViewWGSL({
+    surfaceModel:'sparse-geometric',analyticCaps:true,capReaderSource:caps,
+    floorFilmPhysicalFirstHit:true,
+  }),/requires floorFilmOptics/);
+});
+
+const FILM_USAGE={STORAGE:128,UNIFORM:64,COPY_SRC:4,COPY_DST:8,MAP_READ:1};
+const filmPose=Object.freeze({x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1});
+
+function filmMockGpu(){
+  const buffers=[],copies=[];
+  const device={
+    pushErrorScope(){},async popErrorScope(){return null;},
+    createBuffer(d){
+      const data=new ArrayBuffer(d.size);
+      const b={
+        ...d,data,words:new Uint32Array(data),destroyed:false,
+        getMappedRange(offset=0,size=undefined){return data.slice(offset,offset+(size??(d.size-offset)));},
+        unmap(){},destroy(){this.destroyed=true;},async mapAsync(){},
+      };
+      buffers.push(b);return b;
+    },
+    createCommandEncoder(){
+      return {
+        copyBufferToBuffer(src,srcOffset,dst,dstOffset,size){
+          copies.push({src,dst,size});
+          new Uint8Array(dst.data,dstOffset,size).set(new Uint8Array(src.data,srcOffset,size));
+        },
+        finish:()=>({}),
+      };
+    },
+    queue:{
+      submit(){},
+      writeBuffer(buffer,offset,data){
+        const bytes=data instanceof ArrayBuffer?new Uint8Array(data)
+          :new Uint8Array(data.buffer,data.byteOffset??0,data.byteLength);
+        new Uint8Array(buffer.data,offset,bytes.byteLength).set(bytes);
+      },
+      async onSubmittedWorkDone(){},
+    },
+  };
+  return {device,buffers,copies};
+}
+
+function filmStorage(mock,size,word0=0){
+  const buffer=mock.device.createBuffer({size,usage:FILM_USAGE.STORAGE|FILM_USAGE.COPY_SRC|FILM_USAGE.COPY_DST});
+  if(word0)buffer.words[0]=word0>>>0;
+  return buffer;
+}
+
+function seedJointRenderStatus(buffer,{revision,count=1}){
+  const words=new Uint32Array(buffer.data);
+  words[0]=0;words[5]=revision>>>0;words[6]=count>>>0;words[7]=1;
+  return buffer;
+}
+
+function thicknessPub(){
+  const cellSizeM=Math.fround(0.008);
+  const result=publishFloorFilmVolume({
+    cellSizeM,maxCells:16,floorY:0,
+    samples:[{id:'c0',x:Math.fround(0.001),z:Math.fround(0.001),volumeM3:2e-9,owner:FLOOR_FILM_OWNER.COARSE}],
+  });
+  assert.equal(result.ok,true);
+  return result.publication;
+}
+
+async function issueBrandedFilmSnapshot(mock,{revision=3,withRenderStatus=true}={}){
+  const fieldBytes=1024;
+  const capBytes=8194*16;
+  const owner=await createFloorFilmPublicationGpu(mock.device,{
+    fieldBytes,capBytes,bufferUsage:FILM_USAGE,
+  });
+  const id={
+    revision,sceneId:'lab',pose:filmPose,indices:filmStorage(mock,64),
+    statusIdentity:{count:3,revision,maskCount:0},
+  };
+  const filmStatus=filmStorage(mock,FLOOR_FILM_STATUS_BYTES);
+  filmStatus.words[0]=0;filmStatus.words[1]=3;filmStatus.words[2]=revision;filmStatus.words[3]=0;
+  const input={
+    ...id,
+    field:filmStorage(mock,fieldBytes),caps:filmStorage(mock,capBytes),
+    fieldStatus:filmStorage(mock,FLOOR_FILM_STATUS_BYTES),
+    capStatus:filmStorage(mock,FLOOR_FILM_STATUS_BYTES),
+    filmStatus,
+    publication:thicknessPub(),
+  };
+  if(withRenderStatus){
+    input.renderStatus=seedJointRenderStatus(
+      filmStorage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),{revision},
+    );
+  }
+  const tx=await owner.prepare(input);
+  assert.equal(tx.ok,true,tx.reason);
+  const snap=tx.commit();
+  return {owner,snap};
+}
+
+test('qa floor film binds privately branded leased accepted snapshot only; default binder ABI unchanged',async()=>{
+  const pub=filmMockGpu();
+  const {owner,snap}=await issueBrandedFilmSnapshot(pub,{revision:3,withRenderStatus:true});
+  const m=mockDevice();
+  const view=await createGlassLiquidView(m.device,snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:snap.renderStatus,components:snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:snap,
+  });
+  assert.equal(m.layouts[0].entries.length,5);
+  assert.equal(m.layouts[0].entries[4].binding,4);
+  assert.equal(m.layouts[0].entries[4].buffer.minBindingSize,64);
+  assert.equal(m.groups[0].entries[4].resource.buffer,snap.film);
+  assert.equal(m.groups[0].entries[2].resource.buffer,snap.renderStatus);
+  assert.equal(m.buffers[0].size,80);
+  assert.ok(snap.film.size>=FLOOR_FILM_PACKET_BYTES||snap.film.size>=64);
+  await view.dispose();
+
+  const field={size:1024,usage:128},status={size:32,usage:128},components={size:8194*16,usage:128};
+  const base=mockDevice();
+  const plain=await createGlassLiquidView(base.device,field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status,components,analyticCaps:true,
+  });
+  assert.equal(base.layouts[0].entries.length,4);
+  await plain.dispose();
+
+  const fabricated={field:snap.field,caps:snap.caps,film:snap.film,revision:3,renderStatus:snap.renderStatus};
+  await assert.rejects(createGlassLiquidView(mockDevice().device,snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:snap.renderStatus,components:snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:fabricated,
+  }),/foreign, copied, stale, or revoked|privately branded/);
+  assert.throws(()=>assertFloorFilmOpticSnapshot({...snap},{
+    field:snap.field,components:snap.caps,status:snap.renderStatus,
+  }),/foreign, copied, stale, or revoked/);
+
+  const foreignPub=filmMockGpu();
+  const foreign=await issueBrandedFilmSnapshot(foreignPub,{revision:3,withRenderStatus:true});
+  await assert.rejects(createGlassLiquidView(mockDevice().device,snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:snap.renderStatus,components:snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:foreign.snap,
+  }),/field must be the bound field|render status must be the bound/);
+  await foreign.owner.dispose();
+
+  const mismatched={size:FLOOR_FILM_RENDER_STATUS_BYTES,usage:128};
+  await assert.rejects(createGlassLiquidView(mockDevice().device,snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:mismatched,components:snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:snap,
+  }),/render status must be the bound/);
+
+  const noStatusPub=filmMockGpu();
+  const bare=await issueBrandedFilmSnapshot(noStatusPub,{revision:4,withRenderStatus:false});
+  assert.equal(bare.snap.renderStatus,null);
+  await assert.rejects(createGlassLiquidView(mockDevice().device,bare.snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:{size:32,usage:128},components:bare.snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:bare.snap,
+  }),/joint render status|optics disabled/);
+  await bare.owner.dispose();
+
+  await owner.dispose();
+  await assert.rejects(createGlassLiquidView(mockDevice().device,snap.field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status:snap.renderStatus,components:snap.caps,analyticCaps:true,
+    qaFloorFilmSnapshot:snap,
+  }),/stale, or revoked|disposed/);
+
+  await assert.rejects(createGlassLiquidView(mockDevice().device,field,'','rgba8unorm',{
+    surfaceModel:'sparse-geometric',status,film:{size:64,usage:128},analyticCaps:false,
+    qaFloorFilmSnapshot:fabricated,
+  }),/analytic caps/);
 });
 
 function loadChunks() {
@@ -223,4 +442,28 @@ test('sparse adapter requires correctly sized distinct STORAGE status', async ()
     createGlassLiquidView(m.device, field, '', 'rgba8unorm', { surfaceModel: 'density-from-header-3' }),
     /density or sparse-geometric/,
   );
+});
+
+const validator = process.env.AIR_WGSL_VALIDATOR
+  || (existsSync(fileURLToPath(new URL('../.air-agents/validate-wgsl-cpu.exe', import.meta.url)))
+    ? fileURLToPath(new URL('../.air-agents/validate-wgsl-cpu.exe', import.meta.url))
+    : null);
+
+test('optional existing D/Naga validator for floor-film glass embed; not GPU/visual', {
+  skip: validator ? false : 'existing AIR_WGSL_VALIDATOR / D validator absent',
+}, () => {
+  const ray = loadChunks();
+  const source = ray.createGlassLiquidViewWGSL({
+    surfaceModel: 'sparse-geometric',
+    analyticCaps: true,
+    capReaderSource: capReaderSource(),
+    floorFilmOptics: true,
+    floorFilmReaderSource: floorFilmReaderSource(),
+  });
+  const result = spawnSync(validator, [], {
+    input: source,
+    encoding: 'utf8',
+    timeout: 120000,
+  });
+  assert.equal(result.status, 0, result.stdout + result.stderr);
 });

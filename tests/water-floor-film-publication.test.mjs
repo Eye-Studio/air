@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  assertFloorFilmOpticSnapshot,
   createFloorFilmPublicationGpu,
   proveFloorFilmPublicationIdentity,
   packFloorFilmThicknessPacket,
   floorFilmSceneToken,
   FLOOR_FILM_PACKET_BYTES,
+  FLOOR_FILM_RENDER_STATUS_BYTES,
   FLOOR_FILM_STATUS_BYTES,
 } from '../rhi/liquid-floor-film-publication-gpu.mjs';
 import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
@@ -430,4 +432,65 @@ test('handoff surfaces fence failure; dispose rejects further handoff',async()=>
     owner.handoffFloorFilmPublication(staged,{publication:thicknessPublication()}),
     /disposed/,
   );
+});
+
+function seedJointRenderStatus(buffer,{revision,count=1}){
+  const words=new Uint32Array(buffer.data);
+  words[0]=0;words[5]=revision>>>0;words[6]=count>>>0;words[7]=1;
+  return buffer;
+}
+
+test('accepted optic snapshot is privately branded; render status optional and never CPU-forged',async()=>{
+  const mock=mockGpu();
+  const owner=await createFloorFilmPublicationGpu(mock.device,{fieldBytes:64,capBytes:64,bufferUsage:USAGE});
+  const id=identity(mock,{revision:5});
+  const bare=await owner.prepare({
+    ...id,field:storage(mock,64),caps:storage(mock,64),...statusTriple(mock,id),
+    publication:thicknessPublication(),
+  });
+  assert.equal(bare.ok,true);
+  const bareSnap=bare.commit();
+  assert.equal(bareSnap.renderStatus,null);
+  assert.throws(()=>assertFloorFilmOpticSnapshot(bareSnap,{
+    field:bareSnap.field,components:bareSnap.caps,status:storage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),
+  }),/joint render status|optics disabled/);
+  assert.throws(()=>assertFloorFilmOpticSnapshot({...bareSnap},{
+    field:bareSnap.field,components:bareSnap.caps,status:null,
+  }),/foreign, copied, stale, or revoked|privately branded/);
+
+  const id2=identity(mock,{revision:6});
+  const render=seedJointRenderStatus(storage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),{revision:6});
+  const withStatus=await owner.prepare({
+    ...id2,field:storage(mock,64),caps:storage(mock,64),...statusTriple(mock,id2),
+    publication:thicknessPublication(),renderStatus:render,
+  });
+  assert.equal(withStatus.ok,true);
+  const snap=withStatus.commit();
+  assert.ok(snap.renderStatus);
+  assert.notEqual(snap.renderStatus,render);
+  assert.equal(new Uint32Array(snap.renderStatus.data)[5],6);
+  assert.equal(new Uint32Array(snap.renderStatus.data)[7],1);
+  assert.equal(assertFloorFilmOpticSnapshot(snap,{
+    field:snap.field,components:snap.caps,status:snap.renderStatus,
+  }),snap);
+  assert.throws(()=>assertFloorFilmOpticSnapshot(snap,{
+    field:snap.field,components:snap.caps,status:storage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),
+  }),/render status must be the bound/);
+  assert.throws(()=>assertFloorFilmOpticSnapshot(bareSnap,{
+    field:bareSnap.field,components:bareSnap.caps,status:snap.renderStatus,
+  }),/stale, or revoked/);
+
+  const badRev=seedJointRenderStatus(storage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),{revision:99});
+  const id3=identity(mock,{revision:7});
+  const mismatch=await owner.prepare({
+    ...id3,field:storage(mock,64),caps:storage(mock,64),...statusTriple(mock,id3),
+    publication:thicknessPublication(),renderStatus:badRev,
+  });
+  assert.equal(mismatch.reason,'render-status-mismatch');
+  assert.equal(owner.accepted.revision,6);
+
+  await owner.dispose();
+  assert.throws(()=>assertFloorFilmOpticSnapshot(snap,{
+    field:snap.field,components:snap.caps,status:snap.renderStatus,
+  }),/stale, or revoked/);
 });
