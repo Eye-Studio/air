@@ -7,10 +7,11 @@
  * Also measures opt-in shared-geometry multi-tile planner (one atlas, global 32 ranges)
  * for 4x/16x beside explicit single-hierarchy rejection. Not GPU/FPS/deploy/runtime wiring.
  */
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import vm from 'node:vm';
 import { performance } from 'node:perf_hooks';
 import { createForestScene } from '../engine/game/forest-scene.mjs';
@@ -50,8 +51,37 @@ const VIEW_FOV_DEG = 70;
 const PRE_HOIST_BASELINE_REVISION = 'b39d99c94';
 /** Historical one-machine prepared median; not a live paired baseline. */
 const HISTORICAL_PRE_HOIST_PREPARED_WARM_MEDIAN_MS = 10.116;
-const BASELINE_SCRATCH_DIR = 'D:/Air-QA-Temp-20261120/forest-mid-b39-scratch';
+/** Baseline planner + relative deps materialized from the same git revision. */
+const BASELINE_OWNED_RENDER_FILES = Object.freeze([
+  'forest-lod.mjs',
+  'forest-tile-lod.mjs',
+  'mesh-clusters.mjs',
+]);
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/** Prefer process TMP/TEMP, else os.tmpdir(); never a hard-coded machine path. */
+function runtimeTempRoot() {
+  const fromEnv = process.env.TMP || process.env.TEMP;
+  if (typeof fromEnv === 'string' && fromEnv.length > 0) return fromEnv;
+  return tmpdir();
+}
+
+/** Unlink only owned files, then rmdir the owned scratch dir (no recursive delete). */
+function cleanupOwnedBaselineScratch(scratchDir, ownedFiles = BASELINE_OWNED_RENDER_FILES) {
+  if (!scratchDir) return;
+  for (const name of ownedFiles) {
+    try {
+      unlinkSync(resolve(scratchDir, name));
+    } catch {
+      // Owned file may be absent after a partial materialize.
+    }
+  }
+  try {
+    rmdirSync(scratchDir);
+  } catch {
+    // Leave non-empty unexpected contents; do not recurse.
+  }
+}
 
 const identity = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
 const translateModel = (x, y, z) => {
@@ -610,38 +640,37 @@ function percentileNearestRank(values, p) {
 }
 
 /**
- * Materialize live PRE_HOIST_BASELINE_REVISION forest-lod (+ unchanged tile planner
- * deps) onto D: scratch and dynamic-import. Never treats in-process selectorPath
- * 'reference' as the pre-hoist revision.
+ * Materialize live PRE_HOIST_BASELINE_REVISION forest-lod plus same-revision tile
+ * planner deps into a uniquely owned TMP/TEMP/os.tmpdir scratch and dynamic-import.
+ * Never treats in-process selectorPath 'reference' as the pre-hoist revision.
+ * Caller must invoke cleanupOwnedBaselineScratch on the returned scratchDir.
  */
 async function loadLivePreHoistBaselineModules(revision = PRE_HOIST_BASELINE_REVISION) {
+  let scratchDir = null;
+  const ownedFiles = BASELINE_OWNED_RENDER_FILES.slice();
   try {
-    mkdirSync(BASELINE_SCRATCH_DIR, { recursive: true });
-    const lodSource = execFileSync(
-      'git',
-      ['show', `${revision}:engine/render/forest-lod.mjs`],
-      { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, cwd: REPO_ROOT },
-    );
-    if (lodSource.includes('captureForestLodProjectionFrame')) {
-      return {
-        ok: false,
-        revision,
-        error: 'baseline revision unexpectedly contains projection-frame hoist',
-      };
+    scratchDir = mkdtempSync(join(runtimeTempRoot(), 'forest-mid-b39-'));
+    for (const name of ownedFiles) {
+      const source = execFileSync(
+        'git',
+        ['show', `${revision}:engine/render/${name}`],
+        { encoding: 'utf8', maxBuffer: 20 * 1024 * 1024, cwd: REPO_ROOT },
+      );
+      if (name === 'forest-lod.mjs' && source.includes('captureForestLodProjectionFrame')) {
+        cleanupOwnedBaselineScratch(scratchDir, ownedFiles);
+        return {
+          ok: false,
+          revision,
+          error: 'baseline revision unexpectedly contains projection-frame hoist',
+        };
+      }
+      writeFileSync(resolve(scratchDir, name), source);
     }
-    writeFileSync(resolve(BASELINE_SCRATCH_DIR, 'forest-lod.mjs'), lodSource);
-    copyFileSync(
-      resolve(REPO_ROOT, 'engine/render/forest-tile-lod.mjs'),
-      resolve(BASELINE_SCRATCH_DIR, 'forest-tile-lod.mjs'),
-    );
-    copyFileSync(
-      resolve(REPO_ROOT, 'engine/render/mesh-clusters.mjs'),
-      resolve(BASELINE_SCRATCH_DIR, 'mesh-clusters.mjs'),
-    );
-    const href = `${pathToFileURL(resolve(BASELINE_SCRATCH_DIR, 'forest-tile-lod.mjs')).href}?rev=${revision}`;
+    const href = `${pathToFileURL(resolve(scratchDir, 'forest-tile-lod.mjs')).href}?rev=${revision}`;
     const mod = await import(href);
     if (typeof mod.planForestTileLodCommands !== 'function'
       || typeof mod.createForestTileSharedGeometry !== 'function') {
+      cleanupOwnedBaselineScratch(scratchDir, ownedFiles);
       return { ok: false, revision, error: 'baseline module missing planner exports' };
     }
     return {
@@ -649,9 +678,11 @@ async function loadLivePreHoistBaselineModules(revision = PRE_HOIST_BASELINE_REV
       revision,
       planForestTileLodCommands: mod.planForestTileLodCommands,
       createForestTileSharedGeometry: mod.createForestTileSharedGeometry,
-      scratchDir: BASELINE_SCRATCH_DIR,
+      scratchDir,
+      ownedFiles,
     };
   } catch (error) {
+    cleanupOwnedBaselineScratch(scratchDir, ownedFiles);
     return { ok: false, revision, error: String(error?.message ?? error) };
   }
 }
@@ -1239,90 +1270,95 @@ async function measurePreparedMidAltitude500m(source, pitchMeters) {
     note: 'Paired warm alternating trials; no FPS/visual claim. Historical 10.116 ms is not a live baseline.',
   };
 
-  if (!baseline.ok) {
-    // Still time the candidate alone so the gate remains useful; no fabricated speedup.
-    const candidateSamples = [];
-    let previousCand = null;
-    let lastCand = null;
-    for (let i = 0; i < 7; i++) {
-      const t0 = performance.now();
-      const plan = planForestTileLodCommands({
-        ...planArgs,
-        shared: sharedCandidate,
-        previous: previousCand,
-      });
-      candidateSamples.push(performance.now() - t0);
-      lastCand = plan;
-      if (plan.ok) previousCand = plan;
+  try {
+    if (!baseline.ok) {
+      // Still time the candidate alone so the gate remains useful; no fabricated speedup.
+      const candidateSamples = [];
+      let previousCand = null;
+      let lastCand = null;
+      for (let i = 0; i < 7; i++) {
+        const t0 = performance.now();
+        const plan = planForestTileLodCommands({
+          ...planArgs,
+          shared: sharedCandidate,
+          previous: previousCand,
+        });
+        candidateSamples.push(performance.now() - t0);
+        lastCand = plan;
+        if (plan.ok) previousCand = plan;
+      }
+      const warmCand = candidateSamples.slice(2);
+      return {
+        ...common,
+        baselineMeasured: false,
+        baselineLoadError: baseline.error,
+        exactRouteEqual: null,
+        baselineWarmMedianMs: null,
+        baselineWarmP95Ms: null,
+        candidateWarmMedianMs: median(warmCand),
+        candidateWarmP95Ms: percentileNearestRank(warmCand, 0.95),
+        speedupVsLiveBaseline: null,
+        planned: planCost(lastCand),
+      };
     }
-    const warmCand = candidateSamples.slice(2);
+
+    const sharedBaseline = baseline.createForestTileSharedGeometry(sharedInputs);
+    const samples = { baseline: [], candidate: [] };
+    let previousBase = null;
+    let previousCand = null;
+    let lastBase = null;
+    let lastCand = null;
+    for (let i = 0; i < 14; i++) {
+      const lane = i % 2 === 0 ? 'baseline' : 'candidate';
+      const t0 = performance.now();
+      let plan;
+      if (lane === 'baseline') {
+        plan = baseline.planForestTileLodCommands({
+          ...planArgs,
+          shared: sharedBaseline,
+          previous: previousBase,
+        });
+      } else {
+        plan = planForestTileLodCommands({
+          ...planArgs,
+          shared: sharedCandidate,
+          previous: previousCand,
+        });
+      }
+      const dt = performance.now() - t0;
+      samples[lane].push(dt);
+      if (lane === 'baseline') {
+        lastBase = plan;
+        if (plan.ok) previousBase = plan;
+      } else {
+        lastCand = plan;
+        if (plan.ok) previousCand = plan;
+      }
+    }
+    const warmBase = samples.baseline.slice(2);
+    const warmCand = samples.candidate.slice(2);
+    const baselineMedian = median(warmBase);
+    const candidateMedian = median(warmCand);
+    const exactRouteEqual = planFingerprint(lastBase) === planFingerprint(lastCand);
     return {
       ...common,
-      baselineMeasured: false,
-      baselineLoadError: baseline.error,
-      exactRouteEqual: null,
-      baselineWarmMedianMs: null,
-      baselineWarmP95Ms: null,
-      candidateWarmMedianMs: median(warmCand),
+      baselineMeasured: true,
+      baselineScratchOwned: true,
+      baselineOwnedFiles: baseline.ownedFiles,
+      exactRouteEqual,
+      baselineWarmMedianMs: baselineMedian,
+      baselineWarmP95Ms: percentileNearestRank(warmBase, 0.95),
+      candidateWarmMedianMs: candidateMedian,
       candidateWarmP95Ms: percentileNearestRank(warmCand, 0.95),
-      speedupVsLiveBaseline: null,
+      speedupVsLiveBaseline:
+        Number.isFinite(baselineMedian) && Number.isFinite(candidateMedian) && candidateMedian > 0
+          ? baselineMedian / candidateMedian
+          : null,
       planned: planCost(lastCand),
     };
+  } finally {
+    cleanupOwnedBaselineScratch(baseline.scratchDir, baseline.ownedFiles);
   }
-
-  const sharedBaseline = baseline.createForestTileSharedGeometry(sharedInputs);
-  const samples = { baseline: [], candidate: [] };
-  let previousBase = null;
-  let previousCand = null;
-  let lastBase = null;
-  let lastCand = null;
-  for (let i = 0; i < 14; i++) {
-    const lane = i % 2 === 0 ? 'baseline' : 'candidate';
-    const t0 = performance.now();
-    let plan;
-    if (lane === 'baseline') {
-      plan = baseline.planForestTileLodCommands({
-        ...planArgs,
-        shared: sharedBaseline,
-        previous: previousBase,
-      });
-    } else {
-      plan = planForestTileLodCommands({
-        ...planArgs,
-        shared: sharedCandidate,
-        previous: previousCand,
-      });
-    }
-    const dt = performance.now() - t0;
-    samples[lane].push(dt);
-    if (lane === 'baseline') {
-      lastBase = plan;
-      if (plan.ok) previousBase = plan;
-    } else {
-      lastCand = plan;
-      if (plan.ok) previousCand = plan;
-    }
-  }
-  const warmBase = samples.baseline.slice(2);
-  const warmCand = samples.candidate.slice(2);
-  const baselineMedian = median(warmBase);
-  const candidateMedian = median(warmCand);
-  const exactRouteEqual = planFingerprint(lastBase) === planFingerprint(lastCand);
-  return {
-    ...common,
-    baselineMeasured: true,
-    baselineScratchDir: baseline.scratchDir,
-    exactRouteEqual,
-    baselineWarmMedianMs: baselineMedian,
-    baselineWarmP95Ms: percentileNearestRank(warmBase, 0.95),
-    candidateWarmMedianMs: candidateMedian,
-    candidateWarmP95Ms: percentileNearestRank(warmCand, 0.95),
-    speedupVsLiveBaseline:
-      Number.isFinite(baselineMedian) && Number.isFinite(candidateMedian) && candidateMedian > 0
-        ? baselineMedian / candidateMedian
-        : null,
-    planned: planCost(lastCand),
-  };
 }
 
 export async function runForestLodScaleGate() {

@@ -268,10 +268,14 @@ culling, or hysteresis. Paired warmed alternating samples vs live
 `b39d99c94` forest-lod (same fixture/runtime; not the in-process
 `selectorPath:'reference'` lane): baseline median/p95 10.76/11.78 ms →
 candidate 3.05/3.07 ms (~3.53×); exact route fingerprints equal
-(`forest-lod-scale-gate` preparedMidAltitude500m). The older 10.116 ms
-figure is historical-only and is not used for computed speedup. Focused
-`forest-lod` / `forest-tile-lod` tests + scale gate pass. Not FPS, GPU,
-lit, or native acceptance.
+(`forest-lod-scale-gate` preparedMidAltitude500m). The gate materializes
+`forest-lod.mjs`, `forest-tile-lod.mjs`, and `mesh-clusters.mjs` from that
+same git revision into a uniquely owned TMP/TEMP/`os.tmpdir()` scratch and
+unlinks only those owned files (then `rmdir`) in `finally` — no hard-coded
+machine path and no broad recursive delete. The older 10.116 ms figure is
+historical-only and is not used for computed speedup. Focused `forest-lod` /
+`forest-tile-lod` tests + scale gate pass. Not FPS, GPU, lit, or native
+acceptance.
 
 ## Native forest collision gate
 
