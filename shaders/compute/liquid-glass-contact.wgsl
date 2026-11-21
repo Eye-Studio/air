@@ -33,7 +33,13 @@ struct GlassContactResult {
   velocity: vec3f,
   ok: u32,
   work: u32,
+  // 1 only after successful glassApplyFloorContact in a resolve that returns ok.
+  // Clearance / final-manifold projection alone must not set this.
+  floorContact: u32,
 }
+
+// Per-invocation emit latch for true floor apply; read only on resolve success.
+var<private> glassFloorContactApplied: u32 = 0u;
 
 struct GlassPoseLocal {
   position: vec3f,
@@ -96,11 +102,15 @@ fn glassFiniteVec4(v: vec4f) -> bool {
 }
 
 fn glassFail(start: vec3f, velocity: vec3f, work: u32) -> GlassContactResult {
-  return GlassContactResult(start, velocity, 0u, work);
+  return GlassContactResult(start, velocity, 0u, work, 0u);
 }
 
 fn glassOk(position: vec3f, velocity: vec3f, work: u32) -> GlassContactResult {
-  return GlassContactResult(position, velocity, 1u, work);
+  return GlassContactResult(position, velocity, 1u, work, 0u);
+}
+
+fn glassOkFloor(position: vec3f, velocity: vec3f, work: u32, floorContact: u32) -> GlassContactResult {
+  return GlassContactResult(position, velocity, 1u, work, floorContact);
 }
 
 fn glassNormalizeQuat(q: vec4f) -> vec4f {
@@ -731,6 +741,8 @@ fn glassApplyFloorContact(position: vec3f, velocity: vec3f,
   let clearance = glassFloorClearance(p, floorHeight, radius);
   let ok = glassFiniteF32(clearance) && clearance >= -tolerance
     && glassFiniteVec3(p) && glassFiniteVec3(v);
+  // Latch only a successful apply; resolve success publishes this as floorContact.
+  if (ok) { glassFloorContactApplied = 1u; }
   return GlassFloorContactState(p, v, ok);
 }
 
@@ -1059,6 +1071,7 @@ fn resolveGlassContact(
   tolerance: f32,
   maxWork: u32,
 ) -> GlassContactResult {
+  glassFloorContactApplied = 0u;
   if (!glassFiniteVec3(start) || !glassFiniteVec3(velocity)
     || !(dt > 0.0) || !glassFiniteF32(dt)
     || !(radius > 0.0) || !glassFiniteF32(radius)
@@ -1085,6 +1098,7 @@ fn resolveGlassContact(
   }
   let projected = glassProjectFinalVelocity(state.position, state.velocity, derived, dims, radius, tolerance, state.work);
   if (projected.ok == 0u) { return glassFail(start, velocity, state.work); }
+  // Glass-only path never applies world floor response.
   return projected;
 }
 
@@ -1158,6 +1172,7 @@ fn resolveLiquidWorldContact(
   maxWork: u32,
   floor: vec2f,
 ) -> GlassContactResult {
+  glassFloorContactApplied = 0u;
   if (floor.y == 0.0) {
     return resolveGlassContact(start, velocity, dt, radius, motion, tolerance, maxWork);
   }
@@ -1188,5 +1203,6 @@ fn resolveLiquidWorldContact(
   let projected = liquidWorldProjectFinalVelocity(
     state.position, state.velocity, derived, dims, radius, tolerance, state.work, floor);
   if (projected.ok == 0u) { return glassFail(start, velocity, state.work); }
-  return projected;
+  // Publish latch only with a successful full resolve; manifold clearance ≠ apply.
+  return glassOkFloor(projected.position, projected.velocity, projected.work, glassFloorContactApplied);
 }

@@ -7,7 +7,9 @@ struct LiquidMotionParameters {
   previousQuaternion: vec4f,
   position: vec4f, // xyz + floor enabled flag (exact 0/1, must match previous)
   quaternion: vec4f,
-  limits: vec4u, // particle count, contact work per particle, reserved, reserved
+  // particle count, contact work per particle,
+  // floor-contact evidence flags (bit0=enable writes, bit1=clear bits this dispatch), reserved
+  limits: vec4u,
 }
 @group(0) @binding(0) var<uniform> motionParameters: LiquidMotionParameters;
 @group(0) @binding(1) var<storage, read> motionPositions: array<vec4f>;
@@ -17,15 +19,30 @@ struct LiquidMotionParameters {
 @group(0) @binding(5) var<storage, read_write> motionStatus: array<atomic<u32>>;
 @group(0) @binding(6) var<storage, read_write> publishedPositions: array<vec4f>;
 @group(0) @binding(7) var<storage, read_write> publishedVelocities: array<vec4f>;
+/*FLOOR_CONTACT_EVIDENCE*/
+@group(0) @binding(8) var<storage, read_write> floorContactBits: array<u32>;
+/*FLOOR_CONTACT_EVIDENCE_END*/
 
 fn motionFinite(v: vec3f) -> bool { return all(abs(v) <= vec3f(3.402823466e38)); }
+fn motionFloorEvidenceEnabled() -> bool {
+  return (motionParameters.limits.z & 1u) != 0u;
+}
+fn motionFloorEvidenceClear() -> bool {
+  return (motionParameters.limits.z & 2u) != 0u;
+}
 fn motionCapacities() -> bool {
   let n = motionParameters.limits.x;
-  return n <= 8192u && motionParameters.limits.y > 0u && motionParameters.limits.y <= 8192u
+  var ok = n <= 8192u && motionParameters.limits.y > 0u && motionParameters.limits.y <= 8192u
     && arrayLength(&motionStatus) >= 4u && arrayLength(&motionPositions) >= n
     && arrayLength(&motionVelocities) >= n && arrayLength(&motionCandidates) >= n
     && arrayLength(&velocityCandidates) >= n && arrayLength(&publishedPositions) >= n
     && arrayLength(&publishedVelocities) >= n;
+  /*FLOOR_CONTACT_EVIDENCE*/
+  if (motionFloorEvidenceEnabled()) {
+    ok = ok && arrayLength(&floorContactBits) >= n;
+  }
+  /*FLOOR_CONTACT_EVIDENCE_END*/
+  return ok;
 }
 fn motionFloorValid() -> bool {
   return glassFloorPacketValid(motionParameters.particle.w,
@@ -37,6 +54,13 @@ fn clearMotion(@builtin(global_invocation_id) id: vec3u) {
   if (id.x == 0u && arrayLength(&motionStatus) >= 4u && (!motionCapacities() || !motionFloorValid())) {
     atomicOr(&motionStatus[0], 1u);
   }
+  /*FLOOR_CONTACT_EVIDENCE*/
+  let i = id.x;
+  if (motionFloorEvidenceEnabled() && motionFloorEvidenceClear()
+    && motionCapacities() && i < motionParameters.limits.x) {
+    floorContactBits[i] = 0u;
+  }
+  /*FLOOR_CONTACT_EVIDENCE_END*/
 }
 @compute @workgroup_size(64)
 fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
@@ -91,6 +115,12 @@ fn predictLiquid(@builtin(global_invocation_id) id: vec3u) {
   }
   motionCandidates[i] = vec4f(result.position, motionPositions[i].w);
   velocityCandidates[i] = vec4f(result.velocity, motionVelocities[i].w);
+  /*FLOOR_CONTACT_EVIDENCE*/
+  // OR true successful floor apply across initial + static CCD predicts.
+  if (motionFloorEvidenceEnabled() && result.floorContact != 0u) {
+    floorContactBits[i] = 1u;
+  }
+  /*FLOOR_CONTACT_EVIDENCE_END*/
 }
 @compute @workgroup_size(64)
 fn commitMotion(@builtin(global_invocation_id) id: vec3u) {
@@ -101,6 +131,12 @@ fn commitMotion(@builtin(global_invocation_id) id: vec3u) {
   if (!motionCapacities() || atomicLoad(&motionStatus[0]) != 0u) {
     publishedPositions[i] = motionPositions[i];
     publishedVelocities[i] = motionVelocities[i];
+    /*FLOOR_CONTACT_EVIDENCE*/
+    // Motion rollback: clear any candidate floor bits for this particle.
+    if (motionFloorEvidenceEnabled() && i < arrayLength(&floorContactBits)) {
+      floorContactBits[i] = 0u;
+    }
+    /*FLOOR_CONTACT_EVIDENCE_END*/
     return;
   }
   publishedPositions[i] = motionCandidates[i];

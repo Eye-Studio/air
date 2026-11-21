@@ -271,13 +271,23 @@ function validatePackedParameters(parameters) {
   }
 }
 
-function writeMotionParamsBytes(view, parameters, count, maxWork) {
+/** Opt-in floor-contact evidence flags packed into motion limits.z. */
+export const FLOOR_CONTACT_EVIDENCE_ENABLE = 1;
+export const FLOOR_CONTACT_EVIDENCE_CLEAR = 2;
+
+const FLOOR_CONTACT_EVIDENCE_BLOCK = /\/\*FLOOR_CONTACT_EVIDENCE\*\/[\s\S]*?\/\*FLOOR_CONTACT_EVIDENCE_END\*\//g;
+
+export function stripFloorContactEvidence(source) {
+  return String(source).replace(FLOOR_CONTACT_EVIDENCE_BLOCK, '');
+}
+
+function writeMotionParamsBytes(view, parameters, count, maxWork, evidenceFlags = 0) {
   const f32 = new Float32Array(view.buffer, view.byteOffset, PARAMS_FLOATS);
   f32.set(parameters);
   const u32 = new Uint32Array(view.buffer, view.byteOffset, 32);
   u32[28] = count >>> 0;
   u32[29] = maxWork >>> 0;
-  u32[30] = 0;
+  u32[30] = evidenceFlags >>> 0;
   u32[31] = 0;
 }
 
@@ -385,8 +395,28 @@ class LiquidFluidGpu {
     return this._committedVessel;
   }
 
+  /**
+   * Opt-in per-particle floor-contact evidence buffer (u32×capacity), or null.
+   * Bits are raw successful glassApplyFloorContact latches written during motion.
+   * Same-step generation eligibility requires the full motion/density transaction
+   * aggregate status fail+unresolved words to be zero after the step — contact ≠ film.
+   */
+  get floorContactBits() {
+    return this._floorContactBits;
+  }
+
+  get floorContactEvidence() {
+    return this._floorContactEvidence === true;
+  }
+
   _assertLive(op) {
     if (this._dead) throw new Error(`liquid fluid GPU ${op} after dispose`);
+  }
+
+  _motionEvidenceFlags(clearBits) {
+    if (!this._floorContactEvidence) return 0;
+    return FLOOR_CONTACT_EVIDENCE_ENABLE
+      | (clearBits ? FLOOR_CONTACT_EVIDENCE_CLEAR : 0);
   }
 
   _track(promise) {
@@ -595,19 +625,23 @@ class LiquidFluidGpu {
 
     const uniforms = [];
     try {
+      const initialEvidence = this._motionEvidenceFlags(true);
+      const retainEvidence = this._motionEvidenceFlags(false);
       uniforms.push(createMappedUniform(
         device,
         usage,
         'liquid-fluid-motion-params',
         MOTION_PARAMS_BYTES,
-        (view) => writeMotionParamsBytes(view, parameters, count, maxWork),
+        (view) => writeMotionParamsBytes(view, parameters, count, maxWork, initialEvidence),
       ));
       uniforms.push(createMappedUniform(
         device,
         usage,
         'liquid-fluid-static-params',
         MOTION_PARAMS_BYTES,
-        (view) => writeMotionParamsBytes(view, buildStaticParameters(parameters), count, maxWork),
+        (view) => writeMotionParamsBytes(
+          view, buildStaticParameters(parameters), count, maxWork, retainEvidence,
+        ),
       ));
       uniforms.push(createMappedUniform(
         device,
@@ -653,6 +687,16 @@ class LiquidFluidGpu {
         VESSEL_BYTES,
       );
 
+      const motionEvidenceEntry = this._floorContactBits
+        ? [{
+          binding: 8,
+          resource: {
+            buffer: this._floorContactBits,
+            offset: 0,
+            size: Math.max(count, 1) * U32_BYTES,
+          },
+        }]
+        : [];
       const motionInitial = device.createBindGroup({
         label: 'liquid-fluid-motion-initial',
         layout: this._motionBindGroupLayout,
@@ -672,6 +716,7 @@ class LiquidFluidGpu {
           },
           { binding: 6, resource: { buffer: this._trialPositions, offset: 0, size: particleBinding } },
           { binding: 7, resource: { buffer: this._trialVelocities, offset: 0, size: particleBinding } },
+          ...motionEvidenceEntry,
         ],
       });
 
@@ -694,6 +739,7 @@ class LiquidFluidGpu {
           },
           { binding: 6, resource: { buffer: this._newTrialPositions, offset: 0, size: particleBinding } },
           { binding: 7, resource: { buffer: this._newTrialVelocities, offset: 0, size: particleBinding } },
+          ...motionEvidenceEntry,
         ],
       });
 
@@ -1016,9 +1062,9 @@ async function createPipelines(device, layout, module, entries, labelPrefix) {
   return pipelines;
 }
 
-function storageLayoutEntries(computeStage, readonlyBindings) {
+function storageLayoutEntries(computeStage, readonlyBindings, bindingCount = 8) {
   const entries = [];
-  for (let binding = 0; binding < 8; binding++) {
+  for (let binding = 0; binding < bindingCount; binding++) {
     if (binding === 0) {
       entries.push({ binding, visibility: computeStage, buffer: { type: 'uniform' } });
     } else if (readonlyBindings.includes(binding)) {
@@ -1055,6 +1101,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   }
 
   const capacity = options.capacity;
+  const floorContactEvidence = options.floorContactEvidence === true;
   const capillarity = options.capillarity == null ? null : Object.freeze({ ...options.capillarity });
   if (capillarity) {
     packSurfaceEnergyParameters(capacity, capillarity);
@@ -1088,9 +1135,11 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       scopeOpen = true;
     }
 
+    // Default keeps portable 7-storage motion ABI. Opt-in adds binding 8 (still ≤8 storage).
+    const motionBindingCount = floorContactEvidence ? 9 : 8;
     const motionBindGroupLayout = device.createBindGroupLayout({
-      label: 'liquid-fluid-motion-bgl',
-      entries: storageLayoutEntries(computeStage, [1, 2]),
+      label: floorContactEvidence ? 'liquid-fluid-motion-floor-evidence-bgl' : 'liquid-fluid-motion-bgl',
+      entries: storageLayoutEntries(computeStage, [1, 2], motionBindingCount),
     });
     const densityBindGroupLayout = device.createBindGroupLayout({
       label: 'liquid-fluid-density-bgl',
@@ -1102,7 +1151,7 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     });
 
     const motionPipelineLayout = device.createPipelineLayout({
-      label: 'liquid-fluid-motion-pll',
+      label: floorContactEvidence ? 'liquid-fluid-motion-floor-evidence-pll' : 'liquid-fluid-motion-pll',
       bindGroupLayouts: [motionBindGroupLayout],
     });
     const densityPipelineLayout = device.createPipelineLayout({
@@ -1114,10 +1163,13 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       bindGroupLayouts: [frameBindGroupLayout],
     });
 
-    const motionSource = `${contact}\n${motion}`;
+    const motionWgsl = floorContactEvidence ? motion : stripFloorContactEvidence(motion);
+    const motionSource = `${contact}\n${motionWgsl}`;
     const frameSource = `${contact}\n${frame}`;
     const motionModule = device.createShaderModule({
-      label: 'liquid-fluid-motion-module',
+      label: floorContactEvidence
+        ? 'liquid-fluid-motion-floor-evidence-module'
+        : 'liquid-fluid-motion-module',
       code: motionSource,
     });
     const densityModule = device.createShaderModule({
@@ -1262,6 +1314,13 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       size: VESSEL_BYTES,
       usage: storageCopy,
     }));
+    const floorContactBits = floorContactEvidence
+      ? track(device.createBuffer({
+        label: 'liquid-fluid-floor-contact-bits',
+        size: Math.max(capacity, 1) * U32_BYTES,
+        usage: storageOnly | usage.COPY_SRC | usage.COPY_DST,
+      }))
+      : null;
     const working = (label, size) => rootPipelines && track(device.createBuffer({ label, size, usage: storageCopy }));
     const workingPositions = working('liquid-fluid-working-positions', particleBytes);
     const workingVelocities = working('liquid-fluid-working-velocities', particleBytes);
@@ -1288,6 +1347,8 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _usage: usage,
       _capacity: capacity,
       _bucketCount: bucketCount,
+      _floorContactEvidence: floorContactEvidence,
+      _floorContactBits: floorContactBits,
       _motionBindGroupLayout: motionBindGroupLayout,
       _densityBindGroupLayout: densityBindGroupLayout,
       _frameBindGroupLayout: frameBindGroupLayout,
@@ -1353,6 +1414,9 @@ export const LiquidFluidGpuAbi = Object.freeze({
   MAX_CAPACITY,
   MAX_BUCKETS,
   MAX_ANGULAR_PATH,
+  FLOOR_CONTACT_EVIDENCE_ENABLE,
+  FLOOR_CONTACT_EVIDENCE_CLEAR,
+  stripFloorContactEvidence,
   BINDINGS: Object.freeze({
     motion: Object.freeze({
       params: 0,
@@ -1363,6 +1427,7 @@ export const LiquidFluidGpuAbi = Object.freeze({
       status: 5,
       publishedPositions: 6,
       publishedVelocities: 7,
+      floorContactBits: 8, // opt-in only; absent from default 7-storage layout
     }),
     density: Object.freeze({
       params: 0,
