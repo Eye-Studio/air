@@ -1,0 +1,288 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, mkdirSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {deflateSync} from 'node:zlib';
+import {
+  CAPTURE_FORMAT,
+  DEFAULT_LIT_SCENE_CROP,
+  NEAR_BLACK_MEAN_RGB255,
+  compareForestLitRoutePair,
+  cropRasterMeanRgb,
+  decodePngRaster,
+  inspectRetainedFixedRouteTemp,
+  loadForestLitRouteCapture,
+} from '../tools/forest-lit-route-pair.mjs';
+
+const REV_A = 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa';
+const REV_B = 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb';
+const REV_OLD = 'cccccccccccccccccccccccccccccccccccccccc';
+const UTC = '2026-11-14T13:00:00.000Z';
+const CROP_PIXELS = DEFAULT_LIT_SCENE_CROP.width * DEFAULT_LIT_SCENE_CROP.height;
+
+function crc32(buf) {
+  let crc = 0xffffffff;
+  for (let i = 0; i < buf.length; i++) {
+    crc ^= buf[i];
+    for (let j = 0; j < 8; j++) crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngChunk(type, data) {
+  const typeBuf = Buffer.from(type, 'ascii');
+  const len = Buffer.alloc(4);
+  len.writeUInt32BE(data.length);
+  const crcBuf = Buffer.alloc(4);
+  crcBuf.writeUInt32BE(crc32(Buffer.concat([typeBuf, data])));
+  return Buffer.concat([len, typeBuf, data, crcBuf]);
+}
+
+/** Solid RGB PNG for crop/mean tests. */
+function solidPng(width, height, rgb) {
+  const stride = width * 3;
+  const raw = Buffer.alloc((stride + 1) * height);
+  for (let y = 0; y < height; y++) {
+    raw[y * (stride + 1)] = 0;
+    for (let x = 0; x < width; x++) {
+      const o = y * (stride + 1) + 1 + x * 3;
+      raw[o] = rgb[0];
+      raw[o + 1] = rgb[1];
+      raw[o + 2] = rgb[2];
+    }
+  }
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(width, 0);
+  ihdr.writeUInt32BE(height, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  return Buffer.concat([
+    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+    pngChunk('IHDR', ihdr),
+    pngChunk('IDAT', deflateSync(raw)),
+    pngChunk('IEND', Buffer.alloc(0)),
+  ]);
+}
+
+function coverage(overrides = {}) {
+  return {
+    ok: true,
+    tileCount: 16,
+    plannedTiles: 16,
+    coveredTrees: 17408,
+    totalRuns: 20,
+    distinctModels: 16,
+    ...overrides,
+  };
+}
+
+function poseEntry({pose, coverage: cov, meanRgb255 = 32, samples = null, commands = null}) {
+  const href = `http://127.0.0.1:9/ground/?scene=forest&forestTiles=16&framePerf=1&gpuPassPerf=1&worldTime=${encodeURIComponent(UTC)}&autoIso=0`;
+  const count = samples ? samples.length : 8;
+  return {
+    pose,
+    exposure: {mode: 'manual', autoIso: false},
+    litSceneCrop: {
+      ...DEFAULT_LIT_SCENE_CROP,
+      pixels: CROP_PIXELS,
+      meanRgb255,
+      rgbaSha256: '0'.repeat(64),
+    },
+    commands,
+    samples,
+    frame: {
+      ok: true,
+      href,
+      context: {
+        scene: 'forest',
+        backend: 'webgpu',
+        cameraMode: 'free',
+        renderWidth: 632,
+        renderHeight: 352,
+        displayWidth: 1264,
+        displayHeight: 705,
+        pixelScale: 2,
+        fov: 120,
+        cameraHeight: pose[1],
+        forestTileCoverage: [cov],
+      },
+      gpuFrame: {count, median: 3.0, p95: 4.0},
+      gpuPasses: {
+        'static-sun-shadow': {count, median: 0.3, p95: 0.5},
+        'pro-trace': {count, median: 0.1, p95: 0.2},
+      },
+      gpuCapability: {available: true, reason: null},
+    },
+    shot: {name: `pose-${pose[1]}.png`, bytes: 12, sha256: '1'.repeat(64)},
+  };
+}
+
+function writeCapture(dir, {revision, dirty = false, labeledCurrent = false, poses, routeOverride = null}) {
+  const results = join(dir, 'results');
+  mkdirSync(results, {recursive: true});
+  const route = routeOverride || poses;
+  writeFileSync(join(results, 'route.json'), JSON.stringify(route));
+  writeFileSync(join(results, 'meta.json'), JSON.stringify({
+    VARIANT: 'tiles-16',
+    targetPath: `/ground/?scene=forest&forestTiles=16&worldTime=${encodeURIComponent(UTC)}`,
+    packageHashes: {
+      buildInfo: {schemaVersion: 1, revision, dirty, builtAt: '2026-11-21T00:00:00.000Z'},
+    },
+    labeledCurrent,
+  }));
+  writeFileSync(join(results, 'capture.json'), JSON.stringify({
+    format: CAPTURE_FORMAT,
+    revision,
+    dirty,
+    labeledCurrent,
+    exposure: {mode: 'manual', autoIso: false},
+  }));
+  writeFileSync(join(results, 'summary.json'), JSON.stringify({verdict: 'ran'}));
+}
+
+function loadPairDirs(mutate = {}) {
+  const root = mkdtempSync(join(tmpdir(), 'forest-lit-pair-'));
+  const baselineDir = join(root, 'baseline');
+  const candidateDir = join(root, 'candidate');
+  const poses = [
+    poseEntry({pose: [0, 50, 0], coverage: coverage(), samples: [2.5, 3, 3, 3.2, 2.8, 3.1, 2.9, 3]}),
+    poseEntry({pose: [98, 100, -98], coverage: coverage({totalRuns: 32}), samples: [3.5, 3.6, 3.4, 3.7, 3.5, 3.6, 3.5, 3.8]}),
+  ];
+  writeCapture(baselineDir, {revision: REV_A, poses: mutate.baselinePoses || poses, labeledCurrent: mutate.baselineCurrent});
+  writeCapture(candidateDir, {
+    revision: mutate.candidateRevision || REV_B,
+    poses: mutate.candidatePoses || poses,
+    labeledCurrent: mutate.candidateCurrent,
+    dirty: mutate.candidateDirty,
+  });
+  return {
+    root,
+    baseline: loadForestLitRouteCapture(baselineDir),
+    candidate: loadForestLitRouteCapture(candidateDir),
+  };
+}
+
+test('PNG crop mean rejects near-black and accepts documented 246150 lit crop', () => {
+  const png = solidPng(500, 600, [40, 40, 40]);
+  const raster = decodePngRaster(png);
+  const ok = cropRasterMeanRgb(raster, DEFAULT_LIT_SCENE_CROP);
+  assert.equal(ok.pixels, CROP_PIXELS);
+  assert.equal(ok.meanRgb255, 40);
+  assert.equal(ok.nearBlack, false);
+  const black = cropRasterMeanRgb(decodePngRaster(solidPng(500, 600, [0, 0, 0])), DEFAULT_LIT_SCENE_CROP);
+  assert.equal(black.nearBlack, true);
+  assert.ok(black.meanRgb255 < NEAR_BLACK_MEAN_RGB255);
+});
+
+test('comparable pair: distinct revisions, same route/camera/UTC/exposure/resolution/LOD/GPU samples', () => {
+  const {root, baseline, candidate} = loadPairDirs();
+  try {
+    const report = compareForestLitRoutePair(baseline, candidate);
+    assert.equal(report.status, 'forest-lit-route-pair-comparable');
+    assert.equal(report.baselineRevision, REV_A);
+    assert.equal(report.candidateRevision, REV_B);
+    assert.equal(report.poseCount, 2);
+    assert.equal(report.fpsAccepted, false);
+    assert.equal(report.poses[0].hasSamples, true);
+    assert.equal(report.poses[0].coverage.coveredTrees, 17408);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('fail closed: same revision, missing exposure, near-black, coverage mismatch, incomparable samples', () => {
+  const root = mkdtempSync(join(tmpdir(), 'forest-lit-pair-neg-'));
+  try {
+    const poses = [
+      poseEntry({pose: [0, 50, 0], coverage: coverage(), samples: [2, 2, 2, 2, 2, 2, 2, 2]}),
+      poseEntry({pose: [1, 100, -1], coverage: coverage(), samples: [2, 2, 2, 2, 2, 2, 2, 2]}),
+    ];
+    writeCapture(join(root, 'a'), {revision: REV_A, poses});
+    writeCapture(join(root, 'same'), {revision: REV_A, poses});
+    assert.throws(
+      () => compareForestLitRoutePair(loadForestLitRouteCapture(join(root, 'a')), loadForestLitRouteCapture(join(root, 'same'))),
+      /distinct revision/,
+    );
+
+    const noExposure = structuredClone(poses);
+    for (const entry of noExposure) {
+      delete entry.exposure;
+      entry.frame.href = `http://127.0.0.1:9/ground/?scene=forest&forestTiles=16&worldTime=${encodeURIComponent(UTC)}`;
+    }
+    const noExpDir = join(root, 'noexp');
+    writeCapture(noExpDir, {revision: REV_B, poses: noExposure});
+    writeFileSync(join(noExpDir, 'results', 'capture.json'), JSON.stringify({
+      format: CAPTURE_FORMAT,
+      revision: REV_B,
+      dirty: false,
+      labeledCurrent: false,
+    }));
+    assert.throws(() => loadForestLitRouteCapture(noExpDir), /exposure/);
+
+    const black = structuredClone(poses);
+    black[0].litSceneCrop.meanRgb255 = 1;
+    writeCapture(join(root, 'black'), {revision: REV_B, poses: black});
+    assert.throws(() => loadForestLitRouteCapture(join(root, 'black')), /near-black/);
+
+    const cov = structuredClone(poses);
+    cov[1].frame.context.forestTileCoverage[0].totalRuns = 19;
+    writeCapture(join(root, 'cov'), {revision: REV_B, poses: cov});
+    assert.throws(
+      () => compareForestLitRoutePair(loadForestLitRouteCapture(join(root, 'a')), loadForestLitRouteCapture(join(root, 'cov'))),
+      /LOD coverage/,
+    );
+
+    const noSamples = poses.map((entry) => {
+      const copy = structuredClone(entry);
+      delete copy.samples;
+      return copy;
+    });
+    writeCapture(join(root, 'nosamples'), {revision: REV_B, poses: noSamples});
+    assert.throws(
+      () => compareForestLitRoutePair(loadForestLitRouteCapture(join(root, 'a')), loadForestLitRouteCapture(join(root, 'nosamples'))),
+      /incomparable FPS/,
+    );
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('fail closed: old artifact mislabelled as current', () => {
+  const {root, baseline, candidate} = loadPairDirs({candidateCurrent: true, candidateRevision: REV_OLD});
+  try {
+    assert.throws(
+      () => compareForestLitRoutePair(baseline, candidate, {currentRevision: REV_B}),
+      /mislabelled as current/,
+    );
+    const ok = compareForestLitRoutePair(
+      baseline,
+      loadForestLitRouteCapture(join(root, 'candidate')),
+      {currentRevision: REV_OLD},
+    );
+    // dirty default false — still comparable when revision matches label
+    assert.equal(ok.candidateRevision, REV_OLD);
+  } finally {
+    rmSync(root, {recursive: true, force: true});
+  }
+});
+
+test('retained TEMP fixed-route is read-only probed and fail-closed for lit-pair gaps when incomplete', () => {
+  const report = inspectRetainedFixedRouteTemp();
+  assert.equal(typeof report.root, 'string');
+  assert.ok(report.root.replace(/\\/g, '/').endsWith('/air-forest-fixed-route-tiles-16'));
+  if (!report.available) {
+    assert.equal(report.usableAsLitPairCapture, false);
+    assert.ok(report.gaps.length >= 1);
+    return;
+  }
+  // Historical fixed-route smoke is format reference only until exposure/samples/crops qualify.
+  if (!report.usableAsLitPairCapture) {
+    assert.ok(report.gaps.some((gap) => /exposure|samples|lit|revision|near-black|crop/i.test(gap)));
+    assert.match(report.status, /incomplete|unreadable/);
+    if (report.revision) assert.match(report.revision, /^[a-f0-9]{40}$/);
+  } else {
+    assert.ok(/^[a-f0-9]{40}$/.test(report.revision));
+    assert.ok(report.poseCount >= 2);
+  }
+});

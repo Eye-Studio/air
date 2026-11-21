@@ -165,6 +165,21 @@ paired 246,150-pixel scene crops matched exactly in RGB, with mean RGB
 sampled poses, not continuous motion or multi-tile Sun shadows.
 Artifacts: `TEMP/air-forest-fixed-route-tiles-16[-cull]/results/`.
 
+### Offline lit-route pair receipt checker (CPU)
+
+`tools/forest-lit-route-pair.mjs` + `tests/forest-lit-route-pair.test.mjs`
+consume the retained fixed-route result layout (`meta.json`, `route.json`,
+pose PNGs) read-only under OS `TEMP/air-forest-fixed-route-tiles-16` when
+present. Pair admission requires two distinct revision-tagged captures, the
+same route poses/camera mode/UTC/manual exposure/resolution, HUD-excluded
+lit scene crops (450×547 = 246,150 px, mean RGB ≥ 8/255), matching
+`forestTileCoverage` (and commands when recorded), and explicit GPU timing
+(`gpuFrame`/`gpuPasses`; raw samples must match in presence and length).
+Fail closed on old artifacts labelled `current` with the wrong revision,
+near-black crops, missing fields, or incomparable FPS ledgers. This is an
+offline receipt gate only: no renderer edits, browser launch, or FPS/deploy
+acceptance. Check: `node --test tests/forest-lit-route-pair.test.mjs`.
+
 Continuous camera-only stage, cull enabled: 40 distinct submitted frames
 sampled during a 9-second ascent/descent, observed 50 to 4,834 m. All sampled
 plans succeeded, submitted at least one tile, and used at most 32 ranges.
