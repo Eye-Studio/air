@@ -2,6 +2,12 @@
 // Bounded sparse grid + conservative volume accounting. Fail closed: never mark
 // partial/stale/invalid packets current. Does not embed ray math (reader owns that).
 // Host encodes on the owner-private step+deposit batch after deposit; no readback.
+//
+// Idle / dry resting frames: GPU dirty gate skips the O(samples*cells) serial
+// rebuild when accepted count, upload-epoch revision, and grid/pose identity are
+// unchanged versus the live CURRENT packet. Pose/scene metadata may update alone
+// when cells remain valid. Never reuses a stale optical packet, never CPU
+// readback, never hides cell-capacity overflow. Worst case remains O(samples*cells).
 
 const FF_DF_F32_MAX: f32 = 3.4028234663852886e38;
 const FF_DF_MIN_NORMAL: f32 = 1.1754943508222875e-38;
@@ -20,7 +26,8 @@ const FF_DF_STATUS_REVISION: u32 = 2u;
 const FF_DF_STATUS_SAMPLE_COUNT: u32 = 3u;
 const FF_DF_STATUS_BUILD: u32 = 4u;
 const FF_DF_STATUS_ADMITTED_BITS: u32 = 5u;
-const FF_DF_STATUS_RESERVED: u32 = 6u;
+// 1 = idle skip / metadata-only: publish must not clobber live with cleared candidate.
+const FF_DF_STATUS_IDLE_SKIP: u32 = 6u;
 const FF_DF_STATUS_CURRENT: u32 = 7u;
 
 struct FloorFilmDepositFieldParams {
@@ -116,11 +123,89 @@ fn ffDfCellLess(aIx: i32, aIz: i32, bIx: i32, bIz: i32) -> bool {
   return (aIz < bIz) || (aIz == bIz && aIx < bIx);
 }
 
+// Live packet revision contract: version + upload-epoch revision + grid identity.
+// Pose/scene are checked separately for full-skip vs metadata-only.
+fn ffDfLiveGridIdentityOk() -> bool {
+  if (arrayLength(&ffDfLive) < FF_DF_HDR_WORDS) { return false; }
+  if (ffDfLive[0] != FF_DF_VERSION) { return false; }
+  if (ffDfLive[1] != ffDf.control.z) { return false; }
+  let cellCount = ffDfLive[3];
+  let maxCells = ffDf.control.y;
+  if (cellCount > FF_DF_MAX_CELLS) { return false; }
+  if (maxCells != 0u && cellCount > maxCells) { return false; }
+  if (ffDfLive[11] != bitcast<u32>(ffDf.grid.x)) { return false; }
+  if (ffDfLive[12] != bitcast<u32>(ffDf.grid.y)) { return false; }
+  if (ffDfLive[13] != maxCells) { return false; }
+  return true;
+}
+
+fn ffDfLivePoseMatches() -> bool {
+  return ffDfLive[4] == bitcast<u32>(ffDf.poseA.x)
+    && ffDfLive[5] == bitcast<u32>(ffDf.poseA.y)
+    && ffDfLive[6] == bitcast<u32>(ffDf.poseA.z)
+    && ffDfLive[7] == bitcast<u32>(ffDf.poseA.w)
+    && ffDfLive[8] == bitcast<u32>(ffDf.poseB.x)
+    && ffDfLive[9] == bitcast<u32>(ffDf.poseB.y)
+    && ffDfLive[10] == bitcast<u32>(ffDf.poseB.z);
+}
+
+fn ffDfLiveSceneMatches() -> bool {
+  return ffDfLive[2] == ffDf.control.w;
+}
+
+fn ffDfWriteLivePoseAndScene() {
+  ffDfLive[2] = ffDf.control.w;
+  ffDfLive[4] = bitcast<u32>(ffDf.poseA.x);
+  ffDfLive[5] = bitcast<u32>(ffDf.poseA.y);
+  ffDfLive[6] = bitcast<u32>(ffDf.poseA.z);
+  ffDfLive[7] = bitcast<u32>(ffDf.poseA.w);
+  ffDfLive[8] = bitcast<u32>(ffDf.poseB.x);
+  ffDfLive[9] = bitcast<u32>(ffDf.poseB.y);
+  ffDfLive[10] = bitcast<u32>(ffDf.poseB.z);
+}
+
+// Dirty gate: skip serial rebuild only when CURRENT live packet matches accepted
+// count, upload-epoch revision, and grid identity. Metadata-only when pose/scene
+// differ but cells remain valid. Otherwise rebuild (fail closed on overflow).
+fn ffDfTryIdleSkip(accepted: u32) -> bool {
+  if (atomicLoad(&ffDfStatus[FF_DF_STATUS_CURRENT]) != 1u) { return false; }
+  if (atomicLoad(&ffDfStatus[FF_DF_STATUS_REVISION]) != ffDf.control.z) { return false; }
+  if (atomicLoad(&ffDfStatus[FF_DF_STATUS_SAMPLE_COUNT]) != accepted) { return false; }
+  if (!ffDfLiveGridIdentityOk()) { return false; }
+  // Status admitted bits must match the live packet header (last successful build).
+  let admittedBits = atomicLoad(&ffDfStatus[FF_DF_STATUS_ADMITTED_BITS]);
+  if (admittedBits != ffDfLive[14]) { return false; }
+  if (accepted == 0u) {
+    if (admittedBits != 0u || ffDfLive[3] != 0u) { return false; }
+  } else if (ffDfLive[3] == 0u) {
+    return false;
+  }
+
+  let poseOk = ffDfLivePoseMatches();
+  let sceneOk = ffDfLiveSceneMatches();
+  if (poseOk && sceneOk) {
+    // Dry / resting: full skip — leave live optical packet untouched.
+    atomicStore(&ffDfStatus[FF_DF_STATUS_IDLE_SKIP], 1u);
+    atomicStore(&ffDfStatus[FF_DF_STATUS_BUILD], 1u);
+    atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
+    return true;
+  }
+  // Safe metadata-only: same cells/grid/epoch/count; refresh pose/scene header.
+  ffDfWriteLivePoseAndScene();
+  atomicStore(&ffDfStatus[FF_DF_STATUS_IDLE_SKIP], 1u);
+  atomicStore(&ffDfStatus[FF_DF_STATUS_BUILD], 1u);
+  atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
+  return true;
+}
+
 @compute @workgroup_size(64)
 fn clearFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
-  // Never mark current here. Wipe provisional status/working/candidate only.
-  if (id.x < 8u && id.x < arrayLength(&ffDfStatus)) {
-    atomicStore(&ffDfStatus[id.x], 0u);
+  // Wipe only provisional lanes. Preserve CURRENT/revision/sample/grid identity
+  // so build's dirty gate can skip dry/resting rebuilds. Never mark current here.
+  if (id.x == FF_DF_STATUS_FAIL || id.x == FF_DF_STATUS_BUILD || id.x == FF_DF_STATUS_IDLE_SKIP) {
+    if (id.x < arrayLength(&ffDfStatus)) {
+      atomicStore(&ffDfStatus[id.x], 0u);
+    }
   }
   if (!ffDfBuffersOk()) {
     if (id.x == 0u) { ffDfFail(); }
@@ -152,6 +237,9 @@ fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
   let maxDeposits = ffDf.control.x;
   let maxCells = ffDf.control.y;
   if (accepted > maxDeposits) { ffDfFail(); return; }
+
+  // GPU dirty gate: dry/resting frames with unchanged accepted/epoch/grid(/pose).
+  if (ffDfTryIdleSkip(accepted)) { return; }
 
   let cellSize = ffDf.grid.x;
   let floorY = ffDf.grid.y;
@@ -270,6 +358,7 @@ fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
   atomicStore(&ffDfStatus[FF_DF_STATUS_REVISION], ffDf.control.z);
   atomicStore(&ffDfStatus[FF_DF_STATUS_SAMPLE_COUNT], accepted);
   atomicStore(&ffDfStatus[FF_DF_STATUS_ADMITTED_BITS], bitcast<u32>(admitted));
+  atomicStore(&ffDfStatus[FF_DF_STATUS_IDLE_SKIP], 0u);
   atomicStore(&ffDfStatus[FF_DF_STATUS_BUILD], 1u);
   // Explicitly keep CURRENT cleared until publish promotes the candidate.
   atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
@@ -278,13 +367,21 @@ fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
 @compute @workgroup_size(64)
 fn publishFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
   // Promote candidate → live only after a complete successful build.
-  // Failure / incomplete build leaves the prior live packet untouched and CURRENT=0.
+  // Idle skip / metadata-only leaves the prior live packet untouched (candidate
+  // was cleared). Failure / incomplete build leaves live untouched and CURRENT=0.
   if (arrayLength(&ffDfStatus) < 8u) { return; }
   let failed = atomicLoad(&ffDfStatus[FF_DF_STATUS_FAIL]) != 0u;
   let built = atomicLoad(&ffDfStatus[FF_DF_STATUS_BUILD]) == 1u;
   if (failed || !built) {
     if (id.x == 0u) {
       atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 0u);
+    }
+    return;
+  }
+  let idleSkip = atomicLoad(&ffDfStatus[FF_DF_STATUS_IDLE_SKIP]) == 1u;
+  if (idleSkip) {
+    if (id.x == 0u) {
+      atomicStore(&ffDfStatus[FF_DF_STATUS_CURRENT], 1u);
     }
     return;
   }

@@ -238,6 +238,122 @@ test('deposit-field WGSL owns packet ABI only; does not duplicate ray intersect 
   assert.equal(LiquidFluidGpuAbi.BINDINGS.depositField.livePacket, 5);
 });
 
+test('GPU dirty gate: dry skip / rebuild / unchanged vs changed grid / upload reset', async () => {
+  // Source contract: skip only when accepted + upload-epoch revision + grid/pose identity match.
+  assert.match(depositFieldSrc, /ffDfTryIdleSkip/);
+  assert.match(depositFieldSrc, /FF_DF_STATUS_IDLE_SKIP/);
+  assert.match(depositFieldSrc, /FF_DF_STATUS_SAMPLE_COUNT/);
+  assert.match(depositFieldSrc, /ffDfLiveGridIdentityOk/);
+  assert.match(depositFieldSrc, /ffDfLivePoseMatches/);
+  assert.match(depositFieldSrc, /Safe metadata-only|ffDfWriteLivePoseAndScene/);
+  assert.match(depositFieldSrc, /O\(samples\*cells\)/);
+  assert.match(depositFieldSrc, /cellCount >= maxCells/);
+  // Clear preserves identity lanes; does not wipe all 8 status words.
+  assert.match(depositFieldSrc, /FF_DF_STATUS_FAIL \|\| id\.x == FF_DF_STATUS_BUILD \|\| id\.x == FF_DF_STATUS_IDLE_SKIP/);
+  assert.doesNotMatch(depositFieldSrc, /if \(id\.x < 8u && id\.x < arrayLength\(&ffDfStatus\)\)/);
+  // Changed grid identity must not take the idle skip (live cellSize/floorY mismatch).
+  assert.match(depositFieldSrc, /ffDfLive\[11\] != bitcast<u32>\(ffDf\.grid\.x\)/);
+  assert.match(depositFieldSrc, /ffDfLive\[12\] != bitcast<u32>\(ffDf\.grid\.y\)/);
+  // Publish must not clobber live when idle-skip (candidate was cleared).
+  assert.match(depositFieldSrc, /idleSkip/);
+  assert.match(depositFieldSrc, /leave live untouched|leaves the prior live packet untouched/i);
+
+  const mock = makeMockDevice();
+  const gpu = await createFieldGpu(mock, { depositCapacity: 3 });
+  uploadParticles(gpu, 3);
+  const deposit = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density: densityParams({ maxWork: 3 }),
+    endpoints: publicEndpoints(gpu),
+    requestBits: new Uint32Array([1, 0, 0]),
+  });
+  const field = gpu.encodeFloorFilmDepositField({
+    depositFieldReceipt: deposit.depositFieldReceipt,
+    batch: deposit.batch,
+    cellSizeM: CELL,
+    maxCells: 3,
+    sceneId: SCENE,
+    pose: POSE,
+  });
+  assert.equal(field.gpuIdleDirtyGate, true);
+  assert.equal(field.worstCaseRebuild, 'O(samples*cells)');
+  assert.equal(field.noCpuReadback, true);
+  // Host always encodes the trio; skip is GPU-side (mock does not execute WGSL).
+  const fieldPasses = mock.passes.filter((p) => String(p.label || '').includes('deposit-field'));
+  assert.deepEqual(
+    fieldPasses.map((p) => p.pipeline?.entryPoint),
+    [...FLOOR_FILM_DEPOSIT_FIELD_ENTRIES],
+  );
+  for (const u of [...deposit.uniforms, ...field.uniforms]) u.destroy();
+  gpu.discardFloorFilmBatch(deposit.batch);
+
+  // Upload reset: field status cleared + empty live packet seeded (forces rebuild).
+  const writesBefore = mock.writes.length;
+  uploadParticles(gpu, 3);
+  const statusWrite = mock.writes.slice(writesBefore).find((w) => w.buffer === gpu.floorFilmFieldStatus);
+  assert.ok(statusWrite);
+  const statusWords = new Uint32Array(
+    statusWrite.data.buffer || statusWrite.data,
+    statusWrite.data.byteOffset || 0,
+    FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES / 4,
+  );
+  assert.ok([...statusWords].every((w) => w === 0));
+  const packetWrite = mock.writes.slice(writesBefore).find((w) => w.buffer === gpu.floorFilmPacket);
+  assert.ok(packetWrite);
+  const seeded = new Uint32Array(packetWrite.data.buffer || packetWrite.data, packetWrite.data.byteOffset || 0, 16);
+  assert.equal(seeded[0], FLOOR_FILM_PACKET_VERSION);
+  assert.equal(seeded[3], 0);
+  assert.equal(seeded[1], gpu.revision >>> 0);
+
+  // Unchanged grid: still dispatches full trio (GPU gate decides dry skip).
+  const deposit2 = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density: densityParams({ maxWork: 3 }),
+    endpoints: publicEndpoints(gpu),
+    requestBits: new Uint32Array([0, 0, 0]),
+  });
+  const fieldUnchanged = gpu.encodeFloorFilmDepositField({
+    depositFieldReceipt: deposit2.depositFieldReceipt,
+    batch: deposit2.batch,
+    cellSizeM: CELL,
+    maxCells: 3,
+    sceneId: SCENE,
+    pose: POSE,
+  });
+  assert.equal(fieldUnchanged.cellSizeM, CELL);
+  assert.equal(fieldUnchanged.gpuIdleDirtyGate, true);
+  for (const u of [...deposit2.uniforms, ...fieldUnchanged.uniforms]) u.destroy();
+  gpu.discardFloorFilmBatch(deposit2.batch);
+
+  // Changed grid: host packs new cellSize (WGSL skips only when live grid matches).
+  const changedCell = Math.fround(0.016);
+  assert.notEqual(changedCell, CELL);
+  const deposit3 = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density: densityParams({ maxWork: 3 }),
+    endpoints: publicEndpoints(gpu),
+    requestBits: new Uint32Array([0, 0, 0]),
+  });
+  const fieldChanged = gpu.encodeFloorFilmDepositField({
+    depositFieldReceipt: deposit3.depositFieldReceipt,
+    batch: deposit3.batch,
+    cellSizeM: changedCell,
+    maxCells: 3,
+    sceneId: SCENE,
+    pose: POSE,
+  });
+  assert.equal(fieldChanged.cellSizeM, changedCell);
+  const params = packFloorFilmDepositFieldParams({
+    maxDeposits: 3, maxCells: 3, revision: Math.max(gpu.revision, 1),
+    sceneId: SCENE, cellSizeM: changedCell, floorY: 0, particleVolumeM3: VOLUME, pose: POSE,
+  });
+  const floats = new Float32Array(params.buffer, params.byteOffset, params.length);
+  assert.equal(floats[8], changedCell);
+  for (const u of [...deposit3.uniforms, ...fieldChanged.uniforms]) u.destroy();
+  gpu.discardFloorFilmBatch(deposit3.batch);
+  await gpu.dispose();
+});
+
 test('packFloorFilmDepositFieldParams + CPU volume packet share ray ABI words', () => {
   const words = packFloorFilmDepositFieldParams({
     maxDeposits: 4,

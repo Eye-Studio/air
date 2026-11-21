@@ -1651,6 +1651,11 @@ class LiquidFluidGpu {
    * private batch. Requires a one-use depositFieldReceipt from encodeFloorFilmDeposit
    * on the same batch (deposit before field). No encoder exposure, no CPU readback.
    * Rejects out-of-domain metrics on the host; GPU fail-closes without marking CURRENT.
+   * Always dispatches clear→build→publish; the WGSL dirty gate skips the serial
+   * O(samples*cells) rebuild on dry/resting frames when accepted count, upload
+   * epoch revision, and grid/pose identity match the live CURRENT packet (or
+   * updates pose/scene metadata only when cells remain valid). Host never claims
+   * a skip without GPU execution and never hides cell-capacity overflow.
    */
   encodeFloorFilmDepositField(options = {}) {
     this._assertLive('encodeFloorFilmDepositField');
@@ -1719,6 +1724,7 @@ class LiquidFluidGpu {
         Math.max(maxCells, 8),
       ));
       // Dependent pass order: clear → build → publish (CURRENT only after publish).
+      // GPU dirty gate inside build may idle-skip; host always encodes the trio.
       dispatchPass(batch.encoder, this._depositFieldPipelines[0], group, clearGroups, 'liquid-floor-film-deposit-field-clear');
       dispatchPass(batch.encoder, this._depositFieldPipelines[1], group, 1, 'liquid-floor-film-deposit-field-build');
       dispatchPass(batch.encoder, this._depositFieldPipelines[2], group, clearGroups, 'liquid-floor-film-deposit-field-publish');
@@ -1737,6 +1743,8 @@ class LiquidFluidGpu {
         rayAbi: 'packFloorFilmThicknessPacket / liquid-floor-film-ray.wgsl',
         marksCurrentOnlyAfterPublish: true,
         noCpuReadback: true,
+        gpuIdleDirtyGate: true,
+        worstCaseRebuild: 'O(samples*cells)',
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);

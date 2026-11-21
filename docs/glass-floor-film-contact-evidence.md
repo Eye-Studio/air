@@ -156,19 +156,30 @@ and working cells. Scene wiring uses `floorFilmScene:true` /
 owner-private batch (opaque handle; no encoder exposure; no CPU
 readback):
 
-1. `clearFloorFilmDepositField` — wipe provisional status/candidate/working;
-   never sets CURRENT.
-2. `buildFloorFilmDepositField` — bounded sparse floor grid from accepted
+1. `clearFloorFilmDepositField` — wipe provisional FAIL/BUILD/IDLE_SKIP plus
+   candidate/working only; preserve CURRENT + revision/sample/grid identity
+   lanes for the dirty gate; never sets CURRENT.
+2. `buildFloorFilmDepositField` — GPU dirty gate: when CURRENT live packet
+   matches **accepted count**, **upload-epoch revision**, and **grid identity**
+   (cellSize/floorY/maxCells/version), **skip** the serial O(samples×cells)
+   rebuild; if pose/scene alone differ, **metadata-only** header update on
+   live (cells unchanged). Otherwise rebuild bounded sparse grid from accepted
    staging (`x,z,volume`); conservative volume sum; reject out-of-domain /
-   volume mismatch / cell capacity; write **candidate** ray-ABI packet only.
+   volume mismatch / cell capacity (**fail closed**, never hide overflow);
+   write **candidate** ray-ABI packet only. Never CPU readback; never reuse a
+   stale optical packet when identity drifts.
 3. `publishFloorFilmDepositField` — copy candidate→live and set
    `fieldStatus[CURRENT]=1` **only** after a complete successful build;
+   idle-skip / metadata-only leaves live untouched and reaffirms CURRENT;
    failures leave the prior live packet untouched and CURRENT cleared.
 
 Packet layout matches `packFloorFilmThicknessPacket` /
 `authenticateFloorFilmThicknessPacketWords` (same words the ray reader
 authenticates). Deposit-field WGSL does **not** embed ray intersect math.
-Host helpers: `rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
+Host always encodes clear→build→publish; skip is GPU-side only.
+`upload()` resets field status + seeds empty live packet (forces rebuild).
+Worst case remains O(samples×cells). Host helpers:
+`rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
 `tests/water-floor-film-deposit-render.test.mjs`.
 
 ## Scene opt-in (deposit → optic draw)
@@ -251,7 +262,10 @@ node --test tests/glass-pour-diagnostic.test.mjs
 
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit / deposit-field / scene-opt-in tests mock the WebGPU device (no shader
-execution). No deploy. No rendered puddle / presentation-FPS claim.
+execution). Idle dirty-gate contracts are source/host-encode only (dry skip,
+rebuild, unchanged vs changed grid, upload reset); not GPU timing. No deploy.
+No rendered puddle / presentation-FPS claim. Worst-case field rebuild remains
+O(samples×cells).
 
 **Evidence levels for gameplay-retention pour QA (this allowlist batch):**
 - Source: page/helpers extended (`tests/glass-pour-gpu.html|.mjs`, this doc).
