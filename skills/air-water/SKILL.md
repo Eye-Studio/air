@@ -19,6 +19,13 @@ owners/pending GPU/map work. Remove Glass overlays and abort owned input on menu
 exit, preserving genuine startup diagnostics. Host tests are not GPU/runtime
 acceptance; explicit R reset remains a document-reload path.
 
+Glass fatal host frame stop (QA 13066400e, not live):
+docs/glass-fatal-frame-stop.md. Fatal simulate/draw/device error publishes status
+once then stops further RAF; last presented canvas frame stays; no host
+self-recovery. KeyR reload and menu/pagehide still drain pending owners once.
+CPU harness tests/glass-host-startup.test.mjs only; not GPU/browser/native
+acceptance; no solver, overflow or puddle change.
+
 Authored Lake capture baseline: docs/native-lake-images-and-texture-demand-2026-10-26.md.
 Actual world textures/WorldWater/shared blit,18fixed-time DX12 views/weather/status
 captures; reviewed max-storm PNGs tracked. Bottom and underwater sky are visible,
