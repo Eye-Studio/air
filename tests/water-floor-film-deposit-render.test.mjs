@@ -246,7 +246,9 @@ test('GPU dirty gate: dry skip / rebuild / unchanged vs changed grid / upload re
   assert.match(depositFieldSrc, /ffDfLiveGridIdentityOk/);
   assert.match(depositFieldSrc, /ffDfLivePoseMatches/);
   assert.match(depositFieldSrc, /Safe metadata-only|ffDfWriteLivePoseAndScene/);
-  assert.match(depositFieldSrc, /O\(samples\*cells\)/);
+  assert.match(depositFieldSrc, /O\(samples\*log\(samples\)\)/);
+  assert.match(depositFieldSrc, /ffDfHeapSortKeys|stage per-sample|Reduce consecutive/i);
+  assert.doesNotMatch(depositFieldSrc, /O\(samples\*cells\)/);
   assert.match(depositFieldSrc, /cellCount >= maxCells/);
   // Clear preserves identity lanes; does not wipe all 8 status words.
   assert.match(depositFieldSrc, /FF_DF_STATUS_FAIL \|\| id\.x == FF_DF_STATUS_BUILD \|\| id\.x == FF_DF_STATUS_IDLE_SKIP/);
@@ -276,7 +278,8 @@ test('GPU dirty gate: dry skip / rebuild / unchanged vs changed grid / upload re
     pose: POSE,
   });
   assert.equal(field.gpuIdleDirtyGate, true);
-  assert.equal(field.worstCaseRebuild, 'O(samples*cells)');
+  assert.equal(field.worstCaseRebuild, 'O(samples*log(samples))');
+  assert.equal(field.rebuildAlgorithm, 'stage+heapsort+reduce');
   assert.equal(field.noCpuReadback, true);
   // Host always encodes the trio; skip is GPU-side (mock does not execute WGSL).
   const fieldPasses = mock.passes.filter((p) => String(p.label || '').includes('deposit-field'));
@@ -352,6 +355,125 @@ test('GPU dirty gate: dry skip / rebuild / unchanged vs changed grid / upload re
   for (const u of [...deposit3.uniforms, ...fieldChanged.uniforms]) u.destroy();
   gpu.discardFloorFilmBatch(deposit3.batch);
   await gpu.dispose();
+});
+
+/** CPU mirror of WGSL stage+heapsort+reduce (lexicographic iz,ix). Counts compare work. */
+function stageHeapSortReduce(samples, { cellSizeM, maxCells, particleVolumeM3 }) {
+  const keys = [];
+  let admitted = 0;
+  let compares = 0;
+  for (const s of samples) {
+    const ix = Math.floor(s.x / cellSizeM);
+    const iz = Math.floor(s.z / cellSizeM);
+    assert.equal(Math.fround(s.volumeM3), Math.fround(particleVolumeM3));
+    keys.push({ ix, iz, volume: Math.fround(s.volumeM3) });
+    admitted = Math.fround(admitted + Math.fround(s.volumeM3));
+  }
+  const less = (a, b) => {
+    compares += 1;
+    return (a.iz < b.iz) || (a.iz === b.iz && a.ix < b.ix);
+  };
+  const greater = (a, b) => less(b, a);
+  const siftDown = (start, heapLen) => {
+    let root = start;
+    for (;;) {
+      const left = root * 2 + 1;
+      if (left >= heapLen) break;
+      let swap = root;
+      if (greater(keys[left], keys[swap])) swap = left;
+      const right = left + 1;
+      if (right < heapLen && greater(keys[right], keys[swap])) swap = right;
+      if (swap === root) break;
+      const tmp = keys[root];
+      keys[root] = keys[swap];
+      keys[swap] = tmp;
+      root = swap;
+    }
+  };
+  const n = keys.length;
+  if (n >= 2) {
+    for (let start = Math.floor(n / 2) - 1; start >= 0; start -= 1) siftDown(start, n);
+    for (let end = n - 1; end >= 1; end -= 1) {
+      const tmp = keys[0];
+      keys[0] = keys[end];
+      keys[end] = tmp;
+      siftDown(0, end);
+    }
+  }
+  const cells = [];
+  let overflow = false;
+  for (const keyed of keys) {
+    const last = cells[cells.length - 1];
+    if (last && last.ix === keyed.ix && last.iz === keyed.iz) {
+      last.volume = Math.fround(last.volume + keyed.volume);
+    } else {
+      if (cells.length >= maxCells) {
+        overflow = true;
+        break;
+      }
+      if (last) assert.ok(less(last, keyed));
+      cells.push({ ix: keyed.ix, iz: keyed.iz, volume: keyed.volume });
+    }
+  }
+  const logn = Math.ceil(Math.log2(Math.max(n, 2)));
+  // Heapsort compare budget (~O(n log n)), strictly below quadratic samples*cells.
+  const compareBudget = 3 * n * logn + 16 * n;
+  return { cells, admitted, compares, compareBudget, overflow, n, logn };
+}
+
+test('fresh spill stage+heapsort+reduce: dense and sparse adversarial work bounds', () => {
+  assert.match(depositFieldSrc, /ffDfHeapSortKeys/);
+  assert.match(depositFieldSrc, /ffDfSiftDown/);
+  assert.match(depositFieldSrc, /Reduce consecutive equal keys/);
+  assert.doesNotMatch(depositFieldSrc, /var found = 0xffffffffu/);
+
+  const denseN = 64;
+  const denseSamples = Array.from({ length: denseN }, () => ({
+    x: Math.fround(0.001), z: Math.fround(0.002), volumeM3: VOLUME,
+  }));
+  const dense = stageHeapSortReduce(denseSamples, {
+    cellSizeM: CELL, maxCells: 8, particleVolumeM3: VOLUME,
+  });
+  assert.equal(dense.overflow, false);
+  assert.equal(dense.cells.length, 1);
+  let denseExpected = 0;
+  for (let i = 0; i < denseN; i += 1) denseExpected = Math.fround(denseExpected + VOLUME);
+  assert.equal(dense.cells[0].volume, denseExpected);
+  assert.equal(dense.admitted, denseExpected);
+  assert.ok(dense.compares <= dense.compareBudget, `dense compares ${dense.compares} > ${dense.compareBudget}`);
+  assert.ok(dense.compares < denseN * denseN, 'dense must stay under quadratic samples*cells');
+
+  const sparseN = 64;
+  const sparseSamples = Array.from({ length: sparseN }, (_, i) => ({
+    x: Math.fround((i - 32) * CELL + CELL * 0.25),
+    z: Math.fround(((i % 7) - 3) * CELL + CELL * 0.25),
+    volumeM3: VOLUME,
+  }));
+  const sparse = stageHeapSortReduce(sparseSamples, {
+    cellSizeM: CELL, maxCells: sparseN, particleVolumeM3: VOLUME,
+  });
+  assert.equal(sparse.overflow, false);
+  assert.equal(sparse.cells.length, sparseN);
+  for (let i = 1; i < sparse.cells.length; i += 1) {
+    const a = sparse.cells[i - 1];
+    const b = sparse.cells[i];
+    assert.ok((a.iz < b.iz) || (a.iz === b.iz && a.ix < b.ix), 'lexicographic (iz,ix)');
+  }
+  assert.ok(sparse.compares <= sparse.compareBudget, `sparse compares ${sparse.compares} > ${sparse.compareBudget}`);
+  // Old find+insert worst case ~ n*cells/2 with cells=n; require strict sub-quadratic budget.
+  assert.ok(sparse.compareBudget < sparseN * sparseN, 'budget must be sub-quadratic in samples');
+  assert.ok(sparse.compares < (sparseN * sparseN) / 2, 'sparse heapsort under half of O(samples*cells)');
+
+  const over = stageHeapSortReduce(
+    Array.from({ length: 5 }, (_, i) => ({
+      x: Math.fround(i * CELL + CELL * 0.1),
+      z: Math.fround(i * CELL + CELL * 0.1),
+      volumeM3: VOLUME,
+    })),
+    { cellSizeM: CELL, maxCells: 4, particleVolumeM3: VOLUME },
+  );
+  assert.equal(over.overflow, true);
+  assert.ok(over.cells.length <= 4);
 });
 
 test('packFloorFilmDepositFieldParams + CPU volume packet share ray ABI words', () => {

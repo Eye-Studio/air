@@ -1651,11 +1651,13 @@ class LiquidFluidGpu {
    * private batch. Requires a one-use depositFieldReceipt from encodeFloorFilmDeposit
    * on the same batch (deposit before field). No encoder exposure, no CPU readback.
    * Rejects out-of-domain metrics on the host; GPU fail-closes without marking CURRENT.
-   * Always dispatches clear→build→publish; the WGSL dirty gate skips the serial
-   * O(samples*cells) rebuild on dry/resting frames when accepted count, upload
-   * epoch revision, and grid/pose identity match the live CURRENT packet (or
-   * updates pose/scene metadata only when cells remain valid). Host never claims
-   * a skip without GPU execution and never hides cell-capacity overflow.
+   * Always dispatches clear→build→publish; the WGSL dirty gate skips the fresh
+   * rebuild on dry/resting frames when accepted count, upload epoch revision,
+   * and grid/pose identity match the live CURRENT packet (or updates pose/scene
+   * metadata only when cells remain valid). Fresh rebuild stages sample keys,
+   * heapsorts, then reduces (O(samples*log(samples))), replacing linear
+   * find+insert. Host never claims a skip without GPU execution and never hides
+   * cell-capacity overflow.
    */
   encodeFloorFilmDepositField(options = {}) {
     this._assertLive('encodeFloorFilmDepositField');
@@ -1705,7 +1707,8 @@ class LiquidFluidGpu {
         },
       ));
       const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
-      const workingBytes = Math.max(maxCells, 1) * VEC4_BYTES;
+      // Working spans all deposits for key staging + heapsort (not just maxCells).
+      const workingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
       const group = this._device.createBindGroup({
         label: 'liquid-floor-film-deposit-field',
         layout: this._depositFieldBindGroupLayout,
@@ -1721,7 +1724,7 @@ class LiquidFluidGpu {
       });
       const clearGroups = workgroupsFor(Math.max(
         FLOOR_FILM_PACKET_BYTES / 4,
-        Math.max(maxCells, 8),
+        Math.max(this._depositCapacity, maxCells, 8),
       ));
       // Dependent pass order: clear → build → publish (CURRENT only after publish).
       // GPU dirty gate inside build may idle-skip; host always encodes the trio.
@@ -1744,7 +1747,8 @@ class LiquidFluidGpu {
         marksCurrentOnlyAfterPublish: true,
         noCpuReadback: true,
         gpuIdleDirtyGate: true,
-        worstCaseRebuild: 'O(samples*cells)',
+        worstCaseRebuild: 'O(samples*log(samples))',
+        rebuildAlgorithm: 'stage+heapsort+reduce',
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);

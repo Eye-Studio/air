@@ -158,16 +158,20 @@ readback):
 
 1. `clearFloorFilmDepositField` — wipe provisional FAIL/BUILD/IDLE_SKIP plus
    candidate/working only; preserve CURRENT + revision/sample/grid identity
-   lanes for the dirty gate; never sets CURRENT.
+   lanes for the dirty gate; never sets CURRENT. Working clear spans
+   `maxDeposits` (sample staging), not only `maxCells`.
 2. `buildFloorFilmDepositField` — GPU dirty gate: when CURRENT live packet
    matches **accepted count**, **upload-epoch revision**, and **grid identity**
-   (cellSize/floorY/maxCells/version), **skip** the serial O(samples×cells)
-   rebuild; if pose/scene alone differ, **metadata-only** header update on
-   live (cells unchanged). Otherwise rebuild bounded sparse grid from accepted
-   staging (`x,z,volume`); conservative volume sum; reject out-of-domain /
-   volume mismatch / cell capacity (**fail closed**, never hide overflow);
-   write **candidate** ray-ABI packet only. Never CPU readback; never reuse a
-   stale optical packet when identity drifts.
+   (cellSize/floorY/maxCells/version), **skip** the fresh rebuild; if
+   pose/scene alone differ, **metadata-only** header update on live (cells
+   unchanged). Otherwise **fresh spill**: stage accepted sample keys into
+   working, deterministic in-place **heapsort** by lexicographic `(iz,ix)`,
+   then **reduce** consecutive equals — work **O(samples·log(samples))** with
+   `samples≤maxDeposits≤8192`, replacing O(samples×cells) find+insert.
+   Conservative volume sum; reject out-of-domain / volume mismatch / cell
+   capacity (**fail closed**, never hide overflow); write **candidate**
+   ray-ABI packet only. Never CPU readback; never reuse a stale optical
+   packet when identity drifts. Floor ray packet ABI unchanged.
 3. `publishFloorFilmDepositField` — copy candidate→live and set
    `fieldStatus[CURRENT]=1` **only** after a complete successful build;
    idle-skip / metadata-only leaves live untouched and reaffirms CURRENT;
@@ -178,9 +182,10 @@ Packet layout matches `packFloorFilmThicknessPacket` /
 authenticates). Deposit-field WGSL does **not** embed ray intersect math.
 Host always encodes clear→build→publish; skip is GPU-side only.
 `upload()` resets field status + seeds empty live packet (forces rebuild).
-Worst case remains O(samples×cells). Host helpers:
+Working buffer binds the full deposit capacity for key staging. Host helpers:
 `rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
-`tests/water-floor-film-deposit-render.test.mjs`.
+`tests/water-floor-film-deposit-render.test.mjs` (dense+sparse adversarial
+CPU mirrors with compare budgets; optional Naga).
 
 ## Scene opt-in (deposit → optic draw)
 
@@ -263,9 +268,11 @@ node --test tests/glass-pour-diagnostic.test.mjs
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit / deposit-field / scene-opt-in tests mock the WebGPU device (no shader
 execution). Idle dirty-gate contracts are source/host-encode only (dry skip,
-rebuild, unchanged vs changed grid, upload reset); not GPU timing. No deploy.
-No rendered puddle / presentation-FPS claim. Worst-case field rebuild remains
-O(samples×cells).
+rebuild, unchanged vs changed grid, upload reset); not GPU timing. Fresh-spill
+algorithm contracts (stage+heapsort+reduce, dense/sparse compare budgets,
+overflow fail-closed) are CPU/source only. No deploy. No rendered puddle /
+presentation-FPS claim. Fresh rebuild bound is O(samples·log(samples)); GPU
+wall-time and visual puddle gates remain **OPEN**.
 
 **Evidence levels for gameplay-retention pour QA (this allowlist batch):**
 - Source: page/helpers extended (`tests/glass-pour-gpu.html|.mjs`, this doc).

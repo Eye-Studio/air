@@ -3,11 +3,17 @@
 // partial/stale/invalid packets current. Does not embed ray math (reader owns that).
 // Host encodes on the owner-private step+deposit batch after deposit; no readback.
 //
-// Idle / dry resting frames: GPU dirty gate skips the O(samples*cells) serial
-// rebuild when accepted count, upload-epoch revision, and grid/pose identity are
-// unchanged versus the live CURRENT packet. Pose/scene metadata may update alone
-// when cells remain valid. Never reuses a stale optical packet, never CPU
-// readback, never hides cell-capacity overflow. Worst case remains O(samples*cells).
+// Idle / dry resting frames: GPU dirty gate skips the fresh rebuild when accepted
+// count, upload-epoch revision, and grid/pose identity are unchanged versus the
+// live CURRENT packet. Pose/scene metadata may update alone when cells remain
+// valid. Never reuses a stale optical packet, never CPU readback, never hides
+// cell-capacity overflow.
+//
+// Fresh spill rebuild (single invocation): stage accepted sample keys into
+// working[0..accepted), deterministic in-place heapsort by lexicographic (iz,ix),
+// then reduce consecutive equals. Work is O(samples*log(samples)) compare/sift
+// steps with samples≤maxDeposits≤8192 (replaces linear find+insert).
+// Overflow still fail-closes; prior live packet untouched until publish.
 
 const FF_DF_F32_MAX: f32 = 3.4028234663852886e38;
 const FF_DF_MIN_NORMAL: f32 = 1.1754943508222875e-38;
@@ -111,7 +117,8 @@ fn ffDfBuffersOk() -> bool {
   let packetWords = FF_DF_HDR_WORDS + FF_DF_MAX_CELLS * FF_DF_CELL_WORDS;
   if (arrayLength(&ffDfCandidate) < packetWords) { return false; }
   if (arrayLength(&ffDfLive) < packetWords) { return false; }
-  if (arrayLength(&ffDfWorking) < max(maxCells, 1u)) { return false; }
+  // Fresh rebuild stages every accepted sample before sort/reduce.
+  if (arrayLength(&ffDfWorking) < max(maxDeposits, 1u)) { return false; }
   return true;
 }
 
@@ -121,6 +128,57 @@ fn ffDfFloorDiv(coordinate: f32, cellSize: f32) -> i32 {
 
 fn ffDfCellLess(aIx: i32, aIz: i32, bIx: i32, bIz: i32) -> bool {
   return (aIz < bIz) || (aIz == bIz && aIx < bIx);
+}
+
+fn ffDfWorkingKeyLess(a: vec4f, b: vec4f) -> bool {
+  return ffDfCellLess(bitcast<i32>(a.x), bitcast<i32>(a.y), bitcast<i32>(b.x), bitcast<i32>(b.y));
+}
+
+fn ffDfWorkingKeyGreater(a: vec4f, b: vec4f) -> bool {
+  return ffDfCellLess(bitcast<i32>(b.x), bitcast<i32>(b.y), bitcast<i32>(a.x), bitcast<i32>(a.y));
+}
+
+// In-place max-heap siftdown over working[0..heapLen). Ascending heapsort uses
+// lexicographic (iz,ix) ordering identical to the prior insertion ABI.
+fn ffDfSiftDown(start: u32, heapLen: u32) {
+  var root = start;
+  loop {
+    let left = root * 2u + 1u;
+    if (left >= heapLen) { break; }
+    var swap = root;
+    if (ffDfWorkingKeyGreater(ffDfWorking[left], ffDfWorking[swap])) {
+      swap = left;
+    }
+    let right = left + 1u;
+    if (right < heapLen && ffDfWorkingKeyGreater(ffDfWorking[right], ffDfWorking[swap])) {
+      swap = right;
+    }
+    if (swap == root) { break; }
+    let tmp = ffDfWorking[root];
+    ffDfWorking[root] = ffDfWorking[swap];
+    ffDfWorking[swap] = tmp;
+    root = swap;
+  }
+}
+
+fn ffDfHeapSortKeys(count: u32) {
+  if (count < 2u) { return; }
+  var start = count / 2u;
+  loop {
+    if (start == 0u) { break; }
+    start = start - 1u;
+    ffDfSiftDown(start, count);
+    if (start == 0u) { break; }
+  }
+  var end = count;
+  loop {
+    if (end <= 1u) { break; }
+    end = end - 1u;
+    let tmp = ffDfWorking[0];
+    ffDfWorking[0] = ffDfWorking[end];
+    ffDfWorking[end] = tmp;
+    ffDfSiftDown(0u, end);
+  }
 }
 
 // Live packet revision contract: version + upload-epoch revision + grid identity.
@@ -164,7 +222,7 @@ fn ffDfWriteLivePoseAndScene() {
   ffDfLive[10] = bitcast<u32>(ffDf.poseB.z);
 }
 
-// Dirty gate: skip serial rebuild only when CURRENT live packet matches accepted
+// Dirty gate: skip fresh rebuild only when CURRENT live packet matches accepted
 // count, upload-epoch revision, and grid identity. Metadata-only when pose/scene
 // differ but cells remain valid. Otherwise rebuild (fail closed on overflow).
 fn ffDfTryIdleSkip(accepted: u32) -> bool {
@@ -211,8 +269,9 @@ fn clearFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
     if (id.x == 0u) { ffDfFail(); }
     return;
   }
-  let maxCells = max(ffDf.control.y, 1u);
-  if (id.x < maxCells && id.x < arrayLength(&ffDfWorking)) {
+  // Clear full sample staging span (sort/reduce needs accepted≤maxDeposits lanes).
+  let maxDeposits = max(ffDf.control.x, 1u);
+  if (id.x < maxDeposits && id.x < arrayLength(&ffDfWorking)) {
     ffDfWorking[id.x] = vec4f(0.0);
   }
   let packetWords = FF_DF_HDR_WORDS + FF_DF_MAX_CELLS * FF_DF_CELL_WORDS;
@@ -247,9 +306,8 @@ fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
   let area = cellSize * cellSize;
   if (!(area > 0.0) || !ffDfFinite(area)) { ffDfFail(); return; }
 
-  var cellCount = 0u;
+  // 1) Stage per-sample keys (ix,iz,volume). Working must cover maxDeposits.
   var admitted = 0.0;
-
   for (var s = 0u; s < accepted; s++) {
     let sample = ffDfStaging[s];
     let x = sample.x;
@@ -265,47 +323,44 @@ fn buildFloorFilmDepositField(@builtin(global_invocation_id) id: vec3u) {
     let ix = ffDfFloorDiv(x, cellSize);
     let iz = ffDfFloorDiv(z, cellSize);
     if (abs(ix) > 0x7fffff || abs(iz) > 0x7fffff) { ffDfFail(); return; }
-
-    var found = 0xffffffffu;
-    for (var c = 0u; c < cellCount; c++) {
-      let cell = ffDfWorking[c];
-      if (bitcast<i32>(cell.x) == ix && bitcast<i32>(cell.y) == iz) {
-        found = c;
-        break;
-      }
+    ffDfWorking[s] = vec4f(bitcast<f32>(ix), bitcast<f32>(iz), volume, 0.0);
+    admitted = admitted + volume;
+    if (!ffDfFinite(admitted) || admitted > FF_DF_MAX_VOLUME * f32(FF_DF_MAX_SAMPLES)) {
+      ffDfFail(); return;
     }
-    if (found == 0xffffffffu) {
-      if (cellCount >= maxCells) { ffDfFail(); return; }
-      // Insert sorted by (iz, ix) so candidate matches ray lexicographic ABI.
-      var insert = cellCount;
-      for (var c = 0u; c < cellCount; c++) {
-        let cell = ffDfWorking[c];
-        let cIx = bitcast<i32>(cell.x);
-        let cIz = bitcast<i32>(cell.y);
-        if (ffDfCellLess(ix, iz, cIx, cIz)) {
-          insert = c;
-          break;
-        }
-      }
-      var shift = cellCount;
-      loop {
-        if (shift <= insert) { break; }
-        ffDfWorking[shift] = ffDfWorking[shift - 1u];
-        shift = shift - 1u;
-      }
-      ffDfWorking[insert] = vec4f(bitcast<f32>(ix), bitcast<f32>(iz), volume, 0.0);
-      cellCount = cellCount + 1u;
-    } else {
-      let prev = ffDfWorking[found];
+  }
+
+  // 2) Bounded deterministic heapsort → lexicographic (iz,ix) order.
+  ffDfHeapSortKeys(accepted);
+
+  // 3) Reduce consecutive equal keys; overflow still fail-closes.
+  var cellCount = 0u;
+  for (var s = 0u; s < accepted; s++) {
+    let keyed = ffDfWorking[s];
+    let ix = bitcast<i32>(keyed.x);
+    let iz = bitcast<i32>(keyed.y);
+    let volume = keyed.z;
+    if (cellCount == 0u) {
+      if (maxCells == 0u) { ffDfFail(); return; }
+      ffDfWorking[0] = keyed;
+      cellCount = 1u;
+      continue;
+    }
+    let prev = ffDfWorking[cellCount - 1u];
+    let pIx = bitcast<i32>(prev.x);
+    let pIz = bitcast<i32>(prev.y);
+    if (pIx == ix && pIz == iz) {
       let nextVol = prev.z + volume;
       if (!ffDfFinite(nextVol) || nextVol > FF_DF_MAX_VOLUME * f32(FF_DF_MAX_SAMPLES)) {
         ffDfFail(); return;
       }
-      ffDfWorking[found] = vec4f(prev.xy, nextVol, 0.0);
-    }
-    admitted = admitted + volume;
-    if (!ffDfFinite(admitted) || admitted > FF_DF_MAX_VOLUME * f32(FF_DF_MAX_SAMPLES)) {
-      ffDfFail(); return;
+      ffDfWorking[cellCount - 1u] = vec4f(prev.xy, nextVol, 0.0);
+    } else {
+      if (cellCount >= maxCells) { ffDfFail(); return; }
+      // Sorted input ⇒ append preserves lexicographic order.
+      if (!ffDfCellLess(pIx, pIz, ix, iz)) { ffDfFail(); return; }
+      ffDfWorking[cellCount] = keyed;
+      cellCount = cellCount + 1u;
     }
   }
 
