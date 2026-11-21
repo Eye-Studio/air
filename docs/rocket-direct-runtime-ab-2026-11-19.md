@@ -190,3 +190,40 @@ receipt on hold; reused-packet throw clears stale receipt; capture-field
 extract/lifecycle + app retention wiring). Open: matched browser
 startup↔terrain-transition correlation, GPU / visual / FPS acceptance.
 Assembly/Naga success is not that gate.
+
+## Nominal dry Rocket Glass Lighting demand (223.353 s record)
+
+Retained admission wall from the Chrome queue run above: point-pair relief bank
+preparation recorded Glass Lighting at **223.353 s** before Glass Solar Lighting;
+base-bank secondary reflections were separate (Specular Lighting 135.040 s,
+Specular Solar Lighting 74.952 s). That leaf is `glassLighting` in the glass
+transport family (`PRO_RENDER_REFLECTION_ORDER` leads with `glass`;
+`compilePass('glass')` fans out prepare/expand/lighting/solar/compose).
+
+Primary transmission owner (not secondary materials):
+
+- `env/browser/app.js` always builds `orbitalRing` for earth/rocket (not lab/forest),
+  then sets `primaryTransmission: Boolean(orbitalRing) || waterBodies…`. Nominal
+  dry Rocket has no water; the ring capability alone admits glass.
+- `shouldUseLazyPrimaryTransmission` is false when `rocketMission` is true, so
+  glass is not deferred. `rhi/webgpu.js` calls `ensureReflectionPasses()` on
+  create; with `primaryTransmission`, `reflectionPassOrder` keeps `glass`.
+- Secondary specular/glossy do not enqueue `glassLighting`; they are sibling
+  reflection families. Specular timings on the base bank are not the glass demand
+  owner.
+
+Does published `47d95ae54` avoid the cost?
+
+- **No** for nominal dry Rocket base admission: method3 relief narrowing
+  (`rocketReliefAdmittedDemandPasses`) does not clear orbitalRing-driven
+  `primaryTransmission` or Rocket's eager reflection glass path.
+- **Yes, only** for the opt-in method3 relief-bank widening bug: pending
+  `activeBank.compilePromises` no longer force `glass` onto a new relief target
+  unless `transmissionRequestedBy` or already-published `activeBank.pipelines`
+  include it. That can avoid a *duplicate* pair-bank glassLighting wall when
+  glass was only in-flight on the old bank; it does not remove the first glass
+  family compile when the ring capability is on.
+
+CPU pin: `tests/compiler-admission.test.mjs` (real app/pipelines/manifest
+source). Open runtime gates: matched browser Rocket cold-cache without glass
+when ring topology is truly absent; GPU/visual/FPS; native parity.

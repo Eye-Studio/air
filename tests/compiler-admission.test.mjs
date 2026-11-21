@@ -514,3 +514,64 @@ test('adversarial deferred Rocket relief: pending irrelevant, simultaneous deman
     'cancelled/incomplete glass demand cannot falsely publish');
   await queue.whenIdle();
 });
+
+test('nominal dry Rocket Glass Lighting owner is orbital primary transmission, not method3 relief or specular', () => {
+  const app = readFileSync(new URL('../env/browser/app.js', import.meta.url), 'utf8');
+  const manifest = readFileSync(new URL('../shaders/webgpu/ray-pass-manifest.js', import.meta.url), 'utf8');
+  const rhi = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
+
+  const lazyStart = app.indexOf('function shouldUseLazyPrimaryTransmission(');
+  const lazyEnd = app.indexOf('\nfunction createSceneScope()', lazyStart);
+  assert.ok(lazyStart > 0 && lazyEnd > lazyStart);
+  const lazyCtx = { URLSearchParams };
+  vm.runInNewContext(app.slice(lazyStart, lazyEnd), lazyCtx);
+  const lazyArgs = {
+    scene: 'earth', precisionQA: false, hostname: 'airengine.tech', search: '',
+    capable: true, water: false, stereo: false, compare: false,
+  };
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({ ...lazyArgs, rocketMission: false }), true);
+  assert.equal(lazyCtx.shouldUseLazyPrimaryTransmission({ ...lazyArgs, rocketMission: true }), false,
+    'nominal Rocket keeps eager primary transmission (no lazy glass deferral)');
+
+  assert.match(app, /orbitalRing = sceneMode === 'lab-room' \|\| sceneMode === 'forest'/);
+  assert.match(app, /primaryTransmission: Boolean\(orbitalRing\) \|\| waterBodies\.length > 0/);
+  assert.match(source, /const reflectionPassOrder = PRO_RENDER_REFLECTION_ORDER\.filter\(id => primaryTransmission \|\| id !== 'glass'\)/);
+  assert.match(source, /for \(const stage of transports\[passId\]\.stages\) await compilePass\(stage\.id/);
+  assert.match(rhi, /ensureReflectionPasses\(\)\.catch\(reportReflectionFailure\);/);
+
+  assert.match(manifest, /PRO_RENDER_REFLECTION_ORDER = \['glass', 'specular', 'glossy', 'indirect', 'atmosphere'\]/);
+  assert.match(manifest, /id: 'glassLighting', file: 'glass-lighting\.wgsl'/);
+  assert.match(manifest, /id: 'glassSolarLighting', file: 'glass-solar-lighting\.wgsl'/);
+  const glassBlock = manifest.slice(
+    manifest.indexOf('const GLASS_TRANSPORT_STAGES = Object.freeze(['),
+    manifest.indexOf('const GLASS_SKY_TRANSPORT_STAGES'),
+  );
+  assert.ok(glassBlock.indexOf('glassLighting') < glassBlock.indexOf('glassSolarLighting'),
+    '223.353 s Glass Lighting precedes Glass Solar in the glass family');
+
+  const helpers = loadRocketReliefDemandHelpers();
+  const core = ['trace', 'direct', 'output'];
+  const aerial = { aerialFieldProduce: 1 };
+  const withoutGlass = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: { trace: 1, direct: 1, output: 1, specular: 1, specularLighting: 1 },
+    aerialFieldEntries: aerial,
+  });
+  assert.equal(withoutGlass.includes('glass'), false,
+    '47d95ae54 relief demand does not invent glass from specular/secondary material pipelines');
+  assert.equal(withoutGlass.includes('glassLighting'), false);
+  const withPublishedGlass = helpers.admittedDemand({
+    corePassOrder: core,
+    activePipelines: { trace: 1, direct: 1, output: 1, glass: 1 },
+    aerialFieldEntries: aerial,
+  });
+  assert.ok(withPublishedGlass.includes('glass'),
+    'already-published glass still widens method3 relief demand (duplicate pair-bank cost possible)');
+  const withTransmissionRequest = helpers.admittedDemand({
+    corePassOrder: core,
+    transmissionRequestedBy: 'primary-view-demand',
+    activePipelines: { trace: 1, direct: 1, output: 1 },
+    aerialFieldEntries: aerial,
+  });
+  assert.ok(withTransmissionRequest.includes('glass'));
+});
