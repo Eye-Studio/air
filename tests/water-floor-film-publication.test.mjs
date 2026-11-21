@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { existsSync } from 'node:fs';
+import { basename, isAbsolute } from 'node:path';
 import {
   assertFloorFilmOpticSnapshot,
   createFloorFilmPublicationGpu,
@@ -13,6 +15,13 @@ import {
 import { createLiquidSparseSurfaceGpu } from '../rhi/liquid-sparse-surface-gpu.mjs';
 import { createLiquidGeometricSpec } from '../engine/water/geometric-field.mjs';
 import { publishFloorFilmVolume, FLOOR_FILM_OWNER } from '../engine/water/floor-film-volume.mjs';
+import {
+  FLOOR_FILM_PROBE_PARTIAL_INDEX,
+  FLOOR_FILM_PROBE_PARTICLES,
+  buildFloorFilmProbeCases,
+  packFilmStatusIdentity,
+  parseFloorFilmProbeArgs,
+} from '../tools/glass-floor-film-gpu-probe.mjs';
 
 const f32=Math.fround;
 const pose=Object.freeze({x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1});
@@ -675,4 +684,48 @@ test('stale seeded admission identity fail-closes joint when finalize refuses to
   // Dedicated admission fail bit surfaces as producer-failed before render-status.
   assert.equal(failed.reason,'producer-failed');
   await owner.dispose();
+});
+
+test('headless Dawn probe cases pin disjoint authorized transfer without forged joint success',()=>{
+  assert.equal(FLOOR_FILM_PROBE_PARTICLES.length,3);
+  assert.equal(FLOOR_FILM_PROBE_PARTIAL_INDEX,2);
+  assert.equal(FLOOR_FILM_PROBE_PARTICLES[FLOOR_FILM_PROBE_PARTIAL_INDEX].id,'p2');
+  const identity=packFilmStatusIdentity({count:3,revision:2,maskCount:1});
+  assert.deepEqual([...identity],[0,3,2,1]);
+  const cases=buildFloorFilmProbeCases();
+  assert.equal(cases.noTransfer.maskCount,0);
+  assert.equal(cases.noTransfer.transferIndices.length,0);
+  assert.equal(cases.noTransfer.ledger.transferred.count,0);
+  assert.equal(cases.noTransfer.publication.cellCount,0);
+  assert.equal(cases.partialTransfer.maskCount,1);
+  assert.deepEqual([...cases.partialTransfer.transferIndices],[FLOOR_FILM_PROBE_PARTIAL_INDEX]);
+  assert.equal(cases.partialTransfer.ledger.transferred.count,1);
+  assert.ok(cases.partialTransfer.publication.cellCount>=1);
+  assert.notEqual(cases.noTransfer.revision,cases.partialTransfer.revision);
+  const parsed=parseFloorFilmProbeArgs([]);
+  assert.ok(isAbsolute(parsed.dawn));
+  assert.equal(basename(parsed.dawn),'index.js');
+  assert.ok(isAbsolute(parsed.output));
+  assert.equal(parsed.expectedHead,'daefedb6c42669448fec7e58c2e1820cdbee1f11');
+});
+
+const DAWN_WEBGPU=process.env.AIR_FLOOR_FILM_DAWN_WEBGPU
+  ||'C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl/.air-agents/dawn-node-062/node_modules/webgpu/index.js';
+const FLOOR_FILM_GPU_OUT=process.env.AIR_FLOOR_FILM_GPU_OUT
+  ||'D:/Air-QA-Temp-20261120/film-first-frame-real-gpu';
+
+test('optional owned Dawn floor-film GPU witness (no-transfer + partial-transfer + optic frame)',{
+  skip:process.env.AIR_FLOOR_FILM_GPU!=='1'?'set AIR_FLOOR_FILM_GPU=1 to run headless Dawn witness'
+    :(!existsSync(DAWN_WEBGPU)?`dawn webgpu missing: ${DAWN_WEBGPU}`:false),
+},async()=>{
+  const {runFloorFilmGpuWitness}=await import('../tools/glass-floor-film-gpu-probe.mjs');
+  const report=await runFloorFilmGpuWitness({dawn:DAWN_WEBGPU,output:FLOOR_FILM_GPU_OUT});
+  assert.equal(report.ok,true,report.reason);
+  assert.equal(report.gpu,true);
+  assert.equal(report.noTransfer.jointStatus[7],1);
+  assert.equal(report.noTransfer.filmCellCount,0);
+  assert.equal(report.partialTransfer.jointStatus[7],1);
+  assert.ok(report.partialTransfer.filmCellCount>=1);
+  assert.equal(report.optics.ok,true,report.optics.reason);
+  assert.ok(existsSync(`${FLOOR_FILM_GPU_OUT}/report.json`));
 });

@@ -19,7 +19,8 @@ Complements:
 | --- | --- |
 | `rhi/liquid-floor-film-publication-gpu.mjs` | Lease/stage/fence/status/commit owner |
 | `rhi/liquid-sparse-surface-gpu.mjs` | Opt-in `floorFilmPublication` + isolated `filmJoint` + `handoffFloorFilmPublication` |
-| `tests/water-floor-film-publication.test.mjs` | Focused mock accept/reject/overlap/staleness/disposal |
+| `tools/glass-floor-film-gpu-probe.mjs` | Headless Dawn sparse/film/joint witness (no-transfer + partial-transfer + optional optic frame) |
+| `tests/water-floor-film-publication.test.mjs` | Focused mock accept/reject/overlap/staleness/disposal + probe case pins |
 
 Default sparse `reconstruct` is unchanged and still joint-commits without film
 on the **ordinary** joint owner. No production host flag.
@@ -114,13 +115,25 @@ overwrite, caller-override/replay/foreign/renderStatus reject, fence failure,
 disposal, isolated filmJoint ≠ ordinary joint, unchanged default reconstruct,
 and post-mask admission mixed/none/all/malformed/stale/source-default pins.
 Optional AIR_WGSL_VALIDATOR Naga assembly for mass-cap+film module may run when
-present. No runtime GPU, browser, install, build, deploy, or FPS measurement
-was executed.
+present.
+
+Headless Dawn probe (`tools/glass-floor-film-gpu-probe.mjs`) on exact
+`daefedb6c42669448fec7e58c2e1820cdbee1f11`: one owned Dawn lifetime, real staged
+sparse/film/joint WGSL paths, deterministic floor-near particles, CPU ledger
+disjoint authorized transfer, GPU readback of no-transfer and partial-transfer
+joint status + accepted field/caps/film, optional one offscreen Glass QA optic
+frame when the branded snapshot admits. Film status seeds only documented
+count/revision/maskCount request identity (never forged joint success). Output
+dir `D:/Air-QA-Temp-20261120/film-first-frame-real-gpu`. Opt-in test gate:
+`AIR_FLOOR_FILM_GPU=1`. Not pour/visual acceptance/FPS/browser/native.
 
 Still open:
 
-1. Actual WebGPU fence/status/image witnesses for the triple + joint status
-   handoff (including maskCount=0 success and partial-mask admission).
-2. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
+1. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
    (see transfer doc).
-3. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.
+2. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.
+3. Fresh GPU execution receipt under the coordinator: this worker's Shell tool
+   refused with exact reason `Permission denied: Command blocked by permissions
+   configuration` (subsequent approval retry `Rejected:`). No GPU dispatch was
+   performed here; no automatic reroute/retry. Coordinator may run
+   `node tools/glass-floor-film-gpu-probe.mjs <webgpu/index.js> D:/Air-QA-Temp-20261120/film-first-frame-real-gpu`.
