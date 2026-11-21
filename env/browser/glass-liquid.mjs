@@ -165,8 +165,14 @@ async function start() {
     }
     function frame(now) {
       if (life.stopped) return;
+      // Fatal host: publish the final status once, then stop RAF. Keep input,
+      // quality settings, and menu/page lifetime so R reset and teardown still work.
+      if (fatal) {
+        show(fatal);
+        return;
+      }
       const dt = Math.max(0, (now - last) / 1000); last = now;
-      if (!paused && !fatal) {
+      if (!paused) {
         elapsed += dt;
         if (elapsed > .25) { dropped += elapsed - .25; elapsed = .25; }
       } else elapsed = 0;
@@ -204,7 +210,7 @@ async function start() {
       status.dataset.renderMetrics = JSON.stringify({ width: canvas.width, height: canvas.height, clock, dropped,
         render: summary(timings.render), update: summary(timings.update), gpuView: summary(timings.gpuView) });
       show(fatal || `Стакан · прототип · ${canvas.width}×${canvas.height} · ${fps.toFixed(0)} GPU-completed renders/s · t=${clock.toFixed(2)} · backlog=${elapsed.toFixed(2)}s · dropped=${dropped.toFixed(2)}s\nПоле: ${publishedNodes} узлов · update + queue + feedback: ${updateMs.toFixed(1)} мс · draw + queue: ${renderMs.toFixed(1)} мс${renderer.profile ? ` · view GPU: ${timings.gpuView.at(-1)?.toFixed(1) ?? '…'} мс` : ''}\nСтрелки / ЛКМ: наклон · Shift+↑↓ / колесо: высота · ПКМ: сдвиг · Пробел: пауза · R: сброс\nШторм/океан — отдельная сцена. Оптика и проливание ещё проверяются.`);
-      requestAnimationFrame(frame);
+      if (!fatal) requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
   } catch (error) {
