@@ -7,8 +7,10 @@ import { createComponentCapsGpu,packComponentCapParameters } from './liquid-comp
 import { createFloorFilmCoarseCapStageGpu } from './liquid-floor-film-mask-gpu.mjs';
 import {
   createFloorFilmPublicationGpu,
+  FLOOR_FILM_RENDER_STATUS_BYTES,
   FLOOR_FILM_STATUS_BYTES,
 } from './liquid-floor-film-publication-gpu.mjs';
+import { ISOLATED_COMPONENT_BYTES } from './liquid-isolated-components-gpu.mjs';
 
 /** Private brand: handoff accepts only same-owner immutable stage snapshots. */
 const FLOOR_FILM_STAGE_SNAPSHOT=Symbol('air.floorFilmStageSnapshot');
@@ -57,7 +59,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   if(!device?.queue?.submit||!device.queue.onSubmittedWorkDone)throw new TypeError('sparse surface requires a fenced GPU queue');
   if(typeof sources?.topology!=='string'||!sources.topology.trim()
     ||typeof sources?.geometric!=='string'||!sources.geometric.trim())throw new TypeError('assembled sparse surface sources required');
-  let topology,field,isolation,joint,tags,caps,filmStage,filmPublisher,dead=false,disposal=null,revision=0;
+  let topology,field,isolation,joint,filmJoint,tags,caps,filmStage,filmPublisher,dead=false,disposal=null,revision=0;
   let producerLock=null;
   let snapshotSerial=0;
   const ownerToken=Object.freeze({surface:'liquid-sparse-floor-film'});
@@ -72,7 +74,8 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
   const destroy=()=>{
     for(const buffer of [...snapshotBuffers])destroySnapshot(buffer);
     retained.forEach(b=>b.destroy());retained.clear();
-    filmStage?.destroy();caps?.destroy();tags?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();
+    filmStage?.destroy();caps?.destroy();tags?.destroy();
+    filmJoint?.destroy();joint?.destroy();isolation?.destroy();field?.destroy();topology?.destroy();
   };
   const acquireProducerLock=(kind)=>{
     if(producerLock){
@@ -123,8 +126,24 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
     }
     if(filmPublication){
       options.signal?.throwIfAborted();
+      // Separate joint owner for masked field/caps only — never writes ordinary joint buffers.
+      filmJoint=await createJointLiquidPublicationGpu(device,sources.joint,{...parameters,capParameters,
+        signal:options.signal,bufferUsage:options.bufferUsage,shaderStageCompute:options.shaderStageCompute});
+      // Size/ABI gate before wiring: joint accepted components must match staged film caps,
+      // and joint status must be the authentic 32B render-status certificate.
+      if(filmStage.candidate.size!==filmJoint.components.size
+        ||filmStage.candidate.size!==ISOLATED_COMPONENT_BYTES
+        ||field.byteLength!==filmJoint.byteLength
+        ||filmJoint.status.size<FLOOR_FILM_RENDER_STATUS_BYTES){
+        throw RangeError(
+          'floor film isolated joint status incompatible with masked cap/field sizes '
+          +`(caps ${filmStage.candidate.size}, jointComponents ${filmJoint.components.size}, `
+          +`field ${field.byteLength}, jointField ${filmJoint.byteLength}, `
+          +`jointStatus ${filmJoint.status.size}); leave floorFilmPublication unset`,
+        );
+      }
       filmPublisher=await createFloorFilmPublicationGpu(device,{
-        fieldBytes:field.byteLength,capBytes:filmStage.candidate.size,
+        fieldBytes:filmJoint.byteLength,capBytes:filmJoint.components.size,
         bufferUsage:options.bufferUsage,signal:options.signal});
     }
     options.signal?.throwIfAborted();
@@ -182,10 +201,10 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         }
       },
       /** QA staging-only: film exclusions on coarse positions + cap candidates.
-       *  Does not joint-commit; default reconstruct remains unchanged.
-       *  When publication is enabled, same-encoder immutable snapshots of
-       *  field/caps/status are taken before submit so later reconstruct cannot
-       *  overwrite the handoff source. */
+       *  Default reconstruct remains unchanged (ordinary joint only).
+       *  When publication is enabled, a dedicated filmJoint owner validates and
+       *  publishes masked field/caps in this same encoder, then immutable
+       *  snapshots capture joint-approved outputs + 32B status before submit. */
       stageFloorFilmCoarseCap(positions,count,vessel,{indices,status,revision:filmRevision,maskCount,sceneId,pose}={}) {
         if(dead)throw Error('sparse surface disposed');
         if(!filmStage)throw Error('floor film coarse/cap staging is not enabled');
@@ -209,9 +228,15 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             components:isolation.publication,isolationStatus:isolation.status,filmStatus:status,
             count,revision:filmRevision});
           uniforms.push(...caps.uniforms);
-          // Intentionally omit joint.encode — staged handles only until same-revision film publish.
           let snapshot=null;
           if(filmPublication){
+            // Isolated joint owner: masked inputs only; ordinary joint buffers untouched.
+            const admitted=filmJoint.encode(encoder,{
+              field:field.field,components:caps.candidate,
+              fieldStatus:field.status,componentStatus:isolation.status,
+              count,revision:filmRevision,
+            });
+            uniforms.push(...admitted.uniforms);
             const usage=options.bufferUsage??globalThis.GPUBufferUsage??{STORAGE:128,COPY_SRC:4,COPY_DST:8};
             const snapFlags=(usage.STORAGE|usage.COPY_SRC|usage.COPY_DST)>>>0;
             const allocSnap=(size,label)=>{
@@ -220,13 +245,15 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
               stagedSnapshots.push(buffer);
               return buffer;
             };
-            const snapField=allocSnap(field.byteLength,'floor-film-stage-field-snap');
-            const snapCaps=allocSnap(filmStage.candidate.size,'floor-film-stage-caps-snap');
+            const snapField=allocSnap(filmJoint.byteLength,'floor-film-stage-joint-field-snap');
+            const snapCaps=allocSnap(filmJoint.components.size,'floor-film-stage-joint-caps-snap');
+            const snapRenderStatus=allocSnap(FLOOR_FILM_RENDER_STATUS_BYTES,'floor-film-stage-joint-status-snap');
             const snapFieldStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-field-status-snap');
             const snapIsolationStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-isolation-status-snap');
             const snapFilmStatus=allocSnap(FLOOR_FILM_STATUS_BYTES,'floor-film-stage-film-status-snap');
-            encoder.copyBufferToBuffer(field.field,0,snapField,0,field.byteLength);
-            encoder.copyBufferToBuffer(caps.candidate,0,snapCaps,0,filmStage.candidate.size);
+            encoder.copyBufferToBuffer(filmJoint.field,0,snapField,0,filmJoint.byteLength);
+            encoder.copyBufferToBuffer(filmJoint.components,0,snapCaps,0,filmJoint.components.size);
+            encoder.copyBufferToBuffer(filmJoint.status,0,snapRenderStatus,0,FLOOR_FILM_RENDER_STATUS_BYTES);
             encoder.copyBufferToBuffer(field.status,0,snapFieldStatus,0,FLOOR_FILM_STATUS_BYTES);
             encoder.copyBufferToBuffer(isolation.status,0,snapIsolationStatus,0,FLOOR_FILM_STATUS_BYTES);
             encoder.copyBufferToBuffer(status,0,snapFilmStatus,0,FLOOR_FILM_STATUS_BYTES);
@@ -236,6 +263,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
               receiptId,
               field:snapField,
               caps:snapCaps,
+              renderStatus:snapRenderStatus,
               fieldStatus:snapFieldStatus,
               isolationStatus:snapIsolationStatus,
               filmStatus:snapFilmStatus,
@@ -265,6 +293,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             receipt[FLOOR_FILM_STAGE_SNAPSHOT]=snapshot;
             receipt.snapshotField=snapshot.field;
             receipt.snapshotCaps=snapshot.caps;
+            receipt.snapshotRenderStatus=snapshot.renderStatus;
             receipt.snapshotFieldStatus=snapshot.fieldStatus;
             receipt.snapshotIsolationStatus=snapshot.isolationStatus;
             receipt.snapshotFilmStatus=snapshot.filmStatus;
@@ -283,8 +312,9 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
       },
       /**
        * QA atomic handoff: accepts only privately branded same-owner snapshots
-       * staged in the same encoder before submit. No caller identity override.
-       * Default reconstruct / joint path remains untouched.
+       * that include the exact same-revision filmJoint frame (approved field/caps
+       * + authentic 32B status). No caller identity or renderStatus override.
+       * Default reconstruct / ordinary joint path remains untouched.
        */
       async handoffFloorFilmPublication(staged,input={}){
         if(dead)throw Error('sparse surface disposed');
@@ -293,13 +323,16 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           return Object.freeze({ok:false,reason:'uncommitted-stage-required'});
         }
         const overrideKeys=['revision','sceneId','pose','indices','field','caps','fieldStatus',
-          'isolationStatus','filmStatus','statusIdentity'];
+          'isolationStatus','filmStatus','statusIdentity','renderStatus'];
         if(overrideKeys.some(key=>Object.hasOwn(input,key))){
           return Object.freeze({ok:false,reason:'caller-identity-override'});
         }
         const snap=staged[FLOOR_FILM_STAGE_SNAPSHOT];
         if(!snap||snap.owner!==ownerToken){
           return Object.freeze({ok:false,reason:'foreign-or-unbranded-snapshot'});
+        }
+        if(!snap.renderStatus||snap.renderStatus.size<FLOOR_FILM_RENDER_STATUS_BYTES){
+          return Object.freeze({ok:false,reason:'missing-joint-render-status'});
         }
         if(consumedReceipts.has(snap.receiptId)){
           return Object.freeze({ok:false,reason:'replayed-receipt'});
@@ -312,6 +345,14 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
         }
         const lock=acquireProducerLock('handoff');
         let marked=false;
+        const retireSnap=()=>{
+          destroySnapshot(snap.field);
+          destroySnapshot(snap.caps);
+          destroySnapshot(snap.renderStatus);
+          destroySnapshot(snap.fieldStatus);
+          destroySnapshot(snap.isolationStatus);
+          destroySnapshot(snap.filmStatus);
+        };
         try{
           if(staged.completion)await staged.completion;
           if(dead)return Object.freeze({ok:false,reason:'publication-disposed'});
@@ -320,6 +361,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
           }
           consumedReceipts.add(snap.receiptId);
           marked=true;
+          // Exact joint frame only: approved outputs + GPU-copied 32B status from filmJoint.
           const prepared=await filmPublisher.prepare({
             revision:staged.revision,
             sceneId:staged.sceneId,
@@ -330,6 +372,7 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             fieldStatus:snap.fieldStatus,
             isolationStatus:snap.isolationStatus,
             filmStatus:snap.filmStatus,
+            renderStatus:snap.renderStatus,
             statusIdentity:Object.freeze({
               count:snap.count,revision:snap.revision,maskCount:snap.maskCount,
             }),
@@ -337,21 +380,10 @@ export async function createLiquidSparseSurfaceGpu(device,sources,options={}) {
             filmPacket:input.filmPacket,
             cpuEligible:input.cpuEligible,
           });
-          // Snapshot copies were queued inside prepare; retire private stage buffers.
-          destroySnapshot(snap.field);
-          destroySnapshot(snap.caps);
-          destroySnapshot(snap.fieldStatus);
-          destroySnapshot(snap.isolationStatus);
-          destroySnapshot(snap.filmStatus);
+          retireSnap();
           return prepared;
         }catch(error){
-          if(marked){
-            destroySnapshot(snap.field);
-            destroySnapshot(snap.caps);
-            destroySnapshot(snap.fieldStatus);
-            destroySnapshot(snap.isolationStatus);
-            destroySnapshot(snap.filmStatus);
-          }
+          if(marked)retireSnap();
           throw error;
         }finally{
           releaseProducerLock(lock);

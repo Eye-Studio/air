@@ -18,9 +18,40 @@ const f32=Math.fround;
 const pose=Object.freeze({x:0,y:0,z:0,qx:0,qy:0,qz:0,qw:1});
 const USAGE={STORAGE:128,UNIFORM:64,COPY_SRC:4,COPY_DST:8,MAP_READ:1};
 
+function simulateJointPublish(group,failJoint){
+  const e=group?.entries;
+  if(!e)return;
+  const uniform=e[0]?.resource?.buffer;
+  const srcField=e[1]?.resource?.buffer;
+  const srcComp=e[2]?.resource?.buffer;
+  const fieldStatus=e[3]?.resource?.buffer;
+  const compStatus=e[4]?.resource?.buffer;
+  const dstField=e[5]?.resource?.buffer;
+  const dstComp=e[6]?.resource?.buffer;
+  const status=e[7]?.resource?.buffer;
+  if(!uniform||!srcField||!srcComp||!dstField||!dstComp||!status)return;
+  const fs=new Uint32Array(fieldStatus.data);
+  const cs=new Uint32Array(compStatus.data);
+  const s=new Uint32Array(status.data);
+  const u=new Uint32Array(uniform.data);
+  if(failJoint||fs[0]!==0||cs[0]!==0){
+    s[4]=1;s[7]=0;
+    return;
+  }
+  new Uint8Array(dstField.data).set(
+    new Uint8Array(srcField.data,0,Math.min(dstField.size,srcField.size)),
+  );
+  new Uint8Array(dstComp.data).set(
+    new Uint8Array(srcComp.data,0,Math.min(dstComp.size,srcComp.size)),
+  );
+  s[0]=fs[0]>>>0;s[1]=fs[1]>>>0;s[2]=fs[2]>>>0;s[3]=fs[3]>>>0;
+  s[4]=0;s[5]=u[8]>>>0;s[6]=1;s[7]=1;
+}
+
 function mockGpu(options={}){
   const buffers=[],submissions=[],copies=[];
   let fenceImpl=options.onSubmittedWorkDone??(async()=>{});
+  const state={failJoint:options.failJoint===true};
   const device={
     pushErrorScope(){},async popErrorScope(){return null;},
     createBuffer(d){
@@ -28,9 +59,10 @@ function mockGpu(options={}){
       const words=new Uint32Array(data);
       const b={
         ...d,data,words,destroyed:false,mapped:false,
-        getMappedRange(offset=0,size=undefined){
-          const byteLength=size??(d.size-offset);
-          return data.slice(offset,offset+byteLength);
+        getMappedRange(offset=0,_size=undefined){
+          // Return the live ArrayBuffer so mappedAtCreation uniform writes persist.
+          if(offset!==0)throw RangeError('mock mapped range offset unsupported');
+          return data;
         },
         unmap(){this.mapped=false;},
         destroy(){this.destroyed=true;},
@@ -51,8 +83,15 @@ function mockGpu(options={}){
         },
         clearBuffer(){},
         beginComputePass(d){
-          const p={label:d?.label};ops.push(p);
-          return {setPipeline(pipeline){p.pipeline=pipeline;},setBindGroup(){},dispatchWorkgroups(){},end(){}};
+          const p={label:d?.label,group:null};ops.push(p);
+          return {
+            setPipeline(pipeline){p.pipeline=pipeline;},
+            setBindGroup(_i,group){p.group=group;},
+            dispatchWorkgroups(){},
+            end(){
+              if(p.label==='joint liquid publication')simulateJointPublish(p.group,state.failJoint);
+            },
+          };
         },
         finish:()=>ops,
       };
@@ -66,9 +105,10 @@ function mockGpu(options={}){
       },
       async onSubmittedWorkDone(){return fenceImpl();},
       setFence(impl){fenceImpl=impl;},
+      setFailJoint(value){state.failJoint=!!value;},
     },
   };
-  return {device,buffers,submissions,copies};
+  return {device,buffers,submissions,copies,state};
 }
 
 function storage(mock,size,statusWord=0){
@@ -83,6 +123,12 @@ function seedFilmStatus(buffer,{count,revision,maskCount}){
   words[1]=count>>>0;
   words[2]=revision>>>0;
   words[3]=maskCount>>>0;
+  return buffer;
+}
+
+function seedJointRenderStatus(buffer,{revision,count=1}){
+  const words=new Uint32Array(buffer.data);
+  words[0]=0;words[5]=revision>>>0;words[6]=count>>>0;words[7]=1;
   return buffer;
 }
 
@@ -327,17 +373,26 @@ test('sparse opt-in handoff does not alter default reconstruct joint path',async
   assert.equal(staged.revision,5);
   assert.ok(staged.snapshotField);
   assert.notEqual(staged.snapshotField,staged.field);
+  assert.ok(staged.snapshotRenderStatus);
+  assert.equal(staged.snapshotRenderStatus.size,FLOOR_FILM_RENDER_STATUS_BYTES);
+  assert.notEqual(staged.snapshotField,owner.field);
+  assert.notEqual(staged.snapshotRenderStatus,owner.status);
   const handoff=await owner.handoffFloorFilmPublication(staged,{
     publication:thicknessPublication(),
   });
   assert.equal(handoff.ok,true);
-  handoff.commit();
+  const accepted=handoff.commit();
   assert.equal(owner.floorFilmPublication.accepted.revision,5);
-  // Default reconstruct still joint-commits and never touches film publication.
+  assert.ok(accepted.renderStatus);
+  assert.equal(new Uint32Array(accepted.renderStatus.data)[5],5);
+  assert.equal(new Uint32Array(accepted.renderStatus.data)[7],1);
+  // Default reconstruct still joint-commits ordinary buffers and never touches film publication.
   mock.submissions.length=0;
   const committed=owner.reconstruct(positions,3,vessel);await committed.completion;
   assert.equal(committed.revision,1);
   assert.equal(owner.floorFilmPublication.accepted.revision,5);
+  assert.notEqual(committed.field,accepted.field);
+  assert.notEqual(committed.status,accepted.renderStatus);
   await owner.dispose();
 });
 
@@ -346,7 +401,7 @@ test('stage A/B snapshots stay distinct after live producer overwrite; replay an
   const owner=await sparsePublicationOwner(mock);
   const positions=storage(mock,48),vessel=storage(mock,48);
   const filmIndices=storage(mock,16);
-  // Probe returns the geometric field handle staging snapshots (not joint.field).
+  // Live geometric/cap producers remain distinct from filmJoint snapshot handles.
   const probe=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
     indices:filmIndices,
     status:seedFilmStatus(storage(mock,16,0),{count:3,revision:1,maskCount:0}),
@@ -354,6 +409,9 @@ test('stage A/B snapshots stay distinct after live producer overwrite; replay an
   });
   const liveField=probe.field;
   const liveCaps=owner.stagedFilm.candidate;
+  assert.notEqual(probe.snapshotField,liveField);
+  assert.notEqual(probe.snapshotField,owner.field);
+  assert.notEqual(probe.snapshotRenderStatus,owner.status);
 
   const statusA=seedFilmStatus(storage(mock,16,0),{count:3,revision:7,maskCount:0});
   liveField.words[0]=111;
@@ -385,12 +443,19 @@ test('stage A/B snapshots stay distinct after live producer overwrite; replay an
 
   const override=await owner.handoffFloorFilmPublication(stageA,{revision:99,publication:thicknessPublication()});
   assert.equal(override.reason,'caller-identity-override');
+  const forgedStatus=await owner.handoffFloorFilmPublication(stageA,{
+    publication:thicknessPublication(),
+    renderStatus:seedJointRenderStatus(storage(mock,FLOOR_FILM_RENDER_STATUS_BYTES),{revision:7}),
+  });
+  assert.equal(forgedStatus.reason,'caller-identity-override');
 
   const handoffA=await owner.handoffFloorFilmPublication(stageA,{publication:thicknessPublication()});
   assert.equal(handoffA.ok,true);
   handoffA.commit();
   assert.equal(new Uint32Array(owner.floorFilmPublication.accepted.field.data)[0],111);
   assert.equal(owner.floorFilmPublication.accepted.revision,7);
+  assert.equal(new Uint32Array(owner.floorFilmPublication.accepted.renderStatus.data)[5],7);
+  assert.equal(new Uint32Array(owner.floorFilmPublication.accepted.renderStatus.data)[7],1);
 
   const replay=await owner.handoffFloorFilmPublication(stageA,{publication:thicknessPublication()});
   assert.equal(replay.reason,'replayed-receipt');
@@ -434,11 +499,48 @@ test('handoff surfaces fence failure; dispose rejects further handoff',async()=>
   );
 });
 
-function seedJointRenderStatus(buffer,{revision,count=1}){
-  const words=new Uint32Array(buffer.data);
-  words[0]=0;words[5]=revision>>>0;words[6]=count>>>0;words[7]=1;
-  return buffer;
-}
+test('isolated filmJoint failure retains prior accepted triple; stale demotion rejected',async()=>{
+  const mock=mockGpu();
+  const owner=await sparsePublicationOwner(mock);
+  const positions=storage(mock,48),vessel=storage(mock,48);
+  const filmIndices=storage(mock,16);
+  const firstStage=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
+    indices:filmIndices,
+    status:seedFilmStatus(storage(mock,16,0),{count:3,revision:4,maskCount:0}),
+    revision:4,maskCount:0,sceneId:'lab-glass',pose,
+  });
+  const first=await owner.handoffFloorFilmPublication(firstStage,{publication:thicknessPublication()});
+  assert.equal(first.ok,true);
+  const kept=first.commit();
+  assert.equal(kept.revision,4);
+  assert.equal(new Uint32Array(kept.renderStatus.data)[7],1);
+
+  mock.device.queue.setFailJoint(true);
+  const failStage=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
+    indices:filmIndices,
+    status:seedFilmStatus(storage(mock,16,0),{count:3,revision:5,maskCount:0}),
+    revision:5,maskCount:0,sceneId:'lab-glass',pose,
+  });
+  assert.equal(new Uint32Array(failStage.snapshotRenderStatus.data)[7],0);
+  const failed=await owner.handoffFloorFilmPublication(failStage,{publication:thicknessPublication()});
+  assert.equal(failed.ok,false);
+  assert.equal(failed.reason,'render-status-mismatch');
+  assert.equal(typeof failed.commit,'undefined');
+  assert.equal(owner.floorFilmPublication.accepted.field,kept.field);
+  assert.equal(owner.floorFilmPublication.accepted.revision,4);
+  assert.equal(owner.floorFilmPublication.accepted.renderStatus,kept.renderStatus);
+
+  mock.device.queue.setFailJoint(false);
+  const staleStage=owner.stageFloorFilmCoarseCap(positions,3,vessel,{
+    indices:filmIndices,
+    status:seedFilmStatus(storage(mock,16,0),{count:3,revision:2,maskCount:0}),
+    revision:2,maskCount:0,sceneId:'lab-glass',pose,
+  });
+  const stale=await owner.handoffFloorFilmPublication(staleStage,{publication:thicknessPublication()});
+  assert.equal(stale.reason,'stale-revision');
+  assert.equal(owner.floorFilmPublication.accepted.revision,4);
+  await owner.dispose();
+});
 
 test('accepted optic snapshot is privately branded; render status optional and never CPU-forged',async()=>{
   const mock=mockGpu();

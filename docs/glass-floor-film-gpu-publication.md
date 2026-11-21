@@ -3,7 +3,9 @@
 Isolated QA atomic GPU-owner handoff for **already-staged** sparse field/caps
 plus a bounded floor-film thickness packet. Promotes one immutable
 `field` / `caps` / `film` triple at a coherent revision (pose, scene, index
-map). Not puddle rendering, joint ABI change, gameplay activation, or FPS.
+map), together with an authentic same-revision **32B joint** `renderStatus`
+when the isolated film joint admits. Not puddle rendering, joint ABI change,
+gameplay activation, or FPS.
 
 Complements:
 
@@ -16,11 +18,11 @@ Complements:
 | Path | Role |
 | --- | --- |
 | `rhi/liquid-floor-film-publication-gpu.mjs` | Lease/stage/fence/status/commit owner |
-| `rhi/liquid-sparse-surface-gpu.mjs` | Opt-in `floorFilmPublication` + `handoffFloorFilmPublication` |
+| `rhi/liquid-sparse-surface-gpu.mjs` | Opt-in `floorFilmPublication` + isolated `filmJoint` + `handoffFloorFilmPublication` |
 | `tests/water-floor-film-publication.test.mjs` | Focused mock accept/reject/overlap/staleness/disposal |
 
-Default sparse `reconstruct` is unchanged and still joint-commits without film.
-Production shader/global ABI and render defaults are untouched.
+Default sparse `reconstruct` is unchanged and still joint-commits without film
+on the **ordinary** joint owner. No production host flag.
 
 ## Safe Contract
 
@@ -31,9 +33,11 @@ Production shader/global ABI and render defaults are untouched.
    accepted handles and must not alias each other or the live accepted triple.
 3. **Fence then read.** After `queue.submit` of the stage copies, await
    `onSubmittedWorkDone`, map status readbacks, and require `status[0]==0` for
-   field, cap/isolation, and film producers.
-4. **Atomic promote.** `commit()` swaps the immutable triple together. Any
-   producer failure rejects with `producer-failed`, retains the prior accepted
+   field, cap/isolation, and film producers. Joint `renderStatus` (when present)
+   must satisfy `status[0]==0`, `status[5]==revision`, `status[7]==1`.
+4. **Atomic promote.** `commit()` swaps the immutable triple (+ optional leased
+   render status) together. Any producer failure rejects with
+   `producer-failed` / `render-status-mismatch`, retains the prior accepted
    triple, and exposes no `commit`.
 5. **No CPU eligibility shortcut.** `cpuEligible:true` rejects as
    `cpu-eligibility-forbidden`.
@@ -43,34 +47,68 @@ Production shader/global ABI and render defaults are untouched.
 7. **Film status identity lanes only.** After the fence, film status words
    `[1]=count`, `[2]=revision`, `[3]=maskCount` must match the staged proof.
    Field/cap status ABIs do not publish those lanes; they are never invented.
+8. **No caller-supplied renderStatus on handoff.** Handoff rejects
+   `renderStatus` (and other identity) overrides. Only the privately branded
+   same-revision filmJoint snapshot is admitted.
 
-## Sparse Wiring
+## Sparse Wiring (Isolated Film Joint)
 
-`stageFloorFilmExclusions:true` + `floorFilmPublication:true` creates the
-publication owner. `stageFloorFilmCoarseCap` may carry `sceneId`/`pose` with the
-film revision. With publication enabled, the stage encoder also copies field,
-caps, and status buffers into privately branded same-owner snapshot buffers
-**before** `queue.submit`, then a tested producer lock releases. Later default
-`reconstruct` may overwrite live producers without corrupting those snapshots.
+`stageFloorFilmExclusions:true` + `floorFilmPublication:true` creates:
+
+1. Coarse/cap film stage owner.
+2. A **separate** `createJointLiquidPublicationGpu` owner (`filmJoint`) that
+   never aliases ordinary reconstruct joint buffers.
+3. The floor-film publication owner sized to filmJoint field/component bytes.
+
+Before wiring, host verifies `filmStage.candidate.size === filmJoint.components.size
+=== ISOLATED_COMPONENT_BYTES`, `field.byteLength === filmJoint.byteLength`, and
+`filmJoint.status.size >= 32`. Size mismatch throws and leaves defaults unused.
+
+With publication enabled, `stageFloorFilmCoarseCap` in one encoder:
+
+1. topology → isolation → film mask/tags → masked field → film caps
+2. `filmJoint.encode` validate + publish on masked field/caps +
+   `field.status` / `isolation.status`
+3. copy joint-approved field/caps + **32B** `filmJoint.status` plus producer
+   status buffers into privately branded snapshots **before** `queue.submit`
+
+Later default `reconstruct` may overwrite ordinary joint / live producers
+without corrupting those snapshots.
 
 `handoffFloorFilmPublication(staged, { publication|filmPacket })` accepts only
-that privately branded same-owner snapshot receipt: no caller identity override,
-stale/replayed receipts reject, and foreign/unbranded handles reject. It may
-await staged completion for fence/error propagation, but prepare reads the
-immutable snapshots rather than live reusable producers.
+that branded same-owner receipt: authenticated film packet + mask identity +
+this exact joint frame with correct statuses. Stale/replayed/foreign receipts
+and caller identity/`renderStatus` overrides reject. Old accepted triple is
+retained on any prepare failure.
+
+### Cap-count / isolation-status compatibility
+
+Buffer sizes are compatible today. Semantic joint admission still requires
+`isolation.status[3] === caps.header.z` (`liquid-joint-publication.wgsl`).
+Film finalize writes `header.z = eligible` (isolated **and** not filmed). When
+film excludes any isolated particle, `eligible < isolation.status[3]`, GPU
+joint validation fail-closes (`status[7]=0`), handoff rejects
+`render-status-mismatch`, and the prior triple is retained. Representing a
+successful joint certificate for that partial-mask case needs a status ABI /
+shader change; this QA path does not invent CPU status words or alter
+production defaults.
 
 ## Checks And Open Gates
 
 Focused Node mock suite covers accept, producer reject, status-identity mismatch,
 overlap, staleness, aliasing, CPU-eligibility forbid, missing-identity (no
-commit), stage A/B separately observable snapshot contents after live overwrite,
-caller-override/replay/foreign reject, fence failure, disposal, and unchanged
-default reconstruct. No runtime GPU, browser, Naga, install, build, deploy, or
-FPS measurement was executed.
+commit), stage A/B separately observable joint snapshot contents after live
+overwrite, caller-override/replay/foreign/renderStatus reject, fence failure,
+disposal, isolated filmJoint ≠ ordinary joint, and unchanged default
+reconstruct. No runtime GPU, browser, Naga, install, build, deploy, or FPS
+measurement was executed.
 
 Still open:
 
-1. Actual WebGPU fence/status/image witnesses for the triple handoff.
-2. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
+1. Actual WebGPU fence/status/image witnesses for the triple + joint status
+   handoff (including maskCount=0 success and partial-mask fail-closed).
+2. Status ABI/shader change if successful joint admission under
+   `eligible != isolation.status[3]` is required.
+3. Atomic GPU retirement of transferred coarse/cap sample IDs in the same path
    (see transfer doc).
-3. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.
+4. Dielectric puddle consumer, native parity, and ordinary FPS acceptance.

@@ -323,6 +323,8 @@ export async function createFloorFilmPublicationGpu(device,options={}){
       fieldStatus=requireStorage(input.fieldStatus,FLOOR_FILM_STATUS_BYTES,'field status',usage);
       capStatus=requireStorage(input.capStatus??input.isolationStatus,FLOOR_FILM_STATUS_BYTES,'cap status',usage);
       filmStatus=requireStorage(input.filmStatus,FLOOR_FILM_STATUS_BYTES,'film status',usage);
+      // Optional only for direct prepare unit fixtures. Sparse handoff always
+      // supplies the GPU-copied filmJoint 32B status; never invent words here.
       if(input.renderStatus!=null){
         renderStatusProducer=requireStorage(
           input.renderStatus,FLOOR_FILM_RENDER_STATUS_BYTES,'render status',usage,
