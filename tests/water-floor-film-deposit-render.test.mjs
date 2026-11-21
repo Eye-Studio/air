@@ -13,8 +13,12 @@ import {
   FLOOR_FILM_DEPOSIT_FIELD_STATUS_BYTES,
   FLOOR_FILM_DEPOSIT_FIELD_PARAMS_BYTES,
   LiquidFluidGpuAbi,
+  FLOOR_FILM_GAMEPLAY_RETENTION_KIND,
+  FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+  FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
   packFloorFilmDepositRequestBitsFromRetention,
   packEmptyFloorFilmThicknessPacket,
+  produceFloorFilmGameplayRetention,
 } from '../rhi/liquid-fluid-gpu.mjs';
 import {
   packFloorFilmDepositFieldParams,
@@ -492,10 +496,13 @@ test('retention→requestBits: only retain; absent policy is all-zero (no fixtur
   assert.equal(emptyPacket[3], 0);
 });
 
-test('scene opt-in encodeFloorFilmSceneFrame: absent requestBits stay zero; optic bind accepts live packet', async () => {
+test('scene opt-in encodeFloorFilmSceneFrame: hands off gameplay settle policy; optic bind accepts live packet', async () => {
   const mock = makeMockDevice();
   const gpu = await createFieldGpu(mock, { capacity: 3, depositCapacity: 3, floorFilmScene: true });
   assert.equal(gpu.floorFilmScene, true);
+  assert.equal(gpu.floorFilmGameplayRetention, true);
+  assert.equal(gpu.floorFilmGameplayRetentionPolicy.kind, FLOOR_FILM_GAMEPLAY_RETENTION_KIND);
+  assert.equal(gpu.floorFilmSettleSpeedThresholdMps, FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS);
   uploadParticles(gpu, 3);
   const encoded = gpu.encodeFloorFilmSceneFrame(
     [makeValidParameters()],
@@ -504,9 +511,28 @@ test('scene opt-in encodeFloorFilmSceneFrame: absent requestBits stay zero; opti
   );
   assert.equal(encoded.requestBitsAbsentMeansZero, true);
   assert.equal(encoded.noFixtureDeposits, true);
+  assert.equal(encoded.gameplayRetention, true);
+  assert.equal(encoded.noHostReadback, true);
+  assert.equal(encoded.retentionPolicy.kind, FLOOR_FILM_GAMEPLAY_RETENTION_KIND);
+  assert.equal(encoded.retentionPolicy.settleSpeedUnits, 'm/s');
+  assert.ok(encoded.deposit.flags & FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION);
   assert.ok(encoded.field);
   assert.equal(encoded.floorFilmPacket, gpu.floorFilmPacket);
   assertOpaqueBatchHandle(encoded.batch);
+  // Default path without scene/gameplay still requires explicit bits — producer is selective.
+  const mixed = produceFloorFilmGameplayRetention({
+    floorY: 0,
+    groundedMaxLocalY: 0.02,
+    settleSpeedThresholdMps: 0.05,
+    particleVolumeM3: VOLUME,
+    samples: [
+      { particleIndex: 0, floorContact: true, y: 0.01, vx: 0, vy: 0, vz: 0 },
+      { particleIndex: 1, floorContact: true, y: 0.01, vx: 0, vy: 0.4, vz: 0 },
+      { particleIndex: 2, floorContact: false, y: 0.2, vx: 0, vy: 0, vz: 0 },
+    ],
+  });
+  assert.equal(mixed.retainedCount, 1);
+  assert.notEqual(mixed.retainedCount, mixed.decisions.length);
   gpu.submitFloorFilmBatch(encoded.batch, encoded.uniforms);
 
   const field = { size: 128, usage: USAGE.STORAGE };

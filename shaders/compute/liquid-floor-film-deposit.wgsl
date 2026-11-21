@@ -4,7 +4,9 @@
 // bounded accepted deposit staging buffer. Capacity failure leaves the particle live.
 // Staging appends persist for the whole upload epoch (no mid-epoch counter clear).
 // Accepted film volume is authoritative acceptedCount * immutable per-slot volume.
-// No gameplay readback. Canonical motion ABI (bindings 0..7) is unchanged.
+// Gameplay retention (flag bit2): same-step contact + committed velocity settle +
+// grounded local Y; bounce/flight stay live. No host readback.
+// Canonical motion ABI (bindings 0..7) is unchanged. Deposit uses ≤8 storage buffers.
 
 const DEPOSIT_F32_MAX: f32 = 3.4028234663852886e38;
 const DEPOSIT_LOCAL_ABS: f32 = 4096.0;
@@ -15,11 +17,17 @@ const DEPOSIT_STATUS_FAIL: u32 = 0u;
 const DEPOSIT_STATUS_COUNT: u32 = 1u;
 const DEPOSIT_STATUS_CAPACITY: u32 = 2u;
 // Status word 3 reserved; do not bitcast-add floats. Host volume = count * volume.x.
+const DEPOSIT_FLAG_ENABLE: u32 = 1u;
+const DEPOSIT_FLAG_EPOCH_CLEAR: u32 = 2u;
+const DEPOSIT_FLAG_GAMEPLAY_RETENTION: u32 = 4u;
+/** When set, depositRequestBits[i]!=0 is also required (host veto / explicit bits). */
+const DEPOSIT_FLAG_REQUEST_GATE: u32 = 8u;
 
 struct FloorFilmDepositParams {
-  // count, maxDeposits, revision, flags (bit0=enable, bit1=epoch-reset clear only)
+  // count, maxDeposits, revision, flags (bit0=enable, bit1=epoch-reset clear only,
+  // bit2=gameplay retention from contact+velocity+grounded geometry)
   control: vec4u,
-  // authored particle volume m^3 (not visual radius), floorY, unused
+  // authored particle volume m^3, floorY, settleSpeedThreshold m/s, groundedMaxLocalY m
   volume: vec4f,
 }
 
@@ -31,6 +39,7 @@ struct FloorFilmDepositParams {
 @group(0) @binding(5) var<storage, read_write> depositStaging: array<vec4f>;
 @group(0) @binding(6) var<storage, read_write> depositStatus: array<atomic<u32>>;
 @group(0) @binding(7) var<storage, read> depositStepStatus: array<atomic<u32>>;
+@group(0) @binding(8) var<storage, read> depositVelocities: array<vec4f>;
 
 fn deposit_finite(x: f32) -> bool { return abs(x) <= DEPOSIT_F32_MAX; }
 fn deposit_finite3(v: vec3f) -> bool {
@@ -38,11 +47,19 @@ fn deposit_finite3(v: vec3f) -> bool {
 }
 
 fn deposit_enabled() -> bool {
-  return (depositParams.control.w & 1u) != 0u;
+  return (depositParams.control.w & DEPOSIT_FLAG_ENABLE) != 0u;
 }
 
 fn deposit_epoch_clear() -> bool {
-  return (depositParams.control.w & 2u) != 0u;
+  return (depositParams.control.w & DEPOSIT_FLAG_EPOCH_CLEAR) != 0u;
+}
+
+fn deposit_gameplay_retention() -> bool {
+  return (depositParams.control.w & DEPOSIT_FLAG_GAMEPLAY_RETENTION) != 0u;
+}
+
+fn deposit_request_gate() -> bool {
+  return (depositParams.control.w & DEPOSIT_FLAG_REQUEST_GATE) != 0u;
 }
 
 fn deposit_volume_ok(v: f32) -> bool {
@@ -66,6 +83,13 @@ fn deposit_buffers_ok() -> bool {
   if (arrayLength(&depositRequestBits) < count) { return false; }
   if (arrayLength(&depositSlotInactive) < count) { return false; }
   if (arrayLength(&depositStaging) < maxDeposits) { return false; }
+  if (arrayLength(&depositVelocities) < count) { return false; }
+  if (deposit_gameplay_retention()) {
+    let settle = depositParams.volume.z;
+    let groundedMaxY = depositParams.volume.w;
+    if (!(settle >= 0.0) || !deposit_finite(settle) || settle > 64.0) { return false; }
+    if (!deposit_finite(groundedMaxY) || abs(groundedMaxY) > DEPOSIT_LOCAL_ABS) { return false; }
+  }
   return true;
 }
 
@@ -140,8 +164,7 @@ fn stageFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
     return;
   }
 
-  if (depositRequestBits[i] == 0u) { return; }
-  // Require committed same-step floor-contact evidence (opt-in binding 8 path).
+  // Require committed same-step floor-contact evidence (motion binding 8 path).
   if (depositFloorContactBits[i] == 0u) { return; }
 
   let p = depositPositions[i];
@@ -152,6 +175,24 @@ fn stageFloorFilmDeposit(@builtin(global_invocation_id) id: vec3u) {
   }
   // Live solver slots must be distinguishable from inactive (w!=0).
   if (!(p.w != 0.0) || !deposit_finite(p.w)) {
+    return;
+  }
+
+  if (deposit_request_gate() && depositRequestBits[i] == 0u) { return; }
+
+  if (deposit_gameplay_retention()) {
+    // Real gameplay producer: contact ∧ settled speed (incl. vertical rebound) ∧
+    // grounded local Y. Rejected bounce/flight remain live (early return).
+    let v = depositVelocities[i];
+    if (!deposit_finite3(v.xyz)) {
+      deposit_fail();
+      return;
+    }
+    let speed = length(v.xyz);
+    if (speed > depositParams.volume.z) { return; }
+    if (p.y > depositParams.volume.w) { return; }
+  } else if (!deposit_request_gate()) {
+    // Non-gameplay deposit always needs an explicit request gate.
     return;
   }
 

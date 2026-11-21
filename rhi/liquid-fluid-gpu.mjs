@@ -287,6 +287,10 @@ export const FLOOR_CONTACT_EVIDENCE_CLEAR = 2;
 export const FLOOR_FILM_DEPOSIT_ENABLE = 1;
 /** Upload-epoch status wipe only; mid-epoch encode must not set this bit. */
 export const FLOOR_FILM_DEPOSIT_CLEAR = 2;
+/** GPU gameplay retention: same-step contact + settled velocity + grounded Y. */
+export const FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION = 4;
+/** Require depositRequestBits[i]!=0 (explicit bits or host veto under gameplay). */
+export const FLOOR_FILM_DEPOSIT_REQUEST_GATE = 8;
 export const FLOOR_FILM_DEPOSIT_PARAMS_BYTES = 32;
 export const FLOOR_FILM_DEPOSIT_STATUS_BYTES = 16;
 export const FLOOR_FILM_DEPOSIT_STATUS_FAIL = 0;
@@ -295,6 +299,14 @@ export const FLOOR_FILM_DEPOSIT_STATUS_CAPACITY = 2;
 export const FLOOR_FILM_DEPOSIT_STATUS_RESERVED = 3;
 export const FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3 = 1e-18;
 export const FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3 = 0.5;
+/**
+ * Bounded settle speed for gameplay film retention (m/s).
+ * Below one glass fixed-step free-fall increment (~g/120 ≈ 0.082 m/s) and above
+ * residual contact-projection noise; not a synthetic unitless score.
+ */
+export const FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS = Math.fround(0.05);
+export const FLOOR_FILM_SETTLE_SPEED_MAX_MPS = 64;
+export const FLOOR_FILM_GAMEPLAY_RETENTION_KIND = 'glass-floor-film-gameplay-settle';
 export const FLOOR_FILM_DEPOSIT_ENTRIES = Object.freeze([
   'clearFloorFilmDeposit',
   'stageFloorFilmDeposit',
@@ -367,6 +379,177 @@ export function packFloorFilmDepositRequestBitsFromRetention(retentionPolicy, co
     }
   }
   return bits;
+}
+
+function assertSettleSpeedThresholdMps(value, label = 'settleSpeedThresholdMps') {
+  assertFiniteNumber(value, label);
+  const packed = Math.fround(value);
+  if (!(packed >= 0) || packed > FLOOR_FILM_SETTLE_SPEED_MAX_MPS) {
+    throw new RangeError(
+      `${label} must be in 0..${FLOOR_FILM_SETTLE_SPEED_MAX_MPS} m/s`,
+    );
+  }
+  return packed;
+}
+
+function assertGroundedMaxLocalY(value, label = 'groundedMaxLocalY') {
+  assertFiniteNumber(value, label);
+  const packed = Math.fround(value);
+  if (!(Math.abs(packed) <= MAX_LOCAL_ABS)) {
+    throw new RangeError(`${label} exceeds local solver bound`);
+  }
+  return packed;
+}
+
+/**
+ * Classify one committed local particle for gameplay film retention.
+ * Uses same-step floor contact, committed solver velocity (full vector, so
+ * vertical rebound counts), and grounded local Y — never synthesizes points.
+ */
+export function classifyFloorFilmGameplayRetention(sample, policy) {
+  if (sample == null || typeof sample !== 'object' || Array.isArray(sample)) {
+    throw new TypeError('retention sample required');
+  }
+  if (policy == null || typeof policy !== 'object' || Array.isArray(policy)) {
+    throw new TypeError('gameplay retention policy required');
+  }
+  const settle = assertSettleSpeedThresholdMps(
+    policy.settleSpeedThresholdMps ?? FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+  );
+  const groundedMaxY = assertGroundedMaxLocalY(policy.groundedMaxLocalY);
+  assertFiniteNumber(policy.floorY, 'floorY');
+  const floorY = Math.fround(policy.floorY);
+  const volume = assertAuthoredParticleVolumeM3(
+    policy.particleVolumeM3 ?? sample.particleVolumeM3,
+  );
+  const contacted = sample.floorContact === true
+    || sample.floorContact === 1
+    || sample.floorContactBit === 1
+    || sample.floorContactBit === true;
+  if (!contacted) {
+    return Object.freeze({
+      disposition: 'in-flight',
+      reason: 'no-same-step-floor-contact',
+      settleSpeedThresholdMps: settle,
+      particleVolumeM3: volume,
+      floorY: Math.fround(floorY),
+    });
+  }
+  const vx = sample.vx ?? sample.velocity?.x;
+  const vy = sample.vy ?? sample.velocity?.y;
+  const vz = sample.vz ?? sample.velocity?.z;
+  assertFiniteNumber(vx, 'vx');
+  assertFiniteNumber(vy, 'vy');
+  assertFiniteNumber(vz, 'vz');
+  const speed = Math.hypot(vx, vy, vz);
+  if (speed > settle) {
+    return Object.freeze({
+      disposition: 'bounce',
+      reason: 'committed-speed-above-settle-threshold',
+      speedMps: speed,
+      settleSpeedThresholdMps: settle,
+      particleVolumeM3: volume,
+      floorY: Math.fround(floorY),
+    });
+  }
+  const y = sample.y ?? sample.position?.y;
+  assertFiniteNumber(y, 'y');
+  if (Math.fround(y) > groundedMaxY) {
+    return Object.freeze({
+      disposition: 'bounce',
+      reason: 'not-grounded-local-y',
+      y: Math.fround(y),
+      groundedMaxLocalY: groundedMaxY,
+      settleSpeedThresholdMps: settle,
+      particleVolumeM3: volume,
+      floorY: Math.fround(floorY),
+    });
+  }
+  return Object.freeze({
+    disposition: 'retain',
+    reason: 'same-step-contact-settled-grounded',
+    speedMps: speed,
+    settleSpeedThresholdMps: settle,
+    particleVolumeM3: volume,
+    floorY: Math.fround(floorY),
+    groundedMaxLocalY: groundedMaxY,
+  });
+}
+
+/**
+ * Real gameplay retention producer: builds an explicit policy (+ optional CPU
+ * decisions when committed local samples are supplied). Does not invent
+ * synthetic points, does not mark every slot retained, and does not read GPU.
+ */
+export function produceFloorFilmGameplayRetention(input = {}) {
+  if (input == null || typeof input !== 'object' || Array.isArray(input)) {
+    throw new TypeError('gameplay retention input required');
+  }
+  const settle = assertSettleSpeedThresholdMps(
+    input.settleSpeedThresholdMps ?? FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+  );
+  assertFiniteNumber(input.floorY, 'floorY');
+  const floorY = Math.fround(input.floorY);
+  let groundedClearanceM = null;
+  if (input.groundedClearanceM != null) {
+    assertFiniteNumber(input.groundedClearanceM, 'groundedClearanceM');
+    groundedClearanceM = Math.fround(input.groundedClearanceM);
+  }
+  const groundedMaxLocalY = input.groundedMaxLocalY == null
+    ? assertGroundedMaxLocalY(
+      floorY + (groundedClearanceM == null ? 0.02 : groundedClearanceM),
+    )
+    : assertGroundedMaxLocalY(input.groundedMaxLocalY);
+  const particleVolumeM3 = assertAuthoredParticleVolumeM3(input.particleVolumeM3);
+  const policy = Object.freeze({
+    kind: FLOOR_FILM_GAMEPLAY_RETENTION_KIND,
+    settleSpeedThresholdMps: settle,
+    settleSpeedUnits: 'm/s',
+    groundedMaxLocalY,
+    groundedClearanceM,
+    groundedUnits: 'm',
+    floorY,
+    particleVolumeM3,
+    volumeUnits: 'm^3',
+    coordinateSpace: 'solver-local',
+    noHostReadback: true,
+    requiresSameStepFloorContact: true,
+    includesVerticalReboundInSpeed: true,
+    note: 'GPU deposit evaluates contact+speed+grounded; bounce/in-flight stay live',
+  });
+  const samples = input.samples;
+  if (samples == null) {
+    return Object.freeze({ policy, decisions: Object.freeze([]) });
+  }
+  if (!Array.isArray(samples) && typeof samples[Symbol.iterator] !== 'function') {
+    throw new TypeError('samples must be iterable');
+  }
+  const decisions = [];
+  let index = 0;
+  for (const sample of samples) {
+    if (sample == null || typeof sample !== 'object' || Array.isArray(sample)) {
+      throw new TypeError('invalid retention sample');
+    }
+    const particleIndex = sample.particleIndex == null ? index : sample.particleIndex;
+    if (!Number.isInteger(particleIndex) || particleIndex < 0) {
+      throw new RangeError('particleIndex out of bounds');
+    }
+    const classified = classifyFloorFilmGameplayRetention(sample, policy);
+    decisions.push(Object.freeze({
+      particleIndex,
+      disposition: classified.disposition,
+      reason: classified.reason,
+      particleVolumeM3,
+    }));
+    index += 1;
+  }
+  const retainedCount = decisions.filter((row) => row.disposition === 'retain').length;
+  return Object.freeze({
+    policy,
+    decisions: Object.freeze(decisions),
+    retainedCount,
+    rejectedCount: decisions.length - retainedCount,
+  });
 }
 
 /** Valid empty thickness packet so optic authenticate treats cellCount=0 as miss, not invalid. */
@@ -548,6 +731,7 @@ function assertAuthoredParticleVolumeM3(volumeM3) {
 
 function writeDepositParamsBytes(view, {
   count, maxDeposits, revision, flags, particleVolumeM3, floorY = 0,
+  settleSpeedThresholdMps = 0, groundedMaxLocalY = 0,
 }) {
   const u32 = new Uint32Array(view.buffer, view.byteOffset, 8);
   const f32 = new Float32Array(view.buffer, view.byteOffset, 8);
@@ -557,8 +741,8 @@ function writeDepositParamsBytes(view, {
   u32[3] = flags >>> 0;
   f32[4] = particleVolumeM3;
   f32[5] = floorY;
-  f32[6] = 0;
-  f32[7] = 0;
+  f32[6] = settleSpeedThresholdMps;
+  f32[7] = groundedMaxLocalY;
 }
 
 function writeMotionParamsBytes(view, parameters, count, maxWork, evidenceFlags = 0) {
@@ -769,7 +953,8 @@ class LiquidFluidGpu {
         ? Object.freeze({
           inactiveDistinguishable: 'committedPositions.w==0',
           sceneOptIn: 'createGlassLiquidRuntime({ floorFilmScene:true }) + ?glassFloorFilm=1',
-          outstanding: 'scene surface skipInactiveSlots wired; gameplay retention requestBits producer and live GPU/visual puddle gates still open',
+          outstanding: 'gameplay settle retention producer wired on floorFilmScene surface path; live GPU/visual puddle gates still open',
+          gameplayRetention: this._floorFilmGameplayRetention === true,
         })
         : null,
     });
@@ -811,6 +996,24 @@ class LiquidFluidGpu {
   /** Scene opt-in: deposit+field wired for glass host (default false). */
   get floorFilmScene() {
     return this._floorFilmScene === true;
+  }
+
+  /** Scene/default gameplay retention from contact+settle+grounded (no host readback). */
+  get floorFilmGameplayRetention() {
+    return this._floorFilmGameplayRetention === true;
+  }
+
+  get floorFilmSettleSpeedThresholdMps() {
+    return this._floorFilmGameplayRetention ? this._floorFilmSettleSpeedThresholdMps : null;
+  }
+
+  get floorFilmGroundedMaxLocalY() {
+    return this._floorFilmGameplayRetention ? this._floorFilmGroundedMaxLocalY : null;
+  }
+
+  /** Immutable gameplay policy descriptor handed to scene frames. */
+  get floorFilmGameplayRetentionPolicy() {
+    return this._floorFilmGameplayRetentionPolicy;
   }
 
   get floorFilmPacket() {
@@ -1258,7 +1461,9 @@ class LiquidFluidGpu {
     }
 
     const count = this._count;
-    const floorY = options.floorY == null ? 0 : options.floorY;
+    const floorY = options.floorY == null
+      ? (this._floorFilmFloorY ?? 0)
+      : options.floorY;
     assertFiniteNumber(floorY, 'floorY');
     let requestBits = null;
     if (options.requestBits != null) {
@@ -1270,8 +1475,28 @@ class LiquidFluidGpu {
       }
       requestBits = options.requestBits;
     }
+    const gameplayRetention = options.gameplayRetention == null
+      ? this._floorFilmGameplayRetention === true
+      : options.gameplayRetention === true;
+    if (gameplayRetention && !this._floorFilmDeposit) {
+      throw new Error('gameplay retention requires floorFilmDeposit');
+    }
     // Persistent append: ENABLE only. CLEAR is upload-epoch host reset, not encode.
-    const flags = FLOOR_FILM_DEPOSIT_ENABLE;
+    // Default path: ENABLE|REQUEST_GATE. Scene gameplay: ENABLE|GAMEPLAY (no gate
+    // unless host also supplies requestBits as a veto mask).
+    let flags = FLOOR_FILM_DEPOSIT_ENABLE;
+    if (gameplayRetention) flags |= FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION;
+    if (requestBits != null || !gameplayRetention) flags |= FLOOR_FILM_DEPOSIT_REQUEST_GATE;
+    const settleSpeedThresholdMps = gameplayRetention
+      ? assertSettleSpeedThresholdMps(
+        options.settleSpeedThresholdMps ?? this._floorFilmSettleSpeedThresholdMps,
+      )
+      : 0;
+    const groundedMaxLocalY = gameplayRetention
+      ? assertGroundedMaxLocalY(
+        options.groundedMaxLocalY ?? this._floorFilmGroundedMaxLocalY,
+      )
+      : 0;
     const uniforms = [];
     let consumedReceipt = null;
     let batch = null;
@@ -1313,6 +1538,8 @@ class LiquidFluidGpu {
           flags,
           particleVolumeM3: this._particleVolumeM3,
           floorY,
+          settleSpeedThresholdMps,
+          groundedMaxLocalY,
         }),
       ));
       const bitBinding = Math.max(count, 1) * U32_BYTES;
@@ -1336,6 +1563,7 @@ class LiquidFluidGpu {
       const stagingBytes = Math.max(this._depositCapacity, 1) * VEC4_BYTES;
       // Bind the full 528B aggregate status (not a 16B slice): deposit_step_ok
       // reads folded fail at [0] plus density[64]/motion[128] stage words.
+      // Binding 8: committed velocities for gameplay settle (still ≤8 storage).
       const group = this._device.createBindGroup({
         label: 'liquid-floor-film-deposit',
         layout: this._depositBindGroupLayout,
@@ -1348,6 +1576,7 @@ class LiquidFluidGpu {
           { binding: 5, resource: { buffer: this._depositStaging, offset: 0, size: stagingBytes } },
           { binding: 6, resource: { buffer: this._depositStatus, offset: 0, size: FLOOR_FILM_DEPOSIT_STATUS_BYTES } },
           { binding: 7, resource: { buffer: this._status, offset: 0, size: STATUS_BYTES } },
+          { binding: 8, resource: { buffer: this._committedVelocities, offset: 0, size: particleBinding } },
         ],
       });
       const groups = workgroupsFor(Math.max(count, 4));
@@ -1369,9 +1598,13 @@ class LiquidFluidGpu {
         particleVolumeM3: this._particleVolumeM3,
         depositCapacity: this._depositCapacity,
         flags,
+        gameplayRetention,
+        settleSpeedThresholdMps: gameplayRetention ? settleSpeedThresholdMps : null,
+        groundedMaxLocalY: gameplayRetention ? groundedMaxLocalY : null,
         persistentAppend: true,
         acceptedVolumeNote: 'acceptedCount * particleVolumeM3',
         stepStatusBindingBytes: STATUS_BYTES,
+        noHostReadback: true,
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -1512,9 +1745,10 @@ class LiquidFluidGpu {
   }
 
   /**
-   * Scene opt-in: one coherent root frame + optional deposit/field on the owned
-   * private batch. Absent requestBits/retention → all-zero (no fixture deposits).
-   * Caller must submitFloorFilmBatch; does not invent retention.
+   * Scene opt-in: one coherent root frame + deposit/field on the owned private
+   * batch. Default non-scene deposit still treats absent requestBits as all-zero.
+   * floorFilmScene hands off the gameplay settle policy (GPU evaluates contact +
+   * committed velocity + grounded Y; no host readback, no fixture all-retain).
    */
   encodeFloorFilmSceneFrame(substeps, density, options = {}) {
     this._assertLive('encodeFloorFilmSceneFrame');
@@ -1545,7 +1779,9 @@ class LiquidFluidGpu {
     for (const packet of packets) validatePackedParameters(packet);
 
     let requestBits = options.requestBits ?? null;
-    if (requestBits == null && options.retentionPolicy != null) {
+    if (requestBits == null && options.retentionPolicy != null
+      && options.retentionPolicy.kind !== FLOOR_FILM_GAMEPLAY_RETENTION_KIND
+      && options.retentionPolicy.decisions != null) {
       requestBits = packFloorFilmDepositRequestBitsFromRetention(
         options.retentionPolicy,
         this._count,
@@ -1559,6 +1795,21 @@ class LiquidFluidGpu {
         throw new RangeError('partial requestBits payload rejected');
       }
     }
+
+    const gameplayRetention = options.gameplayRetention == null
+      ? (this._floorFilmScene === true || this._floorFilmGameplayRetention === true)
+      : options.gameplayRetention === true;
+    const retentionPolicy = options.retentionPolicy?.kind === FLOOR_FILM_GAMEPLAY_RETENTION_KIND
+      ? options.retentionPolicy
+      : (gameplayRetention
+        ? (this._floorFilmGameplayRetentionPolicy ?? produceFloorFilmGameplayRetention({
+          floorY: options.floorY == null ? this._floorFilmFloorY : options.floorY,
+          groundedMaxLocalY: options.groundedMaxLocalY ?? this._floorFilmGroundedMaxLocalY,
+          settleSpeedThresholdMps: options.settleSpeedThresholdMps
+            ?? this._floorFilmSettleSpeedThresholdMps,
+          particleVolumeM3: this._particleVolumeM3,
+        }).policy)
+        : null);
 
     const count = this._count;
     const bytes = count * VEC4_BYTES;
@@ -1601,7 +1852,12 @@ class LiquidFluidGpu {
         stepReceipt: this._floorFilmStepReceipt?.token,
         batch: batch.handle,
         requestBits,
+        gameplayRetention,
         floorY: options.floorY == null ? this._floorFilmFloorY : options.floorY,
+        settleSpeedThresholdMps: retentionPolicy?.settleSpeedThresholdMps
+          ?? options.settleSpeedThresholdMps,
+        groundedMaxLocalY: retentionPolicy?.groundedMaxLocalY
+          ?? options.groundedMaxLocalY,
       });
       uniforms.push(...deposit.uniforms);
 
@@ -1634,6 +1890,9 @@ class LiquidFluidGpu {
         floorFilmFieldStatus: this._floorFilmFieldStatus ?? null,
         requestBitsAbsentMeansZero: requestBits == null,
         noFixtureDeposits: true,
+        gameplayRetention,
+        retentionPolicy,
+        noHostReadback: true,
       });
     } catch (error) {
       this._destroyUniformBatch(uniforms);
@@ -2279,8 +2538,17 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
   if (floorFilmDepositField && !floorFilmDeposit) {
     throw new RangeError('floorFilmDepositField requires floorFilmDeposit');
   }
+  const floorFilmGameplayRetention = options.floorFilmGameplayRetention == null
+    ? floorFilmScene === true
+    : options.floorFilmGameplayRetention === true;
+  if (floorFilmGameplayRetention && !floorFilmDeposit) {
+    throw new RangeError('floorFilmGameplayRetention requires floorFilmDeposit');
+  }
   let particleVolumeM3 = null;
   let depositCapacity = 0;
+  let floorFilmSettleSpeedThresholdMps = null;
+  let floorFilmGroundedMaxLocalY = null;
+  let floorFilmGameplayRetentionPolicy = null;
   if (floorFilmDeposit) {
     particleVolumeM3 = assertAuthoredParticleVolumeM3(options.particleVolumeM3);
     depositCapacity = options.depositCapacity == null ? capacity : options.depositCapacity;
@@ -2288,6 +2556,27 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     if (typeof sources.deposit !== 'string' || sources.deposit.length === 0) {
       throw new TypeError('deposit WGSL source string required');
     }
+  }
+  if (floorFilmGameplayRetention) {
+    const floorY = Math.fround(options.floorFilmFloorY == null ? 0 : options.floorFilmFloorY);
+    assertFiniteNumber(floorY, 'floorFilmFloorY');
+    floorFilmSettleSpeedThresholdMps = assertSettleSpeedThresholdMps(
+      options.floorFilmSettleSpeedThresholdMps ?? FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+    );
+    const clearance = options.floorFilmGroundedClearanceM == null
+      ? Math.fround(options.particleRadiusM == null ? 0.02 : options.particleRadiusM)
+      : Math.fround(options.floorFilmGroundedClearanceM);
+    assertFiniteNumber(clearance, 'floorFilmGroundedClearanceM');
+    floorFilmGroundedMaxLocalY = options.floorFilmGroundedMaxLocalY == null
+      ? assertGroundedMaxLocalY(floorY + clearance)
+      : assertGroundedMaxLocalY(options.floorFilmGroundedMaxLocalY);
+    floorFilmGameplayRetentionPolicy = produceFloorFilmGameplayRetention({
+      floorY,
+      groundedMaxLocalY: floorFilmGroundedMaxLocalY,
+      groundedClearanceM: clearance,
+      settleSpeedThresholdMps: floorFilmSettleSpeedThresholdMps,
+      particleVolumeM3,
+    }).policy;
   }
   if (floorFilmDepositField) {
     if (typeof sources.depositField !== 'string' || sources.depositField.length === 0) {
@@ -2392,9 +2681,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
     let depositFieldBindGroupLayout = null;
     let depositFieldPipelines = null;
     if (floorFilmDeposit) {
+      // Uniform + 8 storage (≤ portable maxStorageBuffersPerShaderStage): velocities at 8.
       depositBindGroupLayout = device.createBindGroupLayout({
         label: 'liquid-floor-film-deposit-bgl',
-        entries: storageLayoutEntries(computeStage, [2, 3, 7], 8),
+        entries: storageLayoutEntries(computeStage, [2, 3, 7, 8], 9),
       });
       const depositPipelineLayout = device.createPipelineLayout({
         label: 'liquid-floor-film-deposit-pll',
@@ -2662,6 +2952,10 @@ export async function createLiquidFluidGpu(device, sources, options = {}) {
       _floorFilmDeposit: floorFilmDeposit,
       _floorFilmDepositField: floorFilmDepositField,
       _floorFilmScene: floorFilmScene,
+      _floorFilmGameplayRetention: floorFilmGameplayRetention,
+      _floorFilmSettleSpeedThresholdMps: floorFilmSettleSpeedThresholdMps,
+      _floorFilmGroundedMaxLocalY: floorFilmGroundedMaxLocalY,
+      _floorFilmGameplayRetentionPolicy: floorFilmGameplayRetentionPolicy,
       _floorFilmSceneId: options.floorFilmSceneId == null ? 'glass-liquid' : options.floorFilmSceneId,
       _floorFilmCellSizeM: Math.fround(
         options.floorFilmCellSizeM == null ? 0.008 : options.floorFilmCellSizeM,
@@ -2753,6 +3047,11 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_CONTACT_EVIDENCE_CLEAR,
   FLOOR_FILM_DEPOSIT_ENABLE,
   FLOOR_FILM_DEPOSIT_CLEAR,
+  FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+  FLOOR_FILM_DEPOSIT_REQUEST_GATE,
+  FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+  FLOOR_FILM_SETTLE_SPEED_MAX_MPS,
+  FLOOR_FILM_GAMEPLAY_RETENTION_KIND,
   FLOOR_FILM_DEPOSIT_PARAMS_BYTES,
   FLOOR_FILM_DEPOSIT_STATUS_BYTES,
   FLOOR_FILM_DEPOSIT_STATUS_FAIL,
@@ -2774,6 +3073,9 @@ export const LiquidFluidGpuAbi = Object.freeze({
   FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
   FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
   floorFilmAcceptedVolumeM3,
+  packFloorFilmDepositRequestBitsFromRetention,
+  classifyFloorFilmGameplayRetention,
+  produceFloorFilmGameplayRetention,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
   stripFloorFilmDepositInactive,
@@ -2821,6 +3123,7 @@ export const LiquidFluidGpuAbi = Object.freeze({
       staging: 5,
       status: 6,
       stepStatus: 7,
+      velocities: 8, // committed solver velocity for gameplay settle (≤8 storage)
     }),
     depositField: Object.freeze({
       params: 0,

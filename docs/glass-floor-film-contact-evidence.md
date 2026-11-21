@@ -27,6 +27,18 @@ motion/density (`position.w==0`), allocates a bounded deposit staging buffer +
 into accepted deposit staging. Same-step aggregate `status[0]==0` and
 `floorContactBits[i]!=0` are required.
 
+**Gameplay retention producer (glassFloorFilm scene):**
+`produceFloorFilmGameplayRetention` / GPU deposit flag
+`FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION` evaluate **same-step floor contact**,
+**committed solver velocity** (full vector so vertical rebound counts), and
+**grounded local Y** against a bounded settle threshold in **m/s**
+(`FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS = 0.05`, below ~g/120 free-fall). Authored
+`particleVolumeM3` remains the sample volume. Bounce / in-flight stay live; the
+producer does **not** mark every slot retained and does **not** invent synthetic
+points or host-read GPU particles. Deposit binds committed velocities at storage
+binding **8** (uniform + 8 storage, portable max). Default non-scene deposit still
+uses explicit `requestBits` + `REQUEST_GATE` and stays separate from gameplay.
+
 **Upload-epoch persistent append:** accepted staging slots and
 `depositStatus[COUNT]` persist across solver steps until the next `upload()`.
 `encodeFloorFilmDeposit` never sets `FLOOR_FILM_DEPOSIT_CLEAR`; mid-epoch
@@ -67,7 +79,7 @@ Focused Node: `tests/water-floor-film-contact-evidence.test.mjs`,
 | Canonical raw / native probe concat | file as checked in | 0..7 |
 | Default fluid owner | `stripFloorContactEvidence` + strip deposit | 0..7 |
 | Opt-in evidence owner | `assembleFloorContactEvidence` | 0..8 |
-| Opt-in deposit owner | evidence + `assembleFloorFilmDepositMotion/Density` + deposit pass | motion 0..8; deposit pass 0..7 |
+| Opt-in deposit owner | evidence + `assembleFloorFilmDepositMotion/Density` + deposit pass | motion 0..8; deposit pass 0..8 (≤8 storage) |
 
 `GlassContactResult.floorContact` remains a **result field** in
 `liquid-glass-contact.wgsl` (not a storage binding). Raw motion ignores it;
@@ -98,6 +110,8 @@ assembled motion may OR it into `floorContactBits`.
    then sets `slotInactive[i]=1` and `positions[i].w=0` only on success.
    Failed step status or missing contact bit skips retirement. Saturating
    capacity failure leaves the particle live without increasing accepted count.
+   Gameplay flag adds committed-velocity settle + grounded-Y gates before
+   staging; bounce/flight remain live.
    **Open same-step contact note:** shader already requires
    `status[0]==0` and `floorContactBits[i]!=0`, but host CLEAR of contact bits
    each motion step is caller-owned; stale bits across steps may still need
@@ -162,19 +176,23 @@ Host helpers: `rhi/liquid-floor-film-publication-gpu.mjs`. Focused Node:
 **Entry / toggle:** browser `?glassSurface=sparse&glassFloorFilm=1` →
 `createGlassLiquidRuntime({ floorFilmScene:true, isolatedComponents,
 excludeIsolatedComponents, analyticCaps })` →
-`encodeFloorFilmSceneFrame` (root+deposit+field on owned batch) →
-`createGlassLiquidView({ sceneFloorFilmPacket })` with `floorFilmOptics` WGSL.
+`encodeFloorFilmSceneFrame` (root+gameplay-settle deposit+field on owned batch)
+→ `createGlassLiquidView({ sceneFloorFilmPacket })` with `floorFilmOptics` WGSL.
 
-Defaults unchanged when the query flag is absent. Absent
-`requestBits` / `retentionPolicy` → all-zero deposit requests (**no fixture
-deposits**). Authored `particleVolumeM3` is the sample volume. Upload seeds a
+Defaults unchanged when the query flag is absent. Scene hands off
+`floorFilmGameplayRetentionPolicy` (settle m/s, grounded local Y, authored
+volume). Absent explicit `requestBits` under gameplay means no host veto (GPU
+producer decides); default non-scene deposit still treats absent bits as
+all-zero. Authored `particleVolumeM3` is the sample volume. Upload seeds a
 valid **empty** live thickness packet so optic authenticate sees `cellCount=0`
 (miss) until a successful field publish. Sparse
 `skipInactiveSlots` excludes deposit-retired `w==0` particles from the
 suspended/published surface. Coherence: failed field publish leaves prior live
 packet; host does not bind candidate/partial packets.
 
-Helpers: `packFloorFilmDepositRequestBitsFromRetention`,
+Helpers: `produceFloorFilmGameplayRetention`,
+`classifyFloorFilmGameplayRetention`,
+`packFloorFilmDepositRequestBitsFromRetention`,
 `packEmptyFloorFilmThicknessPacket`, `encodeFloorFilmSceneFrame`.
 
 ## Renderer integration
@@ -197,8 +215,7 @@ node --test tests/water-floor-film-transfer.test.mjs
 Node boundary + optional Naga via retained D/`AIR_WGSL_VALIDATOR` only.
 Deposit / deposit-field / scene-opt-in tests mock the WebGPU device (no shader
 execution). No rendered puddle / image / FPS claim. No browser/GPU/install/
-deploy. **Open seams:** gameplay retention producer that supplies authorized
-`requestBits`; `resolveFloorFilmSlotVolumeOwnership` still
+deploy. **Open seams:** `resolveFloorFilmSlotVolumeOwnership` still
 `solver-slot-volume-ownership-unverified` (engine file outside this allowlist);
 live Vulkan deposit/field/optic witness; optional later same-step contact-bit
 CLEAR enforcement.

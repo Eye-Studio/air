@@ -10,17 +10,23 @@ import {
   FLOOR_CONTACT_EVIDENCE_CLEAR,
   FLOOR_FILM_DEPOSIT_ENABLE,
   FLOOR_FILM_DEPOSIT_CLEAR,
+  FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+  FLOOR_FILM_DEPOSIT_REQUEST_GATE,
   FLOOR_FILM_DEPOSIT_MIN_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_MAX_VOLUME_M3,
   FLOOR_FILM_DEPOSIT_STATUS_COUNT,
   FLOOR_FILM_DEPOSIT_STATUS_CAPACITY,
   FLOOR_FILM_DEPOSIT_STATUS_RESERVED,
+  FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+  FLOOR_FILM_GAMEPLAY_RETENTION_KIND,
   FLOOR_FILM_SAME_STEP_RECEIPT_KIND,
   FLOOR_FILM_BATCH_HANDLE_KIND,
   FLOOR_FILM_STEP_STATUS_FAIL,
   FLOOR_FILM_STEP_STATUS_DENSITY_FAIL,
   FLOOR_FILM_STEP_STATUS_MOTION_FAIL,
   floorFilmAcceptedVolumeM3,
+  classifyFloorFilmGameplayRetention,
+  produceFloorFilmGameplayRetention,
   stripFloorContactEvidence,
   assembleFloorContactEvidence,
   stripFloorFilmDepositInactive,
@@ -340,7 +346,7 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   });
   assert.equal(encoded.depositCapacity, 2);
   assert.equal(encoded.particleVolumeM3, VOLUME);
-  assert.equal(encoded.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(encoded.flags, FLOOR_FILM_DEPOSIT_ENABLE | FLOOR_FILM_DEPOSIT_REQUEST_GATE);
   assert.equal(encoded.persistentAppend, true);
   assert.equal(encoded.stepStatusBindingBytes, 528);
   assert.ok(encoded.stepReceipt);
@@ -350,11 +356,15 @@ test('opt-in deposit allocates staging/inactive and exposes volume+removal APIs'
   assert.equal(encoded.requestInput, encoded.uniforms[encoded.uniforms.length - 1]);
   assert.notEqual(encoded.requestInput, gpu.depositRequestBits);
   assert.ok(mock.bindGroups.some((g) => g.label === 'liquid-floor-film-deposit'));
-  assert.equal(mock.layouts.find((l) => l.label === 'liquid-floor-film-deposit-bgl').entries.length, 8);
+  assert.equal(mock.layouts.find((l) => l.label === 'liquid-floor-film-deposit-bgl').entries.length, 9);
   const depositGroup = mock.bindGroups.find((g) => g.label === 'liquid-floor-film-deposit');
   assert.equal(depositGroup.entries[7].resource.buffer, gpu.status);
   assert.equal(depositGroup.entries[7].resource.size, 528);
+  assert.equal(depositGroup.entries[8].resource.buffer, gpu.velocities);
   assert.ok(mock.encoders.some((e) => e.label === 'liquid-floor-film-owned-batch'));
+  assert.match(depositSrc, /DEPOSIT_FLAG_GAMEPLAY_RETENTION/);
+  assert.match(depositSrc, /depositVelocities/);
+  assert.match(depositSrc, /settle/);
 
   assert.notEqual(life.authoritativeVolumeApi.kind, 'visual-radius');
 
@@ -382,8 +392,8 @@ test('multi-step persistence: encode never sets CLEAR; mid-epoch clear rejected'
     endpoints: publicEndpoints(gpu),
     requestBits: new Uint32Array([0, 1, 0, 0]),
   });
-  assert.equal(e1.flags, FLOOR_FILM_DEPOSIT_ENABLE);
-  assert.equal(e2.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(e1.flags, FLOOR_FILM_DEPOSIT_ENABLE | FLOOR_FILM_DEPOSIT_REQUEST_GATE);
+  assert.equal(e2.flags, FLOOR_FILM_DEPOSIT_ENABLE | FLOOR_FILM_DEPOSIT_REQUEST_GATE);
   assert.equal(e1.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
   assert.equal(e2.flags & FLOOR_FILM_DEPOSIT_CLEAR, 0);
   assert.equal(e1.persistentAppend, true);
@@ -505,7 +515,7 @@ test('upload reset + replay: coherent particle/deposit wipe; encode still refuse
     stepReceipt: committed.stepReceipt,
     requestBits: new Uint32Array([1, 0]),
   });
-  assert.equal(step.flags, FLOOR_FILM_DEPOSIT_ENABLE);
+  assert.equal(step.flags, FLOOR_FILM_DEPOSIT_ENABLE | FLOOR_FILM_DEPOSIT_REQUEST_GATE);
   assert.equal(step.batch, committed.batch);
   assertOpaqueBatchHandle(step.batch);
   // Pending owned batch must be submitted before epoch reset.
@@ -790,6 +800,93 @@ test('owned private batch timeline: finish+submit before unlock; submit throw di
   assert.deepEqual(stepTimeline, ['encoder.finish', 'queue.submit']);
 
   for (const u of [...encoded.uniforms, ...failing.uniforms, ...discarded.uniforms]) u.destroy();
+  await gpu.dispose();
+});
+
+test('gameplay retention producer: settle/grounded positive; flight/bounce/rebound negative', () => {
+  const policy = produceFloorFilmGameplayRetention({
+    floorY: -0.01,
+    groundedClearanceM: 0.01,
+    settleSpeedThresholdMps: FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS,
+    particleVolumeM3: VOLUME,
+  }).policy;
+  assert.equal(policy.kind, FLOOR_FILM_GAMEPLAY_RETENTION_KIND);
+  assert.equal(policy.settleSpeedUnits, 'm/s');
+  assert.equal(policy.volumeUnits, 'm^3');
+  assert.equal(policy.noHostReadback, true);
+  assert.equal(policy.settleSpeedThresholdMps, FLOOR_FILM_SETTLE_SPEED_THRESHOLD_MPS);
+
+  const retain = classifyFloorFilmGameplayRetention({
+    floorContact: true, y: -0.005, vx: 0.01, vy: 0, vz: 0,
+  }, policy);
+  assert.equal(retain.disposition, 'retain');
+
+  const flight = classifyFloorFilmGameplayRetention({
+    floorContact: false, y: 0.2, vx: 0, vy: -1, vz: 0,
+  }, policy);
+  assert.equal(flight.disposition, 'in-flight');
+
+  const bounce = classifyFloorFilmGameplayRetention({
+    floorContact: true, y: -0.005, vx: 0.4, vy: 0, vz: 0,
+  }, policy);
+  assert.equal(bounce.disposition, 'bounce');
+
+  // Vertical rebound after contact must keep the slot live.
+  const rebound = classifyFloorFilmGameplayRetention({
+    floorContact: true, y: -0.005, vx: 0, vy: 0.2, vz: 0,
+  }, policy);
+  assert.equal(rebound.disposition, 'bounce');
+  assert.equal(rebound.reason, 'committed-speed-above-settle-threshold');
+
+  const mixed = produceFloorFilmGameplayRetention({
+    floorY: -0.01,
+    groundedMaxLocalY: 0.0,
+    settleSpeedThresholdMps: 0.05,
+    particleVolumeM3: VOLUME,
+    samples: [
+      { particleIndex: 0, floorContact: true, y: -0.005, vx: 0, vy: 0, vz: 0 },
+      { particleIndex: 1, floorContact: true, y: -0.005, vx: 0, vy: 0.3, vz: 0 },
+      { particleIndex: 2, floorContact: false, y: 0.1, vx: 0, vy: -0.5, vz: 0 },
+    ],
+  });
+  assert.equal(mixed.retainedCount, 1);
+  assert.equal(mixed.rejectedCount, 2);
+  assert.deepEqual(mixed.decisions.map((d) => d.disposition), ['retain', 'bounce', 'in-flight']);
+  assert.notEqual(mixed.retainedCount, mixed.decisions.length);
+});
+
+test('gameplay deposit encode: scene policy flags without marking all request bits', async () => {
+  const mock = makeMockDevice();
+  const gpu = await createLiquidFluidGpu(mock.device, {
+    contact: contactSrc, motion: motionSrc, density: densitySrc, frame: frameSrc, deposit: depositSrc,
+  }, {
+    capacity: 3, bucketCount: 4, bufferUsage: USAGE,
+    floorContactEvidence: true, floorFilmDeposit: true, particleVolumeM3: VOLUME, depositCapacity: 3,
+    floorFilmGameplayRetention: true,
+    floorFilmFloorY: -0.01,
+    floorFilmGroundedClearanceM: 0.01,
+    floorFilmSettleSpeedThresholdMps: 0.05,
+  });
+  assert.equal(gpu.floorFilmGameplayRetention, true);
+  assert.equal(gpu.floorFilmGameplayRetentionPolicy.kind, FLOOR_FILM_GAMEPLAY_RETENTION_KIND);
+  uploadParticles(gpu, 3);
+  const encoded = gpu.encodeFloorFilmDeposit({
+    parameters: makeValidParameters(),
+    density: densityParams({ maxWork: 3 }),
+    endpoints: publicEndpoints(gpu),
+    gameplayRetention: true,
+  });
+  assert.equal(
+    encoded.flags,
+    FLOOR_FILM_DEPOSIT_ENABLE | FLOOR_FILM_DEPOSIT_GAMEPLAY_RETENTION,
+  );
+  assert.equal(encoded.gameplayRetention, true);
+  assert.equal(encoded.settleSpeedThresholdMps, Math.fround(0.05));
+  assert.equal(encoded.noHostReadback, true);
+  assert.deepEqual(Array.from(new Uint32Array(encoded.requestInput._bytes, 0, 3)), [0, 0, 0]);
+  assert.equal(mock.bindGroups.at(-1).entries[8].resource.buffer, gpu.velocities);
+  for (const u of encoded.uniforms) u.destroy();
+  gpu.discardFloorFilmBatch(encoded.batch);
   await gpu.dispose();
 });
 

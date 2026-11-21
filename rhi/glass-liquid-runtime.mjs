@@ -101,12 +101,18 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
     bucketCount: options.bucketCount ?? 4096,
   };
   if (floorFilmScene) {
+    const particleRadiusM = Math.fround(scene.radius);
     Object.assign(fluidOptions, {
       floorContactEvidence: true,
       floorFilmDeposit: true,
       floorFilmDepositField: true,
       floorFilmScene: true,
+      floorFilmGameplayRetention: true,
       particleVolumeM3: scene.surface.particleVolume,
+      particleRadiusM,
+      // Grounded band: support height + one radius above floor (local meters).
+      floorFilmGroundedClearanceM: Math.fround(particleRadiusM * 2),
+      floorFilmSettleSpeedThresholdMps: options.floorFilmSettleSpeedThresholdMps,
       depositCapacity: options.depositCapacity ?? Math.max(1, authoredCount),
       floorFilmSceneId: scene.id ?? 'glass-liquid',
       floorFilmCellSizeM: scene.surface.step?.[0] ?? sparseParameters?.pitch ?? 0.008,
@@ -169,11 +175,14 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
           const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
           return Object.freeze({ simulation, render: reconstructed, renderData });
         }
-        // Coherent private batch: root frame → deposit → field → submit, then surface.
-        // Absent retention/requestBits stay all-zero (no gameplay fixture deposits).
+        // Coherent private batch: root frame → gameplay-settle deposit → field → submit.
+        // Scene hands off the settle policy; GPU uses same-step contact + committed
+        // velocity (no host readback). Explicit requestBits remain an optional veto.
         const encoded = fluid.encodeFloorFilmSceneFrame(packets, density, {
           requestBits: frameOptions.requestBits,
-          retentionPolicy: frameOptions.retentionPolicy,
+          retentionPolicy: frameOptions.retentionPolicy
+            ?? fluid.floorFilmGameplayRetentionPolicy,
+          gameplayRetention: true,
           sceneId: scene.id ?? 'glass-liquid',
           pose: frameOptions.pose ?? Object.freeze({ x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 }),
           cellSizeM: scene.surface.step?.[0] ?? sparseParameters?.pitch ?? 0.008,
@@ -191,6 +200,9 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
           floorFilmPacket: encoded.floorFilmPacket,
           floorFilmFieldStatus: encoded.floorFilmFieldStatus,
           requestBitsAbsentMeansZero: encoded.requestBitsAbsentMeansZero,
+          gameplayRetention: encoded.gameplayRetention,
+          retentionPolicy: encoded.retentionPolicy,
+          noHostReadback: true,
         });
         // Suspended/published surface skips deposit-retired w==0 slots (skipInactiveSlots).
         const reconstructed = surface.reconstruct(simulation.positions, simulation.count, simulation.vessel);
@@ -200,6 +212,8 @@ export async function createGlassLiquidRuntime(device, scene, sources, options =
           renderData,
           floorFilmPacket: encoded.floorFilmPacket,
           floorFilmFieldStatus: encoded.floorFilmFieldStatus,
+          retentionPolicy: encoded.retentionPolicy,
+          gameplayRetention: encoded.gameplayRetention,
         });
       },
       dispose() {

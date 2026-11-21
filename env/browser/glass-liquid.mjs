@@ -45,7 +45,8 @@ async function start() {
     const search = new URLSearchParams(window.location.search);
     const filenames = { contact: 'liquid-glass-contact', motion: 'liquid-motion', density: 'liquid-density', frame: 'liquid-frame', root: 'liquid-root', surface: 'liquid-surface' };
     const sparseEnabled = search.get('glassSurface') === 'sparse';
-    // Entry: ?glassSurface=sparse&glassFloorFilm=1 — deposit/field → optic bind; no fixture deposits.
+    // Entry: ?glassSurface=sparse&glassFloorFilm=1 — deposit/field → optic bind.
+    // Scene hands off gameplay settle retention (contact+velocity); no fixture all-retain.
     const floorFilmScene = search.get('glassFloorFilm') === '1';
     if (floorFilmScene && !sparseEnabled) {
       throw new Error('glassFloorFilm=1 requires glassSurface=sparse');
