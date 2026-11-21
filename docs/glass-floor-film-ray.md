@@ -13,26 +13,31 @@ no screen decal, no host/pass registration.
 | `tests/water-floor-film-ray.test.mjs` | Source/geometric/reference/failure cases |
 | Packet ABI | `rhi/liquid-floor-film-publication-gpu.mjs` |
 
-## Scope (First Reliable)
+## Scope (Bounded Reliable)
 
-**Completed:** bounded **top-face** water-air queries.
+**Completed:** top-face, side entry/exit, and inside top exit water-air queries.
 
 - Same floor coordinate contract: local metres, cell pitch `cellSizeM`,
   `floorY`, floor-division cell indices, domain ±4096 m.
 - Finite **positive** thickness required per occupied cell.
 - True hit parameter `t` (caller direction units) and outward water→air
-  geometry normal on the top face (`±Y`).
+  geometry normal (`±Y` top, `±X`/`±Z` sides).
 - Traversal: XZ floor-grid DDA + O(log N) lexicographic `(iz,ix)` lookup.
   No all-cells scan per ray. Ordering is authenticated before lookup.
 - Neighboring wet cells do **not** invent a water-air interface on a shared
-  filled face; shared top edges reject as `ambiguous_boundary`.
-- Opaque floor `y = floorY` is **not** a dielectric interface.
-- Invalid packet, ambiguous boundary, budget exhaustion and unsupported
-  side/inside reject with `valid=0` — never as transparent air.
+  filled face (wet-wet interior). Shared top edges reject as
+  `ambiguous_boundary`.
+- Unequal vertical ledges only where occupancy changes: dry neighbor, or
+  above a shorter wet neighbor's top. Exact ledge/top heights are ambiguous.
+- Opaque floor `y = floorY` is **not** a dielectric interface (interior
+  downward launches miss rather than hit the floor).
+- Invalid packet, ambiguous boundary and budget exhaustion reject with
+  `valid=0` — never as transparent air.
+- Exact simultaneous XZ corner steps reject as `ambiguous_boundary`
+  (documented unsupported uniqueness).
 
-**Not completed / unsupported:** side-face dielectric queries, film-interior
-launches, unequal-thickness vertical ledges above a shorter wet neighbor,
-production transport wiring, GPU image/FPS, native/browser activation.
+**Not completed / unsupported:** production transport wiring, GPU image/FPS,
+native/browser activation, shared renderer bounce consumer.
 
 ## Hit Contract
 
@@ -45,19 +50,19 @@ production transport wiring, GPU image/FPS, native/browser activation.
 | 1 | invalid_packet |
 | 2 | ambiguous_boundary |
 | 3 | budget_exhausted |
-| 4 | unsupported_side_or_inside |
+| 4 | unsupported_geometry (reserved; corner/edge cases use ambiguous) |
 
 ## Checks And Open Gates
 
-Focused Node source + CPU geometric/reference cases (wet adjacency, invalid
-packet, ambiguous edge, budget exhaustion, interior unsupported, floor
-non-dielectric, top-face hit distance/normal). Optional Naga only when an
-existing `AIR_WGSL_VALIDATOR` / local D validator is already present — no
-install. No GPU, browser, deploy or production admission was run.
+Focused Node source + CPU geometric/reference cases (top, side entry/exit,
+inside top exit, wet-wet / unequal ledge occupancy, neighbor edge ambiguity,
+XZ corner ambiguity, invalid packet, budget exhaustion, floor non-dielectric).
+Optional Naga only when an existing `AIR_WGSL_VALIDATOR` / local D validator is
+already present — no install. No GPU, browser, deploy or production admission
+was run. Assembly/Naga success is not GPU or visual validation.
 
 ### Gaps for integration
 
-1. Side/inside optical geometry and unequal-thickness ledge interfaces.
-2. Shared renderer binding / bounce consumer (still unwired).
-3. Actual GPU probe execution and visual puddle/dielectric acceptance.
-4. Native parity and ordinary FPS.
+1. Shared renderer binding / bounce consumer (still unwired).
+2. Actual GPU probe execution and visual puddle/dielectric acceptance.
+3. Native parity and ordinary FPS.

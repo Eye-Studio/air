@@ -132,8 +132,31 @@ function openTop(px, pz, ix, iz, cellSize) {
   return 0;
 }
 
+function openOnFace(tangential, lo, hi) {
+  if (tangential === lo || tangential === hi) return 2;
+  if (tangential > lo && tangential < hi) return 1;
+  return 0;
+}
+
 function wetNeighbor(words, count, ix, iz, dx, dz) {
   return findCell(words, count, ix + dx, iz + dz) >= 0;
+}
+
+function neighborThickness(words, count, ix, iz, dx, dz) {
+  const found = findCell(words, count, ix + dx, iz + dz);
+  if (found < 0) return -1;
+  return cellAt(words, found).thicknessM;
+}
+
+function sideOccupancyInterface(y, floorY, thickness, neighborThicknessM) {
+  const top = floorY + thickness;
+  if (y === floorY || y === top) return 2;
+  if (!(y > floorY && y < top)) return 0;
+  if (neighborThicknessM < 0) return 1;
+  const nTop = floorY + neighborThicknessM;
+  if (y === nTop) return 2;
+  if (y < nTop) return 0;
+  return 1;
 }
 
 function insideFilm(words, h, p) {
@@ -152,7 +175,7 @@ function insideFilm(words, h, p) {
   return 0;
 }
 
-/** CPU geometric reference mirroring the WGSL top-face reader contract. */
+/** CPU geometric reference mirroring the WGSL optical reader contract. */
 function floorFilmRayReference(words, { origin, direction, tMin = 0, tMax = 10, maxSteps = 64 }) {
   const reject = (reason) => Object.freeze({
     valid: 0, hit: 0, reason, t: 0, thicknessM: 0, normal: [0, 0, 0], cellIndex: 0,
@@ -169,9 +192,7 @@ function floorFilmRayReference(words, { origin, direction, tMin = 0, tMax = 10, 
   const rd = direction.map(f32);
   const pMin = [ro[0] + rd[0] * tMin, ro[1] + rd[1] * tMin, ro[2] + rd[2] * tMin].map(f32);
   const inside = insideFilm(words, h, pMin);
-  if (inside === 1) return reject(REASON.UNSUPPORTED);
   if (inside === 2) return reject(REASON.AMBIGUOUS);
-  if (rd[1] === 0) return miss();
 
   const cellSize = h.cellSizeM;
   let tCursor = tMin;
@@ -197,51 +218,134 @@ function floorFilmRayReference(words, { origin, direction, tMin = 0, tMax = 10, 
   let best = null;
   let steps = 0;
   let exhausted = false;
+  let enterAxis = 0;
+
   while (tCursor <= tMax) {
     if (steps >= maxSteps) { exhausted = true; break; }
     steps += 1;
+
+    if (rd[0] !== 0 && rd[2] !== 0 && tMaxX === tMaxZ) {
+      return reject(REASON.AMBIGUOUS);
+    }
+    let gridExit = tMax + 1;
+    let exitAxis = 0;
+    if (rd[0] !== 0 && (rd[2] === 0 || tMaxX < tMaxZ)) {
+      gridExit = tMaxX;
+      exitAxis = 1;
+    } else if (rd[2] !== 0) {
+      gridExit = tMaxZ;
+      exitAxis = 2;
+    }
+    const cellExit = exitAxis ? Math.min(tMax, gridExit) : tMax;
     const found = findCell(words, h.cellCount, ix, iz);
+
     if (found >= 0) {
       const cell = cellAt(words, found);
       const topY = h.floorY + cell.thicknessM;
-      const tTop = (topY - ro[1]) / rd[1];
-      let cellExit = tMax;
-      if (rd[0] !== 0) cellExit = Math.min(cellExit, tMaxX);
-      if (rd[2] !== 0) cellExit = Math.min(cellExit, tMaxZ);
-      if (tTop >= tMin && tTop <= tMax && tTop >= tCursor
-        && (tTop < cellExit || (rd[0] === 0 && rd[2] === 0))) {
-        const p = [ro[0] + rd[0] * tTop, ro[1] + rd[1] * tTop, ro[2] + rd[2] * tTop].map(f32);
-        const place = openTop(p[0], p[2], ix, iz, cellSize);
-        if (place === 2) {
-          const sharedWet =
-            (p[0] === cellSize * ix && wetNeighbor(words, h.cellCount, ix, iz, -1, 0))
-            || (p[0] === cellSize * (ix + 1) && wetNeighbor(words, h.cellCount, ix, iz, 1, 0))
-            || (p[2] === cellSize * iz && wetNeighbor(words, h.cellCount, ix, iz, 0, -1))
-            || (p[2] === cellSize * (iz + 1) && wetNeighbor(words, h.cellCount, ix, iz, 0, 1));
-          void sharedWet;
-          return reject(REASON.AMBIGUOUS);
+
+      if (enterAxis !== 0 && tCursor >= tMin && tCursor <= tMax && (!best || tCursor < best.t)) {
+        const p = [ro[0] + rd[0] * tCursor, ro[1] + rd[1] * tCursor, ro[2] + rd[2] * tCursor].map(f32);
+        let faceOk = 0;
+        let nDx = 0;
+        let nDz = 0;
+        let outward = [0, 0, 0];
+        if (enterAxis === 1) {
+          const xFace = cellSize * (ix + (rd[0] > 0 ? 0 : 1));
+          if (p[0] !== xFace) return reject(REASON.AMBIGUOUS);
+          faceOk = openOnFace(p[2], cellSize * iz, cellSize * (iz + 1));
+          nDx = rd[0] > 0 ? -1 : 1;
+          outward = rd[0] > 0 ? [-1, 0, 0] : [1, 0, 0];
+        } else {
+          const zFace = cellSize * (iz + (rd[2] > 0 ? 0 : 1));
+          if (p[2] !== zFace) return reject(REASON.AMBIGUOUS);
+          faceOk = openOnFace(p[0], cellSize * ix, cellSize * (ix + 1));
+          nDz = rd[2] > 0 ? -1 : 1;
+          outward = rd[2] > 0 ? [0, 0, -1] : [0, 0, 1];
         }
-        if (place === 1 && (!best || tTop < best.t)) {
-          best = {
-            t: tTop,
-            thicknessM: cell.thicknessM,
-            normal: rd[1] < 0 ? [0, 1, 0] : [0, -1, 0],
-            cellIndex: found,
-          };
+        if (faceOk === 2) return reject(REASON.AMBIGUOUS);
+        if (faceOk === 1) {
+          const nTh = neighborThickness(words, h.cellCount, ix, iz, nDx, nDz);
+          const iface = sideOccupancyInterface(p[1], h.floorY, cell.thicknessM, nTh);
+          if (iface === 2) return reject(REASON.AMBIGUOUS);
+          if (iface === 1) {
+            best = { t: tCursor, thicknessM: cell.thicknessM, normal: outward, cellIndex: found };
+          }
+        }
+      }
+
+      if (rd[1] !== 0) {
+        const tTop = (topY - ro[1]) / rd[1];
+        if (tTop >= tMin && tTop <= tMax && tTop >= tCursor
+          && (tTop < cellExit || (rd[0] === 0 && rd[2] === 0))) {
+          const p = [ro[0] + rd[0] * tTop, ro[1] + rd[1] * tTop, ro[2] + rd[2] * tTop].map(f32);
+          const place = openTop(p[0], p[2], ix, iz, cellSize);
+          if (place === 2) {
+            const sharedWet =
+              (p[0] === cellSize * ix && wetNeighbor(words, h.cellCount, ix, iz, -1, 0))
+              || (p[0] === cellSize * (ix + 1) && wetNeighbor(words, h.cellCount, ix, iz, 1, 0))
+              || (p[2] === cellSize * iz && wetNeighbor(words, h.cellCount, ix, iz, 0, -1))
+              || (p[2] === cellSize * (iz + 1) && wetNeighbor(words, h.cellCount, ix, iz, 0, 1));
+            void sharedWet;
+            return reject(REASON.AMBIGUOUS);
+          }
+          if (place === 1 && (!best || tTop < best.t)) {
+            best = {
+              t: tTop,
+              thicknessM: cell.thicknessM,
+              normal: [0, 1, 0],
+              cellIndex: found,
+            };
+          }
+        }
+      }
+
+      if (exitAxis !== 0 && gridExit <= tMax && gridExit >= tMin && (!best || gridExit < best.t)) {
+        const p = [ro[0] + rd[0] * gridExit, ro[1] + rd[1] * gridExit, ro[2] + rd[2] * gridExit].map(f32);
+        let faceOk = 0;
+        let nDx = 0;
+        let nDz = 0;
+        let outward = [0, 0, 0];
+        if (exitAxis === 1) {
+          const xFace = cellSize * (ix + (rd[0] > 0 ? 1 : 0));
+          if (p[0] !== xFace) return reject(REASON.AMBIGUOUS);
+          faceOk = openOnFace(p[2], cellSize * iz, cellSize * (iz + 1));
+          nDx = stepX;
+          outward = rd[0] > 0 ? [1, 0, 0] : [-1, 0, 0];
+        } else {
+          const zFace = cellSize * (iz + (rd[2] > 0 ? 1 : 0));
+          if (p[2] !== zFace) return reject(REASON.AMBIGUOUS);
+          faceOk = openOnFace(p[0], cellSize * ix, cellSize * (ix + 1));
+          nDz = stepZ;
+          outward = rd[2] > 0 ? [0, 0, 1] : [0, 0, -1];
+        }
+        if (faceOk === 2) return reject(REASON.AMBIGUOUS);
+        if (faceOk === 1) {
+          const nTh = neighborThickness(words, h.cellCount, ix, iz, nDx, nDz);
+          const iface = sideOccupancyInterface(p[1], h.floorY, cell.thicknessM, nTh);
+          if (iface === 2) return reject(REASON.AMBIGUOUS);
+          if (iface === 1) {
+            best = { t: gridExit, thicknessM: cell.thicknessM, normal: outward, cellIndex: found };
+          }
         }
       }
     }
+
     if (rd[0] === 0 && rd[2] === 0) break;
-    if (rd[0] !== 0 && (rd[2] === 0 || tMaxX <= tMaxZ)) {
+    if (exitAxis === 1) {
       tCursor = tMaxX;
       tMaxX += tDeltaX;
       ix += stepX;
-    } else {
+      enterAxis = 1;
+    } else if (exitAxis === 2) {
       tCursor = tMaxZ;
       tMaxZ += tDeltaZ;
       iz += stepZ;
+      enterAxis = 2;
+    } else {
+      break;
     }
   }
+
   if (exhausted && !best) return reject(REASON.EXHAUSTED);
   if (best) {
     return Object.freeze({
@@ -252,22 +356,24 @@ function floorFilmRayReference(words, { origin, direction, tMin = 0, tMax = 10, 
   return miss();
 }
 
-test('source contract: packet ABI, lex lookup, rejects, top-face only, no production wiring', () => {
+test('source contract: packet ABI, lex lookup, rejects, side/top, no production wiring', () => {
   const source = shader();
   assert.match(source, /fn floorFilmRayIntersect/);
   assert.match(source, /fn ffRayAuthenticate/);
   assert.match(source, /fn ffRayFindCell/);
   assert.match(source, /fn ffRayWetNeighbor/);
+  assert.match(source, /fn ffRaySideOccupancyInterface/);
   assert.match(source, /lexicographic|\(iz,\s*ix\)|aIz < bIz/);
   assert.match(source, /FF_RAY_REASON_INVALID_PACKET/);
   assert.match(source, /FF_RAY_REASON_AMBIGUOUS/);
   assert.match(source, /FF_RAY_REASON_EXHAUSTED/);
   assert.match(source, /FF_RAY_REASON_UNSUPPORTED/);
   assert.match(source, /Opaque floor|y=floorY|not a dielectric/i);
-  assert.match(source, /TOP-FACE|top-face|top face/i);
-  assert.match(source, /unsupported/i);
+  assert.match(source, /side entry\/exit|Side entry|inside top exit/i);
+  assert.match(source, /Wet-wet|wet-wet/);
+  assert.match(source, /occupancy change/i);
   assert.match(source, /No all-cells scan|O\(log/);
-  assert.match(source, /water-air interface/i);
+  assert.match(source, /water-air interface|water-air/i);
   assert.match(source, /packFloorFilmThicknessPacket|accepted floor-film/);
   assert.doesNotMatch(source, /@fragment\b/);
   assert.doesNotMatch(source, /texture_2d\b/);
@@ -277,6 +383,8 @@ test('source contract: packet ABI, lex lookup, rejects, top-face only, no produc
   assert.match(source, /FF_RAY_HDR_WORDS:\s*u32\s*=\s*16u/);
   assert.match(source, /FF_RAY_CELL_WORDS:\s*u32\s*=\s*8u/);
   assert.match(source, /FF_RAY_MAX_CELLS:\s*u32\s*=\s*8192u/);
+  // Naga: no storage pointer function arguments.
+  assert.doesNotMatch(source, /ptr<\s*storage/);
 });
 
 test('accepted packet layout matches volume publication lexicographic order', () => {
@@ -323,7 +431,97 @@ test('top-face hit returns true distance and outward +Y normal', () => {
   assert.equal(hit.thicknessM, thicknessM);
 });
 
-test('wet adjacency does not invent a water-air interface on shared filled edge', () => {
+test('side entry from dry neighbor returns outward -X normal', () => {
+  const cellSizeM = f32(0.008);
+  const thicknessM = f32(0.002);
+  const volumeM3 = thicknessM * cellSizeM * cellSizeM;
+  const words = pack([{ ix: 1, iz: 0, volumeM3, thicknessM }]);
+  const y = f32(0.001);
+  const hit = floorFilmRayReference(words, {
+    origin: [f32(-0.004), y, f32(0.004)],
+    direction: [1, 0, 0],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(hit.valid, 1);
+  assert.equal(hit.hit, 1);
+  assert.equal(hit.reason, REASON.OK);
+  assert.ok(Math.abs(hit.t - (cellSizeM - (-0.004))) < 1e-6);
+  assert.deepEqual(hit.normal, [-1, 0, 0]);
+});
+
+test('side exit to dry neighbor returns outward +X normal', () => {
+  const cellSizeM = f32(0.008);
+  const thicknessM = f32(0.002);
+  const volumeM3 = thicknessM * cellSizeM * cellSizeM;
+  const words = pack([{ ix: 0, iz: 0, volumeM3, thicknessM }]);
+  const y = f32(0.001);
+  const hit = floorFilmRayReference(words, {
+    origin: [f32(0.004), y, f32(0.004)],
+    direction: [1, 0, 0],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(hit.valid, 1);
+  assert.equal(hit.hit, 1);
+  assert.equal(hit.reason, REASON.OK);
+  assert.ok(Math.abs(hit.t - (cellSizeM - 0.004)) < 1e-6);
+  assert.deepEqual(hit.normal, [1, 0, 0]);
+});
+
+test('inside top exit returns outward +Y normal', () => {
+  const cellSizeM = f32(0.008);
+  const thicknessM = f32(0.002);
+  const volumeM3 = thicknessM * cellSizeM * cellSizeM;
+  const words = pack([{ ix: 0, iz: 0, volumeM3, thicknessM }]);
+  const hit = floorFilmRayReference(words, {
+    origin: [f32(0.004), f32(0.001), f32(0.004)],
+    direction: [0, 1, 0],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(hit.valid, 1);
+  assert.equal(hit.hit, 1);
+  assert.equal(hit.reason, REASON.OK);
+  assert.ok(Math.abs(hit.t - (thicknessM - 0.001)) < 1e-6);
+  assert.deepEqual(hit.normal, [0, 1, 0]);
+});
+
+test('wet-wet shared face invents no interface; unequal ledge only above shorter neighbor', () => {
+  const cellSizeM = f32(0.008);
+  const thin = f32(0.001);
+  const thick = f32(0.003);
+  const area = cellSizeM * cellSizeM;
+  const words = pack([
+    { ix: 0, iz: 0, volumeM3: thick * area, thicknessM: thick },
+    { ix: 1, iz: 0, volumeM3: thin * area, thicknessM: thin },
+  ]);
+  // Through wet-wet band only (stop before the far dry exit of the thin cell).
+  const wetWet = floorFilmRayReference(words, {
+    origin: [f32(0.004), f32(0.0005), f32(0.004)],
+    direction: [1, 0, 0],
+    tMin: 0,
+    tMax: f32(0.006),
+  });
+  assert.equal(wetWet.valid, 1);
+  assert.equal(wetWet.hit, 0);
+  assert.equal(wetWet.reason, REASON.OK);
+
+  // Above shorter neighbor top: unequal ledge occupancy change.
+  const ledge = floorFilmRayReference(words, {
+    origin: [f32(0.004), f32(0.002), f32(0.004)],
+    direction: [1, 0, 0],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(ledge.valid, 1);
+  assert.equal(ledge.hit, 1);
+  assert.equal(ledge.reason, REASON.OK);
+  assert.deepEqual(ledge.normal, [1, 0, 0]);
+  assert.equal(ledge.thicknessM, thick);
+});
+
+test('shared top edge with wet neighbor is ambiguous; corner traversal unsupported as ambiguous', () => {
   const cellSizeM = f32(0.008);
   const thicknessM = f32(0.002);
   const volumeM3 = thicknessM * cellSizeM * cellSizeM;
@@ -331,18 +529,25 @@ test('wet adjacency does not invent a water-air interface on shared filled edge'
     { ix: 0, iz: 0, volumeM3, thicknessM },
     { ix: 1, iz: 0, volumeM3, thicknessM },
   ]);
-  // Ray aimed at the shared X face at top height → ambiguous, not a hit/miss air.
   const edgeX = cellSizeM;
-  const hit = floorFilmRayReference(words, {
+  const edgeHit = floorFilmRayReference(words, {
     origin: [f32(edgeX), f32(1), f32(0.004)],
     direction: [0, -1, 0],
     tMin: 0,
     tMax: 2,
   });
-  assert.equal(hit.valid, 0);
-  assert.equal(hit.hit, 0);
-  assert.equal(hit.reason, REASON.AMBIGUOUS);
+  assert.equal(edgeHit.valid, 0);
+  assert.equal(edgeHit.reason, REASON.AMBIGUOUS);
   assert.ok(wetNeighbor(words, 2, 0, 0, 1, 0));
+
+  const corner = floorFilmRayReference(words, {
+    origin: [f32(-0.004), f32(0.001), f32(-0.004)],
+    direction: [1, 0, 1],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(corner.valid, 0);
+  assert.equal(corner.reason, REASON.AMBIGUOUS);
 });
 
 test('opaque floor is not reported as a dielectric interface', () => {
@@ -350,21 +555,30 @@ test('opaque floor is not reported as a dielectric interface', () => {
   const thicknessM = f32(0.002);
   const volumeM3 = thicknessM * cellSizeM * cellSizeM;
   const words = pack([{ ix: 0, iz: 0, volumeM3, thicknessM }], { floorY: 0 });
-  // Start above film, stop before top face so only floor plane would lie in range
-  // if someone incorrectly treated floorY as dielectric — must miss, not hit.
   const top = thicknessM;
   const hit = floorFilmRayReference(words, {
     origin: [f32(0.004), f32(top + 0.5), f32(0.004)],
     direction: [0, -1, 0],
     tMin: 0,
-    tMax: f32(0.25), // ends above the top face
+    tMax: f32(0.25),
   });
   assert.equal(hit.valid, 1);
   assert.equal(hit.hit, 0);
   assert.equal(hit.reason, REASON.OK);
+
+  // Interior launch straight into opaque floor: miss, not a dielectric hit.
+  const down = floorFilmRayReference(words, {
+    origin: [f32(0.004), f32(0.001), f32(0.004)],
+    direction: [0, -1, 0],
+    tMin: 0,
+    tMax: 2,
+  });
+  assert.equal(down.valid, 1);
+  assert.equal(down.hit, 0);
+  assert.equal(down.reason, REASON.OK);
 });
 
-test('invalid packet, interior unsupported and budget exhaustion reject explicitly', () => {
+test('invalid packet and budget exhaustion reject explicitly', () => {
   const cellSizeM = f32(0.008);
   const thicknessM = f32(0.002);
   const volumeM3 = thicknessM * cellSizeM * cellSizeM;
@@ -380,7 +594,6 @@ test('invalid packet, interior unsupported and budget exhaustion reject explicit
     { ix: 1, iz: 0, volumeM3, thicknessM },
     { ix: 0, iz: 0, volumeM3, thicknessM },
   ]);
-  // pack sorts via publication(); force disorder by swapping cell words.
   const disordered = unordered.slice();
   const a = disordered.slice(16, 24);
   const b = disordered.slice(24, 32);
@@ -389,13 +602,6 @@ test('invalid packet, interior unsupported and budget exhaustion reject explicit
   assert.equal(floorFilmRayReference(disordered, {
     origin: [0.004, 1, 0.004], direction: [0, -1, 0],
   }).reason, REASON.INVALID_PACKET);
-
-  const interior = floorFilmRayReference(good, {
-    origin: [f32(0.004), f32(0.001), f32(0.004)],
-    direction: [0, -1, 0],
-  });
-  assert.equal(interior.valid, 0);
-  assert.equal(interior.reason, REASON.UNSUPPORTED);
 
   const far = pack([
     { ix: 0, iz: 0, volumeM3, thicknessM },
@@ -412,14 +618,14 @@ test('invalid packet, interior unsupported and budget exhaustion reject explicit
   assert.equal(exhausted.reason, REASON.EXHAUSTED);
 });
 
-test('docs mark side/inside unsupported and list integration gaps', () => {
+test('docs mark completed side/inside scope and remaining unsupported gates', () => {
   const doc = readFileSync(new URL('../docs/glass-floor-film-ray.md', import.meta.url), 'utf8');
-  assert.match(doc, /top-face/i);
-  assert.match(doc, /Not completed|unsupported/i);
-  assert.match(doc, /side/i);
-  assert.match(doc, /Gaps for integration/);
+  assert.match(doc, /top-face|side entry|inside top/i);
+  assert.match(doc, /wet-wet|occupancy/i);
+  assert.match(doc, /unsupported|Not completed|Gaps for integration/i);
   assert.match(doc, /lexicographic|\(iz,\s*ix\)/);
   assert.match(doc, /no production default/i);
+  assert.match(doc, /XZ corner|corner/i);
 });
 
 const validator = process.env.AIR_WGSL_VALIDATOR
