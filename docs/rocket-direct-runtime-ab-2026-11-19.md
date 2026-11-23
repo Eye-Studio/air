@@ -271,10 +271,26 @@ Video-game shared flight snapshot now carries optional accepted primary-vehicle
 only when not null/false; legacy `{displacement,deltaVelocity}` packets still
 apply and count as contact. Observation updates only on committed 120Hz ticks
 inside `propagate` for `id==='vehicle'`; control-only advances, ignition/refill/
-separate publish paths, and detached resolves do not change it. No renderer
-prefetch wiring. Focused CPU:
-`node --test tests/rocket-flight-runtime.test.mjs tests/rocket-contact-world.test.mjs`.
-Open: browser/native visual liftoff gating, GPU prefetch, release acceptance.
+separate publish paths, and detached resolves do not change it.
+
+`confirmedPadSeparation` latches once per mission on contiguous accepted
+`padContactTouching` **true → false** across fixed steps (including multi-tick
+`advance`). `null`/off-volume never arms the edge; initial false alone does not.
+`EngineRocketWorld.hasConfirmedPadSeparation()` exposes that latch.
+
+### Opt-in loopback QA ascent glass prefetch (pad-separation predicate)
+
+Loopback `qaRocketAscentGlassPrefetch=1` + lazy Rocket only (default unchanged).
+After core ready + real scene, when `rocketAscent===true` (confirmed pad
+separation) and transmission still `unrequested`, RHI calls existing
+`requestTransmission('ascent-prefetch')` fire-and-forget; owner dedupes; first
+positive `requestedBy` wins (including `primary-view-demand`). No await; no
+scene cleanup change. Flag-off path identical to prior lazy Rocket.
+
+Focused CPU (not live Chrome/GPU/visual/FPS):
+`node --test tests/rocket-flight-runtime.test.mjs tests/lazy-transmission-policy.test.mjs tests/lazy-transmission-pipelines.test.mjs`.
+Open: browser/native visual liftoff gating, GPU pipeline creation / Glass wall,
+matched flag-off, release acceptance. CPU green ≠ GPU or visual proof.
 
 ### Independent exact 3754b8a0f real Jolt pad-contact gate
 
@@ -311,6 +327,8 @@ Correction invariants checked:
 - Contact-world tolerances retained: rest clearance `[-2e-3, 5e-2]` m,
   rest `|vy|<0.5`, free-flight `1e-4`, tipped penetration `>=-3e-3` m
 
-Exact failures: none in this suite. Unresolved runtime gates (unchanged):
-browser/native visual liftoff gating, GPU prefetch, release acceptance;
-session suite is CPU timing/control only (no live Chrome/native Jolt game).
+Exact failures: none in this suite. Unresolved runtime gates:
+browser/native visual liftoff / Glass Lighting wall, matched flag-off GPU,
+release acceptance; session suite is CPU timing/control only (no live
+Chrome/native Jolt game). Prefetch wiring is opt-in QA CPU-pinned above;
+not live visual/perf proof.

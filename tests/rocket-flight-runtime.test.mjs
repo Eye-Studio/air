@@ -89,15 +89,46 @@ test('accepted padContactTouching: contact true, separation false, unknown null'
   },dispose(){}};
   const runtime=createRocketFlightRuntime({...f.config,contacts});
   assert.equal(runtime.snapshot().padContactTouching,null,'initial unknown');
+  assert.equal(runtime.snapshot().confirmedPadSeparation,false);
   const contacted=runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
   assert.equal(contacted.padContactTouching,true);
+  assert.equal(contacted.confirmedPadSeparation,false);
   assert.equal(contacted.vehicle.snapshot[2],2);
   mode='separation';
   const separated=runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
   assert.equal(separated.padContactTouching,false);
+  assert.equal(separated.confirmedPadSeparation,true,'true→false latches once');
   assert.equal(separated.vehicle.snapshot[2],2,'separation applies no correction');
   mode='unknown';
   assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).padContactTouching,null);
+  assert.equal(runtime.snapshot().confirmedPadSeparation,true,'latch survives null');
+  runtime.dispose();
+});
+
+test('confirmedPadSeparation needs contiguous true→false; null/initial false never count',()=>{
+  const f=setup();let mode='unknown';
+  const contacts={resolve(){
+    if(mode==='contact')return {touching:true,displacement:[0,0,0],deltaVelocity:[0,0,0]};
+    if(mode==='separation')return {touching:false};
+    return null;
+  },dispose(){}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).confirmedPadSeparation,false,'null alone');
+  mode='separation';
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).confirmedPadSeparation,false,'null→false');
+  mode='contact';
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).confirmedPadSeparation,false);
+  mode='unknown';
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).confirmedPadSeparation,false,'true→null');
+  mode='contact';
+  runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
+  mode='separation';
+  // Multi-fixed-step: two ticks in one advance; second tick is false after true.
+  const multi=runtime.advance(2/120,{pitch:0,yaw:0,throttle:0});
+  assert.equal(multi.padContactTouching,false);
+  assert.equal(multi.confirmedPadSeparation,true);
+  mode='contact';
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).confirmedPadSeparation,true,'once per mission');
   runtime.dispose();
 });
 

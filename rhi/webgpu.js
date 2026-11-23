@@ -327,6 +327,7 @@ async function createWebGPURHI(canvas, {
     progressiveCore = false, lazyPrimaryTransmission = false, adaptiveAerialField = false, atmosphereQueryBudget = 0,
     rocketDirectMethod3 = false,
     rocketDirectMethod3InitialMethod = undefined,
+    qaRocketAscentGlassPrefetch = false,
     primaryHitDiagnostics = false, primaryGlassDemand = false,
     groundTextureURL, nightTextureURL, labTextureURLs,
     primaryTransmission = true, primaryWater = true, worldGeometry = true, orbitalGeometry = true,
@@ -357,6 +358,10 @@ async function createWebGPURHI(canvas, {
       throw TypeError('rocketDirectMethod3InitialMethod must be a finite number when provided');
     }
     if (typeof lazyPrimaryTransmission !== 'boolean' || lazyPrimaryTransmission && (!primaryTransmission || primaryGlassDemand)) throw TypeError('Lazy primary transmission capability');
+    if (typeof qaRocketAscentGlassPrefetch !== 'boolean'
+        || qaRocketAscentGlassPrefetch && !lazyPrimaryTransmission) {
+      throw TypeError('QA Rocket ascent glass prefetch capability');
+    }
     if (typeof primaryGlassDemand !== 'boolean' || primaryGlassDemand && !primaryTransmission) throw TypeError('Primary Glass demand capability');
     if (typeof proPrimarySkyMiss !== 'boolean' || proPrimarySkyMiss && cooperativeAtmosphere) throw TypeError('Pro primary sky ownership');
     if (typeof primaryTransmission !== 'boolean') throw new TypeError('primaryTransmission must be boolean');
@@ -1204,6 +1209,16 @@ async function createWebGPURHI(canvas, {
           // Preview is never an interpolation/history source for canonical output.
           frame.frameAlpha = 1;
           frame.resetMotionBlur = true;
+        }
+        // Opt-in loopback QA: fire existing requestTransmission only after core +
+        // real scene + confirmed pad separation (rocketAscent===true). Owner
+        // dedupes; primary-view-demand still latches first positive reason.
+        // Non-blocking: same fire-and-forget path as observer demand.
+        if (qaRocketAscentGlassPrefetch && lazyPrimaryTransmission
+            && !frame.skipSceneRender && proPipelines.isCoreReady()
+            && frame.rocketAscent === true
+            && proPipelines.getTransmissionStatus().state === 'unrequested') {
+          requestTransmission('ascent-prefetch');
         }
         if (primaryHitDiagnostics) primaryViews = [];
         if (lazyCloudTransport) {
