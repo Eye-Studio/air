@@ -70,6 +70,36 @@
     }
   }
 
+  function gpuTimingCorrelationRequested(search) {
+    try {
+      const raw = search != null
+        ? search
+        : (typeof location !== 'undefined' && location && typeof location.search === 'string'
+          ? location.search
+          : '');
+      const params = new URLSearchParams(raw);
+      return params.getAll('gpuTimingCorrelation').length === 1
+        && params.get('gpuTimingCorrelation') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Producer allowlist only — host scene/solver/camera and viewReliefSchema are not RHI-owned.
+  function snapshotGpuTimingSubmitContext(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+    const context = Object.create(null);
+    for (const key of ['reliefCurrent', 'reliefRequested', 'reliefState', 'reflectionBase']) {
+      context[key] = typeof input[key] === 'string' ? input[key].replace(/[\r\n\t]/g, ' ').slice(0, 64) : null;
+    }
+    for (const key of ['renderWidth', 'renderHeight', 'displayWidth', 'displayHeight']) {
+      context[key] = Number.isFinite(input[key]) ? input[key] : null;
+    }
+    context.stereo = typeof input.stereo === 'boolean' ? input.stereo : null;
+    context.atmosphereReady = typeof input.atmosphereReady === 'boolean' ? input.atmosphereReady : null;
+    return Object.freeze(context);
+  }
+
   function framePerfPassLimit(search = '') {
     const params = new URLSearchParams(search);
     const staged = ['direct', 'glass', 'specular'].includes(params.get('gpuStagePerf'));
@@ -131,6 +161,7 @@
     onSample,
     passTiming = false,
     maxTimedPasses = 96,
+    correlateSubmitContext = false,
   }) {
     const slots = createGpuTimingSlots(slotCount);
     const passLimit = passTiming ? Math.max(1, Math.min(240, maxTimedPasses | 0)) : 0;
@@ -138,6 +169,10 @@
     const resolveSlotBytes = Math.ceil(queriesPerSlot * TIMESTAMP_BYTES / 256) * 256;
     const passRecords = Array.from({ length: slots.capacity }, () => []);
     const passOverflow = new Uint8Array(slots.capacity);
+    // Opt-in only: no default per-slot context ring allocation.
+    const submitContexts = correlateSubmitContext
+      ? Array.from({ length: slots.capacity }, () => null)
+      : null;
     const querySet = device.createQuerySet({
       label: 'frame-gpu-timing',
       type: 'timestamp',
@@ -157,7 +192,11 @@
     let disposed = false;
     const period = +timestampPeriod || 1;
 
-    function deliverSample(gpuFrameMs, times, slot) {
+    function clearSubmitContext(slot) {
+      if (submitContexts && slot >= 0 && slot < submitContexts.length) submitContexts[slot] = null;
+    }
+
+    function deliverSample(gpuFrameMs, times, slot, submitContext) {
       if (!Number.isFinite(gpuFrameMs) || typeof onSample !== 'function') return;
       const gpuPassMs = Object.create(null);
       for (let i = 0; i < passRecords[slot].length; i++) {
@@ -166,12 +205,16 @@
         const label = passRecords[slot][i];
         gpuPassMs[label] = (gpuPassMs[label] || 0) + ms;
       }
-      onSample(Object.freeze({ gpuFrameMs,
+      onSample(Object.freeze({
+        gpuFrameMs,
         ...(passLimit ? { gpuPassMs: Object.freeze(gpuPassMs),
-          gpuPassTruncated: !!passOverflow[slot] } : {}) }));
+          gpuPassTruncated: !!passOverflow[slot] } : {}),
+        ...(submitContexts ? { context: submitContext } : {}),
+      }));
     }
 
     return {
+      correlateSubmitContext: !!correlateSubmitContext,
       wrapEncoder(rawEncoder) {
         if (!passLimit) return rawEncoder;
         const forwarded = new Map();
@@ -211,6 +254,7 @@
         activeSlot = slot;
         passRecords[slot].length = 0;
         passOverflow[slot] = 0;
+        clearSubmitContext(slot);
         const pass = encoder.beginComputePass({
           label: 'frame-gpu-time-begin',
           timestampWrites: {
@@ -250,29 +294,37 @@
         );
         return slot;
       },
-      afterSubmit(slot) {
+      afterSubmit(slot, submitContext) {
         if (disposed || slot < 0) return;
+        if (submitContexts) {
+          submitContexts[slot] = snapshotGpuTimingSubmitContext(submitContext);
+        }
         const buf = readbacks[slot];
         Promise.resolve(buf.mapAsync(GPUMapMode.READ)).then(() => {
           if (disposed) {
             try { buf.unmap(); } catch (_) { /* ignore */ }
+            clearSubmitContext(slot);
             slots.release(slot);
             return;
           }
           try {
             const copy = buf.getMappedRange(0, (2 + passRecords[slot].length * 2) * TIMESTAMP_BYTES).slice(0);
             const times = new BigUint64Array(copy);
-            deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot);
+            const context = submitContexts ? submitContexts[slot] : undefined;
+            deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot, context);
           } finally {
             try { buf.unmap(); } catch (_) { /* ignore */ }
+            clearSubmitContext(slot);
             slots.release(slot);
           }
         }).catch(() => {
+          clearSubmitContext(slot);
           slots.release(slot);
         });
       },
       cancelActive() {
         if (activeSlot >= 0) {
+          clearSubmitContext(activeSlot);
           slots.release(activeSlot);
           activeSlot = -1;
         }
@@ -281,6 +333,9 @@
         if (disposed) return;
         disposed = true;
         this.cancelActive();
+        if (submitContexts) {
+          for (let i = 0; i < submitContexts.length; i++) submitContexts[i] = null;
+        }
         slots.reset();
         try { querySet.destroy?.(); } catch (_) { /* ignore */ }
         try { resolveBuffer.destroy(); } catch (_) { /* ignore */ }
@@ -315,6 +370,8 @@
     FRAME_GPU_TIMING_SLOTS,
     RESOLVE_SLOT_BYTES,
     framePerfGpuTimingRequested,
+    gpuTimingCorrelationRequested,
+    snapshotGpuTimingSubmitContext,
     timestampsToFrameMs,
     createGpuTimingSlots,
     createGpuFrameTimer,
@@ -471,6 +528,7 @@ async function createWebGPURHI(canvas, {
         timestampPeriod,
         passTiming: new URLSearchParams(location.search || '').get('gpuPassPerf') === '1',
         maxTimedPasses: framePerfPassLimit(location.search || ''),
+        correlateSubmitContext: gpuTimingCorrelationRequested(location.search || ''),
         onSample: notifyGpuSample,
       });
       notifyGpuTimingCapability(Object.freeze({
@@ -1767,7 +1825,28 @@ async function createWebGPURHI(canvas, {
         refitPublication = null;
         encoder = null;
         // Async map only after submit — never await GPU / onSubmittedWorkDone here.
-        if (timingSlot >= 0) gpuTimer.afterSubmit(timingSlot);
+        // Stamp immutable submit-time cohort into the query slot; never use later live context.
+        if (timingSlot >= 0) {
+          let submitContext;
+          if (gpuTimer.correlateSubmitContext) {
+            const relief = this.getReliefSourceStatus?.() ?? null;
+            const reflection = this.getReflectionCompilationStatus?.() ?? null;
+            submitContext = {
+              renderWidth: tw,
+              renderHeight: th,
+              displayWidth: canvas.width,
+              displayHeight: canvas.height,
+              stereo: views.length > 1,
+              reliefCurrent: relief?.current ?? null,
+              reliefRequested: relief?.requested ?? null,
+              reliefState: relief?.state ?? null,
+              atmosphereReady: typeof reflection?.atmosphereReady === 'boolean'
+                ? reflection.atmosphereReady : null,
+              reflectionBase: typeof reflection?.base === 'string' ? reflection.base : null,
+            };
+          }
+          gpuTimer.afterSubmit(timingSlot, submitContext);
+        }
       },
     };
     } catch (error) {

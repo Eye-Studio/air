@@ -262,3 +262,28 @@ must reject (`ok`/`httpStatus` 200 / ready true, but point host unavailable,
 `primaryPointActive:false`, `reliefCurrent:regional-v1`). Evidence class:
 source/offline receipt only — not compile, GPU, visual, or measured-FPS
 acceptance.
+
+## Opt-in GPU timing correlation isolate (existing producer)
+
+Isolated from runtime-proven producer worktree
+`C:/Users/f-sai/.codex/worktrees/packed-light-shadow-release/gl` only the
+timer-slot submit-context + presenter correlation consumer. Live receipt:
+`docs/rocket-gpu-context-live.md` (`correlation_live_ok_lit_no_slow_repro`,
+ring 120/120 withContextCount=120). Source dirty unrelated work (forest
+coverage, method3/local-shadow banks, compile tooling) was **not** copied.
+
+QA tree surfaces:
+
+- `rhi/webgpu.js`: `gpuTimingCorrelationRequested`,
+  `snapshotGpuTimingSubmitContext`, opt-in `correlateSubmitContext` on
+  `createGpuFrameTimer`, submit-time stamp at `afterSubmit`
+- `env/browser/presenter.js`: correlation ring, owned submit context, URL
+  `gpuTimingCorrelation=1` (unique) opt-in; default path allocates no ring
+- `tests/gpu-timing-correlation.test.mjs`: focused CPU consumer checks
+
+Default path unchanged (no correlation allocation / no submit context stamp).
+No new tag schema or offline receipt consumer added.
+**publication identity still open** — correlated samples carry submit-time
+relief/reflection fields, not a closed per-sample `relief.publication`
+cohort schema for the pad-relief receipt gate. Browser/GPU/build/deploy and
+matched A/B remain OPEN / not run in this isolate.

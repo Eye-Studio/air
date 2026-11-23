@@ -125,6 +125,10 @@
       lines.push(formatMsStat(`GPU ${label} ms`, stat));
     }
     if (snapshot.gpuPassTruncated) lines.push('GPU pass timing truncated (query capacity)');
+    if (snapshot.gpuTimingCorrelation) {
+      const corr = snapshot.gpuTimingCorrelation;
+      lines.push(`GPU timing correlation  n=${corr.count|0}/${corr.capacity|0} dropped=${corr.dropped|0}`);
+    }
     return lines.join('\n');
   }
 
@@ -145,11 +149,133 @@
     return Object.freeze(context);
   }
 
+  // Correlation submit context owns the CPU frame whitelist plus RHI-authoritative
+  // reflection/atmosphere cohort fields. Missing keys stay null; never invent values.
+  function ownGpuTimingSubmitContext(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+    const context = { ...ownFrameContext(input) };
+    context.atmosphereReady = typeof input.atmosphereReady === 'boolean' ? input.atmosphereReady : null;
+    context.reflectionBase = typeof input.reflectionBase === 'string'
+      ? input.reflectionBase.replace(/[\r\n\t]/g, ' ').slice(0, 64)
+      : null;
+    return Object.freeze(context);
+  }
+
   function freezeGpuCapability(capability) {
     return Object.freeze({
       available: !!(capability && capability.available),
       reason: capability?.reason || null,
     });
+  }
+
+  function resolveCorrelateGpuTimings(options) {
+    if (options && Object.prototype.hasOwnProperty.call(options, 'correlateGpuTimings')) {
+      return options.correlateGpuTimings === true;
+    }
+    try {
+      const search = (typeof location !== 'undefined' && location && typeof location.search === 'string')
+        ? location.search
+        : '';
+      const params = new URLSearchParams(search);
+      // Dedicated QA opt-in; unique param only (matches other loopback diagnostics).
+      return params.getAll('gpuTimingCorrelation').length === 1
+        && params.get('gpuTimingCorrelation') === '1';
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function ownGpuPassMs(input) {
+    const out = Object.create(null);
+    if (!input || typeof input !== 'object') return Object.freeze(out);
+    if (Array.isArray(input)) {
+      for (const entry of input) {
+        if (!entry || typeof entry !== 'object') continue;
+        const label = entry.label != null ? String(entry.label).slice(0, 128) : '';
+        const ms = +entry.ms;
+        if (!label || !Number.isFinite(ms) || ms < 0) continue;
+        out[label] = (out[label] || 0) + ms;
+      }
+      return Object.freeze(out);
+    }
+    for (const [label, duration] of Object.entries(input)) {
+      const ms = +duration;
+      if (!Number.isFinite(ms) || ms < 0) continue;
+      const key = String(label).slice(0, 128);
+      out[key] = (out[key] || 0) + ms;
+    }
+    return Object.freeze(out);
+  }
+
+  function ownGpuTimingPhases(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+    const out = Object.create(null);
+    let any = false;
+    for (const label of WORLD_PHASES) {
+      const value = input[label];
+      if (!Number.isFinite(value) || value < 0) continue;
+      out[label] = value;
+      any = true;
+    }
+    return any ? Object.freeze(out) : null;
+  }
+
+  function createGpuTimingCorrelationRing(capacity = FRAME_PERF_RING) {
+    const size = Math.max(1, Math.min(FRAME_PERF_RING, capacity | 0));
+    const samples = new Array(size);
+    let write = 0;
+    let count = 0;
+    let nextSequence = 0;
+    let dropped = 0;
+    return {
+      capacity: size,
+      get count() { return count; },
+      get dropped() { return dropped; },
+      clear() {
+        for (let i = 0; i < size; i++) samples[i] = undefined;
+        write = 0;
+        count = 0;
+        dropped = 0;
+      },
+      noteDropped() { dropped += 1; },
+      push(sample) {
+        const ms = sample?.gpuFrameMs;
+        if (!Number.isFinite(ms)) {
+          dropped += 1;
+          return;
+        }
+        const phaseSource = sample.phases ?? sample.worldPhases;
+        let context = null;
+        if (sample.context !== undefined && sample.context !== null) {
+          try { context = ownGpuTimingSubmitContext(sample.context); }
+          catch (_) { context = null; }
+        }
+        const record = Object.freeze({
+          sequence: nextSequence++,
+          gpuFrameMs: ms,
+          gpuPassMs: ownGpuPassMs(sample.gpuPassMs),
+          gpuPassTruncated: !!sample.gpuPassTruncated,
+          context,
+          phases: ownGpuTimingPhases(phaseSource),
+        });
+        samples[write] = record;
+        write = (write + 1) % size;
+        if (count < size) count += 1;
+      },
+      snapshot() {
+        const list = new Array(count);
+        for (let i = 0; i < count; i++) {
+          const index = count < size ? i : (write + i) % size;
+          list[i] = samples[index];
+        }
+        return Object.freeze({
+          capacity: size,
+          count,
+          dropped,
+          samples: Object.freeze(list),
+        });
+      },
+    };
   }
 
   function setGpuTimingCapability(capability) {
@@ -162,12 +288,20 @@
   function noteGpuSample(sample) {
     if (!activeFramePerfSession) return;
     const ms = sample?.gpuFrameMs;
-    if (!Number.isFinite(ms)) return;
+    if (!Number.isFinite(ms)) {
+      // Session counts opt-in correlation drops; independent rings stay unchanged.
+      activeFramePerfSession.noteGpuSample(sample);
+      return;
+    }
     activeFramePerfSession.noteGpuSample(Object.freeze({ ...sample, gpuFrameMs: ms }));
   }
 
   function createFramePerfSession(options = {}) {
     const capacity = options.capacity || FRAME_PERF_RING;
+    const correlateGpuTimings = resolveCorrelateGpuTimings(options);
+    const gpuTimingCorrelation = correlateGpuTimings
+      ? createGpuTimingCorrelationRing(capacity)
+      : null;
     const rafInterval = createSampleRing(capacity);
     const cpuTotal = createSampleRing(capacity);
     const cpuSim = createSampleRing(capacity);
@@ -260,6 +394,7 @@
         gpuFrame: gpuFrame.summarize(),
         gpuPasses: Object.fromEntries(Array.from(gpuPasses, ([label, ring]) => [label, ring.summarize()])),
         gpuPassTruncated,
+        gpuTimingCorrelation: gpuTimingCorrelation ? gpuTimingCorrelation.snapshot() : null,
         gpuCapability,
         sceneInterval: sceneInterval.summarize(),
         rafCount,
@@ -366,7 +501,10 @@
       noteGpuSample(sample) {
         if (disposed) return;
         const ms = sample?.gpuFrameMs;
-        if (!Number.isFinite(ms)) return;
+        if (!Number.isFinite(ms)) {
+          gpuTimingCorrelation?.noteDropped();
+          return;
+        }
         gpuFrame.push(ms);
         gpuPassTruncated = !!sample.gpuPassTruncated;
         // Only a complete inventory proves an old pass stopped executing.
@@ -383,6 +521,8 @@
           }
           gpuPasses.get(label).push(duration);
         }
+        // Correlated capture keeps same-query frame+pass maps; never zip independent rings.
+        gpuTimingCorrelation?.push(sample);
         const nowMs = typeof performance !== 'undefined' && performance.now
           ? performance.now()
           : 0;
@@ -426,7 +566,7 @@
         for (const ring of [rafInterval,cpuTotal,cpuSim,cpuCharacter,cpuPacket,cpuShadowBvh,
           cpuShadowGpuInput,cpuRayMesh,cpuPresent,cpuUploadDeferred,gpuFrame,sceneInterval]) ring.clear();
         cpuPresentPhases.clear();cpuCharacterPresent.clear();gpuPasses.clear();gpuPassTruncated=false;
-        cpuWorldPhases.clear();frameContext=null;
+        cpuWorldPhases.clear();frameContext=null;gpuTimingCorrelation?.clear();
         rafCount=cpuFrameCount=sceneFrameCount=fgSkipCount=throttledCount=backgroundSkipCount=uploadBusyCount=0;
         characterRasterViews=characterCullViews=0;lastRafMs=lastSceneMs=lastPanelMs=0;
       },
@@ -720,6 +860,9 @@
     createFramePerfSession,
     setGpuTimingCapability,
     noteGpuSample,
+    resolveCorrelateGpuTimings,
+    ownGpuPassMs,
+    ownGpuTimingSubmitContext,
     snapshotActive(doc) { return activeFramePerfSession?.snapshot(doc) ?? null; },
   };
 
