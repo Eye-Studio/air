@@ -167,3 +167,47 @@ node tools/build.mjs
 | `node tools/build.mjs` once | PASS (dirty retained) |
 | Browser / GPU / visual / FPS | not run — OPEN |
 | CI / deploy / install | not run |
+
+## Detail planner CPU witness (2026-11-23)
+
+Scope: extend evidence to the **actual** WorldCover/Sentinel detail planner
+(`createPlanetDetailPack` + annual-v3 `preparation.json`), not another browser
+pass. Allowed edits: this doc +
+`tests/imagery-detail-boundary-cancellation.test.mjs`. No runtime/app changes,
+browser, install, CI/deploy, or retry.
+
+### Real seam (keys discovered from planner; not mocked as the repro)
+
+| Field | Value |
+| --- | --- |
+| Poses | lat `46.5`, height `3000`; west lon `9.0`, east lon `9.02` (flip ≈ `9.00879`) |
+| Sticky NASA parent | `imagery-window/7/133/30` (same object across west↔east) |
+| West detail key | `planet-detail-window/10/4300/989/imagery-window/7/133/30` |
+| East detail key | `planet-detail-window/10/4301/989/imagery-window/7/133/30` |
+| Provider / LOD | ESA WorldCover (Sentinel attribution), detail **LOD 10**; layers include `imagery/9/538/123` (+ `…/124`) |
+| Fixture bytes | PNG integrity sha rewritten only for host load path; **plan keys are live planner output** |
+
+### Guarded host + fixed hold classification
+
+1. Start west under gated parent/detail fetch; `pending=true`.
+2. Jitter west↔east eight times → sticky parent unchanged, detail keys flip →
+   abort reason `Imagery camera window changed`.
+3. Fixed hold on west **while/after** pending, then drain gates →
+   **starvation**: `activeKey=''`, `coverageMask=0`, publishes `0`, `pending=false`
+   (aborted job settles; hold during pending does not re-arm a load).
+4. One **post-settle** `update(hold)` + drain → installs exact west detail key,
+   coverageMask 15, NASA parent + WorldCover detail publish. Confirms
+   abort-starvation of the detail key, not permanent provider failure.
+
+```text
+node --test tests/imagery-detail-boundary-cancellation.test.mjs
+→ 8 pass / 0 fail / duration_ms 94.7023
+  (6 prior parent-window cases + 2 WorldCover detail-seam cases)
+```
+
+| Evidence class | Result |
+| --- | --- |
+| Source (sticky parent vs detail key) | PASS seam discovery |
+| Host Node (guarded + hold) | detail-key starvation REPRO; recover on post-settle update |
+| Compile / GPU / visual / FPS | not run — OPEN |
+| Browser / build / CI / deploy | not run — OPEN |
