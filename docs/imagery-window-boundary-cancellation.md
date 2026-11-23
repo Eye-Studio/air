@@ -464,3 +464,50 @@ node tools/build.mjs → exit 0, 45.2s; Reusing complete SHA-verified BMNG pyram
 | Pack verify + one `node tools/build.mjs` | PASS (`dirty=false`) |
 | Browser / GPU / visual / FPS | not run — OPEN |
 | CI / deploy / install | not run — OPEN |
+
+## Clean dist offline verifyWebRelease (2026-11-23)
+
+Independent air_validator check. Unchanged
+`tools/verify-web-release.mjs` + injected local-disk fetcher over
+`D:/AirImClean/dist` only. Placeholder HTTPS address satisfies the API
+contract; **no server, browser, TLS, or served-deployment claim**.
+jsdom from existing `D:/AirImClean/node_modules` (same packaging resolution);
+no install. Worker MIME exercised as **simulated fixture only**
+(`content-type: application/javascript` on disk Response headers).
+
+```text
+verifyWebRelease('https://stand.example/',
+  'd7cd7acb9d419fef29c306e9d528a74738010547', { fetcher: localDisk })
+→ PASS
+```
+
+| Check | Result |
+| --- | --- |
+| `entrypoints` | `landing=/`, `game=/ground/` |
+| `dirty` | `false` |
+| `revision` | `d7cd7acb9d419fef29c306e9d528a74738010547` |
+| `builtAt` | `2026-11-23T14:31:26.901Z` |
+| Landing HTML | refs `landing.84e067c655.js` / `landing.00c6d53919.css`; links `/ground/` |
+| Ground HTML | single `<base href="/">`; refs prelude/app/character/css names |
+| UI assets | 4 declared paths exact bytes+SHA256 |
+
+| Bundle | Bytes | Full SHA256 |
+| --- | ---: | --- |
+| `landing.84e067c655.js` | 14710 | `84e067c655f6ffb85098560f0055753af62f17401278742ab8c567a757178ca2` |
+| `landing.00c6d53919.css` | 11554 | `00c6d53919d0ea81426faf1baa587a2de482a0902f29f606f94f61dba54e1c0a` |
+| `prelude.bcdfc32635.js` | 1381230 | `bcdfc326354322aee16ab3bb8cbd09ca40dc81506461aa74cf59871d30495e55` |
+| `app.c7ae07ebca.js` | 514261 | `c7ae07ebcaea0c5e2ab06e804662b76d14ea43df8056ecf7cebcca063fd39105` |
+| `character.cd768805fe.js` | 1136577 | `cd768805fe2879ac9230b22b4ba69bb40bbdb38197d43c975a509d9bfade5653` |
+| `styles.be87a848e6.css` | 10239 | `be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917` |
+| `planet-detail-worker.a5ff1d0fe8.js` | 7629 | `a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b` |
+
+| MIME fixture | Result |
+| --- | --- |
+| Worker `application/javascript` | PASS (integrity path) |
+| Worker `text/plain` negative | REJECT `/planet-detail-worker.a5ff1d0fe8.js: worker JavaScript MIME required` |
+
+| Gate | Result |
+| --- | --- |
+| Offline artifact integrity (Node + local-disk fetcher) | PASS |
+| Real HTTP/MIME / HTTPS deploy / browser / GPU / visual / FPS | not run — OPEN |
+| CI / install / retries | not run — OPEN |
