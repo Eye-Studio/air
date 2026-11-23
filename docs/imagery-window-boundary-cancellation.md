@@ -229,11 +229,51 @@ abort; drain completes with `activeKey` = west detail key, coverageMask 15,
 NASA + WorldCover publishes. Source/LOD/refresh/failure/partial/leave/dispose
 regressions require immediate invalidation and no late stale publish.
 
+## Independent CPU verification (78bad9f11, 2026-11-23)
+
+Assigned revision: `78bad9f11` (already committed; no implementation in this
+pass). Prior attempt timed out without a confirmed result; this run used a hard
+Node test timeout so the suite cannot hang. Git CLI inspect of HEAD/ancestry was
+**permission-denied** in this worker; evidence below is Node host only.
+
+Focused (hard timeout; cannot hang past 5s per test):
+
 ```text
-node --test tests/imagery-detail-boundary-cancellation.test.mjs
+node --test --test-timeout=5000 tests/imagery-detail-boundary-cancellation.test.mjs
+→ 9 pass / 0 fail / duration_ms 219.7149
 ```
 
-| Gate | Result |
+| Case (WorldCover / retention) | Observed |
 | --- | --- |
-| Focused imagery detail boundary tests | see run below |
-| Browser / GPU / build / CI / deploy / FPS | not run — OPEN |
+| Sticky NASA parent; fresh detail keys flip; `retainPlanetDetailPlan` covers east | PASS |
+| LOD10 west↔east jitter: no `Imagery camera window changed`; drain → west `activeKey`, coverageMask 15; NASA + WorldCover publish | PASS |
+| Source switch / LOD+1 / refresh / failed / partial → retain null | PASS |
+| Leave footprint aborts pending; dispose → no late stale publish | PASS |
+| Parent-window sticky / leave / antimeridian / overview (6 cases) | PASS |
+
+Neighboring imagery (same 5s timeout; only after focused PASS):
+
+```text
+node --test --test-timeout=5000 \
+  tests/planet-imagery-window.test.mjs \
+  tests/planet-imagery-view-host.test.mjs \
+  tests/imagery-publication-errors.test.mjs \
+  tests/detail-imagery-demand.test.mjs \
+  tests/detail-imagery-plan.test.mjs
+→ 42 pass / 0 fail / duration_ms 155.6764
+```
+
+| Suite | Result |
+| --- | --- |
+| planet-imagery-window (8) | PASS |
+| planet-imagery-view-host (2) | PASS |
+| imagery-publication-errors (11) | PASS |
+| detail-imagery-demand (11) | PASS |
+| detail-imagery-plan (10) | PASS |
+
+| Evidence class | Result |
+| --- | --- |
+| Source / host Node (WorldCover actual publish, no abort on covering jitter, late stale + source/LOD gates) | PASS |
+| Compile / GPU / visual / FPS | not run — OPEN |
+| Browser / build / CI / deploy | not run — OPEN |
+| Git HEAD vs `78bad9f11` ancestry | unresolved (CLI denied) |
