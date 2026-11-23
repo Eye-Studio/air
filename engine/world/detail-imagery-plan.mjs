@@ -178,11 +178,14 @@ function detailBlocksImprovement(previous, fresh) {
  * Retain a pending/installed detail plan for local jitter only while the prior
  * footprint still covers, parent/source/LOD match, and retention would not block
  * a usable improvement. Returns previous or null (caller uses fresh).
+ * Explicit view.allowDetail===false clears retention even when fresh is null;
+ * other fresh=null cases (no coverage / temporary planner miss) may still retain.
  */
 export function retainPlanetDetailPlan(previous, parentPlan, view, {
   fresh = null, refresh = false, failed = false,
 } = {}) {
   if (refresh || failed || !previous || !parentPlan || !view) return null;
+  if (view.allowDetail === false) return null;
   if (!previous.bounds || previous.zoom == null || !previous.key) return null;
   if (previous.parentPlan?.key !== parentPlan.key) return null;
   if (!Number.isFinite(view.height) || view.height < 0 || view.height > 20000) return null;

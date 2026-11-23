@@ -480,3 +480,95 @@ test('detail retention: source/LOD change, real move, and late dispose publish g
     pack.dispose();
   }
 });
+
+test('allowDetail===false clears sticky detail; pending cancel; re-enable republishes', async () => {
+  const spy = spyAbortReasons();
+  const gates = [];
+  const published = [];
+  const pack = createPlanetDetailPack({
+    catalog: fixtureAnnualCatalog(),
+    fetch: (_url, init) => new Promise((resolve, reject) => {
+      gates.push(() => {
+        if (init?.signal?.aborted) reject(init.signal.reason || Error('aborted'));
+        else resolve(new Response(PNG, { headers: { 'content-type': 'image/png' } }));
+      });
+    }),
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+  try {
+    const { sticky, westPlan, eastPlan } = discoverDetailSeam(pack);
+    // Explicit disable must not retain even when fresh is null and footprint covers.
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, { ...DETAIL_EAST, allowDetail: false }, {
+        fresh: null,
+      }),
+      null,
+    );
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, { ...DETAIL_EAST, allowDetail: false }, {
+        fresh: eastPlan,
+      }),
+      null,
+    );
+    // fresh=null alone is not disable: covering jitter may still retain.
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, { fresh: null }),
+      westPlan,
+      'fresh=null without allowDetail===false may retain covering prior',
+    );
+
+    const host = createPlanetImagery({
+      detailPack: pack,
+      localManifest: { version: 1, tiles: {} },
+      fetch: (_url, init) => new Promise((resolve, reject) => {
+        gates.push(() => {
+          if (init?.signal?.aborted) reject(init.signal.reason || Error('aborted'));
+          else resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
+        });
+      }),
+      decode: async () => ({ width: 512, height: 512, close() {} }),
+      compose: async () => ({ width: 1024, height: 1024, close() {} }),
+      composeDetail: async () => ({ width: 1024, height: 1024, close() {} }),
+      onTile: tile => published.push(tile),
+    });
+
+    // Pending detail path: disable before drain must abort and never late-publish detail.
+    host.update(DETAIL_WEST);
+    await waitUntil(() => gates.length >= 1 || !host.stats().pending);
+    assert.equal(host.stats().pending, true);
+    host.update({ ...DETAIL_WEST, allowDetail: false });
+    assert.ok(spy.reasons.includes('Imagery camera window changed'),
+      'explicit disable must cancel pending detail load');
+    const beforeDisableDrain = published.filter(t => t?.key === westPlan.key).length;
+    await drainGates(host, gates, 400);
+    assert.equal(published.filter(t => t?.key === westPlan.key).length, beforeDisableDrain,
+      'disabled pending detail must not late-publish');
+    assert.notEqual(host.stats().activeKey, westPlan.key);
+
+    // Install real detail, then disable → parent; re-enable → fresh detail again.
+    host.update(DETAIL_WEST);
+    await drainGates(host, gates, 400);
+    assert.equal(host.stats().activeKey, westPlan.key);
+    assert.equal(host.stats().coverageMask, 15);
+    assert.ok(published.some(tile => tile?.key === westPlan.key));
+
+    const afterInstall = published.filter(Boolean).length;
+    host.update({ ...DETAIL_HOLD, allowDetail: false });
+    await drainGates(host, gates, 400);
+    assert.equal(host.stats().activeKey, sticky.key,
+      'disabled installed detail falls back to sticky NASA parent');
+    assert.equal(host.stats().coverageMask, 15);
+    assert.ok(!published.slice(afterInstall).some(tile => tile?.key === westPlan.key),
+      'disable must not republish stale detail atlas');
+
+    host.update(DETAIL_WEST);
+    await drainGates(host, gates, 400);
+    assert.equal(host.stats().activeKey, westPlan.key,
+      're-enable must freshly publish covering detail again');
+    assert.ok(published.some(tile => tile?.key === westPlan.key));
+    host.dispose();
+  } finally {
+    spy.restore();
+    pack.dispose();
+  }
+});

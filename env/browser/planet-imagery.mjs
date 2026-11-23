@@ -268,9 +268,16 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     // Retain prior parent only while coverage+LOD still match; teleport/LOD/out-of-span switch now.
     const parentPlan = imageryWindowAt(latitude, longitude, zoom, stickyWindow);
     stickyWindow = parentPlan;
-    const freshDetail = detailPack?.plan(parentPlan, view) || null;
+    // Explicit disable: pack returns null; must not keep stickyDetail via retention.
+    if (view.allowDetail === false) {
+      stickyDetail = null;
+    }
+    const freshDetail = view.allowDetail === false
+      ? null
+      : (detailPack?.plan(parentPlan, view) || null);
     // Local jitter: keep pending/installed detail while prior footprint covers and
     // parent/source/LOD match; refresh/failure/partial/source upgrades switch now.
+    // fresh=null alone (e.g. temporary miss) may retain; allowDetail===false never does.
     const retainedDetail = retainPlanetDetailPlan(stickyDetail, parentPlan, view, {
       fresh: freshDetail,
       refresh: refreshRequested,

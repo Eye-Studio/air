@@ -18,6 +18,11 @@ window request starvation. Not a browser/GPU/FPS acceptance run.
    prior plan is usable (no refresh, failure, or partial/source switch that
    would block an improvement). Real move/zoom/provider/overview/dispose
    invalidate immediately; aborted jobs still cannot late-publish.
+   Explicit `view.allowDetail===false` clears sticky detail immediately (pack
+   fresh is null; retain must not keep prior) and cancels pending detail
+   without late publication; re-enable plans/publishes fresh detail again.
+   `fresh===null` alone is **not** treated as disable (temporary planner miss /
+   source-unavailable paths may still retain a covering prior; no broad redesign).
 4. No timer/sleep-based deferral: retention is geographic only.
 
 ## Boundary poses (z7)
@@ -327,3 +332,30 @@ node tools/build.mjs
 | `node tools/build.mjs` once | PASS (dirty retained) |
 | Browser / GPU / visual / FPS | not run — OPEN |
 | CI / deploy / install | not run — OPEN |
+
+## allowDetail===false retention guard (this worktree, 2026-11-23)
+
+Regression on `220736c98`: pack/`plan` already returned null when
+`view.allowDetail===false`, but host `retainPlanetDetailPlan(stickyDetail, …,
+{ fresh: null })` could keep a covering prior and continue pending/installed
+detail. Fix: retain returns null on explicit disable; host clears `stickyDetail`
+before planning; cancel pending on key change to parent; re-enable republishes.
+
+```text
+node --test --test-timeout=5000 tests/imagery-detail-boundary-cancellation.test.mjs
+→ 10 pass / 0 fail / duration_ms 95.7676
+```
+
+| Case | Observed |
+| --- | --- |
+| retain `allowDetail===false` + fresh null/east → null | PASS |
+| retain fresh=null without disable still covers | PASS |
+| Pending detail + disable → abort; no late detail publish | PASS |
+| Installed detail + disable → sticky NASA parent; re-enable → west detail | PASS |
+| Prior parent/detail jitter / leave / dispose (9 cases) | PASS |
+
+| Evidence class | Result |
+| --- | --- |
+| Source / host Node (disable clear + cancel + re-enable) | PASS |
+| Compile / GPU / visual / FPS | not run — OPEN |
+| Browser / build / CI / deploy | not run — OPEN |
