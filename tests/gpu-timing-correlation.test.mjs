@@ -4,6 +4,7 @@ import test from 'node:test';
 import vm from 'node:vm';
 
 const source = readFileSync(new URL('../env/browser/presenter.js', import.meta.url), 'utf8');
+const rhiSource = readFileSync(new URL('../rhi/webgpu.js', import.meta.url), 'utf8');
 
 function load(search = '') {
   const window = {};
@@ -23,6 +24,18 @@ function load(search = '') {
     location: { search },
   });
   return window.EngineFramePerf;
+}
+
+function loadActualSceneDrawWitness() {
+  const start = rhiSource.indexOf('function resolveActualSceneDrawWitness');
+  const end = rhiSource.indexOf('function snapshotGpuTimingSubmitContext', start);
+  assert.ok(start > 0 && end > start);
+  const context = {};
+  vm.runInNewContext(
+    `${rhiSource.slice(start, end)}\nthis.resolve = resolveActualSceneDrawWitness;`,
+    context,
+  );
+  return context.resolve;
 }
 
 test('default session allocates no correlation ring and preserves independent pass stats API', () => {
@@ -281,4 +294,29 @@ test('async snapshot preserves stamped reliefPublication and actualSceneDraw', (
   assert.equal(frozen.context.reliefPublication, 11);
   assert.equal(frozen.context.actualSceneDraw, true);
   assert.equal(frozen.gpuFrameMs, 8.25);
+});
+
+test('actualSceneDraw witness requires completed canonical drawView, not !skip alone', () => {
+  const resolve = loadActualSceneDrawWitness();
+  const real = { skipSceneRender: false };
+  assert.equal(resolve({ frame: real, coreReady: true, drawnViewCount: 1 }), true);
+  assert.equal(resolve({ frame: real, coreReady: true, drawnViewCount: 2 }), true);
+  // no-view: endFrame may synthesize post without drawView
+  assert.equal(resolve({ frame: real, coreReady: true, drawnViewCount: 0 }), false);
+  // progressive preview
+  assert.equal(resolve({ frame: real, coreReady: false, drawnViewCount: 1 }), false);
+  // hold / framegen / reset skip
+  assert.equal(resolve({ frame: { skipSceneRender: true }, coreReady: true, drawnViewCount: 1 }), false);
+  assert.equal(resolve({ frame: null, coreReady: true, drawnViewCount: 1 }), null);
+  assert.equal(resolve({ frame: real, coreReady: true, drawnViewCount: -1 }), false);
+
+  // Submit stamp must call the witness with overlayViews + isCoreReady — not !skip alone.
+  assert.match(rhiSource, /resolveActualSceneDrawWitness\(/);
+  assert.match(rhiSource, /drawnViewCount:\s*overlayViews\.length/);
+  assert.match(rhiSource, /coreReady:\s*proPipelines\.isCoreReady\?\.\(\)\s*===\s*true/);
+  assert.doesNotMatch(
+    rhiSource.slice(rhiSource.indexOf('if (timingSlot >= 0)'), rhiSource.indexOf('gpuTimer.afterSubmit')),
+    /actualSceneDraw:\s*frame\s*\?\s*frame\.skipSceneRender\s*!==\s*true/,
+  );
+  assert.match(rhiSource, /resolveActualSceneDrawWitness,/);
 });

@@ -275,23 +275,29 @@ coverage, method3/local-shadow banks, compile tooling) was **not** copied.
 Extended minimally on the existing slot-correlated producer (no new timer /
 export): submit-time context now also stamps RHI
 `getReliefSourceStatus().publication` as `reliefPublication` and
-`actualSceneDraw` from the same `endFrame` boundary
-(`frame.skipSceneRender !== true`). Presenter owns those fields; async
-readback keeps the stamped slot context (never a later live status).
+`actualSceneDraw` from the same `endFrame` boundary via
+`resolveActualSceneDrawWitness` — true only for a completed canonical
+scene draw in this encoder (`!skipSceneRender`, `isCoreReady`, and at
+least one `drawView` / `overlayViews` entry). Explicitly excludes no-view
+(synthetic post-only), progressive preview, hold/framegen skip, and abort
+(abort never reaches the stamp). Not the prior `!skipSceneRender` alone
+false-positive. Presenter owns those fields; async readback keeps the
+stamped slot context (never a later live status).
 
 QA tree surfaces:
 
 - `rhi/webgpu.js`: `gpuTimingCorrelationRequested`,
   `snapshotGpuTimingSubmitContext` (+`reliefPublication`/`actualSceneDraw`),
-  opt-in `correlateSubmitContext` on `createGpuFrameTimer`, submit-time stamp
-  at `afterSubmit`
+  `resolveActualSceneDrawWitness`, opt-in `correlateSubmitContext` on
+  `createGpuFrameTimer`, submit-time stamp at `afterSubmit`
 - `env/browser/presenter.js`: correlation ring, owned submit context, URL
   `gpuTimingCorrelation=1` (unique) opt-in; default path allocates no ring
 - `tools/rocket-pad-relief-receipt.mjs`: offline verifier over
   `gpuTimingCorrelation.samples`
 - `tests/gpu-timing-correlation.test.mjs` /
   `tests/rocket-pad-relief-receipt.test.mjs`: focused CPU checks
-  (homogeneous accept; mixed/stale/legacy reject; async snapshot preserve)
+  (homogeneous accept; mixed/stale/legacy reject; async snapshot preserve;
+  witness excludes no-view/preview/hold)
 
 Default path unchanged (no correlation allocation / no submit context stamp
 unless `gpuTimingCorrelation=1`). Browser/GPU/build/deploy and matched A/B

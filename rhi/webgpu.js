@@ -87,7 +87,19 @@
 
   // Producer allowlist only — host scene/solver/camera and viewReliefSchema are not RHI-owned.
   // reliefPublication = getReliefSourceStatus().publication at submit; actualSceneDraw =
-  // !skipSceneRender at the same frame boundary. Missing/unknown stay null (fail closed).
+  // completed canonical scene draw in this encoder (see resolveActualSceneDrawWitness).
+  // Missing/unknown stay null (fail closed).
+  // True only after at least one drawView on a core-ready frame that was not skipped.
+  // Excludes no-view, progressive preview, hold/framegen skip, and aborted encoders
+  // (abort throws before this stamp). Not merely !skipSceneRender.
+  function resolveActualSceneDrawWitness({ frame, coreReady, drawnViewCount }) {
+    if (!frame || typeof frame !== 'object') return null;
+    if (frame.skipSceneRender === true) return false; // hold / framegen / reset skip
+    if (coreReady !== true) return false; // progressive preview is not canonical
+    if (!(drawnViewCount > 0)) return false; // no-view (endFrame may still synthesize post)
+    return true;
+  }
+
   function snapshotGpuTimingSubmitContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
     const context = Object.create(null);
@@ -1852,7 +1864,12 @@ async function createWebGPURHI(canvas, {
                 ? relief.publication
                 : null,
               // Same endFrame boundary as the timed encoder; not a later live read.
-              actualSceneDraw: frame ? frame.skipSceneRender !== true : null,
+              // Witness completed canonical drawView(s) — not !skipSceneRender alone.
+              actualSceneDraw: resolveActualSceneDrawWitness({
+                frame,
+                coreReady: proPipelines.isCoreReady?.() === true,
+                drawnViewCount: overlayViews.length,
+              }),
               atmosphereReady: typeof reflection?.atmosphereReady === 'boolean'
                 ? reflection.atmosphereReady : null,
               reflectionBase: typeof reflection?.base === 'string' ? reflection.base : null,
@@ -1890,5 +1907,9 @@ async function createWebGPURHI(canvas, {
     }
   }
 
-  window.EngineWebGPURHI = { createWebGPURHI, captureQaRocketFrameBoundaryIfEnabled };
+  window.EngineWebGPURHI = {
+    createWebGPURHI,
+    captureQaRocketFrameBoundaryIfEnabled,
+    resolveActualSceneDrawWitness,
+  };
 })();
