@@ -122,6 +122,49 @@ test('lazy ordinary core/reflections prepare without Glass and initialize both S
   await api.stopCompilation();
 });
 
+// Dry Rocket launchpad candidate: same real transmission owner as above; no method3
+// module / relief-lease injection (those stay in rocket-direct-browser-admission).
+test('dry Rocket-like lazy: warmup skips glass; real-frame draw publishes', async () => {
+  const f = fixture();
+  const api = await f.create({
+    lazyPrimaryTransmission: true,
+    primaryTransmission: true,
+    primaryWater: false,
+    worldGeometry: true,
+    orbitalGeometry: true,
+    globalRelief: true,
+    lineLighting: true,
+    cloudTransport: false,
+  });
+  assert.equal(api.getTransmissionStatus().state, 'unrequested');
+  assert.equal(api.getTransmissionStatus().requestedBy, null);
+  assert.equal(api.pipelines.glass, undefined);
+  await api.compileReflectionPasses(baseOptions);
+  assert.equal(glassCalls(f).length, 0, 'reflection warmup skips glass under lazy');
+  assert.equal(api.pipelines.glass, undefined);
+  assert.ok(api.pipelines.specular, 'sibling specular still prepares');
+  assert.equal(api.observeTransmission(false), undefined);
+  assert.equal(api.getTransmissionStatus().requestedBy, null);
+  assert.equal(glassCalls(f).length, 0);
+
+  await api.requestTransmission('primary-view-demand');
+  assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
+  assert.equal(glassCalls(f).length, f.stages.glass.length);
+  assert.ok(api.pipelines.glass);
+  assert.equal(api.getTransmissionStatus().state, 'prepared');
+  assert.equal(api.needsTransmissionRealFrame(), true);
+  assert.equal(api.isTransmissionReady(), false);
+  assert.equal(api.publishTransmission(false), false, 'skipped/hold frame does not publish');
+  assert.equal(api.isTransmissionReady(), false);
+  assert.equal(api.publishTransmission(true), true, 'real-frame draw publishes');
+  assert.equal(api.isTransmissionReady(), true);
+  assert.equal(api.getTransmissionStatus().state, 'ready');
+  assert.equal(api.publishTransmission(true), false, 'second real frame is a no-op once ready');
+  assert.ok(passes(api).includes('glass'));
+  assert.ok(!passes(api).includes('transmissionFallback'));
+  await api.stopCompilation();
+});
+
 test('positive demand latches one job; publication requires real frame and complete active Glass', async () => {
   const f = fixture(), api = await f.create({ lazyPrimaryTransmission: true });
   assert.equal(api.observeTransmission(false), undefined); assert.equal(glassCalls(f).length, 0);

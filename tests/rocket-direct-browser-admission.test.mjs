@@ -343,15 +343,6 @@ function ordinaryDryRocketFactoryOptions(overrides = {}) {
   };
 }
 
-/** Dry Rocket with ring topology + lazy glass (production launchpad candidate). */
-function ordinaryDryRocketLazyGlassOptions(overrides = {}) {
-  return ordinaryDryRocketFactoryOptions({
-    primaryTransmission: true,
-    lazyPrimaryTransmission: true,
-    ...overrides,
-  });
-}
-
 test('Direct method3 receipts stay bank-scoped across inactive compile, commit, stale completion and rollback', () => {
   const helpers = loadMethod3BankOwnershipHelpers();
   const singleKey = 'single-point-v3/clear';
@@ -412,7 +403,10 @@ test('Direct method3 receipts stay bank-scoped across inactive compile, commit, 
   assert.match(pipelinesSource, /Object\.keys\(activeBank\.compilePromises\)/);
 });
 
-test('dry Rocket lazy glass: launchpad off until view demand; bank/phase swaps do not invent glass', async () => {
+// Policy-only: lazy warmup/draw publication lives on the working
+// tests/lazy-transmission-pipelines.test.mjs fixture (real transmission owner).
+// realSourceSession lacks EngineTransmissionPreparation and must not host that path.
+test('dry Rocket lazy glass policy: launchpad off until view demand; bank/phase swaps do not invent glass', () => {
   const helpers = loadMethod3BankOwnershipHelpers();
   const core = ['trace', 'direct', 'atmosphere', 'output'];
   const aerial = { aerialFieldProduce: true, aerialFieldResolve: true };
@@ -433,79 +427,20 @@ test('dry Rocket lazy glass: launchpad off until view demand; bank/phase swaps d
   });
   assert.ok(inView.includes('glass'), 'primary-view-demand requests glass');
 
-  const session = await realSourceSession();
-  const api = await session.create(ordinaryDryRocketLazyGlassOptions());
-  assert.equal(api.getTransmissionStatus().state, 'unrequested');
-  assert.equal(api.getTransmissionStatus().requestedBy, null);
-  assert.equal(api.pipelines.glass, undefined, 'lazy create does not compile glass');
-  await api.compileReflectionPasses({ skipGlossy: true, skipIndirect: true });
-  assert.equal(api.pipelines.glass, undefined, 'reflection warmup skips glass under lazy');
-  assert.ok(api.pipelines.specular, 'sibling specular still prepares');
-
-  // Negative launchpad observation unblocks relief work without requesting glass.
-  assert.equal(api.observeTransmission(false), undefined);
-  assert.equal(api.getTransmissionStatus().requestedBy, null);
-
-  const tx = await api.prepareReliefSourceCapability('single-point-v3');
-  assert.equal(tx.isReady(), true);
-  assert.equal(tx.commit(), true);
-  assert.equal(api.getTransmissionStatus().requestedBy, null);
-  assert.equal(api.pipelines.glass, undefined);
-
-  const afterBank = helpers.admittedDemand({
+  const afterBankNoRequest = helpers.admittedDemand({
     corePassOrder: core,
-    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
+    transmissionRequestedBy: null,
     activePipelines: launchpadPipelines,
     aerialFieldEntries: aerial,
   });
-  assert.equal(afterBank.includes('glass'), false, 'bank swap without request keeps glass off demand');
+  assert.equal(afterBankNoRequest.includes('glass'), false, 'bank swap without request keeps glass off demand');
 
-  await api.requestTransmission('primary-view-demand');
-  assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
-  assert.ok(api.pipelines.glass, 'view demand compiles glass family');
-  // Compiled glass ≠ published transmission readiness (CPU contract; not physical view demand).
-  assert.equal(api.getTransmissionStatus().state, 'prepared');
-  assert.equal(api.needsTransmissionRealFrame(), true);
-  assert.equal(api.isTransmissionReady(), false, 'pre-publication compiled glass is not ready');
-  assert.equal(api.getTransmissionStatus().ready, false);
-  assert.equal(api.getTransmissionStatus().fallbackRequired, true);
-  assert.equal(api.publishTransmission(false), false, 'skipped frame does not publish');
-  assert.equal(api.isTransmissionReady(), false);
-  assert.equal(api.getTransmissionStatus().state, 'prepared');
-  assert.equal(api.publishTransmission(true), true, 'real-frame publication publishes');
-  assert.equal(api.isTransmissionReady(), true);
-  assert.equal(api.getTransmissionStatus().state, 'ready');
-  assert.equal(api.getTransmissionStatus().ready, true);
-  assert.equal(api.publishTransmission(true), false, 'second real frame is a no-op once ready');
-  assert.ok(helpers.admittedDemand({
-    corePassOrder: core,
-    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
-    activePipelines: { ...launchpadPipelines, glass: {} },
-    aerialFieldEntries: aerial,
-  }).includes('glass'));
-
-  // Phase/bank swap after publish: latch + ownership helpers keep glass on relief demand.
-  // New-bank glass leaf readiness is a separate compile wait; do not treat commit as FPS/view proof.
-  const pair = await api.prepareReliefSourceCapability('point-pair-v3-v4');
-  assert.equal(pair.commit(), true);
-  assert.equal(api.getTransmissionStatus().requestedBy, 'primary-view-demand');
-  assert.equal(api.getTransmissionStatus().state, 'ready',
-    'owner publication latch survives bank object swap');
   assert.ok(helpers.admittedDemand({
     corePassOrder: core,
     transmissionRequestedBy: 'primary-view-demand',
     activePipelines: { ...launchpadPipelines, glass: {} },
     aerialFieldEntries: aerial,
   }).includes('glass'), 'phase/bank swap retains requested glass');
-  assert.ok(helpers.admittedDemand({
-    corePassOrder: core,
-    transmissionRequestedBy: api.getTransmissionStatus().requestedBy,
-    activePipelines: api.pipelines.glass
-      ? { ...launchpadPipelines, glass: api.pipelines.glass }
-      : launchpadPipelines,
-    aerialFieldEntries: aerial,
-  }).includes('glass'), 'live bank lifecycle still admits glass via request latch');
-  await api.stopCompilation();
 });
 
 test('opt-in Rocket relief demand ignores pending irrelevant compilePromises and keeps glass/ready passes', async () => {

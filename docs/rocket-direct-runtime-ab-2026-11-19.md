@@ -216,20 +216,25 @@ Primary transmission owner (not secondary materials):
 
 Does lazy Rocket + method3 relief avoid the 223 s wall?
 
-- **Yes, for dry launchpad (CPU-proven policy):** glass stays out of reflection
-  warmup and out of `rocketReliefAdmittedDemandPasses` until
-  `transmissionRequestedBy` or published `pipelines.glass`. Negative observation
-  unblocks relief banks without requesting glass; view demand latches one prepare.
+- **Policy (CPU helper + owner fixture; not live browser):** dry launchpad keeps
+  glass out of reflection warmup and out of `rocketReliefAdmittedDemandPasses`
+  until `transmissionRequestedBy` or published `pipelines.glass`. Negative
+  observation does not request glass; view demand latches one prepare; real-frame
+  `publishTransmission(true)` publishes. Covered by
+  `tests/lazy-transmission-pipelines.test.mjs` (working transmission owner
+  fixture) plus Rocket relief-demand helpers in
+  `tests/rocket-direct-browser-admission.test.mjs`. Not a measured 223 s avoid.
 - **Still true for method3-only narrowing:** pending `compilePromises` never invent
   glass on a new bank without request/publish (retained from `47d95ae54`).
 - Water / stereo / compare / precision QA stay eager; Lake/Lab/Orbit defaults
   unchanged.
 
 CPU pins: `tests/compiler-admission.test.mjs`,
-`tests/rocket-direct-browser-admission.test.mjs` (lazy+bank/phase). Parent must
-refresh `tests/lazy-transmission-policy.test.mjs` (still pins old Rocket eager).
-Open runtime gates: cold-browser A/B below; GPU/visual/FPS; native parity.
-Assembly/Naga success is not that gate.
+`tests/lazy-transmission-pipelines.test.mjs` (Rocket-like lazy warmup/draw),
+`tests/rocket-direct-browser-admission.test.mjs` (relief demand + method3 bank).
+Parent must refresh `tests/lazy-transmission-policy.test.mjs` (still pins old
+Rocket eager). Open runtime gates: cold-browser A/B below; GPU/visual/FPS;
+native parity. Assembly/Naga success is not that gate.
 
 ### Next cold-browser A/B (exact)
 
