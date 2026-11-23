@@ -86,6 +86,8 @@
   }
 
   // Producer allowlist only — host scene/solver/camera and viewReliefSchema are not RHI-owned.
+  // reliefPublication = getReliefSourceStatus().publication at submit; actualSceneDraw =
+  // !skipSceneRender at the same frame boundary. Missing/unknown stay null (fail closed).
   function snapshotGpuTimingSubmitContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
     const context = Object.create(null);
@@ -97,6 +99,12 @@
     }
     context.stereo = typeof input.stereo === 'boolean' ? input.stereo : null;
     context.atmosphereReady = typeof input.atmosphereReady === 'boolean' ? input.atmosphereReady : null;
+    context.reliefPublication = Number.isSafeInteger(input.reliefPublication)
+      ? input.reliefPublication
+      : null;
+    context.actualSceneDraw = typeof input.actualSceneDraw === 'boolean'
+      ? input.actualSceneDraw
+      : null;
     return Object.freeze(context);
   }
 
@@ -1840,6 +1848,11 @@ async function createWebGPURHI(canvas, {
               reliefCurrent: relief?.current ?? null,
               reliefRequested: relief?.requested ?? null,
               reliefState: relief?.state ?? null,
+              reliefPublication: Number.isSafeInteger(relief?.publication)
+                ? relief.publication
+                : null,
+              // Same endFrame boundary as the timed encoder; not a later live read.
+              actualSceneDraw: frame ? frame.skipSceneRender !== true : null,
               atmosphereReady: typeof reflection?.atmosphereReady === 'boolean'
                 ? reflection.atmosphereReady : null,
               reflectionBase: typeof reflection?.base === 'string' ? reflection.base : null,

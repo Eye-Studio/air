@@ -235,27 +235,27 @@ Helper: `tools/rocket-pad-relief-receipt.mjs`
 `node --test tests/rocket-pad-relief-receipt.test.mjs`. Offline consumer only;
 no browser, GPU, CI, deploy, or new emitters.
 
-Accepted timing requires **active point relief bank** and a **matching
-publication cohort** on the timing window — not HTTP 200, `ok`/`coreReady`/
-`reflectionsFullyReady`, or one HUD/framePerf context sample.
+Accepted timing requires **active point relief bank** and a **homogeneous
+publication cohort** on `gpuTimingCorrelation.samples` — not HTTP 200,
+`ok`/`coreReady`/`reflectionsFullyReady`, one HUD sample, or
+`metrics.gpuFrame` alone.
 
-Exact existing diagnostics fields used for rejection / inspection:
+Exact diagnostics fields used for rejection / inspection:
 
 | Field path | Role |
 | --- | --- |
 | `metrics\|evidence\|ready.terrainResidency.planetCameraRelief.error` | Retained A-baseline: `Point relief host unavailable` → reject |
 | `…planetCameraRelief.primaryPointActive` / `cameraPointActive` | Active installed point data (`relief-camera-residency` stats) |
 | `…terrainResidency.reliefCurrent` / `reliefState` / `viewReliefSchema` | RHI bank capability (`regional-v1` ≠ point); point banks are `single-point-v3` \| `point-pair-v3-v4` |
-| `metrics.gpuFrame.{count,median,p95}` | Aggregate timing window; `count < 2` is insufficient |
-| `qaRocketFrameReceipt.relief.{publication,current,state,consumed}` | Opt-in **one** presentFrame boundary (`getReliefSourceStatus().publication`); not a sample cohort |
+| `metrics.gpuFrame.{count,median,p95}` | Aggregate ring only; insufficient alone; never merged into accepted times |
+| `qaRocketFrameReceipt.relief.{publication,current,state,consumed}` | Opt-in **one** presentFrame boundary; not a sample cohort |
+| `gpuTimingCorrelation.samples[].context.{reliefPublication,reliefCurrent,actualSceneDraw}` | Required closed window: positive homogeneous `reliefPublication`, point-bank `reliefCurrent`, `actualSceneDraw===true` |
 
-**Missing field (do not invent a producer; do not claim pass):** no retained
-schema pairs each accepted GPU timing sample (or closed window) with RHI
-`relief.publication` + matching point-bank `current`. framePerf rings store ms
-only; `context.reliefCurrent` is latest overwrite; one
-`qaRocketFrameReceipt` / end-of-run `terrainResidency` HUD snapshot cannot prove
-cohort identity. Gate constant:
-`MISSING_PUBLICATION_COHORT_FIELD`.
+Accepted reported `gpuFrame` median/p95/count come **only** from that same
+`gpuTimingCorrelation.samples` window (`source:
+gpuTimingCorrelation.samples`). Mixed publication/current, skipped draw,
+stale `reliefPublication<=0`, or legacy rows missing the new fields fail
+closed. Gate constant: `MISSING_PUBLICATION_COHORT_FIELD`.
 
 Retained negative: `D:/Air-QA-Temp-20261120/rocket-qa-pad-browser-ab-2026-11-20T16-29-48-126Z/A-baseline-result.json`
 must reject (`ok`/`httpStatus` 200 / ready true, but point host unavailable,
@@ -272,18 +272,27 @@ timer-slot submit-context + presenter correlation consumer. Live receipt:
 ring 120/120 withContextCount=120). Source dirty unrelated work (forest
 coverage, method3/local-shadow banks, compile tooling) was **not** copied.
 
+Extended minimally on the existing slot-correlated producer (no new timer /
+export): submit-time context now also stamps RHI
+`getReliefSourceStatus().publication` as `reliefPublication` and
+`actualSceneDraw` from the same `endFrame` boundary
+(`frame.skipSceneRender !== true`). Presenter owns those fields; async
+readback keeps the stamped slot context (never a later live status).
+
 QA tree surfaces:
 
 - `rhi/webgpu.js`: `gpuTimingCorrelationRequested`,
-  `snapshotGpuTimingSubmitContext`, opt-in `correlateSubmitContext` on
-  `createGpuFrameTimer`, submit-time stamp at `afterSubmit`
+  `snapshotGpuTimingSubmitContext` (+`reliefPublication`/`actualSceneDraw`),
+  opt-in `correlateSubmitContext` on `createGpuFrameTimer`, submit-time stamp
+  at `afterSubmit`
 - `env/browser/presenter.js`: correlation ring, owned submit context, URL
   `gpuTimingCorrelation=1` (unique) opt-in; default path allocates no ring
-- `tests/gpu-timing-correlation.test.mjs`: focused CPU consumer checks
+- `tools/rocket-pad-relief-receipt.mjs`: offline verifier over
+  `gpuTimingCorrelation.samples`
+- `tests/gpu-timing-correlation.test.mjs` /
+  `tests/rocket-pad-relief-receipt.test.mjs`: focused CPU checks
+  (homogeneous accept; mixed/stale/legacy reject; async snapshot preserve)
 
-Default path unchanged (no correlation allocation / no submit context stamp).
-No new tag schema or offline receipt consumer added.
-**publication identity still open** — correlated samples carry submit-time
-relief/reflection fields, not a closed per-sample `relief.publication`
-cohort schema for the pad-relief receipt gate. Browser/GPU/build/deploy and
-matched A/B remain OPEN / not run in this isolate.
+Default path unchanged (no correlation allocation / no submit context stamp
+unless `gpuTimingCorrelation=1`). Browser/GPU/build/deploy and matched A/B
+remain OPEN / not run in this isolate.

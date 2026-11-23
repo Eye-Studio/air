@@ -203,6 +203,8 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
     renderHeight: 320,
     reliefCurrent: 'single-point-v3',
     reliefState: 'ready',
+    reliefPublication: 7,
+    actualSceneDraw: true,
     atmosphereReady: true,
     reflectionBase: 'ready',
     viewReliefSchema: 4,
@@ -212,9 +214,13 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
   assert.equal(owned.atmosphereReady, true);
   assert.equal(owned.reflectionBase, 'ready');
   assert.equal(owned.viewReliefSchema, 4);
+  assert.equal(owned.reliefPublication, 7);
+  assert.equal(owned.actualSceneDraw, true);
   assert.equal(owned.scene, null);
   assert.equal(owned.unknown, undefined);
   assert.ok(Object.isFrozen(owned));
+  assert.equal(api.ownGpuTimingSubmitContext({ reliefPublication: 1.5 }).reliefPublication, null);
+  assert.equal(api.ownGpuTimingSubmitContext({ actualSceneDraw: 'yes' }).actualSceneDraw, null);
 
   const session = api.createFramePerfSession({ capacity: 2 });
   session.noteCpuFrame({
@@ -228,6 +234,8 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
       renderWidth: 512,
       renderHeight: 320,
       reliefCurrent: 'single-point-v3',
+      reliefPublication: 7,
+      actualSceneDraw: true,
       atmosphereReady: false,
       reflectionBase: 'compiling',
     },
@@ -236,9 +244,41 @@ test('owned submit context keeps RHI cohort fields and does not copy live sessio
   assert.equal(sample.context.renderWidth, 512);
   assert.equal(sample.context.atmosphereReady, false);
   assert.equal(sample.context.reflectionBase, 'compiling');
+  assert.equal(sample.context.reliefPublication, 7);
+  assert.equal(sample.context.actualSceneDraw, true);
   assert.equal(sample.context.scene, null);
   assert.equal(sample.phases, null);
   assert.equal(session.snapshot().context.scene, 'rocket');
   assert.equal(session.snapshot().context.renderWidth, 999);
   session.dispose();
+});
+
+test('async snapshot preserves stamped reliefPublication and actualSceneDraw', () => {
+  const api = load('?gpuTimingCorrelation=1');
+  const session = api.createFramePerfSession({ capacity: 4, correlateGpuTimings: true });
+  const mutable = {
+    reliefCurrent: 'single-point-v3',
+    reliefPublication: 11,
+    actualSceneDraw: true,
+    renderWidth: 788,
+    renderHeight: 559,
+  };
+  session.noteGpuSample({
+    gpuFrameMs: 8.25,
+    gpuPassMs: { 'pro-atmosphere': 3 },
+    context: mutable,
+  });
+  mutable.reliefPublication = 99;
+  mutable.actualSceneDraw = false;
+  mutable.reliefCurrent = 'regional-v1';
+  const live = session.snapshot().gpuTimingCorrelation.samples[0];
+  assert.equal(live.context.reliefPublication, 11);
+  assert.equal(live.context.actualSceneDraw, true);
+  assert.equal(live.context.reliefCurrent, 'single-point-v3');
+  assert.ok(Object.isFrozen(live.context));
+  session.dispose();
+  const frozen = session.snapshot().gpuTimingCorrelation.samples[0];
+  assert.equal(frozen.context.reliefPublication, 11);
+  assert.equal(frozen.context.actualSceneDraw, true);
+  assert.equal(frozen.gpuFrameMs, 8.25);
 });

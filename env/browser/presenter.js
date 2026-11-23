@@ -150,13 +150,19 @@
   }
 
   // Correlation submit context owns the CPU frame whitelist plus RHI-authoritative
-  // reflection/atmosphere cohort fields. Missing keys stay null; never invent values.
+  // reflection/atmosphere/relief-publication cohort fields. Missing keys stay null.
   function ownGpuTimingSubmitContext(input) {
     if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
     const context = { ...ownFrameContext(input) };
     context.atmosphereReady = typeof input.atmosphereReady === 'boolean' ? input.atmosphereReady : null;
     context.reflectionBase = typeof input.reflectionBase === 'string'
       ? input.reflectionBase.replace(/[\r\n\t]/g, ' ').slice(0, 64)
+      : null;
+    context.reliefPublication = Number.isSafeInteger(input.reliefPublication)
+      ? input.reliefPublication
+      : null;
+    context.actualSceneDraw = typeof input.actualSceneDraw === 'boolean'
+      ? input.actualSceneDraw
       : null;
     return Object.freeze(context);
   }
