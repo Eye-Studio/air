@@ -12,7 +12,13 @@ window request starvation. Not a browser/GPU/FPS acceptance run.
 2. `createPlanetImagery().update` keeps a `stickyWindow` parent plan across
    frames; overview height and `dispose` clear it. Pending abort still fires
    on real key change (teleport / leave retention / overview).
-3. No timer/sleep-based deferral: retention is geographic only.
+3. Detail plans: `retainPlanetDetailPlan` / host `stickyDetail` keep a
+   pending/installed WorldCover (or streamed/regional) plan for local jitter
+   only while prior footprint still covers and parent/source/LOD match and the
+   prior plan is usable (no refresh, failure, or partial/source switch that
+   would block an improvement). Real move/zoom/provider/overview/dispose
+   invalidate immediately; aborted jobs still cannot late-publish.
+4. No timer/sleep-based deferral: retention is geographic only.
 
 ## Boundary poses (z7)
 
@@ -172,9 +178,8 @@ node tools/build.mjs
 
 Scope: extend evidence to the **actual** WorldCover/Sentinel detail planner
 (`createPlanetDetailPack` + annual-v3 `preparation.json`), not another browser
-pass. Allowed edits: this doc +
-`tests/imagery-detail-boundary-cancellation.test.mjs`. No runtime/app changes,
-browser, install, CI/deploy, or retry.
+pass. Historical repro of abort starvation recorded below; fix lands in the
+retain-covering follow-up section.
 
 ### Real seam (keys discovered from planner; not mocked as the repro)
 
@@ -187,7 +192,7 @@ browser, install, CI/deploy, or retry.
 | Provider / LOD | ESA WorldCover (Sentinel attribution), detail **LOD 10**; layers include `imagery/9/538/123` (+ `…/124`) |
 | Fixture bytes | PNG integrity sha rewritten only for host load path; **plan keys are live planner output** |
 
-### Guarded host + fixed hold classification
+### Historical guarded host + fixed hold classification (pre-fix)
 
 1. Start west under gated parent/detail fetch; `pending=true`.
 2. Jitter west↔east eight times → sticky parent unchanged, detail keys flip →
@@ -211,3 +216,24 @@ node --test tests/imagery-detail-boundary-cancellation.test.mjs
 | Host Node (guarded + hold) | detail-key starvation REPRO; recover on post-settle update |
 | Compile / GPU / visual / FPS | not run — OPEN |
 | Browser / build / CI / deploy | not run — OPEN |
+
+## Retain covering detail window (fix, this worktree)
+
+Sources: `engine/world/detail-imagery-plan.mjs` (`retainPlanetDetailPlan`,
+`detailWindowCovers`, `detailPlanCoversView`), host sticky in
+`env/browser/planet-imagery.mjs`, streamed/regional sticky clear on
+provider/retry/dispose in `env/browser/streamed-detail-imagery.mjs`.
+
+Expected after fix: west↔east LOD10 jitter under sticky NASA parent **does not**
+abort; drain completes with `activeKey` = west detail key, coverageMask 15,
+NASA + WorldCover publishes. Source/LOD/refresh/failure/partial/leave/dispose
+regressions require immediate invalidation and no late stale publish.
+
+```text
+node --test tests/imagery-detail-boundary-cancellation.test.mjs
+```
+
+| Gate | Result |
+| --- | --- |
+| Focused imagery detail boundary tests | see run below |
+| Browser / GPU / build / CI / deploy / FPS | not run — OPEN |

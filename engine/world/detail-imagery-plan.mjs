@@ -134,6 +134,67 @@ function coversInterest(window, view, footprint) {
   return containsPoint(window.bounds, view.latitude, view.longitude);
 }
 
+/** Wrap-safe point coverage for a prior detail window (matches containsPoint). */
+export function detailWindowCovers(bounds, latitude, longitude) {
+  if (!bounds || typeof bounds !== 'object') return false;
+  finite(latitude, 'latitude');
+  finite(longitude, 'longitude');
+  finite(bounds.latMin, 'bounds.latMin');
+  finite(bounds.latMax, 'bounds.latMax');
+  finite(bounds.lonMin, 'bounds.lonMin');
+  finite(bounds.lonMax, 'bounds.lonMax');
+  return containsPoint(bounds, latitude, longitude);
+}
+
+/** True when view interest (footprint or camera) stays inside a prior detail plan. */
+export function detailPlanCoversView(plan, view) {
+  if (!plan?.bounds || !view || typeof view !== 'object') return false;
+  finite(view.latitude, 'latitude');
+  finite(view.longitude, 'longitude');
+  const footprint = view.footprintBounds == null ? null : validateFootprint(view.footprintBounds);
+  return coversInterest(plan, view, footprint);
+}
+
+function detailSourceIdentity(plan) {
+  if (!plan || typeof plan !== 'object') return '';
+  if (plan.source?.id) return String(plan.source.id);
+  if (plan.source?.label) return String(plan.source.label);
+  if (plan.regional) return 'regional';
+  if (plan.streamed) return 'streamed';
+  return 'prepared';
+}
+
+function detailBlocksImprovement(previous, fresh) {
+  if (!fresh) return false;
+  if (previous.blocked && !fresh.blocked) return true;
+  const prevPartial = previous.blocked || String(previous.key || '').includes('/partial');
+  const freshPartial = fresh.blocked || String(fresh.key || '').includes('/partial');
+  if (prevPartial && !freshPartial) return true;
+  if (!previous.regional && fresh.regional) return true;
+  return false;
+}
+
+/**
+ * Retain a pending/installed detail plan for local jitter only while the prior
+ * footprint still covers, parent/source/LOD match, and retention would not block
+ * a usable improvement. Returns previous or null (caller uses fresh).
+ */
+export function retainPlanetDetailPlan(previous, parentPlan, view, {
+  fresh = null, refresh = false, failed = false,
+} = {}) {
+  if (refresh || failed || !previous || !parentPlan || !view) return null;
+  if (!previous.bounds || previous.zoom == null || !previous.key) return null;
+  if (previous.parentPlan?.key !== parentPlan.key) return null;
+  if (!Number.isFinite(view.height) || view.height < 0 || view.height > 20000) return null;
+  if (!detailPlanCoversView(previous, view)) return null;
+  if (fresh) {
+    if (fresh.zoom !== previous.zoom) return null;
+    if (detailSourceIdentity(fresh) !== detailSourceIdentity(previous)) return null;
+    if (detailBlocksImprovement(previous, fresh)) return null;
+  }
+  return previous;
+}
+
 function collectLayers(prepared, window) {
   const seen = new Set();
   const layers = [];
@@ -196,8 +257,9 @@ function planPlanetDetailInternal(parentPlan, view, catalog, preparedCatalog) {
   return null;
 }
 
-export function planPlanetDetail(parentPlan, view, catalog) {
-  return planPlanetDetailInternal(parentPlan, view, catalog, null);
+export function planPlanetDetail(parentPlan, view, catalog, previous = null) {
+  const fresh = planPlanetDetailInternal(parentPlan, view, catalog, null);
+  return retainPlanetDetailPlan(previous, parentPlan, view, { fresh }) || fresh;
 }
 
 /** Prepare an immutable geometry/address snapshot once per catalog generation.
@@ -213,5 +275,8 @@ export function createPlanetDetailPlanner(catalog) {
   }));
   const prepared = {entries:Object.freeze(entries),
     levels:Object.freeze([...new Set(entries.map(item=>item.tile.zoom))].sort((a,b)=>b-a))};
-  return (parent,view)=>planPlanetDetailInternal(parent,view,null,prepared);
+  return (parent, view, previous = null) => {
+    const fresh = planPlanetDetailInternal(parent, view, null, prepared);
+    return retainPlanetDetailPlan(previous, parent, view, { fresh }) || fresh;
+  };
 }

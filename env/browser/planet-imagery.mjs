@@ -1,5 +1,6 @@
 import { imageryTileUrl, imageryZoomForHeight, SOURCE_METADATA } from '../../engine/world/planet-surface-source.mjs';
 import { imageryWindowAt } from '../../engine/world/planet-imagery-window.mjs';
+import { retainPlanetDetailPlan } from '../../engine/world/detail-imagery-plan.mjs';
 import { createIndexedImageryPack, createGlobalImageryPack } from './indexed-imagery-pack.mjs';
 import { composePlanetDetail } from './planet-detail-imagery.mjs';
 import { createStreamedDetailPack } from './streamed-detail-imagery.mjs';
@@ -25,6 +26,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   const lifetime = new AbortController();
   let desired = null, activeKey = '', pending = null, pendingKey = '', pendingAbort = null, disposed = false;
   let stickyWindow = null;
+  let stickyDetail = null;
   let activeMask = 0;
   let refreshRequested = false;
   let installedStatus = '', lastStatus = '';
@@ -252,6 +254,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     if (disposed) return;
     if (height > (indexedPack?.maximumHeight ?? 1000000)) {
       stickyWindow = null;
+      stickyDetail = null;
       desired = null;
       pendingAbort?.abort(Error('Imagery overview selected'));
       if (activeKey && !pending) {
@@ -265,9 +268,19 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
     // Retain prior parent only while coverage+LOD still match; teleport/LOD/out-of-span switch now.
     const parentPlan = imageryWindowAt(latitude, longitude, zoom, stickyWindow);
     stickyWindow = parentPlan;
-    const candidate = detailPack?.plan(parentPlan, view);
+    const freshDetail = detailPack?.plan(parentPlan, view) || null;
+    // Local jitter: keep pending/installed detail while prior footprint covers and
+    // parent/source/LOD match; refresh/failure/partial/source upgrades switch now.
+    const retainedDetail = retainPlanetDetailPlan(stickyDetail, parentPlan, view, {
+      fresh: freshDetail,
+      refresh: refreshRequested,
+      failed: !!(stickyDetail && failures.has(stickyDetail.key)),
+    });
+    const candidate = retainedDetail || freshDetail;
+    stickyDetail = candidate;
     // After a detailed-source failure, use the real parent instead of retrying each frame.
     const plan = candidate && !failures.has(candidate.key) ? candidate : parentPlan;
+    if (!candidate) stickyDetail = null;
     desired = plan;
     if (pending) {
       if (pendingKey && pendingKey !== plan.key) pendingAbort?.abort(Error('Imagery camera window changed'));
@@ -292,7 +305,7 @@ export function createPlanetImagery({ fetch: fetchPort = globalThis.fetch,
   }
   function dispose() {
     if (disposed) return;
-    disposed = true; stickyWindow = null; lifetime.abort(); pendingAbort?.abort();
+    disposed = true; stickyWindow = null; stickyDetail = null; lifetime.abort(); pendingAbort?.abort();
     signal?.removeEventListener('abort', abort);
     for (const image of resident.values()) image.close?.();
     resident.clear();

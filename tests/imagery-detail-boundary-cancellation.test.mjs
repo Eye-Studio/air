@@ -4,6 +4,11 @@ import { createHash } from 'node:crypto';
 import annualCatalog from '../assets/world/imagery/esa-worldcover-2021/annual-v3/preparation.json' with { type: 'json' };
 import { createPlanetDetailPack } from '../env/browser/planet-detail-imagery.mjs';
 import { createPlanetImagery } from '../env/browser/planet-imagery.mjs';
+import {
+  detailPlanCoversView,
+  detailWindowCovers,
+  retainPlanetDetailPlan,
+} from '../engine/world/detail-imagery-plan.mjs';
 import { imageryWindowAt, imageryWindowCovers } from '../engine/world/planet-imagery-window.mjs';
 
 /** z7 step = 180/128. Lon window index flips when col - 0.5 crosses an integer. */
@@ -291,7 +296,7 @@ function discoverDetailSeam(pack) {
   return { sticky, westPlan, eastPlan };
 }
 
-test('WorldCover detail seam: sticky parent retained while actual detail plan keys flip', () => {
+test('WorldCover detail seam: sticky parent retained; fresh detail keys flip; retain covers east', () => {
   const pack = createPlanetDetailPack({
     catalog: fixtureAnnualCatalog(),
     fetch: () => assert.fail('seam discovery must not fetch'),
@@ -302,6 +307,16 @@ test('WorldCover detail seam: sticky parent retained while actual detail plan ke
     assert.match(westPlan.key, /^planet-detail-window\/\d+\//);
     assert.ok(westPlan.key.endsWith(`/${sticky.key}`));
     assert.ok(eastPlan.key.endsWith(`/${sticky.key}`));
+    assert.notEqual(westPlan.key, eastPlan.key);
+    assert.equal(westPlan.zoom, 10);
+    assert.equal(eastPlan.zoom, 10);
+    assert.ok(detailWindowCovers(westPlan.bounds, DETAIL_EAST.latitude, DETAIL_EAST.longitude));
+    assert.ok(detailPlanCoversView(westPlan, DETAIL_EAST));
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, { fresh: eastPlan }),
+      westPlan,
+      'covering same parent/LOD must retain prior detail plan',
+    );
     assert.equal(pack.source.label, 'ESA WorldCover');
     assert.match(pack.source.attribution, /Sentinel/);
     assert.ok(westPlan.tiles.every(item => item.entry.file.startsWith('tiles/')));
@@ -310,7 +325,7 @@ test('WorldCover detail seam: sticky parent retained while actual detail plan ke
   }
 });
 
-test('detail-key jitter under sticky parent: guarded load + fixed hold starves until post-settle update', async () => {
+test('detail-key jitter under sticky parent: retain completes without abort starvation', async () => {
   const spy = spyAbortReasons();
   const gates = [];
   const published = [];
@@ -349,36 +364,117 @@ test('detail-key jitter under sticky parent: guarded load + fixed hold starves u
     for (let round = 0; round < 8; round++) {
       host.update(round % 2 === 0 ? DETAIL_EAST : DETAIL_WEST);
     }
-    assert.ok(spy.reasons.includes('Imagery camera window changed'),
-      'detail plan key change must abort despite sticky NASA parent');
+    assert.ok(!spy.reasons.includes('Imagery camera window changed'),
+      'covering detail retention must not abort on local LOD10 jitter');
     assert.notEqual(westPlan.key, eastPlan.key);
 
     host.update(DETAIL_HOLD);
-    for (let i = 0; i < 200; i++) {
-      while (gates.length) gates.shift()();
-      await tick();
-      if (!host.stats().pending) break;
-    }
-    await host.settled();
-
-    // Remaining starvation: abort settles with no auto-retry; hold during pending does not re-arm.
-    assert.equal(host.stats().activeKey, '');
-    assert.equal(host.stats().coverageMask, 0);
-    assert.equal(published.filter(Boolean).length, 0);
-    assert.equal(host.stats().pending, false);
-
-    // Classification: one post-settle update installs the real hold detail key (LOD/provider).
-    host.update(DETAIL_HOLD);
-    await waitUntil(() => gates.length >= 1 || !host.stats().pending);
     await drainGates(host, gates, 400);
+
     assert.equal(host.stats().activeKey, westPlan.key);
     assert.equal(host.stats().coverageMask, 15);
+    assert.equal(host.stats().pending, false);
     assert.ok(published.some(tile => tile?.key === sticky.key), 'NASA parent atlas');
     assert.ok(published.some(tile => tile?.key === westPlan.key), 'WorldCover detail atlas');
     assert.equal(westPlan.zoom, 10);
     assert.ok(westPlan.tiles.some(item => item.tile.key === 'imagery/9/538/123'));
     assert.match(pack.source.attribution, /Sentinel/);
     host.dispose();
+  } finally {
+    spy.restore();
+    pack.dispose();
+  }
+});
+
+test('detail retention: source/LOD change, real move, and late dispose publish gates', async () => {
+  const spy = spyAbortReasons();
+  const gates = [];
+  const published = [];
+  const pack = createPlanetDetailPack({
+    catalog: fixtureAnnualCatalog(),
+    fetch: (_url, init) => new Promise((resolve, reject) => {
+      gates.push(() => {
+        if (init?.signal?.aborted) reject(init.signal.reason || Error('aborted'));
+        else resolve(new Response(PNG, { headers: { 'content-type': 'image/png' } }));
+      });
+    }),
+    decode: async () => ({ width: 512, height: 512, close() {} }),
+  });
+  try {
+    const { sticky, westPlan, eastPlan } = discoverDetailSeam(pack);
+    // Source switch must not retain.
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, {
+        fresh: { ...eastPlan, source: { id: 'other-provider', label: 'Other' } },
+      }),
+      null,
+    );
+    // LOD mismatch must not retain (no irrelevant high-res hold).
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, {
+        fresh: { ...eastPlan, zoom: westPlan.zoom + 1 },
+      }),
+      null,
+    );
+    // Refresh / failure usable gates.
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, { fresh: eastPlan, refresh: true }),
+      null,
+    );
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, DETAIL_EAST, { fresh: eastPlan, failed: true }),
+      null,
+    );
+    // Partial must not block a complete fresh improvement.
+    assert.equal(
+      retainPlanetDetailPlan(
+        { ...westPlan, blocked: true, key: `${westPlan.key}/partial` },
+        sticky,
+        DETAIL_EAST,
+        { fresh: eastPlan },
+      ),
+      null,
+    );
+
+    const leaveLon = westPlan.bounds.lonMax + 1e-3;
+    assert.ok(!detailWindowCovers(westPlan.bounds, DETAIL_LAT, leaveLon));
+    assert.equal(
+      retainPlanetDetailPlan(westPlan, sticky, { ...DETAIL_WEST, longitude: leaveLon }, {
+        fresh: eastPlan,
+      }),
+      null,
+      'leave prior footprint must switch immediately',
+    );
+
+    const host = createPlanetImagery({
+      detailPack: pack,
+      localManifest: { version: 1, tiles: {} },
+      fetch: (_url, init) => new Promise((resolve, reject) => {
+        gates.push(() => {
+          if (init?.signal?.aborted) reject(init.signal.reason || Error('aborted'));
+          else resolve(new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } }));
+        });
+      }),
+      decode: async () => ({ width: 512, height: 512, close() {} }),
+      compose: async () => ({ width: 1024, height: 1024, close() {} }),
+      composeDetail: async () => ({ width: 1024, height: 1024, close() {} }),
+      onTile: tile => published.push(tile),
+    });
+
+    host.update(DETAIL_WEST);
+    await waitUntil(() => gates.length >= 1);
+    const leave = { latitude: DETAIL_LAT, longitude: leaveLon, height: DETAIL_HEIGHT };
+    host.update(leave);
+    assert.ok(spy.reasons.includes('Imagery camera window changed'),
+      'real move outside detail footprint aborts pending');
+
+    const beforeDispose = published.filter(Boolean).length;
+    host.dispose();
+    while (gates.length) gates.shift()();
+    await tick();
+    await tick();
+    assert.equal(published.filter(Boolean).length, beforeDispose,
+      'dispose must not allow late stale detail publication');
   } finally {
     spy.restore();
     pack.dispose();
