@@ -28,11 +28,23 @@ function load(search = '') {
 
 function loadActualSceneDrawWitness() {
   const start = rhiSource.indexOf('function resolveActualSceneDrawWitness');
-  const end = rhiSource.indexOf('function snapshotGpuTimingSubmitContext', start);
+  const end = rhiSource.indexOf('function resolveAtmosphereAssembledWgslSha256Submit', start);
   assert.ok(start > 0 && end > start);
   const context = {};
   vm.runInNewContext(
     `${rhiSource.slice(start, end)}\nthis.resolve = resolveActualSceneDrawWitness;`,
+    context,
+  );
+  return context.resolve;
+}
+
+function loadAtmosphereAssembledWgslSha256Submit() {
+  const start = rhiSource.indexOf('function resolveAtmosphereAssembledWgslSha256Submit');
+  const end = rhiSource.indexOf('function snapshotGpuTimingSubmitContext', start);
+  assert.ok(start > 0 && end > start);
+  const context = {};
+  vm.runInNewContext(
+    `${rhiSource.slice(start, end)}\nthis.resolve = resolveAtmosphereAssembledWgslSha256Submit;`,
     context,
   );
   return context.resolve;
@@ -346,6 +358,61 @@ test('producer snapshot allowlists atmosphereAssembledWgslSha256 and drops forei
   assert.match(rhiSource, /getAtmosphereAssembledWgslSha256/);
   assert.match(rhiSource, /qaAtmosphereAssembledWgslDigest/);
   assert.match(rhiSource, /atmosphereAssembledWgslSha256/);
+});
+
+test('atmosphere digest stamps only for timed base pro-atmosphere; ready bank is not enough', () => {
+  const resolve = loadAtmosphereAssembledWgslSha256Submit();
+  // Base key present → stamp bank digest.
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['pro-trace', 'pro-atmosphere', 'pro-output'],
+  }), DIGEST_A);
+  // Stereo may encode base twice; still base.
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['pro-atmosphere', 'pro-atmosphere'],
+  }), DIGEST_A);
+  // Absent / empty / non-array labels → fail closed (preview, disabled, no-view).
+  assert.equal(resolve({ digest: DIGEST_A, encodedPassLabels: null }), null);
+  assert.equal(resolve({ digest: DIGEST_A, encodedPassLabels: [] }), null);
+  assert.equal(resolve({ digest: DIGEST_A, encodedPassLabels: ['pro-trace', 'pro-output'] }), null);
+  // Cloud substitute is not base atmosphere.
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['pro-atmosphereClouds'],
+  }), null);
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['pro-atmosphere', 'pro-atmosphereClouds'],
+  }), null);
+  // Aerial compare / field ambiguity → fail closed even if base also appears.
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['aerial-comparison-canonical', 'pro-atmosphere'],
+  }), null);
+  assert.equal(resolve({
+    digest: DIGEST_A,
+    encodedPassLabels: ['aerial-field-produce', 'aerial-field-resolve'],
+  }), null);
+  // Invalid digest still unknown.
+  assert.equal(resolve({
+    digest: 'pending',
+    encodedPassLabels: ['pro-atmosphere'],
+  }), null);
+
+  // Submit stamp must gate on encoded pass labels — not ready-bank digest alone.
+  const stamp = rhiSource.slice(
+    rhiSource.indexOf('if (timingSlot >= 0)'),
+    rhiSource.indexOf('gpuTimer.afterSubmit'),
+  );
+  assert.match(stamp, /resolveAtmosphereAssembledWgslSha256Submit\(/);
+  assert.match(stamp, /encodedPassLabels:\s*gpuTimer\.encodedPassLabels\?\.\(timingSlot\)/);
+  assert.doesNotMatch(
+    stamp,
+    /atmosphereAssembledWgslSha256:\s*\n?\s*proPipelines\.getAtmosphereAssembledWgslSha256/,
+  );
+  assert.match(rhiSource, /encodedPassLabels\(slot\)/);
+  assert.match(rhiSource, /resolveAtmosphereAssembledWgslSha256Submit,/);
 });
 
 test('actualSceneDraw witness requires completed canonical drawView, not !skip alone', () => {

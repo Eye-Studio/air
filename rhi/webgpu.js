@@ -88,8 +88,10 @@
   // Producer allowlist only — host scene/solver/camera and viewReliefSchema are not RHI-owned.
   // reliefPublication = getReliefSourceStatus().publication at submit; actualSceneDraw =
   // completed canonical scene draw in this encoder (see resolveActualSceneDrawWitness).
-  // atmosphereAssembledWgslSha256 = exact assembled atmosphere WGSL SHA-256 for the
-  // active ready bank at submit (QA); pending/missing stay null — never another bank.
+  // atmosphereAssembledWgslSha256 = exact assembled atmosphere WGSL SHA-256 only when
+  // this timed encoder recorded base pass key `pro-atmosphere`. Active-bank ready
+  // alone is insufficient (cloud substitute, aerial compare/field, preview,
+  // disabled atmosphere, no-view). Pending/missing/ambiguous → null; never another bank.
   // Missing/unknown stay null (fail closed).
   // True only after at least one drawView on a core-ready frame that was not skipped.
   // Excludes no-view, progressive preview, hold/framegen skip, and aborted encoders
@@ -100,6 +102,28 @@
     if (coreReady !== true) return false; // progressive preview is not canonical
     if (!(drawnViewCount > 0)) return false; // no-view (endFrame may still synthesize post)
     return true;
+  }
+
+  // Bind base assembled-WGSL digest to timed encoder pass evidence only.
+  // Fail closed: absent labels, no base key, cloud substitute, aerial compare/field.
+  function resolveAtmosphereAssembledWgslSha256Submit({ digest, encodedPassLabels }) {
+    if (typeof digest !== 'string' || !/^[0-9a-f]{64}$/.test(digest)) return null;
+    if (!Array.isArray(encodedPassLabels) || encodedPassLabels.length === 0) return null;
+    let sawBase = false;
+    for (let i = 0; i < encodedPassLabels.length; i++) {
+      const label = encodedPassLabels[i];
+      if (label === 'pro-atmosphere') {
+        sawBase = true;
+        continue;
+      }
+      if (label === 'pro-atmosphereClouds'
+        || label === 'aerial-comparison-canonical'
+        || label === 'aerial-field-produce'
+        || label === 'aerial-field-resolve') {
+        return null;
+      }
+    }
+    return sawBase ? digest : null;
   }
 
   function snapshotGpuTimingSubmitContext(input) {
@@ -243,7 +267,10 @@
     return {
       correlateSubmitContext: !!correlateSubmitContext,
       wrapEncoder(rawEncoder) {
-        if (!passLimit) return rawEncoder;
+        // Record pass labels for timestamped passes and/or correlation digest guards.
+        const recordLabels = passLimit > 0 || correlateSubmitContext;
+        if (!recordLabels) return rawEncoder;
+        const labelCap = passLimit > 0 ? passLimit : 240;
         const forwarded = new Map();
         return new Proxy(rawEncoder, {
           get(target, key) {
@@ -257,16 +284,22 @@
                   return value.call(target, descriptor);
                 }
                 const records = passRecords[activeSlot];
-                if (records.length >= passLimit) {
-                  passOverflow[activeSlot] = 1;
+                if (records.length >= labelCap) {
+                  if (passLimit > 0) passOverflow[activeSlot] = 1;
                   return value.call(target, descriptor);
                 }
-                const index = activeSlot * queriesPerSlot + 2 + records.length * 2;
-                const pass = value.call(target, { ...descriptor, timestampWrites: {
-                  querySet, beginningOfPassWriteIndex: index, endOfPassWriteIndex: index + 1,
-                } });
-                records.push(String(descriptor.label || key).slice(0, 128));
-                return pass;
+                const label = String(descriptor.label || key).slice(0, 128);
+                if (passLimit > 0) {
+                  const index = activeSlot * queriesPerSlot + 2 + records.length * 2;
+                  const pass = value.call(target, { ...descriptor, timestampWrites: {
+                    querySet, beginningOfPassWriteIndex: index, endOfPassWriteIndex: index + 1,
+                  } });
+                  records.push(label);
+                  return pass;
+                }
+                // correlateSubmitContext without pass timing: label evidence only.
+                records.push(label);
+                return value.call(target, descriptor);
               }
               : value.bind(target);
             forwarded.set(key, fn);
@@ -304,7 +337,9 @@
         });
         pass.end();
         const resolveOffset = slot * resolveSlotBytes;
-        const queryCount = 2 + passRecords[slot].length * 2;
+        // Only timestamped passes consume query pairs; label-only correlate records do not.
+        const timedPassCount = passLimit > 0 ? passRecords[slot].length : 0;
+        const queryCount = 2 + timedPassCount * 2;
         encoder.resolveQuerySet(
           querySet,
           slot * queriesPerSlot,
@@ -321,6 +356,11 @@
         );
         return slot;
       },
+      // Same-slot encoder pass labels (timestamped and/or correlate label evidence).
+      encodedPassLabels(slot) {
+        if (disposed || slot < 0 || slot >= passRecords.length) return null;
+        return passRecords[slot].slice();
+      },
       afterSubmit(slot, submitContext) {
         if (disposed || slot < 0) return;
         if (submitContexts) {
@@ -335,7 +375,8 @@
             return;
           }
           try {
-            const copy = buf.getMappedRange(0, (2 + passRecords[slot].length * 2) * TIMESTAMP_BYTES).slice(0);
+            const timedPassCount = passLimit > 0 ? passRecords[slot].length : 0;
+            const copy = buf.getMappedRange(0, (2 + timedPassCount * 2) * TIMESTAMP_BYTES).slice(0);
             const times = new BigUint64Array(copy);
             const context = submitContexts ? submitContexts[slot] : undefined;
             deliverSample(timestampsToFrameMs(times[0], times[1], period), times, slot, context);
@@ -1882,9 +1923,12 @@ async function createWebGPURHI(canvas, {
               atmosphereReady: typeof reflection?.atmosphereReady === 'boolean'
                 ? reflection.atmosphereReady : null,
               reflectionBase: typeof reflection?.base === 'string' ? reflection.base : null,
-              // Active ready-bank assembled WGSL only; pending/missing stay null.
-              atmosphereAssembledWgslSha256:
-                proPipelines.getAtmosphereAssembledWgslSha256?.() ?? null,
+              // Base assembled WGSL only when timed encoder recorded `pro-atmosphere`.
+              // Ready-bank alone is not enough; clouds/compare/absent/abort → null.
+              atmosphereAssembledWgslSha256: resolveAtmosphereAssembledWgslSha256Submit({
+                digest: proPipelines.getAtmosphereAssembledWgslSha256?.() ?? null,
+                encodedPassLabels: gpuTimer.encodedPassLabels?.(timingSlot) ?? null,
+              }),
             };
           }
           gpuTimer.afterSubmit(timingSlot, submitContext);
@@ -1923,5 +1967,6 @@ async function createWebGPURHI(canvas, {
     createWebGPURHI,
     captureQaRocketFrameBoundaryIfEnabled,
     resolveActualSceneDrawWitness,
+    resolveAtmosphereAssembledWgslSha256Submit,
   };
 })();

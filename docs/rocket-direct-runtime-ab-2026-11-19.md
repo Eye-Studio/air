@@ -316,14 +316,18 @@ assembled atmosphere WGSL** passed to `pipelineCache.getCompute` /
   awaits). Default path (`qaAtmosphereAssembledWgslDigest` false) does nothing.
 - Identity is bank-scoped; dispose/stop retires witnesses. Late digests never
   re-associate to a newer witness or another bank.
-- Submit stamp (`rhi/webgpu.js`) binds `getAtmosphereAssembledWgslSha256()` for
-  the **active drawn ready** bank only. Pending/missing → `null` (unknown);
-  never substitute another bank's hash. Labeled assembled WGSL source — **not**
-  GPU binary.
+- Submit stamp (`rhi/webgpu.js`) binds that digest **only when** the same timed
+  encoder's recorded pass labels include exact base `pro-atmosphere`
+  (`resolveAtmosphereAssembledWgslSha256Submit` + `gpuTimer.encodedPassLabels`).
+  Active-bank ready alone is **not** sufficient. Fail closed → `null` when
+  labels absent, cloud substitute (`pro-atmosphereClouds`), aerial
+  compare/field ambiguity, preview/disabled/no-view (no base key), or abort
+  (stamp unreachable). Never substitute another bank's hash. Labeled assembled
+  WGSL source — **not** GPU binary.
 - Presenter preserves `atmosphereAssembledWgslSha256` through owned/frozen
   correlation context. Focused CPU:
   `tests/gpu-timing-correlation.test.mjs` (ownership, invalid→null, stale
-  publication mutate-after-stamp).
+  publication mutate-after-stamp, encoded-pass guard).
 
 Open: live browser/GPU Rocket A/B with digest on both arms, visual/FPS, native
 parity. Assembly/Naga ≠ GPU/visual.
