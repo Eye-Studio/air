@@ -116,3 +116,54 @@ publishes 0, new key installs with coverageMask 15; no west key in publishes.
 Publication-errors first-regional-tile GPU/upload/compose/cancel still PASS.
 Overview/dispose clear `stickyWindow`. Limits: not browser texture, GPU, image,
 or FPS acceptance.
+
+## Prepared-archive release build (0410cd3b, 2026-11-23)
+
+Follow-up to ab78c41f (build not started: missing pkg / `node_modules` /
+ETOPO / BMNG). Worktree HEAD detached at
+`d4cb7e1912c1bd3241b1d5ad4ffefaca33b96c41`. Allowed edit: this doc only.
+No main / shared archive / CI / browser / deploy / install / downloads.
+
+Source archive (read-only verify):
+`D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox/dist`.
+
+| Pack | Manifest check |
+| --- | --- |
+| ETOPO `tiles-60s/manifest.json` | 433973 B, SHA `d226a282…da1b844`, status complete, 2592 tiles — matches `ETOPO60_PACK` |
+| BMNG `tiles/manifest.json` | 42055 B, SHA `6a3081af…93800f`, v2 complete, 256 cols — matches `BMNG_PACK` |
+| BMNG `tiles-lod/manifest.json` | 1735 B, SHA `6c8df016…cb07e7`, v3 complete, recipe `bmng-erp1-7-linear-area-jpeg90-v1` — matches `BMNG_PYRAMID` |
+| `pkg/physics_wasm.{js,wasm}` | present (14066 / 58202 B) |
+
+Staged into this worker only (tracked assets preserved; not whole `assets/`):
+
+- copied `pkg/physics_wasm.js` + `pkg/physics_wasm_bg.wasm` from sandbox `pkg/`
+- junction `node_modules` → sandbox `node_modules` (existing deps; no npm install)
+- junctions `tiles-60s`, `tiles-lod`, `tiles` → matching `sandbox/dist/...` packs
+
+Preflight in-worker: `assertWebRuntimeInputs`, `assertTerrainReleaseAssets`,
+`verifyBmngReleasePack`, `verifyBmngPyramidPack` → PASS.
+
+```text
+node tools/build.mjs
+→ exit 0, 45.7s; Reusing complete SHA-verified BMNG level pyramid
+```
+
+`dist/build-info.json` (no `AIR_BUILD_REVISION` override):
+
+| Field | Value |
+| --- | --- |
+| revision | `d4cb7e1912c1bd3241b1d5ad4ffefaca33b96c41` |
+| dirty | **true** (honest; worker local changes / staged prereqs / `.cursor/cli.json`) |
+| builtAt | `2026-11-23T13:51:19.909Z` |
+| prelude | `prelude.abe601e8b2.js` SHA256 `abe601e8b239e2031bb9e7ef6c39aa8380e00ea3922f455c514abe63b397be47` |
+| app | `app.8a09568dac.js` SHA256 `8a09568dac8c151b0da8cf5401cdbcdacf1e41c511e28ba024c84cb49014aa00` |
+| character | `character.9904a7bcc6.js` SHA256 `9904a7bcc6e11e09e98e2261c7e2d42cbe1844d89e1f776ebf6ade9ba260091e` |
+| css | `styles.be87a848e6.css` SHA256 `be87a848e690be80084831916cbf3ae0b314c8a68e87cf9f8fa7678ea27d6917` |
+| planetDetail | `planet-detail-worker.a5ff1d0fe8.js` SHA256 `a5ff1d0fe878127753311311ee706061e9e3903abf0cb8ef33c6c75ad98a1f0b` |
+
+| Gate | Result |
+| --- | --- |
+| Release manifest / pack verify | PASS |
+| `node tools/build.mjs` once | PASS (dirty retained) |
+| Browser / GPU / visual / FPS | not run — OPEN |
+| CI / deploy / install | not run |
