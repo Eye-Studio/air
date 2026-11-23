@@ -61,8 +61,9 @@ export function createRocketPadContacts({Jolt,parts,massKg,origin,right,up}){
       const sweep=p1.map((v,i)=>(v-p0[i])/dt);
       const solved=solver.step({dt,position:p0,rotation:quaternion(columns),velocity:sweep,
         angularVelocity:[0,0,0],massKg:predicted[10]});
-      if(!solved.touching)return null;
-      return {displacement:world(solved.position.map((v,i)=>v-p1[i])),
+      // null = off-volume/unknown; false = solved separation; true = Jolt contact this step.
+      if(!solved.touching)return {touching:false};
+      return {touching:true,displacement:world(solved.position.map((v,i)=>v-p1[i])),
         deltaVelocity:world(solved.velocity.map((v,i)=>v-sweep[i]))};
     },
     dispose(){if(disposed)return;disposed=true;solver.dispose();},

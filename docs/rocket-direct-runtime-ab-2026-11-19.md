@@ -252,3 +252,26 @@ Same host/build, dry Rocket, Ray, fixed internal resolution, cold shader cache:
    not compile glass before demand; after demand, swaps retain glass.
 
 Record console compile lines, transmission status, errors[], menu exit. Not FPS.
+
+## Browser rocket pad contact observation (CPU)
+
+Video-game shared flight snapshot now carries optional accepted primary-vehicle
+`padContactTouching` derived only from Jolt `solved.touching` in
+`engine/physics/rocket-pad-contacts.mjs`, never from throttle or altitude.
+
+| Value | Meaning |
+| --- | --- |
+| `null` | Unknown / off finite pad volume (Jolt bypass; no f32 round-trip) |
+| `false` | In-volume solved step with no contact listener event |
+| `true` | In-volume solved step with Added/Persisted contact |
+
+`resolve` still returns `null` for off-volume. In-volume separation returns
+`{touching:false}` without correction vectors. Contact returns
+`{touching:true,displacement,deltaVelocity}`. Flight runtime applies correction
+only when not null/false; legacy `{displacement,deltaVelocity}` packets still
+apply and count as contact. Observation updates only on committed 120Hz ticks
+inside `propagate` for `id==='vehicle'`; control-only advances, ignition/refill/
+separate publish paths, and detached resolves do not change it. No renderer
+prefetch wiring. Focused CPU:
+`node --test tests/rocket-flight-runtime.test.mjs tests/rocket-contact-world.test.mjs`.
+Open: browser/native visual liftoff gating, GPU prefetch, release acceptance.

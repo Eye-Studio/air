@@ -79,3 +79,55 @@ test('no contact preserves exact flight state; invalid correction poisons public
   assert.throws(()=>runtime.snapshot(),/faulted/);runtime.dispose();
   assert.equal(f.owners[0].frees,1);assert.equal(disposals,1);
 });
+
+test('accepted padContactTouching: contact true, separation false, unknown null',()=>{
+  const f=setup();let mode='contact';
+  const contacts={resolve(){
+    if(mode==='contact')return {touching:true,displacement:[0,2,0],deltaVelocity:[0,0,0]};
+    if(mode==='separation')return {touching:false};
+    return null;
+  },dispose(){}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(runtime.snapshot().padContactTouching,null,'initial unknown');
+  const contacted=runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
+  assert.equal(contacted.padContactTouching,true);
+  assert.equal(contacted.vehicle.snapshot[2],2);
+  mode='separation';
+  const separated=runtime.advance(1/120,{pitch:0,yaw:0,throttle:0});
+  assert.equal(separated.padContactTouching,false);
+  assert.equal(separated.vehicle.snapshot[2],2,'separation applies no correction');
+  mode='unknown';
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).padContactTouching,null);
+  runtime.dispose();
+});
+
+test('padContactTouching updates only on committed ticks; control-only and publish leave it',()=>{
+  const f=setup();let mode='contact';
+  const contacts={resolve(){
+    return mode==='contact'?{touching:true,displacement:[0,0,0],deltaVelocity:[0,0,0]}:{touching:false};
+  },dispose(){}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).padContactTouching,true);
+  mode='separation';
+  assert.equal(runtime.advance(0,{pitch:0,yaw:0,throttle:1}).padContactTouching,true,'control-only');
+  assert.equal(runtime.setIgnited(1,true).padContactTouching,true,'publish path');
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).padContactTouching,false);
+  runtime.dispose();
+  const reset=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(reset.snapshot().padContactTouching,null,'reset unknown');
+  reset.dispose();
+});
+
+test('pad contact fault poisons before publishing a new observation',()=>{
+  const f=setup();let blow=false;
+  const contacts={resolve(){
+    if(blow)return {touching:true,displacement:[0,NaN,0],deltaVelocity:[0,0,0]};
+    return {touching:true,displacement:[0,1,0],deltaVelocity:[0,0,0]};
+  },dispose(){}};
+  const runtime=createRocketFlightRuntime({...f.config,contacts});
+  assert.equal(runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}).padContactTouching,true);
+  blow=true;
+  assert.throws(()=>runtime.advance(1/120,{pitch:0,yaw:0,throttle:0}),/finite vector3/);
+  assert.throws(()=>runtime.snapshot(),/faulted/);
+  runtime.dispose();
+});
