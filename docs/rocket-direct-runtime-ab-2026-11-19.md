@@ -275,3 +275,42 @@ separate publish paths, and detached resolves do not change it. No renderer
 prefetch wiring. Focused CPU:
 `node --test tests/rocket-flight-runtime.test.mjs tests/rocket-contact-world.test.mjs`.
 Open: browser/native visual liftoff gating, GPU prefetch, release acceptance.
+
+### Independent exact 3754b8a0f real Jolt pad-contact gate
+
+Worktree had no local `node_modules/jolt-physics`. Gate used existing
+`jolt-physics@1.1.0` from `D:/AirImClean/node_modules` (realpath junction to
+`C:/Users/f-sai/.codex/worktrees/rocket-world-release/gl/node_modules/jolt-physics`);
+temporary worktree junction only for resolution, then removed. No npm install,
+no AirImClean writes, no browser/GPU/build/CI.
+
+One focused run (Node v24.22.1):
+
+```text
+node --test tests/rocket-contact-world.test.mjs \
+  tests/rocket-flight-runtime.test.mjs \
+  tests/rocket-flight-session.test.mjs
+```
+
+Result: **30 pass / 0 fail / 0 skip**, `duration_ms 311.4607`, exit 0.
+
+Solved false vs unknown (real WASM pad resolve + runtime observation):
+
+- `null` unknown: off-volume / Jolt bypass (high Z=50 case; no f32 round-trip)
+- `{touching:false}` solved separation: in-volume hover clear of floor (Y=1.6)
+- `{touching:true}` + finite `displacement`/`deltaVelocity`: rest contact on pad
+- Runtime `padContactTouching` mirrors that triad; separation leaves vehicle
+  state uncorrected; unknown after off-volume tick
+
+Correction invariants checked:
+
+- Apply `apply_contact_correction` only when touching is true (or legacy packet)
+- `false` and `null` observe-only; no correction vectors consumed
+- Invalid finite vector3 poisons before publishing a new observation
+- Observation updates only on committed 120Hz propagate ticks for `id==='vehicle'`
+- Contact-world tolerances retained: rest clearance `[-2e-3, 5e-2]` m,
+  rest `|vy|<0.5`, free-flight `1e-4`, tipped penetration `>=-3e-3` m
+
+Exact failures: none in this suite. Unresolved runtime gates (unchanged):
+browser/native visual liftoff gating, GPU prefetch, release acceptance;
+session suite is CPU timing/control only (no live Chrome/native Jolt game).
