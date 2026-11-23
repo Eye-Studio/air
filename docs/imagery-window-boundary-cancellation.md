@@ -82,10 +82,37 @@ node --test tests/public-docs.test.mjs
 → FAIL ERR_MODULE_NOT_FOUND jsdom (node_modules absent). Env gate OPEN; no install.
 ```
 
+## Public-docs source-link fix (2026-11-23)
+
+`website/docs/mechanisms.md:121` dropped forbidden `../../docs/...` and
+`../../engine/...` segments. Retained parent-window wording; kept only the
+canonical repo-relative source link
+[`engine/world/planet-imagery-window.mjs`](../engine/world/planet-imagery-window.mjs)
+(no internal detail link; matches existing manual conventions). Validation in
+`tools/build-public-docs.mjs` unchanged.
+
+Shared `jsdom@26.1.0` at
+`D:/Air-QA-Temp-20261120/forest-wasm-built-candidate-a51ecd85/sandbox/node_modules/jsdom`
+(verified name/version). Same non-destructive junction as 7d74639e → that
+sandbox `node_modules` (no install; shared dir untouched; junction removed
+after). Not `NODE_PATH`.
+
+```text
+node --test tests/public-docs.test.mjs
+→ 6 pass / 0 fail / duration_ms 445.6145
+```
+
+| Evidence class | Result |
+| --- | --- |
+| Source (manual link policy) | PASS after repo-relative engine link |
+| Host Node / jsdom resolve | PASS (temporary junction) |
+| Compile / GPU / visual / FPS | not run |
+| Browser / build / CI / deploy | not run |
+
 Planning / first-tile / out-of-coverage (CPU source+harness only): sticky feeds
 `detailPack?.plan(parentPlan, view)`; demand/plan modules unchanged and still
 PASS. Leave retention: abort `Imagery camera window changed`, aborted west job
 publishes 0, new key installs with coverageMask 15; no west key in publishes.
 Publication-errors first-regional-tile GPU/upload/compose/cancel still PASS.
 Overview/dispose clear `stickyWindow`. Limits: not browser texture, GPU, image,
-or FPS acceptance; public-docs not executed.
+or FPS acceptance.
