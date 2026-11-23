@@ -227,3 +227,38 @@ Does published `47d95ae54` avoid the cost?
 CPU pin: `tests/compiler-admission.test.mjs` (real app/pipelines/manifest
 source). Open runtime gates: matched browser Rocket cold-cache without glass
 when ring topology is truly absent; GPU/visual/FPS; native parity.
+
+## Offline pad relief timing receipt gate (fail-closed)
+
+Helper: `tools/rocket-pad-relief-receipt.mjs`
+(`evaluateRocketPadReliefReceipt` / file CLI). Focused CPU:
+`node --test tests/rocket-pad-relief-receipt.test.mjs`. Offline consumer only;
+no browser, GPU, CI, deploy, or new emitters.
+
+Accepted timing requires **active point relief bank** and a **matching
+publication cohort** on the timing window — not HTTP 200, `ok`/`coreReady`/
+`reflectionsFullyReady`, or one HUD/framePerf context sample.
+
+Exact existing diagnostics fields used for rejection / inspection:
+
+| Field path | Role |
+| --- | --- |
+| `metrics\|evidence\|ready.terrainResidency.planetCameraRelief.error` | Retained A-baseline: `Point relief host unavailable` → reject |
+| `…planetCameraRelief.primaryPointActive` / `cameraPointActive` | Active installed point data (`relief-camera-residency` stats) |
+| `…terrainResidency.reliefCurrent` / `reliefState` / `viewReliefSchema` | RHI bank capability (`regional-v1` ≠ point); point banks are `single-point-v3` \| `point-pair-v3-v4` |
+| `metrics.gpuFrame.{count,median,p95}` | Aggregate timing window; `count < 2` is insufficient |
+| `qaRocketFrameReceipt.relief.{publication,current,state,consumed}` | Opt-in **one** presentFrame boundary (`getReliefSourceStatus().publication`); not a sample cohort |
+
+**Missing field (do not invent a producer; do not claim pass):** no retained
+schema pairs each accepted GPU timing sample (or closed window) with RHI
+`relief.publication` + matching point-bank `current`. framePerf rings store ms
+only; `context.reliefCurrent` is latest overwrite; one
+`qaRocketFrameReceipt` / end-of-run `terrainResidency` HUD snapshot cannot prove
+cohort identity. Gate constant:
+`MISSING_PUBLICATION_COHORT_FIELD`.
+
+Retained negative: `D:/Air-QA-Temp-20261120/rocket-qa-pad-browser-ab-2026-11-20T16-29-48-126Z/A-baseline-result.json`
+must reject (`ok`/`httpStatus` 200 / ready true, but point host unavailable,
+`primaryPointActive:false`, `reliefCurrent:regional-v1`). Evidence class:
+source/offline receipt only — not compile, GPU, visual, or measured-FPS
+acceptance.
